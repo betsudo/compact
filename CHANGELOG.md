@@ -20,6 +20,10 @@ Unreleased root Set read proof-data additions.
 
 ### Fixed
 
+- Bound compiler-shell artifact downloads to three ten-minute attempts, discard
+  partial transfers and report download/import timings. Preserve the 90-minute
+  Outer Vector budget and all same-run artifact and proof qualification gates
+  while preventing a stalled transfer from consuming the entire job (#803).
 - Preserve terminal Unit Set insert/remove/reset returns and execute the
   original operation once, including the actual reset remove primitive (#800).
   Retain the byte-exact original six-export fixture and ten-assert test.

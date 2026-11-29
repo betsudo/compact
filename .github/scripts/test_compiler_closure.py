@@ -484,12 +484,14 @@ class CompilerFanoutTests(unittest.TestCase):
             root = Path(directory)
             (root/'gh').write_text('#!/bin/bash\necho download >> "$EVENTS"\nexit "${DOWNLOAD_EXIT:-0}"\n')
             (root/'python3').write_text('#!/bin/bash\nprintf "%s\\n" "$*" >> "$EVENTS"\nexit "${IMPORT_EXIT:-0}"\n')
-            for name in ('gh', 'python3'):
+            (root/'timeout').write_text('#!/bin/bash\nshift 2\nexec "$@"\n')
+            (root/'sleep').write_text('#!/bin/bash\nexit 0\n')
+            for name in ('gh', 'python3', 'timeout', 'sleep'):
                 (root/name).chmod(0o755)
             env = dict(os.environ, PATH=str(root)+':'+os.environ['PATH'], EVENTS=str(root/'events'),
                 RUNNER_TEMP=directory, ARTIFACT_ID='42', PRODUCER_ATTEMPT='2',
                 REPOSITORY='betsudo/compact', SOURCE_SHA='b'*40, GITHUB_RUN_ID='10', GITHUB_RUN_ATTEMPT='3')
-            for variable, value, expected_events in [('ARTIFACT_ID', '', 0), ('PRODUCER_ATTEMPT', '', 0), ('DOWNLOAD_EXIT', '71', 1), ('IMPORT_EXIT', '72', 2), ('IMPORT_EXIT', '0', 2)]:
+            for variable, value, expected_events in [('ARTIFACT_ID', '', 0), ('PRODUCER_ATTEMPT', '', 0), ('DOWNLOAD_EXIT', '71', 3), ('IMPORT_EXIT', '72', 2), ('IMPORT_EXIT', '0', 2)]:
                 with self.subTest(variable=variable, value=value):
                     (root/'events').write_text('')
                     result = owner.subprocess.run(['bash', '-c', script], env=dict(env, **{variable: value}), capture_output=True, text=True)
@@ -1029,6 +1031,80 @@ if stage == 'zkir': print('/mock/zkir-v3-package')
         self.assertIn('python3 -m unittest discover -s scripts -p test_header_regressions.py', license_job)
         self.assertLess(license_job.index('Test exact header-regression accounting'),
                         license_job.index('Reject new header violations on pull requests'))
+
+
+class ShellDownloadControls(unittest.TestCase):
+    """Execute the composite shell with transport/import boundaries stubbed."""
+
+    def test_bounded_retries_discard_partial_downloads_and_fail_closed(self):
+        action = (owner.ROOT / '.github/actions/import-compiler-shell/action.yml').read_text()
+        shell = textwrap.dedent(action.split('      run: |\n', 1)[1])
+        stub = r'''
+import json, os, pathlib, sys
+name = pathlib.Path(sys.argv[0]).name
+root = pathlib.Path(os.environ['RUNNER_TEMP'])
+with (root/'commands.jsonl').open('a') as stream:
+    stream.write(json.dumps([name, *sys.argv[1:]])+'\n')
+if name == 'timeout':
+    assert sys.argv[1:4] == ['--kill-after=10s', '10m', 'gh']
+    count_file = root/'attempts'
+    count = int(count_file.read_text())+1 if count_file.exists() else 1
+    count_file.write_text(str(count))
+    if os.environ['CASE'] == 'timeout' and count == 1:
+        print('timed-out partial transfer')
+        sys.exit(124)
+    os.execvp('gh', ['gh', *sys.argv[4:]])
+elif name == 'gh':
+    assert sys.argv[1:] == ['api', 'repos/betsudo/compact/actions/artifacts/42/zip']
+    count = int((root/'attempts').read_text())
+    if os.environ['CASE'] == 'exhausted' or (os.environ['CASE'] == 'retry' and count == 1):
+        print('incomplete archive')
+        sys.exit(42)
+    print('complete archive')
+elif name == 'python3':
+    assert (root/'compiler-shell-material.zip').read_text() == 'complete archive\n'
+    assert not (root/'compiler-shell-material.zip.partial').exists()
+    assert sys.argv[1:6] == ['-B', '.github/scripts/compiler_closure.py', 'import', '--material', 'compiler-shell']
+    for flag, value in [('--source-sha', 'b'*40), ('--system', 'x86_64-linux'),
+                        ('--run-id', '1'), ('--run-attempt', '2'),
+                        ('--producer-attempt', '1'), ('--repository', 'betsudo/compact'),
+                        ('--artifact-id', '42')]:
+        assert sys.argv[sys.argv.index(flag)+1] == value
+    if os.environ['CASE'] == 'import-refused':
+        sys.exit(43)
+elif name != 'sleep':
+    raise AssertionError(name)
+'''
+        for case, attempts, imported, code in [('success', 1, True, 0), ('retry', 2, True, 0),
+                ('timeout', 2, True, 0), ('exhausted', 3, False, 1), ('import-refused', 1, True, 43)]:
+            with self.subTest(case=case), tempfile.TemporaryDirectory(prefix='shell download ') as directory:
+                root = Path(directory)
+                bindir = root/'stub tools'
+                bindir.mkdir()
+                for name in ('timeout', 'gh', 'python3', 'sleep'):
+                    executable = bindir/name
+                    executable.write_text('#!'+owner.sys.executable+'\n'+textwrap.dedent(stub))
+                    executable.chmod(0o755)
+                env = dict(os.environ, PATH=str(bindir)+os.pathsep+os.environ['PATH'],
+                           RUNNER_TEMP=str(root), CASE=case, ARTIFACT_ID='42',
+                           PRODUCER_ATTEMPT='1', GH_TOKEN='boundary-placeholder',
+                           REPOSITORY='betsudo/compact', SOURCE_SHA='b'*40,
+                           GITHUB_RUN_ID='1', GITHUB_RUN_ATTEMPT='2')
+                result = owner.subprocess.run(['bash', '-e', '-o', 'pipefail', '-c', shell],
+                                              env=env, capture_output=True, text=True, timeout=15)
+                self.assertEqual(result.returncode, code, result.stderr)
+                self.assertEqual(int((root/'attempts').read_text()), attempts)
+                commands = [json.loads(line) for line in (root/'commands.jsonl').read_text().splitlines()]
+                self.assertEqual(sum(command[0] == 'python3' for command in commands), int(imported))
+                self.assertFalse((root/'compiler-shell-material.zip.partial').exists())
+                self.assertEqual((root/'compiler-shell-material.zip').exists(), imported)
+                if code == 0:
+                    self.assertIn('authentication, evaluation and import completed', result.stdout)
+                elif not imported:
+                    self.assertIn('exhausted three bounded attempts', result.stderr)
+                else:
+                    self.assertNotIn('authentication, evaluation and import completed', result.stdout)
+                self.assertNotIn('boundary-placeholder', result.stdout+result.stderr)
 
 
 class RunnerResourceControls(unittest.TestCase):

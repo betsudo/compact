@@ -36,7 +36,35 @@ runs:
         set -euo pipefail
         test -n "$ARTIFACT_ID"
         test -n "$PRODUCER_ATTEMPT"
-        gh api "repos/$REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > "$RUNNER_TEMP/compiler-shell-material.zip"
+        archive="$RUNNER_TEMP/compiler-shell-material.zip"
+        partial="$archive.partial"
+        trap 'rm -f -- "$partial"' EXIT
+        # A stalled transfer must not consume the proof owner's whole budget.
+        # Retry only transport; the importer still authenticates the service
+        # digest, same-run producer, source derivation and complete NAR roster.
+        downloaded=false
+        for attempt in 1 2 3; do
+          rm -f -- "$partial"
+          started=$SECONDS
+          echo "Compiler shell download attempt $attempt started"
+          if timeout --kill-after=10s 10m gh api \
+            "repos/$REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > "$partial"; then
+            mv -- "$partial" "$archive"
+            echo "Compiler shell download completed in $((SECONDS - started))s"
+            downloaded=true
+            break
+          else
+            status=$?
+            echo "Compiler shell download attempt $attempt failed (status $status) after $((SECONDS - started))s" >&2
+          fi
+          if [ "$attempt" -lt 3 ]; then sleep 5; fi
+        done
+        if [ "$downloaded" != true ]; then
+          echo '::error::Compiler shell download exhausted three bounded attempts' >&2
+          exit 1
+        fi
+        started=$SECONDS
+        echo 'Compiler shell authentication, evaluation and import started'
         python3 -B .github/scripts/compiler_closure.py import --material compiler-shell \
           --source-sha "$SOURCE_SHA" --system x86_64-linux \
           --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" \
@@ -44,3 +72,4 @@ runs:
           --repository "$REPOSITORY" --artifact-id "$ARTIFACT_ID" \
           --artifact-zip "$RUNNER_TEMP/compiler-shell-material.zip" \
           --directory "$RUNNER_TEMP/imported-compiler-shell"
+        echo "Compiler shell authentication, evaluation and import completed in $((SECONDS - started))s"
