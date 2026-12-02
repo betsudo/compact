@@ -321,17 +321,19 @@
               # checkouts. Nix still requires the shared checkout hash for
               # each package identity referenced by Cargo.lock.
               outputHashes = {
-                "midnight-base-crypto-1.1.1" = "sha256-2sgkHgk5Mwj8HbH9eGy4VQfCGjB7f5PsqyUyth1UES8=";
-                "midnight-base-crypto-derive-1.1.0" = "sha256-2sgkHgk5Mwj8HbH9eGy4VQfCGjB7f5PsqyUyth1UES8=";
-                "midnight-serialize-1.2.1" = "sha256-2sgkHgk5Mwj8HbH9eGy4VQfCGjB7f5PsqyUyth1UES8=";
-                "midnight-serialize-macros-1.0.0" = "sha256-2sgkHgk5Mwj8HbH9eGy4VQfCGjB7f5PsqyUyth1UES8=";
-                "midnight-storage-core-1.2.3" = "sha256-2sgkHgk5Mwj8HbH9eGy4VQfCGjB7f5PsqyUyth1UES8=";
-                "midnight-storage-macros-1.0.1" = "sha256-2sgkHgk5Mwj8HbH9eGy4VQfCGjB7f5PsqyUyth1UES8=";
-                "midnight-transient-crypto-3.1.0" = "sha256-2sgkHgk5Mwj8HbH9eGy4VQfCGjB7f5PsqyUyth1UES8=";
-                "midnight-circuits-7.3.0" = "sha256-+LXs8O9lfmQWIZQDHntbpKpqINQtMNWbWHYTvaVNu2A=";
-                "midnight-curves-0.3.1" = "sha256-+LXs8O9lfmQWIZQDHntbpKpqINQtMNWbWHYTvaVNu2A=";
-                "midnight-proofs-0.8.2" = "sha256-+LXs8O9lfmQWIZQDHntbpKpqINQtMNWbWHYTvaVNu2A=";
-                "midnight-zk-stdlib-2.4.0" = "sha256-+LXs8O9lfmQWIZQDHntbpKpqINQtMNWbWHYTvaVNu2A=";
+                "midnight-base-crypto-1.1.1" = "sha256-lkeTUOeGQ6MguazcnPR1ABzSJRF7uZ3lsgQ4yKO+9vg=";
+                "midnight-base-crypto-derive-1.1.0" = "sha256-lkeTUOeGQ6MguazcnPR1ABzSJRF7uZ3lsgQ4yKO+9vg=";
+                "midnight-serialize-1.2.1" = "sha256-lkeTUOeGQ6MguazcnPR1ABzSJRF7uZ3lsgQ4yKO+9vg=";
+                "midnight-serialize-macros-1.0.0" = "sha256-lkeTUOeGQ6MguazcnPR1ABzSJRF7uZ3lsgQ4yKO+9vg=";
+                "midnight-storage-core-1.2.3" = "sha256-lkeTUOeGQ6MguazcnPR1ABzSJRF7uZ3lsgQ4yKO+9vg=";
+                "midnight-storage-macros-1.0.1" = "sha256-lkeTUOeGQ6MguazcnPR1ABzSJRF7uZ3lsgQ4yKO+9vg=";
+                "midnight-transient-crypto-3.1.0" = "sha256-lkeTUOeGQ6MguazcnPR1ABzSJRF7uZ3lsgQ4yKO+9vg=";
+                "blake2b_halo2-0.2.0" = "sha256-jbWqqvDyH8T6733l8No8mTWsgIa7RRWIbHQy5B3hwIU=";
+                "midnight-circuits-7.3.0" = "sha256-jbWqqvDyH8T6733l8No8mTWsgIa7RRWIbHQy5B3hwIU=";
+                "midnight-curves-0.3.1" = "sha256-jbWqqvDyH8T6733l8No8mTWsgIa7RRWIbHQy5B3hwIU=";
+                "midnight-proofs-0.8.2" = "sha256-jbWqqvDyH8T6733l8No8mTWsgIa7RRWIbHQy5B3hwIU=";
+                "midnight-zk-stdlib-2.4.0" = "sha256-jbWqqvDyH8T6733l8No8mTWsgIa7RRWIbHQy5B3hwIU=";
+                "sha3-circuit-0.2.0" = "sha256-jbWqqvDyH8T6733l8No8mTWsgIa7RRWIbHQy5B3hwIU=";
               };
             };
             cargoBuildFlags = [ "--bin" "compactc" ];
