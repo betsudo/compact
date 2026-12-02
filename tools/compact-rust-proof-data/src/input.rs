@@ -21,9 +21,9 @@ use std::{
     collections::BTreeSet,
     path::{Path, PathBuf},
 };
-pub const LEDGER: &str = "e74466f58bd7c2f9de3acae3aab25cc4da611877";
-pub const ZK: &str = "397eb8b2f9b58508d9493e66d9fb09e547161106";
-pub const ZKIR: &str = "30210c54e4843615c48528bb7b79fa35718c1313";
+pub const LEDGER: &str = "d7dde1d4cfa8866aab6fd385bc86a86057d115be";
+pub const ZK: &str = "39ced98cf768156b58d28c3d076e5bc229b1bb82";
+pub const ZKIR: &str = "38c9c083a0a3f28672f39f1c450191c25672213b";
 pub const PARENT_SHA: &str = "fc253016885ec830e97808c9ec920bb5cab5c21af590380a6cb5eb0538e2b244";
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "kebab-case")]
