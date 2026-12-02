@@ -173,9 +173,9 @@ class PassportControlTests(unittest.TestCase):
             compatibility["ledger_git_sources"] = {}
             (runtime / "compatibility.json").write_text(json.dumps(compatibility))
             retained = declared.replace(
-                'midnight-ledger-v9 = { version = "=1.0.2", git = "https://github.com/betsudo/midnight-ledger", rev = "6fbc2e3900845a858f70eebf8a0deab1d4d3c0d6", optional = true }',
+                'midnight-ledger-v9 = { version = "=1.0.2", git = "https://github.com/betsudo/midnight-ledger", rev = "eb572a96909df3672f337c1130ddf3341e20bdf3", optional = true }',
                 'midnight-ledger-v9 = { version = "=1.0.1", optional = true }').replace(
-                'midnight-ledger-v9 = { version = "=1.0.2", git = "https://github.com/betsudo/midnight-ledger", rev = "6fbc2e3900845a858f70eebf8a0deab1d4d3c0d6" }',
+                'midnight-ledger-v9 = { version = "=1.0.2", git = "https://github.com/betsudo/midnight-ledger", rev = "eb572a96909df3672f337c1130ddf3341e20bdf3" }',
                 'midnight-ledger-v9 = "=1.0.1"')
             for name in gate.RUST_ONCHAIN_PACKAGES:
                 retained = re.sub(
