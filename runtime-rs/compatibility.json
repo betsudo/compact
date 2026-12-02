@@ -29,76 +29,76 @@
   "ledger_git_sources": {
     "midnight-base-crypto": {
       "git": "https://github.com/betsudo/midnight-ledger",
-      "rev": "1791bde2615462be3674a6f0e66d2346355a777e"
+      "rev": "1781429cf9f64c222ede0b4ac1fe25b064b9c453"
     },
     "midnight-circuits": {
       "git": "https://github.com/betsudo/midnight-zk",
-      "rev": "96834aaca24b561053343bf50b4fc1743ddc26ef"
+      "rev": "642734def83fcaa7c55c2f86976d00ed2af0ff77"
     },
     "midnight-coin-structure": {
       "git": "https://github.com/betsudo/midnight-ledger",
-      "rev": "1791bde2615462be3674a6f0e66d2346355a777e"
+      "rev": "1781429cf9f64c222ede0b4ac1fe25b064b9c453"
     },
     "midnight-curves": {
       "git": "https://github.com/betsudo/midnight-zk",
-      "rev": "96834aaca24b561053343bf50b4fc1743ddc26ef"
+      "rev": "642734def83fcaa7c55c2f86976d00ed2af0ff77"
     },
     "midnight-ledger-v9": {
       "git": "https://github.com/betsudo/midnight-ledger",
-      "rev": "1791bde2615462be3674a6f0e66d2346355a777e"
+      "rev": "1781429cf9f64c222ede0b4ac1fe25b064b9c453"
     },
     "midnight-onchain-runtime": {
       "git": "https://github.com/betsudo/midnight-ledger",
-      "rev": "1791bde2615462be3674a6f0e66d2346355a777e"
+      "rev": "1781429cf9f64c222ede0b4ac1fe25b064b9c453"
     },
     "midnight-onchain-state": {
       "git": "https://github.com/betsudo/midnight-ledger",
-      "rev": "1791bde2615462be3674a6f0e66d2346355a777e"
+      "rev": "1781429cf9f64c222ede0b4ac1fe25b064b9c453"
     },
     "midnight-onchain-vm": {
       "git": "https://github.com/betsudo/midnight-ledger",
-      "rev": "1791bde2615462be3674a6f0e66d2346355a777e"
+      "rev": "1781429cf9f64c222ede0b4ac1fe25b064b9c453"
     },
     "midnight-proofs": {
       "git": "https://github.com/betsudo/midnight-zk",
-      "rev": "96834aaca24b561053343bf50b4fc1743ddc26ef"
+      "rev": "642734def83fcaa7c55c2f86976d00ed2af0ff77"
     },
     "midnight-serialize": {
       "git": "https://github.com/betsudo/midnight-ledger",
-      "rev": "1791bde2615462be3674a6f0e66d2346355a777e"
+      "rev": "1781429cf9f64c222ede0b4ac1fe25b064b9c453"
     },
     "midnight-storage": {
       "git": "https://github.com/betsudo/midnight-ledger",
-      "rev": "1791bde2615462be3674a6f0e66d2346355a777e"
+      "rev": "1781429cf9f64c222ede0b4ac1fe25b064b9c453"
     },
     "midnight-storage-core": {
       "git": "https://github.com/betsudo/midnight-ledger",
-      "rev": "1791bde2615462be3674a6f0e66d2346355a777e"
+      "rev": "1781429cf9f64c222ede0b4ac1fe25b064b9c453"
     },
     "midnight-transient-crypto": {
       "git": "https://github.com/betsudo/midnight-ledger",
-      "rev": "1791bde2615462be3674a6f0e66d2346355a777e",
+      "rev": "1781429cf9f64c222ede0b4ac1fe25b064b9c453",
       "version": "=3.1.0"
     },
     "midnight-zkir-v2": {
       "git": "https://github.com/betsudo/midnight-ledger",
-      "rev": "1791bde2615462be3674a6f0e66d2346355a777e",
+      "rev": "1781429cf9f64c222ede0b4ac1fe25b064b9c453",
       "package": "midnight-zkir",
       "version": "=2.2.0"
     },
     "midnight-zkir-v3": {
       "git": "https://github.com/betsudo/midnight-zkir",
-      "rev": "8e508c2bb56811e5de9c755b8cb12f3c4450002f",
+      "rev": "5f3d1a4bf1772070e306552960adc4ce2855e100",
       "package": "midnight-zkir",
       "version": "=3.2.1"
     },
     "midnight-zk-stdlib": {
       "git": "https://github.com/betsudo/midnight-zk",
-      "rev": "96834aaca24b561053343bf50b4fc1743ddc26ef"
+      "rev": "642734def83fcaa7c55c2f86976d00ed2af0ff77"
     },
     "midnight-zswap": {
       "git": "https://github.com/betsudo/midnight-ledger",
-      "rev": "1791bde2615462be3674a6f0e66d2346355a777e"
+      "rev": "1781429cf9f64c222ede0b4ac1fe25b064b9c453"
     }
   }
 }
