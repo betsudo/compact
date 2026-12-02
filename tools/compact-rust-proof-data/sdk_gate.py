@@ -16,7 +16,7 @@
 """Current SDK selected-closure/build gate; no SDK API or network execution."""
 import argparse,hashlib,io,json,os,stat,subprocess,tarfile,tomllib
 from pathlib import Path,PurePosixPath
-LEDGER='eb572a96909df3672f337c1130ddf3341e20bdf3';ZK='5786772af5e70bde1114f1ec1ca95be46644d0b1';ZKIR='53e27b350fe14ddb9c34d2ac2c370073857a50af'
+LEDGER='1791bde2615462be3674a6f0e66d2346355a777e';ZK='96834aaca24b561053343bf50b4fc1743ddc26ef';ZKIR='8e508c2bb56811e5de9c755b8cb12f3c4450002f'
 FORBIDDEN={'mock-verify','mock-prove','ledger-transaction'}
 def selected(data,manifest):
  packages={p['id']:p for p in data['packages']};nodes={n['id']:n for n in data['resolve']['nodes']}

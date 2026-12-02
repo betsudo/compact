@@ -148,7 +148,7 @@ dependencies = [
 [[package]]
 name = "blake2b_halo2"
 version = "0.2.0"
-source = "git+https://github.com/betsudo/midnight-zk?rev=5786772af5e70bde1114f1ec1ca95be46644d0b1#5786772af5e70bde1114f1ec1ca95be46644d0b1"
+source = "git+https://github.com/betsudo/midnight-zk?rev=96834aaca24b561053343bf50b4fc1743ddc26ef#96834aaca24b561053343bf50b4fc1743ddc26ef"
 dependencies = [
  "blake2b_simd",
  "ff 0.13.1",
@@ -1453,7 +1453,7 @@ checksum = "f8ca58f447f06ed17d5fc4043ce1b10dd205e060fb3ce5b979b8ed8e59ff3f79"
 [[package]]
 name = "midnight-base-crypto"
 version = "1.1.1"
-source = "git+https://github.com/betsudo/midnight-ledger?rev=eb572a96909df3672f337c1130ddf3341e20bdf3#eb572a96909df3672f337c1130ddf3341e20bdf3"
+source = "git+https://github.com/betsudo/midnight-ledger?rev=1791bde2615462be3674a6f0e66d2346355a777e#1791bde2615462be3674a6f0e66d2346355a777e"
 dependencies = [
  "anyhow",
  "atomic-write-file",
@@ -1485,7 +1485,7 @@ dependencies = [
 [[package]]
 name = "midnight-base-crypto-derive"
 version = "1.1.0"
-source = "git+https://github.com/betsudo/midnight-ledger?rev=eb572a96909df3672f337c1130ddf3341e20bdf3#eb572a96909df3672f337c1130ddf3341e20bdf3"
+source = "git+https://github.com/betsudo/midnight-ledger?rev=1791bde2615462be3674a6f0e66d2346355a777e#1791bde2615462be3674a6f0e66d2346355a777e"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -1495,7 +1495,7 @@ dependencies = [
 [[package]]
 name = "midnight-circuits"
 version = "7.3.0"
-source = "git+https://github.com/betsudo/midnight-zk?rev=5786772af5e70bde1114f1ec1ca95be46644d0b1#5786772af5e70bde1114f1ec1ca95be46644d0b1"
+source = "git+https://github.com/betsudo/midnight-zk?rev=96834aaca24b561053343bf50b4fc1743ddc26ef#96834aaca24b561053343bf50b4fc1743ddc26ef"
 dependencies = [
  "base64 0.13.1",
  "ff 0.13.1",
@@ -1519,7 +1519,7 @@ dependencies = [
 [[package]]
 name = "midnight-curves"
 version = "0.3.1"
-source = "git+https://github.com/betsudo/midnight-zk?rev=5786772af5e70bde1114f1ec1ca95be46644d0b1#5786772af5e70bde1114f1ec1ca95be46644d0b1"
+source = "git+https://github.com/betsudo/midnight-zk?rev=96834aaca24b561053343bf50b4fc1743ddc26ef#96834aaca24b561053343bf50b4fc1743ddc26ef"
 dependencies = [
  "bitvec",
  "blst",
@@ -1548,7 +1548,7 @@ dependencies = [
 [[package]]
 name = "midnight-proofs"
 version = "0.8.2"
-source = "git+https://github.com/betsudo/midnight-zk?rev=5786772af5e70bde1114f1ec1ca95be46644d0b1#5786772af5e70bde1114f1ec1ca95be46644d0b1"
+source = "git+https://github.com/betsudo/midnight-zk?rev=96834aaca24b561053343bf50b4fc1743ddc26ef#96834aaca24b561053343bf50b4fc1743ddc26ef"
 dependencies = [
  "blake2b_simd",
  "ff 0.13.1",
@@ -1568,7 +1568,7 @@ dependencies = [
 [[package]]
 name = "midnight-serialize"
 version = "1.2.1"
-source = "git+https://github.com/betsudo/midnight-ledger?rev=eb572a96909df3672f337c1130ddf3341e20bdf3#eb572a96909df3672f337c1130ddf3341e20bdf3"
+source = "git+https://github.com/betsudo/midnight-ledger?rev=1791bde2615462be3674a6f0e66d2346355a777e#1791bde2615462be3674a6f0e66d2346355a777e"
 dependencies = [
  "crypto",
  "konst",
@@ -1581,7 +1581,7 @@ dependencies = [
 [[package]]
 name = "midnight-serialize-macros"
 version = "1.0.0"
-source = "git+https://github.com/betsudo/midnight-ledger?rev=eb572a96909df3672f337c1130ddf3341e20bdf3#eb572a96909df3672f337c1130ddf3341e20bdf3"
+source = "git+https://github.com/betsudo/midnight-ledger?rev=1791bde2615462be3674a6f0e66d2346355a777e#1791bde2615462be3674a6f0e66d2346355a777e"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -1591,7 +1591,7 @@ dependencies = [
 [[package]]
 name = "midnight-storage-core"
 version = "1.2.3"
-source = "git+https://github.com/betsudo/midnight-ledger?rev=eb572a96909df3672f337c1130ddf3341e20bdf3#eb572a96909df3672f337c1130ddf3341e20bdf3"
+source = "git+https://github.com/betsudo/midnight-ledger?rev=1791bde2615462be3674a6f0e66d2346355a777e#1791bde2615462be3674a6f0e66d2346355a777e"
 dependencies = [
  "archery",
  "crypto",
@@ -1614,7 +1614,7 @@ dependencies = [
 [[package]]
 name = "midnight-storage-macros"
 version = "1.0.1"
-source = "git+https://github.com/betsudo/midnight-ledger?rev=eb572a96909df3672f337c1130ddf3341e20bdf3#eb572a96909df3672f337c1130ddf3341e20bdf3"
+source = "git+https://github.com/betsudo/midnight-ledger?rev=1791bde2615462be3674a6f0e66d2346355a777e#1791bde2615462be3674a6f0e66d2346355a777e"
 dependencies = [
  "midnight-serialize-macros",
  "proc-macro2",
@@ -1625,7 +1625,7 @@ dependencies = [
 [[package]]
 name = "midnight-transient-crypto"
 version = "3.1.0"
-source = "git+https://github.com/betsudo/midnight-ledger?rev=eb572a96909df3672f337c1130ddf3341e20bdf3#eb572a96909df3672f337c1130ddf3341e20bdf3"
+source = "git+https://github.com/betsudo/midnight-ledger?rev=1791bde2615462be3674a6f0e66d2346355a777e#1791bde2615462be3674a6f0e66d2346355a777e"
 dependencies = [
  "anyhow",
  "blake2b_simd",
@@ -1659,7 +1659,7 @@ dependencies = [
 [[package]]
 name = "midnight-zk-stdlib"
 version = "2.4.0"
-source = "git+https://github.com/betsudo/midnight-zk?rev=5786772af5e70bde1114f1ec1ca95be46644d0b1#5786772af5e70bde1114f1ec1ca95be46644d0b1"
+source = "git+https://github.com/betsudo/midnight-zk?rev=96834aaca24b561053343bf50b4fc1743ddc26ef#96834aaca24b561053343bf50b4fc1743ddc26ef"
 dependencies = [
  "base64 0.13.1",
  "bincode",
@@ -2517,7 +2517,7 @@ dependencies = [
 [[package]]
 name = "sha3-circuit"
 version = "0.2.0"
-source = "git+https://github.com/betsudo/midnight-zk?rev=5786772af5e70bde1114f1ec1ca95be46644d0b1#5786772af5e70bde1114f1ec1ca95be46644d0b1"
+source = "git+https://github.com/betsudo/midnight-zk?rev=96834aaca24b561053343bf50b4fc1743ddc26ef#96834aaca24b561053343bf50b4fc1743ddc26ef"
 dependencies = [
  "blake2b_simd",
  "ff 0.13.1",

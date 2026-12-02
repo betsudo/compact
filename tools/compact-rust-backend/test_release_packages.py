@@ -128,12 +128,12 @@ class ReleaseInspectionTests(unittest.TestCase):
         declaration = (
             'midnight-onchain-vm = { version = "=4.0.1", '
             'git = "https://github.com/betsudo/midnight-ledger", '
-            'rev = "eb572a96909df3672f337c1130ddf3341e20bdf3" }'
+            'rev = "1791bde2615462be3674a6f0e66d2346355a777e" }'
         )
         self.assertIn(declaration, original)
         for changed in (
             declaration.replace("betsudo/midnight-ledger", "invalid/example"),
-            declaration.replace("eb572a96909df3672f337c1130ddf3341e20bdf3", "0" * 40),
+            declaration.replace("1791bde2615462be3674a6f0e66d2346355a777e", "0" * 40),
             declaration[:-2] + ', branch = "ledger-9" }',
             declaration[:-2] + ', registry = "unselected" }',
         ):
