@@ -18,7 +18,9 @@
 use ecdsa::RecoveryId;
 use p256::ecdsa::{Signature, VerifyingKey};
 
-use crate::{BoundedUint, CompactError, FixedBytes, Secp256r1Point, Secp256r1Scalar};
+use crate::{
+    BoundedUint, CompactError, FixedBytes, Secp256r1Base, Secp256r1Point, Secp256r1Scalar,
+};
 
 /// Recover a finite P-256 public key from an ECDSA signature and a 32-byte prehash.
 ///
@@ -41,7 +43,15 @@ pub fn secp256r1_ecdsa_recover(
     let id = RecoveryId::new(id & 1 != 0, id & 2 != 0);
     let recovered = VerifyingKey::recover_from_prehash(&digest.into_array(), &signature, id)
         .map_err(|_| CompactError::Secp256r1RecoveryFailed)?;
-    Ok(Secp256r1Point::from_projective(
-        (*recovered.as_affine()).into(),
-    ))
+    let point = recovered.to_sec1_point(false);
+    let coordinate = |value: Option<&[u8]>| {
+        let mut bytes: [u8; 32] = value?.try_into().ok()?;
+        bytes.reverse();
+        Secp256r1Base::from_le_bytes(bytes)
+    };
+    let x =
+        coordinate(point.x().map(|x| x.as_slice())).ok_or(CompactError::Secp256r1RecoveryFailed)?;
+    let y =
+        coordinate(point.y().map(|y| y.as_slice())).ok_or(CompactError::Secp256r1RecoveryFailed)?;
+    Secp256r1Point::from_affine(x, y).ok_or(CompactError::Secp256r1RecoveryFailed)
 }
