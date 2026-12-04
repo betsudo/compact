@@ -875,3 +875,65 @@ IR, origins, capabilities, programs, assertions and historical proof identities
 remain unchanged. Separate recording/checkpoint guards, applicable fresh proof
 and funded strict application/replay, full corpus/Fold/Clippy, platform and CI
 gates remain open. Session 2's held gates and the local publication hold remain.
+
+
+### Qualified functional source snapshots and original owners — 2026-12-04
+
+Field return wrappers and constant Vector projection now have qualified local
+snapshot successors. Their original registry commands use functional Rust emission
+and default bundled runtime packaging. Live frontend, current Linux public CLI
+and host formatter succeeded; the original checker found only the two stale
+libraries. The ten complete checked-program JSON predecessors remain byte-identical.
+The two formatted libraries save 8,949 and 6,375 bytes respectively, with no
+performance claim. Raw publication manifests authenticate only raw bytes;
+formatted snapshots retain separate bindings.
+
+Every original Field owner acceptance gate passed in bounded phases: fresh TS 36
+(31 successes and five refusals), one unchanged Rust test covering 36 cases,
+135 route calls and 56 official VM query replays, four genuine source refusals,
+two API refusals, copied atom42 sensitivity and both library-report controls.
+The exact original focused Clippy `-D warnings` command also passed using the
+verified matching 1.99 toolchain; inherited Cargo unused-patch notices remain.
+
+Every original Vector owner gate also passed in bounded phases: three fresh TS
+captures, all 17 original Rust tests (8 main/5 numeric/4 guards), two source refusals,
+four API refusals with original error codes and intended primary spans, copied
+choose-first atom42 rejection and library-report controls. The original guard TS
+self-assertions and four Rust guard tests are separate checks; no cross-comparison
+was invented. The five packages retain 73 raw files on each raw/custody side:
+21+11+15+13+13. Earlier 74 total/53 extra prose was arithmetic error only; all original
+per-case artifact maps were complete. Vector's original owner requires no Clippy.
+
+Both semantic owners used their original dual Rust/TS shared-runtime setup with
+one `/work/runtime-rs` and macro crate and 394 root-exact external identities from
+the 524-entry roster. After the formatted snapshot refresh, the maintained Vector
+fixture also passed its eight original registered tests, and the Field fixture
+compiled with zero registered semantic tests. Those flat fixture crates use the
+workspace SDK; execution of the default-bundled emitted crates is not claimed.
+Original assertions, refusals and generated companions remain unchanged. The evidence index is
+`tools/compact-rust-backend/tests/readability/functional-source-pair-20261204.json`.
+
+### Genuine frontend flat let execution — 2026-12-04
+
+A genuine current source compile of `let_return_oracle.compact` selected the
+bounded flat functional body. Its actual issued IR reads `stored` into `previous`,
+writes `next`, then returns `previous`; emitted code performs ordered fallible
+Cell reads/writes and one success-only finish. The exact original selected helper
+and test passed for 0/99/1000: one test, three scenarios, 12 route calls and six
+official VM query replays. Actual source, generated body, Cargo artifacts, executed
+ELF and the single shared SDK graph are bound. Original unused-import warnings
+and Cargo patch notices remain. No stack override was introduced.
+
+This is actual bounded semantic evidence for that genuine graph, not a proof from
+coarse metadata. Checked-program JSON still reports explicit root fallback and
+unknown per-node consumption/privacy facts, with review-only authority. The
+full 56-test functional owner, default baseline, timing and broader error
+coverage are separate. See
+`tools/compact-rust-backend/tests/readability/genuine-flat-let-source-20261204.json`.
+
+These results bind clean source epoch `7ef47031b017b54e41403466d433de24d6ce1ee1`.
+They are serial bounded original fragments, not unmodified monolithic owner-script
+invocations. Host Scheme/Node plus offline Linux ARM64 VM execution does not close
+native Linux integration, native macOS recovery, CI, fresh proofs, funded strict
+application or transaction replay. Full corpus/Fold and remaining functional gates,
+publication and Session 2's held invocation/two-contract gates remain open.
