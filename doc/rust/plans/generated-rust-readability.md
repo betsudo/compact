@@ -761,3 +761,41 @@ current compiler, source/proof successor and native Linux gates also remain
 open. No fresh proof, funded application, transaction replay, held invocation,
 native macOS acceptance, CI or publication is claimed. Original assertions
 and historical source/proof evidence are preserved.
+
+
+### Three default-bundled source successors — 2026-12-04
+
+Nested Map removal, Field observation and the original coracle contract now
+retain reviewed current generated snapshots. Each was emitted from its original
+Compact source with the original empty frontend flags and default bundled runtime
+packaging. Live Chez, the current clean-head Linux public CLI and host formatter
+completed successfully. Before the explicit successor update, the maintained
+checker reported precisely these three stale goldens and no assertion failures.
+Raw compiler manifests continue to authenticate only the raw trees; formatted
+snapshots are independently bound, without manifest rewriting.
+
+All ten original integration test IDs passed in both the registered retained-IR
+build and a separate consumer of each actual emitted crate and its bundled SDK.
+The three executed registered OUT_DIR files equal the actual raw emitted Rust
+byte for byte. Original tests retain 132 oracle rows: 42 successes and 90 expected
+refusals, plus the original pure API and stack controls. Coracle retains its four
+stack-test child invocations. These are ten distinct tests across two variants,
+not twenty distinct tests or a fresh TypeScript capture. Each fresh graph has one
+runtime and macro crate and 405 external identities/checksums matching the root
+lock's 524-entry external roster. Resolution, build and test phases all completed
+within the serial 180-second, one-CPU, 3-GiB VM budgets.
+
+Independent generation/diff and both consumer audits passed without findings.
+They verify exact literal bytes, nominal types and ordered effects/calls, including
+the two direct Field Cell frame conversions. The three snapshots save 24,941 bytes
+overall; nested Map grows by 76 bytes while Field and coracle shrink. There is no
+monotonic-size or performance claim. The evidence-only index is
+`tools/compact-rust-backend/tests/readability/default-bundled-source-triple-20261204.json`.
+
+Qualification binds source epoch `5955be84f0d2130cc50a98e23a0b7072fc873ed1`; this
+successor changes only three snapshots, this progress entry and the evidence
+index. Original sources, IR, origins, capabilities, checked programs, assertions,
+refusals and historical proof bindings remain unchanged. This bounded Linux ARM64
+VM result does not complete the corpus, full Fold, Clippy, fresh proof/funded
+application/replay, native macOS, bare/native Linux, integration or CI gates.
+Publication and Session 2's held invocation/two-contract gates remain on hold.
