@@ -799,3 +799,41 @@ refusals and historical proof bindings remain unchanged. This bounded Linux ARM6
 VM result does not complete the corpus, full Fold, Clippy, fresh proof/funded
 application/replay, native macOS, bare/native Linux, integration or CI gates.
 Publication and Session 2's held invocation/two-contract gates remain on hold.
+
+
+### Qualified coin Cell source successors — 2026-12-04
+
+Canonical output ordering and qualified coin Cell now retain independently
+reviewed current generated snapshots. Both original sources use empty registry
+flags and default bundled runtime packaging. Live frontend, public Linux CLI and
+host formatter succeeded; the original checker found only these two stale goldens.
+The first dispatch stopped before compilation because its full-workspace binding
+exceeded the existing checker size limit. Its failure remains recorded; the
+supported separate six-file checker binding corrected the command without
+changing guards, code or assertions.
+
+All six original test IDs passed in both registered retained-IR builds and
+separate consumers of the actual unchanged emitted crates and bundled SDKs.
+Both raw libraries equal the executed registered OUT_DIR files. Each fresh graph
+uses one runtime and macro crate and 405 root-exact external identities/checksums.
+The canonical test preserves provisional output/query order and its native read.
+Qualified Cell preserves all five original tests, including eight numeric/manual
+boundary combinations and three held-state allocation refusals. Its four chunked
+runtime-slot successes do not establish nested frontend emission or execution of
+unused negative fixture rows. Six distinct tests run across two variants.
+
+Source/diff and both consumer audits passed without findings. The two native
+read_coin bodies adopt the existing Cell frame; write/distribute operation order,
+nominal types, literal values and recorded paths are preserved. The two snapshots
+save 1,581 bytes. Full raw publication manifests remain separate from independently
+bound formatted snapshots. The evidence-only index is
+`tools/compact-rust-backend/tests/readability/qualified-coin-cell-source-pair-20261204.json`.
+
+Qualification binds source epoch `cc2aee282f8338a6c159e1a1afa74bb2674f08f2`. This
+successor changes only two snapshots, this entry and the index. Original source,
+IR, origins, capabilities, programs, tests/oracles/refusals and historical proof
+bindings are unchanged. Require-recording/proof-required compatibility owners,
+chunked frontend emission, applicable fresh proof/funded strict application/replay,
+full corpus/Fold/Clippy and platform/integration gates remain separate. No fresh
+TypeScript capture, proof, native macOS/bare Linux or CI acceptance is claimed.
+Session 2's held gates and the local publication hold remain intact.
