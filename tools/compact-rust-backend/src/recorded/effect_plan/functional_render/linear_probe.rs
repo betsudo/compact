@@ -67,6 +67,10 @@ fn eligible(program: &FunctionalProgram<'_, '_>) -> Result<(), ProbeError> {
             Operation::Literal(
                 Literal::Unit | Literal::Boolean(_) | Literal::Field(_) | Literal::Unsigned(_),
             ) => {}
+            Operation::Add(left, right) | Operation::Multiply(left, right)
+                if binding.value.ty == Type::Field
+                    && left.ty == Type::Field
+                    && right.ty == Type::Field => {}
             Operation::UnsignedAdd(left, right) => {
                 carrier(left, &binding.path)?;
                 carrier(right, &binding.path)?;
@@ -156,7 +160,9 @@ pub(super) fn render(program: &FunctionalProgram<'_, '_>) -> Result<LinearProbe,
             Operation::Literal(
                 Literal::Unit | Literal::Boolean(_) | Literal::Field(_) | Literal::Unsigned(_),
             )
-            | Operation::UnsignedAdd(..) => {
+            | Operation::UnsignedAdd(..)
+            | Operation::Add(..)
+            | Operation::Multiply(..) => {
                 let expression = pure(binding, &binding.operation).map_err(ProbeError::Render)?;
                 statements.push(syn::parse_quote!(let #output: #ty = #expression;));
             }

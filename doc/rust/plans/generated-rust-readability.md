@@ -26,11 +26,13 @@ PR creation, CI and merge require later publication authorization.
 | Flat experimental functional sequencing | [#814](https://github.com/betsudo/compact/issues/814), same ADR | One straight-line program plus retained branch control; previous failure suppresses all later operands/callbacks; preserve one checked graph and both adapters. |
 | Selected runtime/owner improvements | [#815](https://github.com/betsudo/compact/issues/815), [ADR](../adr/runtime-reuse-and-domain-boundaries-proposal.md) | Select by measured benefit; create focused children before a new domain implementation; reconcile existing #491/#506/#622/#683/#687. |
 
-Qualification starts with #811. Source work is also retained for #812/#813 while
-the executable-startup obstacle below prevents compiled checks. Intentionally
-regenerate retained outputs through the changed emitter, review presentation
-drift and compare exact embedded bytes before accepting an integrated change.
-Do not silently edit generated snapshots or replace historical receipts.
+Qualification began with #811. Selected local slices now have bounded Linux
+ARM64 VM compilation and execution evidence; the native macOS startup issue and
+native Linux frontend qualification remain separate. The dated progress ledger
+retains earlier failures and unqualified stages rather than describing current
+completion. Full retained-corpus, identity-successor and integrated gates remain
+open. Intentionally regenerate reviewed current outputs through the changed
+emitter, compare exact bytes and preserve all historical receipts.
 
 ## Additional research requested by the owner
 
@@ -57,9 +59,10 @@ Do not silently edit generated snapshots or replace historical receipts.
   body-aware collision policy; retain deterministic fallbacks and original source
   binding keys. Keep this naming follow-up separate from importing type paths.
 
-These tracks run as bounded read-only research while implementation stays on
-the selected slice. Rust modules and domain types are preferred to an OO class
-hierarchy or a new universal framework.
+These tracks began as bounded research. The #819 implementation and #817 manual
+fixture prototype now have local qualification recorded below; multi-file
+packaging and wider invocation/context redesign remain research. Rust modules
+and domain types are preferred to an OO class hierarchy or universal framework.
 
 ## Resource and verification policy
 
@@ -492,3 +495,50 @@ output is 40,157 bytes (SHA `5ecb322a…`). No new performance or proof claim fo
 Functional Program variant/Unicode execution is being prepared separately;
 full corpus, other current consumers, generated fixture succession and integrated
 review remain open. No source was pushed and no CI was dispatched.
+
+
+### 2026-12-04 — Complete Program ingress and bounded Field arithmetic
+
+The actual full functional Program canary now executes twelve unusual source
+keys through private request fields, new/run and the native/recorded adapters.
+Independent base-16 literals check both argument orders; a non-Clone executor
+checks one finish and retained ownership until one Drop. Original input/control
+IR and checked-program review metadata remain byte-identical across legacy and
+flat outputs, with consumed source explicitly unknown under a labelled authority
+double. This is backend-only qualification, not frontend issuance.
+
+The initial exporter overflowed its normal test-thread stack. The unchanged
+source/ELF succeeded with an explicit 16 MiB test-stack diagnostic, producing
+an actual 136,069-byte, 782-line legacy module with maximum indentation 332.
+A bounded selector extension now accepts only exact-Field Add and Multiply
+operands/results and delegates to the unchanged shared arithmetic syntax owner.
+It preserves complete eligibility before rendering, SSA order, error barriers,
+private ownership and the single success finish. Other arithmetic, owned values,
+branches, calls, witnesses and collections retain legacy selection.
+
+Fresh export succeeds on the normal test stack and produces an actual
+18,525-byte, 312-line module with maximum indentation 36. Both actual versions
+pass the same two independent consumer cases. These are one full canary-module
+source metrics; no whole-contract, binary-size or general performance claim.
+All 105 functional unit controls pass, with two manual exporters ignored in the
+normal run and exercised separately. Backend-library strict-warning compilation
+passes; full Clippy/integrated/corpus/native Linux gates remain separate.
+
+The checked-in manual consumer now retains all nine executable controls in one
+existing locked package: three raw-body journal/adapter cases, four native/pure/
+facade resolver cases, and two full Program ingress cases. It requires fresh
+actual output for all relevant includes; the constructed input and independent
+oracles are retained, with no handwritten generated body or expected-output
+regeneration. Runtime aliases preserve nominal identity. All 394 external
+packages match the root lock and the standalone lock is unchanged. The known
+transaction cfg predicate is registered but disabled; no transaction feature or
+additional optional SDK graph was enabled.
+
+Separately, one genuine current-source Scheme frontend invocation completed
+through the normal fresh-stage Linux public CLI at signed a2b2b1ab2. Real
+frontend/CLI exits are zero, with original IR/raw-origin/info bytes bound through
+eight published artifacts. Independent review accepts the hybrid fixture with
+separate later cleanup reconciliation; the original failed-cleanup verdict is
+retained. This is Mac Chez plus Linux ARM64 VM backend evidence, not a native
+Linux frontend or a proof/funded/replay result. Duplicate owned output remains
+deferred while shared Docker Desktop retains read-only directory handles.

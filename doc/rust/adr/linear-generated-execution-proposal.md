@@ -122,3 +122,16 @@ frontend/functional corpus, native macOS or the native Linux integration gate.
 See the [delivery plan](../plans/generated-rust-readability.md) for precise scope
 and remaining requirements. No proof, funded application or transaction replay
 qualification is claimed by this bounded presentation change.
+
+
+### Bounded Field update — 2026-12-04
+
+The local selector also covers exact-Field Add and Multiply, using the existing
+checked arithmetic syntax without changing admission or runtime operations.
+One actual complete Program shrinks from 136,069 bytes/782 lines/332-space maximum
+indentation to 18,525/312/36. Its input, control IR and checked review metadata
+are byte-identical, and both actual modules pass the same two independent
+positional/ownership/native/recorded cases. The new exporter passes on its normal
+test stack; the legacy diagnostic required an explicit 16 MiB test-thread stack.
+This does not prove a general stack or performance improvement. Other scalar
+operations and excluded graph shapes remain subject to their own qualification.

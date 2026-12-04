@@ -22,6 +22,12 @@ publish = false
 # Isolated consumer; parent carries its already locked SDK patch configuration.
 [workspace]
 
+# The included generated contract knows this predicate. This scalar harness
+# keeps it disabled; transaction qualification belongs to separate owners.
+# Register the expected value without enabling/resolving optional SDK features.
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(feature, values("ledger-transaction"))'] }
+
 [dependencies]
 actual_runtime = { package = "midnight-compact-runtime", path = "../../../../../runtime-rs", features = ["experimental-functional"] }
 midnight-serialize = { version = "=1.2.1", git = "https://github.com/betsudo/midnight-ledger", rev = "1791bde2615462be3674a6f0e66d2346355a777e" }

@@ -426,3 +426,61 @@ fn unsupported_tail_is_classified_before_lowering_and_keeps_the_exact_legacy_bod
         );
     });
 }
+
+#[test]
+fn copy_field_add_and_multiply_select_flat_shared_syntax_in_ssa_order() {
+    let mut contract = canary();
+    contract.ledger_fields.clear();
+    let root = &mut contract.stateful_circuits[0];
+    root.parameters = ["left", "scale", "right"]
+        .map(|name| Parameter {
+            name: name.into(),
+            ty: Type::Field,
+        })
+        .into();
+    root.actions.clear();
+    root.result = Type::Field;
+    root.return_value = crate::ir::StateReturn::Expression {
+        value: Expr::Add {
+            left: Box::new(Expr::Multiply {
+                left: Box::new(Expr::Parameter {
+                    name: "left".into(),
+                }),
+                right: Box::new(Expr::Parameter {
+                    name: "scale".into(),
+                }),
+            }),
+            right: Box::new(Expr::Parameter {
+                name: "right".into(),
+            }),
+        },
+    };
+    inspect(&contract, "canary", |program| {
+        let selected = super::super::render(program).unwrap();
+        assert_eq!(
+            selected.body_kind,
+            super::super::FunctionalBodyKind::LinearResult
+        );
+        assert!(selected.slots.is_empty());
+        let direct = probe(program);
+        assert_eq!(tokens(&selected.body), tokens(&direct.body));
+        let operations = sequence(&direct)
+            .stmts
+            .iter()
+            .filter_map(|statement| {
+                let syn::Stmt::Local(local) = statement else {
+                    return None;
+                };
+                let syn::Expr::Binary(binary) = &*local.init.as_ref()?.expr else {
+                    return None;
+                };
+                match binary.op {
+                    syn::BinOp::Mul(_) => Some("multiply"),
+                    syn::BinOp::Add(_) => Some("add"),
+                    _ => None,
+                }
+            })
+            .collect::<Vec<_>>();
+        assert_eq!(operations, ["multiply", "add"]);
+    });
+}

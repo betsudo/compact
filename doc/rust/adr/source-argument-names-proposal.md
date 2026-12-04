@@ -73,7 +73,7 @@ Unicode acceptance while deferring some readability.
 | General native and selected native-frame functions | Allocate with a consistent body-aware policy; retain original-key-to-selected-identifier maps and distinct existing admission/diagnostic ordering. |
 | Pure functions and public wrappers | Already use the shared allocator; preserve their delivered policy instead of changing every caller implicitly. |
 | Recorded free/helper functions | Coordinate header identifiers, checked-plan ingress and shared-helper forwarding through one allocated list. |
-| Functional requests | Public fields already preserve names; private checked Value-ID/ordinal ingress is a separate readability decision. |
+| Functional requests | Private request fields use the shared allocator; private checked Value-ID/ordinal body ingress remains a separate readability decision. |
 | Constructors | Account for constructor context/state preparation and loop scopes in a separate bounded slice. |
 | Witness declarations | Preserve the fixed context argument required by the witness bridge and validate an actual implementation/adapter consumer. |
 
@@ -131,8 +131,10 @@ artifacts. Four additional actual generated-consumer checks compile and execute
 native/recorded facade forwarding, unqualified/ordinal callees, prelude/raw names,
 NFC/NFD source keys and pure ingress. The first failing compile is preserved.
 
-These are bounded Linux ARM64 Docker VM results. Functional Program variant/
-Unicode execution, the full retained corpus and integrated qualification remain
-open. Source-only independent reviews are separate from parent-run execution.
+These are bounded Linux ARM64 Docker VM results. A separately retained complete
+Program canary now executes variant/Unicode/private-field ingress through new/run
+and both real adapters. Its two cases join the same locked manual consumer as
+the four native binding cases and three original raw-body cases. The full retained
+corpus and integrated qualification remain open. Source-only independent reviews are separate from parent-run execution.
 No native macOS, bare Linux, proof, funding or transaction replay result is
 claimed by this source presentation slice.
