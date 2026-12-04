@@ -57,10 +57,10 @@ pub(super) fn compare(
     parameters: &HashMap<&str, (&Type, syn::Ident)>,
 ) -> Result<Type, RenderError> {
     let current = observe(source, parameters, &HashMap::new());
-    assert_eq!(
-        current,
-        old_oracle::observe(source, parameters, &HashMap::new()),
-        "{source:?}"
+    byte_literal_presentation::assert_matches_old(
+        &current,
+        &old_oracle::observe(source, parameters, &HashMap::new()),
+        &format!("{source:?}"),
     );
     // Old crypto retains helper entrypoints; separate exact helper-oracle tests
     // below independently prevent a changed helper from masking checker drift.

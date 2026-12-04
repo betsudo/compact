@@ -42,7 +42,7 @@ fn leaf_source(expr: &Expr) -> LeafSource<'_> {
 fn compare(source: &Expr, params: &HashMap<&str, (&Type, syn::Ident)>) {
     let current = observe(source, params, &HashMap::new());
     let old = old_oracle::observe(source, params, &HashMap::new());
-    assert_eq!(current, old, "{source:?}");
+    byte_literal_presentation::assert_matches_old(&current, &old, &format!("{source:?}"));
     let check_params: HashMap<&str, (&Type, ())> = params
         .iter()
         .map(|(name, (ty, _))| (*name, (*ty, ())))
@@ -61,7 +61,7 @@ fn compare(source: &Expr, params: &HashMap<&str, (&Type, syn::Ident)>) {
 }
 
 #[test]
-fn shared_leaf_consumers_match_old_types_errors_and_exact_literal_spelling() {
+fn shared_leaf_consumers_match_old_types_errors_and_byte_presentation_successor() {
     const TWO_128: &str = "340282366920938463463374607431768211456";
     const MAX_248: &str =
         "452312848583266388373324160190187140051835877600158453279131187530910662655";

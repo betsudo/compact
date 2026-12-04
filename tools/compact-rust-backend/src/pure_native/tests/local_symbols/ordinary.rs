@@ -23,9 +23,10 @@ fn ordinary_names_same_key_shadows_and_unit_views_match_frozen_output() {
             assertion(reference("flag")),
         ),
     ] {
-        assert_eq!(
-            observe(&source, &HashMap::new(), &HashMap::new()),
-            old_oracle::observe(&source, &HashMap::new(), &HashMap::new())
+        byte_literal_presentation::assert_matches_old(
+            &observe(&source, &HashMap::new(), &HashMap::new()),
+            &old_oracle::observe(&source, &HashMap::new(), &HashMap::new()),
+            &format!("{source:?}"),
         );
     }
     let outer = Type::Boolean;
@@ -36,8 +37,9 @@ fn ordinary_names_same_key_shadows_and_unit_views_match_frozen_output() {
             reference("x"),
         ],
     };
-    assert_eq!(
-        observe(&source, &parameters, &HashMap::new()),
-        old_oracle::observe(&source, &parameters, &HashMap::new())
+    byte_literal_presentation::assert_matches_old(
+        &observe(&source, &parameters, &HashMap::new()),
+        &old_oracle::observe(&source, &parameters, &HashMap::new()),
+        &format!("{source:?}"),
     );
 }

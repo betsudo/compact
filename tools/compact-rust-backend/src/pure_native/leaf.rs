@@ -48,8 +48,8 @@ impl LeafSink for NativeLeafSink {
                 syn::parse_quote!(runtime::Field::from_le_bytes(&[#(#bytes),*]).expect("validated Compact Field literal"))
             }
             CheckedLeaf::Bytes(bytes) => {
-                let values = byte_literals(bytes);
-                syn::parse_quote!(runtime::FixedBytes::new([#(#values),*]))
+                let literal = syn::LitByteStr::new(bytes, Span::call_site());
+                syn::parse_quote!(runtime::FixedBytes::new(*#literal))
             }
             CheckedLeaf::Unsigned(facts) => match facts.maximum() {
                 UnsignedMaximum::Small(_) => {

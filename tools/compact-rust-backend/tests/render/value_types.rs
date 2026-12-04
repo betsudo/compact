@@ -408,7 +408,7 @@ fn byte_literals_keep_their_exact_length() {
     assert!(
         render(&contract)
             .unwrap()
-            .contains("runtime::FixedBytes::new([1u8, 2u8, 0u8])")
+            .contains("runtime::FixedBytes::new(*b\"\\x01\\x02\\0\")")
     );
     contract.circuits[0].result = Type::Bytes { length: 2 };
     assert_eq!(

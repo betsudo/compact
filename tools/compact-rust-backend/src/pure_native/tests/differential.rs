@@ -141,10 +141,10 @@ fn native_control_and_unit_views_match_frozen_complete_family_outcomes() {
         branch(boolean(true), boolean(true), Expr::Unit),
     ];
     for (index, source) in cases.iter().enumerate() {
-        assert_eq!(
-            observe(source, &params, &calls),
-            old_oracle::observe(source, &params, &calls),
-            "case {index}"
+        byte_literal_presentation::assert_matches_old(
+            &observe(source, &params, &calls),
+            &old_oracle::observe(source, &params, &calls),
+            &format!("case {index}"),
         );
     }
 }
