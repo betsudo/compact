@@ -233,3 +233,62 @@ at 15.002 seconds (15.632 total, exit -9). This establishes no cause for the
 startup failure. No Cargo retry followed. The owned diagnostic binary was removed
 after open-file/process checks; input and terminal receipts remain. Further disk
 variation alone is not a reason to repeat this probe.
+
+### 2026-12-04 — Focused Linux VM qualification and first import consumer
+
+Source revision `14344114fc3275dda7cee8a06c08bf8b0abc7267` now has **172 distinct
+passing focused tests** in a Docker Desktop Linux ARM64 VM. The groups are two
+byte-literal tests, 28 import AST controls, 16 original return diagnostic/guard
+tests, four inert linear-probe AST controls, ten state-validation render tests,
+105 pure-native controls, three current-emitter Counter SDK tests and four
+original scope-identity tests. One pre-existing, explicitly manual probe-export
+test remains ignored. This is focused execution, not a coverage percentage or a
+full-suite result. The SDK test build rendered current IR through the current
+backend; generated source, inputs, source files and test results are fingerprinted.
+
+The first Linux build exposed an unavailable Syn `Debug` implementation in the
+byte test's panic message. Signed/DCO commit `14344114f` uses the existing token
+display instead; independent review confirmed all assertions and dependencies
+unchanged. Three existing pure execution probes initially failed on the runner's
+non-executable `/tmp` mount. They passed when rerun with scratch files in the
+owned executable build directory. Preserve both failed receipts and corrections;
+do not hide these setup/compile failures or count them as behavior passes.
+
+The first actual #812 consumer pair also passed seven unchanged scope/Counter
+SDK assertions **per variant**. Those repeat existing cases against different
+artifacts; do not add them to the 172 distinct-test count. The formatting-only
+control exactly equals the current generated input (43,865 bytes). Applying the
+exact inert import pass yields 41,823 bytes, a 2,042-byte reduction for this one
+fixture. The real include-wrapper and original fixture/test bytes were retained.
+Both resolved SDK graphs match the original lock's external versions, sources
+and checksums. No package/dependency upgrade is part of this refactoring.
+
+Artifact inspection rejected an earlier shortened-consumer run: identically
+named disposable Cargo packages reused the control artifact in the shared owned
+target. The corrected harness uses distinct Cargo package names with the same
+explicit public Rust library name. Separate compiled OUT_DIR source hashes and
+test binaries now identify the two variants. Do not treat the rejected run as
+shortened-code acceptance. This cache issue is separate from the macOS launch
+failure, which also reproduces without Cargo.
+
+**Still open:** current DID and witness/macro/negative-consumer qualification,
+parent-scope import safety and measured thresholds, default import integration,
+intentional corpus regeneration/capability review, flat functional execution and
+Drop/operand/real-adapter journals, broader frame work and selected owner
+refactors. The current leaf-only import prototype leaves native DID
+`ledger_contract` signatures qualified; it is not the final answer to that
+readability problem. #819 remains a proposed naming follow-up.
+
+The Linux runs used one CPU, a 3 GiB memory cap, offline dependencies, read-only
+project/shared caches and an exclusive target. Existing Midnight services and
+volumes stayed untouched. This establishes no native macOS pass, bare/native
+Linux hardware gate, fresh cryptographic proof, funded application/replay, CI or
+broad milestone completion. No implementation was pushed or PR opened. Keep the
+warm owned Linux target and pinned Rust image only for active qualification
+follow-up; all completed test containers and tiny macOS probe targets were removed.
+
+A dedicated macOS investigation reproduced the startup wait with fresh C,
+Rust 1.99 and Rust 1.88 executables. Each correlated PID waited before `main`;
+no direct Nix dependency, shared compiler target or responsible Daybreak service
+was identified. The cause remains unknown. Target-only kernel sampling returned
+`spindump must be run as root`; no escalation or security-setting change followed.
