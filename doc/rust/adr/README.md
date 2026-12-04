@@ -10,8 +10,9 @@ These are implementation decisions on this branch. Their status does **not** imp
 
 The following unnumbered proposals assess published Rust AST revision
 `0c8075019a21cd08538cdb8d2a4f7aa571cc6e66`. They are **proposed for owner review**,
-not implemented or qualified. They reserve no historical ADR IDs and do not
-change the published-record counts or historical manifests above.
+without acceptance or qualification implied. The linked local integration plan
+records partial source work and open checks. They reserve no historical ADR IDs
+and do not change the published-record counts or historical manifests above.
 
 - [Readable fixed-byte literals](readable-fixed-byte-literals-proposal.md): expose exact bytes as readable Rust byte strings while preserving UTF-8, NUL and padding semantics.
 - [Scoped type imports](scoped-type-imports-proposal.md): shorten generated execution signatures with deterministic collision-safe imports and qualified hygiene fallbacks.
@@ -27,6 +28,12 @@ eventual PR. Two additional owner-requested research proposals evaluate
 ([#817](https://github.com/betsudo/compact/issues/817)). These are pending design
 decisions, not automatic first-PR implementation requirements or new published
 historical records.
+
+[Runtime-owned execution context](runtime-owned-execution-context-proposal.md)
+([#818](https://github.com/betsudo/compact/issues/818)) is a further owner-requested
+research proposal. It maps residual generated bookkeeping to existing frames
+and executors, primarily informing #813/#814. It does not introduce a new public
+context/session API or expand the active implementation slice automatically.
 
 ## Recording-effect decision publication
 

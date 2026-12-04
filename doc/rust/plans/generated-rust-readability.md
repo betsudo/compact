@@ -44,6 +44,12 @@ Do not silently edit generated snapshots or replace historical receipts.
   assertions; investigate byte/codec invariants, negative consumer controls,
   original TS/native/recorded cases and justified metamorphic properties. Missing
   expectations must be explicit, not converted into generated success claims.
+- [#818](https://github.com/betsudo/compact/issues/818): runtime-owned context
+  plumbing. Map residual generated state/gas/witness/transcript adoption to
+  existing frames and executors, primarily extending #813/#814. Investigate
+  public invocation ergonomics separately; retain explicit identity, resources,
+  trust/funding, replay and proof boundaries. No ambient execution context or
+  new universal DSL is implied.
 
 These tracks run as bounded read-only research while implementation stays on
 the selected slice. Rust modules and domain types are preferred to an OO class
@@ -108,3 +114,20 @@ approval is not implementation acceptance. Proceed with bounded source work on
 
 Research #816/#817 now has local proposed ADR drafts with module/package and
 independent-oracle test canaries. They do not add generated-file or test options.
+
+### 2026-12-04 — Scoped-import prototype and context research
+
+#812 has a test-only AST prototype. The library includes it only under
+`cfg(test)`; default rendering never calls it. Source controls exercise names,
+relative path heads, conditional imports, raw identifiers, QSelf, macros,
+determinism and opaque scopes. They have not executed. Independent source review
+identified lexical `runtime` shadowing, parent-import capture through child
+globs, and inherited macro lookup as cases requiring conservative fallback.
+Keep production integration held until corrected source review, actual compiled
+controls, external-consumer hygiene and intentional snapshot review are complete.
+
+The #818 research proposal finds that consuming frames and functional Program
+facades already own most desired context handling. General native lowering
+should reuse them under #813 before introducing another context/session layer.
+Private generated-body plumbing and public invocation ergonomics have separate
+compatibility and accounting boundaries. This research adds no runtime API.
