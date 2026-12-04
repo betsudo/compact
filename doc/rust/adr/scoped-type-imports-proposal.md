@@ -4,12 +4,13 @@ date: 2026-12-04
 decision_status: proposed
 topics: [generated-api, readability, naming]
 assessed_implementation_revision: 0c8075019a21cd08538cdb8d2a4f7aa571cc6e66
-delivery_status: not-implemented
+delivery_status: local-implementation-qualification-in-progress
 ---
 # Proposal — Scoped type imports in generated Rust
 
-Status: **proposed for owner review**, not implemented. No numbered historical
-ADR ID is allocated. Public type identity and namespace hygiene remain required.
+Status: **proposed for owner review**, with a local implementation under
+qualification. No numbered historical ADR ID is allocated. Public type identity
+and namespace hygiene remain required.
 
 ## Problem and before
 
@@ -108,3 +109,45 @@ or leave it qualified. No compilation or binary-size benefit is established.
 Companion RFC is the review entry point. Assign a focused issue, owner and open
 milestone before implementation. Start with one execution module and hostile
 name controls, then extend. Existing qualification and migration holds remain.
+
+
+## Local implementation checkpoint — 2026-12-04
+
+Issue #812 now has a local final-AST implementation after signature metadata and
+Boolean-literal passes. The planner and expansion-provider guard have separate
+owners. Repeated unambiguous types receive deterministic private imports; source
+`types` declarations, expression paths, trait bounds, macro tokens and metadata
+retain their syntax. Parent runtime imports require closed descendant scopes;
+source imports remain leaf-only. Unknown providers, nested macro/attribute
+punctuation in opaque macro operands, globals, conditional scopes, normalized
+name uncertainty and collisions retain qualified output. The provider guard
+recognizes only two exact, audited fully qualified generated struct/enum derive
+lists, while source type modules remain opaque.
+
+Both alternatives use the same formatter. The generator selects imports only
+when the complete generated file has fewer bytes; ties and growth retain the
+original. This is a whole-file rule, not a per-module size or compiler-speed
+claim. The exact locked runtime/macro dependency remains part of qualification.
+
+Bounded Linux ARM64 VM checks pass: 57 planner/fallback controls, 176 render
+cases including independent import-origin and wrong-origin checks, the existing
+scope/Counter SDK cases, and exact opt-in proof-helper API/body checks. The
+actual current DID output matches the previously executed 14-case consumer
+artifact and is 15,993 bytes smaller. Across 164 retained backend IR inputs,
+142 remain accepted and 22 refused with identical diagnostics and exit codes;
+accepted source never grows. This differential checks behavior selection and
+source size, not executable equivalence of every accepted output.
+
+The full 284-output frontend corpus, eight extra generated hosts, functional
+IR/program asset equality and finite readability-baseline successor remain
+required. Historical proof/capture identities stay frozen. No native macOS,
+bare Linux hardware, fresh proof, funded application or publication acceptance
+is granted by this checkpoint.
+
+
+Functional augmentation defers the initial native formatting decision. Its
+new module receives canonical-path lints, then the complete assembled AST goes
+through the same provider guard and size comparison. This prevents a later
+appended provider from invalidating imports chosen earlier. Native-only and
+standalone proof-data APIs use the readable presentation directly. No public
+render API or checked-program asset format changes.

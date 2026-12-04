@@ -2,10 +2,10 @@
 // Copyright (C) 2026 contributors to Minokawa Compact
 // SPDX-License-Identifier: Apache-2.0
 
-//! Test-only presentation prototype over compiler-owned module syntax.
+//! Collision-safe presentation over compiler-owned generated module syntax.
 //!
-//! This module is not part of default rendering. Source and consumer validation
-//! must precede any later integration with the final generated-file pipeline.
+//! The final renderer retains the original formatted source unless introducing
+//! scoped imports makes the complete generated file smaller.
 //!
 //! Imports never admit a source name or change a carrier. On uncertain scopes,
 //! collisions, conditional uses or unfamiliar paths, retain the original syntax.
@@ -18,8 +18,46 @@ use proc_macro2::{Ident, TokenStream, TokenTree};
 use syn::ext::IdentExt;
 use syn::visit_mut::{self, VisitMut};
 
+mod providers;
+
+/// Native-only calls finish here; augmented output defers until all modules exist.
+pub(crate) enum Presentation {
+    Qualified,
+    ScopedImports,
+}
+
+impl Presentation {
+    pub(crate) fn render(self, file: syn::File) -> String {
+        match self {
+            Self::Qualified => prettyplease::unparse(&file),
+            Self::ScopedImports => render(file),
+        }
+    }
+}
+
+/// Format the final AST, accepting imports only when the complete file shrinks.
+///
+/// This consumes the AST after canonical-path metadata passes. Both alternatives
+/// use the same formatter, so tiny scopes cannot inflate an otherwise unchanged
+/// file. Nominal carriers, expressions and metadata stay unchanged.
+pub(crate) fn render(mut file: syn::File) -> String {
+    let qualified = prettyplease::unparse(&file);
+    shorten(&mut file);
+    let imported = prettyplease::unparse(&file);
+    if imported.len() < qualified.len() {
+        imported
+    } else {
+        qualified
+    }
+}
+
 /// Shorten repeated, unambiguous type paths inside generated modules only.
-pub(crate) fn shorten(file: &mut syn::File) {
+fn shorten(file: &mut syn::File) {
+    // Exported macros and expansion providers can affect a sibling module, not
+    // only their own subtree. Inspect the complete file before adding imports.
+    if !providers::is_closed(file) {
+        return;
+    }
     if file.attrs.iter().any(|attr| !plain_attribute(attr)) {
         return;
     }
@@ -57,7 +95,18 @@ fn module_scope(module: &mut syn::ItemMod, root_runtime: bool) {
     if scope.opaque {
         return;
     }
-    if !scope.has_nested_modules {
+    let mut opaque_descendants = false;
+    let descendants = if scope.has_nested_modules {
+        closed_descendants(items, root_runtime, &mut opaque_descendants)
+    } else {
+        None
+    };
+    if opaque_descendants {
+        // Descendant expansion can export macros or rebind invocation-site
+        // names outside its own module. Do not process siblings independently.
+        return;
+    }
+    if !scope.has_nested_modules || (!scope.has_local_modules && descendants.is_some()) {
         let mut leaves = BTreeMap::<String, usize>::new();
         for candidate in scope.candidates.values() {
             *leaves.entry(name(&candidate.leaf)).or_default() += 1;
@@ -65,8 +114,12 @@ fn module_scope(module: &mut syn::ItemMod, root_runtime: bool) {
         let selected = scope
             .candidates
             .into_iter()
-            .filter(|(_, candidate)| {
-                candidate.count >= 2
+            .filter(|(origin, candidate)| {
+                (!scope.has_nested_modules || matches!(origin, Origin::Runtime(_)))
+                    && descendants
+                        .as_ref()
+                        .is_none_or(|names| !names.contains(&name(&candidate.leaf)))
+                    && candidate.count >= 2
                     && leaves[&name(&candidate.leaf)] == 1
                     && !scope.occupied.contains(&name(&candidate.leaf))
             })
@@ -87,7 +140,7 @@ fn module_scope(module: &mut syn::ItemMod, root_runtime: bool) {
         });
         items.splice(0..0, imports);
     }
-    // A plain non-leaf parent adds no imports and permits independent children.
+    // Children retain independent candidate selection and runtime aliases.
     // Opaque parents returned above: inherited macros may resolve types at a
     // child's invocation site even when that child has its own runtime alias.
     for item in items {
@@ -95,6 +148,105 @@ fn module_scope(module: &mut syn::ItemMod, root_runtime: bool) {
             module_scope(child, root_runtime);
         }
     }
+}
+
+// Parent runtime imports are permitted only across a closed compiler-owned
+// subtree. This is a conservative reservation scan, not Rust name resolution.
+// Source imports remain leaf-only, and parent rewrites never enter children.
+fn closed_descendants(
+    items: &mut [syn::Item],
+    root_runtime: bool,
+    opaque_subtree: &mut bool,
+) -> Option<BTreeSet<String>> {
+    let mut names = BTreeSet::new();
+    let mut closed = true;
+    for item in items {
+        let syn::Item::Mod(module) = item else {
+            continue;
+        };
+        if module.attrs.iter().any(|attr| !plain_attribute(attr)) {
+            *opaque_subtree = true;
+            return None;
+        }
+        let Some((_, children)) = module.content.as_mut() else {
+            closed = false;
+            continue;
+        };
+        let mut scope = Scope::new(children.iter().any(runtime_alias), root_runtime);
+        let mut ancestors = AncestorNames::default();
+        for child in &mut *children {
+            scope.visit_item_mut(child);
+            ancestors.visit_item_mut(child);
+        }
+        if scope.expansion_risk {
+            *opaque_subtree = true;
+            return None;
+        }
+        let descendants = closed_descendants(children, root_runtime, opaque_subtree);
+        if *opaque_subtree {
+            return None;
+        }
+        closed &= module.ident.unraw() != "types"
+            && !conditional(&module.attrs)
+            && !scope.opaque
+            && !scope.has_local_modules
+            && !ancestors.opaque
+            && descendants.is_some();
+        names.extend(scope.occupied);
+        names.extend(ancestors.names);
+        names.extend(descendants.unwrap_or_default());
+    }
+    closed.then_some(names)
+}
+
+#[derive(Default)]
+struct AncestorNames {
+    names: BTreeSet<String>,
+    opaque: bool,
+}
+
+impl VisitMut for AncestorNames {
+    fn visit_path_mut(&mut self, path: &mut syn::Path) {
+        if path.leading_colon.is_none()
+            && path
+                .segments
+                .first()
+                .is_some_and(|part| part.ident == "super")
+        {
+            self.names
+                .extend(path.segments.iter().map(|part| name(&part.ident)));
+        }
+        visit_mut::visit_path_mut(self, path);
+    }
+
+    fn visit_use_tree_mut(&mut self, tree: &mut syn::UseTree) {
+        // Reserve both source spellings and aliases, including grouped imports
+        // and repeated super chains. Arbitrary imports may bind macros too;
+        // Scope independently rejects known-macro rebinding and every glob.
+        match tree {
+            syn::UseTree::Path(path) => {
+                self.names.insert(name(&path.ident));
+            }
+            syn::UseTree::Name(item) => {
+                self.opaque |= matches!(name(&item.ident).as_str(), "super" | "self");
+                self.names.insert(name(&item.ident));
+            }
+            syn::UseTree::Rename(item) => {
+                self.opaque |= matches!(name(&item.ident).as_str(), "super" | "self");
+                self.names.insert(name(&item.ident));
+                self.names.insert(name(&item.rename));
+            }
+            syn::UseTree::Group(_) | syn::UseTree::Glob(_) => {}
+        }
+        visit_mut::visit_use_tree_mut(self, tree);
+    }
+}
+
+fn inert_inline_hint(attr: &syn::Attribute) -> bool {
+    attr.path().is_ident("inline")
+        && attr
+            .parse_args::<Ident>()
+            .is_ok_and(|argument| argument == "never")
 }
 
 fn name(ident: &Ident) -> String {
@@ -267,7 +419,10 @@ struct Scope {
     occupied: BTreeSet<String>,
     candidates: BTreeMap<Origin, Candidate>,
     opaque: bool,
+    expansion_risk: bool,
     has_nested_modules: bool,
+    has_local_modules: bool,
+    block_depth: usize,
     collect_candidates: bool,
     conditional_depth: usize,
 }
@@ -280,7 +435,10 @@ impl Scope {
             occupied: BTreeSet::new(),
             candidates: BTreeMap::new(),
             opaque: false,
+            expansion_risk: false,
             has_nested_modules: false,
+            has_local_modules: false,
+            block_depth: 0,
             collect_candidates: true,
             conditional_depth: 0,
         }
@@ -305,7 +463,9 @@ impl Scope {
     fn reserve_import_binding(&mut self, ident: &Ident) {
         // A named import may bind a macro as well as a type or value. Spelling
         // alone cannot establish that vec!/assert!/etc. are the known builtins.
-        self.opaque |= known_macro_name(&name(ident));
+        let macro_binding = known_macro_name(&name(ident));
+        self.opaque |= macro_binding;
+        self.expansion_risk |= macro_binding;
         self.reserve_binding(ident);
     }
 
@@ -342,7 +502,10 @@ impl Scope {
                     self.use_bindings(tree, parent);
                 }
             }
-            syn::UseTree::Glob(_) => self.opaque = true,
+            syn::UseTree::Glob(_) => {
+                self.opaque = true;
+                self.expansion_risk = true;
+            }
         }
     }
 
@@ -430,6 +593,7 @@ impl VisitMut for Scope {
             }
             syn::Item::Macro(_) | syn::Item::Verbatim(_) => {
                 self.opaque = true;
+                self.expansion_risk = true;
                 return;
             }
             syn::Item::Impl(item) => &item.attrs,
@@ -449,13 +613,19 @@ impl VisitMut for Scope {
     }
 
     fn visit_item_mod_mut(&mut self, module: &mut syn::ItemMod) {
-        // A new parent import can flow through a child's `use super::*` and
-        // capture that child's prelude names. Only closed leaf scopes qualify.
-        // This also catches function-local modules, which have separate lookup.
+        // Function-local modules retain the original parent fallback. Ordinary
+        // children are checked separately before any parent runtime import.
         self.has_nested_modules = true;
+        self.has_local_modules |= self.block_depth != 0;
         for attr in &mut module.attrs {
             self.visit_attribute_mut(attr);
         }
+    }
+
+    fn visit_block_mut(&mut self, block: &mut syn::Block) {
+        self.block_depth += 1;
+        visit_mut::visit_block_mut(self, block);
+        self.block_depth -= 1;
     }
 
     fn visit_impl_item_mut(&mut self, item: &mut syn::ImplItem) {
@@ -549,10 +719,11 @@ impl VisitMut for Scope {
             // impl with W/Private. Its copied signatures must not capture imports.
             self.occupied
                 .extend(["TryWitnesses", "W", "Private"].map(str::to_owned));
-        } else if !plain_attribute(attr)
+        } else if (!plain_attribute(attr) && !inert_inline_hint(attr))
             || (attr.path().is_ident("cfg") && self.conditional_depth == 0)
         {
             self.opaque = true;
+            self.expansion_risk |= !plain_attribute(attr) && !inert_inline_hint(attr);
         }
     }
 
@@ -568,6 +739,7 @@ impl VisitMut for Scope {
             self.macro_names(invocation.tokens.clone());
         } else {
             self.opaque = true;
+            self.expansion_risk = true;
         }
     }
 
@@ -620,6 +792,8 @@ struct Rewrite<'a> {
 }
 
 impl VisitMut for Rewrite<'_> {
+    fn visit_item_mod_mut(&mut self, _: &mut syn::ItemMod) {}
+
     fn visit_item_mut(&mut self, item: &mut syn::Item) {
         let attrs = match &*item {
             syn::Item::Fn(item) => &item.attrs,

@@ -331,3 +331,61 @@ witness paths, corpus regeneration, macro/refusal consumers, broader frame and
 owner refactors, #819 names and integrated qualification remain open. No source
 publication, CI, cryptographic proof, funded application, native macOS or bare
 Linux gate is claimed. Session 2 retains the main migration and held gates.
+
+
+### 2026-12-04 — Guarded imports integrated locally
+
+#812 now runs at the final AST presentation seam after canonical-path metadata
+passes. The expansion-provider boundary has its own module. A same-formatter,
+whole-file byte comparison retains qualified output on ties or growth. Fifty-seven
+planner/hygiene/fallback controls pass. Independent reviews found and resolved
+cross-root macro providers and providers nested in trusted outer macro tokens;
+unknown providers and unaudited derives preserve the original file.
+
+The current DID CLI output is byte-identical to the executed parent consumer
+(437,636 vs 453,629 bytes). A fresh build-script-generated scope/Counter consumer
+passes all seven original SDK cases; its source is 40,623 vs 43,865 bytes.
+Distinct package IDs, actual OUT_DIR source and executed ELF identities are
+recorded. The render domain passes all 170 original cases plus six independent
+import-origin controls. Eleven syntax expectations now use the actual shortened
+types with explicit origin checks; fixtures, refusals and operation ordering
+remain intact. Exact Map proof-helper bodies, bounds and API checks also pass;
+the deliberate signature successors independently verify their imports.
+
+The 164-input retained-IR differential finds 142 accepted and 22 refused inputs,
+identical diagnostics/exit codes, and no accepted source growth. 129 accepted
+outputs shrink by 184,609 bytes in total. These are backend input/output checks,
+not the full source corpus or an execution/coverage percentage.
+
+A bounded library run plus unfinished-test continuation accounts for all 2,042
+then-listed cases: 2,032 passed, two historical source-identity checks failed,
+and eight explicit manual exporters/measurements stayed ignored. The failures
+exposed three earlier byte-literal test sentinel edits in a hash-pinned source.
+Signed local commit `95d66cdae` adds a strict one-owner inverse presentation
+projection, restoring the exact immutable predecessor bytes before the existing
+history chain. All 35 old authorities/manifests and every old assertion remain
+unchanged. All 19 projection controls, including the two original failures and
+three new drift/forgery controls, now pass. This is bounded-batch accounting plus
+a focused repair, not a claim that one full-suite invocation completed.
+
+The current-source frontend runs through installed Chez, avoiding a fresh native
+Rust executable. Its first actual field_add compilation reached a missing
+`sha256sum` diagnostic after 17.5 seconds; that failure, source bindings and logs
+are retained. The owned failed cache was removed. The pinned dependency
+successor now compiles the original field_add source in 26.2 seconds, producing
+schema20 IR, raw origins, contract metadata and TypeScript with no input drift.
+This proves one actual current-source frontend run, not Rust public issuance or
+the full corpus. Full frontend/corpus and readability-successor qualification
+remain open; cached older frontend output is not relabelled current.
+
+The next broader #813 Cell-read frame implementation and VM canary are prepared
+in scratch only. #814 still needs reusable checked-in execution coverage and
+default integration; #819 remains a naming follow-up. No implementation push,
+PR, CI, proof/funded claim or main migration/held-gate mutation occurred.
+
+
+The final integration also covers functional augmentation: its initial native
+AST remains qualified until the actual functional module has been appended and
+linted. One complete-file provider/size decision then runs. A phase control and
+independent review protect against providers introduced after an earlier import
+decision. Native-only and standalone APIs keep their direct readable path.

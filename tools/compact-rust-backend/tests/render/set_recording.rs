@@ -16,7 +16,7 @@
 //! Typed set mutation, membership queries, and recorded key bindings.
 
 use super::lifecycle_recording::generated_body;
-use super::support::identity;
+use super::support::{assert_type_import, identity};
 use compact_rust_backend::ir::{
     Contract, Expr, LedgerField, LedgerFieldKind, LocalBinding, Parameter, PureCircuit,
     SCHEMA_VERSION, StateAction, StateReturn, StatefulCircuit, Type, WitnessDeclaration,
@@ -395,7 +395,13 @@ fn native_collection_emptiness_uses_typed_scalar_and_nested_slots() {
     };
     let nested_source = render(&contract).unwrap();
     assert!(nested_source.contains("crate::ledger_slots::entries.is_empty(context)?"));
-    assert!(nested_source.contains("runtime::slots::MapNode<runtime::Field, runtime::Field>"));
+    assert_type_import(
+        &nested_source,
+        &["ledger_slots"],
+        "Field",
+        "self::runtime::Field",
+    );
+    assert!(nested_source.contains("runtime::slots::MapNode<Field, Field>"));
     assert!(nested_source.contains("pub const entries:"));
     assert!(!nested_source.contains("context.is_empty_map(1)?"));
 }

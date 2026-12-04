@@ -744,3 +744,912 @@ fn plain_closed_leaf_with_an_unshadowed_builtin_macro_remains_eligible() {
     assert!(current.contains("fn id(x: Vec) -> Vec"));
     assert!(current.contains("vec![]"));
 }
+
+#[test]
+fn closed_native_parent_imports_runtime_types_without_rewriting_child_paths() {
+    let current = apply(quote! {
+        mod ledger_contract {
+            use midnight_compact_runtime as runtime;
+            #[inline(never)]
+            fn schnorr_verify(
+                context: runtime::context::CircuitContext<()>,
+                value: runtime::FixedVector<runtime::Field, 4>,
+            ) -> Result<runtime::context::CircuitResult<(), runtime::Field>, runtime::CompactError> {
+                let _: runtime::CompactError = make();
+                todo!()
+            }
+            mod recorded {
+                use midnight_compact_runtime as runtime;
+                fn one(value: runtime::FixedBytes<32>) { let _ = value; }
+            }
+        }
+    });
+    assert!(current.contains("use self::runtime::Field;"), "{current}");
+    assert!(
+        current.contains("use self::runtime::CompactError;"),
+        "{current}"
+    );
+    assert!(
+        current.contains("value: runtime::FixedBytes<32>"),
+        "{current}"
+    );
+    assert!(current.contains("#[inline(never)]"), "{current}");
+    assert!(
+        current.contains("value: runtime::FixedVector<Field, 4>"),
+        "{current}"
+    );
+}
+
+#[test]
+fn source_imports_remain_leaf_only_with_an_independent_closed_child() {
+    let current = apply(quote! {
+        mod parent {
+            use midnight_compact_runtime as runtime;
+            fn id(x: crate::types::Row, y: runtime::Field) -> (crate::types::Row, runtime::Field) {
+                (x, y)
+            }
+            mod child {
+                use midnight_compact_runtime as runtime;
+                fn id(x: runtime::FixedBytes<32>) -> runtime::FixedBytes<32> { x }
+            }
+        }
+    });
+    assert!(current.contains("use self::runtime::Field;"), "{current}");
+    assert!(
+        current.contains("use self::runtime::FixedBytes;"),
+        "{current}"
+    );
+    assert!(!current.contains("use crate::types::Row;"), "{current}");
+    assert!(current.contains("x: crate::types::Row"), "{current}");
+}
+
+#[test]
+fn explicit_ancestor_paths_and_import_aliases_reserve_parent_runtime_leaves() {
+    for child in [
+        quote!(
+            mod child {
+                type Existing = super::Field;
+            }
+        ),
+        quote!(
+            mod child {
+                fn existing() {
+                    super::Field::default();
+                }
+            }
+        ),
+        quote!(
+            mod child {
+                use super::Field as Existing;
+            }
+        ),
+        quote!(
+            mod child {
+                use super::Field as Existing;
+            }
+        ),
+        quote!(
+            mod child {
+                use super::Other as Field;
+            }
+        ),
+        quote!(
+            mod child {
+                use super::Field::{self as Existing};
+            }
+        ),
+        quote!(
+            mod child {
+                mod grandchild {
+                    type Existing = super::super::Field;
+                }
+            }
+        ),
+        quote!(
+            mod child {
+                mod grandchild {
+                    use super::super::Field as Existing;
+                }
+            }
+        ),
+    ] {
+        let current = apply(quote! {
+            mod parent {
+                use midnight_compact_runtime as runtime;
+                fn id(x: runtime::Field) -> runtime::Field { x }
+                #child
+            }
+        });
+        assert!(!current.contains("use self::runtime::Field;"), "{current}");
+        assert!(current.contains("x: runtime::Field"), "{current}");
+    }
+}
+
+#[test]
+fn uncertain_descendants_block_new_parent_runtime_imports() {
+    for child in [
+        quote!(
+            mod child {
+                use super::*;
+            }
+        ),
+        quote!(
+            mod child {
+                use external::*;
+            }
+        ),
+        quote!(
+            mod child {
+                macro_rules! vec {
+                    () => {};
+                }
+            }
+        ),
+        quote!(
+            mod child {
+                fn f() {
+                    external_macro!();
+                }
+            }
+        ),
+        quote!(
+            mod child {
+                use external::renamed as vec;
+            }
+        ),
+        quote!(
+            #[cfg(feature = "optional")]
+            mod child {}
+        ),
+        quote!(
+            #[cfg_attr(feature = "optional", custom)]
+            mod child {}
+        ),
+        quote!(
+            #[custom]
+            mod child {}
+        ),
+        quote!(
+            mod child;
+        ),
+        quote!(
+            mod types {}
+        ),
+        quote!(
+            mod child {
+                mod deeper {
+                    use super::*;
+                }
+            }
+        ),
+        quote!(
+            mod child {
+                fn f() {
+                    mod local {}
+                }
+            }
+        ),
+        quote!(
+            mod child {
+                fn f<runtime>() {}
+            }
+        ),
+    ] {
+        let current = apply(quote! {
+            mod parent {
+                use midnight_compact_runtime as runtime;
+                fn id(x: runtime::Field) -> runtime::Field { x }
+                #child
+            }
+        });
+        assert!(!current.contains("use self::runtime::Field;"), "{current}");
+        assert!(current.contains("x: runtime::Field"), "{current}");
+    }
+}
+
+#[test]
+fn local_modules_still_block_parent_runtime_imports() {
+    let mut syntax = file(quote! {
+        mod parent {
+            use midnight_compact_runtime as runtime;
+            fn id(x: runtime::Field) -> runtime::Field {
+                mod local { use super::*; }
+                x
+            }
+        }
+    });
+    let before = print(&syntax);
+    shorten(&mut syntax);
+    assert_eq!(print(&syntax), before);
+}
+
+#[test]
+fn descendant_builtin_macro_operands_reserve_parent_candidate_names() {
+    let current = apply(quote! {
+        mod parent {
+            use midnight_compact_runtime as runtime;
+            fn id(x: runtime::Field) -> runtime::Field { x }
+            mod child { fn ordinary() { vec![Field::default()]; } }
+        }
+    });
+    assert!(!current.contains("use self::runtime::Field;"), "{current}");
+    assert!(current.contains("vec![Field::default()]"), "{current}");
+}
+
+#[test]
+fn only_the_exact_inline_never_hint_is_newly_accepted() {
+    for hint in [
+        quote!(#[inline]),
+        quote!(#[inline(always)]),
+        quote!(#[inline(never, always)]),
+        quote!(#[custom]),
+    ] {
+        let mut syntax = file(quote! {
+            mod parent {
+                use midnight_compact_runtime as runtime;
+                #hint
+                fn id(x: runtime::Field) -> runtime::Field { x }
+                mod child {}
+            }
+        });
+        let before = print(&syntax);
+        shorten(&mut syntax);
+        assert_eq!(print(&syntax), before);
+    }
+}
+
+#[test]
+fn conditional_parent_and_child_apis_keep_their_qualified_spelling() {
+    let current = apply(quote! {
+        mod parent {
+            use midnight_compact_runtime as runtime;
+            fn id(x: runtime::Field) -> runtime::Field { x }
+            #[cfg(feature = "optional")]
+            fn optional(x: runtime::Field) -> runtime::Field { x }
+            mod recorded {
+                use midnight_compact_runtime as runtime;
+                #[cfg(feature = "ledger-transaction")]
+                fn optional(x: runtime::FixedBytes<32>) -> runtime::FixedBytes<32> { x }
+            }
+        }
+    });
+    assert!(current.contains("use self::runtime::Field;"), "{current}");
+    assert!(current.contains("fn id(x: Field) -> Field"), "{current}");
+    assert!(
+        current.contains("fn optional(x: runtime::Field) -> runtime::Field"),
+        "{current}"
+    );
+    assert!(current.contains("x: runtime::FixedBytes<32>"), "{current}");
+    assert!(
+        !current.contains("use self::runtime::FixedBytes;"),
+        "{current}"
+    );
+}
+
+#[test]
+fn parent_and_child_import_selection_is_deterministic_and_idempotent() {
+    let original = file(quote! {
+        mod parent {
+            use midnight_compact_runtime as runtime;
+            fn id(x: runtime::Field) -> runtime::Field { x }
+            mod recorded {
+                use midnight_compact_runtime as runtime;
+                fn id(x: runtime::FixedBytes<32>) -> runtime::FixedBytes<32> { x }
+            }
+        }
+    });
+    let mut first = original.clone();
+    let mut second = original;
+    shorten(&mut first);
+    shorten(&mut second);
+    assert_eq!(print(&first), print(&second));
+    let once = print(&first);
+    shorten(&mut first);
+    assert_eq!(print(&first), once);
+    assert_eq!(once.matches("use self::runtime::Field;").count(), 1);
+    assert_eq!(once.matches("use self::runtime::FixedBytes;").count(), 1);
+}
+
+#[test]
+fn ancestor_module_aliases_keep_parent_runtime_paths_qualified() {
+    for imported in [
+        quote!(
+            use super as Parent;
+        ),
+        quote!(
+            use super::{self as Parent};
+        ),
+        quote!(
+            use super::super as Parent;
+        ),
+        quote!(
+            use super::super::{self as Parent};
+        ),
+    ] {
+        let current = apply(quote! {
+            mod parent {
+                use midnight_compact_runtime as runtime;
+                fn id(x: runtime::Field) -> runtime::Field { x }
+                mod child { #imported }
+            }
+        });
+        assert!(!current.contains("use self::runtime::Field;"), "{current}");
+        assert!(current.contains("x: runtime::Field"), "{current}");
+    }
+}
+
+#[test]
+fn descendant_expansion_keeps_sibling_modules_qualified_after_plain_guard_failure() {
+    for provider in [
+        quote!(
+            #[macro_export]
+            macro_rules! vec {
+                () => {};
+            }
+        ),
+        quote!(
+            fn supplied() {
+                custom_expression!();
+            }
+        ),
+        quote!(
+            use external::macro_name as vec;
+        ),
+        quote!(
+            use external::*;
+        ),
+    ] {
+        let mut syntax = file(quote! {
+            mod parent {
+                use midnight_compact_runtime as runtime;
+                fn id(x: runtime::Field) -> runtime::Field { x }
+                #[cfg(feature = "optional")]
+                mod optional {}
+                mod provider { #provider }
+                mod sibling {
+                    use midnight_compact_runtime as runtime;
+                    fn id(x: runtime::FixedBytes<32>) -> runtime::FixedBytes<32> { x }
+                }
+            }
+        });
+        let before = print(&syntax);
+        shorten(&mut syntax);
+        assert_eq!(print(&syntax), before);
+    }
+}
+
+#[test]
+fn a_plain_descendant_guard_failure_preserves_independent_child_processing() {
+    let current = apply(quote! {
+        mod parent {
+            use midnight_compact_runtime as runtime;
+            fn id(x: runtime::Field) -> runtime::Field { x }
+            #[cfg(feature = "optional")]
+            mod optional {}
+            mod child {
+                use midnight_compact_runtime as runtime;
+                fn id(x: runtime::FixedBytes<32>) -> runtime::FixedBytes<32> { x }
+            }
+        }
+    });
+    assert!(!current.contains("use self::runtime::Field;"), "{current}");
+    assert!(
+        current.contains("use self::runtime::FixedBytes;"),
+        "{current}"
+    );
+    assert!(current.contains("x: runtime::Field"), "{current}");
+    assert!(
+        current.contains("fn id(x: FixedBytes<32>) -> FixedBytes<32>"),
+        "{current}"
+    );
+}
+
+#[test]
+fn exported_macro_providers_in_other_root_modules_keep_the_whole_file_qualified() {
+    let provider = quote! {
+        mod provider {
+            #[macro_export]
+            macro_rules! vec {
+                () => { Field::helper() };
+            }
+        }
+    };
+    let api = quote! {
+        mod api {
+            use midnight_compact_runtime as runtime;
+            fn id(x: runtime::Field) -> runtime::Field { x }
+            fn call() { vec![]; }
+            mod child {}
+        }
+    };
+    for items in [quote!(#provider #api), quote!(#api #provider)] {
+        let mut syntax = file(items);
+        let before = print(&syntax);
+        shorten(&mut syntax);
+        assert_eq!(print(&syntax), before);
+    }
+}
+
+#[test]
+fn providers_inside_function_local_modules_keep_root_siblings_qualified() {
+    let mut syntax = file(quote! {
+        mod provider {
+            fn host() {
+                mod local {
+                    #[macro_export]
+                    macro_rules! vec {
+                        () => { Field::helper() };
+                    }
+                }
+            }
+        }
+        mod api {
+            use midnight_compact_runtime as runtime;
+            fn id(x: runtime::Field) -> runtime::Field { x }
+            fn call() { vec![]; }
+            mod child {}
+        }
+    });
+    let before = print(&syntax);
+    shorten(&mut syntax);
+    assert_eq!(print(&syntax), before);
+}
+
+#[test]
+fn sibling_macro_rebindings_globs_and_unknown_expansions_keep_the_file_qualified() {
+    for provider in [
+        quote!(
+            use external::macro_name as vec;
+        ),
+        quote!(
+            use external::{macro_name as vec};
+        ),
+        quote!(
+            use external::*;
+        ),
+        quote!(
+            fn supplied() {
+                custom_expression!();
+            }
+        ),
+    ] {
+        let mut syntax = file(quote! {
+            mod provider { #provider }
+            mod api {
+                use midnight_compact_runtime as runtime;
+                fn id(x: runtime::Field) -> runtime::Field { x }
+                fn call() { vec![]; }
+                mod child {}
+            }
+        });
+        let before = print(&syntax);
+        shorten(&mut syntax);
+        assert_eq!(print(&syntax), before);
+    }
+}
+
+#[test]
+fn source_owned_or_conditional_unknown_attribute_providers_are_not_whitelisted() {
+    for provider in [
+        quote!(
+            mod types {
+                #[derive(Custom)]
+                pub struct Row;
+            }
+        ),
+        quote!(
+            #[custom]
+            mod provider {}
+        ),
+        quote!(
+            #[cfg_attr(feature = "custom", custom)]
+            mod provider {}
+        ),
+        quote!(
+            mod provider {
+                #[custom]
+                fn supplied() {}
+            }
+        ),
+    ] {
+        let mut syntax = file(quote! {
+            #provider
+            mod api {
+                use midnight_compact_runtime as runtime;
+                fn id(x: runtime::Field) -> runtime::Field { x }
+                mod child {}
+            }
+        });
+        let before = print(&syntax);
+        shorten(&mut syntax);
+        assert_eq!(print(&syntax), before);
+    }
+}
+
+#[test]
+fn closed_nonconflicting_root_siblings_remain_independently_eligible() {
+    let current = apply(quote! {
+        mod parent {
+            use midnight_compact_runtime as runtime;
+            #[inline(never)]
+            fn id(x: runtime::Field) -> runtime::Field { x }
+            mod child {}
+        }
+        mod sibling {
+            use midnight_compact_runtime as runtime;
+            fn id(x: runtime::FixedBytes<32>) -> runtime::FixedBytes<32> { x }
+        }
+    });
+    assert_eq!(
+        current.matches("use self::runtime::Field;").count(),
+        1,
+        "{current}"
+    );
+    assert_eq!(
+        current.matches("use self::runtime::FixedBytes;").count(),
+        1,
+        "{current}"
+    );
+    assert!(current.contains("fn id(x: Field) -> Field"), "{current}");
+    assert!(
+        current.contains("fn id(x: FixedBytes<32>) -> FixedBytes<32>"),
+        "{current}"
+    );
+}
+
+#[test]
+fn ordinary_conditional_sibling_items_do_not_imply_an_expansion_provider() {
+    let current = apply(quote! {
+        #[cfg(feature = "optional")]
+        mod optional {}
+        mod parent {
+            use midnight_compact_runtime as runtime;
+            fn id(x: runtime::Field) -> runtime::Field { x }
+            mod child {}
+        }
+    });
+    assert!(current.contains("use self::runtime::Field;"), "{current}");
+    assert!(current.contains("fn id(x: Field) -> Field"), "{current}");
+}
+
+fn exact_generated_struct_derives() -> proc_macro2::TokenStream {
+    quote! {
+        #[derive(::core::clone::Clone, ::core::fmt::Debug, ::core::default::Default,
+            ::core::cmp::PartialEq, ::core::cmp::Eq,
+            ::midnight_compact_runtime::CompactCellValue,
+            ::midnight_compact_runtime::CompactStructRepr,
+            ::midnight_compact_runtime::CompactHashInput)]
+    }
+}
+
+fn exact_generated_enum_derives() -> proc_macro2::TokenStream {
+    quote! {
+        #[derive(::core::clone::Clone, ::core::marker::Copy, ::core::fmt::Debug,
+            ::core::cmp::PartialEq, ::core::cmp::Eq,
+            ::midnight_compact_runtime::CompactCellValue,
+            ::midnight_compact_runtime::CompactEnum,
+            ::midnight_compact_runtime::CompactHashInput)]
+    }
+}
+
+#[test]
+fn exact_did_struct_and_enum_derive_lists_leave_types_opaque_and_parent_eligible() {
+    let struct_derives = exact_generated_struct_derives();
+    let enum_derives = exact_generated_enum_derives();
+    let types = quote! {
+        pub mod types {
+            #struct_derives
+            pub struct Row { pub value: ::midnight_compact_runtime::Field }
+            #enum_derives
+            pub enum Choice { First, Second }
+        }
+    };
+    let current = apply(quote! {
+        #types
+        mod parent {
+            use midnight_compact_runtime as runtime;
+            #[inline(never)]
+            fn id(x: runtime::Field, row: crate::types::Row)
+                -> (runtime::Field, crate::types::Row) { (x, row) }
+            mod recorded {}
+        }
+    });
+    assert!(current.contains("use self::runtime::Field;"), "{current}");
+    assert!(current.contains("x: Field"), "{current}");
+    assert!(current.contains("row: crate::types::Row"), "{current}");
+    assert!(!current.contains("use crate::types::Row;"), "{current}");
+    let expected_types = print(&file(types));
+    assert!(
+        current.contains(expected_types.split_once("pub mod types").unwrap().1),
+        "{current}"
+    );
+}
+
+#[test]
+fn known_paths_in_mixed_bare_relative_renamed_or_reordered_derives_still_fall_back() {
+    for derives in [
+        quote!(#[derive(Clone, Debug, Default, PartialEq, Eq, CompactCellValue, CompactStructRepr, CompactHashInput)]),
+        quote!(#[derive(core::clone::Clone, ::core::fmt::Debug, ::core::default::Default,
+            ::core::cmp::PartialEq, ::core::cmp::Eq, ::midnight_compact_runtime::CompactCellValue,
+            ::midnight_compact_runtime::CompactStructRepr, ::midnight_compact_runtime::CompactHashInput)]),
+        quote!(#[derive(::core::clone::Clone, ::core::fmt::Debug, ::core::default::Default,
+            ::core::cmp::PartialEq, ::core::cmp::Eq, ::renamed_runtime::CompactCellValue,
+            ::midnight_compact_runtime::CompactStructRepr, ::midnight_compact_runtime::CompactHashInput)]),
+        quote!(#[derive(::core::clone::Clone, ::core::fmt::Debug, ::core::default::Default,
+            ::core::cmp::PartialEq, ::core::cmp::Eq, ::midnight_compact_runtime::CompactCellValue,
+            ::midnight_compact_runtime::CompactStructRepr, ::midnight_compact_runtime::CompactHashInput, Custom)]),
+        quote!(#[derive(::core::fmt::Debug, ::core::clone::Clone, ::core::default::Default,
+            ::core::cmp::PartialEq, ::core::cmp::Eq, ::midnight_compact_runtime::CompactCellValue,
+            ::midnight_compact_runtime::CompactStructRepr, ::midnight_compact_runtime::CompactHashInput)]),
+        quote!(#[derive(::core::clone::Clone<u8>, ::core::fmt::Debug, ::core::default::Default,
+            ::core::cmp::PartialEq, ::core::cmp::Eq, ::midnight_compact_runtime::CompactCellValue,
+            ::midnight_compact_runtime::CompactStructRepr, ::midnight_compact_runtime::CompactHashInput)]),
+    ] {
+        let mut syntax = file(quote! {
+            mod types { #derives pub struct Row { pub value: u8 } }
+            mod parent {
+                use midnight_compact_runtime as runtime;
+                fn id(x: runtime::Field) -> runtime::Field { x }
+                mod child {}
+            }
+        });
+        let before = print(&syntax);
+        shorten(&mut syntax);
+        assert_eq!(print(&syntax), before);
+    }
+}
+
+#[test]
+fn exact_derive_lists_do_not_override_provider_root_rebinding_guards() {
+    let derives = exact_generated_struct_derives();
+    for binding in [
+        quote!(
+            extern crate other as core;
+        ),
+        quote!(
+            extern crate other as std;
+        ),
+        quote!(
+            extern crate other as midnight_compact_runtime;
+        ),
+        quote!(
+            use other as core;
+        ),
+        quote!(
+            use other as std;
+        ),
+        quote!(
+            use other as midnight_compact_runtime;
+        ),
+        quote!(
+            use other::{self as core};
+        ),
+        quote!(
+            use other::{std};
+        ),
+        quote!(
+            use other::{Thing as midnight_compact_runtime};
+        ),
+        quote!(
+            mod core {}
+        ),
+        quote!(
+            mod std {}
+        ),
+        quote!(
+            mod midnight_compact_runtime {}
+        ),
+    ] {
+        let mut syntax = file(quote! {
+            #binding
+            mod types { #derives pub struct Row { pub value: u8 } }
+            mod parent {
+                use midnight_compact_runtime as runtime;
+                fn id(x: runtime::Field) -> runtime::Field { x }
+                mod child {}
+            }
+        });
+        let before = print(&syntax);
+        shorten(&mut syntax);
+        assert_eq!(print(&syntax), before);
+    }
+}
+
+#[test]
+fn exact_derive_lists_do_not_hide_nested_root_aliases_or_exported_macros() {
+    let derives = exact_generated_struct_derives();
+    for provider in [
+        quote!(
+            mod other {
+                extern crate custom as core;
+            }
+        ),
+        quote!(
+            mod other {
+                use custom as std;
+            }
+        ),
+        quote!(
+            mod other {
+                fn host() {
+                    use custom as midnight_compact_runtime;
+                }
+            }
+        ),
+        quote!(
+            mod other {
+                #[macro_export]
+                macro_rules! vec {
+                    () => {
+                        Field::helper()
+                    };
+                }
+            }
+        ),
+    ] {
+        let mut syntax = file(quote! {
+            mod types { #derives pub struct Row { pub value: u8 } }
+            #provider
+            mod parent {
+                use midnight_compact_runtime as runtime;
+                fn id(x: runtime::Field) -> runtime::Field { x }
+                mod child {}
+            }
+        });
+        let before = print(&syntax);
+        shorten(&mut syntax);
+        assert_eq!(print(&syntax), before);
+    }
+}
+
+#[test]
+fn splitting_or_extending_the_exact_derive_list_is_not_a_provider_exemption() {
+    let derives = exact_generated_struct_derives();
+    for extra in [
+        quote!(#[derive(Custom)]),
+        quote!(#[derive(::midnight_compact_runtime::CompactMerklePath)]),
+        quote!(#[cfg_attr(feature = "custom", derive(Custom))]),
+    ] {
+        let mut syntax = file(quote! {
+            mod types { #derives #extra pub struct Row { pub value: u8 } }
+            mod parent {
+                use midnight_compact_runtime as runtime;
+                fn id(x: runtime::Field) -> runtime::Field { x }
+                mod child {}
+            }
+        });
+        let before = print(&syntax);
+        shorten(&mut syntax);
+        assert_eq!(print(&syntax), before);
+    }
+}
+
+#[test]
+fn final_render_keeps_qualified_source_when_import_overhead_would_grow_it() {
+    let syntax = file(quote! {
+        mod tiny {
+            use midnight_compact_runtime as runtime;
+            fn id(x: runtime::Field) -> runtime::Field { x }
+        }
+    });
+    let qualified = print(&syntax);
+    let mut candidate = syntax.clone();
+    shorten(&mut candidate);
+    assert!(print(&candidate).len() > qualified.len());
+    assert_eq!(super::render(syntax), qualified);
+}
+
+#[test]
+fn final_render_shortens_repeated_composite_signatures_only_when_smaller() {
+    let syntax = file(quote! {
+        mod api {
+            use midnight_compact_runtime as runtime;
+            fn pair(a: runtime::FixedVector<runtime::Field, 4>,
+                b: runtime::FixedVector<runtime::Field, 4>)
+                -> (runtime::FixedVector<runtime::Field, 4>,
+                    runtime::FixedVector<runtime::Field, 4>) { (a, b) }
+        }
+    });
+    let qualified = print(&syntax);
+    let imported = super::render(syntax);
+    assert!(imported.len() < qualified.len());
+    assert!(imported.contains("a: FixedVector<Field, 4>"), "{imported}");
+    let parsed = syn::parse_file(&imported).unwrap();
+    assert_eq!(super::render(parsed), imported);
+}
+
+#[test]
+fn final_render_preserves_unknown_expansion_source_exactly() {
+    let syntax = file(quote! {
+        mod api {
+            use midnight_compact_runtime as runtime;
+            custom!();
+            fn pair(a: runtime::FixedVector<runtime::Field, 4>)
+                -> runtime::FixedVector<runtime::Field, 4> { a }
+        }
+    });
+    let qualified = print(&syntax);
+    assert_eq!(super::render(syntax), qualified);
+}
+
+#[test]
+fn known_outer_macro_tokens_cannot_hide_cross_root_expansion_providers() {
+    for payload in [
+        quote!({
+            #[macro_export]
+            macro_rules! vec {
+                () => {
+                    Field::helper()
+                };
+            }
+            0
+        }),
+        quote!(custom!()),
+        quote!({
+            #[custom]
+            fn supplied() {}
+            0
+        }),
+        quote!(vec![custom!()]),
+    ] {
+        let syntax = file(quote! {
+            mod provider { fn supply() { let _ = vec![#payload]; } }
+            mod api {
+                use midnight_compact_runtime as runtime;
+                fn id(x: runtime::Field) -> runtime::Field { x }
+                fn call() { vec![]; }
+            }
+        });
+        let before = print(&syntax);
+        let mut candidate = syntax.clone();
+        shorten(&mut candidate);
+        assert_eq!(print(&candidate), before);
+        assert_eq!(super::render(syntax), before);
+    }
+}
+
+#[test]
+fn punctuation_in_literal_macro_operands_is_not_a_nested_provider() {
+    let current = apply(quote! {
+        mod api {
+            use midnight_compact_runtime as runtime;
+            fn id(x: runtime::Field) -> runtime::Field { x }
+            fn literal() { let _ = vec!["!", "#"]; }
+        }
+    });
+    assert!(current.contains("use self::runtime::Field;"), "{current}");
+    assert!(current.contains("vec![\"!\", \"#\"]"), "{current}");
+}
+
+#[test]
+fn augmented_output_defers_imports_until_the_complete_provider_boundary_is_known() {
+    let native = file(quote! {
+        mod api {
+            use midnight_compact_runtime as runtime;
+            fn pair(a: runtime::FixedVector<runtime::Field, 4>,
+                b: runtime::FixedVector<runtime::Field, 4>)
+                -> (runtime::FixedVector<runtime::Field, 4>,
+                    runtime::FixedVector<runtime::Field, 4>) { (a, b) }
+        }
+    });
+    let qualified = print(&native);
+    assert!(
+        super::Presentation::ScopedImports
+            .render(native.clone())
+            .len()
+            < qualified.len()
+    );
+    let deferred = super::Presentation::Qualified.render(native);
+    assert_eq!(deferred, qualified);
+    let mut complete = syn::parse_file(&deferred).unwrap();
+    complete.items.push(syn::parse_quote! {
+        mod appended {
+            #[macro_export]
+            macro_rules! vec { () => { Field::helper() }; }
+        }
+    });
+    // Adding the provider after an earlier import decision would leave captured
+    // names in the file. The whole augmented file is still qualified here.
+    let before = print(&complete);
+    assert_eq!(super::render(complete), before);
+}

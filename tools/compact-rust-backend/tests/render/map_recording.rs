@@ -15,6 +15,7 @@
 
 //! Map key/value typing and closed opaque-key lookup sequences.
 
+use super::support::assert_type_import;
 use compact_rust_backend::ir::{
     Contract, Expr, LedgerField, LedgerFieldKind, Parameter, SCHEMA_VERSION, StateAction,
     StateReturn, StatefulCircuit, Type,
@@ -156,7 +157,13 @@ fn map_insert_and_lookup_require_key_and_value_types() {
     assert!(source.contains("MapSlot<bool, runtime::Field>"), "{source}");
     assert!(source.contains("pub struct PublicStateView<'a, D:"));
     assert!(source.contains("pub fn table("));
-    assert!(source.contains("runtime::ledger::MapView<'a, bool, runtime::Field, D>"));
+    assert_type_import(
+        &source,
+        &["ledger_contract"],
+        "Field",
+        "self::runtime::Field",
+    );
+    assert!(source.contains("runtime::ledger::MapView<'a, bool, Field, D>"));
     assert!(source.contains("crate::ledger_slots::table.inspect(self.state)"));
     assert!(
         source.contains(".insert(context, __compact_param_0, __compact_param_1)?"),
