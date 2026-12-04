@@ -52,6 +52,10 @@ def main() -> int:
                         help="check one source basename (repeatable) for a focused gate")
     parser.add_argument("--retain-output", type=Path,
                         help="retain compiler/formatter output and results in a new absolute directory")
+    parser.add_argument("--compiler-launcher", type=Path,
+                        help="invoke the compiler through this interpreter (one executable path)")
+    parser.add_argument("--rustfmt", type=Path, default=Path("rustfmt"),
+                        help="formatter executable (default: rustfmt from PATH)")
     args = parser.parse_args()
 
     with FixtureOutputAudit(args.retain_output, ROOT, update=args.update) as audit:
@@ -101,6 +105,8 @@ def check(args, audit: FixtureOutputAudit) -> int:
                 if compiler is not None
                 else [str(BACKEND), str(source), output]
             )
+            if args.compiler_launcher is not None:
+                compile_command.insert(0, str(args.compiler_launcher))
             compile_result = capture.run("compiler", compile_command, run)
             capture.snapshot_raw()
             if compile_result.returncode:
@@ -125,7 +131,7 @@ def check(args, audit: FixtureOutputAudit) -> int:
                     elif gap is not None and not all(gap.get(key) for key in ("code", "ir_node", "path", "detail")):
                         failures.append(f"{source.name}.{capability['name']}: incomplete {unavailable}")
             generated = Path(output) / "contract" / "lib.rs"
-            format_result = capture.run("formatter", ["rustfmt", "--edition", "2024", str(generated)], run)
+            format_result = capture.run("formatter", [str(args.rustfmt), "--edition", "2024", str(generated)], run)
             capture.snapshot_final()
             if format_result.returncode:
                 failures.append(f"{source.name}: {format_result.stderr.strip()}")

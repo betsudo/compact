@@ -949,6 +949,12 @@ comparison results: stale output still fails without an explicit `--update`.
 An archive error also fails. These records establish comparison evidence, not
 source authentication, generated-code execution, or proof qualification.
 
+When `COMPACTC` names an interpreter script, `--compiler-launcher /path/to/python`
+invokes that interpreter with the compiler path followed by the original compiler
+arguments. `--rustfmt /path/to/rustfmt` selects an explicit formatter executable.
+Each path is one argument; neither option uses shell parsing. Defaults retain
+direct compiler execution and `rustfmt` from `PATH`.
+
 ### Ledger 9 wallet byte handoff
 
 The positional proof smoke exports the funded Counter deployment and call

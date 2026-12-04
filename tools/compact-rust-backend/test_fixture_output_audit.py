@@ -35,13 +35,15 @@ class FixtureAuditTests(unittest.TestCase):
         self.commands = []
 
     def invoke(self, *, update=False, compile_exit=0, format_exit=0, invalid_json=False,
-               emitted_symlink=False, compile_exception=None, destination=None, functional=False):
+               emitted_symlink=False, compile_exception=None, destination=None, functional=False,
+               compiler_launcher=None, rustfmt="rustfmt"):
         row = SimpleNamespace(source=self.source, frontend_flags=(
             ("--rust-functional-ledger9",) if functional else ("--feature-zkir-v3",)))
 
         def execute(command, **kwargs):
             self.commands.append(command)
-            if command[0] == "audit-test-compiler":
+            compiler_command = command[1:] if compiler_launcher and command[0] == compiler_launcher else command
+            if compiler_command[0] == "audit-test-compiler":
                 contract = Path(command[-1]) / "contract"
                 contract.mkdir()
                 (contract / "lib.rs").write_bytes(b"raw compiler bytes")
@@ -57,13 +59,17 @@ class FixtureAuditTests(unittest.TestCase):
                 if compile_exception:
                     raise compile_exception
                 return subprocess.CompletedProcess(command, compile_exit, "compiler stdout", "compiler stderr")
-            self.assertEqual(command[0], "rustfmt")
+            self.assertEqual(command[0], rustfmt)
             Path(command[-1]).write_bytes(b"formatted compiler bytes")
             return subprocess.CompletedProcess(command, format_exit, "formatter stdout", "formatter stderr")
 
         arguments = ["checker", "--retain-output", str(destination or self.audit)]
         if update:
             arguments.append("--update")
+        if compiler_launcher:
+            arguments += ["--compiler-launcher", compiler_launcher]
+        if rustfmt != "rustfmt":
+            arguments += ["--rustfmt", rustfmt]
         with patch.object(checker, "ROOT", self.root), \
              patch.object(checker.fixture_inventory, "source_registry", return_value=[row]), \
              patch.object(checker.fixture_inventory, "emission_fixture", return_value=self.fixture), \
@@ -179,6 +185,23 @@ class FixtureAuditTests(unittest.TestCase):
         self.assertIsNone(result["final"])
         self.assertEqual(result["archive_error"]["message"], "audit disk full")
         self.assertEqual(result["exception"]["message"], "audit disk full")
+        self.assertEqual(self.fixture.read_bytes(), b"reviewed output")
+
+    def test_explicit_interpreter_keeps_original_compiler_arguments_and_actual_audit(self):
+        interpreter = "/installed tools/Python"
+        self.assertEqual(self.invoke(compiler_launcher=interpreter), 1)
+        command = self.commands[0]
+        self.assertEqual(command[:-1], [interpreter, "audit-test-compiler", "--target", "rust",
+                                       "--skip-zk", "--feature-zkir-v3", str(self.source)])
+        self.assertEqual(self.result()["commands"][0]["argv"], command)
+        self.assertEqual(self.fixture.read_bytes(), b"reviewed output")
+
+    def test_explicit_formatter_preserves_its_exit_status_and_never_updates_on_failure(self):
+        formatter = "/installed tools/rustfmt"
+        self.assertEqual(self.invoke(update=True, rustfmt=formatter, format_exit=9), 1)
+        result = self.result()
+        self.assertEqual(result["commands"][1]["argv"][:3], [formatter, "--edition", "2024"])
+        self.assertEqual(result["commands"][1]["exit_code"], 9)
         self.assertEqual(self.fixture.read_bytes(), b"reviewed output")
 
 
