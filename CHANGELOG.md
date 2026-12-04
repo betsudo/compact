@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Toolchain 0.31.224, language 0.23.105, runtime 0.18.0]
+
+Unreleased Ledger 9 proving-source alignment.
+
+### Changed
+
+- Align Cargo, the packaged compiler, and generated Rust compatibility metadata
+  with the maintained Ledger 9, ZK, and standalone ZKIR V3 review pins.
+
 ## [Toolchain 0.31.223, language 0.23.105, runtime 0.18.0]
 
 Unreleased root Set read proof-data additions.

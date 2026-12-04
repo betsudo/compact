@@ -32,7 +32,7 @@ import tomllib
 
 PACKAGE = "midnight-ledger-v9"
 VERSION = "1.0.2"
-REVISION = "6fbc2e3900845a858f70eebf8a0deab1d4d3c0d6"
+REVISION = "1791bde2615462be3674a6f0e66d2346355a777e"
 REPOSITORY = "https://github.com/betsudo/midnight-ledger"
 SOURCE = f"git+{REPOSITORY}?rev={REVISION}#{REVISION}"
 FIXTURE_HASHES = {

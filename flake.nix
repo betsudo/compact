@@ -321,17 +321,17 @@
               # checkouts. Nix still requires the shared checkout hash for
               # each package identity referenced by Cargo.lock.
               outputHashes = {
-                "midnight-base-crypto-1.1.1" = "sha256-7nPujsILZToXHIBcRemu8NLrxmrg2+QM4sKPsJwGgu0=";
-                "midnight-base-crypto-derive-1.1.0" = "sha256-7nPujsILZToXHIBcRemu8NLrxmrg2+QM4sKPsJwGgu0=";
-                "midnight-serialize-1.2.1" = "sha256-7nPujsILZToXHIBcRemu8NLrxmrg2+QM4sKPsJwGgu0=";
-                "midnight-serialize-macros-1.0.0" = "sha256-7nPujsILZToXHIBcRemu8NLrxmrg2+QM4sKPsJwGgu0=";
-                "midnight-storage-core-1.2.3" = "sha256-7nPujsILZToXHIBcRemu8NLrxmrg2+QM4sKPsJwGgu0=";
-                "midnight-storage-macros-1.0.1" = "sha256-7nPujsILZToXHIBcRemu8NLrxmrg2+QM4sKPsJwGgu0=";
-                "midnight-transient-crypto-3.1.0" = "sha256-7nPujsILZToXHIBcRemu8NLrxmrg2+QM4sKPsJwGgu0=";
-                "midnight-circuits-7.3.0" = "sha256-lofqa58hDlJ0C3vIWFodsdwYYwYoPEDpS1PMGV9TULg=";
-                "midnight-curves-0.3.1" = "sha256-lofqa58hDlJ0C3vIWFodsdwYYwYoPEDpS1PMGV9TULg=";
-                "midnight-proofs-0.8.2" = "sha256-lofqa58hDlJ0C3vIWFodsdwYYwYoPEDpS1PMGV9TULg=";
-                "midnight-zk-stdlib-2.4.0" = "sha256-lofqa58hDlJ0C3vIWFodsdwYYwYoPEDpS1PMGV9TULg=";
+                "midnight-base-crypto-1.1.1" = "sha256-2sgkHgk5Mwj8HbH9eGy4VQfCGjB7f5PsqyUyth1UES8=";
+                "midnight-base-crypto-derive-1.1.0" = "sha256-2sgkHgk5Mwj8HbH9eGy4VQfCGjB7f5PsqyUyth1UES8=";
+                "midnight-serialize-1.2.1" = "sha256-2sgkHgk5Mwj8HbH9eGy4VQfCGjB7f5PsqyUyth1UES8=";
+                "midnight-serialize-macros-1.0.0" = "sha256-2sgkHgk5Mwj8HbH9eGy4VQfCGjB7f5PsqyUyth1UES8=";
+                "midnight-storage-core-1.2.3" = "sha256-2sgkHgk5Mwj8HbH9eGy4VQfCGjB7f5PsqyUyth1UES8=";
+                "midnight-storage-macros-1.0.1" = "sha256-2sgkHgk5Mwj8HbH9eGy4VQfCGjB7f5PsqyUyth1UES8=";
+                "midnight-transient-crypto-3.1.0" = "sha256-2sgkHgk5Mwj8HbH9eGy4VQfCGjB7f5PsqyUyth1UES8=";
+                "midnight-circuits-7.3.0" = "sha256-+LXs8O9lfmQWIZQDHntbpKpqINQtMNWbWHYTvaVNu2A=";
+                "midnight-curves-0.3.1" = "sha256-+LXs8O9lfmQWIZQDHntbpKpqINQtMNWbWHYTvaVNu2A=";
+                "midnight-proofs-0.8.2" = "sha256-+LXs8O9lfmQWIZQDHntbpKpqINQtMNWbWHYTvaVNu2A=";
+                "midnight-zk-stdlib-2.4.0" = "sha256-+LXs8O9lfmQWIZQDHntbpKpqINQtMNWbWHYTvaVNu2A=";
               };
             };
             cargoBuildFlags = [ "--bin" "compactc" ];
@@ -365,7 +365,7 @@
 
           packages.compactc = pkgs.stdenv.mkDerivation {
             name = "compactc";
-            version = "0.31.223"; # NB: also update compiler-version in compiler/compiler-version.ss
+            version = "0.31.224"; # NB: also update compiler-version in compiler/compiler-version.ss
             src = inclusive.lib.inclusive ./. [
               ./compiler
               ./examples
