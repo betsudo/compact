@@ -6,6 +6,18 @@ This is the canonical published **Rust engineering decision collection** for `Me
 
 These are implementation decisions on this branch. Their status does **not** imply upstream LFDT/TSC acceptance, a CoIP number or a released language feature. The separate [CoIP process](../../../coips/coip-0001.md) and [CoIP register](../../../coips/README.md) retain their own governance and numbering.
 
+## Current readability and architecture proposals — 2026-12-04
+
+The following unnumbered proposals assess published Rust AST revision
+`0c8075019a21cd08538cdb8d2a4f7aa571cc6e66`. They are **proposed for owner review**,
+not implemented or qualified. They reserve no historical ADR IDs and do not
+change the published-record counts or historical manifests above.
+
+- [Readable fixed-byte literals](readable-fixed-byte-literals-proposal.md): expose exact bytes as readable Rust byte strings while preserving UTF-8, NUL and padding semantics.
+- [Scoped type imports](scoped-type-imports-proposal.md): shorten generated execution signatures with deterministic collision-safe imports and qualified hygiene fallbacks.
+- [Linear generated execution](linear-generated-execution-proposal.md): extend consuming frames and probe flatter functional sequencing from the existing checked graph.
+- [Runtime reuse and cohesive domain boundaries](runtime-reuse-and-domain-boundaries-proposal.md): document shared mechanism ownership, bounded compiler extractions and measurement/qualification gates.
+
 ## Recording-effect decision publication
 
 The next reviewed publication batch consists of **133 assigned vault records, 0367–0499**, with source fingerprints and explicit historical amendments. The original 360 published records and manifests remain unchanged. Add the new batch register and publication manifest only after final root review; this draft does not assert those records are already published or the initiative is closed.

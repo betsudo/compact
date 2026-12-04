@@ -1,0 +1,107 @@
+---
+title: Centralize runtime mechanisms and clarify compiler domain boundaries
+date: 2026-12-04
+decision_status: proposed
+topics: [architecture, runtime, encoding, tooling]
+assessed_implementation_revision: 0c8075019a21cd08538cdb8d2a4f7aa571cc6e66
+delivery_status: not-implemented
+---
+# Proposal — Runtime reuse and cohesive domain boundaries
+
+Status: **proposed for review**. These are scoped maintainability follow-ups,
+not demonstrated correctness defects, merge blockers or migration completion.
+No numbered historical ADR ID is reserved by this proposal.
+
+## Problem and evidence
+
+The backend root module is 4,167 lines; `render_selected_with_refusals` spans
+lines 3027–4155 (1,129 lines). It mixes admission, declaration discovery,
+ledger layout, constructors, API families and output assembly. General native
+emission repeats execution mechanics, while observed-call methods repeat
+input/execute/output packaging.
+
+Retained source composition demonstrates why wrapper-only compression has
+limited reach in larger contracts:
+
+| Artifact | Total bytes / lines | Final facade section bytes / share |
+| --- | ---: | ---: |
+| Coracle | 292,797 / 5,326 | 8,698 / 3.0% |
+| microDAO | 262,546 / 5,166 | 18,045 / 6.9% |
+| Ternary oracle | 152,570 / 3,313 | 54,962 / 36.0% |
+
+These are physical committed-snapshot measurements at the assessed revision.
+Sections include surrounding module syntax; they are not profiler results.
+The existing [snapshot discipline](https://github.com/betsudo/compact/blob/0c8075019a21cd08538cdb8d2a4f7aa571cc6e66/tools/compact-rust-backend/tests/generated-snapshots/README.md)
+already separates retained oracles, fresh rendering, compilation and behavior.
+
+## Decisions and owners
+
+| Boundary | Proposed responsibility and smallest slice |
+| --- | --- |
+| Contract admission/index | Extract validated names/references and type inventory from the root renderer without changing check order. |
+| Constructor emission | Move initial state and initialization sequencing into one cohesive compiler owner. |
+| Contract assembly | Assemble modules/exports from checked results; keep semantic checks in their domain. |
+| Checked operation policy | Share crypto operand/type/encoding rules between pure and stateful consumers after their ordered child evaluation. |
+| Public encoding | Add a borrowed fallible append interface for public FAB to avoid cloning aggregates only to encode them; retain owned conversion APIs. |
+| Observed-call packaging | Consider one runtime helper for context creation, one recorded execution and call construction; generated entry-point/input identity and pre-callback validation remain explicit. |
+| Recording adoption | Centralize private checked-read adoption; retain domain VM construction and native/recorded event distinctions. |
+| Proof-data views | Read immutable transcript/op slices from the already owned recorded result instead of retaining duplicate cloned vectors. Keep captured input/output snapshot meaning. |
+| Transaction reconciliation | First extract reconciliation unchanged; then index validated immutable offer inputs, outputs and allocations once, preserving refusal precedence. |
+| Analysis | Build bounded call adjacency/facts once per render invocation; retain witness requirement and native private-output facts separately. |
+| Qualification tooling | Share physical input binding, subprocess/receipt mechanics and test build support; retain each original fixture, assertion and refusal. |
+
+The broad roadmap is not one implementation PR. [Linear execution](linear-generated-execution-proposal.md),
+[literal readability](readable-fixed-byte-literals-proposal.md) and
+[scoped imports](scoped-type-imports-proposal.md) have distinct acceptance scopes.
+
+## Functional/domain rationale and alternatives
+
+Prefer cohesive modules, algebraic data and explicit consuming functions over
+additional service-class hierarchies. Existing typed slots already unify physical
+paths and decoding across public, witness, native and recorded views. Keep that
+owner. Existing pure semantics, checked effect plans and value lowering provide
+extension points. Legacy profile/typed-plan implementations gated by `cfg(test)`
+are useful differential oracles, not production admission alternatives to delete.
+
+[Aiken's compiler](https://github.com/aiken-lang/aiken/blob/b298f3fe77a8f4704c79167294ab289f29c191fc/crates/aiken-lang/src/gen_uplc.rs#L308)
+provides a concrete comparison for typed operations, reusable generated helpers
+and explicit hoisting. [Its optimization guide](https://aiken-lang.org/optimizing-programs)
+supports representative baselines and avoiding repeated traversal. These are
+design inspirations; their VM cost model does not establish Compact performance.
+
+Ordinary functions own execution mechanisms. Derives describe mechanical
+representations; private declarative macros may share mechanical impl families.
+A small Cell decoder cursor can reduce derive expansion, but field-representation
+and FAB Cell decoding retain separate widths/errors. A body-wide macro would
+hide sequencing and duplicate compiler authority. Blanket generated argument
+builders, universal visitors and a second schema interpreter need measured
+justification and are outside the first slices.
+
+Related: [ADR0004](0004-derive-only-mechanical-rust-representation-rules.md),
+[ADR0005](0005-use-a-typed-runtime-dsl-instead-of-a-body-wide-macro.md),
+[ADR0012](0012-partition-the-ledger-adapter-by-value-domain.md),
+[ADR0327](0327-independent-compiler-architecture-review-at-the-midpoint.md).
+No historical decision, count or publication manifest is silently superseded.
+
+## Verification, compatibility and delivery
+
+Pure ownership moves should first preserve full output/capabilities and exact
+diagnostic/source-origin ordering. Encoding work needs exact atom/alignment
+order, opaque refusal timing, byte round trips and callback-once controls.
+Reconciliation changes need duplicate and missing-input/refusal-order cases.
+Do not deduplicate public input encoding with CellValue just because both encode
+values. Preserve CompleteLedger versus observational trust boundaries.
+
+Additive runtime contracts require explicit compatibility decisions; a breaking
+existing generated/runtime contract requires ABI migration. Rebind changed
+artifacts and retain old receipts. Report source bytes/tokens, expanded size,
+binary size, build time, allocations and execution/proof cost separately.
+Extend the finite readability corpus and use property-based differential cases
+with shrinking where they test useful invariants. Test bodies and expected
+results remain independent from shared runner mechanics.
+
+Assign focused issues, owners and open milestones after RFC review. Keep
+implementation in bounded slices with exact-head independent review. This
+documentation-only publication performs no code generation, compiler/SDK/proof
+run, funded application or native Linux qualification. Ledger 8/Forge archives,
+ongoing Ledger 9 delivery and held two-contract/EntryPoint gates remain intact.
