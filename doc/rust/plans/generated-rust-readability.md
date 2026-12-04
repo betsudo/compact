@@ -292,3 +292,42 @@ Rust 1.99 and Rust 1.88 executables. Each correlated PID waited before `main`;
 no direct Nix dependency, shared compiler target or responsible Daybreak service
 was identified. The cause remains unknown. Target-only kernel sampling returned
 `spindump must be run as root`; no escalation or security-setting change followed.
+
+### 2026-12-04 — Current DID and actual flat-body execution
+
+The current CLI rendered the retained DID schema20 IR, producing a 453,629-byte
+control. The parent-scope import candidate produces 437,636 bytes (15,993 fewer)
+and shortens native DID signatures. Both variants passed the same 13 original
+pure-API tests and one original bounded native/recorded lab test. Tests, support
+and TypeScript oracles stayed byte-identical; package IDs and executed binaries
+are distinct, while the public Rust library name stays unchanged. All external
+lockfile versions, sources and checksums match the canonical root. A copied
+metadata file still named the control package and was rejected as parent
+provenance; fresh locked Cargo metadata now names the parent package and direct
+library source. Retain the correction alongside the original evidence.
+
+Independent source review found a cross-root macro-provider gap in that scratch
+candidate. The default remains unchanged. Whole-file provider preflight and
+exact generated-derive handling require their own controls and consumer checks;
+the passing DID pair does not approve arbitrary macro expansion or adoption.
+
+The inert flat probe now has an explicitly ignored, cfg(test) manual exporter.
+It passes the constructed canary through the authoritative checker/projector
+and exports the actual legacy and flat bodies; no handwritten equivalent body
+or frontend authority is supplied. Three isolated execution tests passed against
+the actual runtime: ownership/producer journals, real native/recorded success
+and trace replay, and real adapter refusals. Success and read/inner-bound/
+outer-bound/write refusal preserve the expected prefix, first error, one private
+Drop, and finish only on success. State, effects, gas, context and recorded verify
+operations are compared. Altered public VM trace/start-state refusal is not
+funded transaction replay protection. The exported legacy wrapper is 6,772 bytes,
+114 lines and 68 spaces maximum indentation; flat is 2,218 bytes, 52 lines and
+16 spaces. These are one canary's wrapper measurements, not whole-contract or
+compile/prover performance results.
+
+Both efforts remain bounded Docker Linux ARM64 VM qualification. Flat default
+selection, reusable checked-in execution coverage, non-Copy/branch/call/fold/
+witness paths, corpus regeneration, macro/refusal consumers, broader frame and
+owner refactors, #819 names and integrated qualification remain open. No source
+publication, CI, cryptographic proof, funded application, native macOS or bare
+Linux gate is claimed. Session 2 retains the main migration and held gates.

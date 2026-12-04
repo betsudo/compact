@@ -292,3 +292,58 @@ fn retained_source_ir_read_control_stays_supported_without_new_frontend_claim() 
         assert_eq!(tokens(&first.body), tokens(&probe(program).body));
     });
 }
+
+// Manual scratch exporter only. It must remain ignored and behind this module's
+// cfg(test); normal renderer selection and generated Program APIs stay unchanged.
+#[test]
+#[ignore = "manual fixture/backend-only exporter; requires caller-owned output path"]
+fn export_checked_linear_execution_bodies() {
+    let output = std::env::var_os("COMPACT_LINEAR_PROBE_OUTPUT")
+        .expect("set COMPACT_LINEAR_PROBE_OUTPUT to a fresh caller-owned Rust output file");
+    inspect(&canary(), "canary", |program| {
+        let legacy = super::super::render(program).unwrap();
+        let flat = probe(program);
+        assert_eq!(legacy.slots.len(), 1);
+        assert_eq!(flat.slots.len(), 1);
+        assert_eq!((legacy.slots[0].id, legacy.slots[0].declaration.0), (0, 0));
+        assert_eq!((flat.slots[0].id, flat.slots[0].declaration.0), (0, 0));
+        let legacy_body = &legacy.body;
+        let flat_body = &flat.body;
+        let legacy_bounds = &legacy.executor_bounds;
+        let flat_bounds = &flat.executor_bounds;
+        assert_eq!(
+            tokens(&quote::quote!(#(#legacy_bounds)*)),
+            tokens(&quote::quote!(#(#flat_bounds)*))
+        );
+        let emitted: syn::File = syn::parse_quote! {
+            pub fn run_legacy<E>(
+                __compact_executor: E,
+                __compact_param_0: crate::runtime::BoundedUint<255>,
+            ) -> Result<E::Outcome<()>, crate::runtime::CompactError>
+            where E: crate::runtime::functional::Executor #(+ #legacy_bounds)* {
+                (#legacy_body).finish()
+            }
+            pub fn run_flat<E>(
+                __compact_executor: E,
+                __compact_param_0: crate::runtime::BoundedUint<255>,
+            ) -> Result<E::Outcome<()>, crate::runtime::CompactError>
+            where E: crate::runtime::functional::Executor #(+ #flat_bounds)* {
+                let (executor, result) = (#flat_body)?;
+                Ok::<_, crate::runtime::CompactError>(
+                    <E as crate::runtime::functional::Executor>::finish(executor, result)
+                )
+            }
+        };
+        let source = format!(
+            "// Backend-only constructed IR canary; authoritative checker and test-double source authority.\n\
+             // No frontend issuance, transaction, proof, funding, or default-renderer certification.\n{}",
+            prettyplease::unparse(&emitted)
+        );
+        let mut file = std::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&output)
+            .expect("caller-owned output must be a new file in an existing directory");
+        std::io::Write::write_all(&mut file, source.as_bytes()).unwrap();
+    });
+}
