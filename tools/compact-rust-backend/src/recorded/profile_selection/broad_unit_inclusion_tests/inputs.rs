@@ -15,6 +15,9 @@
 
 //! Corpus identity and filesystem boundaries are separate from compiler outcomes.
 
+#[path = "byte_literal_test_presentation.rs"]
+mod byte_literal_test_presentation;
+
 use serde::Deserialize;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
@@ -514,9 +517,10 @@ fn block_time_retired_owner_manifest(bytes: &[u8]) -> Result<Value, String> {
     serde_json::from_slice(bytes).map_err(|error| error.to_string())
 }
 fn before_block_time(path: &str, current: &str) -> Result<String, String> {
+    let current = byte_literal_test_presentation::before(path, current)?;
     legacy_source(
         path,
-        current,
+        &current,
         &block_time_retired_owner_manifest(BLOCK_TIME_RETIRED_OWNER)?,
     )
 }
