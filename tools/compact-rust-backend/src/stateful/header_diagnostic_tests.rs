@@ -499,7 +499,7 @@ fn valid_generic_headers_keep_raw_lookup_generated_positions_and_complete_output
             )
             .unwrap()
         );
-        assert!(observed.contains("__compact_param_0") && observed.contains("__compact_param_1"));
+        assert!(observed.contains("value_0") && observed.contains("r#value"));
         assert!(trace.0.borrow().is_empty());
     }
 }

@@ -203,3 +203,42 @@ fn repeated_rendering_ignores_source_location_metadata_for_internal_names() {
     assert!(!after.contains("secret-path-sentinel"));
     assert_eq!(before, after);
 }
+
+#[test]
+fn shared_ingress_reserves_prelude_variants_and_normalization_sensitive_keys() {
+    let source_names = ["Ok", "r#Err", "Some", "None", "é", "e\u{301}", "readable"];
+    let parameters = source_names.map(|name| Parameter {
+        name: name.into(),
+        ty: Type::Field,
+    });
+    let names = parameter_idents(&parameters, &[])
+        .iter()
+        .map(ToString::to_string)
+        .collect::<Vec<_>>();
+    assert_eq!(
+        names,
+        [
+            "__compact_param_0",
+            "__compact_param_1",
+            "__compact_param_2",
+            "__compact_param_3",
+            "__compact_param_4",
+            "__compact_param_5",
+            "readable",
+        ]
+    );
+    assert_eq!(
+        parameters
+            .iter()
+            .map(|p| p.name.as_str())
+            .collect::<Vec<_>>(),
+        source_names
+    );
+    assert_eq!(
+        names
+            .iter()
+            .collect::<std::collections::BTreeSet<_>>()
+            .len(),
+        names.len()
+    );
+}

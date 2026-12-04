@@ -454,3 +454,41 @@ uses backend-constructed IR and a labelled test-double authority; it does not
 establish fresh frontend issuance, proof, funding or transaction replay refusal.
 The full frontend corpus, retained functional consumers/assets and integrated
 review remain open. No implementation publication or CI was dispatched.
+
+
+### 2026-12-04 — Readable native source arguments and shared ingress hygiene
+
+The #819 native owners now share a scoped allocator, retaining original source
+keys in their existing body-binding maps. Original header/refusal order and
+observer identity remain; Cell frame selection and controls were preserved
+while restacking the prepared header edits. Actually referenced unqualified
+callees, fixed native locals and generated prefixes get deterministic fallback.
+Fresh DID `schnorrVerify` uses `msg`, `signature`, `pk` in header and body (uses
+1/1/3), with no ordinal ingress alias prelude.
+
+A real resolver compile found `Ok` shadowing and NFC/NFD duplicate identifiers
+in existing recorded/native facades. The shared allocator now reserves prelude
+variants and gives non-ASCII source keys ASCII positional bindings. The original
+keys, identifier acceptance, nominal/member names and positional APIs remain.
+All shared caller mappings were audited; functional Program request fields are
+private. The original failing fixture and compile log remain in local evidence.
+The corrected actual-emission consumer passes four runtime cases, including
+pure ingress and native/recorded facade forwarding with distinct source values.
+
+Final focused checks pass: ten new naming controls and 179 render tests; 13
+naming-filter and 57 parameter-filter library cases (overlap, not additive
+coverage). The original ten header-diagnostic cases also passed. Fifteen DID
+and nine scope SDK cases passed, with final-current-emitter bytes independently
+regenerated and matched to those executed artifacts. Fresh Cargo metadata binds
+three distinct packages and unchanged public library identities to their actual
+source paths; all external package identities match the pinned root lock.
+Backend-library `-Dwarnings` passes, independently of inherited SDK patch warnings
+and broader Clippy/CI gates.
+
+Current actual DID output is 436,408 bytes (SHA `7d5380c4…`), compared with the
+437,636-byte import-only artifact. That 1,228-byte difference spans intervening
+Cell/frame and naming work; it is not isolated naming savings. Current scope
+output is 40,157 bytes (SHA `5ecb322a…`). No new performance or proof claim follows.
+Functional Program variant/Unicode execution is being prepared separately;
+full corpus, other current consumers, generated fixture succession and integrated
+review remain open. No source was pushed and no CI was dispatched.

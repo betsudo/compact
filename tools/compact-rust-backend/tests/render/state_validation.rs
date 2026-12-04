@@ -185,8 +185,8 @@ fn stateful_parameters_are_checked_before_cell_writes() {
     };
     let source = render(&contract).unwrap();
     syn::parse_file(&source).unwrap();
-    assert!(source.contains("__compact_param_0: bool"));
-    assert!(source.contains("crate::ledger_slots::flag.write(context, __compact_param_0)?"));
+    assert!(source.contains("value: bool"));
+    assert!(source.contains("crate::ledger_slots::flag.write(context, value)?"));
 
     contract.stateful_circuits[0].parameters[0].ty = Type::Field;
     assert_eq!(
@@ -243,10 +243,10 @@ fn counter_parameter_requires_uint16_and_a_known_name() {
         }],
     };
     let source = render(&contract).unwrap();
-    assert!(source.contains("__compact_param_0.value() as u16"));
+    assert!(source.contains("amount.value() as u16"));
     assert!(source.contains("pub fn increment_by_call<'observed, Private>("));
     assert!(source.contains("let input = runtime::fab::AlignedValue::from(amount);"));
-    assert_eq!(source.matches("amount:").count(), 3);
+    assert_eq!(source.matches("amount:").count(), 4);
 
     let mut two_parameters = contract.clone();
     two_parameters.stateful_circuits[0]
@@ -761,7 +761,7 @@ fn pure_call_action_checks_arguments_and_discards_result() {
     assert!(
         render(&contract)
             .unwrap()
-            .contains("crate::pure_circuits::identity(__compact_param_0)?;")
+            .contains("crate::pure_circuits::identity(seed)?;")
     );
     contract.stateful_circuits[0].actions = vec![StateAction::PureCall {
         name: "identity".into(),

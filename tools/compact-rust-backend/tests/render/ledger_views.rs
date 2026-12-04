@@ -219,7 +219,7 @@ fn native_merkle_calls_use_declared_typed_slots() {
     assert!(source.contains("runtime::slots::HistoricMerkleStateView<"));
     assert!(source.contains("crate::ledger_slots::plain.inspect(self.state)"));
     assert!(source.contains("crate::ledger_slots::historic.inspect(self.state)"));
-    assert!(source.contains("crate::ledger_slots::plain.insert(context, __compact_param_0)?"));
+    assert!(source.contains("crate::ledger_slots::plain.insert(context, value)?"));
     assert!(source.contains("crate::ledger_slots::plain.is_full(context)?"));
     assert!(source.contains("crate::ledger_slots::historic.reset_history(context)?"));
     assert!(source.contains("crate::ledger_slots::historic.is_full(context)?"));

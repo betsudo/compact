@@ -4,11 +4,11 @@ date: 2026-12-04
 decision_status: proposed
 topics: [architecture, generated-api, naming, hygiene]
 assessed_implementation_revision: 0c8075019a21cd08538cdb8d2a4f7aa571cc6e66
-delivery_status: not-implemented
+delivery_status: bounded-local-implementation-under-qualification
 ---
 # Proposal — Readable free-function argument names
 
-Status: **owner-requested follow-up, not implemented or qualified**. Track in
+Status: **proposed; bounded local implementation and qualification recorded below**. Track in
 [#819](https://github.com/betsudo/compact/issues/819), under
 [#810](https://github.com/betsudo/compact/issues/810) / [RFC #809](https://github.com/betsudo/compact/discussions/809).
 This proposal reserves no historical ADR ID. It continues the free/internal
@@ -99,3 +99,40 @@ generated text requires fresh artifact/source identities even though parameter
 names do not change Rust function types. Independent exact-source review and
 focused consumer qualification remain required. This research has run no build,
 runtime test, proof, funding, native Linux or CI gate.
+
+
+## Local implementation and qualification — 2026-12-04
+
+Both general and selected native free-function owners now allocate readable
+bindings after their existing identifier/duplicate/carrier guards. The original
+source keys remain the lexical-map keys for body lowering; no alias prelude or
+post-render token replacement is introduced. One native presentation owner
+reserves fixed native locals, the generated SSA prefix and actually referenced
+unqualified stateful callees. Deterministic positional fallback preserves those
+names without changing admission, nominal identities or argument order.
+
+A real generated-consumer compile exposed two existing facade problems beyond
+the native owner: Rust forbids parameters named prelude enum variants, and merges
+canonically equivalent Unicode identifiers. The shared parameter-binding owner
+now reserves `Ok`/`Err`/`Some`/`None` (including raw forms), and uses ASCII positional
+bindings for non-ASCII candidates. Original source-key acceptance and semantic
+identifier/member/type policies are unchanged. All allocator callers were
+source-audited for consistent header/body/forwarding use; functional Program
+request fields are private and use that same allocation throughout construction
+and loads. No public nominal type or method is renamed.
+
+Fresh actual DID rendering preserves `msg`, `signature` and `pk`, with body uses
+1/1/3 and no ordinal alias prelude. Ten naming controls and all 179 render tests
+pass after the correction. The original ten header-diagnostic cases passed;
+13 naming-filter and 57 parameter-filter library cases pass with overlap, not
+an aggregate unique coverage count. Fifteen original DID and nine scope SDK
+cases passed; final-emitter regenerations are byte-identical to their tested
+artifacts. Four additional actual generated-consumer checks compile and execute
+native/recorded facade forwarding, unqualified/ordinal callees, prelude/raw names,
+NFC/NFD source keys and pure ingress. The first failing compile is preserved.
+
+These are bounded Linux ARM64 Docker VM results. Functional Program variant/
+Unicode execution, the full retained corpus and integrated qualification remain
+open. Source-only independent reviews are separate from parent-run execution.
+No native macOS, bare Linux, proof, funding or transaction replay result is
+claimed by this source presentation slice.

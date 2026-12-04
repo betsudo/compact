@@ -118,25 +118,30 @@ pub(crate) fn render_stateful_circuit_observed(
         RefusalSite::field(Owner::Stateful(circuit), "name"),
         observer,
     )?;
-    let mut parameters = HashMap::new();
-    let mut args = Vec::<syn::FnArg>::new();
-    for (index, parameter) in circuit.parameters.iter().enumerate() {
+    let mut seen_parameters = HashSet::new();
+    let mut checked_parameters = Vec::new();
+    for parameter in &circuit.parameters {
         crate::native_header::identifier(
             &parameter.name,
             RefusalSite::field(Owner::Parameter(parameter), "name"),
             observer,
         )?;
-        let rust_name = syn::Ident::new(&format!("__compact_param_{index}"), Span::call_site());
-        if parameters
-            .insert(parameter.name.as_str(), (&parameter.ty, rust_name.clone()))
-            .is_some()
-        {
+        if !seen_parameters.insert(parameter.name.as_str()) {
             if let Some(observer) = observer {
                 observer.refused(RefusalSite::field(Owner::Parameter(parameter), "name"));
             }
             return Err(RenderError::DuplicateParameter(parameter.name.clone()));
         }
         let arg_ty = crate::native_header::carrier(&parameter.ty, observer)?;
+        checked_parameters.push((parameter, arg_ty));
+    }
+    // Reserve body names only after every original header guard has succeeded.
+    // The chosen identifiers enter both headers and the existing lexical map.
+    let names = crate::naming::native_parameter_idents(circuit, stateful_circuits);
+    let mut parameters = HashMap::new();
+    let mut args = Vec::<syn::FnArg>::new();
+    for ((parameter, arg_ty), rust_name) in checked_parameters.into_iter().zip(names) {
+        parameters.insert(parameter.name.as_str(), (&parameter.ty, rust_name.clone()));
         args.push(syn::parse_quote!(#rust_name: #arg_ty));
     }
     let mut statements = Vec::<syn::Stmt>::new();

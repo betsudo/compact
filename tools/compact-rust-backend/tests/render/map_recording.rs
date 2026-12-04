@@ -165,10 +165,7 @@ fn map_insert_and_lookup_require_key_and_value_types() {
     );
     assert!(source.contains("runtime::ledger::MapView<'a, bool, Field, D>"));
     assert!(source.contains("crate::ledger_slots::table.inspect(self.state)"));
-    assert!(
-        source.contains(".insert(context, __compact_param_0, __compact_param_1)?"),
-        "{source}"
-    );
+    assert!(source.contains(".insert(context, key, value)?"), "{source}");
     assert!(source.contains(".record_insert(frame,"), "{source}");
     contract.stateful_circuits[0].parameters[1].ty = Type::Boolean;
     assert_eq!(
@@ -187,7 +184,7 @@ fn map_insert_and_lookup_require_key_and_value_types() {
         key: Expr::Parameter { name: "key".into() },
     };
     let source = render(&contract).unwrap();
-    assert!(source.contains(".lookup(context, __compact_param_0)?"));
+    assert!(source.contains(".lookup(context, key)?"));
     assert!(source.contains(".record_lookup(frame,"), "{source}");
     contract.stateful_circuits[0].result = Type::Boolean;
     assert_eq!(
@@ -205,7 +202,7 @@ fn map_insert_and_lookup_require_key_and_value_types() {
         key: Expr::Parameter { name: "key".into() },
     }];
     let source = render(&contract).unwrap();
-    assert!(source.contains(".insert_default(context, __compact_param_0)?"));
+    assert!(source.contains(".insert_default(context, key)?"));
     assert!(source.contains(".record_insert_default(frame,"), "{source}");
     contract.stateful_circuits[0].parameters[0].ty = Type::Field;
     assert_eq!(

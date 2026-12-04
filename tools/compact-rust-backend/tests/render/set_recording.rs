@@ -805,7 +805,7 @@ fn set_actions_require_the_declared_element_type() {
     assert!(source.contains("pub fn seen("));
     assert!(source.contains("runtime::ledger::SetView<'a, bool, D>"));
     assert!(source.contains("crate::ledger_slots::seen.inspect(self.state)"));
-    assert!(source.contains("crate::ledger_slots::seen.insert(context, __compact_param_0)?"));
+    assert!(source.contains("crate::ledger_slots::seen.insert(context, value)?"));
     let body = generated_body(&source, "recorded", "add");
     assert!(body.contains("record_insert"), "{body}");
     assert!(body.find("__compact_param_0").unwrap() < body.find("record_insert").unwrap());

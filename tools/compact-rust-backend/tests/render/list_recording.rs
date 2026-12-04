@@ -560,10 +560,7 @@ fn list_push_front_and_length_validate_declared_types() {
     let list_only_source = render(&list_only).unwrap();
     assert!(list_only_source.contains("pub struct PublicStateView<'a, D:"));
     assert!(list_only_source.contains("pub fn items("));
-    assert!(
-        source.contains(".push_front(context, __compact_param_0)?"),
-        "{source}"
-    );
+    assert!(source.contains(".push_front(context, value)?"), "{source}");
     assert!(source.contains(".record_push_front(frame,"), "{source}");
     contract.stateful_circuits[0].parameters[0].ty = Type::Boolean;
     assert_eq!(
