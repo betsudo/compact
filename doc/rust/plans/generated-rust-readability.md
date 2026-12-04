@@ -639,3 +639,12 @@ qualification. It grants no compiler, recording or proof authority. The full
 21-source/50-case Fold gate, its 13 TS refusals and remaining negative/legacy
 controls, current source/proof qualification and native Linux gate stay open.
 No proof, funding, held invocation, shared service, CI or publication ran here.
+
+
+## Guarded and ordered Fold source successors — 2026-12-04
+
+The next two complete generated libraries now use the reviewed scoped type imports, and the guarded native entry retains its original `seed` and `values` names. Current source-bound Chez, the clean-head Linux public CLI and host formatter produced both libraries. Their original IR, raw origins, capabilities and checked programs remain byte-identical. The original comparison reported two stale libraries with no generation failures; those exact reviewed formatted outputs replace the two goldens. Raw authenticated publications remain separate from formatted comparison snapshots.
+
+The six original guarded/ordered cases passed against the fresh generated packages and actual TypeScript runtime 0.18.0: two successes and four original refusals, across 24 Rust routes and four successful official query replays. Original assertions check exact errors, callback/private order, results, persistent state, costs, effects and held-state isolation. Both generated crates use the maintained Fold gate’s shared-runtime configuration, with one concrete runtime and macro crate. All 394 external dependency identities and checksums match the root lock. The locked offline Rust run took 6.109 seconds; its six tests took 0.17 seconds. No assertions, source fixtures or original cases changed.
+
+Together with the separately qualified single-source cases, current bounded coverage is nine of the original 50 cases: five successes and four refusals, 36 routes and ten successful official VM query replays. This does not close the full 21-source Fold gate, remaining refusals, ordinary compile-fail/source refusals, legacy, Clippy, current-source proof or integrated/native Linux gates. Results use Mac Chez/Node and Docker Desktop Linux ARM64; no fresh proof, funded application or CI claim follows. Historical proof bindings remain untouched. Exact source, output and qualification hashes are in [`fold-guarded-ordered-20261204.json`](../../../tools/compact-rust-backend/tests/readability/fold-guarded-ordered-20261204.json).
