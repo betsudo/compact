@@ -134,3 +134,39 @@ the VM canary uses Field/DefaultDB, non-Clone private state without a custom Dro
 journal, and initially empty events. Broader corpus, proof/funded and native
 Linux qualification remain separate gates. The proposal's other runtime and
 compiler-owner follow-ups are not completed by these slices.
+
+## Local adapter reconstruction — 2026-12-04
+
+Reconciliation with #491/#506/#622/#683 selects the existing [#687](https://github.com/betsudo/compact/issues/687)
+under #815 rather than creating a duplicate runtime issue. Both functional
+adapters now have one private typed `from_frame(frame, bindings, witnesses)`
+constructor. It only reconstructs the original three fields, in their original
+order; native `CircuitFrame` and recorded `RecordingFrame` remain distinct.
+Callers still resolve their typed slot and complete the original fallible
+operation before moving these parts. No consuming `self` closure, shared adapter
+trait, extra bound, public API, codec, VM operation or effect abstraction is added.
+
+The 89 syntactic reconstruction sites include unexpanded witness/Merkle macros
+across ten files. Their combined handwritten source changes from 57,464 to
+52,026 bytes: 115 added and 441 removed lines, net 326 fewer. Constructor helper
+overhead is included. This is source reduction, not generated-source, expanded
+code, allocation, stack, binary-size or execution/proof performance evidence.
+All 67 existing functional runtime laws pass with `experimental-functional`,
+serially in the pinned Linux ARM64 Docker VM. They retain native/recorded state,
+query replay, gas, witness, ownership and first-refusal assertions. Their source
+and assertions are unchanged; no new tests merely mirror the constructors.
+Exact-source review accepts this mechanical implementation scope. The reviewer
+participated in slice selection, but did not author the implementation or execute
+its tests; this is not an independent architecture or execution qualification.
+
+Borrowed public FAB remains research. Observed-call opaque checks already run
+before encoding and callbacks; encoding a borrowed opaque leaf still copies its
+bytes into the owned atom. The pinned SDK's blanket `From<&T> for Value` itself
+clones, so a reference-only spelling change is not an allocation improvement.
+A useful aggregate append contract needs its own measured design and fallible
+boundary checks. It is not replaced by this reconstruction cleanup.
+
+#687 stays open for applicable broader qualification and evidence reconciliation.
+No fresh proof, funded application, transaction replay, native Linux frontend or
+native macOS generated-runtime result is implied. Old proof/Forge/Ledger 8
+evidence and the held invocation/two-contract gates remain intact.

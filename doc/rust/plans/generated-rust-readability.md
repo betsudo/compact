@@ -542,3 +542,34 @@ separate later cleanup reconciliation; the original failed-cleanup verdict is
 retained. This is Mac Chez plus Linux ARM64 VM backend evidence, not a native
 Linux frontend or a proof/funded/replay result. Duplicate owned output remains
 deferred while shared Docker Desktop retains read-only directory handles.
+
+### 2026-12-04 — Retained-output audit and selected runtime reuse
+
+The maintained fixture checker has an opt-in `--retain-output` destination.
+It archives complete raw compiler and separate final trees, command results,
+exceptions and predecessor hashes before temporary cleanup. Final archiving
+precedes explicit oracle updates. Its nine integrity controls plus seven
+unchanged existing controls pass; exact-source independent review passed.
+These are mocked Python controls, not genuine compiler/corpus qualification.
+The signed local tooling commit is `73d8ddde971a94e7e3dd8f945a2860b5094437a1`.
+
+The current-source CLI build passed in the pinned Linux VM. Prerequisite checks
+then established that image lacks Python and the selected toolchain's rustfmt.
+Do not treat the original inside-VM checker/formatter proposal as executable.
+A separately reviewed hybrid transport can use installed host Python/Chez and
+the bound installed host formatter with the actual Linux public CLI; that is
+distinct from native Linux frontend/tool qualification. No fresh corpus success
+is claimed until actual comparisons and their raw/final bundles are recorded.
+
+#815 owner reconciliation reuses existing #687 under #683 for the current
+adapter reconstruction gap. Two private typed constructors replace 89 exact
+literal sites across ten runtime files, including unexpanded macros. Source
+shrinks by 5,438 bytes and 326 net lines including helper overhead. Every slot,
+VM, witness, guard and `?` remains in its prior order; no public bound or interface
+changes. All 67 original functional runtime laws pass in the Linux ARM64 VM
+with `experimental-functional`; exact-source review accepts the mechanical
+implementation scope, with slice-design participation disclosed.
+No fresh proof/funded or generated-size/performance claim follows. Keep #687
+open until its applicable evidence is reconciled. A borrowed opaque-leaf FAB
+helper alone does not demonstrate allocation savings; aggregate encoding remains
+a separately justified candidate.

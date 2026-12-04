@@ -48,11 +48,7 @@ impl<Private, D: DB, W, T: CellValue> QualifiedCellWrite<T> for NativeLedger8<'_
         let (frame, ()) = self
             .frame
             .apply(|context| slot.write_coin(context, coin, recipient))?;
-        Ok(Self {
-            frame,
-            bindings: self.bindings,
-            witnesses: self.witnesses,
-        })
+        Ok(Self::from_frame(frame, self.bindings, self.witnesses))
     }
 }
 impl<Private, D: DB, W, T: CellValue> QualifiedSetInsert<T> for NativeLedger8<'_, Private, D, W> {
@@ -66,11 +62,7 @@ impl<Private, D: DB, W, T: CellValue> QualifiedSetInsert<T> for NativeLedger8<'_
         let (frame, ()) = self
             .frame
             .apply(|context| slot.insert_coin(context, coin, recipient))?;
-        Ok(Self {
-            frame,
-            bindings: self.bindings,
-            witnesses: self.witnesses,
-        })
+        Ok(Self::from_frame(frame, self.bindings, self.witnesses))
     }
 }
 impl<Private, D: DB, W, T: CellValue> QualifiedCellWrite<T> for RecordedLedger8<'_, Private, D, W> {
@@ -82,11 +74,7 @@ impl<Private, D: DB, W, T: CellValue> QualifiedCellWrite<T> for RecordedLedger8<
     ) -> Result<Self, CompactError> {
         let slot = self.bindings.slot(logical)?;
         let frame = slot.record_write_coin(self.frame, coin, recipient)?;
-        Ok(Self {
-            frame,
-            bindings: self.bindings,
-            witnesses: self.witnesses,
-        })
+        Ok(Self::from_frame(frame, self.bindings, self.witnesses))
     }
 }
 impl<Private, D: DB, W, T: CellValue> QualifiedSetInsert<T> for RecordedLedger8<'_, Private, D, W> {
@@ -98,10 +86,6 @@ impl<Private, D: DB, W, T: CellValue> QualifiedSetInsert<T> for RecordedLedger8<
     ) -> Result<Self, CompactError> {
         let slot = self.bindings.set(logical)?;
         let frame = slot.record_insert_coin(self.frame, coin, recipient)?;
-        Ok(Self {
-            frame,
-            bindings: self.bindings,
-            witnesses: self.witnesses,
-        })
+        Ok(Self::from_frame(frame, self.bindings, self.witnesses))
     }
 }
