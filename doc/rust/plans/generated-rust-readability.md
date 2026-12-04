@@ -692,3 +692,37 @@ All nine original cases passed against fresh TypeScript 0.18.0 and actual genera
 The remaining three original ordinary API misuse fixtures refused with their expected errors at their original call sites: `wrong_counter_capture` and `bare_string` with `E0308`, and `owned_reuse` with `E0382`. Thus the bounded counter argument, nominal `OpaqueString` identity and consumed owned seed remain enforced. The unchanged original acceptance block validated actual terminal Cargo check JSON through the source-reviewed read-only validator, whose actual receipt/log bindings were reviewed before use. The retained complete `direct` crate supplies only its original `direct::runtime` alias with the same concrete runtime source as the fresh targets; no fresh direct-source emission is claimed.
 
 Cumulative separate bounded coverage is 39 of 50 original cases: 26 successes and all 13 runtime refusal cases, 156 routes and 52 successful official VM query replays. All nine original ordinary API compile-refusal IDs have passing bounded checks. The other 11 success cases and the full source-refusal/legacy/Clippy and integrated gates remain open, including a single complete original 21-source/50-case run. This is not current-source proof, native Linux or CI qualification. Historical proof bindings remain untouched. Exact source, output and qualification hashes are in [`fold-counter-owned-20261204.json`](../../../tools/compact-rust-backend/tests/readability/fold-counter-owned-20261204.json).
+
+
+### Basic Fold forms: six original successes (2026-12-04)
+
+The direct, empty-vector, helper and named effectful-reducer packages now use
+the reviewed current emitter output. All six original success cases passed
+against fresh TypeScript runtime 0.18.0 results: 24 Rust route calls and 12
+successful official VM query replays. The consumer is an exact concatenation
+of original source segments with no added Rust aliases; the fresh direct
+package supplies the original runtime name. Private effectful reducer argument
+names follow the original `acc` and `item` bindings.
+
+Fresh source generation retained exact IR, origins, capability and checked
+program companions. The actual public CLI shared-runtime option is recorded
+separately from unchanged original checker arguments. Raw manifest binding
+remains distinct from separately formatted comparison and execution copies.
+One runtime and macro crate resolve with 394 root-exact external package
+identities/checksums. Three copied original helper warnings remain; this is
+not a Clippy pass. Rust ran in 6.152 seconds, host Scheme/Node in 87.474 seconds,
+using the existing bounded offline Linux ARM64 VM lane and host phase controls.
+
+The evidence-only index is
+`tools/compact-rust-backend/tests/readability/fold-basic-forms-20261204.json`.
+The four generated files save 5168 bytes and 82 lines together. Cumulative
+separate bounded coverage reaches 45/50 original cases (32 successes and all
+13 runtime refusals), 180 route calls and 64 successful VM query replays. All
+nine original API compile-refusal IDs have prior bounded passing checks.
+Five successes in inline-effectful/shadow/shadow-effectful remain, followed
+by the single full Fold gate, source refusals and legacy/library/Clippy
+controls. Broader generated/functional/current compiler, exact proof
+successors, bare/native Linux and CI gates remain open. No new proof, funded
+application, transaction replay, held invocation, native macOS acceptance or
+publication is claimed; original sources/assertions and historical proof
+evidence remain unchanged.
