@@ -113,7 +113,7 @@ fn canary() -> Contract {
 #[test]
 fn checked_copy_canary_has_flat_ordered_try_barriers_and_reuses_binding_facts() {
     inspect(&canary(), "canary", |program| {
-        let legacy = super::super::render(program).unwrap();
+        let legacy = super::super::render_legacy(program).unwrap();
         let probe = probe(program);
         let block = sequence(&probe);
         // Ordinal ingress, executor ownership, then one ? barrier for each of:
@@ -293,45 +293,52 @@ fn retained_source_ir_read_control_stays_supported_without_new_frontend_claim() 
     });
 }
 
-// Manual scratch exporter only. It must remain ignored and behind this module's
-// cfg(test); normal renderer selection and generated Program APIs stay unchanged.
+// Reusable manual exporter for the checked-in functional_linear consumer.
+// This is cfg(test), ignored by default, and requires a fresh caller-owned file.
 #[test]
 #[ignore = "manual fixture/backend-only exporter; requires caller-owned output path"]
 fn export_checked_linear_execution_bodies() {
     let output = std::env::var_os("COMPACT_LINEAR_PROBE_OUTPUT")
         .expect("set COMPACT_LINEAR_PROBE_OUTPUT to a fresh caller-owned Rust output file");
     inspect(&canary(), "canary", |program| {
-        let legacy = super::super::render(program).unwrap();
-        let flat = probe(program);
+        let legacy = super::super::render_legacy(program).unwrap();
+        let selected = super::super::render(program).unwrap();
+        assert_eq!(legacy.body_kind, super::super::FunctionalBodyKind::Circuit);
+        assert_eq!(
+            selected.body_kind,
+            super::super::FunctionalBodyKind::LinearResult
+        );
         assert_eq!(legacy.slots.len(), 1);
-        assert_eq!(flat.slots.len(), 1);
+        assert_eq!(selected.slots.len(), 1);
         assert_eq!((legacy.slots[0].id, legacy.slots[0].declaration.0), (0, 0));
-        assert_eq!((flat.slots[0].id, flat.slots[0].declaration.0), (0, 0));
-        let legacy_body = &legacy.body;
-        let flat_body = &flat.body;
+        assert_eq!(
+            (selected.slots[0].id, selected.slots[0].declaration.0),
+            (0, 0)
+        );
+        let legacy_body = legacy.finished_body();
+        let selected_body = selected.finished_body();
         let legacy_bounds = &legacy.executor_bounds;
-        let flat_bounds = &flat.executor_bounds;
+        let selected_bounds = &selected.executor_bounds;
         assert_eq!(
             tokens(&quote::quote!(#(#legacy_bounds)*)),
-            tokens(&quote::quote!(#(#flat_bounds)*))
+            tokens(&quote::quote!(#(#selected_bounds)*))
         );
+        // Both actual selected finishers are the same syntax owners used by
+        // Program::run. Never fabricate an equivalent handwritten flat body.
         let emitted: syn::File = syn::parse_quote! {
             pub fn run_legacy<E>(
                 __compact_executor: E,
                 __compact_param_0: crate::runtime::BoundedUint<255>,
             ) -> Result<E::Outcome<()>, crate::runtime::CompactError>
             where E: crate::runtime::functional::Executor #(+ #legacy_bounds)* {
-                (#legacy_body).finish()
+                #legacy_body
             }
             pub fn run_flat<E>(
                 __compact_executor: E,
                 __compact_param_0: crate::runtime::BoundedUint<255>,
             ) -> Result<E::Outcome<()>, crate::runtime::CompactError>
-            where E: crate::runtime::functional::Executor #(+ #flat_bounds)* {
-                let (executor, result) = (#flat_body)?;
-                Ok::<_, crate::runtime::CompactError>(
-                    <E as crate::runtime::functional::Executor>::finish(executor, result)
-                )
+            where E: crate::runtime::functional::Executor #(+ #selected_bounds)* {
+                #selected_body
             }
         };
         let source = format!(
@@ -345,5 +352,77 @@ fn export_checked_linear_execution_bodies() {
             .open(&output)
             .expect("caller-owned output must be a new file in an existing directory");
         std::io::Write::write_all(&mut file, source.as_bytes()).unwrap();
+    });
+}
+
+#[test]
+fn production_selection_uses_a_linear_result_and_one_explicit_finish_boundary() {
+    inspect(&canary(), "canary", |program| {
+        let selected = super::super::render(program).unwrap();
+        let direct = probe(program);
+        assert_eq!(
+            selected.body_kind,
+            super::super::FunctionalBodyKind::LinearResult
+        );
+        assert_eq!(tokens(&selected.body), tokens(&direct.body));
+        assert!(!tokens(&selected.body).contains("finish"));
+        let finished = selected.finished_body();
+        assert_eq!(tokens(&finished).matches(":: finish").count(), 1);
+        let syn::Expr::Block(block) = finished else {
+            panic!("linear success boundary")
+        };
+        let syn::Stmt::Local(local) = &block.block.stmts[0] else {
+            panic!("owned pair")
+        };
+        assert!(matches!(
+            local.init.as_ref().map(|value| &*value.expr),
+            Some(syn::Expr::Try(_))
+        ));
+    });
+}
+
+#[test]
+fn unsupported_tail_is_classified_before_lowering_and_keeps_the_exact_legacy_body() {
+    let mut contract = canary();
+    contract.stateful_circuits[0].parameters.push(Parameter {
+        name: "selected".into(),
+        ty: Type::Boolean,
+    });
+    let action = contract.stateful_circuits[0].actions[0].clone();
+    contract.stateful_circuits[0].actions.push(StateAction::If {
+        condition: Expr::Parameter {
+            name: "selected".into(),
+        },
+        then: Box::new(action),
+        otherwise: Box::new(StateAction::Sequence { actions: vec![] }),
+    });
+    inspect(&contract, "canary", |program| {
+        assert!(matches!(
+            &program.checked().plan().body.bindings[0].operation,
+            Operation::CellRead(_)
+        ));
+        assert!(
+            program
+                .checked()
+                .plan()
+                .body
+                .bindings
+                .iter()
+                .any(|binding| matches!(&binding.operation, Operation::If { .. }))
+        );
+        assert!(
+            matches!(eligible(program), Err(ProbeError::Unsupported { reason, .. }) if reason.contains("branches"))
+        );
+        let selected = super::super::render(program).unwrap();
+        let legacy = super::super::render_legacy(program).unwrap();
+        assert_eq!(
+            selected.body_kind,
+            super::super::FunctionalBodyKind::Circuit
+        );
+        assert_eq!(tokens(&selected.body), tokens(&legacy.body));
+        assert_eq!(
+            tokens(&selected.finished_body()),
+            tokens(&legacy.finished_body())
+        );
     });
 }

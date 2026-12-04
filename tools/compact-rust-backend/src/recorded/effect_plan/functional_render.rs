@@ -15,8 +15,9 @@
 
 //! One interpreter-polymorphic body over the original checked graph.
 //!
-//! Successful binds delimit operand evaluation. Neither a later clone/default
-//! nor an inactive branch is evaluated after a preceding operation fails.
+//! Circuit success binds or bounded linear Result barriers delimit operands.
+//! Neither a later clone/default nor an inactive branch is evaluated after a
+//! preceding operation fails; unsupported graphs retain the existing carrier.
 use super::functional_lists::FunctionalListSlot;
 use super::functional_maps::FunctionalMapSlot;
 use super::functional_merkle::FunctionalMerkleSlot;
@@ -28,8 +29,7 @@ use super::{
 use crate::{ident, ir::Type};
 use quote::{ToTokens, format_ident};
 
-// Inert research only: no normal render or Program assembly selects this probe.
-#[cfg(test)]
+// Bounded body representation after existing graph validation/projection.
 mod linear_probe;
 
 /// A logical Cell identity and its authoritative physical declaration.
@@ -48,9 +48,18 @@ pub(super) struct FunctionalWitness {
     pub declaration: WitnessId,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum FunctionalBodyKind {
+    /// Existing consuming Circuit<E, T>; the caller must finish that carrier.
+    Circuit,
+    /// An actual Result<(E, T)> error boundary; it is never a Circuit.
+    LinearResult,
+}
+
 pub(super) struct RenderedFunctional {
+    pub body_kind: FunctionalBodyKind,
     /// Expects `__compact_executor` and the ordinary `__compact_param_i` inputs.
-    /// Returns a Circuit; the request wrapper chooses when to call finish.
+    /// Its explicit body_kind determines the private success/finish boundary.
     pub body: syn::Expr,
     pub executor_bounds: Vec<syn::TypeParamBound>,
     pub slots: Vec<FunctionalCellSlot>,
@@ -62,7 +71,54 @@ pub(super) struct RenderedFunctional {
     pub witnesses: Vec<FunctionalWitness>,
 }
 
+impl RenderedFunctional {
+    /// Exactly one success-only finish, preserving the selected representation.
+    /// No public Program, runtime Executor or outcome API changes are required.
+    pub(super) fn finished_body(&self) -> syn::Expr {
+        let body = &self.body;
+        match self.body_kind {
+            FunctionalBodyKind::Circuit => syn::parse_quote!((#body).finish()),
+            FunctionalBodyKind::LinearResult => syn::parse_quote!({
+                let (__compact_finished_executor, __compact_finished_value) = (#body)?;
+                Ok::<_, crate::runtime::CompactError>(
+                    <E as crate::runtime::functional::Executor>::finish(
+                        __compact_finished_executor, __compact_finished_value
+                    )
+                )
+            }),
+        }
+    }
+}
+
 pub(super) fn render(
+    program: &FunctionalProgram<'_, '_>,
+) -> Result<RenderedFunctional, RecordingGap> {
+    match linear_probe::render(program) {
+        Ok(linear) => Ok(RenderedFunctional {
+            body_kind: FunctionalBodyKind::LinearResult,
+            body: linear.body,
+            executor_bounds: linear.executor_bounds,
+            slots: linear.slots,
+            counters: Vec::new(),
+            maps: Vec::new(),
+            sets: Vec::new(),
+            lists: Vec::new(),
+            merkle: Vec::new(),
+            witnesses: Vec::new(),
+        }),
+        // Presentation selection never changes the already admitted graph.
+        Err(linear_probe::ProbeError::Unsupported { path, reason }) => {
+            // Shape diagnostics belong to selection, not the public refusal API.
+            // Discard them explicitly before preserving the legacy renderer.
+            drop((path, reason));
+            render_legacy(program)
+        }
+        // Preserve genuine shared-renderer failures instead of hiding them.
+        Err(linear_probe::ProbeError::Render(error)) => Err(error),
+    }
+}
+
+pub(super) fn render_legacy(
     program: &FunctionalProgram<'_, '_>,
 ) -> Result<RenderedFunctional, RecordingGap> {
     let checked = program.checked();
@@ -92,6 +148,7 @@ pub(super) fn render(
     ));
     let body = renderer.block(&checked.plan().body, execution)?;
     Ok(RenderedFunctional {
+        body_kind: FunctionalBodyKind::Circuit,
         body: syn::parse_quote!({ #(#parameters)* #body }),
         executor_bounds: renderer.executor_bounds,
         slots: renderer.slots,

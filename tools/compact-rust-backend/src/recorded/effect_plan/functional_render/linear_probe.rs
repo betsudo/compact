@@ -2,25 +2,25 @@
 // Copyright (C) 2026 contributors to Minokawa Compact
 // SPDX-License-Identifier: Apache-2.0
 
-//! Inert #814 straight-line syntax probe over an already validated graph.
+//! Bounded straight-line body over an already validated/projected graph.
 //!
-//! No frontend, runtime, default renderer or generated Program API selects this
-//! path. AST controls do not establish execution laziness, cleanup or SDK parity.
+//! Unsupported shapes select the existing Circuit renderer. This module owns
+//! no admission, source authority, capability, runtime or public Program API.
 use super::*;
 
 #[derive(Debug)]
-enum ProbeError {
+pub(super) enum ProbeError {
     Unsupported { path: String, reason: &'static str },
     Render(RecordingGap),
 }
 
-struct LinearProbe {
+pub(super) struct LinearProbe {
     /// Expects E, __compact_executor and ordinal ingress. Returns Result<(E, T)>.
     /// An immediately invoked closure supplies the private ? error boundary.
     /// It never finishes the executor; a separate caller must finish once.
-    body: syn::Expr,
-    executor_bounds: Vec<syn::TypeParamBound>,
-    slots: Vec<FunctionalCellSlot>,
+    pub(super) body: syn::Expr,
+    pub(super) executor_bounds: Vec<syn::TypeParamBound>,
+    pub(super) slots: Vec<FunctionalCellSlot>,
 }
 
 fn unsupported(path: &str, reason: &'static str) -> ProbeError {
@@ -51,7 +51,54 @@ fn carrier(value: &Value, path: &str) -> Result<(), ProbeError> {
     }
 }
 
-fn render(program: &FunctionalProgram<'_, '_>) -> Result<LinearProbe, ProbeError> {
+// Classify the complete already-checked graph before constructing a Renderer
+// or lowering any prefix. An unsupported tail must keep the original renderer's
+// exact diagnostics and body, even if a future lowering helper could fail early.
+fn eligible(program: &FunctionalProgram<'_, '_>) -> Result<(), ProbeError> {
+    let plan = program.checked().plan();
+    for parameter in &plan.parameters {
+        carrier(parameter, "parameters")?;
+    }
+    for binding in &plan.body.bindings {
+        carrier(&binding.value, &binding.path)?;
+        match &binding.operation {
+            Operation::CellRead(_) => {}
+            Operation::CellWrite { value, .. } => carrier(value, &binding.path)?,
+            Operation::Literal(
+                Literal::Unit | Literal::Boolean(_) | Literal::Field(_) | Literal::Unsigned(_),
+            ) => {}
+            Operation::UnsignedAdd(left, right) => {
+                carrier(left, &binding.path)?;
+                carrier(right, &binding.path)?;
+            }
+            Operation::If { .. } => {
+                return Err(unsupported(&binding.path, "branches remain nested"));
+            }
+            Operation::Call { .. } | Operation::PureCall { .. } => {
+                return Err(unsupported(&binding.path, "calls remain nested"));
+            }
+            Operation::VectorFold { .. } | Operation::VectorMap { .. } => {
+                return Err(unsupported(&binding.path, "folds and maps remain nested"));
+            }
+            Operation::Witness { .. } => {
+                return Err(unsupported(
+                    &binding.path,
+                    "witnesses require execution qualification",
+                ));
+            }
+            _ => {
+                return Err(unsupported(
+                    &binding.path,
+                    "operation outside the bounded probe",
+                ));
+            }
+        }
+    }
+    carrier(&plan.body.result, "result")
+}
+
+pub(super) fn render(program: &FunctionalProgram<'_, '_>) -> Result<LinearProbe, ProbeError> {
+    eligible(program)?;
     let checked = program.checked();
     let plan = checked.plan();
     let mut renderer = Renderer {

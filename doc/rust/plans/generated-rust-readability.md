@@ -419,3 +419,38 @@ comparison; non-Copy payloads remain AST-only in this slice, events start empty,
 and no Drop-journal/proof/funded/native-Linux claim is made. Flat sequencing and
 native source-argument naming candidates remain prepared for subsequent bounded
 qualification. Full corpus and publication gates stay open.
+
+
+### 2026-12-04 — Bounded flat production selection qualified locally
+
+The #814 renderer now classifies the complete already-checked/projected graph
+before lowering any prefix. Copy-valued Unit, Boolean, Field and small Uint
+parameters/results/bindings with CellRead, CellWrite, supported literals and
+small unsigned addition select ordered consuming `let`/`?` steps. Branches,
+calls, witnesses, folds, maps, owned carriers and other operations retain the
+existing Circuit renderer. Genuine shared-renderer failures still propagate.
+An explicit private Circuit/LinearResult representation and one `finished_body`
+owner preserve the public Program/Executor APIs and success-only finish.
+
+Focused Linux ARM64 Docker VM checks pass: 104 functional controls (including
+six linear AST controls), a separate actual-production-body exporter, and three
+actual-body journal/native/recorded consumer tests. The production backend
+library also compiles with `-Dwarnings`; this is not a full-tree Clippy/CI gate.
+The checked-in standalone manual consumer requires the actual export environment
+at compilation, retains all original assertion/journal cases, and uses the
+repository's exact SDK patch table. All 394 external locked packages match the
+root graph. Two earlier consumer repetitions add no new coverage; the final
+ELF and emitted bytes are bound in the local qualification receipt.
+
+The actual generic canary wrappers measure 6,772 vs 2,542 bytes, 114 vs 59 lines,
+and maximum indentation 68 vs 20 spaces (legacy vs selected flat). The production
+finisher is included in both measurements. These are wrapper source metrics,
+not whole-contract, binary-size, build-time or runtime performance results.
+
+Execution covers the Uint8 Cell read/add/write canary, first-error operand and
+Drop/finish journals, real native/recorded state/effects/context/cost and VM trace
+checks. Other eligible scalar carriers still need execution coverage. The fixture
+uses backend-constructed IR and a labelled test-double authority; it does not
+establish fresh frontend issuance, proof, funding or transaction replay refusal.
+The full frontend corpus, retained functional consumers/assets and integrated
+review remain open. No implementation publication or CI was dispatched.

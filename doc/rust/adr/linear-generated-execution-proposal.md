@@ -4,7 +4,7 @@ date: 2026-12-04
 decision_status: proposed
 topics: [architecture, generated-api, functional]
 assessed_implementation_revision: 0c8075019a21cd08538cdb8d2a4f7aa571cc6e66
-delivery_status: not-implemented
+delivery_status: bounded-local-implementation-under-qualification
 ---
 # Proposal — Linear generated execution
 
@@ -102,3 +102,23 @@ owners to native-frame and functional-rendering slices before implementation.
 Owner acceptance, native Linux qualification, held EntryPoint and real
 two-contract qualification remain separate gates. No build, proof or CI result
 is claimed by publication of this proposal.
+
+
+### Local delivery update — 2026-12-04
+
+The proposal remains proposed. Local #813 implementation covers only action-free
+specialized Counter and Cell return frames after their original guards. Local
+#814 production selection covers only an already-checked Copy-valued scalar
+straight-line subset, with complete eligibility before rendering, explicit body
+representation and one success-only finish owner. Unsupported graphs keep the
+legacy body; runtime traits, public Program APIs and admission are unchanged.
+
+A fresh actual-production-body export and three journal/native/recorded canaries,
+104 functional unit controls and a backend-library strict-warning compilation
+pass in the bounded Linux ARM64 Docker VM. The selected generic wrapper measures
+2,542 bytes/59 lines/20-space maximum indentation versus 6,772/114/68 legacy.
+This does not qualify every allowed scalar, branches, owned cleanup, the full
+frontend/functional corpus, native macOS or the native Linux integration gate.
+See the [delivery plan](../plans/generated-rust-readability.md) for precise scope
+and remaining requirements. No proof, funded application or transaction replay
+qualification is claimed by this bounded presentation change.
