@@ -4157,6 +4157,11 @@ fn render_selected_with_refusals(
 #[cfg(test)]
 mod constructor_cell_observer_tests;
 
+// Readability import planning remains a test-only prototype until namespace,
+// generated-consumer and snapshot qualification permits a default integration.
+#[cfg(test)]
+mod generated_imports;
+
 #[cfg(test)]
 mod constructor_prepass;
 
