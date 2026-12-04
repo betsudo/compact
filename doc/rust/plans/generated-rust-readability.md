@@ -573,3 +573,37 @@ No fresh proof/funded or generated-size/performance claim follows. Keep #687
 open until its applicable evidence is reconciled. A borrowed opaque-leaf FAB
 helper alone does not demonstrate allocation savings; aggregate encoding remains
 a separately justified candidate.
+
+### 2026-12-04 — First three genuine output refreshes
+
+The original `field_add`, `adt/tests/set_enum` and `direct_fold/single` sources
+have now run through the current-source frontend and Linux public CLI, with the
+maintained checker on installed host Python and the bound installed formatter.
+All three frontend/CLI/formatter exits are zero. Initial checker results remain
+recorded as STALE/exit 1, with no other failures. Independent recorded-run and
+generated-diff reviews accept the bounded evidence. The failed shebang-launch
+attempts remain failed; explicit interpreter invocation unblocks this harness
+without establishing a macOS root cause or native generated-runtime result.
+
+Only their three current Rust goldens are deliberately refreshed from the exact
+reviewed formatted output. Changes are scoped type imports and matching native
+parameter names. Original Compact, retained IR, raw origins, capabilities,
+complete functional program roster, assertions and TS oracle stay unchanged.
+The raw CLI publication and its manifest remain separate from the formatted
+comparison snapshot; no manifest is rewritten to authenticate formatted bytes.
+
+The original Field and Set tests pass in the Linux ARM64 VM. Set's actual
+OUT_DIR contract is byte-identical to the genuine raw emitted Rust. Its test
+retains the independent TS state/transcript/gas oracle and VM replay assertions;
+this is not a new TS invocation. Optional observed-call APIs for Set and the
+functional Fold crate also compile. The Fold package has zero runtime tests;
+its original four-route/TS consumer remains an additional gate. No invocation,
+fresh proof, funding or native Linux frontend qualification follows from compile
+checks. These four focused commands complete in 74.508 seconds, serial/offline
+with the existing one-CPU/3-GiB VM limits.
+
+Historical source/proof records and original golden bytes are preserved. The
+readability literal-signature report needs a linked current-source successor;
+Fold's full Rust/source/proof gate needs its applicable successor qualification.
+Three refreshed emissions do not qualify the other 281 retained emissions or
+the remaining functional assets. Integrated review and publication remain open.
