@@ -505,59 +505,68 @@ pub(crate) fn render_stateful_circuit_observed(
             )
         }?;
     }
-    let return_expr = if observer.is_some() {
-        returns::lower_observed(
-            circuit,
-            &parameters,
-            &return_parameters,
-            &environment,
-            &result_ty,
-            returns::ReturnOutput {
-                statements: &mut statements,
-                next_temp: &mut next_temp,
-                uses_witness: &mut uses_witness,
-            },
-        )
-    } else {
-        returns::lower(
-            circuit,
-            &parameters,
-            &return_parameters,
-            witnesses,
-            circuits,
-            stateful_circuits,
-            ledger_fields,
-            &result_ty,
-            &mut statements,
-            &mut next_temp,
-            &mut uses_witness,
-        )
-    }?;
-    let transcript_init: syn::Stmt = if uses_witness || has_native_private_output {
-        syn::parse_quote!(let mut private_transcript_outputs = Vec::new();)
-    } else {
-        syn::parse_quote!(let private_transcript_outputs = Vec::new();)
+    let checked_return = returns::lower_checked_observed(
+        circuit,
+        &parameters,
+        &return_parameters,
+        &environment,
+        &result_ty,
+        returns::ReturnOutput {
+            statements: &mut statements,
+            next_temp: &mut next_temp,
+            uses_witness: &mut uses_witness,
+        },
+    )?;
+    // Choose representation only after ordinary action/return admission. A new
+    // frame cannot absorb already accumulated manual cost or private outputs.
+    // Keep every actionful circuit on its existing layout in this first slice.
+    let can_use_query_frame =
+        circuit.actions.is_empty() && !uses_witness && !has_native_private_output;
+    let body: syn::Block = match checked_return {
+        returns::CheckedReturn::CounterRead(query) if can_use_query_frame => {
+            query.into_frame_body()
+        }
+        checked => {
+            let return_expr = checked.append_legacy(&mut statements);
+            let transcript_init: syn::Stmt = if uses_witness || has_native_private_output {
+                syn::parse_quote!(let mut private_transcript_outputs = Vec::new();)
+            } else {
+                syn::parse_quote!(let private_transcript_outputs = Vec::new();)
+            };
+            let cost_init: syn::Stmt =
+                syn::parse_quote!(let mut total_cost = runtime::context::RunningCost::default(););
+            let (result_statements, final_result): (Vec<syn::Stmt>, syn::FieldValue) =
+                if circuit.result == Type::Unit
+                    && !matches!(&return_expr, syn::Expr::Tuple(tuple) if tuple.elems.is_empty())
+                {
+                    (
+                        discard_expression(return_expr, &Type::Unit),
+                        syn::parse_quote!(result: ()),
+                    )
+                } else {
+                    (
+                        vec![syn::parse_quote!(let result = #return_expr;)],
+                        syn::parse_quote!(result),
+                    )
+                };
+            syn::parse_quote!({
+                #cost_init
+                #transcript_init
+                #(#statements)*
+                #(#result_statements)*
+                Ok(runtime::context::CircuitResult {
+                    context,
+                    #final_result,
+                    gas_cost: total_cost,
+                    private_transcript_outputs,
+                })
+            })
+        }
     };
-    let cost_init: syn::Stmt =
-        syn::parse_quote!(let mut total_cost = runtime::context::RunningCost::default(););
     let visibility: syn::Visibility = if circuit.internal {
         syn::parse_quote!(pub(crate))
     } else {
         syn::parse_quote!(pub)
-    };
-    let (result_statements, final_result): (Vec<syn::Stmt>, syn::FieldValue) = if circuit.result
-        == Type::Unit
-        && !matches!(&return_expr, syn::Expr::Tuple(tuple) if tuple.elems.is_empty())
-    {
-        (
-            discard_expression(return_expr, &Type::Unit),
-            syn::parse_quote!(result: ()),
-        )
-    } else {
-        (
-            vec![syn::parse_quote!(let result = #return_expr;)],
-            syn::parse_quote!(result),
-        )
     };
     let item: syn::Item = if uses_witness {
         syn::parse_quote! {
@@ -565,36 +574,14 @@ pub(crate) fn render_stateful_circuit_observed(
                 context: runtime::context::CircuitContext<Private>,
                 witnesses: &W,
                 #(#args),*
-            ) -> Result<runtime::context::CircuitResult<Private, #result_ty>, runtime::CompactError> {
-                #cost_init
-                #transcript_init
-                #(#statements)*
-                #(#result_statements)*
-                Ok(runtime::context::CircuitResult {
-                    context,
-                    #final_result,
-                    gas_cost: total_cost,
-                    private_transcript_outputs,
-                })
-            }
+            ) -> Result<runtime::context::CircuitResult<Private, #result_ty>, runtime::CompactError> #body
         }
     } else {
         syn::parse_quote! {
             #visibility fn #name<Private>(
                 context: runtime::context::CircuitContext<Private>,
                 #(#args),*
-            ) -> Result<runtime::context::CircuitResult<Private, #result_ty>, runtime::CompactError> {
-                #cost_init
-                #transcript_init
-                #(#statements)*
-                #(#result_statements)*
-                Ok(runtime::context::CircuitResult {
-                    context,
-                    #final_result,
-                    gas_cost: total_cost,
-                    private_transcript_outputs,
-                })
-            }
+            ) -> Result<runtime::context::CircuitResult<Private, #result_ty>, runtime::CompactError> #body
         }
     };
     Ok(item)
