@@ -98,7 +98,10 @@ fn readable_byte_literals_preserve_exact_arrays_in_rust() {
     let mut source = String::from("fn main() {\n");
     for (argument, bytes) in arguments.0.iter().zip(&expected) {
         let syn::Expr::Unary(deref) = argument else {
-            panic!("expected a dereferenced byte literal: {argument:?}");
+            panic!(
+                "expected a dereferenced byte literal: {}",
+                argument.to_token_stream()
+            );
         };
         assert!(matches!(deref.op, syn::UnOp::Deref(_)));
         let syn::Expr::Lit(literal) = &*deref.expr else {
