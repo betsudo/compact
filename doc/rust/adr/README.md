@@ -35,6 +35,12 @@ research proposal. It maps residual generated bookkeeping to existing frames
 and executors, primarily informing #813/#814. It does not introduce a new public
 context/session API or expand the active implementation slice automatically.
 
+[Readable free-function arguments](source-argument-names-proposal.md)
+([#819](https://github.com/betsudo/compact/issues/819)) continues ADR0067's deferred
+free/internal naming scope. It proposes reuse of the existing allocator with
+body-aware reservations and deterministic fallback; no naming implementation or
+expanded identifier acceptance is implied.
+
 ## Recording-effect decision publication
 
 The next reviewed publication batch consists of **133 assigned vault records, 0367–0499**, with source fingerprints and explicit historical amendments. The original 360 published records and manifests remain unchanged. Add the new batch register and publication manifest only after final root review; this draft does not assert those records are already published or the initiative is closed.

@@ -26,7 +26,8 @@ PR creation, CI and merge require later publication authorization.
 | Flat experimental functional sequencing | [#814](https://github.com/betsudo/compact/issues/814), same ADR | One straight-line program plus retained branch control; previous failure suppresses all later operands/callbacks; preserve one checked graph and both adapters. |
 | Selected runtime/owner improvements | [#815](https://github.com/betsudo/compact/issues/815), [ADR](../adr/runtime-reuse-and-domain-boundaries-proposal.md) | Select by measured benefit; create focused children before a new domain implementation; reconcile existing #491/#506/#622/#683/#687. |
 
-Current first slice: #811. Refactor code and focused tests first. Intentionally
+Qualification starts with #811. Source work is also retained for #812/#813 while
+the executable-startup obstacle below prevents compiled checks. Intentionally
 regenerate retained outputs through the changed emitter, review presentation
 drift and compare exact embedded bytes before accepting an integrated change.
 Do not silently edit generated snapshots or replace historical receipts.
@@ -50,6 +51,11 @@ Do not silently edit generated snapshots or replace historical receipts.
   public invocation ergonomics separately; retain explicit identity, resources,
   trust/funding, replay and proof boundaries. No ambient execution context or
   new universal DSL is implied.
+- [#819](https://github.com/betsudo/compact/issues/819): preserve source argument
+  names in free/internal circuit functions where safe. Continue the deliberately
+  deferred part of #166/ADR0067 using the existing allocator and a reviewed
+  body-aware collision policy; retain deterministic fallbacks and original source
+  binding keys. Keep this naming follow-up separate from importing type paths.
 
 These tracks run as bounded read-only research while implementation stays on
 the selected slice. Rust modules and domain types are preferred to an OO class
@@ -146,3 +152,57 @@ guarantee smaller output for tiny modules.
 All implementation commits remain local on the one integration branch; no PR,
 implementation push or CI dispatch occurred. No owned Cargo target remains.
 The worktree is retained for follow-up and tracked in the resource ledger.
+
+### 2026-12-04 — First general native query frame
+
+#813 now has a bounded source implementation for the specialized, action-free
+Counter-read return. The existing return owner performs the original field,
+kind/index, result-type and ledger-identifier guards before constructing a checked
+descriptor. Circuit assembly chooses the existing `CircuitFrame::apply/finish`
+layout only afterward, using the final witness/private-output facts. Actionful
+bodies (including empty Sequence IR actions) and expression-form Counter reads
+retain their original accumulator layout. Early selective frame admission,
+public signatures, full-width conversion, runtime APIs and dependencies stay
+unchanged. This is the first source slice, not broad native-frame acceptance.
+
+Renderer controls retain the original result-type refusal and cover both fallback
+forms. A new test in the existing `scope-identity-source` package renders retained
+schema-20 IR through the current backend during its ordinary build. It compares
+query-only and actionful execution against direct SDK slot operations: zero/one/
+full-width results, canonical state bytes, effects, non-Clone private state,
+transcripts/events, nondefault identity/wallet/output cursor, policy and all four
+gas dimensions. Malformed states, overflow and zero-gas refusals are written
+controls. **None of these tests have executed.** No checked-in generated output
+has been manually edited or refreshed.
+
+A bounded standalone diagnostic compiled a tiny Rust executable successfully;
+its execution then timed out after 15 seconds (15.285 seconds total, exit -9).
+The earlier dependency build-script stall therefore remains an obstacle before
+project tests execute. These observations do not establish its cause. No
+identical Cargo retry or security/trust-setting change was attempted. Terminal
+receipts are retained; the owned 456 KiB diagnostic target was removed after
+confirming no live process or open file used it.
+
+#818 research confirms that functional `Program::execute_native/execute_recorded`
+already hide interpreter, binding and witness-adapter setup. The next #814 seam
+is private `Renderer::sequence` plus result finalization. A later inert probe can
+flatten one already-checked Copy-valued sequence with ordered `let`/`?`, retaining
+both existing adapters and one finish. Branch/callback laziness and owned-value
+destruction order require their own controls before broadening; no new ambient
+context or runtime Program service is needed. This follow-up is research only.
+
+The four-file Counter source slice is preserved in signed/DCO commit
+`2eeefedf1c481ff809afe4f7f8445d0fa87634b9`. Independent review binds the final
+source manifest `8df16e7811217f7ac3c7547c80623afcfaca0eddd2cbe0154b912a6e2c691923`
+and returns **PASS_SOURCE_ONLY**, with no actionable findings. Rust formatting
+and diff checks pass. Compiled backend tests and the current-emitter SDK canary,
+consumer linting, corpus output/capability comparison and required execution
+qualification remain open; the source commit is not acceptance of #813.
+
+#819 research confirms the retained DID names `msg`, `signature`, `pk` and the
+existing shared allocator. The [proposed decision](../adr/source-argument-names-proposal.md)
+preserves readable names only under a body-aware collision policy: generated
+locals/prefixes, unqualified callees and constructors, raw/normalized names and
+Rust's Unicode identifier equality must remain safe. No naming code changed.
+General/selective native headers are the first proposed coordinated owners;
+recorded ingress/forwarding, witnesses and constructors remain later sub-slices.
