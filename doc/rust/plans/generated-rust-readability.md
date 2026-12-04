@@ -206,3 +206,30 @@ locals/prefixes, unqualified callees and constructors, raw/normalized names and
 Rust's Unicode identifier equality must remain safe. No naming code changed.
 General/selective native headers are the first proposed coordinated owners;
 recorded ingress/forwarding, witnesses and constructors remain later sub-slices.
+
+### 2026-12-04 — Inert flat functional probe
+
+#814 now has a test-only child module; normal rendering and Program assembly do
+not invoke it. It borrows an already checked/projected FunctionalProgram, reuses
+the existing Copy classification and pure/Cell syntax owners, and restricts
+carriers/operations to a small straight-line subset. An immediately invoked
+Result-returning closure contains ordered `?` barriers and returns `(executor,
+result)`; finalization stays outside. A typed local alone would not have supplied
+that error boundary. Runtime traits, both adapters and public APIs are unchanged.
+
+Four AST tests are written and unrun. The read/add/write canary is a constructed
+backend Contract passed through the authoritative checker/projector; it is not
+new frontend/source qualification. Retained `read_marker` source/IR is a separate
+control. Branch, call, witness and owned-parameter controls retain legacy rendering;
+the fold control is excluded at its vector ingress, so it does not qualify fold
+body handling. Actual generated-consumer execution, first-error/suppressed-operand
+and executor-Drop journals, both real adapters and measured output/compile costs
+remain required before any default integration. Copy values do not imply a
+drop-free executor.
+
+After Data free space increased from about 65 GiB to 130 GiB, one bounded startup
+retry compiled the same tiny source in 0.629 seconds. Execution still timed out
+at 15.002 seconds (15.632 total, exit -9). This establishes no cause for the
+startup failure. No Cargo retry followed. The owned diagnostic binary was removed
+after open-file/process checks; input and terminal receipts remain. Further disk
+variation alone is not a reason to repeat this probe.

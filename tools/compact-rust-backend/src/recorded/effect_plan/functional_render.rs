@@ -28,6 +28,10 @@ use super::{
 use crate::{ident, ir::Type};
 use quote::{ToTokens, format_ident};
 
+// Inert research only: no normal render or Program assembly selects this probe.
+#[cfg(test)]
+mod linear_probe;
+
 /// A logical Cell identity and its authoritative physical declaration.
 pub(super) struct FunctionalCellSlot {
     pub id: u32,
