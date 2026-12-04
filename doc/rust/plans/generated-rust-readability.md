@@ -837,3 +837,41 @@ chunked frontend emission, applicable fresh proof/funded strict application/repl
 full corpus/Fold/Clippy and platform/integration gates remain separate. No fresh
 TypeScript capture, proof, native macOS/bare Linux or CI acceptance is claimed.
 Session 2's held gates and the local publication hold remain intact.
+
+
+### Shielded read source successors — 2026-12-04
+
+Kernel shielded effects, native Zswap intents and Zswap transfer now retain
+independently reviewed current snapshots from their original sources and empty
+registry flags, using default bundled runtime packaging. Live frontend, public
+Linux CLI and host formatter succeeded. The original checker found only these
+three stale goldens; its assertions and both source-binding size guards stayed
+unchanged, with the supported six-file checker binding supplied from the start.
+
+All five original tests passed in both registered retained-IR builds and separate
+consumers of the actual unchanged emitted crates and bundled SDKs. All three raw
+libraries equal the executed registered OUT_DIR files. Each fresh graph has one
+runtime and macro crate and 405 root-exact external identities/checksums. Original
+coverage includes 23 retained TypeScript rows (22 successes and Kernel overflow),
+Kernel marker values 0/23 and both gated intent-only EmptyTranscript preparation
+refusals. These are five distinct tests across two variants, with no fresh TS
+capture or cryptographic proof. Kernel's original RENDERED_SOURCE/RETAINED_IR
+wrapper constants and proof owners remain unchanged; fresh tests require neither
+constant, so no facade or constants were added to emitted source.
+
+Generation/diff and both consumer audits passed without findings. The selected
+read_state uses marker Cell<Field>; the two read_coin owners use qualified-coin
+Cell pot. Each adopts the existing CircuitFrame, preserving nominal types, source
+names, values, slot/effect order, private data and gas behavior. Empty IR actions
+on other effectful return expressions do not make those roots read-only. Native
+produce/consume/witness_order remain proof-inapplicable; Kernel witness_order is
+separately applicable. The three snapshots save 5,867 bytes. Raw authenticated
+publication and formatted snapshot bindings remain separate. The evidence index is
+`tools/compact-rust-backend/tests/readability/shielded-read-source-triple-20261204.json`.
+
+Qualification binds source epoch `c507a205c643872815f0b6e0628921ff75e2329e`; this
+successor changes only three snapshots, this entry and the index. Original source,
+IR, origins, capabilities, programs, assertions and historical proof identities
+remain unchanged. Separate recording/checkpoint guards, applicable fresh proof
+and funded strict application/replay, full corpus/Fold/Clippy, platform and CI
+gates remain open. Session 2's held gates and the local publication hold remain.
