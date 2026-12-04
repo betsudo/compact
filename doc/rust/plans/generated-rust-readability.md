@@ -131,3 +131,18 @@ facades already own most desired context handling. General native lowering
 should reuse them under #813 before introducing another context/session layer.
 Private generated-body plumbing and public invocation ergonomics have separate
 compatibility and accounting boundaries. This research adds no runtime API.
+
+The corrected #812 prototype is preserved in local signed/DCO commit
+`e80b27832`, with 28 AST controls written and none executed. Exact-source
+independent re-review returned **PASS_SOURCE_ONLY_INERT_TEST_PROTOTYPE** after
+verifying shadowed qualifiers, nested-module capture and inherited/rebound macro
+fallbacks. Unknown root/module scopes remain untouched; only closed compiler-owned
+leaf scopes are candidates. This is not a general Rust name resolver. Default
+rendering has no call to the pass. Compiled controls, real generated-consumer
+hygiene (including include-based consumers), corpus/diagnostic checks and a
+measured import threshold remain required. Repetition count alone does not
+guarantee smaller output for tiny modules.
+
+All implementation commits remain local on the one integration branch; no PR,
+implementation push or CI dispatch occurred. No owned Cargo target remains.
+The worktree is retained for follow-up and tracked in the resource ledger.
