@@ -1,0 +1,207 @@
+{
+  "schema": 1,
+  "kind": "reviewed-readability-source-successor-cohort",
+  "authority": "Evidence index only; not compiler, recording or proof authority.",
+  "source_epoch": "7dd0db397db23008679a93ff4353403bc05899fe",
+  "fixtures": {
+    "counter-capture": {
+      "source": {
+        "path": "examples/rust_backend/direct_fold/counter-capture.compact",
+        "sha256": "2b19fe2985d47826a1c37129278118f3468d064b51700b4be5b675f7b7add7c9"
+      },
+      "current_files": {
+        "tests-rust-backend/direct-fold-counter-capture-source/lib.rs": {
+          "bytes": 23473,
+          "sha256": "2d6e72c8b4c10df4d6d8060b535211834728e82dd5579fe5cd083a7b71abe6e3"
+        },
+        "tests-rust-backend/direct-fold-counter-capture-source/original-ir.json": {
+          "bytes": 4244,
+          "sha256": "46a27c88da42eec2dbac5bee23a557b8f8c5797250b14b907ea227c7b9f56d19"
+        },
+        "tests-rust-backend/direct-fold-counter-capture-source/compact-rust-origins.raw.json": {
+          "bytes": 8595,
+          "sha256": "0455d3958bb9d87f0a53d8456080b713d4fcabeccfbc7c56f4e0898f34cd8048"
+        },
+        "tests-rust-backend/direct-fold-counter-capture-source/rust-capabilities.json": {
+          "bytes": 310,
+          "sha256": "733a8e25b8a17be62d52e02242c1bd02864407b8b178ae97d1652ed4c48cd9f3"
+        },
+        "tests-rust-backend/direct-fold-counter-capture-source/checked-programs/program-0.json": {
+          "bytes": 3743,
+          "sha256": "9d7850e82f9de5e95c34ec4f63f239e0ff5baa057b140200a97cb79e1e5a1369"
+        }
+      },
+      "historical_rust_predecessor_sha256": "8bf15745f920ff098addc5f788a6b90cb7cec53eb8bf1122b890b21d8a6ace16",
+      "raw_current_rust_sha256": "77bc2ed60e6a7391588e024c7ab3bd82bd7d5ea62f4fa3df561d8b5160d23680",
+      "unchanged_companions": [
+        "original-ir.json",
+        "compact-rust-origins.raw.json",
+        "rust-capabilities.json",
+        "checked-programs/program-0.json"
+      ]
+    },
+    "counter-local-capture": {
+      "source": {
+        "path": "examples/rust_backend/direct_fold/counter-local-capture.compact",
+        "sha256": "1b8823a803e501763cb7797de32c6d5dc3baef434f2e890a0143ca99baf5a993"
+      },
+      "current_files": {
+        "tests-rust-backend/direct-fold-counter-local-capture-source/lib.rs": {
+          "bytes": 33891,
+          "sha256": "4ddd45cda750014e08251e6d2c927c1f9700666f753dce8d640d5b4065c23a06"
+        },
+        "tests-rust-backend/direct-fold-counter-local-capture-source/original-ir.json": {
+          "bytes": 8006,
+          "sha256": "3d43de3aa5027e91b62795f2c597bafb7ef0f1506702ad81fe430d19e13cc157"
+        },
+        "tests-rust-backend/direct-fold-counter-local-capture-source/compact-rust-origins.raw.json": {
+          "bytes": 13550,
+          "sha256": "6d9678c71488c8252be46dd15c66d65fcc93ca105190052d77194ed63608adc6"
+        },
+        "tests-rust-backend/direct-fold-counter-local-capture-source/rust-capabilities.json": {
+          "bytes": 316,
+          "sha256": "0c0ad49c9af2aa4c79047ad479f66c00005b5d760f7e3d4f168b4361ce6b8396"
+        },
+        "tests-rust-backend/direct-fold-counter-local-capture-source/checked-programs/program-0.json": {
+          "bytes": 5957,
+          "sha256": "31f6aa1529c9fa0c41607a1c84efdfa2e03a4cbd645e1528f6002bce10622de1"
+        }
+      },
+      "historical_rust_predecessor_sha256": "a8e7db96fe658c868006c84b3cd757e0c7034e13452101945b5695725466fd44",
+      "raw_current_rust_sha256": "7ac490deb1109126030df1a8447daedd0740a81189a5c8f65c6c786f19a15f42",
+      "unchanged_companions": [
+        "original-ir.json",
+        "compact-rust-origins.raw.json",
+        "rust-capabilities.json",
+        "checked-programs/program-0.json"
+      ]
+    },
+    "owned": {
+      "source": {
+        "path": "examples/rust_backend/direct_fold/owned.compact",
+        "sha256": "26a6cc4f5d707b674573d9092b4b00ab34c6d9923b9c6810817b9ccd055fe4eb"
+      },
+      "current_files": {
+        "tests-rust-backend/direct-fold-owned-source/lib.rs": {
+          "bytes": 20165,
+          "sha256": "35a80b6e92858ada002606058a12255dfbdb4dfc7b66a2414ce782112e09e435"
+        },
+        "tests-rust-backend/direct-fold-owned-source/original-ir.json": {
+          "bytes": 3972,
+          "sha256": "9dc1b342e8b6a41e6ba4bc4c65c1e6e40eb06cffa50560f222a22ce5da179b4e"
+        },
+        "tests-rust-backend/direct-fold-owned-source/compact-rust-origins.raw.json": {
+          "bytes": 7609,
+          "sha256": "dd0c21d233cef7c80b5f68fa0b99b9cd7c7bb7ad657a99119a509d93541f4447"
+        },
+        "tests-rust-backend/direct-fold-owned-source/rust-capabilities.json": {
+          "bytes": 300,
+          "sha256": "3dea6cfdac8477a56588b77304ad1b81fa07a3c9c327f5a53a743b9f0f28a27b"
+        },
+        "tests-rust-backend/direct-fold-owned-source/checked-programs/program-0.json": {
+          "bytes": 2944,
+          "sha256": "511ccbb7e0c15a6c03642b0abf4d17ed9aeed1731e56191e5e11123c334ba22e"
+        }
+      },
+      "historical_rust_predecessor_sha256": "9d044a02ab6ccbdee0812c1fc6c9d1b28bb73334f746106cd9385a9d210298b0",
+      "raw_current_rust_sha256": "dff49038727da49c81531a807d947a78b3207b392d997f03529aabfa24c481d9",
+      "unchanged_companions": [
+        "original-ir.json",
+        "compact-rust-origins.raw.json",
+        "rust-capabilities.json",
+        "checked-programs/program-0.json"
+      ]
+    },
+    "owned-capture": {
+      "source": {
+        "path": "examples/rust_backend/direct_fold/owned-capture.compact",
+        "sha256": "f764b82240597b4b71f5f2a0d90f1fd9042fd1053e3edf48bd03b5d1b03f9c72"
+      },
+      "current_files": {
+        "tests-rust-backend/direct-fold-owned-capture-source/lib.rs": {
+          "bytes": 25207,
+          "sha256": "fc932e6f2024785f17d6fa7e9e53d7756621779121ad32935628cb1a3362b5b3"
+        },
+        "tests-rust-backend/direct-fold-owned-capture-source/original-ir.json": {
+          "bytes": 4730,
+          "sha256": "848b7e450cb248c9bea0145f24d4ff27ce801efa48cb7c44c22b21ee3ed58bcc"
+        },
+        "tests-rust-backend/direct-fold-owned-capture-source/compact-rust-origins.raw.json": {
+          "bytes": 8988,
+          "sha256": "7d15f92c7a789d95c9e9a372713b10618ff4c962707ae76ce6182b1728b0c4b6"
+        },
+        "tests-rust-backend/direct-fold-owned-capture-source/rust-capabilities.json": {
+          "bytes": 308,
+          "sha256": "194820605aff7ca8fc15593b8e2cae167f2ac9973166b1f91484424456491518"
+        },
+        "tests-rust-backend/direct-fold-owned-capture-source/checked-programs/program-0.json": {
+          "bytes": 4242,
+          "sha256": "98bcff6d1a565b4159e37516acf62fcae497b3a0dca20956e38b3f1105213238"
+        }
+      },
+      "historical_rust_predecessor_sha256": "43ec86f6c5cb7f70b756c79803932e9ec90d870e1fa2478298d2773e34603942",
+      "raw_current_rust_sha256": "1636be683cfde7d6757d6bb3343eda22b9b7cb6134ea212fabb52f05f81585ca",
+      "unchanged_companions": [
+        "original-ir.json",
+        "compact-rust-origins.raw.json",
+        "rust-capabilities.json",
+        "checked-programs/program-0.json"
+      ]
+    }
+  },
+  "genuine_generation": {
+    "qualification_sha256": "b690982a6353be88b0b0a868513511e9f3ee3183c80d9abda0753058ab1720e8",
+    "review_sha256": "b662249cb9d6d3ae62a5eb8a3b848c1f5a2900882d099f4ee092d5bc2ecb9cb4",
+    "formatting": "Raw authenticated publications and formatted comparison/consumer copies preserved separately; generated manifests authenticate raw bytes.",
+    "runtime_mode": "Actual public CLI uses original Fold shared-source mode --rust-runtime-root /work; four generated crates select one runtime source."
+  },
+  "bounded_runtime_qualification": {
+    "qualification_sha256": "a78443a9b6f2936510c14f2e01d08d4ee684f22c2f3f87f5946da4d533d5821e",
+    "cases": [
+      "counter_capture_three_four_routes_match_live_ts",
+      "counter_capture_zero_four_routes_match_live_ts",
+      "counter_local_capture_three_four_routes_match_live_ts",
+      "counter_local_capture_zero_four_routes_match_live_ts",
+      "owned_capture_0_four_routes_match_live_ts",
+      "owned_capture_1_four_routes_match_live_ts",
+      "owned_capture_2_four_routes_match_live_ts",
+      "owned_capture_3_four_routes_match_live_ts",
+      "owned_four_routes_match_live_ts"
+    ],
+    "successes": 9,
+    "original_refusals": 0,
+    "public_routes": [
+      "native",
+      "recorded",
+      "functional-native",
+      "functional-recorded"
+    ],
+    "rust_route_calls": 36,
+    "successful_official_query_replays": 18,
+    "fresh_ts_runtime": "0.18.0",
+    "onchain_runtime": "4.0.1 WASM",
+    "actual_test_elf_sha256": "0bd5e59bea9e21732d203f83b51623c01b8aa5cffc07d6ab2cf86e43b0d9ca9b",
+    "assertions": "Original helper/macros and nine scenario invocations retained with one external crate alias. Counter0/6/12, bothfoldlocalcapture, OpaqueString nominalmoves/clones/equality and original result/state/cost/effect/privateoutput/heldstate assertions unchanged.",
+    "lock": "394 external package identities/checksums match root lock; one concrete runtime and macro crate.",
+    "warnings": "Three original copied unused-helper warnings retained; no suppression/Clippy claim."
+  },
+  "ordinary_API_compile_refusals": {
+    "qualification_sha256": "c1a2528c8a0da3ab707e393d31a2d4e49aaf2cc37c413ee9e4308bec81b4c177",
+    "cases": {
+      "wrong_counter_capture": "E0308",
+      "bare_string": "E0308",
+      "owned_reuse": "E0382"
+    },
+    "recorded_acceptance_validation_sha256": "02466ed1da1cc76f49fb3c2ca118c6af8a0272e56c978bdc0c30172403168e94",
+    "recorded_acceptance_validator_source_sha256": "318cb9cffa0c10f9d1664d25061a4cdf29c083fb634b03762e46fdb421931caa",
+    "acceptance": "Original check_direct_fold.py303\u2013320 block applied unchanged to actual terminal Cargo check JSON, requiring errors only with expected code and an intended misuse source span.",
+    "runtime_carrier": "Original direct::runtime import uses complete retained direct crate only as shared-runtime alias; this does not qualify a fresh direct emission."
+  },
+  "open_gates": {
+    "full_fold": "Separate bounded total39/50 original cases:26successes+13refusals,156routes and52successful official VMqueryreplays. Remaining11success cases, full21-source/legacy/source-refusal/Clippy and one integrated full gate remain open.",
+    "compile_refusals": "All9 original ordinary API compile-refusal IDs have passing bounded checks; one integrated9case/full gate remains open.",
+    "proof": "NOT QUALIFIED: historical proof bindings unchanged; current source/program/artifact binding and applicable fresh independent verification/application require separate qualification.",
+    "native_linux": "Not qualified; Mac Chez/Node plus Linux ARM64 Docker consumer results only.",
+    "publication": "Implementation local; no PR, push or CI authorized."
+  }
+}
