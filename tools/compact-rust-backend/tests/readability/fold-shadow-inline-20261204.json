@@ -1,0 +1,168 @@
+{
+  "schema": 1,
+  "kind": "reviewed-readability-source-successor-cohort",
+  "authority": "Evidence index only; not compiler, recording or proof authority.",
+  "source_epoch": "f2272bc1a4aa988163b8421afb396dd33bb49c15",
+  "fixtures": {
+    "inline-effectful": {
+      "source": {
+        "path": "examples/rust_backend/direct_fold/inline-effectful.compact",
+        "sha256": "4dac98e48a79fadcbabf56dea3d137e595c0aec56f6b5d842c29649db9647d28"
+      },
+      "current_files": {
+        "tests-rust-backend/direct-fold-inline-effectful-source/lib.rs": {
+          "bytes": 22159,
+          "sha256": "86e4fa97453943f1f0e8b9d41aca54098544181f40c11af6a7169216afac1788"
+        },
+        "tests-rust-backend/direct-fold-inline-effectful-source/original-ir.json": {
+          "bytes": 3962,
+          "sha256": "41b43042e3441e4b1690aaf20b5666d421473510518046ce1f4e58d881fb7c7f"
+        },
+        "tests-rust-backend/direct-fold-inline-effectful-source/compact-rust-origins.raw.json": {
+          "bytes": 7955,
+          "sha256": "685fe148426679f80e599adc32ed9f7a8175c8a7feb9e19446f1ea6dd044c211"
+        },
+        "tests-rust-backend/direct-fold-inline-effectful-source/rust-capabilities.json": {
+          "bytes": 311,
+          "sha256": "a7f109baafa513e91faba646f77ec05c2c80c194e4daec1f8209170d9c3e9d8e"
+        },
+        "tests-rust-backend/direct-fold-inline-effectful-source/checked-programs/program-0.json": {
+          "bytes": 3726,
+          "sha256": "adc3f26bdb27bd751b5a3208de3fe454f7379ab153db22f64d3ed02641ba3796"
+        }
+      },
+      "historical_rust_predecessor_sha256": "bb6766c016bcc56a264adc2da7ba3265aa767667176232e4a988a96d52fd24fb",
+      "raw_current_rust_sha256": "1b81710a4c3979c150e3703d9518f648d74c5f66d7574e375247c38d7f4fad3c",
+      "unchanged_companions": [
+        "original-ir.json",
+        "compact-rust-origins.raw.json",
+        "rust-capabilities.json",
+        "checked-programs/program-0.json"
+      ]
+    },
+    "shadow": {
+      "source": {
+        "path": "examples/rust_backend/direct_fold/shadow.compact",
+        "sha256": "a76ea01f72f050d87201b174aed7b5935c830f17f807b540a3ecce424d561b91"
+      },
+      "current_files": {
+        "tests-rust-backend/direct-fold-shadow-source/lib.rs": {
+          "bytes": 30065,
+          "sha256": "65ede6f137ef992d5d1653b008d3f487185fb9ec7dd2e86561deea5242b86f38"
+        },
+        "tests-rust-backend/direct-fold-shadow-source/original-ir.json": {
+          "bytes": 6043,
+          "sha256": "b285f4742959696ca1019f0462a462ac271cfeac0578a81dcda539b2fdf9a8c4"
+        },
+        "tests-rust-backend/direct-fold-shadow-source/compact-rust-origins.raw.json": {
+          "bytes": 10438,
+          "sha256": "5d8ba30f7d197b0764b634913abc060345c89984e41f2c42b72458342b75e2c6"
+        },
+        "tests-rust-backend/direct-fold-shadow-source/rust-capabilities.json": {
+          "bytes": 301,
+          "sha256": "da9cd5126f69a438f67f6097d7099bb7f0d9de969657cd3699bc7de9e9390782"
+        },
+        "tests-rust-backend/direct-fold-shadow-source/checked-programs/program-0.json": {
+          "bytes": 5852,
+          "sha256": "c867f4d482d5d1662b530a730d084b1753033d98f816fb43caf67ad746a10c91"
+        }
+      },
+      "historical_rust_predecessor_sha256": "42df8bbabab234bfcfda4836ab068a52d067ba29c1d5e6658107d817d8adb0cb",
+      "raw_current_rust_sha256": "4b36565c4417198d715a8dbba17c846a0e530e7ba4b9541f4ef629cfcd3cfa14",
+      "unchanged_companions": [
+        "original-ir.json",
+        "compact-rust-origins.raw.json",
+        "rust-capabilities.json",
+        "checked-programs/program-0.json"
+      ]
+    },
+    "shadow-effectful": {
+      "source": {
+        "path": "examples/rust_backend/direct_fold/shadow-effectful.compact",
+        "sha256": "d7c78b06bf00678175b1e49ba0b0bcacd2e9eae0a80896ac02587492a0eaca5f"
+      },
+      "current_files": {
+        "tests-rust-backend/direct-fold-shadow-effectful-source/lib.rs": {
+          "bytes": 34364,
+          "sha256": "29027c38781f70780290e86b3c8be8b63ee4eb2ca21731ed9f0a4814f67e551c"
+        },
+        "tests-rust-backend/direct-fold-shadow-effectful-source/original-ir.json": {
+          "bytes": 7138,
+          "sha256": "070f8c70bf1e441d6537e96d22493ef730e78ffc8244a41fbde00b9d6d3a3059"
+        },
+        "tests-rust-backend/direct-fold-shadow-effectful-source/compact-rust-origins.raw.json": {
+          "bytes": 11883,
+          "sha256": "8f9b9939f21d69141fa936a34411d8d76b7f2eebfd6a81d6f8cad56412467bb2"
+        },
+        "tests-rust-backend/direct-fold-shadow-effectful-source/rust-capabilities.json": {
+          "bytes": 311,
+          "sha256": "c52be497834ee51d3942099751e7629d85ae04b6457937b3a3cbc59d2987f3eb"
+        },
+        "tests-rust-backend/direct-fold-shadow-effectful-source/checked-programs/program-0.json": {
+          "bytes": 6850,
+          "sha256": "cbb6fce30b6e8593e26b972513bb5d1168e8ac7cd94b73313b90347fcfea6431"
+        }
+      },
+      "historical_rust_predecessor_sha256": "7c75ea0649c612c0eb0223374de26214ef03d02b759ebadd9429cb3d7c3194a4",
+      "raw_current_rust_sha256": "4af7707331e09cad56d18380addea8b6b640737a73a35c9c63fb3ed9401ca46a",
+      "unchanged_companions": [
+        "original-ir.json",
+        "compact-rust-origins.raw.json",
+        "rust-capabilities.json",
+        "checked-programs/program-0.json"
+      ]
+    }
+  },
+  "genuine_generation": {
+    "evidence": "fold-shadow-inline-v1/genuine-qualification-result-v1.json",
+    "sha256": "992886012690472e93363e62ec2c9c29f596b4a16c21924d445ce3788b34cf1a",
+    "review_sha256": "a346dda5279ef72cd13aef3154880dceffa2a802606b615219cb1b60882c06e3",
+    "source_frontend_public_cli_formatter_exit": 0,
+    "original_checker_exit": 1,
+    "original_checker_result": "Only3expected stale readability goldens; no other failures.",
+    "actual_packaging_option": [
+      "--rust-runtime-root",
+      "/work"
+    ],
+    "raw_and_formatted_publications": "Raw manifests retain raw binding; formatted snapshots/consumers separately reviewed and executed."
+  },
+  "bounded_runtime_qualification": {
+    "evidence": "fold-shadow-inline-v1/qualification-result-v1.json",
+    "sha256": "c6e4a51751764d7439a09b45ec544f271f9437ba86b286834c08a3b1bb6e074c",
+    "original_cases": [
+      "inline",
+      "shadow_0",
+      "shadow_1",
+      "shadow_effectful_0",
+      "shadow_effectful_1"
+    ],
+    "original_successes": 5,
+    "runtime_refusals_in_this_cohort": 0,
+    "public_route_calls": 20,
+    "successful_official_VM_query_replays": 10,
+    "TS_runtime": "0.18.0",
+    "Rust_adaptations": "Sole explicit extern crate inline_effectful as direct runtime namespace alias; inverse restores exact original selected source segments. No retained carrier or changed assertions.",
+    "one_runtime_and_macro_crate": true,
+    "root_exact_external_identities_and_checksums": 394,
+    "rust_seconds": 6.162,
+    "TS_seconds": 52.894,
+    "copied_helper_warnings_retained": 3,
+    "three_files_saved_bytes": 7275,
+    "three_files_saved_lines": 102
+  },
+  "cumulative_separate_bounded_coverage": {
+    "sources": 21,
+    "original_case_IDs": 50,
+    "successes": 37,
+    "runtime_refusals": 13,
+    "route_calls": 200,
+    "successful_official_VM_query_replays": 74,
+    "full_original_gate_complete": false
+  },
+  "ordinary_API_compile_refusals": "No new API refusal selected here; all9originalIDs have separate bounded passing checks in prior cohorts.",
+  "open_gates": [
+    "Full original check_direct_fold.py: dual-target require-recording generation, one full50consumer/reference,8source-refusal invocations,legacy/library/direct_1-42 oracle/Clippy controls.",
+    "Broader generated/functional/current-full-compiler and exact source/proof successors.",
+    "Native macOS launch, required bare/native Linux, proof/funded application/replay, held invocations and CI/publication."
+  ]
+}

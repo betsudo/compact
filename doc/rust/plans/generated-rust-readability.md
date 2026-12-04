@@ -726,3 +726,38 @@ successors, bare/native Linux and CI gates remain open. No new proof, funded
 application, transaction replay, held invocation, native macOS acceptance or
 publication is claimed; original sources/assertions and historical proof
 evidence remain unchanged.
+
+
+### Inline and shadowed Fold bindings: final five original IDs (2026-12-04)
+
+All five original inline-effectful, shadow and shadow-effectful success cases
+passed against fresh TypeScript runtime 0.18.0 results: 20 Rust route calls and
+10 successful official VM query replays. Original result/stored values are
+123/144/106/144/106, with private state 7. Outer `acc`, `item` and `factor` reads
+remain distinct from closure parameters and the local `factor = item + 1`;
+per-iteration effectful writes and post-fold writes retain their order.
+
+The sole Rust adaptation is an explicit `inline_effectful as direct` runtime
+namespace alias; removing it restores the exact original selected consumer
+segments, helpers and assertions. All three freshly generated packages use
+one `/work/runtime-rs` and one macro crate, with 394 root-exact external
+package identities/checksums. Source, IR, origins, capabilities and checked
+program companions remain exact. Raw manifest binding stays separate from
+formatted comparison/execution copies. Three copied original helper warnings
+remain; no Clippy pass is claimed. Rust ran in 6.162 seconds and host
+Scheme/Node in 52.894 seconds under the existing bounded offline VM/host
+controls. The three generated files save 7275 bytes and 102 lines together.
+
+The evidence-only index is
+`tools/compact-rust-backend/tests/readability/fold-shadow-inline-20261204.json`.
+Cumulative separate bounded coverage now includes all 21 source contracts and
+50 original case IDs: 37 successes, 13 runtime refusals, 200 route calls and
+74 successful VM query replays. All nine original API compile-refusal IDs
+have prior bounded passing checks. This is not the full original script gate:
+dual-target require-recording generation, a single complete consumer/reference,
+eight source-refusal invocations, legacy/library controls, the exact original
+`direct_1` atom-42 sensitivity and Clippy remain open. Broader corpus, functional,
+current compiler, source/proof successor and native Linux gates also remain
+open. No fresh proof, funded application, transaction replay, held invocation,
+native macOS acceptance, CI or publication is claimed. Original assertions
+and historical source/proof evidence are preserved.
