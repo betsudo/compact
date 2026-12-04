@@ -108,6 +108,7 @@ pub(super) fn lower_observed(
 pub(super) enum CheckedReturn {
     Expression(syn::Expr),
     CounterRead(CheckedCounterRead),
+    CellRead(CheckedCellRead),
 }
 
 impl CheckedReturn {
@@ -115,8 +116,43 @@ impl CheckedReturn {
         match self {
             Self::Expression(expression) => expression,
             Self::CounterRead(query) => query.append_legacy(statements),
+            Self::CellRead(query) => query.append_legacy(statements),
         }
     }
+}
+
+pub(super) struct CheckedCellRead {
+    slot: syn::Ident,
+}
+
+impl CheckedCellRead {
+    fn append_legacy(self, statements: &mut Vec<syn::Stmt>) -> syn::Expr {
+        let slot = &self.slot;
+        statements.push(syn::parse_quote! {
+            let read_step = crate::ledger_slots::#slot.read(context)?;
+        });
+        statements.push(syn::parse_quote!(let context = read_step.context;));
+        statements.push(syn::parse_quote!(total_cost += read_step.gas_cost;));
+        syn::parse_quote!(read_step.result)
+    }
+
+    /// The assembler has already excluded prior actions and private outputs.
+    pub(super) fn into_frame_body(self) -> syn::Block {
+        read_frame_body(&self.slot, syn::parse_quote!(read_value))
+    }
+}
+
+// Both descriptors use the same checked slot owner and frame adoption. Result
+// conversion remains return-domain policy: Cell values move unchanged while a
+// Counter alone receives the existing checked Uint64 conversion.
+fn read_frame_body(slot: &syn::Ident, result: syn::Expr) -> syn::Block {
+    syn::parse_quote!({
+        let frame = runtime::context::CircuitFrame::new(context);
+        let (frame, read_value) =
+            frame.apply(|context| crate::ledger_slots::#slot.read(context))?;
+        let result = #result;
+        Ok(frame.finish(result))
+    })
 }
 
 pub(super) struct CheckedCounterRead {
@@ -143,15 +179,8 @@ impl CheckedCounterRead {
     /// Only the circuit assembler can establish that no earlier effects or
     /// accumulated outputs must be retained by the existing manual layout.
     pub(super) fn into_frame_body(self) -> syn::Block {
-        let slot = &self.slot;
         let result = self.convert(syn::parse_quote!(read_value));
-        syn::parse_quote!({
-            let frame = runtime::context::CircuitFrame::new(context);
-            let (frame, read_value) =
-                frame.apply(|context| crate::ledger_slots::#slot.read(context))?;
-            let result = #result;
-            Ok(frame.finish(result))
-        })
+        read_frame_body(&self.slot, result)
     }
 }
 
@@ -246,16 +275,7 @@ pub(super) fn lower_checked_observed(
                 });
             }
             let slot = ledger_ident(declaration, environment.observer)?;
-            statements.push(syn::parse_quote!(
-                let read_step = crate::ledger_slots::#slot.read(context)?;
-            ));
-            statements.push(syn::parse_quote! {
-                let context = read_step.context;
-            });
-            statements.push(syn::parse_quote! {
-                total_cost += read_step.gas_cost;
-            });
-            syn::parse_quote!(read_step.result)
+            return Ok(CheckedReturn::CellRead(CheckedCellRead { slot }));
         }
         StateReturn::CounterRead { field, index } => {
             let declaration = ledger_fields.get(field.as_str()).ok_or_else(|| {

@@ -526,6 +526,7 @@ pub(crate) fn render_stateful_circuit_observed(
         returns::CheckedReturn::CounterRead(query) if can_use_query_frame => {
             query.into_frame_body()
         }
+        returns::CheckedReturn::CellRead(query) if can_use_query_frame => query.into_frame_body(),
         checked => {
             let return_expr = checked.append_legacy(&mut statements);
             let transcript_init: syn::Stmt = if uses_witness || has_native_private_output {

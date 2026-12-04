@@ -4,7 +4,7 @@ date: 2026-12-04
 decision_status: proposed
 topics: [architecture, runtime, encoding, tooling]
 assessed_implementation_revision: 0c8075019a21cd08538cdb8d2a4f7aa571cc6e66
-delivery_status: not-implemented
+delivery_status: local-query-frame-slices-under-qualification
 ---
 # Proposal — Runtime reuse and cohesive domain boundaries
 
@@ -105,3 +105,32 @@ implementation in bounded slices with exact-head independent review. This
 documentation-only publication performs no code generation, compiler/SDK/proof
 run, funded application or native Linux qualification. Ledger 8/Forge archives,
 ongoing Ledger 9 delivery and held two-contract/EntryPoint gates remain intact.
+
+
+## Local read-only frame slices — 2026-12-04
+
+Specialized action-free Counter and declared Cell returns now select the existing
+runtime `CircuitFrame` after their original admission checks. Cell selection
+follows field lookup, Cell-kind, physical index, declared result and identifier
+validation. The final assembler requires no prior actions, witness requirements
+or native private outputs. Actionful returns, including an empty Sequence, and
+expression-form reads keep their original owners and accumulator layout.
+
+The two checked return descriptors share frame assembly; Counter alone retains
+its checked Uint64 conversion. Cell payloads move unchanged. The typed slot and
+runtime Cell read still execute the original VM program and decoder. No new
+runtime API, IR schema, capability or ABI is introduced.
+
+All 179 render-domain cases and 16 original return guards pass locally in the
+Linux ARM64 VM. A fresh current-emitter consumer passes two Cell VM cases plus
+seven existing Counter/scope controls. The original source/IR/build script stay
+unchanged. Field values include zero, one, the Uint64 boundary, a larger Field
+and minus one. The canary compares full accepted context, wallet/output state,
+all gas dimensions and actual malformed-state/decoder/zero-gas refusals with
+independent direct slot reads. Its fixture shrinks another 239 bytes.
+
+These are bounded local results. Non-Copy Cell payloads have AST controls here;
+the VM canary uses Field/DefaultDB, non-Clone private state without a custom Drop
+journal, and initially empty events. Broader corpus, proof/funded and native
+Linux qualification remain separate gates. The proposal's other runtime and
+compiler-owner follow-ups are not completed by these slices.

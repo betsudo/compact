@@ -389,3 +389,33 @@ AST remains qualified until the actual functional module has been appended and
 linted. One complete-file provider/size decision then runs. A phase control and
 independent review protect against providers introduced after an earlier import
 decision. Native-only and standalone APIs keep their direct readable path.
+
+
+### 2026-12-04 — Specialized Cell return frame qualified locally
+
+The next #813 slice adds a checked Cell return descriptor only after the existing
+ordered field/kind/index/result/name checks. The final assembler's existing
+no-actions/no-witness/no-private-output condition selects CircuitFrame. Cell and
+Counter share frame assembly; Counter conversion and every actionful/expression
+fallback remain in their original domain owners. No runtime or ABI changes.
+
+All 179 render tests and 16 original return guards pass. The original scope IR,
+source, wrapper and build.rs remain unchanged; a distinct consumer package
+compiles the current emitter's actual OUT_DIR output. Two new Cell VM cases and
+seven original Counter/scope cases pass. The actual read_marker body selects
+CircuitFrame and the fixture is 40,384 bytes, 239 fewer than the prior signed
+import result. Actual generated-source and executed-binary identities are bound.
+
+The first canary success attempt failed in the direct SDK reference before
+calling generated code: bytes_deleted is a minimum-refund budget, so setting all
+four dimensions to maxima makes a read-only query fail. The test now keeps a
+nondefault budget with zero minimum refund. Malformed-state cases explicitly
+exclude that early gas failure and pin decoder versus VM errors; the zero-gas
+case requires a genuine OutOfGas result. Keep the failed receipt and correction.
+Production code did not change for that setup correction.
+
+Runtime coverage is Field/DefaultDB with non-Clone private state and full context
+comparison; non-Copy payloads remain AST-only in this slice, events start empty,
+and no Drop-journal/proof/funded/native-Linux claim is made. Flat sequencing and
+native source-argument naming candidates remain prepared for subsequent bounded
+qualification. Full corpus and publication gates stay open.
