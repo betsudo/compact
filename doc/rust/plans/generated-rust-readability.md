@@ -607,3 +607,35 @@ readability literal-signature report needs a linked current-source successor;
 Fold's full Rust/source/proof gate needs its applicable successor qualification.
 Three refreshed emissions do not qualify the other 281 retained emissions or
 the remaining functional assets. Integrated review and publication remain open.
+
+### 2026-12-04 — Fresh single-Fold four-route subset
+
+The original `single_zero`, `single_one` and `single_capture_zero` scenarios now
+pass against fresh TypeScript 0.18 execution and all four current Rust routes.
+The extraction retains the original shared macros, assertions, input data and
+expected results 2/12/2; only unrelated source-module implementations are omitted.
+It executes 12 route calls and six official VM query replays, including original
+FAB, state, private state/output, effects, events, gas and ownership assertions.
+The package's earlier zero-test compile result remains separate from this actual
+three-test consumer result.
+
+Current Chez source emits new JS and matching original IR/raw origins. The bound
+existing Node/runtime package executes that JS; all 26 cached TS source files
+match this repository and its onchain runtime is 4.0.1 WASM. The runtime production
+closure and loaded libraries are recorded. No older 0.17 oracle substitutes for
+the new capture. Scheme and Node finish in 22.927 seconds; the original Rust
+tests pass in 8.314 seconds, using the existing offline one-CPU/3-GiB VM budget.
+The private lock's 394 external identities/checksums match the canonical lock.
+
+A separate copy of the live reference with only one result atom changed from
+12 to 13 makes the unchanged original `single_one` assertion fail with test exit
+101. The genuine capture stays unchanged. This is oracle sensitivity, not one
+of the original runtime-refusal cases. Copied unused callback helpers still warn;
+no assertion/helper trimming or warning suppression makes this a Clippy pass.
+
+The fixture's `readability-source-successor-20261204.json` indexes exact current
+Rust and unchanged companion bytes, fresh-output lineage and this bounded
+qualification. It grants no compiler, recording or proof authority. The full
+21-source/50-case Fold gate, its 13 TS refusals and remaining negative/legacy
+controls, current source/proof qualification and native Linux gate stay open.
+No proof, funding, held invocation, shared service, CI or publication ran here.
