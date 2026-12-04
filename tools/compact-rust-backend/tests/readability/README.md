@@ -1,5 +1,34 @@
 # Generated Rust readability sample (#491)
 
+## Current-source successor — 2026-12-04
+
+The local readability integration records a linked successor in
+[successor-readability-20261204.json](successor-readability-20261204.json).
+[published-0c807.json](published-0c807.json) measures the exact ten retained files
+at published `0c8075019a21cd08538cdb8d2a4f7aa571cc6e66`;
+[after-readability-20261204.json](after-readability-20261204.json) measures their
+committed bytes at local `b5a358b8fe791e3c5b85cafc058a0898d683001f`.
+The corpus's original `baseline_revision` anchor remains unchanged; the linked
+manifest distinguishes that anchor from both actual source epochs.
+
+Only Field-add changed in this sample: 30 to 28 lines, with a private import
+of the same runtime `Field`. Its literal signature fingerprint changes from
+`runtime::Field` to `Field`, so the unchanged comparator **still refuses** the
+comparison. [comparison-readability-20261204.json](comparison-readability-20261204.json)
+retains `passed: false` and that sole signature entry; the command exited 1.
+No numerical metric increased. The other nine source files are byte-identical
+to the published baseline. Original Field consumer execution accepts and returns
+the external `midnight_compact_runtime::Field`; source review confirms the
+unchanged runtime alias and nominal identity. No alias normalization or signature
+exception was added to the tool.
+
+These are retained-file measurements, not ten fresh current-emitter generations,
+macro expansion, language coverage or a performance result. The successor is
+proposed local evidence. Session 2 owns the CI baseline decision: the workflow
+still names the original `baseline.json`. This slice changes neither that file,
+the corpus, comparator nor workflow, and claims no green CI. All earlier reports
+and their qualification histories remain unchanged below.
+
 Current local result: see [strict Clippy qualification](#strict-clippy-qualification) and [cumulative policy](#cumulative-local-result-and-policy-491).
 Earlier sections retain each delivered stage as history; they do not describe
 the current remaining backlog. Remote publication and issue closure are separate.

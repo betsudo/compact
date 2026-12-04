@@ -1,0 +1,179 @@
+{
+  "baseline_revision": "ffe3010ddd08e13b20b48116f3aabc0c2ae6865f",
+  "corpus_sha256": "bc244464022b6eca4ef32e0f8179d5566a24ab063c7f156c47206603352b7a0b",
+  "files": [
+    {
+      "declared_function_signatures_sha256": "55c90091675960257b27d7f7c15378029db8715afc891fb00c8cecc6350415e0",
+      "metrics": {
+        "clone_calls": 0,
+        "collect_calls": 0,
+        "distinct_internal_identifiers": 0,
+        "internal_identifier_occurrences": 0,
+        "lines": 28,
+        "literal_unit_bindings": 0,
+        "longest_internal_identifier": 0,
+        "maximum_block_depth": 1,
+        "single_expression_blocks": 1
+      },
+      "name": "field-add",
+      "path": "tests-rust-backend/field-add/lib.rs",
+      "source_sha256": "28eb362c591a57a0f8a6001085a3409523a4d7ca6f3cfaacdf3c3c5815337793"
+    },
+    {
+      "declared_function_signatures_sha256": "a46234088c4132015a281e4877ed374db75b94982020f3833bf5b6c120b4081a",
+      "metrics": {
+        "clone_calls": 0,
+        "collect_calls": 0,
+        "distinct_internal_identifiers": 3,
+        "internal_identifier_occurrences": 8,
+        "lines": 206,
+        "literal_unit_bindings": 0,
+        "longest_internal_identifier": 18,
+        "maximum_block_depth": 1,
+        "single_expression_blocks": 10
+      },
+      "name": "bounded-uint-oracle",
+      "path": "tests-rust-backend/bounded-uint-oracle/lib.rs",
+      "source_sha256": "06b321851aa9c57d9a9f3065499c2a73b3bcd644161f2bb713f26db63e276c9b"
+    },
+    {
+      "declared_function_signatures_sha256": "b51595738d59bc65f2c79507730f55077500d36892b7c625b57c55bf3674ad16",
+      "metrics": {
+        "clone_calls": 0,
+        "collect_calls": 0,
+        "distinct_internal_identifiers": 6,
+        "internal_identifier_occurrences": 16,
+        "lines": 184,
+        "literal_unit_bindings": 0,
+        "longest_internal_identifier": 24,
+        "maximum_block_depth": 1,
+        "single_expression_blocks": 7
+      },
+      "name": "let-return-oracle",
+      "path": "tests-rust-backend/let-return-oracle/lib.rs",
+      "source_sha256": "5af9b2b279e107c7f9951547c6fe85ba7f6abe47fbdfdb6a7052718b90d6f6a1"
+    },
+    {
+      "declared_function_signatures_sha256": "fa4f33e8654ee0c2866782a8baa19c8fd83fd247928107b429a06c3b15441b08",
+      "metrics": {
+        "clone_calls": 0,
+        "collect_calls": 0,
+        "distinct_internal_identifiers": 13,
+        "internal_identifier_occurrences": 79,
+        "lines": 624,
+        "literal_unit_bindings": 0,
+        "longest_internal_identifier": 25,
+        "maximum_block_depth": 3,
+        "single_expression_blocks": 28
+      },
+      "name": "witness-cell-write",
+      "path": "tests-rust-backend/witness-cell-write/lib.rs",
+      "source_sha256": "5d9d247ad19cbbce0095a0a6438ad1d3951e84d005b64b21b1c5e292265b1af9"
+    },
+    {
+      "declared_function_signatures_sha256": "00dba0cea6198c3e7f53b2c1ed2f9b8d9ff99c2acdc1696f499a9a37c108f250",
+      "metrics": {
+        "clone_calls": 0,
+        "collect_calls": 0,
+        "distinct_internal_identifiers": 8,
+        "internal_identifier_occurrences": 68,
+        "lines": 711,
+        "literal_unit_bindings": 0,
+        "longest_internal_identifier": 20,
+        "maximum_block_depth": 1,
+        "single_expression_blocks": 23
+      },
+      "name": "map-boolean-field",
+      "path": "tests-rust-backend/map-boolean-field/lib.rs",
+      "source_sha256": "2011ec44e62e4ade95316f92b74887d947d887535662c14831e2d9178a867620"
+    },
+    {
+      "declared_function_signatures_sha256": "2d17742fd285e26d7a6843bc33b428a5d5bc38d306ffdd30167a221a6397266a",
+      "metrics": {
+        "clone_calls": 0,
+        "collect_calls": 0,
+        "distinct_internal_identifiers": 2,
+        "internal_identifier_occurrences": 4,
+        "lines": 162,
+        "literal_unit_bindings": 0,
+        "longest_internal_identifier": 18,
+        "maximum_block_depth": 1,
+        "single_expression_blocks": 7
+      },
+      "name": "nested-map-oracle",
+      "path": "tests-rust-backend/nested-map-oracle/lib.rs",
+      "source_sha256": "6acd470499ffd68bdf92daeef86e435c8bdf535edd8c9d367b82ad7e49f13ece"
+    },
+    {
+      "declared_function_signatures_sha256": "324a9303a2e06b9dd078f7753635ec44f4b74ea045544254b890ff2948a412cb",
+      "metrics": {
+        "clone_calls": 13,
+        "collect_calls": 0,
+        "distinct_internal_identifiers": 16,
+        "internal_identifier_occurrences": 48,
+        "lines": 512,
+        "literal_unit_bindings": 0,
+        "longest_internal_identifier": 28,
+        "maximum_block_depth": 4,
+        "single_expression_blocks": 21
+      },
+      "name": "merkle-path-verify",
+      "path": "tests-rust-backend/merkle-path-verify/lib.rs",
+      "source_sha256": "7f3c0d1b5a1ed459f12059109a8a6d9908f1aa80984bfd7dbcd00064fba80873"
+    },
+    {
+      "declared_function_signatures_sha256": "d153fac1890f8963288f2a2071f93427da36f3ad2bebebba1cdd29cb63497d71",
+      "metrics": {
+        "clone_calls": 24,
+        "collect_calls": 0,
+        "distinct_internal_identifiers": 18,
+        "internal_identifier_occurrences": 78,
+        "lines": 437,
+        "literal_unit_bindings": 0,
+        "longest_internal_identifier": 27,
+        "maximum_block_depth": 2,
+        "single_expression_blocks": 11
+      },
+      "name": "shielded-receive-oracle",
+      "path": "tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/shielded_receive_oracle.rs",
+      "source_sha256": "1c34361afac1f2c919190353230ea96841bddc6104dc85759a9a7bbe60083306"
+    },
+    {
+      "declared_function_signatures_sha256": "95a4c901bb8fbb47a626f8f7d89ac03eebb26ab529c6855a863441598530db1a",
+      "metrics": {
+        "clone_calls": 37,
+        "collect_calls": 0,
+        "distinct_internal_identifiers": 33,
+        "internal_identifier_occurrences": 115,
+        "lines": 517,
+        "literal_unit_bindings": 0,
+        "longest_internal_identifier": 28,
+        "maximum_block_depth": 4,
+        "single_expression_blocks": 16
+      },
+      "name": "did-point-map-reducer",
+      "path": "tests-rust-backend/did-point-map-reducer/lib.rs",
+      "source_sha256": "60386cfb2df4d64b77ae2907674b3cbe22dae857033ce71d61c5f343df49815b"
+    },
+    {
+      "declared_function_signatures_sha256": "a9c9568116696a7e3d91379d5cfb0a61f888a686def21df37b8a009f0c77a085",
+      "metrics": {
+        "clone_calls": 4,
+        "collect_calls": 0,
+        "distinct_internal_identifiers": 3,
+        "internal_identifier_occurrences": 18,
+        "lines": 389,
+        "literal_unit_bindings": 0,
+        "longest_internal_identifier": 18,
+        "maximum_block_depth": 1,
+        "single_expression_blocks": 14
+      },
+      "name": "jubjub-cell",
+      "path": "tests-rust-backend/jubjub-cell/lib.rs",
+      "source_sha256": "599992a39c614ce5a4820e84b555ea6a7ed014acb0f749e91e4750512e2b8a71"
+    }
+  ],
+  "schema": 1,
+  "scope": "Ten retained generated Rust outputs; finite readability sample, not language coverage",
+  "syntax_scope": "syn AST without macro expansion; clone/collect/block counts are not redundancy proofs"
+}
