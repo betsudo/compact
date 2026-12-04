@@ -1,0 +1,110 @@
+# Generated Rust readability — local integration plan
+
+Status: **active local implementation**, 2026-12-04. Parent [#810](https://github.com/betsudo/compact/issues/810),
+[RFC #809](https://github.com/betsudo/compact/discussions/809). Starting published
+implementation: `0c8075019a21cd08538cdb8d2a4f7aa571cc6e66`; proposed ADRs:
+`6af9df102cd4f4703fd4d0304b3f3caebf6b207f`.
+
+## Delivery contract
+
+The owner authorized autonomous local refactoring in an isolated worktree while
+session 2 continues Ledger 9 delivery and long-running qualification. Keep all
+selected slices on one `codex/rust-ast-readability-integration-20261204` branch
+for **one eventual PR**, with reviewable signed/DCO commits. Approximately
+10k–20k changed lines, including necessary generated-output updates, is a
+planning target. Do not pad the diff or broaden semantics to reach it. Report
+handwritten, generated and documentation deltas separately. Implementation push,
+PR creation, CI and merge require later publication authorization.
+
+## Ordered work and exit criteria
+
+| Slice | Issue / ADR | Exit before moving to the next semantic scope |
+| --- | --- | --- |
+| Exact byte-literal presentation | [#811](https://github.com/betsudo/compact/issues/811), [ADR](../adr/readable-fixed-byte-literals-proposal.md) | Preserve every byte/length and refusal; keep numeric Field/wide-uint and opaque carriers unchanged; focused render/compile checks and independent review. |
+| Scoped execution-module type imports | [#812](https://github.com/betsudo/compact/issues/812), [ADR](../adr/scoped-type-imports-proposal.md) | Deterministic syn paths/imports, qualified collision fallback, unchanged nominal types, hostile names, lint/source-map and syntax-sensitive derive controls. |
+| General native consuming frames | [#813](https://github.com/betsudo/compact/issues/813), [ADR](../adr/linear-generated-execution-proposal.md) | Start with one non-witness query; preserve serialized state, private state, result, witness/order/failure traces and all gas dimensions. |
+| Flat experimental functional sequencing | [#814](https://github.com/betsudo/compact/issues/814), same ADR | One straight-line program plus retained branch control; previous failure suppresses all later operands/callbacks; preserve one checked graph and both adapters. |
+| Selected runtime/owner improvements | [#815](https://github.com/betsudo/compact/issues/815), [ADR](../adr/runtime-reuse-and-domain-boundaries-proposal.md) | Select by measured benefit; create focused children before a new domain implementation; reconcile existing #491/#506/#622/#683/#687. |
+
+Current first slice: #811. Refactor code and focused tests first. Intentionally
+regenerate retained outputs through the changed emitter, review presentation
+drift and compare exact embedded bytes before accepting an integrated change.
+Do not silently edit generated snapshots or replace historical receipts.
+
+## Additional research requested by the owner
+
+- [#816](https://github.com/betsudo/compact/issues/816): opt-in multi-file generated
+  Rust package. Evaluate `lib.rs` plus types, slots, witnesses, pure circuits,
+  native execution and recorded domains using Rust modules. Preserve default
+  single-file rendering, public paths, atomic publication, source maps and
+  all-file manifest/provenance binding. Research does not preapprove a package
+  redesign in this PR.
+- [#817](https://github.com/betsudo/compact/issues/817): useful generated-contract
+  tests. Separate generated harness mechanics from retained independent oracle
+  assertions; investigate byte/codec invariants, negative consumer controls,
+  original TS/native/recorded cases and justified metamorphic properties. Missing
+  expectations must be explicit, not converted into generated success claims.
+
+These tracks run as bounded read-only research while implementation stays on
+the selected slice. Rust modules and domain types are preferred to an OO class
+hierarchy or a new universal framework.
+
+## Resource and verification policy
+
+- Preserve session 2's source, checkpoints, stores, services and active targets.
+  No shared target writes, broad cleanup, CI dispatch or full proof campaign.
+- Register exact owned worktree/target paths with iteration-disk-cleanup. Check
+  Data free space before builds; require at least 50 GiB before a large batch.
+- Prefer offline, one-job, nonincremental, debug-symbol-free focused targets.
+  Set and record wall/RSS/disk limits. Stop and retain the terminal result if a
+  budget is exceeded; do not retry an identical heavy batch repeatedly.
+- Run focused checks once per material change. Broaden tests only when a new
+  failure, semantic scope or unresolved concern justifies it. Schedule the final
+  integrated gate with resource availability rather than repeatedly running it.
+- Independent reviewers bind their verdict to actual source/commit and checked
+  scope. Source/AST checks, compiled tests, runtime/TS, proofs, strict funded
+  application/replay and native Linux are separate claims.
+- Keep exact input/output/source and proof identities. Existing Ledger 8/Forge
+  archives, original assertions/refusals and held EntryPoint/two-contract gates
+  remain intact. Remove owned rebuildable outputs when not needed; preserve
+  source commits, diffs, logs and receipts.
+
+## Progress ledger
+
+- Planning and linked issue inventory created; broad Ledger 9 delivery remains
+  session 2's responsibility. The four ADRs remain proposed until their selected
+  implementation slices are reviewed and qualified.
+- #811 implementation started. No focused test or generated-consumer success is
+  implied until a command result is recorded in a dated amendment below.
+
+### 2026-12-04 — First byte-literal source slice
+
+Local signed/DCO commit `b8a59b3ab` changes only checked fixed-byte literal
+presentation, updates current presentation assertions, and adds a narrowly
+guarded test-only historical comparison adapter. Frozen old-oracle sources stay
+unchanged. A public-render probe covers empty bytes, DID ASCII/padding, UTF-8
+versus raw FF, escaping/NULs and all 256 byte values; its intended Rust execution
+checks independently supplied decimal arrays. These tests are written, not yet
+qualified as passed.
+
+Independent Codex source review verified all 15 changed/new Rust file hashes
+before and after inspection and returned **PASS_SOURCE_ONLY**, no actionable
+findings. Changed-file Rust syntax/format and `git diff --check` pass.
+
+One offline one-job `cargo +1.99.0 test --locked --offline -p
+compact-rust-backend --test byte_literal_readability -- --test-threads=1` attempt
+stalled at the first proc-macro2 dependency build script, before tests started.
+It was stopped after 182.103 seconds; exit -15, sampled process-tree peak about
+131 MiB, owned target about 1.2 MB. A process sample showed only `_dyld_start`;
+no cause or Daybreak diagnosis is inferred. Preserve the diagnostic and terminal
+receipt. The owned target was removed after confirming processes and open files
+were gone. No identical retry, full suite, SDK/proof or CI batch ran.
+
+**Still open for #811:** actual compiled checks and original ordering controls,
+emitter-driven snapshot regeneration and exact-byte comparisons, representative
+DID qualification and final integrated review. Keep the issue open. Source-only
+approval is not implementation acceptance. Proceed with bounded source work on
+#812 while the local execution obstacle and shared-machine budgets are recorded.
+
+Research #816/#817 now has local proposed ADR drafts with module/package and
+independent-oracle test canaries. They do not add generated-file or test options.

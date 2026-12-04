@@ -18,6 +18,16 @@ change the published-record counts or historical manifests above.
 - [Linear generated execution](linear-generated-execution-proposal.md): extend consuming frames and probe flatter functional sequencing from the existing checked graph.
 - [Runtime reuse and cohesive domain boundaries](runtime-reuse-and-domain-boundaries-proposal.md): document shared mechanism ownership, bounded compiler extractions and measurement/qualification gates.
 
+The [local integration plan](../plans/generated-rust-readability.md) tracks
+implementation in [#810](https://github.com/betsudo/compact/issues/810) for one
+eventual PR. Two additional owner-requested research proposals evaluate
+[an optional multi-file crate layout](generated-rust-module-layout-proposal.md)
+([#816](https://github.com/betsudo/compact/issues/816)) and
+[generated tests with independent expected behavior](generated-contract-test-cases-proposal.md)
+([#817](https://github.com/betsudo/compact/issues/817)). These are pending design
+decisions, not automatic first-PR implementation requirements or new published
+historical records.
+
 ## Recording-effect decision publication
 
 The next reviewed publication batch consists of **133 assigned vault records, 0367–0499**, with source fingerprints and explicit historical amendments. The original 360 published records and manifests remain unchanged. Add the new batch register and publication manifest only after final root review; this draft does not assert those records are already published or the initiative is closed.
