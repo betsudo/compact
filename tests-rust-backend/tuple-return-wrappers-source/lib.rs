@@ -19,11 +19,12 @@
 pub use midnight_compact_runtime as runtime;
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod pure_circuits {
+    use self::runtime::Field;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub fn expression_only(
         value: runtime::BoundedUint<65535>,
-    ) -> Result<(runtime::Field, runtime::Field), runtime::CompactError> {
+    ) -> Result<(Field, Field), runtime::CompactError> {
         Ok((
             runtime::Field::from((value).value()),
             runtime::Field::from(
@@ -40,15 +41,20 @@ pub mod pure_circuits {
 /// Typed descriptors for Compact ledger declarations.
 #[allow(non_upper_case_globals)]
 pub mod ledger_slots {
+    use self::runtime::Field;
     use midnight_compact_runtime as runtime;
-    pub const values: runtime::slots::SetSlot<runtime::Field> =
-        runtime::slots::SetSlot::new(&[0u8]);
+    pub const values: runtime::slots::SetSlot<Field> = runtime::slots::SetSlot::new(&[0u8]);
     pub const count: runtime::slots::CounterSlot = runtime::slots::CounterSlot::new(&[1u8]);
-    pub const stored: runtime::slots::CellSlot<runtime::Field> =
-        runtime::slots::CellSlot::new(&[2u8]);
+    pub const stored: runtime::slots::CellSlot<Field> = runtime::slots::CellSlot::new(&[2u8]);
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod ledger_contract {
+    use self::runtime::BoundedUint;
+    use self::runtime::CompactError;
+    use self::runtime::FixedVector;
+    use self::runtime::context::CircuitContext;
+    use self::runtime::context::CircuitResult;
+    use self::runtime::context::WitnessContext;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub struct LedgerView<'a> {
@@ -62,17 +68,15 @@ pub mod ledger_contract {
             &self,
         ) -> Result<
             runtime::ledger::MeteredSetView<'a, runtime::Field, runtime::ledger::DefaultDB>,
-            runtime::CompactError,
+            CompactError,
         > {
             crate::ledger_slots::values.witness_view(self.meter)
         }
-        pub fn count(
-            &self,
-        ) -> Result<runtime::BoundedUint<18446744073709551615>, runtime::CompactError> {
+        pub fn count(&self) -> Result<BoundedUint<18446744073709551615>, CompactError> {
             let value = crate::ledger_slots::count.witness_read(self.meter)?;
             runtime::BoundedUint::<18446744073709551615>::new(value as u128)
         }
-        pub fn stored(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn stored(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::stored.witness_read(self.meter)
         }
     }
@@ -84,14 +88,11 @@ pub mod ledger_contract {
         /// Inspect this declared Set in the borrowed public state.
         pub fn values(
             &self,
-        ) -> Result<runtime::ledger::SetView<'a, runtime::Field, D>, runtime::CompactError>
-        {
+        ) -> Result<runtime::ledger::SetView<'a, runtime::Field, D>, CompactError> {
             crate::ledger_slots::values.inspect(self.state)
         }
         /// Decode this declared Counter as Compact Uint<64>.
-        pub fn count(
-            &self,
-        ) -> Result<runtime::BoundedUint<{ u64::MAX as u128 }>, runtime::CompactError> {
+        pub fn count(&self) -> Result<BoundedUint<{ u64::MAX as u128 }>, CompactError> {
             let value = crate::ledger_slots::count.inspect(self.state)?;
             Ok(
                 runtime::BoundedUint::<{ u64::MAX as u128 }>::new(value as u128)
@@ -99,7 +100,7 @@ pub mod ledger_contract {
             )
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn stored(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn stored(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::stored.inspect(self.state)
         }
     }
@@ -115,22 +116,19 @@ pub mod ledger_contract {
     /// Implement for infallible callbacks; use TryWitnesses for fallible ledger reads.
     #[runtime::compact_witness_bridge]
     pub trait Witnesses<Private> {
-        fn choose(
-            &self,
-            context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
-        ) -> (Private, bool);
+        fn choose(&self, context: WitnessContext<'_, Private, LedgerView<'_>>) -> (Private, bool);
         fn first(
             &self,
-            context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
-        ) -> (Private, runtime::BoundedUint<65535>);
+            context: WitnessContext<'_, Private, LedgerView<'_>>,
+        ) -> (Private, BoundedUint<65535>);
         fn second(
             &self,
-            context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
-        ) -> (Private, runtime::BoundedUint<65535>);
+            context: WitnessContext<'_, Private, LedgerView<'_>>,
+        ) -> (Private, BoundedUint<65535>);
     }
     pub fn initial_state<Private>(
         __compact_context: runtime::context::ConstructorContext<Private>,
-    ) -> Result<runtime::context::ConstructorResult<Private>, runtime::CompactError> {
+    ) -> Result<runtime::context::ConstructorResult<Private>, CompactError> {
         let state = runtime::ledger::contract_state(vec![
             runtime::ledger::constructor_set(),
             runtime::ledger::constructor_counter(),
@@ -153,20 +151,17 @@ pub mod ledger_contract {
         }
     }
     pub fn inferred<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: bool,
-        __compact_param_1: runtime::Field,
-    ) -> Result<
-        runtime::context::CircuitResult<Private, (runtime::Field, runtime::Field)>,
-        runtime::CompactError,
-    > {
+        context: CircuitContext<Private>,
+        selected: bool,
+        value: runtime::Field,
+    ) -> Result<CircuitResult<Private, (runtime::Field, runtime::Field)>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
         let (context, __compact_effectful_result): (_, (runtime::Field, runtime::Field)) =
-            if __compact_param_0 {
+            if selected {
                 let mut context = context;
-                let step = crate::ledger_slots::values.insert(context, __compact_param_1)?;
+                let step = crate::ledger_slots::values.insert(context, value)?;
                 let context = step.context;
                 total_cost += step.gas_cost;
                 let __compact_element_0 = runtime::BoundedUint::<1>::new(1u128)
@@ -217,20 +212,17 @@ pub mod ledger_contract {
         })
     }
     pub fn explicit<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: bool,
-        __compact_param_1: runtime::Field,
-    ) -> Result<
-        runtime::context::CircuitResult<Private, (runtime::Field, runtime::Field)>,
-        runtime::CompactError,
-    > {
+        context: CircuitContext<Private>,
+        selected: bool,
+        value: runtime::Field,
+    ) -> Result<CircuitResult<Private, (runtime::Field, runtime::Field)>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
         let (context, __compact_effectful_result): (_, (runtime::Field, runtime::Field)) =
-            if __compact_param_0 {
+            if selected {
                 let mut context = context;
-                let step = crate::ledger_slots::values.insert(context, __compact_param_1)?;
+                let step = crate::ledger_slots::values.insert(context, value)?;
                 let context = step.context;
                 total_cost += step.gas_cost;
                 let __compact_element_0 = runtime::Field::from(1u128);
@@ -255,111 +247,106 @@ pub mod ledger_contract {
         })
     }
     pub fn nested<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: bool,
-        __compact_param_1: bool,
-        __compact_param_2: runtime::Field,
-    ) -> Result<
-        runtime::context::CircuitResult<Private, (runtime::Field, runtime::Field)>,
-        runtime::CompactError,
-    > {
+        context: CircuitContext<Private>,
+        outer: bool,
+        inner: bool,
+        value: runtime::Field,
+    ) -> Result<CircuitResult<Private, (runtime::Field, runtime::Field)>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
-        let (context, __compact_effectful_result): (_, (runtime::Field, runtime::Field)) =
-            if __compact_param_0 {
-                let mut context = context;
-                let __compact_value_0 = __compact_param_2;
-                let __compact_value_1 = runtime::Field::from(1u128);
-                let __compact_return_local_0: runtime::Field =
-                    __compact_value_0 + __compact_value_1;
-                let mut context = context;
-                let (context, __compact_effectful_result): (_, (runtime::Field, runtime::Field)) =
-                    if __compact_param_1 {
-                        let mut context = context;
-                        let step = crate::ledger_slots::values
-                            .insert(context, __compact_return_local_0)?;
-                        let context = step.context;
-                        total_cost += step.gas_cost;
-                        let __compact_element_2 = __compact_return_local_0;
-                        let __compact_element_3 = runtime::BoundedUint::<3>::new(3u128)
-                            .expect("Compact Uint literal fits its maximum");
-                        let __compact_effectful_result: (runtime::Field, runtime::Field) = {
-                            let __compact_cast_source_0 = {
-                                let __compact_cast_source_0 = {
-                                    let __compact_cast_source_0 =
-                                        (__compact_element_2, __compact_element_3);
-                                    let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
-                                        __compact_cast_source_0;
-                                    (
-                                        __compact_cast_item_0_0,
-                                        runtime::cast_unsigned::<3, 4>(__compact_cast_item_0_1)?,
-                                    )
-                                };
-                                let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
-                                    __compact_cast_source_0;
-                                (
-                                    __compact_cast_item_0_0,
-                                    runtime::cast_unsigned::<4, 5>(__compact_cast_item_0_1)?,
-                                )
-                            };
-                            let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
-                                __compact_cast_source_0;
-                            (
-                                __compact_cast_item_0_0,
-                                runtime::Field::from((__compact_cast_item_0_1).value()),
-                            )
-                        };
-                        (context, __compact_effectful_result)
-                    } else {
-                        let mut context = context;
-                        let __compact_action_local_1: runtime::BoundedUint<65535> =
-                            runtime::BoundedUint::<65535>::new(1u128)
-                                .expect("Compact Uint literal fits its maximum");
-                        let step = crate::ledger_slots::count
-                            .increment(context, __compact_action_local_1.value() as u16)?;
-                        let context = step.context;
-                        total_cost += step.gas_cost;
-                        let __compact_element_4 = runtime::Field::from(2u128);
-                        let __compact_element_5 = runtime::BoundedUint::<4>::new(4u128)
-                            .expect("Compact Uint literal fits its maximum");
-                        let __compact_effectful_result: (runtime::Field, runtime::Field) = {
+        let (context, __compact_effectful_result): (_, (runtime::Field, runtime::Field)) = if outer
+        {
+            let mut context = context;
+            let __compact_value_0 = value;
+            let __compact_value_1 = runtime::Field::from(1u128);
+            let __compact_return_local_0: runtime::Field = __compact_value_0 + __compact_value_1;
+            let mut context = context;
+            let (context, __compact_effectful_result): (_, (runtime::Field, runtime::Field)) =
+                if inner {
+                    let mut context = context;
+                    let step =
+                        crate::ledger_slots::values.insert(context, __compact_return_local_0)?;
+                    let context = step.context;
+                    total_cost += step.gas_cost;
+                    let __compact_element_2 = __compact_return_local_0;
+                    let __compact_element_3 = runtime::BoundedUint::<3>::new(3u128)
+                        .expect("Compact Uint literal fits its maximum");
+                    let __compact_effectful_result: (runtime::Field, runtime::Field) = {
+                        let __compact_cast_source_0 = {
                             let __compact_cast_source_0 = {
                                 let __compact_cast_source_0 =
-                                    (__compact_element_4, __compact_element_5);
+                                    (__compact_element_2, __compact_element_3);
                                 let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
                                     __compact_cast_source_0;
                                 (
                                     __compact_cast_item_0_0,
-                                    runtime::cast_unsigned::<4, 5>(__compact_cast_item_0_1)?,
+                                    runtime::cast_unsigned::<3, 4>(__compact_cast_item_0_1)?,
                                 )
                             };
                             let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
                                 __compact_cast_source_0;
                             (
                                 __compact_cast_item_0_0,
-                                runtime::Field::from((__compact_cast_item_0_1).value()),
+                                runtime::cast_unsigned::<4, 5>(__compact_cast_item_0_1)?,
                             )
                         };
-                        (context, __compact_effectful_result)
+                        let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
+                            __compact_cast_source_0;
+                        (
+                            __compact_cast_item_0_0,
+                            runtime::Field::from((__compact_cast_item_0_1).value()),
+                        )
                     };
-                (context, __compact_effectful_result)
-            } else {
-                let mut context = context;
-                let __compact_element_6 = runtime::Field::from(0u128);
-                let __compact_element_7 = runtime::BoundedUint::<5>::new(5u128)
-                    .expect("Compact Uint literal fits its maximum");
-                let __compact_effectful_result: (runtime::Field, runtime::Field) = {
-                    let __compact_cast_source_0 = (__compact_element_6, __compact_element_7);
-                    let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
-                        __compact_cast_source_0;
-                    (
-                        __compact_cast_item_0_0,
-                        runtime::Field::from((__compact_cast_item_0_1).value()),
-                    )
+                    (context, __compact_effectful_result)
+                } else {
+                    let mut context = context;
+                    let __compact_action_local_1: BoundedUint<65535> =
+                        runtime::BoundedUint::<65535>::new(1u128)
+                            .expect("Compact Uint literal fits its maximum");
+                    let step = crate::ledger_slots::count
+                        .increment(context, __compact_action_local_1.value() as u16)?;
+                    let context = step.context;
+                    total_cost += step.gas_cost;
+                    let __compact_element_4 = runtime::Field::from(2u128);
+                    let __compact_element_5 = runtime::BoundedUint::<4>::new(4u128)
+                        .expect("Compact Uint literal fits its maximum");
+                    let __compact_effectful_result: (runtime::Field, runtime::Field) = {
+                        let __compact_cast_source_0 = {
+                            let __compact_cast_source_0 =
+                                (__compact_element_4, __compact_element_5);
+                            let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
+                                __compact_cast_source_0;
+                            (
+                                __compact_cast_item_0_0,
+                                runtime::cast_unsigned::<4, 5>(__compact_cast_item_0_1)?,
+                            )
+                        };
+                        let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
+                            __compact_cast_source_0;
+                        (
+                            __compact_cast_item_0_0,
+                            runtime::Field::from((__compact_cast_item_0_1).value()),
+                        )
+                    };
+                    (context, __compact_effectful_result)
                 };
-                (context, __compact_effectful_result)
+            (context, __compact_effectful_result)
+        } else {
+            let mut context = context;
+            let __compact_element_6 = runtime::Field::from(0u128);
+            let __compact_element_7 = runtime::BoundedUint::<5>::new(5u128)
+                .expect("Compact Uint literal fits its maximum");
+            let __compact_effectful_result: (runtime::Field, runtime::Field) = {
+                let __compact_cast_source_0 = (__compact_element_6, __compact_element_7);
+                let (__compact_cast_item_0_0, __compact_cast_item_0_1) = __compact_cast_source_0;
+                (
+                    __compact_cast_item_0_0,
+                    runtime::Field::from((__compact_cast_item_0_1).value()),
+                )
             };
+            (context, __compact_effectful_result)
+        };
         let result = __compact_effectful_result;
         Ok(runtime::context::CircuitResult {
             context,
@@ -369,13 +356,10 @@ pub mod ledger_contract {
         })
     }
     pub fn ordered<Private, W: TryWitnesses<Private>>(
-        context: runtime::context::CircuitContext<Private>,
+        context: CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: runtime::Field,
-    ) -> Result<
-        runtime::context::CircuitResult<Private, (runtime::Field, runtime::Field)>,
-        runtime::CompactError,
-    > {
+        value: runtime::Field,
+    ) -> Result<CircuitResult<Private, (runtime::Field, runtime::Field)>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
@@ -391,7 +375,7 @@ pub mod ledger_contract {
         let (context, __compact_effectful_result): (_, (runtime::Field, runtime::Field)) =
             if __compact_witness_0 {
                 let mut context = context;
-                let step = crate::ledger_slots::values.insert(context, __compact_param_0)?;
+                let step = crate::ledger_slots::values.insert(context, value)?;
                 let context = step.context;
                 total_cost += step.gas_cost;
                 let mut context = context;
@@ -461,21 +445,18 @@ pub mod ledger_contract {
         })
     }
     pub fn checked_first<Private, W: TryWitnesses<Private>>(
-        context: runtime::context::CircuitContext<Private>,
+        context: CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: bool,
-        __compact_param_1: runtime::BoundedUint<65535>,
-    ) -> Result<
-        runtime::context::CircuitResult<Private, (runtime::Field, runtime::Field)>,
-        runtime::CompactError,
-    > {
+        selected: bool,
+        value: BoundedUint<65535>,
+    ) -> Result<CircuitResult<Private, (runtime::Field, runtime::Field)>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
         let (context, __compact_effectful_result): (_, (runtime::Field, runtime::Field)) =
-            if __compact_param_0 {
+            if selected {
                 let mut context = context;
-                let __compact_action_local_0: runtime::BoundedUint<65535> =
+                let __compact_action_local_0: BoundedUint<65535> =
                     runtime::BoundedUint::<65535>::new(1u128)
                         .expect("Compact Uint literal fits its maximum");
                 let step = crate::ledger_slots::count
@@ -483,7 +464,7 @@ pub mod ledger_contract {
                 let context = step.context;
                 total_cost += step.gas_cost;
                 let mut context = context;
-                let __compact_value_0 = __compact_param_1;
+                let __compact_value_0 = value;
                 let __compact_value_1 = runtime::BoundedUint::<65535>::new(1u128)
                     .expect("Compact Uint literal fits its maximum");
                 let __compact_element_2 = runtime::subtract_unsigned::<65535, 65535, 65535>(
@@ -513,7 +494,7 @@ pub mod ledger_contract {
                 (context, __compact_effectful_result)
             } else {
                 let mut context = context;
-                let __compact_element_5 = __compact_param_1;
+                let __compact_element_5 = value;
                 let __compact_element_6 = runtime::BoundedUint::<0>::new(0u128)
                     .expect("Compact Uint literal fits its maximum");
                 let __compact_effectful_result: (runtime::Field, runtime::Field) = {
@@ -544,21 +525,18 @@ pub mod ledger_contract {
         })
     }
     pub fn checked_second<Private, W: TryWitnesses<Private>>(
-        context: runtime::context::CircuitContext<Private>,
+        context: CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: bool,
-        __compact_param_1: runtime::BoundedUint<65535>,
-    ) -> Result<
-        runtime::context::CircuitResult<Private, (runtime::Field, runtime::Field)>,
-        runtime::CompactError,
-    > {
+        selected: bool,
+        value: BoundedUint<65535>,
+    ) -> Result<CircuitResult<Private, (runtime::Field, runtime::Field)>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
         let (context, __compact_effectful_result): (_, (runtime::Field, runtime::Field)) =
-            if __compact_param_0 {
+            if selected {
                 let mut context = context;
-                let __compact_action_local_0: runtime::BoundedUint<65535> =
+                let __compact_action_local_0: BoundedUint<65535> =
                     runtime::BoundedUint::<65535>::new(1u128)
                         .expect("Compact Uint literal fits its maximum");
                 let step = crate::ledger_slots::count
@@ -577,7 +555,7 @@ pub mod ledger_contract {
                 private_transcript_outputs
                     .push(runtime::fab::AlignedValue::from(__compact_witness_0));
                 let __compact_element_1 = __compact_witness_0;
-                let __compact_value_2 = __compact_param_1;
+                let __compact_value_2 = value;
                 let __compact_value_3 = runtime::BoundedUint::<65535>::new(1u128)
                     .expect("Compact Uint literal fits its maximum");
                 let __compact_element_4 = runtime::subtract_unsigned::<65535, 65535, 65535>(
@@ -598,7 +576,7 @@ pub mod ledger_contract {
                 let mut context = context;
                 let __compact_element_5 = runtime::BoundedUint::<0>::new(0u128)
                     .expect("Compact Uint literal fits its maximum");
-                let __compact_element_6 = __compact_param_1;
+                let __compact_element_6 = value;
                 let __compact_effectful_result: (runtime::Field, runtime::Field) = {
                     let __compact_cast_source_0 = {
                         let __compact_cast_source_0 = (__compact_element_5, __compact_element_6);
@@ -627,61 +605,58 @@ pub mod ledger_contract {
         })
     }
     pub fn mixed<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: bool,
-        __compact_param_1: runtime::Field,
-    ) -> Result<
-        runtime::context::CircuitResult<Private, (runtime::BoundedUint<255>, runtime::Field)>,
-        runtime::CompactError,
-    > {
+        context: CircuitContext<Private>,
+        selected: bool,
+        value: runtime::Field,
+    ) -> Result<CircuitResult<Private, (BoundedUint<255>, runtime::Field)>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
-        let (context, __compact_effectful_result): (
-            _,
-            (runtime::BoundedUint<255>, runtime::Field),
-        ) = if __compact_param_0 {
-            let mut context = context;
-            let step = crate::ledger_slots::values.insert(context, __compact_param_1)?;
-            let context = step.context;
-            total_cost += step.gas_cost;
-            let __compact_element_0 = runtime::BoundedUint::<1>::new(1u128)
-                .expect("Compact Uint literal fits its maximum");
-            let __compact_element_1 = runtime::BoundedUint::<2>::new(2u128)
-                .expect("Compact Uint literal fits its maximum");
-            let __compact_effectful_result: (runtime::BoundedUint<255>, runtime::Field) = {
-                let __compact_cast_source_0 = (__compact_element_0, __compact_element_1);
-                let (__compact_cast_item_0_0, __compact_cast_item_0_1) = __compact_cast_source_0;
-                (
-                    runtime::cast_unsigned::<1, 255>(__compact_cast_item_0_0)?,
-                    runtime::Field::from((__compact_cast_item_0_1).value()),
-                )
-            };
-            (context, __compact_effectful_result)
-        } else {
-            let mut context = context;
-            let __compact_element_2 = runtime::BoundedUint::<0>::new(0u128)
-                .expect("Compact Uint literal fits its maximum");
-            let __compact_element_3 = runtime::BoundedUint::<0>::new(0u128)
-                .expect("Compact Uint literal fits its maximum");
-            let __compact_effectful_result: (runtime::BoundedUint<255>, runtime::Field) = {
-                let __compact_cast_source_0 = {
-                    let __compact_cast_source_0 = (__compact_element_2, __compact_element_3);
+        let (context, __compact_effectful_result): (_, (BoundedUint<255>, runtime::Field)) =
+            if selected {
+                let mut context = context;
+                let step = crate::ledger_slots::values.insert(context, value)?;
+                let context = step.context;
+                total_cost += step.gas_cost;
+                let __compact_element_0 = runtime::BoundedUint::<1>::new(1u128)
+                    .expect("Compact Uint literal fits its maximum");
+                let __compact_element_1 = runtime::BoundedUint::<2>::new(2u128)
+                    .expect("Compact Uint literal fits its maximum");
+                let __compact_effectful_result: (BoundedUint<255>, runtime::Field) = {
+                    let __compact_cast_source_0 = (__compact_element_0, __compact_element_1);
                     let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
                         __compact_cast_source_0;
                     (
-                        runtime::cast_unsigned::<0, 1>(__compact_cast_item_0_0)?,
-                        runtime::cast_unsigned::<0, 2>(__compact_cast_item_0_1)?,
+                        runtime::cast_unsigned::<1, 255>(__compact_cast_item_0_0)?,
+                        runtime::Field::from((__compact_cast_item_0_1).value()),
                     )
                 };
-                let (__compact_cast_item_0_0, __compact_cast_item_0_1) = __compact_cast_source_0;
-                (
-                    runtime::cast_unsigned::<1, 255>(__compact_cast_item_0_0)?,
-                    runtime::Field::from((__compact_cast_item_0_1).value()),
-                )
+                (context, __compact_effectful_result)
+            } else {
+                let mut context = context;
+                let __compact_element_2 = runtime::BoundedUint::<0>::new(0u128)
+                    .expect("Compact Uint literal fits its maximum");
+                let __compact_element_3 = runtime::BoundedUint::<0>::new(0u128)
+                    .expect("Compact Uint literal fits its maximum");
+                let __compact_effectful_result: (BoundedUint<255>, runtime::Field) = {
+                    let __compact_cast_source_0 = {
+                        let __compact_cast_source_0 = (__compact_element_2, __compact_element_3);
+                        let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
+                            __compact_cast_source_0;
+                        (
+                            runtime::cast_unsigned::<0, 1>(__compact_cast_item_0_0)?,
+                            runtime::cast_unsigned::<0, 2>(__compact_cast_item_0_1)?,
+                        )
+                    };
+                    let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
+                        __compact_cast_source_0;
+                    (
+                        runtime::cast_unsigned::<1, 255>(__compact_cast_item_0_0)?,
+                        runtime::Field::from((__compact_cast_item_0_1).value()),
+                    )
+                };
+                (context, __compact_effectful_result)
             };
-            (context, __compact_effectful_result)
-        };
         let result = __compact_effectful_result;
         Ok(runtime::context::CircuitResult {
             context,
@@ -691,19 +666,16 @@ pub mod ledger_contract {
         })
     }
     pub fn folded<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::FixedVector<runtime::Field, 2>,
-    ) -> Result<
-        runtime::context::CircuitResult<Private, (runtime::Field, runtime::Field)>,
-        runtime::CompactError,
-    > {
+        context: CircuitContext<Private>,
+        items: FixedVector<runtime::Field, 2>,
+    ) -> Result<CircuitResult<Private, (runtime::Field, runtime::Field)>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
         let __compact_element_0 = runtime::Field::from(0u128);
         let __compact_element_1 = runtime::Field::from(0u128);
         let __compact_fold_value_2 = (__compact_element_0, __compact_element_1);
-        let __compact_fold_value_3 = __compact_param_0.clone();
+        let __compact_fold_value_3 = items.clone();
         let result = {
             let (mut __compact_fold_value_13, mut __compact_fold_value_4, __compact_fold_value_14) = (
                 context,
@@ -781,225 +753,145 @@ pub mod ledger_contract {
     }
     /// Circuits with a replayable ordered ledger program.
     pub mod recorded {
+        use self::runtime::BoundedUint;
+        use self::runtime::CompactError;
+        use self::runtime::Field;
+        use self::runtime::FixedVector;
+        use self::runtime::context::CircuitContext;
+        use self::runtime::recording::RecordedCircuitResult;
         use midnight_compact_runtime as runtime;
         pub fn inferred<Private>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             __compact_param_0: bool,
-            __compact_param_1: runtime::Field,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, (runtime::Field, runtime::Field)>,
-            runtime::CompactError,
-        > {
+            __compact_param_1: Field,
+        ) -> Result<RecordedCircuitResult<Private, (Field, Field)>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let __compact_effect_0: bool = __compact_param_0;
-            let __compact_effect_1: runtime::Field = __compact_param_1;
-            let (frame, __compact_effect_12): (_, (runtime::Field, runtime::Field)) =
-                if __compact_effect_0 {
-                    let frame =
-                        crate::ledger_slots::values.record_insert(frame, __compact_effect_1)?;
-                    let __compact_effect_3: runtime::BoundedUint<1> =
-                        <runtime::BoundedUint<1>>::new(1u128)?;
-                    let __compact_effect_4: runtime::BoundedUint<2> =
-                        <runtime::BoundedUint<2>>::new(2u128)?;
-                    let __compact_effect_5: (runtime::BoundedUint<1>, runtime::BoundedUint<2>) =
-                        (__compact_effect_3, __compact_effect_4);
-                    let __compact_effect_6: (runtime::Field, runtime::Field) = {
-                        let __compact_cast_source_0 = __compact_effect_5;
-                        let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
-                            __compact_cast_source_0;
-                        (
-                            runtime::Field::from((__compact_cast_item_0_0).value()),
-                            runtime::Field::from((__compact_cast_item_0_1).value()),
-                        )
-                    };
-                    (frame, __compact_effect_6)
-                } else {
-                    let __compact_effect_7: runtime::BoundedUint<0> =
-                        <runtime::BoundedUint<0>>::new(0u128)?;
-                    let __compact_effect_8: runtime::BoundedUint<0> =
-                        <runtime::BoundedUint<0>>::new(0u128)?;
-                    let __compact_effect_9: (runtime::BoundedUint<0>, runtime::BoundedUint<0>) =
-                        (__compact_effect_7, __compact_effect_8);
-                    let __compact_effect_10: (runtime::BoundedUint<1>, runtime::BoundedUint<2>) = {
-                        let __compact_cast_source_0 = __compact_effect_9;
-                        let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
-                            __compact_cast_source_0;
-                        (
-                            runtime::cast_unsigned::<0, 1>(__compact_cast_item_0_0)?,
-                            runtime::cast_unsigned::<0, 2>(__compact_cast_item_0_1)?,
-                        )
-                    };
-                    let __compact_effect_11: (runtime::Field, runtime::Field) = {
-                        let __compact_cast_source_0 = __compact_effect_10;
-                        let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
-                            __compact_cast_source_0;
-                        (
-                            runtime::Field::from((__compact_cast_item_0_0).value()),
-                            runtime::Field::from((__compact_cast_item_0_1).value()),
-                        )
-                    };
-                    (frame, __compact_effect_11)
+            let __compact_effect_1: Field = __compact_param_1;
+            let (frame, __compact_effect_12): (_, (Field, Field)) = if __compact_effect_0 {
+                let frame = crate::ledger_slots::values.record_insert(frame, __compact_effect_1)?;
+                let __compact_effect_3: BoundedUint<1> = <runtime::BoundedUint<1>>::new(1u128)?;
+                let __compact_effect_4: BoundedUint<2> = <runtime::BoundedUint<2>>::new(2u128)?;
+                let __compact_effect_5: (BoundedUint<1>, BoundedUint<2>) =
+                    (__compact_effect_3, __compact_effect_4);
+                let __compact_effect_6: (Field, Field) = {
+                    let __compact_cast_source_0 = __compact_effect_5;
+                    let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
+                        __compact_cast_source_0;
+                    (
+                        runtime::Field::from((__compact_cast_item_0_0).value()),
+                        runtime::Field::from((__compact_cast_item_0_1).value()),
+                    )
                 };
+                (frame, __compact_effect_6)
+            } else {
+                let __compact_effect_7: BoundedUint<0> = <runtime::BoundedUint<0>>::new(0u128)?;
+                let __compact_effect_8: BoundedUint<0> = <runtime::BoundedUint<0>>::new(0u128)?;
+                let __compact_effect_9: (BoundedUint<0>, BoundedUint<0>) =
+                    (__compact_effect_7, __compact_effect_8);
+                let __compact_effect_10: (BoundedUint<1>, BoundedUint<2>) = {
+                    let __compact_cast_source_0 = __compact_effect_9;
+                    let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
+                        __compact_cast_source_0;
+                    (
+                        runtime::cast_unsigned::<0, 1>(__compact_cast_item_0_0)?,
+                        runtime::cast_unsigned::<0, 2>(__compact_cast_item_0_1)?,
+                    )
+                };
+                let __compact_effect_11: (Field, Field) = {
+                    let __compact_cast_source_0 = __compact_effect_10;
+                    let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
+                        __compact_cast_source_0;
+                    (
+                        runtime::Field::from((__compact_cast_item_0_0).value()),
+                        runtime::Field::from((__compact_cast_item_0_1).value()),
+                    )
+                };
+                (frame, __compact_effect_11)
+            };
             Ok(frame.finish(__compact_effect_12))
         }
         pub fn explicit<Private>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             __compact_param_0: bool,
-            __compact_param_1: runtime::Field,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, (runtime::Field, runtime::Field)>,
-            runtime::CompactError,
-        > {
+            __compact_param_1: Field,
+        ) -> Result<RecordedCircuitResult<Private, (Field, Field)>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let __compact_effect_0: bool = __compact_param_0;
-            let __compact_effect_1: runtime::Field = __compact_param_1;
-            let (frame, __compact_effect_9): (_, (runtime::Field, runtime::Field)) =
-                if __compact_effect_0 {
-                    let frame =
-                        crate::ledger_slots::values.record_insert(frame, __compact_effect_1)?;
-                    let __compact_effect_3: runtime::Field = runtime::Field::from_le_bytes(&[
-                        1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                        0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                        0u8, 0u8,
-                    ])
-                    .expect("validated Compact Field literal");
-                    let __compact_effect_4: runtime::Field = runtime::Field::from_le_bytes(&[
-                        2u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                        0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                        0u8, 0u8,
-                    ])
-                    .expect("validated Compact Field literal");
-                    let __compact_effect_5: (runtime::Field, runtime::Field) =
-                        (__compact_effect_3, __compact_effect_4);
-                    (frame, __compact_effect_5)
-                } else {
-                    let __compact_effect_6: runtime::Field = runtime::Field::from_le_bytes(&[
-                        0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                        0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                        0u8, 0u8,
-                    ])
-                    .expect("validated Compact Field literal");
-                    let __compact_effect_7: runtime::Field = runtime::Field::from_le_bytes(&[
-                        0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                        0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                        0u8, 0u8,
-                    ])
-                    .expect("validated Compact Field literal");
-                    let __compact_effect_8: (runtime::Field, runtime::Field) =
-                        (__compact_effect_6, __compact_effect_7);
-                    (frame, __compact_effect_8)
-                };
+            let __compact_effect_1: Field = __compact_param_1;
+            let (frame, __compact_effect_9): (_, (Field, Field)) = if __compact_effect_0 {
+                let frame = crate::ledger_slots::values.record_insert(frame, __compact_effect_1)?;
+                let __compact_effect_3: Field = runtime::Field::from_le_bytes(&[
+                    1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+                    0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+                ])
+                .expect("validated Compact Field literal");
+                let __compact_effect_4: Field = runtime::Field::from_le_bytes(&[
+                    2u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+                    0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+                ])
+                .expect("validated Compact Field literal");
+                let __compact_effect_5: (Field, Field) = (__compact_effect_3, __compact_effect_4);
+                (frame, __compact_effect_5)
+            } else {
+                let __compact_effect_6: Field = runtime::Field::from_le_bytes(&[
+                    0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+                    0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+                ])
+                .expect("validated Compact Field literal");
+                let __compact_effect_7: Field = runtime::Field::from_le_bytes(&[
+                    0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+                    0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+                ])
+                .expect("validated Compact Field literal");
+                let __compact_effect_8: (Field, Field) = (__compact_effect_6, __compact_effect_7);
+                (frame, __compact_effect_8)
+            };
             Ok(frame.finish(__compact_effect_9))
         }
         pub fn nested<Private>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             __compact_param_0: bool,
             __compact_param_1: bool,
-            __compact_param_2: runtime::Field,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, (runtime::Field, runtime::Field)>,
-            runtime::CompactError,
-        > {
+            __compact_param_2: Field,
+        ) -> Result<RecordedCircuitResult<Private, (Field, Field)>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let __compact_effect_0: bool = __compact_param_0;
             let __compact_effect_1: bool = __compact_param_1;
-            let __compact_effect_2: runtime::Field = __compact_param_2;
-            let (frame, __compact_effect_23): (_, (runtime::Field, runtime::Field)) =
-                if __compact_effect_0 {
-                    let __compact_effect_3: runtime::Field = runtime::Field::from_le_bytes(&[
-                        1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                        0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                        0u8, 0u8,
-                    ])
-                    .expect("validated Compact Field literal");
-                    let __compact_effect_4: runtime::Field =
-                        __compact_effect_2 + __compact_effect_3;
-                    let (frame, __compact_effect_18): (_, (runtime::Field, runtime::Field)) =
-                        if __compact_effect_1 {
-                            let frame = crate::ledger_slots::values
-                                .record_insert(frame, __compact_effect_4)?;
-                            let __compact_effect_6: runtime::BoundedUint<3> =
-                                <runtime::BoundedUint<3>>::new(3u128)?;
-                            let __compact_effect_7: (runtime::Field, runtime::BoundedUint<3>) =
-                                (__compact_effect_4, __compact_effect_6);
-                            let __compact_effect_8: (runtime::Field, runtime::BoundedUint<4>) = {
-                                let __compact_cast_source_0 = __compact_effect_7;
-                                let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
-                                    __compact_cast_source_0;
-                                (
-                                    __compact_cast_item_0_0,
-                                    runtime::cast_unsigned::<3, 4>(__compact_cast_item_0_1)?,
-                                )
-                            };
-                            let __compact_effect_9: (runtime::Field, runtime::BoundedUint<5>) = {
-                                let __compact_cast_source_0 = __compact_effect_8;
-                                let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
-                                    __compact_cast_source_0;
-                                (
-                                    __compact_cast_item_0_0,
-                                    runtime::cast_unsigned::<4, 5>(__compact_cast_item_0_1)?,
-                                )
-                            };
-                            let __compact_effect_10: (runtime::Field, runtime::Field) = {
-                                let __compact_cast_source_0 = __compact_effect_9;
-                                let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
-                                    __compact_cast_source_0;
-                                (
-                                    __compact_cast_item_0_0,
-                                    runtime::Field::from((__compact_cast_item_0_1).value()),
-                                )
-                            };
-                            (frame, __compact_effect_10)
-                        } else {
-                            let __compact_effect_11: runtime::BoundedUint<65535> =
-                                <runtime::BoundedUint<65535>>::new(1u128)?;
-                            let frame = crate::ledger_slots::count
-                                .record_increment(frame, (__compact_effect_11).value() as u16)?;
-                            let __compact_effect_13: runtime::Field =
-                                runtime::Field::from_le_bytes(&[
-                                    2u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                                    0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                                    0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                                ])
-                                .expect("validated Compact Field literal");
-                            let __compact_effect_14: runtime::BoundedUint<4> =
-                                <runtime::BoundedUint<4>>::new(4u128)?;
-                            let __compact_effect_15: (runtime::Field, runtime::BoundedUint<4>) =
-                                (__compact_effect_13, __compact_effect_14);
-                            let __compact_effect_16: (runtime::Field, runtime::BoundedUint<5>) = {
-                                let __compact_cast_source_0 = __compact_effect_15;
-                                let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
-                                    __compact_cast_source_0;
-                                (
-                                    __compact_cast_item_0_0,
-                                    runtime::cast_unsigned::<4, 5>(__compact_cast_item_0_1)?,
-                                )
-                            };
-                            let __compact_effect_17: (runtime::Field, runtime::Field) = {
-                                let __compact_cast_source_0 = __compact_effect_16;
-                                let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
-                                    __compact_cast_source_0;
-                                (
-                                    __compact_cast_item_0_0,
-                                    runtime::Field::from((__compact_cast_item_0_1).value()),
-                                )
-                            };
-                            (frame, __compact_effect_17)
-                        };
-                    (frame, __compact_effect_18)
-                } else {
-                    let __compact_effect_19: runtime::Field = runtime::Field::from_le_bytes(&[
-                        0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                        0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                        0u8, 0u8,
-                    ])
-                    .expect("validated Compact Field literal");
-                    let __compact_effect_20: runtime::BoundedUint<5> =
-                        <runtime::BoundedUint<5>>::new(5u128)?;
-                    let __compact_effect_21: (runtime::Field, runtime::BoundedUint<5>) =
-                        (__compact_effect_19, __compact_effect_20);
-                    let __compact_effect_22: (runtime::Field, runtime::Field) = {
-                        let __compact_cast_source_0 = __compact_effect_21;
+            let __compact_effect_2: Field = __compact_param_2;
+            let (frame, __compact_effect_23): (_, (Field, Field)) = if __compact_effect_0 {
+                let __compact_effect_3: Field = runtime::Field::from_le_bytes(&[
+                    1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+                    0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+                ])
+                .expect("validated Compact Field literal");
+                let __compact_effect_4: Field = __compact_effect_2 + __compact_effect_3;
+                let (frame, __compact_effect_18): (_, (Field, Field)) = if __compact_effect_1 {
+                    let frame =
+                        crate::ledger_slots::values.record_insert(frame, __compact_effect_4)?;
+                    let __compact_effect_6: BoundedUint<3> = <runtime::BoundedUint<3>>::new(3u128)?;
+                    let __compact_effect_7: (Field, BoundedUint<3>) =
+                        (__compact_effect_4, __compact_effect_6);
+                    let __compact_effect_8: (Field, BoundedUint<4>) = {
+                        let __compact_cast_source_0 = __compact_effect_7;
+                        let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
+                            __compact_cast_source_0;
+                        (
+                            __compact_cast_item_0_0,
+                            runtime::cast_unsigned::<3, 4>(__compact_cast_item_0_1)?,
+                        )
+                    };
+                    let __compact_effect_9: (Field, BoundedUint<5>) = {
+                        let __compact_cast_source_0 = __compact_effect_8;
+                        let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
+                            __compact_cast_source_0;
+                        (
+                            __compact_cast_item_0_0,
+                            runtime::cast_unsigned::<4, 5>(__compact_cast_item_0_1)?,
+                        )
+                    };
+                    let __compact_effect_10: (Field, Field) = {
+                        let __compact_cast_source_0 = __compact_effect_9;
                         let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
                             __compact_cast_source_0;
                         (
@@ -1007,20 +899,72 @@ pub mod ledger_contract {
                             runtime::Field::from((__compact_cast_item_0_1).value()),
                         )
                     };
-                    (frame, __compact_effect_22)
+                    (frame, __compact_effect_10)
+                } else {
+                    let __compact_effect_11: BoundedUint<65535> =
+                        <runtime::BoundedUint<65535>>::new(1u128)?;
+                    let frame = crate::ledger_slots::count
+                        .record_increment(frame, (__compact_effect_11).value() as u16)?;
+                    let __compact_effect_13: Field = runtime::Field::from_le_bytes(&[
+                        2u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+                        0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+                        0u8, 0u8,
+                    ])
+                    .expect("validated Compact Field literal");
+                    let __compact_effect_14: BoundedUint<4> =
+                        <runtime::BoundedUint<4>>::new(4u128)?;
+                    let __compact_effect_15: (Field, BoundedUint<4>) =
+                        (__compact_effect_13, __compact_effect_14);
+                    let __compact_effect_16: (Field, BoundedUint<5>) = {
+                        let __compact_cast_source_0 = __compact_effect_15;
+                        let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
+                            __compact_cast_source_0;
+                        (
+                            __compact_cast_item_0_0,
+                            runtime::cast_unsigned::<4, 5>(__compact_cast_item_0_1)?,
+                        )
+                    };
+                    let __compact_effect_17: (Field, Field) = {
+                        let __compact_cast_source_0 = __compact_effect_16;
+                        let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
+                            __compact_cast_source_0;
+                        (
+                            __compact_cast_item_0_0,
+                            runtime::Field::from((__compact_cast_item_0_1).value()),
+                        )
+                    };
+                    (frame, __compact_effect_17)
                 };
+                (frame, __compact_effect_18)
+            } else {
+                let __compact_effect_19: Field = runtime::Field::from_le_bytes(&[
+                    0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+                    0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+                ])
+                .expect("validated Compact Field literal");
+                let __compact_effect_20: BoundedUint<5> = <runtime::BoundedUint<5>>::new(5u128)?;
+                let __compact_effect_21: (Field, BoundedUint<5>) =
+                    (__compact_effect_19, __compact_effect_20);
+                let __compact_effect_22: (Field, Field) = {
+                    let __compact_cast_source_0 = __compact_effect_21;
+                    let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
+                        __compact_cast_source_0;
+                    (
+                        __compact_cast_item_0_0,
+                        runtime::Field::from((__compact_cast_item_0_1).value()),
+                    )
+                };
+                (frame, __compact_effect_22)
+            };
             Ok(frame.finish(__compact_effect_23))
         }
         pub fn ordered<Private, W: super::TryWitnesses<Private>>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             witnesses: &W,
-            __compact_param_0: runtime::Field,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, (runtime::Field, runtime::Field)>,
-            runtime::CompactError,
-        > {
+            __compact_param_0: Field,
+        ) -> Result<RecordedCircuitResult<Private, (Field, Field)>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: runtime::Field = __compact_param_0;
+            let __compact_effect_0: Field = __compact_param_0;
             let (frame, __compact_effect_1): (_, bool) =
                 frame.try_witness_metered(|context, meter| {
                     witnesses.choose(context.witness_context_with(super::LedgerView {
@@ -1028,379 +972,322 @@ pub mod ledger_contract {
                         meter,
                     }))
                 })?;
-            let (frame, __compact_effect_12): (_, (runtime::Field, runtime::Field)) =
-                if __compact_effect_1 {
-                    let frame =
-                        crate::ledger_slots::values.record_insert(frame, __compact_effect_0)?;
-                    let (frame, __compact_effect_3): (_, runtime::BoundedUint<65535>) = frame
-                        .try_witness_metered(|context, meter| {
-                            witnesses.first(context.witness_context_with(super::LedgerView {
-                                state: context.query.state.get_ref(),
-                                meter,
-                            }))
-                        })?;
-                    let (frame, __compact_effect_4): (_, runtime::BoundedUint<65535>) = frame
-                        .try_witness_metered(|context, meter| {
-                            witnesses.second(context.witness_context_with(super::LedgerView {
-                                state: context.query.state.get_ref(),
-                                meter,
-                            }))
-                        })?;
-                    let __compact_effect_5: (
-                        runtime::BoundedUint<65535>,
-                        runtime::BoundedUint<65535>,
-                    ) = (__compact_effect_3, __compact_effect_4);
-                    let __compact_effect_6: (runtime::Field, runtime::Field) = {
-                        let __compact_cast_source_0 = __compact_effect_5;
-                        let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
-                            __compact_cast_source_0;
-                        (
-                            runtime::Field::from((__compact_cast_item_0_0).value()),
-                            runtime::Field::from((__compact_cast_item_0_1).value()),
-                        )
-                    };
-                    (frame, __compact_effect_6)
-                } else {
-                    let __compact_effect_7: runtime::BoundedUint<0> =
-                        <runtime::BoundedUint<0>>::new(0u128)?;
-                    let __compact_effect_8: runtime::BoundedUint<0> =
-                        <runtime::BoundedUint<0>>::new(0u128)?;
-                    let __compact_effect_9: (runtime::BoundedUint<0>, runtime::BoundedUint<0>) =
-                        (__compact_effect_7, __compact_effect_8);
-                    let __compact_effect_10: (
-                        runtime::BoundedUint<65535>,
-                        runtime::BoundedUint<65535>,
-                    ) = {
-                        let __compact_cast_source_0 = __compact_effect_9;
-                        let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
-                            __compact_cast_source_0;
-                        (
-                            runtime::cast_unsigned::<0, 65535>(__compact_cast_item_0_0)?,
-                            runtime::cast_unsigned::<0, 65535>(__compact_cast_item_0_1)?,
-                        )
-                    };
-                    let __compact_effect_11: (runtime::Field, runtime::Field) = {
-                        let __compact_cast_source_0 = __compact_effect_10;
-                        let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
-                            __compact_cast_source_0;
-                        (
-                            runtime::Field::from((__compact_cast_item_0_0).value()),
-                            runtime::Field::from((__compact_cast_item_0_1).value()),
-                        )
-                    };
-                    (frame, __compact_effect_11)
+            let (frame, __compact_effect_12): (_, (Field, Field)) = if __compact_effect_1 {
+                let frame = crate::ledger_slots::values.record_insert(frame, __compact_effect_0)?;
+                let (frame, __compact_effect_3): (_, BoundedUint<65535>) = frame
+                    .try_witness_metered(|context, meter| {
+                        witnesses.first(context.witness_context_with(super::LedgerView {
+                            state: context.query.state.get_ref(),
+                            meter,
+                        }))
+                    })?;
+                let (frame, __compact_effect_4): (_, BoundedUint<65535>) = frame
+                    .try_witness_metered(|context, meter| {
+                        witnesses.second(context.witness_context_with(super::LedgerView {
+                            state: context.query.state.get_ref(),
+                            meter,
+                        }))
+                    })?;
+                let __compact_effect_5: (BoundedUint<65535>, BoundedUint<65535>) =
+                    (__compact_effect_3, __compact_effect_4);
+                let __compact_effect_6: (Field, Field) = {
+                    let __compact_cast_source_0 = __compact_effect_5;
+                    let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
+                        __compact_cast_source_0;
+                    (
+                        runtime::Field::from((__compact_cast_item_0_0).value()),
+                        runtime::Field::from((__compact_cast_item_0_1).value()),
+                    )
                 };
+                (frame, __compact_effect_6)
+            } else {
+                let __compact_effect_7: BoundedUint<0> = <runtime::BoundedUint<0>>::new(0u128)?;
+                let __compact_effect_8: BoundedUint<0> = <runtime::BoundedUint<0>>::new(0u128)?;
+                let __compact_effect_9: (BoundedUint<0>, BoundedUint<0>) =
+                    (__compact_effect_7, __compact_effect_8);
+                let __compact_effect_10: (BoundedUint<65535>, BoundedUint<65535>) = {
+                    let __compact_cast_source_0 = __compact_effect_9;
+                    let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
+                        __compact_cast_source_0;
+                    (
+                        runtime::cast_unsigned::<0, 65535>(__compact_cast_item_0_0)?,
+                        runtime::cast_unsigned::<0, 65535>(__compact_cast_item_0_1)?,
+                    )
+                };
+                let __compact_effect_11: (Field, Field) = {
+                    let __compact_cast_source_0 = __compact_effect_10;
+                    let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
+                        __compact_cast_source_0;
+                    (
+                        runtime::Field::from((__compact_cast_item_0_0).value()),
+                        runtime::Field::from((__compact_cast_item_0_1).value()),
+                    )
+                };
+                (frame, __compact_effect_11)
+            };
             Ok(frame.finish(__compact_effect_12))
         }
         pub fn checked_first<Private, W: super::TryWitnesses<Private>>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             witnesses: &W,
             __compact_param_0: bool,
-            __compact_param_1: runtime::BoundedUint<65535>,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, (runtime::Field, runtime::Field)>,
-            runtime::CompactError,
-        > {
+            __compact_param_1: BoundedUint<65535>,
+        ) -> Result<RecordedCircuitResult<Private, (Field, Field)>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let __compact_effect_0: bool = __compact_param_0;
-            let __compact_effect_1: runtime::BoundedUint<65535> = __compact_param_1;
-            let (frame, __compact_effect_13): (_, (runtime::Field, runtime::Field)) =
-                if __compact_effect_0 {
-                    let __compact_effect_2: runtime::BoundedUint<65535> =
-                        <runtime::BoundedUint<65535>>::new(1u128)?;
-                    let frame = crate::ledger_slots::count
-                        .record_increment(frame, (__compact_effect_2).value() as u16)?;
-                    let __compact_effect_4: runtime::BoundedUint<65535> =
-                        <runtime::BoundedUint<65535>>::new(1u128)?;
-                    let __compact_effect_5: runtime::BoundedUint<65535> =
-                        runtime::subtract_unsigned::<65535, 65535, 65535>(
-                            __compact_effect_1,
-                            __compact_effect_4,
-                        )?;
-                    let (frame, __compact_effect_6): (_, runtime::BoundedUint<65535>) = frame
-                        .try_witness_metered(|context, meter| {
-                            witnesses.second(context.witness_context_with(super::LedgerView {
-                                state: context.query.state.get_ref(),
-                                meter,
-                            }))
-                        })?;
-                    let __compact_effect_7: (
-                        runtime::BoundedUint<65535>,
-                        runtime::BoundedUint<65535>,
-                    ) = (__compact_effect_5, __compact_effect_6);
-                    let __compact_effect_8: (runtime::Field, runtime::Field) = {
-                        let __compact_cast_source_0 = __compact_effect_7;
-                        let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
-                            __compact_cast_source_0;
-                        (
-                            runtime::Field::from((__compact_cast_item_0_0).value()),
-                            runtime::Field::from((__compact_cast_item_0_1).value()),
-                        )
-                    };
-                    (frame, __compact_effect_8)
-                } else {
-                    let __compact_effect_9: runtime::BoundedUint<0> =
-                        <runtime::BoundedUint<0>>::new(0u128)?;
-                    let __compact_effect_10: (
-                        runtime::BoundedUint<65535>,
-                        runtime::BoundedUint<0>,
-                    ) = (__compact_effect_1, __compact_effect_9);
-                    let __compact_effect_11: (
-                        runtime::BoundedUint<65535>,
-                        runtime::BoundedUint<65535>,
-                    ) = {
-                        let __compact_cast_source_0 = __compact_effect_10;
-                        let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
-                            __compact_cast_source_0;
-                        (
-                            __compact_cast_item_0_0,
-                            runtime::cast_unsigned::<0, 65535>(__compact_cast_item_0_1)?,
-                        )
-                    };
-                    let __compact_effect_12: (runtime::Field, runtime::Field) = {
-                        let __compact_cast_source_0 = __compact_effect_11;
-                        let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
-                            __compact_cast_source_0;
-                        (
-                            runtime::Field::from((__compact_cast_item_0_0).value()),
-                            runtime::Field::from((__compact_cast_item_0_1).value()),
-                        )
-                    };
-                    (frame, __compact_effect_12)
+            let __compact_effect_1: BoundedUint<65535> = __compact_param_1;
+            let (frame, __compact_effect_13): (_, (Field, Field)) = if __compact_effect_0 {
+                let __compact_effect_2: BoundedUint<65535> =
+                    <runtime::BoundedUint<65535>>::new(1u128)?;
+                let frame = crate::ledger_slots::count
+                    .record_increment(frame, (__compact_effect_2).value() as u16)?;
+                let __compact_effect_4: BoundedUint<65535> =
+                    <runtime::BoundedUint<65535>>::new(1u128)?;
+                let __compact_effect_5: BoundedUint<65535> =
+                    runtime::subtract_unsigned::<65535, 65535, 65535>(
+                        __compact_effect_1,
+                        __compact_effect_4,
+                    )?;
+                let (frame, __compact_effect_6): (_, BoundedUint<65535>) = frame
+                    .try_witness_metered(|context, meter| {
+                        witnesses.second(context.witness_context_with(super::LedgerView {
+                            state: context.query.state.get_ref(),
+                            meter,
+                        }))
+                    })?;
+                let __compact_effect_7: (BoundedUint<65535>, BoundedUint<65535>) =
+                    (__compact_effect_5, __compact_effect_6);
+                let __compact_effect_8: (Field, Field) = {
+                    let __compact_cast_source_0 = __compact_effect_7;
+                    let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
+                        __compact_cast_source_0;
+                    (
+                        runtime::Field::from((__compact_cast_item_0_0).value()),
+                        runtime::Field::from((__compact_cast_item_0_1).value()),
+                    )
                 };
+                (frame, __compact_effect_8)
+            } else {
+                let __compact_effect_9: BoundedUint<0> = <runtime::BoundedUint<0>>::new(0u128)?;
+                let __compact_effect_10: (BoundedUint<65535>, BoundedUint<0>) =
+                    (__compact_effect_1, __compact_effect_9);
+                let __compact_effect_11: (BoundedUint<65535>, BoundedUint<65535>) = {
+                    let __compact_cast_source_0 = __compact_effect_10;
+                    let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
+                        __compact_cast_source_0;
+                    (
+                        __compact_cast_item_0_0,
+                        runtime::cast_unsigned::<0, 65535>(__compact_cast_item_0_1)?,
+                    )
+                };
+                let __compact_effect_12: (Field, Field) = {
+                    let __compact_cast_source_0 = __compact_effect_11;
+                    let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
+                        __compact_cast_source_0;
+                    (
+                        runtime::Field::from((__compact_cast_item_0_0).value()),
+                        runtime::Field::from((__compact_cast_item_0_1).value()),
+                    )
+                };
+                (frame, __compact_effect_12)
+            };
             Ok(frame.finish(__compact_effect_13))
         }
         pub fn checked_second<Private, W: super::TryWitnesses<Private>>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             witnesses: &W,
             __compact_param_0: bool,
-            __compact_param_1: runtime::BoundedUint<65535>,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, (runtime::Field, runtime::Field)>,
-            runtime::CompactError,
-        > {
+            __compact_param_1: BoundedUint<65535>,
+        ) -> Result<RecordedCircuitResult<Private, (Field, Field)>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let __compact_effect_0: bool = __compact_param_0;
-            let __compact_effect_1: runtime::BoundedUint<65535> = __compact_param_1;
-            let (frame, __compact_effect_13): (_, (runtime::Field, runtime::Field)) =
-                if __compact_effect_0 {
-                    let __compact_effect_2: runtime::BoundedUint<65535> =
-                        <runtime::BoundedUint<65535>>::new(1u128)?;
-                    let frame = crate::ledger_slots::count
-                        .record_increment(frame, (__compact_effect_2).value() as u16)?;
-                    let (frame, __compact_effect_4): (_, runtime::BoundedUint<65535>) = frame
-                        .try_witness_metered(|context, meter| {
-                            witnesses.first(context.witness_context_with(super::LedgerView {
-                                state: context.query.state.get_ref(),
-                                meter,
-                            }))
-                        })?;
-                    let __compact_effect_5: runtime::BoundedUint<65535> =
-                        <runtime::BoundedUint<65535>>::new(1u128)?;
-                    let __compact_effect_6: runtime::BoundedUint<65535> =
-                        runtime::subtract_unsigned::<65535, 65535, 65535>(
-                            __compact_effect_1,
-                            __compact_effect_5,
-                        )?;
-                    let __compact_effect_7: (
-                        runtime::BoundedUint<65535>,
-                        runtime::BoundedUint<65535>,
-                    ) = (__compact_effect_4, __compact_effect_6);
-                    let __compact_effect_8: (runtime::Field, runtime::Field) = {
-                        let __compact_cast_source_0 = __compact_effect_7;
-                        let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
-                            __compact_cast_source_0;
-                        (
-                            runtime::Field::from((__compact_cast_item_0_0).value()),
-                            runtime::Field::from((__compact_cast_item_0_1).value()),
-                        )
-                    };
-                    (frame, __compact_effect_8)
-                } else {
-                    let __compact_effect_9: runtime::BoundedUint<0> =
-                        <runtime::BoundedUint<0>>::new(0u128)?;
-                    let __compact_effect_10: (
-                        runtime::BoundedUint<0>,
-                        runtime::BoundedUint<65535>,
-                    ) = (__compact_effect_9, __compact_effect_1);
-                    let __compact_effect_11: (
-                        runtime::BoundedUint<65535>,
-                        runtime::BoundedUint<65535>,
-                    ) = {
-                        let __compact_cast_source_0 = __compact_effect_10;
-                        let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
-                            __compact_cast_source_0;
-                        (
-                            runtime::cast_unsigned::<0, 65535>(__compact_cast_item_0_0)?,
-                            __compact_cast_item_0_1,
-                        )
-                    };
-                    let __compact_effect_12: (runtime::Field, runtime::Field) = {
-                        let __compact_cast_source_0 = __compact_effect_11;
-                        let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
-                            __compact_cast_source_0;
-                        (
-                            runtime::Field::from((__compact_cast_item_0_0).value()),
-                            runtime::Field::from((__compact_cast_item_0_1).value()),
-                        )
-                    };
-                    (frame, __compact_effect_12)
+            let __compact_effect_1: BoundedUint<65535> = __compact_param_1;
+            let (frame, __compact_effect_13): (_, (Field, Field)) = if __compact_effect_0 {
+                let __compact_effect_2: BoundedUint<65535> =
+                    <runtime::BoundedUint<65535>>::new(1u128)?;
+                let frame = crate::ledger_slots::count
+                    .record_increment(frame, (__compact_effect_2).value() as u16)?;
+                let (frame, __compact_effect_4): (_, BoundedUint<65535>) = frame
+                    .try_witness_metered(|context, meter| {
+                        witnesses.first(context.witness_context_with(super::LedgerView {
+                            state: context.query.state.get_ref(),
+                            meter,
+                        }))
+                    })?;
+                let __compact_effect_5: BoundedUint<65535> =
+                    <runtime::BoundedUint<65535>>::new(1u128)?;
+                let __compact_effect_6: BoundedUint<65535> =
+                    runtime::subtract_unsigned::<65535, 65535, 65535>(
+                        __compact_effect_1,
+                        __compact_effect_5,
+                    )?;
+                let __compact_effect_7: (BoundedUint<65535>, BoundedUint<65535>) =
+                    (__compact_effect_4, __compact_effect_6);
+                let __compact_effect_8: (Field, Field) = {
+                    let __compact_cast_source_0 = __compact_effect_7;
+                    let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
+                        __compact_cast_source_0;
+                    (
+                        runtime::Field::from((__compact_cast_item_0_0).value()),
+                        runtime::Field::from((__compact_cast_item_0_1).value()),
+                    )
                 };
+                (frame, __compact_effect_8)
+            } else {
+                let __compact_effect_9: BoundedUint<0> = <runtime::BoundedUint<0>>::new(0u128)?;
+                let __compact_effect_10: (BoundedUint<0>, BoundedUint<65535>) =
+                    (__compact_effect_9, __compact_effect_1);
+                let __compact_effect_11: (BoundedUint<65535>, BoundedUint<65535>) = {
+                    let __compact_cast_source_0 = __compact_effect_10;
+                    let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
+                        __compact_cast_source_0;
+                    (
+                        runtime::cast_unsigned::<0, 65535>(__compact_cast_item_0_0)?,
+                        __compact_cast_item_0_1,
+                    )
+                };
+                let __compact_effect_12: (Field, Field) = {
+                    let __compact_cast_source_0 = __compact_effect_11;
+                    let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
+                        __compact_cast_source_0;
+                    (
+                        runtime::Field::from((__compact_cast_item_0_0).value()),
+                        runtime::Field::from((__compact_cast_item_0_1).value()),
+                    )
+                };
+                (frame, __compact_effect_12)
+            };
             Ok(frame.finish(__compact_effect_13))
         }
         pub fn mixed<Private>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             __compact_param_0: bool,
-            __compact_param_1: runtime::Field,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<
-                Private,
-                (runtime::BoundedUint<255>, runtime::Field),
-            >,
-            runtime::CompactError,
-        > {
+            __compact_param_1: Field,
+        ) -> Result<RecordedCircuitResult<Private, (BoundedUint<255>, Field)>, CompactError>
+        {
             let frame = runtime::recording::RecordingFrame::new(context);
             let __compact_effect_0: bool = __compact_param_0;
-            let __compact_effect_1: runtime::Field = __compact_param_1;
-            let (frame, __compact_effect_12): (_, (runtime::BoundedUint<255>, runtime::Field)) =
-                if __compact_effect_0 {
-                    let frame =
-                        crate::ledger_slots::values.record_insert(frame, __compact_effect_1)?;
-                    let __compact_effect_3: runtime::BoundedUint<1> =
-                        <runtime::BoundedUint<1>>::new(1u128)?;
-                    let __compact_effect_4: runtime::BoundedUint<2> =
-                        <runtime::BoundedUint<2>>::new(2u128)?;
-                    let __compact_effect_5: (runtime::BoundedUint<1>, runtime::BoundedUint<2>) =
-                        (__compact_effect_3, __compact_effect_4);
-                    let __compact_effect_6: (runtime::BoundedUint<255>, runtime::Field) = {
-                        let __compact_cast_source_0 = __compact_effect_5;
-                        let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
-                            __compact_cast_source_0;
-                        (
-                            runtime::cast_unsigned::<1, 255>(__compact_cast_item_0_0)?,
-                            runtime::Field::from((__compact_cast_item_0_1).value()),
-                        )
-                    };
-                    (frame, __compact_effect_6)
-                } else {
-                    let __compact_effect_7: runtime::BoundedUint<0> =
-                        <runtime::BoundedUint<0>>::new(0u128)?;
-                    let __compact_effect_8: runtime::BoundedUint<0> =
-                        <runtime::BoundedUint<0>>::new(0u128)?;
-                    let __compact_effect_9: (runtime::BoundedUint<0>, runtime::BoundedUint<0>) =
-                        (__compact_effect_7, __compact_effect_8);
-                    let __compact_effect_10: (runtime::BoundedUint<1>, runtime::BoundedUint<2>) = {
-                        let __compact_cast_source_0 = __compact_effect_9;
-                        let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
-                            __compact_cast_source_0;
-                        (
-                            runtime::cast_unsigned::<0, 1>(__compact_cast_item_0_0)?,
-                            runtime::cast_unsigned::<0, 2>(__compact_cast_item_0_1)?,
-                        )
-                    };
-                    let __compact_effect_11: (runtime::BoundedUint<255>, runtime::Field) = {
-                        let __compact_cast_source_0 = __compact_effect_10;
-                        let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
-                            __compact_cast_source_0;
-                        (
-                            runtime::cast_unsigned::<1, 255>(__compact_cast_item_0_0)?,
-                            runtime::Field::from((__compact_cast_item_0_1).value()),
-                        )
-                    };
-                    (frame, __compact_effect_11)
+            let __compact_effect_1: Field = __compact_param_1;
+            let (frame, __compact_effect_12): (_, (BoundedUint<255>, Field)) = if __compact_effect_0
+            {
+                let frame = crate::ledger_slots::values.record_insert(frame, __compact_effect_1)?;
+                let __compact_effect_3: BoundedUint<1> = <runtime::BoundedUint<1>>::new(1u128)?;
+                let __compact_effect_4: BoundedUint<2> = <runtime::BoundedUint<2>>::new(2u128)?;
+                let __compact_effect_5: (BoundedUint<1>, BoundedUint<2>) =
+                    (__compact_effect_3, __compact_effect_4);
+                let __compact_effect_6: (BoundedUint<255>, Field) = {
+                    let __compact_cast_source_0 = __compact_effect_5;
+                    let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
+                        __compact_cast_source_0;
+                    (
+                        runtime::cast_unsigned::<1, 255>(__compact_cast_item_0_0)?,
+                        runtime::Field::from((__compact_cast_item_0_1).value()),
+                    )
                 };
+                (frame, __compact_effect_6)
+            } else {
+                let __compact_effect_7: BoundedUint<0> = <runtime::BoundedUint<0>>::new(0u128)?;
+                let __compact_effect_8: BoundedUint<0> = <runtime::BoundedUint<0>>::new(0u128)?;
+                let __compact_effect_9: (BoundedUint<0>, BoundedUint<0>) =
+                    (__compact_effect_7, __compact_effect_8);
+                let __compact_effect_10: (BoundedUint<1>, BoundedUint<2>) = {
+                    let __compact_cast_source_0 = __compact_effect_9;
+                    let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
+                        __compact_cast_source_0;
+                    (
+                        runtime::cast_unsigned::<0, 1>(__compact_cast_item_0_0)?,
+                        runtime::cast_unsigned::<0, 2>(__compact_cast_item_0_1)?,
+                    )
+                };
+                let __compact_effect_11: (BoundedUint<255>, Field) = {
+                    let __compact_cast_source_0 = __compact_effect_10;
+                    let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
+                        __compact_cast_source_0;
+                    (
+                        runtime::cast_unsigned::<1, 255>(__compact_cast_item_0_0)?,
+                        runtime::Field::from((__compact_cast_item_0_1).value()),
+                    )
+                };
+                (frame, __compact_effect_11)
+            };
             Ok(frame.finish(__compact_effect_12))
         }
         pub fn folded<Private>(
-            context: runtime::context::CircuitContext<Private>,
-            __compact_param_0: runtime::FixedVector<runtime::Field, 2>,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, (runtime::Field, runtime::Field)>,
-            runtime::CompactError,
-        > {
+            context: CircuitContext<Private>,
+            __compact_param_0: FixedVector<Field, 2>,
+        ) -> Result<RecordedCircuitResult<Private, (Field, Field)>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: runtime::FixedVector<runtime::Field, 2> = __compact_param_0;
-            let __compact_effect_1: runtime::Field = runtime::Field::from_le_bytes(&[
+            let __compact_effect_0: FixedVector<Field, 2> = __compact_param_0;
+            let __compact_effect_1: Field = runtime::Field::from_le_bytes(&[
                 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
             ])
             .expect("validated Compact Field literal");
-            let __compact_effect_2: runtime::Field = runtime::Field::from_le_bytes(&[
+            let __compact_effect_2: Field = runtime::Field::from_le_bytes(&[
                 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
             ])
             .expect("validated Compact Field literal");
-            let __compact_effect_3: (runtime::Field, runtime::Field) =
-                (__compact_effect_1, __compact_effect_2);
-            let (frame, __compact_effect_19): (_, (runtime::Field, runtime::Field)) = {
-                let mut __compact_fold_accumulator: (runtime::Field, runtime::Field) =
-                    __compact_effect_3;
+            let __compact_effect_3: (Field, Field) = (__compact_effect_1, __compact_effect_2);
+            let (frame, __compact_effect_19): (_, (Field, Field)) = {
+                let mut __compact_fold_accumulator: (Field, Field) = __compact_effect_3;
                 let mut __compact_fold_frame = frame;
                 for __compact_effect_5 in ((__compact_effect_0).clone()).into_array().into_iter() {
                     let frame = __compact_fold_frame;
-                    let __compact_effect_4: (runtime::Field, runtime::Field) =
-                        __compact_fold_accumulator;
-                    let __compact_effect_6: runtime::Field = runtime::Field::from_le_bytes(&[
+                    let __compact_effect_4: (Field, Field) = __compact_fold_accumulator;
+                    let __compact_effect_6: Field = runtime::Field::from_le_bytes(&[
                         0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                         0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                         0u8, 0u8,
                     ])
                     .expect("validated Compact Field literal");
                     let __compact_effect_7: bool = __compact_effect_5 == __compact_effect_6;
-                    let (frame, __compact_effect_18): (_, (runtime::Field, runtime::Field)) =
-                        if __compact_effect_7 {
-                            let frame = crate::ledger_slots::values
-                                .record_insert(frame, __compact_effect_5)?;
-                            let __compact_effect_9: runtime::BoundedUint<1> =
-                                <runtime::BoundedUint<1>>::new(1u128)?;
-                            let __compact_effect_10: runtime::BoundedUint<2> =
-                                <runtime::BoundedUint<2>>::new(2u128)?;
-                            let __compact_effect_11: (
-                                runtime::BoundedUint<1>,
-                                runtime::BoundedUint<2>,
-                            ) = (__compact_effect_9, __compact_effect_10);
-                            let __compact_effect_12: (runtime::Field, runtime::Field) = {
-                                let __compact_cast_source_0 = __compact_effect_11;
-                                let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
-                                    __compact_cast_source_0;
-                                (
-                                    runtime::Field::from((__compact_cast_item_0_0).value()),
-                                    runtime::Field::from((__compact_cast_item_0_1).value()),
-                                )
-                            };
-                            (frame, __compact_effect_12)
-                        } else {
-                            let __compact_effect_13: runtime::BoundedUint<0> =
-                                <runtime::BoundedUint<0>>::new(0u128)?;
-                            let __compact_effect_14: runtime::BoundedUint<0> =
-                                <runtime::BoundedUint<0>>::new(0u128)?;
-                            let __compact_effect_15: (
-                                runtime::BoundedUint<0>,
-                                runtime::BoundedUint<0>,
-                            ) = (__compact_effect_13, __compact_effect_14);
-                            let __compact_effect_16: (
-                                runtime::BoundedUint<1>,
-                                runtime::BoundedUint<2>,
-                            ) = {
-                                let __compact_cast_source_0 = __compact_effect_15;
-                                let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
-                                    __compact_cast_source_0;
-                                (
-                                    runtime::cast_unsigned::<0, 1>(__compact_cast_item_0_0)?,
-                                    runtime::cast_unsigned::<0, 2>(__compact_cast_item_0_1)?,
-                                )
-                            };
-                            let __compact_effect_17: (runtime::Field, runtime::Field) = {
-                                let __compact_cast_source_0 = __compact_effect_16;
-                                let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
-                                    __compact_cast_source_0;
-                                (
-                                    runtime::Field::from((__compact_cast_item_0_0).value()),
-                                    runtime::Field::from((__compact_cast_item_0_1).value()),
-                                )
-                            };
-                            (frame, __compact_effect_17)
+                    let (frame, __compact_effect_18): (_, (Field, Field)) = if __compact_effect_7 {
+                        let frame =
+                            crate::ledger_slots::values.record_insert(frame, __compact_effect_5)?;
+                        let __compact_effect_9: BoundedUint<1> =
+                            <runtime::BoundedUint<1>>::new(1u128)?;
+                        let __compact_effect_10: BoundedUint<2> =
+                            <runtime::BoundedUint<2>>::new(2u128)?;
+                        let __compact_effect_11: (BoundedUint<1>, BoundedUint<2>) =
+                            (__compact_effect_9, __compact_effect_10);
+                        let __compact_effect_12: (Field, Field) = {
+                            let __compact_cast_source_0 = __compact_effect_11;
+                            let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
+                                __compact_cast_source_0;
+                            (
+                                runtime::Field::from((__compact_cast_item_0_0).value()),
+                                runtime::Field::from((__compact_cast_item_0_1).value()),
+                            )
                         };
+                        (frame, __compact_effect_12)
+                    } else {
+                        let __compact_effect_13: BoundedUint<0> =
+                            <runtime::BoundedUint<0>>::new(0u128)?;
+                        let __compact_effect_14: BoundedUint<0> =
+                            <runtime::BoundedUint<0>>::new(0u128)?;
+                        let __compact_effect_15: (BoundedUint<0>, BoundedUint<0>) =
+                            (__compact_effect_13, __compact_effect_14);
+                        let __compact_effect_16: (BoundedUint<1>, BoundedUint<2>) = {
+                            let __compact_cast_source_0 = __compact_effect_15;
+                            let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
+                                __compact_cast_source_0;
+                            (
+                                runtime::cast_unsigned::<0, 1>(__compact_cast_item_0_0)?,
+                                runtime::cast_unsigned::<0, 2>(__compact_cast_item_0_1)?,
+                            )
+                        };
+                        let __compact_effect_17: (Field, Field) = {
+                            let __compact_cast_source_0 = __compact_effect_16;
+                            let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
+                                __compact_cast_source_0;
+                            (
+                                runtime::Field::from((__compact_cast_item_0_0).value()),
+                                runtime::Field::from((__compact_cast_item_0_1).value()),
+                            )
+                        };
+                        (frame, __compact_effect_17)
+                    };
                     __compact_fold_accumulator = __compact_effect_18;
                     __compact_fold_frame = frame;
                 }
@@ -1413,16 +1300,10 @@ pub mod ledger_contract {
         impl Contract {
             pub fn inferred<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
+                context: CircuitContext<Private>,
                 selected: bool,
-                value: runtime::Field,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<
-                    Private,
-                    (runtime::Field, runtime::Field),
-                >,
-                runtime::CompactError,
-            > {
+                value: Field,
+            ) -> Result<RecordedCircuitResult<Private, (Field, Field)>, CompactError> {
                 crate::ledger_contract::recorded::inferred(context, selected, value)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -1449,16 +1330,10 @@ pub mod ledger_contract {
             }
             pub fn explicit<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
+                context: CircuitContext<Private>,
                 selected: bool,
-                value: runtime::Field,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<
-                    Private,
-                    (runtime::Field, runtime::Field),
-                >,
-                runtime::CompactError,
-            > {
+                value: Field,
+            ) -> Result<RecordedCircuitResult<Private, (Field, Field)>, CompactError> {
                 crate::ledger_contract::recorded::explicit(context, selected, value)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -1485,17 +1360,11 @@ pub mod ledger_contract {
             }
             pub fn nested<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
+                context: CircuitContext<Private>,
                 outer: bool,
                 inner: bool,
-                value: runtime::Field,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<
-                    Private,
-                    (runtime::Field, runtime::Field),
-                >,
-                runtime::CompactError,
-            > {
+                value: Field,
+            ) -> Result<RecordedCircuitResult<Private, (Field, Field)>, CompactError> {
                 crate::ledger_contract::recorded::nested(context, outer, inner, value)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -1527,16 +1396,11 @@ pub mod ledger_contract {
             }
             pub fn mixed<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
+                context: CircuitContext<Private>,
                 selected: bool,
-                value: runtime::Field,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<
-                    Private,
-                    (runtime::BoundedUint<255>, runtime::Field),
-                >,
-                runtime::CompactError,
-            > {
+                value: Field,
+            ) -> Result<RecordedCircuitResult<Private, (BoundedUint<255>, Field)>, CompactError>
+            {
                 crate::ledger_contract::recorded::mixed(context, selected, value)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -1563,15 +1427,9 @@ pub mod ledger_contract {
             }
             pub fn folded<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                items: runtime::FixedVector<runtime::Field, 2>,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<
-                    Private,
-                    (runtime::Field, runtime::Field),
-                >,
-                runtime::CompactError,
-            > {
+                context: CircuitContext<Private>,
+                items: FixedVector<Field, 2>,
+            ) -> Result<RecordedCircuitResult<Private, (Field, Field)>, CompactError> {
                 crate::ledger_contract::recorded::folded(context, items)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -1602,16 +1460,10 @@ pub mod ledger_contract {
         impl<W> BorrowedContract<'_, W> {
             pub fn inferred<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
+                context: CircuitContext<Private>,
                 selected: bool,
-                value: runtime::Field,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<
-                    Private,
-                    (runtime::Field, runtime::Field),
-                >,
-                runtime::CompactError,
-            > {
+                value: Field,
+            ) -> Result<RecordedCircuitResult<Private, (Field, Field)>, CompactError> {
                 inferred(context, selected, value)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -1638,16 +1490,10 @@ pub mod ledger_contract {
             }
             pub fn explicit<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
+                context: CircuitContext<Private>,
                 selected: bool,
-                value: runtime::Field,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<
-                    Private,
-                    (runtime::Field, runtime::Field),
-                >,
-                runtime::CompactError,
-            > {
+                value: Field,
+            ) -> Result<RecordedCircuitResult<Private, (Field, Field)>, CompactError> {
                 explicit(context, selected, value)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -1674,17 +1520,11 @@ pub mod ledger_contract {
             }
             pub fn nested<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
+                context: CircuitContext<Private>,
                 outer: bool,
                 inner: bool,
-                value: runtime::Field,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<
-                    Private,
-                    (runtime::Field, runtime::Field),
-                >,
-                runtime::CompactError,
-            > {
+                value: Field,
+            ) -> Result<RecordedCircuitResult<Private, (Field, Field)>, CompactError> {
                 nested(context, outer, inner, value)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -1716,15 +1556,9 @@ pub mod ledger_contract {
             }
             pub fn ordered<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                value: runtime::Field,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<
-                    Private,
-                    (runtime::Field, runtime::Field),
-                >,
-                runtime::CompactError,
-            >
+                context: CircuitContext<Private>,
+                value: Field,
+            ) -> Result<RecordedCircuitResult<Private, (Field, Field)>, CompactError>
             where
                 W: super::TryWitnesses<Private>,
             {
@@ -1755,16 +1589,10 @@ pub mod ledger_contract {
             }
             pub fn checked_first<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
+                context: CircuitContext<Private>,
                 selected: bool,
-                value: runtime::BoundedUint<65535>,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<
-                    Private,
-                    (runtime::Field, runtime::Field),
-                >,
-                runtime::CompactError,
-            >
+                value: BoundedUint<65535>,
+            ) -> Result<RecordedCircuitResult<Private, (Field, Field)>, CompactError>
             where
                 W: super::TryWitnesses<Private>,
             {
@@ -1800,16 +1628,10 @@ pub mod ledger_contract {
             }
             pub fn checked_second<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
+                context: CircuitContext<Private>,
                 selected: bool,
-                value: runtime::BoundedUint<65535>,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<
-                    Private,
-                    (runtime::Field, runtime::Field),
-                >,
-                runtime::CompactError,
-            >
+                value: BoundedUint<65535>,
+            ) -> Result<RecordedCircuitResult<Private, (Field, Field)>, CompactError>
             where
                 W: super::TryWitnesses<Private>,
             {
@@ -1845,16 +1667,11 @@ pub mod ledger_contract {
             }
             pub fn mixed<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
+                context: CircuitContext<Private>,
                 selected: bool,
-                value: runtime::Field,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<
-                    Private,
-                    (runtime::BoundedUint<255>, runtime::Field),
-                >,
-                runtime::CompactError,
-            > {
+                value: Field,
+            ) -> Result<RecordedCircuitResult<Private, (BoundedUint<255>, Field)>, CompactError>
+            {
                 mixed(context, selected, value)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -1881,15 +1698,9 @@ pub mod ledger_contract {
             }
             pub fn folded<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                items: runtime::FixedVector<runtime::Field, 2>,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<
-                    Private,
-                    (runtime::Field, runtime::Field),
-                >,
-                runtime::CompactError,
-            > {
+                context: CircuitContext<Private>,
+                items: FixedVector<Field, 2>,
+            ) -> Result<RecordedCircuitResult<Private, (Field, Field)>, CompactError> {
                 folded(context, items)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -1939,46 +1750,37 @@ pub mod ledger_contract {
     impl<W> Contract<W> {
         pub fn inferred<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             selected: bool,
             value: runtime::Field,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, (runtime::Field, runtime::Field)>,
-            runtime::CompactError,
-        > {
+        ) -> Result<CircuitResult<Private, (runtime::Field, runtime::Field)>, CompactError>
+        {
             crate::ledger_contract::inferred(context, selected, value)
         }
         pub fn explicit<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             selected: bool,
             value: runtime::Field,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, (runtime::Field, runtime::Field)>,
-            runtime::CompactError,
-        > {
+        ) -> Result<CircuitResult<Private, (runtime::Field, runtime::Field)>, CompactError>
+        {
             crate::ledger_contract::explicit(context, selected, value)
         }
         pub fn nested<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             outer: bool,
             inner: bool,
             value: runtime::Field,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, (runtime::Field, runtime::Field)>,
-            runtime::CompactError,
-        > {
+        ) -> Result<CircuitResult<Private, (runtime::Field, runtime::Field)>, CompactError>
+        {
             crate::ledger_contract::nested(context, outer, inner, value)
         }
         pub fn ordered<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             value: runtime::Field,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, (runtime::Field, runtime::Field)>,
-            runtime::CompactError,
-        >
+        ) -> Result<CircuitResult<Private, (runtime::Field, runtime::Field)>, CompactError>
         where
             W: TryWitnesses<Private>,
         {
@@ -1986,13 +1788,10 @@ pub mod ledger_contract {
         }
         pub fn checked_first<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             selected: bool,
-            value: runtime::BoundedUint<65535>,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, (runtime::Field, runtime::Field)>,
-            runtime::CompactError,
-        >
+            value: BoundedUint<65535>,
+        ) -> Result<CircuitResult<Private, (runtime::Field, runtime::Field)>, CompactError>
         where
             W: TryWitnesses<Private>,
         {
@@ -2000,13 +1799,10 @@ pub mod ledger_contract {
         }
         pub fn checked_second<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             selected: bool,
-            value: runtime::BoundedUint<65535>,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, (runtime::Field, runtime::Field)>,
-            runtime::CompactError,
-        >
+            value: BoundedUint<65535>,
+        ) -> Result<CircuitResult<Private, (runtime::Field, runtime::Field)>, CompactError>
         where
             W: TryWitnesses<Private>,
         {
@@ -2014,23 +1810,19 @@ pub mod ledger_contract {
         }
         pub fn mixed<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             selected: bool,
             value: runtime::Field,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, (runtime::BoundedUint<255>, runtime::Field)>,
-            runtime::CompactError,
-        > {
+        ) -> Result<CircuitResult<Private, (BoundedUint<255>, runtime::Field)>, CompactError>
+        {
             crate::ledger_contract::mixed(context, selected, value)
         }
         pub fn folded<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-            items: runtime::FixedVector<runtime::Field, 2>,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, (runtime::Field, runtime::Field)>,
-            runtime::CompactError,
-        > {
+            context: CircuitContext<Private>,
+            items: FixedVector<runtime::Field, 2>,
+        ) -> Result<CircuitResult<Private, (runtime::Field, runtime::Field)>, CompactError>
+        {
             crate::ledger_contract::folded(context, items)
         }
         /// Borrow the contract's witnesses for a replayable circuit call.
@@ -2043,6 +1835,10 @@ pub mod ledger_contract {
     /// Experimental immutable requests over the compiler's checked effect graph.
     pub mod functional {
         pub mod inferred {
+            use crate::runtime::BoundedUint;
+            use crate::runtime::CompactError;
+            use crate::runtime::Field;
+            use crate::runtime::context::CircuitContext;
             /// Review metadata only; never consumed as execution authority.
             pub const CHECKED_PROGRAM: &str = include_str!("checked-programs/program-0.json");
             const CELLS: &[crate::runtime::functional::ledger8::CellBinding] = &[];
@@ -2054,10 +1850,9 @@ pub mod ledger_contract {
                 )];
             /// Adapts this entry's retained witness identities to existing callbacks.
             pub struct WitnessAdapter<'a, W>(pub &'a W);
-            pub fn ledger8_bindings() -> Result<
-                crate::runtime::functional::ledger8::Ledger8Bindings<'static>,
-                crate::runtime::CompactError,
-            > {
+            pub fn ledger8_bindings()
+            -> Result<crate::runtime::functional::ledger8::Ledger8Bindings<'static>, CompactError>
+            {
                 (crate::runtime::functional::ledger8::Ledger8Bindings::with_counters(
                     CELLS, COUNTERS,
                 ))?
@@ -2067,22 +1862,19 @@ pub mod ledger_contract {
             /// Execution consumes the request and its selected interpreter.
             pub struct Program {
                 selected: bool,
-                value: crate::runtime::Field,
+                value: Field,
             }
             impl Program {
-                pub fn new(selected: bool, value: crate::runtime::Field) -> Self {
+                pub fn new(selected: bool, value: Field) -> Self {
                     Self { selected, value }
                 }
                 /// Execute with this program's compiler-issued ledger8 bindings.
                 pub fn execute_native<Private>(
                     self,
-                    context: crate::runtime::context::CircuitContext<Private>,
+                    context: CircuitContext<Private>,
                 ) -> Result<
-                    crate::runtime::context::CircuitResult<
-                        Private,
-                        (crate::runtime::Field, crate::runtime::Field),
-                    >,
-                    crate::runtime::CompactError,
+                    crate::runtime::context::CircuitResult<Private, (Field, Field)>,
+                    CompactError,
                 > {
                     self.run(crate::runtime::functional::ledger8::NativeLedger8::new(
                         context,
@@ -2092,13 +1884,10 @@ pub mod ledger_contract {
                 /// Record with the same checked body and compiler-issued bindings.
                 pub fn execute_recorded<Private>(
                     self,
-                    context: crate::runtime::context::CircuitContext<Private>,
+                    context: CircuitContext<Private>,
                 ) -> Result<
-                    crate::runtime::recording::RecordedCircuitResult<
-                        Private,
-                        (crate::runtime::Field, crate::runtime::Field),
-                    >,
-                    crate::runtime::CompactError,
+                    crate::runtime::recording::RecordedCircuitResult<Private, (Field, Field)>,
+                    CompactError,
                 > {
                     self.run(crate::runtime::functional::ledger8::RecordedLedger8::new(
                         context,
@@ -2109,10 +1898,7 @@ pub mod ledger_contract {
                 pub fn run<E>(
                     self,
                     __compact_executor: E,
-                ) -> Result<
-                    E::Outcome<(crate::runtime::Field, crate::runtime::Field)>,
-                    crate::runtime::CompactError,
-                >
+                ) -> Result<E::Outcome<(Field, Field)>, CompactError>
                 where
                     E: crate::runtime::functional::Executor
                         + crate::runtime::functional::SetWrite<crate::runtime::Field>,
@@ -2121,7 +1907,7 @@ pub mod ledger_contract {
                     let __compact_param_1 = self.value;
                     ({
                         let __compact_effect_0: bool = __compact_param_0;
-                        let __compact_effect_1: crate::runtime::Field = __compact_param_1;
+                        let __compact_effect_1: Field = __compact_param_1;
                         {
                             let __compact_functional_step = (crate::runtime::functional::Circuit::begin(
                                 __compact_executor,
@@ -2153,7 +1939,7 @@ pub mod ledger_contract {
                                                         });
                                                     __compact_functional_step
                                                         .bind(|
-                                                            __compact_effect_3: crate::runtime::BoundedUint<1>,
+                                                            __compact_effect_3: BoundedUint<1>,
                                                             __compact_execution|
                                                         {
                                                             let __compact_functional_step = (__compact_execution)
@@ -2168,7 +1954,7 @@ pub mod ledger_contract {
                                                                 });
                                                             __compact_functional_step
                                                                 .bind(|
-                                                                    __compact_effect_4: crate::runtime::BoundedUint<2>,
+                                                                    __compact_effect_4: BoundedUint<2>,
                                                                     __compact_execution|
                                                                 {
                                                                     let __compact_functional_step = (__compact_execution)
@@ -2184,10 +1970,7 @@ pub mod ledger_contract {
                                                                         });
                                                                     __compact_functional_step
                                                                         .bind(|
-                                                                            __compact_effect_5: (
-                                                                                crate::runtime::BoundedUint<1>,
-                                                                                crate::runtime::BoundedUint<2>,
-                                                                            ),
+                                                                            __compact_effect_5: (BoundedUint<1>, BoundedUint<2>),
                                                                             __compact_execution|
                                                                         {
                                                                             let __compact_functional_step = (__compact_execution)
@@ -2211,10 +1994,7 @@ pub mod ledger_contract {
                                                                                 });
                                                                             __compact_functional_step
                                                                                 .bind(|
-                                                                                    __compact_effect_6: (
-                                                                                        crate::runtime::Field,
-                                                                                        crate::runtime::Field,
-                                                                                    ),
+                                                                                    __compact_effect_6: (Field, Field),
                                                                                     __compact_execution|
                                                                                 {
                                                                                     (__compact_execution)
@@ -2242,7 +2022,7 @@ pub mod ledger_contract {
                                                 });
                                             __compact_functional_step
                                                 .bind(|
-                                                    __compact_effect_7: crate::runtime::BoundedUint<0>,
+                                                    __compact_effect_7: BoundedUint<0>,
                                                     __compact_execution|
                                                 {
                                                     let __compact_functional_step = (__compact_execution)
@@ -2257,7 +2037,7 @@ pub mod ledger_contract {
                                                         });
                                                     __compact_functional_step
                                                         .bind(|
-                                                            __compact_effect_8: crate::runtime::BoundedUint<0>,
+                                                            __compact_effect_8: BoundedUint<0>,
                                                             __compact_execution|
                                                         {
                                                             let __compact_functional_step = (__compact_execution)
@@ -2273,10 +2053,7 @@ pub mod ledger_contract {
                                                                 });
                                                             __compact_functional_step
                                                                 .bind(|
-                                                                    __compact_effect_9: (
-                                                                        crate::runtime::BoundedUint<0>,
-                                                                        crate::runtime::BoundedUint<0>,
-                                                                    ),
+                                                                    __compact_effect_9: (BoundedUint<0>, BoundedUint<0>),
                                                                     __compact_execution|
                                                                 {
                                                                     let __compact_functional_step = (__compact_execution)
@@ -2302,10 +2079,7 @@ pub mod ledger_contract {
                                                                         });
                                                                     __compact_functional_step
                                                                         .bind(|
-                                                                            __compact_effect_10: (
-                                                                                crate::runtime::BoundedUint<1>,
-                                                                                crate::runtime::BoundedUint<2>,
-                                                                            ),
+                                                                            __compact_effect_10: (BoundedUint<1>, BoundedUint<2>),
                                                                             __compact_execution|
                                                                         {
                                                                             let __compact_functional_step = (__compact_execution)
@@ -2329,10 +2103,7 @@ pub mod ledger_contract {
                                                                                 });
                                                                             __compact_functional_step
                                                                                 .bind(|
-                                                                                    __compact_effect_11: (
-                                                                                        crate::runtime::Field,
-                                                                                        crate::runtime::Field,
-                                                                                    ),
+                                                                                    __compact_effect_11: (Field, Field),
                                                                                     __compact_execution|
                                                                                 {
                                                                                     (__compact_execution)
@@ -2350,10 +2121,7 @@ pub mod ledger_contract {
                                 });
                             __compact_functional_step
                                 .bind(|
-                                    __compact_effect_12: (
-                                        crate::runtime::Field,
-                                        crate::runtime::Field,
-                                    ),
+                                    __compact_effect_12: (Field, Field),
                                     __compact_execution|
                                 {
                                     (__compact_execution)
@@ -2369,6 +2137,9 @@ pub mod ledger_contract {
             }
         }
         pub mod explicit {
+            use crate::runtime::CompactError;
+            use crate::runtime::Field;
+            use crate::runtime::context::CircuitContext;
             /// Review metadata only; never consumed as execution authority.
             pub const CHECKED_PROGRAM: &str = include_str!("checked-programs/program-1.json");
             const CELLS: &[crate::runtime::functional::ledger8::CellBinding] = &[];
@@ -2380,10 +2151,9 @@ pub mod ledger_contract {
                 )];
             /// Adapts this entry's retained witness identities to existing callbacks.
             pub struct WitnessAdapter<'a, W>(pub &'a W);
-            pub fn ledger8_bindings() -> Result<
-                crate::runtime::functional::ledger8::Ledger8Bindings<'static>,
-                crate::runtime::CompactError,
-            > {
+            pub fn ledger8_bindings()
+            -> Result<crate::runtime::functional::ledger8::Ledger8Bindings<'static>, CompactError>
+            {
                 (crate::runtime::functional::ledger8::Ledger8Bindings::with_counters(
                     CELLS, COUNTERS,
                 ))?
@@ -2393,22 +2163,19 @@ pub mod ledger_contract {
             /// Execution consumes the request and its selected interpreter.
             pub struct Program {
                 selected: bool,
-                value: crate::runtime::Field,
+                value: Field,
             }
             impl Program {
-                pub fn new(selected: bool, value: crate::runtime::Field) -> Self {
+                pub fn new(selected: bool, value: Field) -> Self {
                     Self { selected, value }
                 }
                 /// Execute with this program's compiler-issued ledger8 bindings.
                 pub fn execute_native<Private>(
                     self,
-                    context: crate::runtime::context::CircuitContext<Private>,
+                    context: CircuitContext<Private>,
                 ) -> Result<
-                    crate::runtime::context::CircuitResult<
-                        Private,
-                        (crate::runtime::Field, crate::runtime::Field),
-                    >,
-                    crate::runtime::CompactError,
+                    crate::runtime::context::CircuitResult<Private, (Field, Field)>,
+                    CompactError,
                 > {
                     self.run(crate::runtime::functional::ledger8::NativeLedger8::new(
                         context,
@@ -2418,13 +2185,10 @@ pub mod ledger_contract {
                 /// Record with the same checked body and compiler-issued bindings.
                 pub fn execute_recorded<Private>(
                     self,
-                    context: crate::runtime::context::CircuitContext<Private>,
+                    context: CircuitContext<Private>,
                 ) -> Result<
-                    crate::runtime::recording::RecordedCircuitResult<
-                        Private,
-                        (crate::runtime::Field, crate::runtime::Field),
-                    >,
-                    crate::runtime::CompactError,
+                    crate::runtime::recording::RecordedCircuitResult<Private, (Field, Field)>,
+                    CompactError,
                 > {
                     self.run(crate::runtime::functional::ledger8::RecordedLedger8::new(
                         context,
@@ -2435,10 +2199,7 @@ pub mod ledger_contract {
                 pub fn run<E>(
                     self,
                     __compact_executor: E,
-                ) -> Result<
-                    E::Outcome<(crate::runtime::Field, crate::runtime::Field)>,
-                    crate::runtime::CompactError,
-                >
+                ) -> Result<E::Outcome<(Field, Field)>, CompactError>
                 where
                     E: crate::runtime::functional::Executor
                         + crate::runtime::functional::SetWrite<crate::runtime::Field>,
@@ -2447,7 +2208,7 @@ pub mod ledger_contract {
                     let __compact_param_1 = self.value;
                     ({
                         let __compact_effect_0: bool = __compact_param_0;
-                        let __compact_effect_1: crate::runtime::Field = __compact_param_1;
+                        let __compact_effect_1: Field = __compact_param_1;
                         {
                             let __compact_functional_step = (crate::runtime::functional::Circuit::begin(
                                 __compact_executor,
@@ -2483,10 +2244,7 @@ pub mod ledger_contract {
                                                                 })
                                                         });
                                                     __compact_functional_step
-                                                        .bind(|
-                                                            __compact_effect_3: crate::runtime::Field,
-                                                            __compact_execution|
-                                                        {
+                                                        .bind(|__compact_effect_3: Field, __compact_execution| {
                                                             let __compact_functional_step = (__compact_execution)
                                                                 .bind(|(), __compact_execution| {
                                                                     (__compact_execution)
@@ -2503,10 +2261,7 @@ pub mod ledger_contract {
                                                                         })
                                                                 });
                                                             __compact_functional_step
-                                                                .bind(|
-                                                                    __compact_effect_4: crate::runtime::Field,
-                                                                    __compact_execution|
-                                                                {
+                                                                .bind(|__compact_effect_4: Field, __compact_execution| {
                                                                     let __compact_functional_step = (__compact_execution)
                                                                         .bind(|(), __compact_execution| {
                                                                             (__compact_execution)
@@ -2520,10 +2275,7 @@ pub mod ledger_contract {
                                                                         });
                                                                     __compact_functional_step
                                                                         .bind(|
-                                                                            __compact_effect_5: (
-                                                                                crate::runtime::Field,
-                                                                                crate::runtime::Field,
-                                                                            ),
+                                                                            __compact_effect_5: (Field, Field),
                                                                             __compact_execution|
                                                                         {
                                                                             (__compact_execution)
@@ -2554,10 +2306,7 @@ pub mod ledger_contract {
                                                         })
                                                 });
                                             __compact_functional_step
-                                                .bind(|
-                                                    __compact_effect_6: crate::runtime::Field,
-                                                    __compact_execution|
-                                                {
+                                                .bind(|__compact_effect_6: Field, __compact_execution| {
                                                     let __compact_functional_step = (__compact_execution)
                                                         .bind(|(), __compact_execution| {
                                                             (__compact_execution)
@@ -2574,10 +2323,7 @@ pub mod ledger_contract {
                                                                 })
                                                         });
                                                     __compact_functional_step
-                                                        .bind(|
-                                                            __compact_effect_7: crate::runtime::Field,
-                                                            __compact_execution|
-                                                        {
+                                                        .bind(|__compact_effect_7: Field, __compact_execution| {
                                                             let __compact_functional_step = (__compact_execution)
                                                                 .bind(|(), __compact_execution| {
                                                                     (__compact_execution)
@@ -2591,10 +2337,7 @@ pub mod ledger_contract {
                                                                 });
                                                             __compact_functional_step
                                                                 .bind(|
-                                                                    __compact_effect_8: (
-                                                                        crate::runtime::Field,
-                                                                        crate::runtime::Field,
-                                                                    ),
+                                                                    __compact_effect_8: (Field, Field),
                                                                     __compact_execution|
                                                                 {
                                                                     (__compact_execution)
@@ -2610,10 +2353,7 @@ pub mod ledger_contract {
                                 });
                             __compact_functional_step
                                 .bind(|
-                                    __compact_effect_9: (
-                                        crate::runtime::Field,
-                                        crate::runtime::Field,
-                                    ),
+                                    __compact_effect_9: (Field, Field),
                                     __compact_execution|
                                 {
                                     (__compact_execution)
@@ -2629,6 +2369,10 @@ pub mod ledger_contract {
             }
         }
         pub mod nested {
+            use crate::runtime::BoundedUint;
+            use crate::runtime::CompactError;
+            use crate::runtime::Field;
+            use crate::runtime::context::CircuitContext;
             /// Review metadata only; never consumed as execution authority.
             pub const CHECKED_PROGRAM: &str = include_str!("checked-programs/program-2.json");
             const CELLS: &[crate::runtime::functional::ledger8::CellBinding] = &[];
@@ -2644,10 +2388,9 @@ pub mod ledger_contract {
                 )];
             /// Adapts this entry's retained witness identities to existing callbacks.
             pub struct WitnessAdapter<'a, W>(pub &'a W);
-            pub fn ledger8_bindings() -> Result<
-                crate::runtime::functional::ledger8::Ledger8Bindings<'static>,
-                crate::runtime::CompactError,
-            > {
+            pub fn ledger8_bindings()
+            -> Result<crate::runtime::functional::ledger8::Ledger8Bindings<'static>, CompactError>
+            {
                 (crate::runtime::functional::ledger8::Ledger8Bindings::with_counters(
                     CELLS, COUNTERS,
                 ))?
@@ -2658,10 +2401,10 @@ pub mod ledger_contract {
             pub struct Program {
                 outer: bool,
                 inner: bool,
-                value: crate::runtime::Field,
+                value: Field,
             }
             impl Program {
-                pub fn new(outer: bool, inner: bool, value: crate::runtime::Field) -> Self {
+                pub fn new(outer: bool, inner: bool, value: Field) -> Self {
                     Self {
                         outer,
                         inner,
@@ -2671,13 +2414,10 @@ pub mod ledger_contract {
                 /// Execute with this program's compiler-issued ledger8 bindings.
                 pub fn execute_native<Private>(
                     self,
-                    context: crate::runtime::context::CircuitContext<Private>,
+                    context: CircuitContext<Private>,
                 ) -> Result<
-                    crate::runtime::context::CircuitResult<
-                        Private,
-                        (crate::runtime::Field, crate::runtime::Field),
-                    >,
-                    crate::runtime::CompactError,
+                    crate::runtime::context::CircuitResult<Private, (Field, Field)>,
+                    CompactError,
                 > {
                     self.run(crate::runtime::functional::ledger8::NativeLedger8::new(
                         context,
@@ -2687,13 +2427,10 @@ pub mod ledger_contract {
                 /// Record with the same checked body and compiler-issued bindings.
                 pub fn execute_recorded<Private>(
                     self,
-                    context: crate::runtime::context::CircuitContext<Private>,
+                    context: CircuitContext<Private>,
                 ) -> Result<
-                    crate::runtime::recording::RecordedCircuitResult<
-                        Private,
-                        (crate::runtime::Field, crate::runtime::Field),
-                    >,
-                    crate::runtime::CompactError,
+                    crate::runtime::recording::RecordedCircuitResult<Private, (Field, Field)>,
+                    CompactError,
                 > {
                     self.run(crate::runtime::functional::ledger8::RecordedLedger8::new(
                         context,
@@ -2704,10 +2441,7 @@ pub mod ledger_contract {
                 pub fn run<E>(
                     self,
                     __compact_executor: E,
-                ) -> Result<
-                    E::Outcome<(crate::runtime::Field, crate::runtime::Field)>,
-                    crate::runtime::CompactError,
-                >
+                ) -> Result<E::Outcome<(Field, Field)>, CompactError>
                 where
                     E: crate::runtime::functional::Executor
                         + crate::runtime::functional::SetWrite<crate::runtime::Field>
@@ -2719,7 +2453,7 @@ pub mod ledger_contract {
                     ({
                         let __compact_effect_0: bool = __compact_param_0;
                         let __compact_effect_1: bool = __compact_param_1;
-                        let __compact_effect_2: crate::runtime::Field = __compact_param_2;
+                        let __compact_effect_2: Field = __compact_param_2;
                         {
                             let __compact_functional_step = (crate::runtime::functional::Circuit::begin(
                                 __compact_executor,
@@ -2743,10 +2477,7 @@ pub mod ledger_contract {
                                                         })
                                                 });
                                             __compact_functional_step
-                                                .bind(|
-                                                    __compact_effect_3: crate::runtime::Field,
-                                                    __compact_execution|
-                                                {
+                                                .bind(|__compact_effect_3: Field, __compact_execution| {
                                                     let __compact_functional_step = (__compact_execution)
                                                         .bind(|(), __compact_execution| {
                                                             (__compact_execution)
@@ -2757,10 +2488,7 @@ pub mod ledger_contract {
                                                                 })
                                                         });
                                                     __compact_functional_step
-                                                        .bind(|
-                                                            __compact_effect_4: crate::runtime::Field,
-                                                            __compact_execution|
-                                                        {
+                                                        .bind(|__compact_effect_4: Field, __compact_execution| {
                                                             let __compact_functional_step = (__compact_execution)
                                                                 .bind(|(), __compact_execution| {
                                                                     if __compact_effect_1 {
@@ -2789,7 +2517,7 @@ pub mod ledger_contract {
                                                                                         });
                                                                                     __compact_functional_step
                                                                                         .bind(|
-                                                                                            __compact_effect_6: crate::runtime::BoundedUint<3>,
+                                                                                            __compact_effect_6: BoundedUint<3>,
                                                                                             __compact_execution|
                                                                                         {
                                                                                             let __compact_functional_step = (__compact_execution)
@@ -2805,10 +2533,7 @@ pub mod ledger_contract {
                                                                                                 });
                                                                                             __compact_functional_step
                                                                                                 .bind(|
-                                                                                                    __compact_effect_7: (
-                                                                                                        crate::runtime::Field,
-                                                                                                        crate::runtime::BoundedUint<3>,
-                                                                                                    ),
+                                                                                                    __compact_effect_7: (Field, BoundedUint<3>),
                                                                                                     __compact_execution|
                                                                                                 {
                                                                                                     let __compact_functional_step = (__compact_execution)
@@ -2831,10 +2556,7 @@ pub mod ledger_contract {
                                                                                                         });
                                                                                                     __compact_functional_step
                                                                                                         .bind(|
-                                                                                                            __compact_effect_8: (
-                                                                                                                crate::runtime::Field,
-                                                                                                                crate::runtime::BoundedUint<4>,
-                                                                                                            ),
+                                                                                                            __compact_effect_8: (Field, BoundedUint<4>),
                                                                                                             __compact_execution|
                                                                                                         {
                                                                                                             let __compact_functional_step = (__compact_execution)
@@ -2857,10 +2579,7 @@ pub mod ledger_contract {
                                                                                                                 });
                                                                                                             __compact_functional_step
                                                                                                                 .bind(|
-                                                                                                                    __compact_effect_9: (
-                                                                                                                        crate::runtime::Field,
-                                                                                                                        crate::runtime::BoundedUint<5>,
-                                                                                                                    ),
+                                                                                                                    __compact_effect_9: (Field, BoundedUint<5>),
                                                                                                                     __compact_execution|
                                                                                                                 {
                                                                                                                     let __compact_functional_step = (__compact_execution)
@@ -2882,10 +2601,7 @@ pub mod ledger_contract {
                                                                                                                         });
                                                                                                                     __compact_functional_step
                                                                                                                         .bind(|
-                                                                                                                            __compact_effect_10: (
-                                                                                                                                crate::runtime::Field,
-                                                                                                                                crate::runtime::Field,
-                                                                                                                            ),
+                                                                                                                            __compact_effect_10: (Field, Field),
                                                                                                                             __compact_execution|
                                                                                                                         {
                                                                                                                             (__compact_execution)
@@ -2914,7 +2630,7 @@ pub mod ledger_contract {
                                                                                 });
                                                                             __compact_functional_step
                                                                                 .bind(|
-                                                                                    __compact_effect_11: crate::runtime::BoundedUint<65535>,
+                                                                                    __compact_effect_11: BoundedUint<65535>,
                                                                                     __compact_execution|
                                                                                 {
                                                                                     let __compact_functional_step = (__compact_execution)
@@ -2945,10 +2661,7 @@ pub mod ledger_contract {
                                                                                                         })
                                                                                                 });
                                                                                             __compact_functional_step
-                                                                                                .bind(|
-                                                                                                    __compact_effect_13: crate::runtime::Field,
-                                                                                                    __compact_execution|
-                                                                                                {
+                                                                                                .bind(|__compact_effect_13: Field, __compact_execution| {
                                                                                                     let __compact_functional_step = (__compact_execution)
                                                                                                         .bind(|(), __compact_execution| {
                                                                                                             (__compact_execution)
@@ -2961,7 +2674,7 @@ pub mod ledger_contract {
                                                                                                         });
                                                                                                     __compact_functional_step
                                                                                                         .bind(|
-                                                                                                            __compact_effect_14: crate::runtime::BoundedUint<4>,
+                                                                                                            __compact_effect_14: BoundedUint<4>,
                                                                                                             __compact_execution|
                                                                                                         {
                                                                                                             let __compact_functional_step = (__compact_execution)
@@ -2977,10 +2690,7 @@ pub mod ledger_contract {
                                                                                                                 });
                                                                                                             __compact_functional_step
                                                                                                                 .bind(|
-                                                                                                                    __compact_effect_15: (
-                                                                                                                        crate::runtime::Field,
-                                                                                                                        crate::runtime::BoundedUint<4>,
-                                                                                                                    ),
+                                                                                                                    __compact_effect_15: (Field, BoundedUint<4>),
                                                                                                                     __compact_execution|
                                                                                                                 {
                                                                                                                     let __compact_functional_step = (__compact_execution)
@@ -3003,10 +2713,7 @@ pub mod ledger_contract {
                                                                                                                         });
                                                                                                                     __compact_functional_step
                                                                                                                         .bind(|
-                                                                                                                            __compact_effect_16: (
-                                                                                                                                crate::runtime::Field,
-                                                                                                                                crate::runtime::BoundedUint<5>,
-                                                                                                                            ),
+                                                                                                                            __compact_effect_16: (Field, BoundedUint<5>),
                                                                                                                             __compact_execution|
                                                                                                                         {
                                                                                                                             let __compact_functional_step = (__compact_execution)
@@ -3028,10 +2735,7 @@ pub mod ledger_contract {
                                                                                                                                 });
                                                                                                                             __compact_functional_step
                                                                                                                                 .bind(|
-                                                                                                                                    __compact_effect_17: (
-                                                                                                                                        crate::runtime::Field,
-                                                                                                                                        crate::runtime::Field,
-                                                                                                                                    ),
+                                                                                                                                    __compact_effect_17: (Field, Field),
                                                                                                                                     __compact_execution|
                                                                                                                                 {
                                                                                                                                     (__compact_execution)
@@ -3051,10 +2755,7 @@ pub mod ledger_contract {
                                                                 });
                                                             __compact_functional_step
                                                                 .bind(|
-                                                                    __compact_effect_18: (
-                                                                        crate::runtime::Field,
-                                                                        crate::runtime::Field,
-                                                                    ),
+                                                                    __compact_effect_18: (Field, Field),
                                                                     __compact_execution|
                                                                 {
                                                                     (__compact_execution)
@@ -3084,10 +2785,7 @@ pub mod ledger_contract {
                                                         })
                                                 });
                                             __compact_functional_step
-                                                .bind(|
-                                                    __compact_effect_19: crate::runtime::Field,
-                                                    __compact_execution|
-                                                {
+                                                .bind(|__compact_effect_19: Field, __compact_execution| {
                                                     let __compact_functional_step = (__compact_execution)
                                                         .bind(|(), __compact_execution| {
                                                             (__compact_execution)
@@ -3100,7 +2798,7 @@ pub mod ledger_contract {
                                                         });
                                                     __compact_functional_step
                                                         .bind(|
-                                                            __compact_effect_20: crate::runtime::BoundedUint<5>,
+                                                            __compact_effect_20: BoundedUint<5>,
                                                             __compact_execution|
                                                         {
                                                             let __compact_functional_step = (__compact_execution)
@@ -3116,10 +2814,7 @@ pub mod ledger_contract {
                                                                 });
                                                             __compact_functional_step
                                                                 .bind(|
-                                                                    __compact_effect_21: (
-                                                                        crate::runtime::Field,
-                                                                        crate::runtime::BoundedUint<5>,
-                                                                    ),
+                                                                    __compact_effect_21: (Field, BoundedUint<5>),
                                                                     __compact_execution|
                                                                 {
                                                                     let __compact_functional_step = (__compact_execution)
@@ -3141,10 +2836,7 @@ pub mod ledger_contract {
                                                                         });
                                                                     __compact_functional_step
                                                                         .bind(|
-                                                                            __compact_effect_22: (
-                                                                                crate::runtime::Field,
-                                                                                crate::runtime::Field,
-                                                                            ),
+                                                                            __compact_effect_22: (Field, Field),
                                                                             __compact_execution|
                                                                         {
                                                                             (__compact_execution)
@@ -3161,10 +2853,7 @@ pub mod ledger_contract {
                                 });
                             __compact_functional_step
                                 .bind(|
-                                    __compact_effect_23: (
-                                        crate::runtime::Field,
-                                        crate::runtime::Field,
-                                    ),
+                                    __compact_effect_23: (Field, Field),
                                     __compact_execution|
                                 {
                                     (__compact_execution)
@@ -3180,6 +2869,11 @@ pub mod ledger_contract {
             }
         }
         pub mod ordered {
+            use crate::runtime::BoundedUint;
+            use crate::runtime::CompactError;
+            use crate::runtime::Field;
+            use crate::runtime::context::CircuitContext;
+            use crate::runtime::context::WitnessReadMeter;
             /// Review metadata only; never consumed as execution authority.
             pub const CHECKED_PROGRAM: &str = include_str!("checked-programs/program-3.json");
             const CELLS: &[crate::runtime::functional::ledger8::CellBinding] = &[];
@@ -3203,9 +2897,9 @@ pub mod ledger_contract {
                     &self,
                     id: crate::runtime::functional::WitnessId,
                     arguments: (),
-                    context: &crate::runtime::context::CircuitContext<Private>,
-                    meter: &crate::runtime::context::WitnessReadMeter<'_>,
-                ) -> Result<(Private, bool), crate::runtime::CompactError> {
+                    context: &CircuitContext<Private>,
+                    meter: &WitnessReadMeter<'_>,
+                ) -> Result<(Private, bool), CompactError> {
                     match id.index() {
                         0u32 => {
                             let () = arguments;
@@ -3227,19 +2921,16 @@ pub mod ledger_contract {
                     Private,
                     crate::runtime::ledger::DefaultDB,
                     (),
-                    crate::runtime::BoundedUint<65535>,
+                    BoundedUint<65535>,
                 > for WitnessAdapter<'_, W>
             {
                 fn call(
                     &self,
                     id: crate::runtime::functional::WitnessId,
                     arguments: (),
-                    context: &crate::runtime::context::CircuitContext<Private>,
-                    meter: &crate::runtime::context::WitnessReadMeter<'_>,
-                ) -> Result<
-                    (Private, crate::runtime::BoundedUint<65535>),
-                    crate::runtime::CompactError,
-                > {
+                    context: &CircuitContext<Private>,
+                    meter: &WitnessReadMeter<'_>,
+                ) -> Result<(Private, BoundedUint<65535>), CompactError> {
                     match id.index() {
                         1u32 => {
                             let () = arguments;
@@ -3265,10 +2956,9 @@ pub mod ledger_contract {
                     }
                 }
             }
-            pub fn ledger8_bindings() -> Result<
-                crate::runtime::functional::ledger8::Ledger8Bindings<'static>,
-                crate::runtime::CompactError,
-            > {
+            pub fn ledger8_bindings()
+            -> Result<crate::runtime::functional::ledger8::Ledger8Bindings<'static>, CompactError>
+            {
                 (crate::runtime::functional::ledger8::Ledger8Bindings::with_counters(
                     CELLS, COUNTERS,
                 ))?
@@ -3277,23 +2967,20 @@ pub mod ledger_contract {
             /// Immutable checked request. Creating it performs no ledger or witness work.
             /// Execution consumes the request and its selected interpreter.
             pub struct Program {
-                value: crate::runtime::Field,
+                value: Field,
             }
             impl Program {
-                pub fn new(value: crate::runtime::Field) -> Self {
+                pub fn new(value: Field) -> Self {
                     Self { value }
                 }
                 /// Execute with this program's compiler-issued ledger8 bindings.
                 pub fn execute_native<Private, W: crate::ledger_contract::TryWitnesses<Private>>(
                     self,
-                    context: crate::runtime::context::CircuitContext<Private>,
+                    context: CircuitContext<Private>,
                     witnesses: &W,
                 ) -> Result<
-                    crate::runtime::context::CircuitResult<
-                        Private,
-                        (crate::runtime::Field, crate::runtime::Field),
-                    >,
-                    crate::runtime::CompactError,
+                    crate::runtime::context::CircuitResult<Private, (Field, Field)>,
+                    CompactError,
                 > {
                     self.run(
                         crate::runtime::functional::ledger8::NativeLedger8::new(
@@ -3309,14 +2996,11 @@ pub mod ledger_contract {
                     W: crate::ledger_contract::TryWitnesses<Private>,
                 >(
                     self,
-                    context: crate::runtime::context::CircuitContext<Private>,
+                    context: CircuitContext<Private>,
                     witnesses: &W,
                 ) -> Result<
-                    crate::runtime::recording::RecordedCircuitResult<
-                        Private,
-                        (crate::runtime::Field, crate::runtime::Field),
-                    >,
-                    crate::runtime::CompactError,
+                    crate::runtime::recording::RecordedCircuitResult<Private, (Field, Field)>,
+                    CompactError,
                 > {
                     self.run(
                         crate::runtime::functional::ledger8::RecordedLedger8::new(
@@ -3330,10 +3014,7 @@ pub mod ledger_contract {
                 pub fn run<E>(
                     self,
                     __compact_executor: E,
-                ) -> Result<
-                    E::Outcome<(crate::runtime::Field, crate::runtime::Field)>,
-                    crate::runtime::CompactError,
-                >
+                ) -> Result<E::Outcome<(Field, Field)>, CompactError>
                 where
                     E: crate::runtime::functional::Executor
                         + crate::runtime::functional::WitnessCall<(), bool>
@@ -3345,7 +3026,7 @@ pub mod ledger_contract {
                 {
                     let __compact_param_0 = self.value;
                     ({
-                        let __compact_effect_0: crate::runtime::Field = __compact_param_0;
+                        let __compact_effect_0: Field = __compact_param_0;
                         {
                             let __compact_functional_step = (crate::runtime::functional::Circuit::begin(
                                 __compact_executor,
@@ -3391,7 +3072,7 @@ pub mod ledger_contract {
                                                                 });
                                                             __compact_functional_step
                                                                 .bind(|
-                                                                    __compact_effect_3: crate::runtime::BoundedUint<65535>,
+                                                                    __compact_effect_3: BoundedUint<65535>,
                                                                     __compact_execution|
                                                                 {
                                                                     let __compact_functional_step = (__compact_execution)
@@ -3407,7 +3088,7 @@ pub mod ledger_contract {
                                                                         });
                                                                     __compact_functional_step
                                                                         .bind(|
-                                                                            __compact_effect_4: crate::runtime::BoundedUint<65535>,
+                                                                            __compact_effect_4: BoundedUint<65535>,
                                                                             __compact_execution|
                                                                         {
                                                                             let __compact_functional_step = (__compact_execution)
@@ -3424,8 +3105,8 @@ pub mod ledger_contract {
                                                                             __compact_functional_step
                                                                                 .bind(|
                                                                                     __compact_effect_5: (
-                                                                                        crate::runtime::BoundedUint<65535>,
-                                                                                        crate::runtime::BoundedUint<65535>,
+                                                                                        BoundedUint<65535>,
+                                                                                        BoundedUint<65535>,
                                                                                     ),
                                                                                     __compact_execution|
                                                                                 {
@@ -3450,10 +3131,7 @@ pub mod ledger_contract {
                                                                                         });
                                                                                     __compact_functional_step
                                                                                         .bind(|
-                                                                                            __compact_effect_6: (
-                                                                                                crate::runtime::Field,
-                                                                                                crate::runtime::Field,
-                                                                                            ),
+                                                                                            __compact_effect_6: (Field, Field),
                                                                                             __compact_execution|
                                                                                         {
                                                                                             (__compact_execution)
@@ -3481,7 +3159,7 @@ pub mod ledger_contract {
                                                         });
                                                     __compact_functional_step
                                                         .bind(|
-                                                            __compact_effect_7: crate::runtime::BoundedUint<0>,
+                                                            __compact_effect_7: BoundedUint<0>,
                                                             __compact_execution|
                                                         {
                                                             let __compact_functional_step = (__compact_execution)
@@ -3496,7 +3174,7 @@ pub mod ledger_contract {
                                                                 });
                                                             __compact_functional_step
                                                                 .bind(|
-                                                                    __compact_effect_8: crate::runtime::BoundedUint<0>,
+                                                                    __compact_effect_8: BoundedUint<0>,
                                                                     __compact_execution|
                                                                 {
                                                                     let __compact_functional_step = (__compact_execution)
@@ -3512,10 +3190,7 @@ pub mod ledger_contract {
                                                                         });
                                                                     __compact_functional_step
                                                                         .bind(|
-                                                                            __compact_effect_9: (
-                                                                                crate::runtime::BoundedUint<0>,
-                                                                                crate::runtime::BoundedUint<0>,
-                                                                            ),
+                                                                            __compact_effect_9: (BoundedUint<0>, BoundedUint<0>),
                                                                             __compact_execution|
                                                                         {
                                                                             let __compact_functional_step = (__compact_execution)
@@ -3542,8 +3217,8 @@ pub mod ledger_contract {
                                                                             __compact_functional_step
                                                                                 .bind(|
                                                                                     __compact_effect_10: (
-                                                                                        crate::runtime::BoundedUint<65535>,
-                                                                                        crate::runtime::BoundedUint<65535>,
+                                                                                        BoundedUint<65535>,
+                                                                                        BoundedUint<65535>,
                                                                                     ),
                                                                                     __compact_execution|
                                                                                 {
@@ -3568,10 +3243,7 @@ pub mod ledger_contract {
                                                                                         });
                                                                                     __compact_functional_step
                                                                                         .bind(|
-                                                                                            __compact_effect_11: (
-                                                                                                crate::runtime::Field,
-                                                                                                crate::runtime::Field,
-                                                                                            ),
+                                                                                            __compact_effect_11: (Field, Field),
                                                                                             __compact_execution|
                                                                                         {
                                                                                             (__compact_execution)
@@ -3589,10 +3261,7 @@ pub mod ledger_contract {
                                         });
                                     __compact_functional_step
                                         .bind(|
-                                            __compact_effect_12: (
-                                                crate::runtime::Field,
-                                                crate::runtime::Field,
-                                            ),
+                                            __compact_effect_12: (Field, Field),
                                             __compact_execution|
                                         {
                                             (__compact_execution)
@@ -3609,6 +3278,10 @@ pub mod ledger_contract {
             }
         }
         pub mod checked_first {
+            use crate::runtime::BoundedUint;
+            use crate::runtime::CompactError;
+            use crate::runtime::Field;
+            use crate::runtime::context::CircuitContext;
             /// Review metadata only; never consumed as execution authority.
             pub const CHECKED_PROGRAM: &str = include_str!("checked-programs/program-4.json");
             const CELLS: &[crate::runtime::functional::ledger8::CellBinding] = &[];
@@ -3624,19 +3297,16 @@ pub mod ledger_contract {
                     Private,
                     crate::runtime::ledger::DefaultDB,
                     (),
-                    crate::runtime::BoundedUint<65535>,
+                    BoundedUint<65535>,
                 > for WitnessAdapter<'_, W>
             {
                 fn call(
                     &self,
                     id: crate::runtime::functional::WitnessId,
                     arguments: (),
-                    context: &crate::runtime::context::CircuitContext<Private>,
+                    context: &CircuitContext<Private>,
                     meter: &crate::runtime::context::WitnessReadMeter<'_>,
-                ) -> Result<
-                    (Private, crate::runtime::BoundedUint<65535>),
-                    crate::runtime::CompactError,
-                > {
+                ) -> Result<(Private, BoundedUint<65535>), CompactError> {
                     match id.index() {
                         2u32 => {
                             let () = arguments;
@@ -3653,33 +3323,29 @@ pub mod ledger_contract {
                     }
                 }
             }
-            pub fn ledger8_bindings() -> Result<
-                crate::runtime::functional::ledger8::Ledger8Bindings<'static>,
-                crate::runtime::CompactError,
-            > {
+            pub fn ledger8_bindings()
+            -> Result<crate::runtime::functional::ledger8::Ledger8Bindings<'static>, CompactError>
+            {
                 crate::runtime::functional::ledger8::Ledger8Bindings::with_counters(CELLS, COUNTERS)
             }
             /// Immutable checked request. Creating it performs no ledger or witness work.
             /// Execution consumes the request and its selected interpreter.
             pub struct Program {
                 selected: bool,
-                value: crate::runtime::BoundedUint<65535>,
+                value: BoundedUint<65535>,
             }
             impl Program {
-                pub fn new(selected: bool, value: crate::runtime::BoundedUint<65535>) -> Self {
+                pub fn new(selected: bool, value: BoundedUint<65535>) -> Self {
                     Self { selected, value }
                 }
                 /// Execute with this program's compiler-issued ledger8 bindings.
                 pub fn execute_native<Private, W: crate::ledger_contract::TryWitnesses<Private>>(
                     self,
-                    context: crate::runtime::context::CircuitContext<Private>,
+                    context: CircuitContext<Private>,
                     witnesses: &W,
                 ) -> Result<
-                    crate::runtime::context::CircuitResult<
-                        Private,
-                        (crate::runtime::Field, crate::runtime::Field),
-                    >,
-                    crate::runtime::CompactError,
+                    crate::runtime::context::CircuitResult<Private, (Field, Field)>,
+                    CompactError,
                 > {
                     self.run(
                         crate::runtime::functional::ledger8::NativeLedger8::new(
@@ -3695,14 +3361,11 @@ pub mod ledger_contract {
                     W: crate::ledger_contract::TryWitnesses<Private>,
                 >(
                     self,
-                    context: crate::runtime::context::CircuitContext<Private>,
+                    context: CircuitContext<Private>,
                     witnesses: &W,
                 ) -> Result<
-                    crate::runtime::recording::RecordedCircuitResult<
-                        Private,
-                        (crate::runtime::Field, crate::runtime::Field),
-                    >,
-                    crate::runtime::CompactError,
+                    crate::runtime::recording::RecordedCircuitResult<Private, (Field, Field)>,
+                    CompactError,
                 > {
                     self.run(
                         crate::runtime::functional::ledger8::RecordedLedger8::new(
@@ -3716,10 +3379,7 @@ pub mod ledger_contract {
                 pub fn run<E>(
                     self,
                     __compact_executor: E,
-                ) -> Result<
-                    E::Outcome<(crate::runtime::Field, crate::runtime::Field)>,
-                    crate::runtime::CompactError,
-                >
+                ) -> Result<E::Outcome<(Field, Field)>, CompactError>
                 where
                     E: crate::runtime::functional::Executor
                         + crate::runtime::functional::CounterIncrement
@@ -3732,7 +3392,7 @@ pub mod ledger_contract {
                     let __compact_param_1 = self.value;
                     ({
                         let __compact_effect_0: bool = __compact_param_0;
-                        let __compact_effect_1: crate::runtime::BoundedUint<65535> = __compact_param_1;
+                        let __compact_effect_1: BoundedUint<65535> = __compact_param_1;
                         {
                             let __compact_functional_step = (crate::runtime::functional::Circuit::begin(
                                 __compact_executor,
@@ -3752,7 +3412,7 @@ pub mod ledger_contract {
                                                 });
                                             __compact_functional_step
                                                 .bind(|
-                                                    __compact_effect_2: crate::runtime::BoundedUint<65535>,
+                                                    __compact_effect_2: BoundedUint<65535>,
                                                     __compact_execution|
                                                 {
                                                     let __compact_functional_step = (__compact_execution)
@@ -3779,7 +3439,7 @@ pub mod ledger_contract {
                                                                 });
                                                             __compact_functional_step
                                                                 .bind(|
-                                                                    __compact_effect_4: crate::runtime::BoundedUint<65535>,
+                                                                    __compact_effect_4: BoundedUint<65535>,
                                                                     __compact_execution|
                                                                 {
                                                                     let __compact_functional_step = (__compact_execution)
@@ -3796,7 +3456,7 @@ pub mod ledger_contract {
                                                                         });
                                                                     __compact_functional_step
                                                                         .bind(|
-                                                                            __compact_effect_5: crate::runtime::BoundedUint<65535>,
+                                                                            __compact_effect_5: BoundedUint<65535>,
                                                                             __compact_execution|
                                                                         {
                                                                             let __compact_functional_step = (__compact_execution)
@@ -3812,7 +3472,7 @@ pub mod ledger_contract {
                                                                                 });
                                                                             __compact_functional_step
                                                                                 .bind(|
-                                                                                    __compact_effect_6: crate::runtime::BoundedUint<65535>,
+                                                                                    __compact_effect_6: BoundedUint<65535>,
                                                                                     __compact_execution|
                                                                                 {
                                                                                     let __compact_functional_step = (__compact_execution)
@@ -3829,8 +3489,8 @@ pub mod ledger_contract {
                                                                                     __compact_functional_step
                                                                                         .bind(|
                                                                                             __compact_effect_7: (
-                                                                                                crate::runtime::BoundedUint<65535>,
-                                                                                                crate::runtime::BoundedUint<65535>,
+                                                                                                BoundedUint<65535>,
+                                                                                                BoundedUint<65535>,
                                                                                             ),
                                                                                             __compact_execution|
                                                                                         {
@@ -3855,10 +3515,7 @@ pub mod ledger_contract {
                                                                                                 });
                                                                                             __compact_functional_step
                                                                                                 .bind(|
-                                                                                                    __compact_effect_8: (
-                                                                                                        crate::runtime::Field,
-                                                                                                        crate::runtime::Field,
-                                                                                                    ),
+                                                                                                    __compact_effect_8: (Field, Field),
                                                                                                     __compact_execution|
                                                                                                 {
                                                                                                     (__compact_execution)
@@ -3888,7 +3545,7 @@ pub mod ledger_contract {
                                                 });
                                             __compact_functional_step
                                                 .bind(|
-                                                    __compact_effect_9: crate::runtime::BoundedUint<0>,
+                                                    __compact_effect_9: BoundedUint<0>,
                                                     __compact_execution|
                                                 {
                                                     let __compact_functional_step = (__compact_execution)
@@ -3904,10 +3561,7 @@ pub mod ledger_contract {
                                                         });
                                                     __compact_functional_step
                                                         .bind(|
-                                                            __compact_effect_10: (
-                                                                crate::runtime::BoundedUint<65535>,
-                                                                crate::runtime::BoundedUint<0>,
-                                                            ),
+                                                            __compact_effect_10: (BoundedUint<65535>, BoundedUint<0>),
                                                             __compact_execution|
                                                         {
                                                             let __compact_functional_step = (__compact_execution)
@@ -3931,8 +3585,8 @@ pub mod ledger_contract {
                                                             __compact_functional_step
                                                                 .bind(|
                                                                     __compact_effect_11: (
-                                                                        crate::runtime::BoundedUint<65535>,
-                                                                        crate::runtime::BoundedUint<65535>,
+                                                                        BoundedUint<65535>,
+                                                                        BoundedUint<65535>,
                                                                     ),
                                                                     __compact_execution|
                                                                 {
@@ -3957,10 +3611,7 @@ pub mod ledger_contract {
                                                                         });
                                                                     __compact_functional_step
                                                                         .bind(|
-                                                                            __compact_effect_12: (
-                                                                                crate::runtime::Field,
-                                                                                crate::runtime::Field,
-                                                                            ),
+                                                                            __compact_effect_12: (Field, Field),
                                                                             __compact_execution|
                                                                         {
                                                                             (__compact_execution)
@@ -3977,10 +3628,7 @@ pub mod ledger_contract {
                                 });
                             __compact_functional_step
                                 .bind(|
-                                    __compact_effect_13: (
-                                        crate::runtime::Field,
-                                        crate::runtime::Field,
-                                    ),
+                                    __compact_effect_13: (Field, Field),
                                     __compact_execution|
                                 {
                                     (__compact_execution)
@@ -3996,6 +3644,10 @@ pub mod ledger_contract {
             }
         }
         pub mod checked_second {
+            use crate::runtime::BoundedUint;
+            use crate::runtime::CompactError;
+            use crate::runtime::Field;
+            use crate::runtime::context::CircuitContext;
             /// Review metadata only; never consumed as execution authority.
             pub const CHECKED_PROGRAM: &str = include_str!("checked-programs/program-5.json");
             const CELLS: &[crate::runtime::functional::ledger8::CellBinding] = &[];
@@ -4011,19 +3663,16 @@ pub mod ledger_contract {
                     Private,
                     crate::runtime::ledger::DefaultDB,
                     (),
-                    crate::runtime::BoundedUint<65535>,
+                    BoundedUint<65535>,
                 > for WitnessAdapter<'_, W>
             {
                 fn call(
                     &self,
                     id: crate::runtime::functional::WitnessId,
                     arguments: (),
-                    context: &crate::runtime::context::CircuitContext<Private>,
+                    context: &CircuitContext<Private>,
                     meter: &crate::runtime::context::WitnessReadMeter<'_>,
-                ) -> Result<
-                    (Private, crate::runtime::BoundedUint<65535>),
-                    crate::runtime::CompactError,
-                > {
+                ) -> Result<(Private, BoundedUint<65535>), CompactError> {
                     match id.index() {
                         1u32 => {
                             let () = arguments;
@@ -4040,33 +3689,29 @@ pub mod ledger_contract {
                     }
                 }
             }
-            pub fn ledger8_bindings() -> Result<
-                crate::runtime::functional::ledger8::Ledger8Bindings<'static>,
-                crate::runtime::CompactError,
-            > {
+            pub fn ledger8_bindings()
+            -> Result<crate::runtime::functional::ledger8::Ledger8Bindings<'static>, CompactError>
+            {
                 crate::runtime::functional::ledger8::Ledger8Bindings::with_counters(CELLS, COUNTERS)
             }
             /// Immutable checked request. Creating it performs no ledger or witness work.
             /// Execution consumes the request and its selected interpreter.
             pub struct Program {
                 selected: bool,
-                value: crate::runtime::BoundedUint<65535>,
+                value: BoundedUint<65535>,
             }
             impl Program {
-                pub fn new(selected: bool, value: crate::runtime::BoundedUint<65535>) -> Self {
+                pub fn new(selected: bool, value: BoundedUint<65535>) -> Self {
                     Self { selected, value }
                 }
                 /// Execute with this program's compiler-issued ledger8 bindings.
                 pub fn execute_native<Private, W: crate::ledger_contract::TryWitnesses<Private>>(
                     self,
-                    context: crate::runtime::context::CircuitContext<Private>,
+                    context: CircuitContext<Private>,
                     witnesses: &W,
                 ) -> Result<
-                    crate::runtime::context::CircuitResult<
-                        Private,
-                        (crate::runtime::Field, crate::runtime::Field),
-                    >,
-                    crate::runtime::CompactError,
+                    crate::runtime::context::CircuitResult<Private, (Field, Field)>,
+                    CompactError,
                 > {
                     self.run(
                         crate::runtime::functional::ledger8::NativeLedger8::new(
@@ -4082,14 +3727,11 @@ pub mod ledger_contract {
                     W: crate::ledger_contract::TryWitnesses<Private>,
                 >(
                     self,
-                    context: crate::runtime::context::CircuitContext<Private>,
+                    context: CircuitContext<Private>,
                     witnesses: &W,
                 ) -> Result<
-                    crate::runtime::recording::RecordedCircuitResult<
-                        Private,
-                        (crate::runtime::Field, crate::runtime::Field),
-                    >,
-                    crate::runtime::CompactError,
+                    crate::runtime::recording::RecordedCircuitResult<Private, (Field, Field)>,
+                    CompactError,
                 > {
                     self.run(
                         crate::runtime::functional::ledger8::RecordedLedger8::new(
@@ -4103,10 +3745,7 @@ pub mod ledger_contract {
                 pub fn run<E>(
                     self,
                     __compact_executor: E,
-                ) -> Result<
-                    E::Outcome<(crate::runtime::Field, crate::runtime::Field)>,
-                    crate::runtime::CompactError,
-                >
+                ) -> Result<E::Outcome<(Field, Field)>, CompactError>
                 where
                     E: crate::runtime::functional::Executor
                         + crate::runtime::functional::CounterIncrement
@@ -4119,7 +3758,7 @@ pub mod ledger_contract {
                     let __compact_param_1 = self.value;
                     ({
                         let __compact_effect_0: bool = __compact_param_0;
-                        let __compact_effect_1: crate::runtime::BoundedUint<65535> = __compact_param_1;
+                        let __compact_effect_1: BoundedUint<65535> = __compact_param_1;
                         {
                             let __compact_functional_step = (crate::runtime::functional::Circuit::begin(
                                 __compact_executor,
@@ -4139,7 +3778,7 @@ pub mod ledger_contract {
                                                 });
                                             __compact_functional_step
                                                 .bind(|
-                                                    __compact_effect_2: crate::runtime::BoundedUint<65535>,
+                                                    __compact_effect_2: BoundedUint<65535>,
                                                     __compact_execution|
                                                 {
                                                     let __compact_functional_step = (__compact_execution)
@@ -4167,7 +3806,7 @@ pub mod ledger_contract {
                                                                 });
                                                             __compact_functional_step
                                                                 .bind(|
-                                                                    __compact_effect_4: crate::runtime::BoundedUint<65535>,
+                                                                    __compact_effect_4: BoundedUint<65535>,
                                                                     __compact_execution|
                                                                 {
                                                                     let __compact_functional_step = (__compact_execution)
@@ -4182,7 +3821,7 @@ pub mod ledger_contract {
                                                                         });
                                                                     __compact_functional_step
                                                                         .bind(|
-                                                                            __compact_effect_5: crate::runtime::BoundedUint<65535>,
+                                                                            __compact_effect_5: BoundedUint<65535>,
                                                                             __compact_execution|
                                                                         {
                                                                             let __compact_functional_step = (__compact_execution)
@@ -4199,7 +3838,7 @@ pub mod ledger_contract {
                                                                                 });
                                                                             __compact_functional_step
                                                                                 .bind(|
-                                                                                    __compact_effect_6: crate::runtime::BoundedUint<65535>,
+                                                                                    __compact_effect_6: BoundedUint<65535>,
                                                                                     __compact_execution|
                                                                                 {
                                                                                     let __compact_functional_step = (__compact_execution)
@@ -4216,8 +3855,8 @@ pub mod ledger_contract {
                                                                                     __compact_functional_step
                                                                                         .bind(|
                                                                                             __compact_effect_7: (
-                                                                                                crate::runtime::BoundedUint<65535>,
-                                                                                                crate::runtime::BoundedUint<65535>,
+                                                                                                BoundedUint<65535>,
+                                                                                                BoundedUint<65535>,
                                                                                             ),
                                                                                             __compact_execution|
                                                                                         {
@@ -4242,10 +3881,7 @@ pub mod ledger_contract {
                                                                                                 });
                                                                                             __compact_functional_step
                                                                                                 .bind(|
-                                                                                                    __compact_effect_8: (
-                                                                                                        crate::runtime::Field,
-                                                                                                        crate::runtime::Field,
-                                                                                                    ),
+                                                                                                    __compact_effect_8: (Field, Field),
                                                                                                     __compact_execution|
                                                                                                 {
                                                                                                     (__compact_execution)
@@ -4275,7 +3911,7 @@ pub mod ledger_contract {
                                                 });
                                             __compact_functional_step
                                                 .bind(|
-                                                    __compact_effect_9: crate::runtime::BoundedUint<0>,
+                                                    __compact_effect_9: BoundedUint<0>,
                                                     __compact_execution|
                                                 {
                                                     let __compact_functional_step = (__compact_execution)
@@ -4291,10 +3927,7 @@ pub mod ledger_contract {
                                                         });
                                                     __compact_functional_step
                                                         .bind(|
-                                                            __compact_effect_10: (
-                                                                crate::runtime::BoundedUint<0>,
-                                                                crate::runtime::BoundedUint<65535>,
-                                                            ),
+                                                            __compact_effect_10: (BoundedUint<0>, BoundedUint<65535>),
                                                             __compact_execution|
                                                         {
                                                             let __compact_functional_step = (__compact_execution)
@@ -4318,8 +3951,8 @@ pub mod ledger_contract {
                                                             __compact_functional_step
                                                                 .bind(|
                                                                     __compact_effect_11: (
-                                                                        crate::runtime::BoundedUint<65535>,
-                                                                        crate::runtime::BoundedUint<65535>,
+                                                                        BoundedUint<65535>,
+                                                                        BoundedUint<65535>,
                                                                     ),
                                                                     __compact_execution|
                                                                 {
@@ -4344,10 +3977,7 @@ pub mod ledger_contract {
                                                                         });
                                                                     __compact_functional_step
                                                                         .bind(|
-                                                                            __compact_effect_12: (
-                                                                                crate::runtime::Field,
-                                                                                crate::runtime::Field,
-                                                                            ),
+                                                                            __compact_effect_12: (Field, Field),
                                                                             __compact_execution|
                                                                         {
                                                                             (__compact_execution)
@@ -4364,10 +3994,7 @@ pub mod ledger_contract {
                                 });
                             __compact_functional_step
                                 .bind(|
-                                    __compact_effect_13: (
-                                        crate::runtime::Field,
-                                        crate::runtime::Field,
-                                    ),
+                                    __compact_effect_13: (Field, Field),
                                     __compact_execution|
                                 {
                                     (__compact_execution)
@@ -4383,6 +4010,10 @@ pub mod ledger_contract {
             }
         }
         pub mod mixed {
+            use crate::runtime::BoundedUint;
+            use crate::runtime::CompactError;
+            use crate::runtime::Field;
+            use crate::runtime::context::CircuitContext;
             /// Review metadata only; never consumed as execution authority.
             pub const CHECKED_PROGRAM: &str = include_str!("checked-programs/program-6.json");
             const CELLS: &[crate::runtime::functional::ledger8::CellBinding] = &[];
@@ -4394,10 +4025,9 @@ pub mod ledger_contract {
                 )];
             /// Adapts this entry's retained witness identities to existing callbacks.
             pub struct WitnessAdapter<'a, W>(pub &'a W);
-            pub fn ledger8_bindings() -> Result<
-                crate::runtime::functional::ledger8::Ledger8Bindings<'static>,
-                crate::runtime::CompactError,
-            > {
+            pub fn ledger8_bindings()
+            -> Result<crate::runtime::functional::ledger8::Ledger8Bindings<'static>, CompactError>
+            {
                 (crate::runtime::functional::ledger8::Ledger8Bindings::with_counters(
                     CELLS, COUNTERS,
                 ))?
@@ -4407,22 +4037,19 @@ pub mod ledger_contract {
             /// Execution consumes the request and its selected interpreter.
             pub struct Program {
                 selected: bool,
-                value: crate::runtime::Field,
+                value: Field,
             }
             impl Program {
-                pub fn new(selected: bool, value: crate::runtime::Field) -> Self {
+                pub fn new(selected: bool, value: Field) -> Self {
                     Self { selected, value }
                 }
                 /// Execute with this program's compiler-issued ledger8 bindings.
                 pub fn execute_native<Private>(
                     self,
-                    context: crate::runtime::context::CircuitContext<Private>,
+                    context: CircuitContext<Private>,
                 ) -> Result<
-                    crate::runtime::context::CircuitResult<
-                        Private,
-                        (crate::runtime::BoundedUint<255>, crate::runtime::Field),
-                    >,
-                    crate::runtime::CompactError,
+                    crate::runtime::context::CircuitResult<Private, (BoundedUint<255>, Field)>,
+                    CompactError,
                 > {
                     self.run(crate::runtime::functional::ledger8::NativeLedger8::new(
                         context,
@@ -4432,13 +4059,13 @@ pub mod ledger_contract {
                 /// Record with the same checked body and compiler-issued bindings.
                 pub fn execute_recorded<Private>(
                     self,
-                    context: crate::runtime::context::CircuitContext<Private>,
+                    context: CircuitContext<Private>,
                 ) -> Result<
                     crate::runtime::recording::RecordedCircuitResult<
                         Private,
-                        (crate::runtime::BoundedUint<255>, crate::runtime::Field),
+                        (BoundedUint<255>, Field),
                     >,
-                    crate::runtime::CompactError,
+                    CompactError,
                 > {
                     self.run(crate::runtime::functional::ledger8::RecordedLedger8::new(
                         context,
@@ -4449,10 +4076,7 @@ pub mod ledger_contract {
                 pub fn run<E>(
                     self,
                     __compact_executor: E,
-                ) -> Result<
-                    E::Outcome<(crate::runtime::BoundedUint<255>, crate::runtime::Field)>,
-                    crate::runtime::CompactError,
-                >
+                ) -> Result<E::Outcome<(BoundedUint<255>, Field)>, CompactError>
                 where
                     E: crate::runtime::functional::Executor
                         + crate::runtime::functional::SetWrite<crate::runtime::Field>,
@@ -4461,7 +4085,7 @@ pub mod ledger_contract {
                     let __compact_param_1 = self.value;
                     ({
                         let __compact_effect_0: bool = __compact_param_0;
-                        let __compact_effect_1: crate::runtime::Field = __compact_param_1;
+                        let __compact_effect_1: Field = __compact_param_1;
                         {
                             let __compact_functional_step = (crate::runtime::functional::Circuit::begin(
                                 __compact_executor,
@@ -4493,7 +4117,7 @@ pub mod ledger_contract {
                                                         });
                                                     __compact_functional_step
                                                         .bind(|
-                                                            __compact_effect_3: crate::runtime::BoundedUint<1>,
+                                                            __compact_effect_3: BoundedUint<1>,
                                                             __compact_execution|
                                                         {
                                                             let __compact_functional_step = (__compact_execution)
@@ -4508,7 +4132,7 @@ pub mod ledger_contract {
                                                                 });
                                                             __compact_functional_step
                                                                 .bind(|
-                                                                    __compact_effect_4: crate::runtime::BoundedUint<2>,
+                                                                    __compact_effect_4: BoundedUint<2>,
                                                                     __compact_execution|
                                                                 {
                                                                     let __compact_functional_step = (__compact_execution)
@@ -4524,10 +4148,7 @@ pub mod ledger_contract {
                                                                         });
                                                                     __compact_functional_step
                                                                         .bind(|
-                                                                            __compact_effect_5: (
-                                                                                crate::runtime::BoundedUint<1>,
-                                                                                crate::runtime::BoundedUint<2>,
-                                                                            ),
+                                                                            __compact_effect_5: (BoundedUint<1>, BoundedUint<2>),
                                                                             __compact_execution|
                                                                         {
                                                                             let __compact_functional_step = (__compact_execution)
@@ -4552,10 +4173,7 @@ pub mod ledger_contract {
                                                                                 });
                                                                             __compact_functional_step
                                                                                 .bind(|
-                                                                                    __compact_effect_6: (
-                                                                                        crate::runtime::BoundedUint<255>,
-                                                                                        crate::runtime::Field,
-                                                                                    ),
+                                                                                    __compact_effect_6: (BoundedUint<255>, Field),
                                                                                     __compact_execution|
                                                                                 {
                                                                                     (__compact_execution)
@@ -4583,7 +4201,7 @@ pub mod ledger_contract {
                                                 });
                                             __compact_functional_step
                                                 .bind(|
-                                                    __compact_effect_7: crate::runtime::BoundedUint<0>,
+                                                    __compact_effect_7: BoundedUint<0>,
                                                     __compact_execution|
                                                 {
                                                     let __compact_functional_step = (__compact_execution)
@@ -4598,7 +4216,7 @@ pub mod ledger_contract {
                                                         });
                                                     __compact_functional_step
                                                         .bind(|
-                                                            __compact_effect_8: crate::runtime::BoundedUint<0>,
+                                                            __compact_effect_8: BoundedUint<0>,
                                                             __compact_execution|
                                                         {
                                                             let __compact_functional_step = (__compact_execution)
@@ -4614,10 +4232,7 @@ pub mod ledger_contract {
                                                                 });
                                                             __compact_functional_step
                                                                 .bind(|
-                                                                    __compact_effect_9: (
-                                                                        crate::runtime::BoundedUint<0>,
-                                                                        crate::runtime::BoundedUint<0>,
-                                                                    ),
+                                                                    __compact_effect_9: (BoundedUint<0>, BoundedUint<0>),
                                                                     __compact_execution|
                                                                 {
                                                                     let __compact_functional_step = (__compact_execution)
@@ -4643,10 +4258,7 @@ pub mod ledger_contract {
                                                                         });
                                                                     __compact_functional_step
                                                                         .bind(|
-                                                                            __compact_effect_10: (
-                                                                                crate::runtime::BoundedUint<1>,
-                                                                                crate::runtime::BoundedUint<2>,
-                                                                            ),
+                                                                            __compact_effect_10: (BoundedUint<1>, BoundedUint<2>),
                                                                             __compact_execution|
                                                                         {
                                                                             let __compact_functional_step = (__compact_execution)
@@ -4671,10 +4283,7 @@ pub mod ledger_contract {
                                                                                 });
                                                                             __compact_functional_step
                                                                                 .bind(|
-                                                                                    __compact_effect_11: (
-                                                                                        crate::runtime::BoundedUint<255>,
-                                                                                        crate::runtime::Field,
-                                                                                    ),
+                                                                                    __compact_effect_11: (BoundedUint<255>, Field),
                                                                                     __compact_execution|
                                                                                 {
                                                                                     (__compact_execution)
@@ -4692,10 +4301,7 @@ pub mod ledger_contract {
                                 });
                             __compact_functional_step
                                 .bind(|
-                                    __compact_effect_12: (
-                                        crate::runtime::BoundedUint<255>,
-                                        crate::runtime::Field,
-                                    ),
+                                    __compact_effect_12: (BoundedUint<255>, Field),
                                     __compact_execution|
                                 {
                                     (__compact_execution)
@@ -4711,6 +4317,11 @@ pub mod ledger_contract {
             }
         }
         pub mod folded {
+            use crate::runtime::BoundedUint;
+            use crate::runtime::CompactError;
+            use crate::runtime::Field;
+            use crate::runtime::FixedVector;
+            use crate::runtime::context::CircuitContext;
             /// Review metadata only; never consumed as execution authority.
             pub const CHECKED_PROGRAM: &str = include_str!("checked-programs/program-7.json");
             const CELLS: &[crate::runtime::functional::ledger8::CellBinding] = &[];
@@ -4722,10 +4333,9 @@ pub mod ledger_contract {
                 )];
             /// Adapts this entry's retained witness identities to existing callbacks.
             pub struct WitnessAdapter<'a, W>(pub &'a W);
-            pub fn ledger8_bindings() -> Result<
-                crate::runtime::functional::ledger8::Ledger8Bindings<'static>,
-                crate::runtime::CompactError,
-            > {
+            pub fn ledger8_bindings()
+            -> Result<crate::runtime::functional::ledger8::Ledger8Bindings<'static>, CompactError>
+            {
                 (crate::runtime::functional::ledger8::Ledger8Bindings::with_counters(
                     CELLS, COUNTERS,
                 ))?
@@ -4734,22 +4344,19 @@ pub mod ledger_contract {
             /// Immutable checked request. Creating it performs no ledger or witness work.
             /// Execution consumes the request and its selected interpreter.
             pub struct Program {
-                items: crate::runtime::FixedVector<crate::runtime::Field, 2>,
+                items: FixedVector<Field, 2>,
             }
             impl Program {
-                pub fn new(items: crate::runtime::FixedVector<crate::runtime::Field, 2>) -> Self {
+                pub fn new(items: FixedVector<Field, 2>) -> Self {
                     Self { items }
                 }
                 /// Execute with this program's compiler-issued ledger8 bindings.
                 pub fn execute_native<Private>(
                     self,
-                    context: crate::runtime::context::CircuitContext<Private>,
+                    context: CircuitContext<Private>,
                 ) -> Result<
-                    crate::runtime::context::CircuitResult<
-                        Private,
-                        (crate::runtime::Field, crate::runtime::Field),
-                    >,
-                    crate::runtime::CompactError,
+                    crate::runtime::context::CircuitResult<Private, (Field, Field)>,
+                    CompactError,
                 > {
                     self.run(crate::runtime::functional::ledger8::NativeLedger8::new(
                         context,
@@ -4759,13 +4366,10 @@ pub mod ledger_contract {
                 /// Record with the same checked body and compiler-issued bindings.
                 pub fn execute_recorded<Private>(
                     self,
-                    context: crate::runtime::context::CircuitContext<Private>,
+                    context: CircuitContext<Private>,
                 ) -> Result<
-                    crate::runtime::recording::RecordedCircuitResult<
-                        Private,
-                        (crate::runtime::Field, crate::runtime::Field),
-                    >,
-                    crate::runtime::CompactError,
+                    crate::runtime::recording::RecordedCircuitResult<Private, (Field, Field)>,
+                    CompactError,
                 > {
                     self.run(crate::runtime::functional::ledger8::RecordedLedger8::new(
                         context,
@@ -4776,20 +4380,14 @@ pub mod ledger_contract {
                 pub fn run<E>(
                     self,
                     __compact_executor: E,
-                ) -> Result<
-                    E::Outcome<(crate::runtime::Field, crate::runtime::Field)>,
-                    crate::runtime::CompactError,
-                >
+                ) -> Result<E::Outcome<(Field, Field)>, CompactError>
                 where
                     E: crate::runtime::functional::Executor
                         + crate::runtime::functional::SetWrite<crate::runtime::Field>,
                 {
                     let __compact_param_0 = self.items;
                     ({
-                        let __compact_effect_0: crate::runtime::FixedVector<
-                            crate::runtime::Field,
-                            2,
-                        > = __compact_param_0;
+                        let __compact_effect_0: FixedVector<Field, 2> = __compact_param_0;
                         {
                             let __compact_functional_step = (crate::runtime::functional::Circuit::begin(
                                 __compact_executor,
@@ -4809,10 +4407,7 @@ pub mod ledger_contract {
                                         })
                                 });
                             __compact_functional_step
-                                .bind(|
-                                    __compact_effect_1: crate::runtime::Field,
-                                    __compact_execution|
-                                {
+                                .bind(|__compact_effect_1: Field, __compact_execution| {
                                     let __compact_functional_step = (__compact_execution)
                                         .bind(|(), __compact_execution| {
                                             (__compact_execution)
@@ -4829,10 +4424,7 @@ pub mod ledger_contract {
                                                 })
                                         });
                                     __compact_functional_step
-                                        .bind(|
-                                            __compact_effect_2: crate::runtime::Field,
-                                            __compact_execution|
-                                        {
+                                        .bind(|__compact_effect_2: Field, __compact_execution| {
                                             let __compact_functional_step = (__compact_execution)
                                                 .bind(|(), __compact_execution| {
                                                     (__compact_execution)
@@ -4846,10 +4438,7 @@ pub mod ledger_contract {
                                                 });
                                             __compact_functional_step
                                                 .bind(|
-                                                    __compact_effect_3: (
-                                                        crate::runtime::Field,
-                                                        crate::runtime::Field,
-                                                    ),
+                                                    __compact_effect_3: (Field, Field),
                                                     __compact_execution|
                                                 {
                                                     let __compact_functional_step = (__compact_execution)
@@ -4862,10 +4451,7 @@ pub mod ledger_contract {
                                                             {
                                                                 __compact_fold_execution = __compact_fold_execution
                                                                     .bind(|
-                                                                        __compact_effect_4: (
-                                                                            crate::runtime::Field,
-                                                                            crate::runtime::Field,
-                                                                        ),
+                                                                        __compact_effect_4: (Field, Field),
                                                                         __compact_execution|
                                                                     {
                                                                         let __compact_functional_step = (__compact_execution)
@@ -4884,10 +4470,7 @@ pub mod ledger_contract {
                                                                                     })
                                                                             });
                                                                         __compact_functional_step
-                                                                            .bind(|
-                                                                                __compact_effect_6: crate::runtime::Field,
-                                                                                __compact_execution|
-                                                                            {
+                                                                            .bind(|__compact_effect_6: Field, __compact_execution| {
                                                                                 let __compact_functional_step = (__compact_execution)
                                                                                     .bind(|(), __compact_execution| {
                                                                                         (__compact_execution)
@@ -4927,7 +4510,7 @@ pub mod ledger_contract {
                                                                                                                     });
                                                                                                                 __compact_functional_step
                                                                                                                     .bind(|
-                                                                                                                        __compact_effect_9: crate::runtime::BoundedUint<1>,
+                                                                                                                        __compact_effect_9: BoundedUint<1>,
                                                                                                                         __compact_execution|
                                                                                                                     {
                                                                                                                         let __compact_functional_step = (__compact_execution)
@@ -4942,7 +4525,7 @@ pub mod ledger_contract {
                                                                                                                             });
                                                                                                                         __compact_functional_step
                                                                                                                             .bind(|
-                                                                                                                                __compact_effect_10: crate::runtime::BoundedUint<2>,
+                                                                                                                                __compact_effect_10: BoundedUint<2>,
                                                                                                                                 __compact_execution|
                                                                                                                             {
                                                                                                                                 let __compact_functional_step = (__compact_execution)
@@ -4958,10 +4541,7 @@ pub mod ledger_contract {
                                                                                                                                     });
                                                                                                                                 __compact_functional_step
                                                                                                                                     .bind(|
-                                                                                                                                        __compact_effect_11: (
-                                                                                                                                            crate::runtime::BoundedUint<1>,
-                                                                                                                                            crate::runtime::BoundedUint<2>,
-                                                                                                                                        ),
+                                                                                                                                        __compact_effect_11: (BoundedUint<1>, BoundedUint<2>),
                                                                                                                                         __compact_execution|
                                                                                                                                     {
                                                                                                                                         let __compact_functional_step = (__compact_execution)
@@ -4985,10 +4565,7 @@ pub mod ledger_contract {
                                                                                                                                             });
                                                                                                                                         __compact_functional_step
                                                                                                                                             .bind(|
-                                                                                                                                                __compact_effect_12: (
-                                                                                                                                                    crate::runtime::Field,
-                                                                                                                                                    crate::runtime::Field,
-                                                                                                                                                ),
+                                                                                                                                                __compact_effect_12: (Field, Field),
                                                                                                                                                 __compact_execution|
                                                                                                                                             {
                                                                                                                                                 (__compact_execution)
@@ -5016,7 +4593,7 @@ pub mod ledger_contract {
                                                                                                             });
                                                                                                         __compact_functional_step
                                                                                                             .bind(|
-                                                                                                                __compact_effect_13: crate::runtime::BoundedUint<0>,
+                                                                                                                __compact_effect_13: BoundedUint<0>,
                                                                                                                 __compact_execution|
                                                                                                             {
                                                                                                                 let __compact_functional_step = (__compact_execution)
@@ -5031,7 +4608,7 @@ pub mod ledger_contract {
                                                                                                                     });
                                                                                                                 __compact_functional_step
                                                                                                                     .bind(|
-                                                                                                                        __compact_effect_14: crate::runtime::BoundedUint<0>,
+                                                                                                                        __compact_effect_14: BoundedUint<0>,
                                                                                                                         __compact_execution|
                                                                                                                     {
                                                                                                                         let __compact_functional_step = (__compact_execution)
@@ -5047,10 +4624,7 @@ pub mod ledger_contract {
                                                                                                                             });
                                                                                                                         __compact_functional_step
                                                                                                                             .bind(|
-                                                                                                                                __compact_effect_15: (
-                                                                                                                                    crate::runtime::BoundedUint<0>,
-                                                                                                                                    crate::runtime::BoundedUint<0>,
-                                                                                                                                ),
+                                                                                                                                __compact_effect_15: (BoundedUint<0>, BoundedUint<0>),
                                                                                                                                 __compact_execution|
                                                                                                                             {
                                                                                                                                 let __compact_functional_step = (__compact_execution)
@@ -5076,10 +4650,7 @@ pub mod ledger_contract {
                                                                                                                                     });
                                                                                                                                 __compact_functional_step
                                                                                                                                     .bind(|
-                                                                                                                                        __compact_effect_16: (
-                                                                                                                                            crate::runtime::BoundedUint<1>,
-                                                                                                                                            crate::runtime::BoundedUint<2>,
-                                                                                                                                        ),
+                                                                                                                                        __compact_effect_16: (BoundedUint<1>, BoundedUint<2>),
                                                                                                                                         __compact_execution|
                                                                                                                                     {
                                                                                                                                         let __compact_functional_step = (__compact_execution)
@@ -5103,10 +4674,7 @@ pub mod ledger_contract {
                                                                                                                                             });
                                                                                                                                         __compact_functional_step
                                                                                                                                             .bind(|
-                                                                                                                                                __compact_effect_17: (
-                                                                                                                                                    crate::runtime::Field,
-                                                                                                                                                    crate::runtime::Field,
-                                                                                                                                                ),
+                                                                                                                                                __compact_effect_17: (Field, Field),
                                                                                                                                                 __compact_execution|
                                                                                                                                             {
                                                                                                                                                 (__compact_execution)
@@ -5124,10 +4692,7 @@ pub mod ledger_contract {
                                                                                             });
                                                                                         __compact_functional_step
                                                                                             .bind(|
-                                                                                                __compact_effect_18: (
-                                                                                                    crate::runtime::Field,
-                                                                                                    crate::runtime::Field,
-                                                                                                ),
+                                                                                                __compact_effect_18: (Field, Field),
                                                                                                 __compact_execution|
                                                                                             {
                                                                                                 (__compact_execution)
@@ -5144,10 +4709,7 @@ pub mod ledger_contract {
                                                         });
                                                     __compact_functional_step
                                                         .bind(|
-                                                            __compact_effect_19: (
-                                                                crate::runtime::Field,
-                                                                crate::runtime::Field,
-                                                            ),
+                                                            __compact_effect_19: (Field, Field),
                                                             __compact_execution|
                                                         {
                                                             (__compact_execution)

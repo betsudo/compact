@@ -937,3 +937,44 @@ invocations. Host Scheme/Node plus offline Linux ARM64 VM execution does not clo
 native Linux integration, native macOS recovery, CI, fresh proofs, funded strict
 application or transaction replay. Full corpus/Fold and remaining functional gates,
 publication and Session 2's held invocation/two-contract gates remain open.
+
+
+### Map size and Tuple functional source successors — 2026-12-05
+
+The original Map size and Tuple return registry commands completed genuine
+functional Rust generation with default bundled runtime packaging. Live frontend,
+current Linux public CLI and host formatter succeeded; the original checker found
+only the two stale libraries. All sixteen complete checked programs remain
+byte-identical. Their formatted successors save 8,976 and 29,137 bytes respectively
+(38,113 bytes and 628 lines combined), with no performance claim. All sixteen
+functional roots retain existing Circuit begin/bind/finish fallback; these results
+add no genuine flat-path or native-frame qualification.
+
+Every original Map owner acceptance predicate passed in bounded phases: eight
+unchanged Rust tests, fresh TS 19 main cases/two boundaries/four refusals, two
+source refusals, two code-set API refusals, copied put-2 atom42 rejection and
+library controls. Its original owner requires no Clippy. Every original Tuple
+predicate also passed: fresh TS42 (37 successes/five refusals), one unchanged Rust
+test covering 42 cases/159 route calls/68 official VM query replays, eight genuine
+Rust/TS source refusals, five code-set API refusals, two separate inferred-0
+component42 rejections, library controls and the exact original focused Clippy
+`-D warnings` command. Matching pinned Rust/Clippy 1.99 tools and fresh Tuple
+source/capture bindings were verified; original Cargo unused-patch notices remain.
+These are separately bounded original fragments, not unmodified monolithic scripts.
+
+The original semantic owners use dual Rust/TS generation and one shared runtime
+and macro crate with 394 root-exact external identities from the 524-entry roster.
+Execution of default-bundled registry crates is not claimed. Raw manifests
+authenticate only raw publication; formatted snapshots have separate hashes.
+Map has no retained origins/capability predecessor, while Tuple's retained IR,
+origins and capabilities remain exact. The evidence-only index is
+`tools/compact-rust-backend/tests/readability/map-tuple-source-pair-20261205.json`.
+
+Qualification binds source epoch `3722fc8517a3be79218554cf24f1807bf44ca874`.
+This successor changes only these two libraries, this entry and the index.
+Original sources, assertions/refusals, companions, complete programs and historical
+proof identities remain unchanged. After refresh, all eight registered Map tests passed with the fresh TS reference,
+and the Tuple library compiled with zero registered semantic tests. Full retained-source corpus and integrated owners,
+applicable fresh proofs/funded strict application/transaction replay, native
+platform, CI/publication and Session 2's held invocation/two-contract gates remain
+open.
