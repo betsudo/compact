@@ -978,3 +978,68 @@ and the Tuple library compiled with zero registered semantic tests. Full retaine
 applicable fresh proofs/funded strict application/transaction replay, native
 platform, CI/publication and Session 2's held invocation/two-contract gates remain
 open.
+
+
+### DID lifecycle and constant-valued Vector indices — 2026-12-05
+
+The two snapshot successors come from the original selected source
+owners: dual Rust/TS functional generation with a shared runtime mapped to
+`/work`, using relative main sources and `--skip-zk`. This slice has no
+Rust-only/default-bundled registry qualification. The twelve DID and five indices
+complete programs remain byte-identical, as do both retained IRs and DID's retained
+origins and capabilities. Indices has no retained origins/capability predecessor;
+its fresh reports are bound without inventing an older authority.
+
+The full formatted diffs preserve statements, calls, error order, nominal types
+and literal bytes. DID's `schnorrVerify(msg, signature, pk)` now exposes its original
+source parameter names; thirteen fixed-byte values use exact byte literals,
+including their original padding. Scoped type imports resolve to the same
+qualified types. Existing recorded Circuit fallback bodies remain; no new flat
+execution or native-frame qualification is claimed. The DID snapshot
+saves 198,021 bytes and indices saves 8,172 bytes, 206,193 bytes combined, with no
+performance claim. Raw publication manifests still authenticate only raw trees;
+the formatted snapshots have separate reviewed hashes.
+
+Seven original DID integration tests passed on the actual fresh formatted library
+in the reviewed miniature workspace: four `functional_lifecycle` and three
+`lifecycle` tests. Fresh positional TS captured 24 rows, twelve crypto and twelve
+DID. The DID rows exactly match the retained v2 oracle: two successes and ten
+refusals. Its retained runtime label remains 0.17.0 while the live runtime is
+0.18.0. The original owner declares eight selected success and forty refusal
+routes; this is not coverage of every circuit root or a measured total across
+all constructor and journal tests. The three original code-set API refusals and strict
+all-target Clippy also passed the independent final audit. The API manifest
+preserves the original seventeen patches: root thirteen plus four prover patches.
+
+All original selected indices owner predicates passed in separately reviewed
+bounded phases: seventeen fresh Rust tests (eight main, five numeric, four guards),
+three fresh TS captures, two exact source bounds refusals, four API refusals with
+original codes and all intended primary spans, sole choose-first atom42 rejection
+and library-report controls. Four unchanged historical auxiliary raw packages
+were reused with explicit source/runtime/compiler-core lineage; their nine tests
+ran freshly with the actual new indices main. No prior semantic pass was
+transferred. The guard TS self-assertions and four Rust guard tests remain
+separate. The indices owner has no Clippy requirement.
+
+Each original owner retains one shared SDK and macro crate. Both active metadata
+graphs select 394 root-exact external identities from the 524-entry roster.
+DID's child lock retains 405 external entries and four local manifests including
+Testkit; indices retains 394 external entries and eight locals. The evidence-only
+index is `tools/compact-rust-backend/tests/readability/did-indices-source-pair-20261205.json`.
+
+Qualification binds source epoch `351716f72eaf78b2317305987ee6509da85f0ecb`.
+This successor changes only two libraries, this entry and the index. Canonical
+DID's existing `--tests` target passed all seven original tests after refresh.
+The canonical indices fixture has no registered semantic tests; its post-refresh
+`--lib` check compiles the formatted snapshot with zero tests. The eight original
+indices main tests already passed against the genuine raw new package within the
+seventeen-test owner. That raw semantic evidence, the reviewed full formatted diff
+and the canonical compile remain distinct gates. The existing projection test
+wrapper keeps its original source alias; no tests or private harness are added.
+The canonical DID seven-test check passed in 14.645 seconds, and indices compiled
+with zero tests in 2.194 seconds.
+Original sources, assertions/refusals, companions, complete programs and historical
+proof identities remain unchanged. These are bounded fragments, not unmodified
+monolithic owners. Full corpus/Fold, remaining functional owners, applicable fresh
+proofs/funded application/replay, native platforms, CI/publication and the held
+invocation/two-contract gates remain open.
