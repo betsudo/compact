@@ -1043,3 +1043,49 @@ proof identities remain unchanged. These are bounded fragments, not unmodified
 monolithic owners. Full corpus/Fold, remaining functional owners, applicable fresh
 proofs/funded application/replay, native platforms, CI/publication and the held
 invocation/two-contract gates remain open.
+
+
+## Unit initializers and wide-zero source qualification (2026-12-05)
+
+Two more functional source snapshots now use reviewed scoped type imports and
+original argument names. The full generated diffs preserve nominal types, literal
+bytes and padding, statement/call order, refusals, effects, gas and witness order.
+The Unit snapshot saves 28,490 bytes and 340 lines; Wide saves 3,687 bytes and
+112 lines. All nineteen retained main checked programs and their available
+companions remain byte-identical. Missing older Wide origins/capabilities are
+recorded as absent. This adds no flat-body or native-frame selection claim.
+
+All original Unit owner predicates passed through independently reviewed bounded
+phases: one test with 95 cases, 344 route executions and 126 official VM query
+replays; fresh TS with 66 successes and 29 refusals; four source refusals; six
+exact ordered API error lists; sole conditional-0 atom42 rejection; and both
+library-report controls. Two boundary fixtures passed TS/Rust admission, with
+nonempty entries, and their Rust crates passed metadata resolution and
+all-target compilation. Strict Clippy passed for the consumer, emitted main and
+both Rust boundary crates. Boundary runtime execution is not claimed.
+
+Wide passed its six behavior tests, conditional test and positive API program.
+The fresh original TS capture contains 24 pure, 16 stateful, eight error and
+24 conditional rows; eight witness failures are asserted but not serialized.
+Both API refusals preserve the original intended primary spans. Four separate
+copied-reference mutations are rejected. Both generated dependencies retain
+`ledger-transaction`. Wide has no original Clippy, source-refusal or library
+control gate. Its owner requires recording; its registry uses functional-only
+flags. This qualification does not conflate those modes or establish execution
+of default-bundled packages.
+
+Qualification binds source epoch `8675adc7da9e95585e61a9af22595659cf6a6bbb`.
+Each graph retains one SDK and macro crate with root-exact external identities
+and checksums. Consumer manifests retain thirteen patches; emitted manifests
+retain their original seventeen. Private lock resolution does not rewrite raw
+publication manifests. Canonical post-refresh library checks compile both
+formatted snapshots with zero registered semantic tests; the original fresh
+raw-owner tests above remain separate evidence. The portable evidence index is
+`tools/compact-rust-backend/tests/readability/unit-wide-source-pair-20261205.json`.
+
+These are bounded host Python/Chez/Node and Docker Linux ARM64 results, not an
+unmodified monolithic owner or native Linux qualification. Original fixtures,
+assertions/refusals, source/artifact/proof identities and historical stores remain
+unchanged. Full corpus/Fold closure, applicable proofs/funded application/replay,
+held invocation/two-contract gates, native platforms and CI/publication remain
+open. Implementation remains local pending publication authorization.
