@@ -32,7 +32,7 @@ experimental-recording-plan = []
 
 [dependencies]
 fs2 = "=0.4.3"
-proc-macro2 = "1"
+proc-macro2 = { version = "1", features = ["span-locations"] }
 prettyplease = "0.2"
 quote = "1"
 serde = { version = "1", features = ["derive"] }

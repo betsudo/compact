@@ -32,6 +32,9 @@ pub use capabilities::{
 };
 mod constructor_vm;
 mod hash_input;
+mod host_placement;
+#[doc(hidden)]
+pub use host_placement::place_generated_source_in_module;
 mod implicit_types;
 mod jubjub_value;
 mod naming;

@@ -80,6 +80,26 @@ class ConsumerBindingTests(unittest.TestCase):
         self.assertEqual(consumers.place_in_host(source, "nested"),
                          b"crate::nested::Ledger; other::Ledger;")
 
+    def test_placement_matches_independent_full_text_and_preserves_literal_preimage(self):
+        fixtures = Path(__file__).parent / "tests/fixtures"
+        original = (fixtures / "host-placement-input.rs").read_bytes()
+        expected = (fixtures / "host-placement-expected.rs").read_bytes()
+        placed = consumers.place_in_host(original, "nested")
+        self.assertEqual(placed, expected)  # independently supplied, not another relocation
+        self.assertEqual(consumers.place_in_host(original, None), original)
+        numeric = bytes([99, 114, 97, 116, 101, 58, 58])
+        self.assertEqual(numeric, b"crate::")
+        self.assertIn(b'pub const BYTES: [u8; 7] = *b"' + numeric + b'";', placed)
+        self.assertIn(b'pub const RAW_BYTES: [u8; 7] = *br##"' + numeric + b'"##;', placed)
+        for bad in ["", "nested::other", "type", "_", "gen", "é", "nested;mod hacked{}"]:
+            with self.assertRaises(ValueError):
+                consumers.place_in_host(original, bad)
+        # These are barriers, not Rust whitespace. This qualification-side
+        # scanner is not an admission parser; the producer must reject them.
+        for control in [0x1C, 0x1D, 0x1E, 0x1F]:
+            source = b"opaque! { crate" + bytes([control]) + b"::Thing }"
+            self.assertEqual(consumers.place_in_host(source, "nested"), source)
+
     def test_compiled_integration_owner_requires_actual_include_dependency(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary).resolve()

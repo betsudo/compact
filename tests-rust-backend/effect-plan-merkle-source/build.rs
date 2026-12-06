@@ -44,10 +44,23 @@ fn main() {
     // This test crate hosts two generated contracts. Rebase only the secondary
     // generated crate's internal references into its dedicated Rust module.
     // Production emission and the retained IR remain unmodified.
-    let source = nested.source.replace("crate::", "crate::nested::");
+    let source = compact_rust_backend::place_generated_source_in_module(&nested.source, "nested")
+        .expect("generated nested contract has valid source spans");
     std::fs::write(
         std::path::PathBuf::from(std::env::var_os("OUT_DIR").unwrap()).join("nested.rs"),
         source,
     )
     .unwrap();
+    // Independent source-only regression control; not a new Compact fixture or proof.
+    let byte_control = r#"
+pub use midnight_compact_runtime as runtime;
+pub fn bytes() -> runtime::FixedBytes<7> { runtime::FixedBytes::new(*b"crate::") }
+pub fn hash() -> runtime::Field {
+    crate::runtime::transient_hash(crate::runtime::FixedBytes::new(*b"crate::"))
+}
+"#;
+    std::fs::write(
+        std::path::PathBuf::from(std::env::var_os("OUT_DIR").unwrap()).join("relocation-byte-control.rs"),
+        compact_rust_backend::place_generated_source_in_module(byte_control, "nested").unwrap(),
+    ).unwrap();
 }
