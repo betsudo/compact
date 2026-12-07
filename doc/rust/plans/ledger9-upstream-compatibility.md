@@ -1,5 +1,44 @@
 # Ledger 9 upstream compatibility
 
+## Maintained original List and Set coverage
+
+Five added native owners retain the whole and six-export Set Field/List Field
+fixtures and the whole List enum fixture; the existing Set enum owner gains
+original-body tests. Their bytes, assertions, casts and messages remain exact
+against upstream `672bd0f226f47a7d036c5c074ce71fbe1af1925e`. Already retained
+Set Field source copies contribute no new unique original coverage.
+
+The current root List Field terminal mutation owner preserves `pushFront`,
+`popFront` and `resetToDefault` effects before Unit. Published Set/Map Boolean,
+effectful-argument and prefix refusal boundaries remain intact. Focused List,
+Set and Map compiler controls pass 35/24/14; full `compiler/go` passes 4,042
+reported group cases including profile repetitions. The 65 Python inventory,
+parity and consumer controls also pass.
+
+Six genuine maintained build hooks now pass with unchanged retained IR and raw
+rendered-Rust guards, and all ten unfiltered library tests pass on local Linux
+aarch64 in a Darwin arm64 host. Ordinary/recorded original calls, typed
+references, ordered official VM replay, changed-read refusals and original
+first-assert poison checks execute in those tests. Selected consumer and runtime
+Cargo artifact features are empty. This uses #808's current SDK source cohort;
+it does not transfer historical isolated SDK1 execution to the integration.
+
+Independent native receipt review passes. All six default frontend emissions
+produce the same guarded raw Rust; five generated snapshots and fifteen
+additive declaration identities are retained. Two IR comparisons expose only
+nine bound temporary-name/reference pairs. Their exact old/fresh IR hashes and
+the failed byte-comparison receipt remain distinct; retained IR/build guards
+stay unchanged. This supplies no IR-byte or proof-identity claim. The focused
+consumer gate must compare fresh Rust with Cargo's actual included artifacts
+before publication. The book stays on its separate local branch.
+
+Compact 0.36.0 and Ledger 9.1.0.1 remain the broad interoperability baseline.
+No new Rust/TypeScript parity, full PI, cryptographic proof, funded strict
+application/transaction replay, secure real two-contract, global inventory-union
+or native Linux CI completion is claimed. Default profiles, Ledger 8 and Forge
+evidence are preserved; held public generated EntryPoint and cross-contract
+routes remain open. The broad milestone is incomplete.
+
 ## Current root Set read qualification, 2026-11-26
 
 The [root Set qualification](root-set-read-proof-data.md) retains the original

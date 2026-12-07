@@ -1,5 +1,48 @@
 # Ledger 9 adoption on the Rust AST line
 
+## Maintained original List and Set consumers
+
+The integrated batch adds five native consumers: whole-source and six-export
+`Set<Field>` and `List<Field>`, plus whole-source `List<Names>`. The existing
+Set enum owner gains original-body observation and refusal tests. Fixtures
+retain the exact upstream `672bd0f226f47a7d036c5c074ce71fbe1af1925e` bytes,
+assertions, casts and messages. Duplicate Set Field copies add no unique
+original-case credit.
+
+Root List Field terminal `pushFront`, `popFront` and `resetToDefault` mutations
+now keep their effects before returning Unit under the current released
+TypeScript runtime 0.21 profile. Existing Set/Map Boolean, effectful-argument
+and prefix refusal boundaries remain in place. The focused List, Set and Map
+compiler suites pass 35, 24 and 14 controls respectively. Full `compiler/go`
+passes 4,042 reported group cases, including profile repetitions; 65 Python
+inventory, parity and consumer controls also pass.
+
+On a local Linux aarch64 guest on a Darwin arm64 host, all six maintained
+consumers build with their retained IR and raw rendered-Rust hash guards
+unchanged. All ten unfiltered library tests pass. They exercise genuine
+ordinary/recorded original bodies, typed references, complete ordered official
+VM replay, changed-read refusals and original first-assert poison controls.
+The selected Cargo artifact feature lists are empty for all six consumers and
+the runtime. These are current #808 maintained-cohort results, distinct from
+historical isolated SDK1 qualification.
+
+Independent native receipt review passes. All six default frontend emissions
+match the existing raw Rust guards, and five generated snapshots and fifteen
+additive declaration identities are retained. Two fresh IRs differ from their
+independent retained inputs only in nine bound temporary-name/reference pairs;
+the generated Rust remains byte-identical. Both exact IR hashes and the failed
+byte-comparison receipt stay distinct; no generic IR normalization or proof
+identity is claimed. The focused maintained source/consumer gate must bind fresh
+Rust to Cargo's actual included artifacts before publication. The local book
+is delivered separately from the native PR tree.
+
+Compact 0.36.0/Ledger 9.1.0.1 interoperability remains a separate obligation.
+These checks establish no new Rust/TypeScript parity, whole public input,
+cryptographic proof, funded strict application/transaction replay, held public
+EntryPoint or secure real two-contract completion, global coverage union or
+required native Linux CI result. Default profiles, Ledger 8 and archived Forge
+evidence remain preserved. The broad migration is incomplete.
+
 ## Current root Set read qualification, 2026-11-26
 
 The [root Set qualification](root-set-read-proof-data.md) retains the original

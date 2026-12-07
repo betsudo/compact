@@ -109,6 +109,16 @@ SPECIAL_FIXTURES = {
         'tests-rust-backend/passport-dogfood/lib.rs',
     'examples/bugs/pm-19252/example_ten.compact':
         'tests-rust-backend/pm-19252-own-public-key/lib.rs',
+    'tools/compact-rust-backend/fixtures/upstream-672/set-field-original/set_field.compact':
+        'tests-rust-backend/adt-set-field-original/lib.rs',
+    'tools/compact-rust-backend/fixtures/upstream-672/set-field-exports/set_field.compact':
+        'tests-rust-backend/adt-set-field-exports/lib.rs',
+    'tools/compact-rust-backend/fixtures/upstream-672/list-field-original/list_field.compact':
+        'tests-rust-backend/adt-list-field-original/lib.rs',
+    'tools/compact-rust-backend/fixtures/upstream-672/list-field-exports/list_field.compact':
+        'tests-rust-backend/adt-list-field-exports/lib.rs',
+    'tools/compact-rust-backend/fixtures/upstream-672/list-enum-original/list_enum.compact':
+        'tests-rust-backend/adt-list-enum-original/lib.rs',
     'examples/adt/tests/set_enum.compact':
         'tests-rust-backend/adt-set-enum/lib.rs',
     'examples/adt/tests/set_vector.compact':
