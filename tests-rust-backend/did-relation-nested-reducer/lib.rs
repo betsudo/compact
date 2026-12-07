@@ -77,6 +77,10 @@ pub mod ledger_slots {
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod ledger_contract {
+    use self::runtime::CompactError;
+    use self::runtime::OpaqueString;
+    use self::runtime::context::CircuitContext;
+    use self::runtime::context::CircuitResult;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub struct LedgerView<'a> {
@@ -94,10 +98,8 @@ pub mod ledger_contract {
         /// Inspect this declared Map in the borrowed public state.
         pub fn methods(
             &self,
-        ) -> Result<
-            runtime::ledger::MapView<'a, runtime::OpaqueString, crate::types::Method, D>,
-            runtime::CompactError,
-        > {
+        ) -> Result<runtime::ledger::MapView<'a, OpaqueString, crate::types::Method, D>, CompactError>
+        {
             crate::ledger_slots::methods.inspect(self.state)
         }
     }
@@ -116,7 +118,7 @@ pub mod ledger_contract {
     pub fn initial_state<Private>(
         __compact_context: runtime::context::ConstructorContext<Private>,
         __compact_constructor_param_0: crate::types::Method,
-    ) -> Result<runtime::context::ConstructorResult<Private>, runtime::CompactError> {
+    ) -> Result<runtime::context::ConstructorResult<Private>, CompactError> {
         let state = runtime::ledger::contract_state(vec![runtime::ledger::constructor_map()]);
         {
             let mut context = runtime::context::ConstructorResult::new(__compact_context, state)
@@ -124,7 +126,7 @@ pub mod ledger_contract {
             let mut total_cost = runtime::context::RunningCost::default();
             let __compact_constructor_local_0: crate::types::Method =
                 __compact_constructor_param_0.clone();
-            let __compact_constructor_local_1: runtime::OpaqueString =
+            let __compact_constructor_local_1: OpaqueString =
                 ((__compact_constructor_local_0.clone()).id).clone();
             let step = context.insert_map(
                 0,
@@ -137,13 +139,13 @@ pub mod ledger_contract {
         }
     }
     pub fn seed<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: crate::types::Method,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        method: crate::types::Method,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let __compact_action_local_0: crate::types::Method = __compact_param_0.clone();
-        let __compact_action_local_1: runtime::OpaqueString =
+        let __compact_action_local_0: crate::types::Method = method.clone();
+        let __compact_action_local_1: OpaqueString =
             ((__compact_action_local_0.clone()).id).clone();
         let step = crate::ledger_slots::methods.insert(
             context,
@@ -161,14 +163,14 @@ pub mod ledger_contract {
         })
     }
     pub fn check<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::OpaqueString,
-        __compact_param_1: bool,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        id: OpaqueString,
+        agreement: bool,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let __compact_action_local_0: runtime::OpaqueString = __compact_param_0.clone();
-        let __compact_action_local_1: bool = __compact_param_1;
+        let __compact_action_local_0: OpaqueString = id.clone();
+        let __compact_action_local_1: bool = agreement;
         let mut context = context;
         context = if __compact_action_local_1 {
             #[allow(unused_mut)]
@@ -210,33 +212,27 @@ pub mod ledger_contract {
                 fn __compact_query_branch<C, T>(
                     context: C,
                     body: impl FnOnce(C) -> Result<(C, T), runtime::CompactError>,
-                ) -> Result<(C, T), runtime::CompactError> {
+                ) -> Result<(C, T), CompactError> {
                     body(context)
                 }
                 let (__compact_next_context, __compact_branch_value) =
                     if !(__compact_query_3.result) {
-                        __compact_query_branch(
-                            context,
-                            |mut context| -> Result<_, runtime::CompactError> {
-                                let __compact_branch_value = true;
-                                Ok((context, __compact_branch_value))
-                            },
-                        )?
+                        __compact_query_branch(context, |mut context| -> Result<_, CompactError> {
+                            let __compact_branch_value = true;
+                            Ok((context, __compact_branch_value))
+                        })?
                     } else {
-                        __compact_query_branch(
-                            context,
-                            |mut context| -> Result<_, runtime::CompactError> {
-                                let __compact_query_4 = crate::ledger_slots::methods
-                                    .lookup(context, (__compact_action_local_0.clone()).clone())?;
-                                context = __compact_query_4.context;
-                                total_cost += __compact_query_4.gas_cost;
-                                let __compact_value_5 =
-                                    (((__compact_query_4.result).publicKeyJwk).clone()).curve;
-                                let __compact_branch_value =
-                                    __compact_value_5 != crate::types::Curve::X25519;
-                                Ok((context, __compact_branch_value))
-                            },
-                        )?
+                        __compact_query_branch(context, |mut context| -> Result<_, CompactError> {
+                            let __compact_query_4 = crate::ledger_slots::methods
+                                .lookup(context, (__compact_action_local_0.clone()).clone())?;
+                            context = __compact_query_4.context;
+                            total_cost += __compact_query_4.gas_cost;
+                            let __compact_value_5 =
+                                (((__compact_query_4.result).publicKeyJwk).clone()).curve;
+                            let __compact_branch_value =
+                                __compact_value_5 != crate::types::Curve::X25519;
+                            Ok((context, __compact_branch_value))
+                        })?
                     };
                 context = __compact_next_context;
                 __compact_branch_value
@@ -257,15 +253,21 @@ pub mod ledger_contract {
     }
     /// Circuits with a replayable ordered ledger program.
     pub mod recorded {
+        use self::runtime::CompactError;
+        use self::runtime::OpaqueString;
+        use self::runtime::context::CircuitContext;
+        use self::runtime::recording::RecordedCircuitResult;
+        use crate::types::Curve;
+        use crate::types::Jwk;
+        use crate::types::Method;
         use midnight_compact_runtime as runtime;
         pub fn seed<Private>(
-            context: runtime::context::CircuitContext<Private>,
-            __compact_param_0: crate::types::Method,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+            __compact_param_0: Method,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: crate::types::Method = __compact_param_0;
-            let __compact_effect_1: runtime::OpaqueString = (__compact_effect_0.id).clone();
+            let __compact_effect_0: Method = __compact_param_0;
+            let __compact_effect_1: OpaqueString = (__compact_effect_0.id).clone();
             let frame = crate::ledger_slots::methods.record_insert(
                 frame,
                 (__compact_effect_1).clone(),
@@ -274,13 +276,12 @@ pub mod ledger_contract {
             Ok(frame.finish(()))
         }
         pub fn check<Private>(
-            context: runtime::context::CircuitContext<Private>,
-            __compact_param_0: runtime::OpaqueString,
+            context: CircuitContext<Private>,
+            __compact_param_0: OpaqueString,
             __compact_param_1: bool,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: runtime::OpaqueString = __compact_param_0;
+            let __compact_effect_0: OpaqueString = __compact_param_0;
             let __compact_effect_1: bool = __compact_param_1;
             #[allow(
                 clippy::let_and_return,
@@ -294,13 +295,11 @@ pub mod ledger_contract {
                         "missing method".to_owned(),
                     ));
                 }
-                let (frame, __compact_effect_4): (_, crate::types::Method) =
-                    crate::ledger_slots::methods
-                        .record_lookup(frame, (__compact_effect_0).clone())?;
-                let __compact_effect_5: crate::types::Jwk =
-                    (__compact_effect_4.publicKeyJwk).clone();
-                let __compact_effect_6: crate::types::Curve = __compact_effect_5.curve;
-                let __compact_effect_7: crate::types::Curve = crate::types::Curve::X25519;
+                let (frame, __compact_effect_4): (_, Method) = crate::ledger_slots::methods
+                    .record_lookup(frame, (__compact_effect_0).clone())?;
+                let __compact_effect_5: Jwk = (__compact_effect_4.publicKeyJwk).clone();
+                let __compact_effect_6: Curve = __compact_effect_5.curve;
+                let __compact_effect_7: Curve = crate::types::Curve::X25519;
                 let __compact_effect_8: bool = __compact_effect_6 == __compact_effect_7;
                 if !__compact_effect_8 {
                     return Err(runtime::CompactError::AssertionFailed(
@@ -322,13 +321,11 @@ pub mod ledger_contract {
                     let __compact_effect_15: bool = true;
                     (frame, __compact_effect_15)
                 } else {
-                    let (frame, __compact_effect_16): (_, crate::types::Method) =
-                        crate::ledger_slots::methods
-                            .record_lookup(frame, (__compact_effect_0).clone())?;
-                    let __compact_effect_17: crate::types::Jwk =
-                        (__compact_effect_16.publicKeyJwk).clone();
-                    let __compact_effect_18: crate::types::Curve = __compact_effect_17.curve;
-                    let __compact_effect_19: crate::types::Curve = crate::types::Curve::X25519;
+                    let (frame, __compact_effect_16): (_, Method) = crate::ledger_slots::methods
+                        .record_lookup(frame, (__compact_effect_0).clone())?;
+                    let __compact_effect_17: Jwk = (__compact_effect_16.publicKeyJwk).clone();
+                    let __compact_effect_18: Curve = __compact_effect_17.curve;
+                    let __compact_effect_19: Curve = crate::types::Curve::X25519;
                     let __compact_effect_20: bool = __compact_effect_18 != __compact_effect_19;
                     (frame, __compact_effect_20)
                 };
@@ -346,10 +343,9 @@ pub mod ledger_contract {
         impl Contract {
             pub fn seed<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                method: crate::types::Method,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+                method: Method,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::seed(context, method)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -372,11 +368,10 @@ pub mod ledger_contract {
             }
             pub fn check<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                id: runtime::OpaqueString,
+                context: CircuitContext<Private>,
+                id: OpaqueString,
                 agreement: bool,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::check(context, id, agreement)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -425,17 +420,17 @@ pub mod ledger_contract {
     impl<W> Contract<W> {
         pub fn seed<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             method: crate::types::Method,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::seed(context, method)
         }
         pub fn check<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-            id: runtime::OpaqueString,
+            context: CircuitContext<Private>,
+            id: OpaqueString,
             agreement: bool,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::check(context, id, agreement)
         }
         /// Access replayable circuit calls for this contract.

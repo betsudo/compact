@@ -65,6 +65,9 @@ pub mod ledger_slots {
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod ledger_contract {
+    use self::runtime::CompactError;
+    use self::runtime::context::CircuitContext;
+    use self::runtime::context::CircuitResult;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub struct LedgerView<'a> {
@@ -74,10 +77,10 @@ pub mod ledger_contract {
         meter: &'a runtime::context::WitnessReadMeter<'a>,
     }
     impl<'a> LedgerView<'a> {
-        pub fn stored(&self) -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
+        pub fn stored(&self) -> Result<runtime::FixedBytes<32>, CompactError> {
             crate::ledger_slots::stored.witness_read(self.meter)
         }
-        pub fn result(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn result(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::result.witness_read(self.meter)
         }
     }
@@ -87,11 +90,11 @@ pub mod ledger_contract {
     }
     impl<'a, D: runtime::ledger::DB> PublicStateView<'a, D> {
         /// Decode this declared Cell from the borrowed public state.
-        pub fn stored(&self) -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
+        pub fn stored(&self) -> Result<runtime::FixedBytes<32>, CompactError> {
             crate::ledger_slots::stored.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn result(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn result(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::result.inspect(self.state)
         }
     }
@@ -115,7 +118,7 @@ pub mod ledger_contract {
     }
     pub fn initial_state<Private>(
         __compact_context: runtime::context::ConstructorContext<Private>,
-    ) -> Result<runtime::context::ConstructorResult<Private>, runtime::CompactError> {
+    ) -> Result<runtime::context::ConstructorResult<Private>, CompactError> {
         let state = runtime::ledger::contract_state(vec![
             runtime::ledger::try_constructor_cell::<
                 runtime::FixedBytes<32>,
@@ -141,18 +144,15 @@ pub mod ledger_contract {
         }
     }
     pub fn run<Private, W: TryWitnesses<Private>>(
-        context: runtime::context::CircuitContext<Private>,
+        context: CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: runtime::FixedBytes<32>,
-        __compact_param_1: runtime::Field,
-        __compact_param_2: bool,
-    ) -> Result<
-        runtime::context::CircuitResult<Private, crate::types::Receipt>,
-        runtime::CompactError,
-    > {
+        input: runtime::FixedBytes<32>,
+        seed: runtime::Field,
+        selected: bool,
+    ) -> Result<CircuitResult<Private, crate::types::Receipt>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
-        let step = crate::ledger_slots::stored.write(context, __compact_param_0)?;
+        let step = crate::ledger_slots::stored.write(context, input)?;
         let context = step.context;
         total_cost += step.gas_cost;
         let mut context = context;
@@ -162,13 +162,13 @@ pub mod ledger_contract {
         let __compact_action_local_0: runtime::Field =
             runtime::degrade_to_transient(__compact_query_0.result);
         let __compact_element_1 = __compact_action_local_0;
-        let __compact_element_2 = __compact_param_1;
+        let __compact_element_2 = seed;
         let __compact_action_local_1: runtime::Field =
             runtime::transient_hash((__compact_element_1, __compact_element_2));
         let mut context = context;
-        let __compact_action_local_2: runtime::Field = if __compact_param_2 {
+        let __compact_action_local_2: runtime::Field = if selected {
             let __compact_value_3 = __compact_action_local_1;
-            let __compact_argument_4 = __compact_param_1;
+            let __compact_argument_4 = seed;
             let __compact_witness_meter_5 = runtime::context::WitnessReadMeter::new(&context);
             let (__compact_next_private_5, __compact_witness_5) = witnesses.opening(
                 context.witness_context_with(LedgerView {
@@ -211,27 +211,21 @@ pub mod ledger_contract {
         })
     }
     pub fn products<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::Field,
-    ) -> Result<
-        runtime::context::CircuitResult<Private, crate::types::ProductReceipt>,
-        runtime::CompactError,
-    > {
+        context: CircuitContext<Private>,
+        seed: runtime::Field,
+    ) -> Result<CircuitResult<Private, crate::types::ProductReceipt>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let step = crate::ledger_slots::result.write(context, __compact_param_0)?;
+        let step = crate::ledger_slots::result.write(context, seed)?;
         let context = step.context;
         total_cost += step.gas_cost;
         let __compact_expression_local_0: runtime::FixedVector<runtime::Field, 2> =
-            runtime::FixedVector::new([
-                __compact_param_0,
-                __compact_param_0 + runtime::Field::from(1u128),
-            ]);
+            runtime::FixedVector::new([seed, seed + runtime::Field::from(1u128)]);
         let __compact_struct_member_1: runtime::Field =
             runtime::transient_hash(__compact_expression_local_0.clone());
         let __compact_value_2 = __compact_expression_local_0.clone();
         let __compact_struct_member_3: runtime::Field =
-            runtime::transient_commit(__compact_value_2, __compact_param_0);
+            runtime::transient_commit(__compact_value_2, seed);
         let result = crate::types::ProductReceipt {
             hash: __compact_struct_member_1,
             commitment: __compact_struct_member_3,
@@ -245,31 +239,33 @@ pub mod ledger_contract {
     }
     /// Circuits with a replayable ordered ledger program.
     pub mod recorded {
+        use self::runtime::CompactError;
+        use self::runtime::Field;
+        use self::runtime::FixedBytes;
+        use self::runtime::context::CircuitContext;
+        use self::runtime::recording::RecordedCircuitResult;
+        use crate::types::ProductReceipt;
+        use crate::types::Receipt;
         use midnight_compact_runtime as runtime;
         pub fn run<Private, W: super::TryWitnesses<Private>>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             witnesses: &W,
-            __compact_param_0: runtime::FixedBytes<32>,
-            __compact_param_1: runtime::Field,
+            __compact_param_0: FixedBytes<32>,
+            __compact_param_1: Field,
             __compact_param_2: bool,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, crate::types::Receipt>,
-            runtime::CompactError,
-        > {
+        ) -> Result<RecordedCircuitResult<Private, Receipt>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: runtime::FixedBytes<32> = __compact_param_0;
-            let __compact_effect_1: runtime::Field = __compact_param_1;
+            let __compact_effect_0: FixedBytes<32> = __compact_param_0;
+            let __compact_effect_1: Field = __compact_param_1;
             let __compact_effect_2: bool = __compact_param_2;
             let frame = crate::ledger_slots::stored.record_write(frame, __compact_effect_0)?;
-            let (frame, __compact_effect_4): (_, runtime::FixedBytes<32>) =
+            let (frame, __compact_effect_4): (_, FixedBytes<32>) =
                 crate::ledger_slots::stored.record_read(frame)?;
-            let __compact_effect_5: runtime::Field =
-                runtime::degrade_to_transient(__compact_effect_4);
-            let __compact_effect_6: (runtime::Field, runtime::Field) =
-                (__compact_effect_5, __compact_effect_1);
-            let __compact_effect_7: runtime::Field = runtime::transient_hash(__compact_effect_6);
-            let (frame, __compact_effect_10): (_, runtime::Field) = if __compact_effect_2 {
-                let (frame, __compact_effect_8): (_, runtime::Field) =
+            let __compact_effect_5: Field = runtime::degrade_to_transient(__compact_effect_4);
+            let __compact_effect_6: (Field, Field) = (__compact_effect_5, __compact_effect_1);
+            let __compact_effect_7: Field = runtime::transient_hash(__compact_effect_6);
+            let (frame, __compact_effect_10): (_, Field) = if __compact_effect_2 {
+                let (frame, __compact_effect_8): (_, Field) =
                     frame.try_witness_metered(|context, meter| {
                         witnesses.opening(
                             context.witness_context_with(super::LedgerView {
@@ -279,20 +275,20 @@ pub mod ledger_contract {
                             __compact_effect_1,
                         )
                     })?;
-                let __compact_effect_9: runtime::Field =
+                let __compact_effect_9: Field =
                     runtime::transient_commit(__compact_effect_7, __compact_effect_8);
                 (frame, __compact_effect_9)
             } else {
                 (frame, __compact_effect_7)
             };
             let frame = crate::ledger_slots::result.record_write(frame, __compact_effect_10)?;
-            let (frame, __compact_effect_12): (_, runtime::Field) =
+            let (frame, __compact_effect_12): (_, Field) =
                 crate::ledger_slots::result.record_read(frame)?;
-            let __compact_effect_13: runtime::FixedBytes<32> =
+            let __compact_effect_13: FixedBytes<32> =
                 runtime::upgrade_from_transient(__compact_effect_12);
-            let (frame, __compact_effect_14): (_, runtime::Field) =
+            let (frame, __compact_effect_14): (_, Field) =
                 crate::ledger_slots::result.record_read(frame)?;
-            let __compact_effect_15: crate::types::Receipt = crate::types::Receipt {
+            let __compact_effect_15: Receipt = crate::types::Receipt {
                 digest: __compact_effect_13,
                 hash: __compact_effect_7,
                 commitment: __compact_effect_14,
@@ -300,28 +296,24 @@ pub mod ledger_contract {
             Ok(frame.finish((__compact_effect_15).clone()))
         }
         pub fn products<Private>(
-            context: runtime::context::CircuitContext<Private>,
-            __compact_param_0: runtime::Field,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, crate::types::ProductReceipt>,
-            runtime::CompactError,
-        > {
+            context: CircuitContext<Private>,
+            __compact_param_0: Field,
+        ) -> Result<RecordedCircuitResult<Private, ProductReceipt>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: runtime::Field = __compact_param_0;
+            let __compact_effect_0: Field = __compact_param_0;
             let frame = crate::ledger_slots::result.record_write(frame, __compact_effect_0)?;
-            let __compact_effect_2: runtime::Field = runtime::Field::from_le_bytes(&[
+            let __compact_effect_2: Field = runtime::Field::from_le_bytes(&[
                 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
             ])
             .expect("validated Compact Field literal");
-            let __compact_effect_3: runtime::Field = __compact_effect_0 + __compact_effect_2;
-            let __compact_effect_4: runtime::FixedVector<runtime::Field, 2> =
+            let __compact_effect_3: Field = __compact_effect_0 + __compact_effect_2;
+            let __compact_effect_4: runtime::FixedVector<Field, 2> =
                 runtime::FixedVector::new([__compact_effect_0, __compact_effect_3]);
-            let __compact_effect_5: runtime::Field =
-                runtime::transient_hash((__compact_effect_4).clone());
-            let __compact_effect_6: runtime::Field =
+            let __compact_effect_5: Field = runtime::transient_hash((__compact_effect_4).clone());
+            let __compact_effect_6: Field =
                 runtime::transient_commit((__compact_effect_4).clone(), __compact_effect_0);
-            let __compact_effect_7: crate::types::ProductReceipt = crate::types::ProductReceipt {
+            let __compact_effect_7: ProductReceipt = crate::types::ProductReceipt {
                 hash: __compact_effect_5,
                 commitment: __compact_effect_6,
             };
@@ -332,12 +324,9 @@ pub mod ledger_contract {
         impl Contract {
             pub fn products<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                seed: runtime::Field,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, crate::types::ProductReceipt>,
-                runtime::CompactError,
-            > {
+                context: CircuitContext<Private>,
+                seed: Field,
+            ) -> Result<RecordedCircuitResult<Private, ProductReceipt>, CompactError> {
                 crate::ledger_contract::recorded::products(context, seed)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -368,14 +357,11 @@ pub mod ledger_contract {
         impl<W> BorrowedContract<'_, W> {
             pub fn run<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                __compact_param_0: runtime::FixedBytes<32>,
-                seed: runtime::Field,
+                context: CircuitContext<Private>,
+                __compact_param_0: FixedBytes<32>,
+                seed: Field,
                 selected: bool,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, crate::types::Receipt>,
-                runtime::CompactError,
-            >
+            ) -> Result<RecordedCircuitResult<Private, Receipt>, CompactError>
             where
                 W: super::TryWitnesses<Private>,
             {
@@ -413,12 +399,9 @@ pub mod ledger_contract {
             }
             pub fn products<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                seed: runtime::Field,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, crate::types::ProductReceipt>,
-                runtime::CompactError,
-            > {
+                context: CircuitContext<Private>,
+                seed: Field,
+            ) -> Result<RecordedCircuitResult<Private, ProductReceipt>, CompactError> {
                 products(context, seed)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -468,14 +451,11 @@ pub mod ledger_contract {
     impl<W> Contract<W> {
         pub fn run<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             __compact_param_0: runtime::FixedBytes<32>,
             seed: runtime::Field,
             selected: bool,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, crate::types::Receipt>,
-            runtime::CompactError,
-        >
+        ) -> Result<CircuitResult<Private, crate::types::Receipt>, CompactError>
         where
             W: TryWitnesses<Private>,
         {
@@ -483,12 +463,9 @@ pub mod ledger_contract {
         }
         pub fn products<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             seed: runtime::Field,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, crate::types::ProductReceipt>,
-            runtime::CompactError,
-        > {
+        ) -> Result<CircuitResult<Private, crate::types::ProductReceipt>, CompactError> {
             crate::ledger_contract::products(context, seed)
         }
         /// Borrow the contract's witnesses for a replayable circuit call.

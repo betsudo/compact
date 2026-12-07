@@ -1089,3 +1089,59 @@ assertions/refusals, source/artifact/proof identities and historical stores rema
 unchanged. Full corpus/Fold closure, applicable proofs/funded application/replay,
 held invocation/two-contract gates, native platforms and CI/publication remain
 open. Implementation remains local pending publication authorization.
+
+
+## Local delivery documentation draft — 2026-12-06
+
+At clean signed `3d13966c` (Epoch B, 9,984 tracked files), literal-preserving
+host-module placement and its focused controls have actual independent evidence.
+The [readability guide](../guides/generated-rust-readability.md) distinguishes
+current artifact bindings from genuine generation at `1c7cf9b0` (Epoch A).
+All earlier dated entries above remain unchanged, including then-open scopes.
+This section is an unapplied docs draft, not whole-goal acceptance.
+
+The first eleven canonical consumers have independently reviewed current
+metadata/lock/source and raw/OUT_DIR joins, 17 original integration-test passes
+across ten targets, and eleven zero-test libraries. Two zero-test-only packages
+establish compilation/target accounting, not behavior. Both accepted probes
+retain separate genuine Epoch A generation and original locked private-crate
+compilation; the nine retained laws have historical applicability only. The
+remaining canonical corpus is open. The next-seven/nine-test selection remains
+research planning and is not qualified execution.
+
+Full Fold's recorded 21-source/50-TS/50-Rust-plus-two-legacy bounded closure
+keeps its original phase epochs and explicit eight historical source refusals.
+The functional/default owner keeps 46 generations, 56 tests / 160 markers /
+16 × 256 = 4,096 timed executions and original 24-package strict Clippy scope;
+its default outputs remain artifact/size baselines and retained warnings are
+not reclassified as universally warning-free generated code. Fifteen exact
+registry historical lineages and eight extra-host scopes remain historical,
+not fresh Epoch B execution. None closes proof/funding or held Session 2 gates.
+
+The 15 focused controls comprise eight Python, two Rust and five SDK tests,
+including independent numeric byte/FAB/transient-hash checks. Full Unicode
+predicate-table/formula parity is separate, not a compiled-parser proof.
+After final source formatting/assembly, run the complete current backend
+library catalogue in its 17 bounded partitions. Enabling existing locked
+`proc_macro2` span-locations changes the build context, so old 2,042-law
+qualification is not silently transferred. Preserve byte oracles unchanged.
+
+Measured Git size from `0c807501` is 29,125 additions / 14,011 deletions =
+43,136 changed lines across 156 files. The approximate 10k–20k estimate
+is exceeded without padding or cutting required assertions/goldens. Recompute
+size after final presentation; this E-only draft is excluded. Selected checked
+Cell admission is not Field/Copy-only, and bounded functional selector/fallback,
+name hygiene and research #816–818 limits remain as documented in the guide.
+
+The proof matrix preserves original source/runtime/key/artifact identities and
+explicit unavailable payloads; Epoch B source/build controls add no new proof
+or current preimage/public-input binding. Linux ARM64 Docker VM Rust/SDK tests
+and Mac host Python tools do not establish native Linux/macOS qualification.
+Final corpus, proof applicability, formatting/docs/goldens, portable evidence,
+integrated review and cleanup/handoff remain required; publication and S2
+held main-Ledger9 proof/application/EntryPoint/two-contract gates stay separate.
+
+
+## Final assembly draft — source3d, accepted158 cutoff
+
+The [final assembly sequence](generated-rust-final-assembly.md) proposes permanent whole-current DID/passport siblings while retaining original `lib.rs` provenance preimages. Its source map is exact to the separately qualified genuine1c/current3d inputs. This is a new path/source assembly proposal, not proof equivalence or final qualification. The existing original tests/refusals and full registry denominator remain required. Final code formatting changes the backend source identity; frozen3d receipts are never renamed as a later pass. One coherent local PR remains the delivery unit, with honest size beyond the approximate10k–20k estimate and no publication authorization.

@@ -15,6 +15,9 @@ fn host_placement_preserves_independent_bytes_value_and_hash_input() {
     let expected = runtime::FixedBytes::<7>::new(numeric);
     let actual = nested::bytes();
     assert_eq!(actual.0, numeric);
-    assert_eq!(runtime::fab::Value::from(actual), runtime::fab::Value::from(expected));
+    assert_eq!(
+        runtime::fab::Value::from(actual),
+        runtime::fab::Value::from(expected)
+    );
     assert_eq!(nested::hash(), runtime::transient_hash(expected));
 }

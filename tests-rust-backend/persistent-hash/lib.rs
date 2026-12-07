@@ -19,35 +19,32 @@
 pub use midnight_compact_runtime as runtime;
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod pure_circuits {
+    use self::runtime::CompactError;
+    use self::runtime::Field;
+    use self::runtime::FixedBytes;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
-    pub fn hash_field(
-        value: runtime::Field,
-    ) -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
+    pub fn hash_field(value: Field) -> Result<FixedBytes<32>, CompactError> {
         Ok(runtime::persistent_hash(value))
     }
     pub fn commit_field(
-        value: runtime::Field,
-        opening: runtime::FixedBytes<32>,
-    ) -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
+        value: Field,
+        opening: FixedBytes<32>,
+    ) -> Result<FixedBytes<32>, CompactError> {
         Ok(runtime::persistent_commit(value, opening))
     }
     pub fn hash_pair(
-        value: runtime::FixedVector<runtime::Field, 2>,
-    ) -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
+        value: runtime::FixedVector<Field, 2>,
+    ) -> Result<FixedBytes<32>, CompactError> {
         Ok(runtime::persistent_hash(value.clone()))
     }
-    pub fn degrade_digest(
-        value: runtime::FixedBytes<32>,
-    ) -> Result<runtime::Field, runtime::CompactError> {
+    pub fn degrade_digest(value: FixedBytes<32>) -> Result<Field, CompactError> {
         Ok(runtime::degrade_to_transient(value))
     }
-    pub fn upgrade_field(
-        value: runtime::Field,
-    ) -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
+    pub fn upgrade_field(value: Field) -> Result<FixedBytes<32>, CompactError> {
         Ok(runtime::upgrade_from_transient(value))
     }
-    pub fn degrade_hash(value: runtime::Field) -> Result<runtime::Field, runtime::CompactError> {
+    pub fn degrade_hash(value: Field) -> Result<Field, CompactError> {
         Ok(runtime::degrade_to_transient(runtime::persistent_hash(
             value,
         )))

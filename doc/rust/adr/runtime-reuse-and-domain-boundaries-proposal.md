@@ -4,13 +4,11 @@ date: 2026-12-04
 decision_status: proposed
 topics: [architecture, runtime, encoding, tooling]
 assessed_implementation_revision: 0c8075019a21cd08538cdb8d2a4f7aa571cc6e66
-delivery_status: local-query-frame-slices-under-qualification
+delivery_status: selected-local-frame-and-reconstruction-slices-qualified-broader-research-open
 ---
 # Proposal — Runtime reuse and cohesive domain boundaries
 
-Status: **proposed for review**. These are scoped maintainability follow-ups,
-not demonstrated correctness defects, merge blockers or migration completion.
-No numbered historical ADR ID is reserved by this proposal.
+Status: **proposed for owner review**. Selected local query-frame and runtime reconstruction slices have bounded qualification. The broader ownership, encoding, transaction and invocation proposals below remain research; they are not all implemented. See the [readability guide](../guides/generated-rust-readability.md) for delivered scope. No numbered historical ADR ID or migration completion is claimed.
 
 ## Problem and evidence
 

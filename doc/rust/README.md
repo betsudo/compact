@@ -6,6 +6,8 @@
 
 The Rust target uses the Compact frontend, a typed private IR, a Rust AST emitter (`syn`, `quote`, `proc-macro2`, `prettyplease`) and a native runtime built on Midnight ledger/zk primitives.
 
+[Generated Rust readability](guides/generated-rust-readability.md) describes the local exact-byte/import/name/frame improvements, bounded owner qualification and remaining corpus/proof/integration gates.
+
 ## Ledger 9 migration
 
 Use the [Ledger 9 adoption plan](plans/ledger9-adoption.md) for the local

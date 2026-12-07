@@ -23,14 +23,22 @@ from pathlib import Path
 import re
 import shutil
 import sys
+import tomllib
 
 import local_parity_gate as common
+import normal_unit_identity as normal_units
 import resolve_ledger_test_static as ledger_static
 
 ROOT = common.ROOT
 SOURCE_ROOT = Path("examples/rust_backend/did_adoption")
 SOURCE = SOURCE_ROOT / "packages/contract/src/did.compact"
-FIXTURE = Path("tests-rust-backend/did-adoption/lib.rs")
+FIXTURE = Path("tests-rust-backend/did-adoption/current_generated.rs")
+HISTORICAL_FIXTURE = Path("tests-rust-backend/did-adoption/lib.rs")
+CURRENT_GENERATED_SHA256 = "e5a9ed1c4f03458e854eb2038c4e962410df2ce457db2cbd53c28027c9b63a02"
+HISTORICAL_GENERATED_SHA256 = "4a2f3e9a0f022dcc10fe66822ec6acef45282a1dc1b65f66df829b2d5a45bc5a"
+NORMAL_FIXTURE_FEATURES = ["ledger-transaction"]
+NORMAL_SDK_FEATURES = ["experimental-functional", "ledger-transaction"]
+CURRENT_IR_SHA256 = "ad65ff16c41f6dcb129a5f2a9bf42cab746d64657217912c8b4b954176caa4eb"
 KEYS = ("rotateControllerKey", "recoverControllerKey", "deactivate", "setAlsoKnownAs",
         "setService", "removeService", "setSchnorrJubjubVerificationMethod",
         "removeSchnorrJubjubVerificationMethod", "setVerificationMethod",
@@ -136,8 +144,74 @@ def source_inventory():
     for folder in ("runtime-rs", "runtime-rs-macros", "tools/compact-rust-backend/src",
                    "tools/compact-rust-proof-smoke", "tests-rust-backend/did-adoption"):
         paths.extend(p for p in (ROOT / folder).rglob("*") if p.suffix in (".rs", ".json", ".toml"))
-    paths.extend([ROOT / "Cargo.toml", ROOT / "Cargo.lock", ROOT / "tools/compact-rust-backend/Cargo.toml", Path(common.__file__), Path(ledger_static.__file__), Path(__file__)])
+    paths.extend([ROOT / "Cargo.toml", ROOT / "Cargo.lock", ROOT / "tools/compact-rust-backend/Cargo.toml", Path(common.__file__), Path(ledger_static.__file__), Path(__file__), Path(normal_units.__file__),
+                  Path(normal_units.__file__).with_name("test_normal_unit_identity.py"),
+                  Path(__file__).with_name("test_did_proof_gate.py")])
     return hashes(paths)
+
+
+def current_family_binding():
+    current = (ROOT / FIXTURE).resolve()
+    historical = (ROOT / HISTORICAL_FIXTURE).resolve()
+    require(current != historical and current.is_file() and historical.is_file(),
+            "current and historical DID fixture roles must be distinct files")
+    require(common.sha256(current) == CURRENT_GENERATED_SHA256,
+            "current DID whole generated source differs from the reviewed family")
+    require(common.sha256(historical) == HISTORICAL_GENERATED_SHA256,
+            "historical DID generated preimage changed")
+    manifest = current.parent / "Cargo.toml"
+    package = tomllib.loads(manifest.read_text())
+    require(package["package"]["name"] == "compact-rust-did-adoption-fixture"
+            and (manifest.parent / package["lib"]["path"]).resolve() == current,
+            "DID Cargo library must select the exact current fixture")
+    proof_manifest = ROOT / "tools/compact-rust-proof-smoke/Cargo.toml"
+    proof = tomllib.loads(proof_manifest.read_text())
+    dependency = proof["dependencies"]["compact-rust-did-adoption-fixture"]
+    require((proof_manifest.parent / dependency["path"]).resolve() == manifest.parent
+            and "ledger-transaction" in dependency.get("features", []),
+            "proof runner must consume the current DID package with ledger-transaction")
+    runtime = (ROOT / "runtime-rs").resolve()
+    for owner, specification in ((manifest, package), (proof_manifest, proof)):
+        require((owner.parent / specification["dependencies"]["midnight-compact-runtime"]["path"]).resolve()
+                == runtime, "DID and proof runner must consume the same source SDK")
+    sdk_manifest = runtime / "Cargo.toml"
+    sdk_package = tomllib.loads(sdk_manifest.read_text())["package"]
+    require(sdk_package["name"] == "midnight-compact-runtime", "unexpected source SDK package")
+    sdk_source = runtime / "src/lib.rs"
+    bound_paths = [current, historical, manifest, proof_manifest, sdk_manifest, sdk_source, ROOT / SOURCE]
+    return {"current_source": str(current), "current_source_sha256": common.sha256(current),
+            "historical_source": str(historical), "historical_source_sha256": common.sha256(historical),
+            "package_manifest": str(manifest), "package_manifest_sha256": common.sha256(manifest),
+            "proof_manifest": str(proof_manifest), "proof_manifest_sha256": common.sha256(proof_manifest),
+            "SDK_source_root": str(runtime), "SDK_source": str(sdk_source),
+            "SDK_manifest": str(sdk_manifest), "SDK_package": sdk_package["name"],
+            "SDK_version": sdk_package["version"], "package": package["package"]["name"],
+            "package_version": package["package"]["version"],
+            "normal_features": list(NORMAL_FIXTURE_FEATURES), "SDK_normal_features": list(NORMAL_SDK_FEATURES),
+            "source_hashes": hashes(bound_paths), "Compact_source": str(ROOT / SOURCE),
+            "Compact_source_sha256": common.sha256(ROOT / SOURCE)}
+
+
+def compiled_family_binding(cargo_json, binding, target):
+    """Keep the DID family owner; delegate only normal-unit identity policy."""
+    unchanged(binding["source_hashes"])
+    expected = []
+    for source, manifest, name, version, features in (
+            (binding["current_source"], binding["package_manifest"], binding["package"],
+             binding["package_version"], binding["normal_features"]),
+            (binding["SDK_source"], binding["SDK_manifest"], binding["SDK_package"],
+             binding["SDK_version"], binding["SDK_normal_features"])):
+        expected.append({"source": source, "source_sha256": binding["source_hashes"][source],
+                         "manifest": manifest, "manifest_sha256": binding["source_hashes"][manifest],
+                         "package": name, "version": version, "features": features})
+    try:
+        return normal_units.bind_selected_normal_units(cargo_json, expected, Path(target).resolve())
+    except normal_units.NormalUnitIdentityError as error:
+        if error.code in ("missing", "source"):
+            require(False, "proof build omitted the current DID or source SDK normal unit: " + str(error))
+        if error.code in ("artifact", "artifact_shared"):
+            require(False, "current DID/SDK normal artifacts missing: " + str(error))
+        require(False, "current DID/SDK normal Cargo unit identity is ambiguous or incomplete: " + str(error))
 
 
 def capability_inventory(output):
@@ -245,6 +319,9 @@ def run_gate(directory, compiler, scheme, target, environment=None, *, command=c
         require("MIDNIGHT_PROOF_SERVER" not in env, "DID v3 gate requires local proving")
         receipt["prerequisites"] = prerequisites(env, zkir_name="zkir-v3")
         receipt["source_hashes"] = source_inventory()
+        receipt["normal_unit_identity_module"] = {"path": str(Path(normal_units.__file__).resolve()),
+            "sha256": common.sha256(Path(normal_units.__file__))}
+        receipt["current_family_source_binding"] = current_family_binding()
         receipt["dust_fixture_hashes"] = dust_fixture_inventory(
             Path(receipt["prerequisites"]["MIDNIGHT_LEDGER_TEST_STATIC_DIR"]))
         receipt["git_head"] = common.git_head()
@@ -278,11 +355,19 @@ def run_gate(directory, compiler, scheme, target, environment=None, *, command=c
                 "generated runtime compatibility differs from current source record")
         receipt["generated_metadata"] = metadata
         receipt["generated_hashes"] = generated_artifacts(output, formatted)
+        require(common.sha256(output / "contract/compact-rust-ir.json") == CURRENT_IR_SHA256,
+                "current DID whole IR differs from the separately reviewed family")
         geometry = model_circuits(execute, receipt, zkir, output, EXPECTED_K)
         receipt["geometry"] = geometry
+        cargo_json = directory / "proof-runner-cargo.jsonl"
         execute(["cargo", "+1.99.0", "build", "--profile", "proof-checks", "--locked", "--offline",
-                 "-p", "compact-rust-proof-smoke"],
-                "build-proof-runner")
+                 "-p", "compact-rust-proof-smoke", "--message-format=json"],
+                "build-proof-runner", cargo_json)
+        receipt["current_family_compiled_units"] = compiled_family_binding(cargo_json, receipt["current_family_source_binding"], target)
+        receipt["current_family_artifact_hashes"] = {
+            name: digest for unit in receipt["current_family_compiled_units"].values()
+            for name, digest in unit["artifact_hashes"].items()}
+        receipt["current_family_artifact_hashes"][str(cargo_json)] = common.sha256(cargo_json)
         components["proof-runner"] = snapshot(target.resolve() / "proof-checks/compact-rust-proof-smoke",
                                                 directory / "bin/compact-rust-proof-smoke")
         runner = components["proof-runner"]["snapshot"]
@@ -341,6 +426,7 @@ def run_gate(directory, compiler, scheme, target, environment=None, *, command=c
         unchanged(receipt["dust_fixture_hashes"])
         require(common.git_head() == receipt["git_head"], "git HEAD changed during DID gate")
         unchanged(receipt["generated_hashes"])
+        unchanged(receipt["current_family_artifact_hashes"])
         unchanged(receipt["material_hashes"])
         unchanged(receipt["result_hashes"])
         unchanged({v["snapshot"]: v["sha256"] for v in components.values()})

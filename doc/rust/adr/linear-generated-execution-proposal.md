@@ -4,13 +4,11 @@ date: 2026-12-04
 decision_status: proposed
 topics: [architecture, generated-api, functional]
 assessed_implementation_revision: 0c8075019a21cd08538cdb8d2a4f7aa571cc6e66
-delivery_status: bounded-local-implementation-under-qualification
+delivery_status: bounded-local-implementation-qualified-corpus-and-integration-open
 ---
 # Proposal — Linear generated execution
 
-Status: **proposed**, with two implementation slices requiring separate
-qualification. This document does not enable experimental APIs, change defaults
-or allocate an ADR ID.
+Status: **proposed for owner review**. Bounded local frame and functional-sequencing slices are implemented and qualified within their recorded scope. Full corpus and integrated acceptance remain open. The [readability guide](../guides/generated-rust-readability.md) distinguishes checked Cell payload/result admission from actual Field/Uint8 canary scope, functional selector grammar and fallback. This does not change experimental defaults or allocate an ADR ID.
 
 ## Problem and measured current state
 

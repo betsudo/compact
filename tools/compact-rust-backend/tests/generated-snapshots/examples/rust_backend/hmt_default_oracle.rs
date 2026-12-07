@@ -31,6 +31,10 @@ pub mod ledger_slots {
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod ledger_contract {
+    use self::runtime::BoundedUint;
+    use self::runtime::CompactError;
+    use self::runtime::context::CircuitContext;
+    use self::runtime::context::CircuitResult;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub struct LedgerView<'a> {
@@ -49,8 +53,8 @@ pub mod ledger_contract {
         pub fn t(
             &self,
         ) -> Result<
-            runtime::slots::HistoricMerkleStateView<'a, runtime::BoundedUint<255>, 3u8, D>,
-            runtime::CompactError,
+            runtime::slots::HistoricMerkleStateView<'a, BoundedUint<255>, 3u8, D>,
+            CompactError,
         > {
             crate::ledger_slots::t.inspect(self.state)
         }
@@ -69,7 +73,7 @@ pub mod ledger_contract {
     pub trait Witnesses<Private> {}
     pub fn initial_state<Private>(
         __compact_context: runtime::context::ConstructorContext<Private>,
-    ) -> Result<runtime::context::ConstructorResult<Private>, runtime::CompactError> {
+    ) -> Result<runtime::context::ConstructorResult<Private>, CompactError> {
         let state = runtime::ledger::contract_state(vec![
             runtime::ledger::constructor_historic_merkle_tree(3u8),
         ]);
@@ -79,12 +83,12 @@ pub mod ledger_contract {
         ))
     }
     pub fn add_default<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::BoundedUint<18446744073709551615>,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        idx: BoundedUint<18446744073709551615>,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let step = crate::ledger_slots::t.insert_index_default(context, __compact_param_0)?;
+        let step = crate::ledger_slots::t.insert_index_default(context, idx)?;
         let context = step.context;
         total_cost += step.gas_cost;
         let result = ();
@@ -97,14 +101,17 @@ pub mod ledger_contract {
     }
     /// Circuits with a replayable ordered ledger program.
     pub mod recorded {
+        use self::runtime::BoundedUint;
+        use self::runtime::CompactError;
+        use self::runtime::context::CircuitContext;
+        use self::runtime::recording::RecordedCircuitResult;
         use midnight_compact_runtime as runtime;
         pub fn add_default<Private>(
-            context: runtime::context::CircuitContext<Private>,
-            __compact_param_0: runtime::BoundedUint<18446744073709551615>,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+            __compact_param_0: BoundedUint<18446744073709551615>,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: runtime::BoundedUint<18446744073709551615> = __compact_param_0;
+            let __compact_effect_0: BoundedUint<18446744073709551615> = __compact_param_0;
             let frame =
                 crate::ledger_slots::t.record_insert_index_default(frame, __compact_effect_0)?;
             Ok(frame.finish(()))
@@ -114,10 +121,9 @@ pub mod ledger_contract {
         impl Contract {
             pub fn add_default<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                idx: runtime::BoundedUint<18446744073709551615>,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+                idx: BoundedUint<18446744073709551615>,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::add_default(context, idx)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -166,9 +172,9 @@ pub mod ledger_contract {
     impl<W> Contract<W> {
         pub fn add_default<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-            idx: runtime::BoundedUint<18446744073709551615>,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+            context: CircuitContext<Private>,
+            idx: BoundedUint<18446744073709551615>,
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::add_default(context, idx)
         }
         /// Access replayable circuit calls for this contract.

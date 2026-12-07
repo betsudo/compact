@@ -48,6 +48,10 @@ pub mod ledger_slots {
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod ledger_contract {
+    use self::runtime::CompactError;
+    use self::runtime::FixedBytes;
+    use self::runtime::context::CircuitContext;
+    use self::runtime::context::CircuitResult;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub struct LedgerView<'a> {
@@ -63,10 +67,7 @@ pub mod ledger_contract {
     }
     impl<'a, D: runtime::ledger::DB> PublicStateView<'a, D> {
         /// Inspect this declared List in the borrowed public state.
-        pub fn c(
-            &self,
-        ) -> Result<runtime::ledger::ListView<'a, runtime::FixedBytes<128>, D>, runtime::CompactError>
-        {
+        pub fn c(&self) -> Result<runtime::ledger::ListView<'a, FixedBytes<128>, D>, CompactError> {
             crate::ledger_slots::c.inspect(self.state)
         }
     }
@@ -84,7 +85,7 @@ pub mod ledger_contract {
     pub trait Witnesses<Private> {}
     pub fn initial_state<Private>(
         __compact_context: runtime::context::ConstructorContext<Private>,
-    ) -> Result<runtime::context::ConstructorResult<Private>, runtime::CompactError> {
+    ) -> Result<runtime::context::ConstructorResult<Private>, CompactError> {
         let state = runtime::ledger::contract_state(vec![runtime::ledger::constructor_list()]);
         Ok(runtime::context::ConstructorResult::new(
             __compact_context,
@@ -92,30 +93,16 @@ pub mod ledger_contract {
         ))
     }
     pub fn test<Private>(
-        context: runtime::context::CircuitContext<Private>,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let __compact_action_local_0: runtime::FixedBytes<128> = runtime::FixedBytes::new([
-            48u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-        ]);
-        let __compact_action_local_1: runtime::FixedBytes<128> = runtime::FixedBytes::new([
-            49u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-        ]);
+        let __compact_action_local_0: FixedBytes<128> = runtime::FixedBytes::new(
+            *b"0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+        );
+        let __compact_action_local_1: FixedBytes<128> = runtime::FixedBytes::new(
+            *b"1\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+        );
         let mut context = context;
         let __compact_query_0 = crate::ledger_slots::c.is_empty(context)?;
         context = __compact_query_0.context;
@@ -285,13 +272,18 @@ pub mod ledger_contract {
     }
     /// Circuits with a replayable ordered ledger program.
     pub mod recorded {
+        use self::runtime::BoundedUint;
+        use self::runtime::CompactError;
+        use self::runtime::FixedBytes;
+        use self::runtime::context::CircuitContext;
+        use self::runtime::recording::RecordedCircuitResult;
+        use crate::types::Maybe;
         use midnight_compact_runtime as runtime;
         pub fn test<Private>(
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: runtime::FixedBytes<128> = runtime::FixedBytes::new([
+            let __compact_effect_0: FixedBytes<128> = runtime::FixedBytes::new([
                 48u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
@@ -301,7 +293,7 @@ pub mod ledger_contract {
                 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
             ]);
-            let __compact_effect_1: runtime::FixedBytes<128> = runtime::FixedBytes::new([
+            let __compact_effect_1: FixedBytes<128> = runtime::FixedBytes::new([
                 49u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
@@ -321,9 +313,9 @@ pub mod ledger_contract {
                 ));
             }
             let (frame, __compact_list_length_6) = crate::ledger_slots::c.record_length(frame)?;
-            let __compact_effect_6: runtime::BoundedUint<18446744073709551615> =
+            let __compact_effect_6: BoundedUint<18446744073709551615> =
                 <runtime::BoundedUint<18446744073709551615>>::new(__compact_list_length_6 as u128)?;
-            let __compact_effect_7: runtime::BoundedUint<18446744073709551615> =
+            let __compact_effect_7: BoundedUint<18446744073709551615> =
                 <runtime::BoundedUint<18446744073709551615>>::new(0u128)?;
             let __compact_effect_8: bool = __compact_effect_6 == __compact_effect_7;
             if !__compact_effect_8 {
@@ -331,8 +323,8 @@ pub mod ledger_contract {
                     "Size should be 0".to_owned(),
                 ));
             }
-            let (frame, __compact_effect_10): (_, crate::types::Maybe) =
-                crate::ledger_slots::c.record_head::<crate::types::Maybe, _, _>(frame)?;
+            let (frame, __compact_effect_10): (_, Maybe) =
+                crate::ledger_slots::c.record_head::<Maybe, _, _>(frame)?;
             let __compact_effect_11: bool = __compact_effect_10.is_some;
             let __compact_effect_12: bool = false;
             let __compact_effect_13: bool = __compact_effect_11 == __compact_effect_12;
@@ -343,11 +335,11 @@ pub mod ledger_contract {
             }
             let frame = crate::ledger_slots::c.record_push_front(frame, __compact_effect_0)?;
             let (frame, __compact_list_length_16) = crate::ledger_slots::c.record_length(frame)?;
-            let __compact_effect_16: runtime::BoundedUint<18446744073709551615> =
+            let __compact_effect_16: BoundedUint<18446744073709551615> =
                 <runtime::BoundedUint<18446744073709551615>>::new(
                     __compact_list_length_16 as u128,
                 )?;
-            let __compact_effect_17: runtime::BoundedUint<18446744073709551615> =
+            let __compact_effect_17: BoundedUint<18446744073709551615> =
                 <runtime::BoundedUint<18446744073709551615>>::new(1u128)?;
             let __compact_effect_18: bool = __compact_effect_16 == __compact_effect_17;
             if !__compact_effect_18 {
@@ -355,8 +347,8 @@ pub mod ledger_contract {
                     "Size should be 1".to_owned(),
                 ));
             }
-            let (frame, __compact_effect_20): (_, crate::types::Maybe) =
-                crate::ledger_slots::c.record_head::<crate::types::Maybe, _, _>(frame)?;
+            let (frame, __compact_effect_20): (_, Maybe) =
+                crate::ledger_slots::c.record_head::<Maybe, _, _>(frame)?;
             let __compact_effect_21: bool = __compact_effect_20.is_some;
             let __compact_effect_22: bool = true;
             let __compact_effect_23: bool = __compact_effect_21 == __compact_effect_22;
@@ -365,9 +357,9 @@ pub mod ledger_contract {
                     "Head should exist".to_owned(),
                 ));
             }
-            let (frame, __compact_effect_25): (_, crate::types::Maybe) =
-                crate::ledger_slots::c.record_head::<crate::types::Maybe, _, _>(frame)?;
-            let __compact_effect_26: runtime::FixedBytes<128> = __compact_effect_25.value;
+            let (frame, __compact_effect_25): (_, Maybe) =
+                crate::ledger_slots::c.record_head::<Maybe, _, _>(frame)?;
+            let __compact_effect_26: FixedBytes<128> = __compact_effect_25.value;
             let __compact_effect_27: bool = __compact_effect_26 == __compact_effect_0;
             if !__compact_effect_27 {
                 return Err(runtime::CompactError::AssertionFailed(
@@ -376,11 +368,11 @@ pub mod ledger_contract {
             }
             let frame = crate::ledger_slots::c.record_push_front(frame, __compact_effect_1)?;
             let (frame, __compact_list_length_30) = crate::ledger_slots::c.record_length(frame)?;
-            let __compact_effect_30: runtime::BoundedUint<18446744073709551615> =
+            let __compact_effect_30: BoundedUint<18446744073709551615> =
                 <runtime::BoundedUint<18446744073709551615>>::new(
                     __compact_list_length_30 as u128,
                 )?;
-            let __compact_effect_31: runtime::BoundedUint<18446744073709551615> =
+            let __compact_effect_31: BoundedUint<18446744073709551615> =
                 <runtime::BoundedUint<18446744073709551615>>::new(2u128)?;
             let __compact_effect_32: bool = __compact_effect_30 == __compact_effect_31;
             if !__compact_effect_32 {
@@ -388,8 +380,8 @@ pub mod ledger_contract {
                     "Size should be 2".to_owned(),
                 ));
             }
-            let (frame, __compact_effect_34): (_, crate::types::Maybe) =
-                crate::ledger_slots::c.record_head::<crate::types::Maybe, _, _>(frame)?;
+            let (frame, __compact_effect_34): (_, Maybe) =
+                crate::ledger_slots::c.record_head::<Maybe, _, _>(frame)?;
             let __compact_effect_35: bool = __compact_effect_34.is_some;
             let __compact_effect_36: bool = true;
             let __compact_effect_37: bool = __compact_effect_35 == __compact_effect_36;
@@ -398,9 +390,9 @@ pub mod ledger_contract {
                     "Head should exist".to_owned(),
                 ));
             }
-            let (frame, __compact_effect_39): (_, crate::types::Maybe) =
-                crate::ledger_slots::c.record_head::<crate::types::Maybe, _, _>(frame)?;
-            let __compact_effect_40: runtime::FixedBytes<128> = __compact_effect_39.value;
+            let (frame, __compact_effect_39): (_, Maybe) =
+                crate::ledger_slots::c.record_head::<Maybe, _, _>(frame)?;
+            let __compact_effect_40: FixedBytes<128> = __compact_effect_39.value;
             let __compact_effect_41: bool = __compact_effect_40 == __compact_effect_1;
             if !__compact_effect_41 {
                 return Err(runtime::CompactError::AssertionFailed(
@@ -409,11 +401,11 @@ pub mod ledger_contract {
             }
             let frame = crate::ledger_slots::c.record_pop_front(frame)?;
             let (frame, __compact_list_length_44) = crate::ledger_slots::c.record_length(frame)?;
-            let __compact_effect_44: runtime::BoundedUint<18446744073709551615> =
+            let __compact_effect_44: BoundedUint<18446744073709551615> =
                 <runtime::BoundedUint<18446744073709551615>>::new(
                     __compact_list_length_44 as u128,
                 )?;
-            let __compact_effect_45: runtime::BoundedUint<18446744073709551615> =
+            let __compact_effect_45: BoundedUint<18446744073709551615> =
                 <runtime::BoundedUint<18446744073709551615>>::new(1u128)?;
             let __compact_effect_46: bool = __compact_effect_44 == __compact_effect_45;
             if !__compact_effect_46 {
@@ -421,8 +413,8 @@ pub mod ledger_contract {
                     "Size should be 1".to_owned(),
                 ));
             }
-            let (frame, __compact_effect_48): (_, crate::types::Maybe) =
-                crate::ledger_slots::c.record_head::<crate::types::Maybe, _, _>(frame)?;
+            let (frame, __compact_effect_48): (_, Maybe) =
+                crate::ledger_slots::c.record_head::<Maybe, _, _>(frame)?;
             let __compact_effect_49: bool = __compact_effect_48.is_some;
             let __compact_effect_50: bool = true;
             let __compact_effect_51: bool = __compact_effect_49 == __compact_effect_50;
@@ -431,9 +423,9 @@ pub mod ledger_contract {
                     "Head should exist".to_owned(),
                 ));
             }
-            let (frame, __compact_effect_53): (_, crate::types::Maybe) =
-                crate::ledger_slots::c.record_head::<crate::types::Maybe, _, _>(frame)?;
-            let __compact_effect_54: runtime::FixedBytes<128> = __compact_effect_53.value;
+            let (frame, __compact_effect_53): (_, Maybe) =
+                crate::ledger_slots::c.record_head::<Maybe, _, _>(frame)?;
+            let __compact_effect_54: FixedBytes<128> = __compact_effect_53.value;
             let __compact_effect_55: bool = __compact_effect_54 == __compact_effect_0;
             if !__compact_effect_55 {
                 return Err(runtime::CompactError::AssertionFailed(
@@ -448,9 +440,8 @@ pub mod ledger_contract {
         impl Contract {
             pub fn test<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::test(context)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -495,8 +486,8 @@ pub mod ledger_contract {
     impl<W> Contract<W> {
         pub fn test<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+            context: CircuitContext<Private>,
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::test(context)
         }
         /// Access replayable circuit calls for this contract.

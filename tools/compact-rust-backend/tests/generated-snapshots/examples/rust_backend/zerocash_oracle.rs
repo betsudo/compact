@@ -196,9 +196,7 @@ pub mod pure_circuits {
                 let __compact_fold_source = ((path.clone()).path).clone();
                 let __compact_fold_accumulator = runtime::degrade_to_transient(
                     runtime::persistent_hash(crate::types::LeafPreimage {
-                        domain_sep: runtime::FixedBytes::new([
-                            109u8, 100u8, 110u8, 58u8, 108u8, 104u8,
-                        ]),
+                        domain_sep: runtime::FixedBytes::new(*b"mdn:lh"),
                         data: ((path.clone()).leaf).clone(),
                     }),
                 );
@@ -235,11 +233,7 @@ pub mod pure_circuits {
     ) -> Result<crate::types::nullifier, runtime::CompactError> {
         Ok(crate::types::nullifier {
             bytes: runtime::persistent_hash((
-                runtime::FixedBytes::new([
-                    108u8, 97u8, 114u8, 101u8, 115u8, 58u8, 122u8, 101u8, 114u8, 111u8, 99u8, 97u8,
-                    115u8, 104u8, 58u8, 99u8, 111u8, 109u8, 109u8, 105u8, 116u8, 0u8, 0u8, 0u8,
-                    0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                ]),
+                runtime::FixedBytes::new(*b"lares:zerocash:commit\0\0\0\0\0\0\0\0\0\0\0"),
                 (((coin.clone()).nonce).clone()).bytes,
                 (((coin.clone()).opening).clone()).bytes,
                 (sk.clone()).bytes,
@@ -259,11 +253,7 @@ pub mod pure_circuits {
     ) -> Result<crate::types::commitment, runtime::CompactError> {
         Ok(crate::types::commitment {
             bytes: runtime::persistent_hash((
-                runtime::FixedBytes::new([
-                    108u8, 97u8, 114u8, 101u8, 115u8, 58u8, 122u8, 101u8, 114u8, 111u8, 99u8, 97u8,
-                    115u8, 104u8, 58u8, 99u8, 111u8, 109u8, 109u8, 105u8, 116u8, 0u8, 0u8, 0u8,
-                    0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                ]),
+                runtime::FixedBytes::new(*b"lares:zerocash:commit\0\0\0\0\0\0\0\0\0\0\0"),
                 (((coin.clone()).nonce).clone()).bytes,
                 (((coin.clone()).opening).clone()).bytes,
                 (pk.clone()).bytes,
@@ -412,8 +402,8 @@ pub mod ledger_contract {
     pub fn spend<Private, W: TryWitnesses<Private>>(
         context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: crate::types::public_key,
-        __compact_param_1: crate::types::coin_info,
+        dest_public_key: crate::types::public_key,
+        input_coin: crate::types::coin_info,
     ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
@@ -430,7 +420,7 @@ pub mod ledger_contract {
             (__compact_witness_0).clone(),
         ));
         let __compact_action_local_0: crate::types::zk_secret_key = __compact_witness_0;
-        let __compact_call_argument_1 = __compact_param_1.clone();
+        let __compact_call_argument_1 = input_coin.clone();
         let __compact_call_argument_2 = __compact_action_local_0.clone();
         let __compact_action_local_1: crate::types::nullifier =
             crate::pure_circuits::derive_nullifier(
@@ -454,7 +444,7 @@ pub mod ledger_contract {
         let __compact_call_argument_4 = __compact_action_local_0.clone();
         let __compact_action_local_2: crate::types::zk_public_key =
             crate::pure_circuits::derive_zk_public_key(__compact_call_argument_4)?;
-        let __compact_call_argument_5 = __compact_param_1.clone();
+        let __compact_call_argument_5 = input_coin.clone();
         let __compact_call_argument_6 = __compact_action_local_2.clone();
         let __compact_action_local_3: crate::types::commitment =
             crate::pure_circuits::commitment_from_coin_info(
@@ -509,7 +499,7 @@ pub mod ledger_contract {
         ));
         let __compact_action_local_5: crate::types::coin_info = __compact_witness_13;
         let __compact_call_argument_14 = __compact_action_local_5.clone();
-        let __compact_call_argument_15 = ((__compact_param_0.clone()).zk).clone();
+        let __compact_call_argument_15 = ((dest_public_key.clone()).zk).clone();
         let __compact_action_local_6: crate::types::commitment =
             crate::pure_circuits::commitment_from_coin_info(
                 __compact_call_argument_14,
@@ -520,7 +510,7 @@ pub mod ledger_contract {
         let context = step.context;
         total_cost += step.gas_cost;
         let mut context = context;
-        let __compact_argument_16 = ((__compact_param_0.clone()).encryption).clone();
+        let __compact_argument_16 = ((dest_public_key.clone()).encryption).clone();
         let __compact_argument_17 = __compact_action_local_5.clone();
         let __compact_witness_meter_18 = runtime::context::WitnessReadMeter::new(&context);
         let (__compact_next_private_18, __compact_witness_18) = witnesses.context_encrypt(
@@ -542,7 +532,7 @@ pub mod ledger_contract {
         let context = step.context;
         total_cost += step.gas_cost;
         let mut context = context;
-        let __compact_argument_19 = __compact_param_1.clone();
+        let __compact_argument_19 = input_coin.clone();
         let __compact_witness_meter_20 = runtime::context::WitnessReadMeter::new(&context);
         let (__compact_next_private_20, __compact_witness_20) = witnesses.private_remove_coin(
             context.witness_context_with(LedgerView {

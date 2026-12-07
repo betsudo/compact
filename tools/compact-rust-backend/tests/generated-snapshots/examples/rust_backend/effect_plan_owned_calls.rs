@@ -56,6 +56,13 @@ pub mod ledger_slots {
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod ledger_contract {
+    use self::runtime::CompactError;
+    use self::runtime::FixedVector;
+    use self::runtime::OpaqueString;
+    use self::runtime::WideUint;
+    use self::runtime::context::CircuitContext;
+    use self::runtime::context::CircuitResult;
+    use self::runtime::context::WitnessContext;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub struct LedgerView<'a> {
@@ -65,10 +72,10 @@ pub mod ledger_contract {
         meter: &'a runtime::context::WitnessReadMeter<'a>,
     }
     impl<'a> LedgerView<'a> {
-        pub fn marker(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn marker(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::marker.witness_read(self.meter)
         }
-        pub fn blob(&self) -> Result<runtime::OpaqueBytes, runtime::CompactError> {
+        pub fn blob(&self) -> Result<runtime::OpaqueBytes, CompactError> {
             crate::ledger_slots::blob.witness_read(self.meter)
         }
     }
@@ -78,11 +85,11 @@ pub mod ledger_contract {
     }
     impl<'a, D: runtime::ledger::DB> PublicStateView<'a, D> {
         /// Decode this declared Cell from the borrowed public state.
-        pub fn marker(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn marker(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::marker.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn blob(&self) -> Result<runtime::OpaqueBytes, runtime::CompactError> {
+        pub fn blob(&self) -> Result<runtime::OpaqueBytes, CompactError> {
             crate::ledger_slots::blob.inspect(self.state)
         }
     }
@@ -100,16 +107,16 @@ pub mod ledger_contract {
     pub trait Witnesses<Private> {
         fn bytes(
             &self,
-            context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
+            context: WitnessContext<'_, Private, LedgerView<'_>>,
         ) -> (Private, runtime::OpaqueBytes);
         fn trace(
             &self,
-            context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
+            context: WitnessContext<'_, Private, LedgerView<'_>>,
         ) -> (Private, runtime::Field);
     }
     pub fn initial_state<Private>(
         __compact_context: runtime::context::ConstructorContext<Private>,
-    ) -> Result<runtime::context::ConstructorResult<Private>, runtime::CompactError> {
+    ) -> Result<runtime::context::ConstructorResult<Private>, CompactError> {
         let state = runtime::ledger::contract_state(vec![
             runtime::ledger::try_constructor_cell::<runtime::Field, runtime::ledger::DefaultDB>(
                 Default::default(),
@@ -135,11 +142,10 @@ pub mod ledger_contract {
         }
     }
     pub(crate) fn touchBytes<Private, W: TryWitnesses<Private>>(
-        context: runtime::context::CircuitContext<Private>,
+        context: CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: runtime::OpaqueBytes,
-    ) -> Result<runtime::context::CircuitResult<Private, runtime::OpaqueBytes>, runtime::CompactError>
-    {
+        value: runtime::OpaqueBytes,
+    ) -> Result<CircuitResult<Private, runtime::OpaqueBytes>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let __compact_action_local_0: runtime::Field = runtime::Field::from(1u128);
@@ -157,7 +163,7 @@ pub mod ledger_contract {
         context.private_state = __compact_next_private_0;
         private_transcript_outputs.push(runtime::fab::AlignedValue::from(__compact_witness_0));
         let _ = __compact_witness_0;
-        let result = __compact_param_0.clone();
+        let result = value.clone();
         Ok(runtime::context::CircuitResult {
             context,
             result,
@@ -166,13 +172,10 @@ pub mod ledger_contract {
         })
     }
     pub(crate) fn touchText<Private, W: TryWitnesses<Private>>(
-        context: runtime::context::CircuitContext<Private>,
+        context: CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: runtime::OpaqueString,
-    ) -> Result<
-        runtime::context::CircuitResult<Private, runtime::OpaqueString>,
-        runtime::CompactError,
-    > {
+        value: OpaqueString,
+    ) -> Result<CircuitResult<Private, OpaqueString>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let __compact_action_local_0: runtime::Field = runtime::Field::from(2u128);
@@ -190,7 +193,7 @@ pub mod ledger_contract {
         context.private_state = __compact_next_private_0;
         private_transcript_outputs.push(runtime::fab::AlignedValue::from(__compact_witness_0));
         let _ = __compact_witness_0;
-        let result = __compact_param_0.clone();
+        let result = value.clone();
         Ok(runtime::context::CircuitResult {
             context,
             result,
@@ -199,13 +202,10 @@ pub mod ledger_contract {
         })
     }
     pub(crate) fn touchVector<Private, W: TryWitnesses<Private>>(
-        context: runtime::context::CircuitContext<Private>,
+        context: CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: runtime::FixedVector<runtime::Field, 2>,
-    ) -> Result<
-        runtime::context::CircuitResult<Private, runtime::FixedVector<runtime::Field, 2>>,
-        runtime::CompactError,
-    > {
+        value: FixedVector<runtime::Field, 2>,
+    ) -> Result<CircuitResult<Private, FixedVector<runtime::Field, 2>>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let __compact_action_local_0: runtime::Field = runtime::Field::from(3u128);
@@ -223,7 +223,7 @@ pub mod ledger_contract {
         context.private_state = __compact_next_private_0;
         private_transcript_outputs.push(runtime::fab::AlignedValue::from(__compact_witness_0));
         let _ = __compact_witness_0;
-        let result = __compact_param_0.clone();
+        let result = value.clone();
         Ok(runtime::context::CircuitResult {
             context,
             result,
@@ -232,13 +232,10 @@ pub mod ledger_contract {
         })
     }
     pub(crate) fn touchPair<Private, W: TryWitnesses<Private>>(
-        context: runtime::context::CircuitContext<Private>,
+        context: CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: (runtime::Field, bool),
-    ) -> Result<
-        runtime::context::CircuitResult<Private, (runtime::Field, bool)>,
-        runtime::CompactError,
-    > {
+        value: (runtime::Field, bool),
+    ) -> Result<CircuitResult<Private, (runtime::Field, bool)>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let __compact_action_local_0: runtime::Field = runtime::Field::from(4u128);
@@ -256,7 +253,7 @@ pub mod ledger_contract {
         context.private_state = __compact_next_private_0;
         private_transcript_outputs.push(runtime::fab::AlignedValue::from(__compact_witness_0));
         let _ = __compact_witness_0;
-        let result = __compact_param_0;
+        let result = value;
         Ok(runtime::context::CircuitResult {
             context,
             result,
@@ -265,18 +262,15 @@ pub mod ledger_contract {
         })
     }
     pub(crate) fn touchWide<Private, W: TryWitnesses<Private>>(
-        context: runtime::context::CircuitContext<Private>,
+        context: CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: runtime::WideUint<
-            4294967295u128,
-            340282366920938463463374607431768211455u128,
-        >,
+        value: WideUint<4294967295u128, 340282366920938463463374607431768211455u128>,
     ) -> Result<
-        runtime::context::CircuitResult<
+        CircuitResult<
             Private,
-            runtime::WideUint<4294967295u128, 340282366920938463463374607431768211455u128>,
+            WideUint<4294967295u128, 340282366920938463463374607431768211455u128>,
         >,
-        runtime::CompactError,
+        CompactError,
     > {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
@@ -295,7 +289,7 @@ pub mod ledger_contract {
         context.private_state = __compact_next_private_0;
         private_transcript_outputs.push(runtime::fab::AlignedValue::from(__compact_witness_0));
         let _ = __compact_witness_0;
-        let result = __compact_param_0;
+        let result = value;
         Ok(runtime::context::CircuitResult {
             context,
             result,
@@ -304,11 +298,10 @@ pub mod ledger_contract {
         })
     }
     pub(crate) fn touchOwned<Private, W: TryWitnesses<Private>>(
-        context: runtime::context::CircuitContext<Private>,
+        context: CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: crate::types::Owned,
-    ) -> Result<runtime::context::CircuitResult<Private, crate::types::Owned>, runtime::CompactError>
-    {
+        value: crate::types::Owned,
+    ) -> Result<CircuitResult<Private, crate::types::Owned>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let __compact_action_local_0: runtime::Field = runtime::Field::from(6u128);
@@ -326,7 +319,7 @@ pub mod ledger_contract {
         context.private_state = __compact_next_private_0;
         private_transcript_outputs.push(runtime::fab::AlignedValue::from(__compact_witness_0));
         let _ = __compact_witness_0;
-        let result = __compact_param_0.clone();
+        let result = value.clone();
         Ok(runtime::context::CircuitResult {
             context,
             result,
@@ -335,12 +328,11 @@ pub mod ledger_contract {
         })
     }
     pub(crate) fn assemble<Private, W: TryWitnesses<Private>>(
-        context: runtime::context::CircuitContext<Private>,
+        context: CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: runtime::OpaqueBytes,
-        __compact_param_1: runtime::FixedVector<runtime::Field, 2>,
-    ) -> Result<runtime::context::CircuitResult<Private, crate::types::Owned>, runtime::CompactError>
-    {
+        payload: runtime::OpaqueBytes,
+        values: FixedVector<runtime::Field, 2>,
+    ) -> Result<CircuitResult<Private, crate::types::Owned>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let __compact_action_local_0: runtime::Field = runtime::Field::from(7u128);
@@ -360,16 +352,15 @@ pub mod ledger_contract {
         let _ = __compact_witness_0;
         let __compact_expression_local_1: crate::types::Owned =
             <crate::types::Owned as Default>::default();
-        let __compact_struct_member_2: runtime::OpaqueString =
+        let __compact_struct_member_2: OpaqueString =
             ((__compact_expression_local_1.clone()).text).clone();
-        let __compact_struct_member_3: runtime::OpaqueBytes = __compact_param_0.clone();
-        let __compact_struct_member_4: runtime::FixedVector<runtime::Field, 2> =
-            __compact_param_1.clone();
+        let __compact_struct_member_3: runtime::OpaqueBytes = payload.clone();
+        let __compact_struct_member_4: FixedVector<runtime::Field, 2> = values.clone();
         let __compact_element_5 = runtime::Field::from(23u128);
         let __compact_element_6 = true;
         let __compact_struct_member_7: (runtime::Field, bool) =
             (__compact_element_5, __compact_element_6);
-        let __compact_struct_member_8: runtime::WideUint<
+        let __compact_struct_member_8: WideUint<
             4294967295u128,
             340282366920938463463374607431768211455u128,
         > = <runtime::WideUint<
@@ -398,12 +389,11 @@ pub mod ledger_contract {
         })
     }
     pub(crate) fn checked<Private, W: TryWitnesses<Private>>(
-        context: runtime::context::CircuitContext<Private>,
+        context: CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: crate::types::Owned,
-        __compact_param_1: bool,
-    ) -> Result<runtime::context::CircuitResult<Private, crate::types::Owned>, runtime::CompactError>
-    {
+        value: crate::types::Owned,
+        permit: bool,
+    ) -> Result<CircuitResult<Private, crate::types::Owned>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let __compact_action_local_0: runtime::Field = runtime::Field::from(8u128);
@@ -421,12 +411,12 @@ pub mod ledger_contract {
         context.private_state = __compact_next_private_0;
         private_transcript_outputs.push(runtime::fab::AlignedValue::from(__compact_witness_0));
         let _ = __compact_witness_0;
-        if !(__compact_param_1) {
+        if !(permit) {
             return Err(runtime::CompactError::AssertionFailed(
                 "owned stateful helper refused".to_owned(),
             ));
         }
-        let result = __compact_param_0.clone();
+        let result = value.clone();
         Ok(runtime::context::CircuitResult {
             context,
             result,
@@ -435,12 +425,11 @@ pub mod ledger_contract {
         })
     }
     pub fn run<Private, W: TryWitnesses<Private>>(
-        context: runtime::context::CircuitContext<Private>,
+        context: CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: bool,
-        __compact_param_1: bool,
-    ) -> Result<runtime::context::CircuitResult<Private, runtime::Field>, runtime::CompactError>
-    {
+        selected: bool,
+        permit: bool,
+    ) -> Result<CircuitResult<Private, runtime::Field>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
@@ -509,61 +498,53 @@ pub mod ledger_contract {
             fn __compact_query_branch<C, T>(
                 context: C,
                 body: impl FnOnce(C) -> Result<(C, T), runtime::CompactError>,
-            ) -> Result<(C, T), runtime::CompactError> {
+            ) -> Result<(C, T), CompactError> {
                 body(context)
             }
-            let (__compact_next_context, __compact_branch_value) = if __compact_param_0 {
-                __compact_query_branch(
-                    context,
-                    |mut context| -> Result<_, runtime::CompactError> {
-                        let __compact_call_argument_14 =
-                            ((__compact_action_local_2.clone()).text).clone();
-                        let __compact_call_15 =
-                            touchText(context, witnesses, __compact_call_argument_14)?;
-                        private_transcript_outputs
-                            .extend(__compact_call_15.private_transcript_outputs);
-                        context = __compact_call_15.context;
-                        total_cost += __compact_call_15.gas_cost;
-                        let __compact_expression_local_16: runtime::OpaqueString =
-                            __compact_call_15.result;
-                        let __compact_call_argument_17 = (__compact_action_local_2.clone()).pair;
-                        let __compact_call_18 =
-                            touchPair(context, witnesses, __compact_call_argument_17)?;
-                        private_transcript_outputs
-                            .extend(__compact_call_18.private_transcript_outputs);
-                        context = __compact_call_18.context;
-                        total_cost += __compact_call_18.gas_cost;
-                        let __compact_expression_local_19: (runtime::Field, bool) =
-                            __compact_call_18.result;
-                        let __compact_call_argument_20 = (__compact_action_local_2.clone()).large;
-                        let __compact_call_21 =
-                            touchWide(context, witnesses, __compact_call_argument_20)?;
-                        private_transcript_outputs
-                            .extend(__compact_call_21.private_transcript_outputs);
-                        context = __compact_call_21.context;
-                        total_cost += __compact_call_21.gas_cost;
-                        let __compact_expression_local_22: runtime::WideUint<
-                            4294967295u128,
-                            340282366920938463463374607431768211455u128,
-                        > = __compact_call_21.result;
-                        let __compact_call_argument_23 = __compact_action_local_2.clone();
-                        let __compact_call_argument_24 = __compact_param_1;
-                        let __compact_call_25 = checked(
-                            context,
-                            witnesses,
-                            __compact_call_argument_23,
-                            __compact_call_argument_24,
-                        )?;
-                        private_transcript_outputs
-                            .extend(__compact_call_25.private_transcript_outputs);
-                        context = __compact_call_25.context;
-                        total_cost += __compact_call_25.gas_cost;
-                        let __compact_expression_local_26: crate::types::Owned =
-                            __compact_call_25.result;
-                        let __compact_value_27 = __compact_expression_local_26.clone();
-                        let __compact_branch_value = if if if if if __compact_value_27
-                            == __compact_action_local_1.clone()
-                        {
+            let (__compact_next_context, __compact_branch_value) = if selected {
+                __compact_query_branch(context, |mut context| -> Result<_, CompactError> {
+                    let __compact_call_argument_14 =
+                        ((__compact_action_local_2.clone()).text).clone();
+                    let __compact_call_15 =
+                        touchText(context, witnesses, __compact_call_argument_14)?;
+                    private_transcript_outputs.extend(__compact_call_15.private_transcript_outputs);
+                    context = __compact_call_15.context;
+                    total_cost += __compact_call_15.gas_cost;
+                    let __compact_expression_local_16: OpaqueString = __compact_call_15.result;
+                    let __compact_call_argument_17 = (__compact_action_local_2.clone()).pair;
+                    let __compact_call_18 =
+                        touchPair(context, witnesses, __compact_call_argument_17)?;
+                    private_transcript_outputs.extend(__compact_call_18.private_transcript_outputs);
+                    context = __compact_call_18.context;
+                    total_cost += __compact_call_18.gas_cost;
+                    let __compact_expression_local_19: (runtime::Field, bool) =
+                        __compact_call_18.result;
+                    let __compact_call_argument_20 = (__compact_action_local_2.clone()).large;
+                    let __compact_call_21 =
+                        touchWide(context, witnesses, __compact_call_argument_20)?;
+                    private_transcript_outputs.extend(__compact_call_21.private_transcript_outputs);
+                    context = __compact_call_21.context;
+                    total_cost += __compact_call_21.gas_cost;
+                    let __compact_expression_local_22: WideUint<
+                        4294967295u128,
+                        340282366920938463463374607431768211455u128,
+                    > = __compact_call_21.result;
+                    let __compact_call_argument_23 = __compact_action_local_2.clone();
+                    let __compact_call_argument_24 = permit;
+                    let __compact_call_25 = checked(
+                        context,
+                        witnesses,
+                        __compact_call_argument_23,
+                        __compact_call_argument_24,
+                    )?;
+                    private_transcript_outputs.extend(__compact_call_25.private_transcript_outputs);
+                    context = __compact_call_25.context;
+                    total_cost += __compact_call_25.gas_cost;
+                    let __compact_expression_local_26: crate::types::Owned =
+                        __compact_call_25.result;
+                    let __compact_value_27 = __compact_expression_local_26.clone();
+                    let __compact_branch_value =
+                        if if if if if __compact_value_27 == __compact_action_local_1.clone() {
                             let __compact_value_28 = __compact_action_local_3.clone();
                             __compact_value_28 == __compact_action_local_1.clone()
                         } else {
@@ -588,28 +569,24 @@ pub mod ledger_contract {
                         } else {
                             runtime::Field::from(0u128)
                         };
-                        Ok((context, __compact_branch_value))
-                    },
-                )?
+                    Ok((context, __compact_branch_value))
+                })?
             } else {
-                __compact_query_branch(
-                    context,
-                    |mut context| -> Result<_, runtime::CompactError> {
-                        let __compact_value_32 = __compact_action_local_2.clone();
-                        let __compact_branch_value =
-                            if if __compact_value_32 == __compact_action_local_1.clone() {
-                                let __compact_value_33 = __compact_action_local_3.clone();
-                                __compact_value_33 == __compact_action_local_1.clone()
-                            } else {
-                                false
-                            } {
-                                runtime::Field::from(1u128)
-                            } else {
-                                runtime::Field::from(0u128)
-                            };
-                        Ok((context, __compact_branch_value))
-                    },
-                )?
+                __compact_query_branch(context, |mut context| -> Result<_, CompactError> {
+                    let __compact_value_32 = __compact_action_local_2.clone();
+                    let __compact_branch_value =
+                        if if __compact_value_32 == __compact_action_local_1.clone() {
+                            let __compact_value_33 = __compact_action_local_3.clone();
+                            __compact_value_33 == __compact_action_local_1.clone()
+                        } else {
+                            false
+                        } {
+                            runtime::Field::from(1u128)
+                        } else {
+                            runtime::Field::from(0u128)
+                        };
+                    Ok((context, __compact_branch_value))
+                })?
             };
             context = __compact_next_context;
             __compact_branch_value
@@ -623,35 +600,41 @@ pub mod ledger_contract {
     }
     /// Circuits with a replayable ordered ledger program.
     pub mod recorded {
+        use self::runtime::CompactError;
+        use self::runtime::Field;
+        use self::runtime::FixedVector;
+        use self::runtime::OpaqueBytes;
+        use self::runtime::OpaqueString;
+        use self::runtime::WideUint;
+        use self::runtime::context::CircuitContext;
+        use self::runtime::recording::RecordedCircuitResult;
+        use crate::types::Owned;
         use midnight_compact_runtime as runtime;
         pub fn run<Private, W: super::TryWitnesses<Private>>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             witnesses: &W,
             __compact_param_0: bool,
             __compact_param_1: bool,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, runtime::Field>,
-            runtime::CompactError,
-        > {
+        ) -> Result<RecordedCircuitResult<Private, Field>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let __compact_effect_0: bool = __compact_param_0;
             let __compact_effect_1: bool = __compact_param_1;
-            let (frame, __compact_effect_2): (_, runtime::OpaqueBytes) = frame
-                .try_witness_metered_exact(|context, meter| {
+            let (frame, __compact_effect_2): (_, OpaqueBytes) =
+                frame.try_witness_metered_exact(|context, meter| {
                     witnesses.bytes(context.witness_context_with(super::LedgerView {
                         state: context.query.state.get_ref(),
                         meter,
                     }))
                 })?;
-            let (frame, __compact_effect_7): (_, runtime::OpaqueBytes) = {
-                let __compact_effect_3: runtime::OpaqueBytes = (__compact_effect_2).clone();
-                let __compact_effect_4: runtime::Field = runtime::Field::from_le_bytes(&[
+            let (frame, __compact_effect_7): (_, OpaqueBytes) = {
+                let __compact_effect_3: OpaqueBytes = (__compact_effect_2).clone();
+                let __compact_effect_4: Field = runtime::Field::from_le_bytes(&[
                     1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                     0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 ])
                 .expect("validated Compact Field literal");
                 let frame = crate::ledger_slots::marker.record_write(frame, __compact_effect_4)?;
-                let (frame, __compact_effect_6): (_, runtime::Field) =
+                let (frame, __compact_effect_6): (_, Field) =
                     frame.try_witness_metered(|context, meter| {
                         witnesses.trace(context.witness_context_with(super::LedgerView {
                             state: context.query.state.get_ref(),
@@ -660,28 +643,27 @@ pub mod ledger_contract {
                     })?;
                 (frame, (__compact_effect_3).clone())
             };
-            let __compact_effect_8: runtime::Field = runtime::Field::from_le_bytes(&[
+            let __compact_effect_8: Field = runtime::Field::from_le_bytes(&[
                 7u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
             ])
             .expect("validated Compact Field literal");
-            let __compact_effect_9: runtime::Field = runtime::Field::from_le_bytes(&[
+            let __compact_effect_9: Field = runtime::Field::from_le_bytes(&[
                 11u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
             ])
             .expect("validated Compact Field literal");
-            let __compact_effect_10: runtime::FixedVector<runtime::Field, 2> =
+            let __compact_effect_10: FixedVector<Field, 2> =
                 runtime::FixedVector::new([__compact_effect_8, __compact_effect_9]);
-            let (frame, __compact_effect_15): (_, runtime::FixedVector<runtime::Field, 2>) = {
-                let __compact_effect_11: runtime::FixedVector<runtime::Field, 2> =
-                    (__compact_effect_10).clone();
-                let __compact_effect_12: runtime::Field = runtime::Field::from_le_bytes(&[
+            let (frame, __compact_effect_15): (_, FixedVector<Field, 2>) = {
+                let __compact_effect_11: FixedVector<Field, 2> = (__compact_effect_10).clone();
+                let __compact_effect_12: Field = runtime::Field::from_le_bytes(&[
                     3u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                     0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 ])
                 .expect("validated Compact Field literal");
                 let frame = crate::ledger_slots::marker.record_write(frame, __compact_effect_12)?;
-                let (frame, __compact_effect_14): (_, runtime::Field) =
+                let (frame, __compact_effect_14): (_, Field) =
                     frame.try_witness_metered(|context, meter| {
                         witnesses.trace(context.witness_context_with(super::LedgerView {
                             state: context.query.state.get_ref(),
@@ -690,36 +672,34 @@ pub mod ledger_contract {
                     })?;
                 (frame, (__compact_effect_11).clone())
             };
-            let (frame, __compact_effect_28): (_, crate::types::Owned) = {
-                let __compact_effect_16: runtime::OpaqueBytes = (__compact_effect_7).clone();
-                let __compact_effect_17: runtime::FixedVector<runtime::Field, 2> =
-                    (__compact_effect_15).clone();
-                let __compact_effect_18: runtime::Field = runtime::Field::from_le_bytes(&[
+            let (frame, __compact_effect_28): (_, Owned) = {
+                let __compact_effect_16: OpaqueBytes = (__compact_effect_7).clone();
+                let __compact_effect_17: FixedVector<Field, 2> = (__compact_effect_15).clone();
+                let __compact_effect_18: Field = runtime::Field::from_le_bytes(&[
                     7u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                     0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 ])
                 .expect("validated Compact Field literal");
                 let frame = crate::ledger_slots::marker.record_write(frame, __compact_effect_18)?;
-                let (frame, __compact_effect_20): (_, runtime::Field) =
+                let (frame, __compact_effect_20): (_, Field) =
                     frame.try_witness_metered(|context, meter| {
                         witnesses.trace(context.witness_context_with(super::LedgerView {
                             state: context.query.state.get_ref(),
                             meter,
                         }))
                     })?;
-                let __compact_effect_21: crate::types::Owned =
+                let __compact_effect_21: Owned =
                     <crate::types::Owned as ::core::default::Default>::default();
-                let __compact_effect_22: runtime::OpaqueString = (__compact_effect_21.text).clone();
-                let __compact_effect_23: runtime::Field = runtime::Field::from_le_bytes(&[
+                let __compact_effect_22: OpaqueString = (__compact_effect_21.text).clone();
+                let __compact_effect_23: Field = runtime::Field::from_le_bytes(&[
                     23u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                     0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                     0u8,
                 ])
                 .expect("validated Compact Field literal");
                 let __compact_effect_24: bool = true;
-                let __compact_effect_25: (runtime::Field, bool) =
-                    (__compact_effect_23, __compact_effect_24);
-                let __compact_effect_26: runtime::WideUint<
+                let __compact_effect_25: (Field, bool) = (__compact_effect_23, __compact_effect_24);
+                let __compact_effect_26: WideUint<
                     4294967295u128,
                     340282366920938463463374607431768211455u128,
                 > = <runtime::WideUint<
@@ -732,7 +712,7 @@ pub mod ledger_contract {
                         0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                     ],
                 )?;
-                let __compact_effect_27: crate::types::Owned = crate::types::Owned {
+                let __compact_effect_27: Owned = crate::types::Owned {
                     text: (__compact_effect_22).clone(),
                     bytes: (__compact_effect_16).clone(),
                     values: (__compact_effect_17).clone(),
@@ -741,15 +721,15 @@ pub mod ledger_contract {
                 };
                 (frame, (__compact_effect_27).clone())
             };
-            let (frame, __compact_effect_33): (_, crate::types::Owned) = {
-                let __compact_effect_29: crate::types::Owned = (__compact_effect_28).clone();
-                let __compact_effect_30: runtime::Field = runtime::Field::from_le_bytes(&[
+            let (frame, __compact_effect_33): (_, Owned) = {
+                let __compact_effect_29: Owned = (__compact_effect_28).clone();
+                let __compact_effect_30: Field = runtime::Field::from_le_bytes(&[
                     6u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                     0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 ])
                 .expect("validated Compact Field literal");
                 let frame = crate::ledger_slots::marker.record_write(frame, __compact_effect_30)?;
-                let (frame, __compact_effect_32): (_, runtime::Field) =
+                let (frame, __compact_effect_32): (_, Field) =
                     frame.try_witness_metered(|context, meter| {
                         witnesses.trace(context.witness_context_with(super::LedgerView {
                             state: context.query.state.get_ref(),
@@ -758,15 +738,15 @@ pub mod ledger_contract {
                     })?;
                 (frame, (__compact_effect_29).clone())
             };
-            let (frame, __compact_effect_38): (_, crate::types::Owned) = {
-                let __compact_effect_34: crate::types::Owned = (__compact_effect_33).clone();
-                let __compact_effect_35: runtime::Field = runtime::Field::from_le_bytes(&[
+            let (frame, __compact_effect_38): (_, Owned) = {
+                let __compact_effect_34: Owned = (__compact_effect_33).clone();
+                let __compact_effect_35: Field = runtime::Field::from_le_bytes(&[
                     6u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                     0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 ])
                 .expect("validated Compact Field literal");
                 let frame = crate::ledger_slots::marker.record_write(frame, __compact_effect_35)?;
-                let (frame, __compact_effect_37): (_, runtime::Field) =
+                let (frame, __compact_effect_37): (_, Field) =
                     frame.try_witness_metered(|context, meter| {
                         witnesses.trace(context.witness_context_with(super::LedgerView {
                             state: context.query.state.get_ref(),
@@ -775,15 +755,15 @@ pub mod ledger_contract {
                     })?;
                 (frame, (__compact_effect_34).clone())
             };
-            let (frame, __compact_effect_43): (_, crate::types::Owned) = {
-                let __compact_effect_39: crate::types::Owned = (__compact_effect_28).clone();
-                let __compact_effect_40: runtime::Field = runtime::Field::from_le_bytes(&[
+            let (frame, __compact_effect_43): (_, Owned) = {
+                let __compact_effect_39: Owned = (__compact_effect_28).clone();
+                let __compact_effect_40: Field = runtime::Field::from_le_bytes(&[
                     6u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                     0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 ])
                 .expect("validated Compact Field literal");
                 let frame = crate::ledger_slots::marker.record_write(frame, __compact_effect_40)?;
-                let (frame, __compact_effect_42): (_, runtime::Field) =
+                let (frame, __compact_effect_42): (_, Field) =
                     frame.try_witness_metered(|context, meter| {
                         witnesses.trace(context.witness_context_with(super::LedgerView {
                             state: context.query.state.get_ref(),
@@ -792,14 +772,14 @@ pub mod ledger_contract {
                     })?;
                 (frame, (__compact_effect_39).clone())
             };
-            let __compact_effect_44: runtime::OpaqueBytes = (__compact_effect_38.bytes).clone();
+            let __compact_effect_44: OpaqueBytes = (__compact_effect_38.bytes).clone();
             let frame =
                 crate::ledger_slots::blob.record_write(frame, (__compact_effect_44).clone())?;
-            let (frame, __compact_effect_97): (_, runtime::Field) = if __compact_effect_0 {
-                let __compact_effect_46: runtime::OpaqueString = (__compact_effect_38.text).clone();
-                let (frame, __compact_effect_51): (_, runtime::OpaqueString) = {
-                    let __compact_effect_47: runtime::OpaqueString = (__compact_effect_46).clone();
-                    let __compact_effect_48: runtime::Field = runtime::Field::from_le_bytes(&[
+            let (frame, __compact_effect_97): (_, Field) = if __compact_effect_0 {
+                let __compact_effect_46: OpaqueString = (__compact_effect_38.text).clone();
+                let (frame, __compact_effect_51): (_, OpaqueString) = {
+                    let __compact_effect_47: OpaqueString = (__compact_effect_46).clone();
+                    let __compact_effect_48: Field = runtime::Field::from_le_bytes(&[
                         2u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                         0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                         0u8, 0u8,
@@ -807,8 +787,8 @@ pub mod ledger_contract {
                     .expect("validated Compact Field literal");
                     let frame =
                         crate::ledger_slots::marker.record_write(frame, __compact_effect_48)?;
-                    let (frame, __compact_effect_50): (_, runtime::Field) = frame
-                        .try_witness_metered(|context, meter| {
+                    let (frame, __compact_effect_50): (_, Field) =
+                        frame.try_witness_metered(|context, meter| {
                             witnesses.trace(context.witness_context_with(super::LedgerView {
                                 state: context.query.state.get_ref(),
                                 meter,
@@ -816,10 +796,10 @@ pub mod ledger_contract {
                         })?;
                     (frame, (__compact_effect_47).clone())
                 };
-                let __compact_effect_52: (runtime::Field, bool) = __compact_effect_38.pair;
-                let (frame, __compact_effect_57): (_, (runtime::Field, bool)) = {
-                    let __compact_effect_53: (runtime::Field, bool) = __compact_effect_52;
-                    let __compact_effect_54: runtime::Field = runtime::Field::from_le_bytes(&[
+                let __compact_effect_52: (Field, bool) = __compact_effect_38.pair;
+                let (frame, __compact_effect_57): (_, (Field, bool)) = {
+                    let __compact_effect_53: (Field, bool) = __compact_effect_52;
+                    let __compact_effect_54: Field = runtime::Field::from_le_bytes(&[
                         4u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                         0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                         0u8, 0u8,
@@ -827,8 +807,8 @@ pub mod ledger_contract {
                     .expect("validated Compact Field literal");
                     let frame =
                         crate::ledger_slots::marker.record_write(frame, __compact_effect_54)?;
-                    let (frame, __compact_effect_56): (_, runtime::Field) = frame
-                        .try_witness_metered(|context, meter| {
+                    let (frame, __compact_effect_56): (_, Field) =
+                        frame.try_witness_metered(|context, meter| {
                             witnesses.trace(context.witness_context_with(super::LedgerView {
                                 state: context.query.state.get_ref(),
                                 meter,
@@ -836,19 +816,19 @@ pub mod ledger_contract {
                         })?;
                     (frame, __compact_effect_53)
                 };
-                let __compact_effect_58: runtime::WideUint<
+                let __compact_effect_58: WideUint<
                     4294967295u128,
                     340282366920938463463374607431768211455u128,
                 > = __compact_effect_38.large;
                 let (frame, __compact_effect_63): (
                     _,
-                    runtime::WideUint<4294967295u128, 340282366920938463463374607431768211455u128>,
+                    WideUint<4294967295u128, 340282366920938463463374607431768211455u128>,
                 ) = {
-                    let __compact_effect_59: runtime::WideUint<
+                    let __compact_effect_59: WideUint<
                         4294967295u128,
                         340282366920938463463374607431768211455u128,
                     > = __compact_effect_58;
-                    let __compact_effect_60: runtime::Field = runtime::Field::from_le_bytes(&[
+                    let __compact_effect_60: Field = runtime::Field::from_le_bytes(&[
                         5u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                         0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                         0u8, 0u8,
@@ -856,8 +836,8 @@ pub mod ledger_contract {
                     .expect("validated Compact Field literal");
                     let frame =
                         crate::ledger_slots::marker.record_write(frame, __compact_effect_60)?;
-                    let (frame, __compact_effect_62): (_, runtime::Field) = frame
-                        .try_witness_metered(|context, meter| {
+                    let (frame, __compact_effect_62): (_, Field) =
+                        frame.try_witness_metered(|context, meter| {
                             witnesses.trace(context.witness_context_with(super::LedgerView {
                                 state: context.query.state.get_ref(),
                                 meter,
@@ -865,10 +845,10 @@ pub mod ledger_contract {
                         })?;
                     (frame, __compact_effect_59)
                 };
-                let (frame, __compact_effect_70): (_, crate::types::Owned) = {
-                    let __compact_effect_64: crate::types::Owned = (__compact_effect_38).clone();
+                let (frame, __compact_effect_70): (_, Owned) = {
+                    let __compact_effect_64: Owned = (__compact_effect_38).clone();
                     let __compact_effect_65: bool = __compact_effect_1;
-                    let __compact_effect_66: runtime::Field = runtime::Field::from_le_bytes(&[
+                    let __compact_effect_66: Field = runtime::Field::from_le_bytes(&[
                         8u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                         0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                         0u8, 0u8,
@@ -876,8 +856,8 @@ pub mod ledger_contract {
                     .expect("validated Compact Field literal");
                     let frame =
                         crate::ledger_slots::marker.record_write(frame, __compact_effect_66)?;
-                    let (frame, __compact_effect_68): (_, runtime::Field) = frame
-                        .try_witness_metered(|context, meter| {
+                    let (frame, __compact_effect_68): (_, Field) =
+                        frame.try_witness_metered(|context, meter| {
                             witnesses.trace(context.witness_context_with(super::LedgerView {
                                 state: context.query.state.get_ref(),
                                 meter,
@@ -901,8 +881,7 @@ pub mod ledger_contract {
                     (frame, __compact_effect_73)
                 };
                 let (frame, __compact_effect_78): (_, bool) = if __compact_effect_74 {
-                    let __compact_effect_75: runtime::OpaqueString =
-                        (__compact_effect_28.text).clone();
+                    let __compact_effect_75: OpaqueString = (__compact_effect_28.text).clone();
                     let __compact_effect_76: bool =
                         (__compact_effect_51).clone() == (__compact_effect_75).clone();
                     (frame, __compact_effect_76)
@@ -911,7 +890,7 @@ pub mod ledger_contract {
                     (frame, __compact_effect_77)
                 };
                 let (frame, __compact_effect_82): (_, bool) = if __compact_effect_78 {
-                    let __compact_effect_79: (runtime::Field, bool) = __compact_effect_28.pair;
+                    let __compact_effect_79: (Field, bool) = __compact_effect_28.pair;
                     let __compact_effect_80: bool = __compact_effect_57 == __compact_effect_79;
                     (frame, __compact_effect_80)
                 } else {
@@ -919,7 +898,7 @@ pub mod ledger_contract {
                     (frame, __compact_effect_81)
                 };
                 let (frame, __compact_effect_86): (_, bool) = if __compact_effect_82 {
-                    let __compact_effect_83: runtime::WideUint<
+                    let __compact_effect_83: WideUint<
                         4294967295u128,
                         340282366920938463463374607431768211455u128,
                     > = __compact_effect_28.large;
@@ -929,8 +908,8 @@ pub mod ledger_contract {
                     let __compact_effect_85: bool = false;
                     (frame, __compact_effect_85)
                 };
-                let (frame, __compact_effect_89): (_, runtime::Field) = if __compact_effect_86 {
-                    let __compact_effect_87: runtime::Field = runtime::Field::from_le_bytes(&[
+                let (frame, __compact_effect_89): (_, Field) = if __compact_effect_86 {
+                    let __compact_effect_87: Field = runtime::Field::from_le_bytes(&[
                         1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                         0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                         0u8, 0u8,
@@ -938,7 +917,7 @@ pub mod ledger_contract {
                     .expect("validated Compact Field literal");
                     (frame, __compact_effect_87)
                 } else {
-                    let __compact_effect_88: runtime::Field = runtime::Field::from_le_bytes(&[
+                    let __compact_effect_88: Field = runtime::Field::from_le_bytes(&[
                         0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                         0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                         0u8, 0u8,
@@ -958,8 +937,8 @@ pub mod ledger_contract {
                     let __compact_effect_92: bool = false;
                     (frame, __compact_effect_92)
                 };
-                let (frame, __compact_effect_96): (_, runtime::Field) = if __compact_effect_93 {
-                    let __compact_effect_94: runtime::Field = runtime::Field::from_le_bytes(&[
+                let (frame, __compact_effect_96): (_, Field) = if __compact_effect_93 {
+                    let __compact_effect_94: Field = runtime::Field::from_le_bytes(&[
                         1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                         0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                         0u8, 0u8,
@@ -967,7 +946,7 @@ pub mod ledger_contract {
                     .expect("validated Compact Field literal");
                     (frame, __compact_effect_94)
                 } else {
-                    let __compact_effect_95: runtime::Field = runtime::Field::from_le_bytes(&[
+                    let __compact_effect_95: Field = runtime::Field::from_le_bytes(&[
                         0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                         0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                         0u8, 0u8,
@@ -989,13 +968,10 @@ pub mod ledger_contract {
         impl<W> BorrowedContract<'_, W> {
             pub fn run<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
+                context: CircuitContext<Private>,
                 selected: bool,
                 permit: bool,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, runtime::Field>,
-                runtime::CompactError,
-            >
+            ) -> Result<RecordedCircuitResult<Private, Field>, CompactError>
             where
                 W: super::TryWitnesses<Private>,
             {
@@ -1049,10 +1025,10 @@ pub mod ledger_contract {
     impl<W> Contract<W> {
         pub fn run<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             selected: bool,
             permit: bool,
-        ) -> Result<runtime::context::CircuitResult<Private, runtime::Field>, runtime::CompactError>
+        ) -> Result<CircuitResult<Private, runtime::Field>, CompactError>
         where
             W: TryWitnesses<Private>,
         {

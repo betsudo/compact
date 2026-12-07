@@ -31,6 +31,10 @@ pub mod ledger_slots {
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod ledger_contract {
+    use self::runtime::BoundedUint;
+    use self::runtime::CompactError;
+    use self::runtime::context::CircuitContext;
+    use self::runtime::context::CircuitResult;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub struct LedgerView<'a> {
@@ -46,9 +50,7 @@ pub mod ledger_contract {
     }
     impl<'a, D: runtime::ledger::DB> PublicStateView<'a, D> {
         /// Decode this declared Counter as Compact Uint<64>.
-        pub fn inner_count(
-            &self,
-        ) -> Result<runtime::BoundedUint<{ u64::MAX as u128 }>, runtime::CompactError> {
+        pub fn inner_count(&self) -> Result<BoundedUint<{ u64::MAX as u128 }>, CompactError> {
             let value = crate::ledger_slots::inner_count.inspect(self.state)?;
             Ok(
                 runtime::BoundedUint::<{ u64::MAX as u128 }>::new(value as u128)
@@ -56,7 +58,7 @@ pub mod ledger_contract {
             )
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn outer_flag(&self) -> Result<bool, runtime::CompactError> {
+        pub fn outer_flag(&self) -> Result<bool, CompactError> {
             crate::ledger_slots::outer_flag.inspect(self.state)
         }
     }
@@ -74,7 +76,7 @@ pub mod ledger_contract {
     pub trait Witnesses<Private> {}
     pub fn initial_state<Private>(
         __compact_context: runtime::context::ConstructorContext<Private>,
-    ) -> Result<runtime::context::ConstructorResult<Private>, runtime::CompactError> {
+    ) -> Result<runtime::context::ConstructorResult<Private>, CompactError> {
         let __compact_constructor_value_0 = true;
         runtime::ledger::CellValue::validate_cell_value(&__compact_constructor_value_0)?;
         let state = runtime::ledger::contract_state(vec![
@@ -89,9 +91,9 @@ pub mod ledger_contract {
         ))
     }
     pub fn bump_inner<Private>(
-        context: runtime::context::CircuitContext<Private>,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
-        let __compact_action_local_0: runtime::BoundedUint<65535> =
+        context: CircuitContext<Private>,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
+        let __compact_action_local_0: BoundedUint<65535> =
             runtime::BoundedUint::<65535>::new(1u128)
                 .expect("Compact Uint literal fits its maximum");
         let frame = runtime::context::CircuitFrame::new(context);
@@ -103,11 +105,13 @@ pub mod ledger_contract {
     }
     /// Circuits with a replayable ordered ledger program.
     pub mod recorded {
+        use self::runtime::CompactError;
+        use self::runtime::context::CircuitContext;
+        use self::runtime::recording::RecordedCircuitResult;
         use midnight_compact_runtime as runtime;
         pub fn bump_inner<Private>(
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let __compact_effect_0: runtime::BoundedUint<65535> =
                 <runtime::BoundedUint<65535>>::new(1u128)?;
@@ -120,9 +124,8 @@ pub mod ledger_contract {
         impl Contract {
             pub fn bump_inner<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::bump_inner(context)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -170,8 +173,8 @@ pub mod ledger_contract {
     impl<W> Contract<W> {
         pub fn bump_inner<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+            context: CircuitContext<Private>,
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::bump_inner(context)
         }
         /// Access replayable circuit calls for this contract.

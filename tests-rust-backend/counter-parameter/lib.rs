@@ -30,6 +30,10 @@ pub mod ledger_slots {
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod ledger_contract {
+    use self::runtime::BoundedUint;
+    use self::runtime::CompactError;
+    use self::runtime::context::CircuitContext;
+    use self::runtime::context::CircuitResult;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub struct LedgerView<'a> {
@@ -45,9 +49,7 @@ pub mod ledger_contract {
     }
     impl<'a, D: runtime::ledger::DB> PublicStateView<'a, D> {
         /// Decode this declared Counter as Compact Uint<64>.
-        pub fn round(
-            &self,
-        ) -> Result<runtime::BoundedUint<{ u64::MAX as u128 }>, runtime::CompactError> {
+        pub fn round(&self) -> Result<BoundedUint<{ u64::MAX as u128 }>, CompactError> {
             let value = crate::ledger_slots::round.inspect(self.state)?;
             Ok(
                 runtime::BoundedUint::<{ u64::MAX as u128 }>::new(value as u128)
@@ -69,7 +71,7 @@ pub mod ledger_contract {
     pub trait Witnesses<Private> {}
     pub fn initial_state<Private>(
         __compact_context: runtime::context::ConstructorContext<Private>,
-    ) -> Result<runtime::context::ConstructorResult<Private>, runtime::CompactError> {
+    ) -> Result<runtime::context::ConstructorResult<Private>, CompactError> {
         let state = runtime::ledger::contract_state(vec![runtime::ledger::constructor_counter()]);
         Ok(runtime::context::ConstructorResult::new(
             __compact_context,
@@ -77,13 +79,12 @@ pub mod ledger_contract {
         ))
     }
     pub fn increment_by<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::BoundedUint<65535>,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        amount: BoundedUint<65535>,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let step =
-            crate::ledger_slots::round.increment(context, __compact_param_0.value() as u16)?;
+        let step = crate::ledger_slots::round.increment(context, amount.value() as u16)?;
         let context = step.context;
         total_cost += step.gas_cost;
         let result = ();
@@ -95,13 +96,12 @@ pub mod ledger_contract {
         })
     }
     pub fn decrement_by<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::BoundedUint<65535>,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        amount: BoundedUint<65535>,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let step =
-            crate::ledger_slots::round.decrement(context, __compact_param_0.value() as u16)?;
+        let step = crate::ledger_slots::round.decrement(context, amount.value() as u16)?;
         let context = step.context;
         total_cost += step.gas_cost;
         let result = ();
@@ -113,8 +113,8 @@ pub mod ledger_contract {
         })
     }
     pub fn reset_round<Private>(
-        context: runtime::context::CircuitContext<Private>,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let step = crate::ledger_slots::round.reset(context)?;
@@ -130,33 +130,34 @@ pub mod ledger_contract {
     }
     /// Circuits with a replayable ordered ledger program.
     pub mod recorded {
+        use self::runtime::BoundedUint;
+        use self::runtime::CompactError;
+        use self::runtime::context::CircuitContext;
+        use self::runtime::recording::RecordedCircuitResult;
         use midnight_compact_runtime as runtime;
         pub fn increment_by<Private>(
-            context: runtime::context::CircuitContext<Private>,
-            __compact_param_0: runtime::BoundedUint<65535>,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+            __compact_param_0: BoundedUint<65535>,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: runtime::BoundedUint<65535> = __compact_param_0;
+            let __compact_effect_0: BoundedUint<65535> = __compact_param_0;
             let frame = crate::ledger_slots::round
                 .record_increment(frame, (__compact_effect_0).value() as u16)?;
             Ok(frame.finish(()))
         }
         pub fn decrement_by<Private>(
-            context: runtime::context::CircuitContext<Private>,
-            __compact_param_0: runtime::BoundedUint<65535>,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+            __compact_param_0: BoundedUint<65535>,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: runtime::BoundedUint<65535> = __compact_param_0;
+            let __compact_effect_0: BoundedUint<65535> = __compact_param_0;
             let frame = crate::ledger_slots::round
                 .record_decrement(frame, (__compact_effect_0).value() as u16)?;
             Ok(frame.finish(()))
         }
         pub fn reset_round<Private>(
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let frame = crate::ledger_slots::round.record_reset(frame)?;
             Ok(frame.finish(()))
@@ -166,10 +167,9 @@ pub mod ledger_contract {
         impl Contract {
             pub fn increment_by<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                amount: runtime::BoundedUint<65535>,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+                amount: BoundedUint<65535>,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::increment_by(context, amount)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -194,10 +194,9 @@ pub mod ledger_contract {
             }
             pub fn decrement_by<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                amount: runtime::BoundedUint<65535>,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+                amount: BoundedUint<65535>,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::decrement_by(context, amount)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -222,9 +221,8 @@ pub mod ledger_contract {
             }
             pub fn reset_round<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::reset_round(context)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -272,22 +270,22 @@ pub mod ledger_contract {
     impl<W> Contract<W> {
         pub fn increment_by<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-            amount: runtime::BoundedUint<65535>,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+            context: CircuitContext<Private>,
+            amount: BoundedUint<65535>,
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::increment_by(context, amount)
         }
         pub fn decrement_by<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-            amount: runtime::BoundedUint<65535>,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+            context: CircuitContext<Private>,
+            amount: BoundedUint<65535>,
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::decrement_by(context, amount)
         }
         pub fn reset_round<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+            context: CircuitContext<Private>,
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::reset_round(context)
         }
         /// Access replayable circuit calls for this contract.

@@ -18,7 +18,7 @@ name="compact-rust-did-nested-map-reducer-fixture"
 version="0.1.0"
 edition="2024"
 [lib]
-path="lib.rs"
+path="current_generated.rs"
 [features]
 ledger-transaction=["midnight-compact-runtime/ledger-transaction"]
 [dependencies]

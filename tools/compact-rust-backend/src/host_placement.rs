@@ -18,7 +18,9 @@ pub fn place_generated_source_in_module(source: &str, namespace: &str) -> Result
     {
         return Err("invalid host module identifier".into());
     }
-    let tokens: TokenStream = source.parse().map_err(|e| format!("generated Rust tokens: {e}"))?;
+    let tokens: TokenStream = source
+        .parse()
+        .map_err(|e| format!("generated Rust tokens: {e}"))?;
     let mut insertions = Vec::new();
     let mut pending = vec![tokens];
     while let Some(stream) = pending.pop() {
@@ -27,7 +29,9 @@ pub fn place_generated_source_in_module(source: &str, namespace: &str) -> Result
             if let TokenTree::Group(group) = token {
                 pending.push(group.stream());
             }
-            let TokenTree::Ident(ident) = token else { continue };
+            let TokenTree::Ident(ident) = token else {
+                continue;
+            };
             if ident != "crate"
                 // $crate retains its macro-definition crate identity; a
                 // lifetime token is not a crate-path root either.
@@ -70,9 +74,23 @@ mod tests {
     fn complete_text_matches_independently_written_expected_source() {
         let original = include_str!("../tests/fixtures/host-placement-input.rs");
         let expected = include_str!("../tests/fixtures/host-placement-expected.rs");
-        assert_eq!(place_generated_source_in_module(original, "nested").unwrap(), expected);
-        for bad in ["", "nested::other", "type", "_", "gen", "é", "nested;mod hacked{}"] {
-            assert!(place_generated_source_in_module(original, bad).is_err(), "{bad}");
+        assert_eq!(
+            place_generated_source_in_module(original, "nested").unwrap(),
+            expected
+        );
+        for bad in [
+            "",
+            "nested::other",
+            "type",
+            "_",
+            "gen",
+            "é",
+            "nested;mod hacked{}",
+        ] {
+            assert!(
+                place_generated_source_in_module(original, bad).is_err(),
+                "{bad}"
+            );
         }
         // Python-only C0 separators must not turn into accepted Rust trivia.
         for control in ['\u{001c}', '\u{001d}', '\u{001e}', '\u{001f}'] {
@@ -88,7 +106,10 @@ mod tests {
         use quote::ToTokens;
         let numeric = [99_u8, 114, 97, 116, 101, 58, 58];
         let expression = NativeLeafSink::new().leaf(CheckedLeaf::Bytes(&numeric));
-        let original = format!("fn value() -> crate::runtime::FixedBytes<7> {{ {} }}", expression.to_token_stream());
+        let original = format!(
+            "fn value() -> crate::runtime::FixedBytes<7> {{ {} }}",
+            expression.to_token_stream()
+        );
         let placed = place_generated_source_in_module(&original, "nested").unwrap();
         let mut pending = vec![placed.parse::<TokenStream>().unwrap()];
         let mut values = Vec::new();

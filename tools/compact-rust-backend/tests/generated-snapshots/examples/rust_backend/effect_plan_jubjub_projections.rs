@@ -48,6 +48,13 @@ pub mod ledger_slots {
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod ledger_contract {
+    use self::runtime::BoundedUint;
+    use self::runtime::CompactError;
+    use self::runtime::Field;
+    use self::runtime::JubjubPoint;
+    use self::runtime::context::CircuitContext;
+    use self::runtime::context::CircuitResult;
+    use self::runtime::context::WitnessContext;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub struct LedgerView<'a> {
@@ -57,9 +64,7 @@ pub mod ledger_contract {
         meter: &'a runtime::context::WitnessReadMeter<'a>,
     }
     impl<'a> LedgerView<'a> {
-        pub fn calls(
-            &self,
-        ) -> Result<runtime::BoundedUint<18446744073709551615>, runtime::CompactError> {
+        pub fn calls(&self) -> Result<BoundedUint<18446744073709551615>, CompactError> {
             let value = crate::ledger_slots::calls.witness_read(self.meter)?;
             runtime::BoundedUint::<18446744073709551615>::new(value as u128)
         }
@@ -70,9 +75,7 @@ pub mod ledger_contract {
     }
     impl<'a, D: runtime::ledger::DB> PublicStateView<'a, D> {
         /// Decode this declared Counter as Compact Uint<64>.
-        pub fn calls(
-            &self,
-        ) -> Result<runtime::BoundedUint<{ u64::MAX as u128 }>, runtime::CompactError> {
+        pub fn calls(&self) -> Result<BoundedUint<{ u64::MAX as u128 }>, CompactError> {
             let value = crate::ledger_slots::calls.inspect(self.state)?;
             Ok(
                 runtime::BoundedUint::<{ u64::MAX as u128 }>::new(value as u128)
@@ -94,16 +97,16 @@ pub mod ledger_contract {
     pub trait Witnesses<Private> {
         fn first(
             &self,
-            context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
-        ) -> (Private, runtime::JubjubPoint);
+            context: WitnessContext<'_, Private, LedgerView<'_>>,
+        ) -> (Private, JubjubPoint);
         fn second(
             &self,
-            context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
-        ) -> (Private, runtime::JubjubPoint);
+            context: WitnessContext<'_, Private, LedgerView<'_>>,
+        ) -> (Private, JubjubPoint);
     }
     pub fn initial_state<Private>(
         __compact_context: runtime::context::ConstructorContext<Private>,
-    ) -> Result<runtime::context::ConstructorResult<Private>, runtime::CompactError> {
+    ) -> Result<runtime::context::ConstructorResult<Private>, CompactError> {
         let state = runtime::ledger::contract_state(vec![runtime::ledger::constructor_counter()]);
         Ok(runtime::context::ConstructorResult::new(
             __compact_context,
@@ -111,24 +114,21 @@ pub mod ledger_contract {
         ))
     }
     pub fn project<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::JubjubPoint,
-    ) -> Result<
-        runtime::context::CircuitResult<Private, crate::types::Coordinates>,
-        runtime::CompactError,
-    > {
+        context: CircuitContext<Private>,
+        point: JubjubPoint,
+    ) -> Result<CircuitResult<Private, crate::types::Coordinates>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let __compact_action_local_0: runtime::BoundedUint<65535> =
+        let __compact_action_local_0: BoundedUint<65535> =
             runtime::BoundedUint::<65535>::new(1u128)
                 .expect("Compact Uint literal fits its maximum");
         let step = crate::ledger_slots::calls
             .increment(context, __compact_action_local_0.value() as u16)?;
         let context = step.context;
         total_cost += step.gas_cost;
-        let __compact_struct_member_0: runtime::Field = runtime::jubjub_point_x(__compact_param_0);
-        let __compact_struct_member_1: runtime::Field = runtime::jubjub_point_y(__compact_param_0);
-        let __compact_struct_member_2: runtime::Field = runtime::jubjub_point_x(__compact_param_0);
+        let __compact_struct_member_0: Field = runtime::jubjub_point_x(point);
+        let __compact_struct_member_1: Field = runtime::jubjub_point_y(point);
+        let __compact_struct_member_2: Field = runtime::jubjub_point_x(point);
         let result = crate::types::Coordinates {
             x: __compact_struct_member_0,
             y: __compact_struct_member_1,
@@ -142,16 +142,13 @@ pub mod ledger_contract {
         })
     }
     pub fn observe<Private, W: TryWitnesses<Private>>(
-        context: runtime::context::CircuitContext<Private>,
+        context: CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: bool,
-    ) -> Result<
-        runtime::context::CircuitResult<Private, crate::types::Coordinates>,
-        runtime::CompactError,
-    > {
+        selected: bool,
+    ) -> Result<CircuitResult<Private, crate::types::Coordinates>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
-        let __compact_action_local_0: runtime::BoundedUint<65535> =
+        let __compact_action_local_0: BoundedUint<65535> =
             runtime::BoundedUint::<65535>::new(1u128)
                 .expect("Compact Uint literal fits its maximum");
         let step = crate::ledger_slots::calls
@@ -159,7 +156,7 @@ pub mod ledger_contract {
         let context = step.context;
         total_cost += step.gas_cost;
         let mut context = context;
-        let __compact_expression_local_1: runtime::JubjubPoint = if __compact_param_0 {
+        let __compact_expression_local_1: JubjubPoint = if selected {
             let __compact_witness_meter_0 = runtime::context::WitnessReadMeter::new(&context);
             let (__compact_next_private_0, __compact_witness_0) =
                 witnesses.first(context.witness_context_with(LedgerView {
@@ -173,7 +170,7 @@ pub mod ledger_contract {
         } else {
             runtime::ec_mul_generator(runtime::Field::from(0u128))?
         };
-        let __compact_expression_local_3: runtime::JubjubPoint = if __compact_param_0 {
+        let __compact_expression_local_3: JubjubPoint = if selected {
             let __compact_witness_meter_2 = runtime::context::WitnessReadMeter::new(&context);
             let (__compact_next_private_2, __compact_witness_2) =
                 witnesses.second(context.witness_context_with(LedgerView {
@@ -187,11 +184,11 @@ pub mod ledger_contract {
         } else {
             __compact_expression_local_1
         };
-        let __compact_struct_member_4: runtime::Field =
+        let __compact_struct_member_4: Field =
             runtime::jubjub_point_x(__compact_expression_local_1);
-        let __compact_struct_member_5: runtime::Field =
+        let __compact_struct_member_5: Field =
             runtime::jubjub_point_y(__compact_expression_local_3);
-        let __compact_struct_member_6: runtime::Field =
+        let __compact_struct_member_6: Field =
             runtime::jubjub_point_x(__compact_expression_local_1);
         let result = crate::types::Coordinates {
             x: __compact_struct_member_4,
@@ -207,24 +204,27 @@ pub mod ledger_contract {
     }
     /// Circuits with a replayable ordered ledger program.
     pub mod recorded {
+        use self::runtime::BoundedUint;
+        use self::runtime::CompactError;
+        use self::runtime::Field;
+        use self::runtime::JubjubPoint;
+        use self::runtime::context::CircuitContext;
+        use self::runtime::recording::RecordedCircuitResult;
+        use crate::types::Coordinates;
         use midnight_compact_runtime as runtime;
         pub fn project<Private>(
-            context: runtime::context::CircuitContext<Private>,
-            __compact_param_0: runtime::JubjubPoint,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, crate::types::Coordinates>,
-            runtime::CompactError,
-        > {
+            context: CircuitContext<Private>,
+            __compact_param_0: JubjubPoint,
+        ) -> Result<RecordedCircuitResult<Private, Coordinates>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: runtime::JubjubPoint = __compact_param_0;
-            let __compact_effect_1: runtime::BoundedUint<65535> =
-                <runtime::BoundedUint<65535>>::new(1u128)?;
+            let __compact_effect_0: JubjubPoint = __compact_param_0;
+            let __compact_effect_1: BoundedUint<65535> = <runtime::BoundedUint<65535>>::new(1u128)?;
             let frame = crate::ledger_slots::calls
                 .record_increment(frame, (__compact_effect_1).value() as u16)?;
-            let __compact_effect_3: runtime::Field = runtime::jubjub_point_x(__compact_effect_0);
-            let __compact_effect_4: runtime::Field = runtime::jubjub_point_y(__compact_effect_0);
-            let __compact_effect_5: runtime::Field = runtime::jubjub_point_x(__compact_effect_0);
-            let __compact_effect_6: crate::types::Coordinates = crate::types::Coordinates {
+            let __compact_effect_3: Field = runtime::jubjub_point_x(__compact_effect_0);
+            let __compact_effect_4: Field = runtime::jubjub_point_y(__compact_effect_0);
+            let __compact_effect_5: Field = runtime::jubjub_point_x(__compact_effect_0);
+            let __compact_effect_6: Coordinates = crate::types::Coordinates {
                 x: __compact_effect_3,
                 y: __compact_effect_4,
                 repeatedX: __compact_effect_5,
@@ -232,22 +232,18 @@ pub mod ledger_contract {
             Ok(frame.finish((__compact_effect_6).clone()))
         }
         pub fn observe<Private, W: super::TryWitnesses<Private>>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             witnesses: &W,
             __compact_param_0: bool,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, crate::types::Coordinates>,
-            runtime::CompactError,
-        > {
+        ) -> Result<RecordedCircuitResult<Private, Coordinates>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let __compact_effect_0: bool = __compact_param_0;
-            let __compact_effect_1: runtime::BoundedUint<65535> =
-                <runtime::BoundedUint<65535>>::new(1u128)?;
+            let __compact_effect_1: BoundedUint<65535> = <runtime::BoundedUint<65535>>::new(1u128)?;
             let frame = crate::ledger_slots::calls
                 .record_increment(frame, (__compact_effect_1).value() as u16)?;
-            let (frame, __compact_effect_6): (_, runtime::JubjubPoint) = if __compact_effect_0 {
-                let (frame, __compact_effect_3): (_, runtime::JubjubPoint) = frame
-                    .try_witness_metered(|context, meter| {
+            let (frame, __compact_effect_6): (_, JubjubPoint) = if __compact_effect_0 {
+                let (frame, __compact_effect_3): (_, JubjubPoint) =
+                    frame.try_witness_metered(|context, meter| {
                         witnesses.first(context.witness_context_with(super::LedgerView {
                             state: context.query.state.get_ref(),
                             meter,
@@ -255,18 +251,18 @@ pub mod ledger_contract {
                     })?;
                 (frame, __compact_effect_3)
             } else {
-                let __compact_effect_4: runtime::Field = runtime::Field::from_le_bytes(&[
+                let __compact_effect_4: Field = runtime::Field::from_le_bytes(&[
                     0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                     0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 ])
                 .expect("validated Compact Field literal");
-                let __compact_effect_5: runtime::JubjubPoint =
+                let __compact_effect_5: JubjubPoint =
                     runtime::ec_mul_generator(__compact_effect_4)?;
                 (frame, __compact_effect_5)
             };
-            let (frame, __compact_effect_8): (_, runtime::JubjubPoint) = if __compact_effect_0 {
-                let (frame, __compact_effect_7): (_, runtime::JubjubPoint) = frame
-                    .try_witness_metered(|context, meter| {
+            let (frame, __compact_effect_8): (_, JubjubPoint) = if __compact_effect_0 {
+                let (frame, __compact_effect_7): (_, JubjubPoint) =
+                    frame.try_witness_metered(|context, meter| {
                         witnesses.second(context.witness_context_with(super::LedgerView {
                             state: context.query.state.get_ref(),
                             meter,
@@ -276,10 +272,10 @@ pub mod ledger_contract {
             } else {
                 (frame, __compact_effect_6)
             };
-            let __compact_effect_9: runtime::Field = runtime::jubjub_point_x(__compact_effect_6);
-            let __compact_effect_10: runtime::Field = runtime::jubjub_point_y(__compact_effect_8);
-            let __compact_effect_11: runtime::Field = runtime::jubjub_point_x(__compact_effect_6);
-            let __compact_effect_12: crate::types::Coordinates = crate::types::Coordinates {
+            let __compact_effect_9: Field = runtime::jubjub_point_x(__compact_effect_6);
+            let __compact_effect_10: Field = runtime::jubjub_point_y(__compact_effect_8);
+            let __compact_effect_11: Field = runtime::jubjub_point_x(__compact_effect_6);
+            let __compact_effect_12: Coordinates = crate::types::Coordinates {
                 x: __compact_effect_9,
                 y: __compact_effect_10,
                 repeatedX: __compact_effect_11,
@@ -291,12 +287,9 @@ pub mod ledger_contract {
         impl Contract {
             pub fn project<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                point: runtime::JubjubPoint,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, crate::types::Coordinates>,
-                runtime::CompactError,
-            > {
+                context: CircuitContext<Private>,
+                point: JubjubPoint,
+            ) -> Result<RecordedCircuitResult<Private, Coordinates>, CompactError> {
                 crate::ledger_contract::recorded::project(context, point)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -323,12 +316,9 @@ pub mod ledger_contract {
         impl<W> BorrowedContract<'_, W> {
             pub fn project<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                point: runtime::JubjubPoint,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, crate::types::Coordinates>,
-                runtime::CompactError,
-            > {
+                context: CircuitContext<Private>,
+                point: JubjubPoint,
+            ) -> Result<RecordedCircuitResult<Private, Coordinates>, CompactError> {
                 project(context, point)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -349,12 +339,9 @@ pub mod ledger_contract {
             }
             pub fn observe<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
+                context: CircuitContext<Private>,
                 selected: bool,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, crate::types::Coordinates>,
-                runtime::CompactError,
-            >
+            ) -> Result<RecordedCircuitResult<Private, Coordinates>, CompactError>
             where
                 W: super::TryWitnesses<Private>,
             {
@@ -406,22 +393,16 @@ pub mod ledger_contract {
     impl<W> Contract<W> {
         pub fn project<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-            point: runtime::JubjubPoint,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, crate::types::Coordinates>,
-            runtime::CompactError,
-        > {
+            context: CircuitContext<Private>,
+            point: JubjubPoint,
+        ) -> Result<CircuitResult<Private, crate::types::Coordinates>, CompactError> {
             crate::ledger_contract::project(context, point)
         }
         pub fn observe<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             selected: bool,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, crate::types::Coordinates>,
-            runtime::CompactError,
-        >
+        ) -> Result<CircuitResult<Private, crate::types::Coordinates>, CompactError>
         where
             W: TryWitnesses<Private>,
         {

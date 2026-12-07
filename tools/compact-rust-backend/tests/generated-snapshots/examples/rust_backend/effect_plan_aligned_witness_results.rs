@@ -94,6 +94,15 @@ pub mod ledger_slots {
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod ledger_contract {
+    use self::runtime::BoundedUint;
+    use self::runtime::CompactError;
+    use self::runtime::Field;
+    use self::runtime::FixedBytes;
+    use self::runtime::JubjubPoint;
+    use self::runtime::OpaqueString;
+    use self::runtime::context::CircuitContext;
+    use self::runtime::context::CircuitResult;
+    use self::runtime::context::WitnessContext;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub struct LedgerView<'a> {
@@ -103,9 +112,7 @@ pub mod ledger_contract {
         meter: &'a runtime::context::WitnessReadMeter<'a>,
     }
     impl<'a> LedgerView<'a> {
-        pub fn calls(
-            &self,
-        ) -> Result<runtime::BoundedUint<18446744073709551615>, runtime::CompactError> {
+        pub fn calls(&self) -> Result<BoundedUint<18446744073709551615>, CompactError> {
             let value = crate::ledger_slots::calls.witness_read(self.meter)?;
             runtime::BoundedUint::<18446744073709551615>::new(value as u128)
         }
@@ -116,9 +123,7 @@ pub mod ledger_contract {
     }
     impl<'a, D: runtime::ledger::DB> PublicStateView<'a, D> {
         /// Decode this declared Counter as Compact Uint<64>.
-        pub fn calls(
-            &self,
-        ) -> Result<runtime::BoundedUint<{ u64::MAX as u128 }>, runtime::CompactError> {
+        pub fn calls(&self) -> Result<BoundedUint<{ u64::MAX as u128 }>, CompactError> {
             let value = crate::ledger_slots::calls.inspect(self.state)?;
             Ok(
                 runtime::BoundedUint::<{ u64::MAX as u128 }>::new(value as u128)
@@ -140,43 +145,40 @@ pub mod ledger_contract {
     pub trait Witnesses<Private> {
         fn text_value(
             &self,
-            context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
-        ) -> (Private, runtime::OpaqueString);
+            context: WitnessContext<'_, Private, LedgerView<'_>>,
+        ) -> (Private, OpaqueString);
         fn entry_value(
             &self,
-            context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
+            context: WitnessContext<'_, Private, LedgerView<'_>>,
         ) -> (Private, crate::types::Entry);
         fn nested_value(
             &self,
-            context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
+            context: WitnessContext<'_, Private, LedgerView<'_>>,
         ) -> (Private, crate::types::Nested);
         fn tuple_value(
             &self,
-            context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
+            context: WitnessContext<'_, Private, LedgerView<'_>>,
         ) -> (
             Private,
             (
-                runtime::FixedBytes<32>,
-                runtime::FixedBytes<32>,
-                runtime::FixedBytes<32>,
-                runtime::FixedBytes<32>,
-                runtime::FixedBytes<32>,
-                runtime::FixedBytes<32>,
-                runtime::FixedBytes<32>,
-                runtime::FixedBytes<32>,
-                runtime::FixedBytes<32>,
-                runtime::FixedBytes<32>,
-                runtime::FixedBytes<32>,
+                FixedBytes<32>,
+                FixedBytes<32>,
+                FixedBytes<32>,
+                FixedBytes<32>,
+                FixedBytes<32>,
+                FixedBytes<32>,
+                FixedBytes<32>,
+                FixedBytes<32>,
+                FixedBytes<32>,
+                FixedBytes<32>,
+                FixedBytes<32>,
             ),
         );
-        fn permit(
-            &self,
-            context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
-        ) -> (Private, bool);
+        fn permit(&self, context: WitnessContext<'_, Private, LedgerView<'_>>) -> (Private, bool);
     }
     pub fn initial_state<Private>(
         __compact_context: runtime::context::ConstructorContext<Private>,
-    ) -> Result<runtime::context::ConstructorResult<Private>, runtime::CompactError> {
+    ) -> Result<runtime::context::ConstructorResult<Private>, CompactError> {
         let state = runtime::ledger::contract_state(vec![runtime::ledger::constructor_counter()]);
         Ok(runtime::context::ConstructorResult::new(
             __compact_context,
@@ -184,15 +186,14 @@ pub mod ledger_contract {
         ))
     }
     pub fn text<Private, W: TryWitnesses<Private>>(
-        context: runtime::context::CircuitContext<Private>,
+        context: CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: runtime::OpaqueString,
-        __compact_param_1: bool,
-    ) -> Result<runtime::context::CircuitResult<Private, crate::types::Hashes>, runtime::CompactError>
-    {
+        fallback: OpaqueString,
+        selected: bool,
+    ) -> Result<CircuitResult<Private, crate::types::Hashes>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
-        let __compact_action_local_0: runtime::BoundedUint<65535> =
+        let __compact_action_local_0: BoundedUint<65535> =
             runtime::BoundedUint::<65535>::new(1u128)
                 .expect("Compact Uint literal fits its maximum");
         let step = crate::ledger_slots::calls
@@ -200,7 +201,7 @@ pub mod ledger_contract {
         let context = step.context;
         total_cost += step.gas_cost;
         let mut context = context;
-        let __compact_expression_local_1: runtime::OpaqueString = if __compact_param_1 {
+        let __compact_expression_local_1: OpaqueString = if selected {
             let __compact_witness_meter_0 = runtime::context::WitnessReadMeter::new(&context);
             let (__compact_next_private_0, __compact_witness_0) =
                 witnesses.text_value(context.witness_context_with(LedgerView {
@@ -213,12 +214,12 @@ pub mod ledger_contract {
                 .push(runtime::exact_private_output((__compact_witness_0).clone()));
             __compact_witness_0
         } else {
-            __compact_param_0.clone()
+            fallback.clone()
         };
-        let __compact_expression_local_2: runtime::JubjubPoint = runtime::hash_to_curve(
+        let __compact_expression_local_2: JubjubPoint = runtime::hash_to_curve(
             runtime::exact_hash_input(__compact_expression_local_1.clone()),
         );
-        let __compact_expression_local_3: runtime::Field = runtime::transient_hash(
+        let __compact_expression_local_3: Field = runtime::transient_hash(
             runtime::exact_hash_input(__compact_expression_local_1.clone()),
         );
         let __compact_witness_meter_4 = runtime::context::WitnessReadMeter::new(&context);
@@ -233,11 +234,11 @@ pub mod ledger_contract {
         if !(__compact_witness_4) {
             return Err(runtime::CompactError::AssertionFailed("denied".to_owned()));
         }
-        let __compact_struct_member_5: runtime::Field =
+        let __compact_struct_member_5: Field =
             runtime::jubjub_point_x(__compact_expression_local_2);
-        let __compact_struct_member_6: runtime::Field =
+        let __compact_struct_member_6: Field =
             runtime::jubjub_point_y(__compact_expression_local_2);
-        let __compact_struct_member_7: runtime::Field = __compact_expression_local_3;
+        let __compact_struct_member_7: Field = __compact_expression_local_3;
         let result = crate::types::Hashes {
             x: __compact_struct_member_5,
             y: __compact_struct_member_6,
@@ -251,15 +252,14 @@ pub mod ledger_contract {
         })
     }
     pub fn entry<Private, W: TryWitnesses<Private>>(
-        context: runtime::context::CircuitContext<Private>,
+        context: CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: crate::types::Entry,
-        __compact_param_1: bool,
-    ) -> Result<runtime::context::CircuitResult<Private, crate::types::Hashes>, runtime::CompactError>
-    {
+        fallback: crate::types::Entry,
+        selected: bool,
+    ) -> Result<CircuitResult<Private, crate::types::Hashes>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
-        let __compact_action_local_0: runtime::BoundedUint<65535> =
+        let __compact_action_local_0: BoundedUint<65535> =
             runtime::BoundedUint::<65535>::new(1u128)
                 .expect("Compact Uint literal fits its maximum");
         let step = crate::ledger_slots::calls
@@ -267,7 +267,7 @@ pub mod ledger_contract {
         let context = step.context;
         total_cost += step.gas_cost;
         let mut context = context;
-        let __compact_expression_local_1: crate::types::Entry = if __compact_param_1 {
+        let __compact_expression_local_1: crate::types::Entry = if selected {
             let __compact_witness_meter_0 = runtime::context::WitnessReadMeter::new(&context);
             let (__compact_next_private_0, __compact_witness_0) =
                 witnesses.entry_value(context.witness_context_with(LedgerView {
@@ -280,12 +280,12 @@ pub mod ledger_contract {
                 .push(runtime::exact_private_output((__compact_witness_0).clone()));
             __compact_witness_0
         } else {
-            __compact_param_0.clone()
+            fallback.clone()
         };
-        let __compact_expression_local_2: runtime::JubjubPoint = runtime::hash_to_curve(
+        let __compact_expression_local_2: JubjubPoint = runtime::hash_to_curve(
             runtime::exact_hash_input(__compact_expression_local_1.clone()),
         );
-        let __compact_expression_local_3: runtime::Field = runtime::transient_hash(
+        let __compact_expression_local_3: Field = runtime::transient_hash(
             runtime::exact_hash_input(__compact_expression_local_1.clone()),
         );
         let __compact_witness_meter_4 = runtime::context::WitnessReadMeter::new(&context);
@@ -300,11 +300,11 @@ pub mod ledger_contract {
         if !(__compact_witness_4) {
             return Err(runtime::CompactError::AssertionFailed("denied".to_owned()));
         }
-        let __compact_struct_member_5: runtime::Field =
+        let __compact_struct_member_5: Field =
             runtime::jubjub_point_x(__compact_expression_local_2);
-        let __compact_struct_member_6: runtime::Field =
+        let __compact_struct_member_6: Field =
             runtime::jubjub_point_y(__compact_expression_local_2);
-        let __compact_struct_member_7: runtime::Field = __compact_expression_local_3;
+        let __compact_struct_member_7: Field = __compact_expression_local_3;
         let result = crate::types::Hashes {
             x: __compact_struct_member_5,
             y: __compact_struct_member_6,
@@ -318,15 +318,14 @@ pub mod ledger_contract {
         })
     }
     pub fn nested<Private, W: TryWitnesses<Private>>(
-        context: runtime::context::CircuitContext<Private>,
+        context: CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: crate::types::Nested,
-        __compact_param_1: bool,
-    ) -> Result<runtime::context::CircuitResult<Private, crate::types::Hashes>, runtime::CompactError>
-    {
+        fallback: crate::types::Nested,
+        selected: bool,
+    ) -> Result<CircuitResult<Private, crate::types::Hashes>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
-        let __compact_action_local_0: runtime::BoundedUint<65535> =
+        let __compact_action_local_0: BoundedUint<65535> =
             runtime::BoundedUint::<65535>::new(1u128)
                 .expect("Compact Uint literal fits its maximum");
         let step = crate::ledger_slots::calls
@@ -334,7 +333,7 @@ pub mod ledger_contract {
         let context = step.context;
         total_cost += step.gas_cost;
         let mut context = context;
-        let __compact_expression_local_1: crate::types::Nested = if __compact_param_1 {
+        let __compact_expression_local_1: crate::types::Nested = if selected {
             let __compact_witness_meter_0 = runtime::context::WitnessReadMeter::new(&context);
             let (__compact_next_private_0, __compact_witness_0) =
                 witnesses.nested_value(context.witness_context_with(LedgerView {
@@ -347,12 +346,12 @@ pub mod ledger_contract {
                 .push(runtime::exact_private_output((__compact_witness_0).clone()));
             __compact_witness_0
         } else {
-            __compact_param_0.clone()
+            fallback.clone()
         };
-        let __compact_expression_local_2: runtime::JubjubPoint = runtime::hash_to_curve(
+        let __compact_expression_local_2: JubjubPoint = runtime::hash_to_curve(
             runtime::exact_hash_input(__compact_expression_local_1.clone()),
         );
-        let __compact_expression_local_3: runtime::Field = runtime::transient_hash(
+        let __compact_expression_local_3: Field = runtime::transient_hash(
             runtime::exact_hash_input(__compact_expression_local_1.clone()),
         );
         let __compact_witness_meter_4 = runtime::context::WitnessReadMeter::new(&context);
@@ -367,11 +366,11 @@ pub mod ledger_contract {
         if !(__compact_witness_4) {
             return Err(runtime::CompactError::AssertionFailed("denied".to_owned()));
         }
-        let __compact_struct_member_5: runtime::Field =
+        let __compact_struct_member_5: Field =
             runtime::jubjub_point_x(__compact_expression_local_2);
-        let __compact_struct_member_6: runtime::Field =
+        let __compact_struct_member_6: Field =
             runtime::jubjub_point_y(__compact_expression_local_2);
-        let __compact_struct_member_7: runtime::Field = __compact_expression_local_3;
+        let __compact_struct_member_7: Field = __compact_expression_local_3;
         let result = crate::types::Hashes {
             x: __compact_struct_member_5,
             y: __compact_struct_member_6,
@@ -385,27 +384,26 @@ pub mod ledger_contract {
         })
     }
     pub fn tuple11<Private, W: TryWitnesses<Private>>(
-        context: runtime::context::CircuitContext<Private>,
+        context: CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: (
-            runtime::FixedBytes<32>,
-            runtime::FixedBytes<32>,
-            runtime::FixedBytes<32>,
-            runtime::FixedBytes<32>,
-            runtime::FixedBytes<32>,
-            runtime::FixedBytes<32>,
-            runtime::FixedBytes<32>,
-            runtime::FixedBytes<32>,
-            runtime::FixedBytes<32>,
-            runtime::FixedBytes<32>,
-            runtime::FixedBytes<32>,
+        fallback: (
+            FixedBytes<32>,
+            FixedBytes<32>,
+            FixedBytes<32>,
+            FixedBytes<32>,
+            FixedBytes<32>,
+            FixedBytes<32>,
+            FixedBytes<32>,
+            FixedBytes<32>,
+            FixedBytes<32>,
+            FixedBytes<32>,
+            FixedBytes<32>,
         ),
-        __compact_param_1: bool,
-    ) -> Result<runtime::context::CircuitResult<Private, crate::types::Digest>, runtime::CompactError>
-    {
+        selected: bool,
+    ) -> Result<CircuitResult<Private, crate::types::Digest>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
-        let __compact_action_local_0: runtime::BoundedUint<65535> =
+        let __compact_action_local_0: BoundedUint<65535> =
             runtime::BoundedUint::<65535>::new(1u128)
                 .expect("Compact Uint literal fits its maximum");
         let step = crate::ledger_slots::calls
@@ -414,18 +412,18 @@ pub mod ledger_contract {
         total_cost += step.gas_cost;
         let mut context = context;
         let __compact_expression_local_1: (
-            runtime::FixedBytes<32>,
-            runtime::FixedBytes<32>,
-            runtime::FixedBytes<32>,
-            runtime::FixedBytes<32>,
-            runtime::FixedBytes<32>,
-            runtime::FixedBytes<32>,
-            runtime::FixedBytes<32>,
-            runtime::FixedBytes<32>,
-            runtime::FixedBytes<32>,
-            runtime::FixedBytes<32>,
-            runtime::FixedBytes<32>,
-        ) = if __compact_param_1 {
+            FixedBytes<32>,
+            FixedBytes<32>,
+            FixedBytes<32>,
+            FixedBytes<32>,
+            FixedBytes<32>,
+            FixedBytes<32>,
+            FixedBytes<32>,
+            FixedBytes<32>,
+            FixedBytes<32>,
+            FixedBytes<32>,
+            FixedBytes<32>,
+        ) = if selected {
             let __compact_witness_meter_0 = runtime::context::WitnessReadMeter::new(&context);
             let (__compact_next_private_0, __compact_witness_0) =
                 witnesses.tuple_value(context.witness_context_with(LedgerView {
@@ -437,9 +435,9 @@ pub mod ledger_contract {
             private_transcript_outputs.push(runtime::fab::AlignedValue::from(__compact_witness_0));
             __compact_witness_0
         } else {
-            __compact_param_0
+            fallback
         };
-        let __compact_expression_local_2: runtime::FixedBytes<32> =
+        let __compact_expression_local_2: FixedBytes<32> =
             runtime::persistent_hash(__compact_expression_local_1);
         let __compact_witness_meter_3 = runtime::context::WitnessReadMeter::new(&context);
         let (__compact_next_private_3, __compact_witness_3) =
@@ -453,7 +451,7 @@ pub mod ledger_contract {
         if !(__compact_witness_3) {
             return Err(runtime::CompactError::AssertionFailed("denied".to_owned()));
         }
-        let __compact_struct_member_4: runtime::FixedBytes<32> = __compact_expression_local_2;
+        let __compact_struct_member_4: FixedBytes<32> = __compact_expression_local_2;
         let result = crate::types::Digest {
             value: __compact_struct_member_4,
         };
@@ -465,9 +463,9 @@ pub mod ledger_contract {
         })
     }
     pub(crate) fn verify_text<Private, W: TryWitnesses<Private>>(
-        context: runtime::context::CircuitContext<Private>,
+        context: CircuitContext<Private>,
         witnesses: &W,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
@@ -481,7 +479,7 @@ pub mod ledger_contract {
         context.private_state = __compact_next_private_0;
         private_transcript_outputs
             .push(runtime::exact_private_output((__compact_witness_0).clone()));
-        let __compact_action_local_0: runtime::OpaqueString = __compact_witness_0;
+        let __compact_action_local_0: OpaqueString = __compact_witness_0;
         let __compact_value_1 =
             runtime::transient_hash(runtime::exact_hash_input(__compact_action_local_0.clone()));
         if !(__compact_value_1 != runtime::Field::from(0u128)) {
@@ -498,12 +496,12 @@ pub mod ledger_contract {
         })
     }
     pub fn unit_text<Private, W: TryWitnesses<Private>>(
-        context: runtime::context::CircuitContext<Private>,
+        context: CircuitContext<Private>,
         witnesses: &W,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
-        let __compact_action_local_0: runtime::BoundedUint<65535> =
+        let __compact_action_local_0: BoundedUint<65535> =
             runtime::BoundedUint::<65535>::new(1u128)
                 .expect("Compact Uint literal fits its maximum");
         let step = crate::ledger_slots::calls
@@ -537,25 +535,33 @@ pub mod ledger_contract {
     }
     /// Circuits with a replayable ordered ledger program.
     pub mod recorded {
+        use self::runtime::BoundedUint;
+        use self::runtime::CompactError;
+        use self::runtime::Field;
+        use self::runtime::FixedBytes;
+        use self::runtime::JubjubPoint;
+        use self::runtime::OpaqueString;
+        use self::runtime::context::CircuitContext;
+        use self::runtime::recording::RecordedCircuitResult;
+        use crate::types::Digest;
+        use crate::types::Entry;
+        use crate::types::Hashes;
+        use crate::types::Nested;
         use midnight_compact_runtime as runtime;
         pub fn text<Private, W: super::TryWitnesses<Private>>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             witnesses: &W,
-            __compact_param_0: runtime::OpaqueString,
+            __compact_param_0: OpaqueString,
             __compact_param_1: bool,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, crate::types::Hashes>,
-            runtime::CompactError,
-        > {
+        ) -> Result<RecordedCircuitResult<Private, Hashes>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: runtime::OpaqueString = __compact_param_0;
+            let __compact_effect_0: OpaqueString = __compact_param_0;
             let __compact_effect_1: bool = __compact_param_1;
-            let __compact_effect_2: runtime::BoundedUint<65535> =
-                <runtime::BoundedUint<65535>>::new(1u128)?;
+            let __compact_effect_2: BoundedUint<65535> = <runtime::BoundedUint<65535>>::new(1u128)?;
             let frame = crate::ledger_slots::calls
                 .record_increment(frame, (__compact_effect_2).value() as u16)?;
-            let (frame, __compact_effect_5): (_, runtime::OpaqueString) = if __compact_effect_1 {
-                let (frame, __compact_effect_4): (_, runtime::OpaqueString) = frame
+            let (frame, __compact_effect_5): (_, OpaqueString) = if __compact_effect_1 {
+                let (frame, __compact_effect_4): (_, OpaqueString) = frame
                     .try_witness_metered_exact(|context, meter| {
                         witnesses.text_value(context.witness_context_with(super::LedgerView {
                             state: context.query.state.get_ref(),
@@ -566,9 +572,9 @@ pub mod ledger_contract {
             } else {
                 (frame, (__compact_effect_0).clone())
             };
-            let __compact_effect_6: runtime::JubjubPoint =
+            let __compact_effect_6: JubjubPoint =
                 runtime::hash_to_curve(runtime::exact_hash_input((__compact_effect_5).clone()));
-            let __compact_effect_7: runtime::Field =
+            let __compact_effect_7: Field =
                 runtime::transient_hash(runtime::exact_hash_input((__compact_effect_5).clone()));
             let (frame, __compact_effect_8): (_, bool) =
                 frame.try_witness_metered(|context, meter| {
@@ -580,9 +586,9 @@ pub mod ledger_contract {
             if !__compact_effect_8 {
                 return Err(runtime::CompactError::AssertionFailed("denied".to_owned()));
             }
-            let __compact_effect_10: runtime::Field = runtime::jubjub_point_x(__compact_effect_6);
-            let __compact_effect_11: runtime::Field = runtime::jubjub_point_y(__compact_effect_6);
-            let __compact_effect_12: crate::types::Hashes = crate::types::Hashes {
+            let __compact_effect_10: Field = runtime::jubjub_point_x(__compact_effect_6);
+            let __compact_effect_11: Field = runtime::jubjub_point_y(__compact_effect_6);
+            let __compact_effect_12: Hashes = crate::types::Hashes {
                 x: __compact_effect_10,
                 y: __compact_effect_11,
                 transient: __compact_effect_7,
@@ -590,24 +596,20 @@ pub mod ledger_contract {
             Ok(frame.finish((__compact_effect_12).clone()))
         }
         pub fn entry<Private, W: super::TryWitnesses<Private>>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             witnesses: &W,
-            __compact_param_0: crate::types::Entry,
+            __compact_param_0: Entry,
             __compact_param_1: bool,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, crate::types::Hashes>,
-            runtime::CompactError,
-        > {
+        ) -> Result<RecordedCircuitResult<Private, Hashes>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: crate::types::Entry = __compact_param_0;
+            let __compact_effect_0: Entry = __compact_param_0;
             let __compact_effect_1: bool = __compact_param_1;
-            let __compact_effect_2: runtime::BoundedUint<65535> =
-                <runtime::BoundedUint<65535>>::new(1u128)?;
+            let __compact_effect_2: BoundedUint<65535> = <runtime::BoundedUint<65535>>::new(1u128)?;
             let frame = crate::ledger_slots::calls
                 .record_increment(frame, (__compact_effect_2).value() as u16)?;
-            let (frame, __compact_effect_5): (_, crate::types::Entry) = if __compact_effect_1 {
-                let (frame, __compact_effect_4): (_, crate::types::Entry) = frame
-                    .try_witness_metered_exact(|context, meter| {
+            let (frame, __compact_effect_5): (_, Entry) = if __compact_effect_1 {
+                let (frame, __compact_effect_4): (_, Entry) =
+                    frame.try_witness_metered_exact(|context, meter| {
                         witnesses.entry_value(context.witness_context_with(super::LedgerView {
                             state: context.query.state.get_ref(),
                             meter,
@@ -617,9 +619,9 @@ pub mod ledger_contract {
             } else {
                 (frame, (__compact_effect_0).clone())
             };
-            let __compact_effect_6: runtime::JubjubPoint =
+            let __compact_effect_6: JubjubPoint =
                 runtime::hash_to_curve(runtime::exact_hash_input((__compact_effect_5).clone()));
-            let __compact_effect_7: runtime::Field =
+            let __compact_effect_7: Field =
                 runtime::transient_hash(runtime::exact_hash_input((__compact_effect_5).clone()));
             let (frame, __compact_effect_8): (_, bool) =
                 frame.try_witness_metered(|context, meter| {
@@ -631,9 +633,9 @@ pub mod ledger_contract {
             if !__compact_effect_8 {
                 return Err(runtime::CompactError::AssertionFailed("denied".to_owned()));
             }
-            let __compact_effect_10: runtime::Field = runtime::jubjub_point_x(__compact_effect_6);
-            let __compact_effect_11: runtime::Field = runtime::jubjub_point_y(__compact_effect_6);
-            let __compact_effect_12: crate::types::Hashes = crate::types::Hashes {
+            let __compact_effect_10: Field = runtime::jubjub_point_x(__compact_effect_6);
+            let __compact_effect_11: Field = runtime::jubjub_point_y(__compact_effect_6);
+            let __compact_effect_12: Hashes = crate::types::Hashes {
                 x: __compact_effect_10,
                 y: __compact_effect_11,
                 transient: __compact_effect_7,
@@ -641,24 +643,20 @@ pub mod ledger_contract {
             Ok(frame.finish((__compact_effect_12).clone()))
         }
         pub fn nested<Private, W: super::TryWitnesses<Private>>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             witnesses: &W,
-            __compact_param_0: crate::types::Nested,
+            __compact_param_0: Nested,
             __compact_param_1: bool,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, crate::types::Hashes>,
-            runtime::CompactError,
-        > {
+        ) -> Result<RecordedCircuitResult<Private, Hashes>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: crate::types::Nested = __compact_param_0;
+            let __compact_effect_0: Nested = __compact_param_0;
             let __compact_effect_1: bool = __compact_param_1;
-            let __compact_effect_2: runtime::BoundedUint<65535> =
-                <runtime::BoundedUint<65535>>::new(1u128)?;
+            let __compact_effect_2: BoundedUint<65535> = <runtime::BoundedUint<65535>>::new(1u128)?;
             let frame = crate::ledger_slots::calls
                 .record_increment(frame, (__compact_effect_2).value() as u16)?;
-            let (frame, __compact_effect_5): (_, crate::types::Nested) = if __compact_effect_1 {
-                let (frame, __compact_effect_4): (_, crate::types::Nested) = frame
-                    .try_witness_metered_exact(|context, meter| {
+            let (frame, __compact_effect_5): (_, Nested) = if __compact_effect_1 {
+                let (frame, __compact_effect_4): (_, Nested) =
+                    frame.try_witness_metered_exact(|context, meter| {
                         witnesses.nested_value(context.witness_context_with(super::LedgerView {
                             state: context.query.state.get_ref(),
                             meter,
@@ -668,9 +666,9 @@ pub mod ledger_contract {
             } else {
                 (frame, (__compact_effect_0).clone())
             };
-            let __compact_effect_6: runtime::JubjubPoint =
+            let __compact_effect_6: JubjubPoint =
                 runtime::hash_to_curve(runtime::exact_hash_input((__compact_effect_5).clone()));
-            let __compact_effect_7: runtime::Field =
+            let __compact_effect_7: Field =
                 runtime::transient_hash(runtime::exact_hash_input((__compact_effect_5).clone()));
             let (frame, __compact_effect_8): (_, bool) =
                 frame.try_witness_metered(|context, meter| {
@@ -682,9 +680,9 @@ pub mod ledger_contract {
             if !__compact_effect_8 {
                 return Err(runtime::CompactError::AssertionFailed("denied".to_owned()));
             }
-            let __compact_effect_10: runtime::Field = runtime::jubjub_point_x(__compact_effect_6);
-            let __compact_effect_11: runtime::Field = runtime::jubjub_point_y(__compact_effect_6);
-            let __compact_effect_12: crate::types::Hashes = crate::types::Hashes {
+            let __compact_effect_10: Field = runtime::jubjub_point_x(__compact_effect_6);
+            let __compact_effect_11: Field = runtime::jubjub_point_y(__compact_effect_6);
+            let __compact_effect_12: Hashes = crate::types::Hashes {
                 x: __compact_effect_10,
                 y: __compact_effect_11,
                 transient: __compact_effect_7,
@@ -692,75 +690,71 @@ pub mod ledger_contract {
             Ok(frame.finish((__compact_effect_12).clone()))
         }
         pub fn tuple11<Private, W: super::TryWitnesses<Private>>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             witnesses: &W,
             __compact_param_0: (
-                runtime::FixedBytes<32>,
-                runtime::FixedBytes<32>,
-                runtime::FixedBytes<32>,
-                runtime::FixedBytes<32>,
-                runtime::FixedBytes<32>,
-                runtime::FixedBytes<32>,
-                runtime::FixedBytes<32>,
-                runtime::FixedBytes<32>,
-                runtime::FixedBytes<32>,
-                runtime::FixedBytes<32>,
-                runtime::FixedBytes<32>,
+                FixedBytes<32>,
+                FixedBytes<32>,
+                FixedBytes<32>,
+                FixedBytes<32>,
+                FixedBytes<32>,
+                FixedBytes<32>,
+                FixedBytes<32>,
+                FixedBytes<32>,
+                FixedBytes<32>,
+                FixedBytes<32>,
+                FixedBytes<32>,
             ),
             __compact_param_1: bool,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, crate::types::Digest>,
-            runtime::CompactError,
-        > {
+        ) -> Result<RecordedCircuitResult<Private, Digest>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let __compact_effect_0: (
-                runtime::FixedBytes<32>,
-                runtime::FixedBytes<32>,
-                runtime::FixedBytes<32>,
-                runtime::FixedBytes<32>,
-                runtime::FixedBytes<32>,
-                runtime::FixedBytes<32>,
-                runtime::FixedBytes<32>,
-                runtime::FixedBytes<32>,
-                runtime::FixedBytes<32>,
-                runtime::FixedBytes<32>,
-                runtime::FixedBytes<32>,
+                FixedBytes<32>,
+                FixedBytes<32>,
+                FixedBytes<32>,
+                FixedBytes<32>,
+                FixedBytes<32>,
+                FixedBytes<32>,
+                FixedBytes<32>,
+                FixedBytes<32>,
+                FixedBytes<32>,
+                FixedBytes<32>,
+                FixedBytes<32>,
             ) = __compact_param_0;
             let __compact_effect_1: bool = __compact_param_1;
-            let __compact_effect_2: runtime::BoundedUint<65535> =
-                <runtime::BoundedUint<65535>>::new(1u128)?;
+            let __compact_effect_2: BoundedUint<65535> = <runtime::BoundedUint<65535>>::new(1u128)?;
             let frame = crate::ledger_slots::calls
                 .record_increment(frame, (__compact_effect_2).value() as u16)?;
             let (frame, __compact_effect_5): (
                 _,
                 (
-                    runtime::FixedBytes<32>,
-                    runtime::FixedBytes<32>,
-                    runtime::FixedBytes<32>,
-                    runtime::FixedBytes<32>,
-                    runtime::FixedBytes<32>,
-                    runtime::FixedBytes<32>,
-                    runtime::FixedBytes<32>,
-                    runtime::FixedBytes<32>,
-                    runtime::FixedBytes<32>,
-                    runtime::FixedBytes<32>,
-                    runtime::FixedBytes<32>,
+                    FixedBytes<32>,
+                    FixedBytes<32>,
+                    FixedBytes<32>,
+                    FixedBytes<32>,
+                    FixedBytes<32>,
+                    FixedBytes<32>,
+                    FixedBytes<32>,
+                    FixedBytes<32>,
+                    FixedBytes<32>,
+                    FixedBytes<32>,
+                    FixedBytes<32>,
                 ),
             ) = if __compact_effect_1 {
                 let (frame, __compact_effect_4): (
                     _,
                     (
-                        runtime::FixedBytes<32>,
-                        runtime::FixedBytes<32>,
-                        runtime::FixedBytes<32>,
-                        runtime::FixedBytes<32>,
-                        runtime::FixedBytes<32>,
-                        runtime::FixedBytes<32>,
-                        runtime::FixedBytes<32>,
-                        runtime::FixedBytes<32>,
-                        runtime::FixedBytes<32>,
-                        runtime::FixedBytes<32>,
-                        runtime::FixedBytes<32>,
+                        FixedBytes<32>,
+                        FixedBytes<32>,
+                        FixedBytes<32>,
+                        FixedBytes<32>,
+                        FixedBytes<32>,
+                        FixedBytes<32>,
+                        FixedBytes<32>,
+                        FixedBytes<32>,
+                        FixedBytes<32>,
+                        FixedBytes<32>,
+                        FixedBytes<32>,
                     ),
                 ) = frame.try_witness_metered(|context, meter| {
                     witnesses.tuple_value(context.witness_context_with(super::LedgerView {
@@ -772,8 +766,7 @@ pub mod ledger_contract {
             } else {
                 (frame, __compact_effect_0)
             };
-            let __compact_effect_6: runtime::FixedBytes<32> =
-                runtime::persistent_hash(__compact_effect_5);
+            let __compact_effect_6: FixedBytes<32> = runtime::persistent_hash(__compact_effect_5);
             let (frame, __compact_effect_7): (_, bool) =
                 frame.try_witness_metered(|context, meter| {
                     witnesses.permit(context.witness_context_with(super::LedgerView {
@@ -784,19 +777,17 @@ pub mod ledger_contract {
             if !__compact_effect_7 {
                 return Err(runtime::CompactError::AssertionFailed("denied".to_owned()));
             }
-            let __compact_effect_9: crate::types::Digest = crate::types::Digest {
+            let __compact_effect_9: Digest = crate::types::Digest {
                 value: __compact_effect_6,
             };
             Ok(frame.finish((__compact_effect_9).clone()))
         }
         pub fn unit_text<Private, W: super::TryWitnesses<Private>>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             witnesses: &W,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: runtime::BoundedUint<65535> =
-                <runtime::BoundedUint<65535>>::new(1u128)?;
+            let __compact_effect_0: BoundedUint<65535> = <runtime::BoundedUint<65535>>::new(1u128)?;
             let frame = crate::ledger_slots::calls
                 .record_increment(frame, (__compact_effect_0).value() as u16)?;
             #[allow(
@@ -804,17 +795,17 @@ pub mod ledger_contract {
                 reason = "uniform Unit frames preserve ordered recording steps"
             )]
             let frame = {
-                let (frame, __compact_effect_2): (_, runtime::OpaqueString) = frame
+                let (frame, __compact_effect_2): (_, OpaqueString) = frame
                     .try_witness_metered_exact(|context, meter| {
                         witnesses.text_value(context.witness_context_with(super::LedgerView {
                             state: context.query.state.get_ref(),
                             meter,
                         }))
                     })?;
-                let __compact_effect_3: runtime::Field = runtime::transient_hash(
-                    runtime::exact_hash_input((__compact_effect_2).clone()),
-                );
-                let __compact_effect_4: runtime::Field = runtime::Field::from_le_bytes(&[
+                let __compact_effect_3: Field = runtime::transient_hash(runtime::exact_hash_input(
+                    (__compact_effect_2).clone(),
+                ));
+                let __compact_effect_4: Field = runtime::Field::from_le_bytes(&[
                     0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                     0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 ])
@@ -849,13 +840,10 @@ pub mod ledger_contract {
         impl<W> BorrowedContract<'_, W> {
             pub fn text<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                fallback: runtime::OpaqueString,
+                context: CircuitContext<Private>,
+                fallback: OpaqueString,
                 selected: bool,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, crate::types::Hashes>,
-                runtime::CompactError,
-            >
+            ) -> Result<RecordedCircuitResult<Private, Hashes>, CompactError>
             where
                 W: super::TryWitnesses<Private>,
             {
@@ -885,13 +873,10 @@ pub mod ledger_contract {
             }
             pub fn entry<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                fallback: crate::types::Entry,
+                context: CircuitContext<Private>,
+                fallback: Entry,
                 selected: bool,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, crate::types::Hashes>,
-                runtime::CompactError,
-            >
+            ) -> Result<RecordedCircuitResult<Private, Hashes>, CompactError>
             where
                 W: super::TryWitnesses<Private>,
             {
@@ -921,13 +906,10 @@ pub mod ledger_contract {
             }
             pub fn nested<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                fallback: crate::types::Nested,
+                context: CircuitContext<Private>,
+                fallback: Nested,
                 selected: bool,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, crate::types::Hashes>,
-                runtime::CompactError,
-            >
+            ) -> Result<RecordedCircuitResult<Private, Hashes>, CompactError>
             where
                 W: super::TryWitnesses<Private>,
             {
@@ -959,25 +941,22 @@ pub mod ledger_contract {
             }
             pub fn tuple11<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
+                context: CircuitContext<Private>,
                 fallback: (
-                    runtime::FixedBytes<32>,
-                    runtime::FixedBytes<32>,
-                    runtime::FixedBytes<32>,
-                    runtime::FixedBytes<32>,
-                    runtime::FixedBytes<32>,
-                    runtime::FixedBytes<32>,
-                    runtime::FixedBytes<32>,
-                    runtime::FixedBytes<32>,
-                    runtime::FixedBytes<32>,
-                    runtime::FixedBytes<32>,
-                    runtime::FixedBytes<32>,
+                    FixedBytes<32>,
+                    FixedBytes<32>,
+                    FixedBytes<32>,
+                    FixedBytes<32>,
+                    FixedBytes<32>,
+                    FixedBytes<32>,
+                    FixedBytes<32>,
+                    FixedBytes<32>,
+                    FixedBytes<32>,
+                    FixedBytes<32>,
+                    FixedBytes<32>,
                 ),
                 selected: bool,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, crate::types::Digest>,
-                runtime::CompactError,
-            >
+            ) -> Result<RecordedCircuitResult<Private, Digest>, CompactError>
             where
                 W: super::TryWitnesses<Private>,
             {
@@ -1018,8 +997,8 @@ pub mod ledger_contract {
             }
             pub fn unit_text<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError>
             where
                 W: super::TryWitnesses<Private>,
             {
@@ -1073,13 +1052,10 @@ pub mod ledger_contract {
     impl<W> Contract<W> {
         pub fn text<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-            fallback: runtime::OpaqueString,
+            context: CircuitContext<Private>,
+            fallback: OpaqueString,
             selected: bool,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, crate::types::Hashes>,
-            runtime::CompactError,
-        >
+        ) -> Result<CircuitResult<Private, crate::types::Hashes>, CompactError>
         where
             W: TryWitnesses<Private>,
         {
@@ -1087,13 +1063,10 @@ pub mod ledger_contract {
         }
         pub fn entry<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             fallback: crate::types::Entry,
             selected: bool,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, crate::types::Hashes>,
-            runtime::CompactError,
-        >
+        ) -> Result<CircuitResult<Private, crate::types::Hashes>, CompactError>
         where
             W: TryWitnesses<Private>,
         {
@@ -1101,13 +1074,10 @@ pub mod ledger_contract {
         }
         pub fn nested<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             fallback: crate::types::Nested,
             selected: bool,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, crate::types::Hashes>,
-            runtime::CompactError,
-        >
+        ) -> Result<CircuitResult<Private, crate::types::Hashes>, CompactError>
         where
             W: TryWitnesses<Private>,
         {
@@ -1115,25 +1085,22 @@ pub mod ledger_contract {
         }
         pub fn tuple11<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             fallback: (
-                runtime::FixedBytes<32>,
-                runtime::FixedBytes<32>,
-                runtime::FixedBytes<32>,
-                runtime::FixedBytes<32>,
-                runtime::FixedBytes<32>,
-                runtime::FixedBytes<32>,
-                runtime::FixedBytes<32>,
-                runtime::FixedBytes<32>,
-                runtime::FixedBytes<32>,
-                runtime::FixedBytes<32>,
-                runtime::FixedBytes<32>,
+                FixedBytes<32>,
+                FixedBytes<32>,
+                FixedBytes<32>,
+                FixedBytes<32>,
+                FixedBytes<32>,
+                FixedBytes<32>,
+                FixedBytes<32>,
+                FixedBytes<32>,
+                FixedBytes<32>,
+                FixedBytes<32>,
+                FixedBytes<32>,
             ),
             selected: bool,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, crate::types::Digest>,
-            runtime::CompactError,
-        >
+        ) -> Result<CircuitResult<Private, crate::types::Digest>, CompactError>
         where
             W: TryWitnesses<Private>,
         {
@@ -1141,8 +1108,8 @@ pub mod ledger_contract {
         }
         pub fn unit_text<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError>
+            context: CircuitContext<Private>,
+        ) -> Result<CircuitResult<Private, ()>, CompactError>
         where
             W: TryWitnesses<Private>,
         {

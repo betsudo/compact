@@ -92,8 +92,94 @@ class CurrentSourceRegistryTests(unittest.TestCase):
         runtime_pins = tomllib.loads((inventory.ROOT / 'runtime-rs/Cargo.toml').read_text())['dependencies']
         migrated_manifest_inputs = set()
         migrated_proof_wrappers = set()
+        current_libraries = {
+            'examples/rust_backend/did_adoption/packages/contract/src/did.compact': (
+                'tests-rust-backend/did-adoption/lib.rs',
+                '4a2f3e9a0f022dcc10fe66822ec6acef45282a1dc1b65f66df829b2d5a45bc5a',
+                'tests-rust-backend/did-adoption/current_generated.rs',
+                'e5a9ed1c4f03458e854eb2038c4e962410df2ce457db2cbd53c28027c9b63a02'),
+            'examples/rust_backend/vc_passport_adoption/src/digital-passport-credential.compact': (
+                'tests-rust-backend/vc-passport-adoption/lib.rs',
+                'aa87431e9778970a739221f88fbb83970412576e1a72819d7183613db2621009',
+                'tests-rust-backend/vc-passport-adoption/current_generated.rs',
+                '2476a4e7aee40e2f4c7ad7f326c2870b1100b477c3fa821c25e9f01b19f6b4fe'),
+            'examples/rust_backend/did_digest_read_reducer/contract.compact': (
+                'tests-rust-backend/did-digest-read-reducer/lib.rs',
+                '5df9d759299caee60ce431ae3fc1f5a4825307e35a7787e52365270ce209f892',
+                'tests-rust-backend/did-digest-read-reducer/current_generated.rs',
+                '88aefe90da63c8ab85920a3948a3ed2be722b2ab40d6e6d871b3e266c0daf8a5'),
+            'examples/rust_backend/jubjub_scalar_cell.compact': (
+                'tests-rust-backend/jubjub-scalar-cell/lib.rs',
+                '36ce4524978abbb04435a00b28a1a0ada8e3f0fce74239e235f7f504b3fd669c',
+                'tests-rust-backend/jubjub-scalar-cell/current_generated.rs',
+                '4f55e6b87f4bb801d43533a0b5e8e041aa78c071b378fbed737c178efb58e9aa'),
+            'tools/compact-rust-backend/tests/map-composition/service_mutation.compact': (
+                'tests-rust-backend/did-service-map-reducer/lib.rs',
+                '25e45dad98301b127d4fa18dfbbaaf301ec2c65020327245d244b136c000f54a',
+                'tests-rust-backend/did-service-map-reducer/current_generated.rs',
+                'e970e69855dee2fbba9ffda6f9b4bd8a80985a04b7e207e321a76b79ef312dc1'),
+            'tools/compact-rust-backend/tests/map-nested-product/nested-enum-wide.compact': (
+                'tests-rust-backend/did-enum-map-reducer/lib.rs',
+                '9378293f271a100274ccd33eb01bd55551d4d306db672d2a5f6aaccaeffe2c9c',
+                'tests-rust-backend/did-enum-map-reducer/current_generated.rs',
+                '049890267739abf891acd871fd2e04451cb35e747fd7589613eda98c9db3807d'),
+            'tools/compact-rust-backend/tests/map-nested-product/nested-enum.compact': (
+                'tests-rust-backend/did-nested-map-reducer/lib.rs',
+                'b3e958f76a1a994a5a317dd0e42aa851247e670e02a357d03de329f8fe8b5287',
+                'tests-rust-backend/did-nested-map-reducer/current_generated.rs',
+                'ed7ebd52649514a12de87d44bd5e50b778eb147b95bb1fa3d8ad2aed3fd781ef'),
+            'tools/compact-rust-backend/tests/map-point-composition/point_nested.compact': (
+                'tests-rust-backend/did-point-map-reducer/lib.rs',
+                '60386cfb2df4d64b77ae2907674b3cbe22dae857033ce71d61c5f343df49815b',
+                'tests-rust-backend/did-point-map-reducer/current_generated.rs',
+                'dfed779836d3949692fb326b3574706b71b41bcc0f5809b24d914d5d456b26cd'),
+            'tools/compact-rust-backend/tests/point-composition/point_digest.compact': (
+                'tests-rust-backend/did-point-digest-reducer/lib.rs',
+                'cc38f0591388fb21b69813850cc5093c68686a4f2ecd3acdbc5f1b4f59d7384b',
+                'tests-rust-backend/did-point-digest-reducer/current_generated.rs',
+                'da61015693a367ebdc640287cc8ba262ca2319c6432f4a958b2d47df91fbd754'),
+            'tools/compact-rust-backend/tests/point-composition/point_guard.compact': (
+                'tests-rust-backend/did-point-guard-reducer/lib.rs',
+                'cbaab1a50c9d07e38b35c7010e9c4b39ee8097da79ef99dc5733b61d4dc090a9',
+                'tests-rust-backend/did-point-guard-reducer/current_generated.rs',
+                '803ef64033abda98a9e424057997396421df492fdc111522cd4f42b5003c135e'),
+            'tools/compact-rust-backend/tests/set-composition/opaque_digest.compact': (
+                'tests-rust-backend/did-alias-digest-reducer/lib.rs',
+                '14cfaa8dd77fa4e964d646b5f6c92b663a28eb0860eb2279830cfa9c453f3bde',
+                'tests-rust-backend/did-alias-digest-reducer/current_generated.rs',
+                '85ff4d2c89b03ec711f7c3c6ad61b898fb8b8069712ab597aff6c6298c1dad58'),
+            'tools/compact-rust-backend/tests/set-composition/pure_unit_guard.compact': (
+                'tests-rust-backend/did-alias-guard-reducer/lib.rs',
+                '11a5bcc2e36d39ad93d991c282f596176cf7b19907ffbf2e8522be6852501eff',
+                'tests-rust-backend/did-alias-guard-reducer/current_generated.rs',
+                '564d9c4b1ae23b1b78b55152ee70a1fb902fa51b337c713d4bcf25dae997eedf'),
+            'tools/compact-rust-backend/tests/set-composition/set_string.compact': (
+                'tests-rust-backend/did-alias-set-reducer/lib.rs',
+                '62bf9fa7a582001a436c365c2d57ce2b7b9c70b09543f28b5f5e9ba2ac181dda',
+                'tests-rust-backend/did-alias-set-reducer/current_generated.rs',
+                '8d1d58df562e2ac33b00056c663edbfe5f2b597b79a5b9fb44321dfbe47a5ba6'),
+        }
+        migrated_libraries = set()
         for row in current['sources']:
             original = originals[row['source']]
+            if row['source'] in current_libraries:
+                historical_path, historical_sha, current_path, current_sha = current_libraries[row['source']]
+                self.assertEqual(original['library'], historical_path)
+                self.assertEqual(original['generated_library'], historical_path)
+                self.assertEqual(row['library'], current_path)
+                self.assertEqual(row['generated_library'], current_path)
+                self.assertEqual(fingerprint(inventory.ROOT / historical_path), historical_sha)
+                self.assertEqual(fingerprint(inventory.ROOT / current_path), current_sha)
+                manifest = inventory.ROOT / row['manifest']
+                selected = tomllib.loads(manifest.read_text())['lib']['path']
+                self.assertEqual(selected, 'current_generated.rs')
+                self.assertEqual((manifest.parent / selected).resolve(),
+                                 (inventory.ROOT / current_path).resolve())
+                migrated_libraries.add(row['source'])
+                # Compare the rest of the accepted registration to its exact
+                # historical row; the original oracle bytes above stay pinned.
+                row['library'] = original['library']
+                row['generated_library'] = original['generated_library']
             if row['source'] == 'examples/rust_backend/effect_plan_composite.compact':
                 # Ledger 9 reserves emit. The renamed helper has a fresh source/IR
                 # pair, while the Ledger 8 registry keeps the original identities.
@@ -147,6 +233,7 @@ class CurrentSourceRegistryTests(unittest.TestCase):
                 pins[path] = old_pins[path]
         self.assertEqual(len(migrated_manifest_inputs), 66)
         self.assertEqual(migrated_proof_wrappers, refreshed_proof_wrappers.keys())
+        self.assertEqual(migrated_libraries, current_libraries.keys())
         self.assertEqual(current, baseline)
 
     def test_mixed_width_current_and_historical_ir_remain_distinct_exact_inputs(self):

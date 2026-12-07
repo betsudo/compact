@@ -31,16 +31,16 @@ pub mod pure_circuits {
 /// Typed descriptors for Compact ledger declarations.
 #[allow(non_upper_case_globals)]
 pub mod ledger_slots {
+    use self::runtime::FixedBytes;
     use midnight_compact_runtime as runtime;
     pub const score: runtime::slots::CellSlot<runtime::BoundedUint<65535>> =
         runtime::slots::CellSlot::new(&[0u8]);
-    pub const raw: runtime::slots::CellSlot<runtime::FixedBytes<8>> =
-        runtime::slots::CellSlot::new(&[1u8]);
-    pub const tag: runtime::slots::CellSlot<runtime::FixedBytes<8>> =
-        runtime::slots::CellSlot::new(&[2u8]);
+    pub const raw: runtime::slots::CellSlot<FixedBytes<8>> = runtime::slots::CellSlot::new(&[1u8]);
+    pub const tag: runtime::slots::CellSlot<FixedBytes<8>> = runtime::slots::CellSlot::new(&[2u8]);
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod ledger_contract {
+    use self::runtime::CompactError;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub struct LedgerView<'a> {
@@ -56,15 +56,15 @@ pub mod ledger_contract {
     }
     impl<'a, D: runtime::ledger::DB> PublicStateView<'a, D> {
         /// Decode this declared Cell from the borrowed public state.
-        pub fn score(&self) -> Result<runtime::BoundedUint<65535>, runtime::CompactError> {
+        pub fn score(&self) -> Result<runtime::BoundedUint<65535>, CompactError> {
             crate::ledger_slots::score.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn raw(&self) -> Result<runtime::FixedBytes<8>, runtime::CompactError> {
+        pub fn raw(&self) -> Result<runtime::FixedBytes<8>, CompactError> {
             crate::ledger_slots::raw.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn tag(&self) -> Result<runtime::FixedBytes<8>, runtime::CompactError> {
+        pub fn tag(&self) -> Result<runtime::FixedBytes<8>, CompactError> {
             crate::ledger_slots::tag.inspect(self.state)
         }
     }
@@ -82,7 +82,7 @@ pub mod ledger_contract {
     pub trait Witnesses<Private> {}
     pub fn initial_state<Private>(
         __compact_context: runtime::context::ConstructorContext<Private>,
-    ) -> Result<runtime::context::ConstructorResult<Private>, runtime::CompactError> {
+    ) -> Result<runtime::context::ConstructorResult<Private>, CompactError> {
         let state = runtime::ledger::contract_state(vec![
             runtime::ledger::try_constructor_cell::<
                 runtime::BoundedUint<65535>,

@@ -19,11 +19,12 @@
 pub use midnight_compact_runtime as runtime;
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod pure_circuits {
+    use self::runtime::Field;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
-    pub fn constant() -> Result<(runtime::Field, runtime::Field), runtime::CompactError> {
+    pub fn constant() -> Result<(Field, Field), runtime::CompactError> {
         Ok({
-            let __compact_local_value: (runtime::Field, runtime::Field) =
+            let __compact_local_value: (Field, Field) =
                 (runtime::Field::from(3u128), runtime::Field::from(4u128));
             __compact_local_value
         })
@@ -32,12 +33,16 @@ pub mod pure_circuits {
 /// Typed descriptors for Compact ledger declarations.
 #[allow(non_upper_case_globals)]
 pub mod ledger_slots {
+    use self::runtime::Field;
     use midnight_compact_runtime as runtime;
-    pub const pair: runtime::slots::CellSlot<(runtime::Field, runtime::Field)> =
+    pub const pair: runtime::slots::CellSlot<(Field, Field)> =
         runtime::slots::CellSlot::new(&[0u8]);
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod ledger_contract {
+    use self::runtime::CompactError;
+    use self::runtime::context::CircuitContext;
+    use self::runtime::context::CircuitResult;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub struct LedgerView<'a> {
@@ -53,7 +58,7 @@ pub mod ledger_contract {
     }
     impl<'a, D: runtime::ledger::DB> PublicStateView<'a, D> {
         /// Decode this declared Cell from the borrowed public state.
-        pub fn pair(&self) -> Result<(runtime::Field, runtime::Field), runtime::CompactError> {
+        pub fn pair(&self) -> Result<(runtime::Field, runtime::Field), CompactError> {
             crate::ledger_slots::pair.inspect(self.state)
         }
     }
@@ -71,7 +76,7 @@ pub mod ledger_contract {
     pub trait Witnesses<Private> {}
     pub fn initial_state<Private>(
         __compact_context: runtime::context::ConstructorContext<Private>,
-    ) -> Result<runtime::context::ConstructorResult<Private>, runtime::CompactError> {
+    ) -> Result<runtime::context::ConstructorResult<Private>, CompactError> {
         let state = runtime::ledger::contract_state(vec![runtime::ledger::try_constructor_cell::<
             (runtime::Field, runtime::Field),
             runtime::ledger::DefaultDB,
@@ -91,35 +96,25 @@ pub mod ledger_contract {
         }
     }
     pub fn read_pair<Private>(
-        context: runtime::context::CircuitContext<Private>,
-    ) -> Result<
-        runtime::context::CircuitResult<Private, (runtime::Field, runtime::Field)>,
-        runtime::CompactError,
-    > {
-        let mut total_cost = runtime::context::RunningCost::default();
-        let private_transcript_outputs = Vec::new();
-        let read_step = crate::ledger_slots::pair.read(context)?;
-        let context = read_step.context;
-        total_cost += read_step.gas_cost;
-        let result = read_step.result;
-        Ok(runtime::context::CircuitResult {
-            context,
-            result,
-            gas_cost: total_cost,
-            private_transcript_outputs,
-        })
+        context: CircuitContext<Private>,
+    ) -> Result<CircuitResult<Private, (runtime::Field, runtime::Field)>, CompactError> {
+        let frame = runtime::context::CircuitFrame::new(context);
+        let (frame, read_value) = frame.apply(|context| crate::ledger_slots::pair.read(context))?;
+        let result = read_value;
+        Ok(frame.finish(result))
     }
     /// Circuits with a replayable ordered ledger program.
     pub mod recorded {
+        use self::runtime::CompactError;
+        use self::runtime::Field;
+        use self::runtime::context::CircuitContext;
+        use self::runtime::recording::RecordedCircuitResult;
         use midnight_compact_runtime as runtime;
         pub fn read_pair<Private>(
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, (runtime::Field, runtime::Field)>,
-            runtime::CompactError,
-        > {
+            context: CircuitContext<Private>,
+        ) -> Result<RecordedCircuitResult<Private, (Field, Field)>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let (frame, __compact_effect_0): (_, (runtime::Field, runtime::Field)) =
+            let (frame, __compact_effect_0): (_, (Field, Field)) =
                 crate::ledger_slots::pair.record_read(frame)?;
             Ok(frame.finish(__compact_effect_0))
         }
@@ -128,14 +123,8 @@ pub mod ledger_contract {
         impl Contract {
             pub fn read_pair<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<
-                    Private,
-                    (runtime::Field, runtime::Field),
-                >,
-                runtime::CompactError,
-            > {
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, (Field, Field)>, CompactError> {
                 crate::ledger_contract::recorded::read_pair(context)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -187,11 +176,9 @@ pub mod ledger_contract {
     impl<W> Contract<W> {
         pub fn read_pair<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, (runtime::Field, runtime::Field)>,
-            runtime::CompactError,
-        > {
+            context: CircuitContext<Private>,
+        ) -> Result<CircuitResult<Private, (runtime::Field, runtime::Field)>, CompactError>
+        {
             crate::ledger_contract::read_pair(context)
         }
         /// Access replayable circuit calls for this contract.

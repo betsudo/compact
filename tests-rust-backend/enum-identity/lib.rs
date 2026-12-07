@@ -37,14 +37,14 @@ pub mod types {
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod pure_circuits {
+    use self::runtime::CompactError;
+    use crate::types::Choice;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
-    pub fn choice_identity(
-        value: crate::types::Choice,
-    ) -> Result<crate::types::Choice, runtime::CompactError> {
+    pub fn choice_identity(value: Choice) -> Result<Choice, CompactError> {
         Ok(value)
     }
-    pub fn choose(c: bool) -> Result<crate::types::Choice, runtime::CompactError> {
+    pub fn choose(c: bool) -> Result<Choice, CompactError> {
         Ok(if c {
             crate::types::Choice::yes
         } else {

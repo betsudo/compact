@@ -100,37 +100,37 @@ pub mod types {
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod pure_circuits {
+    use self::runtime::CompactError;
+    use self::runtime::Field;
+    use crate::types::Wrap;
+    use crate::types::WrapCompact1;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
-    pub(crate) fn makeAlpha(
-        x: runtime::Field,
-    ) -> Result<crate::types::RecCompact1, runtime::CompactError> {
+    pub(crate) fn makeAlpha(x: Field) -> Result<crate::types::RecCompact1, CompactError> {
         Ok(crate::types::RecCompact1 { alpha: x })
     }
-    pub(crate) fn wrapAlpha(
-        x: runtime::Field,
-    ) -> Result<crate::types::WrapCompact1, runtime::CompactError> {
+    pub(crate) fn wrapAlpha(x: Field) -> Result<WrapCompact1, CompactError> {
         Ok(crate::types::WrapCompact1 {
             inner: crate::types::InnerCompact1 { a: x },
         })
     }
-    pub(crate) fn makeBeta(y: runtime::Field) -> Result<crate::types::Rec, runtime::CompactError> {
+    pub(crate) fn makeBeta(y: Field) -> Result<crate::types::Rec, CompactError> {
         Ok(crate::types::Rec { beta: y })
     }
-    pub(crate) fn wrapBeta(y: bool) -> Result<crate::types::Wrap, runtime::CompactError> {
+    pub(crate) fn wrapBeta(y: bool) -> Result<Wrap, CompactError> {
         Ok(crate::types::Wrap {
             inner: crate::types::Inner { b: y },
         })
     }
-    pub fn runWrapAlpha(x: runtime::Field) -> Result<runtime::Field, runtime::CompactError> {
+    pub fn runWrapAlpha(x: Field) -> Result<Field, CompactError> {
         Ok({
-            let __compact_local_w: crate::types::WrapCompact1 = crate::pure_circuits::wrapAlpha(x)?;
+            let __compact_local_w: WrapCompact1 = crate::pure_circuits::wrapAlpha(x)?;
             (((__compact_local_w.clone()).inner).clone()).a
         })
     }
-    pub fn runWrapBeta(y: bool) -> Result<bool, runtime::CompactError> {
+    pub fn runWrapBeta(y: bool) -> Result<bool, CompactError> {
         Ok({
-            let __compact_local_w: crate::types::Wrap = crate::pure_circuits::wrapBeta(y)?;
+            let __compact_local_w: Wrap = crate::pure_circuits::wrapBeta(y)?;
             (((__compact_local_w.clone()).inner).clone()).b
         })
     }
@@ -138,14 +138,16 @@ pub mod pure_circuits {
 /// Typed descriptors for Compact ledger declarations.
 #[allow(non_upper_case_globals)]
 pub mod ledger_slots {
+    use self::runtime::Field;
     use midnight_compact_runtime as runtime;
-    pub const lastAlpha: runtime::slots::CellSlot<runtime::Field> =
-        runtime::slots::CellSlot::new(&[0u8]);
-    pub const lastBeta: runtime::slots::CellSlot<runtime::Field> =
-        runtime::slots::CellSlot::new(&[1u8]);
+    pub const lastAlpha: runtime::slots::CellSlot<Field> = runtime::slots::CellSlot::new(&[0u8]);
+    pub const lastBeta: runtime::slots::CellSlot<Field> = runtime::slots::CellSlot::new(&[1u8]);
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod ledger_contract {
+    use self::runtime::CompactError;
+    use self::runtime::context::CircuitContext;
+    use self::runtime::context::CircuitResult;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub struct LedgerView<'a> {
@@ -161,11 +163,11 @@ pub mod ledger_contract {
     }
     impl<'a, D: runtime::ledger::DB> PublicStateView<'a, D> {
         /// Decode this declared Cell from the borrowed public state.
-        pub fn lastAlpha(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn lastAlpha(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::lastAlpha.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn lastBeta(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn lastBeta(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::lastBeta.inspect(self.state)
         }
     }
@@ -183,7 +185,7 @@ pub mod ledger_contract {
     pub trait Witnesses<Private> {}
     pub fn initial_state<Private>(
         __compact_context: runtime::context::ConstructorContext<Private>,
-    ) -> Result<runtime::context::ConstructorResult<Private>, runtime::CompactError> {
+    ) -> Result<runtime::context::ConstructorResult<Private>, CompactError> {
         let state = runtime::ledger::contract_state(vec![
             runtime::ledger::try_constructor_cell::<runtime::Field, runtime::ledger::DefaultDB>(
                 Default::default(),
@@ -207,12 +209,12 @@ pub mod ledger_contract {
         }
     }
     pub fn runAlpha<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::Field,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        x: runtime::Field,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let __compact_call_argument_0 = __compact_param_0;
+        let __compact_call_argument_0 = x;
         let __compact_action_local_0: crate::types::RecCompact1 =
             crate::pure_circuits::makeAlpha(__compact_call_argument_0)?;
         let __compact_action_local_1: runtime::Field = (__compact_action_local_0.clone()).alpha;
@@ -228,12 +230,12 @@ pub mod ledger_contract {
         })
     }
     pub fn runBeta<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::Field,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        y: runtime::Field,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let __compact_call_argument_0 = __compact_param_0;
+        let __compact_call_argument_0 = y;
         let __compact_action_local_0: crate::types::Rec =
             crate::pure_circuits::makeBeta(__compact_call_argument_0)?;
         let __compact_action_local_1: runtime::Field = (__compact_action_local_0.clone()).beta;
@@ -250,30 +252,32 @@ pub mod ledger_contract {
     }
     /// Circuits with a replayable ordered ledger program.
     pub mod recorded {
+        use self::runtime::CompactError;
+        use self::runtime::Field;
+        use self::runtime::context::CircuitContext;
+        use self::runtime::recording::RecordedCircuitResult;
         use midnight_compact_runtime as runtime;
         pub fn runAlpha<Private>(
-            context: runtime::context::CircuitContext<Private>,
-            __compact_param_0: runtime::Field,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+            __compact_param_0: Field,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: runtime::Field = __compact_param_0;
+            let __compact_effect_0: Field = __compact_param_0;
             let __compact_effect_1: crate::types::RecCompact1 =
                 crate::pure_circuits::makeAlpha(__compact_effect_0)?;
-            let __compact_effect_2: runtime::Field = __compact_effect_1.alpha;
+            let __compact_effect_2: Field = __compact_effect_1.alpha;
             let frame = crate::ledger_slots::lastAlpha.record_write(frame, __compact_effect_2)?;
             Ok(frame.finish(()))
         }
         pub fn runBeta<Private>(
-            context: runtime::context::CircuitContext<Private>,
-            __compact_param_0: runtime::Field,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+            __compact_param_0: Field,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: runtime::Field = __compact_param_0;
+            let __compact_effect_0: Field = __compact_param_0;
             let __compact_effect_1: crate::types::Rec =
                 crate::pure_circuits::makeBeta(__compact_effect_0)?;
-            let __compact_effect_2: runtime::Field = __compact_effect_1.beta;
+            let __compact_effect_2: Field = __compact_effect_1.beta;
             let frame = crate::ledger_slots::lastBeta.record_write(frame, __compact_effect_2)?;
             Ok(frame.finish(()))
         }
@@ -282,10 +286,9 @@ pub mod ledger_contract {
         impl Contract {
             pub fn runAlpha<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                x: runtime::Field,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+                x: Field,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::runAlpha(context, x)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -306,10 +309,9 @@ pub mod ledger_contract {
             }
             pub fn runBeta<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                y: runtime::Field,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+                y: Field,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::runBeta(context, y)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -355,16 +357,16 @@ pub mod ledger_contract {
     impl<W> Contract<W> {
         pub fn runAlpha<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             x: runtime::Field,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::runAlpha(context, x)
         }
         pub fn runBeta<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             y: runtime::Field,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::runBeta(context, y)
         }
         /// Access replayable circuit calls for this contract.

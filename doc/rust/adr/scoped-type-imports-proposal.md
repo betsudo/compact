@@ -4,13 +4,13 @@ date: 2026-12-04
 decision_status: proposed
 topics: [generated-api, readability, naming]
 assessed_implementation_revision: 0c8075019a21cd08538cdb8d2a4f7aa571cc6e66
-delivery_status: local-implementation-qualification-in-progress
+delivery_status: bounded-local-implementation-qualified-corpus-and-integration-open
 ---
 # Proposal — Scoped type imports in generated Rust
 
-Status: **proposed for owner review**, with a local implementation under
-qualification. No numbered historical ADR ID is allocated. Public type identity
-and namespace hygiene remain required.
+Status: **proposed for owner review**, with local implementation and bounded qualification; corpus and integrated acceptance remain open. Public type identity and namespace hygiene remain required. The baseline analysis below stays historical; the [readability guide](../guides/generated-rust-readability.md) records current scope. No numbered historical ADR ID is allocated.
+
+Literal-preserving host-module placement is implemented at signed Epoch B with scoped Python, Rust and SDK byte/FAB/hash controls. The first eleven current consumers have independent original-suite qualification. Remaining corpus, final formatting/current backend catalogue and integrated/proof-applicability gates remain open; historical proof receipts keep their original identities.
 
 ## Problem and before
 

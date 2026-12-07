@@ -166,9 +166,7 @@ pub mod pure_circuits {
                 let __compact_fold_source = ((path.clone()).path).clone();
                 let __compact_fold_accumulator = runtime::degrade_to_transient(
                     runtime::persistent_hash(crate::types::LeafPreimage {
-                        domain_sep: runtime::FixedBytes::new([
-                            109u8, 100u8, 110u8, 58u8, 108u8, 104u8,
-                        ]),
+                        domain_sep: runtime::FixedBytes::new(*b"mdn:lh"),
                         data: (path.clone()).leaf,
                     }),
                 );
@@ -203,16 +201,13 @@ pub mod pure_circuits {
         ballot: crate::types::PermissibleVotes,
     ) -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
         Ok(if ballot == crate::types::PermissibleVotes::yes {
-            runtime::FixedBytes::new([
-                121u8, 101u8, 115u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                0u8,
-            ])
+            runtime::FixedBytes::new(
+                *b"yes\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+            )
         } else {
-            runtime::FixedBytes::new([
-                110u8, 111u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            ])
+            runtime::FixedBytes::new(
+                *b"no\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+            )
         })
     }
     pub(crate) fn successor(
@@ -232,11 +227,7 @@ pub mod pure_circuits {
         sk: runtime::FixedBytes<32>,
     ) -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
         Ok(runtime::persistent_hash((
-            runtime::FixedBytes::new([
-                108u8, 97u8, 114u8, 101u8, 115u8, 58u8, 101u8, 108u8, 101u8, 99u8, 116u8, 105u8,
-                111u8, 110u8, 58u8, 99u8, 109u8, 45u8, 110u8, 117u8, 108u8, 58u8, 0u8, 0u8, 0u8,
-                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            ]),
+            runtime::FixedBytes::new(*b"lares:election:cm-nul:\0\0\0\0\0\0\0\0\0\0"),
             sk,
         )))
     }
@@ -244,11 +235,7 @@ pub mod pure_circuits {
         sk: runtime::FixedBytes<32>,
     ) -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
         Ok(runtime::persistent_hash((
-            runtime::FixedBytes::new([
-                108u8, 97u8, 114u8, 101u8, 115u8, 58u8, 101u8, 108u8, 101u8, 99u8, 116u8, 105u8,
-                111u8, 110u8, 58u8, 114u8, 118u8, 45u8, 110u8, 117u8, 108u8, 58u8, 0u8, 0u8, 0u8,
-                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            ]),
+            runtime::FixedBytes::new(*b"lares:election:rv-nul:\0\0\0\0\0\0\0\0\0\0"),
             sk,
         )))
     }
@@ -256,11 +243,7 @@ pub mod pure_circuits {
         sk: runtime::FixedBytes<32>,
     ) -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
         Ok(runtime::persistent_hash((
-            runtime::FixedBytes::new([
-                108u8, 97u8, 114u8, 101u8, 115u8, 58u8, 101u8, 108u8, 101u8, 99u8, 116u8, 105u8,
-                111u8, 110u8, 58u8, 112u8, 107u8, 58u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            ]),
+            runtime::FixedBytes::new(*b"lares:election:pk:\0\0\0\0\0\0\0\0\0\0\0\0\0\0"),
             sk,
         )))
     }
@@ -520,7 +503,7 @@ pub mod ledger_contract {
     pub fn vote_commit<Private, W: TryWitnesses<Private>>(
         context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: crate::types::PermissibleVotes,
+        ballot: crate::types::PermissibleVotes,
     ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
@@ -549,7 +532,7 @@ pub mod ledger_contract {
             ));
         }
         let mut context = context;
-        let __compact_argument_4 = __compact_param_0;
+        let __compact_argument_4 = ballot;
         let __compact_witness_meter_5 = runtime::context::WitnessReadMeter::new(&context);
         let (__compact_next_private_5, __compact_witness_5) = witnesses.private_vote_record(
             context.witness_context_with(LedgerView {
@@ -657,7 +640,7 @@ pub mod ledger_contract {
                 "Attempted to vote without authorization - need to add-voter".to_owned(),
             ));
         }
-        let __compact_call_argument_16 = __compact_param_0;
+        let __compact_call_argument_16 = ballot;
         let __compact_call_argument_17 =
             crate::pure_circuits::ballot_repr(__compact_call_argument_16)?;
         let __compact_call_argument_18 = __compact_action_local_0;
@@ -940,7 +923,7 @@ pub mod ledger_contract {
     pub fn set_topic<Private, W: TryWitnesses<Private>>(
         context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: runtime::OpaqueString,
+        t: runtime::OpaqueString,
     ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
@@ -979,7 +962,7 @@ pub mod ledger_contract {
             ));
         }
         let __compact_struct_member_6: bool = true;
-        let __compact_struct_member_7: runtime::OpaqueString = __compact_param_0.clone();
+        let __compact_struct_member_7: runtime::OpaqueString = t.clone();
         let __compact_action_local_2: crate::types::Maybe = crate::types::Maybe {
             is_some: __compact_struct_member_6,
             value: __compact_struct_member_7,
@@ -998,12 +981,12 @@ pub mod ledger_contract {
     pub fn add_voter<Private, W: TryWitnesses<Private>>(
         context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: runtime::FixedBytes<32>,
+        pk: runtime::FixedBytes<32>,
     ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_argument_0 = __compact_param_0;
+        let __compact_argument_0 = pk;
         let __compact_witness_meter_1 = runtime::context::WitnessReadMeter::new(&context);
         let (__compact_next_private_1, __compact_witness_1) = witnesses
             .context_eligible_voters_path_of(
@@ -1057,7 +1040,7 @@ pub mod ledger_contract {
                 "Attempted to add a voter after setup phase".to_owned(),
             ));
         }
-        let step = crate::ledger_slots::eligible_voters.insert(context, __compact_param_0)?;
+        let step = crate::ledger_slots::eligible_voters.insert(context, pk)?;
         let context = step.context;
         total_cost += step.gas_cost;
         let result = ();

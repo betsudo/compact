@@ -60,7 +60,9 @@ pub fn hash() -> runtime::Field {
 }
 "#;
     std::fs::write(
-        std::path::PathBuf::from(std::env::var_os("OUT_DIR").unwrap()).join("relocation-byte-control.rs"),
+        std::path::PathBuf::from(std::env::var_os("OUT_DIR").unwrap())
+            .join("relocation-byte-control.rs"),
         compact_rust_backend::place_generated_source_in_module(byte_control, "nested").unwrap(),
-    ).unwrap();
+    )
+    .unwrap();
 }

@@ -115,6 +115,11 @@ pub mod ledger_slots {
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod ledger_contract {
+    use self::runtime::BoundedUint;
+    use self::runtime::CompactError;
+    use self::runtime::FixedBytes;
+    use self::runtime::context::CircuitContext;
+    use self::runtime::context::CircuitResult;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub struct LedgerView<'a> {
@@ -134,7 +139,7 @@ pub mod ledger_contract {
             &self,
         ) -> Result<
             runtime::ledger::SetView<'a, crate::types::QualifiedShieldedCoinInfo, D>,
-            runtime::CompactError,
+            CompactError,
         > {
             crate::ledger_slots::c.inspect(self.state)
         }
@@ -153,7 +158,7 @@ pub mod ledger_contract {
     pub trait Witnesses<Private> {}
     pub fn initial_state<Private>(
         __compact_context: runtime::context::ConstructorContext<Private>,
-    ) -> Result<runtime::context::ConstructorResult<Private>, runtime::CompactError> {
+    ) -> Result<runtime::context::ConstructorResult<Private>, CompactError> {
         let state = runtime::ledger::contract_state(vec![runtime::ledger::constructor_set()]);
         Ok(runtime::context::ConstructorResult::new(
             __compact_context,
@@ -161,23 +166,20 @@ pub mod ledger_contract {
         ))
     }
     pub fn test_QualifiedShieldedCoinInfo<Private>(
-        context: runtime::context::CircuitContext<Private>,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let __compact_struct_member_0: runtime::FixedBytes<32> = runtime::FixedBytes::new([
-            110u8, 111u8, 110u8, 99u8, 101u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-        ]);
-        let __compact_struct_member_1: runtime::FixedBytes<32> = runtime::FixedBytes::new([
-            99u8, 111u8, 108u8, 111u8, 114u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-        ]);
-        let __compact_struct_member_2: runtime::BoundedUint<
-            340282366920938463463374607431768211455,
-        > = runtime::BoundedUint::<340282366920938463463374607431768211455>::new(1u128)
-            .expect("Compact Uint literal fits its maximum");
-        let __compact_struct_member_3: runtime::BoundedUint<18446744073709551615> =
+        let __compact_struct_member_0: FixedBytes<32> = runtime::FixedBytes::new(
+            *b"nonce\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+        );
+        let __compact_struct_member_1: FixedBytes<32> = runtime::FixedBytes::new(
+            *b"color\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+        );
+        let __compact_struct_member_2: BoundedUint<340282366920938463463374607431768211455> =
+            runtime::BoundedUint::<340282366920938463463374607431768211455>::new(1u128)
+                .expect("Compact Uint literal fits its maximum");
+        let __compact_struct_member_3: BoundedUint<18446744073709551615> =
             runtime::BoundedUint::<18446744073709551615>::new(0u128)
                 .expect("Compact Uint literal fits its maximum");
         let __compact_action_local_0: crate::types::QualifiedShieldedCoinInfo =
@@ -187,19 +189,16 @@ pub mod ledger_contract {
                 value: __compact_struct_member_2,
                 mt_index: __compact_struct_member_3,
             };
-        let __compact_struct_member_4: runtime::FixedBytes<32> = runtime::FixedBytes::new([
-            110u8, 111u8, 110u8, 99u8, 101u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-        ]);
-        let __compact_struct_member_5: runtime::FixedBytes<32> = runtime::FixedBytes::new([
-            99u8, 111u8, 108u8, 111u8, 114u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-        ]);
-        let __compact_struct_member_6: runtime::BoundedUint<
-            340282366920938463463374607431768211455,
-        > = runtime::BoundedUint::<340282366920938463463374607431768211455>::new(2u128)
-            .expect("Compact Uint literal fits its maximum");
-        let __compact_struct_member_7: runtime::BoundedUint<18446744073709551615> =
+        let __compact_struct_member_4: FixedBytes<32> = runtime::FixedBytes::new(
+            *b"nonce\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+        );
+        let __compact_struct_member_5: FixedBytes<32> = runtime::FixedBytes::new(
+            *b"color\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+        );
+        let __compact_struct_member_6: BoundedUint<340282366920938463463374607431768211455> =
+            runtime::BoundedUint::<340282366920938463463374607431768211455>::new(2u128)
+                .expect("Compact Uint literal fits its maximum");
+        let __compact_struct_member_7: BoundedUint<18446744073709551615> =
             runtime::BoundedUint::<18446744073709551615>::new(0u128)
                 .expect("Compact Uint literal fits its maximum");
         let __compact_action_local_1: crate::types::QualifiedShieldedCoinInfo =
@@ -358,59 +357,50 @@ pub mod ledger_contract {
         })
     }
     pub fn test_ShieldedCoinInfo<Private>(
-        context: runtime::context::CircuitContext<Private>,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let __compact_struct_member_0: runtime::FixedBytes<32> = runtime::FixedBytes::new([
-            110u8, 111u8, 110u8, 99u8, 101u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-        ]);
-        let __compact_struct_member_1: runtime::FixedBytes<32> = runtime::FixedBytes::new([
-            99u8, 111u8, 108u8, 111u8, 114u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-        ]);
-        let __compact_struct_member_2: runtime::BoundedUint<
-            340282366920938463463374607431768211455,
-        > = runtime::BoundedUint::<340282366920938463463374607431768211455>::new(1u128)
-            .expect("Compact Uint literal fits its maximum");
+        let __compact_struct_member_0: FixedBytes<32> = runtime::FixedBytes::new(
+            *b"nonce\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+        );
+        let __compact_struct_member_1: FixedBytes<32> = runtime::FixedBytes::new(
+            *b"color\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+        );
+        let __compact_struct_member_2: BoundedUint<340282366920938463463374607431768211455> =
+            runtime::BoundedUint::<340282366920938463463374607431768211455>::new(1u128)
+                .expect("Compact Uint literal fits its maximum");
         let __compact_action_local_0: crate::types::ShieldedCoinInfo =
             crate::types::ShieldedCoinInfo {
                 nonce: __compact_struct_member_0,
                 color: __compact_struct_member_1,
                 value: __compact_struct_member_2,
             };
-        let __compact_struct_member_3: runtime::FixedBytes<32> = runtime::FixedBytes::new([
-            110u8, 111u8, 110u8, 99u8, 101u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-        ]);
-        let __compact_struct_member_4: runtime::FixedBytes<32> = runtime::FixedBytes::new([
-            99u8, 111u8, 108u8, 111u8, 114u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-        ]);
-        let __compact_struct_member_5: runtime::BoundedUint<
-            340282366920938463463374607431768211455,
-        > = runtime::BoundedUint::<340282366920938463463374607431768211455>::new(2u128)
-            .expect("Compact Uint literal fits its maximum");
+        let __compact_struct_member_3: FixedBytes<32> = runtime::FixedBytes::new(
+            *b"nonce\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+        );
+        let __compact_struct_member_4: FixedBytes<32> = runtime::FixedBytes::new(
+            *b"color\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+        );
+        let __compact_struct_member_5: BoundedUint<340282366920938463463374607431768211455> =
+            runtime::BoundedUint::<340282366920938463463374607431768211455>::new(2u128)
+                .expect("Compact Uint literal fits its maximum");
         let __compact_action_local_1: crate::types::ShieldedCoinInfo =
             crate::types::ShieldedCoinInfo {
                 nonce: __compact_struct_member_3,
                 color: __compact_struct_member_4,
                 value: __compact_struct_member_5,
             };
-        let __compact_struct_member_6: runtime::FixedBytes<32> = runtime::FixedBytes::new([
-            110u8, 111u8, 110u8, 99u8, 101u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-        ]);
-        let __compact_struct_member_7: runtime::FixedBytes<32> = runtime::FixedBytes::new([
-            99u8, 111u8, 108u8, 111u8, 114u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-        ]);
-        let __compact_struct_member_8: runtime::BoundedUint<
-            340282366920938463463374607431768211455,
-        > = runtime::BoundedUint::<340282366920938463463374607431768211455>::new(1u128)
-            .expect("Compact Uint literal fits its maximum");
-        let __compact_struct_member_9: runtime::BoundedUint<18446744073709551615> =
+        let __compact_struct_member_6: FixedBytes<32> = runtime::FixedBytes::new(
+            *b"nonce\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+        );
+        let __compact_struct_member_7: FixedBytes<32> = runtime::FixedBytes::new(
+            *b"color\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+        );
+        let __compact_struct_member_8: BoundedUint<340282366920938463463374607431768211455> =
+            runtime::BoundedUint::<340282366920938463463374607431768211455>::new(1u128)
+                .expect("Compact Uint literal fits its maximum");
+        let __compact_struct_member_9: BoundedUint<18446744073709551615> =
             runtime::BoundedUint::<18446744073709551615>::new(0u128)
                 .expect("Compact Uint literal fits its maximum");
         let __compact_action_local_2: crate::types::QualifiedShieldedCoinInfo =
@@ -420,19 +410,16 @@ pub mod ledger_contract {
                 value: __compact_struct_member_8,
                 mt_index: __compact_struct_member_9,
             };
-        let __compact_struct_member_10: runtime::FixedBytes<32> = runtime::FixedBytes::new([
-            110u8, 111u8, 110u8, 99u8, 101u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-        ]);
-        let __compact_struct_member_11: runtime::FixedBytes<32> = runtime::FixedBytes::new([
-            99u8, 111u8, 108u8, 111u8, 114u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-        ]);
-        let __compact_struct_member_12: runtime::BoundedUint<
-            340282366920938463463374607431768211455,
-        > = runtime::BoundedUint::<340282366920938463463374607431768211455>::new(2u128)
-            .expect("Compact Uint literal fits its maximum");
-        let __compact_struct_member_13: runtime::BoundedUint<18446744073709551615> =
+        let __compact_struct_member_10: FixedBytes<32> = runtime::FixedBytes::new(
+            *b"nonce\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+        );
+        let __compact_struct_member_11: FixedBytes<32> = runtime::FixedBytes::new(
+            *b"color\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+        );
+        let __compact_struct_member_12: BoundedUint<340282366920938463463374607431768211455> =
+            runtime::BoundedUint::<340282366920938463463374607431768211455>::new(2u128)
+                .expect("Compact Uint literal fits its maximum");
+        let __compact_struct_member_13: BoundedUint<18446744073709551615> =
             runtime::BoundedUint::<18446744073709551615>::new(0u128)
                 .expect("Compact Uint literal fits its maximum");
         let __compact_action_local_3: crate::types::QualifiedShieldedCoinInfo =
@@ -638,48 +625,56 @@ pub mod ledger_contract {
     }
     /// Circuits with a replayable ordered ledger program.
     pub mod recorded {
+        use self::runtime::BoundedUint;
+        use self::runtime::CompactError;
+        use self::runtime::FixedBytes;
+        use self::runtime::context::CircuitContext;
+        use self::runtime::recording::RecordedCircuitResult;
+        use crate::types::ContractAddress;
+        use crate::types::Either;
+        use crate::types::QualifiedShieldedCoinInfo;
+        use crate::types::ShieldedCoinInfo;
         use midnight_compact_runtime as runtime;
         pub fn test_QualifiedShieldedCoinInfo<Private>(
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: runtime::FixedBytes<32> = runtime::FixedBytes::new([
+            let __compact_effect_0: FixedBytes<32> = runtime::FixedBytes::new([
                 110u8, 111u8, 110u8, 99u8, 101u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 0u8,
             ]);
-            let __compact_effect_1: runtime::FixedBytes<32> = runtime::FixedBytes::new([
+            let __compact_effect_1: FixedBytes<32> = runtime::FixedBytes::new([
                 99u8, 111u8, 108u8, 111u8, 114u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 0u8,
             ]);
-            let __compact_effect_2: runtime::BoundedUint<340282366920938463463374607431768211455> =
+            let __compact_effect_2: BoundedUint<340282366920938463463374607431768211455> =
                 <runtime::BoundedUint<340282366920938463463374607431768211455>>::new(1u128)?;
-            let __compact_effect_3: runtime::BoundedUint<18446744073709551615> =
+            let __compact_effect_3: BoundedUint<18446744073709551615> =
                 <runtime::BoundedUint<18446744073709551615>>::new(0u128)?;
-            let __compact_effect_4: crate::types::QualifiedShieldedCoinInfo =
+            let __compact_effect_4: QualifiedShieldedCoinInfo =
                 crate::types::QualifiedShieldedCoinInfo {
                     nonce: __compact_effect_0,
                     color: __compact_effect_1,
                     value: __compact_effect_2,
                     mt_index: __compact_effect_3,
                 };
-            let __compact_effect_5: runtime::FixedBytes<32> = runtime::FixedBytes::new([
+            let __compact_effect_5: FixedBytes<32> = runtime::FixedBytes::new([
                 110u8, 111u8, 110u8, 99u8, 101u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 0u8,
             ]);
-            let __compact_effect_6: runtime::FixedBytes<32> = runtime::FixedBytes::new([
+            let __compact_effect_6: FixedBytes<32> = runtime::FixedBytes::new([
                 99u8, 111u8, 108u8, 111u8, 114u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 0u8,
             ]);
-            let __compact_effect_7: runtime::BoundedUint<340282366920938463463374607431768211455> =
+            let __compact_effect_7: BoundedUint<340282366920938463463374607431768211455> =
                 <runtime::BoundedUint<340282366920938463463374607431768211455>>::new(2u128)?;
-            let __compact_effect_8: runtime::BoundedUint<18446744073709551615> =
+            let __compact_effect_8: BoundedUint<18446744073709551615> =
                 <runtime::BoundedUint<18446744073709551615>>::new(0u128)?;
-            let __compact_effect_9: crate::types::QualifiedShieldedCoinInfo =
+            let __compact_effect_9: QualifiedShieldedCoinInfo =
                 crate::types::QualifiedShieldedCoinInfo {
                     nonce: __compact_effect_5,
                     color: __compact_effect_6,
@@ -697,11 +692,11 @@ pub mod ledger_contract {
             }
             let (frame, __compact_effect_set_size_14) =
                 crate::ledger_slots::c.record_size(frame)?;
-            let __compact_effect_14: runtime::BoundedUint<18446744073709551615> =
+            let __compact_effect_14: BoundedUint<18446744073709551615> =
                 <runtime::BoundedUint<18446744073709551615>>::new(
                     __compact_effect_set_size_14 as u128,
                 )?;
-            let __compact_effect_15: runtime::BoundedUint<18446744073709551615> =
+            let __compact_effect_15: BoundedUint<18446744073709551615> =
                 <runtime::BoundedUint<18446744073709551615>>::new(0u128)?;
             let __compact_effect_16: bool = __compact_effect_14 == __compact_effect_15;
             if !__compact_effect_16 {
@@ -713,11 +708,11 @@ pub mod ledger_contract {
                 crate::ledger_slots::c.record_insert(frame, (__compact_effect_4).clone())?;
             let (frame, __compact_effect_set_size_19) =
                 crate::ledger_slots::c.record_size(frame)?;
-            let __compact_effect_19: runtime::BoundedUint<18446744073709551615> =
+            let __compact_effect_19: BoundedUint<18446744073709551615> =
                 <runtime::BoundedUint<18446744073709551615>>::new(
                     __compact_effect_set_size_19 as u128,
                 )?;
-            let __compact_effect_20: runtime::BoundedUint<18446744073709551615> =
+            let __compact_effect_20: BoundedUint<18446744073709551615> =
                 <runtime::BoundedUint<18446744073709551615>>::new(1u128)?;
             let __compact_effect_21: bool = __compact_effect_19 == __compact_effect_20;
             if !__compact_effect_21 {
@@ -738,11 +733,11 @@ pub mod ledger_contract {
                 crate::ledger_slots::c.record_insert(frame, (__compact_effect_9).clone())?;
             let (frame, __compact_effect_set_size_28) =
                 crate::ledger_slots::c.record_size(frame)?;
-            let __compact_effect_28: runtime::BoundedUint<18446744073709551615> =
+            let __compact_effect_28: BoundedUint<18446744073709551615> =
                 <runtime::BoundedUint<18446744073709551615>>::new(
                     __compact_effect_set_size_28 as u128,
                 )?;
-            let __compact_effect_29: runtime::BoundedUint<18446744073709551615> =
+            let __compact_effect_29: BoundedUint<18446744073709551615> =
                 <runtime::BoundedUint<18446744073709551615>>::new(2u128)?;
             let __compact_effect_30: bool = __compact_effect_28 == __compact_effect_29;
             if !__compact_effect_30 {
@@ -763,11 +758,11 @@ pub mod ledger_contract {
                 crate::ledger_slots::c.record_remove(frame, (__compact_effect_4).clone())?;
             let (frame, __compact_effect_set_size_37) =
                 crate::ledger_slots::c.record_size(frame)?;
-            let __compact_effect_37: runtime::BoundedUint<18446744073709551615> =
+            let __compact_effect_37: BoundedUint<18446744073709551615> =
                 <runtime::BoundedUint<18446744073709551615>>::new(
                     __compact_effect_set_size_37 as u128,
                 )?;
-            let __compact_effect_38: runtime::BoundedUint<18446744073709551615> =
+            let __compact_effect_38: BoundedUint<18446744073709551615> =
                 <runtime::BoundedUint<18446744073709551615>>::new(1u128)?;
             let __compact_effect_39: bool = __compact_effect_37 == __compact_effect_38;
             if !__compact_effect_39 {
@@ -787,11 +782,11 @@ pub mod ledger_contract {
             let frame = crate::ledger_slots::c.record_reset(frame)?;
             let (frame, __compact_effect_set_size_46) =
                 crate::ledger_slots::c.record_size(frame)?;
-            let __compact_effect_46: runtime::BoundedUint<18446744073709551615> =
+            let __compact_effect_46: BoundedUint<18446744073709551615> =
                 <runtime::BoundedUint<18446744073709551615>>::new(
                     __compact_effect_set_size_46 as u128,
                 )?;
-            let __compact_effect_47: runtime::BoundedUint<18446744073709551615> =
+            let __compact_effect_47: BoundedUint<18446744073709551615> =
                 <runtime::BoundedUint<18446744073709551615>>::new(0u128)?;
             let __compact_effect_48: bool = __compact_effect_46 == __compact_effect_47;
             if !__compact_effect_48 {
@@ -811,82 +806,79 @@ pub mod ledger_contract {
             Ok(frame.finish(()))
         }
         pub fn test_ShieldedCoinInfo<Private>(
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: runtime::FixedBytes<32> = runtime::FixedBytes::new([
+            let __compact_effect_0: FixedBytes<32> = runtime::FixedBytes::new([
                 110u8, 111u8, 110u8, 99u8, 101u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 0u8,
             ]);
-            let __compact_effect_1: runtime::FixedBytes<32> = runtime::FixedBytes::new([
+            let __compact_effect_1: FixedBytes<32> = runtime::FixedBytes::new([
                 99u8, 111u8, 108u8, 111u8, 114u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 0u8,
             ]);
-            let __compact_effect_2: runtime::BoundedUint<340282366920938463463374607431768211455> =
+            let __compact_effect_2: BoundedUint<340282366920938463463374607431768211455> =
                 <runtime::BoundedUint<340282366920938463463374607431768211455>>::new(1u128)?;
-            let __compact_effect_3: crate::types::ShieldedCoinInfo =
-                crate::types::ShieldedCoinInfo {
-                    nonce: __compact_effect_0,
-                    color: __compact_effect_1,
-                    value: __compact_effect_2,
-                };
-            let __compact_effect_4: runtime::FixedBytes<32> = runtime::FixedBytes::new([
+            let __compact_effect_3: ShieldedCoinInfo = crate::types::ShieldedCoinInfo {
+                nonce: __compact_effect_0,
+                color: __compact_effect_1,
+                value: __compact_effect_2,
+            };
+            let __compact_effect_4: FixedBytes<32> = runtime::FixedBytes::new([
                 110u8, 111u8, 110u8, 99u8, 101u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 0u8,
             ]);
-            let __compact_effect_5: runtime::FixedBytes<32> = runtime::FixedBytes::new([
+            let __compact_effect_5: FixedBytes<32> = runtime::FixedBytes::new([
                 99u8, 111u8, 108u8, 111u8, 114u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 0u8,
             ]);
-            let __compact_effect_6: runtime::BoundedUint<340282366920938463463374607431768211455> =
+            let __compact_effect_6: BoundedUint<340282366920938463463374607431768211455> =
                 <runtime::BoundedUint<340282366920938463463374607431768211455>>::new(2u128)?;
-            let __compact_effect_7: crate::types::ShieldedCoinInfo =
-                crate::types::ShieldedCoinInfo {
-                    nonce: __compact_effect_4,
-                    color: __compact_effect_5,
-                    value: __compact_effect_6,
-                };
-            let __compact_effect_8: runtime::FixedBytes<32> = runtime::FixedBytes::new([
+            let __compact_effect_7: ShieldedCoinInfo = crate::types::ShieldedCoinInfo {
+                nonce: __compact_effect_4,
+                color: __compact_effect_5,
+                value: __compact_effect_6,
+            };
+            let __compact_effect_8: FixedBytes<32> = runtime::FixedBytes::new([
                 110u8, 111u8, 110u8, 99u8, 101u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 0u8,
             ]);
-            let __compact_effect_9: runtime::FixedBytes<32> = runtime::FixedBytes::new([
+            let __compact_effect_9: FixedBytes<32> = runtime::FixedBytes::new([
                 99u8, 111u8, 108u8, 111u8, 114u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 0u8,
             ]);
-            let __compact_effect_10: runtime::BoundedUint<340282366920938463463374607431768211455> =
+            let __compact_effect_10: BoundedUint<340282366920938463463374607431768211455> =
                 <runtime::BoundedUint<340282366920938463463374607431768211455>>::new(1u128)?;
-            let __compact_effect_11: runtime::BoundedUint<18446744073709551615> =
+            let __compact_effect_11: BoundedUint<18446744073709551615> =
                 <runtime::BoundedUint<18446744073709551615>>::new(0u128)?;
-            let __compact_effect_12: crate::types::QualifiedShieldedCoinInfo =
+            let __compact_effect_12: QualifiedShieldedCoinInfo =
                 crate::types::QualifiedShieldedCoinInfo {
                     nonce: __compact_effect_8,
                     color: __compact_effect_9,
                     value: __compact_effect_10,
                     mt_index: __compact_effect_11,
                 };
-            let __compact_effect_13: runtime::FixedBytes<32> = runtime::FixedBytes::new([
+            let __compact_effect_13: FixedBytes<32> = runtime::FixedBytes::new([
                 110u8, 111u8, 110u8, 99u8, 101u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 0u8,
             ]);
-            let __compact_effect_14: runtime::FixedBytes<32> = runtime::FixedBytes::new([
+            let __compact_effect_14: FixedBytes<32> = runtime::FixedBytes::new([
                 99u8, 111u8, 108u8, 111u8, 114u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 0u8,
             ]);
-            let __compact_effect_15: runtime::BoundedUint<340282366920938463463374607431768211455> =
+            let __compact_effect_15: BoundedUint<340282366920938463463374607431768211455> =
                 <runtime::BoundedUint<340282366920938463463374607431768211455>>::new(2u128)?;
-            let __compact_effect_16: runtime::BoundedUint<18446744073709551615> =
+            let __compact_effect_16: BoundedUint<18446744073709551615> =
                 <runtime::BoundedUint<18446744073709551615>>::new(0u128)?;
-            let __compact_effect_17: crate::types::QualifiedShieldedCoinInfo =
+            let __compact_effect_17: QualifiedShieldedCoinInfo =
                 crate::types::QualifiedShieldedCoinInfo {
                     nonce: __compact_effect_13,
                     color: __compact_effect_14,
@@ -904,11 +896,11 @@ pub mod ledger_contract {
             }
             let (frame, __compact_effect_set_size_22) =
                 crate::ledger_slots::c.record_size(frame)?;
-            let __compact_effect_22: runtime::BoundedUint<18446744073709551615> =
+            let __compact_effect_22: BoundedUint<18446744073709551615> =
                 <runtime::BoundedUint<18446744073709551615>>::new(
                     __compact_effect_set_size_22 as u128,
                 )?;
-            let __compact_effect_23: runtime::BoundedUint<18446744073709551615> =
+            let __compact_effect_23: BoundedUint<18446744073709551615> =
                 <runtime::BoundedUint<18446744073709551615>>::new(0u128)?;
             let __compact_effect_24: bool = __compact_effect_22 == __compact_effect_23;
             if !__compact_effect_24 {
@@ -917,11 +909,10 @@ pub mod ledger_contract {
                 ));
             }
             let (frame, __compact_effect_address_26) = frame.kernel_self()?;
-            let __compact_effect_26: crate::types::ContractAddress =
-                crate::types::ContractAddress {
-                    bytes: runtime::ledger::contract_address_bytes(&__compact_effect_address_26),
-                };
-            let __compact_effect_27: crate::types::Either =
+            let __compact_effect_26: ContractAddress = crate::types::ContractAddress {
+                bytes: runtime::ledger::contract_address_bytes(&__compact_effect_address_26),
+            };
+            let __compact_effect_27: Either =
                 crate::pure_circuits::right((__compact_effect_26).clone())?;
             let frame = crate::ledger_slots::c.record_insert_coin(
                 frame,
@@ -938,11 +929,11 @@ pub mod ledger_contract {
             )?;
             let (frame, __compact_effect_set_size_29) =
                 crate::ledger_slots::c.record_size(frame)?;
-            let __compact_effect_29: runtime::BoundedUint<18446744073709551615> =
+            let __compact_effect_29: BoundedUint<18446744073709551615> =
                 <runtime::BoundedUint<18446744073709551615>>::new(
                     __compact_effect_set_size_29 as u128,
                 )?;
-            let __compact_effect_30: runtime::BoundedUint<18446744073709551615> =
+            let __compact_effect_30: BoundedUint<18446744073709551615> =
                 <runtime::BoundedUint<18446744073709551615>>::new(1u128)?;
             let __compact_effect_31: bool = __compact_effect_29 == __compact_effect_30;
             if !__compact_effect_31 {
@@ -960,11 +951,10 @@ pub mod ledger_contract {
                 ));
             }
             let (frame, __compact_effect_address_37) = frame.kernel_self()?;
-            let __compact_effect_37: crate::types::ContractAddress =
-                crate::types::ContractAddress {
-                    bytes: runtime::ledger::contract_address_bytes(&__compact_effect_address_37),
-                };
-            let __compact_effect_38: crate::types::Either =
+            let __compact_effect_37: ContractAddress = crate::types::ContractAddress {
+                bytes: runtime::ledger::contract_address_bytes(&__compact_effect_address_37),
+            };
+            let __compact_effect_38: Either =
                 crate::pure_circuits::right((__compact_effect_37).clone())?;
             let frame = crate::ledger_slots::c.record_insert_coin(
                 frame,
@@ -981,11 +971,11 @@ pub mod ledger_contract {
             )?;
             let (frame, __compact_effect_set_size_40) =
                 crate::ledger_slots::c.record_size(frame)?;
-            let __compact_effect_40: runtime::BoundedUint<18446744073709551615> =
+            let __compact_effect_40: BoundedUint<18446744073709551615> =
                 <runtime::BoundedUint<18446744073709551615>>::new(
                     __compact_effect_set_size_40 as u128,
                 )?;
-            let __compact_effect_41: runtime::BoundedUint<18446744073709551615> =
+            let __compact_effect_41: BoundedUint<18446744073709551615> =
                 <runtime::BoundedUint<18446744073709551615>>::new(2u128)?;
             let __compact_effect_42: bool = __compact_effect_40 == __compact_effect_41;
             if !__compact_effect_42 {
@@ -1006,11 +996,11 @@ pub mod ledger_contract {
                 crate::ledger_slots::c.record_remove(frame, (__compact_effect_12).clone())?;
             let (frame, __compact_effect_set_size_49) =
                 crate::ledger_slots::c.record_size(frame)?;
-            let __compact_effect_49: runtime::BoundedUint<18446744073709551615> =
+            let __compact_effect_49: BoundedUint<18446744073709551615> =
                 <runtime::BoundedUint<18446744073709551615>>::new(
                     __compact_effect_set_size_49 as u128,
                 )?;
-            let __compact_effect_50: runtime::BoundedUint<18446744073709551615> =
+            let __compact_effect_50: BoundedUint<18446744073709551615> =
                 <runtime::BoundedUint<18446744073709551615>>::new(1u128)?;
             let __compact_effect_51: bool = __compact_effect_49 == __compact_effect_50;
             if !__compact_effect_51 {
@@ -1030,11 +1020,11 @@ pub mod ledger_contract {
             let frame = crate::ledger_slots::c.record_reset(frame)?;
             let (frame, __compact_effect_set_size_58) =
                 crate::ledger_slots::c.record_size(frame)?;
-            let __compact_effect_58: runtime::BoundedUint<18446744073709551615> =
+            let __compact_effect_58: BoundedUint<18446744073709551615> =
                 <runtime::BoundedUint<18446744073709551615>>::new(
                     __compact_effect_set_size_58 as u128,
                 )?;
-            let __compact_effect_59: runtime::BoundedUint<18446744073709551615> =
+            let __compact_effect_59: BoundedUint<18446744073709551615> =
                 <runtime::BoundedUint<18446744073709551615>>::new(0u128)?;
             let __compact_effect_60: bool = __compact_effect_58 == __compact_effect_59;
             if !__compact_effect_60 {
@@ -1058,9 +1048,8 @@ pub mod ledger_contract {
         impl Contract {
             pub fn test_QualifiedShieldedCoinInfo<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::test_QualifiedShieldedCoinInfo(context)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -1084,9 +1073,8 @@ pub mod ledger_contract {
             }
             pub fn test_ShieldedCoinInfo<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::test_ShieldedCoinInfo(context)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -1135,14 +1123,14 @@ pub mod ledger_contract {
     impl<W> Contract<W> {
         pub fn test_QualifiedShieldedCoinInfo<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+            context: CircuitContext<Private>,
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::test_QualifiedShieldedCoinInfo(context)
         }
         pub fn test_ShieldedCoinInfo<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+            context: CircuitContext<Private>,
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::test_ShieldedCoinInfo(context)
         }
         /// Access replayable circuit calls for this contract.

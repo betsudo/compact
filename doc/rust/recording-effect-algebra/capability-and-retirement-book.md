@@ -24,6 +24,18 @@ Domains include scalar and aggregate values; bounded arithmetic/coercions; bytes
 
 An emitted API is not an executed proof. Applicability flags are not completed proofs. Native-valid code can receive a typed recording refusal. Selected successful and negative outcomes establish only their declared cases and premises.
 
+## Local readability source candidate — 7 December 2026
+
+The [readability guide](../guides/generated-rust-readability.md) shows exact whole-source DID/passport slices: byte labels and padding, collision-safe scoped imports, bounded private-native naming and ordered argument captures. Native query frames and selected Copy functional graphs reuse consuming owners; unsupported owned/witnessed graphs retain their existing renderer. The functional DID still reaches indentation 400. Explicit context, witness, private-state, effects, gas and FAB method boundaries remain; name presentation is bounded: the DID IR retains `challengeHash`, but its generated witness signature still uses `__compact_param_0`.
+
+The coherent source proposal preserves13 historical libraries while selecting complete current siblings through coupled Cargo/registry paths. A stdlib-only normal-unit identity leaf centralizes selected proof-checks/lib+ledger artifact custody with caller-owned family/history/IR tables. Pure VC keeps its different dev/proc-macro/metadata-feature policy and separates current Rust from historical capture validation. These are source-owner changes, not new public ABI, invocation framework or proof applicability.
+
+The [assembly plan](../plans/generated-rust-final-assembly.md) records accepted 166 source 3d consumer facts, the older165 remaining-owner cutoff, exact source size and focused 88/30 host-control limits. Normal 88's missing immediate pre-import200 check remains C1; later zero-import/test admission cannot repair that history. VC's actual published-ledger/runtime/JS preimage refusals remain. Original host 91 modules and proposed 93, backend 17 partitions, final checker/corpus/proof/platform and independent integrated review stay separate gates. Existing original FullFold1c evidence retains its own source/mode rather than becoming current3d acceptance.
+
+The signed R source remains 39 commits/156 files/43,136 changed lines. Frozen unapplied coherent V2 measures 428 paths/98,284 changed lines from its published baseline, materially over the approximate10–20k planning target; this later docs successor requires remeasurement. Nothing here authorizes split publication, CI or a goal-completion claim. All four ADRs remain proposed; #816 modules, #817 generated Rust automatic tests and #818 ambient context/facade remain research. Python guard controls are not #817 delivery.
+
+This subsection changes none of the historical 84 boundary rows, receipt epochs or proof populations below. It supplies no new proof/preimage/public-input equivalence and leaves Session2's held gates, worktrees, checkpoints, resources and stores untouched. Linux VM Rust execution remains distinct from native Linux/frontend or Mac startup qualification.
+
 ## Original boundary accounting
 
 The [retirement ledger](retirement-ledger.json) retains all **84 original boundaries: 69 retired, seven production semantic/integration obligations and eight historical test artifacts**. The remaining 15 do not authorize whole-contract shape admission. These counts are historical boundary accounting, not language coverage. All original row fields and issue identities are unchanged.

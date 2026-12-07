@@ -44,14 +44,18 @@ pub mod pure_circuits {
 /// Typed descriptors for Compact ledger declarations.
 #[allow(non_upper_case_globals)]
 pub mod ledger_slots {
+    use self::runtime::OpaqueString;
     use midnight_compact_runtime as runtime;
-    pub const auth: runtime::slots::SetSlot<runtime::OpaqueString> =
-        runtime::slots::SetSlot::new(&[0u8]);
-    pub const agreement: runtime::slots::SetSlot<runtime::OpaqueString> =
+    pub const auth: runtime::slots::SetSlot<OpaqueString> = runtime::slots::SetSlot::new(&[0u8]);
+    pub const agreement: runtime::slots::SetSlot<OpaqueString> =
         runtime::slots::SetSlot::new(&[1u8]);
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod ledger_contract {
+    use self::runtime::CompactError;
+    use self::runtime::OpaqueString;
+    use self::runtime::context::CircuitContext;
+    use self::runtime::context::CircuitResult;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub struct LedgerView<'a> {
@@ -67,17 +71,13 @@ pub mod ledger_contract {
     }
     impl<'a, D: runtime::ledger::DB> PublicStateView<'a, D> {
         /// Inspect this declared Set in the borrowed public state.
-        pub fn auth(
-            &self,
-        ) -> Result<runtime::ledger::SetView<'a, runtime::OpaqueString, D>, runtime::CompactError>
-        {
+        pub fn auth(&self) -> Result<runtime::ledger::SetView<'a, OpaqueString, D>, CompactError> {
             crate::ledger_slots::auth.inspect(self.state)
         }
         /// Inspect this declared Set in the borrowed public state.
         pub fn agreement(
             &self,
-        ) -> Result<runtime::ledger::SetView<'a, runtime::OpaqueString, D>, runtime::CompactError>
-        {
+        ) -> Result<runtime::ledger::SetView<'a, OpaqueString, D>, CompactError> {
             crate::ledger_slots::agreement.inspect(self.state)
         }
     }
@@ -95,7 +95,7 @@ pub mod ledger_contract {
     pub trait Witnesses<Private> {}
     pub fn initial_state<Private>(
         __compact_context: runtime::context::ConstructorContext<Private>,
-    ) -> Result<runtime::context::ConstructorResult<Private>, runtime::CompactError> {
+    ) -> Result<runtime::context::ConstructorResult<Private>, CompactError> {
         let state = runtime::ledger::contract_state(vec![
             runtime::ledger::constructor_set(),
             runtime::ledger::constructor_set(),
@@ -106,59 +106,50 @@ pub mod ledger_contract {
         ))
     }
     pub(crate) fn member<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: crate::types::Relation,
-        __compact_param_1: runtime::OpaqueString,
-    ) -> Result<runtime::context::CircuitResult<Private, bool>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        relation: crate::types::Relation,
+        id: OpaqueString,
+    ) -> Result<CircuitResult<Private, bool>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_value_0 = __compact_param_0;
+        let __compact_value_0 = relation;
         let result = {
             #[inline(never)]
             fn __compact_query_branch<C, T>(
                 context: C,
                 body: impl FnOnce(C) -> Result<(C, T), runtime::CompactError>,
-            ) -> Result<(C, T), runtime::CompactError> {
+            ) -> Result<(C, T), CompactError> {
                 body(context)
             }
-            let (__compact_next_context, __compact_branch_value) = if __compact_value_0
-                == crate::types::Relation::Authentication
-            {
-                __compact_query_branch(
-                    context,
-                    |mut context| -> Result<_, runtime::CompactError> {
-                        let __compact_query_1 = crate::ledger_slots::auth
-                            .member(context, (__compact_param_1.clone()).clone())?;
+            let (__compact_next_context, __compact_branch_value) =
+                if __compact_value_0 == crate::types::Relation::Authentication {
+                    __compact_query_branch(context, |mut context| -> Result<_, CompactError> {
+                        let __compact_query_1 =
+                            crate::ledger_slots::auth.member(context, (id.clone()).clone())?;
                         context = __compact_query_1.context;
                         total_cost += __compact_query_1.gas_cost;
                         let __compact_branch_value = __compact_query_1.result;
                         Ok((context, __compact_branch_value))
-                    },
-                )?
-            } else {
-                __compact_query_branch(
-                    context,
-                    |mut context| -> Result<_, runtime::CompactError> {
-                        let __compact_value_2 = __compact_param_0;
+                    })?
+                } else {
+                    __compact_query_branch(context, |mut context| -> Result<_, CompactError> {
+                        let __compact_value_2 = relation;
                         let __compact_branch_value = {
                             #[inline(never)]
                             fn __compact_query_branch<C, T>(
                                 context: C,
                                 body: impl FnOnce(C) -> Result<(C, T), runtime::CompactError>,
-                            ) -> Result<(C, T), runtime::CompactError> {
+                            ) -> Result<(C, T), CompactError> {
                                 body(context)
                             }
                             let (__compact_next_context, __compact_branch_value) =
                                 if __compact_value_2 == crate::types::Relation::KeyAgreement {
                                     __compact_query_branch(
                                         context,
-                                        |mut context| -> Result<_, runtime::CompactError> {
+                                        |mut context| -> Result<_, CompactError> {
                                             let __compact_query_3 = crate::ledger_slots::agreement
-                                                .member(
-                                                    context,
-                                                    (__compact_param_1.clone()).clone(),
-                                                )?;
+                                                .member(context, (id.clone()).clone())?;
                                             context = __compact_query_3.context;
                                             total_cost += __compact_query_3.gas_cost;
                                             let __compact_branch_value = __compact_query_3.result;
@@ -168,7 +159,7 @@ pub mod ledger_contract {
                                 } else {
                                     __compact_query_branch(
                                         context,
-                                        |mut context| -> Result<_, runtime::CompactError> {
+                                        |mut context| -> Result<_, CompactError> {
                                             let __compact_branch_value = false;
                                             Ok((context, __compact_branch_value))
                                         },
@@ -178,9 +169,8 @@ pub mod ledger_contract {
                             __compact_branch_value
                         };
                         Ok((context, __compact_branch_value))
-                    },
-                )?
-            };
+                    })?
+                };
             context = __compact_next_context;
             __compact_branch_value
         };
@@ -192,18 +182,18 @@ pub mod ledger_contract {
         })
     }
     pub(crate) fn insert<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: crate::types::Relation,
-        __compact_param_1: runtime::OpaqueString,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        relation: crate::types::Relation,
+        id: OpaqueString,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_value_0 = __compact_param_0;
+        let __compact_value_0 = relation;
         context = if __compact_value_0 == crate::types::Relation::Authentication {
             #[allow(unused_mut)]
             let mut context = context;
-            let step = crate::ledger_slots::auth.insert(context, __compact_param_1.clone())?;
+            let step = crate::ledger_slots::auth.insert(context, id.clone())?;
             let context = step.context;
             total_cost += step.gas_cost;
             context
@@ -211,12 +201,11 @@ pub mod ledger_contract {
             #[allow(unused_mut)]
             let mut context = context;
             let mut context = context;
-            let __compact_value_1 = __compact_param_0;
+            let __compact_value_1 = relation;
             context = if __compact_value_1 == crate::types::Relation::KeyAgreement {
                 #[allow(unused_mut)]
                 let mut context = context;
-                let step =
-                    crate::ledger_slots::agreement.insert(context, __compact_param_1.clone())?;
+                let step = crate::ledger_slots::agreement.insert(context, id.clone())?;
                 let context = step.context;
                 total_cost += step.gas_cost;
                 context
@@ -236,18 +225,18 @@ pub mod ledger_contract {
         })
     }
     pub(crate) fn remove<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: crate::types::Relation,
-        __compact_param_1: runtime::OpaqueString,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        relation: crate::types::Relation,
+        id: OpaqueString,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_value_0 = __compact_param_0;
+        let __compact_value_0 = relation;
         context = if __compact_value_0 == crate::types::Relation::Authentication {
             #[allow(unused_mut)]
             let mut context = context;
-            let step = crate::ledger_slots::auth.remove(context, __compact_param_1.clone())?;
+            let step = crate::ledger_slots::auth.remove(context, id.clone())?;
             let context = step.context;
             total_cost += step.gas_cost;
             context
@@ -255,12 +244,11 @@ pub mod ledger_contract {
             #[allow(unused_mut)]
             let mut context = context;
             let mut context = context;
-            let __compact_value_1 = __compact_param_0;
+            let __compact_value_1 = relation;
             context = if __compact_value_1 == crate::types::Relation::KeyAgreement {
                 #[allow(unused_mut)]
                 let mut context = context;
-                let step =
-                    crate::ledger_slots::agreement.remove(context, __compact_param_1.clone())?;
+                let step = crate::ledger_slots::agreement.remove(context, id.clone())?;
                 let context = step.context;
                 total_cost += step.gas_cost;
                 context
@@ -280,16 +268,16 @@ pub mod ledger_contract {
         })
     }
     pub fn update<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: crate::types::Relation,
-        __compact_param_1: runtime::OpaqueString,
-        __compact_param_2: bool,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        relation: crate::types::Relation,
+        id: OpaqueString,
+        add: bool,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let __compact_action_local_0: crate::types::Relation = __compact_param_0;
-        let __compact_action_local_1: runtime::OpaqueString = __compact_param_1.clone();
-        let __compact_action_local_2: bool = __compact_param_2;
+        let __compact_action_local_0: crate::types::Relation = relation;
+        let __compact_action_local_1: OpaqueString = id.clone();
+        let __compact_action_local_2: bool = add;
         let __compact_value_0 = __compact_action_local_0;
         if !(__compact_value_0 != crate::types::Relation::Undefined) {
             return Err(runtime::CompactError::AssertionFailed(
@@ -355,19 +343,23 @@ pub mod ledger_contract {
     }
     /// Circuits with a replayable ordered ledger program.
     pub mod recorded {
+        use self::runtime::CompactError;
+        use self::runtime::OpaqueString;
+        use self::runtime::context::CircuitContext;
+        use self::runtime::recording::RecordedCircuitResult;
+        use crate::types::Relation;
         use midnight_compact_runtime as runtime;
         pub fn update<Private>(
-            context: runtime::context::CircuitContext<Private>,
-            __compact_param_0: crate::types::Relation,
-            __compact_param_1: runtime::OpaqueString,
+            context: CircuitContext<Private>,
+            __compact_param_0: Relation,
+            __compact_param_1: OpaqueString,
             __compact_param_2: bool,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: crate::types::Relation = __compact_param_0;
-            let __compact_effect_1: runtime::OpaqueString = __compact_param_1;
+            let __compact_effect_0: Relation = __compact_param_0;
+            let __compact_effect_1: OpaqueString = __compact_param_1;
             let __compact_effect_2: bool = __compact_param_2;
-            let __compact_effect_3: crate::types::Relation = crate::types::Relation::Undefined;
+            let __compact_effect_3: Relation = crate::types::Relation::Undefined;
             let __compact_effect_4: bool = __compact_effect_0 != __compact_effect_3;
             if !__compact_effect_4 {
                 return Err(runtime::CompactError::AssertionFailed(
@@ -375,18 +367,16 @@ pub mod ledger_contract {
                 ));
             }
             let (frame, __compact_effect_17): (_, bool) = {
-                let __compact_effect_6: crate::types::Relation = __compact_effect_0;
-                let __compact_effect_7: runtime::OpaqueString = (__compact_effect_1).clone();
-                let __compact_effect_8: crate::types::Relation =
-                    crate::types::Relation::Authentication;
+                let __compact_effect_6: Relation = __compact_effect_0;
+                let __compact_effect_7: OpaqueString = (__compact_effect_1).clone();
+                let __compact_effect_8: Relation = crate::types::Relation::Authentication;
                 let __compact_effect_9: bool = __compact_effect_6 == __compact_effect_8;
                 let (frame, __compact_effect_16): (_, bool) = if __compact_effect_9 {
                     let (frame, __compact_effect_10): (_, bool) = crate::ledger_slots::auth
                         .record_member(frame, (__compact_effect_7).clone())?;
                     (frame, __compact_effect_10)
                 } else {
-                    let __compact_effect_11: crate::types::Relation =
-                        crate::types::Relation::KeyAgreement;
+                    let __compact_effect_11: Relation = crate::types::Relation::KeyAgreement;
                     let __compact_effect_12: bool = __compact_effect_6 == __compact_effect_11;
                     let (frame, __compact_effect_15): (_, bool) = if __compact_effect_12 {
                         let (frame, __compact_effect_13): (_, bool) =
@@ -423,10 +413,9 @@ pub mod ledger_contract {
                     reason = "uniform Unit frames preserve ordered recording steps"
                 )]
                 let frame = {
-                    let __compact_effect_22: crate::types::Relation = __compact_effect_0;
-                    let __compact_effect_23: runtime::OpaqueString = (__compact_effect_1).clone();
-                    let __compact_effect_24: crate::types::Relation =
-                        crate::types::Relation::Authentication;
+                    let __compact_effect_22: Relation = __compact_effect_0;
+                    let __compact_effect_23: OpaqueString = (__compact_effect_1).clone();
+                    let __compact_effect_24: Relation = crate::types::Relation::Authentication;
                     let __compact_effect_25: bool = __compact_effect_22 == __compact_effect_24;
                     #[allow(
                         clippy::let_and_return,
@@ -437,8 +426,7 @@ pub mod ledger_contract {
                             .record_insert(frame, (__compact_effect_23).clone())?;
                         frame
                     } else {
-                        let __compact_effect_28: crate::types::Relation =
-                            crate::types::Relation::KeyAgreement;
+                        let __compact_effect_28: Relation = crate::types::Relation::KeyAgreement;
                         let __compact_effect_29: bool = __compact_effect_22 == __compact_effect_28;
                         #[allow(
                             clippy::let_and_return,
@@ -467,10 +455,9 @@ pub mod ledger_contract {
                     reason = "uniform Unit frames preserve ordered recording steps"
                 )]
                 let frame = {
-                    let __compact_effect_40: crate::types::Relation = __compact_effect_0;
-                    let __compact_effect_41: runtime::OpaqueString = (__compact_effect_1).clone();
-                    let __compact_effect_42: crate::types::Relation =
-                        crate::types::Relation::Authentication;
+                    let __compact_effect_40: Relation = __compact_effect_0;
+                    let __compact_effect_41: OpaqueString = (__compact_effect_1).clone();
+                    let __compact_effect_42: Relation = crate::types::Relation::Authentication;
                     let __compact_effect_43: bool = __compact_effect_40 == __compact_effect_42;
                     #[allow(
                         clippy::let_and_return,
@@ -481,8 +468,7 @@ pub mod ledger_contract {
                             .record_remove(frame, (__compact_effect_41).clone())?;
                         frame
                     } else {
-                        let __compact_effect_46: crate::types::Relation =
-                            crate::types::Relation::KeyAgreement;
+                        let __compact_effect_46: Relation = crate::types::Relation::KeyAgreement;
                         let __compact_effect_47: bool = __compact_effect_40 == __compact_effect_46;
                         #[allow(
                             clippy::let_and_return,
@@ -508,12 +494,11 @@ pub mod ledger_contract {
         impl Contract {
             pub fn update<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                relation: crate::types::Relation,
-                id: runtime::OpaqueString,
+                context: CircuitContext<Private>,
+                relation: Relation,
+                id: OpaqueString,
                 add: bool,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::update(context, relation, id, add)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -567,11 +552,11 @@ pub mod ledger_contract {
     impl<W> Contract<W> {
         pub fn update<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             relation: crate::types::Relation,
-            id: runtime::OpaqueString,
+            id: OpaqueString,
             add: bool,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::update(context, relation, id, add)
         }
         /// Access replayable circuit calls for this contract.

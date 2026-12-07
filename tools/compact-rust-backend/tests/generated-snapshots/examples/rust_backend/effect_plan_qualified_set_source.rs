@@ -100,42 +100,47 @@ pub mod pure_circuits {
 /// Typed descriptors for Compact ledger declarations.
 #[allow(non_upper_case_globals)]
 pub mod ledger_slots {
+    use self::runtime::Field;
     use midnight_compact_runtime as runtime;
-    pub const padding00: runtime::slots::CellSlot<runtime::Field> =
+    pub const padding00: runtime::slots::CellSlot<Field> =
         runtime::slots::CellSlot::new(&[0u8, 0u8]);
-    pub const padding01: runtime::slots::CellSlot<runtime::Field> =
+    pub const padding01: runtime::slots::CellSlot<Field> =
         runtime::slots::CellSlot::new(&[1u8, 0u8]);
-    pub const padding02: runtime::slots::CellSlot<runtime::Field> =
+    pub const padding02: runtime::slots::CellSlot<Field> =
         runtime::slots::CellSlot::new(&[1u8, 1u8]);
-    pub const padding03: runtime::slots::CellSlot<runtime::Field> =
+    pub const padding03: runtime::slots::CellSlot<Field> =
         runtime::slots::CellSlot::new(&[1u8, 2u8]);
-    pub const padding04: runtime::slots::CellSlot<runtime::Field> =
+    pub const padding04: runtime::slots::CellSlot<Field> =
         runtime::slots::CellSlot::new(&[1u8, 3u8]);
-    pub const padding05: runtime::slots::CellSlot<runtime::Field> =
+    pub const padding05: runtime::slots::CellSlot<Field> =
         runtime::slots::CellSlot::new(&[1u8, 4u8]);
-    pub const padding06: runtime::slots::CellSlot<runtime::Field> =
+    pub const padding06: runtime::slots::CellSlot<Field> =
         runtime::slots::CellSlot::new(&[1u8, 5u8]);
-    pub const padding07: runtime::slots::CellSlot<runtime::Field> =
+    pub const padding07: runtime::slots::CellSlot<Field> =
         runtime::slots::CellSlot::new(&[1u8, 6u8]);
-    pub const padding08: runtime::slots::CellSlot<runtime::Field> =
+    pub const padding08: runtime::slots::CellSlot<Field> =
         runtime::slots::CellSlot::new(&[1u8, 7u8]);
-    pub const padding09: runtime::slots::CellSlot<runtime::Field> =
+    pub const padding09: runtime::slots::CellSlot<Field> =
         runtime::slots::CellSlot::new(&[1u8, 8u8]);
-    pub const padding10: runtime::slots::CellSlot<runtime::Field> =
+    pub const padding10: runtime::slots::CellSlot<Field> =
         runtime::slots::CellSlot::new(&[1u8, 9u8]);
-    pub const padding11: runtime::slots::CellSlot<runtime::Field> =
+    pub const padding11: runtime::slots::CellSlot<Field> =
         runtime::slots::CellSlot::new(&[1u8, 10u8]);
-    pub const padding12: runtime::slots::CellSlot<runtime::Field> =
+    pub const padding12: runtime::slots::CellSlot<Field> =
         runtime::slots::CellSlot::new(&[1u8, 11u8]);
-    pub const padding13: runtime::slots::CellSlot<runtime::Field> =
+    pub const padding13: runtime::slots::CellSlot<Field> =
         runtime::slots::CellSlot::new(&[1u8, 12u8]);
-    pub const padding14: runtime::slots::CellSlot<runtime::Field> =
+    pub const padding14: runtime::slots::CellSlot<Field> =
         runtime::slots::CellSlot::new(&[1u8, 13u8]);
     pub const coins: runtime::slots::SetSlot<crate::types::QualifiedShieldedCoinInfo> =
         runtime::slots::SetSlot::new(&[1u8, 14u8]);
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod ledger_contract {
+    use self::runtime::CompactError;
+    use self::runtime::context::CircuitContext;
+    use self::runtime::context::CircuitResult;
+    use self::runtime::context::WitnessContext;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub struct LedgerView<'a> {
@@ -145,49 +150,49 @@ pub mod ledger_contract {
         meter: &'a runtime::context::WitnessReadMeter<'a>,
     }
     impl<'a> LedgerView<'a> {
-        pub fn padding00(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn padding00(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::padding00.witness_read(self.meter)
         }
-        pub fn padding01(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn padding01(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::padding01.witness_read(self.meter)
         }
-        pub fn padding02(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn padding02(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::padding02.witness_read(self.meter)
         }
-        pub fn padding03(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn padding03(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::padding03.witness_read(self.meter)
         }
-        pub fn padding04(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn padding04(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::padding04.witness_read(self.meter)
         }
-        pub fn padding05(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn padding05(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::padding05.witness_read(self.meter)
         }
-        pub fn padding06(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn padding06(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::padding06.witness_read(self.meter)
         }
-        pub fn padding07(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn padding07(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::padding07.witness_read(self.meter)
         }
-        pub fn padding08(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn padding08(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::padding08.witness_read(self.meter)
         }
-        pub fn padding09(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn padding09(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::padding09.witness_read(self.meter)
         }
-        pub fn padding10(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn padding10(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::padding10.witness_read(self.meter)
         }
-        pub fn padding11(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn padding11(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::padding11.witness_read(self.meter)
         }
-        pub fn padding12(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn padding12(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::padding12.witness_read(self.meter)
         }
-        pub fn padding13(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn padding13(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::padding13.witness_read(self.meter)
         }
-        pub fn padding14(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn padding14(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::padding14.witness_read(self.meter)
         }
         pub fn coins(
@@ -198,7 +203,7 @@ pub mod ledger_contract {
                 crate::types::QualifiedShieldedCoinInfo,
                 runtime::ledger::DefaultDB,
             >,
-            runtime::CompactError,
+            CompactError,
         > {
             crate::ledger_slots::coins.witness_view(self.meter)
         }
@@ -209,63 +214,63 @@ pub mod ledger_contract {
     }
     impl<'a, D: runtime::ledger::DB> PublicStateView<'a, D> {
         /// Decode this declared Cell from the borrowed public state.
-        pub fn padding00(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn padding00(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::padding00.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn padding01(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn padding01(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::padding01.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn padding02(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn padding02(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::padding02.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn padding03(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn padding03(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::padding03.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn padding04(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn padding04(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::padding04.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn padding05(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn padding05(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::padding05.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn padding06(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn padding06(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::padding06.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn padding07(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn padding07(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::padding07.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn padding08(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn padding08(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::padding08.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn padding09(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn padding09(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::padding09.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn padding10(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn padding10(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::padding10.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn padding11(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn padding11(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::padding11.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn padding12(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn padding12(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::padding12.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn padding13(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn padding13(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::padding13.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn padding14(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn padding14(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::padding14.inspect(self.state)
         }
         /// Inspect this declared Set in the borrowed public state.
@@ -273,7 +278,7 @@ pub mod ledger_contract {
             &self,
         ) -> Result<
             runtime::ledger::SetView<'a, crate::types::QualifiedShieldedCoinInfo, D>,
-            runtime::CompactError,
+            CompactError,
         > {
             crate::ledger_slots::coins.inspect(self.state)
         }
@@ -292,16 +297,16 @@ pub mod ledger_contract {
     pub trait Witnesses<Private> {
         fn nextCoin(
             &self,
-            context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
+            context: WitnessContext<'_, Private, LedgerView<'_>>,
         ) -> (Private, crate::types::ShieldedCoinInfo);
         fn nextRecipient(
             &self,
-            context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
+            context: WitnessContext<'_, Private, LedgerView<'_>>,
         ) -> (Private, crate::types::Either);
     }
     pub fn initial_state<Private>(
         __compact_context: runtime::context::ConstructorContext<Private>,
-    ) -> Result<runtime::context::ConstructorResult<Private>, runtime::CompactError> {
+    ) -> Result<runtime::context::ConstructorResult<Private>, CompactError> {
         let state = runtime::ledger::contract_state(vec![
             runtime::ledger::try_constructor_cell::<runtime::Field, runtime::ledger::DefaultDB>(
                 Default::default(),
@@ -356,14 +361,14 @@ pub mod ledger_contract {
         ))
     }
     pub(crate) fn insert_reused<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: crate::types::ShieldedCoinInfo,
-        __compact_param_1: crate::types::Either,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        coin: crate::types::ShieldedCoinInfo,
+        recipient: crate::types::Either,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let __compact_coin_0 = __compact_param_0.clone();
-        let __compact_recipient_1 = __compact_param_1.clone();
+        let __compact_coin_0 = coin.clone();
+        let __compact_recipient_1 = recipient.clone();
         let step = crate::ledger_slots::coins.insert_coin(
             context,
             runtime::ledger::coin_info_from_compact(
@@ -379,8 +384,8 @@ pub mod ledger_contract {
         )?;
         let context = step.context;
         total_cost += step.gas_cost;
-        let __compact_coin_2 = __compact_param_0.clone();
-        let __compact_recipient_3 = __compact_param_1.clone();
+        let __compact_coin_2 = coin.clone();
+        let __compact_recipient_3 = recipient.clone();
         let step = crate::ledger_slots::coins.insert_coin(
             context,
             runtime::ledger::coin_info_from_compact(
@@ -405,14 +410,14 @@ pub mod ledger_contract {
         })
     }
     pub fn insert_once<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: crate::types::ShieldedCoinInfo,
-        __compact_param_1: crate::types::Either,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        coin: crate::types::ShieldedCoinInfo,
+        recipient: crate::types::Either,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let __compact_coin_0 = __compact_param_0.clone();
-        let __compact_recipient_1 = __compact_param_1.clone();
+        let __compact_coin_0 = coin.clone();
+        let __compact_recipient_1 = recipient.clone();
         let step = crate::ledger_slots::coins.insert_coin(
             context,
             runtime::ledger::coin_info_from_compact(
@@ -437,16 +442,16 @@ pub mod ledger_contract {
         })
     }
     pub fn insert_selected<Private, W: TryWitnesses<Private>>(
-        context: runtime::context::CircuitContext<Private>,
+        context: CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: crate::types::ShieldedCoinInfo,
-        __compact_param_1: crate::types::Either,
-        __compact_param_2: bool,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        coin: crate::types::ShieldedCoinInfo,
+        recipient: crate::types::Either,
+        selected: bool,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
-        let __compact_coin_0 = __compact_param_0.clone();
-        let __compact_recipient_1 = __compact_param_1.clone();
+        let __compact_coin_0 = coin.clone();
+        let __compact_recipient_1 = recipient.clone();
         let step = crate::ledger_slots::coins.insert_coin(
             context,
             runtime::ledger::coin_info_from_compact(
@@ -463,7 +468,7 @@ pub mod ledger_contract {
         let context = step.context;
         total_cost += step.gas_cost;
         let mut context = context;
-        context = if __compact_param_2 {
+        context = if selected {
             #[allow(unused_mut)]
             let mut context = context;
             let mut context = context;
@@ -504,8 +509,8 @@ pub mod ledger_contract {
             let mut context = context;
             context
         };
-        let __compact_coin_6 = __compact_param_0.clone();
-        let __compact_recipient_7 = __compact_param_1.clone();
+        let __compact_coin_6 = coin.clone();
+        let __compact_recipient_7 = recipient.clone();
         let step = crate::ledger_slots::coins.insert_coin(
             context,
             runtime::ledger::coin_info_from_compact(
@@ -531,16 +536,20 @@ pub mod ledger_contract {
     }
     /// Circuits with a replayable ordered ledger program.
     pub mod recorded {
+        use self::runtime::CompactError;
+        use self::runtime::context::CircuitContext;
+        use self::runtime::recording::RecordedCircuitResult;
+        use crate::types::Either;
+        use crate::types::ShieldedCoinInfo;
         use midnight_compact_runtime as runtime;
         pub fn insert_once<Private>(
-            context: runtime::context::CircuitContext<Private>,
-            __compact_param_0: crate::types::ShieldedCoinInfo,
-            __compact_param_1: crate::types::Either,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+            __compact_param_0: ShieldedCoinInfo,
+            __compact_param_1: Either,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: crate::types::ShieldedCoinInfo = __compact_param_0;
-            let __compact_effect_1: crate::types::Either = __compact_param_1;
+            let __compact_effect_0: ShieldedCoinInfo = __compact_param_0;
+            let __compact_effect_1: Either = __compact_param_1;
             let frame = crate::ledger_slots::coins.record_insert_coin(
                 frame,
                 runtime::ledger::coin_info_from_compact(
@@ -557,16 +566,15 @@ pub mod ledger_contract {
             Ok(frame.finish(()))
         }
         pub fn insert_selected<Private, W: super::TryWitnesses<Private>>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             witnesses: &W,
-            __compact_param_0: crate::types::ShieldedCoinInfo,
-            __compact_param_1: crate::types::Either,
+            __compact_param_0: ShieldedCoinInfo,
+            __compact_param_1: Either,
             __compact_param_2: bool,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: crate::types::ShieldedCoinInfo = __compact_param_0;
-            let __compact_effect_1: crate::types::Either = __compact_param_1;
+            let __compact_effect_0: ShieldedCoinInfo = __compact_param_0;
+            let __compact_effect_1: Either = __compact_param_1;
             let __compact_effect_2: bool = __compact_param_2;
             let frame = crate::ledger_slots::coins.record_insert_coin(
                 frame,
@@ -586,15 +594,15 @@ pub mod ledger_contract {
                 reason = "uniform Unit frames preserve ordered recording steps"
             )]
             let frame = if __compact_effect_2 {
-                let (frame, __compact_effect_4): (_, crate::types::ShieldedCoinInfo) = frame
+                let (frame, __compact_effect_4): (_, ShieldedCoinInfo) = frame
                     .try_witness_metered(|context, meter| {
                         witnesses.nextCoin(context.witness_context_with(super::LedgerView {
                             state: context.query.state.get_ref(),
                             meter,
                         }))
                     })?;
-                let (frame, __compact_effect_5): (_, crate::types::Either) = frame
-                    .try_witness_metered(|context, meter| {
+                let (frame, __compact_effect_5): (_, Either) =
+                    frame.try_witness_metered(|context, meter| {
                         witnesses.nextRecipient(context.witness_context_with(super::LedgerView {
                             state: context.query.state.get_ref(),
                             meter,
@@ -605,9 +613,8 @@ pub mod ledger_contract {
                     reason = "uniform Unit frames preserve ordered recording steps"
                 )]
                 let frame = {
-                    let __compact_effect_6: crate::types::ShieldedCoinInfo =
-                        (__compact_effect_4).clone();
-                    let __compact_effect_7: crate::types::Either = (__compact_effect_5).clone();
+                    let __compact_effect_6: ShieldedCoinInfo = (__compact_effect_4).clone();
+                    let __compact_effect_7: Either = (__compact_effect_5).clone();
                     let frame = crate::ledger_slots::coins.record_insert_coin(
                         frame,
                         runtime::ledger::coin_info_from_compact(
@@ -660,11 +667,10 @@ pub mod ledger_contract {
         impl Contract {
             pub fn insert_once<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                coin: crate::types::ShieldedCoinInfo,
-                recipient: crate::types::Either,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+                coin: ShieldedCoinInfo,
+                recipient: Either,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::insert_once(context, coin, recipient)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -696,11 +702,10 @@ pub mod ledger_contract {
         impl<W> BorrowedContract<'_, W> {
             pub fn insert_once<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                coin: crate::types::ShieldedCoinInfo,
-                recipient: crate::types::Either,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+                coin: ShieldedCoinInfo,
+                recipient: Either,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 insert_once(context, coin, recipient)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -726,11 +731,11 @@ pub mod ledger_contract {
             }
             pub fn insert_selected<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                coin: crate::types::ShieldedCoinInfo,
-                recipient: crate::types::Either,
+                context: CircuitContext<Private>,
+                coin: ShieldedCoinInfo,
+                recipient: Either,
                 selected: bool,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError>
             where
                 W: super::TryWitnesses<Private>,
             {
@@ -796,19 +801,19 @@ pub mod ledger_contract {
     impl<W> Contract<W> {
         pub fn insert_once<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             coin: crate::types::ShieldedCoinInfo,
             recipient: crate::types::Either,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::insert_once(context, coin, recipient)
         }
         pub fn insert_selected<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             coin: crate::types::ShieldedCoinInfo,
             recipient: crate::types::Either,
             selected: bool,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError>
+        ) -> Result<CircuitResult<Private, ()>, CompactError>
         where
             W: TryWitnesses<Private>,
         {

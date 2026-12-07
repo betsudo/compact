@@ -858,8 +858,8 @@
       "frontend_flags": [],
       "role": "flat_library",
       "manifest": "tests-rust-backend/did-adoption/Cargo.toml",
-      "library": "tests-rust-backend/did-adoption/lib.rs",
-      "generated_library": "tests-rust-backend/did-adoption/lib.rs",
+      "library": "tests-rust-backend/did-adoption/current_generated.rs",
+      "generated_library": "tests-rust-backend/did-adoption/current_generated.rs",
       "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration."
     },
     {
@@ -869,8 +869,8 @@
       "frontend_flags": [],
       "role": "flat_library",
       "manifest": "tests-rust-backend/did-digest-read-reducer/Cargo.toml",
-      "library": "tests-rust-backend/did-digest-read-reducer/lib.rs",
-      "generated_library": "tests-rust-backend/did-digest-read-reducer/lib.rs",
+      "library": "tests-rust-backend/did-digest-read-reducer/current_generated.rs",
+      "generated_library": "tests-rust-backend/did-digest-read-reducer/current_generated.rs",
       "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration."
     },
     {
@@ -2356,8 +2356,8 @@
       "frontend_flags": [],
       "role": "flat_library",
       "manifest": "tests-rust-backend/jubjub-scalar-cell/Cargo.toml",
-      "library": "tests-rust-backend/jubjub-scalar-cell/lib.rs",
-      "generated_library": "tests-rust-backend/jubjub-scalar-cell/lib.rs",
+      "library": "tests-rust-backend/jubjub-scalar-cell/current_generated.rs",
+      "generated_library": "tests-rust-backend/jubjub-scalar-cell/current_generated.rs",
       "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration."
     },
     {
@@ -3424,8 +3424,8 @@
       "frontend_flags": [],
       "role": "flat_library",
       "manifest": "tests-rust-backend/vc-passport-adoption/Cargo.toml",
-      "library": "tests-rust-backend/vc-passport-adoption/lib.rs",
-      "generated_library": "tests-rust-backend/vc-passport-adoption/lib.rs",
+      "library": "tests-rust-backend/vc-passport-adoption/current_generated.rs",
+      "generated_library": "tests-rust-backend/vc-passport-adoption/current_generated.rs",
       "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration."
     },
     {
@@ -3857,8 +3857,8 @@
       "frontend_flags": [],
       "role": "flat_library",
       "manifest": "tests-rust-backend/did-service-map-reducer/Cargo.toml",
-      "library": "tests-rust-backend/did-service-map-reducer/lib.rs",
-      "generated_library": "tests-rust-backend/did-service-map-reducer/lib.rs",
+      "library": "tests-rust-backend/did-service-map-reducer/current_generated.rs",
+      "generated_library": "tests-rust-backend/did-service-map-reducer/current_generated.rs",
       "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration."
     },
     {
@@ -3868,8 +3868,8 @@
       "frontend_flags": [],
       "role": "flat_library",
       "manifest": "tests-rust-backend/did-enum-map-reducer/Cargo.toml",
-      "library": "tests-rust-backend/did-enum-map-reducer/lib.rs",
-      "generated_library": "tests-rust-backend/did-enum-map-reducer/lib.rs",
+      "library": "tests-rust-backend/did-enum-map-reducer/current_generated.rs",
+      "generated_library": "tests-rust-backend/did-enum-map-reducer/current_generated.rs",
       "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration."
     },
     {
@@ -3879,8 +3879,8 @@
       "frontend_flags": [],
       "role": "flat_library",
       "manifest": "tests-rust-backend/did-nested-map-reducer/Cargo.toml",
-      "library": "tests-rust-backend/did-nested-map-reducer/lib.rs",
-      "generated_library": "tests-rust-backend/did-nested-map-reducer/lib.rs",
+      "library": "tests-rust-backend/did-nested-map-reducer/current_generated.rs",
+      "generated_library": "tests-rust-backend/did-nested-map-reducer/current_generated.rs",
       "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration."
     },
     {
@@ -3890,8 +3890,8 @@
       "frontend_flags": [],
       "role": "flat_library",
       "manifest": "tests-rust-backend/did-point-map-reducer/Cargo.toml",
-      "library": "tests-rust-backend/did-point-map-reducer/lib.rs",
-      "generated_library": "tests-rust-backend/did-point-map-reducer/lib.rs",
+      "library": "tests-rust-backend/did-point-map-reducer/current_generated.rs",
+      "generated_library": "tests-rust-backend/did-point-map-reducer/current_generated.rs",
       "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration."
     },
     {
@@ -3901,8 +3901,8 @@
       "frontend_flags": [],
       "role": "flat_library",
       "manifest": "tests-rust-backend/did-point-digest-reducer/Cargo.toml",
-      "library": "tests-rust-backend/did-point-digest-reducer/lib.rs",
-      "generated_library": "tests-rust-backend/did-point-digest-reducer/lib.rs",
+      "library": "tests-rust-backend/did-point-digest-reducer/current_generated.rs",
+      "generated_library": "tests-rust-backend/did-point-digest-reducer/current_generated.rs",
       "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration."
     },
     {
@@ -3912,8 +3912,8 @@
       "frontend_flags": [],
       "role": "flat_library",
       "manifest": "tests-rust-backend/did-point-guard-reducer/Cargo.toml",
-      "library": "tests-rust-backend/did-point-guard-reducer/lib.rs",
-      "generated_library": "tests-rust-backend/did-point-guard-reducer/lib.rs",
+      "library": "tests-rust-backend/did-point-guard-reducer/current_generated.rs",
+      "generated_library": "tests-rust-backend/did-point-guard-reducer/current_generated.rs",
       "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration."
     },
     {
@@ -3923,8 +3923,8 @@
       "frontend_flags": [],
       "role": "flat_library",
       "manifest": "tests-rust-backend/did-alias-digest-reducer/Cargo.toml",
-      "library": "tests-rust-backend/did-alias-digest-reducer/lib.rs",
-      "generated_library": "tests-rust-backend/did-alias-digest-reducer/lib.rs",
+      "library": "tests-rust-backend/did-alias-digest-reducer/current_generated.rs",
+      "generated_library": "tests-rust-backend/did-alias-digest-reducer/current_generated.rs",
       "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration."
     },
     {
@@ -3934,8 +3934,8 @@
       "frontend_flags": [],
       "role": "flat_library",
       "manifest": "tests-rust-backend/did-alias-guard-reducer/Cargo.toml",
-      "library": "tests-rust-backend/did-alias-guard-reducer/lib.rs",
-      "generated_library": "tests-rust-backend/did-alias-guard-reducer/lib.rs",
+      "library": "tests-rust-backend/did-alias-guard-reducer/current_generated.rs",
+      "generated_library": "tests-rust-backend/did-alias-guard-reducer/current_generated.rs",
       "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration."
     },
     {
@@ -3945,8 +3945,8 @@
       "frontend_flags": [],
       "role": "flat_library",
       "manifest": "tests-rust-backend/did-alias-set-reducer/Cargo.toml",
-      "library": "tests-rust-backend/did-alias-set-reducer/lib.rs",
-      "generated_library": "tests-rust-backend/did-alias-set-reducer/lib.rs",
+      "library": "tests-rust-backend/did-alias-set-reducer/current_generated.rs",
+      "generated_library": "tests-rust-backend/did-alias-set-reducer/current_generated.rs",
       "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration."
     },
     {

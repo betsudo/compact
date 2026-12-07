@@ -25,14 +25,17 @@ pub mod pure_circuits {
 /// Typed descriptors for Compact ledger declarations.
 #[allow(non_upper_case_globals)]
 pub mod ledger_slots {
+    use self::runtime::Field;
     use midnight_compact_runtime as runtime;
-    pub const values: runtime::slots::CellSlot<runtime::FixedVector<runtime::Field, 3>> =
+    pub const values: runtime::slots::CellSlot<runtime::FixedVector<Field, 3>> =
         runtime::slots::CellSlot::new(&[0u8]);
-    pub const pair: runtime::slots::CellSlot<(runtime::Field, bool)> =
-        runtime::slots::CellSlot::new(&[1u8]);
+    pub const pair: runtime::slots::CellSlot<(Field, bool)> = runtime::slots::CellSlot::new(&[1u8]);
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod ledger_contract {
+    use self::runtime::CompactError;
+    use self::runtime::context::CircuitContext;
+    use self::runtime::context::CircuitResult;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub struct LedgerView<'a> {
@@ -48,13 +51,11 @@ pub mod ledger_contract {
     }
     impl<'a, D: runtime::ledger::DB> PublicStateView<'a, D> {
         /// Decode this declared Cell from the borrowed public state.
-        pub fn values(
-            &self,
-        ) -> Result<runtime::FixedVector<runtime::Field, 3>, runtime::CompactError> {
+        pub fn values(&self) -> Result<runtime::FixedVector<runtime::Field, 3>, CompactError> {
             crate::ledger_slots::values.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn pair(&self) -> Result<(runtime::Field, bool), runtime::CompactError> {
+        pub fn pair(&self) -> Result<(runtime::Field, bool), CompactError> {
             crate::ledger_slots::pair.inspect(self.state)
         }
     }
@@ -72,7 +73,7 @@ pub mod ledger_contract {
     pub trait Witnesses<Private> {}
     pub fn initial_state<Private>(
         __compact_context: runtime::context::ConstructorContext<Private>,
-    ) -> Result<runtime::context::ConstructorResult<Private>, runtime::CompactError> {
+    ) -> Result<runtime::context::ConstructorResult<Private>, CompactError> {
         let state = runtime::ledger::contract_state(vec![
             runtime::ledger::try_constructor_cell::<
                 runtime::FixedVector<runtime::Field, 3>,
@@ -89,12 +90,12 @@ pub mod ledger_contract {
         ))
     }
     pub fn set_values<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::FixedVector<runtime::Field, 3>,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        value: runtime::FixedVector<runtime::Field, 3>,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let step = crate::ledger_slots::values.write(context, __compact_param_0.clone())?;
+        let step = crate::ledger_slots::values.write(context, value.clone())?;
         let context = step.context;
         total_cost += step.gas_cost;
         let result = ();
@@ -106,31 +107,21 @@ pub mod ledger_contract {
         })
     }
     pub fn read_values<Private>(
-        context: runtime::context::CircuitContext<Private>,
-    ) -> Result<
-        runtime::context::CircuitResult<Private, runtime::FixedVector<runtime::Field, 3>>,
-        runtime::CompactError,
-    > {
-        let mut total_cost = runtime::context::RunningCost::default();
-        let private_transcript_outputs = Vec::new();
-        let read_step = crate::ledger_slots::values.read(context)?;
-        let context = read_step.context;
-        total_cost += read_step.gas_cost;
-        let result = read_step.result;
-        Ok(runtime::context::CircuitResult {
-            context,
-            result,
-            gas_cost: total_cost,
-            private_transcript_outputs,
-        })
+        context: CircuitContext<Private>,
+    ) -> Result<CircuitResult<Private, runtime::FixedVector<runtime::Field, 3>>, CompactError> {
+        let frame = runtime::context::CircuitFrame::new(context);
+        let (frame, read_value) =
+            frame.apply(|context| crate::ledger_slots::values.read(context))?;
+        let result = read_value;
+        Ok(frame.finish(result))
     }
     pub fn set_pair<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: (runtime::Field, bool),
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        value: (runtime::Field, bool),
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let step = crate::ledger_slots::pair.write(context, __compact_param_0)?;
+        let step = crate::ledger_slots::pair.write(context, value)?;
         let context = step.context;
         total_cost += step.gas_cost;
         let result = ();
@@ -142,70 +133,53 @@ pub mod ledger_contract {
         })
     }
     pub fn read_pair<Private>(
-        context: runtime::context::CircuitContext<Private>,
-    ) -> Result<
-        runtime::context::CircuitResult<Private, (runtime::Field, bool)>,
-        runtime::CompactError,
-    > {
-        let mut total_cost = runtime::context::RunningCost::default();
-        let private_transcript_outputs = Vec::new();
-        let read_step = crate::ledger_slots::pair.read(context)?;
-        let context = read_step.context;
-        total_cost += read_step.gas_cost;
-        let result = read_step.result;
-        Ok(runtime::context::CircuitResult {
-            context,
-            result,
-            gas_cost: total_cost,
-            private_transcript_outputs,
-        })
+        context: CircuitContext<Private>,
+    ) -> Result<CircuitResult<Private, (runtime::Field, bool)>, CompactError> {
+        let frame = runtime::context::CircuitFrame::new(context);
+        let (frame, read_value) = frame.apply(|context| crate::ledger_slots::pair.read(context))?;
+        let result = read_value;
+        Ok(frame.finish(result))
     }
     /// Circuits with a replayable ordered ledger program.
     pub mod recorded {
+        use self::runtime::CompactError;
+        use self::runtime::Field;
+        use self::runtime::FixedVector;
+        use self::runtime::context::CircuitContext;
+        use self::runtime::recording::RecordedCircuitResult;
         use midnight_compact_runtime as runtime;
         pub fn set_values<Private>(
-            context: runtime::context::CircuitContext<Private>,
-            __compact_param_0: runtime::FixedVector<runtime::Field, 3>,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+            __compact_param_0: FixedVector<Field, 3>,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: runtime::FixedVector<runtime::Field, 3> = __compact_param_0;
+            let __compact_effect_0: FixedVector<Field, 3> = __compact_param_0;
             let frame =
                 crate::ledger_slots::values.record_write(frame, (__compact_effect_0).clone())?;
             Ok(frame.finish(()))
         }
         pub fn read_values<Private>(
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<
-                Private,
-                runtime::FixedVector<runtime::Field, 3>,
-            >,
-            runtime::CompactError,
-        > {
+            context: CircuitContext<Private>,
+        ) -> Result<RecordedCircuitResult<Private, FixedVector<Field, 3>>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let (frame, __compact_effect_0): (_, runtime::FixedVector<runtime::Field, 3>) =
+            let (frame, __compact_effect_0): (_, FixedVector<Field, 3>) =
                 crate::ledger_slots::values.record_read(frame)?;
             Ok(frame.finish((__compact_effect_0).clone()))
         }
         pub fn set_pair<Private>(
-            context: runtime::context::CircuitContext<Private>,
-            __compact_param_0: (runtime::Field, bool),
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+            __compact_param_0: (Field, bool),
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: (runtime::Field, bool) = __compact_param_0;
+            let __compact_effect_0: (Field, bool) = __compact_param_0;
             let frame = crate::ledger_slots::pair.record_write(frame, __compact_effect_0)?;
             Ok(frame.finish(()))
         }
         pub fn read_pair<Private>(
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, (runtime::Field, bool)>,
-            runtime::CompactError,
-        > {
+            context: CircuitContext<Private>,
+        ) -> Result<RecordedCircuitResult<Private, (Field, bool)>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let (frame, __compact_effect_0): (_, (runtime::Field, bool)) =
+            let (frame, __compact_effect_0): (_, (Field, bool)) =
                 crate::ledger_slots::pair.record_read(frame)?;
             Ok(frame.finish(__compact_effect_0))
         }
@@ -214,10 +188,9 @@ pub mod ledger_contract {
         impl Contract {
             pub fn set_values<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                value: runtime::FixedVector<runtime::Field, 3>,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+                value: FixedVector<Field, 3>,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::set_values(context, value)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -241,14 +214,9 @@ pub mod ledger_contract {
             }
             pub fn read_values<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<
-                    Private,
-                    runtime::FixedVector<runtime::Field, 3>,
-                >,
-                runtime::CompactError,
-            > {
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, FixedVector<Field, 3>>, CompactError>
+            {
                 crate::ledger_contract::recorded::read_values(context)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -275,10 +243,9 @@ pub mod ledger_contract {
             }
             pub fn set_pair<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                value: (runtime::Field, bool),
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+                value: (Field, bool),
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::set_pair(context, value)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -299,11 +266,8 @@ pub mod ledger_contract {
             }
             pub fn read_pair<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, (runtime::Field, bool)>,
-                runtime::CompactError,
-            > {
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, (Field, bool)>, CompactError> {
                 crate::ledger_contract::recorded::read_pair(context)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -351,34 +315,29 @@ pub mod ledger_contract {
     impl<W> Contract<W> {
         pub fn set_values<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             value: runtime::FixedVector<runtime::Field, 3>,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::set_values(context, value)
         }
         pub fn read_values<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, runtime::FixedVector<runtime::Field, 3>>,
-            runtime::CompactError,
-        > {
+            context: CircuitContext<Private>,
+        ) -> Result<CircuitResult<Private, runtime::FixedVector<runtime::Field, 3>>, CompactError>
+        {
             crate::ledger_contract::read_values(context)
         }
         pub fn set_pair<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             value: (runtime::Field, bool),
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::set_pair(context, value)
         }
         pub fn read_pair<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, (runtime::Field, bool)>,
-            runtime::CompactError,
-        > {
+            context: CircuitContext<Private>,
+        ) -> Result<CircuitResult<Private, (runtime::Field, bool)>, CompactError> {
             crate::ledger_contract::read_pair(context)
         }
         /// Access replayable circuit calls for this contract.

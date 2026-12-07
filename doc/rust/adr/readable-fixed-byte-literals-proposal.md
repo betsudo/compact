@@ -4,12 +4,13 @@ date: 2026-12-04
 decision_status: proposed
 topics: [generated-api, readability, encoding]
 assessed_implementation_revision: 0c8075019a21cd08538cdb8d2a4f7aa571cc6e66
-delivery_status: not-implemented
+delivery_status: bounded-local-implementation-qualified-corpus-and-integration-open
 ---
 # Proposal — Readable fixed-byte literals
 
-Status: **proposed for owner review**. This document delivers a design, not an
-emitter change or qualification. It reserves no numbered historical ADR ID.
+Status: **proposed for owner review**, with local implementation and bounded qualification; corpus and integrated acceptance remain open. The design below retains its assessed `0c807501` baseline. See the [current readability guide](../guides/generated-rust-readability.md) for implemented scope and evidence limits. No numbered historical ADR ID is allocated.
+
+Literal-preserving host-module placement is implemented at signed Epoch B with scoped Python, Rust and SDK byte/FAB/hash controls. The fixed accepted158 checkpoint has independently reviewed original consumers within the scope recorded in the guide; full corpus and final-source delivery remain open. Remaining corpus, final formatting/current backend catalogue and integrated/proof-applicability gates remain open; historical proof receipts keep their original identities.
 
 ## Problem and current evidence
 
