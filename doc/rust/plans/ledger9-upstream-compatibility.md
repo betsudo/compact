@@ -1283,3 +1283,12 @@ The separate `90437` Go / `f0ad` ToolQ diagnostic is consumed permanently. Both 
 The independent reviewer did not reopen or replay raw curl logs, CA, native or marker bodies. Root's allowlisted header projection reports only length 2,175,878 and absent encoding/range/location/cookie flags; this establishes neither GET success nor the earlier Rust cause. Later PID 237/start65 differs from controller PID 237/start71: PID absence and historical namespace continuity were not established.
 
 Both acquisition and diagnostic claims remain consumed, with no retry. Preserve all receipts and partials. The prior Rust GET cause remains UNKNOWN while source investigation continues. Assets, degree, parameters, proof/funding, native Linux CI and held routes receive no new credit; the broad goal remains incomplete.
+
+
+### Same-Rust-stack HEAD: one consumed 403 refusal · 8 December 2026
+
+Five focused closed controls passed; the earlier 75 were filtered, preserved and not rerun. The separately admitted active 171-file Rust HEAD initialized its runtime/client and reached headers, then refused HTTP 403 under `STATUS_NOT200`: exit 1 after 1.114385917 seconds, no response-body API calls, no signals and a recorded reaped group. Both fresh guest GPG checks passed. Go `ac417` / ToolQ `4ebb` are permanently consumed, with no retry.
+
+Actual audit `7f49` and F885-signed refusal record `adb6fea7` preserve this typed refusal only. Physical ELF/CA/native/claim bodies were not independently reopened. Controller PID 237/start68 is a recorded identity, not proof of absence or historical namespace continuity. The earlier Rust GET cause remains UNKNOWN; HEAD is not GET/body equivalence.
+
+Pinned SDK source explicitly configures `Midnight Data Provider` as User-Agent; the earlier acquisition client omitted it. Source plan `d9fdf208` proposes that setting under a fresh acquisition purpose/source/ELF/namespaces/admission, without causal or success claims or old-grant reuse. This diagnostic adds no asset, degree, parameter, proof or funding credit; funded strict replay, native Linux CI and held routes remain open. The broad goal is incomplete.
