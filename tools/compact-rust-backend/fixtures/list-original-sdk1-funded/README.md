@@ -145,6 +145,21 @@ that evidence. This is local Linux aarch64 on Darwin,
 not native Linux CI. Numeric k13 does not establish initialized Dust PK degree,
 legacy parameter conversion, a Dust proof, funded application or replay.
 
+
+
+### Synthetic signed-bootstrap prefix · 8 December 2026
+
+The qualified local run passed all 54 unfiltered controls in 13.98 seconds (194,887,680 bytes sampled RSS). The new public synthetic control exercises genuine SDK registration and reward signatures, rejects both exact wrong-message errors, and compares five phases of ledger roots, time, UTXO counts and Dust balance. A separate signing lane preserves one next-32-byte reconstruction-RNG comparison. Registration retains its balancing exception; reward uses `PureGeneratorPedersen` and default strictness.
+
+Independent source review `6b05411e` and packaging review `31e3d9f1` accept preparation only. Derived executable `62bb593d` is 165,001,376 bytes after removing 9,613 local diagnostic names from compiler image `17b3bd34`; allocated code/data and the 128/160 MiB controls remain intact. The failed v1 compilation is preserved.
+
+Independent actual review `c3421af4` and signed qualification `62a1b45b` accept only this synthetic-prefix and 54-control scope.
+
+This synthetic result does not establish saved-original 19-member/468-input parity or funded original application. The checked legacy-Dust-parameter helper is source-reviewed but uncompiled; actual conversion/key degree, Dust proof/sealing, default-strict application/replay, native Linux CI and held EntryPoint/real two-contract work remain open. PR #820 remains at `d8c311e9`; this slice remains local.
+Executed source assertions compare the old/new stage vectors; stdout retains only
+the new public vector and success flags. The reviewer did not repeat a dual-vector
+comparison. All36 activation pins remain unset; no normal entry is added.
+
 Next: Dust proof and sealing, funded default-strict original application and
 exact replay refusal, remaining original suites and full SDK/TypeScript parity,
 and the native Linux integration gate. Generated public EntryPoint invocation

@@ -1225,3 +1225,14 @@ An isolated public-source run measured Dust k = 13 through the current transient
 The derived ordinary test executable completed all 53 local controls (47 retained plus six new), and the normal binary refused an extra argument with empty stdout and fixed stderr. Independent actual review `ac7fc7eb` and signed local qualification `2aa2e29b` accept only this public degree, 53-control and argument-refusal slice. Packaging review `2ff2c6e3` verifies that removing selected local diagnostic symbols reduced the raw 169,789,344-byte executable to 165,494,112 bytes, preserving allocated code/data and the existing 128/160 MiB limits. These are local controls, not new upstream cases.
 
 This Linux aarch64 sandbox on Darwin does not complete native Linux CI. Actual native-key degree/parameter validation, Dust proof, funded default-strict application/replay and held EntryPoint/real two-contract work remain open; generic k8 is unchanged. Dust changes remain local, while published PR #820 retains head `d8c311e9`. The broad migration remains incomplete.
+
+
+### Synthetic signed-bootstrap prefix · 8 December 2026
+
+The qualified local run passed all 54 unfiltered controls in 13.98 seconds (194,887,680 bytes sampled RSS). The new public synthetic control exercises genuine SDK registration and reward signatures, rejects both exact wrong-message errors, and compares five phases of ledger roots, time, UTXO counts and Dust balance. A separate signing lane preserves one next-32-byte reconstruction-RNG comparison. Registration retains its balancing exception; reward uses `PureGeneratorPedersen` and default strictness.
+
+Independent source review `6b05411e` and packaging review `31e3d9f1` accept preparation only. Derived executable `62bb593d` is 165,001,376 bytes after removing 9,613 local diagnostic names from compiler image `17b3bd34`; allocated code/data and the 128/160 MiB controls remain intact. The failed v1 compilation is preserved.
+
+Independent actual review `c3421af4` and signed qualification `62a1b45b` accept only this synthetic-prefix and 54-control scope.
+
+This synthetic result does not establish saved-original 19-member/468-input parity or funded original application. The checked legacy-Dust-parameter helper is source-reviewed but uncompiled; actual conversion/key degree, Dust proof/sealing, default-strict application/replay, native Linux CI and held EntryPoint/real two-contract work remain open. PR #820 remains at `d8c311e9`; this slice remains local.

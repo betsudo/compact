@@ -133,3 +133,8 @@ mod dust_public_degree;
 pub fn run_original_list_public_dust_degree()->Result<(),&'static str>{
     dust_public_degree::dispatch(std::env::args_os().skip(1).count()).map_err(|e|e.code())
 }
+
+// PUBLIC synthetic test lane only; never linked by a normal worker.
+#[cfg(test)]
+#[path="ledger9-list-original-sdk1-funded/signed_bootstrap_parity.rs"]
+mod signed_bootstrap_parity;
