@@ -42,6 +42,12 @@ midnight-zswap = "=9.0.1"
 url = "=2.5.9"
 futures-executor = { version = "=0.3.34", default-features = false, features = ["std"] }
 tracing = "=0.1.44"
+# Degree-only native key codecs; exact already-reachable legacy versions.
+# Root must re-audit the released graph/features; no maintained SDK replacement.
+midnight-transient-crypto-dust-legacy = { package = "midnight-transient-crypto", version = "=2.2.0", default-features = false }
+midnight-zk-stdlib-dust-legacy = { package = "midnight-zk-stdlib", version = "=1.3.0", default-features = false }
+flate2 = { version = "=1.1.11", default-features = false, features = ["rust_backend"] }
+
 [[bin]]
 name = "original-list-sdk1-capture-worker"
 path = "ledger9-list-original-sdk1-funded/worker_main.rs"
@@ -65,3 +71,7 @@ path = "ledger9-list-original-sdk1-funded/public_verify_main.rs"
 [[bin]]
 name = "original-list-sdk1-public-dust-degree"
 path = "ledger9-list-original-sdk1-funded/dust_public_degree_main.rs"
+
+[[bin]]
+name = "original-list-sdk1-dust-native-degree"
+path = "ledger9-list-original-sdk1-funded/dust_native_degree_main.rs"

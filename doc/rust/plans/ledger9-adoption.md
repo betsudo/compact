@@ -2003,3 +2003,12 @@ The isolated 162-file composite compiled and passed 60 controls: the prior 54, i
 The executed 165,372,376-byte derived test image (`bdf15…`) comes from compiler image `0368…` (173,992,360 bytes); diagnostic-symbol removal preserves loaded code/data and the existing 128/160 MiB controls. Independent actual audit `fbfa3c03` and signed qualification `60792d7e` accept only this closed-control and public normal-surface scope.
 
 Previously qualified public metadata identifies expected native Dust roles, not a freshly initialized PK degree. Positive parameter decode/downsize/conversion, saved-original 19/468 parity, Dust proof/sealing and funded default-strict application/replay remain open. Generic k8 is unchanged. This local Linux aarch64 sandbox on Darwin does not complete native Linux CI or held EntryPoint/real two-contract work. The publication profile retains unset activation pins; no activated proof result transfers to changed source. The broad goal remains incomplete.
+
+
+### Native Dust degree worker: closed controls · 8 December 2026
+
+The isolated 165-file composite passed 68 controls (60 retained plus eight new) and two normal-entry refusals, with all 42 activation inputs unset. Source guards require direct canonical VK rewriting, bounded nested PK degree and SDK namespace `dust/10/spend`. The 408-package/404-registry graph preserves features, adding three root aliases and one binary; flate2 1.1.11 matches the existing cohort.
+
+V2's failed metadata resolution and a mistyped packaging bound remain retained. Corrected verification reused the same compiler/derived pair without another transformation; the 162,987,584-byte executed image preserves loaded code/data and the 128/160 MiB controls. Independent actual audit `ca64a982` and signed qualification `ec497543` accept only the closed68 and two-refusal scope.
+
+Historical public role metadata establishes no fresh key degree. Positive key decode, parameter conversion, saved-original 19/468 parity, Dust/sealing and funded default-strict application/replay remain open. Local Linux aarch64 on Darwin does not complete native CI or held EntryPoint/real two-contract work; generic k8 is unchanged. This worker remains outside published PR #820. Next are separately signed staging/acquisition and a fresh native-degree admission, with metadata-only observers. The broad goal remains incomplete.

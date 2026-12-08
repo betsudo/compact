@@ -143,3 +143,12 @@ mod signed_bootstrap_parity;
 #[allow(dead_code)]
 #[path="ledger9-list-original-sdk1-funded/dust_checked_legacy_params.rs"]
 mod dust_checked_legacy_params;
+
+#[path="ledger9-list-original-sdk1-funded/dust_native_degree_config.rs"]
+mod dust_native_degree_config;
+#[path="ledger9-list-original-sdk1-funded/dust_native_degree.rs"]
+mod dust_native_degree;
+/// Root-only material inspection, closed until separate signed source activation.
+pub fn run_closed_dust_native_degree()->Result<(),&'static str>{
+    dust_native_degree::dispatch(std::env::args_os().skip(1).count()).map_err(|e|e.code())
+}
