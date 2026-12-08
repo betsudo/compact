@@ -61,6 +61,12 @@ or Dust proof. PK/VK initialization and exact initialized-PK roundtrip reject
 lazy inner-key codec gaps before entropy. Public generated EntryPoint invocation
 and real secure two-contract joint finalization remain held.
 
+GEN/READ `core_sha256` terms retain the historical `6d429d30` reconstruction
+profile; first-capture origin uses `d35683e1`. Canonical reference provenance
+deliberately keeps those historical pins. The current `capture_core.rs` file is
+`4486f769`; full signed source-manifest and normal-ELF hashes bind the actual
+executing code. Fresh activation must bind its complete source/ELF cohort.
+
 Fee setup explicitly relaxes registration balancing/signature checks, and the
 reward bootstrap uses `SignatureKind<()>`, whose verifier always returns true.
 Neither is genuine reward-signature/mainnet authentication, evidence that the
