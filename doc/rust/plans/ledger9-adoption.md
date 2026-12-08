@@ -2023,3 +2023,12 @@ All 75 unfiltered controls and both new normal-CLI refusals passed independent a
 The future actor allows only three fixed HTTPS assets, authenticated one-use consumption and fresh native outputs. TLS transport entropy is explicit; application RNG, SRS/private-role access, SDK decoding, proof and funding remain forbidden. Actual TLS trust/provider behavior and direct-network availability are unmeasured; source acceptance grants no execution authority. No assets have been acquired or native PK degree measured by this slice.
 
 Earlier genuine original-List proof and independent VK-verification epochs remain separate. Parameter conversion, saved-original parity, Dust/sealing, funded default-strict application/replay, native Linux CI and held EntryPoint/real two-contract work remain open. Linux aarch64 on Darwin does not complete native CI; the broad goal remains incomplete.
+
+
+### Fixed-URL staging: one consumed HTTP failure · 8 December 2026
+
+The active 168-file source and normal `6f488` executable passed compile-only audit `758527`; controller review `b878` and final binding `8fbd` accepted preparation for one bounded acquisition. Fresh guest ToolQ verification then passed. The single `d4bc` attempt exited 1 after 0.938074876 seconds, with sampled peak RSS 16,973,824 bytes, empty stdout and the exact 34-byte `REFUSED: DUST_MATERIAL_STAGE_HTTP` stderr. No signals were reported and the worker group was reaped. A separate Root observation explicitly recorded guest controller PID 237 absent; host exit alone was not used.
+
+Failure audit `8323a7be` retains the exact source/control/log joins. Execution through the admitted source places both permanent consumption claims before the HTTP refusal; no independent marker/output-body or complete-fileset audit was performed. Both operation and slot stay consumed: no retry, reset or partial cleanup. Preserve all partials and receipts. The failing stage, request count and downloaded bytes remain unknown. Root's read-only policy log records one allowed transparent connection to srs.midnight.network:443; this does not establish HTTP success. Signed record `000f70f6` records failure only.
+
+This failed attempt qualifies no acquired assets, native PK degree, parameter conversion, proof or funding. Existing closed controls and earlier proof epochs remain separate; funded strict application/replay, native Linux CI and held routes remain open.
