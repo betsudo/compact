@@ -160,6 +160,16 @@ Executed source assertions compare the old/new stage vectors; stdout retains onl
 the new public vector and success flags. The reviewer did not repeat a dual-vector
 comparison. All36 activation pins remain unset; no normal entry is added.
 
+
+
+### Checked legacy parameter helper: closed controls · 8 December 2026
+
+The isolated 162-file composite compiled and passed 60 controls: the prior 54, including synthetic signature-prefix checks, plus six parameter framing/header/hash/request refusals. Six normal binaries built and eleven fixed CLI refusals passed. The 408-package/404-registry graph preserves prior package/feature objects, adding only two default-disabled codec aliases. A fresh public textual degree run again reported k13 with all nine authority flags false.
+
+The executed 165,372,376-byte derived test image (`bdf15…`) comes from compiler image `0368…` (173,992,360 bytes); diagnostic-symbol removal preserves loaded code/data and the existing 128/160 MiB controls. Independent actual audit `fbfa3c03` and signed qualification `60792d7e` accept only this closed-control and public normal-surface scope.
+
+Previously qualified public metadata identifies expected native Dust roles, not a freshly initialized PK degree. Positive parameter decode/downsize/conversion, saved-original 19/468 parity, Dust proof/sealing and funded default-strict application/replay remain open. Generic k8 is unchanged. This local Linux aarch64 sandbox on Darwin does not complete native Linux CI or held EntryPoint/real two-contract work. The publication profile retains unset activation pins; no activated proof result transfers to changed source. The broad goal remains incomplete.
+
 Next: Dust proof and sealing, funded default-strict original application and
 exact replay refusal, remaining original suites and full SDK/TypeScript parity,
 and the native Linux integration gate. Generated public EntryPoint invocation

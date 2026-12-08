@@ -138,3 +138,8 @@ pub fn run_original_list_public_dust_degree()->Result<(),&'static str>{
 #[cfg(test)]
 #[path="ledger9-list-original-sdk1-funded/signed_bootstrap_parity.rs"]
 mod signed_bootstrap_parity;
+
+// Codec-only helper; no normal entry invokes parameter/material operations.
+#[allow(dead_code)]
+#[path="ledger9-list-original-sdk1-funded/dust_checked_legacy_params.rs"]
+mod dust_checked_legacy_params;
