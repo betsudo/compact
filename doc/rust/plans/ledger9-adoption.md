@@ -2077,3 +2077,8 @@ The new Dust parameter entry requires checked canonical fixed-family 14-to-13 de
 ### Actual checked legacy conversion
 
 Root observed one admitted conversion from fixed SRS14 to checked current13 and canonical legacy13. The official V1Params return matched all 1,573,252 bytes (digest d3324910); exit 0 took 9.377 seconds. This active execution epoch is separate from publication source retaining 54 None pins. Claims remain consumed forever, without retry. It admits no proving parameters, private work, proof, PK/VK correspondence, ceremony, funding, replay, native CI or held routes. Next are genuine-signature reconstruction and exact saved original19/468 parity, followed by separately admitted Dust proof, sealing and default-strict application/replay.
+
+
+### Closed genuine-signature saved-original parity entry
+
+The new unarmed entry preserves the original funding/RNG sequence while checking genuine registration and reward signatures through a separate signing lane. Its public report includes the actual original CALL parent, distinct from the auxiliary parent, for independent comparison. All 93 controls passed unfiltered (85 retained plus eight new); ten normal binaries compiled and the new entry passed both exact CLI refusals. All 62 activation pins remain None. This qualifies closed behavior only. Actual saved-private 19/468 parity, fresh signing entropy, proof attachment, Dust proof/sealing, funded strict application/replay, native Linux and held routes remain unqualified.
