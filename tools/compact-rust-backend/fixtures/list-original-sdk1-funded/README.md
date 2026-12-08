@@ -237,3 +237,8 @@ The SDK's explicit `Midnight Data Provider` User-Agent is ported into the closed
 Go `1522` and ToolQ `f75f` are consumed forever. Rust exited 0 in 2.132550209 seconds after three HTTPS requests, measuring each exact hash/length and fresh-output readback. Audit `2174b902` independently replayed the public DTO only; it did not probe physical roles or the complete fileset. Root-signed scope `1c76d7c3` qualifies staging only.
 
 PR #820’s reviewed `c0202df` code supplies no automatic execution-epoch transfer or old-cause inference. Key decoding, actual k, PK/VK cryptographic correspondence, parameters, proof, funding, native Linux CI and held routes receive no staging credit. The existing native-degree actor needs no patch per plan `b19a5428`; it needs fresh separate admission. Preserve receipts, claims and partials; no retry.
+
+
+### Native Dust degree observation
+
+A newly admitted Rust run initialized the staged SDK10 Dust PK at k13, matching the public textual degree. Its validated 35-field report records checked legacy canonical codecs and complete public-relation equality. It exited 0 in 4.062 seconds (sampled RSS 121,552,896 bytes), an observation rather than a benchmark. Independent actual review passed; qualification `5dcb4578` covers only this codec and degree observation. No SRS, parameters, cryptographic PK/VK correspondence, ceremony, proof or funding are qualified. The admission remains consumed; further work requires separate authority. This local ARM sandbox observation supplies no native Linux CI or held-route credit.
