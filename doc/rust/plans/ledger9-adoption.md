@@ -2032,3 +2032,12 @@ The active 168-file source and normal `6f488` executable passed compile-only aud
 Failure audit `8323a7be` retains the exact source/control/log joins. Execution through the admitted source places both permanent consumption claims before the HTTP refusal; no independent marker/output-body or complete-fileset audit was performed. Both operation and slot stay consumed: no retry, reset or partial cleanup. Preserve all partials and receipts. The failing stage, request count and downloaded bytes remain unknown. Root's read-only policy log records one allowed transparent connection to srs.midnight.network:443; this does not establish HTTP success. Signed record `000f70f6` records failure only.
 
 This failed attempt qualifies no acquired assets, native PK degree, parameter conversion, proof or funding. Existing closed controls and earlier proof epochs remain separate; funded strict application/replay, native Linux CI and held routes remain open.
+
+
+### One consumed HEAD diagnostic: metadata only · 8 December 2026
+
+The separate `90437` Go / `f0ad` ToolQ diagnostic is consumed permanently. Both fresh guest GPG checks passed. Curl exited 0 after 0.411597125 seconds and reported HTTP 200, SSL verification result 0, no redirects and zero downloaded-body bytes; supervisor records report no signals and a reaped group. Source-bound actual audit `0f914` and F885-signed metadata-only record `2b4ddcfb` preserve this narrow observation.
+
+The independent reviewer did not reopen or replay raw curl logs, CA, native or marker bodies. Root's allowlisted header projection reports only length 2,175,878 and absent encoding/range/location/cookie flags; this establishes neither GET success nor the earlier Rust cause. Later PID 237/start65 differs from controller PID 237/start71: PID absence and historical namespace continuity were not established.
+
+Both acquisition and diagnostic claims remain consumed, with no retry. Preserve all receipts and partials. The prior Rust GET cause remains UNKNOWN while source investigation continues. Assets, degree, parameters, proof/funding, native Linux CI and held routes receive no new credit; the broad goal remains incomplete.
