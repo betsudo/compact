@@ -18,6 +18,8 @@ midnight-transient-crypto = "=3.0.1"
 midnight-base-crypto = "=1.1.1"
 midnight-storage = "=3.0.0"
 midnight-zkir = { version = "=3.2.0", default-features = false }
+# PUBLIC textual Dust2.0 parser only; retains current contract ZKIR3.2.0.
+midnight-zkir-dust-legacy = { package = "midnight-zkir", version = "=2.2.0", default-features = false }
 midnight-proofs = "=0.8.3"
 midnight-curves = "=0.3.1"
 midnight-zk-stdlib = "=2.4.0"
@@ -56,3 +58,7 @@ path = "ledger9-list-original-sdk1-funded/proof_worker_main.rs"
 [[bin]]
 name = "original-list-sdk1-public-intent-verifier"
 path = "ledger9-list-original-sdk1-funded/public_verify_main.rs"
+
+[[bin]]
+name = "original-list-sdk1-public-dust-degree"
+path = "ledger9-list-original-sdk1-funded/dust_public_degree_main.rs"

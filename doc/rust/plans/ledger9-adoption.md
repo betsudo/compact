@@ -1974,3 +1974,12 @@ These checks do not transfer the earlier proof epochs to this repository head.
 Native Linux CI, complete suite/matrix coverage, Dust/sealing, funded default-strict
 application and replay refusal remain open, along with the held EntryPoint and
 real secure two-contract routes.
+
+
+### Public Dust source degree · 8 December 2026
+
+An isolated public-source run measured Dust k = 13 through the current transient 3 `Zkir::k` trait and legacy ZKIR 2.2 version dispatch. It used the unchanged 29,018-byte official textual source (`34a9adee…`, declared 2.0); header 146 is neither a degree nor an external proof-input count. Independent review `211f0383` accepts this observation. The 408-package/404-registry graph preserves existing features and roles, adding only the direct legacy parser edge and normal binary.
+
+The derived ordinary test executable completed all 53 local controls (47 retained plus six new), and the normal binary refused an extra argument with empty stdout and fixed stderr. Independent actual review `ac7fc7eb` and signed local qualification `2aa2e29b` accept only this public degree, 53-control and argument-refusal slice. Packaging review `2ff2c6e3` verifies that removing selected local diagnostic symbols reduced the raw 169,789,344-byte executable to 165,494,112 bytes, preserving allocated code/data and the existing 128/160 MiB limits. These are local controls, not new upstream cases.
+
+This Linux aarch64 sandbox on Darwin does not complete native Linux CI. Actual native-key degree/parameter validation, Dust proof, funded default-strict application/replay and held EntryPoint/real two-contract work remain open; generic k8 is unchanged. Dust changes remain local, while published PR #820 retains head `d8c311e9`. The broad migration remains incomplete.

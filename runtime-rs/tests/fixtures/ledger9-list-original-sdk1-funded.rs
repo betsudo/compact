@@ -126,3 +126,10 @@ mod public_verify_admission;
 pub fn run_closed_original_list_public_verifier()->Result<(),&'static str>{
     public_verify_admission::dispatch(std::env::args_os().skip(1).count()).map_err(|e|e.code())
 }
+
+// Public SOURCE only. No material/provider/private context or proving authority.
+#[path="ledger9-list-original-sdk1-funded/dust_public_degree.rs"]
+mod dust_public_degree;
+pub fn run_original_list_public_dust_degree()->Result<(),&'static str>{
+    dust_public_degree::dispatch(std::env::args_os().skip(1).count()).map_err(|e|e.code())
+}

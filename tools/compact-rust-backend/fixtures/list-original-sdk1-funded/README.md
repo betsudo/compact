@@ -123,6 +123,28 @@ controls, seven transport controls and ten exact CLI refusals across all five
 normal binaries. This is separate from the activated proof/verification epochs;
 no old result transfers to changed source or to CI.
 
+A separate public-only Dust source gate now uses the official textual
+`static/dust/spend.zkir` from Ledger1.0.1 (29,018 bytes, SHA256 `34a9adee`).
+Its ZKIR2.0 source is parsed by the explicit `midnight-zkir=2.2.0` alias;
+the current transient3 `Zkir::k` version-aware dispatch reports **k13**.
+The header's `num_inputs=146` is neither the actual public-input count nor k.
+The isolated graph keeps all408 packages/404 registry packages and existing
+features, adding only the direct legacy alias edge and public normal binary.
+The generic proof cap remains eight and all36 activation pins remain unset.
+
+The new local source epoch passes all53 controls (the prior47 plus six public
+refusal controls) and its fixed normal-binary argument refusal. Its compiler
+unit ELF exceeded the160MiB test-image cap, so the executed image is explicitly
+a derived image: removing4,181 selected local diagnostic symbols reduced
+169,789,344 bytes to165,494,112, preserving allocated code/data and program-load
+bytes apart from ELF section-table offset metadata. It remains above128MiB,
+retaining the existing128/160MiB boundary controls; no live image cap changed.
+Independent actual reviews211f0383 and ac7fc7eb accept the public observation
+and53-test/argument-refusal results; scoped signed qualification2aa2e29b records
+that evidence. This is local Linux aarch64 on Darwin,
+not native Linux CI. Numeric k13 does not establish initialized Dust PK degree,
+legacy parameter conversion, a Dust proof, funded application or replay.
+
 Next: Dust proof and sealing, funded default-strict original application and
 exact replay refusal, remaining original suites and full SDK/TypeScript parity,
 and the native Linux integration gate. Generated public EntryPoint invocation
