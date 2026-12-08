@@ -170,3 +170,14 @@ mod dust_legacy_params;
 pub fn run_closed_dust_legacy_params()->Result<(),&'static str>{
     dust_legacy_params::dispatch(std::env::args_os().skip(1).count()).map_err(|e|e.code())
 }
+
+#[path="ledger9-list-original-sdk1-funded/signed_fee_setup.rs"]
+mod signed_fee_setup;
+#[path="ledger9-list-original-sdk1-funded/genuine_parity_config.rs"]
+mod genuine_parity_config;
+#[path="ledger9-list-original-sdk1-funded/genuine_parity_admission.rs"]
+mod genuine_parity_admission;
+/// Closed genuine-signature saved-original parity only. No proof/application.
+pub fn run_closed_genuine_saved_parity()->Result<(),&'static str>{
+    genuine_parity_admission::dispatch(std::env::args_os().skip(1).count()).map_err(|e|e.code())
+}

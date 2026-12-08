@@ -245,3 +245,6 @@ pub(crate) fn execute_authenticated_proof(auth:super::proof_worker_admission::Au
 
 pub(crate) fn execute_authenticated_public_verify(auth:super::public_verify_admission::AuthenticatedVerifyGo)
     ->Result<(),()>{execution::execute_public_verify(auth).map_err(|_|())}
+
+pub(crate)fn execute_authenticated_genuine_parity(auth:super::genuine_parity_admission::AuthenticatedParityGo)
+    ->Result<(),()>{execution::execute_genuine_parity(auth).map_err(|_|())}

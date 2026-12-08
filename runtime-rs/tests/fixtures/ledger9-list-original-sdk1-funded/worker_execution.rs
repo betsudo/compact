@@ -290,3 +290,8 @@ pub(super) fn execute_proof(auth:super::super::proof_worker_admission::Authentic
 mod public_verify_execution;
 pub(super) fn execute_public_verify(auth:super::super::public_verify_admission::AuthenticatedVerifyGo)
     ->Result<(),Error>{public_verify_execution::execute(auth)}
+
+#[path="genuine_parity_execution.rs"]
+mod genuine_parity_execution;
+pub(super)fn execute_genuine_parity(auth:super::super::genuine_parity_admission::AuthenticatedParityGo)
+    ->Result<(),Error>{genuine_parity_execution::execute(auth)}

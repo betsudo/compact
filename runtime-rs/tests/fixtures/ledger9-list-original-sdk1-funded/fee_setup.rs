@@ -41,6 +41,22 @@ impl ProvingProvider for RefuseCircuitProofs<'_> {
     fn resolver(&self) -> &impl Resolver { self.resolver }
 }
 
+#[derive(Clone, PartialEq, Eq, serde::Serialize)]
+pub(crate) struct BootstrapStage {
+    pub(crate) phase: &'static str, pub(crate) ledger_root:String, pub(crate) time:u64,
+    pub(crate) night_utxos:usize, pub(crate) dust_utxos:usize, pub(crate) dust_balance:u128,
+}
+pub(crate) fn public_stage(state:&TestState<DefaultDB>, phase:&'static str)->BootstrapStage {
+    BootstrapStage { phase,ledger_root:format!("{:?}",state.ledger.state_hash()),time:state.time.to_secs(),
+        night_utxos:state.utxos.size(),dust_utxos:state.dust.utxos().count(),
+        dust_balance:state.dust.wallet_balance(state.time) }
+}
+// Exact five public observations only, never a private state/RNG callback.
+pub(crate) fn stages_match(a:&[BootstrapStage],b:&[BootstrapStage])->bool {
+    let phases=["initial","registration","distribution","claim","mature"];
+    a.len()==5 && b.len()==5 && a.iter().zip(phases).all(|(s,p)|s.phase==p) && a==b
+}
+
 /// Root supplies a fresh TestState, source-owned RNG and explicit closed
 /// resolver under NEW finite generation/funding/capture authority. This is
 /// genuine local SDK fee setup, not mainnet funding or the later application
@@ -49,10 +65,17 @@ impl ProvingProvider for RefuseCircuitProofs<'_> {
 pub(crate) async fn fund_one_fee_token<R: CryptoRng + SplittableRng>(
     state: &mut TestState<DefaultDB>, rng: &mut R, resolver: &LedgerResolver,
 ) -> Result<(), FeeSetupError> {
+    fund_one_fee_token_observed(state,rng,resolver).await.map(|_|())
+}
+// Same original operations and RNG draw order; PUBLIC root observations only.
+pub(crate) async fn fund_one_fee_token_observed<R: CryptoRng + SplittableRng>(
+    state: &mut TestState<DefaultDB>, rng: &mut R, resolver: &LedgerResolver,
+) -> Result<Vec<BootstrapStage>, FeeSetupError> {
     if state.debug_print { return Err(FeeSetupError::DebugOutput); }
     if !state.utxos.is_empty() || state.dust.utxos().next().is_some() {
         return Err(FeeSetupError::ExistingFunds);
     }
+    let mut stages=vec![public_stage(state,"initial")];
     // Same public registration as SDK dust_generation_register. Its bootstrap
     // relaxations are explicit and NEVER claimed as default-strict contract
     // application credit. No signing/private key bytes leave the supplied state.
@@ -77,6 +100,7 @@ pub(crate) async fn fund_one_fee_token<R: CryptoRng + SplittableRng>(
         return Err(FeeSetupError::Registration);
     }
 
+    stages.push(public_stage(state,"registration"));
     // SDK reward_night's real reserve/distribution sequence, exactly one output.
     let amount = u128::max(5 * STARS_PER_NIGHT, state.ledger.parameters.min_claimable_rewards());
     let owner = state.night_key.verifying_key();
@@ -90,6 +114,7 @@ pub(crate) async fn fund_one_fee_token<R: CryptoRng + SplittableRng>(
     state.ledger = state.ledger.apply_system_tx(&reward, state.time)
         .map_err(|_| FeeSetupError::Reward)?.0;
 
+    stages.push(public_stage(state,"distribution"));
     let claim: Transaction<(), ProofPreimageMarker, PedersenRandomness, DefaultDB> =
         Transaction::ClaimRewards(ClaimRewardsTransaction {
             network_id: "local-test".into(), value: amount, owner,
@@ -111,6 +136,7 @@ pub(crate) async fn fund_one_fee_token<R: CryptoRng + SplittableRng>(
     if !matches!(claim_result, TransactionResult::Success(..)) {
         return Err(FeeSetupError::Claim);
     }
+    stages.push(public_stage(state,"claim"));
     // Same SDK time-to-cap progression as give_fee_token(1). TestState.apply
     // already performs its normal ten-second step after each successful apply.
     state.fast_forward(state.ledger.parameters.dust.time_to_cap());
@@ -118,5 +144,6 @@ pub(crate) async fn fund_one_fee_token<R: CryptoRng + SplittableRng>(
         || state.dust.wallet_balance(state.time) == 0 {
         return Err(FeeSetupError::Funding);
     }
-    Ok(())
+    stages.push(public_stage(state,"mature"));
+    Ok(stages)
 }

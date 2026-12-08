@@ -18,7 +18,7 @@ use midnight_serialize::tagged_serialize;
 use midnight_storage::{arena::{ArenaHash, Sp}, db::DB, storage::HashMap};
 use midnight_transient_crypto::{curve::Fr, proofs::{VerifierKey, Zkir}};
 use midnight_zkir::IrSource;
-use rand::CryptoRng;
+use rand::{CryptoRng,RngCore};
 use sha2::{Digest, Sha256};
 use std::io::Cursor;
 
@@ -200,19 +200,7 @@ impl OpaqueOriginalCandidate {
     }
 }
 
-/// Root's future exact normal worker supplies the admitted source-owned RNG,
-/// communication opening, genuine freshly bound VK, public raw IR and closed
-/// official resolver. NEW finite source/ELF/roles/entropy/funding/check/capture
-/// admission and NoTracing are external obligations: this API grants none.
-/// All errors are fixed nondata enums. There is no RNG constructor or file I/O.
-/// Failures may consume private state/randomness; never automatically retry.
-pub(crate) async fn build_original_test_candidate<R: CryptoRng + SplittableRng>(
-    mut rng: R, communication_randomness: Fr, verifier: VerifierKey,
-    source_bound_raw_ir: &[u8], resolver: &LedgerResolver,
-) -> Result<OpaqueOriginalCandidate, CaptureCoreError> {
-    // Only public raw hashing/model/binary encoding occurs before private state
-    // construction. Bind the freshly reproduced f11 source cohort, not oldproof
-    // credit merely because the raw/model bytes happen to match an older lane.
+fn checked_original_inputs(source_bound_raw_ir:&[u8])->Result<(Vec<u8>,u8,u8,usize),CaptureCoreError> {
     if source_bound_raw_ir.len() != 15460
         || format!("{:x}", Sha256::digest(source_bound_raw_ir)) != RAW_SHA256 {
         return Err(CaptureCoreError::Raw);
@@ -229,9 +217,12 @@ pub(crate) async fn build_original_test_candidate<R: CryptoRng + SplittableRng>(
     tagged_serialize(&ir, &mut binary).map_err(|_| CaptureCoreError::PublicIr)?;
     if binary.len() > 4 * 1024 * 1024 { return Err(CaptureCoreError::PublicIr); }
 
-    let mut state: TestState<DefaultDB> = TestState::new(&mut rng);
-    fund_one_fee_token(&mut state, &mut rng, resolver).await
-        .map_err(|_| CaptureCoreError::Funding)?;
+    Ok((binary,sdk_ir_k,model_k,model_rows))
+}
+async fn finish_original_test_candidate<R:CryptoRng+SplittableRng>(
+    mut state:TestState<DefaultDB>, mut rng:R, communication_randomness:Fr, verifier:VerifierKey,
+    resolver:&LedgerResolver, binary:Vec<u8>,sdk_ir_k:u8,model_k:u8,model_rows:usize,
+)->Result<OpaqueOriginalCandidate,CaptureCoreError>{
     let initial = contract::initial_state(ConstructorContext::new(()))
         .map_err(|_| CaptureCoreError::Constructor)?;
     let operation = ContractOperation::new(Some(verifier.clone()),
@@ -264,6 +255,84 @@ pub(crate) async fn build_original_test_candidate<R: CryptoRng + SplittableRng>(
         sdk_ir_k, model_k, model_rows, snapshot_attempted: false,
     })
 }
+/// Root's future exact normal worker supplies the admitted source-owned RNG,
+/// communication opening, genuine freshly bound VK, public raw IR and closed
+/// official resolver. NEW finite source/ELF/roles/entropy/funding/check/capture
+/// admission and NoTracing are external obligations: this API grants none.
+/// All errors are fixed nondata enums. There is no RNG constructor or file I/O.
+/// Failures may consume private state/randomness; never automatically retry.
+pub(crate) async fn build_original_test_candidate<R: CryptoRng + SplittableRng>(
+    mut rng: R, communication_randomness: Fr, verifier: VerifierKey,
+    source_bound_raw_ir: &[u8], resolver: &LedgerResolver,
+) -> Result<OpaqueOriginalCandidate, CaptureCoreError> {
+    let (binary,sdk_ir_k,model_k,model_rows)=checked_original_inputs(source_bound_raw_ir)?;
+    let mut state:TestState<DefaultDB>=TestState::new(&mut rng);
+    fund_one_fee_token(&mut state,&mut rng,resolver).await.map_err(|_|CaptureCoreError::Funding)?;
+    finish_original_test_candidate(state,rng,communication_randomness,verifier,resolver,
+        binary,sdk_ir_k,model_k,model_rows).await
+}
+// Dedicated saved-original continuation. No Clone/Debug/serde/getters or
+// attachment/proof conversion. Only owned observation can consume this object.
+pub(crate) struct OpaqueSignedOriginalCandidate {
+    candidate:OpaqueOriginalCandidate,
+    stages:Vec<super::fee_setup::BootstrapStage>,
+}
+pub(crate) struct OpaqueSignedOriginalMatch {
+    _matched:OpaqueObservedOriginalMatch,
+}
+pub(crate) struct SignedOriginalParityPublic {
+    pub(crate) actual_original_call_parent_tagged_bytes:Vec<u8>,
+    pub(crate) canonical:super::canonical_original_snapshot::CanonicalOriginalSnapshot,
+    pub(crate) stages:Vec<super::fee_setup::BootstrapStage>,
+}
+impl OpaqueSignedOriginalCandidate {
+    pub(crate) async fn observe_signed_original_match(mut self,
+        reference:&super::canonical_original_snapshot::ParsedCanonicalReference,
+        raw:&[u8],resolver:LedgerResolver,
+    )->Result<(OpaqueSignedOriginalMatch,SignedOriginalParityPublic),CaptureCoreError>{
+        // ONE own-candidate capture; no public supplied snapshot/getter or second
+        // check can substitute. Existing canonical helper checks ALL19 and CALL.
+        let actual=self.candidate.capture_original_public_snapshot(raw,resolver).await?;
+        let comparison=reference.compare(&actual).map_err(|_|CaptureCoreError::Capture)?;
+        // Only the PUBLIC Pedersen point, never an intent/private binding. Use a
+        // fixed writer cap so official tagged serialization cannot grow a Vec.
+        let mut encoded=[0u8;1024];
+        let length={let mut writer=Cursor::new(encoded.as_mut_slice());
+            tagged_serialize(&actual.binding.parent_binding(),&mut writer).map_err(|_|CaptureCoreError::Capture)?;
+            usize::try_from(writer.position()).map_err(|_|CaptureCoreError::Capture)?};
+        if length==0||length>encoded.len(){return Err(CaptureCoreError::Capture);}
+        let parent=encoded[..length].to_vec();
+        let matched=OpaqueObservedOriginalMatch{_candidate:self.candidate,
+            _reference_sha256:"ec254a68f32dfd58b071758f6d35731140a774175416f48ce5924f4a509359a6"};
+        Ok((OpaqueSignedOriginalMatch{_matched:matched},SignedOriginalParityPublic{
+            actual_original_call_parent_tagged_bytes:parent,
+            canonical:comparison.canonical,stages:self.stages}))
+    }
+}
+fn same_next_private_rng<R:CryptoRng+SplittableRng+Clone>(a:&R,b:&R)->bool {
+    // Never draw from either LIVE reconstruction RNG. No samples leave here.
+    let mut x=(*a).clone();let mut y=(*b).clone();let mut p=[0u8;32];let mut q=[0u8;32];
+    x.fill_bytes(&mut p);y.fill_bytes(&mut q);let same=p==q;p.fill(0);q.fill(0);same
+}
+pub(crate) async fn build_genuine_original_candidate<R:CryptoRng+SplittableRng+Clone,
+    S:CryptoRng+SplittableRng>(mut baseline_rng:R,mut rng:R,signing:&mut S,
+    communication_randomness:Fr,verifier:VerifierKey,raw:&[u8],resolver:&LedgerResolver,
+)->Result<OpaqueSignedOriginalCandidate,CaptureCoreError>{
+    let (binary,sdk_ir_k,model_k,model_rows)=checked_original_inputs(raw)?;
+    let mut baseline:TestState<DefaultDB>=TestState::new(&mut baseline_rng);
+    let old=super::fee_setup::fund_one_fee_token_observed(&mut baseline,&mut baseline_rng,resolver)
+        .await.map_err(|_|CaptureCoreError::Funding)?;
+    let mut state:TestState<DefaultDB>=TestState::new(&mut rng);
+    let stages=super::signed_fee_setup::fund_one_fee_token_genuine(&mut state,&mut rng,signing)
+        .await.map_err(|_|CaptureCoreError::Funding)?;
+    if !super::fee_setup::stages_match(&old,&stages) || !same_next_private_rng(&baseline_rng,&rng) {
+        return Err(CaptureCoreError::Funding);
+    }
+    drop(baseline);drop(baseline_rng);
+    let candidate=finish_original_test_candidate(state,rng,communication_randomness,verifier,resolver,
+        binary,sdk_ir_k,model_k,model_rows).await?;
+    Ok(OpaqueSignedOriginalCandidate{candidate,stages})
+}
 
 /// Legacy capture ABI and output behavior retained. This wrapper still returns
 /// only the previous public metadata and drops its private continuation.
@@ -288,4 +357,16 @@ pub(crate) async fn capture_original_test_core<R: CryptoRng + SplittableRng>(
         generic_proof_policy_cap: 8, local_bootstrap_observation_not_chain_attestation: true,
         proof_parameters_admitted: false,
     })
+}
+
+#[cfg(test)]mod signed_parity_tests{
+    use super::*;
+    use rand::{SeedableRng,rngs::StdRng};
+    #[test]fn private_clone_comparison_never_advances_live_reconstruction_rng(){
+        let mut a=StdRng::seed_from_u64(0x5352435041524954);let mut b=a.clone();
+        let mut expected=a.clone();assert!(same_next_private_rng(&a,&b));
+        assert_eq!(a.next_u64(),expected.next_u64());
+        b.next_u64();assert!(same_next_private_rng(&a,&b));
+        b.next_u32();assert!(!same_next_private_rng(&a,&b));
+    }
 }
