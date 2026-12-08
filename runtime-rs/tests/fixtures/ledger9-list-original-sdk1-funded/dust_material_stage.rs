@@ -11,7 +11,9 @@ use serde::{Deserialize,Serialize};
 use sha2::{Digest,Sha256};
 use std::{fs::{File,Metadata},io::{self,Read,Write,Seek,SeekFrom},
     os::unix::fs::MetadataExt,path::{Component,Path},time::Duration};
-const PURPOSE:&str="acquire-three-exact-public-sdk10-dust-assets-only";
+const PURPOSE:&str="acquire-three-exact-public-sdk10-dust-assets-with-sdk-user-agent-only";
+// Official midnight-base-crypto1.1.1 data_provider.rs386-388 identity.
+const USER_AGENT:&str="Midnight Data Provider";
 const DESCRIPTOR:&str="c229c4df058fd9f90f885e2faefa4d9a75327aed44a40af0ae16b01299875d26";
 #[derive(Clone,Copy)]
 struct Asset{role:&'static str,url:&'static str,name:&'static str,bytes:u64,sha:&'static str}
@@ -42,7 +44,7 @@ struct Limits{seconds:u64,rss_bytes:u64,stdout_bytes:u64,stderr_bytes:u64,cpus:u
 #[derive(Deserialize,Serialize,PartialEq,Eq)]#[serde(deny_unknown_fields)]
 struct Terms{purpose:String,operation_id:String,slot:String,source_head:String,sdk_matrix_sha256:String,
     descriptor_sha256:String,selector:String,static_namespace:String,static_package_version:String,
-    assets:[ExpectedAsset;3],parent:Directory,output_leaf:String,journal:Directory,journal_permanent:bool,
+    user_agent:String,assets:[ExpectedAsset;3],parent:Directory,output_leaf:String,journal:Directory,journal_permanent:bool,
     scope:Scope,limits:Limits}
 #[derive(Deserialize)]#[serde(deny_unknown_fields)]
 struct Parsed{schema:String,terms:Terms,full_source_manifest_sha256:String,normal_elf_sha256:String}
@@ -54,7 +56,7 @@ fn digest(s:&str,n:usize)->bool{s.len()==n&&s.bytes().all(|c|c.is_ascii_digit()|
 fn leaf(slot:&str)->String{format!("dust-sdk10-assets-{slot}")}
 fn validate(t:&Terms)->Result<(),Error>{
     let s=&t.scope;let l=&t.limits;
-    if t.purpose!=PURPOSE||!t.operation_id.starts_with("original-list-sdk1-dust-stage-")
+    if t.purpose!=PURPOSE||t.user_agent!=USER_AGENT||!t.operation_id.starts_with("original-list-sdk1-dust-stage-sdk-ua-")
         ||t.operation_id.len()>128||!t.operation_id.bytes().all(|b|b.is_ascii_alphanumeric()||b==b'-'||b==b'_')
         ||!digest(&t.slot,64)||!digest(&t.source_head,40)||!digest(&t.sdk_matrix_sha256,64)
         ||t.descriptor_sha256!=DESCRIPTOR||t.selector!="midnight/dust/spend"
@@ -77,7 +79,7 @@ fn parse(raw:&[u8],expected:&[u8])->Result<Parsed,Error>{
     if raw.is_empty()||raw.len()>65536||expected.is_empty()||expected.len()>65536{return Err(Error::Scope);}
     let p:Parsed=serde_json::from_slice(raw).map_err(|_|Error::Scope)?;
     let e:Terms=serde_json::from_slice(expected).map_err(|_|Error::Scope)?;validate(&p.terms)?;validate(&e)?;
-    if p.schema!="original-list-sdk1-dust-material-stage-admission/v1"||p.terms!=e
+    if p.schema!="original-list-sdk1-dust-material-stage-admission/v2"||p.terms!=e
         ||!digest(&p.full_source_manifest_sha256,64)||!digest(&p.normal_elf_sha256,64){return Err(Error::Scope);}Ok(p)
 }
 fn authenticate(pins:super::worker_config::Active)->Result<Authenticated,Error>{
@@ -251,6 +253,7 @@ struct Report<'a>{schema:&'static str,status:&'static str,operation_id:&'a str,g
     proof:bool,funding:bool,qualified:bool}
 async fn fetch_all(auth:&Authenticated,parent:&HeldDir<'_>,out:&Output,parent_after:Directory)->Result<(),Error>{
     let client=reqwest::Client::builder().https_only(true).http1_only().no_proxy().referer(false)
+        .user_agent(USER_AGENT)
         .redirect(reqwest::redirect::Policy::none()).retry(reqwest::retry::never())
         .no_gzip().no_brotli().no_zstd().no_deflate()
         .connect_timeout(Duration::from_secs(10)).read_timeout(Duration::from_secs(10)).timeout(Duration::from_secs(30))
@@ -315,10 +318,10 @@ pub(super) fn dispatch(arguments:usize)->Result<(),Error>{
     fn terms_value()->serde_json::Value{
         let dir=|name:&str,ino:u64|serde_json::json!({"path":name,"dev":29,"ino":ino,"uid":1000,"mode":448,
             "nlink":2,"bytes":0,"mtime":1,"mtime_nsec":0,"ctime":1,"ctime_nsec":0});
-        serde_json::json!({"purpose":PURPOSE,"operation_id":"original-list-sdk1-dust-stage-SOURCE_ONLY",
+        serde_json::json!({"purpose":PURPOSE,"operation_id":"original-list-sdk1-dust-stage-sdk-ua-SOURCE_ONLY",
             "slot":"0".repeat(64),"source_head":"a".repeat(40),"sdk_matrix_sha256":"b".repeat(64),"descriptor_sha256":DESCRIPTOR,
             "selector":"midnight/dust/spend","static_namespace":"dust/10/spend","static_package_version":"10.0.0",
-            "assets":ASSETS.map(|a|serde_json::json!({"role":a.role,"url":a.url,"basename":a.name,"bytes":a.bytes,"sha256":a.sha})),
+            "user_agent":USER_AGENT,"assets":ASSETS.map(|a|serde_json::json!({"role":a.role,"url":a.url,"basename":a.name,"bytes":a.bytes,"sha256":a.sha})),
             "parent":dir("/SOURCE_ONLY_NEVER_CREATE/native",1),"output_leaf":leaf(&"0".repeat(64)),
             "journal":dir("/SOURCE_ONLY_NEVER_CREATE/permanent",2),"journal_permanent":true,
             "scope":{"https_acquisition":true,"tls_transport_entropy":true,"readback_new_outputs":true,"application_rng":false,
@@ -347,7 +350,7 @@ pub(super) fn dispatch(arguments:usize)->Result<(),Error>{
     }
     #[test]fn unverified_parser_rejects_duplicate_unknown_and_altered_terms(){
         let terms=terms_value();let expected=serde_json::to_vec(&terms).unwrap();
-        let mut go=serde_json::json!({"schema":"original-list-sdk1-dust-material-stage-admission/v1","terms":terms,
+        let mut go=serde_json::json!({"schema":"original-list-sdk1-dust-material-stage-admission/v2","terms":terms,
             "full_source_manifest_sha256":"c".repeat(64),"normal_elf_sha256":"d".repeat(64)});
         let raw=serde_json::to_vec(&go).unwrap();assert!(parse(&raw,&expected).is_ok()); // Parsed, NOT authenticated.
         let duplicate=format!("{{\"schema\":\"other\",{}",std::str::from_utf8(&raw).unwrap().trim_start_matches('{'));
@@ -361,5 +364,25 @@ pub(super) fn dispatch(arguments:usize)->Result<(),Error>{
         assert_eq!(validate(&serde_json::from_value(v).unwrap()),Err(Error::Scope));
         v=terms_value();v["journal_permanent"]=serde_json::json!(false);
         assert_eq!(validate(&serde_json::from_value(v).unwrap()),Err(Error::Scope));
+    }
+    #[test]fn sdk_user_agent_and_v2_admission_refuse_legacy_authority(){
+        let terms=terms_value();let expected=serde_json::to_vec(&terms).unwrap();
+        for ua in["","curl/8.18.0","midnight data provider","Midnight Data Provider "]{
+            let mut v=terms_value();v["user_agent"]=serde_json::json!(ua);
+            assert_eq!(validate(&serde_json::from_value(v).unwrap()),Err(Error::Scope));
+        }
+        let mut v=terms_value();v.as_object_mut().unwrap().remove("user_agent");
+        assert!(serde_json::from_value::<Terms>(v).is_err());
+        v=terms_value();v["user_agent"]=serde_json::json!(true);
+        assert!(serde_json::from_value::<Terms>(v).is_err());
+        v=terms_value();v["purpose"]=serde_json::json!("acquire-three-exact-public-sdk10-dust-assets-only");
+        assert_eq!(validate(&serde_json::from_value(v).unwrap()),Err(Error::Scope));
+        v=terms_value();v["operation_id"]=serde_json::json!("original-list-sdk1-dust-stage-SOURCE_ONLY");
+        assert_eq!(validate(&serde_json::from_value(v).unwrap()),Err(Error::Scope));
+        let mut go=serde_json::json!({"schema":"original-list-sdk1-dust-material-stage-admission/v2","terms":terms,
+            "full_source_manifest_sha256":"c".repeat(64),"normal_elf_sha256":"d".repeat(64)});
+        assert!(parse(&serde_json::to_vec(&go).unwrap(),&expected).is_ok()); // Parsed only, never Authenticated.
+        go["schema"]=serde_json::json!("original-list-sdk1-dust-material-stage-admission/v1");
+        assert!(parse(&serde_json::to_vec(&go).unwrap(),&expected).is_err());
     }
 }

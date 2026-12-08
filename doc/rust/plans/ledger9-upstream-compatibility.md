@@ -1292,3 +1292,8 @@ Five focused closed controls passed; the earlier 75 were filtered, preserved and
 Actual audit `7f49` and F885-signed refusal record `adb6fea7` preserve this typed refusal only. Physical ELF/CA/native/claim bodies were not independently reopened. Controller PID 237/start68 is a recorded identity, not proof of absence or historical namespace continuity. The earlier Rust GET cause remains UNKNOWN; HEAD is not GET/body equivalence.
 
 Pinned SDK source explicitly configures `Midnight Data Provider` as User-Agent; the earlier acquisition client omitted it. Source plan `d9fdf208` proposes that setting under a fresh acquisition purpose/source/ELF/namespaces/admission, without causal or success claims or old-grant reuse. This diagnostic adds no asset, degree, parameter, proof or funding credit; funded strict replay, native Linux CI and held routes remain open. The broad goal is incomplete.
+
+
+### SDK User-Agent successor: closed controls only · 8 December 2026
+
+The SDK's explicit `Midnight Data Provider` User-Agent is ported into the closed acquisition successor. Its v2 Go schema, new purpose/prefix and required User-Agent reject legacy grants; all 48 pins remain unset. Offline normal/test compilation preserved the exact 408/404 graph/features. Eight focused controls passed (`d0e491`), with 68 filtered, not rerun; original seven staging assertions retain v2-valid fixtures plus one new refusal. Python checks passed 7 groups and 26 negatives. Root-signed record `79a178c3` covers closed scope only. No live UA request/availability, material/degree/parameters/proof/funded-replay/native-CI/held credit or prior-cause claim follows. This local contribution awaits grouped PR #820 review; lifecycle approval remains separate.
