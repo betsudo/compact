@@ -139,7 +139,7 @@ pub fn run_original_list_public_dust_degree()->Result<(),&'static str>{
 #[path="ledger9-list-original-sdk1-funded/signed_bootstrap_parity.rs"]
 mod signed_bootstrap_parity;
 
-// Codec-only helper; no normal entry invokes parameter/material operations.
+// Checked codec helper; only the separately admitted parameter actor invokes it.
 #[allow(dead_code)]
 #[path="ledger9-list-original-sdk1-funded/dust_checked_legacy_params.rs"]
 mod dust_checked_legacy_params;
@@ -160,4 +160,13 @@ mod dust_material_stage;
 /// Closed fixed-URL native acquisition; no decoder/private/proof permission.
 pub fn run_closed_dust_material_staging()->Result<(),&'static str>{
     dust_material_stage::dispatch(std::env::args_os().skip(1).count()).map_err(|e|e.code())
+}
+
+#[path="ledger9-list-original-sdk1-funded/dust_legacy_params_config.rs"]
+mod dust_legacy_params_config;
+#[path="ledger9-list-original-sdk1-funded/dust_legacy_params.rs"]
+mod dust_legacy_params;
+/// Closed checked legacy parameter conversion only; no native key or proof route.
+pub fn run_closed_dust_legacy_params()->Result<(),&'static str>{
+    dust_legacy_params::dispatch(std::env::args_os().skip(1).count()).map_err(|e|e.code())
 }

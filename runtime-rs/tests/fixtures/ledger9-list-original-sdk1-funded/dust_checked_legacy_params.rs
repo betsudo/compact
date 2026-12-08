@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 //! Fixed-family public parameter codec, not execution or proving authority.
 //!
-//! No normal entry calls this module. A future admitted actor must authenticate
-//! its exact role/source/image/purpose/budgets before supplying any material.
+//! Only the separately admitted parameter-only actor calls this module. It must
+//! authenticate exact role/source/image/purpose/budgets before supplying material.
 //! Successful construction means checked codec/degree compatibility only; it
 //! neither authenticates a role nor establishes ceremony trust or native PK.k.
 
@@ -143,6 +143,23 @@ pub(super) struct K13OnlyProvider {
     params: ParamsProver,
 }
 
+// Public codec observations only; never parameters or an execution capability.
+// This returned summary is not authentication; the actor never accepts one as input.
+pub(super) struct K13ConversionSummary {
+    pub(super) derived_sha256: String,
+    pub(super) returned_sha256: String,
+}
+
+// Comparison is deliberately separate from checked point validation. Call only
+// after BOTH immutable encodings passed their checked full canonical decoders.
+fn compare_adapter_return(k: u32, current: &[u8], returned: &[u8]) -> Result<(), Error> {
+    if k != DUST_K { return Err(Error::Degree); }
+    framing(current, DUST_BYTES, DUST_K)?;
+    framing(returned, DUST_BYTES, DUST_K)?;
+    if current != returned { return Err(Error::Canonical); }
+    Ok(())
+}
+
 impl K13OnlyProvider {
     /// Call only after a separately reviewed actor's authenticated material gate.
     /// No CLI, path loader or activation route is added by this helper.
@@ -169,10 +186,40 @@ impl K13OnlyProvider {
         Ok(Self { params: ParamsProver(Arc::new(current)) })
     }
 
+
+    /// Qualifies ONLY the official adapter return over already checked params.
+    /// No role authentication, proof permit or parameter object escapes here.
+    pub(super) async fn qualify_official_v1_conversion(&self) -> Result<K13ConversionSummary, Error> {
+        if CurrentParams::max_k(self.params.as_ref()) != DUST_K {
+            return Err(Error::Degree);
+        }
+        let derived = encode_exact(DUST_BYTES, |out| {
+            self.params.as_ref().write_custom(out, SerdeFormat::RawBytes)
+        })?;
+        // Reconfirm the exact immutable input to the official unchecked bridge.
+        checked_current(&derived, DUST_BYTES, DUST_K)?;
+        checked_legacy_compatibility(&derived)?;
+        let adapter = self.legacy_adapter();
+        let returned = midnight_transient_crypto_dust_legacy::proofs::ParamsProverProvider::get_params(
+            &adapter, DUST_K as u8,
+        ).await.map_err(|_| Error::LegacyDecode)?;
+        let returned_k = LegacyParams::max_k(returned.as_ref());
+        if returned_k != DUST_K { return Err(Error::Degree); }
+        let canonical = encode_exact(DUST_BYTES, |out| {
+            returned.as_ref().write_custom(out, LegacyFormat::RawBytes)
+        })?;
+        checked_legacy_compatibility(&canonical)?;
+        compare_adapter_return(returned_k, &derived, &canonical)?;
+        Ok(K13ConversionSummary {
+            derived_sha256: format!("{:x}", Sha256::digest(&derived)),
+            returned_sha256: format!("{:x}", Sha256::digest(&canonical)),
+        })
+    }
+
     /// Official SDK conversion. Its internal reader is UNCHECKED: returning this
     /// adapter is safe only because construction already checked both encodings.
-    /// A later actual conversion qualifier must also compare its old return's
-    /// canonical bytes and k to the derived bytes before any proving admission.
+    /// qualify_official_v1_conversion checks its old return's complete canonical
+    /// bytes and k. Actual proving admission remains a separate future scope.
     pub(super) fn legacy_adapter(&self) -> V1Params<'_, Self> {
         V1Params(self)
     }
@@ -242,5 +289,32 @@ mod tests {
         assert_eq!(checked_legacy_compatibility(&raw), Err(Error::Degree));
         raw.push(0);
         assert_eq!(checked_legacy_compatibility(&raw), Err(Error::Length));
+    }
+
+    #[test]
+    fn adapter_return_degree_and_length_refuse_before_any_codec() {
+        assert_eq!(compare_adapter_return(14, &[], &[]), Err(Error::Degree));
+        assert_eq!(compare_adapter_return(13, &[], &[]), Err(Error::Length));
+        let mut frame = vec![0; DUST_BYTES];
+        frame[..4].copy_from_slice(&DUST_K.to_le_bytes());
+        assert_eq!(compare_adapter_return(13, &frame, &frame[..DUST_BYTES-1]), Err(Error::Length));
+    }
+
+    #[test]
+    fn official_return_comparison_checks_full_last_byte_not_digest_or_prefix() {
+        // Ordinary synthetic FRAMING only: Ok is comparison, NOT params validity.
+        let mut frame = vec![0; DUST_BYTES];
+        frame[..4].copy_from_slice(&DUST_K.to_le_bytes());
+        assert_eq!(compare_adapter_return(13, &frame, &frame), Ok(()));
+        let mut changed = frame.clone();
+        changed[DUST_BYTES-1] = 1;
+        assert_eq!(compare_adapter_return(13, &frame, &changed), Err(Error::Canonical));
+    }
+
+    #[test]
+    fn official_return_wrong_header_refuses_even_when_both_inputs_equal() {
+        let mut frame = vec![0; DUST_BYTES];
+        frame[..4].copy_from_slice(&PARENT_K.to_le_bytes());
+        assert_eq!(compare_adapter_return(13, &frame, &frame), Err(Error::Degree));
     }
 }

@@ -83,3 +83,7 @@ path = "ledger9-list-original-sdk1-funded/dust_native_degree_main.rs"
 [[bin]]
 name = "original-list-sdk1-dust-material-stage"
 path = "ledger9-list-original-sdk1-funded/dust_material_stage_main.rs"
+
+[[bin]]
+name = "original-list-sdk1-dust-legacy-params"
+path = "ledger9-list-original-sdk1-funded/dust_legacy_params_main.rs"
