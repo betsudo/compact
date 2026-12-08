@@ -152,3 +152,12 @@ mod dust_native_degree;
 pub fn run_closed_dust_native_degree()->Result<(),&'static str>{
     dust_native_degree::dispatch(std::env::args_os().skip(1).count()).map_err(|e|e.code())
 }
+
+#[path="ledger9-list-original-sdk1-funded/dust_material_stage_config.rs"]
+mod dust_material_stage_config;
+#[path="ledger9-list-original-sdk1-funded/dust_material_stage.rs"]
+mod dust_material_stage;
+/// Closed fixed-URL native acquisition; no decoder/private/proof permission.
+pub fn run_closed_dust_material_staging()->Result<(),&'static str>{
+    dust_material_stage::dispatch(std::env::args_os().skip(1).count()).map_err(|e|e.code())
+}

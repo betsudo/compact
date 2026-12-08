@@ -48,6 +48,10 @@ midnight-transient-crypto-dust-legacy = { package = "midnight-transient-crypto",
 midnight-zk-stdlib-dust-legacy = { package = "midnight-zk-stdlib", version = "=1.3.0", default-features = false }
 flate2 = { version = "=1.1.11", default-features = false, features = ["rust_backend"] }
 
+# Fixed-URL staging only; exact selected versions/features, no new backend.
+reqwest = { version = "=0.13.5", default-features = false, features = ["rustls", "stream"] }
+tokio = { version = "=1.54.1", default-features = false, features = ["rt", "net", "time"] }
+
 [[bin]]
 name = "original-list-sdk1-capture-worker"
 path = "ledger9-list-original-sdk1-funded/worker_main.rs"
@@ -75,3 +79,7 @@ path = "ledger9-list-original-sdk1-funded/dust_public_degree_main.rs"
 [[bin]]
 name = "original-list-sdk1-dust-native-degree"
 path = "ledger9-list-original-sdk1-funded/dust_native_degree_main.rs"
+
+[[bin]]
+name = "original-list-sdk1-dust-material-stage"
+path = "ledger9-list-original-sdk1-funded/dust_material_stage_main.rs"

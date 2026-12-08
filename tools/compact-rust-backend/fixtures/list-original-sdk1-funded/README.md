@@ -187,3 +187,14 @@ and real secure two-contract joint finalization stay held. No F22/c9/D30e
 context, material/proof or consumed-admission reuse. Preserve all earlier
 evidence, Ledger8/Forge archives and stores. The broad migration remains
 incomplete; this README grants no runtime authority.
+
+
+### Fixed-URL staging worker: closed qualification boundary · 8 December 2026
+
+The isolated 168-file staging composite compiled with all 48 activation inputs unset. It preserves 68 controls and adds seven pure policy/refusal controls, for 75 expected. The 408-package/404-registry graph preserves prior package/feature objects, adding two direct HTTP/runtime dependencies and one binary. Unit and normal-binary compilation succeeded. The diagnostic-symbol-only derived test image preserves allocated/load bytes and inherited image limits; its pre-runtime packaging audit is separate from execution.
+
+All 75 unfiltered controls and both new normal-CLI refusals passed independent actual audit `6b7a7e98` and F885-signed qualification `1d3c4634`; this qualifies only the closed scope.
+
+The future actor allows only three fixed HTTPS assets, authenticated one-use consumption and fresh native outputs. TLS transport entropy is explicit; application RNG, SRS/private-role access, SDK decoding, proof and funding remain forbidden. Actual TLS trust/provider behavior and direct-network availability are unmeasured; source acceptance grants no execution authority. No assets have been acquired or native PK degree measured by this slice.
+
+Earlier genuine original-List proof and independent VK-verification epochs remain separate. Parameter conversion, saved-original parity, Dust/sealing, funded default-strict application/replay, native Linux CI and held EntryPoint/real two-contract work remain open. Linux aarch64 on Darwin does not complete native CI; the broad goal remains incomplete.
