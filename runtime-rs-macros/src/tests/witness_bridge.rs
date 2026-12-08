@@ -271,19 +271,52 @@ fn readable_owned_arguments_and_allocator_fallbacks_forward_once_in_signature_or
     };
     let original = input.to_token_stream().to_string();
     let file = syn::parse2::<syn::File>(expand(input).unwrap()).unwrap();
-    let Item::Trait(preserved) = &file.items[0] else { panic!("original trait") };
-    let Item::Trait(fallible) = &file.items[1] else { panic!("fallible trait") };
-    let Item::Impl(adapter) = &file.items[2] else { panic!("blanket adapter") };
+    let Item::Trait(preserved) = &file.items[0] else {
+        panic!("original trait")
+    };
+    let Item::Trait(fallible) = &file.items[1] else {
+        panic!("fallible trait")
+    };
+    let Item::Impl(adapter) = &file.items[2] else {
+        panic!("blanket adapter")
+    };
     assert_eq!(preserved.to_token_stream().to_string(), original);
-    let TraitItem::Fn(source) = &preserved.items[0] else { panic!("source method") };
-    let TraitItem::Fn(companion) = &fallible.items[0] else { panic!("companion method") };
-    let ImplItem::Fn(forwarded) = &adapter.items[0] else { panic!("forwarded method") };
-    assert_eq!(source.sig.inputs.to_token_stream().to_string(), companion.sig.inputs.to_token_stream().to_string());
-    assert_eq!(companion.sig.to_token_stream().to_string(), forwarded.sig.to_token_stream().to_string());
-    let Stmt::Expr(Expr::Call(ok), _) = &forwarded.block.stmts[0] else { panic!("result owner") };
-    let Expr::Call(call) = &ok.args[0] else { panic!("single forwarding call") };
-    assert_eq!(call.args.iter().map(|argument| argument.to_token_stream().to_string()).collect::<Vec<_>>(),
-        ["self", "context", "challengeHash", "r#type", "__compact_param_2"]);
+    let TraitItem::Fn(source) = &preserved.items[0] else {
+        panic!("source method")
+    };
+    let TraitItem::Fn(companion) = &fallible.items[0] else {
+        panic!("companion method")
+    };
+    let ImplItem::Fn(forwarded) = &adapter.items[0] else {
+        panic!("forwarded method")
+    };
+    assert_eq!(
+        source.sig.inputs.to_token_stream().to_string(),
+        companion.sig.inputs.to_token_stream().to_string()
+    );
+    assert_eq!(
+        companion.sig.to_token_stream().to_string(),
+        forwarded.sig.to_token_stream().to_string()
+    );
+    let Stmt::Expr(Expr::Call(ok), _) = &forwarded.block.stmts[0] else {
+        panic!("result owner")
+    };
+    let Expr::Call(call) = &ok.args[0] else {
+        panic!("single forwarding call")
+    };
+    assert_eq!(
+        call.args
+            .iter()
+            .map(|argument| argument.to_token_stream().to_string())
+            .collect::<Vec<_>>(),
+        [
+            "self",
+            "context",
+            "challengeHash",
+            "r#type",
+            "__compact_param_2"
+        ]
+    );
     let body = forwarded.block.to_token_stream().to_string();
     assert!(!body.contains("clone"));
     assert!(!body.contains("default"));
