@@ -1,5 +1,33 @@
 # Ledger 9 upstream compatibility
 
+## Released SDK1 original List qualification fixture
+
+The isolated fixture and its [staging instructions](../../../tools/compact-rust-backend/fixtures/list-original-sdk1-funded/README.md)
+pin the released Ledger 9.1.0.1 matrix (Ledger crate1.0.1 and ZKIR3.2.0).
+All 138 source/lock pins, 408 graph packages and 404 registry package/feature
+objects are bound. Independent review accepts 21 closed controls and four
+exact CLI refusals; all six capture and seven public-keygen activation pins
+remain unset. Single-job compilation passed under the unchanged memory cap
+after the retained two-job cap failure.
+
+Separate admitted source/ELF cohorts produced genuine SDK keys and completed
+SDK generation/check/public-binding capture (2.59s and 4.32s local observations).
+Independent audits accepted their narrow provenance. The capture retains the
+SDK count of 468 public fields and first-two binding/commitment agreement,
+not the full vector or whole-transaction equivalence. Registration exceptions
+and unit reward signatures are local bootstrap, not original paid-fee or
+funded default-strict application credit. Both one-use operations are consumed
+permanently. Private seed/opening bodies were read/written only by the admitted
+Rust actor; Root post-checks inspected their metadata.
+
+These actual runs do not transfer to the combined fixture cohort. Complete
+original public reconstruction, actual normalized proof-bearing call inputs,
+fresh contract/Dust proofs, independent verification, strict funded apply/replay
+and native Linux CI remain open. Local Linux aarch64 on Darwin, the held public
+EntryPoint/secure two-contract routes, Ledger8/Forge evidence and generic proof
+cap8 retain their stated limits. The broad migration remains incomplete.
+
+
 ## Maintained original List and Set coverage
 
 Five added native owners retain the whole and six-export Set Field/List Field

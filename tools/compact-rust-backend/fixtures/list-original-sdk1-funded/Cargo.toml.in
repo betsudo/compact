@@ -1,0 +1,46 @@
+# Source-stage template only. Root copies api.rs + transported runtime/macros.
+[package]
+name = "ledger9-original-list-sdk1-funded-api"
+version = "0.1.0"
+edition = "2024"
+publish = false
+build = false
+autobins = false
+autotests = false
+[workspace]
+resolver = "3"
+[lib]
+path = "api.rs"
+[dependencies]
+midnight-compact-runtime = { path = "../runtime", features = ["ledger-transaction"] }
+midnight-ledger = { package = "midnight-ledger-v9", version = "=1.0.1", default-features = false, features = ["proof-verifying", "proving", "test-utilities"] }
+midnight-transient-crypto = "=3.0.1"
+midnight-base-crypto = "=1.1.1"
+midnight-storage = "=3.0.0"
+midnight-zkir = { version = "=3.2.0", default-features = false }
+midnight-proofs = "=0.8.3"
+midnight-curves = "=0.3.1"
+midnight-zk-stdlib = "=2.4.0"
+midnight-onchain-runtime = "=4.0.1"
+anyhow = "^1.0.102"
+midnight-ledger-static = "=10.0.0"
+original-list-generated = { path = "../original-list", features = ["ledger-transaction"] }
+rand = "=0.8.6"
+midnight-onchain-state = "=4.0.1"
+midnight-serialize = "=1.2.1"
+sha2 = "=0.10.9"
+
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = "=1.0.154"
+rustix = { version = "=1.1.6", features = ["fs"] }
+midnight-zswap = "=9.0.1"
+url = "=2.5.9"
+futures-executor = { version = "=0.3.34", default-features = false, features = ["std"] }
+tracing = "=0.1.44"
+[[bin]]
+name = "original-list-sdk1-capture-worker"
+path = "ledger9-list-original-sdk1-funded/worker_main.rs"
+
+[[bin]]
+name="original-list-sdk1-public-keygen"
+path="ledger9-list-original-sdk1-funded/public_keygen_main.rs"

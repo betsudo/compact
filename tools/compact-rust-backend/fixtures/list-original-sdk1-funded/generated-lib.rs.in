@@ -1,0 +1,3 @@
+// Root copies its byte-exact newly generated Rust here as contract.rs.
+// No retained snapshot or historical output is silently substituted.
+include!("contract.rs");
