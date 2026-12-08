@@ -1189,3 +1189,30 @@ proofs, funded strict application/replay and Linux remain required.
 [spread]: https://github.com/LFDT-Minokawa/compact/commit/3a560ed6827510b13cc177d44fe80eb6d674b6a8
 [bom]: https://github.com/LFDT-Minokawa/compact/commit/9370308cf
 [merkle]: https://github.com/LFDT-Minokawa/compact/commit/ded731230264e6db7f8383a434d9ac51ba9efff8
+
+
+### Original List: actual original-intent proof production
+
+Signed local qualification `bd3bd862` and independent actual review `f23a7214` now cover one genuine released-SDK1 proof of the selected original `List<Names>` intent. The admitted worker completed in 5.86 seconds with 146,522,112 bytes sampled group RSS, empty stderr and an empty reaped group. These are one-run observations. Independent review compared all 468 reported fields from the SDK-returned normalized call and the complete reported transcripts with the retained ORIGINAL snapshot; both equality observations passed, alongside 160 null skip entries and twelve `popeq` operations. Equality was checked directly, not inferred from null skips.
+
+The 4,798-byte tagged artifact is an unsealed public Pedersen commitment marker. Observers inspected its metadata only; its serialized-buffer hash remains a producer claim until an admitted verifier reads the persisted body. Independent VK verification, artifact-to-statement agreement, context authentication, Dust proof, ledger-ready finalization, funded default-strict application and replay remain open. The next step is a separate public-only SDK verification against the actual decoded call, followed by changed-field and changed-proof-payload refusal checks.
+
+This one-use proving admission is permanently consumed and cannot be retried. Generic k8, Ledger 8/Forge evidence and the three pre-existing canonical work-in-progress changes remain preserved. Local Linux aarch64 Sandbox execution does not satisfy native Linux integration CI. Held EntryPoint/two-contract routes and published-cohort transfer require their own qualification; the broad migration remains incomplete.
+
+
+### Original List: independent public-intent verification
+
+Signed local qualification `eef0dbde` and independent review `03057d17` accept one released-SDK1 verifier run, bound to source `f9864097` and executable `4510c357`: 1.571 seconds and 37,224,448 bytes sampled group RSS. Admitted Rust hashed the persisted artifact, checked canonical intent/call decoding, compared all 468 actual call inputs with the producer vector and 160 public skips with the original reference, then passed official VK verification. Copied field zero plus one and proof-payload byte zero XOR one each returned an official error. Payload rejection may occur during parsing; no algebraic counterproof is claimed.
+
+Observers and reviewers never read proof/VK/SRS bodies. Producer and verifier admissions are permanently consumed without retry. The marker remains public and unsealed; context authentication, Dust/sealing, funded strict application/replay, native Linux CI and held EntryPoint/real two-contract qualification remain open. Next are funded application/replay, portable publication fixtures and full-suite/Linux/two-contract gates. Future PR source requires separate qualification.
+
+The publication fixture is a separate, closed source profile: 156 source/lock
+pins, all 36 activation inputs unset, 47 unfiltered controls, seven Python
+transport controls and ten exact CLI refusals across five normal binaries pass
+focused local checks. Public parser goldens use synthetic provenance and machine
+metadata while retaining every semantic field and existing assertion; production
+parsing explicitly rejects them. They are test data, not qualified Root receipts.
+These checks do not transfer the earlier proof epochs to this repository head.
+Native Linux CI, complete suite/matrix coverage, Dust/sealing, funded default-strict
+application and replay refusal remain open, along with the held EntryPoint and
+real secure two-contract routes.

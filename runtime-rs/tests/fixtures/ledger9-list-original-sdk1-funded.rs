@@ -90,3 +90,39 @@ mod original_keygen;
 #[path="ledger9-list-original-sdk1-funded/public_keygen.rs"]
 mod public_keygen;
 pub use public_keygen::run_public_original_list_keygen;
+
+#[path="ledger9-list-original-sdk1-funded/read_worker_config.rs"]
+mod read_worker_config;
+#[path="ledger9-list-original-sdk1-funded/read_worker_admission.rs"]
+mod read_worker_admission;
+pub fn run_closed_original_list_read_reconstruction() -> Result<(), &'static str> {
+    read_worker_admission::dispatch(std::env::args_os().skip(1).count())
+        .map_err(|e| e.code())
+}
+
+// Closed proof seam only: its private permit has no constructor or entry route.
+#[path="ledger9-list-original-sdk1-funded/original_intent_proof.rs"]
+mod original_intent_proof;
+
+#[path="ledger9-list-original-sdk1-funded/canonical_original_snapshot.rs"]
+mod canonical_original_snapshot;
+
+#[allow(dead_code)]
+#[path="ledger9-list-original-sdk1-funded/checked_original_params.rs"]
+mod checked_original_params;
+
+#[path="ledger9-list-original-sdk1-funded/proof_worker_config.rs"]
+mod proof_worker_config;
+#[path="ledger9-list-original-sdk1-funded/proof_worker_admission.rs"]
+mod proof_worker_admission;
+pub fn run_closed_original_list_original_proof_worker()->Result<(),&'static str>{
+    proof_worker_admission::dispatch(std::env::args_os().skip(1).count()).map_err(|e|e.code())
+}
+
+#[path="ledger9-list-original-sdk1-funded/public_verify_config.rs"]
+mod public_verify_config;
+#[path="ledger9-list-original-sdk1-funded/public_verify_admission.rs"]
+mod public_verify_admission;
+pub fn run_closed_original_list_public_verifier()->Result<(),&'static str>{
+    public_verify_admission::dispatch(std::env::args_os().skip(1).count()).map_err(|e|e.code())
+}

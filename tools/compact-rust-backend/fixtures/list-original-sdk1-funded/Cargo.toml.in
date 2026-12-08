@@ -44,3 +44,15 @@ path = "ledger9-list-original-sdk1-funded/worker_main.rs"
 [[bin]]
 name="original-list-sdk1-public-keygen"
 path="ledger9-list-original-sdk1-funded/public_keygen_main.rs"
+
+[[bin]]
+name = "original-list-sdk1-read-reconstruction"
+path = "ledger9-list-original-sdk1-funded/read_worker_main.rs"
+
+[[bin]]
+name = "original-list-sdk1-original-proof-worker"
+path = "ledger9-list-original-sdk1-funded/proof_worker_main.rs"
+
+[[bin]]
+name = "original-list-sdk1-public-intent-verifier"
+path = "ledger9-list-original-sdk1-funded/public_verify_main.rs"

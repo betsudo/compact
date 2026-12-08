@@ -13,11 +13,12 @@ use midnight_ledger::{
     structure::{ContractAction, Intent, ProofPreimageMarker, Signature, Transaction},
     test_utilities::TestState,
 };
-use midnight_onchain_runtime::cost_model::CostModel;
+use midnight_onchain_runtime::{cost_model::CostModel, transcript::Transcript};
 use midnight_storage::storage::HashMap;
 use midnight_transient_crypto::{
     commitment::{Pedersen, PedersenRandomness}, curve::Fr,
     proofs::{ProofPreimage, VerifierKey},
+    repr::FieldRepr,
 };
 use rand::CryptoRng;
 
@@ -38,11 +39,136 @@ pub(crate) struct FrozenOriginalCall {
     parent: Pedersen,
     ledger_time: Timestamp,
 }
+// PUBLIC ORIGINAL call descriptors only. No proof/preimage/signature/opening.
+// A complete descriptor of this bounded two-intent shape, not wholeTx equality
+// to the earlier count-only capture and not a future normalized proof statement.
+pub(crate) struct OriginalPublicTranscripts {
+    pub(crate) guaranteed: Option<Transcript<DefaultDB>>,
+    pub(crate) fallible: Option<Transcript<DefaultDB>>,
+    pub(crate) call_ttl: Timestamp,
+    pub(crate) auxiliary: AuxiliaryDustPublic,
+}
+pub(crate) struct AuxiliaryDustPublic {
+    pub(crate) segment: u16,
+    pub(crate) parent_binding: Pedersen,
+    pub(crate) ttl: Timestamp,
+    pub(crate) ctime: Timestamp,
+    // Official DustSpend::FieldRepr contains only v_fee, old_nullifier and
+    // new_commitment. It never writes the private-bearing proof field.
+    pub(crate) spend_public_fields: Vec<Vec<Fr>>,
+    pub(crate) registrations_absent: bool,
+}
+
+// Retain BOTH the private unproven frozen transaction (including auxiliary Dust)
+// and its actual proved selected original intent. No private continuation escapes.
+pub(crate) struct OpaqueSelectedOriginalProof {
+    _unproven: FrozenOriginalCall,
+    _proved_original: super::original_intent_proof::ProvedOriginalIntent,
+}
+
+impl OpaqueSelectedOriginalProof {
+    pub(crate) fn write_public_commitment_marker(&self,out:&mut impl std::io::Write)
+        -> std::io::Result<()> {
+        let p=&self._proved_original;
+        let mut actions=p.actions.iter_deref();
+        if p.dust_actions.is_some() || p.guaranteed_unshielded_offer.is_some()
+            || p.fallible_unshielded_offer.is_some()
+            || !matches!(actions.next(),Some(ContractAction::Call(call)) if call.entry_point.0.as_slice()==b"test")
+            || actions.next().is_some() {
+            return Err(std::io::Error::from(std::io::ErrorKind::InvalidData));
+        }
+        // Only actual PROOF-bearing public actions and a PUBLIC commitment.
+        // This is NOT PureGeneratorPedersen sealing or a ledger-ready intent.
+        let public:Intent<Signature,midnight_ledger::structure::ProofMarker,Pedersen,DefaultDB>=Intent {
+            guaranteed_unshielded_offer:None,fallible_unshielded_offer:None,
+            actions:p.actions.clone(),dust_actions:None,ttl:p.ttl,
+            binding_commitment:p.binding_commitment.into(),
+        };
+        midnight_serialize::tagged_serialize(&public,out)
+    }
+}
+
 impl FrozenOriginalCall {
     pub(crate) fn address(&self) -> ContractAddress { self.address }
     pub(crate) fn segment(&self) -> u16 { CALL_SEGMENT }
     pub(crate) fn parent_binding(&self) -> Pedersen { self.parent }
     pub(crate) fn ledger_time(&self) -> Timestamp { self.ledger_time }
+
+    /// Snapshot only safe public fields from the actual frozen source call.
+    /// No intent/preimage/wallet is serialized, hashed, cloned or returned.
+    pub(crate) fn original_public_transcripts(&self)
+        -> Result<OriginalPublicTranscripts, CaptureError>
+    {
+        let Transaction::Standard(standard) = &self.transaction else {
+            return Err(CaptureError::Shape);
+        };
+        if standard.network_id != "local-test" || standard.intents.size() != 2
+            || standard.guaranteed_coins.is_some() || !standard.fallible_coins.is_empty() {
+            return Err(CaptureError::Shape);
+        }
+        let intent = standard.intents.get(&CALL_SEGMENT).ok_or(CaptureError::Shape)?;
+        if !original_shape(&intent, self.address) { return Err(CaptureError::Shape); }
+        let mut actions = intent.actions.iter_deref();
+        let Some(ContractAction::Call(call)) = actions.next() else {
+            return Err(CaptureError::Shape);
+        };
+        if actions.next().is_some() { return Err(CaptureError::Shape); }
+        let auxiliary = standard.intents.get(&DUST_SEGMENT).ok_or(CaptureError::Shape)?;
+        let dust = auxiliary.dust_actions.as_ref().ok_or(CaptureError::Shape)?;
+        if auxiliary.actions.iter_deref().next().is_some()
+            || auxiliary.guaranteed_unshielded_offer.is_some()
+            || auxiliary.fallible_unshielded_offer.is_some()
+            || auxiliary.ttl != self.ledger_time || dust.ctime != self.ledger_time
+            || dust.registrations.iter_deref().next().is_some() {
+            return Err(CaptureError::Shape);
+        }
+        let mut spend_public_fields = Vec::new();
+        for spend in dust.spends.iter_deref() {
+            if spend_public_fields.len() == 64 { return Err(CaptureError::Shape); }
+            spend_public_fields.push(spend.field_vec());
+        }
+        if spend_public_fields.is_empty() { return Err(CaptureError::Shape); }
+        Ok(OriginalPublicTranscripts {
+            guaranteed: call.guaranteed_transcript.as_ref().map(|t| (**t).clone()),
+            fallible: call.fallible_transcript.as_ref().map(|t| (**t).clone()),
+            call_ttl: intent.ttl,
+            auxiliary: AuxiliaryDustPublic {
+                segment: DUST_SEGMENT, parent_binding: auxiliary.binding_commitment.into(),
+                ttl: auxiliary.ttl, ctime: dust.ctime,
+                spend_public_fields, registrations_absent: true,
+            },
+        })
+    }
+
+    /// Consuming selected-intent seam only. The separate authenticated proof
+    /// worker must bind roles/full match before locally minting and immediately
+    /// consuming a permit, with proof randomness separate from reconstruction.
+    pub(crate) async fn prove_original_intent<R: CryptoRng + SplittableRng>(
+        self, permit: super::original_intent_proof::OriginalIntentProofPermit,
+        fresh_proof_rng: R,
+    ) -> Result<(OpaqueSelectedOriginalProof, super::original_intent_proof::NormalizedOriginalProofPublic),
+                super::original_intent_proof::OriginalProofError>
+    {
+        use super::original_intent_proof::{self, OriginalProofError};
+        let (proved, public) = {
+            let Transaction::Standard(standard) = &self.transaction else {
+                return Err(OriginalProofError::Shape);
+            };
+            if standard.network_id != "local-test" || standard.intents.size() != 2
+                || standard.guaranteed_coins.is_some() || !standard.fallible_coins.is_empty() {
+                return Err(OriginalProofError::Shape);
+            }
+            // Validate/observe only public auxiliary descriptor, never prove it.
+            self.original_public_transcripts().map_err(|_|OriginalProofError::Shape)?;
+            let original = standard.intents.get(&CALL_SEGMENT).ok_or(OriginalProofError::Shape)?;
+            if !original_shape(&original, self.address) {
+                return Err(OriginalProofError::Shape);
+            }
+            original_intent_proof::prove_selected(&original, self.address, self.parent,
+                                                  original.ttl, permit, fresh_proof_rng).await?
+        };
+        Ok((OpaqueSelectedOriginalProof { _unproven: self, _proved_original: proved }, public))
+    }
 
     /// Only PUBLIC metadata leaves this holder. The future NEW Root admission
     /// must cover private-bearing SDK check and genuine resolver VK lookup.

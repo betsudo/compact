@@ -112,7 +112,13 @@ fn closed_resolver(pk:Vec<u8>,vk:Vec<u8>,ir:Vec<u8>)->Result<LedgerResolver,Erro
     })))
 }
 fn materials(t:&Terms)->Result<(Vec<u8>,VerifierKey,LedgerResolver),Error> {
-    let m=&t.materials; let dir=Dir::open(&m.directory)?;
+    load_materials(&t.materials)
+}
+// Canonical real material loader stays private to this operational module and
+// its authenticated children. This factor does not grant role/read authority.
+struct CanonicalMaterialBundle {raw:Vec<u8>,verifier:VerifierKey,pk:Vec<u8>,vk:Vec<u8>,binary:Vec<u8>}
+fn load_canonical_materials(m:&super::super::worker_admission::Materials)
+    ->Result<CanonicalMaterialBundle,Error> { let dir=Dir::open(&m.directory)?;
     let pk=dir.material(&m.prover,&m.prover_sha256,64*1024*1024)?;
     let vk=dir.material(&m.verifier,&m.verifier_sha256,1024*1024)?;
     let binary=dir.material(&m.binary_ir,&m.binary_ir_sha256,4*1024*1024)?;
@@ -140,7 +146,12 @@ fn materials(t:&Terms)->Result<(Vec<u8>,VerifierKey,LedgerResolver),Error> {
     let model=ir.model(); if ir.k()!=10 || model.k()!=10 || model.rows()!=545 { return Err(Error::Material); }
     let mut canonical=Vec::new(); tagged_serialize(&ir,&mut canonical).map_err(|_|Error::Material)?;
     if canonical!=binary { return Err(Error::Material); }
-    Ok((raw,verifier,closed_resolver(pk,vk,binary)?))
+    Ok(CanonicalMaterialBundle{raw,verifier,pk,vk,binary})
+}
+fn load_materials(m:&super::super::worker_admission::Materials)
+    ->Result<(Vec<u8>,VerifierKey,LedgerResolver),Error>{
+    let b=load_canonical_materials(m)?;
+    Ok((b.raw,b.verifier,closed_resolver(b.pk,b.vk,b.binary)?))
 }
 fn journal_line(file:&mut File,dir:&Dir<'_>,value:serde_json::Value)->Result<(),Error> {
     let mut bytes=serde_json::to_vec(&value).map_err(|_|Error::Output)?; bytes.push(b'\n');
@@ -249,3 +260,33 @@ pub(super) fn execute(auth:AuthenticatedGo)->Result<(),Error> {
     if result.is_err() { let _=journal_line(&mut consumed,&journal,serde_json::json!({"state":"FAILED_CONSUMED_NO_RETRY"})); }
     result
 }
+
+#[path = "read_worker_execution.rs"]
+mod read_execution;
+pub(super) fn execute_read(auth: super::super::read_worker_admission::AuthenticatedReadGo)
+    -> Result<(), Error>
+{ read_execution::execute(auth) }
+
+fn read_role32(held:&HeldRoleMetadata, directory:&PublicDirectoryExpectation,
+    expected:&PublicFileExpectation, kind:WorkerRole, out:&mut[u8;32]) -> Result<(),Error>
+{
+    stable_metadata(held,directory,expected,kind).map_err(|_|Error::Metadata)?;
+    if (&held.file).read_exact(out).is_err() { out.fill(0); return Err(Error::Secret); }
+    let mut eof=[0u8;1];
+    if !matches!((&held.file).read(&mut eof),Ok(0)) {
+        out.fill(0); return Err(Error::Secret);
+    }
+    stable_metadata(held,directory,expected,kind).map_err(|_|Error::Metadata)?;
+    Ok(())
+}
+
+#[path="proof_worker_execution.rs"]
+mod proof_execution;
+pub(crate) use proof_execution::BoundProofRoles;
+pub(super) fn execute_proof(auth:super::super::proof_worker_admission::AuthenticatedProofGo)
+    ->Result<(),Error>{proof_execution::execute(auth)}
+
+#[path="public_verify_execution.rs"]
+mod public_verify_execution;
+pub(super) fn execute_public_verify(auth:super::super::public_verify_admission::AuthenticatedVerifyGo)
+    ->Result<(),Error>{public_verify_execution::execute(auth)}

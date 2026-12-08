@@ -232,3 +232,16 @@ pub(crate) fn execute_authenticated(auth: super::worker_admission::Authenticated
 {
     execution::execute(auth).map_err(|_| ())
 }
+
+// Distinct authenticated READ capability; it cannot substitute for generation.
+pub(crate) fn execute_authenticated_read(auth: super::read_worker_admission::AuthenticatedReadGo)
+    -> Result<(), ()>
+{ execution::execute_read(auth).map_err(|_| ()) }
+
+// Concrete role bundle has no public constructor or private-frame accessor.
+pub(crate) use execution::BoundProofRoles;
+pub(crate) fn execute_authenticated_proof(auth:super::proof_worker_admission::AuthenticatedProofGo)
+    ->Result<(),()>{execution::execute_proof(auth).map_err(|_|())}
+
+pub(crate) fn execute_authenticated_public_verify(auth:super::public_verify_admission::AuthenticatedVerifyGo)
+    ->Result<(),()>{execution::execute_public_verify(auth).map_err(|_|())}

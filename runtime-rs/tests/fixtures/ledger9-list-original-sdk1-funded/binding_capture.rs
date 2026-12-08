@@ -32,6 +32,9 @@ pub(crate) struct CapturedPublicBinding {
     guaranteed_operations: usize,
     fallible_operations: usize,
     public_field_count: usize,
+    // Entire ORIGINAL call encoding, not the SDK-private intermediate_call.
+    original_public_inputs: Vec<Fr>,
+    actual_check_skips: Vec<Option<usize>>,
 }
 impl CapturedPublicBinding {
     pub(crate) fn status(&self) -> &'static str {
@@ -44,6 +47,10 @@ impl CapturedPublicBinding {
     pub(crate) fn parent_binding(&self) -> Pedersen { self.parent_binding }
     pub(crate) fn segment(&self) -> u16 { self.segment }
     pub(crate) fn public_field_count(&self) -> usize { self.public_field_count }
+    /// Official public_inputs of the ORIGINAL call after genuine check/capture.
+    /// Not a normalized call, official checked-instance getter or proof PI claim.
+    pub(crate) fn original_public_inputs(&self) -> &[Fr] { &self.original_public_inputs }
+    pub(crate) fn actual_check_skips(&self) -> &[Option<usize>] { &self.actual_check_skips }
     pub(crate) fn operation_counts(&self) -> (usize, usize, usize) {
         (self.active_impacts, self.guaranteed_operations, self.fallible_operations)
     }
@@ -54,6 +61,7 @@ struct Shared {
     callbacks: usize,
     checked_commitment: Option<Fr>,
     checked_impacts: usize,
+    checked_skips: Option<Vec<Option<usize>>>,
     binding: Option<Fr>,
     expected_operations: usize,
 }
@@ -82,6 +90,7 @@ impl<P: ProvingProvider> ProvingProvider for CaptureProvider<P> {
         state.checked = true;
         state.checked_commitment = Some(commitment);
         state.checked_impacts = active.len();
+        state.checked_skips = Some(active.clone());
         Ok(active)
     }
 
@@ -157,7 +166,7 @@ pub(crate) async fn capture_intent<P: ProvingProvider>(
     if total == 0 { return Err(CaptureError::Shape); }
     let shared = Arc::new(Mutex::new(Shared {
         checked: false, callbacks: 0, checked_commitment: None,
-        checked_impacts: 0, binding: None, expected_operations: total,
+        checked_impacts: 0, checked_skips: None, binding: None, expected_operations: total,
     }));
     let wrapped = CaptureProvider { inner: provider, shared: Arc::clone(&shared) };
     let result = intent.prove(segment, wrapped, cost_model).await;
@@ -175,11 +184,13 @@ pub(crate) async fn capture_intent<P: ProvingProvider>(
         return Err(CaptureError::Outcome);
     }
     let public_field_count = public.len();
+    let actual_check_skips = state.checked_skips.take().ok_or(CaptureError::Outcome)?;
     Ok(CapturedPublicBinding {
         binding_input: binding,
         communications_commitment: commitment,
         address: call.address, parent_binding: parent, segment,
         active_impacts: state.checked_impacts,
         guaranteed_operations: counts[0], fallible_operations: counts[1], public_field_count,
+        original_public_inputs: public, actual_check_skips,
     })
 }

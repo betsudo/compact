@@ -74,7 +74,7 @@ fn validate_terms(t: &Terms) -> Result<(), AdmissionError> {
         || t.operation_slot.len() != 32 || !t.operation_slot.bytes().all(|c| c.is_ascii_hexdigit())
         || t.purpose != "generate-check-public-capture-only-no-proof"
         || t.source_head != "f11bf08f4e9de1335616ac9000ae1fd16165546f"
-        || t.core_sha256 != "d35683e17a082a94d3b1d2ad1e7625e9b0e81fa9e5de7ac5731aef9e922ad6c2"
+        || t.core_sha256 != "6d429d30c1ca4184cfd04731282e58905e9b5212c12fa3503e231686b8ee8974"
         || t.original_fixture_sha256 != "f4abf4ac690c8cde0ab283f1d57e5f441f24d3dc5e08d7b165a02bc12d00accf"
         || t.raw_ir_sha256 != "f148e95007fa0f54221d0bfc54f2f5ba74d9505de87e3e2ec9fbad72bfc00381"
         || !digest(&t.sdk_matrix_sha256) || t.sdk_ir_k != 10 || t.model_k != 10
@@ -141,7 +141,7 @@ fn parse(raw: &[u8], expected: &[u8]) -> Result<ParsedGo, AdmissionError> {
     }
     Ok(go)
 }
-fn public_bytes(path: &str, cap: u64, forbidden: &Path) -> Result<Vec<u8>, AdmissionError> {
+pub(super) fn public_bytes(path: &str, cap: u64, forbidden: &Path) -> Result<Vec<u8>, AdmissionError> {
     let p = Path::new(path);
     if !p.is_absolute() || p.starts_with(forbidden) || p.components().count() > 64
         || path.split('/').any(|x| x == "." || x == "..") {
@@ -178,11 +178,12 @@ fn accepted_status(success: bool, status: &[u8]) -> bool {
     }
     valid == 1
 }
-pub(crate) fn authenticate_fixed(pins: config::Active) -> Result<AuthenticatedGo, AdmissionError> {
-    let expected: Terms = serde_json::from_slice(pins.terms).map_err(|_| AdmissionError::Format)?;
-    validate_terms(&expected)?; let forbidden = Path::new(&expected.store.path);
-    let raw = public_bytes(pins.body.path, pins.body.cap.min(65536), forbidden)?;
-    let go = parse(&raw, pins.terms)?;
+// Shared cryptographic PUBLIC transport only; does not parse scope or mint
+// either generative or reconstruction authority. Each caller validates its own
+// distinct schema/source-owned expected Terms before invoking actual GPG.
+pub(super) fn verify_signed_public_body(pins: &config::Active, raw: &[u8], forbidden: &Path)
+    -> Result<(), AdmissionError>
+{
     let signature = public_bytes(pins.signature.path, pins.signature.cap.min(65536), forbidden)?;
     let binary = public_bytes(pins.gpg.path, pins.gpg.cap.min(128*1024*1024), forbidden)?;
     let keyring = public_bytes(pins.keyring.path, pins.keyring.cap.min(1024*1024), forbidden)?;
@@ -212,11 +213,42 @@ pub(crate) fn authenticate_fixed(pins: config::Active) -> Result<AuthenticatedGo
         || sha(&public_bytes(pins.keyring.path,pins.keyring.cap.min(1024*1024),forbidden)?) != pins.keyring.sha256 {
         return Err(AdmissionError::Signature);
     }
+    Ok(())
+}
+const LEGACY_EXECUTING_IMAGE_BYTES: u64 = 128 * 1024 * 1024;
+const PROOF_EXECUTING_IMAGE_BYTES: u64 = 160 * 1024 * 1024;
+
+// Private size-bound implementation. No caller path, environment override or
+// unbounded limit is accepted by either fixed operational wrapper below.
+fn verify_executing_image_bounded(expected: &str, cap: u64) -> Result<(), AdmissionError> {
+    if cap == 0 || cap > PROOF_EXECUTING_IMAGE_BYTES {
+        return Err(AdmissionError::Image); // refuse invalid budgets BEFORE image IO
+    }
+    let read_cap = cap.checked_add(1).ok_or(AdmissionError::Image)?;
+    let mut image = Vec::new(); File::open("/proc/self/exe").map_err(|_| AdmissionError::Image)?
+        .take(read_cap).read_to_end(&mut image).map_err(|_| AdmissionError::Image)?;
+    if image.len() as u64 > cap || sha(&image) != expected { return Err(AdmissionError::Image); }
+    Ok(())
+}
+// GEN/READ retain their exact prior 128MiB policy and whole-image SHA check.
+pub(super) fn verify_executing_image(expected: &str) -> Result<(), AdmissionError> {
+    verify_executing_image_bounded(expected, LEGACY_EXECUTING_IMAGE_BYTES)
+}
+// Only the separately authenticated original-proof entry uses this limit.
+// This is an image-input cap, NOT an SDK actor/RSS/proof budget increase.
+pub(super) fn verify_proof_executing_image(expected: &str) -> Result<(), AdmissionError> {
+    verify_executing_image_bounded(expected, PROOF_EXECUTING_IMAGE_BYTES)
+}
+
+pub(crate) fn authenticate_fixed(pins: config::Active) -> Result<AuthenticatedGo, AdmissionError> {
+    let expected: Terms = serde_json::from_slice(pins.terms).map_err(|_| AdmissionError::Format)?;
+    validate_terms(&expected)?; let forbidden = Path::new(&expected.store.path);
+    let raw = public_bytes(pins.body.path, pins.body.cap.min(65536), forbidden)?;
+    let go = parse(&raw, pins.terms)?;
+    verify_signed_public_body(&pins, &raw, forbidden)?;
     // No embedded own-ELF/full-source digest: that would introduce a fixed point.
     // Root signature binds both; actual executing public ELF is measured here.
-    let mut image = Vec::new(); File::open("/proc/self/exe").map_err(|_| AdmissionError::Image)?
-        .take(128*1024*1024+1).read_to_end(&mut image).map_err(|_| AdmissionError::Image)?;
-    if image.len() > 128*1024*1024 || sha(&image) != go.normal_elf_sha256 { return Err(AdmissionError::Image); }
+    verify_executing_image(&go.normal_elf_sha256)?;
     // Root's independent full-source-to-ELF qualification is still mandatory;
     // a signed source manifest digest is provenance, not local source readback.
     Ok(AuthenticatedGo { _parsed: go, body_sha256: sha(&raw) })
@@ -245,7 +277,7 @@ pub(crate) fn authenticate_fixed(pins: config::Active) -> Result<AuthenticatedGo
             "operation_slot":"00000000000000000000000000000001",
             "purpose":"generate-check-public-capture-only-no-proof",
             "source_head":"f11bf08f4e9de1335616ac9000ae1fd16165546f",
-            "core_sha256":"d35683e17a082a94d3b1d2ad1e7625e9b0e81fa9e5de7ac5731aef9e922ad6c2",
+            "core_sha256":"6d429d30c1ca4184cfd04731282e58905e9b5212c12fa3503e231686b8ee8974",
             "original_fixture_sha256":"f4abf4ac690c8cde0ab283f1d57e5f441f24d3dc5e08d7b165a02bc12d00accf",
             "raw_ir_sha256":"f148e95007fa0f54221d0bfc54f2f5ba74d9505de87e3e2ec9fbad72bfc00381",
             "sdk_matrix_sha256":"1".repeat(64),"sdk_ir_k":10,"model_k":10,"model_rows":545,
@@ -316,5 +348,41 @@ pub(crate) fn authenticate_fixed(pins: config::Active) -> Result<AuthenticatedGo
     #[test] fn noncanonical_digest_and_oversize_public_body_refuse() {
         assert!(!digest(&"A".repeat(64))); assert!(!digest("F22"));
         assert!(parse(&vec![b' ';65537],b"{}").is_err());
+    }
+
+    #[test]
+    fn invalid_executing_image_budget_refuses_before_image_io() {
+        for cap in [0, PROOF_EXECUTING_IMAGE_BYTES + 1, u64::MAX] {
+            assert!(matches!(verify_executing_image_bounded("not-consulted", cap),
+                Err(AdmissionError::Image)));
+        }
+    }
+
+    #[test]
+    fn ordinary_public_self_image_hash_matches_fixed_profile_limits() {
+        // PUBLIC ordinary test ELF only. This is a reader/hash regression,
+        // not an AuthenticatedGo/proof permit or a private/SDK operation.
+        // Stream its independently expected test digest with bounded memory;
+        // never log the body or infer source/signature authority from this hash.
+        let mut file = File::open("/proc/self/exe").expect("public test image");
+        let mut digest = Sha256::new();
+        let mut total = 0u64;
+        let mut chunk = [0u8; 8192];
+        loop {
+            let n = file.read(&mut chunk).expect("public test image read");
+            if n == 0 { break; }
+            total = total.checked_add(n as u64).expect("public image length");
+            assert!(total <= PROOF_EXECUTING_IMAGE_BYTES);
+            digest.update(&chunk[..n]);
+        }
+        let expected = format!("{:x}", digest.finalize());
+        assert!(verify_proof_executing_image(&expected).is_ok());
+        // Exercise the real prior wrapper too, without padding/forging an ELF.
+        let legacy = verify_executing_image(&expected);
+        if total > LEGACY_EXECUTING_IMAGE_BYTES {
+            assert!(matches!(legacy, Err(AdmissionError::Image)));
+        } else {
+            assert!(legacy.is_ok());
+        }
     }
 }

@@ -14,8 +14,8 @@ custom gates and lookups. The generic proof cap remains eight.
 Rust/macros stay byte-exact to the selected source. It neither mutates the
 maintained lock nor admits material I/O. Registry pins include transient3.0.1,
 proofs0.8.3, storage3.0.0/core1.2.3, ledger1.0.1, static10.0.0 and zswap9.0.1.
-Static10 is an artifact namespace, not a proof degree. Current-role mock
-verification or git substitution refuses; legitimate legacy versions may coexist.
+Static10 is an artifact namespace, not a proof degree. Mock verification in any root-reachable selected
+node or git substitution refuses; legitimate legacy versions may coexist.
 The qualified isolated graph has 408 packages, including 404 registry packages.
 
 Copy `Cargo.toml.in` to the isolated `api/Cargo.toml`, the fixture entry
@@ -31,8 +31,12 @@ never transfer a previous cohort's success to changed source.
 
 ## Separate public entries and protected boundary
 
-The capture entry has six activation pins `None`; the separate public-keygen
-entry has seven. Both refuse before material/private work when unarmed.
+The capture entry has six activation pins `None`; public keygen has seven,
+read-only reconstruction seven, original-intent proving eight and independent
+public-intent verification eight. All 36 are unset in the publication fixture.
+Each normal entry rejects arguments and an unarmed configuration before material,
+private or SDK work. Separate purpose-specific admissions are required for every
+activated operation; a previous consumed admission cannot authorize another.
 Public keygen requires a distinct signed one-use admission: exact official k10
 SRS size/hash/header precede checked point decoding, EOF, degree and canonical
 roundtrip checks. Genuine SDK keygen retains the same IR/PK/VK and writes tagged
@@ -88,11 +92,35 @@ c6ac records only that scope. The result remains `qualified=false`, `context_aut
 success transfers across these distinct source/ELF cohorts. Local timings are
 observations, not benchmarks; Linux aarch64 on Darwin is not native Linux CI.
 
-Next: separately admitted read-only protected reconstruction and an opaque
-holder, comparing the complete ORIGINAL public candidate with a future
-proof-bearing normalized `ContractCall.public_inputs`. This callback boundary
-has no public normalized full-vector getter; the first capture proves no such
-equivalence. Fresh contract/Dust proofs, independent VK verification,
-default-strict funded application and exact replay refusal remain necessary. No F22/c9/D30e context, key/proof or consumed-admission reuse. Preserve
-all previous evidence, Ledger8/Forge archives and stores. The broad migration
-and native Linux gate remain incomplete; this README grants no runtime authority.
+Read-only protected reconstruction, one original-intent proof and independent
+verification have since passed in separate admitted local source/ELF epochs.
+The proof producer compares the complete ORIGINAL snapshot before drawing its
+separate fresh proof seed; it exports only an unsealed public
+`Intent<Signature, ProofMarker, Pedersen>`. It never serializes the private
+`PedersenRandomness` intent. Reported original/returned fields and transcripts
+match completely. The independent Rust reader checks the persisted artifact's
+whole hash, canonical decoding and all 468 actual `ContractCall.public_inputs`,
+then runs official VK verification: genuine positive, copied field0+1 refusal,
+and copied opaque proof-payload byte0 XOR1 refusal. The last can be a transcript
+or point-parser error, not an algebraic counterproof. Root observers/reviewers
+never read proof/VK/SRS or saved private bodies. Scoped qualifications bd3bd862
+and eef0dbde cover those local epochs only; all operation slots are consumed
+permanently, with no retry/reset. The public marker is not ledger-ready.
+
+The portable publication profile uses synthetic public test goldens, retaining
+all 19 semantic members, 468 fields, 160 skips and original transcripts. It keeps
+all eight parser-control assertions and adds a ninth that rejects the synthetic
+profile through production parsing. Production reference hashes/provenance
+remain fixed. See `PUBLICATION-TEST-PROFILES.md` in the companion directory.
+Fresh local qualification of the closed 156-pin profile passes 47 unfiltered
+controls, seven transport controls and ten exact CLI refusals across all five
+normal binaries. This is separate from the activated proof/verification epochs;
+no old result transfers to changed source or to CI.
+
+Next: Dust proof and sealing, funded default-strict original application and
+exact replay refusal, remaining original suites and full SDK/TypeScript parity,
+and the native Linux integration gate. Generated public EntryPoint invocation
+and real secure two-contract joint finalization stay held. No F22/c9/D30e
+context, material/proof or consumed-admission reuse. Preserve all earlier
+evidence, Ledger8/Forge archives and stores. The broad migration remains
+incomplete; this README grants no runtime authority.
