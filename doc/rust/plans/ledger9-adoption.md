@@ -2055,3 +2055,10 @@ Pinned SDK source explicitly configures `Midnight Data Provider` as User-Agent; 
 ### SDK User-Agent successor: closed controls only · 8 December 2026
 
 The SDK's explicit `Midnight Data Provider` User-Agent is ported into the closed acquisition successor. Its v2 Go schema, new purpose/prefix and required User-Agent reject legacy grants; all 48 pins remain unset. Offline normal/test compilation preserved the exact 408/404 graph/features. Eight focused controls passed (`d0e491`), with 68 filtered, not rerun; original seven staging assertions retain v2-valid fixtures plus one new refusal. Python checks passed 7 groups and 26 negatives. Root-signed record `79a178c3` covers closed scope only. No live UA request/availability, material/degree/parameters/proof/funded-replay/native-CI/held credit or prior-cause claim follows. This local contribution awaits grouped PR #820 review; lifecycle approval remains separate.
+
+
+### SDK User-Agent: one completed staging attempt · 8 December 2026
+
+Go `1522` and ToolQ `f75f` are consumed forever. Rust exited 0 in 2.132550209 seconds after three HTTPS requests, measuring each exact hash/length and fresh-output readback. Audit `2174b902` independently replayed the public DTO only; it did not probe physical roles or the complete fileset. Root-signed scope `1c76d7c3` qualifies staging only.
+
+PR #820’s reviewed `c0202df` code supplies no automatic execution-epoch transfer or old-cause inference. Key decoding, actual k, PK/VK cryptographic correspondence, parameters, proof, funding, native Linux CI and held routes receive no staging credit. The existing native-degree actor needs no patch per plan `b19a5428`; it needs fresh separate admission. Preserve receipts, claims and partials; no retry.
