@@ -1334,3 +1334,13 @@ Fresh `no-manu` signing preserved both strict signature-status parsers. The earl
 
 Independent actual audit: `genuine-saved-original-parity-active2-actual-independent-review-20261208-v1/review.json` — `1ae531b3b82579ca7c640f4ab338614bce12de881221f8eb1efbe91f9a0fadc5`.
 Root qualification: `genuine-saved-original-parity-active2-qualification-20261208-v1/qualification-one-genuine-signed-saved-original-parity-only-v1.json` — `9707be0bdf97d009eca9d07629329eba5bdd8b593a25b4c30a2a909ec73c9e2f`.
+
+### Closed genuine-bound proof-reuse gate — 2026-12-08
+
+Closed Source181 (`0c4f051c`) keeps all 71 activation inputs unset. All 101 closed controls passed unfiltered (93 retained plus eight new), and the new normal entry passed both exact unarmed and extra-argument refusals. All eleven normal binaries compiled; only the new entry's refusal paths were runtime-qualified in this gate. The fixed 128/160 MiB policies remain unchanged. The derived 165,575,424-byte test image (`7c8c962a`) is distinct from raw Cargo's 178,603,728-byte image: independent ordinary-code byte checks confirm that removing 18,551 exact local diagnostic names preserves allocated/load bytes and other normalized symbols, apart from the ELF section-table offset. The earlier floor-stop attempt stays preserved.
+
+The new purpose-specific route prepares SDK normalization and retained-original-proof attachment followed by three official VK calls: positive, one combined field0+field1 mutation and one payload mutation. Combined refusal does not establish independent field0-only/field1-only refusal; errors may occur in parsing or transcript processing. This SDK/private route remains **UNRUN**: no new contract proof, proof RNG, proof permit or application credit follows from the closed gate. Genuine-signature saved-original parity remains separately qualified by `9707be0b`; prior admissions and proof epochs do not transfer.
+
+Next: a fresh exact admission for actual SDK-normalized retained-proof reuse, then Dust proof/sealing, funded DEFAULT-STRICT original application and exact committed-poststate replay refusal. Full suite/Rust–TypeScript/native Linux integration and held EntryPoint/two-contract gates remain open.
+
+Actual closed audit: `genuine-proofreuse101-v2-closed-runtime-actual-independent-review-20261208-v1/review.json` — `d0f9d29cfed7db99508e698919d25f0d5a7158a1fdf36c3db20330669033d8ad`. Root closed qualification: `genuine-bound-proof-reuse-closed101-qualification-20261208-v1/qualification-closed101-normal2-compile11-only-v1.json` — `2363e03834d3f048631b16ea7f3e0e8cc10600e56d1b7b9b6fe5e97cac6be4d5`.
