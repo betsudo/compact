@@ -242,3 +242,8 @@ PR #820’s reviewed `c0202df` code supplies no automatic execution-epoch transf
 ### Native Dust degree observation
 
 A newly admitted Rust run initialized the staged SDK10 Dust PK at k13, matching the public textual degree. Its validated 35-field report records checked legacy canonical codecs and complete public-relation equality. It exited 0 in 4.062 seconds (sampled RSS 121,552,896 bytes), an observation rather than a benchmark. Independent actual review passed; qualification `5dcb4578` covers only this codec and degree observation. No SRS, parameters, cryptographic PK/VK correspondence, ceremony, proof or funding are qualified. The admission remains consumed; further work requires separate authority. This local ARM sandbox observation supplies no native Linux CI or held-route credit.
+
+
+### Closed checked-parameter entry
+
+The new Dust parameter entry requires checked canonical fixed-family 14-to-13 derivation and whole-return equality through the official legacy adapter. All 85 controls passed unfiltered in one bounded run: the prior 76 plus nine new controls. All nine normal binaries compiled, and the new entry returned its exact unarmed and extra-argument refusals. The 408-package graph, including 404 registry packages and their features, is unchanged; one binary was added without dependencies. All 54 activation pins remain None. This qualifies closed behavior only: actual SRS conversion remains unexecuted, with no parameter-for-proof, proof, funding or new execution authority. The next step requires a separately admitted actual conversion.
