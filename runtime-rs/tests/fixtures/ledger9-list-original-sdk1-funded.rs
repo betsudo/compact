@@ -181,3 +181,14 @@ mod genuine_parity_admission;
 pub fn run_closed_genuine_saved_parity()->Result<(),&'static str>{
     genuine_parity_admission::dispatch(std::env::args_os().skip(1).count()).map_err(|e|e.code())
 }
+
+#[path="ledger9-list-original-sdk1-funded/original_proof_reuse.rs"]
+mod original_proof_reuse;
+#[path="ledger9-list-original-sdk1-funded/genuine_reuse_config.rs"]
+mod genuine_reuse_config;
+#[path="ledger9-list-original-sdk1-funded/genuine_reuse_admission.rs"]
+mod genuine_reuse_admission;
+/// Closed genuine-candidate proof reuse and actual VK verification only.
+pub fn run_closed_genuine_proof_reuse()->Result<(),&'static str>{
+    genuine_reuse_admission::dispatch(std::env::args_os().skip(1).count()).map_err(|e|e.code())
+}

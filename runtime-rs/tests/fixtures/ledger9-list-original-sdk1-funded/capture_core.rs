@@ -279,7 +279,9 @@ pub(crate) struct OpaqueSignedOriginalCandidate {
 }
 pub(crate) struct OpaqueSignedOriginalMatch {
     _matched:OpaqueObservedOriginalMatch,
+    _public:SignedOriginalParityPublic,
 }
+#[derive(Clone)]
 pub(crate) struct SignedOriginalParityPublic {
     pub(crate) actual_original_call_parent_tagged_bytes:Vec<u8>,
     pub(crate) canonical:super::canonical_original_snapshot::CanonicalOriginalSnapshot,
@@ -304,9 +306,11 @@ impl OpaqueSignedOriginalCandidate {
         let parent=encoded[..length].to_vec();
         let matched=OpaqueObservedOriginalMatch{_candidate:self.candidate,
             _reference_sha256:"ec254a68f32dfd58b071758f6d35731140a774175416f48ce5924f4a509359a6"};
-        Ok((OpaqueSignedOriginalMatch{_matched:matched},SignedOriginalParityPublic{
-            actual_original_call_parent_tagged_bytes:parent,
-            canonical:comparison.canonical,stages:self.stages}))
+        let public=SignedOriginalParityPublic{actual_original_call_parent_tagged_bytes:parent,
+            canonical:comparison.canonical,stages:self.stages};
+        // Clone PUBLIC metadata only; the exact matched private holder is unique.
+        let observation=public.clone();
+        Ok((OpaqueSignedOriginalMatch{_matched:matched,_public:public},observation))
     }
 }
 fn same_next_private_rng<R:CryptoRng+SplittableRng+Clone>(a:&R,b:&R)->bool {
@@ -368,5 +372,27 @@ pub(crate) async fn capture_original_test_core<R: CryptoRng + SplittableRng>(
         assert_eq!(a.next_u64(),expected.next_u64());
         b.next_u64();assert!(same_next_private_rng(&a,&b));
         b.next_u32();assert!(!same_next_private_rng(&a,&b));
+    }
+}
+
+// Distinct verified-REUSE continuation. No Clone/Debug/serde/getter/writer.
+// This object is in-process only and confers no Dust/seal/application authority.
+pub(crate)struct OpaqueGenuineVerifiedReuse{
+    _selected:super::balance_freeze::OpaqueReusedOriginal,
+    _post_balance_state:TestState<DefaultDB>,_before_ledger_root:PublicLedgerRoot,_ledger_time:Timestamp,
+}
+impl OpaqueSignedOriginalMatch{
+    pub(super)async fn consume_original_reuse(self,op:super::original_proof_reuse::OriginalReuseOperation)
+        ->Result<(OpaqueGenuineVerifiedReuse,super::original_proof_reuse::ReusePublic),super::original_proof_reuse::Error>{
+        op.compare_observed(&self._public)?;
+        let candidate=self._matched._candidate;
+        if candidate._post_balance_state.ledger.state_hash()!=candidate.before_ledger_root
+            ||candidate._post_balance_state.time!=candidate.ledger_time||candidate.frozen.ledger_time()!=candidate.ledger_time
+            ||candidate.sdk_ir_k!=10||candidate.model_k!=10||candidate.model_rows!=545{
+            return Err(super::original_proof_reuse::Error::Shape);
+        }
+        let (selected,public)=candidate.frozen.reuse_original_intent(op).await?;
+        Ok((OpaqueGenuineVerifiedReuse{_selected:selected,_post_balance_state:candidate._post_balance_state,
+            _before_ledger_root:candidate.before_ledger_root,_ledger_time:candidate.ledger_time},public))
     }
 }

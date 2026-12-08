@@ -248,3 +248,8 @@ pub(crate) fn execute_authenticated_public_verify(auth:super::public_verify_admi
 
 pub(crate)fn execute_authenticated_genuine_parity(auth:super::genuine_parity_admission::AuthenticatedParityGo)
     ->Result<(),()>{execution::execute_genuine_parity(auth).map_err(|_|())}
+
+// This new real-GPG capability is deliberately not convertible from old grants.
+pub(crate)use execution::BoundReuseRoles;
+pub(crate)fn execute_authenticated_genuine_reuse(auth:super::genuine_reuse_admission::AuthenticatedReuseGo)
+    ->Result<(),()>{execution::execute_genuine_reuse(auth).map_err(|_|())}

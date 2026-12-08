@@ -260,3 +260,24 @@ pub(crate) async fn balance_and_freeze_original_test<Private, R: CryptoRng + Spl
     // No serialization/hash/private-preimage accessor or final-state inequality.
     Ok(FrozenOriginalCall { transaction: balanced, address, parent, ledger_time: time })
 }
+
+// Exact fresh frozen unproven transaction plus actual SDK returned selected
+// original with independently verified RETAINED proof. No private export API.
+pub(crate)struct OpaqueReusedOriginal{
+    _unproven:FrozenOriginalCall,_verified:super::original_proof_reuse::VerifiedSelectedOriginal,
+}
+impl FrozenOriginalCall{
+    pub(super)async fn reuse_original_intent(self,op:super::original_proof_reuse::OriginalReuseOperation)
+        ->Result<(OpaqueReusedOriginal,super::original_proof_reuse::ReusePublic),super::original_proof_reuse::Error>{
+        use super::original_proof_reuse::Error;
+        let (verified,public)={
+            let Transaction::Standard(tx)=&self.transaction else{return Err(Error::Shape);};
+            if tx.network_id!="local-test"||tx.intents.size()!=2||tx.guaranteed_coins.is_some()||!tx.fallible_coins.is_empty(){return Err(Error::Shape);}
+            self.original_public_transcripts().map_err(|_|Error::Shape)?;
+            let intent=tx.intents.get(&CALL_SEGMENT).ok_or(Error::Shape)?;
+            if !original_shape(&intent,self.address){return Err(Error::Shape);}
+            super::original_proof_reuse::reuse_selected(&intent,self.address,self.parent,intent.ttl,op).await?
+        };
+        Ok((OpaqueReusedOriginal{_unproven:self,_verified:verified},public))
+    }
+}

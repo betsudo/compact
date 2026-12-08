@@ -91,3 +91,7 @@ path = "ledger9-list-original-sdk1-funded/dust_legacy_params_main.rs"
 [[bin]]
 name="original-list-sdk1-genuine-saved-parity"
 path="ledger9-list-original-sdk1-funded/genuine_parity_main.rs"
+
+[[bin]]
+name="original-list-sdk1-genuine-proof-reuse"
+path="ledger9-list-original-sdk1-funded/genuine_reuse_main.rs"
