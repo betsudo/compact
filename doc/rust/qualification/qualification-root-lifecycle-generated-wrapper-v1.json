@@ -1,0 +1,110 @@
+{
+  "schema": "ledger9-scoped-qualification/v1",
+  "scope": "Exact admitted fork-root-v1 generated event module/host lifecycle and separate real old-runtime protocol refusal",
+  "platform": "Darwin arm64",
+  "sourceCommit": "3aa822f1aec4fae9b78371bfab8ef8500024fab3",
+  "oldRuntimeCommit": "7abce8f4bd2a396870b5e4a5e8232fef3c7ed482",
+  "scopedQualified": true,
+  "overallCompatibilityQualified": false,
+  "rootResult": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-root-lifecycle-generated-event-actual-20261209-v2/root-launch-result.json",
+    "bytes": 159,
+    "sha256": "a940bf4fc9a5aa67b5deec3ac331352a03cf18ea5e84dcacc5666292ea60c090"
+  },
+  "actualReceipt": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-root-lifecycle-generated-event-actual-20261209-v2/lifecycle-event-runtime-result.json",
+    "bytes": 85176,
+    "sha256": "db8131828e3e0f3350472cced2fe6b1842ed22e6f2fd7bfe35c8a05b025feb48"
+  },
+  "stagedCode": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-root-lifecycle-generated-event-actual-20261209-v2/staged-code-before-node.json",
+    "bytes": 59121,
+    "sha256": "f10fa7aeef859eb39a9654ae9fb515202b120c0578cce55445e91d40092f32e7"
+  },
+  "mainReport": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-root-lifecycle-generated-event-actual-20261209-v2/observed/main-results.json",
+    "bytes": 1097,
+    "sha256": "9360033d9418b91c35b74e5344b468c484534c99e3571f792d82869f9ee67d31"
+  },
+  "oldRuntimeReport": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-root-lifecycle-generated-event-actual-20261209-v2/observed/old-runtime-results.json",
+    "bytes": 1035,
+    "sha256": "e08f0f7e68c460c544ab47ed9b9f9e41a002da98a231e32588d0acaf74865145"
+  },
+  "independentAudit": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-root-lifecycle-generated-event-actual-independent-review-20261209-v2/review.json",
+    "bytes": 9167,
+    "sha256": "be08265b3cb2d989a7d02ee3c7cc677db1d363991c5a69d417c72cc2e9592f5f"
+  },
+  "runtimePlan": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-root-lifecycle-generated-event-actual-20261209-v2/root-plan-v1.json",
+    "bytes": 88703,
+    "sha256": "1f8dcabd958848bfd42d6a9214bd73bf472f63deeb5f833bb728db2a64bd6917"
+  },
+  "codeArchiveInventory": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-root-lifecycle-generated-event-actual-20261209-v2/complete-runtime2-code-archive.json",
+    "bytes": 34801,
+    "sha256": "e2752ff8c4fa4b0206438ce331e37e43bf458cf9397eb3b8c4b94e0e0428b590"
+  },
+  "sdkCreditObservation": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-sdk-gas-credit-observation-20261209-v1/observation-sdk-gas-credit-v1.json",
+    "bytes": 5622,
+    "sha256": "cf4a65bd38b850941c3315c6ae3940109f2621e88b3534e7622072e52b5535ae"
+  },
+  "scenarioSourceReview": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-root-lifecycle-generated-event-scenarios-independent-review-20261209-v2/review.json",
+    "bytes": 2070,
+    "sha256": "be1a2d7f2d90dbf969c058de77c2760b0dddd5cd6713abde8af7571aeebda7e2"
+  },
+  "commandsPassed": 6,
+  "supplementalCasesPassed": 2,
+  "strict": true,
+  "skipLibCheck": false,
+  "requiredTypeFiles": {
+    "main": 9,
+    "oldRuntime": 4
+  },
+  "mainAndOldRuntimeExactOneCaseCollection": true,
+  "sequentialFullContextPreservationPassed": true,
+  "overlapRefusalPassed": true,
+  "synchronousReentryRefusalPassed": true,
+  "witnessErrorFinallyRecoveryPassed": true,
+  "oldRuntimeProtocolMismatchBeforeWitnessPassed": true,
+  "genuineIRChecksMandatoryAwaitedFlushPassed": true,
+  "testAssertionMetrics": {
+    "mainFooAttempts": 7,
+    "totalFooAttemptsIncludingOld": 8,
+    "successfulGeneratedReturns": 5,
+    "mainWitnessObservations": 6,
+    "genuineIRCheckEnqueues": 5
+  },
+  "consoleMetricsCaptured": false,
+  "internalWASMOrCheckerCallCounterMeasured": false,
+  "runtimeVersion": "0.18.0",
+  "sdkVersion": "4.0.1",
+  "fixtureDeletionCredit": "0",
+  "otherThreeFixtureQueryLimits": "1000000000000",
+  "processCapsChanged": false,
+  "mainWarningBytesPerListAndRun": 4288,
+  "oldWarningBytesPerListAndRun": 4376,
+  "rawOriginalCompilerStatus": "RED0/1_UNWAIVED",
+  "globalUniqueOriginalCreditAdded": 0,
+  "TinySevenOriginalCasesQualified": false,
+  "mixedABIAuthenticatedIdleQualified": false,
+  "generalLifecycleSecurityQualified": false,
+  "asyncWitnessSupportQualified": false,
+  "genericFailureRollbackOrBranchLinearityQualified": false,
+  "proofOrKeyGenerated": false,
+  "fundedApplicationOrReplayQualified": false,
+  "heldRoutesInvoked": false,
+  "nativeLinuxQualified": false,
+  "limitations": [
+    "Narrow exact protocol-conforming generated module and trusted host only; old uninstrumented concurrent wrapper activity is still not authenticated idle.",
+    "All assertion metrics come from executed unchanged scenario assertions; JSON-only reports have no captured console counters and no internal checker/WASM instrumentation.",
+    "Canonical empty check-only PK/VK slots and transient compiler-IR conversion are not credentials, fresh proofs or cryptographic proof verification.",
+    "Only supplemental setup bytesDeleted changes to0, claiming no deletion credit; other three1e12 query bounds, model, all assertions and process caps remain unchanged. Failed runtime1 and six-query diagnostic anomaly history remain intact.",
+    "Pinned primary Source and actual SDK observations agree on asymmetric credit comparison without exact installed-WASM Source-build attestation.",
+    "Event fixture full-state/container preservation does not qualify every mutable ledger program; all seven original Tiny bodies still require authentic generation/host/typecheck/run.",
+    "Darwin arm64 result supplies no required native Linux CI, held composable EntryPoint, real two-contract, full SDK/proof/funded matrix or complete milestone credit."
+  ]
+}

@@ -2483,3 +2483,43 @@ and strict declarations retain their separate passing scopes. The native origina
 remains **0/1 red and unwaived**. There is no new original, Tiny7, proof/funded,
 native Linux/CI, held EntryPoint or real two-contract credit; the broad goal
 remains incomplete.
+
+### 2026-12-09 — Generated lifecycle qualification after deletion-credit correction
+
+The direct SDK observation `cf4a65bd` resolves the earlier first-gas failure's
+fixture assumption. Six public queries measure the baseline vector
+`(readTime, computeTime, bytesWritten, bytesDeleted)` as
+`(0, 1083711864, 437, 437)`. The exact vector and a deletion claim of 436 pass;
+one-below compute and write bounds refuse. Pinned Ledger 9.1.0.1 Source
+`a2b30128` bounds the first three dimensions from above and deletion credit
+from below. Declaring 1e12 deleted bytes overclaims the observed 437. Version,
+release and lock provenance corroborate this rule; an exact Rust-Source-to-WASM
+build is not attested. The diagnostic's componentwise anomalies and first
+wrapper failure remain preserved.
+
+The corrected supplemental fixture changes only `bytesDeleted` to zero, claiming
+no deletion credit. Its three finite 1e12 bounds, real model, process caps and
+assertions remain unchanged. A fresh Darwin arm64 attempt passes all six commands
+and both supplemental cases: direct generated-wrapper sequential full-state
+transitions, overlap refusal, synchronous reentry refusal, throwing-witness
+recovery after lease release, and separate real old-runtime protocol refusal
+before its witness. Each successful main-call path requires a genuine IR check
+and awaited queue flush. Audit `be08265b` and signed scoped qualification
+`930d55b8` bind this protocol-conforming event module and trusted host.
+
+Both strict checks use `skipLibCheck: false`, listing all nine main/four
+old-runtime required files. Root exits 0 without limit/postcheck errors. Each
+main list/run retains 4,288 warning bytes; each old-runtime list/run retains
+4,376. The eight-attempt/five-success/six-witness/five-enqueue accounting comes
+from executed assertions and Source bounds, with no measured internal WASM or
+console counters. Root removed the completed runtime child after idle and full
+archive/member checks (`b68f22a0`, 189 files/two aliases); borrowed software,
+Source, logs and receipts remain.
+
+Runtime79, strict external clients and native profile-preservation results keep
+separate scopes. The package remains 0.18.0; released-profile metadata selects
+0.21.0. The native original remains **0/1 red and unwaived**, with zero new
+original credit. Tiny7 still awaits its admitted host/checker gate. Mixed-wrapper
+authenticated idle, general ABI/security, async witnesses and branch rollback
+remain open, alongside Rust parity, proofs, funded/replay work, native Linux/CI
+and held EntryPoint/real two-contract finalization. The migration is incomplete.
