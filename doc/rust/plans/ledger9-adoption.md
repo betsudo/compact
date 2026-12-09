@@ -2597,3 +2597,35 @@ No proof generation/verification, funded application, Linux/CI, general ABI,
 mixed-wrapper idle, async-witness or held EntryPoint/two-contract qualification
 is added. The broad migration remains incomplete. The next gas-cost two-original
 slice is Source design only, not executed.
+
+### 2026-12-10 — Native gas-cost generation qualified; SDK originals pending
+
+The unchanged 890-byte gas-cost Compact original now generates under local
+`fork-root-v1` on Darwin arm64. Fresh admission restored 128 compiled
+`3aa822f1` Code objects, bound to 69 compiler Source inputs and ten custody
+helpers; no rebuild was needed. Root exits 0; the sole Scheme command exits 0
+and reaps, with empty stderr, null guards, 1.193592 seconds elapsed and
+220,168,192 bytes sampled tree RSS. Audit `cbf6ec3e`, receipt `ddefd0bf`, link
+`d26fe08e` and signed qualification `685f09cc` bind this native-only result.
+
+Seven outputs remain retained: exact source; JavaScript (13,612 bytes),
+declarations (1,398), map (550), info (696), manifest (1,020) and public
+`testGasCost` IR (818). Runtime metadata is 0.18.0. Declarations expose empty
+witnesses, `initialState(context)` and one ordinary `testGasCost(context)` promise
+returning Unit. One lifecycle entry/finally wrapper is present. Generated Code
+inspection and JSON/IR parsing establish these shapes; JavaScript, strict types,
+SDK and checker have not run.
+
+The archive-prefix KeyError was corrected before admission or product execution;
+its receipt remains separate. After audit, idle/live checks and full archive/member
+verification, Root removed only the owned target (215 files, 32,441,686 bytes)
+and restored Code root (128 objects, 26,574,930 bytes). Archive `8ba093b6` and
+cleanup `b97f760f` retain that chain; Source, artifacts and evidence remain.
+
+The two untouched async originals and six expectations still require strict
+actual declarations, exact two-case collection/run, genuine zero-budget cause
+attribution and an awaited positive IR check. Source preparation supplies no
+SDK pass or original credit. Tiny7 and prior gas observations retain separate
+scopes. Rendering policy, Rust/TypeScript parity, proofs, funded/replay work,
+native Linux/CI, mixed-wrapper idle/general ABI security and held EntryPoint/real
+two-contract finalization remain open. The broad migration is incomplete.
