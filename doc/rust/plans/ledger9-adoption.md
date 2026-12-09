@@ -2265,3 +2265,48 @@ fifteen upstream runtime failures remain separate and unwaived. Full compatibili
 Rust/TS physical parity, native Linux/CI, proof/application/replay and held public
 EntryPoint/secure two-contract joint finalization remain open. Native Darwin
 single-contract IR checking does not qualify those gates.
+
+### 2026-12-09 — Modern generated JavaScript typing qualifies locally
+
+Signed local `4ca33eb3` repairs five typing diagnostics in this named-v3 fixture.
+The emitter uses the existing modern-runtime predicate, truthful JSDoc, a checked
+scalar-result expression and same-object proof-data completion. It adds no
+runtime API. Legacy rendering remains on its original branch.
+
+A fresh Darwin arm64 native build and two-profile generation passed. All three
+legacy JS/declaration/source-map files are byte-identical to their retained
+`147923ed` counterparts. Audit `3382ad3b` and signed scoped qualification
+`be6635ee` bind the new compiler and twelve retained Code/text-IR outputs.
+
+Modern whole-generated-JS checking now exits 0. Actual type inspection verifies
+non-any query/result/output bindings against runtime `7abce8f4` and onchain
+runtime 4.0.1 declarations; the actual four-/five-argument cast bindings and
+strict declaration client also pass. Audit `92edb8fa` and signed qualification
+`f5dafea0` cover this fixture scope. The original whole-JS policy still has
+`noImplicitAny: false`; this is not full no-implicit-any qualification.
+**Four legacy diagnostics remain unwaived:** its child exits 2 and the typing actor
+aggregate Root exits 1. Neither the combined whole-JS gate nor full compatibility is green.
+
+The new `4ca33eb3` original callback passes strict helper typing, exact one-case
+collection/execution and its mandatory awaited genuine IR-check flush. All three
+commands exit 0 and reap; audit `990bc7c2` and signed qualification `49d9ce03`
+cover this scoped rerun. The earlier successful one-JS result with generator/
+helper base `147923ed` and runtime `7abce8f4` remains separate.
+
+Both default tiny-rendering iterations pass the unchanged whole JS/declaration/
+source-map goldens and staging checks (audit `d38f0a2e`, signed qualification
+`afe83467`). They represent one unique current tiny preservation case.
+Seven TinyTS semantic cases were staged, not executed; global unique-original
+credit remains unchanged. No proof generation or funded application follows.
+A repository-owned opt-in original-caller runner is still an open coverage item;
+these local actors are not that maintained gate.
+
+This qualification was performed locally on Darwin; publication and CI status
+are separate. The slice is tracked by #825 and grouped for review in PR #824.
+Consult the current PR head/verdict for publication status.
+
+Native Linux/CI, Rust/TypeScript parity,
+broader proof/funded qualification, held public EntryPoint and real secure
+two-contract finalization, and fifteen original runtime failures remain open.
+Ledger 8, Forge archives and all earlier qualification/failure evidence remain
+preserved. The broad migration milestone is incomplete.

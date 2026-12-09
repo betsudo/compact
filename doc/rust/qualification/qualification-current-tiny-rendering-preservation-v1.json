@@ -1,0 +1,53 @@
+{
+  "schema": "ledger9-scoped-qualification/v1",
+  "scope": "Whole current tiny JS/declaration/source-map golden preservation in both default feature iterations; staging only",
+  "sourceCommit": "4ca33eb3fcb270b95f3d6bd4dad842da548487c1",
+  "platform": "Darwin arm64",
+  "scopedQualified": true,
+  "overallCompatibilityQualified": false,
+  "rootResult": {
+    "name": "root-launch-result.json",
+    "bytes": 158,
+    "sha256": "d00f573d7e9ba9bfe6754c143d2b6470a3ceabb69b1d7183e902fd3bf7d91731"
+  },
+  "actualReceipt": {
+    "name": "receipt.json",
+    "bytes": 153306,
+    "sha256": "f3b8cb2d0c36ff6b26381653046150562ebc4b6af168e968c788d2a682023b02"
+  },
+  "sourceCodeLinks": [
+    {
+      "name": "feature-false-source-code-link.json",
+      "bytes": 13896,
+      "sha256": "b16d0a9b4f0ba20f7c0f66128ea42714850cc06e754149863a87e7cf54b239a4"
+    },
+    {
+      "name": "feature-true-source-code-link.json",
+      "bytes": 13859,
+      "sha256": "13182771713bd7f4859997c1890d9c044982c3c00984e2f2d9ece9539b708ffc"
+    }
+  ],
+  "independentAudit": {
+    "name": "review.json",
+    "bytes": 5392,
+    "sha256": "d38f0a2efd94df66e047b9622e28728a7e9780d332768ea9330d0c2e598f1440"
+  },
+  "commands": [
+    0,
+    0
+  ],
+  "passedIterations": 2,
+  "uniqueCurrentTinyCase": 1,
+  "globalUniqueOriginalCreditAdded": 0,
+  "unchangedJSDeclarationAndSourceMapAssertions": true,
+  "sourceVersionFormatter": "Unchanged existing template, actual Source runtime 0.18.0",
+  "completeStagedCodeVerified": true,
+  "retainedCodeFiles": 34,
+  "retainedCodeBytes": 246674,
+  "JSExecuted": 0,
+  "pinnedTinySevenSemanticCasesQualified": false,
+  "checkerExecuted": false,
+  "proofsGenerated": false,
+  "heldRoutesInvoked": false,
+  "nativeLinuxQualified": false
+}

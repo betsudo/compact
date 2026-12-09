@@ -36,3 +36,18 @@ the nine whole-generated-JavaScript type errors and native Linux qualification
 remain open. The provenance file's zero execution credit describes the original
 source-capture step, not the later qualification. Earlier failed attempts remain
 retained; no original assertion or strict runtime guard was waived.
+
+The subsequent local compiler `4ca33eb3fcb270b95f3d6bd4dad842da548487c1`
+adds typed completion and scalar-result narrowing only under the existing
+Ledger 9 runtime-shape predicate. Its modern generated JavaScript passes the
+whole-file check and actual SDK type/call inspection; the four legacy typing
+diagnostics remain unwaived. Both default tiny rendering iterations retain
+their unchanged JavaScript, declaration and source-map assertions.
+
+The unchanged original callback also passed with this freshly generated caller
+and IR, including mandatory awaited genuine checking. The separate signed
+`qualification-modern-original-byte-cast-checker-v1.json` records that epoch;
+`qualification-modern-generated-js-types-v1.json` records the scoped typing
+result and aggregate failing exit. Both are in `doc/rust/qualification/`.
+Neither result executes the full raw Scheme aggregate or establishes native
+Linux, proof generation, funded application or replay qualification.
