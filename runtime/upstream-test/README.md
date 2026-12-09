@@ -54,10 +54,19 @@ Do not use sets, sum this selection with overlapping focused/current gates, or
 infer global unique coverage. A successful build or nonempty report alone is
 not a pass of the four modules.
 
-This Source proposal has not qualified the exact maintained config/command
-transport. No CI, native Linux or full-suite/milestone claim follows from adding
-it. Guarded qualification still needs fresh Source/version/emittedCode/tool/
-dependency bindings, owned resource limits and process reaping. Pure runtime
-Code tests do not qualify Ledger SDK proofs/funding/replay, generated Rust parity
-or physical width policy. Public EntryPoint and real two-contract holds remain.
-No stored proof/key/SRS/bZKIR/private store fixture is part of these four files.
+Local Darwin arm64 qualification at `9be5c77d94ef4e2e6c2edccc03a53779f7e7e6cf`
+used authentic version generation and strict compilation before direct pinned
+Node/Vitest execution through this exact config. All 924 original cases ran:
+909 passed and 15 failed, with no pending or todo cases. The failures remain
+three export-coverage differences and six each for strict JubjubScalar and
+Curve25519 samples; they are not waived. The separate current 151 cases, bounds
+three and focused original descriptor/BOM nine all passed. See the
+[signed scoped qualification](../../doc/rust/qualification/qualification-runtime-upstream-darwin-v1.json).
+
+The controlled run did not dispatch the npm wrapper itself. Default files-only
+discovery excluded these four originals in the prepared current/mirror layout;
+it did not execute the full repository's default suite. Required CI, native Linux
+and full runtime compatibility remain unqualified. Pure runtime tests do not
+qualify Ledger SDK proofs/funding/replay, generated Rust parity or physical width
+policy. Public EntryPoint and real two-contract holds remain. No stored
+proof/key/SRS/bZKIR/private store fixture is part of these four files.

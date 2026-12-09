@@ -2205,3 +2205,21 @@ suite accounting (#727), generated Rust/TypeScript behavior, SDK/proofs, native
 Linux qualification and held public EntryPoint/real secure two-contract joint
 finalization remain incomplete. Ledger 8, Forge archives, canonical compiler
 WIPs and existing qualification evidence are preserved.
+
+### Runtime descriptor repairs: scoped qualification, upstream still red
+
+At `9be5c77d`, strict full-runtime emission and six-file test typechecking passed.
+The selected current tests (151), unsigned-bounds controls (3), and focused original
+descriptor/BOM cases (9) all passed. Four byte-exact upstream modules ran through
+the maintained config against newly emitted `dist` JavaScript: **924 cases,
+909 passed and 15 failed**, with zero pending/todo. Duplicate case multiplicities
+remain intact. The failures are three export-coverage checks, six JubjubScalar
+canonical samples and six Curve25519 samples; no waiver or full-compatibility
+claim follows. The genuine red exit 1 remains preserved.
+
+The exact direct Node/Vitest config transport is audited; the npm wrapper was not
+executed. Files-only discovery excluded the four opt-in originals from the staged
+default selection, but ran no tests and adds no credit. Scoped qualification
+`cc25cf65` and audit `9a57ec68` cover native Darwin only. There is no new global
+unique coverage, CI/Linux, proof/funding/replay, Rust physical parity, or held
+EntryPoint/two-contract qualification. Bytes-to-Uint v2 remains queued/unqualified.

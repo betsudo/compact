@@ -1,6 +1,6 @@
 {
   "schema": "compact-maintained-pinned-runtime-tests/v1",
-  "scope": "Four selected WHOLE originalruntime unitmodules; explicitoptin compiled-current-runtime transport",
+  "scope": "Four selected whole original runtime unit modules; explicit opt-in compiled-current-runtime transport",
   "upstreamCommit": "672bd0f226f47a7d036c5c074ce71fbe1af1925e",
   "modules": [
     {
@@ -10,7 +10,7 @@
       "bytes": 19197,
       "sha256": "89b3cf0eec1ebeccb0bd130cb330f148f615e378241867a490c6aa0768377f6f",
       "testBytesChanged": false,
-      "filenameOnlyTransport": "*.test.ts → *.original.ts; entirebody/header/imports unchanged",
+      "filenameOnlyTransport": "*.test.ts \u2192 *.original.ts; entirebody/header/imports unchanged",
       "runtimeImport": "../src/index.js"
     },
     {
@@ -20,7 +20,7 @@
       "bytes": 25821,
       "sha256": "33c3b6875928a540634fe040730ff90d6a99f41a88b1b2a681b8f159af8e148a",
       "testBytesChanged": false,
-      "filenameOnlyTransport": "*.test.ts → *.original.ts; entirebody/header/imports unchanged",
+      "filenameOnlyTransport": "*.test.ts \u2192 *.original.ts; entirebody/header/imports unchanged",
       "runtimeImport": "../src/index.js"
     },
     {
@@ -30,7 +30,7 @@
       "bytes": 1695,
       "sha256": "d3e1c53ffbd91e67370420d1690af27c4e06f473dee3c922374eff8686d42f3a",
       "testBytesChanged": false,
-      "filenameOnlyTransport": "*.test.ts → *.original.ts; entirebody/header/imports unchanged",
+      "filenameOnlyTransport": "*.test.ts \u2192 *.original.ts; entirebody/header/imports unchanged",
       "runtimeImport": "../src/index.js"
     },
     {
@@ -40,7 +40,7 @@
       "bytes": 10097,
       "sha256": "4ed6f8355a5951984c57b7af25b1ae84db60ca1fb95caa607f60521491a3a493",
       "testBytesChanged": false,
-      "filenameOnlyTransport": "*.test.ts → *.original.ts; entirebody/header/imports unchanged",
+      "filenameOnlyTransport": "*.test.ts \u2192 *.original.ts; entirebody/header/imports unchanged",
       "runtimeImport": "../src/index.js"
     }
   ],
@@ -59,32 +59,48 @@
     "replacementRelativeToConfig": "./dist/index.js",
     "resolution": "Exact specifier alias only, testcontext optin; realcurrentemittedmodules andcurrentnode_modules",
     "expectedModuleFiles": 4,
-    "freshCaseCount": null,
+    "freshCaseCount": 924,
     "returnRealRedExit": true,
     "skipFocusExclusionsWaivers": false,
-    "counterMultiplicityRequired": true
+    "counterMultiplicityRequired": true,
+    "qualifiedDirectConfigTransportAt": "9be5c77d94ef4e2e6c2edccc03a53779f7e7e6cf",
+    "npmWrapperDispatchExecuted": false
   },
   "defaultDiscovery": {
     "suffix": ".original.ts",
     "matchesDefaultTestSpecSuffix": false,
     "defaultConfigAdded": false,
     "existingNpmTestChanged": false,
-    "currentTestsChanged": false
+    "currentTestsChanged": false,
+    "preparedLayoutFilesOnlyQualified": true,
+    "fullRepositoryDefaultTestsExecuted": false
   },
   "profiles": {
     "originalPackageVersion": "0.21.101",
     "originalPackageSHA256": "d4ba5cbbd311b32b491d74959a3a683106fd1f7e29f810f09c2e48eaa83defeb",
     "originalLockSHA256": "2532b640c149984fc0a0e476670387641c0eaafd95e444ef27d054763dedf983",
-    "currentBase": "6b0a91621cf7ca820ca1d97d80396db0a5c47876",
     "currentPackageVersion": "0.18.0",
     "currentLockSHA256": "cbc860aca48a4334da978569dc5ddaef8318e00bbc753b8eed1db3ce87a02b0f",
     "originalVsCurrentDependencyProfilesSeparate": true,
-    "dependenciesOrLockChanged": false
+    "dependenciesOrLockChanged": false,
+    "harnessSourceProposalBaseCommit": "6b0a91621cf7ca820ca1d97d80396db0a5c47876",
+    "qualifiedImplementationCommit": "9be5c77d94ef4e2e6c2edccc03a53779f7e7e6cf"
   },
   "qualification": {
-    "sourceOnlyUnexecuted": true,
-    "exactTransportNeedsRootQualification": true,
+    "platform": "native Darwin arm64",
+    "receipt": "doc/rust/qualification/qualification-runtime-upstream-darwin-v1.json",
+    "exactMaintainedConfigTransportQualified": true,
+    "originalCases": 924,
+    "originalPassed": 909,
+    "originalFailed": 15,
+    "originalPending": 0,
+    "originalTodo": 0,
+    "wholeUpstreamRuntimeQualified": false,
+    "currentFourPassed": 151,
+    "boundsPassed": 3,
+    "focusedOriginalDescriptorPassed": 9,
+    "npmWrapperDispatchExecuted": false,
     "noCIOrLinuxClaim": true,
-    "newExecutionOrUniqueGlobalCredit": 0
+    "globalUniqueOriginalCreditAdded": 0
   }
 }
