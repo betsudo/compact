@@ -1229,10 +1229,15 @@
                         opaque-type (if (or (string=? opaque-type "JubjubScalar") (foreign-field-max opaque-type)) "field" "point")))
        `(topaque ,src ,opaque-type)]
       [(tunsigned ,src ,[Type-Size->nat : tsize p 1 -> * nat])
-       (unless (<= 1 nat (unsigned-bits))
-          (source-errorf src "Uint width ~d is not between 1 and the maximum Uint width ~d (inclusive)"
-                         nat
-                         (unsigned-bits)))
+       (if (feature-zkir-v3)
+           (unless (<= nat (unsigned-bits))
+             (source-errorf src "Uint width ~d exceeds the maximum Uint width ~d"
+                            nat
+                            (unsigned-bits)))
+           (unless (<= 1 nat (unsigned-bits))
+             (source-errorf src "Uint width ~d is not between 1 and the maximum Uint width ~d (inclusive)"
+                            nat
+                            (unsigned-bits))))
        `(tunsigned ,src ,(- (expt 2 nat) 1))]
       [(tunsigned ,src ,[Type-Size->nat : tsize p 0 -> * nat] ,[Type-Size->nat : tsize^ p 1 -> * nat^])
        (unless (= nat 0)
@@ -1522,7 +1527,7 @@
                    [(tunsigned ,src1 ,nat1)
                     (T type2
                        [(tunsigned ,src2 ,nat2) (<= nat1 nat2)]
-                       [(tfield ,src2) #t])]
+                       [(tfield ,src2) (not (feature-zkir-v3))])]
                    [(tbytes ,src1 ,len1) (T type2 [(tbytes ,src2 ,len2) (= len1 len2)])]
                    [(topaque ,src1 ,opaque-type1)
                     (T type2
@@ -3392,6 +3397,8 @@
              (T type
                 [(tfield ,src1)
                  (T type^
+                    [(tunsigned ,src2 ,nat)
+                     `(safe-cast ,src ,type ,type^ ,expr)]
                     [(topaque ,src2 ,opaque-type^)
                      (guard (string=? opaque-type^ "JubjubScalar"))
                      `(jubjub-cast ,src ,type ,expr)]
