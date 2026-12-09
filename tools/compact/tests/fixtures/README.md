@@ -1,6 +1,6 @@
 # Genuine compiler fixtures (ADR228)
 
-These files pin official historical compiler archives for **test-only** installer acceptance. Production sources and existing scenario assertions are unchanged. The writable `ArchiveFixture` is distinct from the no-install/read-only fixture.
+These files pin official historical compiler archives for **test-only** installer acceptance. The default manifests and existing scenario assertions stay version-isolated; production repair changes are described below. The writable `ArchiveFixture` is distinct from the no-install/read-only fixture.
 
 ## Mandatory setup before installer integration tests
 
@@ -105,12 +105,52 @@ seeded catalogue. External/unknown and partial-range requests are refused and co
 one configured archive request must serve the complete case; the retry must reuse
 the surviving ZIP. These are local transport controls, not additional upstream
 cases or an OS-wide network sandbox. No proof parameters are acquired or used.
-The current installer still requires external `unzip`.
+The proposed installer uses the pinned in-process ZIP extraction path; qualification of this new source is required.
 
 List the actual harness first; require this original name once, then run its
 fully-qualified exact name and the whole isolated target unfiltered. Keep the
 inherited archive-server transport control separate from the one original case.
 Require matching CLI/source/depfile evidence and actual size/SHA256 acquisition
 receipts; run focused existing 0.31 update/fixture regressions for shared changes.
-This proposal is uncompiled/unexecuted. Corrupt-archive repair, the full host suite,
-other platforms/native Linux CI, Ledger9 parity and held routes remain open.
+The corrupt-archive source port below is uncompiled/unexecuted. Its qualification,
+the full host suite, other platforms/native Linux CI, Ledger9 parity and held routes
+remain open; prior incomplete-case evidence has its own exact Source/artifact binding.
+
+
+## Isolated original 0.36 corrupt-archive recovery case
+
+`test_update_corrupt036` retains the pinned `test_compact_update_repairs_a_corrupt_archive`
+function and four-line retry golden byte-for-byte, with a local 0.36.0 version binding.
+It installs once, poisons only the installed directory's `artifact.zip` with the
+original fixed non-ZIP bytes, removes the compiler/default link, and requires repair.
+This differs from `test_archive_fixture`'s corrupt external-cache refusal: that local
+control refuses setup before any installer executes and cannot satisfy this original.
+
+Use the same explicit 0.36 manifest/acquisition setup above. Each construction runs
+verify-only; the test does not acquire fixtures or proof parameters. Its local adapter
+retains one archive server across the original two commands, requires the same explicit
+installation directory, and requires exactly one served archive after the first command
+and two total after the repair. The existing incomplete case retains its one-total
+request requirement. Private child environments/catalogues and refused unexpected
+origin/path/range requests are transport controls, not extra upstream cases or an
+OS-wide network sandbox. The existing transport refusal unit checks a partial Range
+request; it does not claim exhaustive support for every HTTP range spelling.
+
+Production extraction now follows the pinned read-only deflate ZIP implementation:
+classify archive faults, stage extraction under `.incoming`, publish the compiler last,
+and discard/re-fetch a corrupt archive at most once. Ordinary machine/write failures
+are returned without discarding/refetching the ZIP. Existing fork formatter behavior,
+shared 0.31 fixture defaults and the previously added pre-link guard are preserved.
+The 16 pinned extraction/staging/classification unit tests and their original fixture
+bytes are retained unchanged. Their embedded payloads are synthetic unit inputs;
+passing those alone would not demonstrate genuine compiler or proof behavior.
+
+The manifest pins `zip` to the upstream lock's 4.6.1, with upstream default features
+disabled and only `deflate-flate2` enabled. The workspace lock must be regenerated
+minimally and reviewed before compilation; no unrelated upstream lock is substituted.
+List the actual library/isolated harnesses, require each original once, run the exact
+corrupt case and the same isolated target unfiltered with nonzero/count checks, then
+requalify incomplete repair and meaningful 0.31 installer regressions against the new
+CLI. Compilation, actual original cases and platform qualification remain unclaimed
+by this source proposal. Full pinned host coverage and the broad Ledger9 goal remain
+incomplete; local Darwin evidence never stands in for native Linux.
