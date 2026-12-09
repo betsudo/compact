@@ -1765,3 +1765,41 @@ original credit. Tiny7 still awaits its admitted host/checker gate. Mixed-wrappe
 authenticated idle, general ABI/security, async witnesses and branch rollback
 remain open, alongside Rust parity, proofs, funded/replay work, native Linux/CI
 and held EntryPoint/real two-contract finalization. The migration is incomplete.
+
+### 2026-12-09 — Authentic Tiny generation qualified; semantic gate pending
+
+The intact 3,914-byte Tiny contract now generates under local `fork-root-v1`
+from the same `3aa822f1` compiler: 128 compiled Code objects were freshly
+restored and admitted, with 69 compiler Source inputs and ten custody helpers.
+No compiler rebuild was needed. One Scheme command and Root exit 0 on Darwin
+arm64, with empty child stderr, null limit/postcheck errors, 1.495 seconds elapsed
+and 205,815,808 bytes sampled tree RSS. Audit `a163c54d`, receipt `3ec937ab`,
+generation link `543323ce` and signed scoped qualification `db9bc146` bind this
+native-only result.
+
+All nine fixed outputs are retained: the exact copied contract; complete
+JavaScript, declarations and source map; contract info and manifest; and
+get/set/clear public text IR. The JavaScript/declaration/map sizes are
+37,827/2,439/1,546 bytes. Runtime metadata is 0.18.0. Three generated lifecycle
+entry/finally wrappers and the real pure `public_key`/`persistentHash` dependency
+are present. Optional pure-circuit IR is absent and was not required. These
+are generated Code facts, with no Node, SDK or checker execution.
+
+After independent audit, Root removed only the completed native target and
+restored compiler Code following idle, live-readback and full archive/member
+verification. Archive `484dd4ba` and cleanup `7bee09d8` preserve the evidence
+for 217 target files and 128 restored Code objects; Source, logs, artifacts and
+qualifications remain retained. Source/helper worktrees are still needed.
+
+The Tiny-only host Source is reviewed, including the corrected overwrite-error
+prefix, but strict checking against actual generated/SDK declarations and all
+seven unfiltered original async cases remain unrun. Their proposed 13 calls,
+12 successful returns, one overwrite refusal and 12 awaited genuine checks are
+Source-derived expectations. The complete original rendering goldens remain
+separate and unwaived. No new original credit is added.
+
+The prior event-wrapper qualification and SDK deletion-credit observation retain
+their separate scopes. Tiny semantics, general ABI/security, mixed-wrapper
+authenticated idle, proofs, funded/replay work, native Linux/CI and held
+EntryPoint/real two-contract finalization remain open. The broad migration is
+incomplete.
