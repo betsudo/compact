@@ -362,7 +362,7 @@ impl OpaqueFundedUnsealed{
   let verified=sealed.well_formed(&state.ledger,strict,time).map_err(|_|Error::Strict)?;
   if self.proof_refusal_policy.is_some(){
    use midnight_ledger::structure::{StandardTransaction,ProofVersioned};
-   use midnight_storage::storage::Sp;
+   use midnight_storage::arena::Sp;
    use super::funded_transition::one_bit_payload;
    // Fixed two-intent sealed shape. Clone only the selected public intent/call
    // or spend; never clone/export/serialize the private holder or whole tx.
