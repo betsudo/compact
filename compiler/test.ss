@@ -87852,3 +87852,130 @@ groups than for single tests.
     )
 )
 )
+
+;; Retain the pinned upstream sized-zero originals in the standard Scheme suite.
+;; This repeats existing focused coverage; no additional unique-original credit.
+(parameterize ([feature-zkir-v3 #t])
+(run-tests expand-modules-and-types
+  (test
+    '(
+      "circuit foo<#n>(x: Uint<n>): Uint<n> {"
+      "  return x;"
+      "}"
+      "export circuit bar(): Uint<0> {"
+      "  return foo<0>(0);"
+      "}"
+      )
+    (returns
+      (program ((bar %bar.0))
+        (circuit %foo.1 ([%x.2 (tunsigned 0)])
+             (tunsigned 0)
+          %x.2)
+        (circuit %bar.0 () (tunsigned 0) (call (fref ((%foo.1))) 0))))
+    )
+)
+(run-tests infer-types
+  (test
+    '(
+      "export circuit foo(b: Boolean): Uint<10> {"
+      "  return b as Uint<0>;"
+      "}"
+      )
+    (returns
+      (program
+        (circuit %foo.0 ([%b.1 (tboolean)])
+             (tunsigned 1023)
+          (safe-cast (tunsigned 1023)
+                     (tunsigned 0)
+            (if %b.1 (downcast-unsigned 1 0 1) 0)))))
+    )
+  (test
+    `(
+      "export circuit foo(b: Boolean): Field {"
+      "  return b as Uint<0>;"
+      "}"
+      )
+    (oops
+      message: "~a:\n  ~?"
+      irritants: '("testfile.compact line 2 char 3" "mismatch between actual return type ~a and declared return type ~a of ~a" ("Uint<0..1>" "Field" "circuit foo")))
+    )
+  (test
+    '(
+      "export circuit foo(): Uint<0> {"
+      "  return default<Uint<0>>;"
+      "}"
+      )
+    (returns
+      (program
+        (circuit %foo.0 () (tunsigned 0) (default (tunsigned 0)))))
+    )
+  (test
+    '(
+      "export circuit foo(): [] {"
+      "  const x: Uint<0> = 1;"
+      "}"
+      )
+    (oops
+      message: "~a:\n  ~?"
+      irritants: '("testfile.compact line 2 char 9" "mismatch between actual type ~a and declared type ~a of const binding" ("Uint<1>" "Uint<0..1>")))
+    )
+  (test
+    '(
+      "export circuit foo(v: Vector<3, Uint<0>>): Uint<0> {"
+      "  return v[0];"
+      "}"
+      )
+    (succeeds)
+    )
+  (test
+    '(
+      "export circuit foo(x: Uint<0>): Uint<8> {"
+      "  return x;"
+      "}"
+      )
+    (succeeds)
+    )
+  (test
+    '(
+      "export circuit foo(x: Uint<0>): Field {"
+      "  return x as Field;"
+      "}"
+      )
+    (succeeds)
+    )
+  (test
+    '(
+      "export circuit foo(x: Uint<0>, y: Uint<0>): Uint<0> {"
+      "  return x + y;"
+      "}"
+      )
+    (succeeds)
+    )
+  (test
+    '(
+      "export circuit foo(x: Uint<0>, y: Uint<0>): Uint<0> {"
+      "  return x + y + 1;"
+      "}"
+      )
+    (oops
+      message: "~a:\n  ~?"
+      irritants: '("testfile.compact line 2 char 3" "mismatch between actual return type ~a and declared return type ~a of ~a" ("Uint<1>" "Uint<0..1>" "circuit foo")))
+    )
+  (test
+    '(
+      "export circuit foo(x: Uint<0>, y: Uint<0>): Uint<0> {"
+      "  return x - y;"
+      "}"
+      )
+    (succeeds)
+    )
+  (test
+    '(
+      "export circuit foo(x: Uint<0>, y: Uint<0>): Uint<0> {"
+      "  return x * y;"
+      "}"
+      )
+    (succeeds)
+    )
+)
+)
