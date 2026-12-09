@@ -1,0 +1,131 @@
+// This file is part of Compact.
+// Copyright (C) 2026 Midnight Foundation
+// SPDX-License-Identifier: Apache-2.0
+
+//! One pinned upstream case; installation uses explicitly acquired official 0.36 bytes.
+#![cfg(unix)]
+
+mod common;
+
+use common::{ArchiveFixture, get_version, load_and_replace};
+use pretty_assertions::assert_eq;
+use std::cell::RefCell;
+use std::collections::HashMap;
+use std::fs;
+use std::path::Path;
+
+const LATEST_COMPACTC_VERSION: &str = "0.36.0";
+
+struct CorruptTransport {
+    fixture: ArchiveFixture,
+    directory: String,
+    calls: usize,
+}
+
+thread_local! {
+    static TRANSPORT: RefCell<Option<CorruptTransport>> = const { RefCell::new(None) };
+}
+
+// Same signature as the pinned helper; original function below is verbatim.
+// Only this case's two explicit-directory commands are admitted.
+fn run_command(
+    args: &[&str],
+    env: Option<HashMap<String, String>>,
+    expected_stdout: Option<&str>,
+    expected_stderr: Option<&str>,
+    replacements: &[(&str, &str)],
+    expected_exit_code: Option<i32>,
+) {
+    assert!(env.is_none(), "original case has no caller environment override");
+    assert_eq!(args.len(), 4);
+    assert_eq!(args[0], "--directory");
+    assert_eq!(&args[2..], &["update", LATEST_COMPACTC_VERSION]);
+    assert!(Path::new(args[1]).is_absolute());
+    TRANSPORT.with(|slot| {
+        let mut slot = slot.borrow_mut();
+        if slot.is_none() {
+            let cache = std::env::var_os("COMPACT_TEST_ARCHIVE_CACHE_036")
+                .expect("explicitly acquire/verify official 0.36 archives first");
+            let manifest = Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("tests/fixtures/compiler-archives-0.36.0.json");
+            *slot = Some(CorruptTransport {
+                fixture: ArchiveFixture::from_cache_with_manifest(Path::new(&cache), &manifest)
+                    .expect("official 0.36 archive validation failed"),
+                directory: args[1].to_owned(),
+                calls: 0,
+            });
+        }
+        let state = slot.as_mut().unwrap();
+        assert_eq!(args[1], state.directory);
+        assert!(state.calls < 2, "unexpected extra original command");
+        let output = state.fixture.run_isolated(args);
+        let stdout = expected_stdout.map(|p| load_and_replace(p, replacements)).unwrap_or_default();
+        let stderr = expected_stderr.map(|p| load_and_replace(p, replacements)).unwrap_or_default();
+        // Preserve the pinned helper's comparison/default-exit semantics exactly.
+        assert_eq!(String::from_utf8_lossy(&output.stdout).trim(), stdout.trim());
+        assert_eq!(String::from_utf8_lossy(&output.stderr).trim(), stderr.trim());
+        assert_eq!(output.status.code(), Some(expected_exit_code.unwrap_or(0)));
+        state.calls += 1;
+        assert_eq!(state.fixture.downloads(), state.calls, "corrupt retry must fetch one fresh genuine archive");
+        if state.calls == 2 {
+            // Both children have exited, and refusal/cache checks passed.
+            slot.take();
+        }
+    });
+}
+
+#[test]
+fn test_compact_update_repairs_a_corrupt_archive() {
+    let temp_dir = tempfile::tempdir().unwrap();
+    let temp_path = temp_dir.path();
+    let directory = format!("{}", temp_path.display());
+
+    run_command(
+        &["--directory", &directory, "update", LATEST_COMPACTC_VERSION],
+        None,
+        Some("./output/update/std_update_other.txt"),
+        None,
+        &[
+            ("[COMPACTC_VERSION]", LATEST_COMPACTC_VERSION),
+            ("[SYSTEM_VERSION]", get_version()),
+        ],
+        None,
+    );
+
+    let artifact_dir = temp_path
+        .join("versions")
+        .join(LATEST_COMPACTC_VERSION)
+        .join(get_version());
+
+    // Poison the archive and remove what it produced, so the retry has to read
+    // the archive rather than trust the directory.
+    fs::write(
+        artifact_dir.join("artifact.zip"),
+        b"not an archive any more",
+    )
+    .unwrap();
+    fs::remove_file(artifact_dir.join("compactc")).unwrap();
+    fs::remove_file(temp_path.join("bin").join("compactc")).unwrap();
+
+    run_command(
+        &["--directory", &directory, "update", LATEST_COMPACTC_VERSION],
+        None,
+        Some("./output/update/std_repair_corrupt_archive.txt"),
+        None,
+        &[
+            ("[COMPACTC_VERSION]", LATEST_COMPACTC_VERSION),
+            ("[SYSTEM_VERSION]", get_version()),
+        ],
+        None,
+    );
+
+    assert!(
+        artifact_dir.join("compactc").is_file(),
+        "the compiler should have been reinstalled from a freshly fetched archive"
+    );
+    assert!(
+        temp_path.join("bin").join("compactc").is_file(),
+        "the default compiler symlink should resolve to a real file"
+    );
+}
+// End of the byte-preserved pinned original corrupt-archive case.
