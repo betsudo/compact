@@ -89,9 +89,14 @@ test('two ShieldedSpend emissions preserve ordered actual SDK events and live id
   expect(context.gasCosts[address]).toBe(context.callContext.currentGasCost);
   expect(() => assertQuerySourceState(afterSecond, state)).not.toThrow();
   expect(() => assertLiveCircuitCall(context)).not.toThrow();
-  expect(context.events).toEqual([previous, first, second].map((payload) => ({
-    address, version: 1, eventType: 'shielded-spend', data: cell([payload], 32),
-  })));
+  expect(context.events).toEqual(
+    [previous, first, second].map((payload) => ({
+      address,
+      version: 1,
+      eventType: 'shielded-spend',
+      data: cell([payload], 32),
+    })),
+  );
   expect(context.events[0]).toBe(previousEvent);
   expect(previousEvents).toEqual([previousEvent]);
   expect(context.currentPrivateState).toBe(privateState);
@@ -111,12 +116,20 @@ test('direct real SDK log queries retain the event-array result route', () => {
   const program = [...spendProgram(first), ...spendProgram(second)];
   const result = queryLedgerState(context, proof, program);
   expect(Array.isArray(result)).toBe(true);
-  expect(result).toEqual([first, second].map((payload) => ({
-    tag: 'log', content: { version: 1, eventType: 'shielded-spend', data: cell([payload], 32) },
-  })));
-  expect(context.events).toEqual([first, second].map((payload) => ({
-    address, version: 1, eventType: 'shielded-spend', data: cell([payload], 32),
-  })));
+  expect(result).toEqual(
+    [first, second].map((payload) => ({
+      tag: 'log',
+      content: { version: 1, eventType: 'shielded-spend', data: cell([payload], 32) },
+    })),
+  );
+  expect(context.events).toEqual(
+    [first, second].map((payload) => ({
+      address,
+      version: 1,
+      eventType: 'shielded-spend',
+      data: cell([payload], 32),
+    })),
+  );
   expect(proof.publicTranscript).toEqual(program);
   expect(proof.publicTranscript).toHaveLength(4);
   expect(() => assertLiveCircuitCall(context)).not.toThrow();
