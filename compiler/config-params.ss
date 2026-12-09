@@ -55,6 +55,9 @@
   ; The historical local 0.18 generator remains the default.
   (export-parameter ts-runtime-profile #f)
 
+  ; Internal qualification-only fork ABI. No public CLI opt-in or fallback.
+  (export-parameter ts-root-lifecycle-protocol #f)
+
   ; Internal module-metadata qualification. Public compiler output stays byte-identical
   ; until secure generated cross-contract invocation is admitted.
   (export-parameter emit-verifier-key-metadata #f)
