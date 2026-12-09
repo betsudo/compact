@@ -1,0 +1,90 @@
+{
+  "schema": "ledger9-scoped-observation/v1",
+  "scope": "First generated fork-root-v1 event lifecycle attempt and independent actual old-runtime protocol refusal",
+  "platform": "Darwin arm64",
+  "sourceCommit": "3aa822f1aec4fae9b78371bfab8ef8500024fab3",
+  "oldRuntimeCommit": "7abce8f4bd2a396870b5e4a5e8232fef3c7ed482",
+  "overallScopedQualified": false,
+  "overallCompatibilityQualified": false,
+  "status": "LIFECYCLE_EVENT_SCENARIO_RED_RETAINED",
+  "rootResult": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-root-lifecycle-generated-event-actual-20261209-v1/root-launch-result.json",
+    "bytes": 159,
+    "sha256": "aea66b2e34fb985572340203b0d2550f3b4c7966c2953b4a03f7f52a4bbe89d3"
+  },
+  "actualReceipt": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-root-lifecycle-generated-event-actual-20261209-v1/lifecycle-event-runtime-result.json",
+    "bytes": 87498,
+    "sha256": "357646ccf113679bd29ae9df1928ec16625aec6048167ffcf9abf88aa36709eb"
+  },
+  "stagedCode": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-root-lifecycle-generated-event-actual-20261209-v1/staged-code-before-node.json",
+    "bytes": 59121,
+    "sha256": "1b990571a9f0d05c39958b6325ce992e529fdd5d49e415f32af9780029fee4f4"
+  },
+  "mainReport": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-root-lifecycle-generated-event-actual-20261209-v1/observed/main-results.json",
+    "bytes": 2204,
+    "sha256": "976e60a99ace8f1133d6f15f5373cc9f58dada68a49f7810ad620c392393400a"
+  },
+  "oldRuntimeReport": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-root-lifecycle-generated-event-actual-20261209-v1/observed/old-runtime-results.json",
+    "bytes": 1035,
+    "sha256": "b2b7477893255592e90762b83b220bcd76aae55bc9919da2964f27c2f3608c7a"
+  },
+  "independentAudit": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-root-lifecycle-generated-event-actual-independent-review-20261209-v1/review.json",
+    "bytes": 1912,
+    "sha256": "1451532f458ebf9b3a694bef65267bcfdbde919c86e9764dfec012c509fb3a86"
+  },
+  "gasSourceAnalysis": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-root-lifecycle-generated-event-gas-failure-analysis-20261209-v1/MANIFEST.json",
+    "bytes": 522,
+    "sha256": "d53af682c0a7c255b386cf73fef865702f0b349f429d49b644125df5c9225365"
+  },
+  "cleanup": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-root-lifecycle-generated-event-actual-20261209-v1/cleanup-owned-runtime-gas-red-code.json",
+    "bytes": 34916,
+    "sha256": "974172fbb3791d39a30f33716c9e1d096225cf0489a63ea674b2e26bea140773"
+  },
+  "commands": [
+    0,
+    0,
+    1,
+    0,
+    0,
+    0
+  ],
+  "mainStrictTypecheckPassed": true,
+  "oldStrictTypecheckPassed": true,
+  "mainRequiredFiles": 9,
+  "oldRequiredFiles": 4,
+  "strict": true,
+  "skipLibCheck": false,
+  "exactMainCollectionPassed": true,
+  "exactOldCollectionPassed": true,
+  "mainCasePassed": false,
+  "oldRuntimeProtocolRefusalCasePassed": true,
+  "oldRuntimeWitnessNotCalledPerExecutedAssertions": true,
+  "failure": "CompactError: Error: ran out of gas budget at first C.circuits.foo(seed), source case line197",
+  "rootLimitError": null,
+  "rootPostcheckError": null,
+  "mainWarningBytesPerListAndRun": 4288,
+  "oldWarningBytesPerListAndRun": 4376,
+  "capturedConsoleObservations": false,
+  "partialWitnessOrCheckerCountersMeasured": false,
+  "newForkLifecycleRuntimeQualified": false,
+  "originalCredit": 0,
+  "rawOriginalCompilerStatus": "RED0/1_UNWAIVED",
+  "newProofOrKeysGenerated": false,
+  "heldRoutesInvoked": false,
+  "nativeLinuxQualified": false,
+  "limitations": [
+    "The new-runtime main scenario fails at its first VM query; later successful root transition, overlap, reentry and witness-error recovery remain unqualified.",
+    "No positive main successful-return/check enqueue is reached by Source control flow; console counters were suppressed by JSON-only reporting and are not measurements.",
+    "SDK time dimensions are picoseconds and bytes dimensions are bytes. No visible limit/model propagation change was found, but exact insufficiency versus finite-limit behavior requires a fresh direct SDK diagnostic.",
+    "The earlier event positive omitted gasLimit and does not establish that the new four1e12 budget is sufficient. No cap was raised or removed.",
+    "This observation preserves one failed main case and one passed old-runtime refusal. It is not complete lifecycle, Tiny7, proof/funding, Linux or held-route qualification.",
+    "Owned189files/two relative Code aliases archived with full member readback and target removed; borrowed CodeN, Source, logs, receipts and prior evidence preserved."
+  ]
+}

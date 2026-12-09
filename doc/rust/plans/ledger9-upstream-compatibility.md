@@ -1696,3 +1696,32 @@ Genuine wrapper sequential/overlap/reentry/finally/protocol-refusal checks and
 Tiny7 remain pending. Mixed-ABI authenticated idle, native Linux/CI, proof/funded
 work and held EntryPoint/real two-contract qualification remain open; the broad
 migration is incomplete.
+### 2026-12-09 — Generated lifecycle attempt retained red at first gas check
+
+The generated root-lifecycle runtime attempt has now run, but remains **red**.
+Both strict typechecks (`skipLibCheck: false`, nine main and four old-runtime
+required files) and the exact one-case collections pass. The main scenario
+rejects at its first `foo` VM query with “ran out of gas budget”; successful
+transitions, overlap, reentry and witness-error recovery are not qualified.
+The separate real old-runtime case passes the precise protocol-refusal check
+before its witness, according to its executed assertions. This does not establish
+mixed-wrapper authenticated idle or general runtime compatibility.
+
+The six child exits are 0/0/1/0/0/0; Root exits 1 with null limit/postcheck errors.
+Audit `1451532f` and signed **observation**, not qualification, `6576d078` bind the
+retained result. JSON reporting captured no console counters: partial witness
+and checker counts are not measurements. No main successful-return/check enqueue
+was reached by the accepted Source flow.
+
+Source analysis `d53af682` finds unchanged cost-model/limit forwarding and confirms
+SDK time units are picoseconds. The earlier event positive omitted `gasLimit`;
+it does not prove this finite budget sufficient. The exact cause remains
+unresolved. A direct SDK cost-vector/finite-boundary diagnostic is being prepared,
+not yet executed; no budget was raised or removed and no product fix is claimed.
+
+Owned scratch was archived (`0cc1c4f8`, full member readback) and removed, preserving
+Source, logs and borrowed software. Native artifact/IR preservation, runtime79
+and strict declarations retain their separate passing scopes. The native original
+remains **0/1 red and unwaived**. There is no new original, Tiny7, proof/funded,
+native Linux/CI, held EntryPoint or real two-contract credit; the broad goal
+remains incomplete.
