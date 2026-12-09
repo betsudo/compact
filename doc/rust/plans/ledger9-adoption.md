@@ -2310,3 +2310,33 @@ broader proof/funded qualification, held public EntryPoint and real secure
 two-contract finalization, and fifteen original runtime failures remain open.
 Ledger 8, Forge archives and all earlier qualification/failure evidence remain
 preserved. The broad migration milestone is incomplete.
+### 2026-12-09 — ShieldedSpend original and local event controls
+
+The intact native ShieldedSpend original remains **red: 0/1**, with its first
+structural result differing in ledger type and emission-node spelling. The
+original assertions and goldens remain unchanged (audit `675d7434`). Retained
+JavaScript/declarations are output evidence, not independent assertion passes;
+this native phase executes no JavaScript, witness or checker.
+
+A separate fresh Darwin run reports **73/73 passing** across seven runtime
+modules, including four new unmocked SDK event controls. All five commands
+(version generation, strict runtime emission, strict domain typecheck, list and
+run) exited 0 and reaped. This binds runtime `7abce8f4`, test source `bd4812db`
+and SDK 4.0.1 Code origin `e4fc3b18`; inherited `skipLibCheck: true` remains,
+so full SDK declaration-body checking is not claimed. Independent actual audit
+`9e2f3fd6` accepts this scoped result, and signed Root qualification `746dcf2e`
+binds it to result `b8854182`. List and run each retain 5,254 bytes of source-map
+warnings; their stderr is not empty. These supplemental/local controls add zero unique-original
+credit and do not turn the native original green.
+
+The earlier domain attempt stopped before collection because native module
+resolution could not read metadata for an owned staging ancestor; its failed
+result and audit `b9ce685c` remain preserved. A fresh namespace was used for the
+reported success. The generated witness/event candidate remains Source-only
+and unexecuted; passing runtime event controls does not qualify that candidate.
+
+Publication and #826 CI remain separate gates; PR #824 is not advanced by this
+proposal. This is local Darwin evidence, not native Linux/CI, proof/funded
+execution, held public EntryPoint or real two-contract finalization. Seven TinyTS
+semantic cases and broader migration coverage remain open. The broad goal is
+incomplete; no earlier red evidence or held route is waived.
