@@ -31,6 +31,9 @@ pub use capabilities::{
     RUST_CAPABILITY_SCHEMA_VERSION, RecordingStatus, RustCapabilityReport, RustCircuitCapability,
 };
 mod constructor_vm;
+mod contract_admission;
+#[cfg(test)]
+use contract_admission::expected_ledger_paths;
 mod hash_input;
 mod host_placement;
 #[doc(hidden)]
@@ -2906,32 +2909,6 @@ fn render_constructor_vm_steps_observed<'a>(
     Ok(actions)
 }
 
-/// Mirror the compiler's 15-wide public-ledger batching, including the
-/// leading remainder group used when the field count is not divisible by 15.
-fn expected_ledger_paths(field_count: usize) -> Vec<Vec<u8>> {
-    const SEGMENT: usize = 15;
-    if field_count <= SEGMENT {
-        return (0..field_count).map(|index| vec![index as u8]).collect();
-    }
-    let remainder = field_count % SEGMENT;
-    let mut group_sizes = Vec::new();
-    if remainder != 0 {
-        group_sizes.push(remainder);
-    }
-    group_sizes.extend(std::iter::repeat_n(SEGMENT, field_count / SEGMENT));
-    expected_ledger_paths(group_sizes.len())
-        .into_iter()
-        .zip(group_sizes)
-        .flat_map(|(prefix, size)| {
-            (0..size).map(move |index| {
-                let mut path = prefix.clone();
-                path.push(index as u8);
-                path
-            })
-        })
-        .collect()
-}
-
 /// The compiler gives distinct instantiations of a Compact struct names such
 /// as `MerkleTreePath` and `MerkleTreePathCompact1`.
 fn is_compact_struct_instantiation(name: &str, source_name: &str) -> bool {
@@ -3279,53 +3256,8 @@ fn render_selected_with_refusals(
             LedgerFieldKind::Counter => {}
         }
     }
-    let mut ledger_fields = HashMap::new();
-    let mut ordered_fields = contract.ledger_fields.iter().collect::<Vec<_>>();
-    ordered_fields.sort_by_key(|field| field.physical_path());
-    for (expected_path, field) in expected_ledger_paths(ordered_fields.len())
-        .iter()
-        .zip(&ordered_fields)
-    {
-        let path = field.physical_path();
-        if &path != expected_path || path.first() != Some(&field.index) {
-            if field.path.is_empty() {
-                if let Some(observer) = observer {
-                    observer.refused(RefusalSite::field(Owner::Ledger(field), "index"));
-                }
-                return Err(RenderError::InvalidLedgerIndex(field.index).at(field.source.as_ref()));
-            }
-            if let Some(observer) = observer {
-                observer.refused(RefusalSite::node(Owner::Ledger(field)));
-            }
-            return Err(RenderError::InvalidLedgerPath(path).at(field.source.as_ref()));
-        }
-        if path.len() > 2 {
-            if let Some(observer) = observer {
-                observer.refused(RefusalSite::field(Owner::Ledger(field), "path"));
-            }
-            return Err(RenderError::UnsupportedLedgerPath(path).at(field.source.as_ref()));
-        }
-        if let LedgerFieldKind::MerkleTree { depth, .. }
-        | LedgerFieldKind::HistoricMerkleTree { depth, .. } = field.declaration
-            && !(2..=32).contains(&depth)
-        {
-            if let Some(observer) = observer {
-                observer.refused(RefusalSite::field(
-                    Owner::LedgerKind(&field.declaration),
-                    "depth",
-                ));
-            }
-            return Err(RenderError::InvalidMerkleTreeDepth(depth).at(field.source.as_ref()));
-        }
-        if ledger_fields.insert(field.id.as_str(), *field).is_some() {
-            if let Some(observer) = observer {
-                observer.refused(RefusalSite::field(Owner::Ledger(field), "id"));
-            }
-            return Err(
-                RenderError::DuplicateLedgerField(field.id.clone()).at(field.source.as_ref())
-            );
-        }
-    }
+    let (ordered_fields, ledger_fields) =
+        contract_admission::validate_ledger_layout(&contract.ledger_fields, observer)?;
     let callable_circuits: HashMap<&str, &PureCircuit> = contract
         .circuits
         .iter()
