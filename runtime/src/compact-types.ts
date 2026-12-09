@@ -449,13 +449,16 @@ export class CompactTypeEnum implements CompactType<number> {
         res += (1 << (8 * i)) * val[i];
       }
       if (res > this.maxValue) {
-        throw new CompactError(`expected UnsignedInteger[<=${this.maxValue}]`);
+        throw new CompactError(`expected Enum[<=${this.maxValue}]`);
       }
       return res;
     }
   }
 
   toValue(value: number): ocrt.Value {
+    if (!Number.isInteger(value) || value < 0 || value > this.maxValue) {
+      throw new CompactError(`expected Enum[<=${this.maxValue}]`);
+    }
     return CompactTypeField.toValue(BigInt(value));
   }
 }
@@ -583,15 +586,17 @@ export class CompactTypeBytes implements CompactType<Uint8Array> {
     if (val == undefined || val.length > this.length) {
       throw new CompactError(`expected Bytes[${this.length}]`);
     }
-    if (val.length == this.length) {
-      return val;
-    }
+    // The atom belongs to the value we were handed, so copy it.
+    // Otherwise, mutating the decoded bytes mutates what they came from.
     const res = new Uint8Array(this.length);
     res.set(val, 0);
     return res;
   }
 
   toValue(value: Uint8Array): ocrt.Value {
+    if (value.length > this.length) {
+      throw new CompactError(`expected Bytes[${this.length}]`);
+    }
     let end = value.length;
     while (end > 0 && value[end - 1] == 0) {
       end -= 1;
@@ -608,7 +613,11 @@ export const CompactTypeOpaqueUint8Array: CompactType<Uint8Array> = {
     return [{ tag: 'atom', value: { tag: 'compress' } }];
   },
   fromValue(value: ocrt.Value): Uint8Array {
-    return value.shift() as Uint8Array;
+    const val = value.shift();
+    if (val == undefined) {
+      throw new CompactError("expected Opaque<'Uint8Array'>");
+    }
+    return val;
   },
   toValue(value: Uint8Array): ocrt.Value {
     return [value];
@@ -623,8 +632,12 @@ export const CompactTypeOpaqueString: CompactType<string> = {
     return [{ tag: 'atom', value: { tag: 'compress' } }];
   },
   fromValue(value: ocrt.Value): string {
+    const val = value.shift();
+    if (val == undefined) {
+      throw new CompactError("expected Opaque<'string'>");
+    }
     // A leading U+FEFF is part of the stored value.
-    return new TextDecoder('utf-8', { ignoreBOM: true }).decode(value.shift());
+    return new TextDecoder('utf-8', { ignoreBOM: true }).decode(val);
   },
   toValue(value: string): ocrt.Value {
     return [new TextEncoder().encode(value)];
