@@ -286,7 +286,7 @@ impl FrozenOriginalCall{
 // private transactions nor preimages cross a getter/callback boundary.
 type FundedIntent=Intent<Signature,midnight_ledger::structure::ProofMarker,PedersenRandomness,DefaultDB>;
 type FundedTransaction=Transaction<Signature,midnight_ledger::structure::ProofMarker,PedersenRandomness,DefaultDB>;
-pub(crate)struct OpaqueFundedUnsealed{transaction:FundedTransaction,address:ContractAddress,parent:Pedersen}
+pub(crate)struct OpaqueFundedUnsealed{transaction:FundedTransaction,address:ContractAddress,parent:Pedersen,proof_refusal_policy:Option<super::funded_admission::ProofRefusalPolicy>}
 impl OpaqueReusedOriginal{
  pub(super)async fn prove_auxiliary_funded(self,auth:&super::funded_admission::AuthenticatedFundedGo,
  provider:super::funded_transition::DustOnlyProvider)->Result<OpaqueFundedUnsealed,super::funded_transition::Error>{
@@ -325,14 +325,14 @@ impl FrozenOriginalCall{
   let intents=HashMap::new().insert(CALL_SEGMENT,original).insert(DUST_SEGMENT,aux);
   let transaction=Transaction::Standard(midnight_ledger::structure::StandardTransaction{
    network_id:tx.network_id,intents,guaranteed_coins:None,fallible_coins:HashMap::new(),binding_randomness:tx.binding_randomness});
-  Ok(OpaqueFundedUnsealed{transaction,address:self.address,parent:self.parent})
+  Ok(OpaqueFundedUnsealed{transaction,address:self.address,parent:self.parent,proof_refusal_policy:auth.proof_refusal_policy().cloned()})
  }
 }
 impl OpaqueFundedUnsealed{
  pub(super)fn seal_apply_replay(self,mut state:TestState<DefaultDB>,before:midnight_storage::arena::ArenaHash<<DefaultDB as midnight_storage::db::DB>::Hasher>,
  time:Timestamp,rng:rand::rngs::StdRng)->Result<super::funded_transition::FundedPublic,super::funded_transition::Error>{
-  use super::funded_transition::{Error,FundedPublic,no_tracing};
-  use midnight_ledger::{verify::{WellFormedStrictness,ProofVerificationMode},semantics::TransactionResult,error::{TransactionInvalid,TransactionApplicationError}};
+  use super::funded_transition::{Error,FundedPublic,ProofRefusalPublic,no_tracing};
+  use midnight_ledger::{verify::{WellFormedStrictness,ProofVerificationMode},semantics::TransactionResult,error::{MalformedTransaction,TransactionInvalid,TransactionApplicationError}};
   if !no_tracing(){return Err(Error::Tracing);}if state.debug_print||state.ledger.state_hash()!=before||state.time!=time{return Err(Error::State);}
   let Transaction::Standard(tx)=&self.transaction else{return Err(Error::Shape);};
   let i=tx.intents.get(&CALL_SEGMENT).ok_or(Error::Shape)?;let aux=tx.intents.get(&DUST_SEGMENT).ok_or(Error::Shape)?;
@@ -354,16 +354,77 @@ impl OpaqueFundedUnsealed{
    ||!strict.enforce_limits||!matches!(strict.proof_verification_mode,ProofVerificationMode::Real){return Err(Error::Strict);}
   // Official fixed embedded current+legacy14 verifiers are separately admitted
   // as immutable SDK-baseline lineages; no runtime resolver/parameter fallback.
-  let context=state.context();let verified=sealed.well_formed(&state.ledger,strict,time).map_err(|_|Error::Strict)?;
+  let context=state.context();
+  // Adapter-owned counters increment immediately before each top-level API
+  // invocation. These do not measure the SDK's internal verifier/kernel calls.
+  let mut default_well_formed_calls=0u8;let mut ledger_apply_calls=0u8;
+  default_well_formed_calls+=1;
+  let verified=sealed.well_formed(&state.ledger,strict,time).map_err(|_|Error::Strict)?;
+  if self.proof_refusal_policy.is_some(){
+   use midnight_ledger::structure::{StandardTransaction,ProofVersioned};
+   use midnight_storage::storage::Sp;
+   use super::funded_transition::one_bit_payload;
+   // Fixed two-intent sealed shape. Clone only the selected public intent/call
+   // or spend; never clone/export/serialize the private holder or whole tx.
+   if sealed_tx.intents.size()!=2||sealed_tx.guaranteed_coins.is_some()||!sealed_tx.fallible_coins.is_empty()
+    ||si.dust_actions.is_some()||si.guaranteed_unshielded_offer.is_some()||si.fallible_unshielded_offer.is_some()
+    ||sa.guaranteed_unshielded_offer.is_some()||sa.fallible_unshielded_offer.is_some(){return Err(Error::Shape);}
+   let dust=sa.dust_actions.as_ref().ok_or(Error::Shape)?;
+   if !super::funded_transition::exact_aux_shape(sa.actions.iter_deref().count(),dust.spends.iter_deref().count(),
+    dust.registrations.iter_deref().count(),false,DUST_SEGMENT)||dust.ctime!=time||sa.ttl!=time{return Err(Error::Shape);}
+   // ONE bit in the retained CALL V3 payload, length/version unchanged. The
+   // intact sealed transaction remains the source of the later Dust variant.
+   let mut call=(**sc).clone();
+   let ProofVersioned::V3(payload)=&mut call.proof else{return Err(Error::Shape);};
+   payload.0=one_bit_payload(&payload.0)?;
+   let mut call_intent=(*si).clone();call_intent.actions=vec![ContractAction::Call(Sp::new(call))].into();
+   let call_variant=Transaction::Standard(StandardTransaction{
+    network_id:sealed_tx.network_id.clone(),intents:sealed_tx.intents.clone().insert(CALL_SEGMENT,call_intent),
+    guaranteed_coins:None,fallible_coins:HashMap::new(),binding_randomness:sealed_tx.binding_randomness});
+   // A compiled SDK proof-verifying no-op returns Ok and therefore fails
+   // closed here. No alternate strictness, reseal or second bit is attempted.
+   default_well_formed_calls+=1;
+   if !matches!(call_variant.well_formed(&state.ledger,WellFormedStrictness::default(),time),
+    Err(MalformedTransaction::InvalidProof(_))){return Err(Error::OriginalProofRefusal);}
+   if state.ledger.state_hash()!=before{return Err(Error::State);}
+   let spend=dust.spends.iter_deref().next().ok_or(Error::Shape)?;
+   let mut changed_spend=(*spend).clone();changed_spend.proof.0=one_bit_payload(&changed_spend.proof.0)?;
+   let mut changed_dust=(**dust).clone();changed_dust.spends=vec![changed_spend].into();
+   let mut dust_intent=(*sa).clone();dust_intent.dust_actions=Some(Sp::new(changed_dust));
+   let dust_variant=Transaction::Standard(StandardTransaction{
+    network_id:sealed_tx.network_id.clone(),intents:sealed_tx.intents.clone().insert(DUST_SEGMENT,dust_intent),
+    guaranteed_coins:None,fallible_coins:HashMap::new(),binding_randomness:sealed_tx.binding_randomness});
+   default_well_formed_calls+=1;
+   match dust_variant.well_formed(&state.ledger,WellFormedStrictness::default(),time){
+    Err(MalformedTransaction::InvalidDustSpendProof{declared_time,dust_spend})
+     if declared_time==dust.ctime&&dust_spend.v_fee==spend.v_fee&&dust_spend.old_nullifier==spend.old_nullifier
+      &&dust_spend.new_commitment==spend.new_commitment=>{},_=>return Err(Error::DustProofRefusal),
+   }
+   if state.ledger.state_hash()!=before{return Err(Error::State);}
+  }
+  // Retain and apply the SAME original positive VerifiedTransaction only after
+  // both typed refusals. Neither corrupted variant reaches ledger.apply.
+  ledger_apply_calls+=1;
   let(post,result)=state.ledger.apply(&verified,&context);
   if !matches!(result,TransactionResult::Success(_)){return Err(Error::Application);}
   state.ledger=post;let committed=state.ledger.state_hash();
   // SAME VerifiedTransaction object on committed POSTstate; no second
   // well_formed call or same-prestate determinism test substitutes for replay.
+  ledger_apply_calls+=1;
   let(replayed,refusal)=state.ledger.apply(&verified,&context);
   if !matches!(refusal,TransactionResult::Failure(TransactionInvalid::ReplayProtectionViolation(TransactionApplicationError::IntentAlreadyExists)))
    ||replayed.state_hash()!=committed{return Err(Error::Replay);}
-  Ok(FundedPublic{post_ledger_root:format!("{:?}",committed),replay_ledger_root:format!("{:?}",replayed.state_hash()),auxiliary_segment:DUST_SEGMENT,
+  // Create the public record only after BOTH observed apply invocations and
+  // their success/replay conditions. v1 still omits this field entirely.
+  let proof_refusals=if self.proof_refusal_policy.is_some(){
+   if default_well_formed_calls!=3||ledger_apply_calls!=2{return Err(Error::State);}
+   // Internal verifier call-site bound remains Source-derived: 2 + 1 + 2.
+   Some(ProofRefusalPublic{original_call_invalid_proof:true,native_dust_invalid_spend_proof:true,
+    dust_error_time_and_public_fields_match:true,variants:2,bits_changed_per_variant:1,default_well_formed_calls,
+    ledger_apply_calls,default_proof_verifier_callsite_upper_bound:5,internal_verifier_counter_measured:false,
+    both_before_positive_application:true,pre_ledger_root_unchanged:true})
+  }else{if default_well_formed_calls!=1||ledger_apply_calls!=2{return Err(Error::State);}None};
+  Ok(FundedPublic{proof_refusals,post_ledger_root:format!("{:?}",committed),replay_ledger_root:format!("{:?}",replayed.state_hash()),auxiliary_segment:DUST_SEGMENT,
    actual_native_proofs:1,original_proof_generations:0,original_normalized_and_payload_preserved:true,both_sealed_parent_commitments_preserved:true,
    default_strictness_all_five_true:true,default_proof_verification_real:true,full_application_success:true,committed_before_replay:true,
    same_verified_transaction_replayed:true,exact_intent_already_exists:true,replay_post_root_unchanged:true,whole_transaction_prove_called:false,

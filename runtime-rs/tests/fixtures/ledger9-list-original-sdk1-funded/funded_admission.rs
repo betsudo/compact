@@ -10,6 +10,21 @@ use super::{funded_config as config,worker_admission::{self,Materials,Targets},
 use serde::{Serialize,Deserialize};use sha2::{Digest,Sha256};use std::path::Path;
 const PURPOSE:&str="genuine-signed-original-retained-proof-dust-seal-default-strict-application-and-replay";
 const SCHEMA:&str="original-list-sdk1-funded-original-application-admission/v1";
+const REFUSAL_PURPOSE:&str="genuine-signed-original-retained-proof-dust-default-strict-proof-refusals-application-and-replay";
+const REFUSAL_SCHEMA:&str="original-list-sdk1-funded-original-proof-refusals-admission/v2";
+const FUNDED_Q:&str="16cf7158516dd8ac04dc08d6c9211dc95d5bd1f87d3b528d6fe368414c0e47ab";
+// Closed fixed policy, never a generic mutation recipe or a capability.
+#[derive(Clone,Serialize,Deserialize,PartialEq,Eq)]#[serde(deny_unknown_fields)]
+pub(crate)struct ProofRefusalPolicy{
+ prior_funded_qualification_sha256:String,original_call_payload_one_bit:bool,native_dust_payload_one_bit:bool,
+ max_variants:u8,bits_changed_per_variant:u8,max_default_well_formed_calls:u8,max_ledger_apply_calls:u8,
+}
+impl ProofRefusalPolicy{
+ fn fixed()->Self{Self{prior_funded_qualification_sha256:FUNDED_Q.into(),original_call_payload_one_bit:true,
+  native_dust_payload_one_bit:true,max_variants:2,bits_changed_per_variant:1,max_default_well_formed_calls:3,max_ledger_apply_calls:2}}
+ fn valid(&self)->bool{*self==Self::fixed()}
+}
+#[derive(Clone,Copy)]enum Profile{Funded,ProofRefusals}
 const CORE:&str="256f557dd43b9329cfb21e052b36bfb703c5d22588b2c4bfd88b22601ec0f12c";
 const REUSE_Q:&str="f86599d5bbc27b7c667bb4a4fd55a805705cc23f87809e99b1b2165a6ca5c659";
 const CURRENT14_SOURCE:&str="4b5552c53f69ba230ddc0ee775220d4b88e2672814e68b3e3686ca35b6d50fe0";
@@ -70,11 +85,17 @@ pub(crate)struct FundedTerms{
 }
 #[derive(Serialize,Deserialize)]#[serde(deny_unknown_fields)]
 struct Parsed{schema:String,terms:FundedTerms,full_source_manifest_sha256:String,normal_elf_sha256:String}
+#[derive(Serialize,Deserialize)]#[serde(deny_unknown_fields)]
+struct ParsedRefusals{schema:String,terms:FundedTerms,full_source_manifest_sha256:String,normal_elf_sha256:String,
+ proof_refusal_policy:ProofRefusalPolicy}
 // Constructor/fields stay private: no old grant, public digest or bool mints this.
 pub(crate)struct AuthenticatedFundedGo{
- parsed:Parsed,reference:ParsedCanonicalReference,parity:&'static[u8],body_sha256:String,
+ parsed:Parsed,reference:ParsedCanonicalReference,parity:&'static[u8],body_sha256:String,proof_refusal_policy:Option<ProofRefusalPolicy>,
 }
 impl AuthenticatedFundedGo{
+ pub(crate)fn proof_refusal_policy(&self)->Option<&ProofRefusalPolicy>{self.proof_refusal_policy.as_ref()}
+ pub(crate)fn receipt_schema(&self)->&'static str{if self.proof_refusal_policy.is_some(){"original-list-sdk1-funded-original-proof-refusals/v2"}else{"original-list-sdk1-funded-original-application/v1"}}
+ pub(crate)fn receipt_status(&self)->&'static str{if self.proof_refusal_policy.is_some(){"ORIGINAL_REUSED_NATIVE_DUST_PROVED_BOTH_DEFAULT_STRICT_PROOF_REFUSALS_APPLIED_COMMITTED_REPLAY_REFUSED"}else{"ORIGINAL_REUSED_NATIVE_DUST_PROVED_SEALED_DEFAULT_STRICT_APPLIED_COMMITTED_REPLAY_REFUSED"}}
  pub(crate)fn terms(&self)->&FundedTerms{&self.parsed.terms}
  pub(crate)fn reference(&self)->&ParsedCanonicalReference{&self.reference}
  pub(crate)fn parity_bytes(&self)->&[u8]{self.parity}
@@ -100,10 +121,30 @@ fn scope(s:&Scope,l:&Limits)->bool{
  &&l.max_original_proofs==0&&l.max_dust_proofs==1&&l.max_transaction_prove_calls==0&&l.max_sdk_checks==2
  &&l.max_reuse_callbacks==1&&l.max_reuse_verify_calls==3&&l.max_default_proof_verifications==2&&l.max_intent_seals==2
 }
-fn validate(t:&FundedTerms)->Result<(),Error>{
+fn refusal_scope(s:&Scope,l:&Limits)->bool{
+ // max_sdk_checks counts only the two original ProofPreimage::check lanes:
+ // capture delegation and retained attachment. It is not a global SDK-call
+ // counter. The separate fixed policy binds three default well_formed calls
+ // and two ledger.apply calls; final proof verifier call-site upper bound is 5.
+ s.readonly_saved_frames&&s.genuine_signed_reconstruction&&s.contract_material_init&&s.retained_public_proof_read
+ &&s.checked_verifier_parameters_read&&s.sdk_normalize_and_attach_retained_proof&&s.official_vk_and_two_refusals
+ &&s.metadata_output&&s.signing_entropy&&s.fresh_dust_proof_entropy&&s.fresh_seal_entropy&&s.dust_proof&&s.checked_k13_native_proving_only&&s.seal
+ &&s.default_strict_original_application&&s.committed_state_replay&&s.embedded_current14_sdk_baseline
+ &&s.embedded_legacy14_sdk_baseline&&!s.original_proof_generation&&!s.whole_transaction_prove&&!s.network
+ &&!s.new_secret_writes&&!s.generic_cap_widening&&!s.ceremony_claim
+ &&l.seconds==300&&l.sampled_rss_bytes==1610612736&&l.stdout_bytes==262144&&l.stderr_bytes==262144&&l.cpus==2
+ &&l.max_os_rng_calls==3&&l.signing_entropy_bytes==32&&l.dust_proof_entropy_bytes==32&&l.seal_entropy_bytes==32
+ &&l.max_original_proofs==0&&l.max_dust_proofs==1&&l.max_transaction_prove_calls==0&&l.max_sdk_checks==2
+ &&l.max_reuse_callbacks==1&&l.max_reuse_verify_calls==3&&l.max_default_proof_verifications==5&&l.max_intent_seals==2
+}
+fn validate(t:&FundedTerms)->Result<(),Error>{validate_profile(t,Profile::Funded)}
+fn profile(t:&FundedTerms)->Result<Profile,Error>{match t.purpose.as_str(){PURPOSE=>Ok(Profile::Funded),REFUSAL_PURPOSE=>Ok(Profile::ProofRefusals),_=>Err(Error::Scope)}}
+fn validate_profile(t:&FundedTerms,p:Profile)->Result<(),Error>{
+ let(expected_purpose,scope_ok)=match p{Profile::Funded=>(PURPOSE,scope(&t.scope,&t.limits)),
+  Profile::ProofRefusals=>(REFUSAL_PURPOSE,refusal_scope(&t.scope,&t.limits))};
  if !t.operation_id.starts_with("original-list-sdk1-funded-original-")||t.operation_id.len()>128
   ||!t.operation_id.bytes().all(|b|b.is_ascii_alphanumeric()||b==b'-')
-  ||!hex(&t.operation_slot,32)||!hex(&t.origin_generation_slot,32)||t.operation_slot==t.origin_generation_slot||t.purpose!=PURPOSE
+  ||!hex(&t.operation_slot,32)||!hex(&t.origin_generation_slot,32)||t.operation_slot==t.origin_generation_slot||t.purpose!=expected_purpose
   ||!hex(&t.source_head,40)||t.core_sha256!=CORE||!hex(CORE,64)
   ||t.original_fixture_sha256!="f4abf4ac690c8cde0ab283f1d57e5f441f24d3dc5e08d7b165a02bc12d00accf"
   ||t.raw_ir_sha256!="f148e95007fa0f54221d0bfc54f2f5ba74d9505de87e3e2ec9fbad72bfc00381"
@@ -117,7 +158,7 @@ fn validate(t:&FundedTerms)->Result<(),Error>{
   ||t.prior_reuse_qualification_sha256!=REUSE_Q||t.embedded_current14_source_sha256!=CURRENT14_SOURCE
   ||t.embedded_legacy14_source_sha256!=LEGACY14_SOURCE||t.dust_descriptor_sha256!=DUST_DESCRIPTOR
   ||t.segment!=1||t.expected_address.len()!=32||t.expected_parent_tagged.is_empty()||t.expected_parent_tagged.len()>1024
-  ||t.auxiliary_spend_count!=1||!scope(&t.scope,&t.limits)
+  ||t.auxiliary_spend_count!=1||!scope_ok
   ||t.producer.source_head!="f11bf08f4e9de1335616ac9000ae1fd16165546f"
   ||t.producer.core_sha256!="4486f76918579cff3bb5d728d234953531f2fcb738e6af7ea480ba0f94217af9"
   ||!t.producer.operation_id.starts_with("original-list-sdk1-original-proof-")
@@ -158,38 +199,51 @@ fn validate(t:&FundedTerms)->Result<(),Error>{
   if Path::new(&a.path).starts_with(&b.path)||Path::new(&b.path).starts_with(&a.path)||(a.dev,a.ino)==(b.dev,b.ino){return Err(Error::Scope);}
  }}Ok(())
 }
-fn parse(raw:&[u8],expected:&[u8])->Result<Parsed,Error>{
+fn parse(raw:&[u8],expected:&[u8])->Result<(Parsed,Option<ProofRefusalPolicy>),Error>{
  if raw.is_empty()||raw.len()>65536||expected.is_empty()||expected.len()>65536{return Err(Error::Format);}
- let p:Parsed=canonical_original_snapshot::strict_public_json(raw,65536).map_err(|_|Error::Format)?;
+ // Both alternatives deny duplicate/unknown fields. A v1-shaped body cannot
+ // acquire v2 authority by changing its schema/purpose or widening one limit.
+ let(p,policy)=match canonical_original_snapshot::strict_public_json::<Parsed>(raw,65536){
+  Ok(p)=>{if p.schema!=SCHEMA{return Err(Error::Scope);}validate(&p.terms)?;(p,None)},
+  Err(_)=>{let p:ParsedRefusals=canonical_original_snapshot::strict_public_json(raw,65536).map_err(|_|Error::Format)?;
+   if p.schema!=REFUSAL_SCHEMA||!p.proof_refusal_policy.valid(){return Err(Error::Scope);}
+   validate_profile(&p.terms,Profile::ProofRefusals)?;
+   (Parsed{schema:p.schema,terms:p.terms,full_source_manifest_sha256:p.full_source_manifest_sha256,
+    normal_elf_sha256:p.normal_elf_sha256},Some(p.proof_refusal_policy))}
+ };
  let e:FundedTerms=canonical_original_snapshot::strict_public_json(expected,65536).map_err(|_|Error::Format)?;
- validate(&p.terms)?;validate(&e)?;
- if p.schema!=SCHEMA||p.terms!=e||!hex(&p.full_source_manifest_sha256,64)||!hex(&p.normal_elf_sha256,64){return Err(Error::Scope);}Ok(p)
+ validate_profile(&e,profile(&e)?)?;
+ if p.terms!=e||!hex(&p.full_source_manifest_sha256,64)||!hex(&p.normal_elf_sha256,64){return Err(Error::Scope);}Ok((p,policy))
 }
 fn authenticate(p:config::ActiveFunded)->Result<AuthenticatedFundedGo,Error>{
- let e:FundedTerms=canonical_original_snapshot::strict_public_json(p.transport.terms,65536).map_err(|_|Error::Format)?;validate(&e)?;
+ let e:FundedTerms=canonical_original_snapshot::strict_public_json(p.transport.terms,65536).map_err(|_|Error::Format)?;validate_profile(&e,profile(&e)?)?;
  let dirs=[&e.store.path,&e.materials.directory.path,&e.produced.directory.path,&e.parameters.directory.path,
   &e.targets.journal.path,&e.targets.output.path,&e.dust.directory.path,&e.dust_parent14.directory.path];
  for path in[p.transport.body.path,p.transport.signature.path,p.transport.gpg.path,p.transport.keyring.path,p.transport.home.path]{
   if !Path::new(path).is_absolute()||dirs.iter().any(|d|Path::new(path).starts_with(d)){return Err(Error::Scope);}}
  let forbidden=Path::new(&e.store.path);
  let raw=worker_admission::public_bytes(p.transport.body.path,p.transport.body.cap.min(65536),forbidden).map_err(|_|Error::Format)?;
- let parsed=parse(&raw,p.transport.terms)?;
+ let(parsed,proof_refusal_policy)=parse(&raw,p.transport.terms)?;
  worker_admission::verify_signed_public_body(&p.transport,&raw,forbidden).map_err(|_|Error::Signature)?;
  worker_admission::verify_proof_executing_image(&parsed.normal_elf_sha256).map_err(|_|Error::Image)?;
  if p.reuse_qualification.is_empty()||p.reuse_qualification.len()>65536||sha(p.reuse_qualification)!=REUSE_Q{return Err(Error::Scope);}
- let reference=canonical_original_snapshot::parse_reference(p.read,p.first).map_err(|_|Error::Scope)?;
+ if proof_refusal_policy.is_some(){let q=p.funded_qualification.ok_or(Error::Scope)?;
+   if q.is_empty()||q.len()>65536||sha(q)!=FUNDED_Q{return Err(Error::Scope);}}
+  let reference=canonical_original_snapshot::parse_reference(p.read,p.first).map_err(|_|Error::Scope)?;
  let origin:FirstCapture=canonical_original_snapshot::strict_public_json(p.first,65536).map_err(|_|Error::Scope)?;
  if origin.protected_directory_post_generation_metadata!=parsed.terms.store||origin.seed_post_generation_metadata!=parsed.terms.seed
   ||origin.opening_post_generation_metadata!=parsed.terms.opening||origin.authenticated_admission_provenance.sdk_matrix_sha256!=parsed.terms.sdk_matrix_sha256{return Err(Error::Scope);}
  let typed_reference=GenuineReference::parse(p.parity).map_err(|_|Error::Scope)?;
  typed_reference.bind_funded_terms(&parsed.terms).map_err(|_|Error::Scope)?;
- Ok(AuthenticatedFundedGo{parsed,reference,parity:p.parity,body_sha256:sha(&raw)})
+ Ok(AuthenticatedFundedGo{parsed,reference,parity:p.parity,body_sha256:sha(&raw),proof_refusal_policy})
 }
 // Called by the sealed view ONLY with the private authenticated object. Never
 // lower a parsed public term set, purpose bool, hash or old capability to auth.
 pub(super)fn revalidate_for_view(a:&AuthenticatedFundedGo)->Result<(),()>{
- if a.parsed.schema!=SCHEMA||!hex(a.body_sha256(),64)||!hex(a.source_manifest_sha256(),64)
-  ||!hex(a.normal_elf_sha256(),64){return Err(());}validate(a.terms()).map_err(|_|())
+ let p=match(&a.proof_refusal_policy,a.parsed.schema.as_str()){
+  (None,SCHEMA)=>Profile::Funded,(Some(policy),REFUSAL_SCHEMA)if policy.valid()=>Profile::ProofRefusals,_=>return Err(())};
+ if !hex(a.body_sha256(),64)||!hex(a.source_manifest_sha256(),64)||!hex(a.normal_elf_sha256(),64){return Err(());}
+ validate_profile(a.terms(),p).map_err(|_|())
 }
 pub(super)fn dispatch(arguments:usize)->Result<(),Error>{
  if arguments!=0{return Err(Error::Arguments);}let p=config::active().ok_or(Error::Unarmed)?;
@@ -240,4 +294,23 @@ pub(super)fn dispatch(arguments:usize)->Result<(),Error>{
   f.basename.push('\0');assert!(file(&f,"spend.verifier",1351,29).is_err());f.basename="spend.verifier".into();
   f.uid=501;assert!(file(&f,"spend.verifier",1351,29).is_err());f.uid=1000;f.bytes=1352;assert!(file(&f,"spend.verifier",1351,29).is_err());
  }
+  #[test]fn refusal_profile_does_not_widen_legacy_authority(){
+   let s=public_scope();let mut l=public_limits();assert!(!refusal_scope(&s,&l));
+   l.max_default_proof_verifications=5;assert!(refusal_scope(&s,&l));assert!(!scope(&s,&l));
+   l.max_sdk_checks=3;assert!(!refusal_scope(&s,&l));
+  }
+  #[test]fn refusal_policy_rejects_missing_duplicate_unknown_and_widened_controls(){
+   let fixed=ProofRefusalPolicy::fixed();let bytes=serde_json::to_vec(&fixed).unwrap();
+   let parsed:ProofRefusalPolicy=canonical_original_snapshot::strict_public_json(&bytes,65536).unwrap();assert!(parsed.valid());
+   for field in["max_variants","bits_changed_per_variant","max_default_well_formed_calls","max_ledger_apply_calls"]{
+    let mut x=serde_json::to_value(&fixed).unwrap();x[field]=serde_json::json!(99);
+    let p:ProofRefusalPolicy=serde_json::from_value(x).unwrap();assert!(!p.valid());
+   }
+   let mut x=serde_json::to_value(&fixed).unwrap();x.as_object_mut().unwrap().remove("original_call_payload_one_bit");
+   assert!(canonical_original_snapshot::strict_public_json::<ProofRefusalPolicy>(&serde_json::to_vec(&x).unwrap(),65536).is_err());
+   let mut x=serde_json::to_value(&fixed).unwrap();x["new_authority"]=serde_json::json!(true);
+   assert!(canonical_original_snapshot::strict_public_json::<ProofRefusalPolicy>(&serde_json::to_vec(&x).unwrap(),65536).is_err());
+   let duplicate=format!("{{\"max_variants\":2,{}",std::str::from_utf8(&bytes).unwrap().trim_start_matches('{'));
+   assert!(canonical_original_snapshot::strict_public_json::<ProofRefusalPolicy>(duplicate.as_bytes(),65536).is_err());
+  }
 }

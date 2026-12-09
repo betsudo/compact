@@ -112,13 +112,13 @@ pub(super)fn execute(auth:AuthenticatedFundedGo)->Result<(),Error>{
   let proof_rng=StdRng::from_seed(secrets.proof);let seal_rng=StdRng::from_seed(secrets.seal);
   secrets.proof.fill(0);secrets.seal.fill(0);
   let funded=BoundFundedContinuation{auth:&auth,own_candidate,own_dust:dust_roles,proof_rng,seal_rng}.finish()?;
+  if funded.proof_refusals.is_some()!=auth.proof_refusal_policy().is_some(){return Err(Error::Capture);}
   stable_metadata(&seed,&t.store,&t.seed,WorkerRole::Seed).map_err(|_|Error::Metadata)?;
   stable_metadata(&opening,&t.store,&t.opening,WorkerRole::Opening).map_err(|_|Error::Metadata)?;
   unchanged(&produced,&t.produced.intent)?;unchanged(&produced,&t.produced.json)?;
   unchanged(&parameters,&t.parameters.file)?;unchanged(&parent_dir,&t.dust_parent14.file)?;
   unchanged(&dust_dir,&t.dust.prover)?;unchanged(&dust_dir,&t.dust.verifier)?;unchanged(&dust_dir,&t.dust.binary_ir)?;
-  let receipt=Receipt{schema:"original-list-sdk1-funded-original-application/v1",
-   status:"ORIGINAL_REUSED_NATIVE_DUST_PROVED_SEALED_DEFAULT_STRICT_APPLIED_COMMITTED_REPLAY_REFUSED",
+  let receipt=Receipt{schema:auth.receipt_schema(),status:auth.receipt_status(),
    operation_id:&t.operation_id,admission_sha256:auth.body_sha256(),source_head:&t.source_head,core_sha256:&t.core_sha256,
    full_source_manifest_sha256:auth.source_manifest_sha256(),normal_elf_sha256:auth.normal_elf_sha256(),
    canonical_read_sha256:&t.canonical_read_sha256,prior_capture_sha256:&t.prior_capture_sha256,
