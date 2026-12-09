@@ -2402,3 +2402,27 @@ unwaived**, and the historical 15 runtime differences remain visible. Rust/TypeS
 parity, proof and funded/replay qualification, native Linux/CI and held public
 EntryPoint/_call/real two-contract finalization remain separate requirements.
 These local regression results do not complete the migration.
+### 2026-12-09 — Strict external lifecycle declaration clients
+
+The preceding pending external-declaration step is now complete in its narrow
+scope. Two exact old-public-API/new-lifecycle clients compile against all 27 new
+runtime declarations from Source `3aa822f1` and real SDK 4.0.1 types. Strict
+`noEmit` checking uses `skipLibCheck: false`; all 30 required input files appear
+among 259 resolved known files. Seven compiler-enforced expected-error controls
+are consumed without unused directives. These are client compatibility checks,
+not an exhaustive API specification or a new runtime assertion count.
+
+The sole TypeScript command exits 0, reaps and has empty stderr; Root exits 0
+with no limit or postcheck error. Independent audit `79290ddd` and signed scoped
+qualification `1d84d7dd` bind the result. The real runtime package remains 0.18.0;
+new declarations are linked to fresh emission, not equated wholesale with old
+147 declarations. Thirty-one Code files (108,787 bytes) remain retained. Owned
+scratch was removed after idle/retention/full-archive checks; `5669bca0` identifies
+the archive, not the cleanup receipt.
+
+No runtime function, SDK/checker or Tiny case executes in this gate. Fresh native
+profile/default-released comparisons, genuine generated-wrapper lifecycle checks
+and intact Tiny7 semantics remain pending. The native event original stays
+**0/1 red and unwaived**. There is no general API, mixed-wrapper idle/security,
+proof/funded, native Linux/CI, held EntryPoint or real two-contract qualification,
+and no new original credit. The broad migration remains incomplete.
