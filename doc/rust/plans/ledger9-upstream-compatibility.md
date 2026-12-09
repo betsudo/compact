@@ -1552,3 +1552,357 @@ broader proof/funded qualification, held public EntryPoint and real secure
 two-contract finalization, and fifteen original runtime failures remain open.
 Ledger 8, Forge archives and all earlier qualification/failure evidence remain
 preserved. The broad migration milestone is incomplete.
+### 2026-12-09 — ShieldedSpend original and local event controls
+
+The intact native ShieldedSpend original remains **red: 0/1**, with its first
+structural result differing in ledger type and emission-node spelling. The
+original assertions and goldens remain unchanged (audit `675d7434`). Retained
+JavaScript/declarations are output evidence, not independent assertion passes;
+this native phase executes no JavaScript, witness or checker.
+
+A separate fresh Darwin run reports **73/73 passing** across seven runtime
+modules, including four new unmocked SDK event controls. All five commands
+(version generation, strict runtime emission, strict domain typecheck, list and
+run) exited 0 and reaped. This binds runtime `7abce8f4`, test source `bd4812db`
+and SDK 4.0.1 Code origin `e4fc3b18`; inherited `skipLibCheck: true` remains,
+so full SDK declaration-body checking is not claimed. Independent actual audit
+`9e2f3fd6` accepts this scoped result, and signed Root qualification `746dcf2e`
+binds it to result `b8854182`. List and run each retain 5,254 bytes of source-map
+warnings; their stderr is not empty. These supplemental/local controls add zero unique-original
+credit and do not turn the native original green.
+
+The earlier domain attempt stopped before collection because native module
+resolution could not read metadata for an owned staging ancestor; its failed
+result and audit `b9ce685c` remain preserved. A fresh namespace was used for the
+reported success. The generated witness/event candidate remains Source-only
+and unexecuted; passing runtime event controls does not qualify that candidate.
+
+Publication and #826 CI remain separate gates; PR #824 is not advanced by this
+proposal. This is local Darwin evidence, not native Linux/CI, proof/funded
+execution, held public EntryPoint or real two-contract finalization. Seven TinyTS
+semantic cases and broader migration coverage remain open. The broad goal is
+incomplete; no earlier red evidence or held route is waived.
+### 2026-12-09 — One generated ShieldedSpend call and genuine IR check
+
+The preceding Source-only/unexecuted status is now superseded for **one
+supplemental generated-event case**. It passed against runtime `7abce8f4`, using
+the unchanged event contract captured from compiler `4ca33eb3`. Its real public
+fixture witness returns deterministic bytes 1–32 while retaining private-state
+identity. The case checks the returned full context, event, public/private
+transcripts and mandatory awaited genuine IR-check completion. Independent
+actual audit `02a98647` and signed scoped Root qualification `ae13a0c8` bind this
+result; it is not inferred from booleans alone.
+
+All three commands—strict helper/case typing, exact one-case collection and
+execution—exited 0 and reaped. Nine required Source/declaration files were
+checked with `skipLibCheck: false`, separately from the seven-module domain's
+inherited true setting. Existing explicit helper `any` annotations remain;
+this is neither a zero-any helper claim nor whole generated-event `checkJs`
+qualification. List and run each retain 4,332 bytes of source-map warnings.
+
+The checked Source describes one witness call, one ordinary `foo` call, one
+event, two public transcript operations and one private transcript output;
+these are not measured internal checker-call counters. Ninety-six ordinary
+Code inputs are retained as evidence. No cleanup outcome is claimed here.
+
+The native original remains **0/1 red and unwaived**. This supplemental result
+adds zero unique-original credit and no proof/key generation, funded application
+or replay qualification. It is local Darwin evidence, not native Linux/CI or
+held public EntryPoint/real two-contract finalization. Seven TinyTS semantic
+cases, remaining runtime failures and broader migration coverage remain open;
+the broad goal is incomplete.
+
+### Runtime8 regression qualification and remaining lifecycle gates
+
+Locally signed Source `3aa822f1` adds the default-off `fork-root-v1` protocol,
+private full-context next-root transition and provenance-descriptor repair.
+Darwin arm64 qualification passed all 79 collected tests across eight whole
+runtime modules: the preserved 73 plus six supplemental manual-lifecycle and
+real SDK VM units. All five commands exited 0 and reaped. Independent actual
+audit `f8acfa5d`, receipt `22366518` and signed scoped Root qualification
+`65fcaee8` bind the Source, newly compiled graph and results. This adds zero
+unique-original credit.
+
+The runtime package remains 0.18.0 against onchain SDK 4.0.1. Strict runtime/test
+checking retains inherited `skipLibCheck: true`; it does not establish full SDK
+declaration-body checking. List and run each preserve 5,254 bytes of source-map
+warnings. All 83 ordinary compiled/version/package files, Source pins and raw
+logs remain retained. Root removed only the completed runtime8 child after
+archiving 221 files and one alias, covering 3,023,035 regular-file bytes
+(archive `ad512e5d`); no broader cleanup is claimed.
+
+This scope does not authenticate idle against concurrent old/uninstrumented
+wrapper copies. Fresh genuine generated-wrapper sequential, overlap, reentry,
+finally and old-runtime protocol-refusal checks remain pending, as do strict
+external declaration clients and exact default/released JS, declaration and
+source-map comparisons. The released-0.21.0 compiler profile selects 0.21.0
+metadata; that profile is distinct from the tested 0.18.0 runtime package.
+
+The seven intact Tiny semantic cases still await their admitted full-state host
+and genuine checker completion. The native event original remains **0/1 red and
+unwaived**, and the historical 15 runtime differences remain visible. Rust/TypeScript
+parity, proof and funded/replay qualification, native Linux/CI and held public
+EntryPoint/_call/real two-contract finalization remain separate requirements.
+These local regression results do not complete the migration.
+### 2026-12-09 — Strict external lifecycle declaration clients
+
+The preceding pending external-declaration step is now complete in its narrow
+scope. Two exact old-public-API/new-lifecycle clients compile against all 27 new
+runtime declarations from Source `3aa822f1` and real SDK 4.0.1 types. Strict
+`noEmit` checking uses `skipLibCheck: false`; all 30 required input files appear
+among 259 resolved known files. Seven compiler-enforced expected-error controls
+are consumed without unused directives. These are client compatibility checks,
+not an exhaustive API specification or a new runtime assertion count.
+
+The sole TypeScript command exits 0, reaps and has empty stderr; Root exits 0
+with no limit or postcheck error. Independent audit `79290ddd` and signed scoped
+qualification `1d84d7dd` bind the result. The real runtime package remains 0.18.0;
+new declarations are linked to fresh emission, not equated wholesale with old
+147 declarations. Thirty-one Code files (108,787 bytes) remain retained. Owned
+scratch was removed after idle/retention/full-archive checks; `5669bca0` identifies
+the archive, not the cleanup receipt.
+
+No runtime function, SDK/checker or Tiny case executes in this gate. Fresh native
+profile/default-released comparisons, genuine generated-wrapper lifecycle checks
+and intact Tiny7 semantics remain pending. The native event original stays
+**0/1 red and unwaived**. There is no general API, mixed-wrapper idle/security,
+proof/funded, native Linux/CI, held EntryPoint or real two-contract qualification,
+and no new original credit. The broad migration remains incomplete.
+### 2026-12-09 — Native lifecycle generation and profile preservation
+
+The pending native generation gate is now scoped qualified for this exact event
+fixture. A fresh compiler built from Source `3aa822f1` preserves all six complete
+JavaScript/declaration/source-map outputs for default and released profiles;
+the seventh full-byte comparison preserves the opt-in fork's 685-byte public IR.
+The pure-positive module generates, and four invalid configurations genuinely
+refuse. All three native commands exit 0 and reap; Root exits 0 without limit or
+postcheck error. The candidate's 400 bytes of expected refusal diagnostics remain
+retained. Audit `4e4e3c37` and signed qualification `26b7e8b9` bind these results.
+
+This is generation and configuration evidence, not generated-wrapper execution.
+Default/fork metadata remains 0.18.0; released-profile metadata is 0.21.0, with no
+released module executed against the base runtime. Twenty-nine generated files
+are retained; 25 fixed roles are expected absent. The first attempt's arity
+failure and audit `0e1d9802` remain preserved. A fresh namespace repaired only
+the two missing fourth `#f` test-hook arguments and corresponding bound hashes.
+
+After independent audit, both owned native scratch targets were removed following
+idle and live-readback checks. Archive `b36cc7e2` preserves the complete native
+work; Source, logs, Code evidence, qualifications and earlier failures remain.
+
+No JavaScript, SDK/checker, runtime wrapper or original assertion ran here. The
+native original stays **0/1 red and unwaived**, with no new original credit.
+Genuine wrapper sequential/overlap/reentry/finally/protocol-refusal checks and
+Tiny7 remain pending. Mixed-ABI authenticated idle, native Linux/CI, proof/funded
+work and held EntryPoint/real two-contract qualification remain open; the broad
+migration is incomplete.
+### 2026-12-09 — Generated lifecycle attempt retained red at first gas check
+
+The generated root-lifecycle runtime attempt has now run, but remains **red**.
+Both strict typechecks (`skipLibCheck: false`, nine main and four old-runtime
+required files) and the exact one-case collections pass. The main scenario
+rejects at its first `foo` VM query with “ran out of gas budget”; successful
+transitions, overlap, reentry and witness-error recovery are not qualified.
+The separate real old-runtime case passes the precise protocol-refusal check
+before its witness, according to its executed assertions. This does not establish
+mixed-wrapper authenticated idle or general runtime compatibility.
+
+The six child exits are 0/0/1/0/0/0; Root exits 1 with null limit/postcheck errors.
+Audit `1451532f` and signed **observation**, not qualification, `6576d078` bind the
+retained result. JSON reporting captured no console counters: partial witness
+and checker counts are not measurements. No main successful-return/check enqueue
+was reached by the accepted Source flow.
+
+Source analysis `d53af682` finds unchanged cost-model/limit forwarding and confirms
+SDK time units are picoseconds. The earlier event positive omitted `gasLimit`;
+it does not prove this finite budget sufficient. The exact cause remains
+unresolved. A direct SDK cost-vector/finite-boundary diagnostic is being prepared,
+not yet executed; no budget was raised or removed and no product fix is claimed.
+
+Owned scratch was archived (`0cc1c4f8`, full member readback) and removed, preserving
+Source, logs and borrowed software. Native artifact/IR preservation, runtime79
+and strict declarations retain their separate passing scopes. The native original
+remains **0/1 red and unwaived**. There is no new original, Tiny7, proof/funded,
+native Linux/CI, held EntryPoint or real two-contract credit; the broad goal
+remains incomplete.
+
+### 2026-12-09 — Generated lifecycle qualification after deletion-credit correction
+
+The direct SDK observation `cf4a65bd` resolves the earlier first-gas failure's
+fixture assumption. Six public queries measure the baseline vector
+`(readTime, computeTime, bytesWritten, bytesDeleted)` as
+`(0, 1083711864, 437, 437)`. The exact vector and a deletion claim of 436 pass;
+one-below compute and write bounds refuse. Pinned Ledger 9.1.0.1 Source
+`a2b30128` bounds the first three dimensions from above and deletion credit
+from below. Declaring 1e12 deleted bytes overclaims the observed 437. Version,
+release and lock provenance corroborate this rule; an exact Rust-Source-to-WASM
+build is not attested. The diagnostic's componentwise anomalies and first
+wrapper failure remain preserved.
+
+The corrected supplemental fixture changes only `bytesDeleted` to zero, claiming
+no deletion credit. Its three finite 1e12 bounds, real model, process caps and
+assertions remain unchanged. A fresh Darwin arm64 attempt passes all six commands
+and both supplemental cases: direct generated-wrapper sequential full-state
+transitions, overlap refusal, synchronous reentry refusal, throwing-witness
+recovery after lease release, and separate real old-runtime protocol refusal
+before its witness. Each successful main-call path requires a genuine IR check
+and awaited queue flush. Audit `be08265b` and signed scoped qualification
+`930d55b8` bind this protocol-conforming event module and trusted host.
+
+Both strict checks use `skipLibCheck: false`, listing all nine main/four
+old-runtime required files. Root exits 0 without limit/postcheck errors. Each
+main list/run retains 4,288 warning bytes; each old-runtime list/run retains
+4,376. The eight-attempt/five-success/six-witness/five-enqueue accounting comes
+from executed assertions and Source bounds, with no measured internal WASM or
+console counters. Root removed the completed runtime child after idle and full
+archive/member checks (`b68f22a0`, 189 files/two aliases); borrowed software,
+Source, logs and receipts remain.
+
+Runtime79, strict external clients and native profile-preservation results keep
+separate scopes. The package remains 0.18.0; released-profile metadata selects
+0.21.0. The native original remains **0/1 red and unwaived**, with zero new
+original credit. Tiny7 still awaits its admitted host/checker gate. Mixed-wrapper
+authenticated idle, general ABI/security, async witnesses and branch rollback
+remain open, alongside Rust parity, proofs, funded/replay work, native Linux/CI
+and held EntryPoint/real two-contract finalization. The migration is incomplete.
+
+### 2026-12-09 — Authentic Tiny generation qualified; semantic gate pending
+
+The intact 3,914-byte Tiny contract now generates under local `fork-root-v1`
+from the same `3aa822f1` compiler: 128 compiled Code objects were freshly
+restored and admitted, with 69 compiler Source inputs and ten custody helpers.
+No compiler rebuild was needed. One Scheme command and Root exit 0 on Darwin
+arm64, with empty child stderr, null limit/postcheck errors, 1.495 seconds elapsed
+and 205,815,808 bytes sampled tree RSS. Audit `a163c54d`, receipt `3ec937ab`,
+generation link `543323ce` and signed scoped qualification `db9bc146` bind this
+native-only result.
+
+All nine fixed outputs are retained: the exact copied contract; complete
+JavaScript, declarations and source map; contract info and manifest; and
+get/set/clear public text IR. The JavaScript/declaration/map sizes are
+37,827/2,439/1,546 bytes. Runtime metadata is 0.18.0. Three generated lifecycle
+entry/finally wrappers and the real pure `public_key`/`persistentHash` dependency
+are present. Optional pure-circuit IR is absent and was not required. These
+are generated Code facts, with no Node, SDK or checker execution.
+
+After independent audit, Root removed only the completed native target and
+restored compiler Code following idle, live-readback and full archive/member
+verification. Archive `484dd4ba` and cleanup `7bee09d8` preserve the evidence
+for 217 target files and 128 restored Code objects; Source, logs, artifacts and
+qualifications remain retained. Source/helper worktrees are still needed.
+
+The Tiny-only host Source is reviewed, including the corrected overwrite-error
+prefix, but strict checking against actual generated/SDK declarations and all
+seven unfiltered original async cases remain unrun. Their proposed 13 calls,
+12 successful returns, one overwrite refusal and 12 awaited genuine checks are
+Source-derived expectations. The complete original rendering goldens remain
+separate and unwaived. No new original credit is added.
+
+The prior event-wrapper qualification and SDK deletion-credit observation retain
+their separate scopes. Tiny semantics, general ABI/security, mixed-wrapper
+authenticated idle, proofs, funded/replay work, native Linux/CI and held
+EntryPoint/real two-contract finalization remain open. The broad migration is
+incomplete.
+
+### 2026-12-09 — Seven pinned Tiny semantics qualified locally
+
+This supersedes the earlier statement that Tiny semantics were unrun. All seven
+unchanged pinned asynchronous Tiny cases now pass under the explicitly local
+`fork-root-v1` protocol and trusted Tiny-only host, runtime 0.18.0 and actual
+SDK 4.0.1 on Darwin arm64. The whole 4,097-byte original and all seven case spans
+remain exact, with no skipped cases. Native Tiny generation retains its separate
+qualification; neither result qualifies the original Scheme rendering goldens.
+
+Strict checking passed with `noEmit`, `skipLibCheck:false` and all ten required
+actual host/generated/runtime/SDK/checker files listed. Collection and the
+unfiltered run each covered exactly seven cases. All three commands returned
+zero and were reaped; the outer run completed in 5.752 seconds with no limit or
+postcheck error. Typechecking stderr was empty; collection and run each retained
+4,134 bytes of source-map warnings.
+
+The genuine overwrite refusal and mandatory awaited IR-check queue passed the
+executed assertions. The 13 calls, 12 successful returns, one expected refusal
+and 12 genuine check enqueues are Source plus executed-test assertion metrics,
+not captured console or hidden SDK/WASM counters. Qualification
+`qualification-tiny-original-semantics-v1.json` (`91565bd5`) and independent audit
+`8a94f10f` record this bounded result. The global original census is unchanged.
+
+Both earlier failures remain preserved: Python local-name shadowing and strict
+host typing. Repairs were the three checker-row identifier changes and the
+same-body `fail` function declaration; originals, refusals, guards and budgets
+were unchanged. After audit, idle/readback and archive-member verification,
+Root removed only the owned retry target: 98 files and one Code alias,
+1,967,291 bytes, archived as `590cccc6`; all 96 retained Code files and evidence
+remain available.
+
+No proof generation/verification, funded application, Linux/CI, general ABI,
+mixed-wrapper idle, async-witness or held EntryPoint/two-contract qualification
+is added. The broad migration remains incomplete. The next gas-cost two-original
+slice is Source design only, not executed.
+
+### 2026-12-10 — Native gas-cost generation qualified; SDK originals pending
+
+The unchanged 890-byte gas-cost Compact original now generates under local
+`fork-root-v1` on Darwin arm64. Fresh admission restored 128 compiled
+`3aa822f1` Code objects, bound to 69 compiler Source inputs and ten custody
+helpers; no rebuild was needed. Root exits 0; the sole Scheme command exits 0
+and reaps, with empty stderr, null guards, 1.193592 seconds elapsed and
+220,168,192 bytes sampled tree RSS. Audit `cbf6ec3e`, receipt `ddefd0bf`, link
+`d26fe08e` and signed qualification `685f09cc` bind this native-only result.
+
+Seven outputs remain retained: exact source; JavaScript (13,612 bytes),
+declarations (1,398), map (550), info (696), manifest (1,020) and public
+`testGasCost` IR (818). Runtime metadata is 0.18.0. Declarations expose empty
+witnesses, `initialState(context)` and one ordinary `testGasCost(context)` promise
+returning Unit. One lifecycle entry/finally wrapper is present. Generated Code
+inspection and JSON/IR parsing establish these shapes; JavaScript, strict types,
+SDK and checker have not run.
+
+The archive-prefix KeyError was corrected before admission or product execution;
+its receipt remains separate. After audit, idle/live checks and full archive/member
+verification, Root removed only the owned target (215 files, 32,441,686 bytes)
+and restored Code root (128 objects, 26,574,930 bytes). Archive `8ba093b6` and
+cleanup `b97f760f` retain that chain; Source, artifacts and evidence remain.
+
+The two untouched async originals and six expectations still require strict
+actual declarations, exact two-case collection/run, genuine zero-budget cause
+attribution and an awaited positive IR check. Source preparation supplies no
+SDK pass or original credit. Tiny7 and prior gas observations retain separate
+scopes. Rendering policy, Rust/TypeScript parity, proofs, funded/replay work,
+native Linux/CI, mixed-wrapper idle/general ABI security and held EntryPoint/real
+two-contract finalization remain open. The broad migration is incomplete.
+
+### 2026-12-10 — Both pinned gas-cost originals qualified locally
+
+This supersedes the earlier unrun status. Both unchanged original asynchronous
+gas-cost cases passed: the whole 1,321-byte source, two body spans and six
+expectations remain exact, with no skips. Strict `noEmit` checking passed with
+`skipLibCheck:false` and all ten required files listed. The scope is the trusted
+single-name `fork-root-v1` host, runtime 0.18.0 and SDK 4.0.1 on Darwin arm64.
+
+All four gas dimensions were positive. The original mutable zero budget reached
+the genuine generated call and produced the exact `CompactError` message
+`Error: ran out of gas budget`; attribution outside the broad original matcher
+and the mandatory awaited positive IR check passed. Two calls, one successful
+return, one refusal and one check enqueue are Source plus executed-test assertion
+metrics, not captured console or internal SDK/WASM counters. Qualification
+`e8bbd3c3` and independent audit `df5f4522` retain this result; the global census
+is unchanged.
+
+All three commands returned zero and were reaped; the outer run took 6.094
+seconds with no limit or postcheck error. Typechecking stderr was empty;
+collection and run each retained 4,002 bytes of source-map warnings. Disk pressure
+initially refused launch before actor entry or admission consumption. The actor
+ran once after the live floor recovered; both records remain. After audit and
+idle/readback/member verification, Root archived and removed only the owned
+98-file/one-alias target (`f4d5c031`); all 96 retained Code files and receipts remain.
+
+Native generation `685f09cc` and Tiny7 `91565bd5` keep separate scopes. Rendering,
+proof/funded work, Linux/CI, general ABI and held routes remain incomplete.
+The new migration increment has no pathname overlap with parallel PR #828, but
+full ancestry still has three diverging inventory paths and two changed pinned
+helpers: exact
+combined-head qualification is required, not automatic integration.
+
+Finish this gas iteration and the next coherent PR, save the handoff, then pause
+new migration features and stabilize existing PRs and the merge-stream plan.

@@ -1,0 +1,249 @@
+{
+  "schema": "ledger9-local-tiny-original-semantics-qualification/v1",
+  "qualified": true,
+  "scope": "Seven exact pinned Tiny TypeScript semantic bodies under the explicitly local fork-root-v1 generated protocol and fixed trusted Tiny-only host; Darwin arm64 only.",
+  "compilerSourceCommit": "3aa822f1aec4fae9b78371bfab8ef8500024fab3",
+  "fixtureSourceCommit": "1799bb3666efffc1f08952a2160d1cf4ffca3e9b",
+  "mainstreamCommit": "672bd0f226f47a7d036c5c074ce71fbe1af1925e",
+  "runtimeVersion": "0.18.0",
+  "sdkPackage": "@midnightntwrk/onchain-runtime-v4@4.0.1",
+  "officialCheckerPackage": "@midnightntwrk/zkir-v3@3.2.0",
+  "receipt": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-tiny-original-lifecycle-actual-20261209-v3/tiny-originals-runtime-result.json",
+    "bytes": 48713,
+    "mode": 384,
+    "sha256": "9145de214339ab567746221ead1ace989904f9541a24500d013cc84ecdda95df"
+  },
+  "outer": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-tiny-original-lifecycle-actual-20261209-v3/root-launch-result.json",
+    "bytes": 158,
+    "mode": 384,
+    "sha256": "8b12c6fff0241226e84b3de66f271a83961046d7aac674c54a62c2ade65d34ac"
+  },
+  "independentActualAudit": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-tiny-original-lifecycle-actual-independent-review-20261209-v3/review.json",
+    "bytes": 4549,
+    "mode": 420,
+    "sha256": "8a94f10f4648389769202de36888aaf04cf2fc7ea2e4a79ded52dbaa08676840"
+  },
+  "generation": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-tiny-fork-generation-actual-20261209-v1/tiny-generation-link.json",
+    "bytes": 7107,
+    "mode": 384,
+    "sha256": "543323cedb973e209ce28d8f126137805e2c823fa3627d3693febe0fee85e1ed"
+  },
+  "nativeQualification": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-tiny-fork-generation-qualified-20261209-v1/qualification-tiny-fork-generation-v1.json",
+    "bytes": 4096,
+    "mode": 420,
+    "sha256": "db9bc1466a48cae69850418d926924c71e75fc868de2111c819df0a8fbe01811"
+  },
+  "runtimeRetention": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-root-lifecycle-domain-actual-20261209-v1/emitted-code-retention.json",
+    "bytes": 34227,
+    "mode": 384,
+    "sha256": "2b12ad79529a4cf3ebf2108a5f19ab403fc2f318f7a60fea9f93f8868e6c09a4"
+  },
+  "hostManifest": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-tiny-original-lifecycle-host-source-20261209-v3/MANIFEST.json",
+    "bytes": 4938,
+    "mode": 420,
+    "sha256": "68f2375da356b3abcbd66ff7126403453748b3ecbdf0011d00dccf0cfb660fe8"
+  },
+  "hostReview": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-tiny-original-lifecycle-host-independent-review-20261209-v3/review.json",
+    "bytes": 2206,
+    "mode": 420,
+    "sha256": "12ed637c432f6febb77b6eb5a9588bf9299eb4f1fd9f4e7f1dec0b06dda604b9"
+  },
+  "controllerManifest": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-tiny-original-lifecycle-controller-source-20261209-v3/MANIFEST.json",
+    "bytes": 3255,
+    "mode": 420,
+    "sha256": "cbeeac9823af02a94cb7b0302b03467099cf0d9cdbc2a43e00324c69390a6b59"
+  },
+  "controllerReview": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-tiny-original-lifecycle-controller-independent-review-20261209-v3/review.json",
+    "bytes": 2071,
+    "mode": 420,
+    "sha256": "af6ad950617262c18cca823efa19c6a66c571fb3bb3342f887117c96eee77298"
+  },
+  "readiness": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-tiny-original-lifecycle-readiness-independent-review-20261209-v3/review.json",
+    "bytes": 6395,
+    "mode": 420,
+    "sha256": "00784469053f2046f674cb3fbc6693f4d5d87d5b95bac7f41e6a1b8d2c9774e9"
+  },
+  "freshConsumedAdmission": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-tiny-original-lifecycle-actual-20261209-v3/root-fixture-execution-admission.json",
+    "bytes": 5270,
+    "mode": 420,
+    "sha256": "db649516b30d1ef2bcaed2cddc022826759853289e0cee4f2e5b2f8c969257b6"
+  },
+  "boundAdmission": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-tiny-original-lifecycle-actual-20261209-v3/tiny-admission-bound-v1.ts",
+    "bytes": 9454,
+    "mode": 420,
+    "sha256": "f5447823c64955d8d8da21b48bd51b569e3a241262b892ea1cac0c894e81a7fb"
+  },
+  "stagedCodeRetention": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-tiny-original-lifecycle-actual-20261209-v3/staged-code-retention.json",
+    "bytes": 70544,
+    "mode": 420,
+    "sha256": "307210eeeaa4d9512567913f2907e428e0d5256b3dc1249a5b7b1243c3af04d3"
+  },
+  "archiveInventory": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-tiny-original-lifecycle-actual-20261209-v3/complete-tiny-runtime3-code-archive.json",
+    "bytes": 20882,
+    "mode": 420,
+    "sha256": "fa8700063e95e13e48ecfe1d7fa53ee532b44e1fbe647765796b070546f7d071"
+  },
+  "cleanup": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-tiny-original-lifecycle-actual-20261209-v3/cleanup-owned-tiny-runtime3-code.json",
+    "bytes": 506,
+    "mode": 420,
+    "sha256": "bde3602cb6c066020f32b92f559066ce150aca6877e4658dd75a3ef3e8944412"
+  },
+  "commands": [
+    0,
+    0,
+    0
+  ],
+  "strictTypecheck": {
+    "strict": true,
+    "skipLibCheck": false,
+    "noEmit": true,
+    "requiredFiles": 10,
+    "allRequiredListed": true
+  },
+  "originalCases": {
+    "executed": 7,
+    "passed": 7,
+    "failed": 0,
+    "skipped": 0,
+    "wholeOriginalBytes": 4097,
+    "originalCompactBytes": 3914,
+    "cases": [
+      {
+        "fullTitle": "Check for initial get",
+        "byteOffset": 794,
+        "bytes": 208,
+        "sha256": "ee64dcf7a8a7cd06b46f7f44a7c15197756bb78c019c14f6760a8bcdf2d406bb",
+        "startLine": 20,
+        "endLine": 24,
+        "asynchronous": true
+      },
+      {
+        "fullTitle": "Check for clear, set, get",
+        "byteOffset": 1002,
+        "bytes": 322,
+        "sha256": "918f1ef489b7ab94d78dd0e598460c2c7f7968db2f8b58e17aaa0699d1ff9266",
+        "startLine": 25,
+        "endLine": 32,
+        "asynchronous": true
+      },
+      {
+        "fullTitle": "Check for clear, set, set",
+        "byteOffset": 1324,
+        "bytes": 305,
+        "sha256": "73a691ea7216680a1fad0db0bb5fd14698a8149e77bf6092aaa3cc21a7fc89d3",
+        "startLine": 33,
+        "endLine": 39,
+        "asynchronous": true
+      },
+      {
+        "fullTitle": "Check for clear, get",
+        "byteOffset": 1629,
+        "bytes": 254,
+        "sha256": "e8282b5e9007743b473ba1c256646f5a03a5c2a448335b1656d1d46894efb896",
+        "startLine": 40,
+        "endLine": 45,
+        "asynchronous": true
+      },
+      {
+        "fullTitle": "Check with actually big int",
+        "byteOffset": 1883,
+        "bytes": 349,
+        "sha256": "9bb157bd30875ceb07b7f6e4769e0f92f8368aa50a509b7d81ad3b2c51659974",
+        "startLine": 46,
+        "endLine": 53,
+        "asynchronous": true
+      },
+      {
+        "fullTitle": "Check resulting proofData",
+        "byteOffset": 2232,
+        "bytes": 1634,
+        "sha256": "ce885475919910840f9796b0a074dc89d7cd4803073dbe5727269288d4f199f8",
+        "startLine": 54,
+        "endLine": 100,
+        "asynchronous": true
+      },
+      {
+        "fullTitle": "Check ledger inspection",
+        "byteOffset": 3866,
+        "bytes": 231,
+        "sha256": "c44fdb6e87c021d0e61304fce96f748ef95395ab7a550b2245159a7868205dcc",
+        "startLine": 101,
+        "endLine": 105,
+        "asynchronous": true
+      }
+    ],
+    "globalUnionCountChanged": false
+  },
+  "assertionBasedMetrics": {
+    "ordinaryCalls": 13,
+    "successfulReturns": 12,
+    "genuineOverwriteRefusals": 1,
+    "positiveGenuineIRCheckEnqueues": 12,
+    "mandatoryAfterEachAwaitedFlush": true,
+    "hiddenSdkOrCheckerCountersMeasured": false,
+    "consoleMetricsCaptured": false
+  },
+  "rootMetrics": {
+    "exit": 0,
+    "seconds": 5.751503749983385,
+    "peakSampledTreeRSSBytes": 656637952,
+    "limitError": null,
+    "postcheckError": null,
+    "qualified": false
+  },
+  "rawWarningBytes": {
+    "types": 0,
+    "list": 4134,
+    "run": 4134
+  },
+  "history": [
+    {
+      "evidence": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-tiny-original-lifecycle-actual-20261209-v1",
+      "status": "PRE_SDK_PYTHON_SCOPING_FAILURE",
+      "cases": 0,
+      "audit": {
+        "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-tiny-original-lifecycle-pre-sdk-failure-independent-review-20261209-v1/review.json",
+        "bytes": 3916,
+        "mode": 420,
+        "sha256": "e98d6f8efef32a0f618b4c0c934d6b17bd07b2885cc4fff33657116681763be8"
+      }
+    },
+    {
+      "evidence": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-tiny-original-lifecycle-actual-20261209-v2",
+      "status": "STRICT_HOST_TYPES_FAILED",
+      "cases": 0,
+      "audit": {
+        "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-tiny-original-lifecycle-type-failure-independent-review-20261209-v2/review.json",
+        "bytes": 3036,
+        "mode": 420,
+        "sha256": "bc17fd543be6ba7d3bbd99896442ad4d3a89d8d5063cb7c6ac33957b4244f2f6"
+      }
+    }
+  ],
+  "limits": [
+    "Original whole Scheme rendering/goldens remain separate and unwaived.",
+    "This is generated VM execution and canonical IR checking, not fresh proof generation or cryptographic proof verification; empty canonical check-only PK/VK slots are not credentials.",
+    "No funded application/replay, real two-contract, native Linux/CI, public composable EntryPoint/_call, general ABI/security, authenticated mixed-wrapper idle, async-witness or branch rollback qualification.",
+    "Original witness and inherited declaration any types remain; no zero-any or whole-generated-JavaScript static-check claim.",
+    "Broad milestone remains incomplete; all prior Ledger8/Forge/private evidence preserved."
+  ],
+  "productJobActive": false,
+  "ownedTargetRemoved": true,
+  "remoteMutated": false
+}

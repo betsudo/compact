@@ -1,0 +1,80 @@
+{
+  "schema": "ledger9-scoped-qualification/v1",
+  "scope": "Default/released generated artifact preservation, opt-in root lifecycle event module generation and four configuration refusals",
+  "sourceCommit": "3aa822f1aec4fae9b78371bfab8ef8500024fab3",
+  "baselineCommit": "4ca33eb3fcb270b95f3d6bd4dad842da548487c1",
+  "platform": "Darwin arm64",
+  "scopedQualified": true,
+  "overallCompatibilityQualified": false,
+  "rootResult": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-root-lifecycle-native-actual-20261209-v2/root-launch-result.json",
+    "bytes": 159,
+    "sha256": "efd035e6db121329d8b49c3a07b88c83930e62f62fead0a7fddc6fcbf22d7cc3"
+  },
+  "actualReceipt": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-root-lifecycle-native-actual-20261209-v2/receipt.json",
+    "bytes": 9416,
+    "sha256": "cf425c027d819602dd28a1da9245fffc1af1d3deb392bd8ec47b2acb824ffe61"
+  },
+  "sourceCompilerLink": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-root-lifecycle-native-actual-20261209-v2/source-compiler-link.json",
+    "bytes": 104589,
+    "sha256": "a5f92927b7df5998bb8e8b9ec0ef830fd201567707f54b2c96c95969fa8e9a08"
+  },
+  "generationLink": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-root-lifecycle-native-actual-20261209-v2/generation-link.json",
+    "bytes": 25846,
+    "sha256": "159e446928378d5dcf14b8abe80a0e41cadbfba3d62c188d358eb5b413d2888f"
+  },
+  "artifactComparison": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-root-lifecycle-native-actual-20261209-v2/artifact-comparison.json",
+    "bytes": 5928,
+    "sha256": "578b2ea2d0fc042254e4fcfe122db529248b8aafe0e0be2639c5375ea65f2c41"
+  },
+  "independentAudit": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-root-lifecycle-native-actual-independent-review-20261209-v2/review.json",
+    "bytes": 6988,
+    "sha256": "4e4e3c37b6d26036adef8da4b51cdf60341a91cd5ae5c6d316a8cb9e29af14fe"
+  },
+  "codeArchiveInventory": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-root-lifecycle-native-actual-20261209-v2/complete-native-code-archive.json",
+    "bytes": 472861,
+    "sha256": "53ecbfbe71c9c886b3604e8d6dc69f3c9e2089a48e2cb2bd6a237242fabfbfd5"
+  },
+  "commandsPassed": 3,
+  "fullByteComparisons": 7,
+  "defaultAndReleasedWholeArtifactsEqual": 6,
+  "forkPublicIREqual": true,
+  "normalization": false,
+  "actualConfigRefusals": 4,
+  "positivePureModuleGenerated": true,
+  "retainedGeneratedArtifacts": 29,
+  "expectedAbsentFixedRoles": 25,
+  "candidateDiagnosticBytes": 400,
+  "selectedRuntimeVersions": {
+    "default": "0.18.0",
+    "fork": "0.18.0",
+    "released": "0.21.0"
+  },
+  "archiveMemberReadbackVerified": true,
+  "NodeExecuted": false,
+  "SDKExecuted": false,
+  "generatedWrapperRuntimeQualified": false,
+  "TinySevenOriginalCasesQualified": false,
+  "mixedABIAuthenticatedIdleQualified": false,
+  "originalAssertionsExecuted": 0,
+  "rawOriginalStatus": "RED0/1_UNWAIVED",
+  "globalUniqueOriginalCreditAdded": 0,
+  "proofGenerated": false,
+  "fundedApplicationOrReplayQualified": false,
+  "heldRoutesInvoked": false,
+  "nativeLinuxQualified": false,
+  "limitations": [
+    "Generation and configuration gates only; generated wrapper runtime lifecycle remains to be executed.",
+    "The default/released comparison covers this exact event fixture and all three JS/declaration/map outputs, not every compiler output or suite.",
+    "The opt-in fork protocol is default-off and restricted to the matching local runtime, v3 and contract statements; mixed old/new wrapper idle remains unqualified.",
+    "Pure-positive generation and four genuine configuration refusals do not execute JavaScript or original assertions.",
+    "Attempt1 driver arity failure remains retained and audited; retry2 repairs only the two fourth arguments and bound transport hashes.",
+    "Darwin arm64 native compiler execution is not required native Linux CI qualification."
+  ]
+}

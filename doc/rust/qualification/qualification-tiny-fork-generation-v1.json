@@ -1,0 +1,81 @@
+{
+  "schema": "ledger9-scoped-qualification/v1",
+  "scope": "Authentic Tiny fork-root-v1 generation from retained same3aa compiler SoftwareCode, no rebuild",
+  "platform": "Darwin arm64",
+  "sourceCommit": "3aa822f1aec4fae9b78371bfab8ef8500024fab3",
+  "fixtureSourceCommit": "1799bb3666efffc1f08952a2160d1cf4ffca3e9b",
+  "scopedQualified": true,
+  "overallCompatibilityQualified": false,
+  "rootResult": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-tiny-fork-generation-actual-20261209-v1/root-launch-result.json",
+    "bytes": 159,
+    "sha256": "1d2b4c52e35ce05d8be2efc5c88c6a36b909253e4ed8ed54c047323a05418630"
+  },
+  "actualReceipt": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-tiny-fork-generation-actual-20261209-v1/receipt.json",
+    "bytes": 10307,
+    "sha256": "3ec937abdc15f79bf84f7a5ae89441a7aac3f5f75afd3529ab89ee65307cb592"
+  },
+  "sourceCodeBeforeScheme": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-tiny-fork-generation-actual-20261209-v1/source-code-before-scheme.json",
+    "bytes": 57070,
+    "sha256": "ae3d53782962a4f6e0ae039ee1d854a24f45ad8e184c1d994986a05c40e5c07a"
+  },
+  "generationLink": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-tiny-fork-generation-actual-20261209-v1/tiny-generation-link.json",
+    "bytes": 7107,
+    "sha256": "543323cedb973e209ce28d8f126137805e2c823fa3627d3693febe0fee85e1ed"
+  },
+  "independentAudit": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-tiny-fork-generation-actual-independent-review-20261209-v1/review.json",
+    "bytes": 3385,
+    "sha256": "a163c54d6268f09d5f26e303f0cee6a935bd2f894457cf3f54e2ec2eeca3dbe8"
+  },
+  "runtimePlan": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-tiny-fork-generation-actual-20261209-v1/root-plan-v1.json",
+    "bytes": 34879,
+    "sha256": "77fc144396b67540b6f5e8c34160135261e68822d9986eef4c260db4aa36d0d7"
+  },
+  "codeArchiveInventory": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-tiny-fork-generation-actual-20261209-v1/complete-tiny-native-code-archive.json",
+    "bytes": 39923,
+    "sha256": "d4d7943e55e55879ca1997be476e668ccea8cfef65549f987e6739e2984987b8"
+  },
+  "commandsPassed": 1,
+  "compilerRebuilt": false,
+  "freshRestoredCompilerCodeObjects": 128,
+  "compilerSourceInputs": 69,
+  "custodyHelperInputs": 10,
+  "retainedOutputs": 9,
+  "source3914BytesEqualOriginal": true,
+  "generatedImpureNames": [
+    "get",
+    "set",
+    "clear"
+  ],
+  "generatedPurePublicKeyDependency": true,
+  "persistentHashDependencyRetained": true,
+  "publicZKIRVersion": 3,
+  "rootLifecycleWrapperMarkers": 3,
+  "runtimeVersion": "0.18.0",
+  "profile": "local fork-root-v1 only",
+  "originalGoldensCompared": false,
+  "generatedCodeTypechecked": false,
+  "NodeExecuted": false,
+  "SDKExecuted": false,
+  "checkerExecuted": false,
+  "originalCasesExecuted": 0,
+  "globalUniqueOriginalCreditAdded": 0,
+  "proofOrKeyGenerated": false,
+  "fundedApplicationQualified": false,
+  "heldRoutesInvoked": false,
+  "nativeLinuxQualified": false,
+  "limitations": [
+    "Generation and Source/artifact binding only; all seven original Tiny async cases and actual strict SDK/helper typing remain unrun.",
+    "No transfer of event-wrapper qualification to Tiny state semantics; new host/controller/generation/3IR binding must be reviewed before Node execution.",
+    "Original full Scheme rendering goldens are unchanged and not compared in this explicitly flagged generation slice.",
+    "Pure public_key has no separate required IR file; its actual generated pure API and persistentHash dependency remain retained.",
+    "Native compiler SoftwareCode was freshly restored/readback verified and separately admitted; all previous Code grants/namespaces remain consumed.",
+    "Darwin arm64 generation is not required native Linux CI or broad SDK/proof/held-route qualification."
+  ]
+}

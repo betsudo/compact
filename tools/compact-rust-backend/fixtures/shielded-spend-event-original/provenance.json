@@ -1,0 +1,78 @@
+{
+  "schema": "compact-original-shielded-spend-event-fixture/v1",
+  "upstreamCommit": "672bd0f226f47a7d036c5c074ce71fbe1af1925e",
+  "originalPath": "compiler/test.ss",
+  "lines": [
+    78436,
+    78746
+  ],
+  "byteOffset": 3020433,
+  "bytes": 16940,
+  "sha256": "18d65fae94e80eea67e3074bca17bb4f8dad46810b1d73b07c816eed0c5eb8c7",
+  "upstreamWholeFileSHA256": "46d627e168311a5a0d7d4397fab8c1d177a36dd5cfd75ea91b3e5a62d5d83b5a",
+  "wholeOriginalCase": true,
+  "originalHeaderSHA256": "b594fc65dd63e7703dbc86314be2830931b266b8098f7910ffbde0dad3fa69b9",
+  "headerPreservedInDriverFramework": true,
+  "caseOwner": "compiler save-manifest (upstream lines61186 onward)",
+  "currentOwners": [
+    "compiler/passes.ss",
+    "compiler/typescript-passes.ss",
+    "runtime/src/circuit-context.ts (semantic control separate)"
+  ],
+  "originalCases": 1,
+  "originalJSCases": 0,
+  "assertions": [
+    "complete returns IR: witness bar and ShieldedSpend emit",
+    "whole index.d.ts line-list golden",
+    "whole index.js line-list golden including log instruction and empty foo return"
+  ],
+  "sourceAssertionsOrGoldensEdited": false,
+  "upstreamScope": {
+    "runTestsLine": 61186,
+    "featureProfileFlagsAbsent": true,
+    "skipZkDefault": true,
+    "skipZkSource": "compiler/config-params.ss:29"
+  },
+  "currentForkMapping": {
+    "featureZkirV3": true,
+    "compileContractStatements": true,
+    "tsRuntimeProfile": false,
+    "skipZk": true,
+    "skipTs": false,
+    "emitRustIr": false,
+    "emitVerifierKeyMetadata": false
+  },
+  "parameterMappingNotIdenticalUpstreamFlags": true,
+  "baseCommit": "df5cbd6287803371533cb0d1536509b69c0bae58",
+  "framework": {
+    "path": "compiler/test.ss",
+    "lines": [
+      1,
+      885
+    ],
+    "bytes": 40369,
+    "sha256": "9e54db3700020a14e3278d570878aa53a8cc0129c6a44910436869faab818c43"
+  },
+  "driver": {
+    "bytes": 59259,
+    "sha256": "d5c53ec850d31375b10ef7bb9daf3faf44239458698c63ed95a08a572ba0507a"
+  },
+  "execution": {
+    "status": "UNRUN_SOURCE_ONLY",
+    "expectedBaselineRenderingDifferences": "Retain any IR/expectedVk/plain-object/async/ABI differences as RED; do not rewrite expectations",
+    "semanticEventControlSeparate": true,
+    "keysProofsSDKWitnessInvoked": false,
+    "uniqueOriginalCreditAdded": 0
+  },
+  "retention": {
+    "kind": "canonical-byte-exact-upstream-excerpt-data",
+    "filename": "original-save-manifest.ss.raw",
+    "originalSuffix": ".ss",
+    "license": "Apache-2.0; containing upstream header preserved in driver framework and separately in Source packet",
+    "originalHeaderNotInsertedIntoRawCase": true,
+    "executionContract": "Raw file is canonical excerpt DATA/provenance only, never executed standalone. Driver embeds exactly the same raw bytes once; it does not read or dynamically wrap the data file.",
+    "headerPolicyIssue": 826,
+    "headerPolicyQualificationClaim": false,
+    "headerPolicyOrTestExclusionAdded": false
+  }
+}
