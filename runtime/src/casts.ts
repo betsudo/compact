@@ -25,6 +25,24 @@ export function convertNumericToJubjubScalar(value: bigint): bigint {
  * Compiler internal for typecasts
  * @internal
  */
+export function convertBigintToBytes(n: number, x: bigint, src: string): Uint8Array {
+  const x_0 = x;
+  const a = new Uint8Array(n);
+  // counting on new Uint8Array setting all elements to zero; those not set are
+  // intentionally left with a value of zero
+  for (let i = 0; i < n; i++) {
+    a[i] = Number(x & 0xffn);
+    x = x / 0x100n;
+    if (x == 0n) return a;
+  }
+  const msg = `range error at ${src}: field or Uint value ${x_0} does not fit into ${n} bytes`;
+  throw new CompactError(msg);
+}
+
+/**
+ * Compiler internal for typecasts
+ * @internal
+ */
 export function convertFieldToBytes(n: number, x: bigint, src: string): Uint8Array {
   const x_0 = x;
   const a = new Uint8Array(n);
