@@ -2162,3 +2162,46 @@ The source-bound worker reports exact CALL `InvalidProof` and native Dust `Inval
 The report retains all 19 original members, 468 fields, 160 skips, full transcripts and actual CALL parent, preserving the retained proof. Three separate reuse VK calls cover positive verification, one combined first-two-field refusal and one payload refusal; no independent per-field or algebraic counterproof claim follows. One fresh native Dust proof, zero original proofs and no whole-transaction proving are reported. Three source OsRng requests of 32 B each are not a kernel-call measurement. Go/ToolQ are consumed forever, without retry; prior funded epoch `16cf7158` remains separate. Preserve the precompile operation-prefix finding `62c40446` and one-label correction `7e3b1c04`, which widened no Rust policy.
 
 Root cleanup `707d` removed only owned cache, retaining Source, code, 113 dependency rows, proof/PK/VK/SRS/store/claim evidence, Ledger 8 and Forge; this completed epoch needs no further build. Public JSON alone cannot prove hidden proof/sealed-transaction/error bodies or object identity, and no independent post-process proof-payload replay is claimed. This is one contract plus native Dust AUX, not the held real secure two-contract route. Darwin-hosted Linux aarch64 SBX is not native Linux CI. Chain attestation, full pinned coverage/Rust–TypeScript parity and held EntryPoint/two-contract gates remain open; the broad goal is incomplete. With this epoch qualified, continue those remaining gates in bounded slices.
+
+### 2026-12-09 — v3 Uint boundaries and original frontend regressions
+
+The focused compiler port admits `Uint<0>` under the explicit ZKIR v3 profile,
+retains the legacy width/range refusals, rejects implicit Uint-to-Field coercion
+under v3 and preserves explicit checked casts. Production commit `79c4c238`
+was freshly built at source epoch `a228ea14`, rather than inheriting the older
+canonical-base results. The native Darwin arm64 gate binds 69 compiler inputs,
+10 separately current supervisor helpers and 128 compiler objects (63 library
+pairs, the image and derived entry). Importing the internal EntryPoint compiler
+library does not execute or release the held public EntryPoint flow.
+
+Signed qualification `9100977f` binds twelve exact original Scheme assertions
+(one expansion and eleven inference cases), both complete original TypeScript
+frontend suites (two positive aggregate contracts and eleven exact refusals),
+and four separately counted legacy/range controls. Independent actual audits
+`78f1c5d0` and `daa170be` passed. The build/raw12, controls and aggregate Root
+runs took 44.097, 2.594 and 8.794 seconds; these are qualification observations,
+not benchmarks. All nine outer commands exited zero and reaped. The two
+aggregate commands retain their 475-byte tool warnings. Original Acorn checks
+parsed the complete generated JavaScript; no generated contract was executed.
+No global deduplicated coverage increment follows from repeated qualification,
+fixture retention or the four supplemental controls.
+
+The original twelve Scheme blocks are also appended unchanged to the standard
+`compiler/test.ss` framework inside a scoped v3 parameterization. A focused
+execution of that exact registration wrapper and the unchanged framework prefix
+passed all twelve cases in a fresh working directory and restored the previous
+feature setting. This reuses the already built production library graph; the
+changed test file is not a new compiler build or an unchanged 69-input claim.
+The complete standard test suite was not run. Both complete TypeScript suites,
+all refusal fixtures, helpers, package lock and setup source are retained;
+a portable repository runner for those two suites remains a coverage follow-up.
+
+Frontend acceptance remains separate from physical encoding and generated API
+compatibility. Current TS/Rust Uint0 alignment is zero bytes, whereas pinned
+mainstream TS uses a one-byte minimum; profile-specific repair stays in #784.
+The direct TypeScript unsigned encoder bounds fix remains a source-reviewed
+next slice under #785, requiring the exact runtime dependencies. Full pinned
+suite accounting (#727), generated Rust/TypeScript behavior, SDK/proofs, native
+Linux qualification and held public EntryPoint/real secure two-contract joint
+finalization remain incomplete. Ledger 8, Forge archives, canonical compiler
+WIPs and existing qualification evidence are preserved.
