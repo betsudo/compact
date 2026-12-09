@@ -1611,3 +1611,36 @@ or replay qualification. It is local Darwin evidence, not native Linux/CI or
 held public EntryPoint/real two-contract finalization. Seven TinyTS semantic
 cases, remaining runtime failures and broader migration coverage remain open;
 the broad goal is incomplete.
+
+### Runtime8 regression qualification and remaining lifecycle gates
+
+Locally signed Source `3aa822f1` adds the default-off `fork-root-v1` protocol,
+private full-context next-root transition and provenance-descriptor repair.
+Darwin arm64 qualification passed all 79 collected tests across eight whole
+runtime modules: the preserved 73 plus six supplemental manual-lifecycle and
+real SDK VM units. All five commands exited 0 and reaped. Independent actual
+audit `f8acfa5d`, receipt `22366518` and signed scoped Root qualification
+`65fcaee8` bind the Source, newly compiled graph and results. This adds zero
+unique-original credit.
+
+The runtime package remains 0.18.0 against onchain SDK 4.0.1. Strict runtime/test
+checking retains inherited `skipLibCheck: true`; it does not establish full SDK
+declaration-body checking. List and run each preserve 5,254 bytes of source-map
+warnings. All 83 ordinary compiled/version/package files, Source pins and raw
+logs remain retained. Root removed only the completed runtime8 child after
+archiving 221 files and one alias, covering 3,023,035 regular-file bytes
+(archive `ad512e5d`); no broader cleanup is claimed.
+
+This scope does not authenticate idle against concurrent old/uninstrumented
+wrapper copies. Fresh genuine generated-wrapper sequential, overlap, reentry,
+finally and old-runtime protocol-refusal checks remain pending, as do strict
+external declaration clients and exact default/released JS, declaration and
+source-map comparisons. The released-0.21.0 compiler profile selects 0.21.0
+metadata; that profile is distinct from the tested 0.18.0 runtime package.
+
+The seven intact Tiny semantic cases still await their admitted full-state host
+and genuine checker completion. The native event original remains **0/1 red and
+unwaived**, and the historical 15 runtime differences remain visible. Rust/TypeScript
+parity, proof and funded/replay qualification, native Linux/CI and held public
+EntryPoint/_call/real two-contract finalization remain separate requirements.
+These local regression results do not complete the migration.
