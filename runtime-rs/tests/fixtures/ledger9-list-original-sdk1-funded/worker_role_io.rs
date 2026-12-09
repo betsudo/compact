@@ -253,3 +253,7 @@ pub(crate)fn execute_authenticated_genuine_parity(auth:super::genuine_parity_adm
 pub(crate)use execution::BoundReuseRoles;
 pub(crate)fn execute_authenticated_genuine_reuse(auth:super::genuine_reuse_admission::AuthenticatedReuseGo)
     ->Result<(),()>{execution::execute_genuine_reuse(auth).map_err(|_|())}
+
+pub(crate)use execution::{BoundFundedReuseRoles,BoundFundedDustRoles};
+pub(crate)fn execute_authenticated_funded(auth:super::funded_admission::AuthenticatedFundedGo)
+ ->Result<(),()>{execution::execute_funded(auth).map_err(|_|())}

@@ -429,3 +429,11 @@ pub(super) fn dispatch(arguments:usize)->Result<(),Error>{
         assert_eq!(inspect(b"ordinary",b"ordinary",b"ordinary"),Err(Error::Material));
     }
 }
+
+// Pure codec reuse only: authenticated funded child supplies the exact3 held
+// bodies. This helper performs no I/O, constructs no authority or provider.
+pub(super)fn checked_funded_native(pk:&[u8],vk:&[u8],ir:&[u8])->Result<(),()>{
+ if pk.len()!=PK_BYTES||vk.len()!=VK_BYTES||ir.len()!=IR_BYTES
+  ||sha(pk)!=PK_HASH||sha(vk)!=VK_HASH||sha(ir)!=IR_HASH{return Err(());}
+ if inspect(pk,vk,ir).map_err(|_|())?!=13{return Err(());}Ok(())
+}

@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 //! Fixed-family public parameter codec, not execution or proving authority.
 //!
-//! Only the separately admitted parameter-only actor calls this module. It must
-//! authenticate exact role/source/image/purpose/budgets before supplying material.
+//! Only separately authenticated parameter/funded actors call this module. Each
+//! must bind exact role/source/image/purpose/budgets before supplying material.
 //! Successful construction means checked codec/degree compatibility only; it
 //! neither authenticates a role nor establishes ceremony trust or native PK.k.
 

@@ -45,7 +45,7 @@ struct ProducerPublic{
     independently_vk_verified:bool,dust_proof_generated:bool,funded_original_application:bool,
     replay_qualified:bool,qualified:bool,
 }
-fn profile(p:&ProducerPublic,t:&ReuseTerms)->Result<(),Error>{
+fn profile(p:&ProducerPublic,t:&super::reuse_binding::ReuseBindingView<'_>)->Result<(),Error>{
     if p.schema!="original-list-sdk1-original-intent-proof-public/v1"
         ||p.status!="ORIGINAL_PROOF_PUBLIC_COMMITMENT_MARKER_UNSEALED_NOT_INDEPENDENTLY_VERIFIED"
         ||p.operation_id!=t.producer.operation_id||p.admission_sha256!=t.producer.admission_sha256
@@ -155,6 +155,11 @@ impl GenuineReference{
   if self.address!=t.expected_address||self.segment!=t.segment||self.call_ttl!=t.expected_ttl
    ||self.actual_original_call_parent_tagged_bytes!=t.expected_parent_tagged{return Err(Error::Shape);}Ok(())
  }
+ pub(crate)fn bind_funded_terms(&self,t:&super::funded_admission::FundedTerms)->Result<(),Error>{
+  if self.address!=t.expected_address||self.segment!=t.segment||self.call_ttl!=t.expected_ttl
+   ||self.actual_original_call_parent_tagged_bytes!=t.expected_parent_tagged{return Err(Error::Shape);}Ok(())
+ }
+
  fn compare(&self,p:&SignedOriginalParityPublic)->Result<(),Error>{
   if self.canonical()!=p.canonical||self.actual_original_call_parent_tagged_bytes!=p.actual_original_call_parent_tagged_bytes
    ||self.public_bootstrap_stages.len()!=5||p.stages.len()!=5{return Err(Error::Shape);}
@@ -167,7 +172,7 @@ impl GenuineReference{
 
 use sha2::Digest;
 pub(crate) struct ReuseInputs{intent:PublicIntent,producer:ProducerPublic,params:ParamsVerifier}
-pub(crate) fn decode_public_inputs(intent:&[u8],producer:&[u8],params:&[u8],t:&ReuseTerms)->Result<ReuseInputs,Error>{
+pub(crate) fn decode_public_inputs(intent:&[u8],producer:&[u8],params:&[u8],t:&super::reuse_binding::ReuseBindingView<'_>)->Result<ReuseInputs,Error>{
  if intent.len()!=4798||producer.is_empty()||producer.len()>262144||params.len()!=196996{return Err(Error::Material);}
  let p:ProducerPublic=canonical_original_snapshot::strict_public_json(producer,262144).map_err(|_|Error::Material)?;profile(&p,t)?;
  let intent=public_intent(intent)?;
@@ -191,10 +196,25 @@ impl OriginalReuseOperation{
 }
 pub(crate)async fn reuse_authenticated(m:OpaqueSignedOriginalMatch,auth:&AuthenticatedReuseGo,roles:BoundReuseRoles)
  ->Result<(OpaqueGenuineVerifiedReuse,ReusePublic),Error>{
+ let view=super::reuse_binding::ReuseBindingView::from_reuse(auth).map_err(|_|Error::State)?;
  let (raw,resolver,vk,inputs)=roles.consume_bound(auth).map_err(|_|Error::State)?;
- let reference=GenuineReference::parse(auth.parity_bytes())?;
+ reuse_common(m,&view,raw,resolver,vk,inputs).await
+}
+// Distinct typed parent; no old grant is converted or scope widened.
+pub(crate)async fn reuse_authenticated_funded(m:OpaqueSignedOriginalMatch,
+ auth:&super::funded_admission::AuthenticatedFundedGo,roles:super::worker_role_io::BoundFundedReuseRoles)
+ ->Result<(OpaqueGenuineVerifiedReuse,ReusePublic),Error>{
+ let view=super::reuse_binding::ReuseBindingView::from_funded(auth).map_err(|_|Error::State)?;
+ let (raw,resolver,vk,inputs)=roles.consume_bound(auth).map_err(|_|Error::State)?;
+ reuse_common(m,&view,raw,resolver,vk,inputs).await
+}
+async fn reuse_common(m:OpaqueSignedOriginalMatch,view:&super::reuse_binding::ReuseBindingView<'_>,
+ raw:Vec<u8>,resolver:LedgerResolver,vk:VerifierKey,inputs:ReuseInputs)
+ ->Result<(OpaqueGenuineVerifiedReuse,ReusePublic),Error>{
+ let reference=GenuineReference::parse(view.parity_bytes())?;
  let op=OriginalReuseOperation{raw,resolver,vk,inputs,reference};m.consume_original_reuse(op).await
 }
+
 struct CallbackState{checked:bool,callbacks:usize,commitment:Option<Fr>,binding:Option<Fr>,skips:Vec<Option<usize>>,proof:Option<Proof>}
 struct ReuseOnlyProvider{ir:Arc<IrSource>,resolver:Arc<LedgerResolver>,state:Arc<Mutex<CallbackState>>}
 fn active(skips:&[Option<usize>])->bool{skips.len()==160&&skips.iter().all(Option::is_none)}
@@ -308,4 +328,13 @@ pub(super)async fn reuse_selected(original:&Unproven,address:ContractAddress,par
   assert!(!callback_allowed(&state,c)); // production wrapper uses actual None
  }
  #[test]fn public_framing_is_not_a_proof_or_reference_factory(){assert!(public_intent(b"not a tagged intent").is_err());assert!(public_intent(&vec![0;4798]).is_err());assert!(GenuineReference::parse(b"{}").is_err());}
+}
+
+impl VerifiedSelectedOriginal{
+ // A consuming transfer INSIDE the owners, never a private-Intent getter.
+ pub(super)fn assemble_funded(self,frozen:super::balance_freeze::FrozenOriginalCall,aux:Proved,
+ auth:&super::funded_admission::AuthenticatedFundedGo)
+ ->Result<super::balance_freeze::OpaqueFundedUnsealed,super::funded_transition::Error>{
+  frozen.assemble_funded(self._intent,aux,auth)
+ }
 }

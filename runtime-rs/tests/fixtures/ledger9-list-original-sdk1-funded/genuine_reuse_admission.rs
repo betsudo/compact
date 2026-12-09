@@ -8,7 +8,7 @@ use super::{genuine_reuse_config as config,worker_admission::{self,Materials,Tar
 use serde::{Serialize,Deserialize};use sha2::{Digest,Sha256};use std::path::Path;
 const PURPOSE:&str="genuine-signed-original-proof-reuse-and-verification-no-new-proof-or-application";
 const SCHEMA:&str="original-list-sdk1-genuine-bound-proof-reuse-admission/v1";
-const CORE:&str="2f28ad4d95816af3ecb4332bb1b1567ce5b0fbf17216859054fe7dac224368df";
+const CORE:&str="256f557dd43b9329cfb21e052b36bfb703c5d22588b2c4bfd88b22601ec0f12c";
 #[derive(Clone,Copy,PartialEq,Eq)]pub(super)enum Error{Unarmed,Arguments,Format,Scope,Signature,Image,Execution}
 impl Error{pub(super)fn code(self)->&'static str{match self{
  Self::Unarmed=>"REFUSED: GENUINE_PROOF_REUSE_UNARMED",Self::Arguments=>"REFUSED: GENUINE_PROOF_REUSE_NO_ARGUMENTS",
@@ -154,4 +154,9 @@ pub(super)fn dispatch(arguments:usize)->Result<(),Error>{if arguments!=0{return 
   assert!(canonical_original_snapshot::strict_public_json::<Scope>(&serde_json::to_vec(&numeric).unwrap(),65536).is_err());
  }
 
+}
+
+// Revalidate the COMPLETE old purpose/scope/limits before private lowering.
+pub(super)fn revalidate_for_view(auth:&AuthenticatedReuseGo)->Result<(),()>{
+ validate(auth.terms()).map_err(|_|())
 }

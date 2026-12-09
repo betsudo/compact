@@ -301,3 +301,9 @@ mod genuine_reuse_execution;
 pub(crate)use genuine_reuse_execution::BoundReuseRoles;
 pub(super)fn execute_genuine_reuse(auth:super::super::genuine_reuse_admission::AuthenticatedReuseGo)
     ->Result<(),Error>{genuine_reuse_execution::execute(auth)}
+
+#[path="funded_execution.rs"]
+mod funded_execution;
+pub(crate)use funded_execution::{BoundFundedReuseRoles,BoundFundedDustRoles};
+pub(super)fn execute_funded(auth:super::super::funded_admission::AuthenticatedFundedGo)
+ ->Result<(),Error>{funded_execution::execute(auth)}

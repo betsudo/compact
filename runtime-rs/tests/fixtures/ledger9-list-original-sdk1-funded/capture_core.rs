@@ -396,3 +396,18 @@ impl OpaqueSignedOriginalMatch{
             _before_ledger_root:candidate.before_ledger_root,_ledger_time:candidate.ledger_time},public))
     }
 }
+
+impl OpaqueGenuineVerifiedReuse{
+ // New funded Go plus sealed checked native roles only; no old grant,
+ // arbitrary provider, raw private-Intent getter or public-data constructor.
+ pub(super)async fn finish_funded(self,auth:&super::funded_admission::AuthenticatedFundedGo,
+ dust:super::worker_role_io::BoundFundedDustRoles,proof_rng:rand::rngs::StdRng,seal_rng:rand::rngs::StdRng)
+ ->Result<super::funded_transition::FundedPublic,super::funded_transition::Error>{
+  use super::funded_transition::{Error,DustOnlyProvider};
+  super::funded_admission::revalidate_for_view(auth).map_err(|_|Error::Scope)?;
+  if self._post_balance_state.ledger.state_hash()!=self._before_ledger_root||self._post_balance_state.time!=self._ledger_time{return Err(Error::State);}
+  let provider=DustOnlyProvider::from_authenticated(auth,dust,proof_rng)?;
+  let complete=self._selected.prove_auxiliary_funded(auth,provider).await?;
+  complete.seal_apply_replay(self._post_balance_state,self._before_ledger_root,self._ledger_time,seal_rng)
+ }
+}

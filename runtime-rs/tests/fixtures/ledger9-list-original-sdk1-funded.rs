@@ -192,3 +192,15 @@ mod genuine_reuse_admission;
 pub fn run_closed_genuine_proof_reuse()->Result<(),&'static str>{
     genuine_reuse_admission::dispatch(std::env::args_os().skip(1).count()).map_err(|e|e.code())
 }
+
+#[path="ledger9-list-original-sdk1-funded/reuse_binding.rs"]
+mod reuse_binding;
+#[path="ledger9-list-original-sdk1-funded/funded_config.rs"]
+mod funded_config;
+#[path="ledger9-list-original-sdk1-funded/funded_admission.rs"]
+mod funded_admission;
+#[path="ledger9-list-original-sdk1-funded/funded_transition.rs"]
+mod funded_transition;
+pub fn run_closed_funded_original()->Result<(),&'static str>{
+ funded_admission::dispatch(std::env::args_os().skip(1).count()).map_err(|e|e.code())
+}

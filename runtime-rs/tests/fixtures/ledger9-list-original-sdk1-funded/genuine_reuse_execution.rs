@@ -53,7 +53,7 @@ fn publish(dir:&Dir<'_>,name:&str,file:&mut File,body:&[u8])->Result<(),Error>{
  if !facts(&n).map_err(|_|Error::Output)?.file_matches(&e){return Err(Error::Output);}dir.stable()?;Ok(())
 }
 pub(super)fn execute(auth:AuthenticatedReuseGo)->Result<(),Error>{
- if !no_tracing(){return Err(Error::Tracing);}let t=auth.terms();let journal=Dir::open(&t.targets.journal)?;
+ if !no_tracing(){return Err(Error::Tracing);}let t=auth.terms();let binding=super::super::super::reuse_binding::ReuseBindingView::from_reuse(&auth).map_err(|_|Error::Material)?;let journal=Dir::open(&t.targets.journal)?;
  let mut consumed=journal.create(&format!("original-list-sdk1-genuine-reuse-{}.consumed",t.operation_slot)).map_err(|_|Error::Consumed)?;
  journal_line(&mut consumed,&journal,serde_json::json!({"schema":"original-list-sdk1-genuine-reuse-consumption/v1",
   "operation_id":t.operation_id,"admission_sha256":auth.body_sha256(),"state":"CONSUMED_NO_RETRY",
@@ -67,7 +67,7 @@ pub(super)fn execute(auth:AuthenticatedReuseGo)->Result<(),Error>{
   let parameters=Dir::open(&t.parameters.directory)?;
   let params=parameters.material(&t.parameters.file,&t.parameters.sha256,196996)?;
   // Canonical real material+public proof+verifier-onlyparams BEFORE secret READ.
-  let inputs=original_proof_reuse::decode_public_inputs(&intent,&producer,&params,t).map_err(|_|Error::Material)?;
+  let inputs=original_proof_reuse::decode_public_inputs(&intent,&producer,&params,&binding).map_err(|_|Error::Material)?;
   let capture_resolver=closed_resolver(material.pk.clone(),material.vk.clone(),material.binary.clone())?;
   let reuse_resolver=closed_resolver(material.pk,material.vk,material.binary)?;
   let roles=BoundReuseRoles{raw:material.raw.clone(),resolver:reuse_resolver,vk:material.verifier.clone(),inputs,admission_sha256:auth.body_sha256().into()};

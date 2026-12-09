@@ -281,3 +281,93 @@ impl FrozenOriginalCall{
         Ok((OpaqueReusedOriginal{_unproven:self,_verified:verified},public))
     }
 }
+
+// Owned assembly confined to the NEW authenticated funded domain. Neither raw
+// private transactions nor preimages cross a getter/callback boundary.
+type FundedIntent=Intent<Signature,midnight_ledger::structure::ProofMarker,PedersenRandomness,DefaultDB>;
+type FundedTransaction=Transaction<Signature,midnight_ledger::structure::ProofMarker,PedersenRandomness,DefaultDB>;
+pub(crate)struct OpaqueFundedUnsealed{transaction:FundedTransaction,address:ContractAddress,parent:Pedersen}
+impl OpaqueReusedOriginal{
+ pub(super)async fn prove_auxiliary_funded(self,auth:&super::funded_admission::AuthenticatedFundedGo,
+ provider:super::funded_transition::DustOnlyProvider)->Result<OpaqueFundedUnsealed,super::funded_transition::Error>{
+  use super::funded_transition::{Error,exact_aux_shape,no_tracing};
+  if !no_tracing(){return Err(Error::Tracing);}super::funded_admission::revalidate_for_view(auth).map_err(|_|Error::Scope)?;
+  let before=self._unproven.original_public_transcripts().map_err(|_|Error::Shape)?;
+  if before.auxiliary.spend_public_fields.len()!=1||!before.auxiliary.registrations_absent{return Err(Error::Shape);}
+  let(segment,aux)={let Transaction::Standard(tx)=&self._unproven.transaction else{return Err(Error::Shape);};
+   let a=tx.intents.get(&DUST_SEGMENT).ok_or(Error::Shape)?;let d=a.dust_actions.as_ref().ok_or(Error::Shape)?;
+   if !exact_aux_shape(a.actions.iter_deref().count(),d.spends.iter_deref().count(),d.registrations.iter_deref().count(),
+    a.guaranteed_unshielded_offer.is_some()||a.fallible_unshielded_offer.is_some(),DUST_SEGMENT)
+    ||a.ttl!=self._unproven.ledger_time||d.ctime!=self._unproven.ledger_time{return Err(Error::Shape);}
+   let counter=provider.counter();
+   let result=a.prove(DUST_SEGMENT,provider,&midnight_onchain_runtime::cost_model::INITIAL_COST_MODEL).await.map_err(|_|Error::Dust)?;
+   if *counter.lock().map_err(|_|Error::State)?!=1{return Err(Error::State);}result};
+  if segment!=DUST_SEGMENT||Pedersen::from(aux.binding_commitment)!=before.auxiliary.parent_binding||aux.ttl!=before.auxiliary.ttl{return Err(Error::Shape);}
+  let d=aux.dust_actions.as_ref().ok_or(Error::Shape)?;
+  if !exact_aux_shape(aux.actions.iter_deref().count(),d.spends.iter_deref().count(),d.registrations.iter_deref().count(),
+   aux.guaranteed_unshielded_offer.is_some()||aux.fallible_unshielded_offer.is_some(),segment)||d.ctime!=before.auxiliary.ctime{return Err(Error::Shape);}
+  let fields:Vec<_>=d.spends.iter_deref().map(|s|s.field_vec()).collect();
+  if fields!=before.auxiliary.spend_public_fields{return Err(Error::Shape);}
+  self._verified.assemble_funded(self._unproven,aux,auth)
+ }
+}
+impl FrozenOriginalCall{
+ pub(super)fn assemble_funded(self,original:FundedIntent,aux:FundedIntent,auth:&super::funded_admission::AuthenticatedFundedGo)
+ ->Result<OpaqueFundedUnsealed,super::funded_transition::Error>{
+  use super::funded_transition::Error;
+  super::funded_admission::revalidate_for_view(auth).map_err(|_|Error::Scope)?;
+  let Transaction::Standard(tx)=self.transaction else{return Err(Error::Shape);};
+  if tx.network_id!="local-test"||tx.intents.size()!=2||tx.guaranteed_coins.is_some()||!tx.fallible_coins.is_empty()
+   ||original.ttl.to_secs()!=auth.terms().expected_ttl||Pedersen::from(original.binding_commitment)!=self.parent
+   ||original.dust_actions.is_some()||original.guaranteed_unshielded_offer.is_some()||original.fallible_unshielded_offer.is_some(){return Err(Error::Shape);}
+  // Preserve aggregate private randomness from the SDK-balanced transaction.
+  // Never recreate it via Intent::empty/from_intents or a marker cast.
+  let intents=HashMap::new().insert(CALL_SEGMENT,original).insert(DUST_SEGMENT,aux);
+  let transaction=Transaction::Standard(midnight_ledger::structure::StandardTransaction{
+   network_id:tx.network_id,intents,guaranteed_coins:None,fallible_coins:HashMap::new(),binding_randomness:tx.binding_randomness});
+  Ok(OpaqueFundedUnsealed{transaction,address:self.address,parent:self.parent})
+ }
+}
+impl OpaqueFundedUnsealed{
+ pub(super)fn seal_apply_replay(self,mut state:TestState<DefaultDB>,before:midnight_storage::arena::ArenaHash<<DefaultDB as midnight_storage::db::DB>::Hasher>,
+ time:Timestamp,rng:rand::rngs::StdRng)->Result<super::funded_transition::FundedPublic,super::funded_transition::Error>{
+  use super::funded_transition::{Error,FundedPublic,no_tracing};
+  use midnight_ledger::{verify::{WellFormedStrictness,ProofVerificationMode},semantics::TransactionResult,error::{TransactionInvalid,TransactionApplicationError}};
+  if !no_tracing(){return Err(Error::Tracing);}if state.debug_print||state.ledger.state_hash()!=before||state.time!=time{return Err(Error::State);}
+  let Transaction::Standard(tx)=&self.transaction else{return Err(Error::Shape);};
+  let i=tx.intents.get(&CALL_SEGMENT).ok_or(Error::Shape)?;let aux=tx.intents.get(&DUST_SEGMENT).ok_or(Error::Shape)?;
+  let original_parent:Pedersen=i.binding_commitment.into();let aux_parent:Pedersen=aux.binding_commitment.into();
+  if original_parent!=self.parent{return Err(Error::Shape);}
+  let mut acts=i.actions.iter_deref();let Some(ContractAction::Call(call))=acts.next()else{return Err(Error::Shape);};
+  if acts.next().is_some()||call.address!=self.address||call.entry_point.0.as_slice()!=b"test"{return Err(Error::Shape);}
+  let original_fields=call.public_inputs(original_parent).map_err(|_|Error::Shape)?;
+  let original_proof=call.proof.clone();let g=call.guaranteed_transcript.clone();let f=call.fallible_transcript.clone();drop(acts);
+  let sealed=self.transaction.seal(rng);
+  let Transaction::Standard(sealed_tx)=&sealed else{return Err(Error::Seal);};
+  let si=sealed_tx.intents.get(&CALL_SEGMENT).ok_or(Error::Seal)?;let sa=sealed_tx.intents.get(&DUST_SEGMENT).ok_or(Error::Seal)?;
+  if Pedersen::from(si.binding_commitment.clone())!=original_parent||Pedersen::from(sa.binding_commitment.clone())!=aux_parent||si.ttl!=i.ttl||sa.ttl!=aux.ttl{return Err(Error::Seal);}
+  let mut acts=si.actions.iter_deref();let Some(ContractAction::Call(sc))=acts.next()else{return Err(Error::Seal);};
+  if acts.next().is_some()||sc.address!=self.address||sc.entry_point.0.as_slice()!=b"test"||sc.proof!=original_proof
+   ||sc.guaranteed_transcript!=g||sc.fallible_transcript!=f||sc.public_inputs(original_parent).map_err(|_|Error::Seal)?!=original_fields{return Err(Error::Seal);}
+  let strict=WellFormedStrictness::default();
+  if !strict.enforce_balancing||!strict.verify_native_proofs||!strict.verify_contract_proofs||!strict.verify_signatures
+   ||!strict.enforce_limits||!matches!(strict.proof_verification_mode,ProofVerificationMode::Real){return Err(Error::Strict);}
+  // Official fixed embedded current+legacy14 verifiers are separately admitted
+  // as immutable SDK-baseline lineages; no runtime resolver/parameter fallback.
+  let context=state.context();let verified=sealed.well_formed(&state.ledger,strict,time).map_err(|_|Error::Strict)?;
+  let(post,result)=state.ledger.apply(&verified,&context);
+  if !matches!(result,TransactionResult::Success(_)){return Err(Error::Application);}
+  state.ledger=post;let committed=state.ledger.state_hash();
+  // SAME VerifiedTransaction object on committed POSTstate; no second
+  // well_formed call or same-prestate determinism test substitutes for replay.
+  let(replayed,refusal)=state.ledger.apply(&verified,&context);
+  if !matches!(refusal,TransactionResult::Failure(TransactionInvalid::ReplayProtectionViolation(TransactionApplicationError::IntentAlreadyExists)))
+   ||replayed.state_hash()!=committed{return Err(Error::Replay);}
+  Ok(FundedPublic{post_ledger_root:format!("{:?}",committed),replay_ledger_root:format!("{:?}",replayed.state_hash()),auxiliary_segment:DUST_SEGMENT,
+   actual_native_proofs:1,original_proof_generations:0,original_normalized_and_payload_preserved:true,both_sealed_parent_commitments_preserved:true,
+   default_strictness_all_five_true:true,default_proof_verification_real:true,full_application_success:true,committed_before_replay:true,
+   same_verified_transaction_replayed:true,exact_intent_already_exists:true,replay_post_root_unchanged:true,whole_transaction_prove_called:false,
+   reported_worker_os_rng_calls:3,signing_entropy_bytes:32,proof_entropy_bytes:32,seal_entropy_bytes:32,kernel_rng_calls_measured:false,
+   private_tx_explicit_serialization_hash_or_output:false,chain_attestation:false,native_linux_ci:false,held_entrypoint_or_two_contract_credit:false,qualified:false})
+ }
+}
