@@ -1668,3 +1668,31 @@ and intact Tiny7 semantics remain pending. The native event original stays
 **0/1 red and unwaived**. There is no general API, mixed-wrapper idle/security,
 proof/funded, native Linux/CI, held EntryPoint or real two-contract qualification,
 and no new original credit. The broad migration remains incomplete.
+### 2026-12-09 — Native lifecycle generation and profile preservation
+
+The pending native generation gate is now scoped qualified for this exact event
+fixture. A fresh compiler built from Source `3aa822f1` preserves all six complete
+JavaScript/declaration/source-map outputs for default and released profiles;
+the seventh full-byte comparison preserves the opt-in fork's 685-byte public IR.
+The pure-positive module generates, and four invalid configurations genuinely
+refuse. All three native commands exit 0 and reap; Root exits 0 without limit or
+postcheck error. The candidate's 400 bytes of expected refusal diagnostics remain
+retained. Audit `4e4e3c37` and signed qualification `26b7e8b9` bind these results.
+
+This is generation and configuration evidence, not generated-wrapper execution.
+Default/fork metadata remains 0.18.0; released-profile metadata is 0.21.0, with no
+released module executed against the base runtime. Twenty-nine generated files
+are retained; 25 fixed roles are expected absent. The first attempt's arity
+failure and audit `0e1d9802` remain preserved. A fresh namespace repaired only
+the two missing fourth `#f` test-hook arguments and corresponding bound hashes.
+
+After independent audit, both owned native scratch targets were removed following
+idle and live-readback checks. Archive `b36cc7e2` preserves the complete native
+work; Source, logs, Code evidence, qualifications and earlier failures remain.
+
+No JavaScript, SDK/checker, runtime wrapper or original assertion ran here. The
+native original stays **0/1 red and unwaived**, with no new original credit.
+Genuine wrapper sequential/overlap/reentry/finally/protocol-refusal checks and
+Tiny7 remain pending. Mixed-ABI authenticated idle, native Linux/CI, proof/funded
+work and held EntryPoint/real two-contract qualification remain open; the broad
+migration is incomplete.
