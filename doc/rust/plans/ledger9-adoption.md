@@ -2223,3 +2223,45 @@ default selection, but ran no tests and adds no credit. Scoped qualification
 `cc25cf65` and audit `9a57ec68` cover native Darwin only. There is no new global
 unique coverage, CI/Linux, proof/funding/replay, Rust physical parity, or held
 EntryPoint/two-contract qualification. Bytes-to-Uint v2 remains queued/unqualified.
+
+### 2026-12-09 — Query-wrapper repair and original byte-cast checker qualify narrowly
+
+The confined original attempt against runtime `147923ed` failed on its second
+ledger query, `return F` (audit `4adf2562`). The real SDK getter creates a fresh
+JavaScript `QueryContext` wrapper on every access; separate reads broke live
+frame/map/top-cell identity that stable mocked values did not exercise. The
+`7abce8f4` fix snapshots once without relaxing provenance or legacy/synthetic
+checks (Source `74934c03`, review `fb6be8ed`).
+
+Fresh emission of all 26 runtime modules plus generated version, strict checking
+of six whole test modules, and their list/run passed: **69 domain cases passed**,
+including the unmocked two-read SDK regression and stale-map refusal. All five
+commands exited 0 and reaped. Signed scoped qualification `9f155698` and audit
+`01eea44d` cover this fresh runtime result; retained emitted Code binds the epoch.
+
+The first split replay then remained RED at the mandatory checker's `proverKey`
+property refusal, not the live-cell check (audit `b5750fd7`). Pinned upstream
+`672bd0f` key-provider lines 72–78 supplies zero-length PK/VK slots with genuine
+IR for checking. Source review `c0ad5aab` accepted that exact canonical helper
+representation, with unknown-circuit/parameter lookups still refused and no
+key/network fallback. Those slots are not key credentials or a generated proof.
+
+A subsequent fresh restricted replay **passed the complete original generated
+JavaScript callback**: strict helper checking, exact one-case collection and
+execution all exited 0 and reaped; one case passed with zero failed/pending/todo.
+The retained positive and both overflow assertions and mandatory awaited genuine
+IR-check flush completed under Source-bound execution. Generator/helper-base
+`147923ed`, canonical checker overlay `383d81c9` and runtime `7abce8f4` remain
+explicitly separate. Independent actual audit `14a30ff8` and signed public
+qualification `34e07baf` cover this result. The run took 6.083 seconds with no
+limit/postcheck error; list/run retain source-map warnings. No checker-internal
+call counter or performance improvement is claimed.
+
+Earlier config-loader, stale-wrapper and throwing-getter failures remain intact.
+The retained local controller is not a repository-owned portable generated-caller
+runner or a full raw Scheme aggregate harness. Global unique-original inventory
+credit remains unchanged. The nine whole-generated-JavaScript diagnostics and
+fifteen upstream runtime failures remain separate and unwaived. Full compatibility,
+Rust/TS physical parity, native Linux/CI, proof/application/replay and held public
+EntryPoint/secure two-contract joint finalization remain open. Native Darwin
+single-contract IR checking does not qualify those gates.
