@@ -190,7 +190,7 @@ pub mod ledger_contract {
         fn getSchnorrReduction(
             &self,
             context: WitnessContext<'_, Private, LedgerView<'_>>,
-            __compact_param_0: Field,
+            challengeHash: Field,
         ) -> (
             Private,
             (

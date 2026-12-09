@@ -153,7 +153,7 @@ pub mod ledger_contract {
         fn set_local_id(
             &self,
             context: WitnessContext<'_, Private, LedgerView<'_>>,
-            __compact_param_0: OpaqueString,
+            participant: OpaqueString,
         ) -> (Private, ());
         fn local_sk(
             &self,

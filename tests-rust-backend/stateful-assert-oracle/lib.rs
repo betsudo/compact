@@ -98,7 +98,7 @@ pub mod ledger_contract {
         fn next_gate(
             &self,
             context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
-            __compact_param_0: BoundedUint<255>,
+            tag: BoundedUint<255>,
         ) -> (Private, bool);
     }
     pub fn initial_state<Private>(

@@ -129,11 +129,11 @@ pub mod ledger_contract {
         fn consume(
             &self,
             context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
-            __compact_param_0: OpaqueBytes,
-            __compact_param_1: OpaqueString,
-            __compact_param_2: (OpaqueBytes, OpaqueString),
-            __compact_param_3: FixedVector<OpaqueBytes, 2>,
-            __compact_param_4: crate::types::Product,
+            bytes: OpaqueBytes,
+            text: OpaqueString,
+            pair: (OpaqueBytes, OpaqueString),
+            items: FixedVector<OpaqueBytes, 2>,
+            product: crate::types::Product,
         ) -> (Private, bool);
     }
     pub fn initial_state<Private>(

@@ -445,7 +445,7 @@ pub mod ledger_contract {
         fn echoField(
             &self,
             context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
-            __compact_param_0: runtime::Field,
+            x: runtime::Field,
         ) -> (Private, runtime::Field);
     }
     pub fn initial_state<Private>(

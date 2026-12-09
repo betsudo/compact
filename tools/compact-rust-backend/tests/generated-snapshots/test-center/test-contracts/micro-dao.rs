@@ -748,7 +748,7 @@ pub mod ledger_contract {
         fn local_record_vote(
             &self,
             context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
-            __compact_param_0: bool,
+            vote: bool,
         ) -> (Private, ());
         fn local_vote_cast(
             &self,
@@ -757,7 +757,7 @@ pub mod ledger_contract {
         fn local_path_of_cm(
             &self,
             context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
-            __compact_param_0: runtime::FixedBytes<32>,
+            cm: runtime::FixedBytes<32>,
         ) -> (Private, crate::types::MaybeCompact2);
     }
     pub fn initial_state<Private>(

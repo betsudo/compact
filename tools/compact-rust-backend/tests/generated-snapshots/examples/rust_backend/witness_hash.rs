@@ -45,12 +45,12 @@ pub mod ledger_contract {
         fn echo(
             &self,
             context: WitnessContext<'_, Private, LedgerView<'_>>,
-            __compact_param_0: Field,
+            value: Field,
         ) -> (Private, Field);
         fn echo_bytes(
             &self,
             context: WitnessContext<'_, Private, LedgerView<'_>>,
-            __compact_param_0: FixedBytes<32>,
+            value: FixedBytes<32>,
         ) -> (Private, FixedBytes<32>);
     }
     pub fn initial_state<Private>(

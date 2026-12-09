@@ -102,12 +102,12 @@ pub mod ledger_contract {
         fn argument(
             &self,
             context: WitnessContext<'_, Private, LedgerView<'_>>,
-            __compact_param_0: runtime::BoundedUint<18446744073709551615>,
+            label: runtime::BoundedUint<18446744073709551615>,
         ) -> (Private, runtime::BoundedUint<18446744073709551615>);
         fn observe(
             &self,
             context: WitnessContext<'_, Private, LedgerView<'_>>,
-            __compact_param_0: runtime::BoundedUint<18446744073709551615>,
+            value: runtime::BoundedUint<18446744073709551615>,
         ) -> (Private, runtime::BoundedUint<18446744073709551615>);
     }
     pub fn initial_state<Private>(

@@ -170,7 +170,7 @@ pub mod ledger_contract {
         fn choose(
             &self,
             context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
-            __compact_param_0: runtime::BoundedUint<340282366920938463463374607431768211455>,
+            value: runtime::BoundedUint<340282366920938463463374607431768211455>,
         ) -> (Private, bool);
     }
     pub fn initial_state<Private>(

@@ -356,7 +356,7 @@ pub mod ledger_contract {
         fn private_remove_coin(
             &self,
             context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
-            __compact_param_0: crate::types::coin_info,
+            coin: crate::types::coin_info,
         ) -> (Private, ());
         fn private_zk_public_key(
             &self,
@@ -365,12 +365,12 @@ pub mod ledger_contract {
         fn private_add_coin(
             &self,
             context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
-            __compact_param_0: crate::types::coin_info,
+            coin: crate::types::coin_info,
         ) -> (Private, ());
         fn context_path_of(
             &self,
             context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
-            __compact_param_0: crate::types::commitment,
+            cm: crate::types::commitment,
         ) -> (Private, crate::types::MerkleTreePath);
         fn context_new_coin_info(
             &self,
@@ -379,8 +379,8 @@ pub mod ledger_contract {
         fn context_encrypt(
             &self,
             context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
-            __compact_param_0: runtime::OpaqueBytes,
-            __compact_param_1: crate::types::coin_info,
+            pk: runtime::OpaqueBytes,
+            coin: crate::types::coin_info,
         ) -> (Private, runtime::OpaqueBytes);
     }
     pub fn initial_state<Private>(

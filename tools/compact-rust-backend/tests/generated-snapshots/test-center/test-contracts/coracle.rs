@@ -595,7 +595,7 @@ pub mod ledger_contract {
         fn local_set_board(
             &self,
             context: WitnessContext<'_, Private, LedgerView<'_>>,
-            __compact_param_0: crate::types::Committable,
+            board: crate::types::Committable,
         ) -> (Private, ());
         fn fresh_nonce(
             &self,

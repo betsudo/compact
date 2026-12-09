@@ -1291,7 +1291,7 @@
       "consumer_input_sha256": {
         "tests-rust-backend/effect-plan-merkle-source/Cargo.toml": "8502736b97bf9c490db5bc26b5cfe989a3a392ed93bbe5125b039ad84376f32d",
         "tests-rust-backend/effect-plan-merkle-source/fixture.rs": "ff0c02328c50baa44ede7a15d203aa062b8bc7d77fff1f1f3f62ef5ceabcb77a",
-        "tests-rust-backend/effect-plan-merkle-source/build.rs": "d1a9b1d9ddf06cb11bc1d9664a1e371b2e6f83252bcd6bc63069ed0d29e491c4"
+        "tests-rust-backend/effect-plan-merkle-source/build.rs": "bcf80a68bc6976d611a3ae9341efddbfb2006a36fcd808cfda7dbd586ae6c799"
       },
       "qualification": "Positive whole retained-IR build-script consumer. OUT_DIR output included without rewriting the generated contract. Fresh genuine frontend/source binding, compilation and runtime/proof applicability remain final-gate obligations."
     },
@@ -1312,7 +1312,7 @@
       "consumer_input_sha256": {
         "tests-rust-backend/effect-plan-merkle-source/Cargo.toml": "8502736b97bf9c490db5bc26b5cfe989a3a392ed93bbe5125b039ad84376f32d",
         "tests-rust-backend/effect-plan-merkle-source/fixture.rs": "ff0c02328c50baa44ede7a15d203aa062b8bc7d77fff1f1f3f62ef5ceabcb77a",
-        "tests-rust-backend/effect-plan-merkle-source/build.rs": "d1a9b1d9ddf06cb11bc1d9664a1e371b2e6f83252bcd6bc63069ed0d29e491c4"
+        "tests-rust-backend/effect-plan-merkle-source/build.rs": "bcf80a68bc6976d611a3ae9341efddbfb2006a36fcd808cfda7dbd586ae6c799"
       },
       "qualification": "Positive nested physical-path Merkle source. The exact complete retained IR is rendered; the build script only rebases crate:: to crate::nested:: so two generated contracts coexist in the fixture. Final gate must declare this test-host placement and compare the same transformation; it is not production source rewriting."
     },

@@ -97,7 +97,7 @@ class CurrentSourceRegistryTests(unittest.TestCase):
                 'tests-rust-backend/did-adoption/lib.rs',
                 '4a2f3e9a0f022dcc10fe66822ec6acef45282a1dc1b65f66df829b2d5a45bc5a',
                 'tests-rust-backend/did-adoption/current_generated.rs',
-                'e5a9ed1c4f03458e854eb2038c4e962410df2ce457db2cbd53c28027c9b63a02'),
+                'ebec6360fe3c08b1d4e53d369830ae45cb7841c011841a45dbcd84bd627bc387'),
             'examples/rust_backend/vc_passport_adoption/src/digital-passport-credential.compact': (
                 'tests-rust-backend/vc-passport-adoption/lib.rs',
                 'aa87431e9778970a739221f88fbb83970412576e1a72819d7183613db2621009',
@@ -137,7 +137,7 @@ class CurrentSourceRegistryTests(unittest.TestCase):
                 'tests-rust-backend/did-point-digest-reducer/lib.rs',
                 'cc38f0591388fb21b69813850cc5093c68686a4f2ecd3acdbc5f1b4f59d7384b',
                 'tests-rust-backend/did-point-digest-reducer/current_generated.rs',
-                'da61015693a367ebdc640287cc8ba262ca2319c6432f4a958b2d47df91fbd754'),
+                '69e0ddb74842b3df28d28086d9de5f7de1e09c7eb50cd3b3addb36738a019c37'),
             'tools/compact-rust-backend/tests/point-composition/point_guard.compact': (
                 'tests-rust-backend/did-point-guard-reducer/lib.rs',
                 'cbaab1a50c9d07e38b35c7010e9c4b39ee8097da79ef99dc5733b61d4dc090a9',
@@ -147,7 +147,7 @@ class CurrentSourceRegistryTests(unittest.TestCase):
                 'tests-rust-backend/did-alias-digest-reducer/lib.rs',
                 '14cfaa8dd77fa4e964d646b5f6c92b663a28eb0860eb2279830cfa9c453f3bde',
                 'tests-rust-backend/did-alias-digest-reducer/current_generated.rs',
-                '85ff4d2c89b03ec711f7c3c6ad61b898fb8b8069712ab597aff6c6298c1dad58'),
+                '0845ed93d7d2767d9c28433db7012fbf0f6aaf1e4c4745f05825949fb5978432'),
             'tools/compact-rust-backend/tests/set-composition/pure_unit_guard.compact': (
                 'tests-rust-backend/did-alias-guard-reducer/lib.rs',
                 '11a5bcc2e36d39ad93d991c282f596176cf7b19907ffbf2e8522be6852501eff',
@@ -159,6 +159,15 @@ class CurrentSourceRegistryTests(unittest.TestCase):
                 'tests-rust-backend/did-alias-set-reducer/current_generated.rs',
                 '8d1d58df562e2ac33b00056c663edbfe5f2b597b79a5b9fb44321dfbe47a5ba6'),
         }
+        # Current registration-only correction for the already-present source-aware
+        # Merkle test-host relocation and byte-literal control. Published historical rows,
+        # retained IR and GEN epoch identities remain exact historical inputs.
+        merkle_build_input = 'tests-rust-backend/effect-plan-merkle-source/build.rs'
+        merkle_build_sources = {
+            'examples/rust_backend/effect_plan_merkle.compact',
+            'examples/rust_backend/effect_plan_merkle_nested.compact',
+        }
+        migrated_merkle_build_sources = set()
         migrated_libraries = set()
         for row in current['sources']:
             original = originals[row['source']]
@@ -214,6 +223,13 @@ class CurrentSourceRegistryTests(unittest.TestCase):
                 manifest = inventory.ROOT / path
                 self.assertTrue(path.startswith('tests-rust-backend/'))
                 self.assertEqual(fingerprint(manifest), pin)
+                if path == merkle_build_input:
+                    self.assertIn(row['source'], merkle_build_sources)
+                    self.assertEqual(old_pins[path], '2b404e8b184bbece6a788aeb84add4bc1edcfd9ae0aeacaea8b84d20115d4b49')
+                    self.assertEqual(pin, 'bcf80a68bc6976d611a3ae9341efddbfb2006a36fcd808cfda7dbd586ae6c799')
+                    migrated_merkle_build_sources.add(row['source'])
+                    pins[path] = old_pins[path]
+                    continue
                 if path in refreshed_proof_wrappers:
                     self.assertEqual(pin, refreshed_proof_wrappers[path])
                     migrated_proof_wrappers.add(path)
@@ -231,6 +247,7 @@ class CurrentSourceRegistryTests(unittest.TestCase):
                     self.assertEqual(spec, runtime_pins[name]['version'])
                 migrated_manifest_inputs.add(path)
                 pins[path] = old_pins[path]
+        self.assertEqual(migrated_merkle_build_sources, merkle_build_sources)
         self.assertEqual(len(migrated_manifest_inputs), 66)
         self.assertEqual(migrated_proof_wrappers, refreshed_proof_wrappers.keys())
         self.assertEqual(migrated_libraries, current_libraries.keys())

@@ -195,7 +195,7 @@ pub mod ledger_contract {
         fn next_value(
             &self,
             context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
-            __compact_param_0: BoundedUint<255>,
+            tag: BoundedUint<255>,
         ) -> (Private, BoundedUint<18446744073709551615>);
     }
     pub fn initial_state<Private>(

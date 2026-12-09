@@ -72,7 +72,7 @@ pub mod ledger_contract {
         fn echo(
             &self,
             context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
-            __compact_param_0: BoundedUint<65535>,
+            value: BoundedUint<65535>,
         ) -> (Private, BoundedUint<65535>);
     }
     pub fn initial_state<Private>(

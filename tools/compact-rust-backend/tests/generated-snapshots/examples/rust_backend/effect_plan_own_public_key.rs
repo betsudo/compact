@@ -111,7 +111,7 @@ pub mod ledger_contract {
         fn mark(
             &self,
             context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
-            __compact_param_0: BoundedUint<255>,
+            step: BoundedUint<255>,
         ) -> (Private, Field);
     }
     pub fn initial_state<Private>(

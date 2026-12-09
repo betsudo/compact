@@ -45,12 +45,12 @@ pub mod ledger_contract {
         fn secret_point(
             &self,
             context: WitnessContext<'_, Private, LedgerView<'_>>,
-            __compact_param_0: Field,
+            seed: Field,
         ) -> (Private, JubjubPoint);
         fn secret_scalar(
             &self,
             context: WitnessContext<'_, Private, LedgerView<'_>>,
-            __compact_param_0: Field,
+            seed: Field,
         ) -> (Private, Field);
     }
     pub fn initial_state<Private>(

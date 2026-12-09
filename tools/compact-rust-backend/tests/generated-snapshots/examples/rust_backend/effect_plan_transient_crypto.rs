@@ -113,7 +113,7 @@ pub mod ledger_contract {
         fn opening(
             &self,
             context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
-            __compact_param_0: runtime::Field,
+            value: runtime::Field,
         ) -> (Private, runtime::Field);
     }
     pub fn initial_state<Private>(

@@ -192,7 +192,7 @@ pub mod ledger_contract {
         fn sumWitness(
             &self,
             context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
-            __compact_param_0: FixedVector<runtime::Field, 2>,
+            v: FixedVector<runtime::Field, 2>,
         ) -> (Private, runtime::Field);
     }
     pub fn initial_state<Private>(

@@ -122,8 +122,8 @@ pub mod ledger_contract {
         fn operand(
             &self,
             context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
-            __compact_param_0: Field,
-            __compact_param_1: runtime::BoundedUint<255>,
+            tag: Field,
+            value: runtime::BoundedUint<255>,
         ) -> (Private, runtime::BoundedUint<255>);
     }
     pub fn initial_state<Private>(

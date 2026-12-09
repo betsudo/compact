@@ -72,7 +72,7 @@ pub mod ledger_contract {
         fn secret(
             &self,
             context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
-            __compact_param_0: runtime::Field,
+            seed: runtime::Field,
         ) -> (Private, runtime::Field);
     }
     pub fn initial_state<Private>(

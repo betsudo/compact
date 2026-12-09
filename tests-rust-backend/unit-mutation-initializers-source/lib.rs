@@ -129,20 +129,20 @@ pub mod ledger_contract {
         fn point(
             &self,
             context: WitnessContext<'_, Private, LedgerView<'_>>,
-            __compact_param_0: Field,
-            __compact_param_1: Field,
+            label: Field,
+            value: Field,
         ) -> (Private, Field);
         fn gate(
             &self,
             context: WitnessContext<'_, Private, LedgerView<'_>>,
-            __compact_param_0: Field,
-            __compact_param_1: bool,
+            label: Field,
+            accepted: bool,
         ) -> (Private, bool);
         fn unitGuard(
             &self,
             context: WitnessContext<'_, Private, LedgerView<'_>>,
-            __compact_param_0: Field,
-            __compact_param_1: bool,
+            label: Field,
+            accepted: bool,
         ) -> (Private, ());
     }
     pub fn initial_state<Private>(

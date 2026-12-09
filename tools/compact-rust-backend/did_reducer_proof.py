@@ -171,7 +171,7 @@ CURRENT_FIXTURES = {
     'tests-rust-backend/did-point-digest-reducer': {
         'source': 'tools/compact-rust-backend/tests/point-composition/point_digest.compact',
         'package': 'compact-rust-did-point-digest-reducer-fixture',
-        'current_sha256': 'da61015693a367ebdc640287cc8ba262ca2319c6432f4a958b2d47df91fbd754',
+        'current_sha256': '69e0ddb74842b3df28d28086d9de5f7de1e09c7eb50cd3b3addb36738a019c37',
         'historical_sha256': 'cc38f0591388fb21b69813850cc5093c68686a4f2ecd3acdbc5f1b4f59d7384b',
         'IR_sha256': 'c26aae1c8ac5ddec069c442f48ce4a05d263200aaa26f9005857dd393f016029',
         'source_sha256': 'a25583542fa4663943c5bec61144911c2014df7019e44cae0d071b97198f994d',
@@ -187,7 +187,7 @@ CURRENT_FIXTURES = {
     'tests-rust-backend/did-alias-digest-reducer': {
         'source': 'tools/compact-rust-backend/tests/set-composition/opaque_digest.compact',
         'package': 'compact-rust-did-alias-digest-reducer-fixture',
-        'current_sha256': '85ff4d2c89b03ec711f7c3c6ad61b898fb8b8069712ab597aff6c6298c1dad58',
+        'current_sha256': '0845ed93d7d2767d9c28433db7012fbf0f6aaf1e4c4745f05825949fb5978432',
         'historical_sha256': '14cfaa8dd77fa4e964d646b5f6c92b663a28eb0860eb2279830cfa9c453f3bde',
         'IR_sha256': '5adb13dcab72977752ee6f0d5ab1b6a9913b4ab8de8cb48826086d5dba96150c',
         'source_sha256': 'a37c43c298b2f72e5cc28cf94c56ab4eaa4e16757d577acdf023be5f81f7a3c7',

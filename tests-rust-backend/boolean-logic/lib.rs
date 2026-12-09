@@ -52,7 +52,7 @@ pub mod ledger_contract {
         fn echo(
             &self,
             context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
-            __compact_param_0: bool,
+            value: bool,
         ) -> (Private, bool);
     }
     pub fn initial_state<Private>(

@@ -133,12 +133,12 @@ pub mod ledger_contract {
         fn choose_coin(
             &self,
             context: WitnessContext<'_, Private, LedgerView<'_>>,
-            __compact_param_0: crate::types::ShieldedCoinInfo,
+            coin: crate::types::ShieldedCoinInfo,
         ) -> (Private, crate::types::ShieldedCoinInfo);
         fn choose_recipient(
             &self,
             context: WitnessContext<'_, Private, LedgerView<'_>>,
-            __compact_param_0: crate::types::Either,
+            recipient: crate::types::Either,
         ) -> (Private, crate::types::Either);
     }
     pub fn initial_state<Private>(

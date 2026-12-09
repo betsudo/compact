@@ -1,6 +1,6 @@
 # Readability of generated Rust
 
-Generated Rust is meant to be inspected as well as compiled. The signed local implementation at `3d13966c` makes exact bytes easier to read, shortens safe type paths and flattens selected execution shapes. The current-source examples below come from the complete generated siblings in the [DID/passport source map](examples/generated-readability/README.md). Their repository path migration is an unapplied source proposal; final-epoch qualification remains open. See the [assembly plan](../plans/generated-rust-final-assembly.md) for dated evidence, architecture owners and delivery limits.
+Generated Rust is meant to be inspected as well as compiled. The signed local implementation baseline `e1e8d8e7` (source map `59d9099b700c83917ab8ee1dc23f30e5c6838407b9567ef60db8391d20385b8e`) makes exact bytes easier to read, shortens safe type paths and flattens selected execution shapes. The complete generated siblings in the [DID/passport source map](examples/generated-readability/README.md) and their Cargo/registry selection are already present locally. Fresh current-emission body custody and coherent H2 application/qualification are separate transitions; neither module presence nor accepted generation grants final-source acceptance. See the [assembly plan](../plans/generated-rust-final-assembly.md) for dated evidence, architecture owners and delivery limits.
 
 ## Exact bytes, explicit padding
 
@@ -70,7 +70,7 @@ Naming improvements are bounded by the checked IR and lexical scope. This privat
     ) -> Result<CircuitResult<Private, ()>, CompactError> {
 ```
 
-Other signatures, including generated witnesses, still use identifiers such as `__compact_param_0`. For example, the checked DID IR names `getSchnorrReduction`'s argument `challengeHash`, while the generated witness signature uses `__compact_param_0`. Original-name presentation is therefore bounded to admitted signatures, not delivered for every witness or public surface. Rust keyword escaping and deterministic collision fallbacks remain necessary. Ordered argument captures also remain where they preserve effects and ownership:
+Witness-name presentation is bounded by the checked source and IR. The accepted local `e1e8d8e7` DID emission presents `getSchnorrReduction(challengeHash: Field)` at the trait argument; its earlier checked-in preimage used `__compact_param_0`. The admitted change preserves the Rust type and all other bytes. Positional names, Rust keyword escaping and deterministic collision fallbacks remain necessary outside admitted names; this does not restore every identifier or public surface. Ordered argument captures also remain where they preserve effects and ownership:
 
 ```rust
         let __compact_call_argument_0 = digest.clone();
@@ -102,4 +102,4 @@ Stateful native functions still take their `CircuitContext` and witnesses. Recor
 
 Current siblings and Cargo/registry selection must identify the same whole source. Original `lib.rs`, capture records, assertions and proof/ArtifactIdentity preimages keep their historical identities. A source excerpt or unchanged IR cannot qualify a new proof or execution epoch.
 
-All four readability ADRs remain proposed. Multi-file packaging (#816), generated Rust automatic tests (#817) and ambient context/invocation façade (#818) remain research, not delivered flags or frameworks. The new Python source-binding/refusal controls exercise tooling guards; they do not implement generated Rust unit tests. Full corpus, final source/checker/backend/host, applicable proof/platform and publication gates remain open.
+All four readability ADRs remain proposed. Multi-file packaging (#816), generated Rust automatic tests (#817) and ambient context/invocation façade (#818) remain research, not delivered flags or frameworks. The Python source-binding/refusal controls exercise tooling guards; they do not implement generated Rust unit tests. As of the 9 December 2026 source-preparation cutoff, local e1 generation-only acceptance covers all 284 retained IDs with genuine GEN/SDK-source-copy/assets/format custody. H2 v6 has 37 bounded staging fixtures and complete 284-body custody; these are not coherent R application, compiled consumers or final H2 acceptance. Final current whole-output checker, backend 17 partitions, host/retained-IR/OUT_DIR/normal-SDK consumers, applicable proof/platform, integrated exact-head review and publication gates remain open.

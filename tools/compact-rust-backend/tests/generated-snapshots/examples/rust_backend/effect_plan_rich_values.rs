@@ -141,9 +141,9 @@ pub mod ledger_contract {
         fn nextEnvelope(
             &self,
             context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
-            __compact_param_0: crate::types::Envelope,
-            __compact_param_1: runtime::FixedBytes<3>,
-            __compact_param_2: crate::types::Phase,
+            value: crate::types::Envelope,
+            tag: runtime::FixedBytes<3>,
+            phase: crate::types::Phase,
         ) -> (Private, crate::types::Envelope);
     }
     pub fn initial_state<Private>(

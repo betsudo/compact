@@ -453,7 +453,7 @@ pub mod ledger_contract {
         fn private_vote_record(
             &self,
             context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
-            __compact_param_0: crate::types::PermissibleVotes,
+            ballot: crate::types::PermissibleVotes,
         ) -> (Private, ());
         fn private_vote(
             &self,
@@ -462,12 +462,12 @@ pub mod ledger_contract {
         fn context_eligible_voters_path_of(
             &self,
             context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
-            __compact_param_0: runtime::FixedBytes<32>,
+            pk: runtime::FixedBytes<32>,
         ) -> (Private, crate::types::MaybeCompact1);
         fn context_committed_votes_path_of(
             &self,
             context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
-            __compact_param_0: runtime::FixedBytes<32>,
+            cm: runtime::FixedBytes<32>,
         ) -> (Private, crate::types::MaybeCompact1);
     }
     pub fn initial_state<Private>(
