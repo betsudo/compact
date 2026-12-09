@@ -2561,3 +2561,39 @@ their separate scopes. Tiny semantics, general ABI/security, mixed-wrapper
 authenticated idle, proofs, funded/replay work, native Linux/CI and held
 EntryPoint/real two-contract finalization remain open. The broad migration is
 incomplete.
+
+### 2026-12-09 — Seven pinned Tiny semantics qualified locally
+
+This supersedes the earlier statement that Tiny semantics were unrun. All seven
+unchanged pinned asynchronous Tiny cases now pass under the explicitly local
+`fork-root-v1` protocol and trusted Tiny-only host, runtime 0.18.0 and actual
+SDK 4.0.1 on Darwin arm64. The whole 4,097-byte original and all seven case spans
+remain exact, with no skipped cases. Native Tiny generation retains its separate
+qualification; neither result qualifies the original Scheme rendering goldens.
+
+Strict checking passed with `noEmit`, `skipLibCheck:false` and all ten required
+actual host/generated/runtime/SDK/checker files listed. Collection and the
+unfiltered run each covered exactly seven cases. All three commands returned
+zero and were reaped; the outer run completed in 5.752 seconds with no limit or
+postcheck error. Typechecking stderr was empty; collection and run each retained
+4,134 bytes of source-map warnings.
+
+The genuine overwrite refusal and mandatory awaited IR-check queue passed the
+executed assertions. The 13 calls, 12 successful returns, one expected refusal
+and 12 genuine check enqueues are Source plus executed-test assertion metrics,
+not captured console or hidden SDK/WASM counters. Qualification
+`qualification-tiny-original-semantics-v1.json` (`91565bd5`) and independent audit
+`8a94f10f` record this bounded result. The global original census is unchanged.
+
+Both earlier failures remain preserved: Python local-name shadowing and strict
+host typing. Repairs were the three checker-row identifier changes and the
+same-body `fail` function declaration; originals, refusals, guards and budgets
+were unchanged. After audit, idle/readback and archive-member verification,
+Root removed only the owned retry target: 98 files and one Code alias,
+1,967,291 bytes, archived as `590cccc6`; all 96 retained Code files and evidence
+remain available.
+
+No proof generation/verification, funded application, Linux/CI, general ABI,
+mixed-wrapper idle, async-witness or held EntryPoint/two-contract qualification
+is added. The broad migration remains incomplete. The next gas-cost two-original
+slice is Source design only, not executed.
