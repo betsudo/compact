@@ -18,6 +18,18 @@ use compact_rust_backend::{ir::Contract, render_with_standalone_proof_data};
 use quote::ToTokens;
 use serde_json::{Value, json};
 
+#[path = "support/type_imports.rs"]
+mod type_imports;
+
+fn assert_recorded_read_imports(source: &str) {
+    for (leaf, origin) in [
+        ("Field", "self::runtime::Field"),
+        ("BoundedUint", "self::runtime::BoundedUint"),
+    ] {
+        type_imports::assert_type_import(source, &["ledger_contract", "recorded"], leaf, origin);
+    }
+}
+
 fn original() -> Value {
     serde_json::from_str(include_str!(
         "../fixtures/upstream-672/export-set-field/compact-rust-ir.json"
@@ -117,10 +129,9 @@ fn assert_read_capture(
             assert_eq!(value.path.segments[0].ident, "bool");
         }
         ReadResult::Uint64 => {
-            assert_eq!(value.path.segments.len(), 2);
-            assert_eq!(value.path.segments[0].ident, "runtime");
-            assert_eq!(value.path.segments[1].ident, "BoundedUint");
-            let syn::PathArguments::AngleBracketed(args) = &value.path.segments[1].arguments else {
+            assert_eq!(value.path.segments.len(), 1);
+            assert_eq!(value.path.segments[0].ident, "BoundedUint");
+            let syn::PathArguments::AngleBracketed(args) = &value.path.segments[0].arguments else {
                 panic!("unsigned maximum")
             };
             assert_eq!(args.args.len(), 1);
@@ -141,10 +152,7 @@ fn assert_read_capture(
             panic!("Field input")
         };
         assert_eq!(argument.pat.to_token_stream().to_string(), parameter);
-        assert_eq!(
-            argument.ty.to_token_stream().to_string(),
-            "runtime :: Field"
-        );
+        assert_eq!(argument.ty.to_token_stream().to_string(), "Field");
     }
     assert_eq!(method.block.stmts.len(), 4);
     let syn::Stmt::Item(syn::Item::Const(api)) = &method.block.stmts[0] else {
@@ -216,6 +224,7 @@ fn original_member_and_size_capture_exact_typed_inputs_and_outputs_without_bound
     let contract: Contract = serde_json::from_value(original()).unwrap();
     assert_eq!(contract.stateful_circuits.len(), 6);
     let out = render_with_standalone_proof_data(&contract).unwrap();
+    assert_recorded_read_imports(&out.source);
     let generated = methods(&out.source, "Contract");
     for (name, parameter, ty) in [
         ("member", Some("value"), ReadResult::Boolean),
@@ -262,6 +271,7 @@ fn exact_expression_variants_keep_both_handles_free_of_unrelated_witness_bounds(
         "name":"witnessed","parameters":[],"actions":[],"result":{"kind":"field"},
         "return_value":{"kind":"expression","value":{"kind":"witness_call","name":"ask","arguments":[]}}}));
     let out = render_with_standalone_proof_data(&serde_json::from_value(value).unwrap()).unwrap();
+    assert_recorded_read_imports(&out.source);
     for owner in ["Contract", "BorrowedContract"] {
         let generated = methods(&out.source, owner);
         assert_read_capture(
