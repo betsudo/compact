@@ -493,6 +493,9 @@ export class CompactTypeUnsignedInteger implements CompactType<bigint> {
   }
 
   toValue(value: bigint): ocrt.Value {
+    if (value < 0n || value > this.maxValue) {
+      throw new CompactError(`expected UnsignedInteger[<=${this.maxValue}]`);
+    }
     return CompactTypeField.toValue(value);
   }
 }
