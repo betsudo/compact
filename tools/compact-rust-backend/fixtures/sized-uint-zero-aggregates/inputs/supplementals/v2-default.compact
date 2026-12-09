@@ -1,0 +1,3 @@
+export circuit foo(): Uint<0> {
+  return default<Uint<0>>;
+}
