@@ -2122,3 +2122,11 @@ Independent code-byte audit accepts diagnostic packaging only: raw 185,557,560 B
 Actual reuse `f86599d5` / audit `65e078aa` remains separate. New Dust/seal/funded application/replay is **UNRUN** pending fresh admission; checked13 conversion grants neither proving nor current+legacy SDK-embedded14 verifier authority. Linux aarch64 on Darwin is not native Linux CI. Full suite/SDK–TypeScript and held EntryPoint/real two-contract gates remain open.
 
 Independent audits: compiler `6d166b72`; actual normal CLI2 `a54d677d`; diagnostic packaging `9528c098`. No unit108, funded SDK, CI or merge credit follows. Group this code/docs batch in existing draft #820.
+
+### Closed funded controls qualified — 2026-12-09
+
+Root qualification `2455a570` and independent actual audit `ce956d00` now qualify all 108 closed controls, unfiltered (101 retained byte-exact plus seven new): exit 0 in 14.013500381 s, sampled RSS 199,770,112 B, empty stderr, no errors/signals/clipping and a reaped group. Source187/`599784cd` remains all 81 inputs unset. The executed derived image `b2a0a0b3` is distinct from unexecuted raw Cargo code; prior compile12, exact normal CLI2 and diagnostic packaging evidence remain separately bound.
+
+This supersedes only the earlier unit108 disk hold. Root reports restored Data headroom; the reviewed retired-CODE archive plan was not executed and all 50 CODE images remain live. Local host-tool port `22d1d284` is untested/unpublished and excluded from this SDK gate.
+
+No new funded grant or actual Dust proof/seal/funded strict commit/replay is qualified. Earlier actual reuse `f86599d5` stays separate. Fresh funded admission, both embedded14 verifier lineages, native Linux/full SDK–TypeScript coverage and held EntryPoint/real two-contract gates remain required. PR #820's `2bca606c` advisory remains source-only; no CI/merge credit follows.
