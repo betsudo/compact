@@ -77,3 +77,40 @@ are explicit setup failures. Metadata/caching supports the configured Linux and
 macOS matrix; local ARM execution does not attest to every platform. The cohort
 contains 53 declared tests (49 ARM macOS, 44 Intel macOS, 51 Linux under existing
 cfgs), plus the shared archive transport unit test in each binary.
+
+## Isolated original 0.36 incomplete-installation case
+
+`test_update_incomplete036` ports the exact pinned upstream incomplete-installation
+function and its retry golden. It binds 0.36.0 locally; shared 0.31 catalogue,
+constants, read-only baseline and default fixture entry points are unchanged.
+The separate manifest records official release 433387715, all four asset IDs,
+sizes and publisher SHA256 digests. Its provenance enum describes the published
+digest, not local acquisition or a signature. No genuine-byte/test credit follows
+from committed metadata alone.
+
+Before qualification, explicitly acquire and verify the host archive, recording a
+receipt outside the test (these commands are instructions, not completed work):
+
+```sh
+python3 tools/compact/tests/fixtures/acquire_compilers.py \
+  --manifest tools/compact/tests/fixtures/compiler-archives-0.36.0.json \
+  --platform auto --cache "$COMPACT_TEST_ARCHIVE_CACHE_036" \
+  --receipt "$RUNNER_TEMP/compact-036-archive-acquisition.json"
+```
+
+The test calls verify-only against that same manifest/cache. It retains one local
+archive server across two commands, requires the same explicit installation
+directory, and starts each child with fresh private HOME/config/cache/tmp and a
+seeded catalogue. External/unknown and partial-range requests are refused and counted. Exactly
+one configured archive request must serve the complete case; the retry must reuse
+the surviving ZIP. These are local transport controls, not additional upstream
+cases or an OS-wide network sandbox. No proof parameters are acquired or used.
+The current installer still requires external `unzip`.
+
+List the actual harness first; require this original name once, then run its
+fully-qualified exact name and the whole isolated target unfiltered. Keep the
+inherited archive-server transport control separate from the one original case.
+Require matching CLI/source/depfile evidence and actual size/SHA256 acquisition
+receipts; run focused existing 0.31 update/fixture regressions for shared changes.
+This proposal is uncompiled/unexecuted. Corrupt-archive repair, the full host suite,
+other platforms/native Linux CI, Ledger9 parity and held routes remain open.
