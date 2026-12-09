@@ -56,7 +56,7 @@
       "role": "generated_consumer",
       "manifest": "tests-rust-backend/adt-set-enum/Cargo.toml",
       "library": "tests-rust-backend/adt-set-enum/lib.rs",
-      "qualification": "Actual Cargo library is an OUT_DIR include wrapper, not a flat golden. Its build script renders the complete retained schema20 IR without transforming the registered contract.rs artifact; fresh frontend/output and actual consumer gates establish source acceptance and behavior, not registration.",
+      "qualification": "Actual Cargo library is an OUT_DIR include wrapper, not a flat golden. Its build script renders the complete retained schema20 IR without transforming the registered contract.rs artifact; fresh frontend/output and actual consumer gates establish source acceptance and behavior, not registration. Original-body native observer/refusal tests are appended on the current maintained source cohort; their fresh integrated render and runtime qualification is pending. Historical isolated SDK1 public observation evidence is not fresh current-cohort qualification.",
       "retained_ir": "tools/compact-rust-backend/tests/adt-set-enum-schema20-ir.json",
       "retained_ir_sha256": "8b9225adb32b965cd95b169b63cf3255d7693721db97cd3997e4ee39d7b2ef0e",
       "build_script": "tests-rust-backend/adt-set-enum/build.rs",
@@ -64,10 +64,14 @@
       "consumer": "tests-rust-backend/adt-set-enum/lib.rs",
       "namespace": null,
       "consumer_input_sha256": {
-        "tests-rust-backend/adt-set-enum/Cargo.toml": "b263ccb3a6e5d45b3b2ddf9754561606b2bf2c10d0df6ce0e2b294edf35efa72",
-        "tests-rust-backend/adt-set-enum/lib.rs": "15a21a16a48e1e1fede51c6617355e7985406cde7b7aef024f396bb25f3ad100",
-        "tests-rust-backend/adt-set-enum/build.rs": "3ebfe1923f636fbe69e34e53e62a82f80c8f04e28c7b0d7a0b0b1d990202648c"
-      }
+        "tests-rust-backend/adt-set-enum/Cargo.toml": "fcaa78b8890b7d039073e9fb6740dc2f66780995d437369089b443360977c4a2",
+        "tests-rust-backend/adt-set-enum/lib.rs": "4dfff7e3305ab82043728b6bbd4f39a79475c428e48a7d7d55c39ef431d7e039",
+        "tests-rust-backend/adt-set-enum/build.rs": "3ebfe1923f636fbe69e34e53e62a82f80c8f04e28c7b0d7a0b0b1d990202648c",
+        "tests-rust-backend/adt-set-enum/original_tests.rs": "4b12acf568ef3add510972cd53d67705bf2707c72dd23e3a02b4c89fd2f69d41"
+      },
+      "supplemental_build_inputs": [
+        "tests-rust-backend/adt-set-enum/original_tests.rs"
+      ]
     },
     {
       "source": "examples/adt/tests/set_qualified_coin_info.compact",
@@ -4104,6 +4108,131 @@
       "library": "tests-rust-backend/wide-zero-multiplication-source/lib.rs",
       "generated_library": "tests-rust-backend/wide-zero-multiplication-source/lib.rs",
       "qualification": "Complete current source-bound output formatted only, with four exact checked programs. Actual fresh frontend/output, external API/TS/compile-fail and selected proof gates own acceptance; registration alone asserts no execution/proof/fullCI coverage."
+    },
+    {
+      "source": "tools/compact-rust-backend/fixtures/upstream-672/set-field-original/set_field.compact",
+      "source_sha256": "07a6b0aae4ce176b55fd33e7004856461dfe0922cc53c799f11bd1e3fb76e673",
+      "frontend_outcome": "accepted",
+      "frontend_flags": [],
+      "role": "generated_consumer",
+      "manifest": "tests-rust-backend/adt-set-field-original/Cargo.toml",
+      "library": "tests-rust-backend/adt-set-field-original/lib.rs",
+      "qualification": "Byte-exact pinned upstream672 original retained with original assertions/refusals and source-bound schema20 IR. Historical isolated SDK1 ordinary/recorded/official-replay/refusal and public observation evidence is not qualification of this current maintained cohort. Fresh integrated build-hook render/source guards and native tests are REQUIRED and UNRUN; registration confers no proof/funded/replay-transaction/full-Linux or unique duplicate-source credit.",
+      "retained_ir": "tools/compact-rust-backend/tests/adt-set-field-original-schema20-ir.json",
+      "retained_ir_sha256": "24df2844220763cd1cbbb8b65e305674102d9b77c0c35d5606f25f6f2bb470e9",
+      "build_script": "tests-rust-backend/adt-set-field-original/build.rs",
+      "generated_artifact": "contract.rs",
+      "consumer": "tests-rust-backend/adt-set-field-original/lib.rs",
+      "namespace": null,
+      "consumer_input_sha256": {
+        "tests-rust-backend/adt-set-field-original/Cargo.toml": "ac542fd7b62a03c40f53846d21f23ed8b308d2285b0dbe8b79f1a868cbd7b8b6",
+        "tests-rust-backend/adt-set-field-original/lib.rs": "3e69f0b4ee8383a053e5a9192ef56871ce20e5efaab993f67802b0fd3c527bd6",
+        "tests-rust-backend/adt-set-field-original/build.rs": "db35ec9d8b616ce2b75181105e26d60703df55fcce4e9ff89fe28701776bea49",
+        "tests-rust-backend/adt-set-field-original/original_tests.rs": "bd6bc186b527565942823512ecc6beddec38424a0b5a91310dfc78bf3b6b9822"
+      },
+      "supplemental_build_inputs": [
+        "tests-rust-backend/adt-set-field-original/original_tests.rs"
+      ]
+    },
+    {
+      "source": "tools/compact-rust-backend/fixtures/upstream-672/set-field-exports/set_field.compact",
+      "source_sha256": "5f70d7788794b1a35f2539e14622b0002efeffb9f4411fd76b66fc25da2b5f2f",
+      "frontend_outcome": "accepted",
+      "frontend_flags": [],
+      "role": "generated_consumer",
+      "manifest": "tests-rust-backend/adt-set-field-exports/Cargo.toml",
+      "library": "tests-rust-backend/adt-set-field-exports/lib.rs",
+      "retained_ir": "tools/compact-rust-backend/tests/adt-set-field-exports-schema20-ir.json",
+      "retained_ir_sha256": "e46077ef8f56643bd6b3251e62bf67109875450de273e5cd0a545505c358f597",
+      "build_script": "tests-rust-backend/adt-set-field-exports/build.rs",
+      "generated_artifact": "contract.rs",
+      "consumer": "tests-rust-backend/adt-set-field-exports/lib.rs",
+      "namespace": null,
+      "qualification": "Byte-exact pinned upstream672 original retained with original assertions/refusals and source-bound schema20 IR. Historical isolated SDK1 ordinary/recorded/official-replay/refusal and public observation evidence is not qualification of this current maintained cohort. Fresh integrated build-hook render/source guards and native tests are REQUIRED and UNRUN; registration confers no proof/funded/replay-transaction/full-Linux or unique duplicate-source credit.",
+      "consumer_input_sha256": {
+        "tests-rust-backend/adt-set-field-exports/Cargo.toml": "7ce0d57931ae33f285c918b1e28285cac2fd6353760322238f9b62c17da928c5",
+        "tests-rust-backend/adt-set-field-exports/lib.rs": "4a80d2bb5e661b04758a9aaae121950c5aedd9b26c4897c53d8b270181378a4a",
+        "tests-rust-backend/adt-set-field-exports/build.rs": "1fc8c0bbda08cf83d51cc8f61069cbbfff14fd0e836c9004cf15881087008d1f",
+        "tests-rust-backend/adt-set-field-exports/original_tests.rs": "68ace43e73cd91040f8e148f0583d0ea269f66b92695e64d666f6525404578b1"
+      },
+      "supplemental_build_inputs": [
+        "tests-rust-backend/adt-set-field-exports/original_tests.rs"
+      ]
+    },
+    {
+      "source": "tools/compact-rust-backend/fixtures/upstream-672/list-field-original/list_field.compact",
+      "source_sha256": "46602bb50f2bd9beded8dd438ec7c902482a2959fc07f270f59da575564137a1",
+      "frontend_outcome": "accepted",
+      "frontend_flags": [],
+      "role": "generated_consumer",
+      "manifest": "tests-rust-backend/adt-list-field-original/Cargo.toml",
+      "library": "tests-rust-backend/adt-list-field-original/lib.rs",
+      "qualification": "Byte-exact pinned upstream672 original retained with original assertions/refusals and source-bound schema20 IR. Historical isolated SDK1 ordinary/recorded/official-replay/refusal and public observation evidence is not qualification of this current maintained cohort. Fresh integrated build-hook render/source guards and native tests are REQUIRED and UNRUN; registration confers no proof/funded/replay-transaction/full-Linux or unique duplicate-source credit.",
+      "retained_ir": "tools/compact-rust-backend/tests/adt-list-field-original-schema20-ir.json",
+      "retained_ir_sha256": "e1613f82572d0815deb0643d6b970f916ad5af72a530e9861267ae4bd26925a4",
+      "build_script": "tests-rust-backend/adt-list-field-original/build.rs",
+      "generated_artifact": "contract.rs",
+      "consumer": "tests-rust-backend/adt-list-field-original/lib.rs",
+      "namespace": null,
+      "consumer_input_sha256": {
+        "tests-rust-backend/adt-list-field-original/Cargo.toml": "11c3189461a031ab97449e7e6b1ffe348d7e5a6e38885e3059ae14a2a0bedde4",
+        "tests-rust-backend/adt-list-field-original/lib.rs": "d2d720d1926883d2efd09399ba8509e3d7c36c512a41eb2434b2663ba3cb3afc",
+        "tests-rust-backend/adt-list-field-original/build.rs": "ad4b3e24fca22de1fabf4c45d579b74ba880f3ea37d51d7e117d62697ca4f1cf",
+        "tests-rust-backend/adt-list-field-original/original_tests.rs": "af96897978c48cf62c1f19729cd61708dddff2c1f2c0827e76be5ec1cb792f82"
+      },
+      "supplemental_build_inputs": [
+        "tests-rust-backend/adt-list-field-original/original_tests.rs"
+      ]
+    },
+    {
+      "source": "tools/compact-rust-backend/fixtures/upstream-672/list-field-exports/list_field.compact",
+      "source_sha256": "02284078c3f50d020e1f5081c87e178d7c818494bdc2cd8a3784095325bca899",
+      "frontend_outcome": "accepted",
+      "frontend_flags": [],
+      "role": "generated_consumer",
+      "manifest": "tests-rust-backend/adt-list-field-exports/Cargo.toml",
+      "library": "tests-rust-backend/adt-list-field-exports/lib.rs",
+      "retained_ir": "tools/compact-rust-backend/tests/adt-list-field-exports-schema20-ir.json",
+      "retained_ir_sha256": "b0924829475503f04dec2ae323e61b431c20e0ee3b7bbecb30cf37633ffe819d",
+      "build_script": "tests-rust-backend/adt-list-field-exports/build.rs",
+      "generated_artifact": "contract.rs",
+      "consumer": "tests-rust-backend/adt-list-field-exports/lib.rs",
+      "namespace": null,
+      "qualification": "Byte-exact pinned upstream672 original retained with original assertions/refusals and source-bound schema20 IR. Historical isolated SDK1 ordinary/recorded/official-replay/refusal and public observation evidence is not qualification of this current maintained cohort. Fresh integrated build-hook render/source guards and native tests are REQUIRED and UNRUN; registration confers no proof/funded/replay-transaction/full-Linux or unique duplicate-source credit.",
+      "consumer_input_sha256": {
+        "tests-rust-backend/adt-list-field-exports/Cargo.toml": "c56201271ddbcdb47166d29d34b4f0b41e8073041d8e12e1224ae2d62a64d6fa",
+        "tests-rust-backend/adt-list-field-exports/lib.rs": "efe7a656ebed8059ec2e100e1386a826e89d375e035f9c115e311297857c8e69",
+        "tests-rust-backend/adt-list-field-exports/build.rs": "9df7c8060e7383c294696fbb3f219e2d334d662dc33f29e61157ac48e1e8f129",
+        "tests-rust-backend/adt-list-field-exports/original_tests.rs": "3aac31ed8365d3679c797aa331287a1549fd95b3b7a1790757ff8be49930c7ae"
+      },
+      "supplemental_build_inputs": [
+        "tests-rust-backend/adt-list-field-exports/original_tests.rs"
+      ]
+    },
+    {
+      "source": "tools/compact-rust-backend/fixtures/upstream-672/list-enum-original/list_enum.compact",
+      "source_sha256": "f4abf4ac690c8cde0ab283f1d57e5f441f24d3dc5e08d7b165a02bc12d00accf",
+      "frontend_outcome": "accepted",
+      "frontend_flags": [],
+      "role": "generated_consumer",
+      "manifest": "tests-rust-backend/adt-list-enum-original/Cargo.toml",
+      "library": "tests-rust-backend/adt-list-enum-original/lib.rs",
+      "qualification": "Byte-exact pinned upstream672 original retained with original assertions/refusals and source-bound schema20 IR. Historical isolated SDK1 ordinary/recorded/official-replay/refusal and public observation evidence is not qualification of this current maintained cohort. Fresh integrated build-hook render/source guards and native tests are REQUIRED and UNRUN; registration confers no proof/funded/replay-transaction/full-Linux or unique duplicate-source credit.",
+      "retained_ir": "tools/compact-rust-backend/tests/adt-list-enum-original-schema20-ir.json",
+      "retained_ir_sha256": "172fe5906494f027bff8185162cbd7b604030929d34ec1db5c77ff06676807ae",
+      "build_script": "tests-rust-backend/adt-list-enum-original/build.rs",
+      "generated_artifact": "contract.rs",
+      "consumer": "tests-rust-backend/adt-list-enum-original/lib.rs",
+      "namespace": null,
+      "consumer_input_sha256": {
+        "tests-rust-backend/adt-list-enum-original/Cargo.toml": "3a6112b279e9fafaa190d4752dee0a4f642abcaa21348a0bb7a72a0855dbb65f",
+        "tests-rust-backend/adt-list-enum-original/lib.rs": "2fd36f6c05032fd2faa66dfd3ed32e28c6c04a349d63f0b5a6990c29da2681ee",
+        "tests-rust-backend/adt-list-enum-original/build.rs": "55522cfe12bb5b99142395ba8d2f05db0d3c0a0b2dd8a9b8813279523d4d76c7",
+        "tests-rust-backend/adt-list-enum-original/original_tests.rs": "e3a60c92f32600b1a06ce7452014606b9276d2111d1d881afddeb4d14ed346b4"
+      },
+      "supplemental_build_inputs": [
+        "tests-rust-backend/adt-list-enum-original/original_tests.rs"
+      ]
     }
   ]
 }

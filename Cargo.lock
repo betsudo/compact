@@ -633,6 +633,40 @@ dependencies = [
 ]
 
 [[package]]
+name = "compact-rust-adt-list-enum-original-fixture"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "compact-rust-backend",
+ "hex",
+ "midnight-compact-runtime",
+ "midnight-onchain-state",
+ "midnight-onchain-vm",
+ "midnight-serialize",
+ "midnight-storage",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+]
+
+[[package]]
+name = "compact-rust-adt-list-field-exports-fixture"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "compact-rust-backend",
+ "hex",
+ "midnight-compact-runtime",
+ "midnight-onchain-state",
+ "midnight-onchain-vm",
+ "midnight-serialize",
+ "midnight-storage",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+]
+
+[[package]]
 name = "compact-rust-adt-list-field-fixture"
 version = "0.1.0"
 dependencies = [
@@ -643,6 +677,23 @@ dependencies = [
  "midnight-storage",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "compact-rust-adt-list-field-original-fixture"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "compact-rust-backend",
+ "hex",
+ "midnight-compact-runtime",
+ "midnight-onchain-state",
+ "midnight-onchain-vm",
+ "midnight-serialize",
+ "midnight-storage",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
 ]
 
 [[package]]
@@ -662,14 +713,51 @@ dependencies = [
 name = "compact-rust-adt-set-enum-fixture"
 version = "0.1.0"
 dependencies = [
+ "anyhow",
  "compact-rust-backend",
  "hex",
  "midnight-compact-runtime",
  "midnight-onchain-state",
+ "midnight-onchain-vm",
  "midnight-serialize",
  "midnight-storage",
  "serde",
  "serde_json",
+ "sha2 0.10.9",
+]
+
+[[package]]
+name = "compact-rust-adt-set-field-exports-fixture"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "compact-rust-backend",
+ "hex",
+ "midnight-compact-runtime",
+ "midnight-onchain-state",
+ "midnight-onchain-vm",
+ "midnight-serialize",
+ "midnight-storage",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+]
+
+[[package]]
+name = "compact-rust-adt-set-field-original-fixture"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "compact-rust-backend",
+ "hex",
+ "midnight-compact-runtime",
+ "midnight-onchain-state",
+ "midnight-onchain-vm",
+ "midnight-serialize",
+ "midnight-storage",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
 ]
 
 [[package]]

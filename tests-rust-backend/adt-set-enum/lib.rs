@@ -4,3 +4,6 @@
 include!(concat!(env!("OUT_DIR"), "/contract.rs"));
 pub const RETAINED_IR: &str =
     include_str!("../../tools/compact-rust-backend/tests/adt-set-enum-schema20-ir.json");
+
+#[cfg(test)]
+mod original_tests;

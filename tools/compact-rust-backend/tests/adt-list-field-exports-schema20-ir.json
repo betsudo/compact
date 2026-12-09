@@ -1,0 +1,219 @@
+{
+  "schema_version": 20,
+  "type_aliases": [
+  ],
+  "ledger_fields": [
+    {
+      "id": "c",
+      "index": 0,
+      "path": [
+        0
+      ],
+      "declaration": {
+        "kind": "list",
+        "ty": {
+          "kind": "field"
+        }
+      },
+      "source": {
+        "file": "list_field.compact",
+        "line": 18,
+        "column": 1
+      }
+    }
+  ],
+  "witnesses": [
+  ],
+  "circuits": [
+  ],
+  "stateful_circuits": [
+    {
+      "name": "reset_to_default",
+      "parameters": [
+      ],
+      "result": {
+        "kind": "unit"
+      },
+      "return_value": {
+        "kind": "effectful",
+        "body": {
+          "kind": "sequence",
+          "actions": [
+            {
+              "kind": "list_reset",
+              "field": "c",
+              "index": 0
+            }
+          ],
+          "result": {
+            "kind": "value",
+            "value": {
+              "kind": "unit"
+            }
+          }
+        }
+      },
+      "actions": [
+      ],
+      "source": {
+        "file": "list_field.compact",
+        "line": 20,
+        "column": 1
+      }
+    },
+    {
+      "name": "head",
+      "parameters": [
+      ],
+      "result": {
+        "kind": "struct",
+        "name": "Maybe",
+        "fields": [
+          {
+            "name": "is_some",
+            "ty": {
+              "kind": "boolean"
+            }
+          },
+          {
+            "name": "value",
+            "ty": {
+              "kind": "field"
+            }
+          }
+        ]
+      },
+      "return_value": {
+        "kind": "list_head",
+        "field": "c",
+        "index": 0
+      },
+      "actions": [
+      ],
+      "source": {
+        "file": "list_field.compact",
+        "line": 24,
+        "column": 1
+      }
+    },
+    {
+      "name": "is_empty",
+      "parameters": [
+      ],
+      "result": {
+        "kind": "boolean"
+      },
+      "return_value": {
+        "kind": "list_is_empty",
+        "field": "c",
+        "index": 0
+      },
+      "actions": [
+      ],
+      "source": {
+        "file": "list_field.compact",
+        "line": 28,
+        "column": 1
+      }
+    },
+    {
+      "name": "length",
+      "parameters": [
+      ],
+      "result": {
+        "kind": "unsigned",
+        "max": "18446744073709551615"
+      },
+      "return_value": {
+        "kind": "list_length",
+        "field": "c",
+        "index": 0
+      },
+      "actions": [
+      ],
+      "source": {
+        "file": "list_field.compact",
+        "line": 32,
+        "column": 1
+      }
+    },
+    {
+      "name": "pop_front",
+      "parameters": [
+      ],
+      "result": {
+        "kind": "unit"
+      },
+      "return_value": {
+        "kind": "effectful",
+        "body": {
+          "kind": "sequence",
+          "actions": [
+            {
+              "kind": "list_pop_front",
+              "field": "c",
+              "index": 0
+            }
+          ],
+          "result": {
+            "kind": "value",
+            "value": {
+              "kind": "unit"
+            }
+          }
+        }
+      },
+      "actions": [
+      ],
+      "source": {
+        "file": "list_field.compact",
+        "line": 36,
+        "column": 1
+      }
+    },
+    {
+      "name": "push_front",
+      "parameters": [
+        {
+          "name": "value",
+          "ty": {
+            "kind": "field"
+          }
+        }
+      ],
+      "result": {
+        "kind": "unit"
+      },
+      "return_value": {
+        "kind": "effectful",
+        "body": {
+          "kind": "sequence",
+          "actions": [
+            {
+              "kind": "list_push_front",
+              "field": "c",
+              "index": 0,
+              "value": {
+                "kind": "parameter",
+                "name": "value"
+              }
+            }
+          ],
+          "result": {
+            "kind": "value",
+            "value": {
+              "kind": "unit"
+            }
+          }
+        }
+      },
+      "actions": [
+      ],
+      "source": {
+        "file": "list_field.compact",
+        "line": 40,
+        "column": 1
+      }
+    }
+  ]
+}
