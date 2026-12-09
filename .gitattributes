@@ -1,2 +1,4 @@
 docs/**/* linguist-generated=true
 * text=auto
+# Preserve the byte-exact upstream Scheme fixture, including two inherited trailing spaces.
+tools/compact-rust-backend/fixtures/sized-uint-zero-originals/focused-sized-uint-zero.ss whitespace=-blank-at-eol
