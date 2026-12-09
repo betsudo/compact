@@ -2340,3 +2340,32 @@ proposal. This is local Darwin evidence, not native Linux/CI, proof/funded
 execution, held public EntryPoint or real two-contract finalization. Seven TinyTS
 semantic cases and broader migration coverage remain open. The broad goal is
 incomplete; no earlier red evidence or held route is waived.
+### 2026-12-09 — One generated ShieldedSpend call and genuine IR check
+
+The preceding Source-only/unexecuted status is now superseded for **one
+supplemental generated-event case**. It passed against runtime `7abce8f4`, using
+the unchanged event contract captured from compiler `4ca33eb3`. Its real public
+fixture witness returns deterministic bytes 1–32 while retaining private-state
+identity. The case checks the returned full context, event, public/private
+transcripts and mandatory awaited genuine IR-check completion. Independent
+actual audit `02a98647` and signed scoped Root qualification `ae13a0c8` bind this
+result; it is not inferred from booleans alone.
+
+All three commands—strict helper/case typing, exact one-case collection and
+execution—exited 0 and reaped. Nine required Source/declaration files were
+checked with `skipLibCheck: false`, separately from the seven-module domain's
+inherited true setting. Existing explicit helper `any` annotations remain;
+this is neither a zero-any helper claim nor whole generated-event `checkJs`
+qualification. List and run each retain 4,332 bytes of source-map warnings.
+
+The checked Source describes one witness call, one ordinary `foo` call, one
+event, two public transcript operations and one private transcript output;
+these are not measured internal checker-call counters. Ninety-six ordinary
+Code inputs are retained as evidence. No cleanup outcome is claimed here.
+
+The native original remains **0/1 red and unwaived**. This supplemental result
+adds zero unique-original credit and no proof/key generation, funded application
+or replay qualification. It is local Darwin evidence, not native Linux/CI or
+held public EntryPoint/real two-contract finalization. Seven TinyTS semantic
+cases, remaining runtime failures and broader migration coverage remain open;
+the broad goal is incomplete.
