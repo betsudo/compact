@@ -100,7 +100,6 @@ function legacyConvertBytesToUint(maxval: bigint, n: number, a: Uint8Array, src:
   return x;
 }
 
-
 function namedConvertBytesToUint(maxval: bigint, n: number, a: Uint8Array, name: string, src: string): bigint {
   let x = 0n;
   for (let i = n - 1; i >= 0; i -= 1) {
