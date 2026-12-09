@@ -13,10 +13,26 @@ assertion and helper behavior. Do not run directly from a repository working
 directory, replace original matchers, or claim compile-only success. The fixture
 is retained without adding it to a default suite or creating a new harness.
 
-The queued implementation preserves four-argument legacy Uint conversion and
-adds the accepted named five-argument branch; diagnostic naming in the existing ledger9-runtime-shape? branch
-changes to the exclusive upper bound. That branch applies to the released-0.21.0
-profile OR (feature-zkir-v3 AND compile-contract-statements). The adjacent supplemental runtime API
-controls have zero original coverage credit. Prior isolated96b API qualification
-is historical; this proposal and its exact generated caller remain unrun.
-No Field-modulo, physical encoding, profile, ABI, proof or held-route change.
+The implementation preserves four-argument legacy Uint conversion and adds the
+named five-argument branch. Diagnostic naming in the existing
+`ledger9-runtime-shape?` branch uses the exclusive upper bound. That branch applies
+to the released-0.21.0 profile OR (feature-zkir-v3 AND
+compile-contract-statements). The adjacent supplemental runtime API controls
+have zero original coverage credit.
+
+On 2026-12-09, a confined Darwin arm64 qualification generated the caller at
+`147923edc7e7ca80ef93d66c633bcacdad0cfe05` and used the runtime emitted from
+`7abce8f4bd2a396870b5e4a5e8232fef3c7ed482`. Strict helper type-checking, exact
+one-case collection and execution passed. The original positive assertion,
+both overflow assertions and mandatory awaited genuine IR checker completed.
+The checker uses the pinned upstream empty check-only PK/VK slot convention;
+this result is neither proof generation nor funded transaction qualification.
+See `doc/rust/qualification/bytes-uint-query-context-darwin-v1.json` for the
+signed, scoped result and source/artifact bindings.
+
+The successful qualification used a retained local controller; this fixture
+still has no repository-owned generated-caller runner. A portable opt-in runner,
+the nine whole-generated-JavaScript type errors and native Linux qualification
+remain open. The provenance file's zero execution credit describes the original
+source-capture step, not the later qualification. Earlier failed attempts remain
+retained; no original assertion or strict runtime guard was waived.

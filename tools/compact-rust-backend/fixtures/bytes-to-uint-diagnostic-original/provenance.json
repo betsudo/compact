@@ -20,7 +20,7 @@
     "complete exact source/vector/maximum/Uint<0..4294967296> refusal"
   ],
   "baseCommit": "9be5c77d94ef4e2e6c2edccc03a53779f7e7e6cf",
-  "implementationStatus": "Source proposal only; new epoch unrun",
+  "implementationStatus": "Source capture preserved; later scoped Darwin qualification is recorded separately",
   "donor": {
     "commit": "96b4ce8035654025076477a6ad1f52251e6b16d2",
     "path": "runtime/src/casts.ts",
@@ -38,5 +38,7 @@
     "twoCompleteBodiesExact": true,
     "thirdExplicitUintOnlyAdaptation": true
   },
-  "executionCredit": 0
+  "executionCredit": 0,
+  "executionCreditScope": "Original source capture only; not a current qualification result",
+  "qualification": "doc/rust/qualification/bytes-uint-query-context-darwin-v1.json"
 }
