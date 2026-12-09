@@ -2629,3 +2629,38 @@ SDK pass or original credit. Tiny7 and prior gas observations retain separate
 scopes. Rendering policy, Rust/TypeScript parity, proofs, funded/replay work,
 native Linux/CI, mixed-wrapper idle/general ABI security and held EntryPoint/real
 two-contract finalization remain open. The broad migration is incomplete.
+
+### 2026-12-10 — Both pinned gas-cost originals qualified locally
+
+This supersedes the earlier unrun status. Both unchanged original asynchronous
+gas-cost cases passed: the whole 1,321-byte source, two body spans and six
+expectations remain exact, with no skips. Strict `noEmit` checking passed with
+`skipLibCheck:false` and all ten required files listed. The scope is the trusted
+single-name `fork-root-v1` host, runtime 0.18.0 and SDK 4.0.1 on Darwin arm64.
+
+All four gas dimensions were positive. The original mutable zero budget reached
+the genuine generated call and produced the exact `CompactError` message
+`Error: ran out of gas budget`; attribution outside the broad original matcher
+and the mandatory awaited positive IR check passed. Two calls, one successful
+return, one refusal and one check enqueue are Source plus executed-test assertion
+metrics, not captured console or internal SDK/WASM counters. Qualification
+`e8bbd3c3` and independent audit `df5f4522` retain this result; the global census
+is unchanged.
+
+All three commands returned zero and were reaped; the outer run took 6.094
+seconds with no limit or postcheck error. Typechecking stderr was empty;
+collection and run each retained 4,002 bytes of source-map warnings. Disk pressure
+initially refused launch before actor entry or admission consumption. The actor
+ran once after the live floor recovered; both records remain. After audit and
+idle/readback/member verification, Root archived and removed only the owned
+98-file/one-alias target (`f4d5c031`); all 96 retained Code files and receipts remain.
+
+Native generation `685f09cc` and Tiny7 `91565bd5` keep separate scopes. Rendering,
+proof/funded work, Linux/CI, general ABI and held routes remain incomplete.
+The new migration increment has no pathname overlap with parallel PR #828, but
+full ancestry still has three diverging inventory paths and two changed pinned
+helpers: exact
+combined-head qualification is required, not automatic integration.
+
+Finish this gas iteration and the next coherent PR, save the handoff, then pause
+new migration features and stabilize existing PRs and the merge-stream plan.
