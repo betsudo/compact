@@ -1,0 +1,42 @@
+{
+  "schema": "compact-original-bytes-to-uint-diagnostic-fixture/v1",
+  "upstreamCommit": "672bd0f226f47a7d036c5c074ce71fbe1af1925e",
+  "originalPath": "compiler/test.ss",
+  "lines": [
+    74854,
+    74871
+  ],
+  "byteOffset": 2891189,
+  "bytes": 1251,
+  "sha256": "976f2ae40e0a215bd53b3534d54a8c97ce60cc0f8f1938456d9ef4df600d1654",
+  "upstreamWholeFileSHA256": "46d627e168311a5a0d7d4397fab8c1d177a36dd5cfd75ea91b3e5a62d5d83b5a",
+  "wholeOriginalAggregate": true,
+  "sourceAssertionsOrVectorsEdited": false,
+  "originalAggregateCount": 1,
+  "generatedJSTestCount": 1,
+  "originalAssertions": [
+    "positive 0x09080706n",
+    "CompactError on overflowing vector",
+    "complete exact source/vector/maximum/Uint<0..4294967296> refusal"
+  ],
+  "baseCommit": "9be5c77d94ef4e2e6c2edccc03a53779f7e7e6cf",
+  "implementationStatus": "Source proposal only; new epoch unrun",
+  "donor": {
+    "commit": "96b4ce8035654025076477a6ad1f52251e6b16d2",
+    "path": "runtime/src/casts.ts",
+    "sha256": "ba9057fe02fad2158134ebab91c14815fc7e5901bdb18efb8d6faae6e69f8b4d",
+    "selection": "Uint overload+legacy/named branches only",
+    "historicalQualification": "0035c72fe809653af0e2bb97501b7e691994a037a540b6e15ff085dc2dfe15a4",
+    "newQualificationTransferred": false
+  },
+  "supplementalAPIControls": {
+    "count": 3,
+    "originalCredit": 0,
+    "sourcePath": "runtime/test/byte-cast-api.test.ts",
+    "sourceCommit": "96b4ce8035654025076477a6ad1f52251e6b16d2",
+    "sourceSHA256": "6ec282d4230dd75fe217af29e147df5bba35bd1a9616b62ea50cd828ddee4147",
+    "twoCompleteBodiesExact": true,
+    "thirdExplicitUintOnlyAdaptation": true
+  },
+  "executionCredit": 0
+}

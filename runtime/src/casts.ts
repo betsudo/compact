@@ -77,12 +77,36 @@ export function convertBytesToField(n: number, a: Uint8Array, src: string): bigi
  * Compiler internal for typecasts
  * @internal
  */
-export function convertBytesToUint(maxval: bigint, n: number, a: Uint8Array, src: string): bigint {
+export function convertBytesToUint(maxval: bigint, n: number, a: Uint8Array, src: string): bigint;
+export function convertBytesToUint(maxval: bigint, n: number, a: Uint8Array, name: string, src: string): bigint;
+export function convertBytesToUint(
+  ...args: [bigint, number, Uint8Array, string] | [bigint, number, Uint8Array, string, string]
+): bigint {
+  if (args.length === 4) {
+    return legacyConvertBytesToUint(...args);
+  }
+  return namedConvertBytesToUint(...args);
+}
+
+function legacyConvertBytesToUint(maxval: bigint, n: number, a: Uint8Array, src: string): bigint {
   let x = 0n;
   for (let i = n - 1; i >= 0; i -= 1) {
     x = x * 0x100n + BigInt(a[i]);
     if (x > maxval) {
       const msg = `range error at ${src}: byte vector [${Array.from(a.slice(0, n)).join(',')}] exceeds maximum value ${maxval} of target Uint type`;
+      throw new CompactError(msg);
+    }
+  }
+  return x;
+}
+
+
+function namedConvertBytesToUint(maxval: bigint, n: number, a: Uint8Array, name: string, src: string): bigint {
+  let x = 0n;
+  for (let i = n - 1; i >= 0; i -= 1) {
+    x = x * 0x100n + BigInt(a[i]);
+    if (x > maxval) {
+      const msg = `range error at ${src}: byte vector [${Array.from(a.slice(0, n)).join(',')}] exceeds maximum value ${maxval} of ${name} type`;
       throw new CompactError(msg);
     }
   }

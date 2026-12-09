@@ -3458,7 +3458,7 @@
               (compact-stdlib "convertBytesToUint")
               "("
               (if (ledger9-runtime-shape?)
-                  ((make-Qsep ",") (format "~dn" nat^) (format "~d" len) expr (format "'Uint<~d>'" nat^) (format "'~a'" (format-source-object src)))
+                  ((make-Qsep ",") (format "~dn" nat^) (format "~d" len) expr (format "'Uint<0..~d>'" (+ nat^ 1)) (format "'~a'" (format-source-object src)))
                   ((make-Qsep ",") (format "~dn" nat^) (format "~d" len) expr (format "'~a'" (format-source-object src))))
               ")")]
            [else (assert cannot-happen)]))]
