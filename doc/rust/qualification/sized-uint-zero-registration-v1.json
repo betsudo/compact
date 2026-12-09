@@ -1,0 +1,35 @@
+{
+  "schema": "ledger9-maintained-original-scheme-registration-qualification/v1",
+  "utc": "2026-12-09T09:11:49.635609+00:00",
+  "qualified": true,
+  "scope": "Focused execution of exact newly maintained Scheme registration wrapper, native Darwin arm64",
+  "registrationCommit": "e419adf28373ee2389541528eba420c777cbe86d",
+  "registrationSourceSHA256": "22fdbc7958f3763bd47f34ed5ecbb4fd3075f4f96ddbbda5079a3a53bb182599",
+  "driverSHA256": "aed5e34b91e23ba9f9e3d3d10b0bac8c4873fcf66c94b44585c6ad08d36f99be",
+  "productionSourceEpoch": "a228ea145e7781435db20d57fd7ae55ddc4f4442",
+  "productionCompilerSHA256": "e6101caf3d1ac7ff414bed392e648e430833642db4b580526b234298887578e5",
+  "productionQualificationSHA256": "9100977f36f793d40afe03fbb0ccfcac4a70fb17fe8ab3426d9b331db0beedd7",
+  "actualAuditSHA256": "7a3679b2da55a45d194c995cc2d61aff678d5a5ff56643f6665549ccf6b503eb",
+  "actualReceiptSHA256": "c164ca039053306c99b3f0042f5b277486059c5c251563ffaafb1a27d13d56ad",
+  "registrationSourceLinkSHA256": "f78a392077341aee7a9f7cf5e73c1d8caa84694d659ef4daa6fc6f9f59985409",
+  "originalAssertions": 12,
+  "assertionGroups": [
+    1,
+    11
+  ],
+  "parameterRestored": true,
+  "commandExit0ReapedEmptyStderr": true,
+  "rootSeconds": 1.2721732500067446,
+  "globalUniqueOriginalCreditAdded": 0,
+  "productionRebuilt": false,
+  "production69EqualityAfterAppendClaimed": false,
+  "fullTestSuiteExecuted": false,
+  "limitations": [
+    "Same twelve original assertions already qualified separately; no extra unique-case credit.",
+    "Focused driver composes unchanged885-line framework prefix and exact maintained append; complete standard test.ss suite unrun.",
+    "Production libraries remain independently bound to earlier a228 epoch; changed unimported test.ss has explicit separate provenance.",
+    "No Rust/generated runtime/physical/SDK/proofs/Linux or held-route/broad-completion credit."
+  ],
+  "runtimeAuthority": false,
+  "broadGoalComplete": false
+}
