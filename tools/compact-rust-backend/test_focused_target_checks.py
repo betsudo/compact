@@ -222,6 +222,35 @@ checksum = "changed-checksum"
                 generated_contract.check_generated_contract(output, root=root, run=run)
             self.assertEqual([event[2] for event in events], ["metadata"])
 
+    def test_witness_consumer_seeds_root_lock_before_locked_offline_test(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            root = base / "repo"
+            root.mkdir()
+            root_lock = root / "Cargo.lock"
+            root_lock.write_text('''version = 4
+[[package]]
+name = "ecdsa"
+version = "0.17.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "root-checksum"
+''')
+            manifest = base / "field-consumer/Cargo.toml"
+            manifest.parent.mkdir()
+            manifest.write_text('[package]\nname="field-consumer"\nversion="0.1.0"\n')
+            events = []
+
+            def run(*args):
+                events.append(args)
+                self.assertEqual(manifest.with_name("Cargo.lock").read_bytes(),
+                                 root_lock.read_bytes())
+
+            generated_contract.check_locked_generated_manifest(
+                manifest, root=root, run=run, cargo_command="test")
+            self.assertEqual([event[2] for event in events], ["metadata", "test"])
+            self.assertIn("--locked", events[1])
+            self.assertIn("--offline", events[1])
+
     def test_coracle_source_boundary_precedes_proof_generation(self):
         checks = {
             "start": application_checks.check_coracle_start,

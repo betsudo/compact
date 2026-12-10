@@ -35,10 +35,12 @@ def _external_packages(lock: Path) -> dict[tuple[str, str, str], str | None]:
     return result
 
 
-def check_generated_contract(output: Path, *, root: Path,
-                             run: Callable[..., None]) -> None:
-    """Resolve from the exact root lock, then compile without graph drift."""
-    manifest = output / "contract/Cargo.toml"
+def check_locked_generated_manifest(manifest: Path, *, root: Path,
+                                    run: Callable[..., None],
+                                    cargo_command: str) -> None:
+    """Resolve a generated crate or consumer from the exact root lock."""
+    if cargo_command not in ("check", "test"):
+        raise ValueError(f"unsupported locked Cargo command: {cargo_command}")
     child_lock = manifest.with_name("Cargo.lock")
     root_lock = root / "Cargo.lock"
     if child_lock.exists() or child_lock.is_symlink():
@@ -55,7 +57,14 @@ def check_generated_contract(output: Path, *, root: Path,
     if root_lock.read_bytes() != root_bytes:
         raise ValueError("root Cargo.lock changed during generated contract resolution")
     resolved_lock = child_lock.read_bytes()
-    run("cargo", "+1.99.0", "check", "--locked", "--offline",
+    run("cargo", "+1.99.0", cargo_command, "--locked", "--offline",
         "--manifest-path", str(manifest))
     if child_lock.read_bytes() != resolved_lock or root_lock.read_bytes() != root_bytes:
         raise ValueError("Cargo.lock changed after locked generated contract check")
+
+
+def check_generated_contract(output: Path, *, root: Path,
+                             run: Callable[..., None]) -> None:
+    """Compile an isolated generated contract after locked admission."""
+    check_locked_generated_manifest(output / "contract/Cargo.toml", root=root,
+                                    run=run, cargo_command="check")
