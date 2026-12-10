@@ -3445,12 +3445,24 @@ fn render_selected_with_refusals(
             let recording_unavailable = recorded.gap().cloned();
             let observed_call = recorded.is_supported()
                 && !exported_method_names.contains(&semantic_identifier(&call_name)?);
+            if circuit.name == "unit_result" {
+                let _ = std::io::Write::write_all(
+                    &mut std::io::stderr(),
+                    b"PR828_DIAG before_witness_scan\n",
+                );
+            }
             let uses_witness = recorded.is_supported()
                 && stateful::circuit_uses_witness(
                     circuit,
                     &callable_stateful_circuits,
                     &mut HashSet::new(),
                 )?;
+            if circuit.name == "unit_result" {
+                let _ = std::io::Write::write_all(
+                    &mut std::io::stderr(),
+                    b"PR828_DIAG after_witness_scan\n",
+                );
+            }
             let standalone_proof_data_facade = if standalone_report.is_some()
                 && recorded.is_supported()
                 && recorded::proof_data::supported(
@@ -3503,7 +3515,19 @@ fn render_selected_with_refusals(
                     },
                 });
             }
+            if circuit.name == "unit_result" {
+                let _ = std::io::Write::write_all(
+                    &mut std::io::stderr(),
+                    b"PR828_DIAG after_capability_report\n",
+                );
+            }
             if let recorded::RecordingOutcome::Supported(item) = recorded {
+                if circuit.name == "unit_result" {
+                    let _ = std::io::Write::write_all(
+                        &mut std::io::stderr(),
+                        b"PR828_DIAG before_recorded_methods\n",
+                    );
+                }
                 recorded_items.push(item);
                 if uses_witness {
                     witnessed_recorded = true;
@@ -3526,6 +3550,12 @@ fn render_selected_with_refusals(
                         recorded_methods.push(observed.clone());
                     }
                     borrowed_recorded_methods.push(observed);
+                }
+                if circuit.name == "unit_result" {
+                    let _ = std::io::Write::write_all(
+                        &mut std::io::stderr(),
+                        b"PR828_DIAG after_recorded_methods\n",
+                    );
                 }
             }
             Ok(())
