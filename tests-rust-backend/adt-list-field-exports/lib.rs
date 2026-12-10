@@ -17,5 +17,8 @@ include!(concat!(env!("OUT_DIR"), "/contract.rs"));
 pub const RETAINED_IR: &str =
     include_str!("../../tools/compact-rust-backend/tests/adt-list-field-exports-schema20-ir.json");
 
+// Preserve byte-authenticated scenario clones when current SDK types are Copy.
+// This lint exception applies only to the retained scenario test module.
 #[cfg(test)]
+#[allow(clippy::clone_on_copy)]
 mod original_tests;

@@ -4151,7 +4151,7 @@
       "qualification": "Byte-exact pinned upstream672 original retained with original assertions/refusals and source-bound schema20 IR. Historical isolated SDK1 ordinary/recorded/official-replay/refusal and public observation evidence is not qualification of this current maintained cohort. Fresh integrated build-hook render/source guards and native tests are REQUIRED and UNRUN; registration confers no proof/funded/replay-transaction/full-Linux or unique duplicate-source credit.",
       "consumer_input_sha256": {
         "tests-rust-backend/adt-set-field-exports/Cargo.toml": "7ce0d57931ae33f285c918b1e28285cac2fd6353760322238f9b62c17da928c5",
-        "tests-rust-backend/adt-set-field-exports/lib.rs": "4a80d2bb5e661b04758a9aaae121950c5aedd9b26c4897c53d8b270181378a4a",
+        "tests-rust-backend/adt-set-field-exports/lib.rs": "b9f9cc837b989bfd30cfb1c4a2029c155dadc28ba51075341db99e977911585d",
         "tests-rust-backend/adt-set-field-exports/build.rs": "1fc8c0bbda08cf83d51cc8f61069cbbfff14fd0e836c9004cf15881087008d1f",
         "tests-rust-backend/adt-set-field-exports/original_tests.rs": "68ace43e73cd91040f8e148f0583d0ea269f66b92695e64d666f6525404578b1"
       },
@@ -4201,7 +4201,7 @@
       "qualification": "Byte-exact pinned upstream672 original retained with original assertions/refusals and source-bound schema20 IR. Historical isolated SDK1 ordinary/recorded/official-replay/refusal and public observation evidence is not qualification of this current maintained cohort. Fresh integrated build-hook render/source guards and native tests are REQUIRED and UNRUN; registration confers no proof/funded/replay-transaction/full-Linux or unique duplicate-source credit.",
       "consumer_input_sha256": {
         "tests-rust-backend/adt-list-field-exports/Cargo.toml": "c56201271ddbcdb47166d29d34b4f0b41e8073041d8e12e1224ae2d62a64d6fa",
-        "tests-rust-backend/adt-list-field-exports/lib.rs": "efe7a656ebed8059ec2e100e1386a826e89d375e035f9c115e311297857c8e69",
+        "tests-rust-backend/adt-list-field-exports/lib.rs": "dba024a7e874ceed4b4079fe734e6d188b8f13b3512a7f84de3fac26912083dd",
         "tests-rust-backend/adt-list-field-exports/build.rs": "9df7c8060e7383c294696fbb3f219e2d334d662dc33f29e61157ac48e1e8f129",
         "tests-rust-backend/adt-list-field-exports/original_tests.rs": "3aac31ed8365d3679c797aa331287a1549fd95b3b7a1790757ff8be49930c7ae"
       },
