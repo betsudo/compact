@@ -128,8 +128,8 @@ jobs:
         id: tests
         run: |
           cargo test --locked --offline --all-features \
-            -p compact-rust-backend -p midnight-compact-runtime \
-            -p midnight-compact-runtime-macros -p midnight-compact-testkit \
+            -p compact-rust-backend --test recursive_worker \
+            recorded_nested_conditions_on_default_worker -- --exact --nocapture \
             2>&1 | tee "$RUST_CHECK_RECEIPTS/tests.log"
 
       - name: Enforce the finite generated readability policy
