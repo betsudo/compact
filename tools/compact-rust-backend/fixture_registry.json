@@ -4153,7 +4153,7 @@
         "tests-rust-backend/adt-set-field-exports/Cargo.toml": "7ce0d57931ae33f285c918b1e28285cac2fd6353760322238f9b62c17da928c5",
         "tests-rust-backend/adt-set-field-exports/lib.rs": "4a80d2bb5e661b04758a9aaae121950c5aedd9b26c4897c53d8b270181378a4a",
         "tests-rust-backend/adt-set-field-exports/build.rs": "cfd2acf7eda9ec9f8cb3b437a59bf743944393dc75639f926f3e5a5b8c1f056b",
-        "tests-rust-backend/adt-set-field-exports/original_tests.rs": "041ba45759272c73e652ea412f92b5f3001576aecdb3e98750bd339fa2158100"
+        "tests-rust-backend/adt-set-field-exports/original_tests.rs": "f33f800969810a80909c3e906c972881b5fb174e6c958389a1b467b7747b78ec"
       },
       "supplemental_build_inputs": [
         "tests-rust-backend/adt-set-field-exports/original_tests.rs"
@@ -4203,7 +4203,7 @@
         "tests-rust-backend/adt-list-field-exports/Cargo.toml": "c56201271ddbcdb47166d29d34b4f0b41e8073041d8e12e1224ae2d62a64d6fa",
         "tests-rust-backend/adt-list-field-exports/lib.rs": "efe7a656ebed8059ec2e100e1386a826e89d375e035f9c115e311297857c8e69",
         "tests-rust-backend/adt-list-field-exports/build.rs": "a794d298451410ac56156dd73cbcefc3f16fd27f29274c0caa358626fde77382",
-        "tests-rust-backend/adt-list-field-exports/original_tests.rs": "371cbb6928d77b8fc6f980c68f500ff786b594872efbed70e6ed2fc564b322aa"
+        "tests-rust-backend/adt-list-field-exports/original_tests.rs": "13bc9242fce9894192dc4956e453a9ec789a37315eae323c0ca9d37f43442ee0"
       },
       "supplemental_build_inputs": [
         "tests-rust-backend/adt-list-field-exports/original_tests.rs"

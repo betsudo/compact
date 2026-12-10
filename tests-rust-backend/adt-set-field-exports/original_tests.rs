@@ -41,10 +41,7 @@ fn fresh() -> Result<CircuitContext<Private>> {
     )
 }
 fn addresses(c: &CircuitContext<Private>) -> (ContractAddress, ContractAddress) {
-    (
-        c.query.address.clone(),
-        c.query.call_context.own_address.clone(),
-    )
+    (c.query.address, c.query.call_context.own_address)
 }
 fn wide() -> Field {
     let mut x = Field::from(1u64);

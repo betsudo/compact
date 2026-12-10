@@ -48,8 +48,8 @@ fn fresh() -> Result<CircuitContext<Private>> {
 }
 fn addresses(context: &CircuitContext<Private>) -> (ContractAddress, ContractAddress) {
     (
-        context.query.address.clone(),
-        context.query.call_context.own_address.clone(),
+        context.query.address,
+        context.query.call_context.own_address,
     )
 }
 fn wide() -> Field {
@@ -508,8 +508,8 @@ fn run_push(
         ordinary,
         recorded,
         case,
-        |context| contract.push_front(context, value.clone()),
-        |context| contract.recording.push_front(context, value.clone()),
+        |context| contract.push_front(context, *value),
+        |context| contract.recording.push_front(context, *value),
         check_unit,
     )
 }
