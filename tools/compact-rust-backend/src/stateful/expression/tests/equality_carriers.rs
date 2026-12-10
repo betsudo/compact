@@ -100,14 +100,13 @@ fn contract(reverse: bool, negated: bool, compared: Expr) -> Contract {
     let mut compared = compared;
     if negated {
         // Make the positive Ne assertion meaningful if this source later runs.
-        if let Expr::Tuple { elements } = &mut compared {
-            if elements.len() == 4
-                && elements
-                    .iter()
-                    .all(|e| matches!(e, Expr::FieldLiteral { .. }))
-            {
-                elements[3] = Expr::FieldLiteral { value: "5".into() };
-            }
+        if let Expr::Tuple { elements } = &mut compared
+            && elements.len() == 4
+            && elements
+                .iter()
+                .all(|e| matches!(e, Expr::FieldLiteral { .. }))
+        {
+            elements[3] = Expr::FieldLiteral { value: "5".into() };
         }
     }
     Contract {
