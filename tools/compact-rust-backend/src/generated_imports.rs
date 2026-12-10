@@ -41,9 +41,13 @@ impl Presentation {
 /// use the same formatter, so tiny scopes cannot inflate an otherwise unchanged
 /// file. Nominal carriers, expressions and metadata stay unchanged.
 pub(crate) fn render(mut file: syn::File) -> String {
+    let _ = std::io::Write::write_all(&mut std::io::stderr(), b"PR828_DIAG before_qualified\n");
     let qualified = prettyplease::unparse(&file);
+    let _ = std::io::Write::write_all(&mut std::io::stderr(), b"PR828_DIAG after_qualified\n");
     shorten(&mut file);
+    let _ = std::io::Write::write_all(&mut std::io::stderr(), b"PR828_DIAG after_shorten\n");
     let imported = prettyplease::unparse(&file);
+    let _ = std::io::Write::write_all(&mut std::io::stderr(), b"PR828_DIAG after_imported\n");
     if imported.len() < qualified.len() {
         imported
     } else {
