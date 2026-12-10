@@ -36,7 +36,10 @@ fn run_command(
     replacements: &[(&str, &str)],
     expected_exit_code: Option<i32>,
 ) {
-    assert!(env.is_none(), "original case has no caller environment override");
+    assert!(
+        env.is_none(),
+        "original case has no caller environment override"
+    );
     assert_eq!(args.len(), 4);
     assert_eq!(args[0], "--directory");
     assert_eq!(&args[2..], &["update", LATEST_COMPACTC_VERSION]);
@@ -59,14 +62,28 @@ fn run_command(
         assert_eq!(args[1], state.directory);
         assert!(state.calls < 2, "unexpected extra original command");
         let output = state.fixture.run_isolated(args);
-        let stdout = expected_stdout.map(|p| load_and_replace(p, replacements)).unwrap_or_default();
-        let stderr = expected_stderr.map(|p| load_and_replace(p, replacements)).unwrap_or_default();
+        let stdout = expected_stdout
+            .map(|p| load_and_replace(p, replacements))
+            .unwrap_or_default();
+        let stderr = expected_stderr
+            .map(|p| load_and_replace(p, replacements))
+            .unwrap_or_default();
         // Preserve the pinned helper's comparison/default-exit semantics exactly.
-        assert_eq!(String::from_utf8_lossy(&output.stdout).trim(), stdout.trim());
-        assert_eq!(String::from_utf8_lossy(&output.stderr).trim(), stderr.trim());
+        assert_eq!(
+            String::from_utf8_lossy(&output.stdout).trim(),
+            stdout.trim()
+        );
+        assert_eq!(
+            String::from_utf8_lossy(&output.stderr).trim(),
+            stderr.trim()
+        );
         assert_eq!(output.status.code(), Some(expected_exit_code.unwrap_or(0)));
         state.calls += 1;
-        assert_eq!(state.fixture.downloads(), state.calls, "corrupt retry must fetch one fresh genuine archive");
+        assert_eq!(
+            state.fixture.downloads(),
+            state.calls,
+            "corrupt retry must fetch one fresh genuine archive"
+        );
         if state.calls == 2 {
             // Both children have exited, and refusal/cache checks passed.
             slot.take();
