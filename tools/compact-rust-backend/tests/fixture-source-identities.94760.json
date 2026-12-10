@@ -1,0 +1,1170 @@
+{
+  "schema": "frozen-fixture-source-identities/v1",
+  "sourceCommit": "94760a5162319a6c1cb563d9dc70a1528665f0ee",
+  "sources": [
+    {
+      "source": "examples/adt/tests/list_bytes.compact",
+      "source_sha256": "28bbb0bb443199af76f2b1b00b91f184a2fd7ecebd4caa19850bcd64f44eef63"
+    },
+    {
+      "source": "examples/adt/tests/list_enum.compact",
+      "source_sha256": "f4abf4ac690c8cde0ab283f1d57e5f441f24d3dc5e08d7b165a02bc12d00accf"
+    },
+    {
+      "source": "examples/adt/tests/list_field.compact",
+      "source_sha256": "cf3056c4f096029c2adcdd2843bd20a68681a0c21c72dc8ece579b2d8b1e5b86"
+    },
+    {
+      "source": "examples/adt/tests/list_vector_field_4.compact",
+      "source_sha256": "6e5eacbb5944a0dd159fcd03793697f619dfac85b3f7ddb5133447d710aed81e"
+    },
+    {
+      "source": "examples/adt/tests/set_enum.compact",
+      "source_sha256": "d53014dd2c058a91609e0e9f437b6075b660d722274b56976724bd886b9793ec"
+    },
+    {
+      "source": "examples/adt/tests/set_qualified_coin_info.compact",
+      "source_sha256": "f46832c313f391c4b10a7e8b674bccbc53d696e0ba94030a53034e74fed959d1"
+    },
+    {
+      "source": "examples/adt/tests/set_vector.compact",
+      "source_sha256": "318649af5aaa2a110d0f982a26249e6cf00e758804dc0d84150622915d0ccaef"
+    },
+    {
+      "source": "examples/bugs/pm-19252/example_eight_a.compact",
+      "source_sha256": "459f7e0c288ebf4d340f41ea3ebaa55187b9b95720756b56e2a5532463453c26"
+    },
+    {
+      "source": "examples/bugs/pm-19252/example_eight_b.compact",
+      "source_sha256": "39913a6e62970f98a42c7a05c3fe77f8f8dd80d748c46dcf0e922b6e392dc6aa"
+    },
+    {
+      "source": "examples/bugs/pm-19252/example_seven.compact",
+      "source_sha256": "33b66e9689eb0fee2e65eebde8d3ff783e3fefa81e1245004bb2899d0936f0a9"
+    },
+    {
+      "source": "examples/bugs/pm-19252/example_ten.compact",
+      "source_sha256": "cd610a27338ab022784f8a05982ea381997c091dd6937dba8512c87d939ce4fc"
+    },
+    {
+      "source": "examples/rust_backend/aliases_oracle.compact",
+      "source_sha256": "a8f555d08c8f4308097620d4c974542aa23d216dd32d00de3ea752b4ae24fd0a"
+    },
+    {
+      "source": "examples/rust_backend/assert_parity_oracle.compact",
+      "source_sha256": "0a9bbadf7e52ef1e7a8149d093531f6ad5b295778510807bf7b4740425b00c60"
+    },
+    {
+      "source": "examples/rust_backend/assert_pure.compact",
+      "source_sha256": "c78dd46ac78f9a70314b27a9d0b8232328c499aa9b00641925d27bda502ac7b1"
+    },
+    {
+      "source": "examples/rust_backend/assert_witness.compact",
+      "source_sha256": "53abc4f6a549d864e1463c2455cf35d3cd56eb181449b4242e6b47def88f8d36"
+    },
+    {
+      "source": "examples/rust_backend/asset_registry_oracle.compact",
+      "source_sha256": "2027ebbced964b5ae2271b11018734ef317776d93c23721ec622f30d79cbd1c2"
+    },
+    {
+      "source": "examples/rust_backend/boolean_logic.compact",
+      "source_sha256": "bd6fc3c9da25a8d1ee201b0d8028fb789cdffcdab8b6a4d23038ad119fcb3b31"
+    },
+    {
+      "source": "examples/rust_backend/bounded_uint_oracle.compact",
+      "source_sha256": "b16524762f5ae3d5fac00b25f893d786293407bcc52d2a751be004a655f76281"
+    },
+    {
+      "source": "examples/rust_backend/bug11_oracle.compact",
+      "source_sha256": "c0dc59ef6c00f06785b2fe6b6af7c7d9c2e9a7b472efb23566666b2cbe2914fc"
+    },
+    {
+      "source": "examples/rust_backend/bytes_identity.compact",
+      "source_sha256": "ae5c8d80f75be5fc49f7e7c3182835a95023e04c49aebda7c688489703e540b5"
+    },
+    {
+      "source": "examples/rust_backend/call_arg_declared_type.compact",
+      "source_sha256": "4fcef200298b909bc50d9b59c9b5ab3d72402d55a2179e01adba9e57bbf9a850"
+    },
+    {
+      "source": "examples/rust_backend/canonical_output_order_oracle.compact",
+      "source_sha256": "fd311ffc5a52563f8f303517cc5200128ef4fa48f87d11b26a6b2c09150d58b7"
+    },
+    {
+      "source": "examples/rust_backend/cell_boolean.compact",
+      "source_sha256": "8e5938acee6eeefb1a3d1a11c7bfde3a7cb720fe1fb9ddfb06bdf8141ffd540e"
+    },
+    {
+      "source": "examples/rust_backend/cell_enum.compact",
+      "source_sha256": "aaa9fa71e1165f93536e47e859259c7514cb58e8c13afd13c4b05d8bd87dff65"
+    },
+    {
+      "source": "examples/rust_backend/cell_parameter.compact",
+      "source_sha256": "856adaf1ccfdf7a8c2a7da28adbe18fc17a5eb7edd672d9eac0261b4ed17c557"
+    },
+    {
+      "source": "examples/rust_backend/cell_read.compact",
+      "source_sha256": "7ae22766a156b61e3b06c1c3a1811cf0a740003da17c20d70aad6e883f63bdfe"
+    },
+    {
+      "source": "examples/rust_backend/cell_struct.compact",
+      "source_sha256": "49e3eff78dd734e27505ccf70316fc0ca12e17d088cbf05bdb2266b963162f8b"
+    },
+    {
+      "source": "examples/rust_backend/choose_field.compact",
+      "source_sha256": "e77be2124fba3634e30ca2557753c135608d2968ab7a25bb1bba1d164899c8ff"
+    },
+    {
+      "source": "examples/rust_backend/chunked_cell.compact",
+      "source_sha256": "977127dc4396e555a3bd2a1e7a8d4bf0fad171d3e6456ec61830706d3e7af3c6"
+    },
+    {
+      "source": "examples/rust_backend/chunked_ledger_oracle.compact",
+      "source_sha256": "bd5bc1c79ea6729835b871b40cd308cbf7586ecd8778ff44905bdf2de1a03126"
+    },
+    {
+      "source": "examples/rust_backend/chunked_list.compact",
+      "source_sha256": "cb230acce6eb1851e536722405797ed875efc75005b9dcc1d5bc6a9c27854f34"
+    },
+    {
+      "source": "examples/rust_backend/chunked_map.compact",
+      "source_sha256": "511ec9fb7e47538fde998a66a63f77355b62b57a1d96e015b50f6ceaabbde9d0"
+    },
+    {
+      "source": "examples/rust_backend/chunked_set_observed.compact",
+      "source_sha256": "19aa197781d764d4e335d7543cce07b79a818cbfaa338ba83dc87f80cc291e14"
+    },
+    {
+      "source": "examples/rust_backend/composite_struct.compact",
+      "source_sha256": "ad0b55fadabf03e9dd81a9ff64c573285a28bdbbf5d119d35b37bbfbb9c370e4"
+    },
+    {
+      "source": "examples/rust_backend/composite_zswap_transfer_oracle.compact",
+      "source_sha256": "ccc9497fc7d586878b508c077df63e86801c595028ac3bc7841c8d034fc95864"
+    },
+    {
+      "source": "examples/rust_backend/constant_vector_projection.compact",
+      "source_sha256": "bc6dd0694faeb5f88ed6baa2f170f77cdb147093ad061ccb6a22b06f76f3b082"
+    },
+    {
+      "source": "examples/rust_backend/constant_valued_vector_indices.compact",
+      "source_sha256": "299cc0462b10dc7f7a25f4586437fa3c4f6ada26bd136691cb2949e0044949e6"
+    },
+    {
+      "source": "examples/rust_backend/map_size_expression.compact",
+      "source_sha256": "4d37416240bda28b644bbed7471281e64dbf8e547bc4bb2736a2f1b7c82d796c"
+    },
+    {
+      "source": "examples/rust_backend/direct_fold/direct.compact",
+      "source_sha256": "432658fb120e16e04e0549f056aefcdc77f35b6bc09cec3bd9cafc66f4aa1d00"
+    },
+    {
+      "source": "examples/rust_backend/direct_fold/empty.compact",
+      "source_sha256": "bbce8adeb80d3439dd76257af0362117709762e24eebf89ee52bed24d98972c4"
+    },
+    {
+      "source": "examples/rust_backend/direct_fold/helper.compact",
+      "source_sha256": "7a566d0169bc793dbe9ac494cb68643809ecb659594ffd02b460e30aae104f44"
+    },
+    {
+      "source": "examples/rust_backend/direct_fold/captured.compact",
+      "source_sha256": "47ddf7111c9b66d37eccbd554fa3d40b8da192e782d3fed16ec4b63dbd14cb9d"
+    },
+    {
+      "source": "examples/rust_backend/direct_fold/guarded.compact",
+      "source_sha256": "589665da17900a7d6f05a3d421ee253a4cfd78ea67a8663e5e2297404af486a3"
+    },
+    {
+      "source": "examples/rust_backend/direct_fold/ordered.compact",
+      "source_sha256": "ee9694a39da07fb2b212833c9cf1fc70ccbe8b05f0f4b7c427caf41f1d71d96d"
+    },
+    {
+      "source": "examples/rust_backend/direct_fold/effectful-reducer.compact",
+      "source_sha256": "5504a6e54503313985363aec763debab0766585745a576341f5986db18fcefe5"
+    },
+    {
+      "source": "examples/rust_backend/direct_fold/witness-reducer.compact",
+      "source_sha256": "ef6b39b6eea505fe5a7b0b3288369c6187d9e5fbb984612f5d5347987b327f64"
+    },
+    {
+      "source": "examples/rust_backend/direct_fold/multiple-inputs.compact",
+      "source_sha256": "195fcbb13cf1dcf1daed28b4fb8687591831c3abc53b433eb0fd02512ab430af"
+    },
+    {
+      "source": "examples/rust_backend/direct_fold/inline-effectful.compact",
+      "source_sha256": "4dac98e48a79fadcbabf56dea3d137e595c0aec56f6b5d842c29649db9647d28"
+    },
+    {
+      "source": "examples/rust_backend/direct_fold/owned.compact",
+      "source_sha256": "26a6cc4f5d707b674573d9092b4b00ab34c6d9923b9c6810817b9ccd055fe4eb"
+    },
+    {
+      "source": "examples/rust_backend/direct_fold/unit.compact",
+      "source_sha256": "47b758104300c438167f94360e91752b53658411dc9ed6871d5b30c0cddf6fd4"
+    },
+    {
+      "source": "examples/rust_backend/direct_fold/multi-ordered.compact",
+      "source_sha256": "2433ab33744728a7084abf2aafc8de1752743a06b33ab1518536e3048d585043"
+    },
+    {
+      "source": "examples/rust_backend/direct_fold/inline-branch.compact",
+      "source_sha256": "0b0b5123f5344706a337de95f2236c0dfeffa3569588860f3ee0d42c80ac2f5f"
+    },
+    {
+      "source": "examples/rust_backend/constructor_assert_sequence.compact",
+      "source_sha256": "4f2f49d1a75142615e202c84beca71603d3689f7d357121286edba7df126bb5b"
+    },
+    {
+      "source": "examples/rust_backend/constructor_cell_literal.compact",
+      "source_sha256": "354d230764b8264013b288085e3cd428e8a177963bd15b4ea9567940bfe29a88"
+    },
+    {
+      "source": "examples/rust_backend/constructor_cell_parameter.compact",
+      "source_sha256": "b1f77899d9fde3e36fa17933deb05d6b45bb97e45b400c686937243860957d15"
+    },
+    {
+      "source": "examples/rust_backend/constructor_counter_actions.compact",
+      "source_sha256": "3dc62e906963328e8c3dc1112c7149963bcab821b0733415b1901d092f3a2268"
+    },
+    {
+      "source": "examples/rust_backend/constructor_for_each.compact",
+      "source_sha256": "c7c9292a8a6810eb78c3f52c88c355cf5b7d0b94a4f795534cacb31fce3b8f2f"
+    },
+    {
+      "source": "examples/rust_backend/constructor_list_actions.compact",
+      "source_sha256": "96746b510a1ee5aed70bd6e4b73f9d74076a3f4fe865f031988510919322f1db"
+    },
+    {
+      "source": "examples/rust_backend/constructor_map_actions.compact",
+      "source_sha256": "7d91761386da5e044559c1493d5a8d43ad76f81ca2e709079a46049bf0dd9e1a"
+    },
+    {
+      "source": "examples/rust_backend/constructor_persistent_hash.compact",
+      "source_sha256": "bb9510042acb824c6eac1b92c96390cccffb74ea10255accddd6f7b11884752a"
+    },
+    {
+      "source": "examples/rust_backend/constructor_set_actions.compact",
+      "source_sha256": "19b453efd2f500e7be86ba994a03690165e74d2bcddcce0c28975480b004b523"
+    },
+    {
+      "source": "examples/rust_backend/constructor_stateful_call_oracle.compact",
+      "source_sha256": "c4b2fe6074e69b86a382806abd4e765c6612e61f13c6ce68b7154336f5ed7252"
+    },
+    {
+      "source": "examples/rust_backend/constructor_tuple_coercion.compact",
+      "source_sha256": "7b6484aa2850bc1e4ecc6178db44052fe19575c77bc4dc6652e5ea9b7d719011"
+    },
+    {
+      "source": "examples/rust_backend/constructor_vector_coercion.compact",
+      "source_sha256": "5ff747a37ab63e4c404fc6108312ed99a6fe7963907f69d01c1df64e463f3e1c"
+    },
+    {
+      "source": "examples/rust_backend/counter.compact",
+      "source_sha256": "613747a7d09bb2e73df0f43e751879e54c82a10d08379d4763e1ffb96a37b94e"
+    },
+    {
+      "source": "examples/rust_backend/counter_less_than_oracle.compact",
+      "source_sha256": "d01a2d3f28ca442acb29dcb786cfe685ad21f432fc7517a8822ac20f4f17e68d"
+    },
+    {
+      "source": "examples/rust_backend/counter_parameter.compact",
+      "source_sha256": "fc47339706358bae1428c1d0373cae15583f2f72f00abecaf1e3cceccf1f4358"
+    },
+    {
+      "source": "examples/rust_backend/cross_circuit_oracle.compact",
+      "source_sha256": "904cd7d57bf59cdaec43826908578f03c08c28529471e0277e968c182890c422"
+    },
+    {
+      "source": "examples/rust_backend/default_vector.compact",
+      "source_sha256": "0f0fc88169c353cfb25e7143bcac2ff67ccbda90e3db4c21ad262fcc7f3bbcc1"
+    },
+    {
+      "source": "examples/rust_backend/did_adoption/packages/contract/src/did.compact",
+      "source_sha256": "632f34af543924edb185fe9c8eda54aa4ca0503b0b9e8ee3ff06ec470f6d7456"
+    },
+    {
+      "source": "examples/rust_backend/did_digest_read_reducer/contract.compact",
+      "source_sha256": "31dabfffc6f4a374aa9e703f385eba033612d92be3b826941220561b0cb74db8"
+    },
+    {
+      "source": "examples/rust_backend/did_relation_four_reducer.compact",
+      "source_sha256": "f0aebd1b54929179de1d03a1a984273080ea930300f2e81bf7d6a31c377d011b"
+    },
+    {
+      "source": "examples/rust_backend/did_relation_nested_reducer.compact",
+      "source_sha256": "5e077571cea432ce375b42d0a7fae014c528b3035b5f74b51c67f90ed2969160"
+    },
+    {
+      "source": "examples/rust_backend/did_relation_two_reducer.compact",
+      "source_sha256": "630086beff0bf6ad2810c17adff6f6b9a9c58b36ab54ae0ea9ed99a98e12bc5b"
+    },
+    {
+      "source": "examples/rust_backend/digital-passport-credential/src/digital-passport-credential.compact",
+      "source_sha256": "2259607593c9a776e183309afe0c92c2c59d6f879be757395a827db414eb83cb"
+    },
+    {
+      "source": "examples/rust_backend/effect_plan_aligned_hashes.compact",
+      "source_sha256": "675d6f3b04d157a32c5355fc820de1300e0d8a856024c69322ffe76dc9948599"
+    },
+    {
+      "source": "examples/rust_backend/effect_plan_aligned_witness_results.compact",
+      "source_sha256": "cfc1e79287c7d6572b4d41267d89611aadab65ab3014619c6def21fc00144a3c"
+    },
+    {
+      "source": "examples/rust_backend/effect_plan_composite.compact",
+      "source_sha256": "d43043ff31791132d118744855b7aa8e32fa67140cd987c37f4c88ce4209ba3d"
+    },
+    {
+      "source": "examples/rust_backend/effect_plan_context_query.compact",
+      "source_sha256": "1413d43c436039329c184fbe02dea24aa3ecfa535069ba1318b6081571aa16eb"
+    },
+    {
+      "source": "examples/rust_backend/effect_plan_counter.compact",
+      "source_sha256": "a983645e1c3fd908671eae2e2b087e8b0e68cbe35434c6e8265a402932423542"
+    },
+    {
+      "source": "examples/rust_backend/effect_plan_counter_hash.compact",
+      "source_sha256": "ef17e8b7072b243b4d97a8ed533bb474379f582b0e9b02ad8fd460b3104b4237"
+    },
+    {
+      "source": "examples/rust_backend/effect_plan_counter_only.compact",
+      "source_sha256": "628a9841ca9478b7b1a3e3332b6bb53931c48eea7a8a7ff251c02f8ba73bf6ef"
+    },
+    {
+      "source": "examples/rust_backend/effect_plan_exact_hash_input.compact",
+      "source_sha256": "9ada70375bd17e4d602594b5565ec67e72fceb4bf9f4bc5d41ab342ccc0f7bc0"
+    },
+    {
+      "source": "examples/rust_backend/effect_plan_field_multiply.compact",
+      "source_sha256": "0cbfe0329420eba5297511b4708591bd4fb5ed0f0604959215d9fb17ee0c447d"
+    },
+    {
+      "source": "examples/rust_backend/effect_plan_inequality.compact",
+      "source_sha256": "fca1bd9aaf30f7582750655df166746a4176567cef9b5bd1bad71c71a8b3bd9a"
+    },
+    {
+      "source": "examples/rust_backend/effect_plan_internal_interfaces.compact",
+      "source_sha256": "d30b59d6378fb0b640378e7591414e1095f98b56d0c713615f38a3cd6cbc6605"
+    },
+    {
+      "source": "examples/rust_backend/effect_plan_jubjub.compact",
+      "source_sha256": "24926520dd67998c6f3eca8c41d26ad0e605235707a81881bbfd225d9dd2716c"
+    },
+    {
+      "source": "examples/rust_backend/effect_plan_jubjub_negation.compact",
+      "source_sha256": "f31228d2e586010779e306b44a883c7a97857891845df1dcffd29a7ec1bbd519"
+    },
+    {
+      "source": "examples/rust_backend/effect_plan_jubjub_projections.compact",
+      "source_sha256": "b7ab602c335957bc68d2aaa3ce664968dc3161fdd8f5700b34880210ec6862f9"
+    },
+    {
+      "source": "examples/rust_backend/effect_plan_kernel.compact",
+      "source_sha256": "e9eacf9ae5c380a8c9b0068eeaa7b4e8fd20fba6dd6053b9fcbcdffbbe28edf9"
+    },
+    {
+      "source": "examples/rust_backend/effect_plan_map_value_products.compact",
+      "source_sha256": "a5387160ca4ca1a9b63f0e54789fca237d5180a9878edaab570580f08cfcbff7"
+    },
+    {
+      "source": "examples/rust_backend/effect_plan_maps.compact",
+      "source_sha256": "56e83b867d00adf450526102b579397850c995c1a5a68cecb602e17d715c5644"
+    },
+    {
+      "source": "examples/rust_backend/effect_plan_merkle.compact",
+      "source_sha256": "9f548c6a88b99cb25c5b47bdd67c08859bb55ba367b8721cb4794fde11895f7d"
+    },
+    {
+      "source": "examples/rust_backend/effect_plan_merkle_nested.compact",
+      "source_sha256": "5e9b83b41c93bb2b1e33174a56095dd62995fe1a15c167b65da8b3a13749d779"
+    },
+    {
+      "source": "examples/rust_backend/effect_plan_nested_map_member.compact",
+      "source_sha256": "87a3146469c513f25742c3d6e9520a8209713f89743e18ef49e2d2c4aeec154c"
+    },
+    {
+      "source": "examples/rust_backend/effect_plan_nested_map_remove.compact",
+      "source_sha256": "beb069da80aa6f1a0cbef10a456ce02874c15c97aacea340b1678920356cbdad"
+    },
+    {
+      "source": "examples/rust_backend/effect_plan_opaque_aligned_hashes.compact",
+      "source_sha256": "e88c4ddbe7d9b47a32e0b6cc86dc6cbca4f0a4c60747c6463609f25ae63fc6f3"
+    },
+    {
+      "source": "examples/rust_backend/effect_plan_opaque_public.compact",
+      "source_sha256": "5bbb5969ede7f5efdbb0e2553606821be6a3ea4960c19b0b72bdb5557842ab5a"
+    },
+    {
+      "source": "examples/rust_backend/effect_plan_optional_send.compact",
+      "source_sha256": "e884e8a27351b9b3cb61506fead64f1ca2628eb8d5dca674ba3b81b9c9a3dedc"
+    },
+    {
+      "source": "examples/rust_backend/effect_plan_ordered_comparisons.compact",
+      "source_sha256": "dabd5e9ecd85d0fbbcb3f22a55a40cb6a115e88f0363edb92e843454de2efa0c"
+    },
+    {
+      "source": "examples/rust_backend/effect_plan_own_public_key.compact",
+      "source_sha256": "0c21cb4b558fc48ab467d525fc877728c1653eeebf719254ed8a08471ba59075"
+    },
+    {
+      "source": "examples/rust_backend/effect_plan_owned_calls.compact",
+      "source_sha256": "ed9d180837d740c4bae72fe40df7e25bee9e23f1841482f1529586ecd793f5aa"
+    },
+    {
+      "source": "examples/rust_backend/effect_plan_owned_cells.compact",
+      "source_sha256": "f7bba65757ca51a4c58b9e72df4dafe85664328dbf69f0adc0c8a0aae421e3f8"
+    },
+    {
+      "source": "examples/rust_backend/effect_plan_owned_values.compact",
+      "source_sha256": "87eb407e7909e202fc1db8afb6d583d2c5d6b48179ea51e16625ece5c6e9425c"
+    },
+    {
+      "source": "examples/rust_backend/effect_plan_public_products.compact",
+      "source_sha256": "1511e1f2b653c762f25cabbbfaa5512092a7a1e0ab668418039c9af4a6f667a6"
+    },
+    {
+      "source": "examples/rust_backend/effect_plan_pure_calls.compact",
+      "source_sha256": "e5db7f799fecdc7583e08c33d351af7a80669310d3a919afee232b7e57eff520"
+    },
+    {
+      "source": "examples/rust_backend/effect_plan_pure_unit_statements.compact",
+      "source_sha256": "1afecd681a6b8fc7962a217ad5ad1eb4e6b443ffb3d91a194809274c51656ff7"
+    },
+    {
+      "source": "examples/rust_backend/effect_plan_qualified_coin_source.compact",
+      "source_sha256": "d112de2f32429bc62ae96d9beb4514f505c633549e9970040a8d9b6abd538cc7"
+    },
+    {
+      "source": "examples/rust_backend/effect_plan_qualified_set_source.compact",
+      "source_sha256": "fc12ea91e7c9e6ceafba0a76a3c0e9041c7a40de9c47127fcf97563a9dcaed67"
+    },
+    {
+      "source": "examples/rust_backend/effect_plan_receive_composition.compact",
+      "source_sha256": "61a99a6f43999f3109a32c531cda1d683c18a4e5d91297cbfab62755a68ba16a"
+    },
+    {
+      "source": "examples/rust_backend/effect_plan_receive_values.compact",
+      "source_sha256": "0c6edab0bde9bbfe10da33a140c113dccdb551c177b00a669e3d61980cd7eaca"
+    },
+    {
+      "source": "examples/rust_backend/effect_plan_rich_values.compact",
+      "source_sha256": "816cf383a643455c1b4737b9ccc941a418cfce23837adaefd966599ed5b0a177"
+    },
+    {
+      "source": "examples/rust_backend/effect_plan_set.compact",
+      "source_sha256": "a970a43dfb18c04917879f4e359f4206c24ae1f9a73c9657d4dcc2ed56b7ade8"
+    },
+    {
+      "source": "examples/rust_backend/effect_plan_stateful_calls.compact",
+      "source_sha256": "6098dd3313692c875ed8ed5adbb11432dd0ca4e4ee780a4a145c86e10b76d3ce"
+    },
+    {
+      "source": "examples/rust_backend/effect_plan_terminal_composition.compact",
+      "source_sha256": "1021fb77659e1d32c0cbc1ec3149622522e28c902918bbcdcbc9235ea5a7d851"
+    },
+    {
+      "source": "examples/rust_backend/effect_plan_transient_crypto.compact",
+      "source_sha256": "38316f08c147cf7316b7a78d46a155c5a04840b79e0b122ad1a7a8d0f60e7553"
+    },
+    {
+      "source": "examples/rust_backend/effect_plan_unit_actions.compact",
+      "source_sha256": "07fbade6abfdc458d7fe63be448151eb05bdb6b11b8af42d9efb3b7c3c92e346"
+    },
+    {
+      "source": "examples/rust_backend/effect_plan_unit_composition.compact",
+      "source_sha256": "63de5cc51042a01c07a959e070c1f95c96ba524528da81d3077ed578c6777ff6"
+    },
+    {
+      "source": "examples/rust_backend/effect_plan_unit_keccak.compact",
+      "source_sha256": "40057a3c650f5c2b49d15785f5c030587c0853c67ae7d9ae527a8d42897286af"
+    },
+    {
+      "source": "examples/rust_backend/effect_plan_unit_value_operations.compact",
+      "source_sha256": "5dac7e64a769ec2c54f1bf3cee5af12c8b2da53b97619e877bfa7603d8373d03"
+    },
+    {
+      "source": "examples/rust_backend/effect_plan_unsigned_arithmetic.compact",
+      "source_sha256": "d877f2cd695acc7ee5d94375a578d0d1b6be4294f9c84c1c6b928377ae75300b"
+    },
+    {
+      "source": "examples/rust_backend/effect_plan_wide.compact",
+      "source_sha256": "379d7e45ed84ae4f7fdfa8f12db9da8f4992293e71ba9cea49700d12464e9071"
+    },
+    {
+      "source": "examples/rust_backend/effect_plan_wide_add.compact",
+      "source_sha256": "667331279e406e31d61fe36f7ee63239d7144763dc5ba5658c2b4985b8cfb9c4"
+    },
+    {
+      "source": "examples/rust_backend/effect_plan_wide_casts.compact",
+      "source_sha256": "05c35ba88f824d12969f5974bc6addca4991291053e168b6b9c833112e7387cb"
+    },
+    {
+      "source": "examples/rust_backend/effect_plan_wide_field_cast.compact",
+      "source_sha256": "7f13ece73ae87e1aece2d00086513c22f6b946626cd476614edf2079318b9214"
+    },
+    {
+      "source": "examples/rust_backend/effect_plan_witness_domain.compact",
+      "source_sha256": "892eceeb2bd8278c67414c6a133e798df2d2b6d17fe71fc0efe5a9a410b3265c"
+    },
+    {
+      "source": "examples/rust_backend/effect_plan_witness_inputs.compact",
+      "source_sha256": "3def0085326f7b6f664104dd4f3433183f7e154402009fa5a54f20f4602eb2c0"
+    },
+    {
+      "source": "examples/rust_backend/effectful_return_oracle.compact",
+      "source_sha256": "a9cc617d020aff8ea4dd3cc2da0c0cfbbe8405fa3e1d4c2b759db989816162f0"
+    },
+    {
+      "source": "examples/rust_backend/election_oracle.compact",
+      "source_sha256": "16c1cc99d5c4bd99b50e36a470b285521fd2ff64af79b0e590077e0acbeb754d"
+    },
+    {
+      "source": "examples/rust_backend/empty_witness_guard.compact",
+      "source_sha256": "784b91c215d11102108c8a6a2835057378a3031ba7f72bfa568143854739af46"
+    },
+    {
+      "source": "examples/rust_backend/enum_identity.compact",
+      "source_sha256": "11f9652facd77a06e5105c238d8dc52cd0abf03957453a06505abf31cc46974d"
+    },
+    {
+      "source": "examples/rust_backend/equality.compact",
+      "source_sha256": "dfc78407f57de7ca15ecaffb5f6996e66e6c9d16f406ed0b9c67d03be152e2fc"
+    },
+    {
+      "source": "examples/rust_backend/field_add.compact",
+      "source_sha256": "59f9a0e70cdef55e42933bd27c3f4b6b4cc173fa2939c33711f329960712824c"
+    },
+    {
+      "source": "examples/rust_backend/field_arithmetic.compact",
+      "source_sha256": "c89d48211bc4fab2764c85c48f9235df1bf1dadd1edcf7064c47be53e91c93f3"
+    },
+    {
+      "source": "examples/rust_backend/field_cast_uint128.compact",
+      "source_sha256": "515dd4dbd512e5f6549e505d9533581df605ac21a97e897221bb19b28f5ee919"
+    },
+    {
+      "source": "examples/rust_backend/field_observation_oracle.compact",
+      "source_sha256": "2a6f8804d4fff23769588d838d2225c7dfb1db82278c6f535ad2946e2f6c9f4c"
+    },
+    {
+      "source": "examples/rust_backend/field_to_bytes32_oracle.compact",
+      "source_sha256": "f208dc775bf78207dcb9039fbdfc3e3864494472182331df3415acfab40409da"
+    },
+    {
+      "source": "examples/rust_backend/fold_oracle.compact",
+      "source_sha256": "88ac4eb7e88594bc3c4e3a336f93e4347593430cf7f9b9a739433f784ea31899"
+    },
+    {
+      "source": "examples/rust_backend/for_iter_oracle.compact",
+      "source_sha256": "4fb9970da6c7620aef3a5036deb7e28ff0b16faa15b108faf1976b0ad7f0a4d2"
+    },
+    {
+      "source": "examples/rust_backend/for_range_oracle.compact",
+      "source_sha256": "5fb90b643460f465e9d75f40c4cd66fba8f9c186c85f01eff2f4256976e7550f"
+    },
+    {
+      "source": "examples/rust_backend/guarded_assert_arith_oracle.compact",
+      "source_sha256": "5fbe502b7f9b6d2aaff3004053bfddf61223cc1c525f3f342e5deb9dfff8ff3d"
+    },
+    {
+      "source": "examples/rust_backend/hash_to_curve_vector_constructor.compact",
+      "source_sha256": "4c6f1643cb5c6d0aaa7a8e1ab61b57262d4b11c1a232413b5d091409ffd5f9db"
+    },
+    {
+      "source": "examples/rust_backend/hmt_default_oracle.compact",
+      "source_sha256": "b3c9e4d9010a6656aafebb618d7066be639eb2ed9cba29de32c5c4ba2c8c113c"
+    },
+    {
+      "source": "examples/rust_backend/hmt_insert_oracle.compact",
+      "source_sha256": "cd22f3d28f7e18506cf884a6137f02cf963bbbf14c186134429c624c57bea334"
+    },
+    {
+      "source": "examples/rust_backend/identity.compact",
+      "source_sha256": "b3db8db1aa3c83ad5fc006ddc608e0f85a74d9bfedb76b8c2e0f3287b6f80077"
+    },
+    {
+      "source": "examples/rust_backend/if_stmt_oracle.compact",
+      "source_sha256": "7dae3ade7f968a6a4350164813ca8501555424a8f2aa5e069d0c57f6c623aeb2"
+    },
+    {
+      "source": "examples/rust_backend/inline_type_scope_oracle.compact",
+      "source_sha256": "fbfc0cd344194a444e79d408f139f46a2b33e70ec35b1f8e9b5bf0d2126aa915"
+    },
+    {
+      "source": "examples/rust_backend/internal_pure_call.compact",
+      "source_sha256": "b90ad3f0945babae04079c1157ff200150ec10574fc90f3966cd68b186686973"
+    },
+    {
+      "source": "examples/rust_backend/jubjub_arithmetic.compact",
+      "source_sha256": "6f48c121ae763f83829cfc501981b975cd3756bd8b3c42965e0cc8786c9c767b"
+    },
+    {
+      "source": "examples/rust_backend/jubjub_cell.compact",
+      "source_sha256": "fd0c93bc12415899004406e28cf7c2313f7c64518c0cb3b7179929b6aa579b31"
+    },
+    {
+      "source": "examples/rust_backend/jubjub_construct.compact",
+      "source_sha256": "887247d7e89d043910694b0a9f38f81662d6b73b35627cfad76d63cd197eb30f"
+    },
+    {
+      "source": "examples/rust_backend/jubjub_hash.compact",
+      "source_sha256": "dd81c9a6130a5b4f3a10dc27686ddf3acf5f9fa9634bb2d49106c3539bf5dcad"
+    },
+    {
+      "source": "examples/rust_backend/jubjub_scalar_cell.compact",
+      "source_sha256": "317ad54dd2b7d7d44ee0a56a411bd2d4dd7df7785769f47f3b4a0ee159171c01"
+    },
+    {
+      "source": "examples/rust_backend/keccak.compact",
+      "source_sha256": "db06af6a6131a57f494a0bb103365b28cc0d4f0e1b2554e400a99846c372fa40"
+    },
+    {
+      "source": "examples/rust_backend/kernel_self_oracle.compact",
+      "source_sha256": "0e50ffc7a453fd4d4035fa6eee25da0e3e84c587760ae03db4338e417b236c2b"
+    },
+    {
+      "source": "examples/rust_backend/kernel_shielded_effects_oracle.compact",
+      "source_sha256": "afe35b2bf2ed0dfccaf35b543002ece80505a1542efc333edbbc3b30b26f8b94"
+    },
+    {
+      "source": "examples/rust_backend/let_return_oracle.compact",
+      "source_sha256": "cd1818bf81459d1262a12d8018fccf9566ddc85aa61b68bd19086bf8797db9df"
+    },
+    {
+      "source": "examples/rust_backend/list_field.compact",
+      "source_sha256": "1e60122d7d8a03baf8ff8677c9bc163ed1f860f8152f482665238c997e34889f"
+    },
+    {
+      "source": "examples/rust_backend/list_oracle.compact",
+      "source_sha256": "ea2ed56be6d362928b375dfd453a8a0c72d9b1662b561f8f342e9bba53398b45"
+    },
+    {
+      "source": "examples/rust_backend/literal_bytes_field_oracle.compact",
+      "source_sha256": "0367e99e07f86ecece0f3e315503961c9b43b1d165539d28d43347747d9ad7a5"
+    },
+    {
+      "source": "examples/rust_backend/literal_coercion_oracle.compact",
+      "source_sha256": "36f96813375018305b362745442cc3acbcebeb152fd7f44f5c79a4551c58d6a5"
+    },
+    {
+      "source": "examples/rust_backend/map_boolean_field.compact",
+      "source_sha256": "88e9b7f83da9f78f45e6cd14e2ec3619d4f67130e0ab234898e3c2ecccbc9317"
+    },
+    {
+      "source": "examples/rust_backend/map_fn_oracle.compact",
+      "source_sha256": "345a7a877ec71289ceb0a0a49ae95b3eba45a2eba07143f438f73b1e856aef88"
+    },
+    {
+      "source": "examples/rust_backend/map_lambda_oracle.compact",
+      "source_sha256": "06c8929975a66883efbc8d5a7321dd3a54c37c416d2e502286ebadfc99f50f29"
+    },
+    {
+      "source": "examples/rust_backend/map_literal.compact",
+      "source_sha256": "d47fd36ab003bfdc1cbaa2ab9f4a97b34907bb76812742de541b767ce6ef5e62"
+    },
+    {
+      "source": "examples/rust_backend/map_oracle.compact",
+      "source_sha256": "e38a91f47f3a491581477a3b6fe86dd9e88a2ffd1a10a59435af95c4896819bb"
+    },
+    {
+      "source": "examples/rust_backend/merkle_digest_witness_views.compact",
+      "source_sha256": "1f153317b481c8e9da37f77290f08b14f963ae7f108e7dc3054d0b0b4cafde88"
+    },
+    {
+      "source": "examples/rust_backend/merkle_multi_path.compact",
+      "source_sha256": "d777fa437f44e0c60e4c0d0c49b29053dfe655bc52f3e9912774bbab340dce01"
+    },
+    {
+      "source": "examples/rust_backend/merkle_path_root.compact",
+      "source_sha256": "3a4c1045fddf9758b00f78a8e00cdcf9f30d34c566cb4df1e3c37d1fe03c1b2a"
+    },
+    {
+      "source": "examples/rust_backend/merkle_path_root_no_leaf_hash.compact",
+      "source_sha256": "88562421d783868b788373bfa4f8e315db443eaa9c89d9ea125332b20141e589"
+    },
+    {
+      "source": "examples/rust_backend/merkle_path_verify.compact",
+      "source_sha256": "29015c7f60c48ce03138ba14c84e38fe587b923e451d647f00e44e0054895dc2"
+    },
+    {
+      "source": "examples/rust_backend/merkle_path_witness.compact",
+      "source_sha256": "ef0a0b3e37e0a9738dc779dfa3baaf6b98a0872e220685bb590286cc590c77a3"
+    },
+    {
+      "source": "examples/rust_backend/merkle_tree_oracle.compact",
+      "source_sha256": "d23ba4ac9c1d38c04d773e18a5185b96688b8801dd6b4c6dd817ccf9eb95eb4f"
+    },
+    {
+      "source": "examples/rust_backend/mixed_width_operand_oracle.compact",
+      "source_sha256": "a50b61991efe75d391fe373fb70ef1c6a71d1e0162894b7cbc12e0b36feb4b83"
+    },
+    {
+      "source": "examples/rust_backend/module_boolean_constructor.compact",
+      "source_sha256": "eab2c07069f8a7ef7a4a499531a6b4b00c82a0c859dda74f059b1dc654168ab5"
+    },
+    {
+      "source": "examples/rust_backend/multi_pl_call_oracle.compact",
+      "source_sha256": "95413fe91848369d13e5b49fb55b8b73fc007fb957aae9a44762303f850e740c"
+    },
+    {
+      "source": "examples/rust_backend/native_own_public_key_value.compact",
+      "source_sha256": "d4e648e034d19abe409750fbcc53b7bec5f638a88231bd412bc670dbdd9f27c1"
+    },
+    {
+      "source": "examples/rust_backend/native_zswap_intents_oracle.compact",
+      "source_sha256": "fa45b4a37c66f5abd5e50af33234e859bef506c04d05ef0a3759e3f4fc4a3656"
+    },
+    {
+      "source": "examples/rust_backend/nested_collection_query_write.compact",
+      "source_sha256": "7dc681fdcdfe0353a220f4a7c90ba2fdc0f12fc948cea71b9fde140a011b3b27"
+    },
+    {
+      "source": "examples/rust_backend/nested_map_oracle.compact",
+      "source_sha256": "901cdfa4df0da88021f1364bff625191329d7dbc7f83a13f38ca89c8b0526eaa"
+    },
+    {
+      "source": "examples/rust_backend/nested_map_shape.compact",
+      "source_sha256": "452a449bee795a4fd9dde2a605513cda1386998629b150ce4481cef59d0242ed"
+    },
+    {
+      "source": "examples/rust_backend/nested_stateful_ternary.compact",
+      "source_sha256": "2de07f0ff923da26042ce225b9c6ca2b3e85703ea089ffeab377269955540a47"
+    },
+    {
+      "source": "examples/rust_backend/nested_struct.compact",
+      "source_sha256": "745990343abd4f3a853705ad107a95f3946d8bdd8de528cec754ebc586b6a32c"
+    },
+    {
+      "source": "examples/rust_backend/nested_witness_call_oracle.compact",
+      "source_sha256": "698c378e43f2a615383e810c1a93a35c198ff900691c04d014aa143a47c99425"
+    },
+    {
+      "source": "examples/rust_backend/observed_composite_keys.compact",
+      "source_sha256": "a12042676211f57180d164a1b8a099dae834cecf26013186e46351c87ceb07da"
+    },
+    {
+      "source": "examples/rust_backend/one_tuple.compact",
+      "source_sha256": "6fbe0e1a5096aa0e3ebbe2ed2ce3eb4f78df2e2da80e1eedca8f8a4312235453"
+    },
+    {
+      "source": "examples/rust_backend/opaque_cell_inputs.compact",
+      "source_sha256": "478eb026b74ee7b9316a0554914350861f4359c4e9cfe4dffc4452a25d38ff9c"
+    },
+    {
+      "source": "examples/rust_backend/opaque_constructor_order.compact",
+      "source_sha256": "93fe9cd0a7e0e63ef51059bb89323ad79c7900aad5928f454cc7ca3770352061"
+    },
+    {
+      "source": "examples/rust_backend/opaque_observed_nested.compact",
+      "source_sha256": "7d1d96ed2cc936a0015a0fd5c653b58681f49fa48b59c20128ef25855aa7e1a5"
+    },
+    {
+      "source": "examples/rust_backend/opaque_string_map_query_oracle.compact",
+      "source_sha256": "eabc6543b3fd89e924c701a786df71ae80c046b3709905c8610748007631245a"
+    },
+    {
+      "source": "examples/rust_backend/opaque_string_set_oracle.compact",
+      "source_sha256": "2987aa29c52b20a7a1239a788bf5dbc0ea2bd937392aa82ea675eb84636430b1"
+    },
+    {
+      "source": "examples/rust_backend/persistent_hash.compact",
+      "source_sha256": "de489f56dd68cb70c3d66fd0908a8a4bc4fac5542f75418a01a52d83d0980f40"
+    },
+    {
+      "source": "examples/rust_backend/pure_call_action.compact",
+      "source_sha256": "5c9167b1e2a751c0541d34e146120aaac04868ec879f309f23a350bb2730285d"
+    },
+    {
+      "source": "examples/rust_backend/pure_circuit_oracle.compact",
+      "source_sha256": "595013805a0b468bfdb0f0f5500636d4d2a6785267ea32cf36761cf970899d76"
+    },
+    {
+      "source": "examples/rust_backend/qualified_coin_cell_oracle.compact",
+      "source_sha256": "15d52e2ae5d8febc9285aff0f0a0934292afd32ac9e37cb1981a63eff198f416"
+    },
+    {
+      "source": "examples/rust_backend/qualified_coin_set_oracle.compact",
+      "source_sha256": "403198a71703e2c1ae28ffff1241a20e284ceadb5dea66b7ef70d9ccbd8d5913"
+    },
+    {
+      "source": "examples/rust_backend/recorded_enum_cell.compact",
+      "source_sha256": "3e1c60cff2e4be19adc1ea4ddd811764e54d2a413be72d2c22dafe4b8dfb8d07"
+    },
+    {
+      "source": "examples/rust_backend/recorded_tuple12_result.compact",
+      "source_sha256": "3aa29231e12dcdff65d7fbd4647490cce678493a4198132b006285553931a2bd"
+    },
+    {
+      "source": "examples/rust_backend/recorded_tuple13_result.compact",
+      "source_sha256": "7f36e0d12d22b1231f37ec00d54d908d13459d70697f867699bccdf795710985"
+    },
+    {
+      "source": "examples/rust_backend/repeated_unit_helper.compact",
+      "source_sha256": "3ef5076edf6d7d56164ec10531dc1eeb3db3306b896b9df090b602c4a0c98bfb"
+    },
+    {
+      "source": "examples/rust_backend/root_let_action_return_oracle.compact",
+      "source_sha256": "f35bc3e2e3cccc0d28dad23996f91d0722d3ced9de4a915ffb845fedd5f36650"
+    },
+    {
+      "source": "examples/rust_backend/schnorr_attest_oracle.compact",
+      "source_sha256": "bec0cec6d7e6dd7abf926df261af5a0681237df00f4aaa6a33f927d73ee3ccea"
+    },
+    {
+      "source": "examples/rust_backend/sealed_ledger_constructor.compact",
+      "source_sha256": "51b06920a8df92dd22a909de103cc870d3cb60569bc7a13a67f23d2025974f4b"
+    },
+    {
+      "source": "examples/rust_backend/set_boolean.compact",
+      "source_sha256": "f41b954be0d8333947369b312667c979b2722529639c02fd52fa9de73f054fc1"
+    },
+    {
+      "source": "examples/rust_backend/set_oracle.compact",
+      "source_sha256": "8f5260dfc6731df4c3fef091cddc2d53129cdcef85c68246a4333aa5689ca516"
+    },
+    {
+      "source": "examples/rust_backend/set_size_oracle.compact",
+      "source_sha256": "9e8951bd2a1103ae3b25ab0cd812d4682ac762e62642a215a0346a9a6152f5d0"
+    },
+    {
+      "source": "examples/rust_backend/shielded_merge_oracle.compact",
+      "source_sha256": "81e7a723f2c1fbe90889873d0e6008e68506af58b30d366fec65e4fdba9fa582"
+    },
+    {
+      "source": "examples/rust_backend/shielded_receive_oracle.compact",
+      "source_sha256": "719f4fa10a513c01f3e4742a23a0a239a6704bada02f1524cc81bd7e6ebca971"
+    },
+    {
+      "source": "examples/rust_backend/shielded_send_oracle.compact",
+      "source_sha256": "9f27915616878ad183ecb6399ef8ab9a29f37f76886f5dd45e5574de96e89cae"
+    },
+    {
+      "source": "examples/rust_backend/source_name_hygiene.compact",
+      "source_sha256": "89a97823a3af3dc86cef2586d489bf13f9fb87671e3bd93cdbd336e8c6851815"
+    },
+    {
+      "source": "examples/rust_backend/stateful_assert_oracle.compact",
+      "source_sha256": "936d84cbf7a4f832f8307d78ddef392b91efc4f6dc395ac7cb8daeae81441bc4"
+    },
+    {
+      "source": "examples/rust_backend/stateful_circuit_call.compact",
+      "source_sha256": "105960c3d08b50cdff0d8ccfacdc667a216fa9c32325010ea51690607be60f6f"
+    },
+    {
+      "source": "examples/rust_backend/stateful_pure_call.compact",
+      "source_sha256": "b9a76feb23cd13c92a706b828417877a55287149d6a549b92665ab852bfdf003"
+    },
+    {
+      "source": "examples/rust_backend/stateful_struct_oracle.compact",
+      "source_sha256": "d10778e97dd879ecf54bed63d90d2dc8aa1c026a9fd896d724a1e9065bac5a3a"
+    },
+    {
+      "source": "examples/rust_backend/struct_collision_oracle.compact",
+      "source_sha256": "12dc9ce371dda4ce30f4dfcbcfb5c6f7422c9089e0e8a6d8a63cf0234918491c"
+    },
+    {
+      "source": "examples/rust_backend/struct_field_projection.compact",
+      "source_sha256": "757cb9ffead30c4c0f2254a26acb761cf87ad972cad5dc4731711c09102e0719"
+    },
+    {
+      "source": "examples/rust_backend/struct_identity.compact",
+      "source_sha256": "b9bff113919d591d92db96ab302ad1fbe63a55a851a1a9673e906d6a83d23065"
+    },
+    {
+      "source": "examples/rust_backend/terminal_lexical_return_oracle.compact",
+      "source_sha256": "2df317bb78048b8a44405a4e22bca9f13659323a35566c53f7a9b77a3c95484d"
+    },
+    {
+      "source": "examples/rust_backend/ternary_cond_oracle.compact",
+      "source_sha256": "e95aef740573d9e5ba8980a74c0eabdf1c5fad4948750aeaa2a80502c3025b73"
+    },
+    {
+      "source": "examples/rust_backend/tiny_oracle.compact",
+      "source_sha256": "f32800fcfe2575bad90817dd4671f9086023e431e053b0b9ef05606e57cdd227"
+    },
+    {
+      "source": "examples/rust_backend/transient_hash.compact",
+      "source_sha256": "b147e62f7854f7dcc558ea99d55b5eff221a252cc516ff8d3ed2f0a69167aa90"
+    },
+    {
+      "source": "examples/rust_backend/transient_receive_send_oracle.compact",
+      "source_sha256": "284e6354d937b140babe286e7ce2cd203e3773bdf76efd699966e2380b086924"
+    },
+    {
+      "source": "examples/rust_backend/truth.compact",
+      "source_sha256": "76560df32b8c8417506ef2e80ad1fd4c99f1f55ab5ea8494508a1439657c4589"
+    },
+    {
+      "source": "examples/rust_backend/tuple_destructure.compact",
+      "source_sha256": "9956309ba73d0f304b1bcedbd921fa5511c99dd39a38c6d67246822990e4bfdb"
+    },
+    {
+      "source": "examples/rust_backend/tuple_oracle.compact",
+      "source_sha256": "7d8ff7b559a41897cdbd327b6c2c7e2c29673d00f4d7c67ec7bd901f8a1b2bcc"
+    },
+    {
+      "source": "examples/rust_backend/uint_arithmetic.compact",
+      "source_sha256": "68693b0d8b9f1082f49082ca98512ffdd3c390f6e0fe221992299c9566f6b50f"
+    },
+    {
+      "source": "examples/rust_backend/uint_compare.compact",
+      "source_sha256": "3d86de0b05fdb7841f78163da309b1cf2efc7614f48f39a4213783d927eefa11"
+    },
+    {
+      "source": "examples/rust_backend/uint_identity.compact",
+      "source_sha256": "7c4c11697ac38b0223b7cc9690412494d4e47cc2fd92ec7e0e9e33c79c2af539"
+    },
+    {
+      "source": "examples/rust_backend/uints_oracle.compact",
+      "source_sha256": "067105d62e324eb6df7e3d451d8714ed55b29a5a2b5cb3201ae7f074c180194d"
+    },
+    {
+      "source": "examples/rust_backend/unit_composition_chunked.compact",
+      "source_sha256": "2717d15d195aada7631e5ced336310d9ef702837a1b3100bd13ff2bc5525b543"
+    },
+    {
+      "source": "examples/rust_backend/unit_composition_crypto.compact",
+      "source_sha256": "100a7153e8de09860c8d9eac1075e27a1727d3239e10d57ac5005fb63b5985eb"
+    },
+    {
+      "source": "examples/rust_backend/unit_composition_flat.compact",
+      "source_sha256": "bc236e0d7a50c8d73b2b4738f9504ded3e630f2f271711e870b91534b094183b"
+    },
+    {
+      "source": "examples/rust_backend/vc_passport_adoption/src/digital-passport-credential.compact",
+      "source_sha256": "c2db910878fa3b8e86d2fd1be129401e42db9100ccfa3c229acb9b59b4241624"
+    },
+    {
+      "source": "examples/rust_backend/vector_key_adt.compact",
+      "source_sha256": "c86667f9b29fde1ccf9d9cdde31e48d5c91d557dfdf51b1f759dbd6c0008920b"
+    },
+    {
+      "source": "examples/rust_backend/vector_oracle.compact",
+      "source_sha256": "92249b023d0edada894ea0c17d81177bb8c4a857adf4610e42222494926bc67d"
+    },
+    {
+      "source": "examples/rust_backend/vector_tuple_cell.compact",
+      "source_sha256": "569b24a1418288fcf5e8068459398a3a5830186040199ee08c87fdc120ccc744"
+    },
+    {
+      "source": "examples/rust_backend/vector_widen.compact",
+      "source_sha256": "3c7dd15f4a2950b48ffce8f97725da29bec99a5eea9eb1526af0816cfffde497"
+    },
+    {
+      "source": "examples/rust_backend/wide_add_oracle.compact",
+      "source_sha256": "82076545818999ffda051c0accc8ce4cd54451680dd0c29b03ab0a38f6034917"
+    },
+    {
+      "source": "examples/rust_backend/wide_field_literal.compact",
+      "source_sha256": "5d617dc8d7a1ad19761f60d3f11f1c6001eab3da0849fffe789d41bc3832f870"
+    },
+    {
+      "source": "examples/rust_backend/wide_uint_oracle.compact",
+      "source_sha256": "74ad8762bc3fe688fb4a17e89903cdfb4930ad3c199d331da4d3d7154acdd44c"
+    },
+    {
+      "source": "examples/rust_backend/widening_arith_oracle.compact",
+      "source_sha256": "11bdb8ee69d6157f4bc8df848517bebcfea9e7edb64fcdb76435272b505c4c82"
+    },
+    {
+      "source": "examples/rust_backend/witness_argument.compact",
+      "source_sha256": "bf7474bae54039f8e2fa47806c2bb4f3276710e076a5d1b267e6c28e7f4e34d8"
+    },
+    {
+      "source": "examples/rust_backend/witness_cell_write.compact",
+      "source_sha256": "52a564fe3c4cf613d444c3f4bbb5dfb98841151ee7f42a9d1f98e19a22620971"
+    },
+    {
+      "source": "examples/rust_backend/witness_conditional.compact",
+      "source_sha256": "de8a8c26769fb6ceffa8df489d5c1235d75f2d35b14fb6695477b5268ec2596c"
+    },
+    {
+      "source": "examples/rust_backend/witness_effect_order.compact",
+      "source_sha256": "d2b4b4b2ad94776aa27a4354e6c1fe9253b342e267fa4eb4bf05a3e9450f9a58"
+    },
+    {
+      "source": "examples/rust_backend/witness_field_expression.compact",
+      "source_sha256": "cecff124bc39912b06ca22f4aa4f8f622ed6d945e7435d403efcf09981830cd6"
+    },
+    {
+      "source": "examples/rust_backend/witness_hash.compact",
+      "source_sha256": "ebace8404171212cc97d3208b92bdb2efafbe5cbd23ecfe8fc5be9fffef93e5e"
+    },
+    {
+      "source": "examples/rust_backend/witness_jubjub.compact",
+      "source_sha256": "f2c21e65efb94a016136267a7a6d6b48da623498f233879d76aa4cb46ba88231"
+    },
+    {
+      "source": "examples/rust_backend/witness_ledger_cell.compact",
+      "source_sha256": "b45c5c355105f6a024ca1261b64416e9146af20be6a4f4c69f2a54720d17d8c5"
+    },
+    {
+      "source": "examples/rust_backend/witness_ledger_counter.compact",
+      "source_sha256": "720b3cdd6bea648f51957a91f709b52e5e8181722c30deb48ebdd79a10164b4c"
+    },
+    {
+      "source": "examples/rust_backend/witness_ledger_list.compact",
+      "source_sha256": "3312c503fdb6a3662d6389d104bf8c4c5c0fcde012e38a73e6dbbbdfadacff2d"
+    },
+    {
+      "source": "examples/rust_backend/witness_ledger_map.compact",
+      "source_sha256": "4e83103af9f50eb09e82ebc58100b6dd316505049439fc666c5c96efd3e5850d"
+    },
+    {
+      "source": "examples/rust_backend/witness_ledger_set.compact",
+      "source_sha256": "d0ef583278635f3d38df0a13204dd03d37d59bd19fbcff1a1fa06cba60fb6d84"
+    },
+    {
+      "source": "examples/rust_backend/witness_list_shapes.compact",
+      "source_sha256": "b4ccb516d94b30fa2b7891f5ad8c175a702bc4ec48f5816c8be18c4edf9fff04"
+    },
+    {
+      "source": "examples/rust_backend/witness_minimal.compact",
+      "source_sha256": "b5a6f316f56dd952dc6cefea239c5acbcf10c0b998c940041960194eb0477626"
+    },
+    {
+      "source": "examples/rust_backend/witness_uint_arithmetic.compact",
+      "source_sha256": "cf5632cdaf0563f6b6fd9792bfdee21e103af8e43b122488c948a35d4cd203f1"
+    },
+    {
+      "source": "examples/rust_backend/witness_vector_action.compact",
+      "source_sha256": "2c8403d8dbc0f9127b38dd7be87864b363aec91f40b09369633c0a99d604aacf"
+    },
+    {
+      "source": "examples/rust_backend/witnesses_oracle.compact",
+      "source_sha256": "61b24d39ae57d4ae1c05311d19af9a2e8f094d7f86062e54c89fe3a6eb6ba227"
+    },
+    {
+      "source": "examples/rust_backend/zerocash_oracle.compact",
+      "source_sha256": "c6a1e6a4c2c5484b36c0f266b65513fdf4016f042afd90ab839693ff71c7ef3f"
+    },
+    {
+      "source": "examples/rust_backend/zswap_transfer_oracle.compact",
+      "source_sha256": "451a715982c519f0129815ff157cdab2b7390d364a5bc8e814e271be4dc0e3d4"
+    },
+    {
+      "source": "test-center/test-contracts/bboard.compact",
+      "source_sha256": "30a0db23fe12bced330eb87f64c329efaad89c6bbe5038cbd23e5ad91d888698"
+    },
+    {
+      "source": "test-center/test-contracts/coracle.compact",
+      "source_sha256": "10ced7203dddacb0f8f72fb7b8cd77601ce48e27d44e1629404971c9500a919f"
+    },
+    {
+      "source": "test-center/test-contracts/counter.compact",
+      "source_sha256": "b29ea6b55f0c49fac6ababaf4ddc77f7a8a450aee38a9ee0ca871213fa5a9f61"
+    },
+    {
+      "source": "test-center/test-contracts/micro-dao.compact",
+      "source_sha256": "9a2d974c5cbe4e768f494f7cd09299b5ee4b9330e3ffd129b6b80171cb5ae744"
+    },
+    {
+      "source": "test-center/test-contracts/welcome.compact",
+      "source_sha256": "a046756dbf31b84e55bbd508f8d457a442af7c96112816d18522eac474f700eb"
+    },
+    {
+      "source": "tools/compact-rust-backend/tests/map-composition/service_mutation.compact",
+      "source_sha256": "976cf5dc624bf853175b032590925e34fcd9e93c82e660f61ebe96419a3540d9"
+    },
+    {
+      "source": "tools/compact-rust-backend/tests/map-nested-product/nested-enum-wide.compact",
+      "source_sha256": "fa3d21da3db95d995d88dacb9f0d282bd2a0d74e8f44d201e9998368ef766a1c"
+    },
+    {
+      "source": "tools/compact-rust-backend/tests/map-nested-product/nested-enum.compact",
+      "source_sha256": "9be89300f16afe87853910611bf5e8d84f702d0756b1158b2d3749fa342550aa"
+    },
+    {
+      "source": "tools/compact-rust-backend/tests/map-point-composition/point_nested.compact",
+      "source_sha256": "d270124dd6e2eb619bfe5e4a86ed1e8be8d54a13c7321178481fe83f9b7bfa56"
+    },
+    {
+      "source": "tools/compact-rust-backend/tests/point-composition/point_digest.compact",
+      "source_sha256": "a25583542fa4663943c5bec61144911c2014df7019e44cae0d071b97198f994d"
+    },
+    {
+      "source": "tools/compact-rust-backend/tests/point-composition/point_guard.compact",
+      "source_sha256": "fa46c08ef5a54c8fe987be9bc1ffa40f223f663630d5bc73f73050a7ecacaf55"
+    },
+    {
+      "source": "tools/compact-rust-backend/tests/set-composition/opaque_digest.compact",
+      "source_sha256": "a37c43c298b2f72e5cc28cf94c56ab4eaa4e16757d577acdf023be5f81f7a3c7"
+    },
+    {
+      "source": "tools/compact-rust-backend/tests/set-composition/pure_unit_guard.compact",
+      "source_sha256": "411bb785786295d6a6fbd83f8d97b6a791a0b1c57f78792629853dcf311d3e91"
+    },
+    {
+      "source": "tools/compact-rust-backend/tests/set-composition/set_string.compact",
+      "source_sha256": "04694fd4192ac63d14afacb5fb478b073dbcb977eaae262d0b4d3c6740f6aa98"
+    },
+    {
+      "source": "examples/rust_backend/direct_fold/single.compact",
+      "source_sha256": "9762ad50a102b3033fd08ef57e1519613916b250148c0ce0675a7ce373414032"
+    },
+    {
+      "source": "examples/rust_backend/direct_fold/empty-ordered.compact",
+      "source_sha256": "290e7618df9768e95a23bd03b9d85d7ac82548aabf17091f48fb4151c826475d"
+    },
+    {
+      "source": "examples/rust_backend/direct_fold/owned-capture.compact",
+      "source_sha256": "f764b82240597b4b71f5f2a0d90f1fd9042fd1053e3edf48bd03b5d1b03f9c72"
+    },
+    {
+      "source": "examples/rust_backend/direct_fold/shadow.compact",
+      "source_sha256": "a76ea01f72f050d87201b174aed7b5935c830f17f807b540a3ecce424d561b91"
+    },
+    {
+      "source": "examples/rust_backend/direct_fold/shadow-effectful.compact",
+      "source_sha256": "d7c78b06bf00678175b1e49ba0b0bcacd2e9eae0a80896ac02587492a0eaca5f"
+    },
+    {
+      "source": "examples/rust_backend/direct_fold/counter-capture.compact",
+      "source_sha256": "2b19fe2985d47826a1c37129278118f3468d064b51700b4be5b675f7b7add7c9"
+    },
+    {
+      "source": "examples/rust_backend/direct_fold/counter-local-capture.compact",
+      "source_sha256": "1b8823a803e501763cb7797de32c6d5dc3baef434f2e890a0143ca99baf5a993"
+    },
+    {
+      "source": "examples/rust_backend/field_return_wrappers.compact",
+      "source_sha256": "73fcc511791bed375eea1d7354703bb47db9646ee08816e2f516d20ada64f1e1"
+    },
+    {
+      "source": "examples/rust_backend/tuple_return_wrappers.compact",
+      "source_sha256": "79f63acf61479c9d3cf0a90839687aab4e3b976875753041071d341bd1e1ce98"
+    },
+    {
+      "source": "examples/rust_backend/third_party/did_functional_lifecycle/packages/contract/src/did.compact",
+      "source_sha256": "632f34af543924edb185fe9c8eda54aa4ca0503b0b9e8ee3ff06ec470f6d7456"
+    },
+    {
+      "source": "examples/rust_backend/unit_mutation_initializers.compact",
+      "source_sha256": "9bdcb772a0234070d292434b1f548aaa7729785c2d14e42661f9daf9829d6caf"
+    },
+    {
+      "source": "examples/rust_backend/wide_zero_multiplication.compact",
+      "source_sha256": "64e0e1ec0fed36226dc5887245088f22200625ca3e6acbf4c3baf9103c2eadfa"
+    },
+    {
+      "source": "tools/compact-rust-backend/fixtures/upstream-672/set-field-original/set_field.compact",
+      "source_sha256": "07a6b0aae4ce176b55fd33e7004856461dfe0922cc53c799f11bd1e3fb76e673"
+    },
+    {
+      "source": "tools/compact-rust-backend/fixtures/upstream-672/set-field-exports/set_field.compact",
+      "source_sha256": "5f70d7788794b1a35f2539e14622b0002efeffb9f4411fd76b66fc25da2b5f2f"
+    },
+    {
+      "source": "tools/compact-rust-backend/fixtures/upstream-672/list-field-original/list_field.compact",
+      "source_sha256": "46602bb50f2bd9beded8dd438ec7c902482a2959fc07f270f59da575564137a1"
+    },
+    {
+      "source": "tools/compact-rust-backend/fixtures/upstream-672/list-field-exports/list_field.compact",
+      "source_sha256": "02284078c3f50d020e1f5081c87e178d7c818494bdc2cd8a3784095325bca899"
+    },
+    {
+      "source": "tools/compact-rust-backend/fixtures/upstream-672/list-enum-original/list_enum.compact",
+      "source_sha256": "f4abf4ac690c8cde0ab283f1d57e5f441f24d3dc5e08d7b165a02bc12d00accf"
+    }
+  ]
+}

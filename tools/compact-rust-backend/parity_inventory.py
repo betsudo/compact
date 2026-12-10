@@ -182,6 +182,35 @@ def closing_brace(source: str, opener: int) -> int:
     raise ValueError("unclosed module body")
 
 
+def non_body_signature(path: Path) -> tuple[str, ...]:
+    """Narrow body elision, not a Compact parser or semantic-equivalence claim.
+
+    All other text remains: ledger/sealed/type/struct/enum/module/import/pragma
+    declarations and quoted values. An unsupported body remains in comparison.
+    """
+    source = without_comments(path.read_text())
+    quoted = re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'')
+    discovery = quoted.sub(lambda match: re.sub(r"[^\n]", " ", match.group()), source)
+    spans = []
+    for match in DECLARATION.finditer(discovery):
+        if spans and match.start() < spans[-1][1]:
+            continue
+        if match.group("kind") == "module":
+            continue
+        end, terminator = declaration_end(source, match.end())
+        if terminator == "{":
+            spans.append((end + 1, closing_brace(source, end)))
+    out = []
+    cursor = 0
+    for start, end in spans:
+        out.extend((source[cursor:start], " __CURRENT_BODY__ "))
+        cursor = end
+    out.append(source[cursor:])
+    remaining = "".join(out)
+    tokens = re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|[A-Za-z_$][A-Za-z0-9_$]*|[0-9]+|[^\s]')
+    return tuple(tokens.findall(remaining))
+
+
 def normalized(source: str) -> str:
     return " ".join(source.split())
 
@@ -193,6 +222,13 @@ def relative_source(path: Path, root: Path) -> str:
     return resolved.relative_to(root.resolve()).as_posix()
 
 
+def registered_sources(root: Path):
+    import fixture_inventory
+    if root.resolve() == ROOT.resolve() or (root / "tools/compact-rust-backend/fixture_registry.json").is_file():
+        return fixture_inventory.source_registry(root)
+    return ()
+
+
 def source_paths(root: Path, extra_dirs: list[Path] | None = None) -> list[Path]:
     paths = set((root / "examples/rust_backend").glob("*.compact"))
     paths.update((root / "examples/rust_backend/digital-passport-credential").rglob("*.compact"))
@@ -201,9 +237,8 @@ def source_paths(root: Path, extra_dirs: list[Path] | None = None) -> list[Path]
     if ORACLE_MANIFEST.is_file() and root.resolve() == ROOT.resolve():
         manifest = json.loads(ORACLE_MANIFEST.read_text())
         paths.update(root / item["source"] for item in manifest["fixtures"])
-    if root.resolve() == ROOT.resolve():
-        import fixture_inventory
-        paths.update(row.source for row in fixture_inventory.source_registry(root))
+    registrations = registered_sources(root)
+    paths.update(row.source for row in registrations)
     scope = positive_scope(root)
     if scope:
         paths.update(root / item["source"] for item in scope["positive_sources"])
@@ -212,6 +247,8 @@ def source_paths(root: Path, extra_dirs: list[Path] | None = None) -> list[Path]
         if not directory.is_dir() or not directory.resolve().is_relative_to(root.resolve()):
             raise ValueError(f"invalid source directory: {directory}")
         paths.update(directory.rglob("*.compact"))
+    import fixture_inventory
+    paths.difference_update(fixture_inventory.current_source_paths(registrations))
     return [root / name for name in sorted(relative_source(path, root) for path in paths)]
 
 
@@ -341,10 +378,18 @@ def receipt_metadata(root: Path, compiler: Path | None, contracts: list[dict]) -
 
 
 def compile_capabilities(compiler: Path, source: Path, root: Path) -> tuple[dict, dict]:
+    import source_consumer_gate
+    registration = next((row for row in registered_sources(root) if row.source == source), None)
+    current = registration.compile_source if registration is not None else source
+    flags = registration.frontend_flags if registration is not None else ()
+    if registration is not None:
+        source_consumer_gate.check_input_fingerprints([registration])
     with tempfile.TemporaryDirectory(prefix="compact-parity-inventory-") as output:
         command = [str(compiler), "--target", "rust", "--skip-zk", "--rust-runtime-root",
-                   str(root), str(source), output]
+                   str(root), *flags, str(current), output]
         result = subprocess.run(command, cwd=root, capture_output=True, text=True, check=False)
+        if registration is not None:
+            source_consumer_gate.check_input_fingerprints([registration])
         if result.returncode:
             raise RuntimeError(f"{source.relative_to(root)}: compiler failed: {result.stderr.strip()}")
         report = Path(output) / "contract/rust-capabilities.json"
@@ -420,6 +465,10 @@ def make_inventory(root: Path, extra_dirs: list[Path], compiler: Path | None,
             if report.get("schema_version") != 3:
                 raise ValueError(f"{source}: expected Rust capability schema 3")
             compiled.append(source)
+            registration = next((row for row in registered_sources(root) if row.source == path), None)
+            current = registration.compile_source if registration is not None else path
+            by_source[source]["compiler_input_source"] = relative_source(current, root)
+            by_source[source]["compiler_input_sha256"] = hashlib.sha256(current.read_bytes()).hexdigest()
             by_source[source]["rust_capability_schema"] = report.get("schema_version")
             compiler_circuits = contract_info.get("circuits")
             if not isinstance(compiler_circuits, list):

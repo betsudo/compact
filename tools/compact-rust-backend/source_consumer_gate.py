@@ -122,7 +122,24 @@ def place_in_host(source: bytes, namespace: str | None) -> bytes:
     return source.replace(b"crate::", f"crate::{namespace}::".encode())
 
 
+def check_current_source_contract(registration) -> None:
+    """Body-only current siblings cannot silently change imports or public shape."""
+    if registration.current_source is None:
+        return
+    import fixture_inventory
+    import parity_inventory
+    fixture_inventory.revalidate_current_source(registration)
+    original = parity_inventory.non_body_signature(registration.source)
+    current = parity_inventory.non_body_signature(registration.current_source)
+    if original != current:
+        raise ValueError("current source non-body declarations/imports require separate review")
+
+
 def check_input_fingerprints(registrations) -> list[dict]:
+    registrations = tuple(registrations)
+    import fixture_inventory
+    for registration in registrations:
+        fixture_inventory.revalidate_current_source(registration)
     pins = {}
     for registration in registrations:
         for path, expected in registration.input_fingerprints:
@@ -135,6 +152,8 @@ def check_input_fingerprints(registrations) -> list[dict]:
         if actual != expected:
             raise ValueError(f"registered consumer input changed: {path}")
         rows.append({"path": str(path), "sha256": actual})
+    for registration in registrations:
+        check_current_source_contract(registration)
     return rows
 
 
@@ -142,7 +161,11 @@ def compare_consumer_artifact(registration, generated: Path, formatted: Path,
                               original: Path, expected: Path) -> dict:
     if formatted.read_bytes() != expected.read_bytes():
         raise ValueError(f"fresh emission differs from compiled consumer: {registration.source}")
-    return {"source": str(registration.source), "package": registration.package,
+    return {"source": str(registration.source),
+            "source_sha256": registration.source_sha256,
+            "compile_source": str(registration.compile_source),
+            "compile_source_sha256": registration.compile_source_sha256,
+            "package": registration.package,
             "consumer": str(registration.consumer), "artifact": str(original),
             "artifact_sha256": sha256(original),
             "formatted_artifact": str(formatted),

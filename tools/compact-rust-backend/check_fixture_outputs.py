@@ -35,6 +35,7 @@ SOURCES = ROOT / "examples" / "rust_backend"
 FIXTURES = ROOT / "tests-rust-backend"
 BACKEND = ROOT / "target" / "debug" / "compact-rustc"
 import fixture_inventory
+import source_consumer_gate
 
 # Compatibility alias for existing evidence scripts. The mapping is owned once.
 EXTRA_SOURCES = fixture_inventory.extra_sources(ROOT)
@@ -73,6 +74,10 @@ def main() -> int:
         if missing:
             raise SystemExit(f"unknown fixture source basename(s): {sorted(missing)}")
     for source, fixture in sorted(source_fixtures):
+        registration = registrations[source]
+        if args.update and registration.current_source is not None:
+            failures.append(f"{source.name}: current source cannot update an original oracle")
+            continue
         if not fixture.exists() and not args.update:
             failures.append(f"{source.name}: missing {fixture.relative_to(ROOT)}")
             continue
@@ -84,14 +89,21 @@ def main() -> int:
             # Keep source labels portable in the complete, unmodified checked
             # program assets. Passing a relative source path is a compiler input,
             # not post-generation metadata rewriting.
-            source_argument = str(source.relative_to(ROOT) if functional else source)
+            current = registration.compile_source
+            source_argument = str(current.relative_to(ROOT) if functional else current)
             compile_command = (
                 [compiler, "--target", "rust", "--skip-zk",
                  *registrations[source].frontend_flags, source_argument, output]
                 if compiler is not None
-                else [str(BACKEND), str(source), output]
+                else [str(BACKEND), str(current), output]
             )
-            compile_result = run(compile_command)
+            try:
+                source_consumer_gate.check_input_fingerprints([registration])
+                compile_result = run(compile_command)
+                source_consumer_gate.check_input_fingerprints([registration])
+            except ValueError as error:
+                failures.append(f"{source.name}: {error}")
+                continue
             if compile_result.returncode:
                 failures.append(f"{source.name}: {compile_result.stderr.strip()}")
                 continue
@@ -117,6 +129,11 @@ def main() -> int:
             format_result = run(["rustfmt", "--edition", "2024", str(generated)])
             if format_result.returncode:
                 failures.append(f"{source.name}: {format_result.stderr.strip()}")
+                continue
+            try:
+                source_consumer_gate.check_input_fingerprints([registration])
+            except ValueError as error:
+                failures.append(f"{source.name}: {error}")
                 continue
             checked += 1
             fresh = generated.read_bytes()

@@ -6,12 +6,12 @@
 """Regression controls for retained outputs, separate from current-emitter hosts."""
 
 import contextlib
+import hashlib
 import io
 import json
 from pathlib import Path
 import subprocess
 import tempfile
-from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -46,8 +46,16 @@ class RetainedEmissionTests(unittest.TestCase):
 
     def registration(self, root):
         source = root / "examples/rust_backend/circuit.compact"
-        return SimpleNamespace(source=source, role=inventory.SourceRole.GENERATED_CONSUMER,
-                               flat_fixture=None, frontend_flags=("--feature-zkir-v3",))
+        source.parent.mkdir(parents=True, exist_ok=True)
+        source.write_text("export pure circuit x(): Boolean { return true; }\n")
+        digest = hashlib.sha256(source.read_bytes()).hexdigest()
+        return inventory.SourceRegistration(
+            source=source, role=inventory.SourceRole.GENERATED_CONSUMER,
+            source_sha256=digest, manifest=None, package=None, library=None,
+            generated_library=None, retained_ir=None, retained_ir_sha256=None,
+            build_script=None, generated_artifact=None, consumer=None, namespace=None,
+            compiler_tests=(), input_fingerprints=((source, digest),),
+            frontend_flags=("--feature-zkir-v3",), qualification="Synthetic test input")
 
     def test_current_output_drift_is_rejected_and_never_updates_the_oracle(self):
         with tempfile.TemporaryDirectory() as temporary:
