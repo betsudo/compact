@@ -41,7 +41,7 @@ pub(super) fn run(root: &Path) -> Result<(), Box<dyn Error>> {
         ),
         (
             "contract/lib.rs",
-            "796517c4f63d33370cb41a3ea60d8120387767b9cea454151a1ee73872eda627",
+            "d90f798f73fa515e0ad3b06913ca6eaaa4081775fba09a8e8ce7f2b4fece6db5",
         ),
         (
             "zkir/increment.zkir",
