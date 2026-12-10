@@ -83,6 +83,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2a4385e2e34eb35d6b3efe798b9eb88096925d87726c0798709bf56d9ed84af3"
 
 [[package]]
+name = "arbitrary"
+version = "1.4.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c3d036a3c4ab069c7b410a2ce876bd74808d2d0888a82667669f8e783a898bf1"
+dependencies = [
+ "derive_arbitrary",
+]
+
+[[package]]
 name = "arc-swap"
 version = "1.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -604,6 +613,7 @@ dependencies = [
  "tempfile",
  "tokio",
  "wiremock",
+ "zip",
 ]
 
 [[package]]
@@ -633,6 +643,40 @@ dependencies = [
 ]
 
 [[package]]
+name = "compact-rust-adt-list-enum-original-fixture"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "compact-rust-backend",
+ "hex",
+ "midnight-compact-runtime",
+ "midnight-onchain-state",
+ "midnight-onchain-vm",
+ "midnight-serialize",
+ "midnight-storage",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+]
+
+[[package]]
+name = "compact-rust-adt-list-field-exports-fixture"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "compact-rust-backend",
+ "hex",
+ "midnight-compact-runtime",
+ "midnight-onchain-state",
+ "midnight-onchain-vm",
+ "midnight-serialize",
+ "midnight-storage",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+]
+
+[[package]]
 name = "compact-rust-adt-list-field-fixture"
 version = "0.1.0"
 dependencies = [
@@ -643,6 +687,23 @@ dependencies = [
  "midnight-storage",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "compact-rust-adt-list-field-original-fixture"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "compact-rust-backend",
+ "hex",
+ "midnight-compact-runtime",
+ "midnight-onchain-state",
+ "midnight-onchain-vm",
+ "midnight-serialize",
+ "midnight-storage",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
 ]
 
 [[package]]
@@ -662,14 +723,51 @@ dependencies = [
 name = "compact-rust-adt-set-enum-fixture"
 version = "0.1.0"
 dependencies = [
+ "anyhow",
  "compact-rust-backend",
  "hex",
  "midnight-compact-runtime",
  "midnight-onchain-state",
+ "midnight-onchain-vm",
  "midnight-serialize",
  "midnight-storage",
  "serde",
  "serde_json",
+ "sha2 0.10.9",
+]
+
+[[package]]
+name = "compact-rust-adt-set-field-exports-fixture"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "compact-rust-backend",
+ "hex",
+ "midnight-compact-runtime",
+ "midnight-onchain-state",
+ "midnight-onchain-vm",
+ "midnight-serialize",
+ "midnight-storage",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+]
+
+[[package]]
+name = "compact-rust-adt-set-field-original-fixture"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "compact-rust-backend",
+ "hex",
+ "midnight-compact-runtime",
+ "midnight-onchain-state",
+ "midnight-onchain-vm",
+ "midnight-serialize",
+ "midnight-storage",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
 ]
 
 [[package]]
@@ -4514,6 +4612,17 @@ name = "derive-where"
 version = "1.6.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d08b3a0bcc0d079199cd476b2cae8435016ec11d1c0986c6901c5ac223041534"
+dependencies = [
+ "proc-macro2",
+ "quote 1.0.45",
+ "syn 2.0.117",
+]
+
+[[package]]
+name = "derive_arbitrary"
+version = "1.4.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1e567bd82dcff979e4b03460c307b3cdc9e96fde3d73bed1496d2bc75d9dd62a"
 dependencies = [
  "proc-macro2",
  "quote 1.0.45",
@@ -9229,6 +9338,19 @@ dependencies = [
  "proc-macro2",
  "quote 1.0.45",
  "syn 2.0.117",
+]
+
+[[package]]
+name = "zip"
+version = "4.6.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "caa8cd6af31c3b31c6631b8f483848b91589021b28fffe50adada48d4f4d2ed1"
+dependencies = [
+ "arbitrary",
+ "crc32fast",
+ "flate2",
+ "indexmap",
+ "memchr",
 ]
 
 [[package]]

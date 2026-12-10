@@ -45,6 +45,15 @@ impl ArchiveFixture {
     }
 
     pub fn from_cache(cache: &Path) -> Result<Self, String> {
+        Self::from_cache_manifest(cache, None)
+    }
+
+    // Explicit isolated catalogue; shared new/from_cache still use the 0.31 manifest.
+    pub fn from_cache_with_manifest(cache: &Path, manifest: &Path) -> Result<Self, String> {
+        Self::from_cache_manifest(cache, Some(manifest))
+    }
+
+    fn from_cache_manifest(cache: &Path, manifest_path: Option<&Path>) -> Result<Self, String> {
         let platform = match (std::env::consts::OS, std::env::consts::ARCH) {
             ("macos", "aarch64") => "aarch64-darwin",
             ("macos", "x86_64") => "x86_64-apple-darwin",
@@ -54,8 +63,12 @@ impl ArchiveFixture {
         };
         let helper =
             Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/acquire_compilers.py");
-        let checked = Command::new("python3")
-            .args([helper.as_os_str(), "--cache".as_ref(), cache.as_os_str()])
+        let mut command = Command::new("python3");
+        command.args([helper.as_os_str(), "--cache".as_ref(), cache.as_os_str()]);
+        if let Some(path) = manifest_path {
+            command.arg("--manifest").arg(path);
+        }
+        let checked = command
             .args(["--platform", platform, "--verify-only"])
             .env("PYTHONDONTWRITEBYTECODE", "1")
             .output()
@@ -78,9 +91,12 @@ impl ArchiveFixture {
             );
         }
         let server = ArchiveServer::new(archives);
+        let manifest_text = match manifest_path {
+            Some(path) => fs::read_to_string(path).map_err(|e| e.to_string())?,
+            None => include_str!("../fixtures/compiler-archives.json").to_owned(),
+        };
         let manifest: serde_json::Value =
-            serde_json::from_str(include_str!("../fixtures/compiler-archives.json"))
-                .map_err(|e| e.to_string())?;
+            serde_json::from_str(&manifest_text).map_err(|e| e.to_string())?;
         let mut compilers = serde_json::Map::new();
         for release in manifest["catalogue"]
             .as_array()
@@ -181,6 +197,52 @@ impl ArchiveFixture {
             .output()
             .unwrap();
         self.assert_no_external_requests();
+        output
+    }
+
+    // A fresh private environment for each child, while the archive server and
+    // caller's explicit installation directory survive the complete scenario.
+    pub fn run_isolated(&mut self, args: &[&str]) -> Output {
+        let mut env = self.environment();
+        let child = tempfile::tempdir_in(self.root.path()).unwrap();
+        for (key, directory) in [
+            ("HOME", "home"),
+            ("XDG_CACHE_HOME", "cache"),
+            ("XDG_CONFIG_HOME", "config"),
+            ("XDG_DATA_HOME", "data"),
+            ("COMPACT_DIRECTORY", "unused-default"),
+            ("AXOUPDATER_CONFIG_PATH", "config"),
+            ("TMPDIR", "tmp"),
+        ] {
+            let path = child.path().join(directory);
+            fs::create_dir_all(&path).unwrap();
+            env.insert(key.into(), path.to_str().unwrap().into());
+        }
+        let caches = [
+            child.path().join("cache/compactc/github_cache.json"),
+            child.path().join("home/Library/Caches/compactc/github_cache.json"),
+        ];
+        for path in &caches {
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::write(path, &self.cache_bytes).unwrap();
+        }
+        let output = Command::new(env!("CARGO_BIN_EXE_compact"))
+            .env_clear()
+            .env("PATH", std::env::var_os("PATH").unwrap_or_default())
+            .env("RUST_BACKTRACE", "0")
+            .envs(env)
+            .current_dir(env!("CARGO_MANIFEST_DIR"))
+            .args(args)
+            .output()
+            .unwrap();
+        self.assert_no_external_requests();
+        for path in &caches {
+            assert_eq!(fs::read(path).unwrap(), self.cache_bytes, "child changed pinned catalogue");
+        }
+        assert!(
+            !child.path().join("unused-default/versions").exists(),
+            "explicit --directory must take precedence over the child's default"
+        );
         output
     }
 

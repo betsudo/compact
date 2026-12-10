@@ -1,0 +1,15 @@
+# Root source stage only: contract.rs must be the newly authenticated render.
+[package]
+name = "original-list-generated"
+version = "0.1.0"
+edition = "2024"
+publish = false
+build = false
+autobins = false
+autotests = false
+[lib]
+path = "lib.rs"
+[features]
+ledger-transaction = ["midnight-compact-runtime/ledger-transaction"]
+[dependencies]
+midnight-compact-runtime = { path = "../runtime" }

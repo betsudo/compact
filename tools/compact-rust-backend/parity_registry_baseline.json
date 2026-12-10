@@ -4118,5 +4118,125 @@
     "name": "wide",
     "signature": "witness wide(): Uint<200>",
     "visibility": "internal"
+  },
+  {
+    "source": "tools/compact-rust-backend/fixtures/upstream-672/list-field-exports/list_field.compact",
+    "module_path": [],
+    "kind": "circuit",
+    "name": "head",
+    "signature": "export circuit head(): Maybe<Field>",
+    "visibility": "export"
+  },
+  {
+    "source": "tools/compact-rust-backend/fixtures/upstream-672/set-field-exports/set_field.compact",
+    "module_path": [],
+    "kind": "circuit",
+    "name": "insert",
+    "signature": "export circuit insert(value: Field): []",
+    "visibility": "export"
+  },
+  {
+    "source": "tools/compact-rust-backend/fixtures/upstream-672/list-field-exports/list_field.compact",
+    "module_path": [],
+    "kind": "circuit",
+    "name": "is_empty",
+    "signature": "export circuit is_empty(): Boolean",
+    "visibility": "export"
+  },
+  {
+    "source": "tools/compact-rust-backend/fixtures/upstream-672/set-field-exports/set_field.compact",
+    "module_path": [],
+    "kind": "circuit",
+    "name": "is_empty",
+    "signature": "export circuit is_empty(): Boolean",
+    "visibility": "export"
+  },
+  {
+    "source": "tools/compact-rust-backend/fixtures/upstream-672/list-field-exports/list_field.compact",
+    "module_path": [],
+    "kind": "circuit",
+    "name": "length",
+    "signature": "export circuit length(): Uint<64>",
+    "visibility": "export"
+  },
+  {
+    "source": "tools/compact-rust-backend/fixtures/upstream-672/set-field-exports/set_field.compact",
+    "module_path": [],
+    "kind": "circuit",
+    "name": "member",
+    "signature": "export circuit member(value: Field): Boolean",
+    "visibility": "export"
+  },
+  {
+    "source": "tools/compact-rust-backend/fixtures/upstream-672/list-field-exports/list_field.compact",
+    "module_path": [],
+    "kind": "circuit",
+    "name": "pop_front",
+    "signature": "export circuit pop_front(): []",
+    "visibility": "export"
+  },
+  {
+    "source": "tools/compact-rust-backend/fixtures/upstream-672/list-field-exports/list_field.compact",
+    "module_path": [],
+    "kind": "circuit",
+    "name": "push_front",
+    "signature": "export circuit push_front(value: Field): []",
+    "visibility": "export"
+  },
+  {
+    "source": "tools/compact-rust-backend/fixtures/upstream-672/set-field-exports/set_field.compact",
+    "module_path": [],
+    "kind": "circuit",
+    "name": "remove",
+    "signature": "export circuit remove(value: Field): []",
+    "visibility": "export"
+  },
+  {
+    "source": "tools/compact-rust-backend/fixtures/upstream-672/list-field-exports/list_field.compact",
+    "module_path": [],
+    "kind": "circuit",
+    "name": "reset_to_default",
+    "signature": "export circuit reset_to_default(): []",
+    "visibility": "export"
+  },
+  {
+    "source": "tools/compact-rust-backend/fixtures/upstream-672/set-field-exports/set_field.compact",
+    "module_path": [],
+    "kind": "circuit",
+    "name": "reset_to_default",
+    "signature": "export circuit reset_to_default(): []",
+    "visibility": "export"
+  },
+  {
+    "source": "tools/compact-rust-backend/fixtures/upstream-672/set-field-exports/set_field.compact",
+    "module_path": [],
+    "kind": "circuit",
+    "name": "size",
+    "signature": "export circuit size(): Uint<64>",
+    "visibility": "export"
+  },
+  {
+    "source": "tools/compact-rust-backend/fixtures/upstream-672/list-enum-original/list_enum.compact",
+    "module_path": [],
+    "kind": "circuit",
+    "name": "test",
+    "signature": "export circuit test(): []",
+    "visibility": "export"
+  },
+  {
+    "source": "tools/compact-rust-backend/fixtures/upstream-672/list-field-original/list_field.compact",
+    "module_path": [],
+    "kind": "circuit",
+    "name": "test",
+    "signature": "export circuit test(): []",
+    "visibility": "export"
+  },
+  {
+    "source": "tools/compact-rust-backend/fixtures/upstream-672/set-field-original/set_field.compact",
+    "module_path": [],
+    "kind": "circuit",
+    "name": "test",
+    "signature": "export circuit test(): []",
+    "visibility": "export"
   }
 ]

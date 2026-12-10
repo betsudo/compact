@@ -1,0 +1,372 @@
+{
+  "schema_version": 20,
+  "type_aliases": [
+  ],
+  "ledger_fields": [
+    {
+      "id": "c",
+      "index": 0,
+      "path": [
+        0
+      ],
+      "declaration": {
+        "kind": "set",
+        "ty": {
+          "kind": "field"
+        }
+      },
+      "source": {
+        "file": "set_field.compact",
+        "line": 18,
+        "column": 1
+      }
+    }
+  ],
+  "witnesses": [
+  ],
+  "circuits": [
+  ],
+  "stateful_circuits": [
+    {
+      "name": "test",
+      "parameters": [
+      ],
+      "result": {
+        "kind": "unit"
+      },
+      "return_value": {
+        "kind": "unit"
+      },
+      "actions": [
+        {
+          "kind": "let",
+          "bindings": [
+            {
+              "name": "tmp_3",
+              "ty": {
+                "kind": "field"
+              },
+              "value": {
+                "kind": "field_literal",
+                "value": "0"
+              }
+            }
+          ],
+          "action": {
+            "kind": "set_remove",
+            "field": "c",
+            "index": 0,
+            "value": {
+              "kind": "parameter",
+              "name": "tmp_3"
+            }
+          }
+        },
+        {
+          "kind": "assert",
+          "condition": {
+            "kind": "equal",
+            "left": {
+              "kind": "set_is_empty",
+              "field": "c",
+              "index": 0
+            },
+            "right": {
+              "kind": "boolean",
+              "value": true
+            }
+          },
+          "message": "Structure should be empty"
+        },
+        {
+          "kind": "assert",
+          "condition": {
+            "kind": "equal",
+            "left": {
+              "kind": "set_size",
+              "field": "c",
+              "index": 0
+            },
+            "right": {
+              "kind": "unsigned_literal",
+              "value": "0",
+              "max": "18446744073709551615"
+            }
+          },
+          "message": "Size should be 0"
+        },
+        {
+          "kind": "let",
+          "bindings": [
+            {
+              "name": "tmp_4",
+              "ty": {
+                "kind": "field"
+              },
+              "value": {
+                "kind": "field_literal",
+                "value": "0"
+              }
+            }
+          ],
+          "action": {
+            "kind": "set_insert",
+            "field": "c",
+            "index": 0,
+            "value": {
+              "kind": "parameter",
+              "name": "tmp_4"
+            }
+          }
+        },
+        {
+          "kind": "assert",
+          "condition": {
+            "kind": "equal",
+            "left": {
+              "kind": "set_size",
+              "field": "c",
+              "index": 0
+            },
+            "right": {
+              "kind": "unsigned_literal",
+              "value": "1",
+              "max": "18446744073709551615"
+            }
+          },
+          "message": "Size should be 1"
+        },
+        {
+          "kind": "assert",
+          "condition": {
+            "kind": "equal",
+            "left": {
+              "kind": "let",
+              "bindings": [
+                {
+                  "name": "tmp_5",
+                  "ty": {
+                    "kind": "field"
+                  },
+                  "value": {
+                    "kind": "field_literal",
+                    "value": "0"
+                  }
+                }
+              ],
+              "body": {
+                "kind": "set_member",
+                "field": "c",
+                "index": 0,
+                "value": {
+                  "kind": "parameter",
+                  "name": "tmp_5"
+                }
+              }
+            },
+            "right": {
+              "kind": "boolean",
+              "value": true
+            }
+          },
+          "message": "Key 0 should have value 1"
+        },
+        {
+          "kind": "let",
+          "bindings": [
+            {
+              "name": "tmp_6",
+              "ty": {
+                "kind": "field"
+              },
+              "value": {
+                "kind": "field_literal",
+                "value": "1"
+              }
+            }
+          ],
+          "action": {
+            "kind": "set_insert",
+            "field": "c",
+            "index": 0,
+            "value": {
+              "kind": "parameter",
+              "name": "tmp_6"
+            }
+          }
+        },
+        {
+          "kind": "assert",
+          "condition": {
+            "kind": "equal",
+            "left": {
+              "kind": "set_size",
+              "field": "c",
+              "index": 0
+            },
+            "right": {
+              "kind": "unsigned_literal",
+              "value": "2",
+              "max": "18446744073709551615"
+            }
+          },
+          "message": "Size should be 2"
+        },
+        {
+          "kind": "assert",
+          "condition": {
+            "kind": "equal",
+            "left": {
+              "kind": "let",
+              "bindings": [
+                {
+                  "name": "tmp_7",
+                  "ty": {
+                    "kind": "field"
+                  },
+                  "value": {
+                    "kind": "field_literal",
+                    "value": "1"
+                  }
+                }
+              ],
+              "body": {
+                "kind": "set_member",
+                "field": "c",
+                "index": 0,
+                "value": {
+                  "kind": "parameter",
+                  "name": "tmp_7"
+                }
+              }
+            },
+            "right": {
+              "kind": "boolean",
+              "value": true
+            }
+          },
+          "message": "Key 1 should be member"
+        },
+        {
+          "kind": "let",
+          "bindings": [
+            {
+              "name": "tmp_8",
+              "ty": {
+                "kind": "field"
+              },
+              "value": {
+                "kind": "field_literal",
+                "value": "0"
+              }
+            }
+          ],
+          "action": {
+            "kind": "set_remove",
+            "field": "c",
+            "index": 0,
+            "value": {
+              "kind": "parameter",
+              "name": "tmp_8"
+            }
+          }
+        },
+        {
+          "kind": "assert",
+          "condition": {
+            "kind": "equal",
+            "left": {
+              "kind": "set_size",
+              "field": "c",
+              "index": 0
+            },
+            "right": {
+              "kind": "unsigned_literal",
+              "value": "1",
+              "max": "18446744073709551615"
+            }
+          },
+          "message": "Size should be 1"
+        },
+        {
+          "kind": "assert",
+          "condition": {
+            "kind": "equal",
+            "left": {
+              "kind": "let",
+              "bindings": [
+                {
+                  "name": "tmp_9",
+                  "ty": {
+                    "kind": "field"
+                  },
+                  "value": {
+                    "kind": "field_literal",
+                    "value": "1"
+                  }
+                }
+              ],
+              "body": {
+                "kind": "set_member",
+                "field": "c",
+                "index": 0,
+                "value": {
+                  "kind": "parameter",
+                  "name": "tmp_9"
+                }
+              }
+            },
+            "right": {
+              "kind": "boolean",
+              "value": true
+            }
+          },
+          "message": "Key 1 should be member"
+        },
+        {
+          "kind": "set_reset",
+          "field": "c",
+          "index": 0
+        },
+        {
+          "kind": "assert",
+          "condition": {
+            "kind": "equal",
+            "left": {
+              "kind": "set_size",
+              "field": "c",
+              "index": 0
+            },
+            "right": {
+              "kind": "unsigned_literal",
+              "value": "0",
+              "max": "18446744073709551615"
+            }
+          },
+          "message": "Size should be 0"
+        },
+        {
+          "kind": "assert",
+          "condition": {
+            "kind": "equal",
+            "left": {
+              "kind": "set_is_empty",
+              "field": "c",
+              "index": 0
+            },
+            "right": {
+              "kind": "boolean",
+              "value": true
+            }
+          },
+          "message": "Structure should be empty"
+        }
+      ],
+      "source": {
+        "file": "set_field.compact",
+        "line": 20,
+        "column": 1
+      }
+    }
+  ]
+}

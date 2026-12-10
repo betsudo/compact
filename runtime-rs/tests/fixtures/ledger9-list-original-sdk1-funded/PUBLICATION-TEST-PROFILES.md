@@ -1,0 +1,7 @@
+# Non-authoritative PUBLIC test profiles
+
+These two compact JSON files are transformed codec/comparison test fixtures, not execution evidence, signed admissions, private frames or material. Operation/admission/qualification identifiers and machine/store metadata are explicit synthetic constants; the synthetic path must never be opened or created. Public SDK semantic values, all468 fields,160 skip entries,160 operations/twelve assertions, full transcripts/gas/effects/TTL, original CALL parent and auxiliary Dust projection remain unchanged.
+
+Their own fixed hashes belong exclusively to the PRIVATE cfg(test) wrapper. The normal production parser still accepts only its original exact reference hashes and full provenance/canonical/prior validation. No environment flag, public selector, caller digest, AuthGo, permit or candidate constructor can activate these test profiles. A refusal control asserts production parsing rejects them.
+
+The historical42-key envelope shape and all eight prior test assertions/refusals remain covered, with one additional production-rejection test. Nominal success/observation fields in these synthetic codec fixtures are data-format inputs, never evidence that an operation happened or authority to access any filesystem role. Root's prior local proof/read qualifications do not transfer to these transformed bytes or changed source. Fresh repository source/closed qualification is required; all existing activation pins remain disabled.

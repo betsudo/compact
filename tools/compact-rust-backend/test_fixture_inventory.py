@@ -47,9 +47,18 @@ class CurrentSourceRegistryTests(unittest.TestCase):
                  'examples/rust_backend/third_party/did_functional_lifecycle/packages/contract/src/did.compact'}
         names.update(f'examples/rust_backend/direct_fold/{row["source"]}.compact'
                      for row in json.loads((directory / 'tests/direct_fold/sources.json').read_text()))
+        # These intact original consumers are additive source owners, not
+        # replacements for any accepted Ledger 8.1.3 registration.
+        names.update({
+            'tools/compact-rust-backend/fixtures/upstream-672/set-field-original/set_field.compact',
+            'tools/compact-rust-backend/fixtures/upstream-672/set-field-exports/set_field.compact',
+            'tools/compact-rust-backend/fixtures/upstream-672/list-field-original/list_field.compact',
+            'tools/compact-rust-backend/fixtures/upstream-672/list-field-exports/list_field.compact',
+            'tools/compact-rust-backend/fixtures/upstream-672/list-enum-original/list_enum.compact',
+        })
         extension = [row for row in current['sources'] if row['source'] in names]
         self.assertEqual({row['source'] for row in extension}, names)
-        self.assertEqual(len(extension), 29)
+        self.assertEqual(len(extension), 34)
         current['sources'] = [row for row in current['sources'] if row not in extension]
         # Stateful arithmetic keeps the analyzed result maximum, and the
         # standard-library header shifts source-line metadata by ten lines.
@@ -171,6 +180,31 @@ class CurrentSourceRegistryTests(unittest.TestCase):
         migrated_libraries = set()
         for row in current['sources']:
             original = originals[row['source']]
+            if row['source'] == 'examples/adt/tests/set_enum.compact':
+                # The original-body tests add only this exact module/consumer
+                # input. Keep the general Cargo-only migration check strict.
+                library = 'tests-rust-backend/adt-set-enum/lib.rs'
+                tests = 'tests-rust-backend/adt-set-enum/original_tests.rs'
+                expected_additions = {
+                    library: '4dfff7e3305ab82043728b6bbd4f39a79475c428e48a7d7d55c39ef431d7e039',
+                    tests: '4b12acf568ef3add510972cd53d67705bf2707c72dd23e3a02b4c89fd2f69d41',
+                }
+                self.assertNotIn('supplemental_build_inputs', original)
+                self.assertEqual(row.pop('supplemental_build_inputs'), [tests])
+                pins = row['consumer_input_sha256']
+                self.assertEqual(set(pins), set(original['consumer_input_sha256']) | {tests})
+                for path, expected in expected_additions.items():
+                    self.assertEqual(fingerprint(inventory.ROOT / path), expected)
+                    self.assertEqual(pins[path], expected)
+                self.assertEqual(original['consumer_input_sha256'][library],
+                                 '15a21a16a48e1e1fede51c6617355e7985406cde7b7aef024f396bb25f3ad100')
+                pins[library] = original['consumer_input_sha256'][library]
+                del pins[tests]
+                note = (' Original-body native observer/refusal tests are appended on the current maintained source cohort; '
+                        'their fresh integrated render and runtime qualification is pending. '
+                        'Historical isolated SDK1 public observation evidence is not fresh current-cohort qualification.')
+                self.assertEqual(row['qualification'], original['qualification'] + note)
+                row['qualification'] = original['qualification']
             if row['source'] in current_libraries:
                 historical_path, historical_sha, current_path, current_sha = current_libraries[row['source']]
                 self.assertEqual(original['library'], historical_path)
@@ -455,17 +489,22 @@ class CurrentSourceRegistryTests(unittest.TestCase):
         registrations = inventory.source_registry()
         self.assertEqual(Counter(row.role for row in registrations), {
             inventory.SourceRole.FLAT_LIBRARY: 198,
-            inventory.SourceRole.GENERATED_CONSUMER: 86,
+            inventory.SourceRole.GENERATED_CONSUMER: 91,
             inventory.SourceRole.COMPILER_PROBE: 2,
         })
-        self.assertEqual(sum(row.build_script is not None for row in registrations), 87)
+        self.assertEqual(sum(row.build_script is not None for row in registrations), 92)
         rows = {row.source: row for row in registrations}
         flat_sources = inventory.fixture_map()
         for source in ('examples/adt/tests/set_enum.compact',
                        'examples/adt/tests/set_qualified_coin_info.compact',
                        'test-center/test-contracts/bboard.compact',
                        'test-center/test-contracts/coracle.compact',
-                       'test-center/test-contracts/micro-dao.compact'):
+                       'test-center/test-contracts/micro-dao.compact',
+                       'tools/compact-rust-backend/fixtures/upstream-672/set-field-original/set_field.compact',
+                       'tools/compact-rust-backend/fixtures/upstream-672/set-field-exports/set_field.compact',
+                       'tools/compact-rust-backend/fixtures/upstream-672/list-field-original/list_field.compact',
+                       'tools/compact-rust-backend/fixtures/upstream-672/list-field-exports/list_field.compact',
+                       'tools/compact-rust-backend/fixtures/upstream-672/list-enum-original/list_enum.compact'):
             row = rows[inventory.ROOT / source]
             with self.subTest(source=source):
                 self.assertEqual(row.role, inventory.SourceRole.GENERATED_CONSUMER)

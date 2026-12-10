@@ -33,6 +33,9 @@ ledger-transaction = ["midnight-compact-runtime/ledger-transaction"]
 midnight-compact-runtime = { path = "../../runtime-rs" }
 
 [dev-dependencies]
+anyhow = "1"
+sha2 = "=0.10.9"
+midnight-onchain-vm = "=4.0.1"
 hex = "0.4"
 serde = "1"
 serde_json = "1"
