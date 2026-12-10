@@ -260,7 +260,7 @@ class CurrentSourceRegistryTests(unittest.TestCase):
                 if path == merkle_build_input:
                     self.assertIn(row['source'], merkle_build_sources)
                     self.assertEqual(old_pins[path], '2b404e8b184bbece6a788aeb84add4bc1edcfd9ae0aeacaea8b84d20115d4b49')
-                    self.assertEqual(pin, 'bcf80a68bc6976d611a3ae9341efddbfb2006a36fcd808cfda7dbd586ae6c799')
+                    self.assertEqual(pin, '99c02a33032b268f7592eb40a9bad010e552c4e71063ca9a7b3ef1fb424118b8')
                     migrated_merkle_build_sources.add(row['source'])
                     pins[path] = old_pins[path]
                     continue
