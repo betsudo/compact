@@ -1,17 +1,8 @@
-# This file is part of Compact.
-# Copyright (C) 2026 Midnight Foundation
-# SPDX-License-Identifier: Apache-2.0
-# Bounded Rust feedback only. Compiler regeneration, adoption proofs, wallet
-# handoff and release qualification remain in their existing full gates.
+# One-off PR #828 source-bound pinned output sweep; not a PR gate.
 name: Rust Backend Checks
 
 on:
   workflow_dispatch:
-  # No path filters: required checks must finish for documentation-only PRs too.
-  push:
-    branches: [codex/rust-backend-ast]
-  # Also cover stacked PRs without encoding temporary branch names.
-  pull_request:
 
 permissions: {}
 
@@ -19,294 +10,115 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
-defaults:
-  run:
-    shell: bash
-
 env:
-  CARGO_INCREMENTAL: 0
-  CARGO_TERM_COLOR: never
-  # Keep debug assertions/overflow checks and normal worker stack limits.
-  CARGO_PROFILE_DEV_DEBUG: 0
-  CARGO_PROFILE_TEST_DEBUG: 0
-  CARGO_BUILD_JOBS: 4
+  RUSTUP_TOOLCHAIN: 1.99.0
+  PYTHONDONTWRITEBYTECODE: 1
 
 jobs:
-  checks:
-    name: Rust / ${{ matrix.lane }}
+  compiler-linux:
+    uses: ./.github/workflows/compiler-producer.yml
+    permissions:
+      contents: read
+    with:
+      system: x86_64-linux
+      export-shell: false
+
+  pinned-output-sweep:
+    name: PR828 / retain 21 pinned generated outputs
+    needs: compiler-linux
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
       contents: read
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - lane: core owners
-            key: core
-            toolchain: 1.99.0
-            components: rustfmt, clippy
-          - lane: MSRV backend and Jubjub consumer
-            key: msrv
-            toolchain: 1.99.0
-            components: ''
-    env:
-      RUSTUP_TOOLCHAIN: ${{ matrix.toolchain }}
-      RUST_CHECK_LANE: ${{ matrix.key }}
-      CARGO_TARGET_DIR: ${{ github.workspace }}/target/rust-bounded
-      RUST_CHECK_RECEIPTS: ${{ github.workspace }}/rust-check-receipts
+      actions: read
     steps:
-      - name: Checkout source
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-        with:
-          persist-credentials: false
-
-      - name: Install exact Rust toolchain
-        uses: dtolnay/rust-toolchain@631a55b12751854ce901bb631d5902ceb48146f7
-        with:
-          toolchain: ${{ matrix.toolchain }}
-          components: ${{ matrix.components }}
-
-      - name: Record source and toolchain
-        id: provenance
-        run: |
-          mkdir -p "$RUST_CHECK_RECEIPTS"
-          python3 - <<'PY'
-          import hashlib, json, os, pathlib, subprocess
-          out = pathlib.Path(os.environ['RUST_CHECK_RECEIPTS'])
-          run = lambda *args: subprocess.check_output(args, text=True).strip()
-          expected = os.environ['RUSTUP_TOOLCHAIN']
-          for tool in ('rustc', 'cargo'):
-              assert run(tool, '--version').split()[1] == expected
-          receipt = {
-              'format': 'compact-rust-bounded-checks/v1',
-              'source_commit': run('git', 'rev-parse', 'HEAD'),
-              'source_tree': run('git', 'rev-parse', 'HEAD^{tree}'),
-              'event_sha': os.environ['GITHUB_SHA'],
-              'lane': os.environ['RUST_CHECK_LANE'],
-              'rustc': run('rustc', '-Vv'), 'cargo': run('cargo', '-V'),
-              'features': 'all-features',
-              'profile': 'dev/test; debug=0; incremental=0; default assertions and overflow checks',
-              'locks': {p: hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest()
-                        for p in ('Cargo.lock', 'tools/compact-rust-backend/Cargo.lock')},
-              'qualification': 'bounded Rust checks; no compiler regeneration, proof or network qualification',
-          }
-          (out / 'source.json').write_text(json.dumps(receipt, indent=2) + '\n')
-          PY
-          cp .github/workflows/rust-backend-checks.yml "$RUST_CHECK_RECEIPTS/workflow.yml"
-
-      - name: Restore locked dependency downloads
-        id: download-cache
-        uses: actions/cache/restore@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
-        with:
-          path: |
-            ~/.cargo/registry/index/
-            ~/.cargo/registry/cache/
-            ~/.cargo/git/db/
-          key: rust-bounded-${{ runner.os }}-${{ runner.arch }}-${{ matrix.toolchain }}-${{ matrix.key }}-all-features-nodebug-downloads-${{ hashFiles('Cargo.lock', 'tools/compact-rust-backend/Cargo.lock') }}
-
-      - name: Restore bounded compilation
-        id: build-cache
-        uses: actions/cache/restore@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
-        with:
-          path: ${{ env.CARGO_TARGET_DIR }}
-          key: rust-bounded-v1-${{ runner.os }}-${{ runner.arch }}-${{ matrix.toolchain }}-${{ matrix.key }}-all-features-nodebug-${{ hashFiles('Cargo.lock', 'tools/compact-rust-backend/Cargo.lock', '.cargo/**', '.github/workflows/rust-backend-checks.yml') }}-${{ github.sha }}
-          restore-keys: |
-            rust-bounded-v1-${{ runner.os }}-${{ runner.arch }}-${{ matrix.toolchain }}-${{ matrix.key }}-all-features-nodebug-${{ hashFiles('Cargo.lock', 'tools/compact-rust-backend/Cargo.lock', '.cargo/**', '.github/workflows/rust-backend-checks.yml') }}-
-
-      - name: Fetch locked workspace dependencies
-        id: fetch
-        run: cargo fetch --locked 2>&1 | tee "$RUST_CHECK_RECEIPTS/fetch.log"
-
-      - name: Check workspace formatting
-        if: matrix.key == 'core'
-        id: format
-        run: cargo fmt --all -- --check 2>&1 | tee "$RUST_CHECK_RECEIPTS/format.log"
-
-      - name: Test the four Rust owners
-        if: matrix.key == 'core'
-        id: tests
-        run: |
-          cargo test --locked --offline --all-features \
-            -p compact-rust-backend -p midnight-compact-runtime \
-            -p midnight-compact-runtime-macros -p midnight-compact-testkit \
-            2>&1 | tee "$RUST_CHECK_RECEIPTS/tests.log"
-
-      - name: Enforce the finite generated readability policy
-        if: matrix.key == 'core'
-        id: readability
-        run: |
-          cargo test --locked --offline -p compact-rust-backend --example readability \
-            2>&1 | tee "$RUST_CHECK_RECEIPTS/readability-tests.log"
-          cargo run --quiet --locked --offline -p compact-rust-backend --example readability -- \
-            . tools/compact-rust-backend/tests/readability/corpus.json \
-            tools/compact-rust-backend/tests/readability/accepted-pr828-b37a2d117.json \
-            > "$RUST_CHECK_RECEIPTS/readability.json"
-          python3 - <<'PY'
-          import json, os, pathlib
-          accepted = json.loads(pathlib.Path(
-              'tools/compact-rust-backend/tests/readability/accepted-pr828-b37a2d117.json'
-          ).read_text())
-          current = json.loads((pathlib.Path(os.environ['RUST_CHECK_RECEIPTS']) /
-                                'readability.json').read_text())
-          def source_pins(report):
-              rows = {(row['name'], row['path']): row['source_sha256']
-                      for row in report['files']}
-              assert len(rows) == len(report['files']), 'duplicate readability case'
-              return rows
-          assert accepted['corpus_sha256'] == current['corpus_sha256']
-          assert source_pins(accepted) == source_pins(current), \
-              'reviewed generated source bytes changed'
-          assert current['comparison']['passed'], 'readability comparison failed'
-          PY
-
-      - name: Lint the four Rust owners
-        if: matrix.key == 'core'
-        id: clippy
-        run: |
-          cargo clippy --locked --offline --all-targets --all-features \
-            -p compact-rust-backend -p midnight-compact-runtime \
-            -p midnight-compact-runtime-macros -p midnight-compact-testkit \
-            -- -D warnings 2>&1 | tee "$RUST_CHECK_RECEIPTS/clippy.log"
-
-      - name: Compile backend and generated Jubjub consumer at the Ledger 9 MSRV
-        if: matrix.key == 'msrv'
-        id: msrv_workspace
-        run: |
-          cargo check --locked --offline --all-features \
-            -p compact-rust-backend -p compact-rust-jubjub-scalar-cell-fixture \
-            2>&1 | tee "$RUST_CHECK_RECEIPTS/msrv-workspace.log"
-
-      - name: Compile standalone backend at the Ledger 9 MSRV
-        if: matrix.key == 'msrv'
-        id: msrv_standalone
-        run: |
-          standalone="$RUNNER_TEMP/compact-rust-backend-standalone"
-          mkdir -p "$standalone"
-          cp tools/compact-rust-backend/{Cargo.toml,Cargo.lock,README.md} "$standalone/"
-          cp -R tools/compact-rust-backend/src "$standalone/"
-          cargo fetch --locked --manifest-path "$standalone/Cargo.toml" \
-            2>&1 | tee "$RUST_CHECK_RECEIPTS/msrv-standalone-fetch.log"
-          cargo check --locked --offline --all-features --manifest-path "$standalone/Cargo.toml" \
-            2>&1 | tee "$RUST_CHECK_RECEIPTS/msrv-standalone.log"
-          cmp tools/compact-rust-backend/Cargo.lock "$standalone/Cargo.lock"
-
-      - name: Retain explicit check outcomes and verify unchanged locks
-        if: always() && steps.provenance.outcome == 'success'
+      - name: Require exact compiler producer
         env:
-          CHECK_OUTCOMES: ${{ toJSON(steps) }}
+          PRODUCER_RESULT: ${{ needs.compiler-linux.result }}
+          PRODUCER_ARTIFACT: ${{ needs.compiler-linux.outputs.artifact-id }}
+          PRODUCER_ATTEMPT: ${{ needs.compiler-linux.outputs.producer-attempt }}
         run: |
-          python3 - <<'PY'
-          import hashlib, json, os, pathlib, subprocess
-          out = pathlib.Path(os.environ['RUST_CHECK_RECEIPTS'])
-          source = json.loads((out / 'source.json').read_text())
-          checks = json.loads(os.environ['CHECK_OUTCOMES'])
-          locks_unchanged = all(hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest() == digest
-                                for p, digest in source['locks'].items())
-          required = (['fetch', 'format', 'tests', 'readability', 'clippy'] if source['lane'] == 'core'
-                      else ['fetch', 'msrv_workspace', 'msrv_standalone'])
-          passed = locks_unchanged and all(checks.get(p, {}).get('outcome') == 'success' for p in required)
-          result = {'status': 'passed' if passed else 'failed_or_incomplete',
-                    'checks': checks, 'locks_unchanged': locks_unchanged,
-                    'artifacts': {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
-                                  for p in sorted(out.iterdir()) if p.is_file()}}
-          (out / 'result.json').write_text(json.dumps(result, indent=2) + '\n')
-          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
-              summary.write(f"## Rust {source['lane']}: {result['status']}\n\n")
-              summary.write(f"Source `{source['source_commit']}`; Rust `{os.environ['RUSTUP_TOOLCHAIN']}`.\n\n")
-              summary.write(source['qualification'] + '.\n')
-          assert passed, 'required checks failed, were skipped, or changed the Cargo locks'
-          PY
-
-      - name: Upload bounded check receipts
-        if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: rust-bounded-${{ matrix.key }}-${{ github.sha }}
-          path: ${{ env.RUST_CHECK_RECEIPTS }}
-          if-no-files-found: warn
-          retention-days: 14
-
-      # PR/manual runs may restore compatible trusted caches, but never save
-      # another multi-GiB target copy under their own head/ref. Publish only
-      # after this lane's checks, lock accounting and receipt upload succeed.
-      - name: Save dependency downloads from successful trusted push
-        if: >-
-          success() && github.event_name == 'push' &&
-          github.ref == 'refs/heads/codex/rust-backend-ast' &&
-          steps.download-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
-        with:
-          path: |
-            ~/.cargo/registry/index/
-            ~/.cargo/registry/cache/
-            ~/.cargo/git/db/
-          key: ${{ steps.download-cache.outputs.cache-primary-key }}
-
-      - name: Save bounded compilation from successful trusted push
-        if: >-
-          success() && github.event_name == 'push' &&
-          github.ref == 'refs/heads/codex/rust-backend-ast' &&
-          steps.build-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
-        with:
-          path: ${{ env.CARGO_TARGET_DIR }}
-          key: ${{ steps.build-cache.outputs.cache-primary-key }}
-
-  public-python:
-    name: Rust / public Python controls
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-    steps:
-      - name: Checkout source
+          test "$PRODUCER_RESULT" = success
+          test -n "$PRODUCER_ARTIFACT"
+          test -n "$PRODUCER_ATTEMPT"
+      - name: Checkout diagnostic source
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
+          ref: ${{ github.sha }}
           persist-credentials: false
-      - name: Fetch pinned upstream comparison commit
-        run: git fetch --no-tags --depth=1 https://github.com/LFDT-Minokawa/compact.git 672bd0f226f47a7d036c5c074ce71fbe1af1925e
-      - name: Install pinned Python
-        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+          fetch-depth: 3
+      - name: Bind exact PR emitter and diagnostic scope
+        run: |
+          mkdir -p "$RUNNER_TEMP/pr828-pinned-output-sweep"
+          python3 - <<'PYCODE'
+          import hashlib,json,os,pathlib,subprocess
+          out=pathlib.Path(os.environ['RUNNER_TEMP'])/'pr828-pinned-output-sweep'
+          run=lambda *a:subprocess.check_output(a,text=True).strip()
+          head=run('git','rev-parse','HEAD');parent=run('git','rev-parse','HEAD^')
+          assert head==os.environ['GITHUB_SHA']
+          assert parent=='96d65abc84a35f8eb632669d1b40e409dfae07e3'
+          changed=run('git','diff','--name-only','HEAD^','HEAD').splitlines()
+          assert changed==['.github/workflows/rust-backend-checks.yml','tools/compact-rust-backend/pr828_pinned_output_sweep.py'],changed
+          locks={p:hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest() for p in ('Cargo.lock','tools/compact-rust-backend/Cargo.lock','flake.nix','flake.lock')}
+          assert locks['Cargo.lock']=='3896eb2c06d7ce6fe118958ec9c8ec52ecf63bcea5a0bdf6fd004a5476f9b899'
+          assert locks['tools/compact-rust-backend/Cargo.lock']=='062acdf934dbf8e108609532482ccbc17756f6090695f94df7f1e66d9569e5a1'
+          (out/'source.json').write_text(json.dumps({'diagnostic_head':head,'pr_emitter_head':parent,'tree':run('git','rev-parse','HEAD^{tree}'),'event_sha':os.environ['GITHUB_SHA'],'changed':changed,'locks':locks},indent=2)+'\n')
+          PYCODE
+      - name: Setup Nix with cache
+        uses: ./.github/actions/setup-nix-cache
         with:
-          python-version: '3.13'
-      - name: Test workflow and header controls
-        run: python3 -B -m unittest discover -s scripts -p 'test_*.py' -v
-      - name: Install pinned Rust for real Python Clippy regression
+          skip_cache: 'true'
+      - name: Import authenticated same-run compiler closure
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SOURCE_SHA: ${{ github.sha }}
+          ARTIFACT_ID: ${{ needs.compiler-linux.outputs.artifact-id }}
+          COMPILER_PRODUCER_ATTEMPT: ${{ needs.compiler-linux.outputs.producer-attempt }}
+        run: |
+          gh api "repos/$REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > "$RUNNER_TEMP/compiler-material.zip"
+          compiler=$(python3 .github/scripts/compiler_closure.py import \
+            --source-sha "$SOURCE_SHA" --system x86_64-linux \
+            --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" \
+            --producer-attempt "$COMPILER_PRODUCER_ATTEMPT" \
+            --repository "$REPOSITORY" --artifact-id "$ARTIFACT_ID" \
+            --artifact-zip "$RUNNER_TEMP/compiler-material.zip" \
+            --directory "$RUNNER_TEMP/imported-compiler")
+          echo "COMPACTC=$compiler/bin/compactc" >> "$GITHUB_ENV"
+          cp "$RUNNER_TEMP/imported-compiler/manifest.json" \
+            "$RUNNER_TEMP/pr828-pinned-output-sweep/compiler-closure-manifest.json"
+          python3 - <<'PY'
+          import hashlib,json,os,pathlib
+          out=pathlib.Path(os.environ['RUNNER_TEMP'])/'pr828-pinned-output-sweep'
+          closure=out/'compiler-closure-manifest.json'
+          (out/'compiler-import.json').write_text(json.dumps({
+              'source_sha':os.environ['SOURCE_SHA'],
+              'run_id':os.environ['GITHUB_RUN_ID'],
+              'run_attempt':os.environ['GITHUB_RUN_ATTEMPT'],
+              'producer_attempt':os.environ['COMPILER_PRODUCER_ATTEMPT'],
+              'artifact_id':os.environ['ARTIFACT_ID'],
+              'closure_manifest_sha256':hashlib.sha256(closure.read_bytes()).hexdigest(),
+          },indent=2)+'\n')
+          PY
+      - name: Setup Rust formatter
         uses: dtolnay/rust-toolchain@631a55b12751854ce901bb631d5902ceb48146f7
         with:
           toolchain: 1.99.0
-          components: clippy
-      - name: Run public unit and sidecar controls
+          components: rustfmt
+      - name: Setup Python
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: 3.13
+      - name: Retain 21 exact generated products and compare live pins
         run: |
-          python3 -B tools/compact-rust-backend/ci_python_checks.py \
-            --receipt "$RUNNER_TEMP/public-python.json"
-      - name: Upload public check accounting
+          set -o pipefail
+          python3 -X faulthandler -u tools/compact-rust-backend/pr828_pinned_output_sweep.py \
+            2>&1 | tee "$RUNNER_TEMP/pr828-pinned-output-sweep/sweep.log"
+      - name: Upload source-bound pinned output sweep
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: rust-public-python-${{ github.sha }}
-          path: ${{ runner.temp }}/public-python.json
+          name: pr828-pinned-output-sweep-${{ github.sha }}
+          path: ${{ runner.temp }}/pr828-pinned-output-sweep
           if-no-files-found: error
           retention-days: 14
-
-  required:
-    name: Rust AST / required
-    if: always()
-    needs: [checks, public-python]
-    runs-on: ubuntu-latest
-    permissions: {}
-    timeout-minutes: 5
-    steps:
-      - name: Require every prerequisite to succeed
-        env:
-          RESULTS: ${{ toJSON(needs) }}
-        run: |
-          python3 - <<'PYTHON'
-          import json, os
-          results = json.loads(os.environ['RESULTS'])
-          assert set(results) == {'checks', 'public-python'}, 'missing prerequisite'
-          failed = {name: item['result'] for name, item in results.items()
-                    if item['result'] != 'success'}
-          assert not failed, f'Rust AST checks failed or were incomplete: {failed}'
-          PYTHON
