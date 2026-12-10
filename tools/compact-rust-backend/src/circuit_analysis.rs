@@ -853,60 +853,6 @@ fn action_contains_expressions<'source>(
     }
 }
 
-/// Body callee references which the general native owner may leave unqualified.
-/// This is an originless presentation fact: no declaration/name validation or
-/// call-graph traversal is added, and all predicates return false to visit the
-/// complete body rather than short-circuit on the first discovered call.
-pub(crate) fn native_parameter_callees(
-    circuit: &StatefulCircuit,
-    stateful_circuits: &HashMap<&str, &StatefulCircuit>,
-) -> std::collections::BTreeSet<String> {
-    let names = std::cell::RefCell::new(std::collections::BTreeSet::new());
-    let expression = |value: &Expr| {
-        if let Expr::Call { name, .. } = value
-            && stateful_circuits.contains_key(name.as_str())
-        {
-            names.borrow_mut().insert(name.clone());
-        }
-        false
-    };
-    let action = |value: &StateAction| {
-        if let StateAction::CircuitCall { name, .. } = value {
-            names.borrow_mut().insert(name.clone());
-        }
-        false
-    };
-    for value in &circuit.actions {
-        action_contains_expressions(value, &expression, &action);
-    }
-    match &circuit.return_value {
-        StateReturn::Effectful { body } => {
-            plan_contains_expressions(body, &expression, &action);
-        }
-        StateReturn::Expression { value }
-        | StateReturn::SetMember { value, .. }
-        | StateReturn::HistoricMerkleCheckRoot { root: value, .. }
-        | StateReturn::MerkleCheckRoot { root: value, .. }
-        | StateReturn::MapMember { key: value, .. }
-        | StateReturn::MapLookup { key: value, .. } => {
-            expression_contains_with_actions(value, &expression, &action);
-        }
-        StateReturn::Unit
-        | StateReturn::CellRead { .. }
-        | StateReturn::CounterRead { .. }
-        | StateReturn::SetSize { .. }
-        | StateReturn::SetIsEmpty { .. }
-        | StateReturn::MapSize { .. }
-        | StateReturn::MapIsEmpty { .. }
-        | StateReturn::ListLength { .. }
-        | StateReturn::ListIsEmpty { .. }
-        | StateReturn::ListHead { .. }
-        | StateReturn::HistoricMerkleIsFull { .. }
-        | StateReturn::MerkleIsFull { .. } => {}
-    }
-    names.into_inner()
-}
-
 pub(crate) fn circuit_contains_witness(circuit: &StatefulCircuit) -> bool {
     circuit.actions.iter().any(action_contains_witness)
         || match &circuit.return_value {

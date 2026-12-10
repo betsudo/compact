@@ -131,6 +131,34 @@ fn parameter_fallbacks_preserve_one_namespace_for_reserved_raw_and_dollar_names(
 }
 
 #[test]
+fn native_parameter_names_reserve_declared_callee_collisions() {
+    let mut circuit = helper("unit_result");
+    circuit.parameters.push(Parameter {
+        name: "selected".into(),
+        ty: Type::Boolean,
+    });
+    let declarations = [circuit.clone()];
+    let circuits = declarations
+        .iter()
+        .map(|value| (value.name.as_str(), value))
+        .collect();
+    assert_eq!(
+        native_parameter_idents(&circuit, &circuits)[0].to_string(),
+        "selected"
+    );
+
+    let declarations = [circuit.clone(), helper("selected")];
+    let circuits = declarations
+        .iter()
+        .map(|value| (value.name.as_str(), value))
+        .collect();
+    assert_eq!(
+        native_parameter_idents(&circuit, &circuits)[0].to_string(),
+        "__compact_param_0"
+    );
+}
+
+#[test]
 fn normalized_public_circuit_collisions_refuse_instead_of_aliasing() {
     for names in [["a$b", "a_b"], ["type", "r#type"], ["foo", "r#foo"]] {
         assert!(matches!(
