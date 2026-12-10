@@ -2651,15 +2651,29 @@ fn render_assertion_operation(
                     actual,
                 });
             }
-            Ok((
-                syn::parse_quote!({
-                    if !(#condition) {
-                        return Err(runtime::CompactError::AssertionFailed(#message.to_owned()));
-                    }
-                }),
-                Type::Unit,
-                effect,
-            ))
+            // Parse the fixed wrapper before grafting the completed condition.
+            // Quoting a deeply nested query expression here traverses it again
+            // on the ordinary Rust worker stack.
+            let mut rendered: syn::Expr = syn::parse_quote!({
+                if !(__compact_assertion_condition_placeholder) {
+                    return Err(runtime::CompactError::AssertionFailed(#message.to_owned()));
+                }
+            });
+            let syn::Expr::Block(block) = &mut rendered else {
+                unreachable!("assertion wrapper is a block")
+            };
+            let Some(syn::Stmt::Expr(syn::Expr::If(assertion), _)) = block.block.stmts.first_mut()
+            else {
+                unreachable!("assertion wrapper starts with an if")
+            };
+            let syn::Expr::Unary(negated) = assertion.cond.as_mut() else {
+                unreachable!("assertion condition is negated")
+            };
+            let syn::Expr::Paren(grouped) = negated.expr.as_mut() else {
+                unreachable!("assertion condition is parenthesized")
+            };
+            grouped.expr = Box::new(condition);
+            Ok((rendered, Type::Unit, effect))
         }
         _ => environment
             .pure_expression(value, parameters)
