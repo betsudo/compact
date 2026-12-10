@@ -20,7 +20,9 @@
 //! statement stream and preserve its temporary counter and witness requirement.
 
 use super::expression::{NativeExpressionContext, render_state_expression_observed};
-use crate::ir::{LedgerField, LedgerFieldKind, StateReturn, StatefulCircuit, StructField, Type};
+use crate::ir::{
+    Expr, LedgerField, LedgerFieldKind, StateReturn, StatefulCircuit, StructField, Type,
+};
 #[cfg(test)]
 use crate::ir::{PureCircuit, WitnessDeclaration};
 use crate::source_diagnostics::{Owner, RefusalObserver, RefusalSite};
@@ -184,10 +186,71 @@ impl CheckedCounterRead {
     }
 }
 
+/// Keep the large ledger-return match frame off the recursive expression path.
+/// The latter must fit the ordinary Rust test worker for the same bounded
+/// nested conditions accepted before the query-frame refactor.
+#[inline(never)]
 pub(super) fn lower_checked_observed(
     circuit: &StatefulCircuit,
     parameters: &HashMap<&str, (&Type, syn::Ident)>,
     return_parameters: &HashMap<&str, (&Type, syn::Ident)>,
+    environment: &NativeExpressionContext<'_, '_>,
+    result_ty: &syn::Type,
+    output: ReturnOutput<'_>,
+) -> Result<CheckedReturn, RenderError> {
+    if let StateReturn::Expression { value } = &circuit.return_value {
+        return lower_expression_return(circuit, value, return_parameters, environment, output)
+            .map(CheckedReturn::Expression);
+    }
+    lower_checked_non_expression(circuit, parameters, environment, result_ty, output)
+}
+
+#[inline(never)]
+fn lower_expression_return(
+    circuit: &StatefulCircuit,
+    value: &Expr,
+    return_parameters: &HashMap<&str, (&Type, syn::Ident)>,
+    environment: &NativeExpressionContext<'_, '_>,
+    output: ReturnOutput<'_>,
+) -> Result<syn::Expr, RenderError> {
+    let ReturnOutput {
+        statements,
+        next_temp,
+        uses_witness,
+    } = output;
+    let mut effect_statements = Vec::new();
+    let mut query_effect = false;
+    let (rendered, actual, effect) = render_state_expression_observed(
+        value,
+        return_parameters,
+        &mut effect_statements,
+        next_temp,
+        &mut query_effect,
+        environment,
+    )?;
+    if actual != circuit.result {
+        if let Some(observer) = environment.observer {
+            observer.refused(RefusalSite::node(Owner::Expr(value)));
+        }
+        return Err(RenderError::TypeMismatch {
+            expected: circuit.result.clone(),
+            actual,
+        });
+    }
+    if effect {
+        *uses_witness = true;
+    }
+    if effect || query_effect {
+        statements.push(syn::parse_quote!(let mut context = context;));
+    }
+    statements.extend(effect_statements);
+    Ok(rendered)
+}
+
+#[inline(never)]
+fn lower_checked_non_expression(
+    circuit: &StatefulCircuit,
+    parameters: &HashMap<&str, (&Type, syn::Ident)>,
     environment: &NativeExpressionContext<'_, '_>,
     result_ty: &syn::Type,
     output: ReturnOutput<'_>,
@@ -200,35 +263,7 @@ pub(super) fn lower_checked_observed(
     let ledger_fields = environment.ledger_fields;
     let return_expr: syn::Expr = match &circuit.return_value {
         StateReturn::Effectful { .. } => syn::parse_quote!(__compact_effectful_result),
-        StateReturn::Expression { value } => {
-            let mut effect_statements = Vec::new();
-            let mut query_effect = false;
-            let (rendered, actual, effect) = render_state_expression_observed(
-                value,
-                return_parameters,
-                &mut effect_statements,
-                next_temp,
-                &mut query_effect,
-                environment,
-            )?;
-            if actual != circuit.result {
-                if let Some(observer) = environment.observer {
-                    observer.refused(RefusalSite::node(Owner::Expr(value)));
-                }
-                return Err(RenderError::TypeMismatch {
-                    expected: circuit.result.clone(),
-                    actual,
-                });
-            }
-            if effect {
-                *uses_witness = true;
-            }
-            if effect || query_effect {
-                statements.push(syn::parse_quote!(let mut context = context;));
-            }
-            statements.extend(effect_statements);
-            rendered
-        }
+        StateReturn::Expression { .. } => unreachable!("dispatched to expression return lowering"),
         StateReturn::Unit => {
             if circuit.result != Type::Unit {
                 refused(
