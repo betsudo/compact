@@ -194,14 +194,25 @@ fn render_if_expression(
     }
     let mut then_statements = Vec::new();
     let mut then_query = false;
-    let (then_value, then_ty, then_effect) = render_state_expression_observed(
-        then,
-        parameters,
-        &mut then_statements,
-        next_temp,
-        &mut then_query,
-        environment,
-    )?;
+    let (then_value, then_ty, then_effect) = if matches!(then.as_ref(), Expr::If { .. }) {
+        render_then_if_chain(
+            then,
+            parameters,
+            &mut then_statements,
+            next_temp,
+            &mut then_query,
+            environment,
+        )?
+    } else {
+        render_state_expression_observed(
+            then,
+            parameters,
+            &mut then_statements,
+            next_temp,
+            &mut then_query,
+            environment,
+        )?
+    };
     let mut else_statements = Vec::new();
     let mut else_query = false;
     let (else_value, else_ty, else_effect) = render_state_expression_observed(
@@ -212,6 +223,59 @@ fn render_if_expression(
         &mut else_query,
         environment,
     )?;
+    finish_if(
+        condition,
+        condition_effect,
+        IfArm {
+            value: then_value,
+            ty: then_ty,
+            effect: then_effect,
+            statements: then_statements,
+            query: then_query,
+        },
+        IfArm {
+            value: else_value,
+            ty: else_ty,
+            effect: else_effect,
+            statements: else_statements,
+            query: else_query,
+        },
+        query_effect,
+    )
+}
+
+struct IfArm {
+    value: syn::Expr,
+    ty: Type,
+    effect: bool,
+    statements: Vec<syn::Stmt>,
+    query: bool,
+}
+
+/// Share the original type, Unit-tail, and query-effect decisions between the
+/// recursive terminal branch and deferred branches on the explicit work stack.
+#[inline(never)]
+fn finish_if(
+    condition: syn::Expr,
+    condition_effect: bool,
+    then: IfArm,
+    otherwise: IfArm,
+    query_effect: &mut bool,
+) -> Result<(syn::Expr, Type, bool), RenderError> {
+    let IfArm {
+        value: then_value,
+        ty: then_ty,
+        effect: then_effect,
+        statements: then_statements,
+        query: then_query,
+    } = then;
+    let IfArm {
+        value: else_value,
+        ty: else_ty,
+        effect: else_effect,
+        statements: else_statements,
+        query: else_query,
+    } = otherwise;
     if then_ty != else_ty {
         return Err(RenderError::TypeMismatch {
             expected: then_ty,
@@ -242,6 +306,115 @@ fn render_if_expression(
         then_ty,
         condition_effect || then_effect || else_effect,
     ))
+}
+
+struct DeferredThenIf<'a> {
+    condition: syn::Expr,
+    condition_effect: bool,
+    otherwise: &'a Expr,
+    prefix_statements: Vec<syn::Stmt>,
+    prefix_query: bool,
+}
+
+/// Descend through non-equal `then: If` branches without retaining one Rust
+/// call frame per source conditional. The deferred else arms are rendered in
+/// reverse order, exactly when each corresponding then arm has completed.
+#[inline(never)]
+fn render_then_if_chain(
+    value: &Expr,
+    parameters: &HashMap<&str, (&Type, syn::Ident)>,
+    statements: &mut Vec<syn::Stmt>,
+    next_temp: &mut usize,
+    query_effect: &mut bool,
+    environment: &StateExpressionContext<'_, '_>,
+) -> Result<(syn::Expr, Type, bool), RenderError> {
+    let mut pending = Vec::<DeferredThenIf<'_>>::new();
+    let mut current = value;
+    let mut current_statements = Vec::new();
+    let mut current_query = false;
+    loop {
+        let Expr::If {
+            condition,
+            then,
+            otherwise,
+        } = current
+        else {
+            unreachable!("then If chain selected by dispatcher")
+        };
+        // Equality is a source-only shape check. Equal branches retain the
+        // existing condition-evaluation and single-arm lowering path.
+        if !matches!(then.as_ref(), Expr::If { .. }) || then == otherwise {
+            break;
+        }
+        let (condition, condition_ty, condition_effect) = render_state_expression_observed(
+            condition,
+            parameters,
+            &mut current_statements,
+            next_temp,
+            &mut current_query,
+            environment,
+        )?;
+        if condition_ty != Type::Boolean {
+            return Err(RenderError::TypeMismatch {
+                expected: Type::Boolean,
+                actual: condition_ty,
+            });
+        }
+        pending.push(DeferredThenIf {
+            condition,
+            condition_effect,
+            otherwise,
+            prefix_statements: std::mem::take(&mut current_statements),
+            prefix_query: current_query,
+        });
+        current = then;
+        current_query = false;
+    }
+    let mut rendered = render_if_expression(
+        current,
+        parameters,
+        &mut current_statements,
+        next_temp,
+        &mut current_query,
+        environment,
+    )?;
+    while let Some(frame) = pending.pop() {
+        let then_arm = IfArm {
+            value: rendered.0,
+            ty: rendered.1,
+            effect: rendered.2,
+            statements: std::mem::take(&mut current_statements),
+            query: current_query,
+        };
+        let mut else_statements = Vec::new();
+        let mut else_query = false;
+        let (else_value, else_ty, else_effect) = render_state_expression_observed(
+            frame.otherwise,
+            parameters,
+            &mut else_statements,
+            next_temp,
+            &mut else_query,
+            environment,
+        )?;
+        current_query = frame.prefix_query;
+        rendered = finish_if(
+            frame.condition,
+            frame.condition_effect,
+            then_arm,
+            IfArm {
+                value: else_value,
+                ty: else_ty,
+                effect: else_effect,
+                statements: else_statements,
+                query: else_query,
+            },
+            &mut current_query,
+        )?;
+        current_statements = frame.prefix_statements;
+    }
+    statements.extend(current_statements);
+    *query_effect |= current_query;
+    Ok(rendered)
 }
 
 struct IfBranches {
