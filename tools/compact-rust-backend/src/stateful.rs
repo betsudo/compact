@@ -554,11 +554,11 @@ pub(crate) fn render_stateful_circuit_observed(
                     let syn::Stmt::Local(local) = &mut binding else {
                         unreachable!("result binding is a local")
                     };
-                    local
+                    *local
                         .init
                         .as_mut()
                         .expect("result binding has initializer")
-                        .expr = Box::new(return_expr);
+                        .expr = return_expr;
                     (vec![binding], syn::parse_quote!(result))
                 };
             // Parse only the shallow fixed tail. The completed return syntax

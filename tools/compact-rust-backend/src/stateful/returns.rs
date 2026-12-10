@@ -255,11 +255,7 @@ fn lower_checked_non_expression(
     result_ty: &syn::Type,
     output: ReturnOutput<'_>,
 ) -> Result<CheckedReturn, RenderError> {
-    let ReturnOutput {
-        statements,
-        next_temp,
-        uses_witness,
-    } = output;
+    let ReturnOutput { statements, .. } = output;
     let ledger_fields = environment.ledger_fields;
     let return_expr: syn::Expr = match &circuit.return_value {
         StateReturn::Effectful { .. } => syn::parse_quote!(__compact_effectful_result),

@@ -80,8 +80,7 @@ fn exact_generated_type_derives(attr: &syn::Attribute) -> bool {
                 path.leading_colon.is_some()
                     && path.segments.len() == expected.len()
                     && path.segments.iter().zip(expected).all(|(part, expected)| {
-                        part.ident.to_string() == expected
-                            && matches!(part.arguments, syn::PathArguments::None)
+                        part.ident == expected && matches!(part.arguments, syn::PathArguments::None)
                     })
             })
     })

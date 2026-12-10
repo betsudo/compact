@@ -491,11 +491,11 @@ fn finish_query_if(branches: IfBranches, result_ty: &Type) -> syn::Expr {
         let syn::Stmt::Local(local) = &mut binding else {
             unreachable!("query condition binding is a local")
         };
-        local
+        *local
             .init
             .as_mut()
             .expect("query condition binding has initializer")
-            .expr = Box::new(condition);
+            .expr = condition;
         let syn::Expr::Block(block) = &mut rendered else {
             unreachable!("query branch template is a block")
         };
@@ -526,11 +526,11 @@ fn query_branch_tail(value: syn::Expr, result_ty: &Type) -> Vec<syn::Stmt> {
         let syn::Stmt::Local(local) = &mut binding else {
             unreachable!("query branch value binding is a local")
         };
-        local
+        *local
             .init
             .as_mut()
             .expect("query branch value binding has initializer")
-            .expr = Box::new(value);
+            .expr = value;
         vec![
             binding,
             syn::Stmt::Expr(
@@ -2672,7 +2672,7 @@ fn render_assertion_operation(
             let syn::Expr::Paren(grouped) = negated.expr.as_mut() else {
                 unreachable!("assertion condition is parenthesized")
             };
-            grouped.expr = Box::new(condition);
+            *grouped.expr = condition;
             Ok((rendered, Type::Unit, effect))
         }
         _ => environment
