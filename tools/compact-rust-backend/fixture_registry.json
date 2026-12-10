@@ -4127,8 +4127,8 @@
       "consumer_input_sha256": {
         "tests-rust-backend/adt-set-field-original/Cargo.toml": "ac542fd7b62a03c40f53846d21f23ed8b308d2285b0dbe8b79f1a868cbd7b8b6",
         "tests-rust-backend/adt-set-field-original/lib.rs": "3e69f0b4ee8383a053e5a9192ef56871ce20e5efaab993f67802b0fd3c527bd6",
-        "tests-rust-backend/adt-set-field-original/build.rs": "db35ec9d8b616ce2b75181105e26d60703df55fcce4e9ff89fe28701776bea49",
-        "tests-rust-backend/adt-set-field-original/original_tests.rs": "bd6bc186b527565942823512ecc6beddec38424a0b5a91310dfc78bf3b6b9822"
+        "tests-rust-backend/adt-set-field-original/build.rs": "32e16e1ed1d6a9240ba7c89c8c2831ae3e91ba76698cbb1ade88c1cbe586d4ba",
+        "tests-rust-backend/adt-set-field-original/original_tests.rs": "23be371eef58d84be53481e0fcc488925e48a290aa5b645aed9f09ea43ae9075"
       },
       "supplemental_build_inputs": [
         "tests-rust-backend/adt-set-field-original/original_tests.rs"
@@ -4152,8 +4152,8 @@
       "consumer_input_sha256": {
         "tests-rust-backend/adt-set-field-exports/Cargo.toml": "7ce0d57931ae33f285c918b1e28285cac2fd6353760322238f9b62c17da928c5",
         "tests-rust-backend/adt-set-field-exports/lib.rs": "4a80d2bb5e661b04758a9aaae121950c5aedd9b26c4897c53d8b270181378a4a",
-        "tests-rust-backend/adt-set-field-exports/build.rs": "1fc8c0bbda08cf83d51cc8f61069cbbfff14fd0e836c9004cf15881087008d1f",
-        "tests-rust-backend/adt-set-field-exports/original_tests.rs": "68ace43e73cd91040f8e148f0583d0ea269f66b92695e64d666f6525404578b1"
+        "tests-rust-backend/adt-set-field-exports/build.rs": "cfd2acf7eda9ec9f8cb3b437a59bf743944393dc75639f926f3e5a5b8c1f056b",
+        "tests-rust-backend/adt-set-field-exports/original_tests.rs": "041ba45759272c73e652ea412f92b5f3001576aecdb3e98750bd339fa2158100"
       },
       "supplemental_build_inputs": [
         "tests-rust-backend/adt-set-field-exports/original_tests.rs"
@@ -4177,8 +4177,8 @@
       "consumer_input_sha256": {
         "tests-rust-backend/adt-list-field-original/Cargo.toml": "11c3189461a031ab97449e7e6b1ffe348d7e5a6e38885e3059ae14a2a0bedde4",
         "tests-rust-backend/adt-list-field-original/lib.rs": "d2d720d1926883d2efd09399ba8509e3d7c36c512a41eb2434b2663ba3cb3afc",
-        "tests-rust-backend/adt-list-field-original/build.rs": "ad4b3e24fca22de1fabf4c45d579b74ba880f3ea37d51d7e117d62697ca4f1cf",
-        "tests-rust-backend/adt-list-field-original/original_tests.rs": "af96897978c48cf62c1f19729cd61708dddff2c1f2c0827e76be5ec1cb792f82"
+        "tests-rust-backend/adt-list-field-original/build.rs": "db560bc9250fe8dda57b0df3cfe8a18ecd080910fcff9270685733639c399725",
+        "tests-rust-backend/adt-list-field-original/original_tests.rs": "09852460d219260d39bb19cd72f4633a5138d1ac4d752d96ee519aa7b02dee1c"
       },
       "supplemental_build_inputs": [
         "tests-rust-backend/adt-list-field-original/original_tests.rs"
@@ -4202,8 +4202,8 @@
       "consumer_input_sha256": {
         "tests-rust-backend/adt-list-field-exports/Cargo.toml": "c56201271ddbcdb47166d29d34b4f0b41e8073041d8e12e1224ae2d62a64d6fa",
         "tests-rust-backend/adt-list-field-exports/lib.rs": "efe7a656ebed8059ec2e100e1386a826e89d375e035f9c115e311297857c8e69",
-        "tests-rust-backend/adt-list-field-exports/build.rs": "9df7c8060e7383c294696fbb3f219e2d334d662dc33f29e61157ac48e1e8f129",
-        "tests-rust-backend/adt-list-field-exports/original_tests.rs": "3aac31ed8365d3679c797aa331287a1549fd95b3b7a1790757ff8be49930c7ae"
+        "tests-rust-backend/adt-list-field-exports/build.rs": "a794d298451410ac56156dd73cbcefc3f16fd27f29274c0caa358626fde77382",
+        "tests-rust-backend/adt-list-field-exports/original_tests.rs": "371cbb6928d77b8fc6f980c68f500ff786b594872efbed70e6ed2fc564b322aa"
       },
       "supplemental_build_inputs": [
         "tests-rust-backend/adt-list-field-exports/original_tests.rs"
@@ -4227,8 +4227,8 @@
       "consumer_input_sha256": {
         "tests-rust-backend/adt-list-enum-original/Cargo.toml": "3a6112b279e9fafaa190d4752dee0a4f642abcaa21348a0bb7a72a0855dbb65f",
         "tests-rust-backend/adt-list-enum-original/lib.rs": "2fd36f6c05032fd2faa66dfd3ed32e28c6c04a349d63f0b5a6990c29da2681ee",
-        "tests-rust-backend/adt-list-enum-original/build.rs": "55522cfe12bb5b99142395ba8d2f05db0d3c0a0b2dd8a9b8813279523d4d76c7",
-        "tests-rust-backend/adt-list-enum-original/original_tests.rs": "e3a60c92f32600b1a06ce7452014606b9276d2111d1d881afddeb4d14ed346b4"
+        "tests-rust-backend/adt-list-enum-original/build.rs": "dc38c562614bcc49e72e7cadd13d57570b3d6d7d6b3ee7eac187ab8ef3f5603a",
+        "tests-rust-backend/adt-list-enum-original/original_tests.rs": "2e98c8c3729fc621ec3264f098fa08fa42bd70a05aff43146524044d3aabb8cf"
       },
       "supplemental_build_inputs": [
         "tests-rust-backend/adt-list-enum-original/original_tests.rs"
