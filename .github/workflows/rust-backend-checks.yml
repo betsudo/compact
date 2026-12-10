@@ -140,8 +140,25 @@ jobs:
             2>&1 | tee "$RUST_CHECK_RECEIPTS/readability-tests.log"
           cargo run --quiet --locked --offline -p compact-rust-backend --example readability -- \
             . tools/compact-rust-backend/tests/readability/corpus.json \
-            tools/compact-rust-backend/tests/readability/baseline.json \
+            tools/compact-rust-backend/tests/readability/accepted-pr828-b37a2d117.json \
             > "$RUST_CHECK_RECEIPTS/readability.json"
+          python3 - <<'PY'
+          import json, os, pathlib
+          accepted = json.loads(pathlib.Path(
+              'tools/compact-rust-backend/tests/readability/accepted-pr828-b37a2d117.json'
+          ).read_text())
+          current = json.loads((pathlib.Path(os.environ['RUST_CHECK_RECEIPTS']) /
+                                'readability.json').read_text())
+          def source_pins(report):
+              rows = {(row['name'], row['path']): row['source_sha256']
+                      for row in report['files']}
+              assert len(rows) == len(report['files']), 'duplicate readability case'
+              return rows
+          assert accepted['corpus_sha256'] == current['corpus_sha256']
+          assert source_pins(accepted) == source_pins(current), \
+              'reviewed generated source bytes changed'
+          assert current['comparison']['passed'], 'readability comparison failed'
+          PY
 
       - name: Lint the four Rust owners
         if: matrix.key == 'core'
