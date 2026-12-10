@@ -1,83 +1,198 @@
-# One-off PR #828 source-bound fixture refresh. The published PR workflow is unchanged.
+# NB: if this name changes, it must also be changed in notify-failed-scheduled
 name: Compiler Build
 
 on:
   workflow_dispatch:
+    inputs:
+      run_macos:
+        description: 'Also qualify macOS arm64 (requires hosted runner capacity)'
+        type: boolean
+        required: false
+        default: false
+      run_did_primitive_reducers:
+        description: 'Prove all nine DID primitive reducers on native Linux (expensive)'
+        type: boolean
+        required: false
+        default: false
+  pull_request:
+  schedule:
+    - cron: '0 1 * * *'
 
 permissions: {}
 
 env:
   RUSTUP_TOOLCHAIN: 1.99.0
+  CARGO_INCREMENTAL: 0
   PYTHONDONTWRITEBYTECODE: 1
+  COMPACT_CI_TIMINGS: 1
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   compiler-linux:
+    needs: [license-check, source-preflight]
     uses: ./.github/workflows/compiler-producer.yml
     permissions:
       contents: read
     with:
       system: x86_64-linux
-      export-shell: false
+      export-shell: true
 
-  fixture-refresh:
-    name: PR828 / retain changed Rust fixtures
-    needs: compiler-linux
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
+  compiler-darwin:
+    needs: [license-check, source-preflight]
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_macos }}
+    uses: ./.github/workflows/compiler-producer.yml
+    permissions:
+      contents: read
+    with:
+      system: aarch64-darwin
+
+  build-macos:
+    needs: compiler-darwin
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && inputs.run_macos }}
+    name: Build Rust target on Apple Silicon
+    runs-on: macos-latest
     permissions:
       contents: read
       actions: read
+    timeout-minutes: 180
     steps:
-      - name: Require exact compiler producer
+      - name: Require successful compiler producer
         env:
-          PRODUCER_RESULT: ${{ needs.compiler-linux.result }}
-          PRODUCER_ARTIFACT: ${{ needs.compiler-linux.outputs.artifact-id }}
-          PRODUCER_ATTEMPT: ${{ needs.compiler-linux.outputs.producer-attempt }}
+          PRODUCER_RESULT: ${{ needs.compiler-darwin.result }}
+          PRODUCER_ARTIFACT: ${{ needs.compiler-darwin.outputs.artifact-id }}
+          PRODUCER_ATTEMPT: ${{ needs.compiler-darwin.outputs.producer-attempt }}
         run: |
           test "$PRODUCER_RESULT" = success
           test -n "$PRODUCER_ARTIFACT"
           test -n "$PRODUCER_ATTEMPT"
-      - name: Checkout diagnostic source
+      - name: Checkout compactc repository
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-          fetch-depth: 2
-      - name: Bind exact PR emitter and inventory inputs
-        run: |
-          mkdir -p "$RUNNER_TEMP/pr828-fixture-refresh"
-          python3 - <<'PY'
-          import hashlib,json,os,pathlib,subprocess,sys
-          root=pathlib.Path.cwd(); out=pathlib.Path(os.environ['RUNNER_TEMP'])/'pr828-fixture-refresh'
-          run=lambda *a:subprocess.check_output(a,text=True).strip()
-          head=run('git','rev-parse','HEAD'); parent=run('git','rev-parse','HEAD^')
-          assert head==os.environ['GITHUB_SHA']
-          assert parent=='b162fa9273bd9920b8d242d4f7d79bfd221bdfbc'
-          changed=run('git','diff','--name-only','HEAD^','HEAD').splitlines()
-          assert changed==['.github/workflows/build-compiler.yml'],changed
-          assert not run('git','status','--porcelain','--untracked-files=all')
-          sha=lambda p:hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest()
-          locks={p:sha(p) for p in ('Cargo.lock','tools/compact-rust-backend/Cargo.lock','flake.nix','flake.lock')}
-          assert locks['Cargo.lock']=='3896eb2c06d7ce6fe118958ec9c8ec52ecf63bcea5a0bdf6fd004a5476f9b899'
-          assert locks['tools/compact-rust-backend/Cargo.lock']=='062acdf934dbf8e108609532482ccbc17756f6090695f94df7f1e66d9569e5a1'
-          sys.path.insert(0,str(root/'tools/compact-rust-backend'))
-          import fixture_inventory
-          mapping={}
-          for row in fixture_inventory.source_registry(root):
-              fixture=fixture_inventory.emission_fixture(row,root)
-              if fixture is not None:
-                  key=str(fixture.relative_to(root))
-                  mapping[key]={'source':str(row.source.relative_to(root)),
-                                'source_sha256':sha(row.source),
-                                'predecessor_sha256':sha(fixture)}
-          assert len(mapping)==289,len(mapping)
-          (out/'fixture-map-before.json').write_text(json.dumps(mapping,indent=2)+'\n')
-          (out/'source.json').write_text(json.dumps({'diagnostic_head':head,'pr_emitter_head':parent,'tree':run('git','rev-parse','HEAD^{tree}'),'event_sha':os.environ['GITHUB_SHA'],'changed':changed,'locks':locks,'fixture_count':len(mapping)},indent=2)+'\n')
-          PY
-      - name: Setup Nix with cache
+
+      - name: Setup Nix
         uses: ./.github/actions/setup-nix-cache
         with:
           skip_cache: 'true'
+
+      - name: Import authenticated same-run compiler closure
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SOURCE_SHA: ${{ github.sha }}
+          ARTIFACT_ID: ${{ needs.compiler-darwin.outputs.artifact-id }}
+          COMPILER_PRODUCER_ATTEMPT: ${{ needs.compiler-darwin.outputs.producer-attempt }}
+        run: |
+          gh api "repos/$REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > "$RUNNER_TEMP/compiler-material.zip"
+          compiler=$(python3 .github/scripts/compiler_closure.py import \
+            --source-sha "$SOURCE_SHA" --system aarch64-darwin \
+            --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" \
+            --producer-attempt "$COMPILER_PRODUCER_ATTEMPT" \
+            --repository "$REPOSITORY" --artifact-id "$ARTIFACT_ID" \
+            --artifact-zip "$RUNNER_TEMP/compiler-material.zip" \
+            --directory "$RUNNER_TEMP/imported-compiler")
+          echo "COMPACTC=$compiler/bin/compactc" >> "$GITHUB_ENV"
+
+      - name: Setup Rust toolchain for generated consumers
+        uses: dtolnay/rust-toolchain@631a55b12751854ce901bb631d5902ceb48146f7 # stable (branch)
+        with:
+          toolchain: 1.99.0
+
+      - name: Setup Python for target gate
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: 3.13
+
+      - name: Fetch locked generated-consumer dependencies
+        run: cargo fetch --locked
+
+      - name: Run original Rust consumers with imported compiler
+        run: python3 tools/compact-rust-backend/check_compactc_target.py --consumer
+
+  license-check:
+    name: No new full-header violations
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout compactc repo
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: 3.13
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+
+      - name: Test exact header-regression accounting
+        run: python3 -m unittest discover -s scripts -p test_header_regressions.py
+
+      - name: Reject new header violations on pull requests
+        if: github.event_name == 'pull_request'
+        env:
+          HEADER_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          python scripts/check_header_regressions.py --base "$HEADER_BASE" \
+            --report "$RUNNER_TEMP/header-regressions.json"
+
+      - name: Validate full-tree headers on manual and scheduled qualification
+        if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
+        run: python add_headers.py --validate
+
+      - name: Upload explicit header-debt accounting
+        if: always() && github.event_name == 'pull_request'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: header-regressions-${{ github.sha }}
+          path: ${{ runner.temp }}/header-regressions.json
+          if-no-files-found: error
+          retention-days: 14
+
+  constructor-vector:
+    name: Constructor Vector proofs
+    runs-on: ubuntu-latest
+    needs: [license-check, source-preflight, compiler-linux]
+    if: ${{ !cancelled() && needs.license-check.result == 'success' && needs.source-preflight.result == 'success' && needs.compiler-linux.result == 'success' }}
+    permissions:
+      contents: read
+      actions: read
+    timeout-minutes: 180
+    env:
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_PROFILE_TEST_DEBUG: 0
+    steps:
+      - name: Require successful compiler producer
+        env:
+          PRODUCER_RESULT: ${{ needs.compiler-linux.result }}
+          PRODUCER_ARTIFACT: ${{ needs.compiler-linux.outputs.artifact-id }}
+          PRODUCER_ATTEMPT: ${{ needs.compiler-linux.outputs.producer-attempt }}
+          LICENSE_RESULT: ${{ needs.license-check.result }}
+        run: |
+          test "$PRODUCER_RESULT" = success
+          test -n "$PRODUCER_ARTIFACT"
+          test -n "$PRODUCER_ATTEMPT"
+          test "$LICENSE_RESULT" = success
+      - name: Checkout compactc repository
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Setup Nix
+        uses: ./.github/actions/setup-nix-cache
+        with:
+          skip_cache: 'true'
+
       - name: Import authenticated same-run compiler closure
         env:
           GH_TOKEN: ${{ github.token }}
@@ -95,71 +210,2263 @@ jobs:
             --artifact-zip "$RUNNER_TEMP/compiler-material.zip" \
             --directory "$RUNNER_TEMP/imported-compiler")
           echo "COMPACTC=$compiler/bin/compactc" >> "$GITHUB_ENV"
-          cp "$RUNNER_TEMP/imported-compiler/manifest.json" \
-            "$RUNNER_TEMP/pr828-fixture-refresh/compiler-closure-manifest.json"
-          python3 - <<'PY'
-          import hashlib,json,os,pathlib
-          out=pathlib.Path(os.environ['RUNNER_TEMP'])/'pr828-fixture-refresh'
-          closure=out/'compiler-closure-manifest.json'
-          (out/'compiler-import.json').write_text(json.dumps({
-              'source_sha':os.environ['SOURCE_SHA'],
-              'run_id':os.environ['GITHUB_RUN_ID'],
-              'run_attempt':os.environ['GITHUB_RUN_ATTEMPT'],
-              'producer_attempt':os.environ['COMPILER_PRODUCER_ATTEMPT'],
-              'artifact_id':os.environ['ARTIFACT_ID'],
-              'closure_manifest_sha256':hashlib.sha256(closure.read_bytes()).hexdigest(),
-          },indent=2)+'\n')
-          PY
-      - name: Setup Rust formatter
-        uses: dtolnay/rust-toolchain@631a55b12751854ce901bb631d5902ceb48146f7
+
+      - name: Import compiler shell prerequisites
+        uses: ./.github/actions/import-compiler-shell
+        with:
+          artifact-id: ${{ needs.compiler-linux.outputs.shell-artifact-id }}
+          producer-attempt: ${{ needs.compiler-linux.outputs.producer-attempt }}
+
+      - name: Setup Rust toolchain for native backend
+        uses: dtolnay/rust-toolchain@631a55b12751854ce901bb631d5902ceb48146f7 # stable (branch)
         with:
           toolchain: 1.99.0
-          components: rustfmt
+          components: rustfmt, clippy
+
+      - name: Setup Python for Rust backend checks
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: 3.13
+
+      - name: Check Rust capability refusals before expensive qualification
+        run: |
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command env COMPACTC=compactc python3 -X faulthandler -u tools/compact-rust-backend/check_rejections.py
+
+      - name: Select external Cargo bootstrap target
+        run: |
+          printf 'CARGO_TARGET_DIR=%s/constructor-vector-bootstrap-target\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
+
+      - name: Resolve locked ledger proof fixtures
+        run: |
+          git fetch --no-tags --depth=1 https://github.com/LFDT-Minokawa/compact.git 672bd0f226f47a7d036c5c074ce71fbe1af1925e
+          git cat-file -e '672bd0f226f47a7d036c5c074ce71fbe1af1925e:test-contracts/primitives/field/casts/to_boolean/compile.pass.test.ts'
+          python3 -m unittest discover -s tools/compact-rust-backend -p 'test_*.py'
+          cargo fetch --locked
+          cargo metadata --locked --offline --format-version 1 > "$RUNNER_TEMP/compact-cargo-metadata.json"
+          python3 tools/compact-rust-backend/resolve_ledger_test_static.py --metadata "$RUNNER_TEMP/compact-cargo-metadata.json" --lock Cargo.lock --provenance "$RUNNER_TEMP/ledger-static-provenance.json" --github-env "$GITHUB_ENV"
+
+      - name: Verify consumer toolchain inside Nix
+        run: |
+          # setup-python exports its own libpython search path. Keep that host
+          # runtime out of the Nix interpreter and retain crash diagnostics.
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u - <<'PY'
+          import importlib, shutil, subprocess, sys
+          print("Nix Python:", sys.executable, sys.version)
+          sys.path.insert(0, "tools/compact-rust-backend")
+          for module in ("hashlib", "tomllib", "unittest.mock", "target_checks"):
+              importlib.import_module(module)
+              print("Imported:", module)
+          print(shutil.which("cargo"))
+          versions = [subprocess.check_output([tool, "--version"], text=True).strip()
+                      for tool in ("cargo", "rustc")]
+          print(*versions, sep="; ")
+          assert all(version.split()[1] == "1.99.0" for version in versions)
+          PY
+
+      - name: Check workspace Clippy before proof qualification
+        run: |
+          # Reject generated-source lint failures before expensive proof work.
+          # The final native gate repeats this exact command after its tests.
+          cargo clippy --workspace --exclude compact --all-targets --all-features --locked -- -D warnings
+
+      - name: Prepare verified built-in proof material
+        run: |
+          export MIDNIGHT_PP="$RUNNER_TEMP/compact-proof-parameters"
+          printf '%s\n' "MIDNIGHT_PP=$MIDNIGHT_PP" >> "$GITHUB_ENV"
+          cargo run --profile proof-checks --locked --offline -p compact-rust-proof-smoke -- --prepare-proof-material --parameter-k 6 --parameter-k 8 --parameter-k 7 --parameter-k 5 > "$RUNNER_TEMP/compact-proof-material.json"
+          cat "$RUNNER_TEMP/compact-proof-material.json"
+
+      - name: Qualify constructor Vector APIs and seventeen selected proof cases
+        id: constructor_vector_proof
+        run: |
+          python3 tools/compact-rust-backend/record_compiler_recipe.py --compiler "$COMPACTC" --output "$RUNNER_TEMP/compact-constructor-vector-recipe"
+          ZKIR="$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir"
+          TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
+          CARGO_TARGET_DIR="$RUNNER_TEMP/compact-constructor-vector-target" env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_constructor_vector_proof.py --compiler-receipt "$RUNNER_TEMP/compact-constructor-vector-recipe/receipt.json" --ts-runtime "$TS_RUNTIME" --zkir "$ZKIR" --output "$RUNNER_TEMP/compact-constructor-vector-proof"
+
+      - name: Retain constructor Vector proof diagnostics
+        if: always() && (steps.constructor_vector_proof.outcome == 'success' || steps.constructor_vector_proof.outcome == 'failure')
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: constructor-vector-proof-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/compact-constructor-vector-recipe/
+            ${{ runner.temp }}/compact-constructor-vector-proof/
+            !${{ runner.temp }}/compact-constructor-vector-proof/**/cargo-target/**
+          if-no-files-found: ignore
+          retention-days: 14
+
+  source-preflight:
+    name: Source and version preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout exact source
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
       - name: Setup Python
         uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
         with:
           python-version: 3.13
-      - name: Regenerate checked fixtures from genuine sources
+
+      - name: Check workflow and compiler handoff controls before expensive builds
+        run: python3 -B .github/scripts/test_compiler_closure.py
+
+      - name: Check pinned oracle inventory before expensive builds
+        run: python3 tools/compact-rust-backend/check_oracle_acceptance.py
+
+      - name: Check flake.nix version matches compiler/compiler-version.ss
         run: |
-          set -o pipefail
-          python3 -X faulthandler -u tools/compact-rust-backend/check_fixture_outputs.py --update \
-            2>&1 | tee "$RUNNER_TEMP/pr828-fixture-refresh/update.log"
-      - name: Capture changed fixture bytes and source binding
+          FLAKE_VERSION=$(grep -oP 'version = "\K[0-9]+\.[0-9]+\.[0-9]+(?=";.*# NB: also update compiler-version)' flake.nix)
+
+          COMPILER_VERSION=$(grep -oP "\(make-version 'compiler \K[0-9 ]+" compiler/compiler-version.ss | tr ' ' '.')
+
+          echo "flake.nix version:                    $FLAKE_VERSION"
+          echo "compiler/compiler-version.ss version: $COMPILER_VERSION"
+
+          if [ -z "$FLAKE_VERSION" ]; then
+            echo "::error::Could not extract version from flake.nix. Check that the version line contains the expected comment."
+            exit 1
+          fi
+
+          if [ "$FLAKE_VERSION" != "$COMPILER_VERSION" ]; then
+            echo "::error::Compiler version mismatch between $FLAKE_VERSION (in flake.nix) and $COMPILER_VERSION (in compiler/compiler-version.ss). Update the versions so that they match."
+            exit 1
+          fi
+
+          echo "flake.nix and compiler/compiler-version.ss versions match: $COMPILER_VERSION"
+
+      - name: Check compiler and language versions match doc/ledger-adt.mdx
         run: |
-          python3 - <<'PY'
-          import hashlib,json,os,pathlib,shutil,subprocess
-          root=pathlib.Path.cwd(); out=pathlib.Path(os.environ['RUNNER_TEMP'])/'pr828-fixture-refresh'
-          mapping=json.loads((out/'fixture-map-before.json').read_text())
-          update_log=(out/'update.log').read_text()
-          assert 'Checked 289 fixtures; 41 updated; 0 failed' in update_log
-          paths=[p.decode() for p in subprocess.check_output(['git','diff','--name-only','-z']).split(b'\0') if p]
-          untracked=[p.decode() for p in subprocess.check_output(['git','ls-files','--others','--exclude-standard','-z']).split(b'\0') if p]
-          assert not untracked,untracked
-          assert len(paths)==41,len(paths)
-          assert all(p.startswith(('tests-rust-backend/','tools/compact-rust-backend/tests/generated-snapshots/')) and p.endswith(('.rs','.json')) for p in paths),paths
-          sha=lambda b:hashlib.sha256(b).hexdigest()
-          rows=[]
-          for name in paths:
-              file=root/name; assert file.is_file() and not file.is_symlink()
-              target=out/'files'/name;target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(file,target)
-              before=subprocess.check_output(['git','show','HEAD:'+name])
-              source=mapping.get(name)
-              if source is None:
-                  matches=[value for fixture,value in mapping.items() if name.startswith(str(pathlib.Path(fixture).parent)+'/checked-programs/')]
-                  assert len(matches)==1,(name,matches)
-                  source=matches[0]
-              rows.append({'path':name,'before_sha256':sha(before),'after_sha256':sha(file.read_bytes()),**source})
-          (out/'changes.json').write_text(json.dumps({'count':len(rows),'rows':rows},indent=2)+'\n')
-          (out/'result.json').write_text(json.dumps({'status':'PASS','checked':289,'updated':len(rows),
-              'compiler_import_sha256':hashlib.sha256((out/'compiler-import.json').read_bytes()).hexdigest(),
-              'changes_sha256':hashlib.sha256((out/'changes.json').read_bytes()).hexdigest()},indent=2)+'\n')
-          print('Retained',len(rows),'changed fixture files')
+          FAILED=0
+
+          COMPILER_VERSION=$(grep -oP "\(make-version 'compiler \K[0-9 ]+" compiler/compiler-version.ss | tr ' ' '.')
+          DOCS_COMPILER=$(grep -m1 -oP "compiler version \K[0-9]+\.[0-9]+\.[0-9]+" doc/ledger-adt.mdx)
+
+          if [ -z "$COMPILER_VERSION" ]; then
+            echo "::error::Could not extract compiler version from compiler/compiler-version.ss. Check the make-version format."
+            exit 1
+          fi
+          if [ -z "$DOCS_COMPILER" ]; then
+            echo "::error::Could not extract compiler version from doc/ledger-adt.mdx. Check that it contains a 'compiler version X.Y.Z' string."
+            exit 1
+          fi
+
+          echo "Compiler version (compiler/compiler-version.ss): $COMPILER_VERSION"
+          echo "Compiler version (ledger-adt.mdx):               $DOCS_COMPILER"
+
+          if [ "$COMPILER_VERSION" != "$DOCS_COMPILER" ]; then
+            echo "::error::Compiler version mismatch between $COMPILER_VERSION (in compiler/compiler-version.ss) and $DOCS_COMPILER (in doc/ledger-adt.mdx). The compiler version in doc/ledger-adt.mdx is pulled from compiler/compiler-version.ss by running './compiler/go' in a Nix shell."
+            FAILED=1
+          else
+            echo "Compiler versions match: $COMPILER_VERSION"
+          fi
+
+          LANGUAGE_VERSION=$(grep -oP "\(make-version 'language \K[0-9 ]+" compiler/language-version.ss | tr ' ' '.')
+          DOCS_LANGUAGE=$(grep -m1 -oP "language version \K[0-9]+\.[0-9]+\.[0-9]+" doc/ledger-adt.mdx)
+
+          if [ -z "$LANGUAGE_VERSION" ]; then
+            echo "::error::Could not extract language version from compiler/language-version.ss. Check the make-version format."
+            exit 1
+          fi
+          if [ -z "$DOCS_LANGUAGE" ]; then
+            echo "::error::Could not extract language version from doc/ledger-adt.mdx. Check that it contains a 'language version X.Y.Z' string."
+            exit 1
+          fi
+
+          echo "Language version (compiler/language-version.ss): $LANGUAGE_VERSION"
+          echo "Language version (ledger-adt.mdx):               $DOCS_LANGUAGE"
+
+          if [ "$LANGUAGE_VERSION" != "$DOCS_LANGUAGE" ]; then
+            echo "::error::Language version mismatch between $LANGUAGE_VERSION (in compiler/language-version.ss) and $DOCS_LANGUAGE (in doc/ledger-adt.mdx). The language version in doc/ledger-adt.mdx is pulled from compiler/language-version.ss by running './compiler/go' in a Nix shell."
+            FAILED=1
+          else
+            echo "Language versions match: $LANGUAGE_VERSION"
+          fi
+
+          if [ "$FAILED" -eq 1 ]; then
+            exit 1
+          fi
+
+      - name: Check CHANGELOG.md top entry matches version files
+        run: |
+          FAILED=0
+
+          # Extract versions from source files
+          COMPILER_VERSION=$(grep -oP "\(make-version 'compiler \K[0-9 ]+" compiler/compiler-version.ss | tr ' ' '.')
+          LANGUAGE_VERSION=$(grep -oP "\(make-version 'language \K[0-9 ]+" compiler/language-version.ss | tr ' ' '.')
+          RUNTIME_VERSION=$(grep -oP '"version":\s*"\K[0-9]+\.[0-9]+\.[0-9]+' runtime/package.json | head -1)
+
+          if [ -z "$COMPILER_VERSION" ]; then
+            echo "::error::Could not extract compiler version from compiler/compiler-version.ss. Check the make-version format."
+            exit 1
+          fi
+          if [ -z "$LANGUAGE_VERSION" ]; then
+            echo "::error::Could not extract language version from compiler/language-version.ss. Check the make-version format."
+            exit 1
+          fi
+          if [ -z "$RUNTIME_VERSION" ]; then
+            echo "::error::Could not extract runtime version from runtime/package.json. Check the version field."
+            exit 1
+          fi
+
+          # Extract versions from the top changelog entry
+          # Expected format: ## [Toolchain 0.30.104, language 0.22.101, runtime 0.15.101]
+          CHANGELOG_LINE=$(grep -m1 "^## \[Toolchain" CHANGELOG.md)
+
+          if [ -z "$CHANGELOG_LINE" ]; then
+            echo "::error::Could not find a changelog entry starting with '## [Toolchain' in CHANGELOG.md."
+            exit 1
+          fi
+
+          CHANGELOG_TOOLCHAIN=$(echo "$CHANGELOG_LINE" | grep -oP "Toolchain \K[0-9]+\.[0-9]+\.[0-9]+")
+          CHANGELOG_LANGUAGE=$(echo "$CHANGELOG_LINE" | grep -oP "language \K[0-9]+\.[0-9]+\.[0-9]+")
+          CHANGELOG_RUNTIME=$(echo "$CHANGELOG_LINE" | grep -oP "runtime \K[0-9]+\.[0-9]+\.[0-9]+")
+
+          if [ -z "$CHANGELOG_TOOLCHAIN" ]; then
+            echo "::error::Could not extract toolchain version from the top CHANGELOG.md entry: $CHANGELOG_LINE"
+            exit 1
+          fi
+          if [ -z "$CHANGELOG_LANGUAGE" ]; then
+            echo "::error::Could not extract language version from the top CHANGELOG.md entry: $CHANGELOG_LINE"
+            exit 1
+          fi
+          if [ -z "$CHANGELOG_RUNTIME" ]; then
+            echo "::error::Could not extract runtime version from the top CHANGELOG.md entry: $CHANGELOG_LINE"
+            exit 1
+          fi
+
+          echo "Source versions:    compiler=$COMPILER_VERSION  language=$LANGUAGE_VERSION  runtime=$RUNTIME_VERSION"
+          echo "Changelog versions: compiler=$CHANGELOG_TOOLCHAIN  language=$CHANGELOG_LANGUAGE  runtime=$CHANGELOG_RUNTIME"
+
+          check_version() {
+            local LABEL="$1"
+            local FILE_VERSION="$2"
+            local CHANGELOG_VERSION="$3"
+            local FILE_NAME="$4"
+
+            if [ "$CHANGELOG_VERSION" != "$FILE_VERSION" ]; then
+              echo "::error::Version mismatch between CHANGELOG.md $LABEL version ($CHANGELOG_VERSION) and $FILE_NAME ($FILE_VERSION)."
+              return 1
+            fi
+            echo "$LABEL versions match: $FILE_VERSION"
+          }
+
+          check_version "toolchain" "$COMPILER_VERSION" "$CHANGELOG_TOOLCHAIN" "compiler/compiler-version.ss" || FAILED=1
+          check_version "language"  "$LANGUAGE_VERSION" "$CHANGELOG_LANGUAGE"  "compiler/language-version.ss" || FAILED=1
+          check_version "runtime"   "$RUNTIME_VERSION"  "$CHANGELOG_RUNTIME"   "runtime/package.json" || FAILED=1
+
+          if [ "$FAILED" -eq 1 ]; then
+            exit 1
+          fi
+
+  fixture-freshness:
+    name: Generated Rust fixtures are fresh
+    needs: compiler-linux
+    if: ${{ !cancelled() && needs.compiler-linux.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    timeout-minutes: 30
+    steps:
+      - name: Require successful compiler producer
+        env:
+          PRODUCER_RESULT: ${{ needs.compiler-linux.result }}
+          PRODUCER_ARTIFACT: ${{ needs.compiler-linux.outputs.artifact-id }}
+          PRODUCER_ATTEMPT: ${{ needs.compiler-linux.outputs.producer-attempt }}
+        run: |
+          test "$PRODUCER_RESULT" = success
+          test -n "$PRODUCER_ARTIFACT"
+          test -n "$PRODUCER_ATTEMPT"
+
+      - name: Checkout exact source
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Setup Nix with cache
+        uses: ./.github/actions/setup-nix-cache
+        with:
+          skip_cache: 'true'
+
+      - name: Import authenticated same-run compiler closure
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SOURCE_SHA: ${{ github.sha }}
+          ARTIFACT_ID: ${{ needs.compiler-linux.outputs.artifact-id }}
+          COMPILER_PRODUCER_ATTEMPT: ${{ needs.compiler-linux.outputs.producer-attempt }}
+        run: |
+          gh api "repos/$REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > "$RUNNER_TEMP/compiler-material.zip"
+          compiler=$(python3 .github/scripts/compiler_closure.py import \
+            --source-sha "$SOURCE_SHA" --system x86_64-linux \
+            --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" \
+            --producer-attempt "$COMPILER_PRODUCER_ATTEMPT" \
+            --repository "$REPOSITORY" --artifact-id "$ARTIFACT_ID" \
+            --artifact-zip "$RUNNER_TEMP/compiler-material.zip" \
+            --directory "$RUNNER_TEMP/imported-compiler")
+          echo "COMPACTC=$compiler/bin/compactc" >> "$GITHUB_ENV"
+
+      - name: Setup Rust formatter
+        uses: dtolnay/rust-toolchain@631a55b12751854ce901bb631d5902ceb48146f7 # stable (branch)
+        with:
+          toolchain: 1.99.0
+          components: rustfmt
+
+      - name: Setup Python
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: 3.13
+
+      - name: Check all generated Rust fixtures
+        run: |
+          python3 -X faulthandler -u tools/compact-rust-backend/check_fixture_outputs.py
+
+  compiler-tests:
+    name: Scheme compiler, source maps and coverage
+    needs: compiler-linux
+    if: ${{ !cancelled() && needs.compiler-linux.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    timeout-minutes: 90
+    steps:
+      - name: Require successful compiler producer
+        env:
+          PRODUCER_RESULT: ${{ needs.compiler-linux.result }}
+          PRODUCER_ARTIFACT: ${{ needs.compiler-linux.outputs.artifact-id }}
+          PRODUCER_ATTEMPT: ${{ needs.compiler-linux.outputs.producer-attempt }}
+        run: |
+          test "$PRODUCER_RESULT" = success
+          test -n "$PRODUCER_ARTIFACT"
+          test -n "$PRODUCER_ATTEMPT"
+
+      - name: Checkout exact source
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Setup Nix with cache
+        uses: ./.github/actions/setup-nix-cache
+        with:
+          attic_token: ${{ secrets.ATTIC_CACHE_TOKEN }}
+
+      - name: Import authenticated same-run compiler closure
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SOURCE_SHA: ${{ github.sha }}
+          ARTIFACT_ID: ${{ needs.compiler-linux.outputs.artifact-id }}
+          COMPILER_PRODUCER_ATTEMPT: ${{ needs.compiler-linux.outputs.producer-attempt }}
+        run: |
+          gh api "repos/$REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > "$RUNNER_TEMP/compiler-material.zip"
+          compiler=$(python3 .github/scripts/compiler_closure.py import \
+            --source-sha "$SOURCE_SHA" --system x86_64-linux \
+            --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" \
+            --producer-attempt "$COMPILER_PRODUCER_ATTEMPT" \
+            --repository "$REPOSITORY" --artifact-id "$ARTIFACT_ID" \
+            --artifact-zip "$RUNNER_TEMP/compiler-material.zip" \
+            --directory "$RUNNER_TEMP/imported-compiler")
+          echo "COMPACTC=$compiler/bin/compactc" >> "$GITHUB_ENV"
+
+      - name: Import compiler shell prerequisites
+        uses: ./.github/actions/import-compiler-shell
+        with:
+          artifact-id: ${{ needs.compiler-linux.outputs.shell-artifact-id }}
+          producer-attempt: ${{ needs.compiler-linux.outputs.producer-attempt }}
+
+      - name: Snapshot doc/compact-reference.mdx before running compiler/go
+        run: |
+          cp doc/compact-reference.mdx /tmp/compact-reference.before.mdx
+          cp compiler/compact-reference-proto.mdx /tmp/compact-reference-proto.before.mdx
+
+      - name: Run compiler tests
+        run: |
+          if ! nix develop --command ./compiler/go; then
+            echo "::error::./compiler/go failed. Fix any warnings or errors produced by running './compiler/go' inside a nix shell ('nix develop .#compiler'), then commit the result."
+            exit 1
+          fi
+          nix develop --command ./srcMaps/test.sh
+          nix develop --command scheme --compile-imported-libraries --program \
+            compiler/test-rust-vector-indices.ss "$RUNNER_TEMP/vector-index-occurrences"
+          test -d coverage
+
+      - name: Check doc/compact-reference.mdx is consistent with compiler/go
+        run: |
+          FAILED=0
+
+          PROTO_CHANGED=false
+          REF_CHANGED=false
+
+          if ! diff -q /tmp/compact-reference-proto.before.mdx compiler/compact-reference-proto.mdx > /dev/null 2>&1; then
+            PROTO_CHANGED=true
+          fi
+
+          if ! diff -q /tmp/compact-reference.before.mdx doc/compact-reference.mdx > /dev/null 2>&1; then
+            REF_CHANGED=true
+          fi
+
+          # Case 1: doc/compact-reference.mdx changed before ./compiler/go but proto didn't
+          # This means someone edited the generated file directly instead of the source
+          if [ "$REF_CHANGED" = "true" ] && [ "$PROTO_CHANGED" = "false" ]; then
+            echo "::error::doc/compact-reference.mdx has been edited directly, but compiler/compact-reference-proto.mdx has not changed. Do not edit doc/compact-reference.mdx by hand — make your changes in compiler/compact-reference-proto.mdx instead and run './compiler/go' inside a nix shell ('nix develop .#compiler') to regenerate it."
+            FAILED=1
+          fi
+
+          # Case 2: doc/compact-reference.mdx differs before vs after running ./compiler/go
+          # This means the committed file is out of date with what ./compiler/go would produce
+          AFTER_CONTENT=$(cat doc/compact-reference.mdx)
+          BEFORE_CONTENT=$(cat /tmp/compact-reference.before.mdx)
+
+          if [ "$AFTER_CONTENT" != "$BEFORE_CONTENT" ]; then
+            echo "::error::doc/compact-reference.mdx is out of date. Run './compiler/go' inside a nix shell ('nix develop .#compiler') and commit the updated doc/compact-reference.mdx."
+            echo ""
+            echo "Diff (before vs after running ./compiler/go):"
+            diff /tmp/compact-reference.before.mdx doc/compact-reference.mdx || true
+            FAILED=1
+          fi
+
+          if [ "$FAILED" -eq 1 ]; then
+            exit 1
+          fi
+
+          echo "doc/compact-reference.mdx is consistent."
+
+      - name: Run src-maps tests
+        run: |
+          cd test-src-maps
+          nix develop .#compiler --command yarn install
+          nix develop .#compiler --command yarn test
+
+      - name: Execute binary - smoke test
+        run: |
+          nix develop .#compiler --command compactc --version
+          nix develop .#compiler --command compactc --help
+          nix develop .#compiler --command compactc ./test-center/compact/test.compact "$RUNNER_TEMP/compact-output/"
+          nix develop .#compiler --command compactc ./examples/tiny.compact "$RUNNER_TEMP/tiny-output/"
+
+      - name: Check generated circuit signature metadata
+        run: |
+          TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
+          nix develop .#compiler --command node test-contracts/stdlib/metadata/check.mjs \
+            "$COMPACTC" "$TS_RUNTIME" "$RUNNER_TEMP/compact-signature-metadata"
+
+      - name: Merge report as ZIP
+        run: |
+          mv coverage "coverage_$(date +"%Y%m%d%H%M%S")"
+          zip -r compiler-coverage.zip coverage*
+
+      - name: Upload Artifact - coverage report
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: Coverage Report
+          path: compiler-coverage.zip
+
+  package-outputs:
+    name: Complete Nix package outputs
+    needs: compiler-linux
+    if: ${{ !cancelled() && needs.compiler-linux.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    timeout-minutes: 90
+    steps:
+      - name: Require successful compiler producer
+        env:
+          PRODUCER_RESULT: ${{ needs.compiler-linux.result }}
+          PRODUCER_ARTIFACT: ${{ needs.compiler-linux.outputs.artifact-id }}
+          PRODUCER_ATTEMPT: ${{ needs.compiler-linux.outputs.producer-attempt }}
+        run: |
+          test "$PRODUCER_RESULT" = success
+          test -n "$PRODUCER_ARTIFACT"
+          test -n "$PRODUCER_ATTEMPT"
+
+      - name: Checkout exact source
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Setup Nix with cache
+        uses: ./.github/actions/setup-nix-cache
+        with:
+          attic_token: ${{ secrets.ATTIC_CACHE_TOKEN }}
+
+      - name: Import authenticated same-run compiler closure
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SOURCE_SHA: ${{ github.sha }}
+          ARTIFACT_ID: ${{ needs.compiler-linux.outputs.artifact-id }}
+          COMPILER_PRODUCER_ATTEMPT: ${{ needs.compiler-linux.outputs.producer-attempt }}
+        run: |
+          gh api "repos/$REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > "$RUNNER_TEMP/compiler-material.zip"
+          compiler=$(python3 .github/scripts/compiler_closure.py import \
+            --source-sha "$SOURCE_SHA" --system x86_64-linux \
+            --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" \
+            --producer-attempt "$COMPILER_PRODUCER_ATTEMPT" \
+            --repository "$REPOSITORY" --artifact-id "$ARTIFACT_ID" \
+            --artifact-zip "$RUNNER_TEMP/compiler-material.zip" \
+            --directory "$RUNNER_TEMP/imported-compiler")
+          echo "COMPACTC=$compiler/bin/compactc" >> "$GITHUB_ENV"
+
+      - name: Realize complete default package
+        run: nix build
+
+  workspace-rust:
+    name: Workspace Rust tests and Clippy
+    needs: [license-check, source-preflight]
+    if: ${{ !cancelled() && needs.license-check.result == 'success' && needs.source-preflight.result == 'success' }}
+    runs-on: ubuntu-latest
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/target
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_PROFILE_TEST_DEBUG: 0
+    permissions:
+      contents: read
+    timeout-minutes: 90
+    steps:
+      - name: Checkout exact source
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@631a55b12751854ce901bb631d5902ceb48146f7 # stable (branch)
+        with:
+          toolchain: 1.99.0
+          components: clippy
+
+      - name: Setup Python for locked ledger fixture resolver
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: 3.13
+
+      - name: Restore Cargo registry and git downloads
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: |
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+          key: ${{ runner.os }}-${{ runner.arch }}-rust-1.99.0-cargo-${{ hashFiles('Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-rust-1.99.0-cargo-
+
+      - name: Resolve locked ledger static fixtures
+        run: |
+          cargo fetch --locked
+          cargo metadata --locked --offline --format-version 1 > "$RUNNER_TEMP/compact-cargo-metadata.json"
+          python3 tools/compact-rust-backend/resolve_ledger_test_static.py --metadata "$RUNNER_TEMP/compact-cargo-metadata.json" --lock Cargo.lock --provenance "$RUNNER_TEMP/ledger-static-provenance.json" --github-env "$GITHUB_ENV"
+
+      - name: Run workspace Rust tests
+        run: cargo test --workspace --exclude compact --locked
+
+      - name: Check workspace Clippy
+        run: cargo clippy --workspace --exclude compact --all-targets --all-features --locked -- -D warnings
+
+  generated-api:
+    name: Generated Rust APIs and capability controls
+    runs-on: ubuntu-latest
+    env:
+      # Share heavy dependencies with generated consumers and preserve target/package.
+      CARGO_TARGET_DIR: ${{ github.workspace }}/target
+      # Keep debug assertions and overflow checks; omit bulky CI-only debug symbols.
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_PROFILE_TEST_DEBUG: 0
+    permissions:
+      contents: read
+      actions: read
+    needs: [license-check, source-preflight, compiler-linux, fixture-freshness]
+    if: ${{ !cancelled() && needs.license-check.result == 'success' && needs.source-preflight.result == 'success' && needs.compiler-linux.result == 'success' && needs.fixture-freshness.result == 'success' }}
+    timeout-minutes: 120
+    steps:
+      - name: Require successful compiler producer
+        env:
+          PRODUCER_RESULT: ${{ needs.compiler-linux.result }}
+          PRODUCER_ARTIFACT: ${{ needs.compiler-linux.outputs.artifact-id }}
+          PRODUCER_ATTEMPT: ${{ needs.compiler-linux.outputs.producer-attempt }}
+          LICENSE_RESULT: ${{ needs.license-check.result }}
+          PREFLIGHT_RESULT: ${{ needs.source-preflight.result }}
+          FIXTURES_RESULT: ${{ needs.fixture-freshness.result }}
+        run: |
+          test "$PRODUCER_RESULT" = success
+          test -n "$PRODUCER_ARTIFACT"
+          test -n "$PRODUCER_ATTEMPT"
+          test "$LICENSE_RESULT" = success
+          test "$PREFLIGHT_RESULT" = success
+          test "$FIXTURES_RESULT" = success
+      - name: Checkout compactc repository
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Setup Nix with cache
+        uses: ./.github/actions/setup-nix-cache
+        with:
+          attic_token: ${{ secrets.ATTIC_CACHE_TOKEN }}
+
+      - name: Import authenticated same-run compiler closure
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SOURCE_SHA: ${{ github.sha }}
+          ARTIFACT_ID: ${{ needs.compiler-linux.outputs.artifact-id }}
+          COMPILER_PRODUCER_ATTEMPT: ${{ needs.compiler-linux.outputs.producer-attempt }}
+        run: |
+          gh api "repos/$REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > "$RUNNER_TEMP/compiler-material.zip"
+          compiler=$(python3 .github/scripts/compiler_closure.py import \
+            --source-sha "$SOURCE_SHA" --system x86_64-linux \
+            --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" \
+            --producer-attempt "$COMPILER_PRODUCER_ATTEMPT" \
+            --repository "$REPOSITORY" --artifact-id "$ARTIFACT_ID" \
+            --artifact-zip "$RUNNER_TEMP/compiler-material.zip" \
+            --directory "$RUNNER_TEMP/imported-compiler")
+          echo "COMPACTC=$compiler/bin/compactc" >> "$GITHUB_ENV"
+
+      - name: Import compiler shell prerequisites
+        uses: ./.github/actions/import-compiler-shell
+        with:
+          artifact-id: ${{ needs.compiler-linux.outputs.shell-artifact-id }}
+          producer-attempt: ${{ needs.compiler-linux.outputs.producer-attempt }}
+
+      - name: Setup Rust toolchain for native backend
+        uses: dtolnay/rust-toolchain@631a55b12751854ce901bb631d5902ceb48146f7 # stable (branch)
+        with:
+          toolchain: 1.99.0
+          components: rustfmt, clippy
+
+      - name: Setup Python for Rust backend checks
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: 3.13
+
+      - name: Restore Cargo registry and git downloads
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: |
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+          key: ${{ runner.os }}-${{ runner.arch }}-rust-1.99.0-cargo-${{ hashFiles('Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-rust-1.99.0-cargo-
+
+      - name: Realize compiler package output
+        run: |
+          # The broad default package has its own parallel owner.
+          # Keep result/bin/compactc for existing consumer commands.
+          nix build .#compactc
+
+      - name: Resolve locked ledger proof fixtures
+        run: |
+          git fetch --no-tags --depth=1 https://github.com/LFDT-Minokawa/compact.git 672bd0f226f47a7d036c5c074ce71fbe1af1925e
+          git cat-file -e '672bd0f226f47a7d036c5c074ce71fbe1af1925e:test-contracts/primitives/field/casts/to_boolean/compile.pass.test.ts'
+          python3 -m unittest discover -s tools/compact-rust-backend -p 'test_*.py'
+          cargo fetch --locked
+          cargo metadata --locked --offline --format-version 1 > "$RUNNER_TEMP/compact-cargo-metadata.json"
+          python3 tools/compact-rust-backend/resolve_ledger_test_static.py --metadata "$RUNNER_TEMP/compact-cargo-metadata.json" --lock Cargo.lock --provenance "$RUNNER_TEMP/ledger-static-provenance.json" --github-env "$GITHUB_ENV"
+
+      - name: Verify consumer toolchain inside Nix
+        run: |
+          # setup-python exports its own libpython search path. Keep that host
+          # runtime out of the Nix interpreter and retain crash diagnostics.
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u - <<'PY'
+          import importlib, shutil, subprocess, sys
+          print("Nix Python:", sys.executable, sys.version)
+          sys.path.insert(0, "tools/compact-rust-backend")
+          for module in ("hashlib", "tomllib", "unittest.mock", "target_checks"):
+              importlib.import_module(module)
+              print("Imported:", module)
+          print(shutil.which("cargo"))
+          versions = [subprocess.check_output([tool, "--version"], text=True).strip()
+                      for tool in ("cargo", "rustc")]
+          print(*versions, sep="; ")
+          assert all(version.split()[1] == "1.99.0" for version in versions)
           PY
-      - name: Upload source-bound fixture outputs
+
+      - name: Check Rust capability refusals
+        run: |
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command env COMPACTC=compactc python3 -X faulthandler -u tools/compact-rust-backend/check_rejections.py
+
+      - name: Check complete Counter source-map publication
+        id: source_map_publication
+        run: |
+          python3 tools/compact-rust-backend/record_compiler_recipe.py --compiler "$COMPACTC" --output "$RUNNER_TEMP/compact-source-map-recipe"
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_source_map_publication.py --compiler-receipt "$RUNNER_TEMP/compact-source-map-recipe/receipt.json" --output "$RUNNER_TEMP/compact-source-map-publication"
+
+      - name: Package source-map publication diagnostics
+        if: always() && (steps.source_map_publication.outcome == 'success' || steps.source_map_publication.outcome == 'failure')
+        shell: bash
+        run: |
+          # Preserve literal quote-containing test paths inside one portable upload.
+          diagnostics=()
+          for directory in compact-source-map-recipe compact-source-map-publication; do
+            if [ -d "$RUNNER_TEMP/$directory" ]; then
+              diagnostics+=("$directory")
+            fi
+          done
+          if [ "${#diagnostics[@]}" -gt 0 ]; then
+            COPYFILE_DISABLE=1 tar --exclude='compact-source-map-publication/cargo-target' \
+              -czf "$RUNNER_TEMP/compact-source-map-diagnostics.tar.gz" \
+              -C "$RUNNER_TEMP" "${diagnostics[@]}"
+          fi
+
+      - name: Retain source-map publication diagnostics
+        if: always() && (steps.source_map_publication.outcome == 'success' || steps.source_map_publication.outcome == 'failure')
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: source-map-publication-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/compact-source-map-diagnostics.tar.gz
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Check generated functional Ledger 9 consumers
+        run: |
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_functional_effects.py --compiler "$COMPACTC" --output "$RUNNER_TEMP/compact-functional-consumer" --report "$RUNNER_TEMP/compact-functional-consumer.json"
+
+      - name: Check generated wide-zero multiplication APIs
+        id: wide_zero_api
+        run: |
+          TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_wide_zero_multiplication.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --output "$RUNNER_TEMP/compact-wide-zero" --report "$RUNNER_TEMP/compact-wide-zero.json" --ts-runtime "$TS_RUNTIME"
+
+      - name: Check generated constant vector projection APIs
+        run: |
+          TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_constant_vector_projection.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --output "$RUNNER_TEMP/compact-vector-projection" --report "$RUNNER_TEMP/compact-vector-projection.json" --ts-runtime "$TS_RUNTIME"
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_constant_vector_projection.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --source examples/rust_backend/constant_valued_vector_indices.compact --output "$RUNNER_TEMP/compact-constant-valued-vector" --report "$RUNNER_TEMP/compact-constant-valued-vector.json" --ts-runtime "$TS_RUNTIME"
+
+      - name: Check generated Map size expression APIs
+        run: |
+          TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_map_size_expression.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --output "$RUNNER_TEMP/compact-map-size-expression" --report "$RUNNER_TEMP/compact-map-size-expression.json" --ts-runtime "$TS_RUNTIME"
+
+      - name: Check generated direct Fold source-family APIs
+        run: |
+          TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_direct_fold.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --output "$RUNNER_TEMP/compact-direct-fold" --report "$RUNNER_TEMP/compact-direct-fold.json" --ts-runtime "$TS_RUNTIME"
+
+      - name: Check generated Field return-wrapper APIs
+        run: |
+          TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_field_return_wrappers.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --output "$RUNNER_TEMP/compact-field-wrappers" --report "$RUNNER_TEMP/compact-field-wrappers.json" --ts-runtime "$TS_RUNTIME"
+
+      - name: Check generated tuple return-wrapper APIs
+        run: |
+          TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_tuple_return_wrappers.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --output "$RUNNER_TEMP/compact-tuple-wrappers" --report "$RUNNER_TEMP/compact-tuple-wrappers.json" --ts-runtime "$TS_RUNTIME"
+
+      - name: Check original DID functional lifecycle APIs
+        run: |
+          TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_did_functional_lifecycle.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --output "$RUNNER_TEMP/compact-did-functional" --ts-runtime "$TS_RUNTIME"
+
+      - name: Check ordered Unit mutation initializer APIs
+        run: |
+          TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_unit_mutation_initializers.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --output "$RUNNER_TEMP/compact-unit-initializers" --report "$RUNNER_TEMP/compact-unit-initializers.json" --ts-runtime "$TS_RUNTIME"
+
+      - name: Check standalone original Passport pure consumers
+        id: passport_current
+        run: |
+          if jq -e '.ledger_version == "ledger-9.1.0.1" and (.ledger_git_sources | length == 0)' runtime-rs/compatibility.json >/dev/null; then
+            TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
+            env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_passport_current_profile.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --output "$RUNNER_TEMP/compact-passport-current" --ts-runtime "$TS_RUNTIME"
+          else
+            echo "Passport qualification remains on the published Ledger 9.1.0.1 cohort; excluded from this DID/runtime 9.1.0.2 trial."
+          fi
+
+      - name: Retain failed Passport qualification diagnostics
+        if: failure() && steps.passport_current.outcome == 'failure'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: passport-current-failure-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/compact-passport-current/
+            !${{ runner.temp }}/compact-passport-current/generated/contract/node_modules/**
+            !${{ runner.temp }}/compact-passport-current/cargo-target/**
+            !${{ runner.temp }}/compact-passport-current/consumer/target/**
+          if-no-files-found: ignore
+
+      - name: Rehearse Rust runtime packages
+        id: runtime-packages
+        run: |
+          python3 tools/compact-rust-backend/check_release_packages.py --manifest target/rust-runtime-release.json
+          python3 tools/compact-rust-backend/check_release_packages.py --verify-manifest target/rust-runtime-release.json
+
+      - name: Build generated Rust contracts from shared runtime archives
+        run: |
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_archive_consumer.py --manifest target/rust-runtime-release.json
+
+      - name: Retain Rust runtime packages and manifest
+        if: always() && steps.runtime-packages.outcome == 'success'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: rust-runtime-packages-${{ github.sha }}
+          path: |
+            target/rust-runtime-release.json
+            target/package/midnight-compact-runtime-macros-*.crate
+            target/package/midnight-compact-runtime-*.crate
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Retain generated API diagnostics
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: pr828-fixture-refresh-${{ github.sha }}
-          path: ${{ runner.temp }}/pr828-fixture-refresh
-          if-no-files-found: error
+          name: generated-rust-api-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/ledger-static-provenance.json
+            ${{ runner.temp }}/compact-source-map-diagnostics.tar.gz
+            ${{ runner.temp }}/compact-functional-consumer.json
+            ${{ runner.temp }}/compact-did-functional/receipt.json
+            ${{ runner.temp }}/compact-did-functional/generated/
+            ${{ runner.temp }}/compact-did-functional/live-typescript.json
+            ${{ runner.temp }}/compact-did-functional/api-refusals/Cargo.lock
+            ${{ runner.temp }}/compact-wide-zero.json
+            ${{ runner.temp }}/compact-wide-zero/consumer/Cargo.lock
+            ${{ runner.temp }}/compact-wide-zero/typescript.json
+            ${{ runner.temp }}/compact-wide-zero/generated/
+            ${{ runner.temp }}/compact-wide-zero/conditional-generated/
+            ${{ runner.temp }}/compact-wide-zero/*.stdout
+            ${{ runner.temp }}/compact-wide-zero/*.stderr
+            ${{ runner.temp }}/compact-vector-projection.json
+            ${{ runner.temp }}/compact-constant-valued-vector.json
+            ${{ runner.temp }}/compact-map-size-expression.json
+            ${{ runner.temp }}/compact-field-wrappers.json
+            ${{ runner.temp }}/compact-field-wrappers/generated/
+            ${{ runner.temp }}/compact-field-wrappers/ts-reference.json
+            ${{ runner.temp }}/compact-field-wrappers/consumer/Cargo.lock
+            ${{ runner.temp }}/compact-tuple-wrappers.json
+            ${{ runner.temp }}/compact-tuple-wrappers/generated/
+            ${{ runner.temp }}/compact-tuple-wrappers/ts-reference.json
+            ${{ runner.temp }}/compact-tuple-wrappers/consumer/Cargo.lock
+            ${{ runner.temp }}/compact-unit-initializers.json
+            ${{ runner.temp }}/compact-unit-initializers/generated/
+            ${{ runner.temp }}/compact-unit-initializers/ts-reference.json
+            ${{ runner.temp }}/compact-unit-initializers/consumer/Cargo.lock
+            ${{ runner.temp }}/compact-passport-current/receipt.json
+            ${{ runner.temp }}/compact-passport-current/generated/
+            !${{ runner.temp }}/compact-passport-current/generated/contract/node_modules/**
+            ${{ runner.temp }}/compact-passport-current/consumer/
+            ${{ runner.temp }}/compact-passport-current/guide-consumer/
+            ${{ runner.temp }}/compact-passport-current/historical-guide-Cargo.lock
+            !${{ runner.temp }}/compact-passport-current/consumer/target/**
+            ${{ runner.temp }}/compact-passport-current/passport-source/
+            ${{ runner.temp }}/compact-passport-current/*.json
+            ${{ runner.temp }}/compact-passport-current/raw-generated-lib.rs
+            ${{ runner.temp }}/compact-passport-current/formatted-generated-lib.rs
+            ${{ runner.temp }}/compact-passport-current/*.stdout
+            ${{ runner.temp }}/compact-passport-current/*.stderr
+            ${{ runner.temp }}/compact-direct-fold.json
+            ${{ runner.temp }}/compact-direct-fold/generated/
+            ${{ runner.temp }}/compact-direct-fold/ts-reference.json
+            ${{ runner.temp }}/compact-direct-fold/consumer/Cargo.lock
+          if-no-files-found: ignore
           retention-days: 14
+
+  build:
+    name: Rust proof qualification
+    runs-on: ubuntu-latest
+    env:
+      # Share heavy dependencies with generated proof consumers.
+      CARGO_TARGET_DIR: ${{ github.workspace }}/target
+      # Keep debug assertions and overflow checks; omit bulky CI-only debug symbols.
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_PROFILE_TEST_DEBUG: 0
+    permissions:
+      contents: read
+      actions: read
+    needs: [license-check, source-preflight, compiler-linux, fixture-freshness]
+    if: ${{ !cancelled() && needs.license-check.result == 'success' && needs.source-preflight.result == 'success' && needs.compiler-linux.result == 'success' && needs.fixture-freshness.result == 'success' }}
+    # It takes 90+ minutes to build without Nix caching
+    timeout-minutes: 180
+    steps:
+      - name: Require successful compiler producer
+        env:
+          PRODUCER_RESULT: ${{ needs.compiler-linux.result }}
+          PRODUCER_ARTIFACT: ${{ needs.compiler-linux.outputs.artifact-id }}
+          PRODUCER_ATTEMPT: ${{ needs.compiler-linux.outputs.producer-attempt }}
+          LICENSE_RESULT: ${{ needs.license-check.result }}
+          PREFLIGHT_RESULT: ${{ needs.source-preflight.result }}
+          FIXTURES_RESULT: ${{ needs.fixture-freshness.result }}
+        run: |
+          test "$PRODUCER_RESULT" = success
+          test -n "$PRODUCER_ARTIFACT"
+          test -n "$PRODUCER_ATTEMPT"
+          test "$LICENSE_RESULT" = success
+          test "$PREFLIGHT_RESULT" = success
+          test "$FIXTURES_RESULT" = success
+      - name: Checkout compactc repository
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Setup Nix with cache
+        uses: ./.github/actions/setup-nix-cache
+        with:
+          attic_token: ${{ secrets.ATTIC_CACHE_TOKEN }}
+          free_disk: 'true'
+
+      - name: Import authenticated same-run compiler closure
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SOURCE_SHA: ${{ github.sha }}
+          ARTIFACT_ID: ${{ needs.compiler-linux.outputs.artifact-id }}
+          COMPILER_PRODUCER_ATTEMPT: ${{ needs.compiler-linux.outputs.producer-attempt }}
+        run: |
+          gh api "repos/$REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > "$RUNNER_TEMP/compiler-material.zip"
+          compiler=$(python3 .github/scripts/compiler_closure.py import \
+            --source-sha "$SOURCE_SHA" --system x86_64-linux \
+            --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" \
+            --producer-attempt "$COMPILER_PRODUCER_ATTEMPT" \
+            --repository "$REPOSITORY" --artifact-id "$ARTIFACT_ID" \
+            --artifact-zip "$RUNNER_TEMP/compiler-material.zip" \
+            --directory "$RUNNER_TEMP/imported-compiler")
+          echo "COMPACTC=$compiler/bin/compactc" >> "$GITHUB_ENV"
+
+      - name: Import compiler shell prerequisites
+        uses: ./.github/actions/import-compiler-shell
+        with:
+          artifact-id: ${{ needs.compiler-linux.outputs.shell-artifact-id }}
+          producer-attempt: ${{ needs.compiler-linux.outputs.producer-attempt }}
+
+      - name: Setup Rust toolchain for native backend
+        uses: dtolnay/rust-toolchain@631a55b12751854ce901bb631d5902ceb48146f7 # stable (branch)
+        with:
+          toolchain: 1.99.0
+          components: rustfmt, clippy
+
+      - name: Setup Python for Rust backend checks
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: 3.13
+
+      - name: Restore Cargo registry and git downloads
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: |
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+          key: ${{ runner.os }}-${{ runner.arch }}-rust-1.99.0-cargo-${{ hashFiles('Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-rust-1.99.0-cargo-
+
+      - name: Realize compiler package output
+        run: |
+          # The broad default package has its own parallel owner.
+          # Keep result/bin/compactc for existing consumer commands.
+          nix build .#compactc
+
+      - name: Resolve locked ledger proof fixtures
+        run: |
+          git fetch --no-tags --depth=1 https://github.com/LFDT-Minokawa/compact.git 672bd0f226f47a7d036c5c074ce71fbe1af1925e
+          git cat-file -e '672bd0f226f47a7d036c5c074ce71fbe1af1925e:test-contracts/primitives/field/casts/to_boolean/compile.pass.test.ts'
+          python3 -m unittest discover -s tools/compact-rust-backend -p 'test_*.py'
+          cargo fetch --locked
+          cargo metadata --locked --offline --format-version 1 > "$RUNNER_TEMP/compact-cargo-metadata.json"
+          python3 tools/compact-rust-backend/resolve_ledger_test_static.py --metadata "$RUNNER_TEMP/compact-cargo-metadata.json" --lock Cargo.lock --provenance "$RUNNER_TEMP/ledger-static-provenance.json" --github-env "$GITHUB_ENV"
+
+      - name: Verify consumer toolchain inside Nix
+        run: |
+          # setup-python exports its own libpython search path. Keep that host
+          # runtime out of the Nix interpreter and retain crash diagnostics.
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u - <<'PY'
+          import importlib, shutil, subprocess, sys
+          print("Nix Python:", sys.executable, sys.version)
+          sys.path.insert(0, "tools/compact-rust-backend")
+          for module in ("hashlib", "tomllib", "unittest.mock", "target_checks"):
+              importlib.import_module(module)
+              print("Imported:", module)
+          print(shutil.which("cargo"))
+          versions = [subprocess.check_output([tool, "--version"], text=True).strip()
+                      for tool in ("cargo", "rustc")]
+          print(*versions, sep="; ")
+          assert all(version.split()[1] == "1.99.0" for version in versions)
+          PY
+
+      - name: Prepare verified built-in proof material
+        run: |
+          export MIDNIGHT_PP="$RUNNER_TEMP/compact-proof-parameters"
+          printf '%s\n' "MIDNIGHT_PP=$MIDNIGHT_PP" >> "$GITHUB_ENV"
+          cargo run --profile proof-checks --locked --offline -p compact-rust-proof-smoke -- --prepare-proof-material --parameter-k 6 --parameter-k 8 --parameter-k 7 --parameter-k 5 --parameter-k 11 > "$RUNNER_TEMP/compact-proof-material.json"
+          cat "$RUNNER_TEMP/compact-proof-material.json"
+
+      - name: Qualify constructor guard origins, APIs and sixteen selected proofs
+        id: constructor_equality_proof
+        run: |
+          python3 tools/compact-rust-backend/record_compiler_recipe.py --compiler "$COMPACTC" --output "$RUNNER_TEMP/compact-constructor-equality-recipe"
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_constructor_tuple_equality_scope.py --compiler-receipt "$RUNNER_TEMP/compact-constructor-equality-recipe/receipt.json" --output "$RUNNER_TEMP/compact-constructor-tuple-scope"
+          ZKIR="$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir"
+          TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
+          CARGO_TARGET_DIR="$RUNNER_TEMP/compact-constructor-equality-target" env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_constructor_equality_proof.py --compiler-receipt "$RUNNER_TEMP/compact-constructor-equality-recipe/receipt.json" --ts-runtime "$TS_RUNTIME" --zkir "$ZKIR" --output "$RUNNER_TEMP/compact-constructor-equality-proof"
+
+      - name: Retain constructor equality proof diagnostics
+        if: always() && (steps.constructor_equality_proof.outcome == 'success' || steps.constructor_equality_proof.outcome == 'failure')
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: constructor-equality-proof-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/compact-constructor-equality-recipe/
+            ${{ runner.temp }}/compact-constructor-tuple-scope/
+            ${{ runner.temp }}/compact-constructor-equality-proof/
+            !${{ runner.temp }}/compact-constructor-equality-proof/**/cargo-target/**
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Qualify constructor operand boundaries and thirty proof cases
+        id: constructor_boundaries_proof
+        run: |
+          python3 tools/compact-rust-backend/record_compiler_recipe.py --compiler "$COMPACTC" --output "$RUNNER_TEMP/compact-constructor-boundaries-recipe"
+          ZKIR="$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir"
+          TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
+          CARGO_TARGET_DIR="$RUNNER_TEMP/compact-constructor-equality-target" env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_constructor_equality_boundaries_proof.py --compiler-receipt "$RUNNER_TEMP/compact-constructor-boundaries-recipe/receipt.json" --ts-runtime "$TS_RUNTIME" --zkir "$ZKIR" --output "$RUNNER_TEMP/compact-constructor-boundaries-proof"
+
+      - name: Retain constructor operand boundary proof diagnostics
+        if: always() && (steps.constructor_boundaries_proof.outcome == 'success' || steps.constructor_boundaries_proof.outcome == 'failure')
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: constructor-boundaries-proof-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/compact-constructor-boundaries-recipe/
+            ${{ runner.temp }}/compact-constructor-boundaries-proof/
+            !${{ runner.temp }}/compact-constructor-boundaries-proof/**/cargo-target/**
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Qualify implicit tuple equality guards and 105 proof cases
+        id: constructor_tuple_guards_proof
+        run: |
+          python3 tools/compact-rust-backend/record_compiler_recipe.py --compiler "$COMPACTC" --output "$RUNNER_TEMP/compact-constructor-tuple-guards-recipe"
+          ZKIR="$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir"
+          TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
+          CARGO_TARGET_DIR="$RUNNER_TEMP/compact-constructor-equality-target" env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_constructor_tuple_equality_proof.py --compiler-receipt "$RUNNER_TEMP/compact-constructor-tuple-guards-recipe/receipt.json" --ts-runtime "$TS_RUNTIME" --zkir "$ZKIR" --output "$RUNNER_TEMP/compact-constructor-tuple-guards-proof"
+
+      - name: Retain implicit tuple equality guard proof diagnostics
+        if: always() && (steps.constructor_tuple_guards_proof.outcome == 'success' || steps.constructor_tuple_guards_proof.outcome == 'failure')
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: constructor-tuple-guards-proof-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/compact-constructor-tuple-guards-recipe/
+            ${{ runner.temp }}/compact-constructor-tuple-guards-proof/
+            !${{ runner.temp }}/compact-constructor-tuple-guards-proof/**/cargo-target/**
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Qualify isolated witnessed functional SDK
+        id: functional_sdk
+        run: |
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_functional_source_sdk.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --material-runner "$CARGO_TARGET_DIR/proof-checks/compact-rust-proof-smoke" --output "$RUNNER_TEMP/compact-functional-source-sdk"
+
+      - name: Retain failed isolated SDK qualification diagnostics
+        if: failure() && steps.functional_sdk.outcome == 'failure'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: functional-source-sdk-failure-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/compact-functional-source-sdk/
+            !${{ runner.temp }}/compact-functional-source-sdk/cargo-target/**
+          if-no-files-found: ignore
+
+      - name: Qualify constant vector projection proofs
+        run: |
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_constant_vector_projection_proof.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --output "$RUNNER_TEMP/compact-vector-projection-proof"
+
+      - name: Qualify wide-zero multiplication proofs
+        id: wide_zero_proof
+        run: |
+          ZKIR="$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir"
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_wide_zero_multiplication_proof.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --zkir "$ZKIR" --output "$RUNNER_TEMP/compact-wide-zero-proof"
+
+      - name: Qualify constant-valued Vector index proofs
+        run: |
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_constant_vector_projection_proof.py --constant-valued-indices --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --output "$RUNNER_TEMP/compact-constant-valued-vector-proof"
+
+      - name: Qualify Map size expression proofs
+        run: |
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_map_size_expression_proof.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --output "$RUNNER_TEMP/compact-map-size-expression-proof"
+
+      - name: Qualify selected direct Fold proofs
+        run: |
+          ZKIR="$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir"
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_direct_fold_proof.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --zkir "$ZKIR" --output "$RUNNER_TEMP/compact-direct-fold-proof"
+
+      - name: Qualify selected Field return-wrapper proofs
+        run: |
+          ZKIR="$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir"
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_field_return_wrappers_proof.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --zkir "$ZKIR" --output "$RUNNER_TEMP/compact-field-wrappers-proof"
+
+      - name: Qualify selected tuple return-wrapper proofs
+        run: |
+          ZKIR="$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir"
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_tuple_return_wrappers_proof.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --zkir "$ZKIR" --output "$RUNNER_TEMP/compact-tuple-wrappers-proof"
+
+      - name: Qualify selected original DID functional proof
+        run: |
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_did_functional_lifecycle_proof.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --output "$RUNNER_TEMP/compact-did-functional-proof"
+
+      - name: Qualify original DID zero timestamp proof
+        id: did_zero_timestamp_proof
+        run: |
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_did_functional_lifecycle_proof.py --compiler "$COMPACTC" --case did/timestamp-zero --output "$RUNNER_TEMP/compact-did-zero-timestamp-proof"
+
+      - name: Retain failed DID zero timestamp proof diagnostics
+        if: failure() && steps.did_zero_timestamp_proof.outcome == 'failure'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: did-zero-timestamp-proof-failure-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/compact-did-zero-timestamp-proof/receipt.json
+            ${{ runner.temp }}/compact-did-zero-timestamp-proof/logs/
+            ${{ runner.temp }}/compact-did-zero-timestamp-proof/*.stdout
+            ${{ runner.temp }}/compact-did-zero-timestamp-proof/*.stderr
+            ${{ runner.temp }}/compact-did-zero-timestamp-proof/*material*.json
+            ${{ runner.temp }}/compact-did-zero-timestamp-proof/generated/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Qualify selected Unit mutation initializer proofs
+        run: |
+          ZKIR="$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir"
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_unit_mutation_initializers_proof.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --zkir "$ZKIR" --output "$RUNNER_TEMP/compact-unit-initializers-proof"
+
+      - name: Retain failed wide-zero proof diagnostics
+        if: failure() && steps.wide_zero_proof.outcome == 'failure'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: wide-zero-failure-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/compact-wide-zero-proof/receipt.json
+            ${{ runner.temp }}/compact-wide-zero-proof/logs/
+            ${{ runner.temp }}/compact-wide-zero-proof/generated/
+          if-no-files-found: ignore
+
+      - name: Retain Rust proof qualification diagnostics
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: rust-proof-qualification-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/ledger-static-provenance.json
+            ${{ runner.temp }}/compact-proof-material.json
+            ${{ runner.temp }}/compact-functional-source-sdk/
+            !${{ runner.temp }}/compact-functional-source-sdk/cargo-target/**
+            ${{ runner.temp }}/compact-did-functional-proof/receipt.json
+            ${{ runner.temp }}/compact-did-functional-proof/generated/
+            ${{ runner.temp }}/compact-did-zero-timestamp-proof/receipt.json
+            ${{ runner.temp }}/compact-did-zero-timestamp-proof/logs/
+            ${{ runner.temp }}/compact-did-zero-timestamp-proof/*.stdout
+            ${{ runner.temp }}/compact-did-zero-timestamp-proof/*.stderr
+            ${{ runner.temp }}/compact-did-zero-timestamp-proof/*material*.json
+            ${{ runner.temp }}/compact-did-zero-timestamp-proof/generated/
+            ${{ runner.temp }}/compact-wide-zero-proof/receipt.json
+            ${{ runner.temp }}/compact-wide-zero-proof/generated/
+            ${{ runner.temp }}/compact-constant-valued-vector-proof/receipt.json
+            ${{ runner.temp }}/compact-constant-valued-vector-proof/logs/
+            ${{ runner.temp }}/compact-constant-valued-vector-proof/*.stdout
+            ${{ runner.temp }}/compact-constant-valued-vector-proof/*.stderr
+            ${{ runner.temp }}/compact-constant-valued-vector-proof/proof-material.json
+            ${{ runner.temp }}/compact-constant-valued-vector-proof/generated/
+            ${{ runner.temp }}/compact-vector-projection-proof/receipt.json
+            ${{ runner.temp }}/compact-vector-projection-proof/logs/
+            ${{ runner.temp }}/compact-vector-projection-proof/*.stdout
+            ${{ runner.temp }}/compact-vector-projection-proof/*.stderr
+            ${{ runner.temp }}/compact-vector-projection-proof/proof-material.json
+            ${{ runner.temp }}/compact-vector-projection-proof/generated/
+            ${{ runner.temp }}/compact-field-wrappers-proof/receipt.json
+            ${{ runner.temp }}/compact-field-wrappers-proof/generated/
+            ${{ runner.temp }}/compact-tuple-wrappers-proof/receipt.json
+            ${{ runner.temp }}/compact-tuple-wrappers-proof/generated/
+            ${{ runner.temp }}/compact-unit-initializers-proof/receipt.json
+            ${{ runner.temp }}/compact-unit-initializers-proof/generated/
+            ${{ runner.temp }}/compact-map-size-expression-proof/receipt.json
+            ${{ runner.temp }}/compact-map-size-expression-proof/logs/
+            ${{ runner.temp }}/compact-map-size-expression-proof/*.stdout
+            ${{ runner.temp }}/compact-map-size-expression-proof/*.stderr
+            ${{ runner.temp }}/compact-map-size-expression-proof/proof-material.json
+            ${{ runner.temp }}/compact-map-size-expression-proof/generated/
+            ${{ runner.temp }}/compact-direct-fold-proof/receipt.json
+            ${{ runner.temp }}/compact-direct-fold-proof/generated/
+          if-no-files-found: ignore
+
+  did-primitive-reducers:
+    name: DID primitive reducers / native Linux
+    runs-on: ubuntu-latest
+    needs: [compiler-linux, build]
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && inputs.run_did_primitive_reducers && needs.compiler-linux.result == 'success' && needs.build.result == 'success' }}
+    permissions:
+      contents: read
+      actions: read
+    timeout-minutes: 180
+    env:
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_PROFILE_TEST_DEBUG: 0
+    steps:
+      - name: Checkout exact source head
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Setup Nix with cache
+        uses: ./.github/actions/setup-nix-cache
+        with:
+          attic_token: ${{ secrets.ATTIC_CACHE_TOKEN }}
+          free_disk: 'true'
+
+      - name: Import authenticated same-run compiler closure
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SOURCE_SHA: ${{ github.sha }}
+          ARTIFACT_ID: ${{ needs.compiler-linux.outputs.artifact-id }}
+          COMPILER_PRODUCER_ATTEMPT: ${{ needs.compiler-linux.outputs.producer-attempt }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test -z "$(git status --porcelain)"
+          gh api "repos/$REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > "$RUNNER_TEMP/compiler-material.zip"
+          compiler=$(python3 .github/scripts/compiler_closure.py import \
+            --source-sha "$SOURCE_SHA" --system x86_64-linux \
+            --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" \
+            --producer-attempt "$COMPILER_PRODUCER_ATTEMPT" \
+            --repository "$REPOSITORY" --artifact-id "$ARTIFACT_ID" \
+            --artifact-zip "$RUNNER_TEMP/compiler-material.zip" \
+            --directory "$RUNNER_TEMP/imported-compiler")
+          echo "COMPACTC=$compiler/bin/compactc" >> "$GITHUB_ENV"
+
+      - name: Import compiler shell prerequisites
+        uses: ./.github/actions/import-compiler-shell
+        with:
+          artifact-id: ${{ needs.compiler-linux.outputs.shell-artifact-id }}
+          producer-attempt: ${{ needs.compiler-linux.outputs.producer-attempt }}
+
+      - name: Setup Rust 1.99 proof toolchain
+        uses: dtolnay/rust-toolchain@631a55b12751854ce901bb631d5902ceb48146f7 # stable (branch)
+        with:
+          toolchain: 1.99.0
+          components: rustfmt
+
+      - name: Setup Python for DID proof gate
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: 3.13
+
+      - name: Restore locked Cargo downloads
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: |
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+          key: ${{ runner.os }}-${{ runner.arch }}-rust-1.99.0-cargo-${{ hashFiles('Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-rust-1.99.0-cargo-
+
+      - name: Select isolated proof build target
+        run: printf 'CARGO_TARGET_DIR=%s/compact-did-reducer-target\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
+
+      - name: Resolve exact Ledger 9 SDK fixture and Runtime 0.18
+        run: |
+          python3 - <<'PY'
+          import sys
+          sys.path.insert(0, 'tools/compact-rust-backend')
+          from check_release_packages import compatibility_record
+          record = compatibility_record()
+          if record['ledger_version'] != 'ledger-9.1.0.1':
+              raise SystemExit('DID reducer SDK matrix differs from Ledger 9.1.0.1')
+          print('DID reducer source SDK matrix:', record['ledger_version'])
+          PY
+          cargo fetch --locked
+          cargo metadata --locked --offline --format-version 1 > "$RUNNER_TEMP/did-reducer-cargo-metadata.json"
+          python3 tools/compact-rust-backend/resolve_ledger_test_static.py \
+            --metadata "$RUNNER_TEMP/did-reducer-cargo-metadata.json" \
+            --lock Cargo.lock \
+            --provenance "$RUNNER_TEMP/did-reducer-ledger-static.json" \
+            --github-env "$GITHUB_ENV"
+          nix build --no-link .#runtime.package
+          printf 'MIDNIGHT_PP=%s/compact-did-reducer-parameters\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/compact-did-reducer-parameters"
+
+      - name: Prove all nine current DID primitive reducers
+        id: did_primitive_reducer_proof
+        run: |
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command \
+            python3 -X faulthandler -u tools/compact-rust-backend/did_primitive_reducer_gate.py \
+              --compiler "$COMPACTC" \
+              --scheme "$(dirname "$COMPACTC")/compactc-scheme" \
+              --target "$CARGO_TARGET_DIR" \
+              --output "$RUNNER_TEMP/compact-did-primitive-reducer-proof"
+          python3 - "$RUNNER_TEMP/compact-did-primitive-reducer-proof/receipt.json" "$GITHUB_SHA" <<'PY'
+          import json, pathlib, sys
+          receipt = json.loads(pathlib.Path(sys.argv[1]).read_text())
+          assert receipt['status'] == 'passed' and receipt['git_head'] == sys.argv[2]
+          assert len(receipt['reducers']) == len(receipt['expected_reducers']) == 9
+          assert sum(len(row['summary']['calls']) for row in receipt['reducers']) == 21
+          PY
+
+      - name: Retain DID reducer source, material, and proof receipts
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: did-primitive-reducer-proof-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/did-reducer-ledger-static.json
+            ${{ runner.temp }}/compact-did-primitive-reducer-proof/
+          if-no-files-found: warn
+          retention-days: 14
+
+  product-proofs:
+    name: Nested and component product proofs
+    runs-on: ubuntu-latest
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/target
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_PROFILE_TEST_DEBUG: 0
+    permissions:
+      contents: read
+      actions: read
+    needs: [license-check, source-preflight, compiler-linux, fixture-freshness]
+    if: ${{ !cancelled() && needs.license-check.result == 'success' && needs.source-preflight.result == 'success' && needs.compiler-linux.result == 'success' && needs.fixture-freshness.result == 'success' }}
+    timeout-minutes: 90
+    steps:
+      - name: Require successful compiler producer
+        env:
+          PRODUCER_RESULT: ${{ needs.compiler-linux.result }}
+          PRODUCER_ARTIFACT: ${{ needs.compiler-linux.outputs.artifact-id }}
+          PRODUCER_ATTEMPT: ${{ needs.compiler-linux.outputs.producer-attempt }}
+          LICENSE_RESULT: ${{ needs.license-check.result }}
+          PREFLIGHT_RESULT: ${{ needs.source-preflight.result }}
+          FIXTURES_RESULT: ${{ needs.fixture-freshness.result }}
+        run: |
+          test "$PRODUCER_RESULT" = success
+          test -n "$PRODUCER_ARTIFACT"
+          test -n "$PRODUCER_ATTEMPT"
+          test "$LICENSE_RESULT" = success
+          test "$PREFLIGHT_RESULT" = success
+          test "$FIXTURES_RESULT" = success
+      - name: Checkout compactc repository
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Setup Nix with cache
+        uses: ./.github/actions/setup-nix-cache
+        with:
+          attic_token: ${{ secrets.ATTIC_CACHE_TOKEN }}
+          free_disk: 'true'
+
+      - name: Import authenticated same-run compiler closure
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SOURCE_SHA: ${{ github.sha }}
+          ARTIFACT_ID: ${{ needs.compiler-linux.outputs.artifact-id }}
+          COMPILER_PRODUCER_ATTEMPT: ${{ needs.compiler-linux.outputs.producer-attempt }}
+        run: |
+          gh api "repos/$REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > "$RUNNER_TEMP/compiler-material.zip"
+          compiler=$(python3 .github/scripts/compiler_closure.py import \
+            --source-sha "$SOURCE_SHA" --system x86_64-linux \
+            --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" \
+            --producer-attempt "$COMPILER_PRODUCER_ATTEMPT" \
+            --repository "$REPOSITORY" --artifact-id "$ARTIFACT_ID" \
+            --artifact-zip "$RUNNER_TEMP/compiler-material.zip" \
+            --directory "$RUNNER_TEMP/imported-compiler")
+          echo "COMPACTC=$compiler/bin/compactc" >> "$GITHUB_ENV"
+
+      - name: Import compiler shell prerequisites
+        uses: ./.github/actions/import-compiler-shell
+        with:
+          artifact-id: ${{ needs.compiler-linux.outputs.shell-artifact-id }}
+          producer-attempt: ${{ needs.compiler-linux.outputs.producer-attempt }}
+
+      - name: Setup Rust toolchain for native backend
+        uses: dtolnay/rust-toolchain@631a55b12751854ce901bb631d5902ceb48146f7 # stable (branch)
+        with:
+          toolchain: 1.99.0
+          components: rustfmt, clippy
+
+      - name: Setup Python for Rust backend checks
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: 3.13
+
+      - name: Restore Cargo registry and git downloads
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: |
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+          key: ${{ runner.os }}-${{ runner.arch }}-rust-1.99.0-cargo-${{ hashFiles('Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-rust-1.99.0-cargo-
+
+      - name: Resolve locked ledger proof fixtures
+        run: |
+          git fetch --no-tags --depth=1 https://github.com/LFDT-Minokawa/compact.git 672bd0f226f47a7d036c5c074ce71fbe1af1925e
+          git cat-file -e '672bd0f226f47a7d036c5c074ce71fbe1af1925e:test-contracts/primitives/field/casts/to_boolean/compile.pass.test.ts'
+          python3 -m unittest discover -s tools/compact-rust-backend -p 'test_*.py'
+          cargo fetch --locked
+          cargo metadata --locked --offline --format-version 1 > "$RUNNER_TEMP/compact-cargo-metadata.json"
+          python3 tools/compact-rust-backend/resolve_ledger_test_static.py --metadata "$RUNNER_TEMP/compact-cargo-metadata.json" --lock Cargo.lock --provenance "$RUNNER_TEMP/ledger-static-provenance.json" --github-env "$GITHUB_ENV"
+
+      - name: Verify consumer toolchain inside Nix
+        run: |
+          # setup-python exports its own libpython search path. Keep that host
+          # runtime out of the Nix interpreter and retain crash diagnostics.
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u - <<'PY'
+          import importlib, shutil, subprocess, sys
+          print("Nix Python:", sys.executable, sys.version)
+          sys.path.insert(0, "tools/compact-rust-backend")
+          for module in ("hashlib", "tomllib", "unittest.mock", "target_checks"):
+              importlib.import_module(module)
+              print("Imported:", module)
+          print(shutil.which("cargo"))
+          versions = [subprocess.check_output([tool, "--version"], text=True).strip()
+                      for tool in ("cargo", "rustc")]
+          print(*versions, sep="; ")
+          assert all(version.split()[1] == "1.99.0" for version in versions)
+          PY
+
+      - name: Prepare verified built-in proof material
+        run: |
+          export MIDNIGHT_PP="$RUNNER_TEMP/compact-proof-parameters"
+          printf '%s\n' "MIDNIGHT_PP=$MIDNIGHT_PP" >> "$GITHUB_ENV"
+          cargo run --profile proof-checks --locked --offline -p compact-rust-proof-smoke -- --prepare-proof-material --parameter-k 6 --parameter-k 8 --parameter-k 7 --parameter-k 5 > "$RUNNER_TEMP/compact-proof-material.json"
+          cat "$RUNNER_TEMP/compact-proof-material.json"
+
+      - name: Qualify complete nested request-field API regression
+        id: nested_request_field
+        run: |
+          python3 tools/compact-rust-backend/record_compiler_recipe.py --compiler "$COMPACTC" --output "$RUNNER_TEMP/compact-nested-request-field-recipe"
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_nested_product_request_field.py --compiler-receipt "$RUNNER_TEMP/compact-nested-request-field-recipe/receipt.json" --output "$RUNNER_TEMP/compact-nested-request-field"
+
+      - name: Retain failed nested request-field diagnostics
+        if: failure() && steps.nested_request_field.outcome == 'failure'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: nested-request-field-failure-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/compact-nested-request-field-recipe/
+            ${{ runner.temp }}/compact-nested-request-field/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Qualify complete nested-product APIs and selected proofs
+        id: vector_component_products
+        run: |
+          python3 tools/compact-rust-backend/record_compiler_recipe.py --compiler "$COMPACTC" --output "$RUNNER_TEMP/compact-vector-component-products-recipe"
+          ZKIR="$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir"
+          TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_vector_component_products_proof.py --compiler-receipt "$RUNNER_TEMP/compact-vector-component-products-recipe/receipt.json" --ts-runtime "$TS_RUNTIME" --zkir "$ZKIR" --output "$RUNNER_TEMP/compact-vector-component-products-proof"
+
+      - name: Retain failed nested-product qualification diagnostics
+        if: failure() && steps.vector_component_products.outcome == 'failure'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: vector-component-products-failure-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/compact-vector-component-products-recipe/
+            ${{ runner.temp }}/compact-vector-component-products-proof/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Qualify nested component product APIs and four selected proofs
+        id: nested_component_products
+        run: |
+          python3 tools/compact-rust-backend/record_compiler_recipe.py --compiler "$COMPACTC" --output "$RUNNER_TEMP/compact-nested-component-products-recipe"
+          ZKIR="$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir"
+          TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_nested_component_products_proof.py --compiler-receipt "$RUNNER_TEMP/compact-nested-component-products-recipe/receipt.json" --ts-runtime "$TS_RUNTIME" --zkir "$ZKIR" --output "$RUNNER_TEMP/compact-nested-component-products-proof"
+
+      - name: Retain failed nested component product diagnostics
+        if: failure() && steps.nested_component_products.outcome == 'failure'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: nested-component-products-failure-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/compact-nested-component-products-recipe/
+            ${{ runner.temp }}/compact-nested-component-products-proof/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Qualify migrated Ledger 9 Vector proofs
+        run: |
+          ZKIR="$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir"
+          TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
+          for gate in stateful_product_vector_widening stateful_local_vector_widening stateful_vector_value_widening; do
+            env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u "tools/compact-rust-backend/check_${gate}_proof.py" \
+              --compiler-receipt "$RUNNER_TEMP/compact-nested-component-products-recipe/receipt.json" --ts-runtime "$TS_RUNTIME" --zkir "$ZKIR" \
+              --output "$RUNNER_TEMP/compact-ledger9-vector-proofs/$gate"
+          done
+
+      - name: Retain nested product proof diagnostics
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: nested-product-proofs-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/ledger-static-provenance.json
+            ${{ runner.temp }}/compact-proof-material.json
+            ${{ runner.temp }}/compact-nested-request-field-recipe/
+            ${{ runner.temp }}/compact-nested-request-field/
+            ${{ runner.temp }}/compact-vector-component-products-recipe/
+            ${{ runner.temp }}/compact-vector-component-products-proof/
+            ${{ runner.temp }}/compact-nested-component-products-recipe/
+            ${{ runner.temp }}/compact-nested-component-products-proof/
+            !${{ runner.temp }}/compact-nested-request-field/**/cargo-target/**
+            !${{ runner.temp }}/compact-vector-component-products-proof/**/cargo-target/**
+            !${{ runner.temp }}/compact-nested-component-products-proof/**/cargo-target/**
+            ${{ runner.temp }}/compact-ledger9-vector-proofs/
+            !${{ runner.temp }}/compact-ledger9-vector-proofs/**/cargo-target/**
+          if-no-files-found: ignore
+          retention-days: 14
+
+  component-vector-proof:
+    name: Component-product Vector proofs
+    runs-on: ubuntu-latest
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/target
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_PROFILE_TEST_DEBUG: 0
+    permissions:
+      contents: read
+      actions: read
+    needs: [license-check, source-preflight, compiler-linux, fixture-freshness]
+    if: ${{ !cancelled() && needs.license-check.result == 'success' && needs.source-preflight.result == 'success' && needs.compiler-linux.result == 'success' && needs.fixture-freshness.result == 'success' }}
+    timeout-minutes: 90
+    steps:
+      - name: Require successful compiler producer
+        env:
+          PRODUCER_RESULT: ${{ needs.compiler-linux.result }}
+          PRODUCER_ARTIFACT: ${{ needs.compiler-linux.outputs.artifact-id }}
+          PRODUCER_ATTEMPT: ${{ needs.compiler-linux.outputs.producer-attempt }}
+          LICENSE_RESULT: ${{ needs.license-check.result }}
+          PREFLIGHT_RESULT: ${{ needs.source-preflight.result }}
+          FIXTURES_RESULT: ${{ needs.fixture-freshness.result }}
+        run: |
+          test "$PRODUCER_RESULT" = success
+          test -n "$PRODUCER_ARTIFACT"
+          test -n "$PRODUCER_ATTEMPT"
+          test "$LICENSE_RESULT" = success
+          test "$PREFLIGHT_RESULT" = success
+          test "$FIXTURES_RESULT" = success
+      - name: Checkout compactc repository
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Setup Nix with cache
+        uses: ./.github/actions/setup-nix-cache
+        with:
+          attic_token: ${{ secrets.ATTIC_CACHE_TOKEN }}
+          free_disk: 'true'
+
+      - name: Import authenticated same-run compiler closure
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SOURCE_SHA: ${{ github.sha }}
+          ARTIFACT_ID: ${{ needs.compiler-linux.outputs.artifact-id }}
+          COMPILER_PRODUCER_ATTEMPT: ${{ needs.compiler-linux.outputs.producer-attempt }}
+        run: |
+          gh api "repos/$REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > "$RUNNER_TEMP/compiler-material.zip"
+          compiler=$(python3 .github/scripts/compiler_closure.py import \
+            --source-sha "$SOURCE_SHA" --system x86_64-linux \
+            --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" \
+            --producer-attempt "$COMPILER_PRODUCER_ATTEMPT" \
+            --repository "$REPOSITORY" --artifact-id "$ARTIFACT_ID" \
+            --artifact-zip "$RUNNER_TEMP/compiler-material.zip" \
+            --directory "$RUNNER_TEMP/imported-compiler")
+          echo "COMPACTC=$compiler/bin/compactc" >> "$GITHUB_ENV"
+
+      - name: Import compiler shell prerequisites
+        uses: ./.github/actions/import-compiler-shell
+        with:
+          artifact-id: ${{ needs.compiler-linux.outputs.shell-artifact-id }}
+          producer-attempt: ${{ needs.compiler-linux.outputs.producer-attempt }}
+
+      - name: Setup Rust toolchain for native backend
+        uses: dtolnay/rust-toolchain@631a55b12751854ce901bb631d5902ceb48146f7 # stable (branch)
+        with:
+          toolchain: 1.99.0
+          components: rustfmt, clippy
+
+      - name: Setup Python for Rust backend checks
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: 3.13
+
+      - name: Restore Cargo registry and git downloads
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: |
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+          key: ${{ runner.os }}-${{ runner.arch }}-rust-1.99.0-cargo-${{ hashFiles('Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-rust-1.99.0-cargo-
+
+      - name: Resolve locked ledger proof fixtures
+        run: |
+          git fetch --no-tags --depth=1 https://github.com/LFDT-Minokawa/compact.git 672bd0f226f47a7d036c5c074ce71fbe1af1925e
+          git cat-file -e '672bd0f226f47a7d036c5c074ce71fbe1af1925e:test-contracts/primitives/field/casts/to_boolean/compile.pass.test.ts'
+          python3 -m unittest discover -s tools/compact-rust-backend -p 'test_*.py'
+          cargo fetch --locked
+          cargo metadata --locked --offline --format-version 1 > "$RUNNER_TEMP/compact-cargo-metadata.json"
+          python3 tools/compact-rust-backend/resolve_ledger_test_static.py --metadata "$RUNNER_TEMP/compact-cargo-metadata.json" --lock Cargo.lock --provenance "$RUNNER_TEMP/ledger-static-provenance.json" --github-env "$GITHUB_ENV"
+
+      - name: Verify consumer toolchain inside Nix
+        run: |
+          # setup-python exports its own libpython search path. Keep that host
+          # runtime out of the Nix interpreter and retain crash diagnostics.
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u - <<'PY'
+          import importlib, shutil, subprocess, sys
+          print("Nix Python:", sys.executable, sys.version)
+          sys.path.insert(0, "tools/compact-rust-backend")
+          for module in ("hashlib", "tomllib", "unittest.mock", "target_checks"):
+              importlib.import_module(module)
+              print("Imported:", module)
+          print(shutil.which("cargo"))
+          versions = [subprocess.check_output([tool, "--version"], text=True).strip()
+                      for tool in ("cargo", "rustc")]
+          print(*versions, sep="; ")
+          assert all(version.split()[1] == "1.99.0" for version in versions)
+          PY
+
+      - name: Prepare verified built-in proof material
+        run: |
+          export MIDNIGHT_PP="$RUNNER_TEMP/compact-proof-parameters"
+          printf '%s\n' "MIDNIGHT_PP=$MIDNIGHT_PP" >> "$GITHUB_ENV"
+          cargo run --profile proof-checks --locked --offline -p compact-rust-proof-smoke -- --prepare-proof-material --parameter-k 6 --parameter-k 8 --parameter-k 7 --parameter-k 5 > "$RUNNER_TEMP/compact-proof-material.json"
+          cat "$RUNNER_TEMP/compact-proof-material.json"
+
+      - name: Qualify component-product Vector APIs and fifteen selected proofs
+        id: component_product_vector
+        run: |
+          python3 tools/compact-rust-backend/record_compiler_recipe.py --compiler "$COMPACTC" --output "$RUNNER_TEMP/compact-component-product-vector-recipe"
+          ZKIR="$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir"
+          TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_component_product_vector_proof.py --compiler-receipt "$RUNNER_TEMP/compact-component-product-vector-recipe/receipt.json" --ts-runtime "$TS_RUNTIME" --zkir "$ZKIR" --output "$RUNNER_TEMP/compact-component-product-vector-proof"
+
+      - name: Retain failed component-product Vector diagnostics
+        if: failure() && steps.component_product_vector.outcome == 'failure'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: component-product-vector-failure-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/compact-component-product-vector-recipe/
+            ${{ runner.temp }}/compact-component-product-vector-proof/
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Qualify migrated Ledger 9 Vector proofs
+        run: |
+          ZKIR="$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir"
+          TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
+          for gate in direct_stateful_vector_literal_returns fold_vector_result_widening vector_alias_source_widening; do
+            env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u "tools/compact-rust-backend/check_${gate}_proof.py" \
+              --compiler-receipt "$RUNNER_TEMP/compact-component-product-vector-recipe/receipt.json" --ts-runtime "$TS_RUNTIME" --zkir "$ZKIR" \
+              --output "$RUNNER_TEMP/compact-ledger9-vector-proofs/$gate"
+          done
+
+      - name: Retain component-product Vector proof diagnostics
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: component-vector-proofs-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/ledger-static-provenance.json
+            ${{ runner.temp }}/compact-proof-material.json
+            ${{ runner.temp }}/compact-component-product-vector-recipe/
+            ${{ runner.temp }}/compact-component-product-vector-proof/
+            !${{ runner.temp }}/compact-component-product-vector-proof/**/cargo-target/**
+            ${{ runner.temp }}/compact-ledger9-vector-proofs/
+            !${{ runner.temp }}/compact-ledger9-vector-proofs/**/cargo-target/**
+          if-no-files-found: ignore
+          retention-days: 14
+
+  outer-vector-proof:
+    name: Outer Vector product proofs
+    runs-on: ubuntu-latest
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/target
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_PROFILE_TEST_DEBUG: 0
+    permissions:
+      contents: read
+      actions: read
+    needs: [license-check, source-preflight, compiler-linux, fixture-freshness]
+    if: ${{ !cancelled() && needs.license-check.result == 'success' && needs.source-preflight.result == 'success' && needs.compiler-linux.result == 'success' && needs.fixture-freshness.result == 'success' }}
+    timeout-minutes: 90
+    steps:
+      - name: Require successful compiler producer
+        env:
+          PRODUCER_RESULT: ${{ needs.compiler-linux.result }}
+          PRODUCER_ARTIFACT: ${{ needs.compiler-linux.outputs.artifact-id }}
+          PRODUCER_ATTEMPT: ${{ needs.compiler-linux.outputs.producer-attempt }}
+          LICENSE_RESULT: ${{ needs.license-check.result }}
+          PREFLIGHT_RESULT: ${{ needs.source-preflight.result }}
+          FIXTURES_RESULT: ${{ needs.fixture-freshness.result }}
+        run: |
+          test "$PRODUCER_RESULT" = success
+          test -n "$PRODUCER_ARTIFACT"
+          test -n "$PRODUCER_ATTEMPT"
+          test "$LICENSE_RESULT" = success
+          test "$PREFLIGHT_RESULT" = success
+          test "$FIXTURES_RESULT" = success
+      - name: Checkout compactc repository
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Setup Nix with cache
+        uses: ./.github/actions/setup-nix-cache
+        with:
+          attic_token: ${{ secrets.ATTIC_CACHE_TOKEN }}
+          free_disk: 'true'
+
+      - name: Import authenticated same-run compiler closure
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SOURCE_SHA: ${{ github.sha }}
+          ARTIFACT_ID: ${{ needs.compiler-linux.outputs.artifact-id }}
+          COMPILER_PRODUCER_ATTEMPT: ${{ needs.compiler-linux.outputs.producer-attempt }}
+        run: |
+          gh api "repos/$REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > "$RUNNER_TEMP/compiler-material.zip"
+          compiler=$(python3 .github/scripts/compiler_closure.py import \
+            --source-sha "$SOURCE_SHA" --system x86_64-linux \
+            --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" \
+            --producer-attempt "$COMPILER_PRODUCER_ATTEMPT" \
+            --repository "$REPOSITORY" --artifact-id "$ARTIFACT_ID" \
+            --artifact-zip "$RUNNER_TEMP/compiler-material.zip" \
+            --directory "$RUNNER_TEMP/imported-compiler")
+          echo "COMPACTC=$compiler/bin/compactc" >> "$GITHUB_ENV"
+
+      - name: Import compiler shell prerequisites
+        uses: ./.github/actions/import-compiler-shell
+        with:
+          artifact-id: ${{ needs.compiler-linux.outputs.shell-artifact-id }}
+          producer-attempt: ${{ needs.compiler-linux.outputs.producer-attempt }}
+
+      - name: Setup Rust toolchain for native backend
+        uses: dtolnay/rust-toolchain@631a55b12751854ce901bb631d5902ceb48146f7 # stable (branch)
+        with:
+          toolchain: 1.99.0
+          components: rustfmt, clippy
+
+      - name: Setup Python for Rust backend checks
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: 3.13
+
+      - name: Restore Cargo registry and git downloads
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: |
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+          key: ${{ runner.os }}-${{ runner.arch }}-rust-1.99.0-cargo-${{ hashFiles('Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-rust-1.99.0-cargo-
+
+      - name: Resolve locked ledger proof fixtures
+        run: |
+          git fetch --no-tags --depth=1 https://github.com/LFDT-Minokawa/compact.git 672bd0f226f47a7d036c5c074ce71fbe1af1925e
+          git cat-file -e '672bd0f226f47a7d036c5c074ce71fbe1af1925e:test-contracts/primitives/field/casts/to_boolean/compile.pass.test.ts'
+          python3 -m unittest discover -s tools/compact-rust-backend -p 'test_*.py'
+          cargo fetch --locked
+          cargo metadata --locked --offline --format-version 1 > "$RUNNER_TEMP/compact-cargo-metadata.json"
+          python3 tools/compact-rust-backend/resolve_ledger_test_static.py --metadata "$RUNNER_TEMP/compact-cargo-metadata.json" --lock Cargo.lock --provenance "$RUNNER_TEMP/ledger-static-provenance.json" --github-env "$GITHUB_ENV"
+
+      - name: Verify consumer toolchain inside Nix
+        run: |
+          # setup-python exports its own libpython search path. Keep that host
+          # runtime out of the Nix interpreter and retain crash diagnostics.
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u - <<'PY'
+          import importlib, shutil, subprocess, sys
+          print("Nix Python:", sys.executable, sys.version)
+          sys.path.insert(0, "tools/compact-rust-backend")
+          for module in ("hashlib", "tomllib", "unittest.mock", "target_checks"):
+              importlib.import_module(module)
+              print("Imported:", module)
+          print(shutil.which("cargo"))
+          versions = [subprocess.check_output([tool, "--version"], text=True).strip()
+                      for tool in ("cargo", "rustc")]
+          print(*versions, sep="; ")
+          assert all(version.split()[1] == "1.99.0" for version in versions)
+          PY
+
+      - name: Prepare verified built-in proof material
+        run: |
+          export MIDNIGHT_PP="$RUNNER_TEMP/compact-proof-parameters"
+          printf '%s\n' "MIDNIGHT_PP=$MIDNIGHT_PP" >> "$GITHUB_ENV"
+          cargo run --profile proof-checks --locked --offline -p compact-rust-proof-smoke -- --prepare-proof-material --parameter-k 6 --parameter-k 8 --parameter-k 7 --parameter-k 5 > "$RUNNER_TEMP/compact-proof-material.json"
+          cat "$RUNNER_TEMP/compact-proof-material.json"
+
+      - name: Qualify outer-Vector product APIs and sixteen selected proofs
+        id: outer_vector_product_proof
+        run: |
+          python3 tools/compact-rust-backend/record_compiler_recipe.py --compiler "$COMPACTC" --output "$RUNNER_TEMP/compact-outer-vector-product-recipe"
+          ZKIR="$(env -u LD_LIBRARY_PATH nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir"
+          TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_outer_vector_product_proof.py --compiler-receipt "$RUNNER_TEMP/compact-outer-vector-product-recipe/receipt.json" --ts-runtime "$TS_RUNTIME" --zkir "$ZKIR" --output "$RUNNER_TEMP/compact-outer-vector-product-proof"
+
+      - name: Qualify migrated Ledger 9 Vector proofs
+        run: |
+          ZKIR="$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir"
+          TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
+          for gate in vector_product_elements aggregate_literal_projection_widening struct_member_literal_widening; do
+            env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u "tools/compact-rust-backend/check_${gate}_proof.py" \
+              --compiler-receipt "$RUNNER_TEMP/compact-outer-vector-product-recipe/receipt.json" --ts-runtime "$TS_RUNTIME" --zkir "$ZKIR" \
+              --output "$RUNNER_TEMP/compact-ledger9-vector-proofs/$gate"
+          done
+
+      - name: Retain outer-Vector product proof diagnostics
+        if: always() && (steps.outer_vector_product_proof.outcome == 'success' || steps.outer_vector_product_proof.outcome == 'failure')
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: outer-vector-product-proof-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/compact-outer-vector-product-recipe/
+            ${{ runner.temp }}/compact-outer-vector-product-proof/
+            !${{ runner.temp }}/compact-outer-vector-product-proof/**/cargo-target/**
+            ${{ runner.temp }}/compact-ledger9-vector-proofs/
+            !${{ runner.temp }}/compact-ledger9-vector-proofs/**/cargo-target/**
+          if-no-files-found: ignore
+          retention-days: 14
+
+
+  native-scenarios:
+    name: Named native proof scenarios / shard ${{ matrix.shard }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2]
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/target
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_PROFILE_TEST_DEBUG: 0
+    permissions:
+      contents: read
+      actions: read
+    needs: [license-check, source-preflight, compiler-linux, fixture-freshness]
+    if: ${{ !cancelled() && needs.license-check.result == 'success' && needs.source-preflight.result == 'success' && needs.compiler-linux.result == 'success' && needs.fixture-freshness.result == 'success' }}
+    timeout-minutes: 120
+    steps:
+      - name: Require successful compiler producer
+        env:
+          PRODUCER_RESULT: ${{ needs.compiler-linux.result }}
+          PRODUCER_ARTIFACT: ${{ needs.compiler-linux.outputs.artifact-id }}
+          PRODUCER_ATTEMPT: ${{ needs.compiler-linux.outputs.producer-attempt }}
+          LICENSE_RESULT: ${{ needs.license-check.result }}
+          PREFLIGHT_RESULT: ${{ needs.source-preflight.result }}
+          FIXTURES_RESULT: ${{ needs.fixture-freshness.result }}
+        run: |
+          test "$PRODUCER_RESULT" = success
+          test -n "$PRODUCER_ARTIFACT"
+          test -n "$PRODUCER_ATTEMPT"
+          test "$LICENSE_RESULT" = success
+          test "$PREFLIGHT_RESULT" = success
+          test "$FIXTURES_RESULT" = success
+      - name: Checkout compactc repository
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Setup Nix with cache
+        uses: ./.github/actions/setup-nix-cache
+        with:
+          attic_token: ${{ secrets.ATTIC_CACHE_TOKEN }}
+          free_disk: 'true'
+
+      - name: Import authenticated same-run compiler closure
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SOURCE_SHA: ${{ github.sha }}
+          ARTIFACT_ID: ${{ needs.compiler-linux.outputs.artifact-id }}
+          COMPILER_PRODUCER_ATTEMPT: ${{ needs.compiler-linux.outputs.producer-attempt }}
+        run: |
+          gh api "repos/$REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > "$RUNNER_TEMP/compiler-material.zip"
+          compiler=$(python3 .github/scripts/compiler_closure.py import \
+            --source-sha "$SOURCE_SHA" --system x86_64-linux \
+            --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" \
+            --producer-attempt "$COMPILER_PRODUCER_ATTEMPT" \
+            --repository "$REPOSITORY" --artifact-id "$ARTIFACT_ID" \
+            --artifact-zip "$RUNNER_TEMP/compiler-material.zip" \
+            --directory "$RUNNER_TEMP/imported-compiler")
+          echo "COMPACTC=$compiler/bin/compactc" >> "$GITHUB_ENV"
+
+      - name: Import compiler shell prerequisites
+        uses: ./.github/actions/import-compiler-shell
+        with:
+          artifact-id: ${{ needs.compiler-linux.outputs.shell-artifact-id }}
+          producer-attempt: ${{ needs.compiler-linux.outputs.producer-attempt }}
+
+      - name: Setup Rust toolchain for native backend
+        uses: dtolnay/rust-toolchain@631a55b12751854ce901bb631d5902ceb48146f7 # stable (branch)
+        with:
+          toolchain: 1.99.0
+          components: rustfmt, clippy
+
+      - name: Setup Python for Rust backend checks
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: 3.13
+
+      - name: Restore Cargo registry and git downloads
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: |
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+          key: ${{ runner.os }}-${{ runner.arch }}-rust-1.99.0-cargo-${{ hashFiles('Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-rust-1.99.0-cargo-
+
+      - name: Resolve locked ledger proof fixtures
+        run: |
+          git fetch --no-tags --depth=1 https://github.com/LFDT-Minokawa/compact.git 672bd0f226f47a7d036c5c074ce71fbe1af1925e
+          git cat-file -e '672bd0f226f47a7d036c5c074ce71fbe1af1925e:test-contracts/primitives/field/casts/to_boolean/compile.pass.test.ts'
+          python3 -m unittest discover -s tools/compact-rust-backend -p 'test_*.py'
+          cargo fetch --locked
+          cargo metadata --locked --offline --format-version 1 > "$RUNNER_TEMP/compact-cargo-metadata.json"
+          python3 tools/compact-rust-backend/resolve_ledger_test_static.py --metadata "$RUNNER_TEMP/compact-cargo-metadata.json" --lock Cargo.lock --provenance "$RUNNER_TEMP/ledger-static-provenance.json" --github-env "$GITHUB_ENV"
+
+      - name: Verify consumer toolchain inside Nix
+        run: |
+          # setup-python exports its own libpython search path. Keep that host
+          # runtime out of the Nix interpreter and retain crash diagnostics.
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u - <<'PY'
+          import importlib, shutil, subprocess, sys
+          print("Nix Python:", sys.executable, sys.version)
+          sys.path.insert(0, "tools/compact-rust-backend")
+          for module in ("hashlib", "tomllib", "unittest.mock", "target_checks"):
+              importlib.import_module(module)
+              print("Imported:", module)
+          print(shutil.which("cargo"))
+          versions = [subprocess.check_output([tool, "--version"], text=True).strip()
+                      for tool in ("cargo", "rustc")]
+          print(*versions, sep="; ")
+          assert all(version.split()[1] == "1.99.0" for version in versions)
+          PY
+
+      - name: Prepare verified built-in proof material
+        run: |
+          export MIDNIGHT_PP="$RUNNER_TEMP/compact-proof-parameters"
+          printf '%s\n' "MIDNIGHT_PP=$MIDNIGHT_PP" >> "$GITHUB_ENV"
+          # Built-in proof material contributes k13 through k15. The named
+          # Ledger 9 circuits also use k9, k10, k16 and k17.
+          cargo run --profile proof-checks --locked --offline -p compact-rust-proof-smoke -- --prepare-proof-material --parameter-k 5 --parameter-k 6 --parameter-k 7 --parameter-k 8 --parameter-k 9 --parameter-k 10 --parameter-k 16 --parameter-k 17 > "$RUNNER_TEMP/compact-proof-material.json"
+          cat "$RUNNER_TEMP/compact-proof-material.json"
+
+      - name: Run assigned named native scenarios with proofs
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command env \
+            COMPACTC="$COMPACTC" \
+            COMPACT_RUST_WALLET_HANDOFF="$RUNNER_TEMP/compact-counter-wallet-handoff.bin" \
+            COMPACT_RUST_DEPLOY_HANDOFF="$RUNNER_TEMP/compact-counter-deploy-handoff.bin" \
+            python3 -X faulthandler -u tools/compact-rust-backend/check_compactc_target.py \
+            --proof --scenario-shard "$SHARD"
+
+  native-backend:
+    name: Native Rust backend and wallet qualification
+    runs-on: ubuntu-latest
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/target
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_PROFILE_TEST_DEBUG: 0
+    permissions:
+      contents: read
+      actions: read
+    needs: [license-check, source-preflight, compiler-linux, fixture-freshness]
+    if: ${{ !cancelled() && needs.license-check.result == 'success' && needs.source-preflight.result == 'success' && needs.compiler-linux.result == 'success' && needs.fixture-freshness.result == 'success' }}
+    timeout-minutes: 120
+    steps:
+      - name: Require successful compiler producer
+        env:
+          PRODUCER_RESULT: ${{ needs.compiler-linux.result }}
+          PRODUCER_ARTIFACT: ${{ needs.compiler-linux.outputs.artifact-id }}
+          PRODUCER_ATTEMPT: ${{ needs.compiler-linux.outputs.producer-attempt }}
+          LICENSE_RESULT: ${{ needs.license-check.result }}
+          PREFLIGHT_RESULT: ${{ needs.source-preflight.result }}
+          FIXTURES_RESULT: ${{ needs.fixture-freshness.result }}
+        run: |
+          test "$PRODUCER_RESULT" = success
+          test -n "$PRODUCER_ARTIFACT"
+          test -n "$PRODUCER_ATTEMPT"
+          test "$LICENSE_RESULT" = success
+          test "$PREFLIGHT_RESULT" = success
+          test "$FIXTURES_RESULT" = success
+      - name: Checkout compactc repository
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Setup Nix with cache
+        uses: ./.github/actions/setup-nix-cache
+        with:
+          attic_token: ${{ secrets.ATTIC_CACHE_TOKEN }}
+          free_disk: 'true'
+
+      - name: Import authenticated same-run compiler closure
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SOURCE_SHA: ${{ github.sha }}
+          ARTIFACT_ID: ${{ needs.compiler-linux.outputs.artifact-id }}
+          COMPILER_PRODUCER_ATTEMPT: ${{ needs.compiler-linux.outputs.producer-attempt }}
+        run: |
+          gh api "repos/$REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > "$RUNNER_TEMP/compiler-material.zip"
+          compiler=$(python3 .github/scripts/compiler_closure.py import \
+            --source-sha "$SOURCE_SHA" --system x86_64-linux \
+            --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" \
+            --producer-attempt "$COMPILER_PRODUCER_ATTEMPT" \
+            --repository "$REPOSITORY" --artifact-id "$ARTIFACT_ID" \
+            --artifact-zip "$RUNNER_TEMP/compiler-material.zip" \
+            --directory "$RUNNER_TEMP/imported-compiler")
+          echo "COMPACTC=$compiler/bin/compactc" >> "$GITHUB_ENV"
+
+      - name: Import compiler shell prerequisites
+        uses: ./.github/actions/import-compiler-shell
+        with:
+          artifact-id: ${{ needs.compiler-linux.outputs.shell-artifact-id }}
+          producer-attempt: ${{ needs.compiler-linux.outputs.producer-attempt }}
+
+      - name: Setup Rust toolchain for native backend
+        uses: dtolnay/rust-toolchain@631a55b12751854ce901bb631d5902ceb48146f7 # stable (branch)
+        with:
+          toolchain: 1.99.0
+          components: rustfmt, clippy
+
+      - name: Setup Python for Rust backend checks
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: 3.13
+
+      - name: Restore Cargo registry and git downloads
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: |
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+          key: ${{ runner.os }}-${{ runner.arch }}-rust-1.99.0-cargo-${{ hashFiles('Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-rust-1.99.0-cargo-
+
+      - name: Realize compiler package output
+        run: |
+          # The broad default package has its own parallel owner.
+          # Keep result/bin/compactc for existing consumer commands.
+          nix build .#compactc
+
+      - name: Resolve locked ledger proof fixtures
+        run: |
+          git fetch --no-tags --depth=1 https://github.com/LFDT-Minokawa/compact.git 672bd0f226f47a7d036c5c074ce71fbe1af1925e
+          git cat-file -e '672bd0f226f47a7d036c5c074ce71fbe1af1925e:test-contracts/primitives/field/casts/to_boolean/compile.pass.test.ts'
+          python3 -m unittest discover -s tools/compact-rust-backend -p 'test_*.py'
+          cargo fetch --locked
+          cargo metadata --locked --offline --format-version 1 > "$RUNNER_TEMP/compact-cargo-metadata.json"
+          python3 tools/compact-rust-backend/resolve_ledger_test_static.py --metadata "$RUNNER_TEMP/compact-cargo-metadata.json" --lock Cargo.lock --provenance "$RUNNER_TEMP/ledger-static-provenance.json" --github-env "$GITHUB_ENV"
+
+      - name: Verify consumer toolchain inside Nix
+        run: |
+          # setup-python exports its own libpython search path. Keep that host
+          # runtime out of the Nix interpreter and retain crash diagnostics.
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u - <<'PY'
+          import importlib, shutil, subprocess, sys
+          print("Nix Python:", sys.executable, sys.version)
+          sys.path.insert(0, "tools/compact-rust-backend")
+          for module in ("hashlib", "tomllib", "unittest.mock", "target_checks"):
+              importlib.import_module(module)
+              print("Imported:", module)
+          print(shutil.which("cargo"))
+          versions = [subprocess.check_output([tool, "--version"], text=True).strip()
+                      for tool in ("cargo", "rustc")]
+          print(*versions, sep="; ")
+          assert all(version.split()[1] == "1.99.0" for version in versions)
+          PY
+
+      - name: Prepare verified built-in proof material
+        run: |
+          export MIDNIGHT_PP="$RUNNER_TEMP/compact-proof-parameters"
+          printf '%s\n' "MIDNIGHT_PP=$MIDNIGHT_PP" >> "$GITHUB_ENV"
+          # Use the explicit SRS roster from local Ledger 9 core and wallet qualification.
+          cargo run --profile proof-checks --locked --offline -p compact-rust-proof-smoke -- --prepare-proof-material --parameter-k 5 --parameter-k 6 --parameter-k 7 --parameter-k 8 --parameter-k 9 --parameter-k 10 --parameter-k 11 > "$RUNNER_TEMP/compact-proof-material.json"
+          cat "$RUNNER_TEMP/compact-proof-material.json"
+
+      - name: Check and test native Rust backend
+        run: bash tools/compact-rust-backend/check_native_ci.sh --wallet-only
+
+
+  e2e-tests:
+    name: Compiler E2E and test reports
+    needs: compiler-linux
+    if: ${{ !cancelled() && needs.compiler-linux.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    timeout-minutes: 90
+    steps:
+      - name: Require successful compiler producer
+        env:
+          PRODUCER_RESULT: ${{ needs.compiler-linux.result }}
+          PRODUCER_ARTIFACT: ${{ needs.compiler-linux.outputs.artifact-id }}
+          PRODUCER_ATTEMPT: ${{ needs.compiler-linux.outputs.producer-attempt }}
+        run: |
+          test "$PRODUCER_RESULT" = success
+          test -n "$PRODUCER_ARTIFACT"
+          test -n "$PRODUCER_ATTEMPT"
+
+      - name: Checkout exact source
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Setup Nix with cache
+        uses: ./.github/actions/setup-nix-cache
+        with:
+          attic_token: ${{ secrets.ATTIC_CACHE_TOKEN }}
+
+      - name: Import authenticated same-run compiler closure
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SOURCE_SHA: ${{ github.sha }}
+          ARTIFACT_ID: ${{ needs.compiler-linux.outputs.artifact-id }}
+          COMPILER_PRODUCER_ATTEMPT: ${{ needs.compiler-linux.outputs.producer-attempt }}
+        run: |
+          gh api "repos/$REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > "$RUNNER_TEMP/compiler-material.zip"
+          compiler=$(python3 .github/scripts/compiler_closure.py import \
+            --source-sha "$SOURCE_SHA" --system x86_64-linux \
+            --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" \
+            --producer-attempt "$COMPILER_PRODUCER_ATTEMPT" \
+            --repository "$REPOSITORY" --artifact-id "$ARTIFACT_ID" \
+            --artifact-zip "$RUNNER_TEMP/compiler-material.zip" \
+            --directory "$RUNNER_TEMP/imported-compiler")
+          echo "COMPACTC=$compiler/bin/compactc" >> "$GITHUB_ENV"
+
+      - name: Import compiler shell prerequisites
+        uses: ./.github/actions/import-compiler-shell
+        with:
+          artifact-id: ${{ needs.compiler-linux.outputs.shell-artifact-id }}
+          producer-attempt: ${{ needs.compiler-linux.outputs.producer-attempt }}
+
+      - name: Realize compiler package for relative E2E binary paths
+        run: nix build .#compactc
+
+      - name: Test E2E
+        run: |
+          cd tests-e2e
+          nix develop .#compiler --command yarn install
+          nix develop .#compiler --command yarn test
+
+      # Test result artifacts are consumed by the "Publish Test Results"
+      # workflow (publish-test-results.yml) which runs with write permissions
+      # via the workflow_run trigger. This two-workflow pattern is necessary
+      # so that fork PRs can have test results posted as PR comments.
+      - name: Upload CTRF test results
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: test-results-ctrf-summary
+          path: tests-e2e/reports/ctrf-report.json
+
+      - name: Upload Junit test results
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: test-results-junit-summary
+          path: tests-e2e/reports/test-report.xml
+
+      # The event file is needed by the reporting workflow to associate
+      # test results with the correct PR.
+      - name: Upload event file
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: event-file
+          path: ${{ github.event_path }}
+
+  complete:
+    name: Build and test compiler
+    needs: [license-check, source-preflight, workspace-rust, compiler-linux, fixture-freshness, compiler-tests, package-outputs, generated-api, product-proofs, component-vector-proof, outer-vector-proof, native-scenarios, native-backend, e2e-tests, build, constructor-vector, did-primitive-reducers]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Require every Linux qualification owner
+        env:
+          LICENSE_RESULT: ${{ needs.license-check.result }}
+          PREFLIGHT_RESULT: ${{ needs.source-preflight.result }}
+          WORKSPACE_RUST_RESULT: ${{ needs.workspace-rust.result }}
+          PRODUCER_RESULT: ${{ needs.compiler-linux.result }}
+          FIXTURES_RESULT: ${{ needs.fixture-freshness.result }}
+          COMPILER_TESTS_RESULT: ${{ needs.compiler-tests.result }}
+          PACKAGES_RESULT: ${{ needs.package-outputs.result }}
+          GENERATED_API_RESULT: ${{ needs.generated-api.result }}
+          NATIVE_RESULT: ${{ needs.build.result }}
+          NATIVE_BACKEND_RESULT: ${{ needs.native-backend.result }}
+          NATIVE_SCENARIOS_RESULT: ${{ needs.native-scenarios.result }}
+          PRODUCT_PROOFS_RESULT: ${{ needs.product-proofs.result }}
+          COMPONENT_VECTOR_RESULT: ${{ needs.component-vector-proof.result }}
+          OUTER_VECTOR_RESULT: ${{ needs.outer-vector-proof.result }}
+          E2E_RESULT: ${{ needs.e2e-tests.result }}
+          CONSTRUCTOR_RESULT: ${{ needs.constructor-vector.result }}
+          DID_REDUCERS_REQUESTED: ${{ github.event_name == 'workflow_dispatch' && inputs.run_did_primitive_reducers }}
+          DID_REDUCERS_RESULT: ${{ needs.did-primitive-reducers.result }}
+        run: |
+          test "$LICENSE_RESULT" = success
+          test "$PREFLIGHT_RESULT" = success
+          test "$WORKSPACE_RUST_RESULT" = success
+          test "$PRODUCER_RESULT" = success
+          test "$FIXTURES_RESULT" = success
+          test "$COMPILER_TESTS_RESULT" = success
+          test "$PACKAGES_RESULT" = success
+          test "$GENERATED_API_RESULT" = success
+          test "$NATIVE_RESULT" = success
+          test "$NATIVE_BACKEND_RESULT" = success
+          test "$NATIVE_SCENARIOS_RESULT" = success
+          test "$PRODUCT_PROOFS_RESULT" = success
+          test "$COMPONENT_VECTOR_RESULT" = success
+          test "$OUTER_VECTOR_RESULT" = success
+          test "$E2E_RESULT" = success
+          test "$CONSTRUCTOR_RESULT" = success
+          if [ "$DID_REDUCERS_REQUESTED" = true ]; then
+            test "$DID_REDUCERS_RESULT" = success
+          else
+            test "$DID_REDUCERS_RESULT" = skipped
+          fi
