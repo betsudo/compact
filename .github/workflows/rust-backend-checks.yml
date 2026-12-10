@@ -30,6 +30,7 @@ jobs:
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
+          fetch-depth: 3
       - name: Install exact Rust toolchain
         uses: dtolnay/rust-toolchain@631a55b12751854ce901bb631d5902ceb48146f7
         with:
@@ -41,10 +42,10 @@ jobs:
           import hashlib,json,os,pathlib,subprocess
           run=lambda *a:subprocess.check_output(a,text=True).strip()
           head=run('git','rev-parse','HEAD')
-          base=run('git','rev-parse','HEAD^')
+          base=run('git','rev-parse','HEAD^^')
           assert head==os.environ['GITHUB_SHA']
           assert base=='b691742345e7b4a85439dfa7bf060308aa62f5fe'
-          changed=run('git','diff','--name-only','HEAD^','HEAD').splitlines()
+          changed=run('git','diff','--name-only','HEAD^^','HEAD').splitlines()
           assert changed==['.github/workflows/rust-backend-checks.yml','tools/compact-rust-backend/examples/pr828_adt_hashes.rs'],changed
           assert run('rustc','--version').split()[1]=='1.99.0'
           locks={p:hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest() for p in ('Cargo.lock','tools/compact-rust-backend/Cargo.lock')}
