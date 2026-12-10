@@ -4085,6 +4085,7 @@ fn render_selected_with_refusals(
             }
         }
     });
+    let _ = std::io::Write::write_all(&mut std::io::stderr(), b"PR828_DIAG before_ledger_module\n");
     let ledger_module: Option<syn::Item> = if contract.ledger_fields.is_empty()
         && contract.constructor.is_none()
         && contract.stateful_circuits.is_empty()
@@ -4155,6 +4156,7 @@ fn render_selected_with_refusals(
         );
         Some(syn::Item::Mod(module))
     };
+    let _ = std::io::Write::write_all(&mut std::io::stderr(), b"PR828_DIAG after_ledger_module\n");
     // Preserve existing semantic diagnostics before refusing private-IR pure
     // recursion. This consumes facts from the bounded preflight, not a new walk.
     let _ = std::io::Write::write_all(&mut std::io::stderr(), b"PR828_DIAG before_finish\n");
@@ -4168,8 +4170,17 @@ fn render_selected_with_refusals(
         slots_module,
         ledger_module,
     );
+    let _ = std::io::Write::write_all(
+        &mut std::io::stderr(),
+        b"PR828_DIAG before_signature_lint\n",
+    );
     CompactSignatureLint.visit_file_mut(&mut file);
+    let _ = std::io::Write::write_all(&mut std::io::stderr(), b"PR828_DIAG after_signature_lint\n");
     CompactBooleanLiterals.visit_file_mut(&mut file);
+    let _ = std::io::Write::write_all(
+        &mut std::io::stderr(),
+        b"PR828_DIAG after_boolean_literals\n",
+    );
     let _ = std::io::Write::write_all(&mut std::io::stderr(), b"PR828_DIAG before_presentation\n");
     let presented = presentation.render(file);
     let _ = std::io::Write::write_all(&mut std::io::stderr(), b"PR828_DIAG after_presentation\n");
