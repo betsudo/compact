@@ -35,9 +35,11 @@ pub mod types {
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod pure_circuits {
+    use self::runtime::CompactError;
+    use crate::types::VecBox;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
-    pub fn make() -> Result<crate::types::VecBox, runtime::CompactError> {
+    pub fn make() -> Result<VecBox, CompactError> {
         Ok(crate::types::VecBox {
             values: runtime::FixedVector::new([
                 runtime::Field::from(1u128),
@@ -45,14 +47,10 @@ pub mod pure_circuits {
             ]),
         })
     }
-    pub fn project(
-        item: crate::types::VecBox,
-    ) -> Result<runtime::FixedVector<runtime::Field, 2>, runtime::CompactError> {
+    pub fn project(item: VecBox) -> Result<runtime::FixedVector<runtime::Field, 2>, CompactError> {
         Ok(((item.clone()).values).clone())
     }
-    pub fn hash_projected(
-        item: crate::types::VecBox,
-    ) -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
+    pub fn hash_projected(item: VecBox) -> Result<runtime::FixedBytes<32>, CompactError> {
         Ok(runtime::persistent_hash(((item.clone()).values).clone()))
     }
 }

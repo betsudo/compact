@@ -172,8 +172,8 @@ pub mod ledger_contract {
     }
     pub fn choose<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::FixedVector<runtime::Field, 2>,
-        __compact_param_1: bool,
+        items: runtime::FixedVector<runtime::Field, 2>,
+        select_first: bool,
     ) -> Result<runtime::context::CircuitResult<Private, runtime::Field>, runtime::CompactError>
     {
         let mut total_cost = runtime::context::RunningCost::default();
@@ -187,10 +187,10 @@ pub mod ledger_contract {
             runtime::subtract_unsigned::<2, 2, 2>(__compact_value_0, __compact_value_1)?;
         let __compact_action_local_2: runtime::BoundedUint<255> =
             runtime::BoundedUint::<255>::new(1u128).expect("Compact Uint literal fits its maximum");
-        let __compact_action_local_3: runtime::Field = if __compact_param_1 {
-            (__compact_param_0).0[0]
+        let __compact_action_local_3: runtime::Field = if select_first {
+            (items).0[0]
         } else {
-            (__compact_param_0).0[1]
+            (items).0[1]
         };
         let step = crate::ledger_slots::stored.write(context, __compact_action_local_3)?;
         let context = step.context;
@@ -208,7 +208,7 @@ pub mod ledger_contract {
     }
     pub fn owned<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::FixedVector<runtime::OpaqueString, 2>,
+        items: runtime::FixedVector<runtime::OpaqueString, 2>,
     ) -> Result<
         runtime::context::CircuitResult<Private, crate::types::OwnedSelection>,
         runtime::CompactError,
@@ -227,8 +227,8 @@ pub mod ledger_contract {
             runtime::BoundedUint::<0>::new(0u128).expect("Compact Uint literal fits its maximum");
         let __compact_action_local_2: runtime::BoundedUint<0> =
             runtime::add_unsigned::<0, 0, 0>(__compact_value_2, __compact_value_3)?;
-        let __compact_action_local_3: runtime::OpaqueString = ((__compact_param_0).0[0]).clone();
-        let __compact_action_local_4: runtime::OpaqueString = ((__compact_param_0).0[0]).clone();
+        let __compact_action_local_3: runtime::OpaqueString = ((items).0[0]).clone();
+        let __compact_action_local_4: runtime::OpaqueString = ((items).0[0]).clone();
         let __compact_action_local_5: runtime::Field = runtime::Field::from(1u128);
         let step = crate::ledger_slots::stored.write(context, __compact_action_local_5)?;
         let context = step.context;
@@ -236,7 +236,7 @@ pub mod ledger_contract {
         let __compact_struct_member_4: runtime::OpaqueString = __compact_action_local_3.clone();
         let __compact_struct_member_5: runtime::OpaqueString = __compact_action_local_4.clone();
         let __compact_struct_member_6: runtime::FixedVector<runtime::OpaqueString, 2> =
-            __compact_param_0.clone();
+            items.clone();
         let result = crate::types::OwnedSelection {
             first: __compact_struct_member_4,
             repeated: __compact_struct_member_5,
@@ -252,7 +252,7 @@ pub mod ledger_contract {
     pub fn witnessed<Private, W: TryWitnesses<Private>>(
         context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: bool,
+        select_first: bool,
     ) -> Result<runtime::context::CircuitResult<Private, runtime::Field>, runtime::CompactError>
     {
         let mut total_cost = runtime::context::RunningCost::default();
@@ -284,7 +284,7 @@ pub mod ledger_contract {
             runtime::subtract_unsigned::<2, 2, 2>(__compact_value_4, __compact_value_5)?;
         let __compact_action_local_3: runtime::BoundedUint<255> =
             runtime::BoundedUint::<255>::new(1u128).expect("Compact Uint literal fits its maximum");
-        let __compact_action_local_4: runtime::Field = if __compact_param_0 {
+        let __compact_action_local_4: runtime::Field = if select_first {
             (__compact_action_local_0).0[0]
         } else {
             (__compact_action_local_0).0[1]
@@ -342,7 +342,7 @@ pub mod ledger_contract {
     pub fn conditional<Private, W: TryWitnesses<Private>>(
         context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: bool,
+        active: bool,
     ) -> Result<runtime::context::CircuitResult<Private, runtime::Field>, runtime::CompactError>
     {
         let mut total_cost = runtime::context::RunningCost::default();
@@ -350,7 +350,7 @@ pub mod ledger_contract {
         let __compact_action_local_0: runtime::BoundedUint<0> =
             runtime::BoundedUint::<0>::new(0u128).expect("Compact Uint literal fits its maximum");
         let mut context = context;
-        context = if __compact_param_0 {
+        context = if active {
             #[allow(unused_mut)]
             let mut context = context;
             let mut context = context;

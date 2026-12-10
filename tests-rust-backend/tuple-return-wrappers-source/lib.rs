@@ -154,8 +154,8 @@ pub mod ledger_contract {
     }
     pub fn inferred<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: bool,
-        __compact_param_1: runtime::Field,
+        selected: bool,
+        value: runtime::Field,
     ) -> Result<
         runtime::context::CircuitResult<Private, (runtime::Field, runtime::Field)>,
         runtime::CompactError,
@@ -164,9 +164,9 @@ pub mod ledger_contract {
         let private_transcript_outputs = Vec::new();
         let mut context = context;
         let (context, __compact_effectful_result): (_, (runtime::Field, runtime::Field)) =
-            if __compact_param_0 {
+            if selected {
                 let mut context = context;
-                let step = crate::ledger_slots::values.insert(context, __compact_param_1)?;
+                let step = crate::ledger_slots::values.insert(context, value)?;
                 let context = step.context;
                 total_cost += step.gas_cost;
                 let __compact_element_0 = runtime::BoundedUint::<1>::new(1u128)
@@ -218,8 +218,8 @@ pub mod ledger_contract {
     }
     pub fn explicit<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: bool,
-        __compact_param_1: runtime::Field,
+        selected: bool,
+        value: runtime::Field,
     ) -> Result<
         runtime::context::CircuitResult<Private, (runtime::Field, runtime::Field)>,
         runtime::CompactError,
@@ -228,9 +228,9 @@ pub mod ledger_contract {
         let private_transcript_outputs = Vec::new();
         let mut context = context;
         let (context, __compact_effectful_result): (_, (runtime::Field, runtime::Field)) =
-            if __compact_param_0 {
+            if selected {
                 let mut context = context;
-                let step = crate::ledger_slots::values.insert(context, __compact_param_1)?;
+                let step = crate::ledger_slots::values.insert(context, value)?;
                 let context = step.context;
                 total_cost += step.gas_cost;
                 let __compact_element_0 = runtime::Field::from(1u128);
@@ -256,9 +256,9 @@ pub mod ledger_contract {
     }
     pub fn nested<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: bool,
-        __compact_param_1: bool,
-        __compact_param_2: runtime::Field,
+        outer: bool,
+        inner: bool,
+        value: runtime::Field,
     ) -> Result<
         runtime::context::CircuitResult<Private, (runtime::Field, runtime::Field)>,
         runtime::CompactError,
@@ -266,100 +266,98 @@ pub mod ledger_contract {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
-        let (context, __compact_effectful_result): (_, (runtime::Field, runtime::Field)) =
-            if __compact_param_0 {
-                let mut context = context;
-                let __compact_value_0 = __compact_param_2;
-                let __compact_value_1 = runtime::Field::from(1u128);
-                let __compact_return_local_0: runtime::Field =
-                    __compact_value_0 + __compact_value_1;
-                let mut context = context;
-                let (context, __compact_effectful_result): (_, (runtime::Field, runtime::Field)) =
-                    if __compact_param_1 {
-                        let mut context = context;
-                        let step = crate::ledger_slots::values
-                            .insert(context, __compact_return_local_0)?;
-                        let context = step.context;
-                        total_cost += step.gas_cost;
-                        let __compact_element_2 = __compact_return_local_0;
-                        let __compact_element_3 = runtime::BoundedUint::<3>::new(3u128)
-                            .expect("Compact Uint literal fits its maximum");
-                        let __compact_effectful_result: (runtime::Field, runtime::Field) = {
-                            let __compact_cast_source_0 = {
-                                let __compact_cast_source_0 = {
-                                    let __compact_cast_source_0 =
-                                        (__compact_element_2, __compact_element_3);
-                                    let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
-                                        __compact_cast_source_0;
-                                    (
-                                        __compact_cast_item_0_0,
-                                        runtime::cast_unsigned::<3, 4>(__compact_cast_item_0_1)?,
-                                    )
-                                };
-                                let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
-                                    __compact_cast_source_0;
-                                (
-                                    __compact_cast_item_0_0,
-                                    runtime::cast_unsigned::<4, 5>(__compact_cast_item_0_1)?,
-                                )
-                            };
-                            let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
-                                __compact_cast_source_0;
-                            (
-                                __compact_cast_item_0_0,
-                                runtime::Field::from((__compact_cast_item_0_1).value()),
-                            )
-                        };
-                        (context, __compact_effectful_result)
-                    } else {
-                        let mut context = context;
-                        let __compact_action_local_1: runtime::BoundedUint<65535> =
-                            runtime::BoundedUint::<65535>::new(1u128)
-                                .expect("Compact Uint literal fits its maximum");
-                        let step = crate::ledger_slots::count
-                            .increment(context, __compact_action_local_1.value() as u16)?;
-                        let context = step.context;
-                        total_cost += step.gas_cost;
-                        let __compact_element_4 = runtime::Field::from(2u128);
-                        let __compact_element_5 = runtime::BoundedUint::<4>::new(4u128)
-                            .expect("Compact Uint literal fits its maximum");
-                        let __compact_effectful_result: (runtime::Field, runtime::Field) = {
+        let (context, __compact_effectful_result): (_, (runtime::Field, runtime::Field)) = if outer
+        {
+            let mut context = context;
+            let __compact_value_0 = value;
+            let __compact_value_1 = runtime::Field::from(1u128);
+            let __compact_return_local_0: runtime::Field = __compact_value_0 + __compact_value_1;
+            let mut context = context;
+            let (context, __compact_effectful_result): (_, (runtime::Field, runtime::Field)) =
+                if inner {
+                    let mut context = context;
+                    let step =
+                        crate::ledger_slots::values.insert(context, __compact_return_local_0)?;
+                    let context = step.context;
+                    total_cost += step.gas_cost;
+                    let __compact_element_2 = __compact_return_local_0;
+                    let __compact_element_3 = runtime::BoundedUint::<3>::new(3u128)
+                        .expect("Compact Uint literal fits its maximum");
+                    let __compact_effectful_result: (runtime::Field, runtime::Field) = {
+                        let __compact_cast_source_0 = {
                             let __compact_cast_source_0 = {
                                 let __compact_cast_source_0 =
-                                    (__compact_element_4, __compact_element_5);
+                                    (__compact_element_2, __compact_element_3);
                                 let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
                                     __compact_cast_source_0;
                                 (
                                     __compact_cast_item_0_0,
-                                    runtime::cast_unsigned::<4, 5>(__compact_cast_item_0_1)?,
+                                    runtime::cast_unsigned::<3, 4>(__compact_cast_item_0_1)?,
                                 )
                             };
                             let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
                                 __compact_cast_source_0;
                             (
                                 __compact_cast_item_0_0,
-                                runtime::Field::from((__compact_cast_item_0_1).value()),
+                                runtime::cast_unsigned::<4, 5>(__compact_cast_item_0_1)?,
                             )
                         };
-                        (context, __compact_effectful_result)
+                        let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
+                            __compact_cast_source_0;
+                        (
+                            __compact_cast_item_0_0,
+                            runtime::Field::from((__compact_cast_item_0_1).value()),
+                        )
                     };
-                (context, __compact_effectful_result)
-            } else {
-                let mut context = context;
-                let __compact_element_6 = runtime::Field::from(0u128);
-                let __compact_element_7 = runtime::BoundedUint::<5>::new(5u128)
-                    .expect("Compact Uint literal fits its maximum");
-                let __compact_effectful_result: (runtime::Field, runtime::Field) = {
-                    let __compact_cast_source_0 = (__compact_element_6, __compact_element_7);
-                    let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
-                        __compact_cast_source_0;
-                    (
-                        __compact_cast_item_0_0,
-                        runtime::Field::from((__compact_cast_item_0_1).value()),
-                    )
+                    (context, __compact_effectful_result)
+                } else {
+                    let mut context = context;
+                    let __compact_action_local_1: runtime::BoundedUint<65535> =
+                        runtime::BoundedUint::<65535>::new(1u128)
+                            .expect("Compact Uint literal fits its maximum");
+                    let step = crate::ledger_slots::count
+                        .increment(context, __compact_action_local_1.value() as u16)?;
+                    let context = step.context;
+                    total_cost += step.gas_cost;
+                    let __compact_element_4 = runtime::Field::from(2u128);
+                    let __compact_element_5 = runtime::BoundedUint::<4>::new(4u128)
+                        .expect("Compact Uint literal fits its maximum");
+                    let __compact_effectful_result: (runtime::Field, runtime::Field) = {
+                        let __compact_cast_source_0 = {
+                            let __compact_cast_source_0 =
+                                (__compact_element_4, __compact_element_5);
+                            let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
+                                __compact_cast_source_0;
+                            (
+                                __compact_cast_item_0_0,
+                                runtime::cast_unsigned::<4, 5>(__compact_cast_item_0_1)?,
+                            )
+                        };
+                        let (__compact_cast_item_0_0, __compact_cast_item_0_1) =
+                            __compact_cast_source_0;
+                        (
+                            __compact_cast_item_0_0,
+                            runtime::Field::from((__compact_cast_item_0_1).value()),
+                        )
+                    };
+                    (context, __compact_effectful_result)
                 };
-                (context, __compact_effectful_result)
+            (context, __compact_effectful_result)
+        } else {
+            let mut context = context;
+            let __compact_element_6 = runtime::Field::from(0u128);
+            let __compact_element_7 = runtime::BoundedUint::<5>::new(5u128)
+                .expect("Compact Uint literal fits its maximum");
+            let __compact_effectful_result: (runtime::Field, runtime::Field) = {
+                let __compact_cast_source_0 = (__compact_element_6, __compact_element_7);
+                let (__compact_cast_item_0_0, __compact_cast_item_0_1) = __compact_cast_source_0;
+                (
+                    __compact_cast_item_0_0,
+                    runtime::Field::from((__compact_cast_item_0_1).value()),
+                )
             };
+            (context, __compact_effectful_result)
+        };
         let result = __compact_effectful_result;
         Ok(runtime::context::CircuitResult {
             context,
@@ -371,7 +369,7 @@ pub mod ledger_contract {
     pub fn ordered<Private, W: TryWitnesses<Private>>(
         context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: runtime::Field,
+        value: runtime::Field,
     ) -> Result<
         runtime::context::CircuitResult<Private, (runtime::Field, runtime::Field)>,
         runtime::CompactError,
@@ -391,7 +389,7 @@ pub mod ledger_contract {
         let (context, __compact_effectful_result): (_, (runtime::Field, runtime::Field)) =
             if __compact_witness_0 {
                 let mut context = context;
-                let step = crate::ledger_slots::values.insert(context, __compact_param_0)?;
+                let step = crate::ledger_slots::values.insert(context, value)?;
                 let context = step.context;
                 total_cost += step.gas_cost;
                 let mut context = context;
@@ -463,8 +461,8 @@ pub mod ledger_contract {
     pub fn checked_first<Private, W: TryWitnesses<Private>>(
         context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: bool,
-        __compact_param_1: runtime::BoundedUint<65535>,
+        selected: bool,
+        value: runtime::BoundedUint<65535>,
     ) -> Result<
         runtime::context::CircuitResult<Private, (runtime::Field, runtime::Field)>,
         runtime::CompactError,
@@ -473,7 +471,7 @@ pub mod ledger_contract {
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
         let (context, __compact_effectful_result): (_, (runtime::Field, runtime::Field)) =
-            if __compact_param_0 {
+            if selected {
                 let mut context = context;
                 let __compact_action_local_0: runtime::BoundedUint<65535> =
                     runtime::BoundedUint::<65535>::new(1u128)
@@ -483,7 +481,7 @@ pub mod ledger_contract {
                 let context = step.context;
                 total_cost += step.gas_cost;
                 let mut context = context;
-                let __compact_value_0 = __compact_param_1;
+                let __compact_value_0 = value;
                 let __compact_value_1 = runtime::BoundedUint::<65535>::new(1u128)
                     .expect("Compact Uint literal fits its maximum");
                 let __compact_element_2 = runtime::subtract_unsigned::<65535, 65535, 65535>(
@@ -513,7 +511,7 @@ pub mod ledger_contract {
                 (context, __compact_effectful_result)
             } else {
                 let mut context = context;
-                let __compact_element_5 = __compact_param_1;
+                let __compact_element_5 = value;
                 let __compact_element_6 = runtime::BoundedUint::<0>::new(0u128)
                     .expect("Compact Uint literal fits its maximum");
                 let __compact_effectful_result: (runtime::Field, runtime::Field) = {
@@ -546,8 +544,8 @@ pub mod ledger_contract {
     pub fn checked_second<Private, W: TryWitnesses<Private>>(
         context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: bool,
-        __compact_param_1: runtime::BoundedUint<65535>,
+        selected: bool,
+        value: runtime::BoundedUint<65535>,
     ) -> Result<
         runtime::context::CircuitResult<Private, (runtime::Field, runtime::Field)>,
         runtime::CompactError,
@@ -556,7 +554,7 @@ pub mod ledger_contract {
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
         let (context, __compact_effectful_result): (_, (runtime::Field, runtime::Field)) =
-            if __compact_param_0 {
+            if selected {
                 let mut context = context;
                 let __compact_action_local_0: runtime::BoundedUint<65535> =
                     runtime::BoundedUint::<65535>::new(1u128)
@@ -577,7 +575,7 @@ pub mod ledger_contract {
                 private_transcript_outputs
                     .push(runtime::fab::AlignedValue::from(__compact_witness_0));
                 let __compact_element_1 = __compact_witness_0;
-                let __compact_value_2 = __compact_param_1;
+                let __compact_value_2 = value;
                 let __compact_value_3 = runtime::BoundedUint::<65535>::new(1u128)
                     .expect("Compact Uint literal fits its maximum");
                 let __compact_element_4 = runtime::subtract_unsigned::<65535, 65535, 65535>(
@@ -598,7 +596,7 @@ pub mod ledger_contract {
                 let mut context = context;
                 let __compact_element_5 = runtime::BoundedUint::<0>::new(0u128)
                     .expect("Compact Uint literal fits its maximum");
-                let __compact_element_6 = __compact_param_1;
+                let __compact_element_6 = value;
                 let __compact_effectful_result: (runtime::Field, runtime::Field) = {
                     let __compact_cast_source_0 = {
                         let __compact_cast_source_0 = (__compact_element_5, __compact_element_6);
@@ -628,8 +626,8 @@ pub mod ledger_contract {
     }
     pub fn mixed<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: bool,
-        __compact_param_1: runtime::Field,
+        selected: bool,
+        value: runtime::Field,
     ) -> Result<
         runtime::context::CircuitResult<Private, (runtime::BoundedUint<255>, runtime::Field)>,
         runtime::CompactError,
@@ -640,9 +638,9 @@ pub mod ledger_contract {
         let (context, __compact_effectful_result): (
             _,
             (runtime::BoundedUint<255>, runtime::Field),
-        ) = if __compact_param_0 {
+        ) = if selected {
             let mut context = context;
-            let step = crate::ledger_slots::values.insert(context, __compact_param_1)?;
+            let step = crate::ledger_slots::values.insert(context, value)?;
             let context = step.context;
             total_cost += step.gas_cost;
             let __compact_element_0 = runtime::BoundedUint::<1>::new(1u128)
@@ -692,7 +690,7 @@ pub mod ledger_contract {
     }
     pub fn folded<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::FixedVector<runtime::Field, 2>,
+        items: runtime::FixedVector<runtime::Field, 2>,
     ) -> Result<
         runtime::context::CircuitResult<Private, (runtime::Field, runtime::Field)>,
         runtime::CompactError,
@@ -703,7 +701,7 @@ pub mod ledger_contract {
         let __compact_element_0 = runtime::Field::from(0u128);
         let __compact_element_1 = runtime::Field::from(0u128);
         let __compact_fold_value_2 = (__compact_element_0, __compact_element_1);
-        let __compact_fold_value_3 = __compact_param_0.clone();
+        let __compact_fold_value_3 = items.clone();
         let result = {
             let (mut __compact_fold_value_13, mut __compact_fold_value_4, __compact_fold_value_14) = (
                 context,

@@ -2,6 +2,17 @@
 # This file is part of Compact.
 # Copyright (C) 2026 Midnight Foundation
 # SPDX-License-Identifier: Apache-2.0
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#  	http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
 
 import json
 from pathlib import Path
@@ -79,6 +90,26 @@ class ConsumerBindingTests(unittest.TestCase):
         self.assertEqual(consumers.place_in_host(source, None), source)
         self.assertEqual(consumers.place_in_host(source, "nested"),
                          b"crate::nested::Ledger; other::Ledger;")
+
+    def test_placement_matches_independent_full_text_and_preserves_literal_preimage(self):
+        fixtures = Path(__file__).parent / "tests/fixtures"
+        original = (fixtures / "host-placement-input.rs").read_bytes()
+        expected = (fixtures / "host-placement-expected.rs").read_bytes()
+        placed = consumers.place_in_host(original, "nested")
+        self.assertEqual(placed, expected)  # independently supplied, not another relocation
+        self.assertEqual(consumers.place_in_host(original, None), original)
+        numeric = bytes([99, 114, 97, 116, 101, 58, 58])
+        self.assertEqual(numeric, b"crate::")
+        self.assertIn(b'pub const BYTES: [u8; 7] = *b"' + numeric + b'";', placed)
+        self.assertIn(b'pub const RAW_BYTES: [u8; 7] = *br##"' + numeric + b'"##;', placed)
+        for bad in ["", "nested::other", "type", "_", "gen", "é", "nested;mod hacked{}"]:
+            with self.assertRaises(ValueError):
+                consumers.place_in_host(original, bad)
+        # These are barriers, not Rust whitespace. This qualification-side
+        # scanner is not an admission parser; the producer must reject them.
+        for control in [0x1C, 0x1D, 0x1E, 0x1F]:
+            source = b"opaque! { crate" + bytes([control]) + b"::Thing }"
+            self.assertEqual(consumers.place_in_host(source, "nested"), source)
 
     def test_compiled_integration_owner_requires_actual_include_dependency(self):
         with tempfile.TemporaryDirectory() as temporary:

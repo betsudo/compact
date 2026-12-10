@@ -137,7 +137,7 @@ pub mod ledger_contract {
     pub(crate) fn touchBytes<Private, W: TryWitnesses<Private>>(
         context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: runtime::OpaqueBytes,
+        value: runtime::OpaqueBytes,
     ) -> Result<runtime::context::CircuitResult<Private, runtime::OpaqueBytes>, runtime::CompactError>
     {
         let mut total_cost = runtime::context::RunningCost::default();
@@ -157,7 +157,7 @@ pub mod ledger_contract {
         context.private_state = __compact_next_private_0;
         private_transcript_outputs.push(runtime::fab::AlignedValue::from(__compact_witness_0));
         let _ = __compact_witness_0;
-        let result = __compact_param_0.clone();
+        let result = value.clone();
         Ok(runtime::context::CircuitResult {
             context,
             result,
@@ -168,7 +168,7 @@ pub mod ledger_contract {
     pub(crate) fn touchText<Private, W: TryWitnesses<Private>>(
         context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: runtime::OpaqueString,
+        value: runtime::OpaqueString,
     ) -> Result<
         runtime::context::CircuitResult<Private, runtime::OpaqueString>,
         runtime::CompactError,
@@ -190,7 +190,7 @@ pub mod ledger_contract {
         context.private_state = __compact_next_private_0;
         private_transcript_outputs.push(runtime::fab::AlignedValue::from(__compact_witness_0));
         let _ = __compact_witness_0;
-        let result = __compact_param_0.clone();
+        let result = value.clone();
         Ok(runtime::context::CircuitResult {
             context,
             result,
@@ -201,7 +201,7 @@ pub mod ledger_contract {
     pub(crate) fn touchVector<Private, W: TryWitnesses<Private>>(
         context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: runtime::FixedVector<runtime::Field, 2>,
+        value: runtime::FixedVector<runtime::Field, 2>,
     ) -> Result<
         runtime::context::CircuitResult<Private, runtime::FixedVector<runtime::Field, 2>>,
         runtime::CompactError,
@@ -223,7 +223,7 @@ pub mod ledger_contract {
         context.private_state = __compact_next_private_0;
         private_transcript_outputs.push(runtime::fab::AlignedValue::from(__compact_witness_0));
         let _ = __compact_witness_0;
-        let result = __compact_param_0.clone();
+        let result = value.clone();
         Ok(runtime::context::CircuitResult {
             context,
             result,
@@ -234,7 +234,7 @@ pub mod ledger_contract {
     pub(crate) fn touchPair<Private, W: TryWitnesses<Private>>(
         context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: (runtime::Field, bool),
+        value: (runtime::Field, bool),
     ) -> Result<
         runtime::context::CircuitResult<Private, (runtime::Field, bool)>,
         runtime::CompactError,
@@ -256,7 +256,7 @@ pub mod ledger_contract {
         context.private_state = __compact_next_private_0;
         private_transcript_outputs.push(runtime::fab::AlignedValue::from(__compact_witness_0));
         let _ = __compact_witness_0;
-        let result = __compact_param_0;
+        let result = value;
         Ok(runtime::context::CircuitResult {
             context,
             result,
@@ -267,10 +267,7 @@ pub mod ledger_contract {
     pub(crate) fn touchWide<Private, W: TryWitnesses<Private>>(
         context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: runtime::WideUint<
-            4294967295u128,
-            340282366920938463463374607431768211455u128,
-        >,
+        value: runtime::WideUint<4294967295u128, 340282366920938463463374607431768211455u128>,
     ) -> Result<
         runtime::context::CircuitResult<
             Private,
@@ -295,7 +292,7 @@ pub mod ledger_contract {
         context.private_state = __compact_next_private_0;
         private_transcript_outputs.push(runtime::fab::AlignedValue::from(__compact_witness_0));
         let _ = __compact_witness_0;
-        let result = __compact_param_0;
+        let result = value;
         Ok(runtime::context::CircuitResult {
             context,
             result,
@@ -306,7 +303,7 @@ pub mod ledger_contract {
     pub(crate) fn touchOwned<Private, W: TryWitnesses<Private>>(
         context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: crate::types::Owned,
+        value: crate::types::Owned,
     ) -> Result<runtime::context::CircuitResult<Private, crate::types::Owned>, runtime::CompactError>
     {
         let mut total_cost = runtime::context::RunningCost::default();
@@ -326,7 +323,7 @@ pub mod ledger_contract {
         context.private_state = __compact_next_private_0;
         private_transcript_outputs.push(runtime::fab::AlignedValue::from(__compact_witness_0));
         let _ = __compact_witness_0;
-        let result = __compact_param_0.clone();
+        let result = value.clone();
         Ok(runtime::context::CircuitResult {
             context,
             result,
@@ -337,8 +334,8 @@ pub mod ledger_contract {
     pub(crate) fn assemble<Private, W: TryWitnesses<Private>>(
         context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: runtime::OpaqueBytes,
-        __compact_param_1: runtime::FixedVector<runtime::Field, 2>,
+        payload: runtime::OpaqueBytes,
+        values: runtime::FixedVector<runtime::Field, 2>,
     ) -> Result<runtime::context::CircuitResult<Private, crate::types::Owned>, runtime::CompactError>
     {
         let mut total_cost = runtime::context::RunningCost::default();
@@ -362,9 +359,8 @@ pub mod ledger_contract {
             <crate::types::Owned as Default>::default();
         let __compact_struct_member_2: runtime::OpaqueString =
             ((__compact_expression_local_1.clone()).text).clone();
-        let __compact_struct_member_3: runtime::OpaqueBytes = __compact_param_0.clone();
-        let __compact_struct_member_4: runtime::FixedVector<runtime::Field, 2> =
-            __compact_param_1.clone();
+        let __compact_struct_member_3: runtime::OpaqueBytes = payload.clone();
+        let __compact_struct_member_4: runtime::FixedVector<runtime::Field, 2> = values.clone();
         let __compact_element_5 = runtime::Field::from(23u128);
         let __compact_element_6 = true;
         let __compact_struct_member_7: (runtime::Field, bool) =
@@ -400,8 +396,8 @@ pub mod ledger_contract {
     pub(crate) fn checked<Private, W: TryWitnesses<Private>>(
         context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: crate::types::Owned,
-        __compact_param_1: bool,
+        value: crate::types::Owned,
+        permit: bool,
     ) -> Result<runtime::context::CircuitResult<Private, crate::types::Owned>, runtime::CompactError>
     {
         let mut total_cost = runtime::context::RunningCost::default();
@@ -421,12 +417,12 @@ pub mod ledger_contract {
         context.private_state = __compact_next_private_0;
         private_transcript_outputs.push(runtime::fab::AlignedValue::from(__compact_witness_0));
         let _ = __compact_witness_0;
-        if !(__compact_param_1) {
+        if !(permit) {
             return Err(runtime::CompactError::AssertionFailed(
                 "owned stateful helper refused".to_owned(),
             ));
         }
-        let result = __compact_param_0.clone();
+        let result = value.clone();
         Ok(runtime::context::CircuitResult {
             context,
             result,
@@ -437,8 +433,8 @@ pub mod ledger_contract {
     pub fn run<Private, W: TryWitnesses<Private>>(
         context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: bool,
-        __compact_param_1: bool,
+        selected: bool,
+        permit: bool,
     ) -> Result<runtime::context::CircuitResult<Private, runtime::Field>, runtime::CompactError>
     {
         let mut total_cost = runtime::context::RunningCost::default();
@@ -512,7 +508,7 @@ pub mod ledger_contract {
             ) -> Result<(C, T), runtime::CompactError> {
                 body(context)
             }
-            let (__compact_next_context, __compact_branch_value) = if __compact_param_0 {
+            let (__compact_next_context, __compact_branch_value) = if selected {
                 __compact_query_branch(
                     context,
                     |mut context| -> Result<_, runtime::CompactError> {
@@ -547,7 +543,7 @@ pub mod ledger_contract {
                             340282366920938463463374607431768211455u128,
                         > = __compact_call_21.result;
                         let __compact_call_argument_23 = __compact_action_local_2.clone();
-                        let __compact_call_argument_24 = __compact_param_1;
+                        let __compact_call_argument_24 = permit;
                         let __compact_call_25 = checked(
                             context,
                             witnesses,

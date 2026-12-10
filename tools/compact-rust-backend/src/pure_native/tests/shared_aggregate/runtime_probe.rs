@@ -74,15 +74,14 @@ fn export_checked_fold_runtime_order_probe() {
         let (expression, result) =
             crate::expression_with_calls(&body, &HashMap::new(), &declarations).unwrap();
         assert_eq!(result, Type::Field);
-        assert_eq!(
-            super::super::observe(&body, &HashMap::new(), &declarations),
-            super::super::old_oracle::observe(&body, &HashMap::new(), &declarations).map(
-                |(expression, statements, ty)| (
-                    super::fold::successor(&expression),
-                    statements,
-                    ty
-                )
-            )
+        super::super::byte_literal_presentation::assert_matches_old(
+            &super::super::observe(&body, &HashMap::new(), &declarations),
+            &super::super::old_oracle::observe(&body, &HashMap::new(), &declarations).map(
+                |(expression, statements, ty)| {
+                    (super::fold::successor(&expression), statements, ty)
+                },
+            ),
+            &format!("Vector fold length {length}"),
         );
         rows.push(serde_json::json!({"length":length,"expression":expression.to_token_stream().to_string(),"result_type":result,"source_type":vector,"callee_parameter_types":[Type::Field,Type::Field],"qualification":"Exact private checked expression; supplied signature-only callback scaffolding; not complete public frontend circuit or proof"}));
     }

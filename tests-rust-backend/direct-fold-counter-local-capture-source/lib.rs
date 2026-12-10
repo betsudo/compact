@@ -95,17 +95,17 @@ pub mod ledger_contract {
     }
     pub fn run<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::Field,
-        __compact_param_1: runtime::BoundedUint<65535>,
-        __compact_param_2: runtime::FixedVector<runtime::Field, 2>,
+        seed: runtime::Field,
+        amount: runtime::BoundedUint<65535>,
+        values: runtime::FixedVector<runtime::Field, 2>,
     ) -> Result<runtime::context::CircuitResult<Private, runtime::Field>, runtime::CompactError>
     {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_expression_local_0: runtime::BoundedUint<65535> = __compact_param_1;
-        let __compact_fold_value_1 = __compact_param_0;
-        let __compact_fold_value_2 = __compact_param_2.clone();
+        let __compact_expression_local_0: runtime::BoundedUint<65535> = amount;
+        let __compact_fold_value_1 = seed;
+        let __compact_fold_value_2 = values.clone();
         let __compact_expression_local_14: runtime::Field = {
             let (mut __compact_fold_value_10, mut __compact_fold_value_3, __compact_fold_value_11) = (
                 context,
@@ -144,7 +144,7 @@ pub mod ledger_contract {
             __compact_fold_value_3
         };
         let __compact_fold_value_15 = __compact_expression_local_14;
-        let __compact_fold_value_16 = __compact_param_2.clone();
+        let __compact_fold_value_16 = values.clone();
         let result = {
             let (mut __compact_fold_value_24, mut __compact_fold_value_17, __compact_fold_value_25) = (
                 context,

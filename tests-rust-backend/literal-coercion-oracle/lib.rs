@@ -62,78 +62,82 @@ pub mod types {
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod pure_circuits {
+    use self::runtime::BoundedUint;
+    use self::runtime::CompactError;
+    use self::runtime::Field;
+    use self::runtime::FixedBytes;
+    use self::runtime::FixedVector;
+    use self::runtime::JubjubPoint;
+    use crate::types::Box;
+    use crate::types::Maybe;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
-    pub(crate) fn some(
-        value: runtime::Field,
-    ) -> Result<crate::types::Maybe, runtime::CompactError> {
+    pub(crate) fn some(value: Field) -> Result<Maybe, CompactError> {
         Ok(crate::types::Maybe {
             is_some: true,
             value,
         })
     }
-    pub fn idf(x: runtime::Field) -> Result<runtime::Field, runtime::CompactError> {
+    pub fn idf(x: Field) -> Result<Field, CompactError> {
         Ok(x)
     }
-    pub fn retFieldLiteral() -> Result<runtime::Field, runtime::CompactError> {
+    pub fn retFieldLiteral() -> Result<Field, CompactError> {
         Ok(runtime::Field::from(0u128))
     }
-    pub fn constThenCall() -> Result<runtime::Field, runtime::CompactError> {
+    pub fn constThenCall() -> Result<Field, CompactError> {
         Ok({
-            let __compact_local_x: runtime::Field = runtime::Field::from(0u128);
+            let __compact_local_x: Field = runtime::Field::from(0u128);
             crate::pure_circuits::idf(runtime::Field::from(0u128))?
         })
     }
-    pub fn structLiteral() -> Result<crate::types::Box, runtime::CompactError> {
+    pub fn structLiteral() -> Result<Box, CompactError> {
         Ok(crate::types::Box {
             f: runtime::Field::from(0u128),
         })
     }
-    pub fn someFieldLiteral() -> Result<crate::types::Maybe, runtime::CompactError> {
+    pub fn someFieldLiteral() -> Result<Maybe, CompactError> {
         crate::pure_circuits::some(runtime::Field::from(0u128))
     }
-    pub fn hashZeroLiteral() -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
+    pub fn hashZeroLiteral() -> Result<FixedBytes<32>, CompactError> {
         Ok(runtime::persistent_hash(runtime::FixedVector::new([
             runtime::Field::from(0u128),
             runtime::Field::from(0u128),
         ])))
     }
-    pub fn nativeArgLiteral() -> Result<runtime::JubjubPoint, runtime::CompactError> {
+    pub fn nativeArgLiteral() -> Result<JubjubPoint, CompactError> {
         Ok(runtime::hash_to_curve(runtime::Field::from(0u128)))
     }
-    pub fn uintToField(
-        x: runtime::BoundedUint<255>,
-    ) -> Result<runtime::Field, runtime::CompactError> {
+    pub fn uintToField(x: BoundedUint<255>) -> Result<Field, CompactError> {
         Ok(runtime::Field::from((x).value()))
     }
     pub fn u128Rung(
-        x: runtime::BoundedUint<340282366920938463463374607431768211455>,
-    ) -> Result<runtime::Field, runtime::CompactError> {
+        x: BoundedUint<340282366920938463463374607431768211455>,
+    ) -> Result<Field, CompactError> {
         Ok(runtime::Field::from((x).value()))
     }
     pub fn vectorEltWise(
-        x: runtime::BoundedUint<4294967295>,
-    ) -> Result<runtime::FixedVector<runtime::Field, 2>, runtime::CompactError> {
+        x: BoundedUint<4294967295>,
+    ) -> Result<FixedVector<Field, 2>, CompactError> {
         Ok(runtime::FixedVector::new([
             runtime::Field::from((x).value()),
             runtime::Field::from((x).value()),
         ]))
     }
-    pub fn retU128FieldLiteral() -> Result<runtime::Field, runtime::CompactError> {
+    pub fn retU128FieldLiteral() -> Result<Field, CompactError> {
         Ok(runtime::Field::from(
             340282366920938463463374607431768211455u128,
         ))
     }
-    pub fn retHugeFieldLiteral() -> Result<runtime::Field, runtime::CompactError> {
+    pub fn retHugeFieldLiteral() -> Result<Field, CompactError> {
         Ok(runtime::Field::from_le_bytes(&[
             0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
             0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
         ])
         .expect("validated Compact Field literal"))
     }
-    pub fn constHugeFieldLiteral() -> Result<runtime::Field, runtime::CompactError> {
+    pub fn constHugeFieldLiteral() -> Result<Field, CompactError> {
         Ok({
-            let __compact_local_x: runtime::Field = runtime::Field::from_le_bytes(&[
+            let __compact_local_x: Field = runtime::Field::from_le_bytes(&[
                 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
             ])
@@ -141,7 +145,7 @@ pub mod pure_circuits {
             __compact_local_x
         })
     }
-    pub fn callArgHugeFieldLiteral() -> Result<runtime::Field, runtime::CompactError> {
+    pub fn callArgHugeFieldLiteral() -> Result<Field, CompactError> {
         crate::pure_circuits::idf(
             runtime::Field::from_le_bytes(&[
                 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
@@ -150,7 +154,7 @@ pub mod pure_circuits {
             .expect("validated Compact Field literal"),
         )
     }
-    pub fn structMemberHugeFieldLiteral() -> Result<crate::types::Box, runtime::CompactError> {
+    pub fn structMemberHugeFieldLiteral() -> Result<Box, CompactError> {
         Ok(crate::types::Box {
             f: runtime::Field::from_le_bytes(&[
                 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
@@ -159,8 +163,7 @@ pub mod pure_circuits {
             .expect("validated Compact Field literal"),
         })
     }
-    pub fn vectorEltHugeFieldLiteral()
-    -> Result<runtime::FixedVector<runtime::Field, 1>, runtime::CompactError> {
+    pub fn vectorEltHugeFieldLiteral() -> Result<FixedVector<Field, 1>, CompactError> {
         Ok(runtime::FixedVector::new([runtime::Field::from_le_bytes(
             &[
                 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
@@ -169,56 +172,49 @@ pub mod pure_circuits {
         )
         .expect("validated Compact Field literal")]))
     }
-    pub fn cmpHugeFieldLiteral(x: runtime::Field) -> Result<bool, runtime::CompactError> {
+    pub fn cmpHugeFieldLiteral(x: Field) -> Result<bool, CompactError> {
         Ok(x == runtime::Field::from_le_bytes(&[
             0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
             0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
         ])
         .expect("validated Compact Field literal"))
     }
-    pub fn addFieldLiteral(x: runtime::Field) -> Result<runtime::Field, runtime::CompactError> {
+    pub fn addFieldLiteral(x: Field) -> Result<Field, CompactError> {
         Ok(x + runtime::Field::from(1u128))
     }
-    pub fn addHugeFieldLiteral(x: runtime::Field) -> Result<runtime::Field, runtime::CompactError> {
+    pub fn addHugeFieldLiteral(x: Field) -> Result<Field, CompactError> {
         Ok(x + runtime::Field::from_le_bytes(&[
             0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
             0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
         ])
         .expect("validated Compact Field literal"))
     }
-    pub fn litLhsFieldLiteral(x: runtime::Field) -> Result<runtime::Field, runtime::CompactError> {
+    pub fn litLhsFieldLiteral(x: Field) -> Result<Field, CompactError> {
         Ok(runtime::Field::from(1u128) + x)
     }
-    pub fn subFieldLiteral(x: runtime::Field) -> Result<runtime::Field, runtime::CompactError> {
+    pub fn subFieldLiteral(x: Field) -> Result<Field, CompactError> {
         Ok(x - runtime::Field::from(1u128))
     }
-    pub fn mulHugeFieldLiteral(x: runtime::Field) -> Result<runtime::Field, runtime::CompactError> {
+    pub fn mulHugeFieldLiteral(x: Field) -> Result<Field, CompactError> {
         Ok(x * runtime::Field::from_le_bytes(&[
             0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
             0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
         ])
         .expect("validated Compact Field literal"))
     }
-    pub fn addUintFieldOperand(
-        x: runtime::Field,
-        u: runtime::BoundedUint<255>,
-    ) -> Result<runtime::Field, runtime::CompactError> {
+    pub fn addUintFieldOperand(x: Field, u: BoundedUint<255>) -> Result<Field, CompactError> {
         Ok(x + runtime::Field::from((u).value()))
     }
-    pub fn nestedFieldArith(x: runtime::Field) -> Result<runtime::Field, runtime::CompactError> {
+    pub fn nestedFieldArith(x: Field) -> Result<Field, CompactError> {
         Ok((x + runtime::Field::from(1u128)) * (x + runtime::Field::from(2u128)))
     }
-    pub fn hashUintVarRefElem(
-        x: runtime::BoundedUint<255>,
-    ) -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
+    pub fn hashUintVarRefElem(x: BoundedUint<255>) -> Result<FixedBytes<32>, CompactError> {
         Ok(runtime::persistent_hash(runtime::FixedVector::new([
             runtime::Field::from((x).value()),
             runtime::Field::from(0u128),
         ])))
     }
-    pub fn hashNestedUintVarRefElem(
-        x: runtime::BoundedUint<255>,
-    ) -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
+    pub fn hashNestedUintVarRefElem(x: BoundedUint<255>) -> Result<FixedBytes<32>, CompactError> {
         Ok(runtime::persistent_hash(runtime::FixedVector::new([
             runtime::FixedVector::new([
                 runtime::Field::from((x).value()),
@@ -227,8 +223,8 @@ pub mod pure_circuits {
         ])))
     }
     pub fn hashVarRefVectorArg(
-        w: runtime::FixedVector<runtime::BoundedUint<255>, 2>,
-    ) -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
+        w: FixedVector<BoundedUint<255>, 2>,
+    ) -> Result<FixedBytes<32>, CompactError> {
         Ok(runtime::persistent_hash({
             let __compact_cast_source_0 = w.clone();
             runtime::FixedVector::new(
@@ -241,8 +237,8 @@ pub mod pure_circuits {
         }))
     }
     pub fn hashNestedVarRefVectorArg(
-        w: runtime::FixedVector<runtime::BoundedUint<255>, 2>,
-    ) -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
+        w: FixedVector<BoundedUint<255>, 2>,
+    ) -> Result<FixedBytes<32>, CompactError> {
         Ok(runtime::persistent_hash(runtime::FixedVector::new([{
             let __compact_cast_source_0 = w.clone();
             runtime::FixedVector::new(
@@ -254,51 +250,44 @@ pub mod pure_circuits {
             )
         }])))
     }
-    pub fn hashSameTypeVectorArg(
-        w: runtime::FixedVector<runtime::Field, 2>,
-    ) -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
+    pub fn hashSameTypeVectorArg(w: FixedVector<Field, 2>) -> Result<FixedBytes<32>, CompactError> {
         Ok(runtime::persistent_hash(w.clone()))
     }
-    pub fn hashSameTypeNestedArg(
-        w: runtime::FixedVector<runtime::Field, 2>,
-    ) -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
+    pub fn hashSameTypeNestedArg(w: FixedVector<Field, 2>) -> Result<FixedBytes<32>, CompactError> {
         Ok(runtime::persistent_hash((w.clone(), w.clone())))
     }
-    pub fn hashConstVectorArg() -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
+    pub fn hashConstVectorArg() -> Result<FixedBytes<32>, CompactError> {
         Ok({
-            let __compact_local_w: runtime::FixedVector<runtime::Field, 2> =
-                runtime::FixedVector::new([
-                    runtime::Field::from(5u128),
-                    runtime::Field::from(0u128),
-                ]);
+            let __compact_local_w: FixedVector<Field, 2> = runtime::FixedVector::new([
+                runtime::Field::from(5u128),
+                runtime::Field::from(0u128),
+            ]);
             runtime::persistent_hash(__compact_local_w.clone())
         })
     }
-    pub fn sameTypeVec() -> Result<runtime::FixedVector<runtime::Field, 2>, runtime::CompactError> {
+    pub fn sameTypeVec() -> Result<FixedVector<Field, 2>, CompactError> {
         Ok(runtime::FixedVector::new([
             runtime::Field::from(5u128),
             runtime::Field::from(0u128),
         ]))
     }
-    pub fn hashCallVectorArg() -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
+    pub fn hashCallVectorArg() -> Result<FixedBytes<32>, CompactError> {
         Ok(runtime::persistent_hash(
             crate::pure_circuits::sameTypeVec()?
         ))
     }
     pub fn hashStructFieldVectorArg(
         b: crate::types::VecBox,
-    ) -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
+    ) -> Result<FixedBytes<32>, CompactError> {
         Ok(runtime::persistent_hash(((b.clone()).v).clone()))
     }
-    pub fn hashDefaultVectorArg() -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
+    pub fn hashDefaultVectorArg() -> Result<FixedBytes<32>, CompactError> {
         Ok(runtime::persistent_hash(<runtime::FixedVector<
             runtime::Field,
             2,
         > as Default>::default()))
     }
-    pub fn nativeArgFieldOnlyLiteral(
-        p: runtime::JubjubPoint,
-    ) -> Result<runtime::JubjubPoint, runtime::CompactError> {
+    pub fn nativeArgFieldOnlyLiteral(p: JubjubPoint) -> Result<JubjubPoint, CompactError> {
         runtime::ec_mul(
             p,
             runtime::Field::from_le_bytes(&[
@@ -309,7 +298,7 @@ pub mod pure_circuits {
             .expect("validated Compact Field literal"),
         )
     }
-    pub fn callArgFieldOnlyLiteral() -> Result<runtime::Field, runtime::CompactError> {
+    pub fn callArgFieldOnlyLiteral() -> Result<Field, CompactError> {
         crate::pure_circuits::idf(
             runtime::Field::from_le_bytes(&[
                 151u8, 229u8, 222u8, 218u8, 203u8, 225u8, 18u8, 90u8, 16u8, 2u8, 153u8, 121u8,
@@ -319,9 +308,9 @@ pub mod pure_circuits {
             .expect("validated Compact Field literal"),
         )
     }
-    pub fn constFieldOnlyLiteral() -> Result<runtime::Field, runtime::CompactError> {
+    pub fn constFieldOnlyLiteral() -> Result<Field, CompactError> {
         Ok({
-            let __compact_local_c: runtime::Field = runtime::Field::from_le_bytes(&[
+            let __compact_local_c: Field = runtime::Field::from_le_bytes(&[
                 151u8, 229u8, 222u8, 218u8, 203u8, 225u8, 18u8, 90u8, 16u8, 2u8, 153u8, 121u8,
                 18u8, 4u8, 205u8, 20u8, 96u8, 135u8, 38u8, 32u8, 96u8, 231u8, 204u8, 32u8, 245u8,
                 117u8, 166u8, 76u8, 157u8, 182u8, 207u8, 1u8,
@@ -330,7 +319,7 @@ pub mod pure_circuits {
             __compact_local_c
         })
     }
-    pub fn retFieldOnlyLiteral() -> Result<runtime::Field, runtime::CompactError> {
+    pub fn retFieldOnlyLiteral() -> Result<Field, CompactError> {
         Ok(runtime::Field::from_le_bytes(&[
             151u8, 229u8, 222u8, 218u8, 203u8, 225u8, 18u8, 90u8, 16u8, 2u8, 153u8, 121u8, 18u8,
             4u8, 205u8, 20u8, 96u8, 135u8, 38u8, 32u8, 96u8, 231u8, 204u8, 32u8, 245u8, 117u8,
@@ -338,7 +327,7 @@ pub mod pure_circuits {
         ])
         .expect("validated Compact Field literal"))
     }
-    pub fn addFieldOnlyLiteral(x: runtime::Field) -> Result<runtime::Field, runtime::CompactError> {
+    pub fn addFieldOnlyLiteral(x: Field) -> Result<Field, CompactError> {
         Ok(x + runtime::Field::from_le_bytes(&[
             151u8, 229u8, 222u8, 218u8, 203u8, 225u8, 18u8, 90u8, 16u8, 2u8, 153u8, 121u8, 18u8,
             4u8, 205u8, 20u8, 96u8, 135u8, 38u8, 32u8, 96u8, 231u8, 204u8, 32u8, 245u8, 117u8,
@@ -346,7 +335,7 @@ pub mod pure_circuits {
         ])
         .expect("validated Compact Field literal"))
     }
-    pub fn cmpFieldOnlyLiteral(x: runtime::Field) -> Result<bool, runtime::CompactError> {
+    pub fn cmpFieldOnlyLiteral(x: Field) -> Result<bool, CompactError> {
         Ok(x == runtime::Field::from_le_bytes(&[
             151u8, 229u8, 222u8, 218u8, 203u8, 225u8, 18u8, 90u8, 16u8, 2u8, 153u8, 121u8, 18u8,
             4u8, 205u8, 20u8, 96u8, 135u8, 38u8, 32u8, 96u8, 231u8, 204u8, 32u8, 245u8, 117u8,
@@ -354,7 +343,7 @@ pub mod pure_circuits {
         ])
         .expect("validated Compact Field literal"))
     }
-    pub fn callArgMaxUnsignedPlusOne() -> Result<runtime::Field, runtime::CompactError> {
+    pub fn callArgMaxUnsignedPlusOne() -> Result<Field, CompactError> {
         crate::pure_circuits::idf(
             runtime::Field::from_le_bytes(&[
                 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
@@ -363,7 +352,7 @@ pub mod pure_circuits {
             .expect("validated Compact Field literal"),
         )
     }
-    pub fn subgroupCheck() -> Result<runtime::JubjubPoint, runtime::CompactError> {
+    pub fn subgroupCheck() -> Result<JubjubPoint, CompactError> {
         runtime::ec_mul(
             runtime::ec_mul(
                 runtime::ec_mul_generator(runtime::Field::from(1u128))?,
@@ -381,12 +370,12 @@ pub mod pure_circuits {
 /// Typed descriptors for Compact ledger declarations.
 #[allow(non_upper_case_globals)]
 pub mod ledger_slots {
+    use self::runtime::Field;
     use midnight_compact_runtime as runtime;
-    pub const fieldCell: runtime::slots::CellSlot<runtime::Field> =
-        runtime::slots::CellSlot::new(&[0u8]);
+    pub const fieldCell: runtime::slots::CellSlot<Field> = runtime::slots::CellSlot::new(&[0u8]);
     pub const uintCell: runtime::slots::CellSlot<runtime::BoundedUint<18446744073709551615>> =
         runtime::slots::CellSlot::new(&[1u8]);
-    pub const fieldVec: runtime::slots::CellSlot<runtime::FixedVector<runtime::Field, 2>> =
+    pub const fieldVec: runtime::slots::CellSlot<runtime::FixedVector<Field, 2>> =
         runtime::slots::CellSlot::new(&[2u8]);
     pub const hashCell: runtime::slots::CellSlot<runtime::FixedBytes<32>> =
         runtime::slots::CellSlot::new(&[3u8]);
@@ -395,6 +384,7 @@ pub mod ledger_slots {
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod ledger_contract {
+    use self::runtime::CompactError;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub struct LedgerView<'a> {
@@ -410,27 +400,23 @@ pub mod ledger_contract {
     }
     impl<'a, D: runtime::ledger::DB> PublicStateView<'a, D> {
         /// Decode this declared Cell from the borrowed public state.
-        pub fn fieldCell(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn fieldCell(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::fieldCell.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn uintCell(
-            &self,
-        ) -> Result<runtime::BoundedUint<18446744073709551615>, runtime::CompactError> {
+        pub fn uintCell(&self) -> Result<runtime::BoundedUint<18446744073709551615>, CompactError> {
             crate::ledger_slots::uintCell.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn fieldVec(
-            &self,
-        ) -> Result<runtime::FixedVector<runtime::Field, 2>, runtime::CompactError> {
+        pub fn fieldVec(&self) -> Result<runtime::FixedVector<runtime::Field, 2>, CompactError> {
             crate::ledger_slots::fieldVec.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn hashCell(&self) -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
+        pub fn hashCell(&self) -> Result<runtime::FixedBytes<32>, CompactError> {
             crate::ledger_slots::hashCell.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn pointCell(&self) -> Result<runtime::JubjubPoint, runtime::CompactError> {
+        pub fn pointCell(&self) -> Result<runtime::JubjubPoint, CompactError> {
             crate::ledger_slots::pointCell.inspect(self.state)
         }
     }
@@ -448,7 +434,7 @@ pub mod ledger_contract {
     pub trait Witnesses<Private> {}
     pub fn initial_state<Private>(
         __compact_context: runtime::context::ConstructorContext<Private>,
-    ) -> Result<runtime::context::ConstructorResult<Private>, runtime::CompactError> {
+    ) -> Result<runtime::context::ConstructorResult<Private>, CompactError> {
         let state = runtime::ledger::contract_state(vec![
             runtime::ledger::try_constructor_cell::<runtime::Field, runtime::ledger::DefaultDB>(
                 Default::default(),

@@ -1,0 +1,137 @@
+{
+  "schema": 1,
+  "kind": "proposed-readability-current-source-successor",
+  "published_source_revision": "0c8075019a21cd08538cdb8d2a4f7aa571cc6e66",
+  "measured_current_revision": "b5a358b8fe791e3c5b85cafc058a0898d683001f",
+  "original_corpus_anchor": "ffe3010ddd08e13b20b48116f3aabc0c2ae6865f",
+  "corpus_sha256": "bc244464022b6eca4ef32e0f8179d5566a24ab063c7f156c47206603352b7a0b",
+  "measurement_tool_sha256": "0e074cd6ea59c3aede361f9a45d3cf9aefc451af3a8649e5b010da16c56d1763",
+  "reports": {
+    "published-0c807.json": "a16969f72f648b79c0fc889ef83379d9a078d9d8a7759e91317bb298f729fa80",
+    "after-readability-20261204.json": "6c10fc0205b4698872e0141c077a727d39a15c3cbec9ea67d510ee8ddb601fbc",
+    "comparison-readability-20261204.json": "2b64be7b36736daa1fea3f55980cd838db38f0772b287631462fe0e24cdfc692"
+  },
+  "historical_reports_preserved": {
+    "after-ci-frames.json": "2820a761358c80e8c7de7f4e71efa99643039fc41ef351b8bc0dd464a0981bc3",
+    "corpus.json": "bc244464022b6eca4ef32e0f8179d5566a24ab063c7f156c47206603352b7a0b",
+    "after-collections.json": "9c1c76fcefb9153bdd332c68991d22aa0011b28dfcdf7f65122a570206019fe6",
+    "after.json": "d31bae414650fab39fa8aabe40808f428c36c54bd14261a44dd10bcf53956f19",
+    "baseline.json": "ef4dbbe1d21b170de386e39c628d0664ba482d94b387b8c0f65138456a28e2b0",
+    "after-control-frames.json": "09bb8ce0dd4bf2e1ac7eeda34310d935bd2f114aeb029ad0257da631048862c5",
+    "after-final.json": "dc7c6644dd6516cc488b78f9ea8c1f9c7fbdb1740bc5004c9f207384007eaf98"
+  },
+  "strict_comparison": {
+    "exit_code": 1,
+    "passed": false,
+    "regressions": [
+      {
+        "case": "field-add",
+        "metric": "declared_function_signatures_sha256"
+      }
+    ],
+    "disposition": "Retained failed literal-signature check. Review the intentional spelling change separately; no normalization or comparator exception."
+  },
+  "reviewed_change": {
+    "case": "field-add",
+    "before_source_sha256": "b54b425b550ae93f7317fa530dcb00bebb1c3893bbc695a1b844619b053602bb",
+    "after_source_sha256": "28eb362c591a57a0f8a6001085a3409523a4d7ca6f3cfaacdf3c3c5815337793",
+    "before_lines": 30,
+    "after_lines": 28,
+    "type_identity": "New private use self::runtime::Field resolves to the same unchanged midnight_compact_runtime alias as the former runtime::Field path. No new type alias/type/wrapper. Original Field test imports midnight_compact_runtime::Field directly and passed.",
+    "evidence": {
+      "source_diff_review_sha256": "593a47d264b81d624211ec4ce16e969b3ddd561bc3fb2c97d77fd50cdae2cbd8",
+      "original_consumer_qualification_sha256": "3d9e7c420ccb8808f88189341e7dd2f6964ba80d95ea0cc3b8f7a4bd1f38322b"
+    }
+  },
+  "case_sources": [
+    {
+      "name": "field-add",
+      "path": "tests-rust-backend/field-add/lib.rs",
+      "published_source_sha256": "b54b425b550ae93f7317fa530dcb00bebb1c3893bbc695a1b844619b053602bb",
+      "current_source_sha256": "28eb362c591a57a0f8a6001085a3409523a4d7ca6f3cfaacdf3c3c5815337793",
+      "changed": true
+    },
+    {
+      "name": "bounded-uint-oracle",
+      "path": "tests-rust-backend/bounded-uint-oracle/lib.rs",
+      "published_source_sha256": "06b321851aa9c57d9a9f3065499c2a73b3bcd644161f2bb713f26db63e276c9b",
+      "current_source_sha256": "06b321851aa9c57d9a9f3065499c2a73b3bcd644161f2bb713f26db63e276c9b",
+      "changed": false
+    },
+    {
+      "name": "let-return-oracle",
+      "path": "tests-rust-backend/let-return-oracle/lib.rs",
+      "published_source_sha256": "5af9b2b279e107c7f9951547c6fe85ba7f6abe47fbdfdb6a7052718b90d6f6a1",
+      "current_source_sha256": "5af9b2b279e107c7f9951547c6fe85ba7f6abe47fbdfdb6a7052718b90d6f6a1",
+      "changed": false
+    },
+    {
+      "name": "witness-cell-write",
+      "path": "tests-rust-backend/witness-cell-write/lib.rs",
+      "published_source_sha256": "5d9d247ad19cbbce0095a0a6438ad1d3951e84d005b64b21b1c5e292265b1af9",
+      "current_source_sha256": "5d9d247ad19cbbce0095a0a6438ad1d3951e84d005b64b21b1c5e292265b1af9",
+      "changed": false
+    },
+    {
+      "name": "map-boolean-field",
+      "path": "tests-rust-backend/map-boolean-field/lib.rs",
+      "published_source_sha256": "2011ec44e62e4ade95316f92b74887d947d887535662c14831e2d9178a867620",
+      "current_source_sha256": "2011ec44e62e4ade95316f92b74887d947d887535662c14831e2d9178a867620",
+      "changed": false
+    },
+    {
+      "name": "nested-map-oracle",
+      "path": "tests-rust-backend/nested-map-oracle/lib.rs",
+      "published_source_sha256": "6acd470499ffd68bdf92daeef86e435c8bdf535edd8c9d367b82ad7e49f13ece",
+      "current_source_sha256": "6acd470499ffd68bdf92daeef86e435c8bdf535edd8c9d367b82ad7e49f13ece",
+      "changed": false
+    },
+    {
+      "name": "merkle-path-verify",
+      "path": "tests-rust-backend/merkle-path-verify/lib.rs",
+      "published_source_sha256": "7f3c0d1b5a1ed459f12059109a8a6d9908f1aa80984bfd7dbcd00064fba80873",
+      "current_source_sha256": "7f3c0d1b5a1ed459f12059109a8a6d9908f1aa80984bfd7dbcd00064fba80873",
+      "changed": false
+    },
+    {
+      "name": "shielded-receive-oracle",
+      "path": "tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/shielded_receive_oracle.rs",
+      "published_source_sha256": "1c34361afac1f2c919190353230ea96841bddc6104dc85759a9a7bbe60083306",
+      "current_source_sha256": "1c34361afac1f2c919190353230ea96841bddc6104dc85759a9a7bbe60083306",
+      "changed": false
+    },
+    {
+      "name": "did-point-map-reducer",
+      "path": "tests-rust-backend/did-point-map-reducer/lib.rs",
+      "published_source_sha256": "60386cfb2df4d64b77ae2907674b3cbe22dae857033ce71d61c5f343df49815b",
+      "current_source_sha256": "60386cfb2df4d64b77ae2907674b3cbe22dae857033ce71d61c5f343df49815b",
+      "changed": false
+    },
+    {
+      "name": "jubjub-cell",
+      "path": "tests-rust-backend/jubjub-cell/lib.rs",
+      "published_source_sha256": "599992a39c614ce5a4820e84b555ea6a7ed014acb0f749e91e4750512e2b8a71",
+      "current_source_sha256": "599992a39c614ce5a4820e84b555ea6a7ed014acb0f749e91e4750512e2b8a71",
+      "changed": false
+    }
+  ],
+  "qualification": {
+    "receipt_sha256": "92a0c1f5f6f7f07fc48082d73e04cb32d40c76ec2a744d49964c75012882821c",
+    "log_sha256": "6767bb16c2d9422e0e1ced9de3810322c9ef3b26af6b02d4b4970f7ea06e7be6",
+    "existing_tool_tests_passed": 5,
+    "platform": "Docker Desktop Linux ARM64 VM; not macOS or bare/native Linux hardware",
+    "comparison_passed": false
+  },
+  "ci_handoff": {
+    "owner": "Session 2",
+    "workflow_reference": ".github/workflows/rust-backend-checks.yml:143",
+    "current_baseline": "tools/compact-rust-backend/tests/readability/baseline.json",
+    "decision": "Owner must explicitly select a reviewed successor policy. No workflow/baseline/comparator changes in this slice."
+  },
+  "limitations": [
+    "Ten retained committed paths; only Field is refreshed in this sample, other nine are byte-identical to published0c807. Not whole-current-emitter freshness or language coverage.",
+    "Counts and literal signatures exclude macro expansion and do not prove semantic/API equivalence.",
+    "No performance/proof/funded/native Linux frontend or CI success claim.",
+    "This is a linked proposed local baseline, not silently replacing historical reports or declaring the original failed comparison passed."
+  ]
+}

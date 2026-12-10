@@ -20,7 +20,7 @@ edition = "2024"
 license = "Apache-2.0"
 
 [lib]
-path = "lib.rs"
+path = "current_generated.rs"
 
 [dependencies]
 midnight-compact-runtime = { path = "../../runtime-rs" }

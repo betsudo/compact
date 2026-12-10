@@ -20,6 +20,7 @@ from pathlib import Path
 import tempfile
 from types import SimpleNamespace
 import unittest
+import current_fixture_test_support as current_mock
 from unittest.mock import patch
 import did_primitive_reducer_gate as gate
 
@@ -226,9 +227,15 @@ class EvidenceTests(unittest.TestCase):
             (root/'dist/built-ins.js').write_text('')
             frozen_tool = root / 'frozen'
             frozen_tool.write_text('stub tool snapshot')
-            row={**self.row,'package':'fixture'}
+            fixture = 'tests-rust-backend/did-alias-set-reducer'
+            source = 'tools/compact-rust-backend/tests/set-composition/set_string.compact'
+            package = 'compact-rust-did-alias-set-reducer-fixture'
+            expected = current_mock.fixture_data(root, fixture, source, package)
+            row={**self.row,'package':package,'fixture':fixture,'source':source}
             def failed(*args,**kwargs):raise gate.common.GateError('simulated failed consumer compile')
-            with patch.object(gate,'reviewed_rows',return_value=[row]), \
+            with patch.object(gate, 'ROOT', root), \
+                 patch.dict(gate.reducer.CURRENT_FIXTURES, {fixture: expected}), \
+                 patch.object(gate,'reviewed_rows',return_value=[row]), \
                  patch.object(gate,'source_inventory',return_value={}), \
                  patch.object(gate.ledger_static,'FIXTURE_HASHES',{}), \
                  patch.object(gate.shutil,'which',return_value='/usr/bin/true'), \

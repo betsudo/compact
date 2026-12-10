@@ -49,11 +49,10 @@ pub mod types {
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod pure_circuits {
+    use crate::types::Outer;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
-    pub fn nested_identity(
-        value: crate::types::Outer,
-    ) -> Result<crate::types::Outer, runtime::CompactError> {
+    pub fn nested_identity(value: Outer) -> Result<Outer, runtime::CompactError> {
         Ok(value.clone())
     }
 }

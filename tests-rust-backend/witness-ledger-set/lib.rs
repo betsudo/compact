@@ -30,6 +30,9 @@ pub mod ledger_slots {
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod ledger_contract {
+    use self::runtime::CompactError;
+    use self::runtime::context::CircuitContext;
+    use self::runtime::context::CircuitResult;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub struct LedgerView<'a> {
@@ -43,7 +46,7 @@ pub mod ledger_contract {
             &self,
         ) -> Result<
             runtime::ledger::MeteredSetView<'a, bool, runtime::ledger::DefaultDB>,
-            runtime::CompactError,
+            CompactError,
         > {
             crate::ledger_slots::seen.witness_view(self.meter)
         }
@@ -54,7 +57,7 @@ pub mod ledger_contract {
     }
     impl<'a, D: runtime::ledger::DB> PublicStateView<'a, D> {
         /// Inspect this declared Set in the borrowed public state.
-        pub fn seen(&self) -> Result<runtime::ledger::SetView<'a, bool, D>, runtime::CompactError> {
+        pub fn seen(&self) -> Result<runtime::ledger::SetView<'a, bool, D>, CompactError> {
             crate::ledger_slots::seen.inspect(self.state)
         }
     }
@@ -77,7 +80,7 @@ pub mod ledger_contract {
     }
     pub fn initial_state<Private>(
         __compact_context: runtime::context::ConstructorContext<Private>,
-    ) -> Result<runtime::context::ConstructorResult<Private>, runtime::CompactError> {
+    ) -> Result<runtime::context::ConstructorResult<Private>, CompactError> {
         let state = runtime::ledger::contract_state(vec![runtime::ledger::constructor_set()]);
         Ok(runtime::context::ConstructorResult::new(
             __compact_context,
@@ -85,8 +88,8 @@ pub mod ledger_contract {
         ))
     }
     pub fn add_true<Private>(
-        context: runtime::context::CircuitContext<Private>,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let step = crate::ledger_slots::seen.insert(context, true)?;
@@ -101,9 +104,9 @@ pub mod ledger_contract {
         })
     }
     pub fn private_contains<Private, W: TryWitnesses<Private>>(
-        context: runtime::context::CircuitContext<Private>,
+        context: CircuitContext<Private>,
         witnesses: &W,
-    ) -> Result<runtime::context::CircuitResult<Private, bool>, runtime::CompactError> {
+    ) -> Result<CircuitResult<Private, bool>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
@@ -126,21 +129,22 @@ pub mod ledger_contract {
     }
     /// Circuits with a replayable ordered ledger program.
     pub mod recorded {
+        use self::runtime::CompactError;
+        use self::runtime::context::CircuitContext;
+        use self::runtime::recording::RecordedCircuitResult;
         use midnight_compact_runtime as runtime;
         pub fn add_true<Private>(
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let __compact_effect_0: bool = true;
             let frame = crate::ledger_slots::seen.record_insert(frame, __compact_effect_0)?;
             Ok(frame.finish(()))
         }
         pub fn private_contains<Private, W: super::TryWitnesses<Private>>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             witnesses: &W,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, bool>, runtime::CompactError>
-        {
+        ) -> Result<RecordedCircuitResult<Private, bool>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let (frame, __compact_effect_0): (_, bool) =
                 frame.try_witness_metered(|context, meter| {
@@ -156,9 +160,8 @@ pub mod ledger_contract {
         impl Contract {
             pub fn add_true<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::add_true(context)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -184,9 +187,8 @@ pub mod ledger_contract {
         impl<W> BorrowedContract<'_, W> {
             pub fn add_true<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 add_true(context)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -206,11 +208,8 @@ pub mod ledger_contract {
             }
             pub fn private_contains<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, bool>,
-                runtime::CompactError,
-            >
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, bool>, CompactError>
             where
                 W: super::TryWitnesses<Private>,
             {
@@ -264,14 +263,14 @@ pub mod ledger_contract {
     impl<W> Contract<W> {
         pub fn add_true<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+            context: CircuitContext<Private>,
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::add_true(context)
         }
         pub fn private_contains<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::context::CircuitResult<Private, bool>, runtime::CompactError>
+            context: CircuitContext<Private>,
+        ) -> Result<CircuitResult<Private, bool>, CompactError>
         where
             W: TryWitnesses<Private>,
         {

@@ -368,7 +368,7 @@ fn render(
     };
     let witness_adapters =
         super::functional_witnesses::adapters(checked.declarations(), &rendered.witnesses)?;
-    let body = rendered.body;
+    let body = rendered.finished_body();
     let bounds = rendered.executor_bounds;
     let (witness_generic, witness_argument, native, recorded) = if rendered.witnesses.is_empty() {
         (
@@ -474,7 +474,7 @@ fn render(
                 where E: crate::runtime::functional::Executor #(+ #bounds)*
                 {
                     #(#locals)*
-                    (#body).finish()
+                    #body
                 }
             }
         }

@@ -106,6 +106,10 @@ pub mod ledger_slots {
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod ledger_contract {
+    use self::runtime::CompactError;
+    use self::runtime::context::CircuitContext;
+    use self::runtime::context::CircuitResult;
+    use self::runtime::context::WitnessContext;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub struct LedgerView<'a> {
@@ -115,9 +119,7 @@ pub mod ledger_contract {
         meter: &'a runtime::context::WitnessReadMeter<'a>,
     }
     impl<'a> LedgerView<'a> {
-        pub fn pot(
-            &self,
-        ) -> Result<crate::types::QualifiedShieldedCoinInfo, runtime::CompactError> {
+        pub fn pot(&self) -> Result<crate::types::QualifiedShieldedCoinInfo, CompactError> {
             crate::ledger_slots::pot.witness_read(self.meter)
         }
     }
@@ -127,9 +129,7 @@ pub mod ledger_contract {
     }
     impl<'a, D: runtime::ledger::DB> PublicStateView<'a, D> {
         /// Decode this declared Cell from the borrowed public state.
-        pub fn pot(
-            &self,
-        ) -> Result<crate::types::QualifiedShieldedCoinInfo, runtime::CompactError> {
+        pub fn pot(&self) -> Result<crate::types::QualifiedShieldedCoinInfo, CompactError> {
             crate::ledger_slots::pot.inspect(self.state)
         }
     }
@@ -147,16 +147,16 @@ pub mod ledger_contract {
     pub trait Witnesses<Private> {
         fn next_coin(
             &self,
-            context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
+            context: WitnessContext<'_, Private, LedgerView<'_>>,
         ) -> (Private, crate::types::ShieldedCoinInfo);
         fn next_recipient(
             &self,
-            context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
+            context: WitnessContext<'_, Private, LedgerView<'_>>,
         ) -> (Private, crate::types::Either);
     }
     pub fn initial_state<Private>(
         __compact_context: runtime::context::ConstructorContext<Private>,
-    ) -> Result<runtime::context::ConstructorResult<Private>, runtime::CompactError> {
+    ) -> Result<runtime::context::ConstructorResult<Private>, CompactError> {
         let state = runtime::ledger::contract_state(vec![runtime::ledger::try_constructor_cell::<
             crate::types::QualifiedShieldedCoinInfo,
             runtime::ledger::DefaultDB,
@@ -167,15 +167,15 @@ pub mod ledger_contract {
         ))
     }
     pub fn produce<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: crate::types::ShieldedCoinInfo,
-        __compact_param_1: crate::types::Either,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        coin: crate::types::ShieldedCoinInfo,
+        recipient: crate::types::Either,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_zswap_coin_0 = __compact_param_0.clone();
-        let __compact_zswap_recipient_1 = __compact_param_1.clone();
+        let __compact_zswap_coin_0 = coin.clone();
+        let __compact_zswap_recipient_1 = recipient.clone();
         context.create_zswap_output(
             runtime::ledger::coin_info_from_compact(
                 __compact_zswap_coin_0.nonce,
@@ -198,13 +198,13 @@ pub mod ledger_contract {
         })
     }
     pub fn consume<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: crate::types::QualifiedShieldedCoinInfo,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        coin: crate::types::QualifiedShieldedCoinInfo,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_zswap_coin_0 = __compact_param_0.clone();
+        let __compact_zswap_coin_0 = coin.clone();
         context.create_zswap_input(
             (runtime::ledger::coin_info_from_compact(
                 __compact_zswap_coin_0.nonce,
@@ -223,15 +223,15 @@ pub mod ledger_contract {
         })
     }
     pub(crate) fn pair<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: crate::types::ShieldedCoinInfo,
-        __compact_param_1: crate::types::Either,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        coin: crate::types::ShieldedCoinInfo,
+        recipient: crate::types::Either,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_zswap_coin_0 = __compact_param_0.clone();
-        let __compact_zswap_recipient_1 = __compact_param_1.clone();
+        let __compact_zswap_coin_0 = coin.clone();
+        let __compact_zswap_recipient_1 = recipient.clone();
         context.create_zswap_output(
             runtime::ledger::coin_info_from_compact(
                 __compact_zswap_coin_0.nonce,
@@ -246,8 +246,8 @@ pub mod ledger_contract {
         )?;
         private_transcript_outputs.push(runtime::fab::AlignedValue::from(()));
         let mut context = context;
-        let __compact_zswap_coin_2 = __compact_param_0.clone();
-        let __compact_zswap_recipient_3 = __compact_param_1.clone();
+        let __compact_zswap_coin_2 = coin.clone();
+        let __compact_zswap_recipient_3 = recipient.clone();
         context.create_zswap_output(
             runtime::ledger::coin_info_from_compact(
                 __compact_zswap_coin_2.nonce,
@@ -270,16 +270,16 @@ pub mod ledger_contract {
         })
     }
     pub fn flow<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: crate::types::QualifiedShieldedCoinInfo,
-        __compact_param_1: crate::types::ShieldedCoinInfo,
-        __compact_param_2: crate::types::Either,
-        __compact_param_3: bool,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        input: crate::types::QualifiedShieldedCoinInfo,
+        coin: crate::types::ShieldedCoinInfo,
+        recipient: crate::types::Either,
+        selected: bool,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_zswap_coin_0 = __compact_param_0.clone();
+        let __compact_zswap_coin_0 = input.clone();
         context.create_zswap_input(
             (runtime::ledger::coin_info_from_compact(
                 __compact_zswap_coin_0.nonce,
@@ -290,11 +290,11 @@ pub mod ledger_contract {
         );
         private_transcript_outputs.push(runtime::fab::AlignedValue::from(()));
         let mut context = context;
-        context = if __compact_param_3 {
+        context = if selected {
             #[allow(unused_mut)]
             let mut context = context;
-            let __compact_call_argument_1 = __compact_param_1.clone();
-            let __compact_call_argument_2 = __compact_param_2.clone();
+            let __compact_call_argument_1 = coin.clone();
+            let __compact_call_argument_2 = recipient.clone();
             let call_step = pair(
                 context,
                 __compact_call_argument_1,
@@ -303,8 +303,8 @@ pub mod ledger_contract {
             private_transcript_outputs.extend(call_step.private_transcript_outputs);
             let context = call_step.context;
             total_cost += call_step.gas_cost;
-            let __compact_coin_3 = __compact_param_1.clone();
-            let __compact_recipient_4 = __compact_param_2.clone();
+            let __compact_coin_3 = coin.clone();
+            let __compact_recipient_4 = recipient.clone();
             let step = crate::ledger_slots::pot.write_coin(
                 context,
                 runtime::ledger::coin_info_from_compact(
@@ -335,14 +335,14 @@ pub mod ledger_contract {
         })
     }
     pub fn witness_order<Private, W: TryWitnesses<Private>>(
-        context: runtime::context::CircuitContext<Private>,
+        context: CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: bool,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        selected: bool,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
-        context = if __compact_param_0 {
+        context = if selected {
             #[allow(unused_mut)]
             let mut context = context;
             let mut context = context;
@@ -398,36 +398,30 @@ pub mod ledger_contract {
         })
     }
     pub fn read_coin<Private>(
-        context: runtime::context::CircuitContext<Private>,
-    ) -> Result<
-        runtime::context::CircuitResult<Private, crate::types::QualifiedShieldedCoinInfo>,
-        runtime::CompactError,
-    > {
-        let mut total_cost = runtime::context::RunningCost::default();
-        let private_transcript_outputs = Vec::new();
-        let read_step = crate::ledger_slots::pot.read(context)?;
-        let context = read_step.context;
-        total_cost += read_step.gas_cost;
-        let result = read_step.result;
-        Ok(runtime::context::CircuitResult {
-            context,
-            result,
-            gas_cost: total_cost,
-            private_transcript_outputs,
-        })
+        context: CircuitContext<Private>,
+    ) -> Result<CircuitResult<Private, crate::types::QualifiedShieldedCoinInfo>, CompactError> {
+        let frame = runtime::context::CircuitFrame::new(context);
+        let (frame, read_value) = frame.apply(|context| crate::ledger_slots::pot.read(context))?;
+        let result = read_value;
+        Ok(frame.finish(result))
     }
     /// Circuits with a replayable ordered ledger program.
     pub mod recorded {
+        use self::runtime::CompactError;
+        use self::runtime::context::CircuitContext;
+        use self::runtime::recording::RecordedCircuitResult;
+        use crate::types::Either;
+        use crate::types::QualifiedShieldedCoinInfo;
+        use crate::types::ShieldedCoinInfo;
         use midnight_compact_runtime as runtime;
         pub fn produce<Private>(
-            context: runtime::context::CircuitContext<Private>,
-            __compact_param_0: crate::types::ShieldedCoinInfo,
-            __compact_param_1: crate::types::Either,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+            __compact_param_0: ShieldedCoinInfo,
+            __compact_param_1: Either,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: crate::types::ShieldedCoinInfo = __compact_param_0;
-            let __compact_effect_1: crate::types::Either = __compact_param_1;
+            let __compact_effect_0: ShieldedCoinInfo = __compact_param_0;
+            let __compact_effect_1: Either = __compact_param_1;
             let frame = frame.create_zswap_output(
                 runtime::ledger::coin_info_from_compact(
                     __compact_effect_0.nonce,
@@ -443,12 +437,11 @@ pub mod ledger_contract {
             Ok(frame.finish(()))
         }
         pub fn consume<Private>(
-            context: runtime::context::CircuitContext<Private>,
-            __compact_param_0: crate::types::QualifiedShieldedCoinInfo,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+            __compact_param_0: QualifiedShieldedCoinInfo,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: crate::types::QualifiedShieldedCoinInfo = __compact_param_0;
+            let __compact_effect_0: QualifiedShieldedCoinInfo = __compact_param_0;
             let frame = frame.create_zswap_input(
                 runtime::ledger::coin_info_from_compact(
                     __compact_effect_0.nonce,
@@ -460,17 +453,16 @@ pub mod ledger_contract {
             Ok(frame.finish(()))
         }
         pub fn flow<Private>(
-            context: runtime::context::CircuitContext<Private>,
-            __compact_param_0: crate::types::QualifiedShieldedCoinInfo,
-            __compact_param_1: crate::types::ShieldedCoinInfo,
-            __compact_param_2: crate::types::Either,
+            context: CircuitContext<Private>,
+            __compact_param_0: QualifiedShieldedCoinInfo,
+            __compact_param_1: ShieldedCoinInfo,
+            __compact_param_2: Either,
             __compact_param_3: bool,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: crate::types::QualifiedShieldedCoinInfo = __compact_param_0;
-            let __compact_effect_1: crate::types::ShieldedCoinInfo = __compact_param_1;
-            let __compact_effect_2: crate::types::Either = __compact_param_2;
+            let __compact_effect_0: QualifiedShieldedCoinInfo = __compact_param_0;
+            let __compact_effect_1: ShieldedCoinInfo = __compact_param_1;
+            let __compact_effect_2: Either = __compact_param_2;
             let __compact_effect_3: bool = __compact_param_3;
             let frame = frame.create_zswap_input(
                 runtime::ledger::coin_info_from_compact(
@@ -490,9 +482,8 @@ pub mod ledger_contract {
                     reason = "uniform Unit frames preserve ordered recording steps"
                 )]
                 let frame = {
-                    let __compact_effect_5: crate::types::ShieldedCoinInfo =
-                        (__compact_effect_1).clone();
-                    let __compact_effect_6: crate::types::Either = (__compact_effect_2).clone();
+                    let __compact_effect_5: ShieldedCoinInfo = (__compact_effect_1).clone();
+                    let __compact_effect_6: Either = (__compact_effect_2).clone();
                     let frame = frame.create_zswap_output(
                         runtime::ledger::coin_info_from_compact(
                             __compact_effect_5.nonce,
@@ -539,11 +530,10 @@ pub mod ledger_contract {
             Ok(frame.finish(()))
         }
         pub fn witness_order<Private, W: super::TryWitnesses<Private>>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             witnesses: &W,
             __compact_param_0: bool,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let __compact_effect_0: bool = __compact_param_0;
             #[allow(
@@ -551,15 +541,15 @@ pub mod ledger_contract {
                 reason = "uniform Unit frames preserve ordered recording steps"
             )]
             let frame = if __compact_effect_0 {
-                let (frame, __compact_effect_1): (_, crate::types::ShieldedCoinInfo) = frame
+                let (frame, __compact_effect_1): (_, ShieldedCoinInfo) = frame
                     .try_witness_metered(|context, meter| {
                         witnesses.next_coin(context.witness_context_with(super::LedgerView {
                             state: context.query.state.get_ref(),
                             meter,
                         }))
                     })?;
-                let (frame, __compact_effect_2): (_, crate::types::Either) = frame
-                    .try_witness_metered(|context, meter| {
+                let (frame, __compact_effect_2): (_, Either) =
+                    frame.try_witness_metered(|context, meter| {
                         witnesses.next_recipient(context.witness_context_with(super::LedgerView {
                             state: context.query.state.get_ref(),
                             meter,
@@ -584,16 +574,11 @@ pub mod ledger_contract {
             Ok(frame.finish(()))
         }
         pub fn read_coin<Private>(
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<
-                Private,
-                crate::types::QualifiedShieldedCoinInfo,
-            >,
-            runtime::CompactError,
-        > {
+            context: CircuitContext<Private>,
+        ) -> Result<RecordedCircuitResult<Private, QualifiedShieldedCoinInfo>, CompactError>
+        {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let (frame, __compact_effect_0): (_, crate::types::QualifiedShieldedCoinInfo) =
+            let (frame, __compact_effect_0): (_, QualifiedShieldedCoinInfo) =
                 crate::ledger_slots::pot.record_read(frame)?;
             Ok(frame.finish((__compact_effect_0).clone()))
         }
@@ -602,11 +587,10 @@ pub mod ledger_contract {
         impl Contract {
             pub fn produce<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                coin: crate::types::ShieldedCoinInfo,
-                recipient: crate::types::Either,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+                coin: ShieldedCoinInfo,
+                recipient: Either,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::produce(context, coin, recipient)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -629,10 +613,9 @@ pub mod ledger_contract {
             }
             pub fn consume<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                coin: crate::types::QualifiedShieldedCoinInfo,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+                coin: QualifiedShieldedCoinInfo,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::consume(context, coin)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -653,13 +636,12 @@ pub mod ledger_contract {
             }
             pub fn flow<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                __compact_param_0: crate::types::QualifiedShieldedCoinInfo,
-                coin: crate::types::ShieldedCoinInfo,
-                recipient: crate::types::Either,
+                context: CircuitContext<Private>,
+                __compact_param_0: QualifiedShieldedCoinInfo,
+                coin: ShieldedCoinInfo,
+                recipient: Either,
                 selected: bool,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::flow(
                     context,
                     __compact_param_0,
@@ -700,14 +682,9 @@ pub mod ledger_contract {
             }
             pub fn read_coin<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<
-                    Private,
-                    crate::types::QualifiedShieldedCoinInfo,
-                >,
-                runtime::CompactError,
-            > {
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, QualifiedShieldedCoinInfo>, CompactError>
+            {
                 crate::ledger_contract::recorded::read_coin(context)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -740,11 +717,10 @@ pub mod ledger_contract {
         impl<W> BorrowedContract<'_, W> {
             pub fn produce<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                coin: crate::types::ShieldedCoinInfo,
-                recipient: crate::types::Either,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+                coin: ShieldedCoinInfo,
+                recipient: Either,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 produce(context, coin, recipient)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -767,10 +743,9 @@ pub mod ledger_contract {
             }
             pub fn consume<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                coin: crate::types::QualifiedShieldedCoinInfo,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+                coin: QualifiedShieldedCoinInfo,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 consume(context, coin)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -791,13 +766,12 @@ pub mod ledger_contract {
             }
             pub fn flow<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                __compact_param_0: crate::types::QualifiedShieldedCoinInfo,
-                coin: crate::types::ShieldedCoinInfo,
-                recipient: crate::types::Either,
+                context: CircuitContext<Private>,
+                __compact_param_0: QualifiedShieldedCoinInfo,
+                coin: ShieldedCoinInfo,
+                recipient: Either,
                 selected: bool,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 flow(context, __compact_param_0, coin, recipient, selected)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -832,9 +806,9 @@ pub mod ledger_contract {
             }
             pub fn witness_order<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
+                context: CircuitContext<Private>,
                 selected: bool,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError>
             where
                 W: super::TryWitnesses<Private>,
             {
@@ -865,14 +839,9 @@ pub mod ledger_contract {
             }
             pub fn read_coin<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<
-                    Private,
-                    crate::types::QualifiedShieldedCoinInfo,
-                >,
-                runtime::CompactError,
-            > {
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, QualifiedShieldedCoinInfo>, CompactError>
+            {
                 read_coin(context)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -924,34 +893,34 @@ pub mod ledger_contract {
     impl<W> Contract<W> {
         pub fn produce<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             coin: crate::types::ShieldedCoinInfo,
             recipient: crate::types::Either,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::produce(context, coin, recipient)
         }
         pub fn consume<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             coin: crate::types::QualifiedShieldedCoinInfo,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::consume(context, coin)
         }
         pub fn flow<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             __compact_param_0: crate::types::QualifiedShieldedCoinInfo,
             coin: crate::types::ShieldedCoinInfo,
             recipient: crate::types::Either,
             selected: bool,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::flow(context, __compact_param_0, coin, recipient, selected)
         }
         pub fn witness_order<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             selected: bool,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError>
+        ) -> Result<CircuitResult<Private, ()>, CompactError>
         where
             W: TryWitnesses<Private>,
         {
@@ -959,11 +928,9 @@ pub mod ledger_contract {
         }
         pub fn read_coin<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, crate::types::QualifiedShieldedCoinInfo>,
-            runtime::CompactError,
-        > {
+            context: CircuitContext<Private>,
+        ) -> Result<CircuitResult<Private, crate::types::QualifiedShieldedCoinInfo>, CompactError>
+        {
             crate::ledger_contract::read_coin(context)
         }
         /// Borrow the contract's witnesses for a replayable circuit call.

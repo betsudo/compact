@@ -124,11 +124,12 @@ pub mod types {
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod pure_circuits {
+    use self::runtime::BoundedUint;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub fn pure_snapshot(
-        first: runtime::BoundedUint<18446744073709551615>,
-        second: runtime::BoundedUint<18446744073709551615>,
+        first: BoundedUint<18446744073709551615>,
+        second: BoundedUint<18446744073709551615>,
     ) -> Result<crate::types::Snapshot, runtime::CompactError> {
         Ok(crate::types::Snapshot {
             first: runtime::cast_unsigned::<
@@ -152,6 +153,10 @@ pub mod ledger_slots {
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod ledger_contract {
+    use self::runtime::BoundedUint;
+    use self::runtime::CompactError;
+    use self::runtime::context::CircuitContext;
+    use self::runtime::context::CircuitResult;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub struct LedgerView<'a> {
@@ -161,7 +166,7 @@ pub mod ledger_contract {
         meter: &'a runtime::context::WitnessReadMeter<'a>,
     }
     impl<'a> LedgerView<'a> {
-        pub fn marker(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn marker(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::marker.witness_read(self.meter)
         }
     }
@@ -171,7 +176,7 @@ pub mod ledger_contract {
     }
     impl<'a, D: runtime::ledger::DB> PublicStateView<'a, D> {
         /// Decode this declared Cell from the borrowed public state.
-        pub fn marker(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn marker(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::marker.inspect(self.state)
         }
     }
@@ -190,12 +195,12 @@ pub mod ledger_contract {
         fn next_value(
             &self,
             context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
-            __compact_param_0: runtime::BoundedUint<255>,
-        ) -> (Private, runtime::BoundedUint<18446744073709551615>);
+            tag: BoundedUint<255>,
+        ) -> (Private, BoundedUint<18446744073709551615>);
     }
     pub fn initial_state<Private>(
         __compact_context: runtime::context::ConstructorContext<Private>,
-    ) -> Result<runtime::context::ConstructorResult<Private>, runtime::CompactError> {
+    ) -> Result<runtime::context::ConstructorResult<Private>, CompactError> {
         let state = runtime::ledger::contract_state(vec![runtime::ledger::try_constructor_cell::<
             runtime::Field,
             runtime::ledger::DefaultDB,
@@ -206,13 +211,10 @@ pub mod ledger_contract {
         ))
     }
     pub fn snapshot<Private, W: TryWitnesses<Private>>(
-        context: runtime::context::CircuitContext<Private>,
+        context: CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: bool,
-    ) -> Result<
-        runtime::context::CircuitResult<Private, crate::types::Snapshot>,
-        runtime::CompactError,
-    > {
+        selected: bool,
+    ) -> Result<CircuitResult<Private, crate::types::Snapshot>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
@@ -221,82 +223,74 @@ pub mod ledger_contract {
             fn __compact_query_branch<C, T>(
                 context: C,
                 body: impl FnOnce(C) -> Result<(C, T), runtime::CompactError>,
-            ) -> Result<(C, T), runtime::CompactError> {
+            ) -> Result<(C, T), CompactError> {
                 body(context)
             }
-            let (__compact_next_context, __compact_branch_value) = if __compact_param_0 {
-                __compact_query_branch(
-                    context,
-                    |mut context| -> Result<_, runtime::CompactError> {
-                        let __compact_argument_0 = runtime::BoundedUint::<255>::new(1u128)
-                            .expect("Compact Uint literal fits its maximum");
-                        let __compact_witness_meter_1 =
-                            runtime::context::WitnessReadMeter::new(&context);
-                        let (__compact_next_private_1, __compact_witness_1) = witnesses
-                            .next_value(
-                                context.witness_context_with(LedgerView {
-                                    state: context.query.state.get_ref(),
-                                    meter: &__compact_witness_meter_1,
-                                }),
-                                __compact_argument_0,
-                            )?;
-                        total_cost += __compact_witness_meter_1.gas_cost();
-                        context.private_state = __compact_next_private_1;
-                        private_transcript_outputs
-                            .push(runtime::fab::AlignedValue::from(__compact_witness_1));
-                        let __compact_struct_member_2: runtime::BoundedUint<
-                            340282366920938463463374607431768211455,
-                        > = runtime::cast_unsigned::<
-                            18446744073709551615,
-                            340282366920938463463374607431768211455,
-                        >(__compact_witness_1)?;
-                        let __compact_query_3 = context.kernel_self()?;
-                        context = __compact_query_3.context;
-                        total_cost += __compact_query_3.gas_cost;
-                        let __compact_struct_member_4: crate::types::ContractAddress =
-                            crate::types::ContractAddress {
-                                bytes: runtime::ledger::contract_address_bytes(
-                                    &__compact_query_3.result,
-                                ),
-                            };
-                        let __compact_argument_5 = runtime::BoundedUint::<255>::new(2u128)
-                            .expect("Compact Uint literal fits its maximum");
-                        let __compact_witness_meter_6 =
-                            runtime::context::WitnessReadMeter::new(&context);
-                        let (__compact_next_private_6, __compact_witness_6) = witnesses
-                            .next_value(
-                                context.witness_context_with(LedgerView {
-                                    state: context.query.state.get_ref(),
-                                    meter: &__compact_witness_meter_6,
-                                }),
-                                __compact_argument_5,
-                            )?;
-                        total_cost += __compact_witness_meter_6.gas_cost();
-                        context.private_state = __compact_next_private_6;
-                        private_transcript_outputs
-                            .push(runtime::fab::AlignedValue::from(__compact_witness_6));
-                        let __compact_struct_member_7: runtime::BoundedUint<
-                            340282366920938463463374607431768211455,
-                        > = runtime::cast_unsigned::<
-                            18446744073709551615,
-                            340282366920938463463374607431768211455,
-                        >(__compact_witness_6)?;
-                        let __compact_branch_value = crate::types::Snapshot {
-                            first: __compact_struct_member_2,
-                            address: __compact_struct_member_4,
-                            second: __compact_struct_member_7,
+            let (__compact_next_context, __compact_branch_value) = if selected {
+                __compact_query_branch(context, |mut context| -> Result<_, CompactError> {
+                    let __compact_argument_0 = runtime::BoundedUint::<255>::new(1u128)
+                        .expect("Compact Uint literal fits its maximum");
+                    let __compact_witness_meter_1 =
+                        runtime::context::WitnessReadMeter::new(&context);
+                    let (__compact_next_private_1, __compact_witness_1) = witnesses.next_value(
+                        context.witness_context_with(LedgerView {
+                            state: context.query.state.get_ref(),
+                            meter: &__compact_witness_meter_1,
+                        }),
+                        __compact_argument_0,
+                    )?;
+                    total_cost += __compact_witness_meter_1.gas_cost();
+                    context.private_state = __compact_next_private_1;
+                    private_transcript_outputs
+                        .push(runtime::fab::AlignedValue::from(__compact_witness_1));
+                    let __compact_struct_member_2: BoundedUint<
+                        340282366920938463463374607431768211455,
+                    > = runtime::cast_unsigned::<
+                        18446744073709551615,
+                        340282366920938463463374607431768211455,
+                    >(__compact_witness_1)?;
+                    let __compact_query_3 = context.kernel_self()?;
+                    context = __compact_query_3.context;
+                    total_cost += __compact_query_3.gas_cost;
+                    let __compact_struct_member_4: crate::types::ContractAddress =
+                        crate::types::ContractAddress {
+                            bytes: runtime::ledger::contract_address_bytes(
+                                &__compact_query_3.result,
+                            ),
                         };
-                        Ok((context, __compact_branch_value))
-                    },
-                )?
+                    let __compact_argument_5 = runtime::BoundedUint::<255>::new(2u128)
+                        .expect("Compact Uint literal fits its maximum");
+                    let __compact_witness_meter_6 =
+                        runtime::context::WitnessReadMeter::new(&context);
+                    let (__compact_next_private_6, __compact_witness_6) = witnesses.next_value(
+                        context.witness_context_with(LedgerView {
+                            state: context.query.state.get_ref(),
+                            meter: &__compact_witness_meter_6,
+                        }),
+                        __compact_argument_5,
+                    )?;
+                    total_cost += __compact_witness_meter_6.gas_cost();
+                    context.private_state = __compact_next_private_6;
+                    private_transcript_outputs
+                        .push(runtime::fab::AlignedValue::from(__compact_witness_6));
+                    let __compact_struct_member_7: BoundedUint<
+                        340282366920938463463374607431768211455,
+                    > = runtime::cast_unsigned::<
+                        18446744073709551615,
+                        340282366920938463463374607431768211455,
+                    >(__compact_witness_6)?;
+                    let __compact_branch_value = crate::types::Snapshot {
+                        first: __compact_struct_member_2,
+                        address: __compact_struct_member_4,
+                        second: __compact_struct_member_7,
+                    };
+                    Ok((context, __compact_branch_value))
+                })?
             } else {
-                __compact_query_branch(
-                    context,
-                    |mut context| -> Result<_, runtime::CompactError> {
-                        let __compact_branch_value = <crate::types::Snapshot as Default>::default();
-                        Ok((context, __compact_branch_value))
-                    },
-                )?
+                __compact_query_branch(context, |mut context| -> Result<_, CompactError> {
+                    let __compact_branch_value = <crate::types::Snapshot as Default>::default();
+                    Ok((context, __compact_branch_value))
+                })?
             };
             context = __compact_next_context;
             __compact_branch_value
@@ -309,12 +303,9 @@ pub mod ledger_contract {
         })
     }
     pub fn reverse<Private, W: TryWitnesses<Private>>(
-        context: runtime::context::CircuitContext<Private>,
+        context: CircuitContext<Private>,
         witnesses: &W,
-    ) -> Result<
-        runtime::context::CircuitResult<Private, crate::types::Snapshot>,
-        runtime::CompactError,
-    > {
+    ) -> Result<CircuitResult<Private, crate::types::Snapshot>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
@@ -331,11 +322,10 @@ pub mod ledger_contract {
         total_cost += __compact_witness_meter_1.gas_cost();
         context.private_state = __compact_next_private_1;
         private_transcript_outputs.push(runtime::fab::AlignedValue::from(__compact_witness_1));
-        let __compact_struct_member_2: runtime::BoundedUint<
-            340282366920938463463374607431768211455,
-        > = runtime::cast_unsigned::<18446744073709551615, 340282366920938463463374607431768211455>(
-            __compact_witness_1,
-        )?;
+        let __compact_struct_member_2: BoundedUint<340282366920938463463374607431768211455> =
+            runtime::cast_unsigned::<18446744073709551615, 340282366920938463463374607431768211455>(
+                __compact_witness_1,
+            )?;
         let __compact_query_3 = context.kernel_self()?;
         context = __compact_query_3.context;
         total_cost += __compact_query_3.gas_cost;
@@ -356,11 +346,10 @@ pub mod ledger_contract {
         total_cost += __compact_witness_meter_6.gas_cost();
         context.private_state = __compact_next_private_6;
         private_transcript_outputs.push(runtime::fab::AlignedValue::from(__compact_witness_6));
-        let __compact_struct_member_7: runtime::BoundedUint<
-            340282366920938463463374607431768211455,
-        > = runtime::cast_unsigned::<18446744073709551615, 340282366920938463463374607431768211455>(
-            __compact_witness_6,
-        )?;
+        let __compact_struct_member_7: BoundedUint<340282366920938463463374607431768211455> =
+            runtime::cast_unsigned::<18446744073709551615, 340282366920938463463374607431768211455>(
+                __compact_witness_6,
+            )?;
         let result = crate::types::Snapshot {
             first: __compact_struct_member_2,
             address: __compact_struct_member_4,
@@ -374,10 +363,9 @@ pub mod ledger_contract {
         })
     }
     pub fn nested<Private, W: TryWitnesses<Private>>(
-        context: runtime::context::CircuitContext<Private>,
+        context: CircuitContext<Private>,
         witnesses: &W,
-    ) -> Result<runtime::context::CircuitResult<Private, crate::types::Bundle>, runtime::CompactError>
-    {
+    ) -> Result<CircuitResult<Private, crate::types::Bundle>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
@@ -400,11 +388,10 @@ pub mod ledger_contract {
         total_cost += __compact_witness_meter_4.gas_cost();
         context.private_state = __compact_next_private_4;
         private_transcript_outputs.push(runtime::fab::AlignedValue::from(__compact_witness_4));
-        let __compact_struct_member_5: runtime::BoundedUint<
-            340282366920938463463374607431768211455,
-        > = runtime::cast_unsigned::<18446744073709551615, 340282366920938463463374607431768211455>(
-            __compact_witness_4,
-        )?;
+        let __compact_struct_member_5: BoundedUint<340282366920938463463374607431768211455> =
+            runtime::cast_unsigned::<18446744073709551615, 340282366920938463463374607431768211455>(
+                __compact_witness_4,
+            )?;
         let result = crate::types::Bundle {
             head: __compact_struct_member_2,
             tail: __compact_struct_member_5,
@@ -417,14 +404,11 @@ pub mod ledger_contract {
         })
     }
     pub fn planned<Private, W: TryWitnesses<Private>>(
-        context: runtime::context::CircuitContext<Private>,
+        context: CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: crate::types::ShieldedCoinInfo,
-        __compact_param_1: crate::types::Either,
-    ) -> Result<
-        runtime::context::CircuitResult<Private, crate::types::Planned>,
-        runtime::CompactError,
-    > {
+        coin: crate::types::ShieldedCoinInfo,
+        recipient: crate::types::Either,
+    ) -> Result<CircuitResult<Private, crate::types::Planned>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
@@ -441,13 +425,12 @@ pub mod ledger_contract {
         total_cost += __compact_witness_meter_1.gas_cost();
         context.private_state = __compact_next_private_1;
         private_transcript_outputs.push(runtime::fab::AlignedValue::from(__compact_witness_1));
-        let __compact_struct_member_2: runtime::BoundedUint<
-            340282366920938463463374607431768211455,
-        > = runtime::cast_unsigned::<18446744073709551615, 340282366920938463463374607431768211455>(
-            __compact_witness_1,
-        )?;
-        let __compact_zswap_coin_3 = __compact_param_0.clone();
-        let __compact_zswap_recipient_4 = __compact_param_1.clone();
+        let __compact_struct_member_2: BoundedUint<340282366920938463463374607431768211455> =
+            runtime::cast_unsigned::<18446744073709551615, 340282366920938463463374607431768211455>(
+                __compact_witness_1,
+            )?;
+        let __compact_zswap_coin_3 = coin.clone();
+        let __compact_zswap_recipient_4 = recipient.clone();
         context.create_zswap_output(
             runtime::ledger::coin_info_from_compact(
                 __compact_zswap_coin_3.nonce,
@@ -482,11 +465,10 @@ pub mod ledger_contract {
         total_cost += __compact_witness_meter_9.gas_cost();
         context.private_state = __compact_next_private_9;
         private_transcript_outputs.push(runtime::fab::AlignedValue::from(__compact_witness_9));
-        let __compact_struct_member_10: runtime::BoundedUint<
-            340282366920938463463374607431768211455,
-        > = runtime::cast_unsigned::<18446744073709551615, 340282366920938463463374607431768211455>(
-            __compact_witness_9,
-        )?;
+        let __compact_struct_member_10: BoundedUint<340282366920938463463374607431768211455> =
+            runtime::cast_unsigned::<18446744073709551615, 340282366920938463463374607431768211455>(
+                __compact_witness_9,
+            )?;
         let result = crate::types::Planned {
             first: __compact_struct_member_2,
             emitted: __compact_struct_member_5,
@@ -502,24 +484,28 @@ pub mod ledger_contract {
     }
     /// Circuits with a replayable ordered ledger program.
     pub mod recorded {
+        use self::runtime::BoundedUint;
+        use self::runtime::CompactError;
+        use self::runtime::context::CircuitContext;
+        use self::runtime::recording::RecordedCircuitResult;
+        use self::runtime::recording::RecordingFrame;
+        use crate::types::Bundle;
+        use crate::types::ContractAddress;
+        use crate::types::Either;
+        use crate::types::Planned;
+        use crate::types::ShieldedCoinInfo;
+        use crate::types::Snapshot;
         use midnight_compact_runtime as runtime;
         fn __compact_recorded_body_snapshot<Private, W: super::TryWitnesses<Private>>(
-            frame: runtime::recording::RecordingFrame<Private>,
+            frame: RecordingFrame<Private>,
             witnesses: &W,
             __compact_param_0: bool,
-        ) -> Result<
-            (
-                runtime::recording::RecordingFrame<Private>,
-                crate::types::Snapshot,
-            ),
-            runtime::CompactError,
-        > {
+        ) -> Result<(RecordingFrame<Private>, Snapshot), CompactError> {
             let __compact_effect_0: bool = __compact_param_0;
-            let (frame, __compact_effect_10): (_, crate::types::Snapshot) = if __compact_effect_0 {
-                let __compact_effect_1: runtime::BoundedUint<255> =
-                    <runtime::BoundedUint<255>>::new(1u128)?;
-                let (frame, __compact_effect_2): (_, runtime::BoundedUint<18446744073709551615>) =
-                    frame.try_witness_metered(|context, meter| {
+            let (frame, __compact_effect_10): (_, Snapshot) = if __compact_effect_0 {
+                let __compact_effect_1: BoundedUint<255> = <runtime::BoundedUint<255>>::new(1u128)?;
+                let (frame, __compact_effect_2): (_, BoundedUint<18446744073709551615>) = frame
+                    .try_witness_metered(|context, meter| {
                         witnesses.next_value(
                             context.witness_context_with(super::LedgerView {
                                 state: context.query.state.get_ref(),
@@ -528,21 +514,18 @@ pub mod ledger_contract {
                             __compact_effect_1,
                         )
                     })?;
-                let __compact_effect_3: runtime::BoundedUint<
-                    340282366920938463463374607431768211455,
-                > = runtime::cast_unsigned::<
-                    18446744073709551615,
-                    340282366920938463463374607431768211455,
-                >(__compact_effect_2)?;
+                let __compact_effect_3: BoundedUint<340282366920938463463374607431768211455> =
+                    runtime::cast_unsigned::<
+                        18446744073709551615,
+                        340282366920938463463374607431768211455,
+                    >(__compact_effect_2)?;
                 let (frame, __compact_effect_address_4) = frame.kernel_self()?;
-                let __compact_effect_4: crate::types::ContractAddress =
-                    crate::types::ContractAddress {
-                        bytes: runtime::ledger::contract_address_bytes(&__compact_effect_address_4),
-                    };
-                let __compact_effect_5: runtime::BoundedUint<255> =
-                    <runtime::BoundedUint<255>>::new(2u128)?;
-                let (frame, __compact_effect_6): (_, runtime::BoundedUint<18446744073709551615>) =
-                    frame.try_witness_metered(|context, meter| {
+                let __compact_effect_4: ContractAddress = crate::types::ContractAddress {
+                    bytes: runtime::ledger::contract_address_bytes(&__compact_effect_address_4),
+                };
+                let __compact_effect_5: BoundedUint<255> = <runtime::BoundedUint<255>>::new(2u128)?;
+                let (frame, __compact_effect_6): (_, BoundedUint<18446744073709551615>) = frame
+                    .try_witness_metered(|context, meter| {
                         witnesses.next_value(
                             context.witness_context_with(super::LedgerView {
                                 state: context.query.state.get_ref(),
@@ -551,50 +534,42 @@ pub mod ledger_contract {
                             __compact_effect_5,
                         )
                     })?;
-                let __compact_effect_7: runtime::BoundedUint<
-                    340282366920938463463374607431768211455,
-                > = runtime::cast_unsigned::<
-                    18446744073709551615,
-                    340282366920938463463374607431768211455,
-                >(__compact_effect_6)?;
-                let __compact_effect_8: crate::types::Snapshot = crate::types::Snapshot {
+                let __compact_effect_7: BoundedUint<340282366920938463463374607431768211455> =
+                    runtime::cast_unsigned::<
+                        18446744073709551615,
+                        340282366920938463463374607431768211455,
+                    >(__compact_effect_6)?;
+                let __compact_effect_8: Snapshot = crate::types::Snapshot {
                     first: __compact_effect_3,
                     address: (__compact_effect_4).clone(),
                     second: __compact_effect_7,
                 };
                 (frame, (__compact_effect_8).clone())
             } else {
-                let __compact_effect_9: crate::types::Snapshot =
+                let __compact_effect_9: Snapshot =
                     <crate::types::Snapshot as ::core::default::Default>::default();
                 (frame, (__compact_effect_9).clone())
             };
             Ok((frame, (__compact_effect_10).clone()))
         }
         pub fn snapshot<Private, W: super::TryWitnesses<Private>>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             witnesses: &W,
             __compact_param_0: bool,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, crate::types::Snapshot>,
-            runtime::CompactError,
-        > {
+        ) -> Result<RecordedCircuitResult<Private, Snapshot>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let (frame, result) =
                 __compact_recorded_body_snapshot(frame, witnesses, __compact_param_0)?;
             Ok(frame.finish(result))
         }
         pub fn reverse<Private, W: super::TryWitnesses<Private>>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             witnesses: &W,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, crate::types::Snapshot>,
-            runtime::CompactError,
-        > {
+        ) -> Result<RecordedCircuitResult<Private, Snapshot>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: runtime::BoundedUint<255> =
-                <runtime::BoundedUint<255>>::new(1u128)?;
-            let (frame, __compact_effect_1): (_, runtime::BoundedUint<18446744073709551615>) =
-                frame.try_witness_metered(|context, meter| {
+            let __compact_effect_0: BoundedUint<255> = <runtime::BoundedUint<255>>::new(1u128)?;
+            let (frame, __compact_effect_1): (_, BoundedUint<18446744073709551615>) = frame
+                .try_witness_metered(|context, meter| {
                     witnesses.next_value(
                         context.witness_context_with(super::LedgerView {
                             state: context.query.state.get_ref(),
@@ -603,19 +578,18 @@ pub mod ledger_contract {
                         __compact_effect_0,
                     )
                 })?;
-            let __compact_effect_2: runtime::BoundedUint<340282366920938463463374607431768211455> =
+            let __compact_effect_2: BoundedUint<340282366920938463463374607431768211455> =
                 runtime::cast_unsigned::<
                     18446744073709551615,
                     340282366920938463463374607431768211455,
                 >(__compact_effect_1)?;
             let (frame, __compact_effect_address_3) = frame.kernel_self()?;
-            let __compact_effect_3: crate::types::ContractAddress = crate::types::ContractAddress {
+            let __compact_effect_3: ContractAddress = crate::types::ContractAddress {
                 bytes: runtime::ledger::contract_address_bytes(&__compact_effect_address_3),
             };
-            let __compact_effect_4: runtime::BoundedUint<255> =
-                <runtime::BoundedUint<255>>::new(2u128)?;
-            let (frame, __compact_effect_5): (_, runtime::BoundedUint<18446744073709551615>) =
-                frame.try_witness_metered(|context, meter| {
+            let __compact_effect_4: BoundedUint<255> = <runtime::BoundedUint<255>>::new(2u128)?;
+            let (frame, __compact_effect_5): (_, BoundedUint<18446744073709551615>) = frame
+                .try_witness_metered(|context, meter| {
                     witnesses.next_value(
                         context.witness_context_with(super::LedgerView {
                             state: context.query.state.get_ref(),
@@ -624,12 +598,12 @@ pub mod ledger_contract {
                         __compact_effect_4,
                     )
                 })?;
-            let __compact_effect_6: runtime::BoundedUint<340282366920938463463374607431768211455> =
+            let __compact_effect_6: BoundedUint<340282366920938463463374607431768211455> =
                 runtime::cast_unsigned::<
                     18446744073709551615,
                     340282366920938463463374607431768211455,
                 >(__compact_effect_5)?;
-            let __compact_effect_7: crate::types::Snapshot = crate::types::Snapshot {
+            let __compact_effect_7: Snapshot = crate::types::Snapshot {
                 first: __compact_effect_2,
                 address: (__compact_effect_3).clone(),
                 second: __compact_effect_6,
@@ -637,24 +611,18 @@ pub mod ledger_contract {
             Ok(frame.finish((__compact_effect_7).clone()))
         }
         pub fn nested<Private, W: super::TryWitnesses<Private>>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             witnesses: &W,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, crate::types::Bundle>,
-            runtime::CompactError,
-        > {
+        ) -> Result<RecordedCircuitResult<Private, Bundle>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let __compact_effect_0: bool = true;
-            let (frame, __compact_effect_12): (_, crate::types::Snapshot) = {
+            let (frame, __compact_effect_12): (_, Snapshot) = {
                 let __compact_effect_1: bool = __compact_effect_0;
-                let (frame, __compact_effect_11): (_, crate::types::Snapshot) =
-                    if __compact_effect_1 {
-                        let __compact_effect_2: runtime::BoundedUint<255> =
-                            <runtime::BoundedUint<255>>::new(1u128)?;
-                        let (frame, __compact_effect_3): (
-                            _,
-                            runtime::BoundedUint<18446744073709551615>,
-                        ) = frame.try_witness_metered(|context, meter| {
+                let (frame, __compact_effect_11): (_, Snapshot) = if __compact_effect_1 {
+                    let __compact_effect_2: BoundedUint<255> =
+                        <runtime::BoundedUint<255>>::new(1u128)?;
+                    let (frame, __compact_effect_3): (_, BoundedUint<18446744073709551615>) = frame
+                        .try_witness_metered(|context, meter| {
                             witnesses.next_value(
                                 context.witness_context_with(super::LedgerView {
                                     state: context.query.state.get_ref(),
@@ -663,25 +631,19 @@ pub mod ledger_contract {
                                 __compact_effect_2,
                             )
                         })?;
-                        let __compact_effect_4: runtime::BoundedUint<
-                            340282366920938463463374607431768211455,
-                        > = runtime::cast_unsigned::<
+                    let __compact_effect_4: BoundedUint<340282366920938463463374607431768211455> =
+                        runtime::cast_unsigned::<
                             18446744073709551615,
                             340282366920938463463374607431768211455,
                         >(__compact_effect_3)?;
-                        let (frame, __compact_effect_address_5) = frame.kernel_self()?;
-                        let __compact_effect_5: crate::types::ContractAddress =
-                            crate::types::ContractAddress {
-                                bytes: runtime::ledger::contract_address_bytes(
-                                    &__compact_effect_address_5,
-                                ),
-                            };
-                        let __compact_effect_6: runtime::BoundedUint<255> =
-                            <runtime::BoundedUint<255>>::new(2u128)?;
-                        let (frame, __compact_effect_7): (
-                            _,
-                            runtime::BoundedUint<18446744073709551615>,
-                        ) = frame.try_witness_metered(|context, meter| {
+                    let (frame, __compact_effect_address_5) = frame.kernel_self()?;
+                    let __compact_effect_5: ContractAddress = crate::types::ContractAddress {
+                        bytes: runtime::ledger::contract_address_bytes(&__compact_effect_address_5),
+                    };
+                    let __compact_effect_6: BoundedUint<255> =
+                        <runtime::BoundedUint<255>>::new(2u128)?;
+                    let (frame, __compact_effect_7): (_, BoundedUint<18446744073709551615>) = frame
+                        .try_witness_metered(|context, meter| {
                             witnesses.next_value(
                                 context.witness_context_with(super::LedgerView {
                                     state: context.query.state.get_ref(),
@@ -690,29 +652,27 @@ pub mod ledger_contract {
                                 __compact_effect_6,
                             )
                         })?;
-                        let __compact_effect_8: runtime::BoundedUint<
-                            340282366920938463463374607431768211455,
-                        > = runtime::cast_unsigned::<
+                    let __compact_effect_8: BoundedUint<340282366920938463463374607431768211455> =
+                        runtime::cast_unsigned::<
                             18446744073709551615,
                             340282366920938463463374607431768211455,
                         >(__compact_effect_7)?;
-                        let __compact_effect_9: crate::types::Snapshot = crate::types::Snapshot {
-                            first: __compact_effect_4,
-                            address: (__compact_effect_5).clone(),
-                            second: __compact_effect_8,
-                        };
-                        (frame, (__compact_effect_9).clone())
-                    } else {
-                        let __compact_effect_10: crate::types::Snapshot =
-                            <crate::types::Snapshot as ::core::default::Default>::default();
-                        (frame, (__compact_effect_10).clone())
+                    let __compact_effect_9: Snapshot = crate::types::Snapshot {
+                        first: __compact_effect_4,
+                        address: (__compact_effect_5).clone(),
+                        second: __compact_effect_8,
                     };
+                    (frame, (__compact_effect_9).clone())
+                } else {
+                    let __compact_effect_10: Snapshot =
+                        <crate::types::Snapshot as ::core::default::Default>::default();
+                    (frame, (__compact_effect_10).clone())
+                };
                 (frame, (__compact_effect_11).clone())
             };
-            let __compact_effect_13: runtime::BoundedUint<255> =
-                <runtime::BoundedUint<255>>::new(3u128)?;
-            let (frame, __compact_effect_14): (_, runtime::BoundedUint<18446744073709551615>) =
-                frame.try_witness_metered(|context, meter| {
+            let __compact_effect_13: BoundedUint<255> = <runtime::BoundedUint<255>>::new(3u128)?;
+            let (frame, __compact_effect_14): (_, BoundedUint<18446744073709551615>) = frame
+                .try_witness_metered(|context, meter| {
                     witnesses.next_value(
                         context.witness_context_with(super::LedgerView {
                             state: context.query.state.get_ref(),
@@ -721,33 +681,29 @@ pub mod ledger_contract {
                         __compact_effect_13,
                     )
                 })?;
-            let __compact_effect_15: runtime::BoundedUint<340282366920938463463374607431768211455> =
+            let __compact_effect_15: BoundedUint<340282366920938463463374607431768211455> =
                 runtime::cast_unsigned::<
                     18446744073709551615,
                     340282366920938463463374607431768211455,
                 >(__compact_effect_14)?;
-            let __compact_effect_16: crate::types::Bundle = crate::types::Bundle {
+            let __compact_effect_16: Bundle = crate::types::Bundle {
                 head: (__compact_effect_12).clone(),
                 tail: __compact_effect_15,
             };
             Ok(frame.finish((__compact_effect_16).clone()))
         }
         pub fn planned<Private, W: super::TryWitnesses<Private>>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             witnesses: &W,
-            __compact_param_0: crate::types::ShieldedCoinInfo,
-            __compact_param_1: crate::types::Either,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, crate::types::Planned>,
-            runtime::CompactError,
-        > {
+            __compact_param_0: ShieldedCoinInfo,
+            __compact_param_1: Either,
+        ) -> Result<RecordedCircuitResult<Private, Planned>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: crate::types::ShieldedCoinInfo = __compact_param_0;
-            let __compact_effect_1: crate::types::Either = __compact_param_1;
-            let __compact_effect_2: runtime::BoundedUint<255> =
-                <runtime::BoundedUint<255>>::new(3u128)?;
-            let (frame, __compact_effect_3): (_, runtime::BoundedUint<18446744073709551615>) =
-                frame.try_witness_metered(|context, meter| {
+            let __compact_effect_0: ShieldedCoinInfo = __compact_param_0;
+            let __compact_effect_1: Either = __compact_param_1;
+            let __compact_effect_2: BoundedUint<255> = <runtime::BoundedUint<255>>::new(3u128)?;
+            let (frame, __compact_effect_3): (_, BoundedUint<18446744073709551615>) = frame
+                .try_witness_metered(|context, meter| {
                     witnesses.next_value(
                         context.witness_context_with(super::LedgerView {
                             state: context.query.state.get_ref(),
@@ -756,7 +712,7 @@ pub mod ledger_contract {
                         __compact_effect_2,
                     )
                 })?;
-            let __compact_effect_4: runtime::BoundedUint<340282366920938463463374607431768211455> =
+            let __compact_effect_4: BoundedUint<340282366920938463463374607431768211455> =
                 runtime::cast_unsigned::<
                     18446744073709551615,
                     340282366920938463463374607431768211455,
@@ -774,13 +730,12 @@ pub mod ledger_contract {
                 ),
             )?;
             let (frame, __compact_effect_address_6) = frame.kernel_self()?;
-            let __compact_effect_6: crate::types::ContractAddress = crate::types::ContractAddress {
+            let __compact_effect_6: ContractAddress = crate::types::ContractAddress {
                 bytes: runtime::ledger::contract_address_bytes(&__compact_effect_address_6),
             };
-            let __compact_effect_7: runtime::BoundedUint<255> =
-                <runtime::BoundedUint<255>>::new(4u128)?;
-            let (frame, __compact_effect_8): (_, runtime::BoundedUint<18446744073709551615>) =
-                frame.try_witness_metered(|context, meter| {
+            let __compact_effect_7: BoundedUint<255> = <runtime::BoundedUint<255>>::new(4u128)?;
+            let (frame, __compact_effect_8): (_, BoundedUint<18446744073709551615>) = frame
+                .try_witness_metered(|context, meter| {
                     witnesses.next_value(
                         context.witness_context_with(super::LedgerView {
                             state: context.query.state.get_ref(),
@@ -789,12 +744,12 @@ pub mod ledger_contract {
                         __compact_effect_7,
                     )
                 })?;
-            let __compact_effect_9: runtime::BoundedUint<340282366920938463463374607431768211455> =
+            let __compact_effect_9: BoundedUint<340282366920938463463374607431768211455> =
                 runtime::cast_unsigned::<
                     18446744073709551615,
                     340282366920938463463374607431768211455,
                 >(__compact_effect_8)?;
-            let __compact_effect_10: crate::types::Planned = crate::types::Planned {
+            let __compact_effect_10: Planned = crate::types::Planned {
                 first: __compact_effect_4,
                 emitted: (),
                 address: (__compact_effect_6).clone(),
@@ -812,12 +767,9 @@ pub mod ledger_contract {
         impl<W> BorrowedContract<'_, W> {
             pub fn snapshot<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
+                context: CircuitContext<Private>,
                 selected: bool,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, crate::types::Snapshot>,
-                runtime::CompactError,
-            >
+            ) -> Result<RecordedCircuitResult<Private, Snapshot>, CompactError>
             where
                 W: super::TryWitnesses<Private>,
             {
@@ -844,11 +796,8 @@ pub mod ledger_contract {
             }
             pub fn reverse<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, crate::types::Snapshot>,
-                runtime::CompactError,
-            >
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, Snapshot>, CompactError>
             where
                 W: super::TryWitnesses<Private>,
             {
@@ -874,11 +823,8 @@ pub mod ledger_contract {
             }
             pub fn nested<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, crate::types::Bundle>,
-                runtime::CompactError,
-            >
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, Bundle>, CompactError>
             where
                 W: super::TryWitnesses<Private>,
             {
@@ -904,13 +850,10 @@ pub mod ledger_contract {
             }
             pub fn planned<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                coin: crate::types::ShieldedCoinInfo,
-                recipient: crate::types::Either,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, crate::types::Planned>,
-                runtime::CompactError,
-            >
+                context: CircuitContext<Private>,
+                coin: ShieldedCoinInfo,
+                recipient: Either,
+            ) -> Result<RecordedCircuitResult<Private, Planned>, CompactError>
             where
                 W: super::TryWitnesses<Private>,
             {
@@ -964,12 +907,9 @@ pub mod ledger_contract {
     impl<W> Contract<W> {
         pub fn snapshot<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             selected: bool,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, crate::types::Snapshot>,
-            runtime::CompactError,
-        >
+        ) -> Result<CircuitResult<Private, crate::types::Snapshot>, CompactError>
         where
             W: TryWitnesses<Private>,
         {
@@ -977,11 +917,8 @@ pub mod ledger_contract {
         }
         pub fn reverse<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, crate::types::Snapshot>,
-            runtime::CompactError,
-        >
+            context: CircuitContext<Private>,
+        ) -> Result<CircuitResult<Private, crate::types::Snapshot>, CompactError>
         where
             W: TryWitnesses<Private>,
         {
@@ -989,11 +926,8 @@ pub mod ledger_contract {
         }
         pub fn nested<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, crate::types::Bundle>,
-            runtime::CompactError,
-        >
+            context: CircuitContext<Private>,
+        ) -> Result<CircuitResult<Private, crate::types::Bundle>, CompactError>
         where
             W: TryWitnesses<Private>,
         {
@@ -1001,13 +935,10 @@ pub mod ledger_contract {
         }
         pub fn planned<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             coin: crate::types::ShieldedCoinInfo,
             recipient: crate::types::Either,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, crate::types::Planned>,
-            runtime::CompactError,
-        >
+        ) -> Result<CircuitResult<Private, crate::types::Planned>, CompactError>
         where
             W: TryWitnesses<Private>,
         {

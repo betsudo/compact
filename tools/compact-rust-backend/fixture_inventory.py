@@ -76,31 +76,31 @@ SPECIAL_FIXTURES = {
         'tests-rust-backend/direct-fold-inline-branch-source/lib.rs',
 
     'tools/compact-rust-backend/tests/point-composition/point_digest.compact':
-        'tests-rust-backend/did-point-digest-reducer/lib.rs',
+        'tests-rust-backend/did-point-digest-reducer/current_generated.rs',
     'tools/compact-rust-backend/tests/point-composition/point_guard.compact':
-        'tests-rust-backend/did-point-guard-reducer/lib.rs',
+        'tests-rust-backend/did-point-guard-reducer/current_generated.rs',
     'tools/compact-rust-backend/tests/set-composition/set_string.compact':
-        'tests-rust-backend/did-alias-set-reducer/lib.rs',
+        'tests-rust-backend/did-alias-set-reducer/current_generated.rs',
     'tools/compact-rust-backend/tests/set-composition/opaque_digest.compact':
-        'tests-rust-backend/did-alias-digest-reducer/lib.rs',
+        'tests-rust-backend/did-alias-digest-reducer/current_generated.rs',
     'tools/compact-rust-backend/tests/set-composition/pure_unit_guard.compact':
-        'tests-rust-backend/did-alias-guard-reducer/lib.rs',
+        'tests-rust-backend/did-alias-guard-reducer/current_generated.rs',
     'tools/compact-rust-backend/tests/map-composition/service_mutation.compact':
-        'tests-rust-backend/did-service-map-reducer/lib.rs',
+        'tests-rust-backend/did-service-map-reducer/current_generated.rs',
     'tools/compact-rust-backend/tests/map-point-composition/point_nested.compact':
-        'tests-rust-backend/did-point-map-reducer/lib.rs',
+        'tests-rust-backend/did-point-map-reducer/current_generated.rs',
     'tools/compact-rust-backend/tests/map-nested-product/nested-enum.compact':
-        'tests-rust-backend/did-nested-map-reducer/lib.rs',
+        'tests-rust-backend/did-nested-map-reducer/current_generated.rs',
     'tools/compact-rust-backend/tests/map-nested-product/nested-enum-wide.compact':
-        'tests-rust-backend/did-enum-map-reducer/lib.rs',
+        'tests-rust-backend/did-enum-map-reducer/current_generated.rs',
     'examples/rust_backend/did_digest_read_reducer/contract.compact':
-        'tests-rust-backend/did-digest-read-reducer/lib.rs',
+        'tests-rust-backend/did-digest-read-reducer/current_generated.rs',
     'examples/rust_backend/did_adoption/packages/contract/src/did.compact':
-        'tests-rust-backend/did-adoption/lib.rs',
+        'tests-rust-backend/did-adoption/current_generated.rs',
     'examples/rust_backend/third_party/did_functional_lifecycle/packages/contract/src/did.compact':
         'tests-rust-backend/did-functional-lifecycle-source/lib.rs',
     'examples/rust_backend/vc_passport_adoption/src/digital-passport-credential.compact':
-        'tests-rust-backend/vc-passport-adoption/lib.rs',
+        'tests-rust-backend/vc-passport-adoption/current_generated.rs',
     'test-center/test-contracts/coracle.compact':
         'tests-rust-backend/test-center-coracle/lib.rs',
     'test-center/test-contracts/micro-dao.compact':

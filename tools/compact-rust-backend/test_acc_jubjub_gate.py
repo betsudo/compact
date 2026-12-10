@@ -20,6 +20,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+import current_fixture_test_support as current_mock
 from unittest.mock import patch
 
 import acc_jubjub_gate as gate
@@ -77,7 +78,11 @@ class JubjubGateTests(unittest.TestCase):
         self.addCleanup(mock.stop)
         for name in (gate.SOURCE, gate.CAPTURE, gate.BOUNDARIES):
             put(self.root / name, "source")
-        put(self.root / gate.FIXTURE, "fresh fixture")
+        expected = current_mock.fixture_data(self.root, str(gate.FIXTURE_ROOT),
+            str(gate.SOURCE), gate.PACKAGE, {"schema_version": 20})
+        mock = patch.dict(gate.reducer.CURRENT_FIXTURES, {str(gate.FIXTURE_ROOT): expected})
+        mock.start()
+        self.addCleanup(mock.stop)
         put(self.root / gate.IR, {"schema_version": 20})
         put(self.root / gate.REFERENCE, capture())
         put(self.root / gate.CURRENT_CAPTURE, capture())
@@ -123,6 +128,7 @@ class JubjubGateTests(unittest.TestCase):
             put(output / "contract/rust-capabilities.json", {"schema_version": 3, "circuits": rows})
             put(output / "compiler/contract-info.json", {"circuits": [{"name": name, "proof": True} for name in ("apply", "raw")]})
             put(output / "compiler/contract-manifest.json", "compiler manifest")
+            put(output / "compiler/rust-compatibility.json", {"compatibility": {"runtime_abi": 50}})
             put(output / "zkir/apply.zkir", "zkir")
             put(output / "zkir/raw.zkir", "zkir")
             put(output / "contract/compact-rust-ir.json", {"schema_version": 0 if self.corrupt == "ir" else 20})
@@ -162,6 +168,7 @@ class JubjubGateTests(unittest.TestCase):
             runner = self.target / "proof-checks/compact-rust-proof-smoke"
             put(runner, "#!/bin/sh\nexit 0\n")
             runner.chmod(0o755)
+            current_mock.put_cargo_events(stdout_path, self.target, [receipt["current_fixture_binding"]])
         elif label == "prepare-proof-material":
             self.assertEqual(argv[1:], ["--prepare-proof-material", "--parameter-k", "12"])
             put(self.root / "pp/bls_midnight_2p12", "verified SRS")
@@ -289,6 +296,24 @@ class JubjubGateTests(unittest.TestCase):
             with self.subTest(field=field), self.assertRaises(gate.common.GateError):
                 gate.validate_capture(value)
 
+
+    def test_current_and_historical_roles_and_normal_units_are_distinct(self):
+        result = self.run_gate()
+        self.assertEqual(result["status"], "passed", result.get("error"))
+        binding = result["current_fixture_binding"]
+        self.assertNotEqual(binding["source_hashes"][binding["current_source"]],
+                            binding["source_hashes"][binding["historical_source"]])
+        self.assertEqual(set(result["current_fixture_compiled_units"]),
+                         {binding["current_source"], binding["SDK_source"]})
+        self.assertIn(str(self.root / "run/proof-runner-cargo.jsonl"), result["current_fixture_artifact_hashes"])
+
+    def test_historical_cargo_selection_refuses_before_commands(self):
+        manifest = self.root / gate.FIXTURE_ROOT / "Cargo.toml"
+        manifest.write_text(manifest.read_text().replace('path="current_generated.rs"', 'path="lib.rs"'))
+        result = self.run_gate()
+        self.assertEqual(result["status"], "failed")
+        self.assertIn("Cargo library must select", result["error"])
+        self.assertEqual(self.calls, [])
 
 if __name__ == "__main__":
     unittest.main()

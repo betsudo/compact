@@ -65,13 +65,16 @@ pub mod types {
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod pure_circuits {
+    use self::runtime::BoundedUint;
+    use self::runtime::CompactError;
+    use crate::types::Attestation;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub fn assertFreshEnough(
         policy: crate::types::VerifierPolicy,
-        attestation: crate::types::Attestation,
-        currentTime: runtime::BoundedUint<18446744073709551615>,
-    ) -> Result<(), runtime::CompactError> {
+        attestation: Attestation,
+        currentTime: BoundedUint<18446744073709551615>,
+    ) -> Result<(), CompactError> {
         if !(currentTime.value() >= (((attestation.clone()).proof).clone()).createdAt.value()) {
             return Err(runtime::CompactError::AssertionFailed(
                 "attestation creation time cannot be in the future".to_owned(),
@@ -79,8 +82,8 @@ pub mod pure_circuits {
         }
         if (policy.clone()).enforceMaxAge {
             let __compact_condition: bool = {
-                let __compact_local_t_5: runtime::BoundedUint<18446744073709551615> = {
-                    let __compact_local_t_6: runtime::BoundedUint<18446744073709551615> =
+                let __compact_local_t_5: BoundedUint<18446744073709551615> = {
+                    let __compact_local_t_6: BoundedUint<18446744073709551615> =
                         (((attestation.clone()).proof).clone()).createdAt;
                     runtime::subtract_unsigned::<
                         18446744073709551615,
@@ -99,13 +102,13 @@ pub mod pure_circuits {
         Ok(())
     }
     pub fn assertAgeWithin(
-        attestation: crate::types::Attestation,
-        currentTime: runtime::BoundedUint<18446744073709551615>,
-        limit: runtime::BoundedUint<18446744073709551615>,
-    ) -> Result<(), runtime::CompactError> {
+        attestation: Attestation,
+        currentTime: BoundedUint<18446744073709551615>,
+        limit: BoundedUint<18446744073709551615>,
+    ) -> Result<(), CompactError> {
         let __compact_condition: bool = {
-            let __compact_local_t_3: runtime::BoundedUint<18446744073709551615> = {
-                let __compact_local_t_4: runtime::BoundedUint<18446744073709551615> =
+            let __compact_local_t_3: BoundedUint<18446744073709551615> = {
+                let __compact_local_t_4: BoundedUint<18446744073709551615> =
                     (((attestation.clone()).proof).clone()).createdAt;
                 runtime::subtract_unsigned::<
                     18446744073709551615,
@@ -123,12 +126,12 @@ pub mod pure_circuits {
         Ok(())
     }
     pub fn ageGap(
-        newer: crate::types::Attestation,
-        older: crate::types::Attestation,
-    ) -> Result<runtime::BoundedUint<18446744073709551615>, runtime::CompactError> {
+        newer: Attestation,
+        older: Attestation,
+    ) -> Result<BoundedUint<18446744073709551615>, CompactError> {
         Ok({
             let __compact_condition: bool = {
-                let __compact_local_t_0: runtime::BoundedUint<18446744073709551615> =
+                let __compact_local_t_0: BoundedUint<18446744073709551615> =
                     (((newer.clone()).proof).clone()).createdAt;
                 __compact_local_t_0.value() >= (((older.clone()).proof).clone()).createdAt.value()
             };
@@ -138,10 +141,10 @@ pub mod pure_circuits {
                 ));
             }
             {
-                let __compact_local_t_1: runtime::BoundedUint<18446744073709551615> =
+                let __compact_local_t_1: BoundedUint<18446744073709551615> =
                     (((newer.clone()).proof).clone()).createdAt;
                 {
-                    let __compact_local_t_2: runtime::BoundedUint<18446744073709551615> =
+                    let __compact_local_t_2: BoundedUint<18446744073709551615> =
                         (((older.clone()).proof).clone()).createdAt;
                     runtime::subtract_unsigned::<
                         18446744073709551615,
@@ -161,6 +164,10 @@ pub mod ledger_slots {
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod ledger_contract {
+    use self::runtime::BoundedUint;
+    use self::runtime::CompactError;
+    use self::runtime::context::CircuitContext;
+    use self::runtime::context::CircuitResult;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub struct LedgerView<'a> {
@@ -170,9 +177,7 @@ pub mod ledger_contract {
         meter: &'a runtime::context::WitnessReadMeter<'a>,
     }
     impl<'a> LedgerView<'a> {
-        pub fn accepted(
-            &self,
-        ) -> Result<runtime::BoundedUint<18446744073709551615>, runtime::CompactError> {
+        pub fn accepted(&self) -> Result<BoundedUint<18446744073709551615>, CompactError> {
             let value = crate::ledger_slots::accepted.witness_read(self.meter)?;
             runtime::BoundedUint::<18446744073709551615>::new(value as u128)
         }
@@ -183,9 +188,7 @@ pub mod ledger_contract {
     }
     impl<'a, D: runtime::ledger::DB> PublicStateView<'a, D> {
         /// Decode this declared Counter as Compact Uint<64>.
-        pub fn accepted(
-            &self,
-        ) -> Result<runtime::BoundedUint<{ u64::MAX as u128 }>, runtime::CompactError> {
+        pub fn accepted(&self) -> Result<BoundedUint<{ u64::MAX as u128 }>, CompactError> {
             let value = crate::ledger_slots::accepted.inspect(self.state)?;
             Ok(
                 runtime::BoundedUint::<{ u64::MAX as u128 }>::new(value as u128)
@@ -212,7 +215,7 @@ pub mod ledger_contract {
     }
     pub fn initial_state<Private>(
         __compact_context: runtime::context::ConstructorContext<Private>,
-    ) -> Result<runtime::context::ConstructorResult<Private>, runtime::CompactError> {
+    ) -> Result<runtime::context::ConstructorResult<Private>, CompactError> {
         let state = runtime::ledger::contract_state(vec![runtime::ledger::constructor_counter()]);
         Ok(runtime::context::ConstructorResult::new(
             __compact_context,
@@ -220,19 +223,15 @@ pub mod ledger_contract {
         ))
     }
     pub fn recordFreshEnough<Private, W: TryWitnesses<Private>>(
-        context: runtime::context::CircuitContext<Private>,
+        context: CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: crate::types::VerifierPolicy,
-        __compact_param_1: crate::types::Attestation,
-        __compact_param_2: runtime::BoundedUint<18446744073709551615>,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        policy: crate::types::VerifierPolicy,
+        attestation: crate::types::Attestation,
+        currentTime: BoundedUint<18446744073709551615>,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
-        crate::pure_circuits::assertFreshEnough(
-            __compact_param_0.clone(),
-            __compact_param_1.clone(),
-            __compact_param_2,
-        )?;
+        crate::pure_circuits::assertFreshEnough(policy.clone(), attestation.clone(), currentTime)?;
         let call_step = finish(context, witnesses)?;
         private_transcript_outputs.extend(call_step.private_transcript_outputs);
         let context = call_step.context;
@@ -246,9 +245,9 @@ pub mod ledger_contract {
         })
     }
     pub(crate) fn finish<Private, W: TryWitnesses<Private>>(
-        context: runtime::context::CircuitContext<Private>,
+        context: CircuitContext<Private>,
         witnesses: &W,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
@@ -276,19 +275,24 @@ pub mod ledger_contract {
     }
     /// Circuits with a replayable ordered ledger program.
     pub mod recorded {
+        use self::runtime::BoundedUint;
+        use self::runtime::CompactError;
+        use self::runtime::context::CircuitContext;
+        use self::runtime::recording::RecordedCircuitResult;
+        use crate::types::Attestation;
+        use crate::types::VerifierPolicy;
         use midnight_compact_runtime as runtime;
         pub fn recordFreshEnough<Private, W: super::TryWitnesses<Private>>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             witnesses: &W,
-            __compact_param_0: crate::types::VerifierPolicy,
-            __compact_param_1: crate::types::Attestation,
-            __compact_param_2: runtime::BoundedUint<18446744073709551615>,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            __compact_param_0: VerifierPolicy,
+            __compact_param_1: Attestation,
+            __compact_param_2: BoundedUint<18446744073709551615>,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: crate::types::VerifierPolicy = __compact_param_0;
-            let __compact_effect_1: crate::types::Attestation = __compact_param_1;
-            let __compact_effect_2: runtime::BoundedUint<18446744073709551615> = __compact_param_2;
+            let __compact_effect_0: VerifierPolicy = __compact_param_0;
+            let __compact_effect_1: Attestation = __compact_param_1;
+            let __compact_effect_2: BoundedUint<18446744073709551615> = __compact_param_2;
             let __compact_effect_3: () = crate::pure_circuits::assertFreshEnough(
                 (__compact_effect_0).clone(),
                 (__compact_effect_1).clone(),
@@ -325,11 +329,11 @@ pub mod ledger_contract {
         impl<W> BorrowedContract<'_, W> {
             pub fn recordFreshEnough<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                policy: crate::types::VerifierPolicy,
-                attestation: crate::types::Attestation,
-                currentTime: runtime::BoundedUint<18446744073709551615>,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
+                context: CircuitContext<Private>,
+                policy: VerifierPolicy,
+                attestation: Attestation,
+                currentTime: BoundedUint<18446744073709551615>,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError>
             where
                 W: super::TryWitnesses<Private>,
             {
@@ -395,11 +399,11 @@ pub mod ledger_contract {
     impl<W> Contract<W> {
         pub fn recordFreshEnough<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             policy: crate::types::VerifierPolicy,
             attestation: crate::types::Attestation,
-            currentTime: runtime::BoundedUint<18446744073709551615>,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError>
+            currentTime: BoundedUint<18446744073709551615>,
+        ) -> Result<CircuitResult<Private, ()>, CompactError>
         where
             W: TryWitnesses<Private>,
         {

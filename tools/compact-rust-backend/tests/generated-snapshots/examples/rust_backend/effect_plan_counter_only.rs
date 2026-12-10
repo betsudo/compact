@@ -31,6 +31,11 @@ pub mod ledger_slots {
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod ledger_contract {
+    use self::runtime::BoundedUint;
+    use self::runtime::CompactError;
+    use self::runtime::Field;
+    use self::runtime::context::CircuitContext;
+    use self::runtime::context::CircuitResult;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub struct LedgerView<'a> {
@@ -46,9 +51,7 @@ pub mod ledger_contract {
     }
     impl<'a, D: runtime::ledger::DB> PublicStateView<'a, D> {
         /// Decode this declared Counter as Compact Uint<64>.
-        pub fn round(
-            &self,
-        ) -> Result<runtime::BoundedUint<{ u64::MAX as u128 }>, runtime::CompactError> {
+        pub fn round(&self) -> Result<BoundedUint<{ u64::MAX as u128 }>, CompactError> {
             let value = crate::ledger_slots::round.inspect(self.state)?;
             Ok(
                 runtime::BoundedUint::<{ u64::MAX as u128 }>::new(value as u128)
@@ -56,9 +59,7 @@ pub mod ledger_contract {
             )
         }
         /// Decode this declared Counter as Compact Uint<64>.
-        pub fn peer(
-            &self,
-        ) -> Result<runtime::BoundedUint<{ u64::MAX as u128 }>, runtime::CompactError> {
+        pub fn peer(&self) -> Result<BoundedUint<{ u64::MAX as u128 }>, CompactError> {
             let value = crate::ledger_slots::peer.inspect(self.state)?;
             Ok(
                 runtime::BoundedUint::<{ u64::MAX as u128 }>::new(value as u128)
@@ -80,7 +81,7 @@ pub mod ledger_contract {
     pub trait Witnesses<Private> {}
     pub fn initial_state<Private>(
         __compact_context: runtime::context::ConstructorContext<Private>,
-    ) -> Result<runtime::context::ConstructorResult<Private>, runtime::CompactError> {
+    ) -> Result<runtime::context::ConstructorResult<Private>, CompactError> {
         let state = runtime::ledger::contract_state(vec![
             runtime::ledger::constructor_counter(),
             runtime::ledger::constructor_counter(),
@@ -89,7 +90,7 @@ pub mod ledger_contract {
             let mut context = runtime::context::ConstructorResult::new(__compact_context, state)
                 .into_circuit_context(runtime::ledger::ContractAddress::default());
             let mut total_cost = runtime::context::RunningCost::default();
-            let __compact_constructor_local_0: runtime::BoundedUint<65535> =
+            let __compact_constructor_local_0: BoundedUint<65535> =
                 runtime::BoundedUint::<65535>::new(10u128)
                     .expect("Compact Uint literal fits its maximum");
             let step = context.increment_counter(1, 10u16)?;
@@ -99,40 +100,36 @@ pub mod ledger_contract {
         }
     }
     pub fn adjust<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::BoundedUint<65535>,
-        __compact_param_1: runtime::BoundedUint<65535>,
-    ) -> Result<runtime::context::CircuitResult<Private, runtime::Field>, runtime::CompactError>
-    {
+        context: CircuitContext<Private>,
+        amount: BoundedUint<65535>,
+        remove: BoundedUint<65535>,
+    ) -> Result<CircuitResult<Private, Field>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let step =
-            crate::ledger_slots::round.increment(context, __compact_param_0.value() as u16)?;
+        let step = crate::ledger_slots::round.increment(context, amount.value() as u16)?;
         let context = step.context;
         total_cost += step.gas_cost;
         let mut context = context;
         let __compact_query_0 = crate::ledger_slots::peer.read(context)?;
         context = __compact_query_0.context;
         total_cost += __compact_query_0.gas_cost;
-        let __compact_expression_local_1: runtime::BoundedUint<18446744073709551615> =
+        let __compact_expression_local_1: BoundedUint<18446744073709551615> =
             runtime::BoundedUint::<18446744073709551615>::new(__compact_query_0.result as u128)
                 .expect("ledger Counter fits Uint<64>");
         let __compact_query_2 = crate::ledger_slots::round
             .less_than(context, (__compact_expression_local_1).value() as u64)?;
         context = __compact_query_2.context;
         total_cost += __compact_query_2.gas_cost;
-        let (context, __compact_effectful_result): (_, runtime::Field) = if __compact_query_2.result
-        {
+        let (context, __compact_effectful_result): (_, Field) = if __compact_query_2.result {
             let mut context = context;
-            let step =
-                crate::ledger_slots::round.decrement(context, __compact_param_1.value() as u16)?;
+            let step = crate::ledger_slots::round.decrement(context, remove.value() as u16)?;
             let context = step.context;
             total_cost += step.gas_cost;
             let mut context = context;
             let __compact_query_3 = crate::ledger_slots::round.read(context)?;
             context = __compact_query_3.context;
             total_cost += __compact_query_3.gas_cost;
-            let __compact_effectful_result: runtime::Field = runtime::Field::from(
+            let __compact_effectful_result: Field = runtime::Field::from(
                 (runtime::BoundedUint::<18446744073709551615>::new(
                     __compact_query_3.result as u128,
                 )
@@ -149,7 +146,7 @@ pub mod ledger_contract {
             let __compact_query_4 = crate::ledger_slots::round.read(context)?;
             context = __compact_query_4.context;
             total_cost += __compact_query_4.gas_cost;
-            let __compact_effectful_result: runtime::Field = runtime::Field::from(
+            let __compact_effectful_result: Field = runtime::Field::from(
                 (runtime::BoundedUint::<18446744073709551615>::new(
                     __compact_query_4.result as u128,
                 )
@@ -168,47 +165,47 @@ pub mod ledger_contract {
     }
     /// Circuits with a replayable ordered ledger program.
     pub mod recorded {
+        use self::runtime::BoundedUint;
+        use self::runtime::CompactError;
+        use self::runtime::Field;
+        use self::runtime::context::CircuitContext;
+        use self::runtime::recording::RecordedCircuitResult;
         use midnight_compact_runtime as runtime;
         pub fn adjust<Private>(
-            context: runtime::context::CircuitContext<Private>,
-            __compact_param_0: runtime::BoundedUint<65535>,
-            __compact_param_1: runtime::BoundedUint<65535>,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, runtime::Field>,
-            runtime::CompactError,
-        > {
+            context: CircuitContext<Private>,
+            __compact_param_0: BoundedUint<65535>,
+            __compact_param_1: BoundedUint<65535>,
+        ) -> Result<RecordedCircuitResult<Private, Field>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: runtime::BoundedUint<65535> = __compact_param_0;
-            let __compact_effect_1: runtime::BoundedUint<65535> = __compact_param_1;
+            let __compact_effect_0: BoundedUint<65535> = __compact_param_0;
+            let __compact_effect_1: BoundedUint<65535> = __compact_param_1;
             let frame = crate::ledger_slots::round
                 .record_increment(frame, (__compact_effect_0).value() as u16)?;
             let (frame, __compact_effect_raw_3) = crate::ledger_slots::peer.record_read(frame)?;
-            let __compact_effect_3: runtime::BoundedUint<18446744073709551615> =
+            let __compact_effect_3: BoundedUint<18446744073709551615> =
                 <runtime::BoundedUint<18446744073709551615>>::new(__compact_effect_raw_3 as u128)?;
             let (frame, __compact_effect_4): (_, bool) = crate::ledger_slots::round
                 .record_less_than(frame, (__compact_effect_3).value() as u64)?;
-            let (frame, __compact_effect_11): (_, runtime::Field) = if __compact_effect_4 {
+            let (frame, __compact_effect_11): (_, Field) = if __compact_effect_4 {
                 let frame = crate::ledger_slots::round
                     .record_decrement(frame, (__compact_effect_1).value() as u16)?;
                 let (frame, __compact_effect_raw_6) =
                     crate::ledger_slots::round.record_read(frame)?;
-                let __compact_effect_6: runtime::BoundedUint<18446744073709551615> =
+                let __compact_effect_6: BoundedUint<18446744073709551615> =
                     <runtime::BoundedUint<18446744073709551615>>::new(
                         __compact_effect_raw_6 as u128,
                     )?;
-                let __compact_effect_7: runtime::Field =
-                    runtime::Field::from((__compact_effect_6).value());
+                let __compact_effect_7: Field = runtime::Field::from((__compact_effect_6).value());
                 (frame, __compact_effect_7)
             } else {
                 let frame = crate::ledger_slots::round.record_reset(frame)?;
                 let (frame, __compact_effect_raw_9) =
                     crate::ledger_slots::round.record_read(frame)?;
-                let __compact_effect_9: runtime::BoundedUint<18446744073709551615> =
+                let __compact_effect_9: BoundedUint<18446744073709551615> =
                     <runtime::BoundedUint<18446744073709551615>>::new(
                         __compact_effect_raw_9 as u128,
                     )?;
-                let __compact_effect_10: runtime::Field =
-                    runtime::Field::from((__compact_effect_9).value());
+                let __compact_effect_10: Field = runtime::Field::from((__compact_effect_9).value());
                 (frame, __compact_effect_10)
             };
             Ok(frame.finish(__compact_effect_11))
@@ -218,13 +215,10 @@ pub mod ledger_contract {
         impl Contract {
             pub fn adjust<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                amount: runtime::BoundedUint<65535>,
-                remove: runtime::BoundedUint<65535>,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, runtime::Field>,
-                runtime::CompactError,
-            > {
+                context: CircuitContext<Private>,
+                amount: BoundedUint<65535>,
+                remove: BoundedUint<65535>,
+            ) -> Result<RecordedCircuitResult<Private, Field>, CompactError> {
                 crate::ledger_contract::recorded::adjust(context, amount, remove)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -272,11 +266,10 @@ pub mod ledger_contract {
     impl<W> Contract<W> {
         pub fn adjust<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-            amount: runtime::BoundedUint<65535>,
-            remove: runtime::BoundedUint<65535>,
-        ) -> Result<runtime::context::CircuitResult<Private, runtime::Field>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+            amount: BoundedUint<65535>,
+            remove: BoundedUint<65535>,
+        ) -> Result<CircuitResult<Private, Field>, CompactError> {
             crate::ledger_contract::adjust(context, amount, remove)
         }
         /// Access replayable circuit calls for this contract.

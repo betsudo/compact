@@ -126,20 +126,20 @@ pub mod ledger_contract {
         fn point(
             &self,
             context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
-            __compact_param_0: runtime::Field,
-            __compact_param_1: runtime::Field,
+            label: runtime::Field,
+            value: runtime::Field,
         ) -> (Private, runtime::Field);
         fn gate(
             &self,
             context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
-            __compact_param_0: runtime::Field,
-            __compact_param_1: bool,
+            label: runtime::Field,
+            accepted: bool,
         ) -> (Private, bool);
         fn unitGuard(
             &self,
             context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
-            __compact_param_0: runtime::Field,
-            __compact_param_1: bool,
+            label: runtime::Field,
+            accepted: bool,
         ) -> (Private, ());
     }
     pub fn initial_state<Private>(
@@ -153,17 +153,17 @@ pub mod ledger_contract {
     }
     pub fn conditional<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: bool,
-        __compact_param_1: runtime::Field,
+        selected: bool,
+        value: runtime::Field,
     ) -> Result<runtime::context::CircuitResult<Private, runtime::Field>, runtime::CompactError>
     {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
-        context = if __compact_param_0 {
+        context = if selected {
             #[allow(unused_mut)]
             let mut context = context;
-            let step = crate::ledger_slots::values.insert(context, __compact_param_1)?;
+            let step = crate::ledger_slots::values.insert(context, value)?;
             let context = step.context;
             total_cost += step.gas_cost;
             context
@@ -206,15 +206,15 @@ pub mod ledger_contract {
     pub fn observed<Private, W: TryWitnesses<Private>>(
         context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: bool,
-        __compact_param_1: runtime::Field,
+        selected: bool,
+        value: runtime::Field,
     ) -> Result<runtime::context::CircuitResult<Private, runtime::Field>, runtime::CompactError>
     {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
         let __compact_argument_0 = runtime::Field::from(1u128);
-        let __compact_argument_1 = __compact_param_0;
+        let __compact_argument_1 = selected;
         let __compact_witness_meter_2 = runtime::context::WitnessReadMeter::new(&context);
         let (__compact_next_private_2, __compact_witness_2) = witnesses.gate(
             context.witness_context_with(LedgerView {
@@ -232,7 +232,7 @@ pub mod ledger_contract {
             let mut context = context;
             let mut context = context;
             let __compact_argument_3 = runtime::Field::from(2u128);
-            let __compact_argument_4 = __compact_param_1;
+            let __compact_argument_4 = value;
             let __compact_witness_meter_5 = runtime::context::WitnessReadMeter::new(&context);
             let (__compact_next_private_5, __compact_witness_5) = witnesses.point(
                 context.witness_context_with(LedgerView {
@@ -298,16 +298,16 @@ pub mod ledger_contract {
     pub fn sequential<Private, W: TryWitnesses<Private>>(
         context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: bool,
-        __compact_param_1: bool,
-        __compact_param_2: runtime::Field,
+        first: bool,
+        second: bool,
+        value: runtime::Field,
     ) -> Result<runtime::context::CircuitResult<Private, runtime::Field>, runtime::CompactError>
     {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
         let __compact_argument_0 = runtime::Field::from(10u128);
-        let __compact_argument_1 = __compact_param_0;
+        let __compact_argument_1 = first;
         let __compact_witness_meter_2 = runtime::context::WitnessReadMeter::new(&context);
         let (__compact_next_private_2, __compact_witness_2) = witnesses.gate(
             context.witness_context_with(LedgerView {
@@ -325,7 +325,7 @@ pub mod ledger_contract {
             let mut context = context;
             let mut context = context;
             let __compact_argument_3 = runtime::Field::from(11u128);
-            let __compact_argument_4 = __compact_param_2;
+            let __compact_argument_4 = value;
             let __compact_witness_meter_5 = runtime::context::WitnessReadMeter::new(&context);
             let (__compact_next_private_5, __compact_witness_5) = witnesses.point(
                 context.witness_context_with(LedgerView {
@@ -354,7 +354,7 @@ pub mod ledger_contract {
         let _: () = ();
         context = if if true {
             let __compact_argument_7 = runtime::Field::from(12u128);
-            let __compact_argument_8 = __compact_param_1;
+            let __compact_argument_8 = second;
             let __compact_witness_meter_9 = runtime::context::WitnessReadMeter::new(&context);
             let (__compact_next_private_9, __compact_witness_9) = witnesses.gate(
                 context.witness_context_with(LedgerView {
@@ -375,7 +375,7 @@ pub mod ledger_contract {
             let mut context = context;
             let mut context = context;
             let __compact_argument_10 = runtime::Field::from(13u128);
-            let __compact_value_11 = __compact_param_2;
+            let __compact_value_11 = value;
             let __compact_value_12 = runtime::Field::from(1u128);
             let __compact_argument_13 = __compact_value_11 + __compact_value_12;
             let __compact_witness_meter_14 = runtime::context::WitnessReadMeter::new(&context);
@@ -442,21 +442,21 @@ pub mod ledger_contract {
     }
     pub fn nested<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: bool,
-        __compact_param_1: bool,
-        __compact_param_2: runtime::Field,
+        outer: bool,
+        inner: bool,
+        value: runtime::Field,
     ) -> Result<runtime::context::CircuitResult<Private, runtime::Field>, runtime::CompactError>
     {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
-        let (context, __compact_effectful_result): (_, runtime::Field) = if __compact_param_0 {
+        let (context, __compact_effectful_result): (_, runtime::Field) = if outer {
             let mut context = context;
             let mut context = context;
-            context = if __compact_param_1 {
+            context = if inner {
                 #[allow(unused_mut)]
                 let mut context = context;
-                let step = crate::ledger_slots::values.insert(context, __compact_param_2)?;
+                let step = crate::ledger_slots::values.insert(context, value)?;
                 let context = step.context;
                 total_cost += step.gas_cost;
                 context
@@ -510,16 +510,16 @@ pub mod ledger_contract {
     }
     pub fn unit_result<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: bool,
-        __compact_param_1: runtime::Field,
+        selected: bool,
+        value: runtime::Field,
     ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
-        context = if __compact_param_0 {
+        context = if selected {
             #[allow(unused_mut)]
             let mut context = context;
-            let step = crate::ledger_slots::values.insert(context, __compact_param_1)?;
+            let step = crate::ledger_slots::values.insert(context, value)?;
             let context = step.context;
             total_cost += step.gas_cost;
             context
@@ -540,17 +540,17 @@ pub mod ledger_contract {
     pub fn unused<Private, W: TryWitnesses<Private>>(
         context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: bool,
-        __compact_param_1: runtime::Field,
+        selected: bool,
+        value: runtime::Field,
     ) -> Result<runtime::context::CircuitResult<Private, runtime::Field>, runtime::CompactError>
     {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
-        context = if __compact_param_0 {
+        context = if selected {
             #[allow(unused_mut)]
             let mut context = context;
-            let step = crate::ledger_slots::values.insert(context, __compact_param_1)?;
+            let step = crate::ledger_slots::values.insert(context, value)?;
             let context = step.context;
             total_cost += step.gas_cost;
             context
@@ -587,14 +587,14 @@ pub mod ledger_contract {
     pub fn unit_witness_comparison<Private, W: TryWitnesses<Private>>(
         context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: bool,
-        __compact_param_1: bool,
+        left: bool,
+        right: bool,
     ) -> Result<runtime::context::CircuitResult<Private, bool>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
         let __compact_argument_0 = runtime::Field::from(21u128);
-        let __compact_argument_1 = __compact_param_0;
+        let __compact_argument_1 = left;
         let __compact_witness_meter_2 = runtime::context::WitnessReadMeter::new(&context);
         let (__compact_next_private_2, __compact_witness_2) = witnesses.unitGuard(
             context.witness_context_with(LedgerView {
@@ -609,7 +609,7 @@ pub mod ledger_contract {
         private_transcript_outputs.push(runtime::fab::AlignedValue::from(__compact_witness_2));
         let _: () = __compact_witness_2;
         let __compact_argument_4 = runtime::Field::from(22u128);
-        let __compact_argument_5 = __compact_param_1;
+        let __compact_argument_5 = right;
         let __compact_witness_meter_6 = runtime::context::WitnessReadMeter::new(&context);
         let (__compact_next_private_6, __compact_witness_6) = witnesses.unitGuard(
             context.witness_context_with(LedgerView {
@@ -634,14 +634,14 @@ pub mod ledger_contract {
     pub fn unit_witness_inequality<Private, W: TryWitnesses<Private>>(
         context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: bool,
-        __compact_param_1: bool,
+        left: bool,
+        right: bool,
     ) -> Result<runtime::context::CircuitResult<Private, bool>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
         let __compact_argument_0 = runtime::Field::from(21u128);
-        let __compact_argument_1 = __compact_param_0;
+        let __compact_argument_1 = left;
         let __compact_witness_meter_2 = runtime::context::WitnessReadMeter::new(&context);
         let (__compact_next_private_2, __compact_witness_2) = witnesses.unitGuard(
             context.witness_context_with(LedgerView {
@@ -656,7 +656,7 @@ pub mod ledger_contract {
         private_transcript_outputs.push(runtime::fab::AlignedValue::from(__compact_witness_2));
         let _: () = __compact_witness_2;
         let __compact_argument_4 = runtime::Field::from(22u128);
-        let __compact_argument_5 = __compact_param_1;
+        let __compact_argument_5 = right;
         let __compact_witness_meter_6 = runtime::context::WitnessReadMeter::new(&context);
         let (__compact_next_private_6, __compact_witness_6) = witnesses.unitGuard(
             context.witness_context_with(LedgerView {
@@ -680,18 +680,18 @@ pub mod ledger_contract {
     }
     pub fn shadowed<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: bool,
-        __compact_param_1: bool,
-        __compact_param_2: runtime::Field,
+        selected: bool,
+        inner: bool,
+        value: runtime::Field,
     ) -> Result<runtime::context::CircuitResult<Private, runtime::Field>, runtime::CompactError>
     {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
-        context = if __compact_param_0 {
+        context = if selected {
             #[allow(unused_mut)]
             let mut context = context;
-            let step = crate::ledger_slots::values.insert(context, __compact_param_2)?;
+            let step = crate::ledger_slots::values.insert(context, value)?;
             let context = step.context;
             total_cost += step.gas_cost;
             context
@@ -702,7 +702,7 @@ pub mod ledger_contract {
         };
         let __compact_return_local_0: () = ();
         let mut context = context;
-        let (context, __compact_effectful_result): (_, runtime::Field) = if __compact_param_1 {
+        let (context, __compact_effectful_result): (_, runtime::Field) = if inner {
             let mut context = context;
             let __compact_return_local_1: () = ();
             let mut context = context;
@@ -766,21 +766,21 @@ pub mod ledger_contract {
     }
     pub fn statement_field<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: bool,
-        __compact_param_1: runtime::Field,
+        selected: bool,
+        value: runtime::Field,
     ) -> Result<runtime::context::CircuitResult<Private, runtime::Field>, runtime::CompactError>
     {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
-        context = if __compact_param_0 {
+        context = if selected {
             #[allow(unused_mut)]
             let mut context = context;
             let mut context = context;
-            context = if __compact_param_0 {
+            context = if selected {
                 #[allow(unused_mut)]
                 let mut context = context;
-                let step = crate::ledger_slots::values.insert(context, __compact_param_1)?;
+                let step = crate::ledger_slots::values.insert(context, value)?;
                 let context = step.context;
                 total_cost += step.gas_cost;
                 context
@@ -810,20 +810,20 @@ pub mod ledger_contract {
     }
     pub fn statement_unit<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: bool,
-        __compact_param_1: runtime::Field,
+        selected: bool,
+        value: runtime::Field,
     ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
-        context = if __compact_param_0 {
+        context = if selected {
             #[allow(unused_mut)]
             let mut context = context;
             let mut context = context;
-            context = if __compact_param_0 {
+            context = if selected {
                 #[allow(unused_mut)]
                 let mut context = context;
-                let step = crate::ledger_slots::values.insert(context, __compact_param_1)?;
+                let step = crate::ledger_slots::values.insert(context, value)?;
                 let context = step.context;
                 total_cost += step.gas_cost;
                 context
@@ -849,17 +849,17 @@ pub mod ledger_contract {
     }
     pub fn trailing_conditional<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: bool,
-        __compact_param_1: bool,
-        __compact_param_2: runtime::Field,
+        first: bool,
+        second: bool,
+        value: runtime::Field,
     ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
-        context = if __compact_param_0 {
+        context = if first {
             #[allow(unused_mut)]
             let mut context = context;
-            let step = crate::ledger_slots::values.insert(context, __compact_param_2)?;
+            let step = crate::ledger_slots::values.insert(context, value)?;
             let context = step.context;
             total_cost += step.gas_cost;
             context
@@ -870,10 +870,10 @@ pub mod ledger_contract {
         };
         let __compact_action_local_0: () = ();
         let mut context = context;
-        context = if __compact_param_1 {
+        context = if second {
             #[allow(unused_mut)]
             let mut context = context;
-            let __compact_value_0 = __compact_param_2;
+            let __compact_value_0 = value;
             let __compact_value_1 = runtime::Field::from(1u128);
             let __compact_action_local_1: runtime::Field = __compact_value_0 + __compact_value_1;
             let step = crate::ledger_slots::values.insert(context, __compact_action_local_1)?;
@@ -895,16 +895,16 @@ pub mod ledger_contract {
     }
     pub fn trailing_unconditional<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: bool,
-        __compact_param_1: runtime::Field,
+        selected: bool,
+        value: runtime::Field,
     ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
-        context = if __compact_param_0 {
+        context = if selected {
             #[allow(unused_mut)]
             let mut context = context;
-            let step = crate::ledger_slots::values.insert(context, __compact_param_1)?;
+            let step = crate::ledger_slots::values.insert(context, value)?;
             let context = step.context;
             total_cost += step.gas_cost;
             context
@@ -914,7 +914,7 @@ pub mod ledger_contract {
             context
         };
         let __compact_action_local_0: () = ();
-        let __compact_value_0 = __compact_param_1;
+        let __compact_value_0 = value;
         let __compact_value_1 = runtime::Field::from(1u128);
         let __compact_action_local_1: runtime::Field = __compact_value_0 + __compact_value_1;
         let step = crate::ledger_slots::values.insert(context, __compact_action_local_1)?;
@@ -931,15 +931,15 @@ pub mod ledger_contract {
     pub fn statement_observed<Private, W: TryWitnesses<Private>>(
         context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: bool,
-        __compact_param_1: runtime::Field,
+        selected: bool,
+        value: runtime::Field,
     ) -> Result<runtime::context::CircuitResult<Private, runtime::Field>, runtime::CompactError>
     {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
         let __compact_argument_0 = runtime::Field::from(1u128);
-        let __compact_argument_1 = __compact_param_0;
+        let __compact_argument_1 = selected;
         let __compact_witness_meter_2 = runtime::context::WitnessReadMeter::new(&context);
         let (__compact_next_private_2, __compact_witness_2) = witnesses.gate(
             context.witness_context_with(LedgerView {
@@ -957,7 +957,7 @@ pub mod ledger_contract {
             let mut context = context;
             let mut context = context;
             let __compact_argument_3 = runtime::Field::from(2u128);
-            let __compact_argument_4 = __compact_param_1;
+            let __compact_argument_4 = value;
             let __compact_witness_meter_5 = runtime::context::WitnessReadMeter::new(&context);
             let (__compact_next_private_5, __compact_witness_5) = witnesses.point(
                 context.witness_context_with(LedgerView {
@@ -972,7 +972,7 @@ pub mod ledger_contract {
             private_transcript_outputs.push(runtime::fab::AlignedValue::from(__compact_witness_5));
             let __compact_action_local_0: runtime::Field = __compact_witness_5;
             let mut context = context;
-            context = if __compact_param_0 {
+            context = if selected {
                 #[allow(unused_mut)]
                 let mut context = context;
                 let step = crate::ledger_slots::values.insert(context, __compact_action_local_0)?;
@@ -987,7 +987,7 @@ pub mod ledger_contract {
             let __compact_action_local_1: () = ();
             let mut context = context;
             let __compact_argument_6 = runtime::Field::from(3u128);
-            let __compact_value_7 = __compact_param_1;
+            let __compact_value_7 = value;
             let __compact_value_8 = runtime::Field::from(1u128);
             let __compact_argument_9 = __compact_value_7 + __compact_value_8;
             let __compact_witness_meter_10 = runtime::context::WitnessReadMeter::new(&context);
@@ -1051,18 +1051,18 @@ pub mod ledger_contract {
     }
     pub fn statement_shadowed<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: bool,
-        __compact_param_1: bool,
-        __compact_param_2: runtime::Field,
+        outer: bool,
+        inner: bool,
+        value: runtime::Field,
     ) -> Result<runtime::context::CircuitResult<Private, runtime::Field>, runtime::CompactError>
     {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
-        context = if __compact_param_0 {
+        context = if outer {
             #[allow(unused_mut)]
             let mut context = context;
-            let step = crate::ledger_slots::values.insert(context, __compact_param_2)?;
+            let step = crate::ledger_slots::values.insert(context, value)?;
             let context = step.context;
             total_cost += step.gas_cost;
             context
@@ -1073,14 +1073,14 @@ pub mod ledger_contract {
         };
         let __compact_return_local_0: () = ();
         let mut context = context;
-        context = if __compact_param_1 {
+        context = if inner {
             #[allow(unused_mut)]
             let mut context = context;
             let mut context = context;
-            context = if __compact_param_1 {
+            context = if inner {
                 #[allow(unused_mut)]
                 let mut context = context;
-                let __compact_value_0 = __compact_param_2;
+                let __compact_value_0 = value;
                 let __compact_value_1 = runtime::Field::from(1u128);
                 let __compact_action_local_1: runtime::Field =
                     __compact_value_0 + __compact_value_1;
@@ -1100,7 +1100,7 @@ pub mod ledger_contract {
             context = if true {
                 #[allow(unused_mut)]
                 let mut context = context;
-                let __compact_value_3 = __compact_param_2;
+                let __compact_value_3 = value;
                 let __compact_value_4 = runtime::Field::from(2u128);
                 let __compact_action_local_3: runtime::Field =
                     __compact_value_3 + __compact_value_4;

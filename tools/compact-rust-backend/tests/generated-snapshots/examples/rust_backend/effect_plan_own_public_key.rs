@@ -63,6 +63,11 @@ pub mod ledger_slots {
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod ledger_contract {
+    use self::runtime::BoundedUint;
+    use self::runtime::CompactError;
+    use self::runtime::Field;
+    use self::runtime::context::CircuitContext;
+    use self::runtime::context::CircuitResult;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub struct LedgerView<'a> {
@@ -72,9 +77,7 @@ pub mod ledger_contract {
         meter: &'a runtime::context::WitnessReadMeter<'a>,
     }
     impl<'a> LedgerView<'a> {
-        pub fn calls(
-            &self,
-        ) -> Result<runtime::BoundedUint<18446744073709551615>, runtime::CompactError> {
+        pub fn calls(&self) -> Result<BoundedUint<18446744073709551615>, CompactError> {
             let value = crate::ledger_slots::calls.witness_read(self.meter)?;
             runtime::BoundedUint::<18446744073709551615>::new(value as u128)
         }
@@ -85,9 +88,7 @@ pub mod ledger_contract {
     }
     impl<'a, D: runtime::ledger::DB> PublicStateView<'a, D> {
         /// Decode this declared Counter as Compact Uint<64>.
-        pub fn calls(
-            &self,
-        ) -> Result<runtime::BoundedUint<{ u64::MAX as u128 }>, runtime::CompactError> {
+        pub fn calls(&self) -> Result<BoundedUint<{ u64::MAX as u128 }>, CompactError> {
             let value = crate::ledger_slots::calls.inspect(self.state)?;
             Ok(
                 runtime::BoundedUint::<{ u64::MAX as u128 }>::new(value as u128)
@@ -110,12 +111,12 @@ pub mod ledger_contract {
         fn mark(
             &self,
             context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
-            __compact_param_0: runtime::BoundedUint<255>,
-        ) -> (Private, runtime::Field);
+            step: BoundedUint<255>,
+        ) -> (Private, Field);
     }
     pub fn initial_state<Private>(
         __compact_context: runtime::context::ConstructorContext<Private>,
-    ) -> Result<runtime::context::ConstructorResult<Private>, runtime::CompactError> {
+    ) -> Result<runtime::context::ConstructorResult<Private>, CompactError> {
         let state = runtime::ledger::contract_state(vec![runtime::ledger::constructor_counter()]);
         Ok(runtime::context::ConstructorResult::new(
             __compact_context,
@@ -123,14 +124,13 @@ pub mod ledger_contract {
         ))
     }
     pub fn run<Private, W: TryWitnesses<Private>>(
-        context: runtime::context::CircuitContext<Private>,
+        context: CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: bool,
-    ) -> Result<runtime::context::CircuitResult<Private, crate::types::Result>, runtime::CompactError>
-    {
+        selected: bool,
+    ) -> Result<CircuitResult<Private, crate::types::Result>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
-        let __compact_action_local_0: runtime::BoundedUint<65535> =
+        let __compact_action_local_0: BoundedUint<65535> =
             runtime::BoundedUint::<65535>::new(1u128)
                 .expect("Compact Uint literal fits its maximum");
         let step = crate::ledger_slots::calls
@@ -151,8 +151,8 @@ pub mod ledger_contract {
         total_cost += __compact_witness_meter_1.gas_cost();
         context.private_state = __compact_next_private_1;
         private_transcript_outputs.push(runtime::fab::AlignedValue::from(__compact_witness_1));
-        let __compact_expression_local_2: runtime::Field = __compact_witness_1;
-        let __compact_expression_local_4: crate::types::ZswapCoinPublicKey = if __compact_param_0 {
+        let __compact_expression_local_2: Field = __compact_witness_1;
+        let __compact_expression_local_4: crate::types::ZswapCoinPublicKey = if selected {
             let __compact_native_key_3 = context.own_coin_public_key()?;
             private_transcript_outputs
                 .extend([runtime::fab::AlignedValue::from(__compact_native_key_3)]);
@@ -175,8 +175,8 @@ pub mod ledger_contract {
         total_cost += __compact_witness_meter_6.gas_cost();
         context.private_state = __compact_next_private_6;
         private_transcript_outputs.push(runtime::fab::AlignedValue::from(__compact_witness_6));
-        let __compact_expression_local_7: runtime::Field = __compact_witness_6;
-        let __compact_expression_local_9: crate::types::ZswapCoinPublicKey = if __compact_param_0 {
+        let __compact_expression_local_7: Field = __compact_witness_6;
+        let __compact_expression_local_9: crate::types::ZswapCoinPublicKey = if selected {
             let __compact_native_key_8 = context.own_coin_public_key()?;
             private_transcript_outputs
                 .extend([runtime::fab::AlignedValue::from(__compact_native_key_8)]);
@@ -199,14 +199,14 @@ pub mod ledger_contract {
         total_cost += __compact_witness_meter_11.gas_cost();
         context.private_state = __compact_next_private_11;
         private_transcript_outputs.push(runtime::fab::AlignedValue::from(__compact_witness_11));
-        let __compact_expression_local_12: runtime::Field = __compact_witness_11;
+        let __compact_expression_local_12: Field = __compact_witness_11;
         let __compact_struct_member_13: crate::types::ZswapCoinPublicKey =
             __compact_expression_local_4.clone();
         let __compact_struct_member_14: crate::types::ZswapCoinPublicKey =
             __compact_expression_local_9.clone();
-        let __compact_struct_member_15: runtime::Field = __compact_expression_local_2;
-        let __compact_struct_member_16: runtime::Field = __compact_expression_local_7;
-        let __compact_struct_member_17: runtime::Field = __compact_expression_local_12;
+        let __compact_struct_member_15: Field = __compact_expression_local_2;
+        let __compact_struct_member_16: Field = __compact_expression_local_7;
+        let __compact_struct_member_17: Field = __compact_expression_local_12;
         let result = crate::types::Result {
             first: __compact_struct_member_13,
             second: __compact_struct_member_14,
@@ -223,24 +223,25 @@ pub mod ledger_contract {
     }
     /// Circuits with a replayable ordered ledger program.
     pub mod recorded {
+        use self::runtime::BoundedUint;
+        use self::runtime::CompactError;
+        use self::runtime::Field;
+        use self::runtime::context::CircuitContext;
+        use self::runtime::recording::RecordedCircuitResult;
+        use crate::types::ZswapCoinPublicKey;
         use midnight_compact_runtime as runtime;
         pub fn run<Private, W: super::TryWitnesses<Private>>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             witnesses: &W,
             __compact_param_0: bool,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, crate::types::Result>,
-            runtime::CompactError,
-        > {
+        ) -> Result<RecordedCircuitResult<Private, crate::types::Result>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let __compact_effect_0: bool = __compact_param_0;
-            let __compact_effect_1: runtime::BoundedUint<65535> =
-                <runtime::BoundedUint<65535>>::new(1u128)?;
+            let __compact_effect_1: BoundedUint<65535> = <runtime::BoundedUint<65535>>::new(1u128)?;
             let frame = crate::ledger_slots::calls
                 .record_increment(frame, (__compact_effect_1).value() as u16)?;
-            let __compact_effect_3: runtime::BoundedUint<255> =
-                <runtime::BoundedUint<255>>::new(1u128)?;
-            let (frame, __compact_effect_4): (_, runtime::Field) =
+            let __compact_effect_3: BoundedUint<255> = <runtime::BoundedUint<255>>::new(1u128)?;
+            let (frame, __compact_effect_4): (_, Field) =
                 frame.try_witness_metered(|context, meter| {
                     witnesses.mark(
                         context.witness_context_with(super::LedgerView {
@@ -250,22 +251,19 @@ pub mod ledger_contract {
                         __compact_effect_3,
                     )
                 })?;
-            let (frame, __compact_effect_7): (_, crate::types::ZswapCoinPublicKey) =
-                if __compact_effect_0 {
-                    let (frame, __compact_effect_own_key_5) = frame.own_coin_public_key()?;
-                    let __compact_effect_5: crate::types::ZswapCoinPublicKey =
-                        crate::types::ZswapCoinPublicKey {
-                            bytes: runtime::FixedBytes::new(__compact_effect_own_key_5),
-                        };
-                    (frame, (__compact_effect_5).clone())
-                } else {
-                    let __compact_effect_6: crate::types::ZswapCoinPublicKey =
-                        <crate::types::ZswapCoinPublicKey as ::core::default::Default>::default();
-                    (frame, (__compact_effect_6).clone())
+            let (frame, __compact_effect_7): (_, ZswapCoinPublicKey) = if __compact_effect_0 {
+                let (frame, __compact_effect_own_key_5) = frame.own_coin_public_key()?;
+                let __compact_effect_5: ZswapCoinPublicKey = crate::types::ZswapCoinPublicKey {
+                    bytes: runtime::FixedBytes::new(__compact_effect_own_key_5),
                 };
-            let __compact_effect_8: runtime::BoundedUint<255> =
-                <runtime::BoundedUint<255>>::new(2u128)?;
-            let (frame, __compact_effect_9): (_, runtime::Field) =
+                (frame, (__compact_effect_5).clone())
+            } else {
+                let __compact_effect_6: ZswapCoinPublicKey =
+                    <crate::types::ZswapCoinPublicKey as ::core::default::Default>::default();
+                (frame, (__compact_effect_6).clone())
+            };
+            let __compact_effect_8: BoundedUint<255> = <runtime::BoundedUint<255>>::new(2u128)?;
+            let (frame, __compact_effect_9): (_, Field) =
                 frame.try_witness_metered(|context, meter| {
                     witnesses.mark(
                         context.witness_context_with(super::LedgerView {
@@ -275,22 +273,19 @@ pub mod ledger_contract {
                         __compact_effect_8,
                     )
                 })?;
-            let (frame, __compact_effect_12): (_, crate::types::ZswapCoinPublicKey) =
-                if __compact_effect_0 {
-                    let (frame, __compact_effect_own_key_10) = frame.own_coin_public_key()?;
-                    let __compact_effect_10: crate::types::ZswapCoinPublicKey =
-                        crate::types::ZswapCoinPublicKey {
-                            bytes: runtime::FixedBytes::new(__compact_effect_own_key_10),
-                        };
-                    (frame, (__compact_effect_10).clone())
-                } else {
-                    let __compact_effect_11: crate::types::ZswapCoinPublicKey =
-                        <crate::types::ZswapCoinPublicKey as ::core::default::Default>::default();
-                    (frame, (__compact_effect_11).clone())
+            let (frame, __compact_effect_12): (_, ZswapCoinPublicKey) = if __compact_effect_0 {
+                let (frame, __compact_effect_own_key_10) = frame.own_coin_public_key()?;
+                let __compact_effect_10: ZswapCoinPublicKey = crate::types::ZswapCoinPublicKey {
+                    bytes: runtime::FixedBytes::new(__compact_effect_own_key_10),
                 };
-            let __compact_effect_13: runtime::BoundedUint<255> =
-                <runtime::BoundedUint<255>>::new(3u128)?;
-            let (frame, __compact_effect_14): (_, runtime::Field) =
+                (frame, (__compact_effect_10).clone())
+            } else {
+                let __compact_effect_11: ZswapCoinPublicKey =
+                    <crate::types::ZswapCoinPublicKey as ::core::default::Default>::default();
+                (frame, (__compact_effect_11).clone())
+            };
+            let __compact_effect_13: BoundedUint<255> = <runtime::BoundedUint<255>>::new(3u128)?;
+            let (frame, __compact_effect_14): (_, Field) =
                 frame.try_witness_metered(|context, meter| {
                     witnesses.mark(
                         context.witness_context_with(super::LedgerView {
@@ -319,12 +314,9 @@ pub mod ledger_contract {
         impl<W> BorrowedContract<'_, W> {
             pub fn run<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
+                context: CircuitContext<Private>,
                 selected: bool,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, crate::types::Result>,
-                runtime::CompactError,
-            >
+            ) -> Result<RecordedCircuitResult<Private, crate::types::Result>, CompactError>
             where
                 W: super::TryWitnesses<Private>,
             {
@@ -376,12 +368,9 @@ pub mod ledger_contract {
     impl<W> Contract<W> {
         pub fn run<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             selected: bool,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, crate::types::Result>,
-            runtime::CompactError,
-        >
+        ) -> Result<CircuitResult<Private, crate::types::Result>, CompactError>
         where
             W: TryWitnesses<Private>,
         {

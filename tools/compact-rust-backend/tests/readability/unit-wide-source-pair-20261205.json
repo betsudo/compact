@@ -1,0 +1,324 @@
+{
+  "schema": 1,
+  "kind": "reviewed-unit-wide-functional-source-pair-successors",
+  "status": "QUALIFIED_LOCAL_SOURCE_SNAPSHOT_SUCCESSOR",
+  "authority": "Evidence index only; not compiler, capability, artifact or proof authority. Paths in evidence references are relative to the retained local evidence bundle.",
+  "source_epoch": "8675adc7da9e95585e61a9af22595659cf6a6bbb",
+  "current_source_binding": {
+    "path": "next-unit-wide-source-pair-v1/current-cli-binding-v1.json",
+    "sha256": "c15cc70bab24d463de8687d6bbb4d573a7c39a5e7dbb6d6d159c65c6ac6526b6"
+  },
+  "fixtures": [
+    {
+      "fixture": "unit",
+      "source": {
+        "path": "examples/rust_backend/unit_mutation_initializers.compact",
+        "sha256": "9bdcb772a0234070d292434b1f548aaa7729785c2d14e42661f9daf9829d6caf"
+      },
+      "golden": {
+        "path": "tests-rust-backend/unit-mutation-initializers-source/lib.rs",
+        "predecessor_sha256": "909deb35ea6c30802d562d483d5b774af4e3adc4f06b4d3715a4efdcaf4af0c5",
+        "successor_sha256": "48354946f07f87b4d24f3f8aaabb188231602c8a2cb3117161d55e9d6372d340",
+        "bytes_saved": 28490,
+        "lines_saved": 340
+      },
+      "formatted_snapshot_custody": "next-unit-wide-source-pair-v1/qualified-comparison-output-v1/unit/formatted.rs",
+      "retained_companions": {
+        "compact-rust-ir.json": {
+          "generated_sha256": "a3d898385ba47a0880db14ec3194fbf620dcc0c96448aee73a96cd44053ec1f4",
+          "retained_sha256": "a3d898385ba47a0880db14ec3194fbf620dcc0c96448aee73a96cd44053ec1f4",
+          "equal": true
+        },
+        "compact-rust-origins.raw.json": {
+          "generated_sha256": "aedff6dabf21dab665d6f0c8135a072f599f53d26a88d8190c2523d835668a78",
+          "retained_sha256": "aedff6dabf21dab665d6f0c8135a072f599f53d26a88d8190c2523d835668a78",
+          "equal": true
+        },
+        "rust-capabilities.json": {
+          "generated_sha256": "965aed4ea6dc780dc75d453d50920a6fbce41a35168a1c9c07914201994a3586",
+          "retained_sha256": "965aed4ea6dc780dc75d453d50920a6fbce41a35168a1c9c07914201994a3586",
+          "equal": true
+        }
+      },
+      "absent_predecessor_companions": [],
+      "unchanged_complete_programs": {
+        "program-5.json": "5821c65b16601d7006dcfe5a9b1a004f0430ef381c3e137ec62e6edd71fa1341",
+        "program-9.json": "19257d57afabd675b1de722ff0bd2a937c2c5e84adfdd6a87969e0b748e9a219",
+        "program-8.json": "2f3f362daf0026affaef2e4cff8eba96150f67ea5ac3e0eb03982bfc9deb4f92",
+        "program-4.json": "d6fd5f73e4cedfc34cffba485b8cef49df04c6024d7e5b982cfdac8f5573c420",
+        "program-10.json": "90eff23c309261266538b646c2d7f13ea0fef095bfe8050c9c975d2916856be5",
+        "program-3.json": "7e8cb6e630ebe97f70950b5d6ae8a10e75998c52ca081bc853749a7e67611bbb",
+        "program-2.json": "aa7ce7f53df2aca036f51cbd3264be1c0da85cf829ae83479c09a05fa5b796e5",
+        "program-11.json": "47eb1eaf0a3102c05340ecc3110047c5c807a70a4cea0a9493e9be8d6efa2df4",
+        "program-12.json": "8cbb561cbae0123771ac744e1fa1c78e7c8dad7b28586fd3521e5e8701dbbbb3",
+        "program-1.json": "3c0c8217c337550d4d2d2b472c7dc7bebec86507a682ac7e5f867c8618dd3535",
+        "program-0.json": "0f200ae7f6abbd4cb1610a61e57bd00b7418293ea55e3beb008963b2b320f6f7",
+        "program-13.json": "a6796cbbc349d0bef3e9409ebafc59ce2596001f71e91c139e79eae88c3b1c92",
+        "program-7.json": "44ed4f292c34d08157e9d6e7712460309af0334108abb8ef24c0a71d2cc7092d",
+        "program-14.json": "02156b3c6ac7c8b9d993f1d4af5c3d6531a21e4a3f5b44de69c6effc355ff215",
+        "program-6.json": "e7d82fde22b8a596153560e1ecf11063160b316606634071b2fde66751d21726"
+      },
+      "original_owner": {
+        "script": "tools/compact-rust-backend/check_unit_mutation_initializers.py",
+        "qualification": {
+          "path": "unit-initializers-original-owner-v1/all-original-owner-fragments-qualified-v1.json",
+          "sha256": "766402b55dd8cdeac8d1a18fd26fa6e146c0fea36d9aa04000851f149a3e5d7c"
+        },
+        "counts": {
+          "original_tests": 1,
+          "cases": 95,
+          "routes": 344,
+          "official_VM_query_replays": 126,
+          "fresh_TS_success": 66,
+          "fresh_TS_refusals": 29,
+          "source_refusals": 4,
+          "API_exact_error_lists": 6,
+          "sole_conditional0_atom42_rejected": true,
+          "library_controls": 2,
+          "boundary_TS_Rust_admissions": 4,
+          "boundary_Rust_metadata_check": 2,
+          "strict_Clippy_targets": 4
+        },
+        "evidence": [
+          {
+            "path": "unit-initializers-original-owner-v1/generation-result-v1.json",
+            "sha256": "1babe565f26939b8b08d1fbb0a105f4b61aba9f18ec97a079cb5f483bd974a63"
+          },
+          {
+            "path": "unit-initializers-original-owner-v1/independent-generation-review-v1.json",
+            "sha256": "9135a133898df39dc3148648b507519ad5c3f0e594530785e57aed3419374028"
+          },
+          {
+            "path": "next-unit-wide-source-pair-v1/unit-diff-review-v1/independent-full-generated-diff-review-v1.json",
+            "sha256": "ebae87650e6cc5c997e41a20b8dec0190f688f10f15606e4c845499183b0c8f0"
+          },
+          {
+            "path": "unit-initializers-original-owner-v1/main-semantic-result-v1.json",
+            "sha256": "e9fbf59ce01d10d02840359dc5b37ea9b0a7decd5e0061ab5ae07084e32d51c9"
+          },
+          {
+            "path": "unit-initializers-original-owner-v1/independent-semantic-review-v1.json",
+            "sha256": "9fb3651e7d19f3a6715958163e80b70a4165352eafa1259e307612d066f1dbb7"
+          },
+          {
+            "path": "unit-initializers-original-owner-v1/source-refusals-result-v1.json",
+            "sha256": "11e7a35e8a77361c987f972fd496d4c241de291a33e97e7555a0f12ccfc96c07"
+          },
+          {
+            "path": "unit-initializers-original-owner-v1/independent-source-refusals-review-v1.json",
+            "sha256": "f61c57002d1c5327c56fa0dc3d3ecc536a84d4e8e336564db741881370df9e44"
+          },
+          {
+            "path": "unit-initializers-original-owner-v1/independent-negative-controls-review-v1.json",
+            "sha256": "cb530009c36a0c233f40b29ac95c6f30abc2531cc7dc3e0cc1f3456c656bb720"
+          },
+          {
+            "path": "unit-initializers-original-owner-v1/boundary-admissions-result-v1.json",
+            "sha256": "1a3ffa63db6ba0a5685135670a369ee0ecaf89e4fb54ad2d1506c42f8bbf6942"
+          },
+          {
+            "path": "unit-initializers-original-owner-v1/independent-boundary-admissions-review-v1.json",
+            "sha256": "e44f7529dbdf5ac7c0b31c4d2c56cc6b6691b68cce59614818372e2758d7bfe7"
+          },
+          {
+            "path": "unit-initializers-original-owner-v1/boundary-compilation-resolution-check-result-v1.json",
+            "sha256": "7e3d32fa64073ebdba0e318e8ef767ff0004f37892a18b73225a9e137eac4fdd"
+          },
+          {
+            "path": "unit-initializers-original-owner-v1/independent-boundary-compilation-resolution-check-review-v1.json",
+            "sha256": "89ec9d8f5ab6302ac4da0ba22a621a2318442eb6214f2d26aa89e42b32fa0a9c"
+          },
+          {
+            "path": "unit-initializers-original-owner-v1/four-strict-clippy-result-v1.json",
+            "sha256": "114bcaccfeed8651c7ce872e22a321532932ad8df7dc57f75bbf11985e40551a"
+          },
+          {
+            "path": "unit-initializers-original-owner-v1/independent-four-strict-clippy-review-v1.json",
+            "sha256": "1f36a8a7c5e700c74b891f5a0b978546c55733e2c3d6c3c25c34a32bdb37b2d6"
+          }
+        ]
+      },
+      "full_generated_diff_review": {
+        "path": "next-unit-wide-source-pair-v1/unit-diff-review-v1/independent-full-generated-diff-review-v1.json",
+        "sha256": "ebae87650e6cc5c997e41a20b8dec0190f688f10f15606e4c845499183b0c8f0"
+      },
+      "positive_frozen_inputs": {
+        "path": "unit-initializers-original-owner-v1/qualified-positive-consumer-inputs-v1/frozen-manifest.json",
+        "sha256": "a3e760c5c746318e8e3203e0bec8b09670b209a438a79e80d87e050e6a2d7d62"
+      },
+      "negative_capture_custody": {
+        "path": "unit-initializers-original-owner-v1/qualified-negative-captures-v1/manifest.json",
+        "sha256": "a4b8b04cac8ad0086cca0c903810067c288ef5734c3313f82e13427a899ec87b"
+      }
+    },
+    {
+      "fixture": "wide",
+      "source": {
+        "path": "examples/rust_backend/wide_zero_multiplication.compact",
+        "sha256": "64e0e1ec0fed36226dc5887245088f22200625ca3e6acbf4c3baf9103c2eadfa"
+      },
+      "golden": {
+        "path": "tests-rust-backend/wide-zero-multiplication-source/lib.rs",
+        "predecessor_sha256": "6daba1ed44bb42ed1765dc5980d67c1694e8888cdd68543f796f21d48389130d",
+        "successor_sha256": "38da834f2bd9d6e46aa17ae33a9949cc61de6361ccf4e4250a3ba9ce8ddc5c6b",
+        "bytes_saved": 3687,
+        "lines_saved": 112
+      },
+      "formatted_snapshot_custody": "next-unit-wide-source-pair-v1/qualified-comparison-output-v1/wide/formatted.rs",
+      "retained_companions": {
+        "compact-rust-ir.json": {
+          "generated_sha256": "97ae9000f52616d139bb45aa7a81c2e6d10d22ff20b9ab464b122c0c48206ecb",
+          "retained_sha256": "97ae9000f52616d139bb45aa7a81c2e6d10d22ff20b9ab464b122c0c48206ecb",
+          "equal": true
+        }
+      },
+      "absent_predecessor_companions": [
+        "original-origins.json",
+        "compact-rust-origins.raw.json",
+        "rust-capabilities.json"
+      ],
+      "unchanged_complete_programs": {
+        "program-3.json": "a2eb5bde68e8ec17c96df7e568ad95a0265511cd5ddd4a91587b6e2200af54bc",
+        "program-2.json": "d5ea5f8a57ba8b1f35851d44382294ba2d4e8c83fd9d963c3cfa300a376f6a37",
+        "program-1.json": "76e46eab520672da15b9401476d3bd75bde928caf5572a8d07cce408da7f20a7",
+        "program-0.json": "c4ab6b75769495d0c13a3c2d9b5ee5ac8ec7b93186f6054c9d727d1884a0ed65"
+      },
+      "original_owner": {
+        "script": "tools/compact-rust-backend/check_wide_zero_multiplication.py",
+        "qualification": {
+          "path": "wide-zero-original-owner-v1/all-original-owner-fragments-qualified-v1.json",
+          "sha256": "f5d41a729ddccd9d68cf082719d80a2100def67fab8af9483884122bffd92fea"
+        },
+        "counts": {
+          "behavior_tests": 6,
+          "conditional_tests": 1,
+          "positive_API_binary": 1,
+          "API_E0308_exact_primary_spans": 2,
+          "separate_copied_reference_refusals": 4,
+          "TS_pure": 24,
+          "TS_stateful": 16,
+          "TS_errors": 8,
+          "TS_conditional": 24,
+          "witness_failures_asserted_not_serialized": 8,
+          "Clippy_required": false
+        },
+        "evidence": [
+          {
+            "path": "wide-zero-original-owner-v1/generation-result-wide-main-v1.json",
+            "sha256": "5e3bfbbfcaea988eb87f2e2e308c68a277b099de8596e0cbefd6a22258dfb80e"
+          },
+          {
+            "path": "wide-zero-original-owner-v1/generation-result-wide-conditional-v1.json",
+            "sha256": "1e4b77e3dacd5151b9756789731b31624860ed671d7d51865bb636b4f1fff3b2"
+          },
+          {
+            "path": "wide-zero-original-owner-v1/independent-generation-review-wide-main-v1.json",
+            "sha256": "8c4b99fdc704b8debd88f91c72270f382464eca40a8d424f0d35b6fa4a5d0f41"
+          },
+          {
+            "path": "wide-zero-original-owner-v1/independent-generation-review-wide-conditional-v1.json",
+            "sha256": "d82856707866102b40310d3c838cd158f8265a756287821d377bd140446f126e"
+          },
+          {
+            "path": "next-unit-wide-source-pair-v1/wide-diff-review-v1/independent-full-generated-diff-review-v1.json",
+            "sha256": "18a9bf3f1bd44d128abf8f9ca69c0bbec5c27cea689d144fcfcefdf6c439ca31"
+          },
+          {
+            "path": "wide-zero-original-owner-v1/main-semantic-result-v1.json",
+            "sha256": "aff082a89b26dde81a06dc22e825d3f5a8260a103f6b3acaf2313b9ff2b4b91a"
+          },
+          {
+            "path": "wide-zero-original-owner-v1/independent-semantic-review-v1.json",
+            "sha256": "f45e34414aa9091002fd491b291f85fb40766628f65684b29642bd9f8da5e801"
+          },
+          {
+            "path": "wide-zero-original-owner-v1/independent-negative-controls-review-v1.json",
+            "sha256": "7bd3cf9e2584d1f7e87411a9aa77ebd21c55dcb1322d0bab2e82a9199a48fabe"
+          }
+        ]
+      },
+      "full_generated_diff_review": {
+        "path": "next-unit-wide-source-pair-v1/wide-diff-review-v1/independent-full-generated-diff-review-v1.json",
+        "sha256": "18a9bf3f1bd44d128abf8f9ca69c0bbec5c27cea689d144fcfcefdf6c439ca31"
+      },
+      "positive_frozen_inputs": {
+        "path": "wide-zero-original-owner-v1/qualified-positive-consumer-inputs-v1/frozen-manifest.json",
+        "sha256": "bd845b31ffe4af4c251e60dffe85328c5371516f6b11bdcd610f34a7ea6a1c76"
+      },
+      "negative_capture_custody": {
+        "path": "wide-zero-original-owner-v1/qualified-negative-captures-v1/manifest.json",
+        "sha256": "8bd26aaefa60fb2ea6cab8d1a1ef5a7574d877b8221d479c8dc2b35f69edb751"
+      }
+    }
+  ],
+  "measurement": {
+    "two_golden_bytes_saved": 32177,
+    "two_golden_lines_saved": 452,
+    "unchanged_main_complete_programs": 19,
+    "performance_claim": false,
+    "new_flat_or_native_frame_selection_claim": false
+  },
+  "common_runtime_qualification": {
+    "TS_runtime": "0.18.0",
+    "root_external_roster": 524,
+    "one_SDK_and_macro_crate_per_graph": true,
+    "Unit_consumer": {
+      "active_external": 394,
+      "local_packages": 4,
+      "child_lock_external": 394
+    },
+    "Unit_emitted_and_each_Rust_boundary": {
+      "active_external": 394,
+      "local_packages": 3,
+      "child_lock_external": 405
+    },
+    "Wide_consumer": {
+      "active_external": 405,
+      "local_packages": 5,
+      "child_lock_external": 405,
+      "both_generated_dependencies_ledger_transaction": true
+    },
+    "manifest_policy": "Consumers preserve root13 patches; actual emitted manifests retain original17=root13+4proverpatches. Only private compilation Cargo.lock sidecars resolve.",
+    "platform": "Host Python/Chez/Node and offline Docker Desktop Linux ARM64 VM; not bare/native Linux frontend or Node.",
+    "preservation": "Original source, assertions/refusals, retained IR/origins/capabilities/complete programs and historical proof identities unchanged.",
+    "packaging_boundary": "Original shared-runtime owner qualification; default-bundled registry package execution is not established. Wide owner require-recording flag differs from the original registry functional-only flags; those modes are not conflated."
+  },
+  "registered_snapshot_checks": {
+    "status": "PASS_POSTREFRESH_TWO_CANONICAL_LIBRARY_COMPILE_CHECKS_ONLY_ZERO_TESTS",
+    "source_epoch": "8675adc7da9e95585e61a9af22595659cf6a6bbb",
+    "receipts": {
+      "Unit": {
+        "path": "linux-unit-refreshed-library-v1.json",
+        "sha256": "dab9e30d3e32582dd96d7217eda68b5db9fa6952c4205f2c39855c6ff73de803",
+        "log_sha256": "d602bff9fca3b50a739bea2f391e3ed082b336f02a5ef38053967b11812ca653",
+        "seconds": 4.571,
+        "compile_only": true,
+        "registered_semantic_tests": 0,
+        "features": []
+      },
+      "Wide": {
+        "path": "linux-wide-refreshed-library-v1.json",
+        "sha256": "eae89a4f3d50a890257077009dc6e13a1d3e55aa1b0879608c9683ea22bc7621",
+        "log_sha256": "0003dfcc88ed9530927c9139c237adb6d164d6756ffdcbdbb338467a006bbc88",
+        "seconds": 4.216,
+        "compile_only": true,
+        "registered_semantic_tests": 0,
+        "features": [
+          "--features",
+          "ledger-transaction"
+        ]
+      }
+    },
+    "scope": "Compiles actual refreshed formatted libraries in canonicalworkspace; both have zero registeredsemantic tests. Originalrawowner1Unit+6Wide+1conditional tests are separate freshsemantic evidence."
+  },
+  "limitations": [
+    "Bounded original-owner phases; no unmodified monolithic script execution claim.",
+    "Both canonical snapshot crates compile with zero registered semantic tests. Fresh original raw-owner execution is separate.",
+    "Three conditional Wide programs are newly issued; no old retained comparison is invented.",
+    "Boundary admission/compilation/Clippy does not establish exact boundary runtime behavior.",
+    "Raw publication manifests authenticate raw bytes; separately formatted copies have their own hashes.",
+    "Full retained corpus/Fold/integrated owner closure remains incomplete.",
+    "Applicable exact-source proofs/funded strict application/replay, held EntryPoint and real two-contract invocation remain separate migration gates.",
+    "Native macOS recovery, bare/native Linux integration, CI and publication are not qualified here."
+  ]
+}

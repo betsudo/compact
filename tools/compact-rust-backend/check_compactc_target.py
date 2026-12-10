@@ -30,6 +30,7 @@ import tomllib
 
 from consumer_cargo import with_pinned_patches
 import proof_commands
+from target_checks.generated_contract import check_locked_generated_manifest
 
 from target_checks import (
     application_checks, collection_proofs, intent_checks, native_targets, proof_artifacts,
@@ -878,7 +879,8 @@ macro_rules! compare { ($name:ident $(,$arg:expr)*) => {{
 #[test] fn unrelated_export_does_not_change_recorded_semantics() {
 '''+"\n".join(calls)+"\n}\n"
         (consumer / "src/lib.rs").write_text(rust)
-        run("cargo", "+1.99.0", "test", "--offline", "--manifest-path", str(consumer / "Cargo.toml"))
+        check_locked_generated_manifest(consumer / "Cargo.toml", root=ROOT,
+                                        run=run, cargo_command="test")
         print(json.dumps({"composition": label, "source_sha256": hashlib.sha256(composed_source.read_bytes()).hexdigest(), "proof_apis": sum(c["proof_required"] for c in report["circuits"]), "retained_unrelated_witness": True}))
 
 

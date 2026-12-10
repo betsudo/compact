@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "kind": "genuine-frontend-flat-let-original-case-qualification",
+  "authority": "Evidence index only; checked-program summaries remain review-only and are not execution/proof authority.",
+  "source_epoch": "7ef47031b017b54e41403466d433de24d6ce1ee1",
+  "source": {
+    "path": "examples/rust_backend/let_return_oracle.compact",
+    "sha256": "cd1818bf81459d1262a12d8018fccf9566ddc85aa61b68bd19086bf8797db9df"
+  },
+  "genuine_generation": {
+    "path": "functional-let-positive-owner-v1/generation-result-v1.json",
+    "sha256": "6c5f74f090a4ed2be5e0aa01ea585e41197dcec408e9a746fdd87ef6ef5ee654",
+    "independent_review": {
+      "path": "functional-let-positive-owner-v1/independent-generation-review-v1.json",
+      "sha256": "74d1bb3a98add7d0105a7c13fdda71750446953fef18703149c370b273146ea4"
+    },
+    "mode": "Original Rust-only absolute source --rust-functional-ledger9 --rust-require-recording --rust-runtime-root /work --skip-zk; genuine6arg frontend. NoTS output.",
+    "raw_files": 10,
+    "raw_Rust_sha256": "b0a9cba6fd1d26d89bda5bc87da584298f1778f5bf5322b6634e4ee6467580a3",
+    "issued_IR_sha256": "ae5cf297a8f1645cb913c12ee6815779936a4af717ebef354f9de333ec579693",
+    "raw_origins_sha256": "06266e7bac0b8c3a74bd73c49d9dabb607a1d232a906b4340182a5cfc9809d8a",
+    "complete_program_sha256": "eb7877293245b53bf3bbc9728db834438c6ae591ff995b3b0189010b1c00bff8"
+  },
+  "actual_original_consumer": {
+    "path": "functional-let-positive-owner-v1/consumer-result-v1.json",
+    "sha256": "9c6c01189f1942b97bfa01ea9ff8125a77508287ac7ceaa277de7b18832bec44",
+    "independent_recorded_review": {
+      "path": "functional-let-positive-owner-v1/independent-consumer-review-v1.json",
+      "sha256": "85a358be4e68aa2a176b7596ec3108f8f2c69db59be55649d65ba09e3a8c5c7e"
+    },
+    "original_source": "tools/compact-rust-backend/tests/functional_effects/consumer.rs",
+    "exact_segments_inclusive": [
+      [
+        1,
+        92
+      ],
+      [
+        136,
+        169
+      ]
+    ],
+    "test_ID": "read_write_return_matches_original_execution_and_replay",
+    "unit_tests": 1,
+    "original_cases": [
+      0,
+      99,
+      1000
+    ],
+    "route_calls": 12,
+    "successful_official_VM_query_replays": 6,
+    "actual_exit": 0,
+    "seconds": 2.174,
+    "source_and_artifact": "Actual Cargo producer/test artifact paths, unchanged generatedbody, actual executedELF and private lock bound.394root-exact external identities; onecanonicalsharedruntime/macro.",
+    "warnings": "Original unused WitnessContext/RefCell imports and Cargo unusedpatch notices retained; no partial-consumer Clippy claim.",
+    "stack": "No RUST_MIN_STACK override; initial unsupported metadata claim preserved in unexecuted predecessor and corrected before execution."
+  },
+  "bounded_flat_graph": {
+    "IR": "One Copy Field ingress,let previous=storedCellread,write next,return previous; physicalslot0/path[0]. No witness/branch/fold.",
+    "actual_run": "Ordered CellRead? then CellWrite? in Result<(E,Field)> boundary,one success-only Executor::finish; no legacyCircuit begin/bind in functional run.",
+    "semantic_assertions": "Original native,recorded,functionalNative,functionalRecorded result/state/effects/privateoutputs/gas/transcript parity plus independent oldvalue0/newstorednext and officialVM queryreplay assertions unchanged.",
+    "authority_limit": "Complete program honestly retains BoundOriginalRootFallback andunknown consumedbytes/privacy/snapshotcorrespondence, purpose review_only_not_execution_authority. Actual issued origin/rootidentity separately bound; no new per-node consumedbyte authority."
+  },
+  "preservation": "No new fixture/oracle/body substitute or golden refresh forlet; existing original selected helpers/test unchanged.",
+  "platform": "HostScheme/currentLinuxVMpublicCLI and offline LinuxARM64VM Rust test; no nativeLinuxfrontend/nativeMac recovery claim.",
+  "open_gates": [
+    "Full56test functional owner,defaultnonfunctionalbaseline,timing,TS and broader refusal/Drop/error coverage.",
+    "Freshproofs,funded strictapplication/transactionreplay,held EntryPoint/realcrosscontract,nativeLinuxintegration,CI/publication and broadLedger9milestone."
+  ]
+}

@@ -15,7 +15,7 @@
 
 //! List shape validation and typed recorded head values.
 
-use super::support::identity;
+use super::support::{assert_type_import, identity};
 use compact_rust_backend::ir::{
     Contract, Expr, LedgerField, LedgerFieldKind, LocalBinding, Parameter, SCHEMA_VERSION,
     StateAction, StateReturn, StatefulCircuit, StructField, Type,
@@ -110,10 +110,16 @@ fn nested_list_queries_record_in_order_and_reject_wrong_shape() {
     let rendered = render_with_capabilities(&contract).unwrap();
     assert!(rendered.capabilities.circuits[0].recorded);
     assert!(rendered.capabilities.circuits[0].observed_call);
+    assert_type_import(
+        &rendered.source,
+        &["ledger_contract", "recorded"],
+        "Maybe",
+        "crate::types::Maybe",
+    );
     let recorded = rendered.source.split("pub mod recorded").nth(1).unwrap();
     let empty = recorded.find("record_is_empty(frame)").unwrap();
     let length = recorded.find("record_length(frame)").unwrap();
-    let head = recorded.find("record_head::<crate::types::Maybe").unwrap();
+    let head = recorded.find("record_head::<Maybe").unwrap();
     let push = recorded.find("record_push_front(frame,").unwrap();
     assert!(empty < length && length < head && head < push);
 
@@ -221,11 +227,13 @@ fn enum_list_head_value_records_only_with_matching_typed_head() {
     }];
     let rendered = render_with_capabilities(&contract).unwrap();
     assert!(rendered.capabilities.circuits[0].recorded);
-    assert!(
-        rendered
-            .source
-            .contains("record_head::<crate::types::Maybe")
+    assert_type_import(
+        &rendered.source,
+        &["ledger_contract", "recorded"],
+        "Maybe",
+        "crate::types::Maybe",
     );
+    assert!(rendered.source.contains("record_head::<Maybe"));
 
     let StateAction::Assert { condition, .. } = &mut contract.stateful_circuits[0].actions[0]
     else {
@@ -315,11 +323,23 @@ fn field_and_boolean_vector_heads_record_with_declared_slot_authority() {
 
     let field = render_with_capabilities(&contract_for(Type::Field)).unwrap();
     assert!(field.capabilities.circuits[0].recorded);
-    assert!(field.source.contains("record_head::<crate::types::Maybe"));
+    assert_type_import(
+        &field.source,
+        &["ledger_contract", "recorded"],
+        "Maybe",
+        "crate::types::Maybe",
+    );
+    assert!(field.source.contains("record_head::<Maybe"));
 
     let boolean = render_with_capabilities(&contract_for(Type::Boolean)).unwrap();
     assert!(
         boolean.capabilities.circuits[0].recorded && boolean.capabilities.circuits[0].observed_call
+    );
+    assert_type_import(
+        &boolean.source,
+        &["ledger_contract", "recorded"],
+        "Maybe",
+        "crate::types::Maybe",
     );
     assert!(
         boolean
@@ -327,7 +347,7 @@ fn field_and_boolean_vector_heads_record_with_declared_slot_authority() {
             .split("pub mod recorded")
             .nth(1)
             .unwrap()
-            .contains("record_head::<crate::types::Maybe")
+            .contains("record_head::<Maybe")
     );
     let mut wrong_slot = contract_for(Type::Boolean);
     let StateAction::Assert {
@@ -415,20 +435,28 @@ fn bytes_and_opaque_list_heads_record_with_exact_type_and_length() {
     let positive = render_with_capabilities(&contract_for(bytes.clone(), literal)).unwrap();
     assert!(positive.capabilities.circuits[0].recorded);
     let body = super::lifecycle_recording::generated_body(&positive.source, "recorded", "test");
+    assert_type_import(
+        &positive.source,
+        &["ledger_contract", "recorded"],
+        "FixedBytes",
+        "self::runtime::FixedBytes",
+    );
+    assert_type_import(
+        &positive.source,
+        &["ledger_contract", "recorded"],
+        "Maybe",
+        "crate::types::Maybe",
+    );
     // generated_body is parsed Rust printed as tokens, not rustfmt source.
-    assert!(body.contains(&quote::quote!(runtime::FixedBytes<4>).to_string()));
+    assert!(body.contains(&quote::quote!(FixedBytes<4>).to_string()));
     let literal = body
         .find(&quote::quote!(runtime::FixedBytes::new).to_string())
         .unwrap();
     let head = body
-        .find(&quote::quote!(record_head::<crate::types::Maybe, _, _>).to_string())
+        .find(&quote::quote!(record_head::<Maybe, _, _>).to_string())
         .unwrap();
     assert!(literal < head);
-    assert!(
-        positive
-            .source
-            .contains("record_head::<crate::types::Maybe")
-    );
+    assert!(positive.source.contains("record_head::<Maybe"));
 
     let wrong_length = contract_for(
         bytes,
@@ -451,13 +479,19 @@ fn bytes_and_opaque_list_heads_record_with_exact_type_and_length() {
         supported.capabilities.circuits[0].recorded
             && supported.capabilities.circuits[0].observed_call
     );
+    assert_type_import(
+        &supported.source,
+        &["ledger_contract", "recorded"],
+        "Maybe",
+        "crate::types::Maybe",
+    );
     assert!(
         supported
             .source
             .split("pub mod recorded")
             .nth(1)
             .unwrap()
-            .contains("record_head::<crate::types::Maybe")
+            .contains("record_head::<Maybe")
     );
     let wrong_type = contract_for(opaque, Expr::Boolean { value: true });
     assert!(matches!(
@@ -511,8 +545,14 @@ fn list_push_front_and_length_validate_declared_types() {
         source.contains("crate::ledger_slots::items.inspect(self.state)"),
         "{source}"
     );
+    assert_type_import(
+        &source,
+        &["ledger_contract"],
+        "Field",
+        "self::runtime::Field",
+    );
     assert!(
-        source.contains("runtime::ledger::ListView<'a, runtime::Field, D>"),
+        source.contains("runtime::ledger::ListView<'a, Field, D>"),
         "{source}"
     );
     let mut list_only = contract.clone();
@@ -520,10 +560,7 @@ fn list_push_front_and_length_validate_declared_types() {
     let list_only_source = render(&list_only).unwrap();
     assert!(list_only_source.contains("pub struct PublicStateView<'a, D:"));
     assert!(list_only_source.contains("pub fn items("));
-    assert!(
-        source.contains(".push_front(context, __compact_param_0)?"),
-        "{source}"
-    );
+    assert!(source.contains(".push_front(context, value)?"), "{source}");
     assert!(source.contains(".record_push_front(frame,"), "{source}");
     contract.stateful_circuits[0].parameters[0].ty = Type::Boolean;
     assert_eq!(
@@ -577,8 +614,14 @@ fn list_push_front_and_length_validate_declared_types() {
         source.contains(".head::<crate::types::Maybe, _, _>(context)?"),
         "{source}"
     );
+    assert_type_import(
+        &source,
+        &["ledger_contract", "recorded"],
+        "Maybe",
+        "crate::types::Maybe",
+    );
     assert!(
-        source.contains(".record_head::<crate::types::Maybe, _, _>(frame)?"),
+        source.contains(".record_head::<Maybe, _, _>(frame)?"),
         "{source}"
     );
     let mut second_instantiation = contract.stateful_circuits[0].result.clone();
@@ -592,8 +635,14 @@ fn list_push_front_and_length_validate_declared_types() {
         source.contains(".head::<crate::types::MaybeCompact1, _, _>(context)?"),
         "{source}"
     );
+    assert_type_import(
+        &source,
+        &["ledger_contract", "recorded"],
+        "MaybeCompact1",
+        "crate::types::MaybeCompact1",
+    );
     assert!(
-        source.contains(".record_head::<crate::types::MaybeCompact1, _, _>(frame)?"),
+        source.contains(".record_head::<MaybeCompact1, _, _>(frame)?"),
         "{source}"
     );
     for invalid in ["MaybeCompact", "MaybeCompactX", "MaybeOther"] {

@@ -138,11 +138,11 @@ pub mod ledger_contract {
     }
     pub fn seed<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: crate::types::Method,
+        method: crate::types::Method,
     ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let __compact_action_local_0: crate::types::Method = __compact_param_0.clone();
+        let __compact_action_local_0: crate::types::Method = method.clone();
         let __compact_action_local_1: runtime::OpaqueString =
             ((__compact_action_local_0.clone()).id).clone();
         let step = crate::ledger_slots::methods.insert(
@@ -162,13 +162,13 @@ pub mod ledger_contract {
     }
     pub fn check<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::OpaqueString,
-        __compact_param_1: bool,
+        id: runtime::OpaqueString,
+        agreement: bool,
     ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let __compact_action_local_0: runtime::OpaqueString = __compact_param_0.clone();
-        let __compact_action_local_1: bool = __compact_param_1;
+        let __compact_action_local_0: runtime::OpaqueString = id.clone();
+        let __compact_action_local_1: bool = agreement;
         let mut context = context;
         context = if __compact_action_local_1 {
             #[allow(unused_mut)]

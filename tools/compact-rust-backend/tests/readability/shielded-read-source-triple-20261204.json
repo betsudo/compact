@@ -1,0 +1,385 @@
+{
+  "schema": 1,
+  "kind": "reviewed-shielded-read-source-successors",
+  "authority": "Evidence index only; not compiler, capability, artifact or proof authority.",
+  "source_epoch": "c507a205c643872815f0b6e0628921ff75e2329e",
+  "fixtures": [
+    {
+      "fixture": "kernel-shielded-effects",
+      "source": {
+        "path": "examples/rust_backend/kernel_shielded_effects_oracle.compact",
+        "sha256": "afe35b2bf2ed0dfccaf35b543002ece80505a1542efc333edbbc3b30b26f8b94"
+      },
+      "retained_ir": {
+        "path": "tools/compact-rust-backend/tests/kernel-shielded-effects-schema20-ir.json",
+        "sha256": "26131ba411d7dc90e21dfeed54b1903f5185cda671227e436944aee3884c19f8"
+      },
+      "golden": {
+        "path": "tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/kernel_shielded_effects_oracle.rs",
+        "predecessor_sha256": "6e976e083e332f3c3b263587d58416616755c28a7c753a9921b1ab2e38449dbe",
+        "successor_sha256": "fffb892c014a243d52b7280e800b6e5a1907270a99d50f78277c192c22e366ad",
+        "before_bytes": 46307,
+        "after_bytes": 43415,
+        "before_lines": 1022,
+        "after_lines": 996
+      },
+      "actual_raw_lib_sha256": "0acacd54c09b8dd95627a486bae5d08fc4b56c827f4a130bd8a340b9871af6a0",
+      "registered_executed_OUT_DIR_sha256": "0acacd54c09b8dd95627a486bae5d08fc4b56c827f4a130bd8a340b9871af6a0",
+      "original_test_ids": [
+        "kernel_effects_match_independent_typescript_and_keep_gas_reporting_distinct",
+        "direct_marker_read_preserves_state_and_private_data"
+      ],
+      "precise_native_read_owner": {
+        "export": "read_state",
+        "IR": {
+          "name": "read_state",
+          "parameters": [],
+          "result": {
+            "kind": "field"
+          },
+          "return_value": {
+            "kind": "cell_read",
+            "field": "marker",
+            "index": 0
+          },
+          "actions": [],
+          "source": {
+            "file": "kernel_shielded_effects_oracle.compact",
+            "line": 36,
+            "column": 1
+          }
+        },
+        "slot_declaration": {
+          "id": "marker",
+          "index": 0,
+          "path": [
+            0
+          ],
+          "declaration": {
+            "kind": "cell",
+            "ty": {
+              "kind": "field"
+            }
+          },
+          "source": {
+            "file": "kernel_shielded_effects_oracle.compact",
+            "line": 17,
+            "column": 1
+          }
+        },
+        "not_Counter": true,
+        "effect_guard": "Only the cell_read return above is the assessed read owner; other empty-actions Unit roots carry Kernel/Zswap effects in return expressions and must not be classified as action-free reads."
+      }
+    },
+    {
+      "fixture": "native-zswap-intents",
+      "source": {
+        "path": "examples/rust_backend/native_zswap_intents_oracle.compact",
+        "sha256": "fa45b4a37c66f5abd5e50af33234e859bef506c04d05ef0a3759e3f4fc4a3656"
+      },
+      "retained_ir": {
+        "path": "tools/compact-rust-backend/tests/native-zswap-intents-schema20-ir.json",
+        "sha256": "f25ca7733553bfeb8e44eaea185633950c5734a3b7ce9c6737d8a7317d2539d4"
+      },
+      "golden": {
+        "path": "tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/native_zswap_intents_oracle.rs",
+        "predecessor_sha256": "7388e2188a359e77febaed05214cb3a9d0dc3d2bd29ee95ff57febd46cdf3f33",
+        "successor_sha256": "49d8029fd5ac842e483b10b1eb274da3f1ac076f8cb690b1690b99532f1f2d48",
+        "before_bytes": 42553,
+        "after_bytes": 40361,
+        "before_lines": 976,
+        "after_lines": 943
+      },
+      "actual_raw_lib_sha256": "3672bbc4c9668ffe6fd10e9e80d6ee072af981645c4003e87efa28d8d120f70e",
+      "registered_executed_OUT_DIR_sha256": "3672bbc4c9668ffe6fd10e9e80d6ee072af981645c4003e87efa28d8d120f70e",
+      "original_test_ids": [
+        "native_intents_match_independent_typescript_order_state_gas_and_private_outputs",
+        "intent_only_recording_expansion_still_refuses_empty_public_preparation"
+      ],
+      "precise_native_read_owner": {
+        "export": "read_coin",
+        "IR": {
+          "name": "read_coin",
+          "parameters": [],
+          "result": {
+            "kind": "struct",
+            "name": "QualifiedShieldedCoinInfo",
+            "fields": [
+              {
+                "name": "nonce",
+                "ty": {
+                  "kind": "bytes",
+                  "length": 32
+                }
+              },
+              {
+                "name": "color",
+                "ty": {
+                  "kind": "bytes",
+                  "length": 32
+                }
+              },
+              {
+                "name": "value",
+                "ty": {
+                  "kind": "unsigned",
+                  "max": "340282366920938463463374607431768211455"
+                }
+              },
+              {
+                "name": "mt_index",
+                "ty": {
+                  "kind": "unsigned",
+                  "max": "18446744073709551615"
+                }
+              }
+            ]
+          },
+          "return_value": {
+            "kind": "cell_read",
+            "field": "pot",
+            "index": 0
+          },
+          "actions": [],
+          "source": {
+            "file": "native_zswap_intents_oracle.compact",
+            "line": 41,
+            "column": 1
+          }
+        },
+        "slot_declaration": {
+          "id": "pot",
+          "index": 0,
+          "path": [
+            0
+          ],
+          "declaration": {
+            "kind": "cell",
+            "ty": {
+              "kind": "struct",
+              "name": "QualifiedShieldedCoinInfo",
+              "fields": [
+                {
+                  "name": "nonce",
+                  "ty": {
+                    "kind": "bytes",
+                    "length": 32
+                  }
+                },
+                {
+                  "name": "color",
+                  "ty": {
+                    "kind": "bytes",
+                    "length": 32
+                  }
+                },
+                {
+                  "name": "value",
+                  "ty": {
+                    "kind": "unsigned",
+                    "max": "340282366920938463463374607431768211455"
+                  }
+                },
+                {
+                  "name": "mt_index",
+                  "ty": {
+                    "kind": "unsigned",
+                    "max": "18446744073709551615"
+                  }
+                }
+              ]
+            }
+          },
+          "source": {
+            "file": "native_zswap_intents_oracle.compact",
+            "line": 17,
+            "column": 1
+          }
+        },
+        "not_Counter": true,
+        "effect_guard": "Only the cell_read return above is the assessed read owner; other empty-actions Unit roots carry Kernel/Zswap effects in return expressions and must not be classified as action-free reads."
+      }
+    },
+    {
+      "fixture": "zswap-transfer",
+      "source": {
+        "path": "examples/rust_backend/zswap_transfer_oracle.compact",
+        "sha256": "451a715982c519f0129815ff157cdab2b7390d364a5bc8e814e271be4dc0e3d4"
+      },
+      "retained_ir": {
+        "path": "tools/compact-rust-backend/tests/zswap-transfer-schema20-ir.json",
+        "sha256": "977f8ff380a6226da2fd6752af7c5be75a3a5e058e71cd1cc7585ac599b04b04"
+      },
+      "golden": {
+        "path": "tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/zswap_transfer_oracle.rs",
+        "predecessor_sha256": "c06756c3391e7e3b3cb3656ff3eabb32e7a8a4db190c83ad48f1095f784253db",
+        "successor_sha256": "182f6d04c719548783ba6f75ac0bd4020b6020c096c218fac979225de806f3e7",
+        "before_bytes": 19826,
+        "after_bytes": 19043,
+        "before_lines": 476,
+        "after_lines": 460
+      },
+      "actual_raw_lib_sha256": "f796015b2fdff245e4aba059c00ae1f7b36440bbd601d655193b45cd85f7056b",
+      "registered_executed_OUT_DIR_sha256": "f796015b2fdff245e4aba059c00ae1f7b36440bbd601d655193b45cd85f7056b",
+      "original_test_ids": [
+        "transfer_intents_queries_state_and_private_outputs_match_independent_typescript"
+      ],
+      "precise_native_read_owner": {
+        "export": "read_coin",
+        "IR": {
+          "name": "read_coin",
+          "parameters": [],
+          "result": {
+            "kind": "struct",
+            "name": "QualifiedShieldedCoinInfo",
+            "fields": [
+              {
+                "name": "nonce",
+                "ty": {
+                  "kind": "bytes",
+                  "length": 32
+                }
+              },
+              {
+                "name": "color",
+                "ty": {
+                  "kind": "bytes",
+                  "length": 32
+                }
+              },
+              {
+                "name": "value",
+                "ty": {
+                  "kind": "unsigned",
+                  "max": "340282366920938463463374607431768211455"
+                }
+              },
+              {
+                "name": "mt_index",
+                "ty": {
+                  "kind": "unsigned",
+                  "max": "18446744073709551615"
+                }
+              }
+            ]
+          },
+          "return_value": {
+            "kind": "cell_read",
+            "field": "pot",
+            "index": 0
+          },
+          "actions": [],
+          "source": {
+            "file": "zswap_transfer_oracle.compact",
+            "line": 29,
+            "column": 1
+          }
+        },
+        "slot_declaration": {
+          "id": "pot",
+          "index": 0,
+          "path": [
+            0
+          ],
+          "declaration": {
+            "kind": "cell",
+            "ty": {
+              "kind": "struct",
+              "name": "QualifiedShieldedCoinInfo",
+              "fields": [
+                {
+                  "name": "nonce",
+                  "ty": {
+                    "kind": "bytes",
+                    "length": 32
+                  }
+                },
+                {
+                  "name": "color",
+                  "ty": {
+                    "kind": "bytes",
+                    "length": 32
+                  }
+                },
+                {
+                  "name": "value",
+                  "ty": {
+                    "kind": "unsigned",
+                    "max": "340282366920938463463374607431768211455"
+                  }
+                },
+                {
+                  "name": "mt_index",
+                  "ty": {
+                    "kind": "unsigned",
+                    "max": "18446744073709551615"
+                  }
+                }
+              ]
+            }
+          },
+          "source": {
+            "file": "zswap_transfer_oracle.compact",
+            "line": 17,
+            "column": 1
+          }
+        },
+        "not_Counter": true,
+        "effect_guard": "Only the cell_read return above is the assessed read owner; other empty-actions Unit roots carry Kernel/Zswap effects in return expressions and must not be classified as action-free reads."
+      }
+    }
+  ],
+  "qualification": {
+    "path": "next-shielded-read-source-triple-v1/qualification-result-v1.json",
+    "sha256": "d79a961a29991f5fe3b8a2092e0d25bbb62057d6bebf22b5b7cda7b50f66f0fc",
+    "original_frontend_flags": [],
+    "packaging": "Original default bundled runtime-rs; emitted Cargo/source/runtime/raw manifests unchanged.",
+    "original_comparisons": "Three expected stale goldens before deliberate update, no assertion failures; no post-update checker rerun claimed.",
+    "unique_original_test_IDs": 5,
+    "variants": [
+      "Registered retained-IR OUT_DIR/canonical SDK",
+      "Actual genuine raw emitted package/bundled SDK"
+    ],
+    "exact_source_OUT_DIR_join": true,
+    "runtime_bundle_file_count": 122,
+    "root_external_identities": 524,
+    "selected_exact_external_identities_per_fresh_consumer": 405,
+    "one_runtime_and_macro_crate_per_consumer": true,
+    "frozen_source_payloads": 879,
+    "frozen_consumer_input_files": 43,
+    "platform": "Docker Desktop Linux ARM64 VM plus live host Chez source frontend and trusted host formatter.",
+    "raw_manifest_binding": "Only raw trees authenticated by raw compiler manifests; formatted snapshot bytes independently bound.",
+    "wrapper_boundary": "Kernel RENDERED_SOURCE/RETAINED_IR remain in unchanged original registered wrappers/proof owners. Five fresh integration tests need neither constant; no fake constants or facade added, no fresh proof-smoke acceptance."
+  },
+  "reviews": {
+    "independent-generation-and-diff-review-v1.json": "49005892dc737841afbb5bd24d92755ba25d316acb02a9182241acbd66769d0b",
+    "independent-registered-consumer-review-v1.json": "1a92a852c527fa842fb3fa4c194ce56e9f70357d4b2e2cab88fc0e033e69adf3",
+    "independent-fresh-bundled-consumer-review-v1.json": "d302e44eb1d40ff0dbcb67f3c1dadebabf7c6bb66d4fb773399a5129db0219dc"
+  },
+  "retained_TS_parity_rows_inventory": {
+    "kernel": 12,
+    "native_intents": 9,
+    "transfer": 2,
+    "total": 23,
+    "success": 22,
+    "Kernel_overflow_refusal": 1
+  },
+  "additional_original_controls": {
+    "kernel_direct_marker_read": "Existing second test checks values0/23: native+recorded result/state/effects/private data/gas and official replay.",
+    "native_all_features_only": "Existing second test checks produce and consume each retain empty public transcript, one private output, exact intent counts and PrepareCallError::EmptyTranscript using deterministic verifier carrier; no keys/proofs.",
+    "read_coverage_limit": "Native-intents selected flow and transfer tests call native read_coin after successful writes; do not fabricate additional recorded-read cases."
+  },
+  "measurement": {
+    "three_file_byte_delta": -5867,
+    "three_file_line_delta": -75,
+    "performance_claim": false
+  },
+  "preservation": "Original source/IR/origins/caps/programs/tests/oracles/refusals/historical proofs unchanged. Each selected native read uses the existing runtime::context::CircuitFrame; effectful return expressions are not classified read-only merely because IR actions are empty.",
+  "proof_applicability": "Native-intent produce/consume/witness_order stay proofRequired=false/not_applicable; Kernel witness_order is separately true. Only produce/consume preparation EmptyTranscript refusals are exercised by the original gated refusal test.",
+  "open_gates": [
+    "Full retained-source/functional corpus and original Fold gates/Clippy prerequisite",
+    "Separate require-recording/checkpoint refusal owners and applicable fresh proofs/funded strict application/replay",
+    "Native macOS startup, bare/native Linux and integration/CI qualification",
+    "Session 2 held EntryPoint/real two-contract/publication gates"
+  ]
+}

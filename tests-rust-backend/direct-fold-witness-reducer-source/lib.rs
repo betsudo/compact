@@ -69,8 +69,8 @@ pub mod ledger_contract {
         fn step(
             &self,
             context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
-            __compact_param_0: runtime::Field,
-            __compact_param_1: runtime::Field,
+            acc: runtime::Field,
+            item: runtime::Field,
         ) -> (Private, runtime::Field);
     }
     pub fn initial_state<Private>(
@@ -94,15 +94,15 @@ pub mod ledger_contract {
     pub fn run<Private, W: TryWitnesses<Private>>(
         context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: runtime::Field,
-        __compact_param_1: runtime::FixedVector<runtime::Field, 2>,
+        seed: runtime::Field,
+        values: runtime::FixedVector<runtime::Field, 2>,
     ) -> Result<runtime::context::CircuitResult<Private, runtime::Field>, runtime::CompactError>
     {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_fold_value_0 = __compact_param_0;
-        let __compact_fold_value_1 = __compact_param_1.clone();
+        let __compact_fold_value_0 = seed;
+        let __compact_fold_value_1 = values.clone();
         let __compact_action_local_0: runtime::Field = {
             let (mut __compact_fold_value_8, mut __compact_fold_value_2, __compact_fold_value_9) = (
                 context,

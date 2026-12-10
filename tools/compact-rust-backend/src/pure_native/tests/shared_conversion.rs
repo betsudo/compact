@@ -73,10 +73,10 @@ fn conversion_source(source: &Expr) -> Option<ConversionSource<'_>> {
 }
 fn compare(source: &Expr, parameters: &HashMap<&str, (&Type, syn::Ident)>) {
     let current = observe(source, parameters, &HashMap::new());
-    assert_eq!(
-        current,
-        old_oracle::observe(source, parameters, &HashMap::new()),
-        "{source:?}"
+    byte_literal_presentation::assert_matches_old(
+        &current,
+        &old_oracle::observe(source, parameters, &HashMap::new()),
+        &format!("{source:?}"),
     );
     let bindings = parameters
         .iter()

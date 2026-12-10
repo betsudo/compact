@@ -82,15 +82,15 @@ pub mod ledger_contract {
     }
     pub fn run<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::OpaqueString,
-        __compact_param_1: runtime::OpaqueString,
-        __compact_param_2: runtime::FixedVector<runtime::OpaqueString, 2>,
+        seed: runtime::OpaqueString,
+        tag: runtime::OpaqueString,
+        values: runtime::FixedVector<runtime::OpaqueString, 2>,
     ) -> Result<runtime::context::CircuitResult<Private, bool>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_fold_value_0 = __compact_param_0.clone();
-        let __compact_fold_value_1 = __compact_param_2.clone();
+        let __compact_fold_value_0 = seed.clone();
+        let __compact_fold_value_1 = values.clone();
         let __compact_action_local_0: runtime::OpaqueString = {
             let (mut __compact_fold_value_6, mut __compact_fold_value_2, __compact_fold_value_7) = (
                 context,
@@ -102,12 +102,11 @@ pub mod ledger_contract {
                 let (__compact_fold_value_8, __compact_fold_value_9) = {
                     let mut context = context;
                     let __compact_value_4 = __compact_fold_value_3.clone();
-                    let (__compact_fold_value_5,) =
-                        (if __compact_value_4 == __compact_param_1.clone() {
-                            __compact_fold_value_2.clone()
-                        } else {
-                            __compact_fold_value_3.clone()
-                        },);
+                    let (__compact_fold_value_5,) = (if __compact_value_4 == tag.clone() {
+                        __compact_fold_value_2.clone()
+                    } else {
+                        __compact_fold_value_3.clone()
+                    },);
                     (context, __compact_fold_value_5)
                 };
                 __compact_fold_value_6 = __compact_fold_value_8;
@@ -121,7 +120,7 @@ pub mod ledger_contract {
         let context = step.context;
         total_cost += step.gas_cost;
         let __compact_value_10 = __compact_action_local_0.clone();
-        let result = __compact_value_10 == __compact_param_0.clone();
+        let result = __compact_value_10 == seed.clone();
         Ok(runtime::context::CircuitResult {
             context,
             result,

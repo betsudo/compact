@@ -437,11 +437,9 @@ pub mod pure_circuits {
     pub(crate) fn controllerNoArgsHash() -> Result<runtime::Field, runtime::CompactError> {
         Ok(runtime::transient_hash(
             crate::types::ControllerAuthorizationNoArgs {
-                domain: runtime::FixedBytes::new([
-                    110u8, 111u8, 45u8, 97u8, 114u8, 103u8, 115u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                    0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                    0u8, 0u8, 0u8,
-                ]),
+                domain: runtime::FixedBytes::new(
+                    *b"no-args\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+                ),
             },
         ))
     }
@@ -453,11 +451,7 @@ pub mod pure_circuits {
     ) -> Result<runtime::FixedVector<runtime::Field, 4>, runtime::CompactError> {
         Ok(runtime::FixedVector::new([
             runtime::transient_hash(crate::types::ControllerAuthorizationDomain {
-                domain: runtime::FixedBytes::new([
-                    109u8, 105u8, 100u8, 110u8, 105u8, 103u8, 104u8, 116u8, 45u8, 100u8, 105u8,
-                    100u8, 45u8, 99u8, 116u8, 114u8, 108u8, 45u8, 115u8, 105u8, 103u8, 58u8, 118u8,
-                    49u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                ]),
+                domain: runtime::FixedBytes::new(*b"midnight-did-ctrl-sig:v1\0\0\0\0\0\0\0\0"),
             }),
             runtime::transient_hash(crate::types::ControllerAuthorizationState {
                 contractId: contractId.clone(),
@@ -475,11 +469,9 @@ pub mod pure_circuits {
         crate::pure_circuits::controllerAuthorizationDigest(
             contractId.clone(),
             expectedVersion,
-            crate::pure_circuits::controllerOperationHash(runtime::FixedBytes::new([
-                114u8, 111u8, 116u8, 97u8, 116u8, 101u8, 67u8, 111u8, 110u8, 116u8, 114u8, 111u8,
-                108u8, 108u8, 101u8, 114u8, 75u8, 101u8, 121u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            ]))?,
+            crate::pure_circuits::controllerOperationHash(runtime::FixedBytes::new(
+                *b"rotateControllerKey\0\0\0\0\0\0\0\0\0\0\0\0\0",
+            ))?,
             runtime::transient_hash(crate::types::RotateControllerKeyArgs {
                 publicKeyX: runtime::jubjub_point_x(newControllerPublicKey),
                 publicKeyY: runtime::jubjub_point_y(newControllerPublicKey),
@@ -494,11 +486,9 @@ pub mod pure_circuits {
         crate::pure_circuits::controllerAuthorizationDigest(
             contractId.clone(),
             expectedVersion,
-            crate::pure_circuits::controllerOperationHash(runtime::FixedBytes::new([
-                114u8, 101u8, 99u8, 111u8, 118u8, 101u8, 114u8, 67u8, 111u8, 110u8, 116u8, 114u8,
-                111u8, 108u8, 108u8, 101u8, 114u8, 75u8, 101u8, 121u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            ]))?,
+            crate::pure_circuits::controllerOperationHash(runtime::FixedBytes::new(
+                *b"recoverControllerKey\0\0\0\0\0\0\0\0\0\0\0\0",
+            ))?,
             runtime::transient_hash(crate::types::RecoverControllerKeyArgs {
                 publicKeyX: runtime::jubjub_point_x(newControllerPublicKey),
                 publicKeyY: runtime::jubjub_point_y(newControllerPublicKey),
@@ -514,11 +504,9 @@ pub mod pure_circuits {
         crate::pure_circuits::controllerAuthorizationDigest(
             contractId.clone(),
             expectedVersion,
-            crate::pure_circuits::controllerOperationHash(runtime::FixedBytes::new([
-                115u8, 101u8, 116u8, 65u8, 108u8, 115u8, 111u8, 75u8, 110u8, 111u8, 119u8, 110u8,
-                65u8, 115u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                0u8, 0u8, 0u8, 0u8,
-            ]))?,
+            crate::pure_circuits::controllerOperationHash(runtime::FixedBytes::new(
+                *b"setAlsoKnownAs\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+            ))?,
             runtime::transient_hash(runtime::exact_hash_input(
                 crate::types::SetAlsoKnownAsArgs {
                     value: value.clone(),
@@ -536,11 +524,9 @@ pub mod pure_circuits {
         crate::pure_circuits::controllerAuthorizationDigest(
             contractId.clone(),
             expectedVersion,
-            crate::pure_circuits::controllerOperationHash(runtime::FixedBytes::new([
-                115u8, 101u8, 116u8, 86u8, 101u8, 114u8, 105u8, 102u8, 105u8, 99u8, 97u8, 116u8,
-                105u8, 111u8, 110u8, 77u8, 101u8, 116u8, 104u8, 111u8, 100u8, 0u8, 0u8, 0u8, 0u8,
-                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            ]))?,
+            crate::pure_circuits::controllerOperationHash(runtime::FixedBytes::new(
+                *b"setVerificationMethod\0\0\0\0\0\0\0\0\0\0\0",
+            ))?,
             runtime::transient_hash(runtime::exact_hash_input(
                 crate::types::SetVerificationMethodArgs {
                     verificationMethod: verificationMethod.clone(),
@@ -557,11 +543,9 @@ pub mod pure_circuits {
         crate::pure_circuits::controllerAuthorizationDigest(
             contractId.clone(),
             expectedVersion,
-            crate::pure_circuits::controllerOperationHash(runtime::FixedBytes::new([
-                114u8, 101u8, 109u8, 111u8, 118u8, 101u8, 86u8, 101u8, 114u8, 105u8, 102u8, 105u8,
-                99u8, 97u8, 116u8, 105u8, 111u8, 110u8, 77u8, 101u8, 116u8, 104u8, 111u8, 100u8,
-                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            ]))?,
+            crate::pure_circuits::controllerOperationHash(runtime::FixedBytes::new(
+                *b"removeVerificationMethod\0\0\0\0\0\0\0\0",
+            ))?,
             runtime::transient_hash(runtime::exact_hash_input(
                 crate::types::RemoveVerificationMethodArgs { id: id.clone() },
             )),
@@ -576,11 +560,9 @@ pub mod pure_circuits {
         crate::pure_circuits::controllerAuthorizationDigest(
             contractId.clone(),
             expectedVersion,
-            crate::pure_circuits::controllerOperationHash(runtime::FixedBytes::new([
-                115u8, 101u8, 116u8, 83u8, 99u8, 104u8, 110u8, 111u8, 114u8, 114u8, 74u8, 117u8,
-                98u8, 106u8, 117u8, 98u8, 86u8, 77u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                0u8, 0u8, 0u8, 0u8, 0u8,
-            ]))?,
+            crate::pure_circuits::controllerOperationHash(runtime::FixedBytes::new(
+                *b"setSchnorrJubjubVM\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+            ))?,
             runtime::transient_hash(runtime::exact_hash_input(
                 crate::types::SetSchnorrJubjubVerificationMethodArgs {
                     id: ((verificationMethod.clone()).id).clone(),
@@ -599,11 +581,9 @@ pub mod pure_circuits {
         crate::pure_circuits::controllerAuthorizationDigest(
             contractId.clone(),
             expectedVersion,
-            crate::pure_circuits::controllerOperationHash(runtime::FixedBytes::new([
-                114u8, 101u8, 109u8, 111u8, 118u8, 101u8, 83u8, 99u8, 104u8, 110u8, 111u8, 114u8,
-                114u8, 74u8, 117u8, 98u8, 106u8, 117u8, 98u8, 86u8, 77u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            ]))?,
+            crate::pure_circuits::controllerOperationHash(runtime::FixedBytes::new(
+                *b"removeSchnorrJubjubVM\0\0\0\0\0\0\0\0\0\0\0",
+            ))?,
             runtime::transient_hash(runtime::exact_hash_input(
                 crate::types::RemoveSchnorrJubjubVerificationMethodArgs { id: id.clone() },
             )),
@@ -619,11 +599,9 @@ pub mod pure_circuits {
         crate::pure_circuits::controllerAuthorizationDigest(
             contractId.clone(),
             expectedVersion,
-            crate::pure_circuits::controllerOperationHash(runtime::FixedBytes::new([
-                115u8, 101u8, 116u8, 86u8, 77u8, 82u8, 101u8, 108u8, 97u8, 116u8, 105u8, 111u8,
-                110u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                0u8, 0u8, 0u8, 0u8,
-            ]))?,
+            crate::pure_circuits::controllerOperationHash(runtime::FixedBytes::new(
+                *b"setVMRelation\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+            ))?,
             runtime::transient_hash(runtime::exact_hash_input(
                 crate::types::SetVerificationMethodRelationArgs {
                     relation,
@@ -642,11 +620,9 @@ pub mod pure_circuits {
         crate::pure_circuits::controllerAuthorizationDigest(
             contractId.clone(),
             expectedVersion,
-            crate::pure_circuits::controllerOperationHash(runtime::FixedBytes::new([
-                115u8, 101u8, 116u8, 83u8, 101u8, 114u8, 118u8, 105u8, 99u8, 101u8, 0u8, 0u8, 0u8,
-                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                0u8, 0u8, 0u8,
-            ]))?,
+            crate::pure_circuits::controllerOperationHash(runtime::FixedBytes::new(
+                *b"setService\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+            ))?,
             runtime::transient_hash(runtime::exact_hash_input(crate::types::SetServiceArgs {
                 service: service.clone(),
                 mutation,
@@ -661,11 +637,9 @@ pub mod pure_circuits {
         crate::pure_circuits::controllerAuthorizationDigest(
             contractId.clone(),
             expectedVersion,
-            crate::pure_circuits::controllerOperationHash(runtime::FixedBytes::new([
-                114u8, 101u8, 109u8, 111u8, 118u8, 101u8, 83u8, 101u8, 114u8, 118u8, 105u8, 99u8,
-                101u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                0u8, 0u8, 0u8, 0u8,
-            ]))?,
+            crate::pure_circuits::controllerOperationHash(runtime::FixedBytes::new(
+                *b"removeService\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+            ))?,
             runtime::transient_hash(runtime::exact_hash_input(crate::types::RemoveServiceArgs {
                 id: id.clone(),
             })),
@@ -678,11 +652,9 @@ pub mod pure_circuits {
         crate::pure_circuits::controllerAuthorizationDigest(
             contractId.clone(),
             expectedVersion,
-            crate::pure_circuits::controllerOperationHash(runtime::FixedBytes::new([
-                100u8, 101u8, 97u8, 99u8, 116u8, 105u8, 118u8, 97u8, 116u8, 101u8, 0u8, 0u8, 0u8,
-                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                0u8, 0u8, 0u8,
-            ]))?,
+            crate::pure_circuits::controllerOperationHash(runtime::FixedBytes::new(
+                *b"deactivate\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+            ))?,
             crate::pure_circuits::controllerNoArgsHash()?,
         )
     }
@@ -1143,7 +1115,7 @@ pub mod ledger_contract {
         fn getSchnorrReduction(
             &self,
             context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
-            __compact_param_0: runtime::Field,
+            challengeHash: runtime::Field,
         ) -> (
             Private,
             (
@@ -1295,13 +1267,13 @@ pub mod ledger_contract {
     pub(crate) fn schnorrVerify<Private, W: TryWitnesses<Private>>(
         context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: runtime::FixedVector<runtime::Field, 4>,
-        __compact_param_1: crate::types::SchnorrSignature,
-        __compact_param_2: runtime::JubjubPoint,
+        msg: runtime::FixedVector<runtime::Field, 4>,
+        signature: crate::types::SchnorrSignature,
+        pk: runtime::JubjubPoint,
     ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
-        let __compact_action_local_0: crate::types::SchnorrSignature = __compact_param_1.clone();
+        let __compact_action_local_0: crate::types::SchnorrSignature = signature.clone();
         let __compact_action_local_1: runtime::JubjubPoint =
             (__compact_action_local_0.clone()).announcement;
         let __compact_action_local_2: runtime::Field = (__compact_action_local_0.clone()).response;
@@ -1309,10 +1281,9 @@ pub mod ledger_contract {
             runtime::jubjub_point_x(__compact_action_local_1);
         let __compact_struct_member_1: runtime::Field =
             runtime::jubjub_point_y(__compact_action_local_1);
-        let __compact_struct_member_2: runtime::Field = runtime::jubjub_point_x(__compact_param_2);
-        let __compact_struct_member_3: runtime::Field = runtime::jubjub_point_y(__compact_param_2);
-        let __compact_struct_member_4: runtime::FixedVector<runtime::Field, 4> =
-            __compact_param_0.clone();
+        let __compact_struct_member_2: runtime::Field = runtime::jubjub_point_x(pk);
+        let __compact_struct_member_3: runtime::Field = runtime::jubjub_point_y(pk);
+        let __compact_struct_member_4: runtime::FixedVector<runtime::Field, 4> = msg.clone();
         let __compact_action_local_3: runtime::Field =
             runtime::transient_hash(crate::types::SchnorrHashInput {
                 ann_x: __compact_struct_member_0,
@@ -1376,7 +1347,7 @@ pub mod ledger_contract {
         let __compact_action_local_9: runtime::JubjubPoint =
             runtime::ec_mul_generator(__compact_action_local_2)?;
         let __compact_value_14 = __compact_action_local_1;
-        let __compact_value_15 = __compact_param_2;
+        let __compact_value_15 = pk;
         let __compact_action_local_10: runtime::JubjubPoint = runtime::ec_add(
             __compact_value_14,
             runtime::ec_mul(__compact_value_15, __compact_action_local_8)?,
@@ -1403,15 +1374,15 @@ pub mod ledger_contract {
     pub(crate) fn schnorrVerifyDigest<Private, W: TryWitnesses<Private>>(
         context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: runtime::FixedVector<runtime::Field, 4>,
-        __compact_param_1: crate::types::SchnorrSignature,
-        __compact_param_2: runtime::JubjubPoint,
+        digest: runtime::FixedVector<runtime::Field, 4>,
+        signature: crate::types::SchnorrSignature,
+        pk: runtime::JubjubPoint,
     ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
-        let __compact_call_argument_0 = __compact_param_0.clone();
-        let __compact_call_argument_1 = __compact_param_1.clone();
-        let __compact_call_argument_2 = __compact_param_2;
+        let __compact_call_argument_0 = digest.clone();
+        let __compact_call_argument_1 = signature.clone();
+        let __compact_call_argument_2 = pk;
         let call_step = schnorrVerify(
             context,
             witnesses,
@@ -1432,13 +1403,13 @@ pub mod ledger_contract {
     }
     pub(crate) fn verificationMethodExists<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::OpaqueString,
+        id: runtime::OpaqueString,
     ) -> Result<runtime::context::CircuitResult<Private, bool>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_query_0 = crate::ledger_slots::verificationMethods
-            .member(context, (__compact_param_0.clone()).clone())?;
+        let __compact_query_0 =
+            crate::ledger_slots::verificationMethods.member(context, (id.clone()).clone())?;
         context = __compact_query_0.context;
         total_cost += __compact_query_0.gas_cost;
         let result = {
@@ -1463,7 +1434,7 @@ pub mod ledger_contract {
                     |mut context| -> Result<_, runtime::CompactError> {
                         let __compact_query_1 =
                             crate::ledger_slots::schnorrJubjubVerificationMethods
-                                .member(context, (__compact_param_0.clone()).clone())?;
+                                .member(context, (id.clone()).clone())?;
                         context = __compact_query_1.context;
                         total_cost += __compact_query_1.gas_cost;
                         let __compact_branch_value = __compact_query_1.result;
@@ -1484,14 +1455,14 @@ pub mod ledger_contract {
     pub(crate) fn assertController<Private, W: TryWitnesses<Private>>(
         context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: crate::types::SchnorrSignature,
-        __compact_param_1: runtime::BoundedUint<18446744073709551615>,
-        __compact_param_2: runtime::FixedVector<runtime::Field, 4>,
+        signature: crate::types::SchnorrSignature,
+        expectedVersion: runtime::BoundedUint<18446744073709551615>,
+        digest: runtime::FixedVector<runtime::Field, 4>,
     ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_value_0 = __compact_param_1;
+        let __compact_value_0 = expectedVersion;
         let __compact_query_1 = crate::ledger_slots::version.read(context)?;
         context = __compact_query_1.context;
         total_cost += __compact_query_1.gas_cost;
@@ -1504,8 +1475,8 @@ pub mod ledger_contract {
             ));
         }
         let mut context = context;
-        let __compact_call_argument_2 = __compact_param_2.clone();
-        let __compact_call_argument_3 = __compact_param_0.clone();
+        let __compact_call_argument_2 = digest.clone();
+        let __compact_call_argument_3 = signature.clone();
         let __compact_query_4 = crate::ledger_slots::controllerPublicKey.read(context)?;
         context = __compact_query_4.context;
         total_cost += __compact_query_4.gas_cost;
@@ -1531,15 +1502,15 @@ pub mod ledger_contract {
     pub(crate) fn assertControllerCanUpdate<Private, W: TryWitnesses<Private>>(
         context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: crate::types::SchnorrSignature,
-        __compact_param_1: runtime::BoundedUint<18446744073709551615>,
-        __compact_param_2: runtime::FixedVector<runtime::Field, 4>,
+        signature: crate::types::SchnorrSignature,
+        expectedVersion: runtime::BoundedUint<18446744073709551615>,
+        digest: runtime::FixedVector<runtime::Field, 4>,
     ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
-        let __compact_call_argument_0 = __compact_param_0.clone();
-        let __compact_call_argument_1 = __compact_param_1;
-        let __compact_call_argument_2 = __compact_param_2.clone();
+        let __compact_call_argument_0 = signature.clone();
+        let __compact_call_argument_1 = expectedVersion;
+        let __compact_call_argument_2 = digest.clone();
         let call_step = assertController(
             context,
             witnesses,
@@ -1570,14 +1541,14 @@ pub mod ledger_contract {
     pub(crate) fn assertRecoveryCanUpdate<Private, W: TryWitnesses<Private>>(
         context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: crate::types::SchnorrSignature,
-        __compact_param_1: runtime::BoundedUint<18446744073709551615>,
-        __compact_param_2: runtime::FixedVector<runtime::Field, 4>,
+        signature: crate::types::SchnorrSignature,
+        expectedVersion: runtime::BoundedUint<18446744073709551615>,
+        digest: runtime::FixedVector<runtime::Field, 4>,
     ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_value_0 = __compact_param_1;
+        let __compact_value_0 = expectedVersion;
         let __compact_query_1 = crate::ledger_slots::version.read(context)?;
         context = __compact_query_1.context;
         total_cost += __compact_query_1.gas_cost;
@@ -1590,8 +1561,8 @@ pub mod ledger_contract {
             ));
         }
         let mut context = context;
-        let __compact_call_argument_2 = __compact_param_2.clone();
-        let __compact_call_argument_3 = __compact_param_0.clone();
+        let __compact_call_argument_2 = digest.clone();
+        let __compact_call_argument_3 = signature.clone();
         let __compact_query_4 = crate::ledger_slots::recoveryAuthorityPublicKey.read(context)?;
         context = __compact_query_4.context;
         total_cost += __compact_query_4.gas_cost;
@@ -1625,12 +1596,12 @@ pub mod ledger_contract {
     }
     pub(crate) fn assertControllerPublicKeyChanges<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::JubjubPoint,
+        newControllerPublicKey: runtime::JubjubPoint,
     ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_value_0 = runtime::jubjub_point_x(__compact_param_0);
+        let __compact_value_0 = runtime::jubjub_point_x(newControllerPublicKey);
         let __compact_query_1 = crate::ledger_slots::controllerPublicKey.read(context)?;
         context = __compact_query_1.context;
         total_cost += __compact_query_1.gas_cost;
@@ -1655,7 +1626,7 @@ pub mod ledger_contract {
                     __compact_query_branch(
                         context,
                         |mut context| -> Result<_, runtime::CompactError> {
-                            let __compact_value_2 = runtime::jubjub_point_y(__compact_param_0);
+                            let __compact_value_2 = runtime::jubjub_point_y(newControllerPublicKey);
                             let __compact_query_3 =
                                 crate::ledger_slots::controllerPublicKey.read(context)?;
                             context = __compact_query_3.context;
@@ -1683,12 +1654,12 @@ pub mod ledger_contract {
     }
     pub(crate) fn assertControllerPublicKeyDistinctFromRecoveryAuthority<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::JubjubPoint,
+        newControllerPublicKey: runtime::JubjubPoint,
     ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_value_0 = runtime::jubjub_point_x(__compact_param_0);
+        let __compact_value_0 = runtime::jubjub_point_x(newControllerPublicKey);
         let __compact_query_1 = crate::ledger_slots::recoveryAuthorityPublicKey.read(context)?;
         context = __compact_query_1.context;
         total_cost += __compact_query_1.gas_cost;
@@ -1713,7 +1684,7 @@ pub mod ledger_contract {
                     __compact_query_branch(
                         context,
                         |mut context| -> Result<_, runtime::CompactError> {
-                            let __compact_value_2 = runtime::jubjub_point_y(__compact_param_0);
+                            let __compact_value_2 = runtime::jubjub_point_y(newControllerPublicKey);
                             let __compact_query_3 =
                                 crate::ledger_slots::recoveryAuthorityPublicKey.read(context)?;
                             context = __compact_query_3.context;
@@ -1784,13 +1755,13 @@ pub mod ledger_contract {
     }
     pub(crate) fn verificationMethodRelationMember<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: crate::types::VerificationMethodRelation,
-        __compact_param_1: runtime::OpaqueString,
+        relation: crate::types::VerificationMethodRelation,
+        methodId: runtime::OpaqueString,
     ) -> Result<runtime::context::CircuitResult<Private, bool>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_value_0 = __compact_param_0;
+        let __compact_value_0 = relation;
         let result = {
             #[inline(never)]
             fn __compact_query_branch<C, T>(
@@ -1806,7 +1777,7 @@ pub mod ledger_contract {
                     context,
                     |mut context| -> Result<_, runtime::CompactError> {
                         let __compact_query_1 = crate::ledger_slots::authenticationRelation
-                            .member(context, (__compact_param_1.clone()).clone())?;
+                            .member(context, (methodId.clone()).clone())?;
                         context = __compact_query_1.context;
                         total_cost += __compact_query_1.gas_cost;
                         let __compact_branch_value = __compact_query_1.result;
@@ -1817,7 +1788,7 @@ pub mod ledger_contract {
                 __compact_query_branch(
                     context,
                     |mut context| -> Result<_, runtime::CompactError> {
-                        let __compact_value_2 = __compact_param_0;
+                        let __compact_value_2 = relation;
                         let __compact_branch_value = {
                             #[inline(never)]
                             fn __compact_query_branch<C, T>(
@@ -1835,10 +1806,7 @@ pub mod ledger_contract {
                                         |mut context| -> Result<_, runtime::CompactError> {
                                             let __compact_query_3 =
                                                 crate::ledger_slots::assertionMethodRelation
-                                                    .member(
-                                                        context,
-                                                        (__compact_param_1.clone()).clone(),
-                                                    )?;
+                                                    .member(context, (methodId.clone()).clone())?;
                                             context = __compact_query_3.context;
                                             total_cost += __compact_query_3.gas_cost;
                                             let __compact_branch_value = __compact_query_3.result;
@@ -1849,7 +1817,7 @@ pub mod ledger_contract {
                                     __compact_query_branch(
                                         context,
                                         |mut context| -> Result<_, runtime::CompactError> {
-                                            let __compact_value_4 = __compact_param_0;
+                                            let __compact_value_4 = relation;
                                             let __compact_branch_value = {
                                                 #[inline(never)]
                                                 fn __compact_query_branch<C, T>(
@@ -1872,7 +1840,7 @@ pub mod ledger_contract {
                                                     context,
                                                     |mut context| -> Result<_, runtime::CompactError> {
                                                         let __compact_query_5 = crate::ledger_slots::keyAgreementRelation
-                                                            .member(context, (__compact_param_1.clone()).clone())?;
+                                                            .member(context, (methodId.clone()).clone())?;
                                                         context = __compact_query_5.context;
                                                         total_cost += __compact_query_5.gas_cost;
                                                         let __compact_branch_value = __compact_query_5.result;
@@ -1883,7 +1851,7 @@ pub mod ledger_contract {
                                                 __compact_query_branch(
                                                     context,
                                                     |mut context| -> Result<_, runtime::CompactError> {
-                                                        let __compact_value_6 = __compact_param_0;
+                                                        let __compact_value_6 = relation;
                                                         let __compact_branch_value = {
                                                             #[inline(never)]
                                                             fn __compact_query_branch<C, T>(
@@ -1901,7 +1869,7 @@ pub mod ledger_contract {
                                                                     context,
                                                                     |mut context| -> Result<_, runtime::CompactError> {
                                                                         let __compact_query_7 = crate::ledger_slots::capabilityInvocationRelation
-                                                                            .member(context, (__compact_param_1.clone()).clone())?;
+                                                                            .member(context, (methodId.clone()).clone())?;
                                                                         context = __compact_query_7.context;
                                                                         total_cost += __compact_query_7.gas_cost;
                                                                         let __compact_branch_value = __compact_query_7.result;
@@ -1912,7 +1880,7 @@ pub mod ledger_contract {
                                                                 __compact_query_branch(
                                                                     context,
                                                                     |mut context| -> Result<_, runtime::CompactError> {
-                                                                        let __compact_value_8 = __compact_param_0;
+                                                                        let __compact_value_8 = relation;
                                                                         let __compact_branch_value = {
                                                                             #[inline(never)]
                                                                             fn __compact_query_branch<C, T>(
@@ -1930,7 +1898,7 @@ pub mod ledger_contract {
                                                                                     context,
                                                                                     |mut context| -> Result<_, runtime::CompactError> {
                                                                                         let __compact_query_9 = crate::ledger_slots::capabilityDelegationRelation
-                                                                                            .member(context, (__compact_param_1.clone()).clone())?;
+                                                                                            .member(context, (methodId.clone()).clone())?;
                                                                                         context = __compact_query_9.context;
                                                                                         total_cost += __compact_query_9.gas_cost;
                                                                                         let __compact_branch_value = __compact_query_9.result;
@@ -1986,18 +1954,18 @@ pub mod ledger_contract {
     }
     pub(crate) fn insertVerificationMethodRelation<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: crate::types::VerificationMethodRelation,
-        __compact_param_1: runtime::OpaqueString,
+        relation: crate::types::VerificationMethodRelation,
+        methodId: runtime::OpaqueString,
     ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_value_0 = __compact_param_0;
+        let __compact_value_0 = relation;
         context = if __compact_value_0 == crate::types::VerificationMethodRelation::Authentication {
             #[allow(unused_mut)]
             let mut context = context;
-            let step = crate::ledger_slots::authenticationRelation
-                .insert(context, __compact_param_1.clone())?;
+            let step =
+                crate::ledger_slots::authenticationRelation.insert(context, methodId.clone())?;
             let context = step.context;
             total_cost += step.gas_cost;
             context
@@ -2005,13 +1973,13 @@ pub mod ledger_contract {
             #[allow(unused_mut)]
             let mut context = context;
             let mut context = context;
-            let __compact_value_1 = __compact_param_0;
+            let __compact_value_1 = relation;
             context =
                 if __compact_value_1 == crate::types::VerificationMethodRelation::AssertionMethod {
                     #[allow(unused_mut)]
                     let mut context = context;
                     let step = crate::ledger_slots::assertionMethodRelation
-                        .insert(context, __compact_param_1.clone())?;
+                        .insert(context, methodId.clone())?;
                     let context = step.context;
                     total_cost += step.gas_cost;
                     context
@@ -2019,14 +1987,14 @@ pub mod ledger_contract {
                     #[allow(unused_mut)]
                     let mut context = context;
                     let mut context = context;
-                    let __compact_value_2 = __compact_param_0;
+                    let __compact_value_2 = relation;
                     context = if __compact_value_2
                         == crate::types::VerificationMethodRelation::KeyAgreement
                     {
                         #[allow(unused_mut)]
                         let mut context = context;
                         let step = crate::ledger_slots::keyAgreementRelation
-                            .insert(context, __compact_param_1.clone())?;
+                            .insert(context, methodId.clone())?;
                         let context = step.context;
                         total_cost += step.gas_cost;
                         context
@@ -2034,14 +2002,14 @@ pub mod ledger_contract {
                         #[allow(unused_mut)]
                         let mut context = context;
                         let mut context = context;
-                        let __compact_value_3 = __compact_param_0;
+                        let __compact_value_3 = relation;
                         context = if __compact_value_3
                             == crate::types::VerificationMethodRelation::CapabilityInvocation
                         {
                             #[allow(unused_mut)]
                             let mut context = context;
                             let step = crate::ledger_slots::capabilityInvocationRelation
-                                .insert(context, __compact_param_1.clone())?;
+                                .insert(context, methodId.clone())?;
                             let context = step.context;
                             total_cost += step.gas_cost;
                             context
@@ -2049,14 +2017,14 @@ pub mod ledger_contract {
                             #[allow(unused_mut)]
                             let mut context = context;
                             let mut context = context;
-                            let __compact_value_4 = __compact_param_0;
+                            let __compact_value_4 = relation;
                             context = if __compact_value_4
                                 == crate::types::VerificationMethodRelation::CapabilityDelegation
                             {
                                 #[allow(unused_mut)]
                                 let mut context = context;
                                 let step = crate::ledger_slots::capabilityDelegationRelation
-                                    .insert(context, __compact_param_1.clone())?;
+                                    .insert(context, methodId.clone())?;
                                 let context = step.context;
                                 total_cost += step.gas_cost;
                                 context
@@ -2083,18 +2051,18 @@ pub mod ledger_contract {
     }
     pub(crate) fn removeVerificationMethodRelationFromLedger<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: crate::types::VerificationMethodRelation,
-        __compact_param_1: runtime::OpaqueString,
+        relation: crate::types::VerificationMethodRelation,
+        methodId: runtime::OpaqueString,
     ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_value_0 = __compact_param_0;
+        let __compact_value_0 = relation;
         context = if __compact_value_0 == crate::types::VerificationMethodRelation::Authentication {
             #[allow(unused_mut)]
             let mut context = context;
-            let step = crate::ledger_slots::authenticationRelation
-                .remove(context, __compact_param_1.clone())?;
+            let step =
+                crate::ledger_slots::authenticationRelation.remove(context, methodId.clone())?;
             let context = step.context;
             total_cost += step.gas_cost;
             context
@@ -2102,13 +2070,13 @@ pub mod ledger_contract {
             #[allow(unused_mut)]
             let mut context = context;
             let mut context = context;
-            let __compact_value_1 = __compact_param_0;
+            let __compact_value_1 = relation;
             context =
                 if __compact_value_1 == crate::types::VerificationMethodRelation::AssertionMethod {
                     #[allow(unused_mut)]
                     let mut context = context;
                     let step = crate::ledger_slots::assertionMethodRelation
-                        .remove(context, __compact_param_1.clone())?;
+                        .remove(context, methodId.clone())?;
                     let context = step.context;
                     total_cost += step.gas_cost;
                     context
@@ -2116,14 +2084,14 @@ pub mod ledger_contract {
                     #[allow(unused_mut)]
                     let mut context = context;
                     let mut context = context;
-                    let __compact_value_2 = __compact_param_0;
+                    let __compact_value_2 = relation;
                     context = if __compact_value_2
                         == crate::types::VerificationMethodRelation::KeyAgreement
                     {
                         #[allow(unused_mut)]
                         let mut context = context;
                         let step = crate::ledger_slots::keyAgreementRelation
-                            .remove(context, __compact_param_1.clone())?;
+                            .remove(context, methodId.clone())?;
                         let context = step.context;
                         total_cost += step.gas_cost;
                         context
@@ -2131,14 +2099,14 @@ pub mod ledger_contract {
                         #[allow(unused_mut)]
                         let mut context = context;
                         let mut context = context;
-                        let __compact_value_3 = __compact_param_0;
+                        let __compact_value_3 = relation;
                         context = if __compact_value_3
                             == crate::types::VerificationMethodRelation::CapabilityInvocation
                         {
                             #[allow(unused_mut)]
                             let mut context = context;
                             let step = crate::ledger_slots::capabilityInvocationRelation
-                                .remove(context, __compact_param_1.clone())?;
+                                .remove(context, methodId.clone())?;
                             let context = step.context;
                             total_cost += step.gas_cost;
                             context
@@ -2146,14 +2114,14 @@ pub mod ledger_contract {
                             #[allow(unused_mut)]
                             let mut context = context;
                             let mut context = context;
-                            let __compact_value_4 = __compact_param_0;
+                            let __compact_value_4 = relation;
                             context = if __compact_value_4
                                 == crate::types::VerificationMethodRelation::CapabilityDelegation
                             {
                                 #[allow(unused_mut)]
                                 let mut context = context;
                                 let step = crate::ledger_slots::capabilityDelegationRelation
-                                    .remove(context, __compact_param_1.clone())?;
+                                    .remove(context, methodId.clone())?;
                                 let context = step.context;
                                 total_cost += step.gas_cost;
                                 context
@@ -2180,13 +2148,13 @@ pub mod ledger_contract {
     }
     pub(crate) fn assertVerificationMethodIsNotReferenced<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::OpaqueString,
+        id: runtime::OpaqueString,
     ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_query_0 = crate::ledger_slots::authenticationRelation
-            .member(context, (__compact_param_0.clone()).clone())?;
+        let __compact_query_0 =
+            crate::ledger_slots::authenticationRelation.member(context, (id.clone()).clone())?;
         context = __compact_query_0.context;
         total_cost += __compact_query_0.gas_cost;
         if __compact_query_0.result {
@@ -2195,8 +2163,8 @@ pub mod ledger_contract {
             ));
         }
         let mut context = context;
-        let __compact_query_1 = crate::ledger_slots::assertionMethodRelation
-            .member(context, (__compact_param_0.clone()).clone())?;
+        let __compact_query_1 =
+            crate::ledger_slots::assertionMethodRelation.member(context, (id.clone()).clone())?;
         context = __compact_query_1.context;
         total_cost += __compact_query_1.gas_cost;
         if __compact_query_1.result {
@@ -2205,8 +2173,8 @@ pub mod ledger_contract {
             ));
         }
         let mut context = context;
-        let __compact_query_2 = crate::ledger_slots::keyAgreementRelation
-            .member(context, (__compact_param_0.clone()).clone())?;
+        let __compact_query_2 =
+            crate::ledger_slots::keyAgreementRelation.member(context, (id.clone()).clone())?;
         context = __compact_query_2.context;
         total_cost += __compact_query_2.gas_cost;
         if __compact_query_2.result {
@@ -2216,7 +2184,7 @@ pub mod ledger_contract {
         }
         let mut context = context;
         let __compact_query_3 = crate::ledger_slots::capabilityInvocationRelation
-            .member(context, (__compact_param_0.clone()).clone())?;
+            .member(context, (id.clone()).clone())?;
         context = __compact_query_3.context;
         total_cost += __compact_query_3.gas_cost;
         if __compact_query_3.result {
@@ -2226,7 +2194,7 @@ pub mod ledger_contract {
         }
         let mut context = context;
         let __compact_query_4 = crate::ledger_slots::capabilityDelegationRelation
-            .member(context, (__compact_param_0.clone()).clone())?;
+            .member(context, (id.clone()).clone())?;
         context = __compact_query_4.context;
         total_cost += __compact_query_4.gas_cost;
         if __compact_query_4.result {
@@ -2244,19 +2212,19 @@ pub mod ledger_contract {
     }
     pub(crate) fn assertVerificationMethodRelationCompatible<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: crate::types::VerificationMethodRelation,
-        __compact_param_1: runtime::OpaqueString,
+        relation: crate::types::VerificationMethodRelation,
+        methodId: runtime::OpaqueString,
     ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_value_0 = __compact_param_0;
+        let __compact_value_0 = relation;
         context = if __compact_value_0 == crate::types::VerificationMethodRelation::KeyAgreement {
             #[allow(unused_mut)]
             let mut context = context;
             let mut context = context;
             let __compact_query_1 = crate::ledger_slots::verificationMethods
-                .member(context, (__compact_param_1.clone()).clone())?;
+                .member(context, (methodId.clone()).clone())?;
             context = __compact_query_1.context;
             total_cost += __compact_query_1.gas_cost;
             if !(__compact_query_1.result) {
@@ -2266,7 +2234,7 @@ pub mod ledger_contract {
             }
             let mut context = context;
             let __compact_query_2 = crate::ledger_slots::verificationMethods
-                .lookup(context, (__compact_param_1.clone()).clone())?;
+                .lookup(context, (methodId.clone()).clone())?;
             context = __compact_query_2.context;
             total_cost += __compact_query_2.gas_cost;
             let __compact_action_local_0: crate::types::VerificationMethod =
@@ -2282,7 +2250,7 @@ pub mod ledger_contract {
             #[allow(unused_mut)]
             let mut context = context;
             let mut context = context;
-            let __compact_call_argument_4 = __compact_param_0;
+            let __compact_call_argument_4 = relation;
             context = if crate::pure_circuits::isSigningVerificationMethodRelation(
                 __compact_call_argument_4,
             )? {
@@ -2290,7 +2258,7 @@ pub mod ledger_contract {
                 let mut context = context;
                 let mut context = context;
                 let __compact_query_5 = crate::ledger_slots::verificationMethods
-                    .member(context, (__compact_param_1.clone()).clone())?;
+                    .member(context, (methodId.clone()).clone())?;
                 context = __compact_query_5.context;
                 total_cost += __compact_query_5.gas_cost;
                 if !({
@@ -2316,7 +2284,7 @@ pub mod ledger_contract {
                             context,
                             |mut context| -> Result<_, runtime::CompactError> {
                                 let __compact_query_6 = crate::ledger_slots::verificationMethods
-                                    .lookup(context, (__compact_param_1.clone()).clone())?;
+                                    .lookup(context, (methodId.clone()).clone())?;
                                 context = __compact_query_6.context;
                                 total_cost += __compact_query_6.gas_cost;
                                 let __compact_value_7 =
@@ -2353,20 +2321,20 @@ pub mod ledger_contract {
     }
     pub(crate) fn assertExistingVerificationMethodRelationsCompatible<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::OpaqueString,
-        __compact_param_1: crate::types::CurveType,
+        methodId: runtime::OpaqueString,
+        curve: crate::types::CurveType,
     ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
         let __compact_query_0 = crate::ledger_slots::keyAgreementRelation
-            .member(context, (__compact_param_0.clone()).clone())?;
+            .member(context, (methodId.clone()).clone())?;
         context = __compact_query_0.context;
         total_cost += __compact_query_0.gas_cost;
         context = if __compact_query_0.result {
             #[allow(unused_mut)]
             let mut context = context;
-            let __compact_value_1 = __compact_param_1;
+            let __compact_value_1 = curve;
             if !(__compact_value_1 == crate::types::CurveType::X25519) {
                 return Err(runtime::CompactError::AssertionFailed(
                     "Existing KeyAgreement relation requires an X25519 verification method"
@@ -2381,7 +2349,7 @@ pub mod ledger_contract {
         };
         let mut context = context;
         let __compact_query_2 = crate::ledger_slots::authenticationRelation
-            .member(context, (__compact_param_0.clone()).clone())?;
+            .member(context, (methodId.clone()).clone())?;
         context = __compact_query_2.context;
         total_cost += __compact_query_2.gas_cost;
         let __compact_state_branch_condition = {
@@ -2423,7 +2391,7 @@ pub mod ledger_contract {
                                 |mut context| -> Result<_, runtime::CompactError> {
                                     let __compact_query_3 =
                                         crate::ledger_slots::assertionMethodRelation
-                                            .member(context, (__compact_param_0.clone()).clone())?;
+                                            .member(context, (methodId.clone()).clone())?;
                                     context = __compact_query_3.context;
                                     total_cost += __compact_query_3.gas_cost;
                                     let __compact_branch_value = __compact_query_3.result;
@@ -2449,7 +2417,7 @@ pub mod ledger_contract {
                         |mut context| -> Result<_, runtime::CompactError> {
                             let __compact_query_4 =
                                 crate::ledger_slots::capabilityInvocationRelation
-                                    .member(context, (__compact_param_0.clone()).clone())?;
+                                    .member(context, (methodId.clone()).clone())?;
                             context = __compact_query_4.context;
                             total_cost += __compact_query_4.gas_cost;
                             let __compact_branch_value = __compact_query_4.result;
@@ -2472,9 +2440,8 @@ pub mod ledger_contract {
                 __compact_query_branch(
                     context,
                     |mut context| -> Result<_, runtime::CompactError> {
-                        let __compact_query_5 =
-                            crate::ledger_slots::capabilityDelegationRelation
-                                .member(context, (__compact_param_0.clone()).clone())?;
+                        let __compact_query_5 = crate::ledger_slots::capabilityDelegationRelation
+                            .member(context, (methodId.clone()).clone())?;
                         context = __compact_query_5.context;
                         total_cost += __compact_query_5.gas_cost;
                         let __compact_branch_value = __compact_query_5.result;
@@ -2488,7 +2455,7 @@ pub mod ledger_contract {
         context = if __compact_state_branch_condition {
             #[allow(unused_mut)]
             let mut context = context;
-            let __compact_value_6 = __compact_param_1;
+            let __compact_value_6 = curve;
             if !(__compact_value_6 != crate::types::CurveType::X25519) {
                 return Err(
                     runtime::CompactError::AssertionFailed(
@@ -2514,21 +2481,21 @@ pub mod ledger_contract {
     pub fn rotateControllerKey<Private, W: TryWitnesses<Private>>(
         context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: runtime::JubjubPoint,
-        __compact_param_1: crate::types::SchnorrSignature,
-        __compact_param_2: runtime::BoundedUint<18446744073709551615>,
+        newControllerPublicKey: runtime::JubjubPoint,
+        controllerSignature: crate::types::SchnorrSignature,
+        expectedVersion: runtime::BoundedUint<18446744073709551615>,
     ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
-        let __compact_action_local_0: runtime::JubjubPoint = __compact_param_0;
+        let __compact_action_local_0: runtime::JubjubPoint = newControllerPublicKey;
         let mut context = context;
-        let __compact_call_argument_0 = __compact_param_1.clone();
-        let __compact_call_argument_1 = __compact_param_2;
+        let __compact_call_argument_0 = controllerSignature.clone();
+        let __compact_call_argument_1 = expectedVersion;
         let __compact_query_2 = crate::ledger_slots::id.read(context)?;
         context = __compact_query_2.context;
         total_cost += __compact_query_2.gas_cost;
         let __compact_call_argument_3 = __compact_query_2.result;
-        let __compact_call_argument_4 = __compact_param_2;
+        let __compact_call_argument_4 = expectedVersion;
         let __compact_call_argument_5 = __compact_action_local_0;
         let __compact_call_argument_6 =
             crate::pure_circuits::rotateControllerKeyAuthorizationDigest(
@@ -2576,21 +2543,21 @@ pub mod ledger_contract {
     pub fn recoverControllerKey<Private, W: TryWitnesses<Private>>(
         context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: runtime::JubjubPoint,
-        __compact_param_1: crate::types::SchnorrSignature,
-        __compact_param_2: runtime::BoundedUint<18446744073709551615>,
+        newControllerPublicKey: runtime::JubjubPoint,
+        recoverySignature: crate::types::SchnorrSignature,
+        expectedVersion: runtime::BoundedUint<18446744073709551615>,
     ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
-        let __compact_action_local_0: runtime::JubjubPoint = __compact_param_0;
+        let __compact_action_local_0: runtime::JubjubPoint = newControllerPublicKey;
         let mut context = context;
-        let __compact_call_argument_0 = __compact_param_1.clone();
-        let __compact_call_argument_1 = __compact_param_2;
+        let __compact_call_argument_0 = recoverySignature.clone();
+        let __compact_call_argument_1 = expectedVersion;
         let __compact_query_2 = crate::ledger_slots::id.read(context)?;
         context = __compact_query_2.context;
         total_cost += __compact_query_2.gas_cost;
         let __compact_call_argument_3 = __compact_query_2.result;
-        let __compact_call_argument_4 = __compact_param_2;
+        let __compact_call_argument_4 = expectedVersion;
         let __compact_call_argument_5 = __compact_action_local_0;
         let __compact_call_argument_6 =
             crate::pure_circuits::recoverControllerKeyAuthorizationDigest(
@@ -2638,23 +2605,23 @@ pub mod ledger_contract {
     pub fn setAlsoKnownAs<Private, W: TryWitnesses<Private>>(
         context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: runtime::OpaqueString,
-        __compact_param_1: crate::types::SetMutation,
-        __compact_param_2: crate::types::SchnorrSignature,
-        __compact_param_3: runtime::BoundedUint<18446744073709551615>,
+        value: runtime::OpaqueString,
+        mutation: crate::types::SetMutation,
+        controllerSignature: crate::types::SchnorrSignature,
+        expectedVersion: runtime::BoundedUint<18446744073709551615>,
     ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
-        let __compact_action_local_0: crate::types::SetMutation = __compact_param_1;
-        let __compact_action_local_1: runtime::OpaqueString = __compact_param_0.clone();
+        let __compact_action_local_0: crate::types::SetMutation = mutation;
+        let __compact_action_local_1: runtime::OpaqueString = value.clone();
         let mut context = context;
-        let __compact_call_argument_0 = __compact_param_2.clone();
-        let __compact_call_argument_1 = __compact_param_3;
+        let __compact_call_argument_0 = controllerSignature.clone();
+        let __compact_call_argument_1 = expectedVersion;
         let __compact_query_2 = crate::ledger_slots::id.read(context)?;
         context = __compact_query_2.context;
         total_cost += __compact_query_2.gas_cost;
         let __compact_call_argument_3 = __compact_query_2.result;
-        let __compact_call_argument_4 = __compact_param_3;
+        let __compact_call_argument_4 = expectedVersion;
         let __compact_call_argument_5 = __compact_action_local_1.clone();
         let __compact_call_argument_6 = __compact_action_local_0;
         let __compact_call_argument_7 = crate::pure_circuits::setAlsoKnownAsAuthorizationDigest(
@@ -2739,23 +2706,23 @@ pub mod ledger_contract {
     pub fn setVerificationMethod<Private, W: TryWitnesses<Private>>(
         context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: crate::types::VerificationMethod,
-        __compact_param_1: crate::types::MapMutation,
-        __compact_param_2: crate::types::SchnorrSignature,
-        __compact_param_3: runtime::BoundedUint<18446744073709551615>,
+        verificationMethod: crate::types::VerificationMethod,
+        mutation: crate::types::MapMutation,
+        controllerSignature: crate::types::SchnorrSignature,
+        expectedVersion: runtime::BoundedUint<18446744073709551615>,
     ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
-        let __compact_action_local_0: crate::types::VerificationMethod = __compact_param_0.clone();
-        let __compact_action_local_1: crate::types::MapMutation = __compact_param_1;
+        let __compact_action_local_0: crate::types::VerificationMethod = verificationMethod.clone();
+        let __compact_action_local_1: crate::types::MapMutation = mutation;
         let mut context = context;
-        let __compact_call_argument_0 = __compact_param_2.clone();
-        let __compact_call_argument_1 = __compact_param_3;
+        let __compact_call_argument_0 = controllerSignature.clone();
+        let __compact_call_argument_1 = expectedVersion;
         let __compact_query_2 = crate::ledger_slots::id.read(context)?;
         context = __compact_query_2.context;
         total_cost += __compact_query_2.gas_cost;
         let __compact_call_argument_3 = __compact_query_2.result;
-        let __compact_call_argument_4 = __compact_param_3;
+        let __compact_call_argument_4 = expectedVersion;
         let __compact_call_argument_5 = __compact_action_local_0.clone();
         let __compact_call_argument_6 = __compact_action_local_1;
         let __compact_call_argument_7 =
@@ -2862,21 +2829,21 @@ pub mod ledger_contract {
     pub fn removeVerificationMethod<Private, W: TryWitnesses<Private>>(
         context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: runtime::OpaqueString,
-        __compact_param_1: crate::types::SchnorrSignature,
-        __compact_param_2: runtime::BoundedUint<18446744073709551615>,
+        methodId: runtime::OpaqueString,
+        controllerSignature: crate::types::SchnorrSignature,
+        expectedVersion: runtime::BoundedUint<18446744073709551615>,
     ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
-        let __compact_action_local_0: runtime::OpaqueString = __compact_param_0.clone();
+        let __compact_action_local_0: runtime::OpaqueString = methodId.clone();
         let mut context = context;
-        let __compact_call_argument_0 = __compact_param_1.clone();
-        let __compact_call_argument_1 = __compact_param_2;
+        let __compact_call_argument_0 = controllerSignature.clone();
+        let __compact_call_argument_1 = expectedVersion;
         let __compact_query_2 = crate::ledger_slots::id.read(context)?;
         context = __compact_query_2.context;
         total_cost += __compact_query_2.gas_cost;
         let __compact_call_argument_3 = __compact_query_2.result;
-        let __compact_call_argument_4 = __compact_param_2;
+        let __compact_call_argument_4 = expectedVersion;
         let __compact_call_argument_5 = __compact_action_local_0.clone();
         let __compact_call_argument_6 =
             crate::pure_circuits::removeVerificationMethodAuthorizationDigest(
@@ -2928,24 +2895,24 @@ pub mod ledger_contract {
     pub fn setSchnorrJubjubVerificationMethod<Private, W: TryWitnesses<Private>>(
         context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: crate::types::SchnorrJubjubVerificationMethod,
-        __compact_param_1: crate::types::MapMutation,
-        __compact_param_2: crate::types::SchnorrSignature,
-        __compact_param_3: runtime::BoundedUint<18446744073709551615>,
+        verificationMethod: crate::types::SchnorrJubjubVerificationMethod,
+        mutation: crate::types::MapMutation,
+        controllerSignature: crate::types::SchnorrSignature,
+        expectedVersion: runtime::BoundedUint<18446744073709551615>,
     ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let __compact_action_local_0: crate::types::SchnorrJubjubVerificationMethod =
-            __compact_param_0.clone();
-        let __compact_action_local_1: crate::types::MapMutation = __compact_param_1;
+            verificationMethod.clone();
+        let __compact_action_local_1: crate::types::MapMutation = mutation;
         let mut context = context;
-        let __compact_call_argument_0 = __compact_param_2.clone();
-        let __compact_call_argument_1 = __compact_param_3;
+        let __compact_call_argument_0 = controllerSignature.clone();
+        let __compact_call_argument_1 = expectedVersion;
         let __compact_query_2 = crate::ledger_slots::id.read(context)?;
         context = __compact_query_2.context;
         total_cost += __compact_query_2.gas_cost;
         let __compact_call_argument_3 = __compact_query_2.result;
-        let __compact_call_argument_4 = __compact_param_3;
+        let __compact_call_argument_4 = expectedVersion;
         let __compact_call_argument_5 = __compact_action_local_0.clone();
         let __compact_call_argument_6 = __compact_action_local_1;
         let __compact_call_argument_7 =
@@ -3041,21 +3008,21 @@ pub mod ledger_contract {
     pub fn removeSchnorrJubjubVerificationMethod<Private, W: TryWitnesses<Private>>(
         context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: runtime::OpaqueString,
-        __compact_param_1: crate::types::SchnorrSignature,
-        __compact_param_2: runtime::BoundedUint<18446744073709551615>,
+        methodId: runtime::OpaqueString,
+        controllerSignature: crate::types::SchnorrSignature,
+        expectedVersion: runtime::BoundedUint<18446744073709551615>,
     ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
-        let __compact_action_local_0: runtime::OpaqueString = __compact_param_0.clone();
+        let __compact_action_local_0: runtime::OpaqueString = methodId.clone();
         let mut context = context;
-        let __compact_call_argument_0 = __compact_param_1.clone();
-        let __compact_call_argument_1 = __compact_param_2;
+        let __compact_call_argument_0 = controllerSignature.clone();
+        let __compact_call_argument_1 = expectedVersion;
         let __compact_query_2 = crate::ledger_slots::id.read(context)?;
         context = __compact_query_2.context;
         total_cost += __compact_query_2.gas_cost;
         let __compact_call_argument_3 = __compact_query_2.result;
-        let __compact_call_argument_4 = __compact_param_2;
+        let __compact_call_argument_4 = expectedVersion;
         let __compact_call_argument_5 = __compact_action_local_0.clone();
         let __compact_call_argument_6 =
             crate::pure_circuits::removeSchnorrJubjubVerificationMethodAuthorizationDigest(
@@ -3107,9 +3074,9 @@ pub mod ledger_contract {
     pub fn verifySchnorrJubjubDigestSignature<Private, W: TryWitnesses<Private>>(
         context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: runtime::OpaqueString,
-        __compact_param_1: runtime::FixedVector<runtime::Field, 4>,
-        __compact_param_2: crate::types::SchnorrSignature,
+        methodId: runtime::OpaqueString,
+        digest: runtime::FixedVector<runtime::Field, 4>,
+        signature: crate::types::SchnorrSignature,
     ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
@@ -3122,7 +3089,7 @@ pub mod ledger_contract {
                 "Contract is not active".to_owned(),
             ));
         }
-        let __compact_action_local_0: runtime::OpaqueString = __compact_param_0.clone();
+        let __compact_action_local_0: runtime::OpaqueString = methodId.clone();
         let mut context = context;
         let __compact_query_1 = crate::ledger_slots::schnorrJubjubVerificationMethods
             .member(context, (__compact_action_local_0.clone()).clone())?;
@@ -3140,8 +3107,8 @@ pub mod ledger_contract {
         total_cost += __compact_query_2.gas_cost;
         let __compact_action_local_1: crate::types::SchnorrJubjubVerificationMethod =
             __compact_query_2.result;
-        let __compact_call_argument_3 = __compact_param_1.clone();
-        let __compact_call_argument_4 = __compact_param_2.clone();
+        let __compact_call_argument_3 = digest.clone();
+        let __compact_call_argument_4 = signature.clone();
         let __compact_call_argument_5 = (__compact_action_local_1.clone()).publicKey;
         let call_step = schnorrVerifyDigest(
             context,
@@ -3164,25 +3131,25 @@ pub mod ledger_contract {
     pub fn setVerificationMethodRelation<Private, W: TryWitnesses<Private>>(
         context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: crate::types::VerificationMethodRelation,
-        __compact_param_1: runtime::OpaqueString,
-        __compact_param_2: crate::types::SetMutation,
-        __compact_param_3: crate::types::SchnorrSignature,
-        __compact_param_4: runtime::BoundedUint<18446744073709551615>,
+        relation: crate::types::VerificationMethodRelation,
+        methodId: runtime::OpaqueString,
+        mutation: crate::types::SetMutation,
+        controllerSignature: crate::types::SchnorrSignature,
+        expectedVersion: runtime::BoundedUint<18446744073709551615>,
     ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
-        let __compact_action_local_0: crate::types::VerificationMethodRelation = __compact_param_0;
-        let __compact_action_local_1: runtime::OpaqueString = __compact_param_1.clone();
-        let __compact_action_local_2: crate::types::SetMutation = __compact_param_2;
+        let __compact_action_local_0: crate::types::VerificationMethodRelation = relation;
+        let __compact_action_local_1: runtime::OpaqueString = methodId.clone();
+        let __compact_action_local_2: crate::types::SetMutation = mutation;
         let mut context = context;
-        let __compact_call_argument_0 = __compact_param_3.clone();
-        let __compact_call_argument_1 = __compact_param_4;
+        let __compact_call_argument_0 = controllerSignature.clone();
+        let __compact_call_argument_1 = expectedVersion;
         let __compact_query_2 = crate::ledger_slots::id.read(context)?;
         context = __compact_query_2.context;
         total_cost += __compact_query_2.gas_cost;
         let __compact_call_argument_3 = __compact_query_2.result;
-        let __compact_call_argument_4 = __compact_param_4;
+        let __compact_call_argument_4 = expectedVersion;
         let __compact_call_argument_5 = __compact_action_local_0;
         let __compact_call_argument_6 = __compact_action_local_1.clone();
         let __compact_call_argument_7 = __compact_action_local_2;
@@ -3306,23 +3273,23 @@ pub mod ledger_contract {
     pub fn setService<Private, W: TryWitnesses<Private>>(
         context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: crate::types::Service,
-        __compact_param_1: crate::types::MapMutation,
-        __compact_param_2: crate::types::SchnorrSignature,
-        __compact_param_3: runtime::BoundedUint<18446744073709551615>,
+        service: crate::types::Service,
+        mutation: crate::types::MapMutation,
+        controllerSignature: crate::types::SchnorrSignature,
+        expectedVersion: runtime::BoundedUint<18446744073709551615>,
     ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
-        let __compact_action_local_0: crate::types::Service = __compact_param_0.clone();
-        let __compact_action_local_1: crate::types::MapMutation = __compact_param_1;
+        let __compact_action_local_0: crate::types::Service = service.clone();
+        let __compact_action_local_1: crate::types::MapMutation = mutation;
         let mut context = context;
-        let __compact_call_argument_0 = __compact_param_2.clone();
-        let __compact_call_argument_1 = __compact_param_3;
+        let __compact_call_argument_0 = controllerSignature.clone();
+        let __compact_call_argument_1 = expectedVersion;
         let __compact_query_2 = crate::ledger_slots::id.read(context)?;
         context = __compact_query_2.context;
         total_cost += __compact_query_2.gas_cost;
         let __compact_call_argument_3 = __compact_query_2.result;
-        let __compact_call_argument_4 = __compact_param_3;
+        let __compact_call_argument_4 = expectedVersion;
         let __compact_call_argument_5 = __compact_action_local_0.clone();
         let __compact_call_argument_6 = __compact_action_local_1;
         let __compact_call_argument_7 = crate::pure_circuits::setServiceAuthorizationDigest(
@@ -3418,21 +3385,21 @@ pub mod ledger_contract {
     pub fn removeService<Private, W: TryWitnesses<Private>>(
         context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: runtime::OpaqueString,
-        __compact_param_1: crate::types::SchnorrSignature,
-        __compact_param_2: runtime::BoundedUint<18446744073709551615>,
+        serviceId: runtime::OpaqueString,
+        controllerSignature: crate::types::SchnorrSignature,
+        expectedVersion: runtime::BoundedUint<18446744073709551615>,
     ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
-        let __compact_action_local_0: runtime::OpaqueString = __compact_param_0.clone();
+        let __compact_action_local_0: runtime::OpaqueString = serviceId.clone();
         let mut context = context;
-        let __compact_call_argument_0 = __compact_param_1.clone();
-        let __compact_call_argument_1 = __compact_param_2;
+        let __compact_call_argument_0 = controllerSignature.clone();
+        let __compact_call_argument_1 = expectedVersion;
         let __compact_query_2 = crate::ledger_slots::id.read(context)?;
         context = __compact_query_2.context;
         total_cost += __compact_query_2.gas_cost;
         let __compact_call_argument_3 = __compact_query_2.result;
-        let __compact_call_argument_4 = __compact_param_2;
+        let __compact_call_argument_4 = expectedVersion;
         let __compact_call_argument_5 = __compact_action_local_0.clone();
         let __compact_call_argument_6 = crate::pure_circuits::removeServiceAuthorizationDigest(
             __compact_call_argument_3,
@@ -3478,19 +3445,19 @@ pub mod ledger_contract {
     pub fn deactivate<Private, W: TryWitnesses<Private>>(
         context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: crate::types::SchnorrSignature,
-        __compact_param_1: runtime::BoundedUint<18446744073709551615>,
+        controllerSignature: crate::types::SchnorrSignature,
+        expectedVersion: runtime::BoundedUint<18446744073709551615>,
     ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_call_argument_0 = __compact_param_0.clone();
-        let __compact_call_argument_1 = __compact_param_1;
+        let __compact_call_argument_0 = controllerSignature.clone();
+        let __compact_call_argument_1 = expectedVersion;
         let __compact_query_2 = crate::ledger_slots::id.read(context)?;
         context = __compact_query_2.context;
         total_cost += __compact_query_2.gas_cost;
         let __compact_call_argument_3 = __compact_query_2.result;
-        let __compact_call_argument_4 = __compact_param_1;
+        let __compact_call_argument_4 = expectedVersion;
         let __compact_call_argument_5 = crate::pure_circuits::deactivateAuthorizationDigest(
             __compact_call_argument_3,
             __compact_call_argument_4,

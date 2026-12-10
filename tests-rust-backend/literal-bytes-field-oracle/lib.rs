@@ -19,15 +19,17 @@
 pub use midnight_compact_runtime as runtime;
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod pure_circuits {
+    use self::runtime::CompactError;
+    use self::runtime::Field;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
-    pub fn little_endian() -> Result<runtime::Field, runtime::CompactError> {
+    pub fn little_endian() -> Result<Field, CompactError> {
         Ok(runtime::Field::from(16961u128))
     }
-    pub fn zero() -> Result<runtime::Field, runtime::CompactError> {
+    pub fn zero() -> Result<Field, CompactError> {
         Ok(runtime::Field::from(0u128))
     }
-    pub fn domain() -> Result<runtime::Field, runtime::CompactError> {
+    pub fn domain() -> Result<Field, CompactError> {
         Ok(runtime::Field::from_le_bytes(&[
             109u8, 105u8, 100u8, 110u8, 105u8, 103u8, 104u8, 116u8, 58u8, 107u8, 101u8, 114u8,
             110u8, 101u8, 108u8, 58u8, 110u8, 111u8, 110u8, 99u8, 101u8, 95u8, 101u8, 118u8, 111u8,
@@ -35,7 +37,7 @@ pub mod pure_circuits {
         ])
         .expect("validated Compact Field literal"))
     }
-    pub fn domain_two() -> Result<runtime::Field, runtime::CompactError> {
+    pub fn domain_two() -> Result<Field, CompactError> {
         Ok(runtime::Field::from_le_bytes(&[
             109u8, 105u8, 100u8, 110u8, 105u8, 103u8, 104u8, 116u8, 58u8, 107u8, 101u8, 114u8,
             110u8, 101u8, 108u8, 58u8, 110u8, 111u8, 110u8, 99u8, 101u8, 95u8, 101u8, 118u8, 111u8,
@@ -43,7 +45,7 @@ pub mod pure_circuits {
         ])
         .expect("validated Compact Field literal"))
     }
-    pub fn boundary() -> Result<runtime::Field, runtime::CompactError> {
+    pub fn boundary() -> Result<Field, CompactError> {
         Ok(runtime::Field::from_le_bytes(&[
             0u8, 0u8, 0u8, 0u8, 255u8, 255u8, 255u8, 255u8, 254u8, 91u8, 254u8, 255u8, 2u8, 164u8,
             189u8, 83u8, 5u8, 216u8, 161u8, 9u8, 8u8, 216u8, 57u8, 51u8, 72u8, 125u8, 157u8, 41u8,
@@ -61,6 +63,9 @@ pub mod ledger_slots {
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod ledger_contract {
+    use self::runtime::CompactError;
+    use self::runtime::context::CircuitContext;
+    use self::runtime::context::CircuitResult;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub struct LedgerView<'a> {
@@ -76,7 +81,7 @@ pub mod ledger_contract {
     }
     impl<'a, D: runtime::ledger::DB> PublicStateView<'a, D> {
         /// Decode this declared Cell from the borrowed public state.
-        pub fn value(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn value(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::value.inspect(self.state)
         }
     }
@@ -94,7 +99,7 @@ pub mod ledger_contract {
     pub trait Witnesses<Private> {}
     pub fn initial_state<Private>(
         __compact_context: runtime::context::ConstructorContext<Private>,
-    ) -> Result<runtime::context::ConstructorResult<Private>, runtime::CompactError> {
+    ) -> Result<runtime::context::ConstructorResult<Private>, CompactError> {
         let state = runtime::ledger::contract_state(vec![runtime::ledger::try_constructor_cell::<
             runtime::Field,
             runtime::ledger::DefaultDB,
@@ -111,9 +116,8 @@ pub mod ledger_contract {
         }
     }
     pub fn snapshot<Private>(
-        context: runtime::context::CircuitContext<Private>,
-    ) -> Result<runtime::context::CircuitResult<Private, runtime::Field>, runtime::CompactError>
-    {
+        context: CircuitContext<Private>,
+    ) -> Result<CircuitResult<Private, runtime::Field>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
@@ -139,17 +143,18 @@ pub mod ledger_contract {
     }
     /// Circuits with a replayable ordered ledger program.
     pub mod recorded {
+        use self::runtime::CompactError;
+        use self::runtime::Field;
+        use self::runtime::context::CircuitContext;
+        use self::runtime::recording::RecordedCircuitResult;
         use midnight_compact_runtime as runtime;
         pub fn snapshot<Private>(
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, runtime::Field>,
-            runtime::CompactError,
-        > {
+            context: CircuitContext<Private>,
+        ) -> Result<RecordedCircuitResult<Private, Field>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let (frame, __compact_effect_0): (_, runtime::Field) =
+            let (frame, __compact_effect_0): (_, Field) =
                 crate::ledger_slots::value.record_read(frame)?;
-            let __compact_effect_1: runtime::Field = runtime::Field::from_le_bytes(&[
+            let __compact_effect_1: Field = runtime::Field::from_le_bytes(&[
                 65u8, 66u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
             ])
@@ -160,7 +165,7 @@ pub mod ledger_contract {
                     "constructor cast".to_owned(),
                 ));
             }
-            let (frame, __compact_effect_4): (_, runtime::Field) =
+            let (frame, __compact_effect_4): (_, Field) =
                 crate::ledger_slots::value.record_read(frame)?;
             Ok(frame.finish(__compact_effect_4))
         }
@@ -169,11 +174,8 @@ pub mod ledger_contract {
         impl Contract {
             pub fn snapshot<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, runtime::Field>,
-                runtime::CompactError,
-            > {
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, Field>, CompactError> {
                 crate::ledger_contract::recorded::snapshot(context)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -218,9 +220,8 @@ pub mod ledger_contract {
     impl<W> Contract<W> {
         pub fn snapshot<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::context::CircuitResult<Private, runtime::Field>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+        ) -> Result<CircuitResult<Private, runtime::Field>, CompactError> {
             crate::ledger_contract::snapshot(context)
         }
         /// Access replayable circuit calls for this contract.

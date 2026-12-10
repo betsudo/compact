@@ -31,6 +31,9 @@ pub mod ledger_slots {
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod ledger_contract {
+    use self::runtime::CompactError;
+    use self::runtime::context::CircuitContext;
+    use self::runtime::context::CircuitResult;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub struct LedgerView<'a> {
@@ -46,13 +49,11 @@ pub mod ledger_contract {
     }
     impl<'a, D: runtime::ledger::DB> PublicStateView<'a, D> {
         /// Inspect this declared Set in the borrowed public state.
-        pub fn seen(&self) -> Result<runtime::ledger::SetView<'a, bool, D>, runtime::CompactError> {
+        pub fn seen(&self) -> Result<runtime::ledger::SetView<'a, bool, D>, CompactError> {
             crate::ledger_slots::seen.inspect(self.state)
         }
         /// Inspect this declared Set in the borrowed public state.
-        pub fn history(
-            &self,
-        ) -> Result<runtime::ledger::SetView<'a, bool, D>, runtime::CompactError> {
+        pub fn history(&self) -> Result<runtime::ledger::SetView<'a, bool, D>, CompactError> {
             crate::ledger_slots::history.inspect(self.state)
         }
     }
@@ -70,7 +71,7 @@ pub mod ledger_contract {
     pub trait Witnesses<Private> {}
     pub fn initial_state<Private>(
         __compact_context: runtime::context::ConstructorContext<Private>,
-    ) -> Result<runtime::context::ConstructorResult<Private>, runtime::CompactError> {
+    ) -> Result<runtime::context::ConstructorResult<Private>, CompactError> {
         let state = runtime::ledger::contract_state(vec![
             runtime::ledger::constructor_set(),
             runtime::ledger::constructor_set(),
@@ -96,12 +97,12 @@ pub mod ledger_contract {
         }
     }
     pub fn contains_seen<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: bool,
-    ) -> Result<runtime::context::CircuitResult<Private, bool>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        value: bool,
+    ) -> Result<CircuitResult<Private, bool>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let read_step = crate::ledger_slots::seen.member(context, __compact_param_0)?;
+        let read_step = crate::ledger_slots::seen.member(context, value)?;
         let context = read_step.context;
         total_cost += read_step.gas_cost;
         let result = read_step.result;
@@ -113,12 +114,12 @@ pub mod ledger_contract {
         })
     }
     pub fn contains_history<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: bool,
-    ) -> Result<runtime::context::CircuitResult<Private, bool>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        value: bool,
+    ) -> Result<CircuitResult<Private, bool>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let read_step = crate::ledger_slots::history.member(context, __compact_param_0)?;
+        let read_step = crate::ledger_slots::history.member(context, value)?;
         let context = read_step.context;
         total_cost += read_step.gas_cost;
         let result = read_step.result;
@@ -131,12 +132,14 @@ pub mod ledger_contract {
     }
     /// Circuits with a replayable ordered ledger program.
     pub mod recorded {
+        use self::runtime::CompactError;
+        use self::runtime::context::CircuitContext;
+        use self::runtime::recording::RecordedCircuitResult;
         use midnight_compact_runtime as runtime;
         pub fn contains_seen<Private>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             __compact_param_0: bool,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, bool>, runtime::CompactError>
-        {
+        ) -> Result<RecordedCircuitResult<Private, bool>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let __compact_effect_0: bool = __compact_param_0;
             let (frame, __compact_effect_1): (_, bool) =
@@ -144,10 +147,9 @@ pub mod ledger_contract {
             Ok(frame.finish(__compact_effect_1))
         }
         pub fn contains_history<Private>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             __compact_param_0: bool,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, bool>, runtime::CompactError>
-        {
+        ) -> Result<RecordedCircuitResult<Private, bool>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let __compact_effect_0: bool = __compact_param_0;
             let (frame, __compact_effect_1): (_, bool) =
@@ -159,12 +161,9 @@ pub mod ledger_contract {
         impl Contract {
             pub fn contains_seen<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
+                context: CircuitContext<Private>,
                 value: bool,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, bool>,
-                runtime::CompactError,
-            > {
+            ) -> Result<RecordedCircuitResult<Private, bool>, CompactError> {
                 crate::ledger_contract::recorded::contains_seen(context, value)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -189,12 +188,9 @@ pub mod ledger_contract {
             }
             pub fn contains_history<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
+                context: CircuitContext<Private>,
                 value: bool,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, bool>,
-                runtime::CompactError,
-            > {
+            ) -> Result<RecordedCircuitResult<Private, bool>, CompactError> {
                 crate::ledger_contract::recorded::contains_history(context, value)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -244,16 +240,16 @@ pub mod ledger_contract {
     impl<W> Contract<W> {
         pub fn contains_seen<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             value: bool,
-        ) -> Result<runtime::context::CircuitResult<Private, bool>, runtime::CompactError> {
+        ) -> Result<CircuitResult<Private, bool>, CompactError> {
             crate::ledger_contract::contains_seen(context, value)
         }
         pub fn contains_history<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             value: bool,
-        ) -> Result<runtime::context::CircuitResult<Private, bool>, runtime::CompactError> {
+        ) -> Result<CircuitResult<Private, bool>, CompactError> {
             crate::ledger_contract::contains_history(context, value)
         }
         /// Access replayable circuit calls for this contract.

@@ -94,11 +94,11 @@ pub mod types {
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod pure_circuits {
+    use self::runtime::CompactError;
+    use crate::types::Either;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
-    pub(crate) fn right(
-        value: crate::types::ContractAddress,
-    ) -> Result<crate::types::Either, runtime::CompactError> {
+    pub(crate) fn right(value: crate::types::ContractAddress) -> Result<Either, CompactError> {
         Ok(crate::types::Either {
             is_left: false,
             left: <crate::types::ZswapCoinPublicKey as Default>::default(),
@@ -107,13 +107,10 @@ pub mod pure_circuits {
     }
     pub(crate) fn coinCommitment(
         coin: crate::types::ShieldedCoinInfo,
-        recipient: crate::types::Either,
-    ) -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
+        recipient: Either,
+    ) -> Result<runtime::FixedBytes<32>, CompactError> {
         Ok(runtime::persistent_hash(crate::types::CoinPreimage {
-            domain_sep: runtime::FixedBytes::new([
-                109u8, 105u8, 100u8, 110u8, 105u8, 103u8, 104u8, 116u8, 58u8, 122u8, 115u8, 119u8,
-                97u8, 112u8, 45u8, 99u8, 99u8, 91u8, 118u8, 49u8, 93u8,
-            ]),
+            domain_sep: runtime::FixedBytes::new(*b"midnight:zswap-cc[v1]"),
             info: coin.clone(),
             dataType: (recipient.clone()).is_left,
             data: if (recipient.clone()).is_left {
@@ -126,6 +123,9 @@ pub mod pure_circuits {
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod ledger_contract {
+    use self::runtime::CompactError;
+    use self::runtime::context::CircuitContext;
+    use self::runtime::context::CircuitResult;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub struct LedgerView<'a> {
@@ -140,7 +140,7 @@ pub mod ledger_contract {
     pub trait Witnesses<Private> {}
     pub fn initial_state<Private>(
         __compact_context: runtime::context::ConstructorContext<Private>,
-    ) -> Result<runtime::context::ConstructorResult<Private>, runtime::CompactError> {
+    ) -> Result<runtime::context::ConstructorResult<Private>, CompactError> {
         let state = runtime::ledger::contract_state(vec![]);
         Ok(runtime::context::ConstructorResult::new(
             __compact_context,
@@ -148,9 +148,9 @@ pub mod ledger_contract {
         ))
     }
     pub(crate) fn receiveShielded<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: crate::types::ShieldedCoinInfo,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        coin: crate::types::ShieldedCoinInfo,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
@@ -163,7 +163,7 @@ pub mod ledger_contract {
         let __compact_action_local_0: crate::types::Either =
             crate::pure_circuits::right(__compact_call_argument_1)?;
         let mut context = context;
-        let __compact_zswap_coin_2 = __compact_param_0.clone();
+        let __compact_zswap_coin_2 = coin.clone();
         let __compact_zswap_recipient_3 = __compact_action_local_0.clone();
         context.create_zswap_output(
             runtime::ledger::coin_info_from_compact(
@@ -178,7 +178,7 @@ pub mod ledger_contract {
             ),
         )?;
         private_transcript_outputs.push(runtime::fab::AlignedValue::from(()));
-        let __compact_call_argument_4 = __compact_param_0.clone();
+        let __compact_call_argument_4 = coin.clone();
         let __compact_call_argument_5 = __compact_action_local_0.clone();
         let __compact_action_local_1: runtime::FixedBytes<32> =
             crate::pure_circuits::coinCommitment(
@@ -201,12 +201,12 @@ pub mod ledger_contract {
         })
     }
     pub fn accept<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: crate::types::ShieldedCoinInfo,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        coin: crate::types::ShieldedCoinInfo,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
-        let __compact_call_argument_0 = __compact_param_0.clone();
+        let __compact_call_argument_0 = coin.clone();
         let call_step = receiveShielded(context, __compact_call_argument_0)?;
         private_transcript_outputs.extend(call_step.private_transcript_outputs);
         let context = call_step.context;
@@ -220,12 +220,12 @@ pub mod ledger_contract {
         })
     }
     pub fn accept_renamed<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: crate::types::ShieldedCoinInfo,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        coin: crate::types::ShieldedCoinInfo,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
-        let __compact_call_argument_0 = __compact_param_0.clone();
+        let __compact_call_argument_0 = coin.clone();
         let call_step = receiveShielded(context, __compact_call_argument_0)?;
         private_transcript_outputs.extend(call_step.private_transcript_outputs);
         let context = call_step.context;
@@ -240,27 +240,31 @@ pub mod ledger_contract {
     }
     /// Circuits with a replayable ordered ledger program.
     pub mod recorded {
+        use self::runtime::CompactError;
+        use self::runtime::FixedBytes;
+        use self::runtime::context::CircuitContext;
+        use self::runtime::recording::RecordedCircuitResult;
+        use crate::types::ContractAddress;
+        use crate::types::Either;
+        use crate::types::ShieldedCoinInfo;
         use midnight_compact_runtime as runtime;
         pub fn accept<Private>(
-            context: runtime::context::CircuitContext<Private>,
-            __compact_param_0: crate::types::ShieldedCoinInfo,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+            __compact_param_0: ShieldedCoinInfo,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: crate::types::ShieldedCoinInfo = __compact_param_0;
+            let __compact_effect_0: ShieldedCoinInfo = __compact_param_0;
             #[allow(
                 clippy::let_and_return,
                 reason = "uniform Unit frames preserve ordered recording steps"
             )]
             let frame = {
-                let __compact_effect_1: crate::types::ShieldedCoinInfo =
-                    (__compact_effect_0).clone();
+                let __compact_effect_1: ShieldedCoinInfo = (__compact_effect_0).clone();
                 let (frame, __compact_effect_address_2) = frame.kernel_self()?;
-                let __compact_effect_2: crate::types::ContractAddress =
-                    crate::types::ContractAddress {
-                        bytes: runtime::ledger::contract_address_bytes(&__compact_effect_address_2),
-                    };
-                let __compact_effect_3: crate::types::Either =
+                let __compact_effect_2: ContractAddress = crate::types::ContractAddress {
+                    bytes: runtime::ledger::contract_address_bytes(&__compact_effect_address_2),
+                };
+                let __compact_effect_3: Either =
                     crate::pure_circuits::right((__compact_effect_2).clone())?;
                 let frame = frame.create_zswap_output(
                     runtime::ledger::coin_info_from_compact(
@@ -274,11 +278,10 @@ pub mod ledger_contract {
                         __compact_effect_3.right.bytes,
                     ),
                 )?;
-                let __compact_effect_5: runtime::FixedBytes<32> =
-                    crate::pure_circuits::coinCommitment(
-                        (__compact_effect_1).clone(),
-                        (__compact_effect_3).clone(),
-                    )?;
+                let __compact_effect_5: FixedBytes<32> = crate::pure_circuits::coinCommitment(
+                    (__compact_effect_1).clone(),
+                    (__compact_effect_3).clone(),
+                )?;
                 let frame = frame.kernel_claim(runtime::ledger::KernelClaim::CoinReceive(
                     runtime::ledger::CoinCommitment(runtime::ledger::HashOutput(
                         (__compact_effect_5).into_array(),
@@ -289,25 +292,22 @@ pub mod ledger_contract {
             Ok(frame.finish(()))
         }
         pub fn accept_renamed<Private>(
-            context: runtime::context::CircuitContext<Private>,
-            __compact_param_0: crate::types::ShieldedCoinInfo,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+            __compact_param_0: ShieldedCoinInfo,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: crate::types::ShieldedCoinInfo = __compact_param_0;
+            let __compact_effect_0: ShieldedCoinInfo = __compact_param_0;
             #[allow(
                 clippy::let_and_return,
                 reason = "uniform Unit frames preserve ordered recording steps"
             )]
             let frame = {
-                let __compact_effect_1: crate::types::ShieldedCoinInfo =
-                    (__compact_effect_0).clone();
+                let __compact_effect_1: ShieldedCoinInfo = (__compact_effect_0).clone();
                 let (frame, __compact_effect_address_2) = frame.kernel_self()?;
-                let __compact_effect_2: crate::types::ContractAddress =
-                    crate::types::ContractAddress {
-                        bytes: runtime::ledger::contract_address_bytes(&__compact_effect_address_2),
-                    };
-                let __compact_effect_3: crate::types::Either =
+                let __compact_effect_2: ContractAddress = crate::types::ContractAddress {
+                    bytes: runtime::ledger::contract_address_bytes(&__compact_effect_address_2),
+                };
+                let __compact_effect_3: Either =
                     crate::pure_circuits::right((__compact_effect_2).clone())?;
                 let frame = frame.create_zswap_output(
                     runtime::ledger::coin_info_from_compact(
@@ -321,11 +321,10 @@ pub mod ledger_contract {
                         __compact_effect_3.right.bytes,
                     ),
                 )?;
-                let __compact_effect_5: runtime::FixedBytes<32> =
-                    crate::pure_circuits::coinCommitment(
-                        (__compact_effect_1).clone(),
-                        (__compact_effect_3).clone(),
-                    )?;
+                let __compact_effect_5: FixedBytes<32> = crate::pure_circuits::coinCommitment(
+                    (__compact_effect_1).clone(),
+                    (__compact_effect_3).clone(),
+                )?;
                 let frame = frame.kernel_claim(runtime::ledger::KernelClaim::CoinReceive(
                     runtime::ledger::CoinCommitment(runtime::ledger::HashOutput(
                         (__compact_effect_5).into_array(),
@@ -340,10 +339,9 @@ pub mod ledger_contract {
         impl Contract {
             pub fn accept<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                coin: crate::types::ShieldedCoinInfo,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+                coin: ShieldedCoinInfo,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::accept(context, coin)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -364,10 +362,9 @@ pub mod ledger_contract {
             }
             pub fn accept_renamed<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                coin: crate::types::ShieldedCoinInfo,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+                coin: ShieldedCoinInfo,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::accept_renamed(context, coin)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -417,16 +414,16 @@ pub mod ledger_contract {
     impl<W> Contract<W> {
         pub fn accept<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             coin: crate::types::ShieldedCoinInfo,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::accept(context, coin)
         }
         pub fn accept_renamed<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             coin: crate::types::ShieldedCoinInfo,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::accept_renamed(context, coin)
         }
         /// Access replayable circuit calls for this contract.

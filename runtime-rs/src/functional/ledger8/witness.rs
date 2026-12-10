@@ -83,7 +83,7 @@ macro_rules! witness_bridge {
                 let (frame, value) = self.frame.$method(|context, meter| {
                     self.witnesses.call(witness.id(), arguments, context, meter)
                 })?;
-                Ok((Self { frame, bindings: self.bindings, witnesses: self.witnesses }, value))
+                Ok((Self::from_frame(frame, self.bindings, self.witnesses), value))
             }
         }
     };

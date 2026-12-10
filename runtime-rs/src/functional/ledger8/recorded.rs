@@ -39,6 +39,19 @@ impl<'a, Private, D: DB> RecordedLedger8<'a, Private, D> {
     }
 }
 impl<'a, Private, D: DB, W> RecordedLedger8<'a, Private, D, W> {
+    // Rebuild only after the domain operation succeeds; move the same parts.
+    pub(super) fn from_frame(
+        frame: RecordingFrame<Private, D>,
+        bindings: Ledger8Bindings<'a>,
+        witnesses: W,
+    ) -> Self {
+        Self {
+            frame,
+            bindings,
+            witnesses,
+        }
+    }
+
     pub fn with_witnesses<H>(self, witnesses: H) -> RecordedLedger8<'a, Private, D, H> {
         RecordedLedger8 {
             frame: self.frame,
@@ -58,11 +71,7 @@ impl<Private, D: DB, W, T: CellValue> CellRead<T> for RecordedLedger8<'_, Privat
         let slot = self.bindings.slot(cell)?;
         let (frame, value) = slot.record_read(self.frame)?;
         Ok((
-            Self {
-                frame,
-                bindings: self.bindings,
-                witnesses: self.witnesses,
-            },
+            Self::from_frame(frame, self.bindings, self.witnesses),
             value,
         ))
     }
@@ -71,11 +80,7 @@ impl<Private, D: DB, W, T: CellValue> CellWrite<T> for RecordedLedger8<'_, Priva
     fn write(self, cell: Cell<T>, value: T) -> Result<Self, CompactError> {
         let slot = self.bindings.slot(cell)?;
         let frame = slot.record_write(self.frame, value)?;
-        Ok(Self {
-            frame,
-            bindings: self.bindings,
-            witnesses: self.witnesses,
-        })
+        Ok(Self::from_frame(frame, self.bindings, self.witnesses))
     }
 }
 impl<Private, D: DB, W> CounterRead for RecordedLedger8<'_, Private, D, W> {
@@ -83,11 +88,7 @@ impl<Private, D: DB, W> CounterRead for RecordedLedger8<'_, Private, D, W> {
         let slot = self.bindings.counter(counter)?;
         let (frame, value) = slot.record_read(self.frame)?;
         Ok((
-            Self {
-                frame,
-                bindings: self.bindings,
-                witnesses: self.witnesses,
-            },
+            Self::from_frame(frame, self.bindings, self.witnesses),
             value,
         ))
     }
@@ -96,10 +97,6 @@ impl<Private, D: DB, W> CounterIncrement for RecordedLedger8<'_, Private, D, W> 
     fn increment(self, counter: Counter, amount: u16) -> Result<Self, CompactError> {
         let slot = self.bindings.counter(counter)?;
         let frame = slot.record_increment(self.frame, amount)?;
-        Ok(Self {
-            frame,
-            bindings: self.bindings,
-            witnesses: self.witnesses,
-        })
+        Ok(Self::from_frame(frame, self.bindings, self.witnesses))
     }
 }

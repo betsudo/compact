@@ -107,13 +107,13 @@ pub mod ledger_contract {
     }
     pub(crate) fn member<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: crate::types::Relation,
-        __compact_param_1: runtime::OpaqueString,
+        relation: crate::types::Relation,
+        id: runtime::OpaqueString,
     ) -> Result<runtime::context::CircuitResult<Private, bool>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_value_0 = __compact_param_0;
+        let __compact_value_0 = relation;
         let result = {
             #[inline(never)]
             fn __compact_query_branch<C, T>(
@@ -128,8 +128,8 @@ pub mod ledger_contract {
                 __compact_query_branch(
                     context,
                     |mut context| -> Result<_, runtime::CompactError> {
-                        let __compact_query_1 = crate::ledger_slots::auth
-                            .member(context, (__compact_param_1.clone()).clone())?;
+                        let __compact_query_1 =
+                            crate::ledger_slots::auth.member(context, (id.clone()).clone())?;
                         context = __compact_query_1.context;
                         total_cost += __compact_query_1.gas_cost;
                         let __compact_branch_value = __compact_query_1.result;
@@ -140,7 +140,7 @@ pub mod ledger_contract {
                 __compact_query_branch(
                     context,
                     |mut context| -> Result<_, runtime::CompactError> {
-                        let __compact_value_2 = __compact_param_0;
+                        let __compact_value_2 = relation;
                         let __compact_branch_value = {
                             #[inline(never)]
                             fn __compact_query_branch<C, T>(
@@ -155,10 +155,7 @@ pub mod ledger_contract {
                                         context,
                                         |mut context| -> Result<_, runtime::CompactError> {
                                             let __compact_query_3 = crate::ledger_slots::agreement
-                                                .member(
-                                                    context,
-                                                    (__compact_param_1.clone()).clone(),
-                                                )?;
+                                                .member(context, (id.clone()).clone())?;
                                             context = __compact_query_3.context;
                                             total_cost += __compact_query_3.gas_cost;
                                             let __compact_branch_value = __compact_query_3.result;
@@ -193,17 +190,17 @@ pub mod ledger_contract {
     }
     pub(crate) fn insert<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: crate::types::Relation,
-        __compact_param_1: runtime::OpaqueString,
+        relation: crate::types::Relation,
+        id: runtime::OpaqueString,
     ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_value_0 = __compact_param_0;
+        let __compact_value_0 = relation;
         context = if __compact_value_0 == crate::types::Relation::Authentication {
             #[allow(unused_mut)]
             let mut context = context;
-            let step = crate::ledger_slots::auth.insert(context, __compact_param_1.clone())?;
+            let step = crate::ledger_slots::auth.insert(context, id.clone())?;
             let context = step.context;
             total_cost += step.gas_cost;
             context
@@ -211,12 +208,11 @@ pub mod ledger_contract {
             #[allow(unused_mut)]
             let mut context = context;
             let mut context = context;
-            let __compact_value_1 = __compact_param_0;
+            let __compact_value_1 = relation;
             context = if __compact_value_1 == crate::types::Relation::KeyAgreement {
                 #[allow(unused_mut)]
                 let mut context = context;
-                let step =
-                    crate::ledger_slots::agreement.insert(context, __compact_param_1.clone())?;
+                let step = crate::ledger_slots::agreement.insert(context, id.clone())?;
                 let context = step.context;
                 total_cost += step.gas_cost;
                 context
@@ -237,17 +233,17 @@ pub mod ledger_contract {
     }
     pub(crate) fn remove<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: crate::types::Relation,
-        __compact_param_1: runtime::OpaqueString,
+        relation: crate::types::Relation,
+        id: runtime::OpaqueString,
     ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_value_0 = __compact_param_0;
+        let __compact_value_0 = relation;
         context = if __compact_value_0 == crate::types::Relation::Authentication {
             #[allow(unused_mut)]
             let mut context = context;
-            let step = crate::ledger_slots::auth.remove(context, __compact_param_1.clone())?;
+            let step = crate::ledger_slots::auth.remove(context, id.clone())?;
             let context = step.context;
             total_cost += step.gas_cost;
             context
@@ -255,12 +251,11 @@ pub mod ledger_contract {
             #[allow(unused_mut)]
             let mut context = context;
             let mut context = context;
-            let __compact_value_1 = __compact_param_0;
+            let __compact_value_1 = relation;
             context = if __compact_value_1 == crate::types::Relation::KeyAgreement {
                 #[allow(unused_mut)]
                 let mut context = context;
-                let step =
-                    crate::ledger_slots::agreement.remove(context, __compact_param_1.clone())?;
+                let step = crate::ledger_slots::agreement.remove(context, id.clone())?;
                 let context = step.context;
                 total_cost += step.gas_cost;
                 context
@@ -281,15 +276,15 @@ pub mod ledger_contract {
     }
     pub fn update<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: crate::types::Relation,
-        __compact_param_1: runtime::OpaqueString,
-        __compact_param_2: bool,
+        relation: crate::types::Relation,
+        id: runtime::OpaqueString,
+        add: bool,
     ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let __compact_action_local_0: crate::types::Relation = __compact_param_0;
-        let __compact_action_local_1: runtime::OpaqueString = __compact_param_1.clone();
-        let __compact_action_local_2: bool = __compact_param_2;
+        let __compact_action_local_0: crate::types::Relation = relation;
+        let __compact_action_local_1: runtime::OpaqueString = id.clone();
+        let __compact_action_local_2: bool = add;
         let __compact_value_0 = __compact_action_local_0;
         if !(__compact_value_0 != crate::types::Relation::Undefined) {
             return Err(runtime::CompactError::AssertionFailed(

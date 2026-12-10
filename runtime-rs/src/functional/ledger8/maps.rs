@@ -28,11 +28,7 @@ impl<Private, D: DB, W, K: CellValue + Clone, V> MapRead<K, V>
         let slot = self.bindings.map(map)?;
         let (frame, value) = self.frame.apply(|context| slot.member(context, key))?;
         Ok((
-            Self {
-                frame,
-                bindings: self.bindings,
-                witnesses: self.witnesses,
-            },
+            Self::from_frame(frame, self.bindings, self.witnesses),
             value,
         ))
     }
@@ -40,11 +36,7 @@ impl<Private, D: DB, W, K: CellValue + Clone, V> MapRead<K, V>
         let slot = self.bindings.map(map)?;
         let (frame, value) = self.frame.apply(|context| slot.size(context))?;
         Ok((
-            Self {
-                frame,
-                bindings: self.bindings,
-                witnesses: self.witnesses,
-            },
+            Self::from_frame(frame, self.bindings, self.witnesses),
             value,
         ))
     }
@@ -52,11 +44,7 @@ impl<Private, D: DB, W, K: CellValue + Clone, V> MapRead<K, V>
         let slot = self.bindings.map(map)?;
         let (frame, value) = self.frame.apply(|context| slot.is_empty(context))?;
         Ok((
-            Self {
-                frame,
-                bindings: self.bindings,
-                witnesses: self.witnesses,
-            },
+            Self::from_frame(frame, self.bindings, self.witnesses),
             value,
         ))
     }
@@ -68,11 +56,7 @@ impl<Private, D: DB, W, K: CellValue + Clone, V: CellValue> MapLookup<K, V>
         let slot = self.bindings.map(map)?;
         let (frame, value) = self.frame.apply(|context| slot.lookup(context, key))?;
         Ok((
-            Self {
-                frame,
-                bindings: self.bindings,
-                witnesses: self.witnesses,
-            },
+            Self::from_frame(frame, self.bindings, self.witnesses),
             value,
         ))
     }
@@ -83,11 +67,7 @@ impl<Private, D: DB, W, K: CellValue + Clone, V> MapRemove<K, V>
     fn map_remove(self, map: Map<K, V>, key: K) -> Result<Self, CompactError> {
         let slot = self.bindings.map(map)?;
         let (frame, ()) = self.frame.apply(|context| slot.remove(context, key))?;
-        Ok(Self {
-            frame,
-            bindings: self.bindings,
-            witnesses: self.witnesses,
-        })
+        Ok(Self::from_frame(frame, self.bindings, self.witnesses))
     }
 }
 impl<Private, D: DB, W, K: CellValue + Clone, V: CellValue> MapWrite<K, V>
@@ -98,20 +78,12 @@ impl<Private, D: DB, W, K: CellValue + Clone, V: CellValue> MapWrite<K, V>
         let (frame, ()) = self
             .frame
             .apply(|context| slot.insert(context, key, value))?;
-        Ok(Self {
-            frame,
-            bindings: self.bindings,
-            witnesses: self.witnesses,
-        })
+        Ok(Self::from_frame(frame, self.bindings, self.witnesses))
     }
     fn map_reset(self, map: Map<K, V>) -> Result<Self, CompactError> {
         let slot = self.bindings.map(map)?;
         let (frame, ()) = self.frame.apply(|context| slot.reset(context))?;
-        Ok(Self {
-            frame,
-            bindings: self.bindings,
-            witnesses: self.witnesses,
-        })
+        Ok(Self::from_frame(frame, self.bindings, self.witnesses))
     }
     fn map_insert_default(self, map: Map<K, V>, key: K) -> Result<Self, CompactError>
     where
@@ -121,11 +93,7 @@ impl<Private, D: DB, W, K: CellValue + Clone, V: CellValue> MapWrite<K, V>
         let (frame, ()) = self
             .frame
             .apply(|context| slot.insert_default(context, key))?;
-        Ok(Self {
-            frame,
-            bindings: self.bindings,
-            witnesses: self.witnesses,
-        })
+        Ok(Self::from_frame(frame, self.bindings, self.witnesses))
     }
 }
 impl<Private, D: DB, W, K: CellValue + Clone, V> MapRead<K, V>
@@ -135,11 +103,7 @@ impl<Private, D: DB, W, K: CellValue + Clone, V> MapRead<K, V>
         let slot = self.bindings.map(map)?;
         let (frame, value) = slot.record_member(self.frame, key)?;
         Ok((
-            Self {
-                frame,
-                bindings: self.bindings,
-                witnesses: self.witnesses,
-            },
+            Self::from_frame(frame, self.bindings, self.witnesses),
             value,
         ))
     }
@@ -147,11 +111,7 @@ impl<Private, D: DB, W, K: CellValue + Clone, V> MapRead<K, V>
         let slot = self.bindings.map(map)?;
         let (frame, value) = slot.record_size(self.frame)?;
         Ok((
-            Self {
-                frame,
-                bindings: self.bindings,
-                witnesses: self.witnesses,
-            },
+            Self::from_frame(frame, self.bindings, self.witnesses),
             value,
         ))
     }
@@ -159,11 +119,7 @@ impl<Private, D: DB, W, K: CellValue + Clone, V> MapRead<K, V>
         let slot = self.bindings.map(map)?;
         let (frame, value) = slot.record_is_empty(self.frame)?;
         Ok((
-            Self {
-                frame,
-                bindings: self.bindings,
-                witnesses: self.witnesses,
-            },
+            Self::from_frame(frame, self.bindings, self.witnesses),
             value,
         ))
     }
@@ -175,11 +131,7 @@ impl<Private, D: DB, W, K: CellValue + Clone, V: CellValue> MapLookup<K, V>
         let slot = self.bindings.map(map)?;
         let (frame, value) = slot.record_lookup(self.frame, key)?;
         Ok((
-            Self {
-                frame,
-                bindings: self.bindings,
-                witnesses: self.witnesses,
-            },
+            Self::from_frame(frame, self.bindings, self.witnesses),
             value,
         ))
     }
@@ -190,11 +142,7 @@ impl<Private, D: DB, W, K: CellValue + Clone, V> MapRemove<K, V>
     fn map_remove(self, map: Map<K, V>, key: K) -> Result<Self, CompactError> {
         let slot = self.bindings.map(map)?;
         let frame = slot.record_remove(self.frame, key)?;
-        Ok(Self {
-            frame,
-            bindings: self.bindings,
-            witnesses: self.witnesses,
-        })
+        Ok(Self::from_frame(frame, self.bindings, self.witnesses))
     }
 }
 impl<Private, D: DB, W, K: CellValue + Clone, V: CellValue> MapWrite<K, V>
@@ -203,20 +151,12 @@ impl<Private, D: DB, W, K: CellValue + Clone, V: CellValue> MapWrite<K, V>
     fn map_insert(self, map: Map<K, V>, key: K, value: V) -> Result<Self, CompactError> {
         let slot = self.bindings.map(map)?;
         let frame = slot.record_insert(self.frame, key, value)?;
-        Ok(Self {
-            frame,
-            bindings: self.bindings,
-            witnesses: self.witnesses,
-        })
+        Ok(Self::from_frame(frame, self.bindings, self.witnesses))
     }
     fn map_reset(self, map: Map<K, V>) -> Result<Self, CompactError> {
         let slot = self.bindings.map(map)?;
         let frame = slot.record_reset(self.frame)?;
-        Ok(Self {
-            frame,
-            bindings: self.bindings,
-            witnesses: self.witnesses,
-        })
+        Ok(Self::from_frame(frame, self.bindings, self.witnesses))
     }
     fn map_insert_default(self, map: Map<K, V>, key: K) -> Result<Self, CompactError>
     where
@@ -224,10 +164,6 @@ impl<Private, D: DB, W, K: CellValue + Clone, V: CellValue> MapWrite<K, V>
     {
         let slot = self.bindings.map(map)?;
         let frame = slot.record_insert_default(self.frame, key)?;
-        Ok(Self {
-            frame,
-            bindings: self.bindings,
-            witnesses: self.witnesses,
-        })
+        Ok(Self::from_frame(frame, self.bindings, self.witnesses))
     }
 }

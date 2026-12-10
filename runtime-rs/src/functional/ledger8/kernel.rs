@@ -47,11 +47,7 @@ impl<Private, D: DB, W> ExecutionIdentity for NativeLedger8<'_, Private, D, W> {
     fn own_public_key(self) -> Result<(Self, [u8; 32]), CompactError> {
         let (frame, value) = self.frame.own_coin_public_key()?;
         Ok((
-            Self {
-                frame,
-                bindings: self.bindings,
-                witnesses: self.witnesses,
-            },
+            Self::from_frame(frame, self.bindings, self.witnesses),
             value,
         ))
     }
@@ -60,11 +56,7 @@ impl<Private, D: DB, W> KernelAddress for NativeLedger8<'_, Private, D, W> {
     fn kernel_address(self) -> Result<(Self, ledger::ContractAddress), CompactError> {
         let (frame, value) = self.frame.apply(|context| context.kernel_self())?;
         Ok((
-            Self {
-                frame,
-                bindings: self.bindings,
-                witnesses: self.witnesses,
-            },
+            Self::from_frame(frame, self.bindings, self.witnesses),
             value,
         ))
     }
@@ -72,11 +64,7 @@ impl<Private, D: DB, W> KernelAddress for NativeLedger8<'_, Private, D, W> {
 impl<Private, D: DB, W> KernelClaims for NativeLedger8<'_, Private, D, W> {
     fn kernel_claim(self, claim: ledger::KernelClaim) -> Result<Self, CompactError> {
         let frame = self.frame.kernel_claim(claim)?;
-        Ok(Self {
-            frame,
-            bindings: self.bindings,
-            witnesses: self.witnesses,
-        })
+        Ok(Self::from_frame(frame, self.bindings, self.witnesses))
     }
 }
 impl<Private, D: DB, W> ShieldedMint for NativeLedger8<'_, Private, D, W> {
@@ -84,21 +72,13 @@ impl<Private, D: DB, W> ShieldedMint for NativeLedger8<'_, Private, D, W> {
         let (frame, ()) = self
             .frame
             .apply(|context| context.kernel_mint_shielded(domain, amount))?;
-        Ok(Self {
-            frame,
-            bindings: self.bindings,
-            witnesses: self.witnesses,
-        })
+        Ok(Self::from_frame(frame, self.bindings, self.witnesses))
     }
 }
 impl<Private, D: DB, W> ZswapInput for NativeLedger8<'_, Private, D, W> {
     fn zswap_input(self, coin: ledger::QualifiedCoinInfo) -> Result<Self, CompactError> {
         let frame = self.frame.create_zswap_input(coin);
-        Ok(Self {
-            frame,
-            bindings: self.bindings,
-            witnesses: self.witnesses,
-        })
+        Ok(Self::from_frame(frame, self.bindings, self.witnesses))
     }
 }
 impl<Private, D: DB, W> ZswapOutput for NativeLedger8<'_, Private, D, W> {
@@ -108,22 +88,14 @@ impl<Private, D: DB, W> ZswapOutput for NativeLedger8<'_, Private, D, W> {
         recipient: ledger::CoinRecipient,
     ) -> Result<Self, CompactError> {
         let frame = self.frame.create_zswap_output(coin, recipient)?;
-        Ok(Self {
-            frame,
-            bindings: self.bindings,
-            witnesses: self.witnesses,
-        })
+        Ok(Self::from_frame(frame, self.bindings, self.witnesses))
     }
 }
 impl<Private, D: DB, W> ExecutionIdentity for RecordedLedger8<'_, Private, D, W> {
     fn own_public_key(self) -> Result<(Self, [u8; 32]), CompactError> {
         let (frame, value) = self.frame.own_coin_public_key()?;
         Ok((
-            Self {
-                frame,
-                bindings: self.bindings,
-                witnesses: self.witnesses,
-            },
+            Self::from_frame(frame, self.bindings, self.witnesses),
             value,
         ))
     }
@@ -132,11 +104,7 @@ impl<Private, D: DB, W> KernelAddress for RecordedLedger8<'_, Private, D, W> {
     fn kernel_address(self) -> Result<(Self, ledger::ContractAddress), CompactError> {
         let (frame, value) = self.frame.kernel_self()?;
         Ok((
-            Self {
-                frame,
-                bindings: self.bindings,
-                witnesses: self.witnesses,
-            },
+            Self::from_frame(frame, self.bindings, self.witnesses),
             value,
         ))
     }
@@ -144,31 +112,19 @@ impl<Private, D: DB, W> KernelAddress for RecordedLedger8<'_, Private, D, W> {
 impl<Private, D: DB, W> KernelClaims for RecordedLedger8<'_, Private, D, W> {
     fn kernel_claim(self, claim: ledger::KernelClaim) -> Result<Self, CompactError> {
         let frame = self.frame.kernel_claim(claim)?;
-        Ok(Self {
-            frame,
-            bindings: self.bindings,
-            witnesses: self.witnesses,
-        })
+        Ok(Self::from_frame(frame, self.bindings, self.witnesses))
     }
 }
 impl<Private, D: DB, W> ShieldedMint for RecordedLedger8<'_, Private, D, W> {
     fn mint_shielded(self, domain: ledger::HashOutput, amount: u64) -> Result<Self, CompactError> {
         let frame = self.frame.kernel_mint_shielded(domain, amount)?;
-        Ok(Self {
-            frame,
-            bindings: self.bindings,
-            witnesses: self.witnesses,
-        })
+        Ok(Self::from_frame(frame, self.bindings, self.witnesses))
     }
 }
 impl<Private, D: DB, W> ZswapInput for RecordedLedger8<'_, Private, D, W> {
     fn zswap_input(self, coin: ledger::QualifiedCoinInfo) -> Result<Self, CompactError> {
         let frame = self.frame.create_zswap_input(coin);
-        Ok(Self {
-            frame,
-            bindings: self.bindings,
-            witnesses: self.witnesses,
-        })
+        Ok(Self::from_frame(frame, self.bindings, self.witnesses))
     }
 }
 impl<Private, D: DB, W> ZswapOutput for RecordedLedger8<'_, Private, D, W> {
@@ -178,10 +134,6 @@ impl<Private, D: DB, W> ZswapOutput for RecordedLedger8<'_, Private, D, W> {
         recipient: ledger::CoinRecipient,
     ) -> Result<Self, CompactError> {
         let frame = self.frame.create_zswap_output(coin, recipient)?;
-        Ok(Self {
-            frame,
-            bindings: self.bindings,
-            witnesses: self.witnesses,
-        })
+        Ok(Self::from_frame(frame, self.bindings, self.witnesses))
     }
 }

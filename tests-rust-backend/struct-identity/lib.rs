@@ -36,11 +36,10 @@ pub mod types {
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod pure_circuits {
+    use crate::types::Pair;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
-    pub fn pair_identity(
-        value: crate::types::Pair,
-    ) -> Result<crate::types::Pair, runtime::CompactError> {
+    pub fn pair_identity(value: Pair) -> Result<Pair, runtime::CompactError> {
         Ok(value.clone())
     }
 }

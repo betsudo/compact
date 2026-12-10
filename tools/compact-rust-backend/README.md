@@ -937,6 +937,24 @@ COMPACTC=/path/to/ledger-9/compactc \
 cargo test --workspace --exclude compact
 ```
 
+For a focused generated-output review, add `--only field_add.compact
+--retain-output /absolute/path/to/new-audit` to `check_fixture_outputs.py`.
+The audit destination must be absent with no symlink components. Each selected
+compilation retains the complete raw compiler tree and a separate final tree,
+including available output on compiler, capability, or formatter failure.
+The final tree may contain rustfmt changes and is not the manifest-authenticated
+raw output. JSON records bind source and predecessor hashes, command arguments,
+stdout/stderr, exit status, comparisons, and exceptions. Retention does not change
+comparison results: stale output still fails without an explicit `--update`.
+An archive error also fails. These records establish comparison evidence, not
+source authentication, generated-code execution, or proof qualification.
+
+When `COMPACTC` names an interpreter script, `--compiler-launcher /path/to/python`
+invokes that interpreter with the compiler path followed by the original compiler
+arguments. `--rustfmt /path/to/rustfmt` selects an explicit formatter executable.
+Each path is one argument; neither option uses shell parsing. Defaults retain
+direct compiler execution and `rustfmt` from `PATH`.
+
 ### Ledger 9 wallet byte handoff
 
 The positional proof smoke exports the funded Counter deployment and call

@@ -45,6 +45,7 @@ use crate::{
 };
 use proc_macro2::Span;
 use std::collections::{HashMap, HashSet};
+use syn::visit_mut::{self, VisitMut};
 
 mod fold;
 mod fold_body;
@@ -97,7 +98,15 @@ pub(crate) fn render_state_expression_observed(
     environment: &StateExpressionContext<'_, '_>,
 ) -> Result<(syn::Expr, Type, bool), RenderError> {
     match value {
-        Expr::Let { .. } | Expr::Sequence { .. } | Expr::If { .. } => render_control_expression(
+        Expr::If { .. } => render_if_expression(
+            value,
+            parameters,
+            statements,
+            next_temp,
+            query_effect,
+            environment,
+        ),
+        Expr::Let { .. } | Expr::Sequence { .. } => render_control_expression(
             value,
             parameters,
             statements,
@@ -136,6 +145,468 @@ pub(crate) fn render_state_expression_observed(
     }
 }
 
+/// Lower a conditional without carrying the Let/Sequence or syntax-assembly frames
+/// through each nested branch on the ordinary Rust worker stack.
+#[inline(never)]
+fn render_if_expression(
+    value: &Expr,
+    parameters: &HashMap<&str, (&Type, syn::Ident)>,
+    statements: &mut Vec<syn::Stmt>,
+    next_temp: &mut usize,
+    query_effect: &mut bool,
+    environment: &StateExpressionContext<'_, '_>,
+) -> Result<(syn::Expr, Type, bool), RenderError> {
+    let Expr::If {
+        condition,
+        then,
+        otherwise,
+    } = value
+    else {
+        unreachable!("If expression selected by dispatcher")
+    };
+    let evaluate_condition = condition_needs_statement(condition);
+    let (condition, condition_ty, condition_effect) = render_state_expression_observed(
+        condition,
+        parameters,
+        statements,
+        next_temp,
+        query_effect,
+        environment,
+    )?;
+    if condition_ty != Type::Boolean {
+        return Err(RenderError::TypeMismatch {
+            expected: Type::Boolean,
+            actual: condition_ty,
+        });
+    }
+    if then == otherwise {
+        if evaluate_condition {
+            statements.push(syn::parse_quote!(let _ = #condition;));
+        }
+        let (value, ty, effect) = render_state_expression_observed(
+            then,
+            parameters,
+            statements,
+            next_temp,
+            query_effect,
+            environment,
+        )?;
+        return Ok((value, ty, condition_effect || effect));
+    }
+    let mut then_statements = Vec::new();
+    let mut then_query = false;
+    let (then_value, then_ty, then_effect) = if matches!(then.as_ref(), Expr::If { .. }) {
+        render_then_if_chain(
+            then,
+            parameters,
+            &mut then_statements,
+            next_temp,
+            &mut then_query,
+            environment,
+        )?
+    } else {
+        render_state_expression_observed(
+            then,
+            parameters,
+            &mut then_statements,
+            next_temp,
+            &mut then_query,
+            environment,
+        )?
+    };
+    let mut else_statements = Vec::new();
+    let mut else_query = false;
+    let (else_value, else_ty, else_effect) = render_state_expression_observed(
+        otherwise,
+        parameters,
+        &mut else_statements,
+        next_temp,
+        &mut else_query,
+        environment,
+    )?;
+    finish_if(
+        condition,
+        condition_effect,
+        IfArm {
+            value: then_value,
+            ty: then_ty,
+            effect: then_effect,
+            statements: then_statements,
+            query: then_query,
+        },
+        IfArm {
+            value: else_value,
+            ty: else_ty,
+            effect: else_effect,
+            statements: else_statements,
+            query: else_query,
+        },
+        query_effect,
+    )
+}
+
+struct IfArm {
+    value: syn::Expr,
+    ty: Type,
+    effect: bool,
+    statements: Vec<syn::Stmt>,
+    query: bool,
+}
+
+/// Share the original type, Unit-tail, and query-effect decisions between the
+/// recursive terminal branch and deferred branches on the explicit work stack.
+#[inline(never)]
+fn finish_if(
+    condition: syn::Expr,
+    condition_effect: bool,
+    then: IfArm,
+    otherwise: IfArm,
+    query_effect: &mut bool,
+) -> Result<(syn::Expr, Type, bool), RenderError> {
+    let IfArm {
+        value: then_value,
+        ty: then_ty,
+        effect: then_effect,
+        statements: then_statements,
+        query: then_query,
+    } = then;
+    let IfArm {
+        value: else_value,
+        ty: else_ty,
+        effect: else_effect,
+        statements: else_statements,
+        query: else_query,
+    } = otherwise;
+    if then_ty != else_ty {
+        return Err(RenderError::TypeMismatch {
+            expected: then_ty,
+            actual: else_ty,
+        });
+    }
+    // A block already evaluates to Unit without an explicit `()` tail.
+    // Remove only that syntax; effectful Unit-valued expressions remain.
+    let then_value =
+        (!matches!(&then_value, syn::Expr::Tuple(t) if t.elems.is_empty())).then_some(then_value);
+    let else_value =
+        (!matches!(&else_value, syn::Expr::Tuple(t) if t.elems.is_empty())).then_some(else_value);
+    *query_effect |= then_query || else_query;
+    let branches = IfBranches {
+        condition,
+        then_statements,
+        then_value,
+        else_statements,
+        else_value,
+    };
+    let rendered = if then_query || else_query {
+        finish_query_if(branches, &then_ty)
+    } else {
+        finish_pure_if(branches)
+    };
+    Ok((
+        rendered,
+        then_ty,
+        condition_effect || then_effect || else_effect,
+    ))
+}
+
+struct DeferredThenIf<'a> {
+    condition: syn::Expr,
+    condition_effect: bool,
+    otherwise: &'a Expr,
+    prefix_statements: Vec<syn::Stmt>,
+    prefix_query: bool,
+}
+
+/// Descend through non-equal `then: If` branches without retaining one Rust
+/// call frame per source conditional. The deferred else arms are rendered in
+/// reverse order, exactly when each corresponding then arm has completed.
+#[inline(never)]
+fn render_then_if_chain(
+    value: &Expr,
+    parameters: &HashMap<&str, (&Type, syn::Ident)>,
+    statements: &mut Vec<syn::Stmt>,
+    next_temp: &mut usize,
+    query_effect: &mut bool,
+    environment: &StateExpressionContext<'_, '_>,
+) -> Result<(syn::Expr, Type, bool), RenderError> {
+    let mut pending = Vec::<DeferredThenIf<'_>>::new();
+    let mut current = value;
+    let mut current_statements = Vec::new();
+    let mut current_query = false;
+    loop {
+        let Expr::If {
+            condition,
+            then,
+            otherwise,
+        } = current
+        else {
+            unreachable!("then If chain selected by dispatcher")
+        };
+        // Equality is a source-only shape check. Equal branches retain the
+        // existing condition-evaluation and single-arm lowering path.
+        if !matches!(then.as_ref(), Expr::If { .. }) || then == otherwise {
+            break;
+        }
+        let (condition, condition_ty, condition_effect) = render_state_expression_observed(
+            condition,
+            parameters,
+            &mut current_statements,
+            next_temp,
+            &mut current_query,
+            environment,
+        )?;
+        if condition_ty != Type::Boolean {
+            return Err(RenderError::TypeMismatch {
+                expected: Type::Boolean,
+                actual: condition_ty,
+            });
+        }
+        pending.push(DeferredThenIf {
+            condition,
+            condition_effect,
+            otherwise,
+            prefix_statements: std::mem::take(&mut current_statements),
+            prefix_query: current_query,
+        });
+        current = then;
+        current_query = false;
+    }
+    let mut rendered = render_if_expression(
+        current,
+        parameters,
+        &mut current_statements,
+        next_temp,
+        &mut current_query,
+        environment,
+    )?;
+    while let Some(frame) = pending.pop() {
+        let then_arm = IfArm {
+            value: rendered.0,
+            ty: rendered.1,
+            effect: rendered.2,
+            statements: std::mem::take(&mut current_statements),
+            query: current_query,
+        };
+        let mut else_statements = Vec::new();
+        let mut else_query = false;
+        let (else_value, else_ty, else_effect) = render_state_expression_observed(
+            frame.otherwise,
+            parameters,
+            &mut else_statements,
+            next_temp,
+            &mut else_query,
+            environment,
+        )?;
+        current_query = frame.prefix_query;
+        rendered = finish_if(
+            frame.condition,
+            frame.condition_effect,
+            then_arm,
+            IfArm {
+                value: else_value,
+                ty: else_ty,
+                effect: else_effect,
+                statements: else_statements,
+                query: else_query,
+            },
+            &mut current_query,
+        )?;
+        current_statements = frame.prefix_statements;
+    }
+    statements.extend(current_statements);
+    *query_effect |= current_query;
+    Ok(rendered)
+}
+
+struct IfBranches {
+    condition: syn::Expr,
+    then_statements: Vec<syn::Stmt>,
+    then_value: Option<syn::Expr>,
+    else_statements: Vec<syn::Stmt>,
+    else_value: Option<syn::Expr>,
+}
+
+/// Assemble a query branch after both recursive arms have returned. Each
+/// selected arm owns its context; the emitted frame keeps the original gas and
+/// transcript order without growing the recursive lowering frame.
+#[inline(never)]
+fn finish_query_if(branches: IfBranches, result_ty: &Type) -> syn::Expr {
+    let IfBranches {
+        condition,
+        then_statements,
+        then_value,
+        else_statements,
+        else_value,
+    } = branches;
+    let then_value = then_value.unwrap_or_else(|| syn::parse_quote!(()));
+    let else_value = else_value.unwrap_or_else(|| syn::parse_quote!(()));
+    let mut then_body = then_statements;
+    then_body.extend(query_branch_tail(then_value, result_ty));
+    let mut else_body = else_statements;
+    else_body.extend(query_branch_tail(else_value, result_ty));
+    // A nested query conditional can itself be a block. Bind it before the
+    // outer `if` to satisfy Clippy's blocks_in_conditions lint without reevaluation.
+    let mut block_condition = None;
+    let branch_condition: syn::Expr = if matches!(&condition, syn::Expr::Block(_)) {
+        block_condition = Some(condition);
+        syn::parse_quote!(__compact_branch_condition)
+    } else {
+        condition
+    };
+    // Parse only the shallow fixed syntax. Interpolating a completed branch
+    // here recursively tokenizes its entire nested AST on every enclosing If.
+    let mut rendered: syn::Expr = syn::parse_quote!({
+        #[inline(never)]
+        fn __compact_query_branch<C, T>(
+            context: C,
+            body: impl FnOnce(C) -> Result<(C, T), runtime::CompactError>,
+        ) -> Result<(C, T), runtime::CompactError> {
+            body(context)
+        }
+        let (__compact_next_context, __compact_branch_value) = if __compact_condition_placeholder {
+            __compact_query_branch(
+                context,
+                |mut context| -> Result<_, runtime::CompactError> {},
+            )?
+        } else {
+            __compact_query_branch(
+                context,
+                |mut context| -> Result<_, runtime::CompactError> {},
+            )?
+        };
+        context = __compact_next_context;
+        __compact_branch_value
+    });
+    let mut graft = QueryBranchGraft {
+        condition: Some(branch_condition),
+        then_body: Some(then_body),
+        else_body: Some(else_body),
+        closures: 0,
+    };
+    graft.visit_expr_mut(&mut rendered);
+    assert!(graft.condition.is_none() && graft.then_body.is_none() && graft.else_body.is_none());
+    assert_eq!(graft.closures, 2);
+    if let Some(condition) = block_condition {
+        let mut binding: syn::Stmt = syn::parse_quote!(let __compact_branch_condition = (););
+        let syn::Stmt::Local(local) = &mut binding else {
+            unreachable!("query condition binding is a local")
+        };
+        *local
+            .init
+            .as_mut()
+            .expect("query condition binding has initializer")
+            .expr = condition;
+        let syn::Expr::Block(block) = &mut rendered else {
+            unreachable!("query branch template is a block")
+        };
+        block.block.stmts.insert(1, binding);
+    }
+    rendered
+}
+
+/// A Unit tail still runs unless it is inert, while non-Unit tails bind the
+/// result before returning context. Move the owned child expression directly
+/// into the parsed statement so no deep ToTokens pass is needed.
+fn query_branch_tail(value: syn::Expr, result_ty: &Type) -> Vec<syn::Stmt> {
+    if result_ty == &Type::Unit {
+        let inert_unit_value = match &value {
+            syn::Expr::Tuple(tuple) => tuple.elems.is_empty(),
+            syn::Expr::Path(_) => true,
+            syn::Expr::Field(field) => matches!(&*field.base, syn::Expr::Path(_)),
+            _ => false,
+        };
+        let mut tail = Vec::new();
+        if !inert_unit_value {
+            tail.push(syn::Stmt::Expr(value, Some(Default::default())));
+        }
+        tail.push(syn::Stmt::Expr(syn::parse_quote!(Ok((context, ()))), None));
+        tail
+    } else {
+        let mut binding: syn::Stmt = syn::parse_quote!(let __compact_branch_value = (););
+        let syn::Stmt::Local(local) = &mut binding else {
+            unreachable!("query branch value binding is a local")
+        };
+        *local
+            .init
+            .as_mut()
+            .expect("query branch value binding has initializer")
+            .expr = value;
+        vec![
+            binding,
+            syn::Stmt::Expr(
+                syn::parse_quote!(Ok((context, __compact_branch_value))),
+                None,
+            ),
+        ]
+    }
+}
+
+struct QueryBranchGraft {
+    condition: Option<syn::Expr>,
+    then_body: Option<Vec<syn::Stmt>>,
+    else_body: Option<Vec<syn::Stmt>>,
+    closures: usize,
+}
+
+impl VisitMut for QueryBranchGraft {
+    fn visit_expr_mut(&mut self, value: &mut syn::Expr) {
+        if matches!(value, syn::Expr::Path(path) if path.path.is_ident("__compact_condition_placeholder"))
+        {
+            *value = self
+                .condition
+                .take()
+                .expect("one query condition placeholder");
+            return;
+        }
+        visit_mut::visit_expr_mut(self, value);
+    }
+
+    fn visit_expr_closure_mut(&mut self, value: &mut syn::ExprClosure) {
+        let body = match self.closures {
+            0 => self.then_body.take(),
+            1 => self.else_body.take(),
+            _ => None,
+        }
+        .expect("two query branch closures");
+        self.closures += 1;
+        let syn::Expr::Block(block) = value.body.as_mut() else {
+            unreachable!("query branch closure has a block body")
+        };
+        assert!(block.block.stmts.is_empty());
+        block.block.stmts = body;
+        // The inserted body may be deeply nested; it is already complete.
+    }
+}
+
+#[inline(never)]
+fn finish_pure_if(branches: IfBranches) -> syn::Expr {
+    let IfBranches {
+        condition,
+        then_statements,
+        then_value,
+        else_statements,
+        else_value,
+    } = branches;
+    let otherwise = (!else_statements.is_empty() || else_value.is_some())
+        .then(|| quote::quote!(else { #(#else_statements)* #else_value }));
+    if matches!(&condition, syn::Expr::Block(_)) {
+        // A pure arm can be the condition of a later query branch. Keep its
+        // complex condition outside that inner `if`.
+        syn::parse_quote!({
+            let __compact_pure_branch_condition = #condition;
+            if __compact_pure_branch_condition {
+                #(#then_statements)*
+                #then_value
+            } #otherwise
+        })
+    } else {
+        syn::parse_quote!(if #condition {
+            #(#then_statements)*
+            #then_value
+        } #otherwise)
+    }
+}
+
 /// Lower lexical control flow, preserving branch-local statements and binding scopes.
 fn render_control_expression(
     value: &Expr,
@@ -169,170 +640,6 @@ fn render_control_expression(
                 environment,
             )?;
             Ok((rendered, ty, witness_effect || effect))
-        }
-        Expr::If {
-            condition,
-            then,
-            otherwise,
-        } => {
-            let evaluate_condition = condition_needs_statement(condition);
-            let (condition, condition_ty, condition_effect) = render_state_expression_observed(
-                condition,
-                parameters,
-                statements,
-                next_temp,
-                query_effect,
-                environment,
-            )?;
-            if condition_ty != Type::Boolean {
-                return Err(RenderError::TypeMismatch {
-                    expected: Type::Boolean,
-                    actual: condition_ty,
-                });
-            }
-            if then == otherwise {
-                if evaluate_condition {
-                    statements.push(syn::parse_quote!(let _ = #condition;));
-                }
-                let (value, ty, effect) = render_state_expression_observed(
-                    then,
-                    parameters,
-                    statements,
-                    next_temp,
-                    query_effect,
-                    environment,
-                )?;
-                return Ok((value, ty, condition_effect || effect));
-            }
-            let mut then_statements = Vec::new();
-            let mut then_query = false;
-            let (then_value, then_ty, then_effect) = render_state_expression_observed(
-                then,
-                parameters,
-                &mut then_statements,
-                next_temp,
-                &mut then_query,
-                environment,
-            )?;
-            let mut else_statements = Vec::new();
-            let mut else_query = false;
-            let (else_value, else_ty, else_effect) = render_state_expression_observed(
-                otherwise,
-                parameters,
-                &mut else_statements,
-                next_temp,
-                &mut else_query,
-                environment,
-            )?;
-            if then_ty != else_ty {
-                return Err(RenderError::TypeMismatch {
-                    expected: then_ty,
-                    actual: else_ty,
-                });
-            }
-            // A block already evaluates to Unit without an explicit `()` tail.
-            // Remove only that syntax; effectful Unit-valued expressions remain.
-            let then_value = (!matches!(&then_value, syn::Expr::Tuple(t) if t.elems.is_empty()))
-                .then_some(then_value);
-            let else_value = (!matches!(&else_value, syn::Expr::Tuple(t) if t.elems.is_empty()))
-                .then_some(else_value);
-            *query_effect |= then_query || else_query;
-            if then_query || else_query {
-                // Each selected query arm owns and returns its context. Keeping
-                // the arms in separate native frames bounds debug-build stack
-                // use without reordering gas or public transcript effects.
-                let then_value = then_value.unwrap_or_else(|| syn::parse_quote!(()));
-                let else_value = else_value.unwrap_or_else(|| syn::parse_quote!(()));
-                // A Unit-valued arm still has to evaluate its tail before
-                // moving context, but binding that result trips Clippy's
-                // let_unit_value lint in generated consumers.
-                let branch_tail = |value: syn::Expr| {
-                    if then_ty == Type::Unit {
-                        let inert_unit_value = match &value {
-                            syn::Expr::Tuple(tuple) => tuple.elems.is_empty(),
-                            syn::Expr::Path(_) => true,
-                            syn::Expr::Field(field) => {
-                                matches!(&*field.base, syn::Expr::Path(_))
-                            }
-                            _ => false,
-                        };
-                        if inert_unit_value {
-                            quote::quote!(Ok((context, ())))
-                        } else {
-                            quote::quote!(#value; Ok((context, ())))
-                        }
-                    } else {
-                        quote::quote!(
-                            let __compact_branch_value = #value;
-                            Ok((context, __compact_branch_value))
-                        )
-                    }
-                };
-                let then_tail = branch_tail(then_value);
-                let else_tail = branch_tail(else_value);
-                // A nested query conditional can itself be a block. Bind it
-                // before the outer `if` so generated consumers also satisfy
-                // Clippy's blocks_in_conditions lint without reevaluation.
-                let (condition_binding, branch_condition): (Option<syn::Stmt>, syn::Expr) =
-                    if matches!(&condition, syn::Expr::Block(_)) {
-                        (
-                            Some(syn::parse_quote!(let __compact_branch_condition = #condition;)),
-                            syn::parse_quote!(__compact_branch_condition),
-                        )
-                    } else {
-                        (None, condition)
-                    };
-                return Ok((
-                    syn::parse_quote!({
-                        #[inline(never)]
-                        fn __compact_query_branch<C, T>(
-                            context: C,
-                            body: impl FnOnce(C) -> Result<(C, T), runtime::CompactError>,
-                        ) -> Result<(C, T), runtime::CompactError> {
-                            body(context)
-                        }
-                        #condition_binding
-                        let (__compact_next_context, __compact_branch_value) = if #branch_condition {
-                            __compact_query_branch(context, |mut context| -> Result<_, runtime::CompactError> {
-                                #(#then_statements)*
-                                #then_tail
-                            })?
-                        } else {
-                            __compact_query_branch(context, |mut context| -> Result<_, runtime::CompactError> {
-                                #(#else_statements)*
-                                #else_tail
-                            })?
-                        };
-                        context = __compact_next_context;
-                        __compact_branch_value
-                    }),
-                    then_ty,
-                    condition_effect || then_effect || else_effect,
-                ));
-            }
-            let otherwise = (!else_statements.is_empty() || else_value.is_some())
-                .then(|| quote::quote!(else { #(#else_statements)* #else_value }));
-            let rendered = if matches!(&condition, syn::Expr::Block(_)) {
-                // A pure arm can be the condition of a later query branch.
-                // Keep its own complex condition outside that inner `if`.
-                syn::parse_quote!({
-                    let __compact_pure_branch_condition = #condition;
-                    if __compact_pure_branch_condition {
-                        #(#then_statements)*
-                        #then_value
-                    } #otherwise
-                })
-            } else {
-                syn::parse_quote!(if #condition {
-                    #(#then_statements)*
-                    #then_value
-                } #otherwise)
-            };
-            Ok((
-                rendered,
-                then_ty,
-                condition_effect || then_effect || else_effect,
-            ))
         }
         Expr::Let { bindings, body } => {
             let mut locals = parameters.clone();
@@ -2344,15 +2651,29 @@ fn render_assertion_operation(
                     actual,
                 });
             }
-            Ok((
-                syn::parse_quote!({
-                    if !(#condition) {
-                        return Err(runtime::CompactError::AssertionFailed(#message.to_owned()));
-                    }
-                }),
-                Type::Unit,
-                effect,
-            ))
+            // Parse the fixed wrapper before grafting the completed condition.
+            // Quoting a deeply nested query expression here traverses it again
+            // on the ordinary Rust worker stack.
+            let mut rendered: syn::Expr = syn::parse_quote!({
+                if !(__compact_assertion_condition_placeholder) {
+                    return Err(runtime::CompactError::AssertionFailed(#message.to_owned()));
+                }
+            });
+            let syn::Expr::Block(block) = &mut rendered else {
+                unreachable!("assertion wrapper is a block")
+            };
+            let Some(syn::Stmt::Expr(syn::Expr::If(assertion), _)) = block.block.stmts.first_mut()
+            else {
+                unreachable!("assertion wrapper starts with an if")
+            };
+            let syn::Expr::Unary(negated) = assertion.cond.as_mut() else {
+                unreachable!("assertion condition is negated")
+            };
+            let syn::Expr::Paren(grouped) = negated.expr.as_mut() else {
+                unreachable!("assertion condition is parenthesized")
+            };
+            *grouped.expr = condition;
+            Ok((rendered, Type::Unit, effect))
         }
         _ => environment
             .pure_expression(value, parameters)

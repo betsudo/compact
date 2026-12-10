@@ -30,6 +30,10 @@ pub mod ledger_slots {
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod ledger_contract {
+    use self::runtime::BoundedUint;
+    use self::runtime::CompactError;
+    use self::runtime::context::CircuitContext;
+    use self::runtime::context::CircuitResult;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub struct LedgerView<'a> {
@@ -45,9 +49,7 @@ pub mod ledger_contract {
     }
     impl<'a, D: runtime::ledger::DB> PublicStateView<'a, D> {
         /// Decode this declared Counter as Compact Uint<64>.
-        pub fn count(
-            &self,
-        ) -> Result<runtime::BoundedUint<{ u64::MAX as u128 }>, runtime::CompactError> {
+        pub fn count(&self) -> Result<BoundedUint<{ u64::MAX as u128 }>, CompactError> {
             let value = crate::ledger_slots::count.inspect(self.state)?;
             Ok(
                 runtime::BoundedUint::<{ u64::MAX as u128 }>::new(value as u128)
@@ -69,7 +71,7 @@ pub mod ledger_contract {
     pub trait Witnesses<Private> {}
     pub fn initial_state<Private>(
         __compact_context: runtime::context::ConstructorContext<Private>,
-    ) -> Result<runtime::context::ConstructorResult<Private>, runtime::CompactError> {
+    ) -> Result<runtime::context::ConstructorResult<Private>, CompactError> {
         let state = runtime::ledger::contract_state(vec![runtime::ledger::constructor_counter()]);
         Ok(runtime::context::ConstructorResult::new(
             __compact_context,
@@ -77,9 +79,9 @@ pub mod ledger_contract {
         ))
     }
     pub fn bump<Private>(
-        context: runtime::context::CircuitContext<Private>,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
-        let __compact_action_local_0: runtime::BoundedUint<65535> =
+        context: CircuitContext<Private>,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
+        let __compact_action_local_0: BoundedUint<65535> =
             runtime::BoundedUint::<65535>::new(1u128)
                 .expect("Compact Uint literal fits its maximum");
         let frame = runtime::context::CircuitFrame::new(context);
@@ -89,8 +91,8 @@ pub mod ledger_contract {
         Ok(frame.finish(()))
     }
     pub fn bump_twice<Private>(
-        context: runtime::context::CircuitContext<Private>,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let call_step = bump(context)?;
@@ -108,13 +110,12 @@ pub mod ledger_contract {
         })
     }
     pub fn add<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::BoundedUint<65535>,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        amount: BoundedUint<65535>,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let step =
-            crate::ledger_slots::count.increment(context, __compact_param_0.value() as u16)?;
+        let step = crate::ledger_slots::count.increment(context, amount.value() as u16)?;
         let context = step.context;
         total_cost += step.gas_cost;
         let result = ();
@@ -126,16 +127,16 @@ pub mod ledger_contract {
         })
     }
     pub fn add_twice<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::BoundedUint<65535>,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        amount: BoundedUint<65535>,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let __compact_call_argument_0 = __compact_param_0;
+        let __compact_call_argument_0 = amount;
         let call_step = add(context, __compact_call_argument_0)?;
         let context = call_step.context;
         total_cost += call_step.gas_cost;
-        let __compact_call_argument_1 = __compact_param_0;
+        let __compact_call_argument_1 = amount;
         let call_step = add(context, __compact_call_argument_1)?;
         let context = call_step.context;
         total_cost += call_step.gas_cost;
@@ -149,46 +150,46 @@ pub mod ledger_contract {
     }
     /// Circuits with a replayable ordered ledger program.
     pub mod recorded {
+        use self::runtime::BoundedUint;
+        use self::runtime::CompactError;
+        use self::runtime::context::CircuitContext;
+        use self::runtime::recording::RecordedCircuitResult;
+        use self::runtime::recording::RecordingFrame;
         use midnight_compact_runtime as runtime;
         fn __compact_recorded_body_bump<Private>(
-            frame: runtime::recording::RecordingFrame<Private>,
-        ) -> Result<(runtime::recording::RecordingFrame<Private>, ()), runtime::CompactError>
-        {
-            let __compact_effect_0: runtime::BoundedUint<65535> =
-                <runtime::BoundedUint<65535>>::new(1u128)?;
+            frame: RecordingFrame<Private>,
+        ) -> Result<(RecordingFrame<Private>, ()), CompactError> {
+            let __compact_effect_0: BoundedUint<65535> = <runtime::BoundedUint<65535>>::new(1u128)?;
             let frame = crate::ledger_slots::count
                 .record_increment(frame, (__compact_effect_0).value() as u16)?;
             Ok((frame, ()))
         }
         fn __compact_recorded_body_add<Private>(
-            frame: runtime::recording::RecordingFrame<Private>,
-            __compact_param_0: runtime::BoundedUint<65535>,
-        ) -> Result<(runtime::recording::RecordingFrame<Private>, ()), runtime::CompactError>
-        {
-            let __compact_effect_0: runtime::BoundedUint<65535> = __compact_param_0;
+            frame: RecordingFrame<Private>,
+            __compact_param_0: BoundedUint<65535>,
+        ) -> Result<(RecordingFrame<Private>, ()), CompactError> {
+            let __compact_effect_0: BoundedUint<65535> = __compact_param_0;
             let frame = crate::ledger_slots::count
                 .record_increment(frame, (__compact_effect_0).value() as u16)?;
             Ok((frame, ()))
         }
         pub fn bump<Private>(
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let (frame, result) = __compact_recorded_body_bump(frame)?;
             Ok(frame.finish(result))
         }
         pub fn bump_twice<Private>(
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             #[allow(
                 clippy::let_and_return,
                 reason = "uniform Unit frames preserve ordered recording steps"
             )]
             let frame = {
-                let __compact_effect_0: runtime::BoundedUint<65535> =
+                let __compact_effect_0: BoundedUint<65535> =
                     <runtime::BoundedUint<65535>>::new(1u128)?;
                 let frame = crate::ledger_slots::count
                     .record_increment(frame, (__compact_effect_0).value() as u16)?;
@@ -199,7 +200,7 @@ pub mod ledger_contract {
                 reason = "uniform Unit frames preserve ordered recording steps"
             )]
             let frame = {
-                let __compact_effect_4: runtime::BoundedUint<65535> =
+                let __compact_effect_4: BoundedUint<65535> =
                     <runtime::BoundedUint<65535>>::new(1u128)?;
                 let frame = crate::ledger_slots::count
                     .record_increment(frame, (__compact_effect_4).value() as u16)?;
@@ -208,27 +209,25 @@ pub mod ledger_contract {
             Ok(frame.finish(()))
         }
         pub fn add<Private>(
-            context: runtime::context::CircuitContext<Private>,
-            __compact_param_0: runtime::BoundedUint<65535>,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+            __compact_param_0: BoundedUint<65535>,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let (frame, result) = __compact_recorded_body_add(frame, __compact_param_0)?;
             Ok(frame.finish(result))
         }
         pub fn add_twice<Private>(
-            context: runtime::context::CircuitContext<Private>,
-            __compact_param_0: runtime::BoundedUint<65535>,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+            __compact_param_0: BoundedUint<65535>,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: runtime::BoundedUint<65535> = __compact_param_0;
+            let __compact_effect_0: BoundedUint<65535> = __compact_param_0;
             #[allow(
                 clippy::let_and_return,
                 reason = "uniform Unit frames preserve ordered recording steps"
             )]
             let frame = {
-                let __compact_effect_1: runtime::BoundedUint<65535> = __compact_effect_0;
+                let __compact_effect_1: BoundedUint<65535> = __compact_effect_0;
                 let frame = crate::ledger_slots::count
                     .record_increment(frame, (__compact_effect_1).value() as u16)?;
                 frame
@@ -238,7 +237,7 @@ pub mod ledger_contract {
                 reason = "uniform Unit frames preserve ordered recording steps"
             )]
             let frame = {
-                let __compact_effect_5: runtime::BoundedUint<65535> = __compact_effect_0;
+                let __compact_effect_5: BoundedUint<65535> = __compact_effect_0;
                 let frame = crate::ledger_slots::count
                     .record_increment(frame, (__compact_effect_5).value() as u16)?;
                 frame
@@ -250,9 +249,8 @@ pub mod ledger_contract {
         impl Contract {
             pub fn bump<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::bump(context)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -272,9 +270,8 @@ pub mod ledger_contract {
             }
             pub fn bump_twice<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::bump_twice(context)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -297,10 +294,9 @@ pub mod ledger_contract {
             }
             pub fn add<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                amount: runtime::BoundedUint<65535>,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+                amount: BoundedUint<65535>,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::add(context, amount)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -321,10 +317,9 @@ pub mod ledger_contract {
             }
             pub fn add_twice<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                amount: runtime::BoundedUint<65535>,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+                amount: BoundedUint<65535>,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::add_twice(context, amount)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -373,28 +368,28 @@ pub mod ledger_contract {
     impl<W> Contract<W> {
         pub fn bump<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+            context: CircuitContext<Private>,
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::bump(context)
         }
         pub fn bump_twice<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+            context: CircuitContext<Private>,
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::bump_twice(context)
         }
         pub fn add<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-            amount: runtime::BoundedUint<65535>,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+            context: CircuitContext<Private>,
+            amount: BoundedUint<65535>,
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::add(context, amount)
         }
         pub fn add_twice<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-            amount: runtime::BoundedUint<65535>,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+            context: CircuitContext<Private>,
+            amount: BoundedUint<65535>,
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::add_twice(context, amount)
         }
         /// Access replayable circuit calls for this contract.

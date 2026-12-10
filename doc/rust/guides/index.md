@@ -35,6 +35,8 @@ Companion guides cover the [digital passport](passport.md), [capability reports]
 | `ledger_contract::recorded` | Supported per-circuit recording APIs |
 | `runtime` | Re-export of the runtime used by this generated crate |
 
+For exact-byte literals, scoped imports, source argument names and bounded execution layouts, see [Generated Rust readability](generated-rust-readability.md), including the current local qualification limits.
+
 Keep handwritten application/test code in a separate consumer. Regenerate the contract after source/compiler changes. Editing generated Rust or capability JSON is not a supported way to add missing behavior.
 
 ## Know the level of evidence

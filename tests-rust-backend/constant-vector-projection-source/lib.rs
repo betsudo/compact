@@ -134,16 +134,16 @@ pub mod ledger_contract {
     }
     pub fn choose<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::FixedVector<runtime::Field, 2>,
-        __compact_param_1: bool,
+        items: runtime::FixedVector<runtime::Field, 2>,
+        select_first: bool,
     ) -> Result<runtime::context::CircuitResult<Private, runtime::Field>, runtime::CompactError>
     {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let __compact_action_local_0: runtime::Field = if __compact_param_1 {
-            (__compact_param_0).0[0]
+        let __compact_action_local_0: runtime::Field = if select_first {
+            (items).0[0]
         } else {
-            (__compact_param_0).0[1]
+            (items).0[1]
         };
         let step = crate::ledger_slots::stored.write(context, __compact_action_local_0)?;
         let context = step.context;
@@ -161,15 +161,15 @@ pub mod ledger_contract {
     }
     pub fn owned<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::FixedVector<runtime::OpaqueString, 2>,
+        items: runtime::FixedVector<runtime::OpaqueString, 2>,
     ) -> Result<
         runtime::context::CircuitResult<Private, crate::types::OwnedSelection>,
         runtime::CompactError,
     > {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let __compact_action_local_0: runtime::OpaqueString = ((__compact_param_0).0[0]).clone();
-        let __compact_action_local_1: runtime::OpaqueString = ((__compact_param_0).0[0]).clone();
+        let __compact_action_local_0: runtime::OpaqueString = ((items).0[0]).clone();
+        let __compact_action_local_1: runtime::OpaqueString = ((items).0[0]).clone();
         let __compact_action_local_2: runtime::Field = runtime::Field::from(1u128);
         let step = crate::ledger_slots::stored.write(context, __compact_action_local_2)?;
         let context = step.context;
@@ -177,7 +177,7 @@ pub mod ledger_contract {
         let __compact_struct_member_0: runtime::OpaqueString = __compact_action_local_0.clone();
         let __compact_struct_member_1: runtime::OpaqueString = __compact_action_local_1.clone();
         let __compact_struct_member_2: runtime::FixedVector<runtime::OpaqueString, 2> =
-            __compact_param_0.clone();
+            items.clone();
         let result = crate::types::OwnedSelection {
             first: __compact_struct_member_0,
             repeated: __compact_struct_member_1,
@@ -193,7 +193,7 @@ pub mod ledger_contract {
     pub fn witnessed<Private, W: TryWitnesses<Private>>(
         context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: bool,
+        select_first: bool,
     ) -> Result<runtime::context::CircuitResult<Private, runtime::Field>, runtime::CompactError>
     {
         let mut total_cost = runtime::context::RunningCost::default();
@@ -211,7 +211,7 @@ pub mod ledger_contract {
             (__compact_witness_0).clone(),
         ));
         let __compact_action_local_0: runtime::FixedVector<runtime::Field, 2> = __compact_witness_0;
-        let __compact_action_local_1: runtime::Field = if __compact_param_0 {
+        let __compact_action_local_1: runtime::Field = if select_first {
             (__compact_action_local_0).0[0]
         } else {
             (__compact_action_local_0).0[1]
@@ -267,13 +267,13 @@ pub mod ledger_contract {
     pub fn conditional<Private, W: TryWitnesses<Private>>(
         context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: bool,
+        active: bool,
     ) -> Result<runtime::context::CircuitResult<Private, runtime::Field>, runtime::CompactError>
     {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
-        context = if __compact_param_0 {
+        context = if active {
             #[allow(unused_mut)]
             let mut context = context;
             let mut context = context;

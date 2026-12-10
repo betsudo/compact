@@ -307,6 +307,10 @@ def source_inventory(rows):
         files.extend((ROOT/row['fixture']).rglob('*'))
     for folder in ('runtime-rs', 'runtime-rs-macros', 'testkit-rs', 'tools/compact-rust-proof-smoke/src'):
         files.extend(p for p in (ROOT/folder).rglob('*') if p.suffix in ('.rs','.toml','.json'))
+    files.extend(Path(reducer.__file__).with_name(name) for name in
+                 ("test_did_reducer_proof.py", "current_fixture_test_support.py"))
+    files.extend([Path(reducer.normal_units.__file__),
+                  Path(reducer.normal_units.__file__).with_name("test_normal_unit_identity.py")])
     return hashes(files)
 
 
@@ -338,6 +342,8 @@ def run_gate(directory, compiler, scheme, target, selected, environment=None):
             dust_files += [path,declaration]
         receipt['dust_fixture_hashes']=hashes(dust_files)
         receipt['source_hashes']=source_inventory(rows)
+        receipt['normal_unit_identity_module']={'path':str(Path(reducer.normal_units.__file__).resolve()),
+            'sha256':common.sha256(Path(reducer.normal_units.__file__))}
         receipt['git_head']=common.git_head()
         runtime = current_runtime_package()
         runtime_identity = current_runtime_identity(runtime)
@@ -357,10 +363,20 @@ def run_gate(directory, compiler, scheme, target, selected, environment=None):
                                      "scope": "Fresh native keys and proofs."}
         def execute(argv,label,stdout_path=None):
             common.run([str(a) for a in argv],label,directory,receipt,env=env,stdout_path=stdout_path)
+        receipt['current_fixture_bindings'] = {row['kind']: reducer.current_fixture_binding(
+            ROOT, row['fixture'], row['source'], row['package']) for row in rows}
         packages=[arg for row in rows for arg in ('-p',row['package'])]
         execute(['cargo','+1.99.0','test','--locked','--offline',*packages], 'test-reducer-behavior')
+        cargo_json = directory / 'proof-runner-cargo.jsonl'
         execute(['cargo','+1.99.0','build','--profile','proof-checks','--locked','--offline',
-                 '-p','compact-rust-proof-smoke'],'build-proof-runner')
+                 '-p','compact-rust-proof-smoke','--message-format=json'],'build-proof-runner',cargo_json)
+        receipt['current_fixture_compiled_units'] = reducer.compiled_fixture_binding(
+            cargo_json, list(receipt['current_fixture_bindings'].values()), target)
+        receipt['current_fixture_artifact_hashes'] = {
+            name: digest for unit in receipt['current_fixture_compiled_units'].values()
+            for name, digest in unit['artifact_hashes'].items()}
+        receipt['current_fixture_artifact_hashes'].update(hashes([cargo_json]))
+        receipt['current_fixture_generated_hashes'] = {}
         components['proof-runner']=common.stable_copy(
             target.resolve()/'proof-checks/compact-rust-proof-smoke',directory/'bin/compact-rust-proof-smoke')
         runner=components['proof-runner']['snapshot']
@@ -380,8 +396,10 @@ def run_gate(directory, compiler, scheme, target, selected, environment=None):
             execute([components['compactc']['snapshot'],'--target','ts','--target','rust',
                      '--feature-zkir-v3','--skip-zk','--rust-runtime-root',ROOT,source,output], f'{kind}-compile')
             execute(['rustfmt','--edition','2024',output/'contract/lib.rs'],f'{kind}-format')
-            require((output/'contract/lib.rs').read_bytes()==(ROOT/row['fixture']/'lib.rs').read_bytes(),
+            require((output/'contract/lib.rs').read_bytes()==(ROOT/row['fixture']/'current_generated.rs').read_bytes(),
                     f'{kind}: generated fixture stale')
+            receipt['current_fixture_generated_hashes'].update(reducer.current_output_binding(
+                ROOT, output, receipt['current_fixture_bindings'][kind]))
             report=read_json(output/'contract/rust-capabilities.json')
             common.validate_report(report,ROOT/row['source'])
             cap=common.proof_cross_tab(report,read_json(output/'compiler/contract-info.json'),ROOT/row['source'])
@@ -424,6 +442,10 @@ def run_gate(directory, compiler, scheme, target, selected, environment=None):
         did.unchanged(receipt["dust_fixture_hashes"])
         require(current_runtime_identity(runtime) == runtime_identity,
                 'current reducer Runtime source or dependency closure changed')
+        for binding in receipt['current_fixture_bindings'].values():
+            did.unchanged(binding['source_hashes'])
+        did.unchanged(receipt['current_fixture_artifact_hashes'])
+        did.unchanged(receipt['current_fixture_generated_hashes'])
         require(source_inventory(rows)==receipt['source_hashes'] and common.git_head()==receipt['git_head'],
                 'source or HEAD changed during gate')
         require(all(common.sha256(Path(r['snapshot']))==r['sha256'] for r in components.values()),'tool changed')

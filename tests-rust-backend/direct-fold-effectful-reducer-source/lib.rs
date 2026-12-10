@@ -82,16 +82,16 @@ pub mod ledger_contract {
     }
     pub(crate) fn step<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::Field,
-        __compact_param_1: runtime::Field,
+        acc: runtime::Field,
+        item: runtime::Field,
     ) -> Result<runtime::context::CircuitResult<Private, runtime::Field>, runtime::CompactError>
     {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let __compact_value_0 = __compact_param_0;
+        let __compact_value_0 = acc;
         let __compact_value_1 = runtime::Field::from(10u128);
         let __compact_value_2 = __compact_value_0 * __compact_value_1;
-        let __compact_value_3 = __compact_param_1;
+        let __compact_value_3 = item;
         let __compact_action_local_0: runtime::Field = __compact_value_2 + __compact_value_3;
         let step = crate::ledger_slots::stored.write(context, __compact_action_local_0)?;
         let context = step.context;
@@ -109,15 +109,15 @@ pub mod ledger_contract {
     }
     pub fn run<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::Field,
-        __compact_param_1: runtime::FixedVector<runtime::Field, 2>,
+        seed: runtime::Field,
+        values: runtime::FixedVector<runtime::Field, 2>,
     ) -> Result<runtime::context::CircuitResult<Private, runtime::Field>, runtime::CompactError>
     {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_fold_value_0 = __compact_param_0;
-        let __compact_fold_value_1 = __compact_param_1.clone();
+        let __compact_fold_value_0 = seed;
+        let __compact_fold_value_1 = values.clone();
         let result = {
             let (mut __compact_fold_value_8, mut __compact_fold_value_2, __compact_fold_value_9) = (
                 context,

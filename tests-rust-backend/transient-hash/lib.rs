@@ -19,31 +19,27 @@
 pub use midnight_compact_runtime as runtime;
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod pure_circuits {
+    use self::runtime::CompactError;
+    use self::runtime::Field;
+    use self::runtime::FixedVector;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
-    pub fn hash_field(value: runtime::Field) -> Result<runtime::Field, runtime::CompactError> {
+    pub fn hash_field(value: Field) -> Result<Field, CompactError> {
         Ok(runtime::transient_hash(value))
     }
-    pub fn commit_field(
-        value: runtime::Field,
-        opening: runtime::Field,
-    ) -> Result<runtime::Field, runtime::CompactError> {
+    pub fn commit_field(value: Field, opening: Field) -> Result<Field, CompactError> {
         Ok(runtime::transient_commit(value, opening))
     }
-    pub fn hash_pair(
-        value: runtime::FixedVector<runtime::Field, 2>,
-    ) -> Result<runtime::Field, runtime::CompactError> {
+    pub fn hash_pair(value: FixedVector<Field, 2>) -> Result<Field, CompactError> {
         Ok(runtime::transient_hash(value.clone()))
     }
     pub fn commit_pair(
-        value: runtime::FixedVector<runtime::Field, 2>,
-        opening: runtime::Field,
-    ) -> Result<runtime::Field, runtime::CompactError> {
+        value: FixedVector<Field, 2>,
+        opening: Field,
+    ) -> Result<Field, CompactError> {
         Ok(runtime::transient_commit(value.clone(), opening))
     }
-    pub fn hash_bytes(
-        value: runtime::FixedBytes<4>,
-    ) -> Result<runtime::Field, runtime::CompactError> {
+    pub fn hash_bytes(value: runtime::FixedBytes<4>) -> Result<Field, CompactError> {
         Ok(runtime::transient_hash(value))
     }
 }

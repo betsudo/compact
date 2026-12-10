@@ -1,0 +1,29 @@
+{
+  "schema": "typed-plan-byte-literal-test-presentation/v1",
+  "predecessor_git_commit": "0c8075019a21cd08538cdb8d2a4f7aa571cc6e66",
+  "predecessor_manifest": {
+    "path": "tools/compact-rust-backend/src/recorded/profile_selection/broad_unit_inclusion_tests/legacy-authority.json",
+    "sha256": "00445f0e9e4c42af6b8dda3a33912542ed46ad7c671f56daa55a160ce8f32b19"
+  },
+  "owners": {
+    "tools/compact-rust-backend/src/recorded/typed_plan/tests.rs": {
+      "current_sha256": "4ec711b8f35fe3380205632846f0d95db8958ed33ae447f6a2dd7ab4b1bf0169",
+      "predecessor_reconstruction": [
+        {
+          "current": "    assert!(tokens.find(\"b\\\"dao_voting_token\").unwrap() < tokens.find(\"kernel_self\").unwrap());\n",
+          "previous": "    assert!(tokens.find(\"100u8\").unwrap() < tokens.find(\"kernel_self\").unwrap());\n"
+        },
+        {
+          "current": "    assert!(positions[0] < tokens.find(\"b\\\"dao_voting_token\").unwrap());\n",
+          "previous": "    assert!(positions[0] < tokens.find(\"100u8\").unwrap());\n"
+        },
+        {
+          "current": "    assert!(tokens.find(\"b\\\"dao_voting_token\").unwrap() < positions[1]);\n",
+          "previous": "    assert!(tokens.find(\"100u8\").unwrap() < positions[1]);\n"
+        }
+      ],
+      "previous_sha256": "a62cf56d3ca3f460272959688df2f6a912800d61a6891c120185c3ca198e0898"
+    }
+  },
+  "scope": "Exactly three test-only byte-literal source-order sentinel spellings reconstruct the complete immutable0c807 typed_plan/tests.rs bytes before older source projections; no oracle/authority refresh, source normalization or production acceptance."
+}

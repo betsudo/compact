@@ -40,6 +40,10 @@ pub mod pure_circuits {
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod ledger_contract {
+    use self::runtime::CompactError;
+    use self::runtime::FixedBytes;
+    use self::runtime::context::CircuitContext;
+    use self::runtime::context::CircuitResult;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub struct LedgerView<'a> {
@@ -55,11 +59,11 @@ pub mod ledger_contract {
         fn opening(
             &self,
             context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
-        ) -> (Private, runtime::FixedBytes<32>);
+        ) -> (Private, FixedBytes<32>);
     }
     pub fn initial_state<Private>(
         __compact_context: runtime::context::ConstructorContext<Private>,
-    ) -> Result<runtime::context::ConstructorResult<Private>, runtime::CompactError> {
+    ) -> Result<runtime::context::ConstructorResult<Private>, CompactError> {
         let state = runtime::ledger::contract_state(vec![]);
         Ok(runtime::context::ConstructorResult::new(
             __compact_context,
@@ -67,11 +71,8 @@ pub mod ledger_contract {
         ))
     }
     pub fn direct_commit<Private>(
-        context: runtime::context::CircuitContext<Private>,
-    ) -> Result<
-        runtime::context::CircuitResult<Private, runtime::FixedBytes<32>>,
-        runtime::CompactError,
-    > {
+        context: CircuitContext<Private>,
+    ) -> Result<CircuitResult<Private, FixedBytes<32>>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
@@ -82,11 +83,8 @@ pub mod ledger_contract {
             bytes: runtime::ledger::contract_address_bytes(&__compact_query_0.result),
         })
         .bytes;
-        let __compact_element_2 = runtime::FixedBytes::new([
-            99u8, 111u8, 110u8, 116u8, 101u8, 120u8, 116u8, 45u8, 113u8, 117u8, 101u8, 114u8,
-            121u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            0u8, 0u8, 0u8,
-        ]);
+        let __compact_element_2 =
+            runtime::FixedBytes::new(*b"context-query\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0");
         let __compact_value_3 = (__compact_element_1, __compact_element_2);
         let __compact_query_4 = context.kernel_self()?;
         context = __compact_query_4.context;
@@ -106,23 +104,18 @@ pub mod ledger_contract {
         })
     }
     pub fn no_context<Private, W: TryWitnesses<Private>>(
-        context: runtime::context::CircuitContext<Private>,
+        context: CircuitContext<Private>,
         witnesses: &W,
-    ) -> Result<
-        runtime::context::CircuitResult<Private, runtime::FixedBytes<32>>,
-        runtime::CompactError,
-    > {
+    ) -> Result<CircuitResult<Private, FixedBytes<32>>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_element_0 = runtime::FixedBytes::new([
-            108u8, 101u8, 102u8, 116u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-        ]);
-        let __compact_element_1 = runtime::FixedBytes::new([
-            114u8, 105u8, 103u8, 104u8, 116u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-        ]);
+        let __compact_element_0 = runtime::FixedBytes::new(
+            *b"left\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+        );
+        let __compact_element_1 = runtime::FixedBytes::new(
+            *b"right\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+        );
         let __compact_value_2 = (__compact_element_0, __compact_element_1);
         let __compact_witness_meter_3 = runtime::context::WitnessReadMeter::new(&context);
         let (__compact_next_private_3, __compact_witness_3) =
@@ -143,63 +136,62 @@ pub mod ledger_contract {
     }
     /// Circuits with a replayable ordered ledger program.
     pub mod recorded {
+        use self::runtime::CompactError;
+        use self::runtime::FixedBytes;
+        use self::runtime::context::CircuitContext;
+        use self::runtime::recording::RecordedCircuitResult;
+        use crate::types::ContractAddress;
         use midnight_compact_runtime as runtime;
         pub fn direct_commit<Private>(
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, runtime::FixedBytes<32>>,
-            runtime::CompactError,
-        > {
+            context: CircuitContext<Private>,
+        ) -> Result<RecordedCircuitResult<Private, FixedBytes<32>>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let (frame, __compact_effect_address_0) = frame.kernel_self()?;
-            let __compact_effect_0: crate::types::ContractAddress = crate::types::ContractAddress {
+            let __compact_effect_0: ContractAddress = crate::types::ContractAddress {
                 bytes: runtime::ledger::contract_address_bytes(&__compact_effect_address_0),
             };
-            let __compact_effect_1: runtime::FixedBytes<32> = __compact_effect_0.bytes;
-            let __compact_effect_2: runtime::FixedBytes<32> = runtime::FixedBytes::new([
+            let __compact_effect_1: FixedBytes<32> = __compact_effect_0.bytes;
+            let __compact_effect_2: FixedBytes<32> = runtime::FixedBytes::new([
                 99u8, 111u8, 110u8, 116u8, 101u8, 120u8, 116u8, 45u8, 113u8, 117u8, 101u8, 114u8,
                 121u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 0u8, 0u8, 0u8, 0u8,
             ]);
-            let __compact_effect_3: (runtime::FixedBytes<32>, runtime::FixedBytes<32>) =
+            let __compact_effect_3: (FixedBytes<32>, FixedBytes<32>) =
                 (__compact_effect_1, __compact_effect_2);
             let (frame, __compact_effect_address_4) = frame.kernel_self()?;
-            let __compact_effect_4: crate::types::ContractAddress = crate::types::ContractAddress {
+            let __compact_effect_4: ContractAddress = crate::types::ContractAddress {
                 bytes: runtime::ledger::contract_address_bytes(&__compact_effect_address_4),
             };
-            let __compact_effect_5: runtime::FixedBytes<32> = __compact_effect_4.bytes;
-            let __compact_effect_6: runtime::FixedBytes<32> =
+            let __compact_effect_5: FixedBytes<32> = __compact_effect_4.bytes;
+            let __compact_effect_6: FixedBytes<32> =
                 runtime::persistent_commit(__compact_effect_3, __compact_effect_5);
             Ok(frame.finish(__compact_effect_6))
         }
         pub fn no_context<Private, W: super::TryWitnesses<Private>>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             witnesses: &W,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, runtime::FixedBytes<32>>,
-            runtime::CompactError,
-        > {
+        ) -> Result<RecordedCircuitResult<Private, FixedBytes<32>>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: runtime::FixedBytes<32> = runtime::FixedBytes::new([
+            let __compact_effect_0: FixedBytes<32> = runtime::FixedBytes::new([
                 108u8, 101u8, 102u8, 116u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 0u8,
             ]);
-            let __compact_effect_1: runtime::FixedBytes<32> = runtime::FixedBytes::new([
+            let __compact_effect_1: FixedBytes<32> = runtime::FixedBytes::new([
                 114u8, 105u8, 103u8, 104u8, 116u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 0u8, 0u8,
             ]);
-            let __compact_effect_2: (runtime::FixedBytes<32>, runtime::FixedBytes<32>) =
+            let __compact_effect_2: (FixedBytes<32>, FixedBytes<32>) =
                 (__compact_effect_0, __compact_effect_1);
-            let (frame, __compact_effect_3): (_, runtime::FixedBytes<32>) = frame
-                .try_witness_metered(|context, meter| {
+            let (frame, __compact_effect_3): (_, FixedBytes<32>) =
+                frame.try_witness_metered(|context, meter| {
                     witnesses.opening(context.witness_context_with(super::LedgerView {
                         state: context.query.state.get_ref(),
                         meter,
                     }))
                 })?;
-            let __compact_effect_4: runtime::FixedBytes<32> =
+            let __compact_effect_4: FixedBytes<32> =
                 runtime::persistent_commit(__compact_effect_2, __compact_effect_3);
             Ok(frame.finish(__compact_effect_4))
         }
@@ -208,11 +200,8 @@ pub mod ledger_contract {
         impl Contract {
             pub fn direct_commit<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, runtime::FixedBytes<32>>,
-                runtime::CompactError,
-            > {
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, FixedBytes<32>>, CompactError> {
                 crate::ledger_contract::recorded::direct_commit(context)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -241,11 +230,8 @@ pub mod ledger_contract {
         impl<W> BorrowedContract<'_, W> {
             pub fn direct_commit<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, runtime::FixedBytes<32>>,
-                runtime::CompactError,
-            > {
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, FixedBytes<32>>, CompactError> {
                 direct_commit(context)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -268,11 +254,8 @@ pub mod ledger_contract {
             }
             pub fn no_context<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, runtime::FixedBytes<32>>,
-                runtime::CompactError,
-            >
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, FixedBytes<32>>, CompactError>
             where
                 W: super::TryWitnesses<Private>,
             {
@@ -326,20 +309,14 @@ pub mod ledger_contract {
     impl<W> Contract<W> {
         pub fn direct_commit<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, runtime::FixedBytes<32>>,
-            runtime::CompactError,
-        > {
+            context: CircuitContext<Private>,
+        ) -> Result<CircuitResult<Private, FixedBytes<32>>, CompactError> {
             crate::ledger_contract::direct_commit(context)
         }
         pub fn no_context<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, runtime::FixedBytes<32>>,
-            runtime::CompactError,
-        >
+            context: CircuitContext<Private>,
+        ) -> Result<CircuitResult<Private, FixedBytes<32>>, CompactError>
         where
             W: TryWitnesses<Private>,
         {

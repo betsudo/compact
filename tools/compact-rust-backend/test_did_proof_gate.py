@@ -15,6 +15,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import copy
 import json
 import os
 from pathlib import Path
@@ -79,6 +80,24 @@ class OrchestrationTests(unittest.TestCase):
                 "path": "packages/contract/src/did.compact",
                 "sha256": gate.common.sha256(self.root / gate.SOURCE)}]})
         put(self.root / gate.FIXTURE, "fixture")
+        put(self.root / gate.HISTORICAL_FIXTURE, "historical fixture")
+        for constant, value in (
+                ("CURRENT_GENERATED_SHA256", gate.common.sha256(self.root / gate.FIXTURE)),
+                ("HISTORICAL_GENERATED_SHA256", gate.common.sha256(self.root / gate.HISTORICAL_FIXTURE)),
+                ("CURRENT_IR_SHA256", "08c85bd37cdd0ffce8c39ecd7c7f0ff94e6f45af2aa986673b0c9f1a8a2fffea")):
+            authority = patch.object(gate, constant, value)
+            authority.start()
+            self.addCleanup(authority.stop)
+        put(self.root / gate.FIXTURE.parent / "Cargo.toml",
+            '[package]\nname="compact-rust-did-adoption-fixture"\nversion="0.1.0"\n'
+            '[lib]\npath="current_generated.rs"\n'
+            '[dependencies]\nmidnight-compact-runtime={path="../../runtime-rs"}\n')
+        put(self.root / "tools/compact-rust-proof-smoke/Cargo.toml",
+            '[dependencies]\n'
+            'compact-rust-did-adoption-fixture={path="../../tests-rust-backend/did-adoption",features=["ledger-transaction"]}\n'
+            'midnight-compact-runtime={path="../../runtime-rs"}\n')
+        put(self.root / "runtime-rs/Cargo.toml", '[package]\nname="midnight-compact-runtime"\nversion="0.2.0"\n')
+        put(self.root / "runtime-rs/src/lib.rs", "runtime")
         put(self.root / "runtime-rs/compatibility.json", {"runtime_abi": 50})
         fixture = self.root / "static/dust/spend.bzkir"
         put(fixture, "test fixture")
@@ -91,6 +110,23 @@ class OrchestrationTests(unittest.TestCase):
         self.calls = []
         self.failure = None
         self.mutation = lambda label, output: None
+
+    def normal_events(self):
+        events = []
+        for name, source, manifest, version, features in (
+                ("compact-rust-did-adoption-fixture", self.root / gate.FIXTURE,
+                 self.root / gate.FIXTURE.parent / "Cargo.toml", "0.1.0", gate.NORMAL_FIXTURE_FEATURES),
+                ("midnight-compact-runtime", self.root / "runtime-rs/src/lib.rs",
+                 self.root / "runtime-rs/Cargo.toml", "0.2.0", gate.NORMAL_SDK_FEATURES)):
+            source = source.resolve(); manifest = manifest.resolve()
+            artifact = self.target / "proof-checks/deps" / ("lib" + name.replace("-", "_") + "-reviewed.rlib")
+            put(artifact, name.replace("-", "_"))
+            events.append({"reason": "compiler-artifact", "package_id": f"path+{manifest.parent.as_uri()}#{name}@{version}",
+                           "manifest_path": str(manifest),
+                           "target": {"kind": ["lib"], "crate_types": ["lib"], "name": name.replace("-", "_"), "src_path": str(source)},
+                           "profile": {"opt_level": "0", "debuginfo": 0, "debug_assertions": True, "overflow_checks": True, "test": False},
+                           "features": list(features), "fresh": False, "filenames": [str(artifact)]})
+        return [*events, {"reason": "build-finished", "success": True}]
 
     def command(self, argv, label, directory, receipt, *, env, stdout_path):
         self.calls.append(label)
@@ -127,6 +163,8 @@ class OrchestrationTests(unittest.TestCase):
             binary = self.target / "proof-checks/compact-rust-proof-smoke"
             put(binary, "#!/bin/sh\nexit 0\n")
             binary.chmod(0o755)
+            cargo_units = self.normal_events()
+            put(stdout_path, "\n".join(json.dumps(unit) for unit in cargo_units) + "\n")
         elif label == "prepare-proof-material":
             put(self.root / "pp/builtin-key", "public key")
             for k in (11, 12):
@@ -153,6 +191,150 @@ class OrchestrationTests(unittest.TestCase):
     def run_gate(self):
         return gate.run_gate(self.root / "run", self.root / "compiler", self.root / "scheme",
                              self.target, self.env, command=self.command)
+
+    def test_current_source_mismatch_refuses_before_commands(self):
+        put(self.root / gate.FIXTURE, "changed current source")
+        result = self.run_gate()
+        self.assertEqual(result["status"], "failed")
+        self.assertIn("current DID whole generated source differs", result["error"])
+        self.assertEqual(self.calls, [])
+
+    def test_historical_source_mismatch_refuses_before_commands(self):
+        put(self.root / gate.HISTORICAL_FIXTURE, "changed historical source")
+        result = self.run_gate()
+        self.assertEqual(result["status"], "failed")
+        self.assertIn("historical DID generated preimage changed", result["error"])
+        self.assertEqual(self.calls, [])
+
+    def test_current_cargo_library_must_not_select_historical_source(self):
+        manifest = self.root / gate.FIXTURE.parent / "Cargo.toml"
+        original = manifest.read_text()
+        self.assertIn('path="current_generated.rs"', original)
+        put(manifest, original.replace('path="current_generated.rs"', 'path="lib.rs"', 1))
+        result = self.run_gate()
+        self.assertEqual(result["status"], "failed")
+        self.assertIn("DID Cargo library must select the exact current fixture", result["error"])
+        self.assertEqual(self.calls, [])
+
+    def test_proof_dependency_must_select_current_did_package(self):
+        manifest = self.root / "tools/compact-rust-proof-smoke/Cargo.toml"
+        original = manifest.read_text()
+        self.assertIn('path="../../tests-rust-backend/did-adoption"', original)
+        put(manifest, original.replace('path="../../tests-rust-backend/did-adoption"',
+                                       'path="../../tests-rust-backend/wrong-did"', 1))
+        result = self.run_gate()
+        self.assertEqual(result["status"], "failed")
+        self.assertIn("proof runner must consume the current DID package", result["error"])
+        self.assertEqual(self.calls, [])
+
+    def test_proof_dependency_requires_ledger_transaction(self):
+        manifest = self.root / "tools/compact-rust-proof-smoke/Cargo.toml"
+        original = manifest.read_text()
+        self.assertIn('features=["ledger-transaction"]', original)
+        put(manifest, original.replace('features=["ledger-transaction"]', 'features=[]', 1))
+        result = self.run_gate()
+        self.assertEqual(result["status"], "failed")
+        self.assertIn("proof runner must consume the current DID package", result["error"])
+        self.assertEqual(self.calls, [])
+
+    def test_did_package_must_use_the_proof_source_sdk(self):
+        manifest = self.root / gate.FIXTURE.parent / "Cargo.toml"
+        original = manifest.read_text()
+        self.assertIn('midnight-compact-runtime={path="../../runtime-rs"}', original)
+        put(manifest, original.replace('midnight-compact-runtime={path="../../runtime-rs"}',
+                                       'midnight-compact-runtime={path="../../different-sdk"}', 1))
+        result = self.run_gate()
+        self.assertEqual(result["status"], "failed")
+        self.assertIn("DID and proof runner must consume the same source SDK", result["error"])
+        self.assertEqual(self.calls, [])
+
+    def test_proof_runner_must_use_the_did_source_sdk(self):
+        manifest = self.root / "tools/compact-rust-proof-smoke/Cargo.toml"
+        original = manifest.read_text()
+        self.assertIn('midnight-compact-runtime={path="../../runtime-rs"}', original)
+        put(manifest, original.replace('midnight-compact-runtime={path="../../runtime-rs"}',
+                                       'midnight-compact-runtime={path="../../different-sdk"}', 1))
+        result = self.run_gate()
+        self.assertEqual(result["status"], "failed")
+        self.assertIn("DID and proof runner must consume the same source SDK", result["error"])
+        self.assertEqual(self.calls, [])
+
+    def test_wrong_whole_ir_refuses_before_model_or_build(self):
+        def mutate(label, output):
+            if label == "compile-did":
+                put(output / "contract/compact-rust-ir.json", "different nonempty whole IR")
+        self.mutation = mutate
+        result = self.run_gate()
+        self.assertEqual(result["status"], "failed")
+        self.assertIn("current DID whole IR differs", result["error"])
+        self.assertNotIn("model-did", self.calls)
+        self.assertNotIn("build-proof-runner", self.calls)
+        self.assertEqual(self.calls[-1], "format-did")
+
+    def test_compiled_did_and_sdk_units_refuse_invalid_custody(self):
+        sources = (self.root / gate.FIXTURE, self.root / "runtime-rs/src/lib.rs")
+        names = ("compact_rust_did_adoption_fixture", "midnight_compact_runtime")
+        faults = ("missing-unit", "duplicate-unit", "test-profile", "missing-feature",
+                  "wrong-kind", "empty-artifacts", "missing-artifact", "wrong-source")
+        for selected_index, role in enumerate(("DID", "SDK")):
+            for fault in faults:
+                with self.subTest(role=role, fault=fault):
+                    events = self.normal_events()
+                    selected = events[selected_index]
+                    expected = "ambiguous or incomplete"
+                    if fault == "missing-unit":
+                        events.pop(selected_index)
+                        expected = "omitted the current DID or source SDK normal unit"
+                    elif fault == "duplicate-unit":
+                        events.append(dict(selected))
+                    elif fault == "test-profile":
+                        selected["profile"]["test"] = True
+                    elif fault == "missing-feature":
+                        selected["features"] = []
+                    elif fault == "wrong-kind":
+                        selected["target"]["kind"] = ["test"]
+                    elif fault == "empty-artifacts":
+                        selected["filenames"] = []
+                        expected = "normal artifacts missing"
+                    elif fault == "missing-artifact":
+                        Path(selected["filenames"][0]).unlink()
+                        expected = "normal artifacts missing"
+                    elif fault == "wrong-source":
+                        selected["target"]["src_path"] = str(
+                            self.root / gate.HISTORICAL_FIXTURE if selected_index == 0
+                            else self.root / "different-sdk/src/lib.rs")
+                        expected = "omitted the current DID or source SDK normal unit"
+                    cargo_json = self.root / f"cargo-{role}-{fault}.jsonl"
+                    put(cargo_json, "\n".join(json.dumps(event) for event in events) + "\n")
+                    with self.assertRaisesRegex(gate.common.GateError, expected):
+                        gate.compiled_family_binding(cargo_json, gate.current_family_binding(), self.target)
+        self.assertEqual(self.calls, [])
+
+    def test_changed_compiled_did_artifact_refuses_at_final_guard(self):
+        artifact = self.target / "proof-checks/deps/libcompact_rust_did_adoption_fixture-reviewed.rlib"
+        def mutate(label, output):
+            if label == "prove-digest":
+                put(artifact, "changed compiled DID after build")
+        self.mutation = mutate
+        result = self.run_gate()
+        self.assertEqual(result["status"], "failed")
+        self.assertIn("frozen input changed", result["error"])
+        self.assertIn(str(artifact), result["error"])
+        self.assertEqual(set(result["scenarios"]), set(gate.SCENARIOS))
+        self.assertEqual(self.calls[-1], "prove-digest")
+
+    def test_changed_compiled_sdk_artifact_refuses_at_final_guard(self):
+        artifact = self.target / "proof-checks/deps/libmidnight_compact_runtime-reviewed.rlib"
+        def mutate(label, output):
+            if label == "prove-digest":
+                put(artifact, "changed compiled SDK after build")
+        self.mutation = mutate
+        result = self.run_gate()
+        self.assertEqual(result["status"], "failed")
+        self.assertIn("frozen input changed", result["error"])
+        self.assertIn(str(artifact), result["error"])
+        self.assertEqual(set(result["scenarios"]), set(gate.SCENARIOS))
+        self.assertEqual(self.calls[-1], "prove-digest")
 
     def test_six_scenarios_and_eleven_keys_are_mandatory(self):
         result = self.run_gate()
@@ -330,6 +512,37 @@ class OrchestrationTests(unittest.TestCase):
         value["calls"][1]["operation"] = "removeService"
         with self.assertRaises(gate.common.GateError):
             gate.validate_summary(value, "services")
+
+
+    def test_shared_normal_identity_module_is_bound_in_receipt(self):
+        result = self.run_gate()
+        self.assertEqual(result["status"], "passed")
+        path = Path(gate.normal_units.__file__).resolve()
+        self.assertEqual(result["normal_unit_identity_module"],
+                         {"path": str(path), "sha256": gate.common.sha256(path)})
+        self.assertIn(str(path), {str(Path(name).resolve()) for name in result["source_hashes"]})
+
+    def test_shared_policy_terminal_profile_and_artifact_ownership_refuse(self):
+        binding = gate.current_family_binding()
+        baseline = self.normal_events()
+        cases = [baseline[:-1], baseline + [baseline[-1]]]
+        for value in (False, 1, "true", None):
+            events = copy.deepcopy(baseline)
+            events[-1]["success"] = value
+            cases.append(events)
+        for value in ("3", 0, None):
+            events = copy.deepcopy(baseline)
+            events[0]["profile"]["opt_level"] = value
+            cases.append(events)
+        events = copy.deepcopy(baseline)
+        events[1]["filenames"] = list(events[0]["filenames"])
+        cases.append(events)
+        cargo = self.root / "shared-normal-refusals.jsonl"
+        for index, events in enumerate(cases):
+            put(cargo, "\n".join(json.dumps(event) for event in events) + "\n")
+            with self.subTest(case=index), self.assertRaises(gate.common.GateError):
+                gate.compiled_family_binding(cargo, binding, self.target)
+        self.assertEqual(self.calls, [])
 
 
 if __name__ == "__main__":

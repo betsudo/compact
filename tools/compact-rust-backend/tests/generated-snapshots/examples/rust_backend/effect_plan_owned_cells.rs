@@ -65,33 +65,32 @@ pub mod types {
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod pure_circuits {
+    use self::runtime::CompactError;
+    use self::runtime::OpaqueBytes;
+    use self::runtime::OpaqueString;
+    use crate::types::Envelope;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
-    pub(crate) fn emptyText() -> Result<runtime::OpaqueString, runtime::CompactError> {
+    pub(crate) fn emptyText() -> Result<OpaqueString, CompactError> {
         Ok(<runtime::OpaqueString as Default>::default())
     }
-    pub(crate) fn emptyBytes() -> Result<runtime::OpaqueBytes, runtime::CompactError> {
+    pub(crate) fn emptyBytes() -> Result<OpaqueBytes, CompactError> {
         Ok(<runtime::OpaqueBytes as Default>::default())
     }
-    pub(crate) fn copyText(
-        value: runtime::OpaqueString,
-    ) -> Result<runtime::OpaqueString, runtime::CompactError> {
+    pub(crate) fn copyText(value: OpaqueString) -> Result<OpaqueString, CompactError> {
         Ok(value.clone())
     }
-    pub(crate) fn copyBytes(
-        value: runtime::OpaqueBytes,
-    ) -> Result<runtime::OpaqueBytes, runtime::CompactError> {
+    pub(crate) fn copyBytes(value: OpaqueBytes) -> Result<OpaqueBytes, CompactError> {
         Ok(value.clone())
     }
-    pub(crate) fn copyEnvelope(
-        value: crate::types::Envelope,
-    ) -> Result<crate::types::Envelope, runtime::CompactError> {
+    pub(crate) fn copyEnvelope(value: Envelope) -> Result<Envelope, CompactError> {
         Ok(value.clone())
     }
 }
 /// Typed descriptors for Compact ledger declarations.
 #[allow(non_upper_case_globals)]
 pub mod ledger_slots {
+    use self::runtime::Field;
     use midnight_compact_runtime as runtime;
     pub const text: runtime::slots::CellSlot<runtime::OpaqueString> =
         runtime::slots::CellSlot::new(&[0u8, 0u8]);
@@ -99,35 +98,37 @@ pub mod ledger_slots {
         runtime::slots::CellSlot::new(&[1u8, 0u8]);
     pub const envelope: runtime::slots::CellSlot<crate::types::Envelope> =
         runtime::slots::CellSlot::new(&[1u8, 1u8]);
-    pub const outcome: runtime::slots::CellSlot<runtime::Field> =
-        runtime::slots::CellSlot::new(&[1u8, 2u8]);
-    pub const padding0: runtime::slots::CellSlot<runtime::Field> =
+    pub const outcome: runtime::slots::CellSlot<Field> = runtime::slots::CellSlot::new(&[1u8, 2u8]);
+    pub const padding0: runtime::slots::CellSlot<Field> =
         runtime::slots::CellSlot::new(&[1u8, 3u8]);
-    pub const padding1: runtime::slots::CellSlot<runtime::Field> =
+    pub const padding1: runtime::slots::CellSlot<Field> =
         runtime::slots::CellSlot::new(&[1u8, 4u8]);
-    pub const padding2: runtime::slots::CellSlot<runtime::Field> =
+    pub const padding2: runtime::slots::CellSlot<Field> =
         runtime::slots::CellSlot::new(&[1u8, 5u8]);
-    pub const padding3: runtime::slots::CellSlot<runtime::Field> =
+    pub const padding3: runtime::slots::CellSlot<Field> =
         runtime::slots::CellSlot::new(&[1u8, 6u8]);
-    pub const padding4: runtime::slots::CellSlot<runtime::Field> =
+    pub const padding4: runtime::slots::CellSlot<Field> =
         runtime::slots::CellSlot::new(&[1u8, 7u8]);
-    pub const padding5: runtime::slots::CellSlot<runtime::Field> =
+    pub const padding5: runtime::slots::CellSlot<Field> =
         runtime::slots::CellSlot::new(&[1u8, 8u8]);
-    pub const padding6: runtime::slots::CellSlot<runtime::Field> =
+    pub const padding6: runtime::slots::CellSlot<Field> =
         runtime::slots::CellSlot::new(&[1u8, 9u8]);
-    pub const padding7: runtime::slots::CellSlot<runtime::Field> =
+    pub const padding7: runtime::slots::CellSlot<Field> =
         runtime::slots::CellSlot::new(&[1u8, 10u8]);
-    pub const padding8: runtime::slots::CellSlot<runtime::Field> =
+    pub const padding8: runtime::slots::CellSlot<Field> =
         runtime::slots::CellSlot::new(&[1u8, 11u8]);
-    pub const padding9: runtime::slots::CellSlot<runtime::Field> =
+    pub const padding9: runtime::slots::CellSlot<Field> =
         runtime::slots::CellSlot::new(&[1u8, 12u8]);
-    pub const padding10: runtime::slots::CellSlot<runtime::Field> =
+    pub const padding10: runtime::slots::CellSlot<Field> =
         runtime::slots::CellSlot::new(&[1u8, 13u8]);
-    pub const padding11: runtime::slots::CellSlot<runtime::Field> =
+    pub const padding11: runtime::slots::CellSlot<Field> =
         runtime::slots::CellSlot::new(&[1u8, 14u8]);
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod ledger_contract {
+    use self::runtime::CompactError;
+    use self::runtime::context::CircuitContext;
+    use self::runtime::context::CircuitResult;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub struct LedgerView<'a> {
@@ -143,67 +144,67 @@ pub mod ledger_contract {
     }
     impl<'a, D: runtime::ledger::DB> PublicStateView<'a, D> {
         /// Decode this declared Cell from the borrowed public state.
-        pub fn text(&self) -> Result<runtime::OpaqueString, runtime::CompactError> {
+        pub fn text(&self) -> Result<runtime::OpaqueString, CompactError> {
             crate::ledger_slots::text.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn blob(&self) -> Result<runtime::OpaqueBytes, runtime::CompactError> {
+        pub fn blob(&self) -> Result<runtime::OpaqueBytes, CompactError> {
             crate::ledger_slots::blob.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn envelope(&self) -> Result<crate::types::Envelope, runtime::CompactError> {
+        pub fn envelope(&self) -> Result<crate::types::Envelope, CompactError> {
             crate::ledger_slots::envelope.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn outcome(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn outcome(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::outcome.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn padding0(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn padding0(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::padding0.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn padding1(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn padding1(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::padding1.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn padding2(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn padding2(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::padding2.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn padding3(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn padding3(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::padding3.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn padding4(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn padding4(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::padding4.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn padding5(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn padding5(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::padding5.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn padding6(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn padding6(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::padding6.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn padding7(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn padding7(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::padding7.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn padding8(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn padding8(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::padding8.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn padding9(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn padding9(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::padding9.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn padding10(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn padding10(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::padding10.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn padding11(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn padding11(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::padding11.inspect(self.state)
         }
     }
@@ -221,7 +222,7 @@ pub mod ledger_contract {
     pub trait Witnesses<Private> {}
     pub fn initial_state<Private>(
         __compact_context: runtime::context::ConstructorContext<Private>,
-    ) -> Result<runtime::context::ConstructorResult<Private>, runtime::CompactError> {
+    ) -> Result<runtime::context::ConstructorResult<Private>, CompactError> {
         let state = runtime::ledger::contract_state(vec![
             runtime::ledger::try_constructor_cell::<
                 runtime::OpaqueString,
@@ -338,12 +339,9 @@ pub mod ledger_contract {
         }
     }
     pub fn run<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: bool,
-    ) -> Result<
-        runtime::context::CircuitResult<Private, crate::types::Receipt>,
-        runtime::CompactError,
-    > {
+        context: CircuitContext<Private>,
+        selected: bool,
+    ) -> Result<CircuitResult<Private, crate::types::Receipt>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
@@ -361,7 +359,7 @@ pub mod ledger_contract {
         context = __compact_query_2.context;
         total_cost += __compact_query_2.gas_cost;
         let __compact_action_local_2: runtime::OpaqueBytes = __compact_query_2.result;
-        let __compact_action_local_3: crate::types::Envelope = if __compact_param_0 {
+        let __compact_action_local_3: crate::types::Envelope = if selected {
             __compact_action_local_0.clone()
         } else {
             let __compact_struct_member_3: bool = true;
@@ -468,11 +466,8 @@ pub mod ledger_contract {
         })
     }
     pub fn inspectText<Private>(
-        context: runtime::context::CircuitContext<Private>,
-    ) -> Result<
-        runtime::context::CircuitResult<Private, crate::types::Receipt>,
-        runtime::CompactError,
-    > {
+        context: CircuitContext<Private>,
+    ) -> Result<CircuitResult<Private, crate::types::Receipt>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
@@ -498,69 +493,72 @@ pub mod ledger_contract {
     }
     /// Circuits with a replayable ordered ledger program.
     pub mod recorded {
+        use self::runtime::CompactError;
+        use self::runtime::Field;
+        use self::runtime::OpaqueBytes;
+        use self::runtime::OpaqueString;
+        use self::runtime::context::CircuitContext;
+        use self::runtime::recording::RecordedCircuitResult;
+        use crate::types::Envelope;
+        use crate::types::OptionalText;
+        use crate::types::Receipt;
         use midnight_compact_runtime as runtime;
         pub fn run<Private>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             __compact_param_0: bool,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, crate::types::Receipt>,
-            runtime::CompactError,
-        > {
+        ) -> Result<RecordedCircuitResult<Private, Receipt>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let __compact_effect_0: bool = __compact_param_0;
-            let (frame, __compact_effect_1): (_, crate::types::Envelope) =
+            let (frame, __compact_effect_1): (_, Envelope) =
                 crate::ledger_slots::envelope.record_read(frame)?;
-            let (frame, __compact_effect_2): (_, runtime::OpaqueString) =
+            let (frame, __compact_effect_2): (_, OpaqueString) =
                 crate::ledger_slots::text.record_read(frame)?;
-            let (frame, __compact_effect_3): (_, runtime::OpaqueBytes) =
+            let (frame, __compact_effect_3): (_, OpaqueBytes) =
                 crate::ledger_slots::blob.record_read(frame)?;
-            let (frame, __compact_effect_10): (_, crate::types::Envelope) = if __compact_effect_0 {
+            let (frame, __compact_effect_10): (_, Envelope) = if __compact_effect_0 {
                 (frame, (__compact_effect_1).clone())
             } else {
                 let __compact_effect_4: bool = true;
-                let __compact_effect_5: runtime::OpaqueString = crate::pure_circuits::emptyText()?;
-                let __compact_effect_6: crate::types::OptionalText = crate::types::OptionalText {
+                let __compact_effect_5: OpaqueString = crate::pure_circuits::emptyText()?;
+                let __compact_effect_6: OptionalText = crate::types::OptionalText {
                     is_some: __compact_effect_4,
                     value: (__compact_effect_5).clone(),
                 };
-                let __compact_effect_7: runtime::OpaqueBytes = crate::pure_circuits::emptyBytes()?;
-                let __compact_effect_8: runtime::Field = runtime::Field::from_le_bytes(&[
+                let __compact_effect_7: OpaqueBytes = crate::pure_circuits::emptyBytes()?;
+                let __compact_effect_8: Field = runtime::Field::from_le_bytes(&[
                     9u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                     0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 ])
                 .expect("validated Compact Field literal");
-                let __compact_effect_9: crate::types::Envelope = crate::types::Envelope {
+                let __compact_effect_9: Envelope = crate::types::Envelope {
                     entry: (__compact_effect_6).clone(),
                     bytes: (__compact_effect_7).clone(),
                     marker: __compact_effect_8,
                 };
                 (frame, (__compact_effect_9).clone())
             };
-            let __compact_effect_11: crate::types::Envelope =
+            let __compact_effect_11: Envelope =
                 crate::pure_circuits::copyEnvelope((__compact_effect_10).clone())?;
-            let __compact_effect_12: crate::types::OptionalText =
-                (__compact_effect_11.entry).clone();
-            let __compact_effect_13: runtime::OpaqueString = (__compact_effect_12.value).clone();
+            let __compact_effect_12: OptionalText = (__compact_effect_11.entry).clone();
+            let __compact_effect_13: OpaqueString = (__compact_effect_12.value).clone();
             let frame =
                 crate::ledger_slots::text.record_write(frame, (__compact_effect_13).clone())?;
-            let __compact_effect_15: runtime::OpaqueBytes = (__compact_effect_11.bytes).clone();
+            let __compact_effect_15: OpaqueBytes = (__compact_effect_11.bytes).clone();
             let frame =
                 crate::ledger_slots::blob.record_write(frame, (__compact_effect_15).clone())?;
             let frame =
                 crate::ledger_slots::envelope.record_write(frame, (__compact_effect_11).clone())?;
-            let (frame, __compact_effect_18): (_, crate::types::Envelope) =
+            let (frame, __compact_effect_18): (_, Envelope) =
                 crate::ledger_slots::envelope.record_read(frame)?;
-            let (frame, __compact_effect_19): (_, runtime::OpaqueString) =
+            let (frame, __compact_effect_19): (_, OpaqueString) =
                 crate::ledger_slots::text.record_read(frame)?;
-            let (frame, __compact_effect_20): (_, runtime::OpaqueBytes) =
+            let (frame, __compact_effect_20): (_, OpaqueBytes) =
                 crate::ledger_slots::blob.record_read(frame)?;
             let __compact_effect_21: bool =
                 (__compact_effect_11).clone() == (__compact_effect_18).clone();
             let (frame, __compact_effect_26): (_, bool) = if __compact_effect_21 {
-                let __compact_effect_22: crate::types::OptionalText =
-                    (__compact_effect_18.entry).clone();
-                let __compact_effect_23: runtime::OpaqueString =
-                    (__compact_effect_22.value).clone();
+                let __compact_effect_22: OptionalText = (__compact_effect_18.entry).clone();
+                let __compact_effect_23: OpaqueString = (__compact_effect_22.value).clone();
                 let __compact_effect_24: bool =
                     (__compact_effect_19).clone() == (__compact_effect_23).clone();
                 (frame, __compact_effect_24)
@@ -569,7 +567,7 @@ pub mod ledger_contract {
                 (frame, __compact_effect_25)
             };
             let (frame, __compact_effect_30): (_, bool) = if __compact_effect_26 {
-                let __compact_effect_27: runtime::OpaqueBytes = (__compact_effect_18.bytes).clone();
+                let __compact_effect_27: OpaqueBytes = (__compact_effect_18.bytes).clone();
                 let __compact_effect_28: bool =
                     (__compact_effect_20).clone() == (__compact_effect_27).clone();
                 (frame, __compact_effect_28)
@@ -578,7 +576,7 @@ pub mod ledger_contract {
                 (frame, __compact_effect_29)
             };
             let (frame, __compact_effect_34): (_, bool) = if __compact_effect_30 {
-                let __compact_effect_31: crate::types::Envelope =
+                let __compact_effect_31: Envelope =
                     crate::pure_circuits::copyEnvelope((__compact_effect_1).clone())?;
                 let __compact_effect_32: bool =
                     (__compact_effect_1).clone() == (__compact_effect_31).clone();
@@ -588,7 +586,7 @@ pub mod ledger_contract {
                 (frame, __compact_effect_33)
             };
             let (frame, __compact_effect_38): (_, bool) = if __compact_effect_34 {
-                let __compact_effect_35: runtime::OpaqueString =
+                let __compact_effect_35: OpaqueString =
                     crate::pure_circuits::copyText((__compact_effect_2).clone())?;
                 let __compact_effect_36: bool =
                     (__compact_effect_2).clone() == (__compact_effect_35).clone();
@@ -598,7 +596,7 @@ pub mod ledger_contract {
                 (frame, __compact_effect_37)
             };
             let (frame, __compact_effect_42): (_, bool) = if __compact_effect_38 {
-                let __compact_effect_39: runtime::OpaqueBytes =
+                let __compact_effect_39: OpaqueBytes =
                     crate::pure_circuits::copyBytes((__compact_effect_3).clone())?;
                 let __compact_effect_40: bool =
                     (__compact_effect_3).clone() == (__compact_effect_39).clone();
@@ -607,35 +605,32 @@ pub mod ledger_contract {
                 let __compact_effect_41: bool = false;
                 (frame, __compact_effect_41)
             };
-            let __compact_effect_43: runtime::Field = __compact_effect_18.marker;
+            let __compact_effect_43: Field = __compact_effect_18.marker;
             let frame = crate::ledger_slots::outcome.record_write(frame, __compact_effect_43)?;
-            let (frame, __compact_effect_45): (_, runtime::Field) =
+            let (frame, __compact_effect_45): (_, Field) =
                 crate::ledger_slots::outcome.record_read(frame)?;
-            let __compact_effect_46: crate::types::Receipt = crate::types::Receipt {
+            let __compact_effect_46: Receipt = crate::types::Receipt {
                 matched: __compact_effect_42,
                 marker: __compact_effect_45,
             };
             Ok(frame.finish((__compact_effect_46).clone()))
         }
         pub fn inspectText<Private>(
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, crate::types::Receipt>,
-            runtime::CompactError,
-        > {
+            context: CircuitContext<Private>,
+        ) -> Result<RecordedCircuitResult<Private, Receipt>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let (frame, __compact_effect_0): (_, runtime::OpaqueString) =
+            let (frame, __compact_effect_0): (_, OpaqueString) =
                 crate::ledger_slots::text.record_read(frame)?;
-            let __compact_effect_1: runtime::OpaqueString =
+            let __compact_effect_1: OpaqueString =
                 crate::pure_circuits::copyText((__compact_effect_0).clone())?;
             let __compact_effect_2: bool =
                 (__compact_effect_0).clone() == (__compact_effect_1).clone();
-            let __compact_effect_3: runtime::Field = runtime::Field::from_le_bytes(&[
+            let __compact_effect_3: Field = runtime::Field::from_le_bytes(&[
                 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
             ])
             .expect("validated Compact Field literal");
-            let __compact_effect_4: crate::types::Receipt = crate::types::Receipt {
+            let __compact_effect_4: Receipt = crate::types::Receipt {
                 matched: __compact_effect_2,
                 marker: __compact_effect_3,
             };
@@ -646,12 +641,9 @@ pub mod ledger_contract {
         impl Contract {
             pub fn run<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
+                context: CircuitContext<Private>,
                 selected: bool,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, crate::types::Receipt>,
-                runtime::CompactError,
-            > {
+            ) -> Result<RecordedCircuitResult<Private, Receipt>, CompactError> {
                 crate::ledger_contract::recorded::run(context, selected)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -672,11 +664,8 @@ pub mod ledger_contract {
             }
             pub fn inspectText<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, crate::types::Receipt>,
-                runtime::CompactError,
-            > {
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, Receipt>, CompactError> {
                 crate::ledger_contract::recorded::inspectText(context)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -724,21 +713,15 @@ pub mod ledger_contract {
     impl<W> Contract<W> {
         pub fn run<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             selected: bool,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, crate::types::Receipt>,
-            runtime::CompactError,
-        > {
+        ) -> Result<CircuitResult<Private, crate::types::Receipt>, CompactError> {
             crate::ledger_contract::run(context, selected)
         }
         pub fn inspectText<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, crate::types::Receipt>,
-            runtime::CompactError,
-        > {
+            context: CircuitContext<Private>,
+        ) -> Result<CircuitResult<Private, crate::types::Receipt>, CompactError> {
             crate::ledger_contract::inspectText(context)
         }
         /// Access replayable circuit calls for this contract.

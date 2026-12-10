@@ -181,11 +181,11 @@ pub mod ledger_contract {
     }
     pub fn append<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::BoundedUint<255>,
+        value: runtime::BoundedUint<255>,
     ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let step = crate::ledger_slots::t.insert(context, __compact_param_0)?;
+        let step = crate::ledger_slots::t.insert(context, value)?;
         let context = step.context;
         total_cost += step.gas_cost;
         let result = ();
@@ -227,11 +227,11 @@ pub mod ledger_contract {
     }
     pub fn append_h<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::BoundedUint<255>,
+        value: runtime::BoundedUint<255>,
     ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let step = crate::ledger_slots::h.insert(context, __compact_param_0)?;
+        let step = crate::ledger_slots::h.insert(context, value)?;
         let context = step.context;
         total_cost += step.gas_cost;
         let result = ();

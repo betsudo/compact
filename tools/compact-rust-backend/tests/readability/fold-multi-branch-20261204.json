@@ -1,0 +1,132 @@
+{
+  "schema": 1,
+  "kind": "reviewed-readability-source-successor-cohort",
+  "authority": "Evidence index only; not compiler, recording or proof authority.",
+  "source_epoch": "3249722385241b8a0a4f19b573e3d47256231e42",
+  "fixtures": {
+    "multi-ordered": {
+      "source": {
+        "path": "examples/rust_backend/direct_fold/multi-ordered.compact",
+        "sha256": "2433ab33744728a7084abf2aafc8de1752743a06b33ab1518536e3048d585043"
+      },
+      "current_files": {
+        "tests-rust-backend/direct-fold-multi-ordered-source/lib.rs": {
+          "bytes": 32410,
+          "sha256": "a785b43d094f8222813dd17bd2b829ea8ebeb480dc72a83b248b5232505e27d2"
+        },
+        "tests-rust-backend/direct-fold-multi-ordered-source/original-ir.json": {
+          "bytes": 5985,
+          "sha256": "a119c882a59c8498cbe63fa0cf37487959af9c9ead0955665652f3aa44d1c441"
+        },
+        "tests-rust-backend/direct-fold-multi-ordered-source/compact-rust-origins.raw.json": {
+          "bytes": 10749,
+          "sha256": "5d46b487bb0c0db262d654320cfa033fa563427d738387113598fbe09085c130"
+        },
+        "tests-rust-backend/direct-fold-multi-ordered-source/rust-capabilities.json": {
+          "bytes": 308,
+          "sha256": "2841c1d8df23c10810a3eb3bebac84ac56947f565672a4070675722201581365"
+        },
+        "tests-rust-backend/direct-fold-multi-ordered-source/checked-programs/program-0.json": {
+          "bytes": 3670,
+          "sha256": "86ba29a219f960fcf50c533fe66bbd59c11124f1d895fc3cf739224c532699c5"
+        }
+      },
+      "historical_rust_predecessor_sha256": "ad08dd40cf006dfc12e45d6f573280bf68f3aea680ccdedd9caa560e7305bcd6",
+      "raw_current_rust_sha256": "51bd781737b1820c2f54a579911fa48086003bb0461f25d2d27bc3d5efb5afe6",
+      "unchanged_companions": [
+        "original-ir.json",
+        "compact-rust-origins.raw.json",
+        "rust-capabilities.json",
+        "checked-programs/program-0.json"
+      ]
+    },
+    "inline-branch": {
+      "source": {
+        "path": "examples/rust_backend/direct_fold/inline-branch.compact",
+        "sha256": "0b0b5123f5344706a337de95f2236c0dfeffa3569588860f3ee0d42c80ac2f5f"
+      },
+      "current_files": {
+        "tests-rust-backend/direct-fold-inline-branch-source/lib.rs": {
+          "bytes": 64341,
+          "sha256": "ac56fbecf68b105e70a190eb9032342617150d969d29e6189a3651a022991442"
+        },
+        "tests-rust-backend/direct-fold-inline-branch-source/original-ir.json": {
+          "bytes": 7811,
+          "sha256": "bbe2d2b004f70cc5d81e1a6cccaa560bd7306a6323c2c9ff57da0d10297fb5da"
+        },
+        "tests-rust-backend/direct-fold-inline-branch-source/compact-rust-origins.raw.json": {
+          "bytes": 13194,
+          "sha256": "4fdaf6ea00808433c121c3162f633e1a0660cb7368b0ea2197c02b8083cfd0bc"
+        },
+        "tests-rust-backend/direct-fold-inline-branch-source/rust-capabilities.json": {
+          "bytes": 308,
+          "sha256": "f11e80d97ee9d97c6e61d652c83bb491257a2f76e166b9c4ec4d28ff06756469"
+        },
+        "tests-rust-backend/direct-fold-inline-branch-source/checked-programs/program-0.json": {
+          "bytes": 10881,
+          "sha256": "c45b2f538e3f20b556b871a927978c63f364657ed22f49056e29401c9ee51feb"
+        }
+      },
+      "historical_rust_predecessor_sha256": "872cc77d8bab4c17295e108e10ddf780e758fa2103b1b48da1bd2cf17639732a",
+      "raw_current_rust_sha256": "3dfc8ea4afe8337485178e0e127f8d7d2f7b95a4497bf97d5112c51a0aca566d",
+      "unchanged_companions": [
+        "original-ir.json",
+        "compact-rust-origins.raw.json",
+        "rust-capabilities.json",
+        "checked-programs/program-0.json"
+      ]
+    }
+  },
+  "genuine_generation": {
+    "qualification_sha256": "1f69ad1ad53d5ce4d9be3448ab179ef8c476008affc3e66a42a2c073deb2cd21",
+    "review_sha256": "35c5fa1f9168e37d0593c0240f7929cea0b258683e697f4509e9415cf07acd3e",
+    "formatting": "Raw authenticated publications and formatted comparison/consumer copies preserved separately; generated manifests authenticate raw bytes.",
+    "runtime_mode": "Actual public CLI uses original Fold shared-source mode --rust-runtime-root /work; both generated crates select one runtime source."
+  },
+  "bounded_runtime_qualification": {
+    "qualification_sha256": "6cadcfc4d9ed5b5be5f0517769b2f883391ae0ebaa62fe7f62016467fe66f348",
+    "cases": [
+      "branch_false_four_routes_match_live_ts",
+      "branch_first_four_routes_match_live_ts",
+      "branch_later_four_routes_match_live_ts",
+      "branch_nested_four_routes_match_live_ts",
+      "branch_true_four_routes_match_live_ts",
+      "multi_ordered_four_routes_match_live_ts",
+      "multi_ordered_left_four_routes_match_live_ts",
+      "multi_ordered_right_four_routes_match_live_ts",
+      "multi_ordered_seed_four_routes_match_live_ts"
+    ],
+    "successes": 4,
+    "original_refusals": 5,
+    "public_routes": [
+      "native",
+      "recorded",
+      "functional-native",
+      "functional-recorded"
+    ],
+    "rust_route_calls": 36,
+    "successful_official_query_replays": 8,
+    "fresh_ts_runtime": "0.18.0",
+    "onchain_runtime": "4.0.1 WASM",
+    "actual_test_elf_sha256": "ea8f3e794192188b8c03eecdd96725b07fa5ee74ec65e46a2ebefeb0fc711c5a",
+    "assertions": "Original helper/macros, trait implementations and nine scenario invocations retained with one external crate alias. Preserves multi seed/left/right/private prefix and inline write-before-assert/nested branch order. Successes compare result/state/cost/effects/private outputs; refusals compare exact errors, callback/private prefixes and held-state isolation. No callback rollback or unavailable partial cost claim.",
+    "lock": "394 external package identities/checksums match root lock; one concrete runtime and macro crate."
+  },
+  "ordinary_API_compile_refusals": {
+    "qualification_sha256": "d413e3cc945a892489ef988b03aeea0ad6bc1c6c50d325cf6883734699e9c63c",
+    "cases": {
+      "program_reuse": "E0382"
+    },
+    "recorded_acceptance_validation_sha256": "321a99a84c73a50d4b1088f020823105a3d4501100351ca7b5c96f078da12b93",
+    "recorded_acceptance_validator_source_sha256": "cd251ae641ffdbb08816e18b76f56eea870d0aad14ca0ac626c21b77d44cf2df",
+    "acceptance": "Original check_direct_fold.py303\u2013320 block applied unchanged to actual terminal Cargo check JSON, requiring errors only with expected code and an intended misuse source span.",
+    "runtime_carrier": "Original direct::runtime import uses complete retained direct crate only as shared-runtime alias; this does not qualify a fresh direct emission."
+  },
+  "open_gates": {
+    "full_fold": "Separate bounded total25/50 original cases:12successes+13refusals,100routes and24successful official VMqueryreplays. Every original runtime refusal has a passing bounded cohort; remaining25success cases, full21-source/legacy/source-refusal/Clippy controls and one integrated full gate remain open.",
+    "compile_refusals": "3/9 original ordinary API compile-refusal cases qualified; remaining6 open.",
+    "proof": "NOT QUALIFIED: historical proof bindings unchanged; current source/program/artifact binding and applicable fresh independent verification/application require separate qualification.",
+    "native_linux": "Not qualified; Mac Chez/Node plus Linux ARM64 Docker consumer results only.",
+    "publication": "Implementation local; no PR, push or CI authorized."
+  }
+}

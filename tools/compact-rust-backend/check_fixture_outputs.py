@@ -35,6 +35,7 @@ SOURCES = ROOT / "examples" / "rust_backend"
 FIXTURES = ROOT / "tests-rust-backend"
 BACKEND = ROOT / "target" / "debug" / "compact-rustc"
 import fixture_inventory
+from fixture_output_audit import FixtureOutputAudit
 
 # Compatibility alias for existing evidence scripts. The mapping is owned once.
 EXTRA_SOURCES = fixture_inventory.extra_sources(ROOT)
@@ -49,13 +50,25 @@ def main() -> int:
     parser.add_argument("--update", action="store_true", help="write fresh generated fixtures")
     parser.add_argument("--only", action="append", default=[],
                         help="check one source basename (repeatable) for a focused gate")
+    parser.add_argument("--retain-output", type=Path,
+                        help="retain compiler/formatter output and results in a new absolute directory")
+    parser.add_argument("--compiler-launcher", type=Path,
+                        help="invoke the compiler through this interpreter (one executable path)")
+    parser.add_argument("--rustfmt", type=Path, default=Path("rustfmt"),
+                        help="formatter executable (default: rustfmt from PATH)")
     args = parser.parse_args()
 
+    with FixtureOutputAudit(args.retain_output, ROOT, update=args.update) as audit:
+        return check(args, audit)
+
+
+def check(args, audit: FixtureOutputAudit) -> int:
     compiler = os.environ.get("COMPACTC")
     if compiler is None:
         build = run(["cargo", "build", "-q", "-p", "compact-rust-backend", "--bin", "compact-rustc"])
         if build.returncode:
             sys.stderr.write(build.stderr)
+            audit.finish(build.returncode, checked=0, changed=[], failures=[build.stderr])
             return build.returncode
 
     checked = 0
@@ -76,7 +89,8 @@ def main() -> int:
         if not fixture.exists() and not args.update:
             failures.append(f"{source.name}: missing {fixture.relative_to(ROOT)}")
             continue
-        with tempfile.TemporaryDirectory(prefix="compact-rust-fixture-") as output:
+        with tempfile.TemporaryDirectory(prefix="compact-rust-fixture-") as output, \
+             audit.fixture(source, fixture, Path(output), failures, changed) as capture:
             if compiler is None and registrations[source].frontend_flags:
                 failures.append(f"{source.name}: set COMPACTC to pass registered frontend flags")
                 continue
@@ -91,7 +105,10 @@ def main() -> int:
                 if compiler is not None
                 else [str(BACKEND), str(source), output]
             )
-            compile_result = run(compile_command)
+            if args.compiler_launcher is not None:
+                compile_command.insert(0, str(args.compiler_launcher))
+            compile_result = capture.run("compiler", compile_command, run)
+            capture.snapshot_raw()
             if compile_result.returncode:
                 failures.append(f"{source.name}: {compile_result.stderr.strip()}")
                 continue
@@ -114,7 +131,8 @@ def main() -> int:
                     elif gap is not None and not all(gap.get(key) for key in ("code", "ir_node", "path", "detail")):
                         failures.append(f"{source.name}.{capability['name']}: incomplete {unavailable}")
             generated = Path(output) / "contract" / "lib.rs"
-            format_result = run(["rustfmt", "--edition", "2024", str(generated)])
+            format_result = capture.run("formatter", [str(args.rustfmt), "--edition", "2024", str(generated)], run)
+            capture.snapshot_final()
             if format_result.returncode:
                 failures.append(f"{source.name}: {format_result.stderr.strip()}")
                 continue
@@ -151,7 +169,9 @@ def main() -> int:
     for path in changed:
         print(f"{'UPDATED' if args.update else 'STALE'} {path}")
     print(f"Checked {checked} fixtures; {len(changed)} {'updated' if args.update else 'stale'}; {len(failures)} failed")
-    return 1 if failures or (changed and not args.update) else 0
+    result = 1 if failures or (changed and not args.update) else 0
+    audit.finish(result, checked=checked, changed=changed, failures=failures)
+    return result
 
 
 if __name__ == "__main__":

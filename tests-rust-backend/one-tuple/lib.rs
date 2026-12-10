@@ -19,9 +19,10 @@
 pub use midnight_compact_runtime as runtime;
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod pure_circuits {
+    use self::runtime::Field;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
-    pub fn one_tuple(value: runtime::Field) -> Result<(runtime::Field,), runtime::CompactError> {
+    pub fn one_tuple(value: Field) -> Result<(Field,), runtime::CompactError> {
         Ok((value,))
     }
 }

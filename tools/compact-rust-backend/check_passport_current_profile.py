@@ -52,6 +52,12 @@ LEDGER_CRATE_VERSION = "1.0.1"
 ONCHAIN_RUNTIME = "@midnightntwrk/onchain-runtime-v4"
 ONCHAIN_VERSION = "4.0.1"
 RUST_ONCHAIN_PACKAGES = ("midnight-onchain-runtime", "midnight-onchain-state", "midnight-onchain-vm")
+CURRENT_RUST_SHA256 = "2476a4e7aee40e2f4c7ad7f326c2870b1100b477c3fa821c25e9f01b19f6b4fe"
+HISTORICAL_RUST_SHA256 = "aa87431e9778970a739221f88fbb83970412576e1a72819d7183613db2621009"
+CURRENT_IR_SHA256 = "5dc3614472862139020ceae5224dc683dfa0a4720d2b9ec36f183816d8136ad6"
+HISTORICAL_LEDGER8_RECORD_SHA256 = "27633ea54526a6c4ffecef8d1102e554a89071df64628e96e0b798dcf44e22c1"
+HISTORICAL_LEDGER9_BINDING_SHA256 = "fcf65fff58e9a2c0fbdc2ba13e01992888adc49d4c09adff459a41647e2ee136"
+
 
 
 def digest(path):
@@ -115,6 +121,161 @@ def reviewed_capture_binding(directory, runtime_package, source_manifest, genera
         raise ValueError("current Passport reviewed capture binding differs")
     return digest(binding_path)
 
+
+
+def current_profile_source_binding():
+    """Keep the current golden/Cargo selection separate from historical captures."""
+    current = FIXTURE / "current_generated.rs"
+    historical = FIXTURE / "lib.rs"
+    manifest = FIXTURE / "Cargo.toml"
+    record = FIXTURE / "generated-rust.json"
+    binding = ORACLE / "ledger9-runtime0.18.0/binding.json"
+    source_manifest = SOURCE / "source-manifest.json"
+    paths = [current, historical, manifest, record, binding, source_manifest,
+             ROOT / "runtime-rs/Cargo.toml", ROOT / "runtime-rs/compatibility.json",
+             ROOT / "runtime-rs-macros/Cargo.toml"]
+    if any(not p.is_file() or p.is_symlink() for p in paths):
+        raise ValueError("missing or linked current/historical Passport input")
+    if current.samefile(historical):
+        raise ValueError("current and historical Passport Rust must be distinct files")
+    for path, expected in ((current, CURRENT_RUST_SHA256), (historical, HISTORICAL_RUST_SHA256),
+                           (record, HISTORICAL_LEDGER8_RECORD_SHA256),
+                           (binding, HISTORICAL_LEDGER9_BINDING_SHA256),
+                           (source_manifest, SOURCE_MANIFEST_SHA256)):
+        if digest(path) != expected:
+            raise ValueError(f"reviewed current/historical Passport input differs: {path}")
+    specification = tomllib.loads(manifest.read_text())
+    runtime = specification["dependencies"]["midnight-compact-runtime"]
+    if (specification["package"]["name"] != "compact-rust-vc-passport-adoption-fixture"
+            or specification["lib"]["path"] != "current_generated.rs"
+            or (manifest.parent / runtime["path"]).resolve() != (ROOT / "runtime-rs").resolve()):
+        raise ValueError("Passport golden Cargo selection/source SDK differs")
+    return {"current_formatted_source": str(current), "historical_formatted_source": str(historical),
+            "historical_ledger8_record": str(record), "historical_ledger9_binding": str(binding),
+            "Cargo_selection_scope": "current golden fixture selection; actual execution uses isolated raw generated SDK",
+            "source_hashes": {str(p): digest(p) for p in paths}}
+
+
+def current_profile_generated_binding(contract, formatted, source_binding):
+    for name, expected in source_binding["source_hashes"].items():
+        if digest(name) != expected:
+            raise ValueError("Passport current/historical source changed during generation")
+    ir = contract / "compact-rust-ir.json"
+    metadata = contract.parent / "compiler/rust-compatibility.json"
+    if (digest(formatted) != CURRENT_RUST_SHA256 or digest(ir) != CURRENT_IR_SHA256
+            or json.loads(metadata.read_text()).get("compatibility")
+               != json.loads((ROOT / "runtime-rs/compatibility.json").read_text())):
+        raise ValueError("Passport current whole Rust/IR/source SDK metadata differs")
+    specification = tomllib.loads((contract / "Cargo.toml").read_text())
+    if (specification["package"]["name"] != "compact-contract-digital-passport-credential"
+            or specification["lib"]["path"] != "lib.rs"
+            or (contract / specification["dependencies"]["midnight-compact-runtime"]["path"]).resolve()
+               != (contract / "runtime-rs").resolve()):
+        raise ValueError("Passport generated package must select raw current Rust and bundled SDK")
+    return {str(p): digest(p) for p in (contract / "lib.rs", formatted, ir, metadata, contract / "Cargo.toml")}
+
+
+def current_sdk_metadata_binding(contract, metadata):
+    """Authenticate selected raw SDK sources and runtime/macro ownership, not proofs."""
+    contract = contract.resolve()
+    packages = metadata["packages"]
+    if len({package["id"] for package in packages}) != len(packages):
+        raise ValueError("duplicate Passport SDK package identity")
+    nodes = {node["id"]: node for node in metadata["resolve"]["nodes"]}
+    if len(nodes) != len(metadata["resolve"]["nodes"]):
+        raise ValueError("duplicate Passport SDK metadata node")
+    expected = ((contract, "compact-contract-digital-passport-credential", ["lib"]),
+                (contract / "runtime-rs", "midnight-compact-runtime", ["lib"]),
+                (contract / "runtime-rs-macros", "midnight-compact-runtime-macros", ["proc-macro"]))
+    selected = {}
+    for directory, name, kind in expected:
+        manifest = directory / "Cargo.toml"
+        source = directory / ("lib.rs" if directory == contract else "src/lib.rs")
+        matches = [p for p in packages if Path(p["manifest_path"]).resolve() == manifest]
+        if len(matches) != 1 or matches[0].get("source") is not None or matches[0]["name"] != name:
+            raise ValueError("Passport isolated SDK package/manifest ownership differs")
+        package = matches[0]
+        specification = tomllib.loads(manifest.read_text())
+        targets = [t for t in package["targets"] if t["kind"] == kind]
+        if (package["version"] != specification["package"]["version"] or len(targets) != 1
+                or Path(targets[0]["src_path"]).resolve() != source
+                or targets[0]["name"] != name.replace("-", "_")
+                or targets[0]["crate_types"] != kind or source.is_symlink() or not source.is_file()):
+            raise ValueError("Passport isolated SDK target/current raw source differs")
+        node = nodes[package["id"]]
+        if (not isinstance(node["features"], list) or not all(isinstance(value, str) for value in node["features"])
+                or len(node["features"]) != len(set(node["features"]))):
+            raise ValueError("Passport isolated SDK features are ambiguous")
+        selected[str(source)] = {"package_id": package["id"], "manifest_path": str(manifest),
+            "target": targets[0], "features": sorted(node["features"]), "source_sha256": digest(source)}
+    for directory, name, _ in expected[:2]:
+        source = str(directory / ("lib.rs" if directory == contract else "src/lib.rs"))
+        dependency = "midnight_compact_runtime" if directory == contract else "midnight_compact_runtime_macros"
+        wanted = "midnight-compact-runtime" if directory == contract else "midnight-compact-runtime-macros"
+        owner = selected[source]
+        links = [d for d in nodes[owner["package_id"]]["deps"] if d["name"] == dependency]
+        target = next(value for value in selected.values() if value["target"]["name"] == wanted.replace("-", "_"))
+        if len(links) != 1 or links[0]["pkg"] != target["package_id"]:
+            raise ValueError("Passport isolated SDK runtime/macro dependency ownership differs")
+    return selected
+
+
+def current_sdk_normal_binding(stdout, expected, target_directory):
+    """Selected normal custody from original JSON positive twins; execution stays separate."""
+    selected = {}; finished = []; destinations = set(); identities = set()
+    manifests = {unit["manifest_path"] for unit in expected.values()}
+    for line in stdout.splitlines():
+        event = json.loads(line)
+        if not isinstance(event, dict):
+            raise ValueError("malformed Passport Cargo event")
+        if event.get("reason") == "build-finished":
+            finished.append(event.get("success"))
+        if event.get("reason") != "compiler-artifact":
+            continue
+        unit = event.get("target", {}); profile = event.get("profile", {})
+        if not isinstance(unit, dict) or not isinstance(profile, dict):
+            raise ValueError("malformed Passport normal target/profile")
+        source = unit.get("src_path")
+        if source not in expected and event.get("manifest_path") not in manifests:
+            continue
+        if source not in expected:
+            raise ValueError("Passport normal unit selected historical or foreign SDK source")
+        if profile.get("test") is True:
+            continue
+        wanted = expected[source]
+        features = event.get("features")
+        if (source in selected or profile.get("test") is not False
+                or profile.get("opt_level") != "0" or profile.get("debug_assertions") is not True
+                or profile.get("overflow_checks") is not True
+                or type(profile.get("debuginfo")) is not int or profile["debuginfo"] not in (0, 1, 2)
+                or not isinstance(features, list) or not all(isinstance(value, str) for value in features)
+                or len(features) != len(set(features))
+                or event.get("manifest_path") != wanted["manifest_path"]
+                or event.get("package_id") != wanted["package_id"]
+                or any(unit.get(k) != wanted["target"][k] for k in ("src_path", "name", "kind", "crate_types"))
+                or sorted(features) != wanted["features"]
+                or type(event.get("fresh")) is not bool or digest(source) != wanted["source_sha256"]):
+            raise ValueError("Passport normal SDK source/profile/features identity differs")
+        names = event.get("filenames")
+        if not isinstance(names, list) or not all(isinstance(name, str) for name in names):
+            raise ValueError("malformed Passport normal artifact filenames")
+        files = [Path(name) for name in names]
+        if not files:
+            raise ValueError("Passport normal SDK artifacts missing")
+        for path in files:
+            if (not path.is_file() or path.is_symlink() or path.stat().st_size == 0
+                    or not path.resolve().is_relative_to(target_directory.resolve())):
+                raise ValueError("Passport normal SDK artifact invalid or outside target")
+            identity = (path.stat().st_dev, path.stat().st_ino)
+            if path.resolve() in destinations or identity in identities:
+                raise ValueError("Passport normal SDK artifact ownership is shared")
+            destinations.add(path.resolve()); identities.add(identity)
+        selected[source] = {"package_id": event["package_id"], "target": unit, "profile": profile,
+            "features": event["features"], "fresh": event["fresh"],
+            "source_sha256": wanted["source_sha256"], "artifact_hashes": {str(p): digest(p) for p in files}}
+    if set(selected) != set(expected) or len(finished) != 1 or finished[0] is not True:
+        raise ValueError("Passport normal SDK units or exact successful completion missing")
+    return selected
 
 def validate_dependencies(metadata, lock_path, allowed, qualified, required=()):
     """Existing consumer cohort policy, with every local manifest isolated."""
@@ -404,6 +565,7 @@ def main(argv=None):
         pins = original_source_files()
         provenance = original_oracle_provenance()
         identities = ledger9_identity()
+        receipt["current_profile_source_binding"] = current_profile_source_binding()
         receipt["ledger"] = identities[LEDGER_CRATE]
         receipt["rust_onchain_packages"] = [identities[name] for name in RUST_ONCHAIN_PACKAGES]
         required = [(row["name"], row["version"], row["source"]) for row in receipt["rust_onchain_packages"]]
@@ -422,7 +584,9 @@ def main(argv=None):
         paths = [Path(__file__), ROOT / "Cargo.toml", ROOT / "Cargo.lock", ROOT / "compiler/compiler-version.ss", manifest, GUIDE,
                  GUIDE_PACKAGE / "Cargo.toml", GUIDE_PACKAGE / "Cargo.lock",
                  ROOT / "runtime-rs/Cargo.toml", ROOT / "runtime-rs-macros/Cargo.toml",
-                 ROOT / "runtime/package.json", FIXTURE / "lib.rs", *SOURCE.rglob("*.compact"), *ORACLE.rglob("*"),
+                 ROOT / "runtime/package.json", FIXTURE / "lib.rs", FIXTURE / "current_generated.rs",
+                 FIXTURE / "Cargo.toml", FIXTURE / "generated-rust.json",
+                 Path(__file__).with_name("test_passport_current_profile.py"), *SOURCE.rglob("*.compact"), *ORACLE.rglob("*"),
                  *(FIXTURE / "tests").glob("*.rs"), *CONTROLS.glob("*.rs"), FORMAT_CONFIG]
         runtime_files = bundled_runtime_files(ROOT)
         paths += [ROOT / name for name in runtime_files]
@@ -475,12 +639,14 @@ def main(argv=None):
         generated_hashes = {str(p): digest(p) for p in generated.rglob("*") if p.is_file()}
         receipt["formatted_generated_rust_sha256"] = formatted_copy(
             contract / "lib.rs", output / "formatted-generated-lib.rs", run)
-        if receipt["formatted_generated_rust_sha256"] != digest(FIXTURE / "lib.rs"):
+        if receipt["formatted_generated_rust_sha256"] != digest(FIXTURE / "current_generated.rs"):
             raise ValueError("complete generated Passport Rust differs from the reviewed fixture")
+        receipt["current_profile_artifact_hashes"] = current_profile_generated_binding(
+            contract, output / "formatted-generated-lib.rs", receipt["current_profile_source_binding"])
         reviewed_dir = ORACLE / f"ledger9-runtime{ts_package['version']}"
         receipt["reviewed_capture_binding_sha256"] = reviewed_capture_binding(
             reviewed_dir, runtime / "package.json", manifest, contract,
-            output / "formatted-generated-lib.rs", FIXTURE / "generated-rust.json",
+            FIXTURE / "lib.rs", FIXTURE / "generated-rust.json",
             ts_package["version"])
         link = contract / "node_modules/@midnight-ntwrk/compact-runtime"
         link.parent.mkdir(parents=True)
@@ -536,6 +702,7 @@ def main(argv=None):
         if not all(path.is_relative_to(output.resolve()) for path in allowed):
             raise ValueError("Passport local manifest escapes isolated SDK")
         receipt["consumer_lock_sha256"] = validate_dependencies(metadata, lock, allowed, qualified, required)
+        receipt["current_profile_consumer_SDK_sources"] = current_sdk_metadata_binding(contract, metadata)
         # Clippy on a consumer does not lint its SDK dependency as a selected
         # package. Select that unchanged generated crate independently as well.
         sdk_lock = contract / "Cargo.lock"
@@ -544,9 +711,12 @@ def main(argv=None):
         shutil.copyfile(ROOT / "Cargo.lock", sdk_lock)
         sdk_metadata = json.loads(run("sdk-resolve", ["cargo", "metadata", "--offline", "--format-version", "1", "--manifest-path", contract / "Cargo.toml"]).stdout)
         receipt["sdk_lock_sha256"] = validate_dependencies(sdk_metadata, sdk_lock, allowed, qualified, required)
+        receipt["current_profile_generated_SDK_sources"] = current_sdk_metadata_binding(contract, sdk_metadata)
         receipt["sdk_lock_added_by_qualification"] = True
         generated_hashes[str(sdk_lock)] = receipt["sdk_lock_sha256"]
         run("sdk-clippy", ["cargo", "clippy", "--locked", "--offline", "--manifest-path", contract / "Cargo.toml", "--all-targets", "--", "-D", "warnings"])
+        receipt["current_profile_artifact_hashes"].update({str(output / name): digest(output / name)
+            for name in ("resolve.stdout", "sdk-resolve.stdout")})
         result = run("consumer", ["cargo", "test", "--locked", "--offline", "--manifest-path", consumer_manifest, "--", "--show-output"])
         receipt["adoption_rust_test_methods"] = rust_test_count(result.stdout, 16)
         # Execute the actual documented crate with its original manifest/source.
@@ -604,6 +774,7 @@ def main(argv=None):
         run("clippy", ["cargo", "clippy", "--locked", "--offline", "--manifest-path", consumer_manifest, "--all-targets", "--", "-D", "warnings"])
         receipt["compile_fail"] = {}
         receipt["positive_twins"] = {}
+        receipt["current_profile_normal_SDK_units"] = {}
         for name in NEGATIVES:
             path = consumer / f"{name}.rs"
             negative = path.read_text()
@@ -612,8 +783,17 @@ def main(argv=None):
                 raise ValueError("Passport positive twin source mutation missing")
             try:
                 path.write_text(replacement)
-                run(name + "-positive", ["cargo", "check", "--locked", "--offline", "--manifest-path", consumer_manifest,
+                positive = run(name + "-positive", ["cargo", "check", "--locked", "--offline", "--manifest-path", consumer_manifest,
                     "--features", name, "--bin", name, "--message-format=json"])
+                units = current_sdk_normal_binding(positive.stdout,
+                    receipt["current_profile_generated_SDK_sources"], Path(env["CARGO_TARGET_DIR"]))
+                receipt["current_profile_normal_SDK_units"][name] = units
+                hashes = {path: sha for unit in units.values() for path, sha in unit["artifact_hashes"].items()}
+                hashes[str(output / (name + "-positive.stdout"))] = digest(output / (name + "-positive.stdout"))
+                if any(path in receipt["current_profile_artifact_hashes"] and
+                       receipt["current_profile_artifact_hashes"][path] != sha for path, sha in hashes.items()):
+                    raise ValueError("Passport normal SDK artifact changed across positive controls")
+                receipt["current_profile_artifact_hashes"].update(hashes)
             finally:
                 path.write_text(negative)
             if digest(path) != digest(CONTROLS / f"{name}.rs"):
@@ -632,7 +812,7 @@ def main(argv=None):
         receipt["generated_hashes"] = generated_hashes
         if onchain_runtime_entry(run, node, runtime, "recheck-ts-onchain-runtime") != onchain:
             raise ValueError("Passport TS onchain runtime resolution changed during execution")
-        for group in ("source_hashes", "tools", "ts_runtime_hashes"):
+        for group in ("source_hashes", "tools", "ts_runtime_hashes", "current_profile_artifact_hashes"):
             for path, expected in receipt[group].items():
                 if digest(path) != expected:
                     raise ValueError(f"Passport qualification input changed: {path}")

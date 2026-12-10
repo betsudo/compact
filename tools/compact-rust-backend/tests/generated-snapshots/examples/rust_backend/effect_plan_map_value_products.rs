@@ -127,12 +127,12 @@ pub mod ledger_contract {
     }
     pub fn readFresh<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::OpaqueString,
-        __compact_param_1: runtime::BoundedUint<18446744073709551615>,
+        id: runtime::OpaqueString,
+        asOf: runtime::BoundedUint<18446744073709551615>,
     ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let __compact_action_local_0: runtime::OpaqueString = __compact_param_0.clone();
+        let __compact_action_local_0: runtime::OpaqueString = id.clone();
         let mut context = context;
         let __compact_query_0 = crate::ledger_slots::records
             .member(context, (__compact_action_local_0.clone()).clone())?;
@@ -149,7 +149,7 @@ pub mod ledger_contract {
         context = __compact_query_1.context;
         total_cost += __compact_query_1.gas_cost;
         let __compact_action_local_1: crate::types::Stored = __compact_query_1.result;
-        crate::pure_circuits::assertFresh(__compact_action_local_1.clone(), __compact_param_1)?;
+        crate::pure_circuits::assertFresh(__compact_action_local_1.clone(), asOf)?;
         let result = ();
         Ok(runtime::context::CircuitResult {
             context,

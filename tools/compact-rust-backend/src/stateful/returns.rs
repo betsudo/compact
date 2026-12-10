@@ -21,14 +21,16 @@
 
 use super::expression::{NativeExpressionContext, render_state_expression_observed};
 use crate::ir::{
-    LedgerField, LedgerFieldKind, PureCircuit, StateReturn, StatefulCircuit, StructField, Type,
-    WitnessDeclaration,
+    Expr, LedgerField, LedgerFieldKind, StateReturn, StatefulCircuit, StructField, Type,
 };
+#[cfg(test)]
+use crate::ir::{PureCircuit, WitnessDeclaration};
 use crate::source_diagnostics::{Owner, RefusalObserver, RefusalSite};
 use crate::{RenderError, ident, list_head_result_type};
 use proc_macro2::Span;
 use std::collections::HashMap;
 
+#[cfg(test)]
 #[expect(
     clippy::too_many_arguments,
     reason = "native returns keep declaration scopes and ordered statement, temporary, and witness state explicit"
@@ -74,6 +76,7 @@ pub(super) struct ReturnOutput<'output> {
     pub(super) uses_witness: &'output mut bool,
 }
 
+#[cfg(test)]
 pub(super) fn lower_observed(
     circuit: &StatefulCircuit,
     parameters: &HashMap<&str, (&Type, syn::Ident)>,
@@ -87,38 +90,176 @@ pub(super) fn lower_observed(
         next_temp,
         uses_witness,
     } = output;
+    let checked = lower_checked_observed(
+        circuit,
+        parameters,
+        return_parameters,
+        environment,
+        result_ty,
+        ReturnOutput {
+            statements: &mut *statements,
+            next_temp,
+            uses_witness,
+        },
+    )?;
+    Ok(checked.append_legacy(statements))
+}
+
+/// A checked return, before the circuit owner chooses its execution layout.
+/// Query descriptors can only be constructed after the original domain guards.
+pub(super) enum CheckedReturn {
+    Expression(syn::Expr),
+    CounterRead(CheckedCounterRead),
+    CellRead(CheckedCellRead),
+}
+
+impl CheckedReturn {
+    pub(super) fn append_legacy(self, statements: &mut Vec<syn::Stmt>) -> syn::Expr {
+        match self {
+            Self::Expression(expression) => expression,
+            Self::CounterRead(query) => query.append_legacy(statements),
+            Self::CellRead(query) => query.append_legacy(statements),
+        }
+    }
+}
+
+pub(super) struct CheckedCellRead {
+    slot: syn::Ident,
+}
+
+impl CheckedCellRead {
+    fn append_legacy(self, statements: &mut Vec<syn::Stmt>) -> syn::Expr {
+        let slot = &self.slot;
+        statements.push(syn::parse_quote! {
+            let read_step = crate::ledger_slots::#slot.read(context)?;
+        });
+        statements.push(syn::parse_quote!(let context = read_step.context;));
+        statements.push(syn::parse_quote!(total_cost += read_step.gas_cost;));
+        syn::parse_quote!(read_step.result)
+    }
+
+    /// The assembler has already excluded prior actions and private outputs.
+    pub(super) fn into_frame_body(self) -> syn::Block {
+        read_frame_body(&self.slot, syn::parse_quote!(read_value))
+    }
+}
+
+// Both descriptors use the same checked slot owner and frame adoption. Result
+// conversion remains return-domain policy: Cell values move unchanged while a
+// Counter alone receives the existing checked Uint64 conversion.
+fn read_frame_body(slot: &syn::Ident, result: syn::Expr) -> syn::Block {
+    syn::parse_quote!({
+        let frame = runtime::context::CircuitFrame::new(context);
+        let (frame, read_value) =
+            frame.apply(|context| crate::ledger_slots::#slot.read(context))?;
+        let result = #result;
+        Ok(frame.finish(result))
+    })
+}
+
+pub(super) struct CheckedCounterRead {
+    slot: syn::Ident,
+    max: syn::LitInt,
+}
+
+impl CheckedCounterRead {
+    fn convert(&self, value: syn::Expr) -> syn::Expr {
+        let max = &self.max;
+        syn::parse_quote!(runtime::BoundedUint::<#max>::new(#value as u128).expect("ledger Counter fits Uint<64>"))
+    }
+
+    fn append_legacy(self, statements: &mut Vec<syn::Stmt>) -> syn::Expr {
+        let slot = &self.slot;
+        statements.push(syn::parse_quote! {
+            let read_step = crate::ledger_slots::#slot.read(context)?;
+        });
+        statements.push(syn::parse_quote!(let context = read_step.context;));
+        statements.push(syn::parse_quote!(total_cost += read_step.gas_cost;));
+        self.convert(syn::parse_quote!(read_step.result))
+    }
+
+    /// Only the circuit assembler can establish that no earlier effects or
+    /// accumulated outputs must be retained by the existing manual layout.
+    pub(super) fn into_frame_body(self) -> syn::Block {
+        let result = self.convert(syn::parse_quote!(read_value));
+        read_frame_body(&self.slot, result)
+    }
+}
+
+/// Keep the large ledger-return match frame off the recursive expression path.
+/// The latter must fit the ordinary Rust test worker for the same bounded
+/// nested conditions accepted before the query-frame refactor.
+#[inline(never)]
+pub(super) fn lower_checked_observed(
+    circuit: &StatefulCircuit,
+    parameters: &HashMap<&str, (&Type, syn::Ident)>,
+    return_parameters: &HashMap<&str, (&Type, syn::Ident)>,
+    environment: &NativeExpressionContext<'_, '_>,
+    result_ty: &syn::Type,
+    output: ReturnOutput<'_>,
+) -> Result<CheckedReturn, RenderError> {
+    if let StateReturn::Expression { value } = &circuit.return_value {
+        return lower_expression_return(circuit, value, return_parameters, environment, output)
+            .map(CheckedReturn::Expression);
+    }
+    lower_checked_non_expression(circuit, parameters, environment, result_ty, output)
+}
+
+#[inline(never)]
+fn lower_expression_return(
+    circuit: &StatefulCircuit,
+    value: &Expr,
+    return_parameters: &HashMap<&str, (&Type, syn::Ident)>,
+    environment: &NativeExpressionContext<'_, '_>,
+    output: ReturnOutput<'_>,
+) -> Result<syn::Expr, RenderError> {
+    let ReturnOutput {
+        statements,
+        next_temp,
+        uses_witness,
+    } = output;
+    let mut effect_statements = Vec::new();
+    let mut query_effect = false;
+    let (rendered, actual, effect) = render_state_expression_observed(
+        value,
+        return_parameters,
+        &mut effect_statements,
+        next_temp,
+        &mut query_effect,
+        environment,
+    )?;
+    if actual != circuit.result {
+        if let Some(observer) = environment.observer {
+            observer.refused(RefusalSite::node(Owner::Expr(value)));
+        }
+        return Err(RenderError::TypeMismatch {
+            expected: circuit.result.clone(),
+            actual,
+        });
+    }
+    if effect {
+        *uses_witness = true;
+    }
+    if effect || query_effect {
+        statements.push(syn::parse_quote!(let mut context = context;));
+    }
+    statements.extend(effect_statements);
+    Ok(rendered)
+}
+
+#[inline(never)]
+fn lower_checked_non_expression(
+    circuit: &StatefulCircuit,
+    parameters: &HashMap<&str, (&Type, syn::Ident)>,
+    environment: &NativeExpressionContext<'_, '_>,
+    result_ty: &syn::Type,
+    output: ReturnOutput<'_>,
+) -> Result<CheckedReturn, RenderError> {
+    let ReturnOutput { statements, .. } = output;
     let ledger_fields = environment.ledger_fields;
     let return_expr: syn::Expr = match &circuit.return_value {
         StateReturn::Effectful { .. } => syn::parse_quote!(__compact_effectful_result),
-        StateReturn::Expression { value } => {
-            let mut effect_statements = Vec::new();
-            let mut query_effect = false;
-            let (rendered, actual, effect) = render_state_expression_observed(
-                value,
-                return_parameters,
-                &mut effect_statements,
-                next_temp,
-                &mut query_effect,
-                environment,
-            )?;
-            if actual != circuit.result {
-                if let Some(observer) = environment.observer {
-                    observer.refused(RefusalSite::node(Owner::Expr(value)));
-                }
-                return Err(RenderError::TypeMismatch {
-                    expected: circuit.result.clone(),
-                    actual,
-                });
-            }
-            if effect {
-                *uses_witness = true;
-            }
-            if effect || query_effect {
-                statements.push(syn::parse_quote!(let mut context = context;));
-            }
-            statements.extend(effect_statements);
-            rendered
-        }
+        StateReturn::Expression { .. } => unreachable!("dispatched to expression return lowering"),
         StateReturn::Unit => {
             if circuit.result != Type::Unit {
                 refused(
@@ -165,16 +306,7 @@ pub(super) fn lower_observed(
                 });
             }
             let slot = ledger_ident(declaration, environment.observer)?;
-            statements.push(syn::parse_quote!(
-                let read_step = crate::ledger_slots::#slot.read(context)?;
-            ));
-            statements.push(syn::parse_quote! {
-                let context = read_step.context;
-            });
-            statements.push(syn::parse_quote! {
-                total_cost += read_step.gas_cost;
-            });
-            syn::parse_quote!(read_step.result)
+            return Ok(CheckedReturn::CellRead(CheckedCellRead { slot }));
         }
         StateReturn::CounterRead { field, index } => {
             let declaration = ledger_fields.get(field.as_str()).ok_or_else(|| {
@@ -206,16 +338,7 @@ pub(super) fn lower_observed(
             }
             let slot = ledger_ident(declaration, environment.observer)?;
             let max = syn::LitInt::new(&u64::MAX.to_string(), Span::call_site());
-            statements.push(syn::parse_quote! {
-                let read_step = crate::ledger_slots::#slot.read(context)?;
-            });
-            statements.push(syn::parse_quote! {
-                let context = read_step.context;
-            });
-            statements.push(syn::parse_quote! {
-                total_cost += read_step.gas_cost;
-            });
-            syn::parse_quote!(runtime::BoundedUint::<#max>::new(read_step.result as u128).expect("ledger Counter fits Uint<64>"))
+            return Ok(CheckedReturn::CounterRead(CheckedCounterRead { slot, max }));
         }
         StateReturn::ListLength { field, index } => {
             let declaration = ledger_fields.get(field.as_str()).ok_or_else(|| {
@@ -659,7 +782,7 @@ pub(super) fn lower_observed(
             syn::parse_quote!(read_step.result)
         }
     };
-    Ok(return_expr)
+    Ok(CheckedReturn::Expression(return_expr))
 }
 
 /// Observe the authoritative existing name check, never the swallowed frame probe.

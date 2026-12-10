@@ -82,17 +82,17 @@ pub mod ledger_contract {
     }
     pub fn run<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::Field,
-        __compact_param_1: runtime::Field,
-        __compact_param_2: bool,
-        __compact_param_3: runtime::FixedVector<runtime::Field, 2>,
+        seed: runtime::Field,
+        factor: runtime::Field,
+        choice: bool,
+        values: runtime::FixedVector<runtime::Field, 2>,
     ) -> Result<runtime::context::CircuitResult<Private, runtime::Field>, runtime::CompactError>
     {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_fold_value_0 = __compact_param_0;
-        let __compact_fold_value_1 = __compact_param_3.clone();
+        let __compact_fold_value_0 = seed;
+        let __compact_fold_value_1 = values.clone();
         let result = {
             let (mut __compact_fold_value_21, mut __compact_fold_value_2, __compact_fold_value_22) = (
                 context,
@@ -104,13 +104,13 @@ pub mod ledger_contract {
                 let (__compact_fold_value_23, __compact_fold_value_24) = {
                     let mut context = context;
                     let __compact_value_4 = __compact_fold_value_2;
-                    let __compact_value_5 = __compact_param_1;
+                    let __compact_value_5 = factor;
                     let __compact_value_6 = __compact_value_4 * __compact_value_5;
                     let __compact_value_7 = __compact_fold_value_3;
                     let (__compact_fold_value_8,) = (__compact_value_6 + __compact_value_7,);
                     {
                         let mut context = context;
-                        if __compact_param_2 {
+                        if choice {
                             let mut context = context;
                             let step = crate::ledger_slots::stored
                                 .write(context, __compact_fold_value_8)?;

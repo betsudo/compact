@@ -1,6 +1,17 @@
 // This file is part of Compact.
 // Copyright (C) 2026 Midnight Foundation
 // SPDX-License-Identifier: Apache-2.0
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+// 	http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
 
 //! One pinned upstream case; installation uses explicitly acquired official 0.36 bytes.
 #![cfg(unix)]
@@ -36,7 +47,10 @@ fn run_command(
     replacements: &[(&str, &str)],
     expected_exit_code: Option<i32>,
 ) {
-    assert!(env.is_none(), "original case has no caller environment override");
+    assert!(
+        env.is_none(),
+        "original case has no caller environment override"
+    );
     assert_eq!(args.len(), 4);
     assert_eq!(args[0], "--directory");
     assert_eq!(&args[2..], &["update", LATEST_COMPACTC_VERSION]);
@@ -59,14 +73,28 @@ fn run_command(
         assert_eq!(args[1], state.directory);
         assert!(state.calls < 2, "unexpected extra original command");
         let output = state.fixture.run_isolated(args);
-        let stdout = expected_stdout.map(|p| load_and_replace(p, replacements)).unwrap_or_default();
-        let stderr = expected_stderr.map(|p| load_and_replace(p, replacements)).unwrap_or_default();
+        let stdout = expected_stdout
+            .map(|p| load_and_replace(p, replacements))
+            .unwrap_or_default();
+        let stderr = expected_stderr
+            .map(|p| load_and_replace(p, replacements))
+            .unwrap_or_default();
         // Preserve the pinned helper's comparison/default-exit semantics exactly.
-        assert_eq!(String::from_utf8_lossy(&output.stdout).trim(), stdout.trim());
-        assert_eq!(String::from_utf8_lossy(&output.stderr).trim(), stderr.trim());
+        assert_eq!(
+            String::from_utf8_lossy(&output.stdout).trim(),
+            stdout.trim()
+        );
+        assert_eq!(
+            String::from_utf8_lossy(&output.stderr).trim(),
+            stderr.trim()
+        );
         assert_eq!(output.status.code(), Some(expected_exit_code.unwrap_or(0)));
         state.calls += 1;
-        assert_eq!(state.fixture.downloads(), state.calls, "corrupt retry must fetch one fresh genuine archive");
+        assert_eq!(
+            state.fixture.downloads(),
+            state.calls,
+            "corrupt retry must fetch one fresh genuine archive"
+        );
         if state.calls == 2 {
             // Both children have exited, and refusal/cache checks passed.
             slot.take();

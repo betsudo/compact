@@ -25,8 +25,9 @@ pub mod pure_circuits {
 /// Typed descriptors for Compact ledger declarations.
 #[allow(non_upper_case_globals)]
 pub mod ledger_slots {
+    use self::runtime::Field;
     use midnight_compact_runtime as runtime;
-    pub const plain: runtime::slots::MerkleSlot<runtime::Field, 3u8, false> =
+    pub const plain: runtime::slots::MerkleSlot<Field, 3u8, false> =
         runtime::slots::MerkleSlot::new(&[0u8, 0u8]);
     pub const filler_0: runtime::slots::CounterSlot = runtime::slots::CounterSlot::new(&[0u8, 1u8]);
     pub const filler_1: runtime::slots::CounterSlot = runtime::slots::CounterSlot::new(&[0u8, 2u8]);
@@ -50,11 +51,16 @@ pub mod ledger_slots {
         runtime::slots::CounterSlot::new(&[1u8, 12u8]);
     pub const filler_15: runtime::slots::CounterSlot =
         runtime::slots::CounterSlot::new(&[1u8, 13u8]);
-    pub const historic: runtime::slots::MerkleSlot<runtime::Field, 3u8, true> =
+    pub const historic: runtime::slots::MerkleSlot<Field, 3u8, true> =
         runtime::slots::MerkleSlot::new(&[1u8, 14u8]);
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod ledger_contract {
+    use self::runtime::BoundedUint;
+    use self::runtime::CompactError;
+    use self::runtime::Field;
+    use self::runtime::context::CircuitContext;
+    use self::runtime::context::CircuitResult;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub struct LedgerView<'a> {
@@ -72,16 +78,11 @@ pub mod ledger_contract {
         /// Inspect this declared plain Merkle tree in the borrowed public state.
         pub fn plain(
             &self,
-        ) -> Result<
-            runtime::slots::PlainMerkleStateView<'a, runtime::Field, 3u8, D>,
-            runtime::CompactError,
-        > {
+        ) -> Result<runtime::slots::PlainMerkleStateView<'a, Field, 3u8, D>, CompactError> {
             crate::ledger_slots::plain.inspect(self.state)
         }
         /// Decode this declared Counter as Compact Uint<64>.
-        pub fn filler_0(
-            &self,
-        ) -> Result<runtime::BoundedUint<{ u64::MAX as u128 }>, runtime::CompactError> {
+        pub fn filler_0(&self) -> Result<BoundedUint<{ u64::MAX as u128 }>, CompactError> {
             let value = crate::ledger_slots::filler_0.inspect(self.state)?;
             Ok(
                 runtime::BoundedUint::<{ u64::MAX as u128 }>::new(value as u128)
@@ -89,9 +90,7 @@ pub mod ledger_contract {
             )
         }
         /// Decode this declared Counter as Compact Uint<64>.
-        pub fn filler_1(
-            &self,
-        ) -> Result<runtime::BoundedUint<{ u64::MAX as u128 }>, runtime::CompactError> {
+        pub fn filler_1(&self) -> Result<BoundedUint<{ u64::MAX as u128 }>, CompactError> {
             let value = crate::ledger_slots::filler_1.inspect(self.state)?;
             Ok(
                 runtime::BoundedUint::<{ u64::MAX as u128 }>::new(value as u128)
@@ -99,9 +98,7 @@ pub mod ledger_contract {
             )
         }
         /// Decode this declared Counter as Compact Uint<64>.
-        pub fn filler_2(
-            &self,
-        ) -> Result<runtime::BoundedUint<{ u64::MAX as u128 }>, runtime::CompactError> {
+        pub fn filler_2(&self) -> Result<BoundedUint<{ u64::MAX as u128 }>, CompactError> {
             let value = crate::ledger_slots::filler_2.inspect(self.state)?;
             Ok(
                 runtime::BoundedUint::<{ u64::MAX as u128 }>::new(value as u128)
@@ -109,9 +106,7 @@ pub mod ledger_contract {
             )
         }
         /// Decode this declared Counter as Compact Uint<64>.
-        pub fn filler_3(
-            &self,
-        ) -> Result<runtime::BoundedUint<{ u64::MAX as u128 }>, runtime::CompactError> {
+        pub fn filler_3(&self) -> Result<BoundedUint<{ u64::MAX as u128 }>, CompactError> {
             let value = crate::ledger_slots::filler_3.inspect(self.state)?;
             Ok(
                 runtime::BoundedUint::<{ u64::MAX as u128 }>::new(value as u128)
@@ -119,9 +114,7 @@ pub mod ledger_contract {
             )
         }
         /// Decode this declared Counter as Compact Uint<64>.
-        pub fn filler_4(
-            &self,
-        ) -> Result<runtime::BoundedUint<{ u64::MAX as u128 }>, runtime::CompactError> {
+        pub fn filler_4(&self) -> Result<BoundedUint<{ u64::MAX as u128 }>, CompactError> {
             let value = crate::ledger_slots::filler_4.inspect(self.state)?;
             Ok(
                 runtime::BoundedUint::<{ u64::MAX as u128 }>::new(value as u128)
@@ -129,9 +122,7 @@ pub mod ledger_contract {
             )
         }
         /// Decode this declared Counter as Compact Uint<64>.
-        pub fn filler_5(
-            &self,
-        ) -> Result<runtime::BoundedUint<{ u64::MAX as u128 }>, runtime::CompactError> {
+        pub fn filler_5(&self) -> Result<BoundedUint<{ u64::MAX as u128 }>, CompactError> {
             let value = crate::ledger_slots::filler_5.inspect(self.state)?;
             Ok(
                 runtime::BoundedUint::<{ u64::MAX as u128 }>::new(value as u128)
@@ -139,9 +130,7 @@ pub mod ledger_contract {
             )
         }
         /// Decode this declared Counter as Compact Uint<64>.
-        pub fn filler_6(
-            &self,
-        ) -> Result<runtime::BoundedUint<{ u64::MAX as u128 }>, runtime::CompactError> {
+        pub fn filler_6(&self) -> Result<BoundedUint<{ u64::MAX as u128 }>, CompactError> {
             let value = crate::ledger_slots::filler_6.inspect(self.state)?;
             Ok(
                 runtime::BoundedUint::<{ u64::MAX as u128 }>::new(value as u128)
@@ -149,9 +138,7 @@ pub mod ledger_contract {
             )
         }
         /// Decode this declared Counter as Compact Uint<64>.
-        pub fn filler_7(
-            &self,
-        ) -> Result<runtime::BoundedUint<{ u64::MAX as u128 }>, runtime::CompactError> {
+        pub fn filler_7(&self) -> Result<BoundedUint<{ u64::MAX as u128 }>, CompactError> {
             let value = crate::ledger_slots::filler_7.inspect(self.state)?;
             Ok(
                 runtime::BoundedUint::<{ u64::MAX as u128 }>::new(value as u128)
@@ -159,9 +146,7 @@ pub mod ledger_contract {
             )
         }
         /// Decode this declared Counter as Compact Uint<64>.
-        pub fn filler_8(
-            &self,
-        ) -> Result<runtime::BoundedUint<{ u64::MAX as u128 }>, runtime::CompactError> {
+        pub fn filler_8(&self) -> Result<BoundedUint<{ u64::MAX as u128 }>, CompactError> {
             let value = crate::ledger_slots::filler_8.inspect(self.state)?;
             Ok(
                 runtime::BoundedUint::<{ u64::MAX as u128 }>::new(value as u128)
@@ -169,9 +154,7 @@ pub mod ledger_contract {
             )
         }
         /// Decode this declared Counter as Compact Uint<64>.
-        pub fn filler_9(
-            &self,
-        ) -> Result<runtime::BoundedUint<{ u64::MAX as u128 }>, runtime::CompactError> {
+        pub fn filler_9(&self) -> Result<BoundedUint<{ u64::MAX as u128 }>, CompactError> {
             let value = crate::ledger_slots::filler_9.inspect(self.state)?;
             Ok(
                 runtime::BoundedUint::<{ u64::MAX as u128 }>::new(value as u128)
@@ -179,9 +162,7 @@ pub mod ledger_contract {
             )
         }
         /// Decode this declared Counter as Compact Uint<64>.
-        pub fn filler_10(
-            &self,
-        ) -> Result<runtime::BoundedUint<{ u64::MAX as u128 }>, runtime::CompactError> {
+        pub fn filler_10(&self) -> Result<BoundedUint<{ u64::MAX as u128 }>, CompactError> {
             let value = crate::ledger_slots::filler_10.inspect(self.state)?;
             Ok(
                 runtime::BoundedUint::<{ u64::MAX as u128 }>::new(value as u128)
@@ -189,9 +170,7 @@ pub mod ledger_contract {
             )
         }
         /// Decode this declared Counter as Compact Uint<64>.
-        pub fn filler_11(
-            &self,
-        ) -> Result<runtime::BoundedUint<{ u64::MAX as u128 }>, runtime::CompactError> {
+        pub fn filler_11(&self) -> Result<BoundedUint<{ u64::MAX as u128 }>, CompactError> {
             let value = crate::ledger_slots::filler_11.inspect(self.state)?;
             Ok(
                 runtime::BoundedUint::<{ u64::MAX as u128 }>::new(value as u128)
@@ -199,9 +178,7 @@ pub mod ledger_contract {
             )
         }
         /// Decode this declared Counter as Compact Uint<64>.
-        pub fn filler_12(
-            &self,
-        ) -> Result<runtime::BoundedUint<{ u64::MAX as u128 }>, runtime::CompactError> {
+        pub fn filler_12(&self) -> Result<BoundedUint<{ u64::MAX as u128 }>, CompactError> {
             let value = crate::ledger_slots::filler_12.inspect(self.state)?;
             Ok(
                 runtime::BoundedUint::<{ u64::MAX as u128 }>::new(value as u128)
@@ -209,9 +186,7 @@ pub mod ledger_contract {
             )
         }
         /// Decode this declared Counter as Compact Uint<64>.
-        pub fn filler_13(
-            &self,
-        ) -> Result<runtime::BoundedUint<{ u64::MAX as u128 }>, runtime::CompactError> {
+        pub fn filler_13(&self) -> Result<BoundedUint<{ u64::MAX as u128 }>, CompactError> {
             let value = crate::ledger_slots::filler_13.inspect(self.state)?;
             Ok(
                 runtime::BoundedUint::<{ u64::MAX as u128 }>::new(value as u128)
@@ -219,9 +194,7 @@ pub mod ledger_contract {
             )
         }
         /// Decode this declared Counter as Compact Uint<64>.
-        pub fn filler_14(
-            &self,
-        ) -> Result<runtime::BoundedUint<{ u64::MAX as u128 }>, runtime::CompactError> {
+        pub fn filler_14(&self) -> Result<BoundedUint<{ u64::MAX as u128 }>, CompactError> {
             let value = crate::ledger_slots::filler_14.inspect(self.state)?;
             Ok(
                 runtime::BoundedUint::<{ u64::MAX as u128 }>::new(value as u128)
@@ -229,9 +202,7 @@ pub mod ledger_contract {
             )
         }
         /// Decode this declared Counter as Compact Uint<64>.
-        pub fn filler_15(
-            &self,
-        ) -> Result<runtime::BoundedUint<{ u64::MAX as u128 }>, runtime::CompactError> {
+        pub fn filler_15(&self) -> Result<BoundedUint<{ u64::MAX as u128 }>, CompactError> {
             let value = crate::ledger_slots::filler_15.inspect(self.state)?;
             Ok(
                 runtime::BoundedUint::<{ u64::MAX as u128 }>::new(value as u128)
@@ -241,10 +212,8 @@ pub mod ledger_contract {
         /// Inspect this declared historic Merkle tree in the borrowed public state.
         pub fn historic(
             &self,
-        ) -> Result<
-            runtime::slots::HistoricMerkleStateView<'a, runtime::Field, 3u8, D>,
-            runtime::CompactError,
-        > {
+        ) -> Result<runtime::slots::HistoricMerkleStateView<'a, Field, 3u8, D>, CompactError>
+        {
             crate::ledger_slots::historic.inspect(self.state)
         }
     }
@@ -262,7 +231,7 @@ pub mod ledger_contract {
     pub trait Witnesses<Private> {}
     pub fn initial_state<Private>(
         __compact_context: runtime::context::ConstructorContext<Private>,
-    ) -> Result<runtime::context::ConstructorResult<Private>, runtime::CompactError> {
+    ) -> Result<runtime::context::ConstructorResult<Private>, CompactError> {
         let state = runtime::ledger::contract_state(vec![
             runtime::ledger::constructor_merkle_tree(3u8),
             runtime::ledger::constructor_counter(),
@@ -289,15 +258,15 @@ pub mod ledger_contract {
         ))
     }
     pub fn run<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::Field,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        value: Field,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let step = crate::ledger_slots::plain.insert(context, __compact_param_0)?;
+        let step = crate::ledger_slots::plain.insert(context, value)?;
         let context = step.context;
         total_cost += step.gas_cost;
-        let step = crate::ledger_slots::historic.insert(context, __compact_param_0)?;
+        let step = crate::ledger_slots::historic.insert(context, value)?;
         let context = step.context;
         total_cost += step.gas_cost;
         let result = ();
@@ -310,14 +279,17 @@ pub mod ledger_contract {
     }
     /// Circuits with a replayable ordered ledger program.
     pub mod recorded {
+        use self::runtime::CompactError;
+        use self::runtime::Field;
+        use self::runtime::context::CircuitContext;
+        use self::runtime::recording::RecordedCircuitResult;
         use midnight_compact_runtime as runtime;
         pub fn run<Private>(
-            context: runtime::context::CircuitContext<Private>,
-            __compact_param_0: runtime::Field,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+            __compact_param_0: Field,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: runtime::Field = __compact_param_0;
+            let __compact_effect_0: Field = __compact_param_0;
             let frame = crate::ledger_slots::plain.record_insert(frame, __compact_effect_0)?;
             let frame = crate::ledger_slots::historic.record_insert(frame, __compact_effect_0)?;
             Ok(frame.finish(()))
@@ -327,10 +299,9 @@ pub mod ledger_contract {
         impl Contract {
             pub fn run<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                value: runtime::Field,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+                value: Field,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::run(context, value)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -376,9 +347,9 @@ pub mod ledger_contract {
     impl<W> Contract<W> {
         pub fn run<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-            value: runtime::Field,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+            context: CircuitContext<Private>,
+            value: Field,
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::run(context, value)
         }
         /// Access replayable circuit calls for this contract.

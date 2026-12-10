@@ -82,17 +82,17 @@ pub mod ledger_contract {
     }
     pub fn run<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::Field,
-        __compact_param_1: runtime::Field,
-        __compact_param_2: runtime::Field,
-        __compact_param_3: runtime::FixedVector<runtime::Field, 2>,
+        acc: runtime::Field,
+        item: runtime::Field,
+        factor: runtime::Field,
+        values: runtime::FixedVector<runtime::Field, 2>,
     ) -> Result<runtime::context::CircuitResult<Private, runtime::Field>, runtime::CompactError>
     {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_fold_value_0 = __compact_param_0;
-        let __compact_fold_value_1 = __compact_param_3.clone();
+        let __compact_fold_value_0 = acc;
+        let __compact_fold_value_1 = values.clone();
         let __compact_action_local_0: runtime::Field = {
             let (mut __compact_fold_value_14, mut __compact_fold_value_2, __compact_fold_value_15) = (
                 context,
@@ -139,11 +139,11 @@ pub mod ledger_contract {
             __compact_fold_value_2
         };
         let __compact_value_18 = __compact_action_local_0;
-        let __compact_value_19 = __compact_param_0;
+        let __compact_value_19 = acc;
         let __compact_value_20 = __compact_value_18 + __compact_value_19;
-        let __compact_value_21 = __compact_param_1;
+        let __compact_value_21 = item;
         let __compact_value_22 = __compact_value_20 + __compact_value_21;
-        let __compact_value_23 = __compact_param_2;
+        let __compact_value_23 = factor;
         let __compact_action_local_1: runtime::Field = __compact_value_22 + __compact_value_23;
         let step = crate::ledger_slots::stored.write(context, __compact_action_local_1)?;
         let context = step.context;

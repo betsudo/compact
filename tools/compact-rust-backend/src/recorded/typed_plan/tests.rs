@@ -136,7 +136,7 @@ fn context_queries_audit_pure_types_scope_cycles_and_effect_order() {
     let tokens = quote::quote!(#(#steps)*).to_string();
     assert_eq!(tokens.matches("kernel_self").count(), 1);
     assert_eq!(tokens.matches("persistent_commit").count(), 1);
-    assert!(tokens.find("100u8").unwrap() < tokens.find("kernel_self").unwrap());
+    assert!(tokens.find("b\"dao_voting_token").unwrap() < tokens.find("kernel_self").unwrap());
     assert!(tokens.find("kernel_self").unwrap() < tokens.find("persistent_commit").unwrap());
     // Renaming is metadata, and the original unrelated witnesses stay retained.
     assert!(!source["witnesses"].as_array().unwrap().is_empty());
@@ -217,8 +217,8 @@ fn context_queries_audit_pure_types_scope_cycles_and_effect_order() {
         .map(|(n, _)| n)
         .collect();
     assert_eq!(positions.len(), 2);
-    assert!(positions[0] < tokens.find("100u8").unwrap());
-    assert!(tokens.find("100u8").unwrap() < positions[1]);
+    assert!(positions[0] < tokens.find("b\"dao_voting_token").unwrap());
+    assert!(tokens.find("b\"dao_voting_token").unwrap() < positions[1]);
     assert!(positions[1] < tokens.find("persistent_commit").unwrap());
     ordered["circuits"][0]["body"] = json!({"kind":"parameter","name":"caller_only"});
     assert!(planned(&ordered).is_none());
