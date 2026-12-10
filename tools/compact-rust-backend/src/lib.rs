@@ -3562,6 +3562,7 @@ fn render_selected_with_refusals(
         })?;
     }
 
+    let _ = std::io::Write::write_all(&mut std::io::stderr(), b"PR828_DIAG after_recorded_loop\n");
     let mut constructor_args = Vec::<syn::FnArg>::new();
     let mut constructor_parameters = HashMap::new();
     let mut constructor_values = HashMap::<&str, syn::Expr>::new();
@@ -3834,6 +3835,7 @@ fn render_selected_with_refusals(
             }
         }
     };
+    let _ = std::io::Write::write_all(&mut std::io::stderr(), b"PR828_DIAG after_constructor\n");
     let borrowed_recorded_handle = witnessed_recorded.then(|| {
         // A source circuit named `recording` owns that inherent method name.
         // Retain access to the witnessed handle through a standard trait, so
@@ -3861,6 +3863,7 @@ fn render_selected_with_refusals(
     // All admission and helper validation has already completed. Prune only
     // private definitions absent from the final recorded Rust reference graph;
     // keep the names used during rendering and every public item unchanged.
+    let _ = std::io::Write::write_all(&mut std::io::stderr(), b"PR828_DIAG before_reachability\n");
     let mut reachable_helpers = recorded::retain_reachable_helpers(
         recorded_helpers,
         &mut recorded_items,
@@ -3869,6 +3872,11 @@ fn render_selected_with_refusals(
     );
     reachable_helpers.append(&mut recorded_items);
     let recorded_items = reachable_helpers;
+    let _ = std::io::Write::write_all(&mut std::io::stderr(), b"PR828_DIAG after_reachability\n");
+    let _ = std::io::Write::write_all(
+        &mut std::io::stderr(),
+        b"PR828_DIAG before_recorded_module\n",
+    );
     let recorded_module: Option<syn::Item> = if recorded_items.is_empty() {
         None
     } else {
@@ -3886,6 +3894,10 @@ fn render_selected_with_refusals(
             }
         })
     };
+    let _ = std::io::Write::write_all(
+        &mut std::io::stderr(),
+        b"PR828_DIAG after_recorded_module\n",
+    );
     let recording_field =
         (!recorded_items.is_empty()).then(|| quote!(pub recording: recorded::Contract,));
     let recording_init =
