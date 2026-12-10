@@ -692,32 +692,11 @@ pub use types::{
 };
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod pure_circuits {
-    use self::runtime::BoundedUint;
-    use self::runtime::CompactError;
-    use self::runtime::Field;
-    use self::runtime::FixedBytes;
-    use self::runtime::JubjubPoint;
-    use crate::types::AuthorizedSignerDescriptor;
-    use crate::types::Credential;
-    use crate::types::DigitalPassportCivilDate;
-    use crate::types::DigitalPassportClaimCommitments;
-    use crate::types::DigitalPassportIssuance_OfferMessage;
-    use crate::types::DigitalPassportIssuance_RequestMessage;
-    use crate::types::DigitalPassportIssuance_ResultMessage;
-    use crate::types::DigitalPassportPresentationRequest;
-    use crate::types::DigitalPassportVerification_RequestMessage;
-    use crate::types::DigitalPassportVerification_ResultMessage;
-    use crate::types::DigitalPassportVerification_SubmissionMessage;
-    use crate::types::ExplicitHolderBinding;
-    use crate::types::Presentation;
-    use crate::types::Proof;
-    use crate::types::ProtocolMessageEnvelope;
-    use crate::types::RegistryBoundStatusBinding;
-    use crate::types::SchemaRef;
-    use crate::types::SignerAuthorizationAuthority;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
-    pub fn assertValidSchemaRef(schema: SchemaRef) -> Result<(), CompactError> {
+    pub fn assertValidSchemaRef(
+        schema: crate::types::SchemaRef,
+    ) -> Result<(), runtime::CompactError> {
         if !((schema.clone()).packageId
             != runtime::FixedBytes::new(
                 *b"\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
@@ -737,7 +716,7 @@ pub mod pure_circuits {
             ));
         }
         let __compact_condition: bool = {
-            let __compact_local_t_41: BoundedUint<65535> = (schema.clone()).majorVersion;
+            let __compact_local_t_41: runtime::BoundedUint<65535> = (schema.clone()).majorVersion;
             __compact_local_t_41.value()
                 > runtime::BoundedUint::<65535>::new(0u128)
                     .expect("Compact Uint literal fits its maximum")
@@ -751,9 +730,9 @@ pub mod pure_circuits {
         Ok(())
     }
     pub fn assertMatchingSchemaRefs(
-        expected: SchemaRef,
-        actual: SchemaRef,
-    ) -> Result<(), CompactError> {
+        expected: crate::types::SchemaRef,
+        actual: crate::types::SchemaRef,
+    ) -> Result<(), runtime::CompactError> {
         crate::pure_circuits::assertValidSchemaRef(expected.clone())?;
         crate::pure_circuits::assertValidSchemaRef(actual.clone())?;
         if !(if if if (expected.clone()).packageId == (actual.clone()).packageId {
@@ -777,7 +756,7 @@ pub mod pure_circuits {
     }
     pub fn assertValidVerificationMethodRef(
         verificationMethodRef: crate::types::VerificationMethodRef,
-    ) -> Result<(), CompactError> {
+    ) -> Result<(), runtime::CompactError> {
         if !((((verificationMethodRef.clone()).controllerAddress).clone()).bytes
             != runtime::FixedBytes::new(
                 *b"\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
@@ -799,9 +778,9 @@ pub mod pure_circuits {
         Ok(())
     }
     pub(crate) fn assertMatchingJubjubPoints(
-        expected: JubjubPoint,
-        actual: JubjubPoint,
-    ) -> Result<(), CompactError> {
+        expected: runtime::JubjubPoint,
+        actual: runtime::JubjubPoint,
+    ) -> Result<(), runtime::CompactError> {
         if !(if runtime::jubjub_point_x(expected) == runtime::jubjub_point_x(actual) {
             runtime::jubjub_point_y(expected) == runtime::jubjub_point_y(actual)
         } else {
@@ -813,7 +792,9 @@ pub mod pure_circuits {
         }
         Ok(())
     }
-    pub(crate) fn assertUsableJubjubPoint(point: JubjubPoint) -> Result<(), CompactError> {
+    pub(crate) fn assertUsableJubjubPoint(
+        point: runtime::JubjubPoint,
+    ) -> Result<(), runtime::CompactError> {
         if !(if runtime::jubjub_point_x(point) != runtime::Field::from(0u128) {
             true
         } else {
@@ -824,7 +805,7 @@ pub mod pure_circuits {
             ));
         }
         {
-            let __compact_local_subgroupProjection: JubjubPoint = runtime::ec_mul(
+            let __compact_local_subgroupProjection: runtime::JubjubPoint = runtime::ec_mul(
                 runtime::ec_mul(
                     point,
                     runtime::Field::from_le_bytes(&[
@@ -844,20 +825,20 @@ pub mod pure_circuits {
         Ok(())
     }
     pub fn verifySignature(
-        pk: JubjubPoint,
+        pk: runtime::JubjubPoint,
         signature: crate::types::Signature,
-        challenge: Field,
-    ) -> Result<bool, CompactError> {
+        challenge: runtime::Field,
+    ) -> Result<bool, runtime::CompactError> {
         Ok({
             crate::pure_circuits::assertUsableJubjubPoint(pk)?;
             crate::pure_circuits::assertUsableJubjubPoint((signature.clone()).r)?;
             {
-                let __compact_local_leftSide: JubjubPoint =
+                let __compact_local_leftSide: runtime::JubjubPoint =
                     runtime::ec_mul_generator((signature.clone()).s)?;
                 {
-                    let __compact_local_cPk: JubjubPoint = runtime::ec_mul(pk, challenge)?;
+                    let __compact_local_cPk: runtime::JubjubPoint = runtime::ec_mul(pk, challenge)?;
                     {
-                        let __compact_local_rightSide: JubjubPoint =
+                        let __compact_local_rightSide: runtime::JubjubPoint =
                             runtime::ec_add((signature.clone()).r, __compact_local_cPk);
                         {
                             let __compact_local_xMatches: bool =
@@ -890,31 +871,32 @@ pub mod pure_circuits {
             }
         })
     }
-    pub fn issuanceContextTag() -> Result<FixedBytes<32>, CompactError> {
+    pub fn issuanceContextTag() -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
         Ok(runtime::FixedBytes::new(
             *b"midnight:vc:issuance\0\0\0\0\0\0\0\0\0\0\0\0",
         ))
     }
-    pub fn presentationContextTag() -> Result<FixedBytes<32>, CompactError> {
+    pub fn presentationContextTag() -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
         Ok(runtime::FixedBytes::new(
             *b"midnight:vc:presentation\0\0\0\0\0\0\0\0",
         ))
     }
-    pub fn signerAuthorizationContextTag() -> Result<FixedBytes<32>, CompactError> {
+    pub fn signerAuthorizationContextTag() -> Result<runtime::FixedBytes<32>, runtime::CompactError>
+    {
         Ok(runtime::FixedBytes::new(
             *b"midnight:vc:signer-auth:v1\0\0\0\0\0\0",
         ))
     }
-    pub fn verifierRequestContextTag() -> Result<FixedBytes<32>, CompactError> {
+    pub fn verifierRequestContextTag() -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
         Ok(runtime::FixedBytes::new(
             *b"midnight:vc:verifier-req:v1\0\0\0\0\0",
         ))
     }
     pub(crate) fn proofPayloadRootForContext(
-        bodyRoot: FixedBytes<32>,
-        contextTag: FixedBytes<32>,
-        proof: Proof,
-    ) -> Result<FixedBytes<32>, CompactError> {
+        bodyRoot: runtime::FixedBytes<32>,
+        contextTag: runtime::FixedBytes<32>,
+        proof: crate::types::Proof,
+    ) -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
         Ok(runtime::persistent_hash((
             bodyRoot,
             contextTag,
@@ -924,10 +906,10 @@ pub mod pure_circuits {
         )))
     }
     pub(crate) fn proofChallengeForContext(
-        bodyRoot: FixedBytes<32>,
-        contextTag: FixedBytes<32>,
-        proof: Proof,
-    ) -> Result<Field, CompactError> {
+        bodyRoot: runtime::FixedBytes<32>,
+        contextTag: runtime::FixedBytes<32>,
+        proof: crate::types::Proof,
+    ) -> Result<runtime::Field, runtime::CompactError> {
         Ok(runtime::degrade_to_transient(runtime::persistent_hash((
             crate::pure_circuits::proofPayloadRootForContext(bodyRoot, contextTag, proof.clone())?,
             runtime::upgrade_from_transient(runtime::transient_hash((proof.clone()).publicKey)),
@@ -937,10 +919,10 @@ pub mod pure_circuits {
         ))))
     }
     pub(crate) fn assertValidProofForContext(
-        bodyRoot: FixedBytes<32>,
-        contextTag: FixedBytes<32>,
-        proof: Proof,
-    ) -> Result<(), CompactError> {
+        bodyRoot: runtime::FixedBytes<32>,
+        contextTag: runtime::FixedBytes<32>,
+        proof: crate::types::Proof,
+    ) -> Result<(), runtime::CompactError> {
         crate::pure_circuits::assertValidVerificationMethodRef(
             ((proof.clone()).signerVerificationMethodRef).clone(),
         )?;
@@ -956,9 +938,9 @@ pub mod pure_circuits {
         Ok(())
     }
     pub fn issuanceProofPayloadRoot(
-        bodyRoot: FixedBytes<32>,
-        proof: Proof,
-    ) -> Result<FixedBytes<32>, CompactError> {
+        bodyRoot: runtime::FixedBytes<32>,
+        proof: crate::types::Proof,
+    ) -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
         crate::pure_circuits::proofPayloadRootForContext(
             bodyRoot,
             crate::pure_circuits::issuanceContextTag()?,
@@ -966,9 +948,9 @@ pub mod pure_circuits {
         )
     }
     pub fn presentationProofPayloadRoot(
-        bodyRoot: FixedBytes<32>,
-        proof: Proof,
-    ) -> Result<FixedBytes<32>, CompactError> {
+        bodyRoot: runtime::FixedBytes<32>,
+        proof: crate::types::Proof,
+    ) -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
         crate::pure_circuits::proofPayloadRootForContext(
             bodyRoot,
             crate::pure_circuits::presentationContextTag()?,
@@ -976,9 +958,9 @@ pub mod pure_circuits {
         )
     }
     pub fn issuanceProofChallenge(
-        bodyRoot: FixedBytes<32>,
-        proof: Proof,
-    ) -> Result<Field, CompactError> {
+        bodyRoot: runtime::FixedBytes<32>,
+        proof: crate::types::Proof,
+    ) -> Result<runtime::Field, runtime::CompactError> {
         crate::pure_circuits::proofChallengeForContext(
             bodyRoot,
             crate::pure_circuits::issuanceContextTag()?,
@@ -986,9 +968,9 @@ pub mod pure_circuits {
         )
     }
     pub fn presentationProofChallenge(
-        bodyRoot: FixedBytes<32>,
-        proof: Proof,
-    ) -> Result<Field, CompactError> {
+        bodyRoot: runtime::FixedBytes<32>,
+        proof: crate::types::Proof,
+    ) -> Result<runtime::Field, runtime::CompactError> {
         crate::pure_circuits::proofChallengeForContext(
             bodyRoot,
             crate::pure_circuits::presentationContextTag()?,
@@ -996,9 +978,9 @@ pub mod pure_circuits {
         )
     }
     pub fn signerAuthorizationProofChallenge(
-        bodyRoot: FixedBytes<32>,
-        proof: Proof,
-    ) -> Result<Field, CompactError> {
+        bodyRoot: runtime::FixedBytes<32>,
+        proof: crate::types::Proof,
+    ) -> Result<runtime::Field, runtime::CompactError> {
         crate::pure_circuits::proofChallengeForContext(
             bodyRoot,
             crate::pure_circuits::signerAuthorizationContextTag()?,
@@ -1006,9 +988,9 @@ pub mod pure_circuits {
         )
     }
     pub fn verifierRequestProofChallenge(
-        requestScopeCommitment: FixedBytes<32>,
-        proof: Proof,
-    ) -> Result<Field, CompactError> {
+        requestScopeCommitment: runtime::FixedBytes<32>,
+        proof: crate::types::Proof,
+    ) -> Result<runtime::Field, runtime::CompactError> {
         crate::pure_circuits::proofChallengeForContext(
             requestScopeCommitment,
             crate::pure_circuits::verifierRequestContextTag()?,
@@ -1016,9 +998,9 @@ pub mod pure_circuits {
         )
     }
     pub fn assertValidIssuanceContextProof(
-        bodyRoot: FixedBytes<32>,
-        proof: Proof,
-    ) -> Result<(), CompactError> {
+        bodyRoot: runtime::FixedBytes<32>,
+        proof: crate::types::Proof,
+    ) -> Result<(), runtime::CompactError> {
         crate::pure_circuits::assertValidProofForContext(
             bodyRoot,
             crate::pure_circuits::issuanceContextTag()?,
@@ -1027,9 +1009,9 @@ pub mod pure_circuits {
         Ok(())
     }
     pub fn assertValidPresentationContextProof(
-        bodyRoot: FixedBytes<32>,
-        proof: Proof,
-    ) -> Result<(), CompactError> {
+        bodyRoot: runtime::FixedBytes<32>,
+        proof: crate::types::Proof,
+    ) -> Result<(), runtime::CompactError> {
         crate::pure_circuits::assertValidProofForContext(
             bodyRoot,
             crate::pure_circuits::presentationContextTag()?,
@@ -1038,9 +1020,9 @@ pub mod pure_circuits {
         Ok(())
     }
     pub fn assertValidSignerAuthorizationContextProof(
-        bodyRoot: FixedBytes<32>,
-        proof: Proof,
-    ) -> Result<(), CompactError> {
+        bodyRoot: runtime::FixedBytes<32>,
+        proof: crate::types::Proof,
+    ) -> Result<(), runtime::CompactError> {
         crate::pure_circuits::assertValidProofForContext(
             bodyRoot,
             crate::pure_circuits::signerAuthorizationContextTag()?,
@@ -1049,9 +1031,9 @@ pub mod pure_circuits {
         Ok(())
     }
     pub fn assertValidVerifierRequestContextProof(
-        requestScopeCommitment: FixedBytes<32>,
-        proof: Proof,
-    ) -> Result<(), CompactError> {
+        requestScopeCommitment: runtime::FixedBytes<32>,
+        proof: crate::types::Proof,
+    ) -> Result<(), runtime::CompactError> {
         crate::pure_circuits::assertValidProofForContext(
             requestScopeCommitment,
             crate::pure_circuits::verifierRequestContextTag()?,
@@ -1060,8 +1042,8 @@ pub mod pure_circuits {
         Ok(())
     }
     pub fn assertValidAuthorizedSignerDescriptor(
-        descriptor: AuthorizedSignerDescriptor,
-    ) -> Result<(), CompactError> {
+        descriptor: crate::types::AuthorizedSignerDescriptor,
+    ) -> Result<(), runtime::CompactError> {
         if !((descriptor.clone()).version
             == runtime::BoundedUint::<65535>::new(1u128)
                 .expect("Compact Uint literal fits its maximum"))
@@ -1080,7 +1062,7 @@ pub mod pure_circuits {
             ));
         }
         let __compact_condition: bool = {
-            let __compact_local_t_40: BoundedUint<18446744073709551615> =
+            let __compact_local_t_40: runtime::BoundedUint<18446744073709551615> =
                 (descriptor.clone()).decisionSequence;
             __compact_local_t_40.value()
                 > runtime::BoundedUint::<18446744073709551615>::new(0u128)
@@ -1097,7 +1079,7 @@ pub mod pure_circuits {
         )?;
         crate::pure_circuits::assertUsableJubjubPoint((descriptor.clone()).signerPublicKey)?;
         let __compact_condition: bool = {
-            let __compact_local_t_39: BoundedUint<18446744073709551615> =
+            let __compact_local_t_39: runtime::BoundedUint<18446744073709551615> =
                 (descriptor.clone()).didStateVersion;
             __compact_local_t_39.value()
                 > runtime::BoundedUint::<18446744073709551615>::new(0u128)
@@ -1153,28 +1135,30 @@ pub mod pure_circuits {
         Ok(())
     }
     pub fn authorizedSignerDescriptorRoot(
-        descriptor: AuthorizedSignerDescriptor,
-    ) -> Result<FixedBytes<32>, CompactError> {
+        descriptor: crate::types::AuthorizedSignerDescriptor,
+    ) -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
         Ok({
             crate::pure_circuits::assertValidAuthorizedSignerDescriptor(descriptor.clone())?;
             crate::pure_circuits::authorizedSignerDescriptorHash(descriptor.clone())?
         })
     }
     pub(crate) fn authorizedSignerDescriptorHash(
-        descriptor: AuthorizedSignerDescriptor,
-    ) -> Result<FixedBytes<32>, CompactError> {
+        descriptor: crate::types::AuthorizedSignerDescriptor,
+    ) -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
         Ok(runtime::persistent_hash(descriptor.clone()))
     }
-    pub fn issuerScopeCommitment(schema: SchemaRef) -> Result<FixedBytes<32>, CompactError> {
+    pub fn issuerScopeCommitment(
+        schema: crate::types::SchemaRef,
+    ) -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
         Ok({
             crate::pure_circuits::assertValidSchemaRef(schema.clone())?;
             runtime::persistent_hash(schema.clone())
         })
     }
     pub fn assertProofSignerMatchesAuthorization(
-        proof: Proof,
-        descriptor: AuthorizedSignerDescriptor,
-    ) -> Result<(), CompactError> {
+        proof: crate::types::Proof,
+        descriptor: crate::types::AuthorizedSignerDescriptor,
+    ) -> Result<(), runtime::CompactError> {
         crate::pure_circuits::assertValidAuthorizedSignerDescriptor(descriptor.clone())?;
         if !((descriptor.clone()).state == crate::types::AuthorizationState::active) {
             return Err(runtime::CompactError::AssertionFailed(
@@ -1203,10 +1187,10 @@ pub mod pure_circuits {
         Ok(())
     }
     pub fn assertAuthorizedIssuerDescriptor(
-        schema: SchemaRef,
-        proof: Proof,
-        descriptor: AuthorizedSignerDescriptor,
-    ) -> Result<(), CompactError> {
+        schema: crate::types::SchemaRef,
+        proof: crate::types::Proof,
+        descriptor: crate::types::AuthorizedSignerDescriptor,
+    ) -> Result<(), runtime::CompactError> {
         crate::pure_circuits::assertProofSignerMatchesAuthorization(
             proof.clone(),
             descriptor.clone(),
@@ -1226,10 +1210,10 @@ pub mod pure_circuits {
         Ok(())
     }
     pub fn assertAuthorizedVerifierProof(
-        requestScopeCommitment: FixedBytes<32>,
-        proof: Proof,
-        descriptor: AuthorizedSignerDescriptor,
-    ) -> Result<(), CompactError> {
+        requestScopeCommitment: runtime::FixedBytes<32>,
+        proof: crate::types::Proof,
+        descriptor: crate::types::AuthorizedSignerDescriptor,
+    ) -> Result<(), runtime::CompactError> {
         if !(requestScopeCommitment
             != runtime::FixedBytes::new(
                 *b"\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
@@ -1260,8 +1244,8 @@ pub mod pure_circuits {
         Ok(())
     }
     pub fn assertValidSignerAuthorizationAuthority(
-        authority: SignerAuthorizationAuthority,
-    ) -> Result<(), CompactError> {
+        authority: crate::types::SignerAuthorizationAuthority,
+    ) -> Result<(), runtime::CompactError> {
         if !((authority.clone()).domainCommitment
             != runtime::FixedBytes::new(
                 *b"\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
@@ -1278,9 +1262,9 @@ pub mod pure_circuits {
         Ok(())
     }
     pub fn signerAuthorizationDecisionRoot(
-        descriptor: AuthorizedSignerDescriptor,
-        domainCommitment: FixedBytes<32>,
-    ) -> Result<FixedBytes<32>, CompactError> {
+        descriptor: crate::types::AuthorizedSignerDescriptor,
+        domainCommitment: runtime::FixedBytes<32>,
+    ) -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
         Ok({
             crate::pure_circuits::assertValidAuthorizedSignerDescriptor(descriptor.clone())?;
             if !(domainCommitment
@@ -1299,10 +1283,10 @@ pub mod pure_circuits {
         })
     }
     pub fn assertValidSignerAuthorizationProof(
-        descriptor: AuthorizedSignerDescriptor,
-        authorizationProof: Proof,
-        authority: SignerAuthorizationAuthority,
-    ) -> Result<(), CompactError> {
+        descriptor: crate::types::AuthorizedSignerDescriptor,
+        authorizationProof: crate::types::Proof,
+        authority: crate::types::SignerAuthorizationAuthority,
+    ) -> Result<(), runtime::CompactError> {
         crate::pure_circuits::assertValidAuthorizedSignerDescriptor(descriptor.clone())?;
         crate::pure_circuits::assertValidSignerAuthorizationAuthority(authority.clone())?;
         if !((authorizationProof.clone()).createdAt == (descriptor.clone()).decisionSequence) {
@@ -1340,9 +1324,9 @@ pub mod pure_circuits {
         Ok(())
     }
     pub fn assertValidSignerAuthorizationUpdate(
-        previous: AuthorizedSignerDescriptor,
-        next: AuthorizedSignerDescriptor,
-    ) -> Result<(), CompactError> {
+        previous: crate::types::AuthorizedSignerDescriptor,
+        next: crate::types::AuthorizedSignerDescriptor,
+    ) -> Result<(), runtime::CompactError> {
         crate::pure_circuits::assertValidAuthorizedSignerDescriptor(previous.clone())?;
         crate::pure_circuits::assertValidAuthorizedSignerDescriptor(next.clone())?;
         if !((previous.clone()).authorizationId == (next.clone()).authorizationId) {
@@ -1351,7 +1335,7 @@ pub mod pure_circuits {
             ));
         }
         let __compact_condition: bool = {
-            let __compact_local_t_38: BoundedUint<18446744073709551615> =
+            let __compact_local_t_38: runtime::BoundedUint<18446744073709551615> =
                 (next.clone()).decisionSequence;
             __compact_local_t_38.value() > (previous.clone()).decisionSequence.value()
         };
@@ -1361,7 +1345,7 @@ pub mod pure_circuits {
             ));
         }
         let __compact_condition: bool = {
-            let __compact_local_t_37: BoundedUint<18446744073709551615> =
+            let __compact_local_t_37: runtime::BoundedUint<18446744073709551615> =
                 (next.clone()).didStateVersion;
             __compact_local_t_37.value() >= (previous.clone()).didStateVersion.value()
         };
@@ -1382,14 +1366,14 @@ pub mod pure_circuits {
         Ok(())
     }
     pub(crate) fn credentialBodyRoot(
-        credential: Credential,
-    ) -> Result<FixedBytes<32>, CompactError> {
+        credential: crate::types::Credential,
+    ) -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
         Ok(runtime::persistent_hash(credential.clone()))
     }
     pub(crate) fn assertValidCredentialEnvelope(
-        credential: Credential,
-        expectedClaimRoot: FixedBytes<32>,
-    ) -> Result<(), CompactError> {
+        credential: crate::types::Credential,
+        expectedClaimRoot: runtime::FixedBytes<32>,
+    ) -> Result<(), runtime::CompactError> {
         if !((credential.clone()).version
             == runtime::BoundedUint::<65535>::new(1u128)
                 .expect("Compact Uint literal fits its maximum"))
@@ -1405,7 +1389,7 @@ pub mod pure_circuits {
         }
         if (credential.clone()).hasExpiration {
             let __compact_condition: bool = {
-                let __compact_local_t_36: BoundedUint<18446744073709551615> =
+                let __compact_local_t_36: runtime::BoundedUint<18446744073709551615> =
                     (credential.clone()).expiresAt;
                 __compact_local_t_36.value() >= (credential.clone()).issuedAt.value()
             };
@@ -1418,11 +1402,11 @@ pub mod pure_circuits {
         Ok(())
     }
     pub(crate) fn assertValidCredentialProof(
-        credential: Credential,
-        proof: Proof,
-    ) -> Result<(), CompactError> {
+        credential: crate::types::Credential,
+        proof: crate::types::Proof,
+    ) -> Result<(), runtime::CompactError> {
         {
-            let __compact_local_bodyRoot: FixedBytes<32> =
+            let __compact_local_bodyRoot: runtime::FixedBytes<32> =
                 crate::pure_circuits::credentialBodyRoot(credential.clone())?;
             crate::pure_circuits::assertValidCredentialProofForCanonicalBodyRoot(
                 credential.clone(),
@@ -1433,10 +1417,10 @@ pub mod pure_circuits {
         Ok(())
     }
     pub(crate) fn assertValidCredentialProofForCanonicalBodyRoot(
-        credential: Credential,
-        proof: Proof,
-        bodyRoot: FixedBytes<32>,
-    ) -> Result<(), CompactError> {
+        credential: crate::types::Credential,
+        proof: crate::types::Proof,
+        bodyRoot: runtime::FixedBytes<32>,
+    ) -> Result<(), runtime::CompactError> {
         if !(((((credential.clone()).issuerVerificationMethodRef).clone()).controllerAddress)
             .clone()
             == ((((proof.clone()).signerVerificationMethodRef).clone()).controllerAddress).clone())
@@ -1458,13 +1442,13 @@ pub mod pure_circuits {
         Ok(())
     }
     pub(crate) fn presentationBodyRoot(
-        presentation: Presentation,
-    ) -> Result<FixedBytes<32>, CompactError> {
+        presentation: crate::types::Presentation,
+    ) -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
         Ok(runtime::persistent_hash(presentation.clone()))
     }
     pub(crate) fn assertValidPresentationEnvelope(
-        presentation: Presentation,
-    ) -> Result<(), CompactError> {
+        presentation: crate::types::Presentation,
+    ) -> Result<(), runtime::CompactError> {
         if !((presentation.clone()).version
             == runtime::BoundedUint::<65535>::new(1u128)
                 .expect("Compact Uint literal fits its maximum"))
@@ -1476,9 +1460,9 @@ pub mod pure_circuits {
         Ok(())
     }
     pub(crate) fn assertMatchingCredentialPresentation(
-        credential: Credential,
-        presentation: Presentation,
-    ) -> Result<(), CompactError> {
+        credential: crate::types::Credential,
+        presentation: crate::types::Presentation,
+    ) -> Result<(), runtime::CompactError> {
         crate::pure_circuits::assertMatchingSchemaRefs(
             ((credential.clone()).schema).clone(),
             ((presentation.clone()).schema).clone(),
@@ -1507,17 +1491,17 @@ pub mod pure_circuits {
         Ok(())
     }
     pub fn assertValidExplicitHolderBinding(
-        binding: ExplicitHolderBinding,
-    ) -> Result<(), CompactError> {
+        binding: crate::types::ExplicitHolderBinding,
+    ) -> Result<(), runtime::CompactError> {
         crate::pure_circuits::assertValidVerificationMethodRef(
             ((binding.clone()).holderVerificationMethodRef).clone(),
         )?;
         Ok(())
     }
     pub fn assertMatchingExplicitHolderBindings(
-        credentialBinding: ExplicitHolderBinding,
-        presentationBinding: ExplicitHolderBinding,
-    ) -> Result<(), CompactError> {
+        credentialBinding: crate::types::ExplicitHolderBinding,
+        presentationBinding: crate::types::ExplicitHolderBinding,
+    ) -> Result<(), runtime::CompactError> {
         crate::pure_circuits::assertValidExplicitHolderBinding(credentialBinding.clone())?;
         crate::pure_circuits::assertValidExplicitHolderBinding(presentationBinding.clone())?;
         if !(((((presentationBinding.clone()).holderVerificationMethodRef).clone())
@@ -1543,9 +1527,9 @@ pub mod pure_circuits {
         Ok(())
     }
     pub fn assertProofMatchesExplicitHolderBinding(
-        binding: ExplicitHolderBinding,
-        presentationProof: Proof,
-    ) -> Result<(), CompactError> {
+        binding: crate::types::ExplicitHolderBinding,
+        presentationProof: crate::types::Proof,
+    ) -> Result<(), runtime::CompactError> {
         crate::pure_circuits::assertValidExplicitHolderBinding(binding.clone())?;
         crate::pure_circuits::assertValidVerificationMethodRef(
             ((presentationProof.clone()).signerVerificationMethodRef).clone(),
@@ -1570,7 +1554,7 @@ pub mod pure_circuits {
     }
     pub fn assertValidStatusRegistryRef(
         registryRef: crate::types::StatusRegistryRef,
-    ) -> Result<(), CompactError> {
+    ) -> Result<(), runtime::CompactError> {
         if !((registryRef.clone()).registryId
             != runtime::FixedBytes::new(
                 *b"\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
@@ -1586,8 +1570,8 @@ pub mod pure_circuits {
         Ok(())
     }
     pub fn assertValidRegistryBoundStatusBinding(
-        binding: RegistryBoundStatusBinding,
-    ) -> Result<(), CompactError> {
+        binding: crate::types::RegistryBoundStatusBinding,
+    ) -> Result<(), runtime::CompactError> {
         crate::pure_circuits::assertValidStatusRegistryRef(
             ((binding.clone()).registryRef).clone(),
         )?;
@@ -1603,16 +1587,16 @@ pub mod pure_circuits {
         Ok(())
     }
     pub fn registryBoundStatusBindingRoot(
-        binding: RegistryBoundStatusBinding,
-    ) -> Result<FixedBytes<32>, CompactError> {
+        binding: crate::types::RegistryBoundStatusBinding,
+    ) -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
         Ok({
             crate::pure_circuits::assertValidRegistryBoundStatusBinding(binding.clone())?;
             runtime::persistent_hash(binding.clone())
         })
     }
     pub fn digitalPassportClaimRoot(
-        commitments: DigitalPassportClaimCommitments,
-    ) -> Result<FixedBytes<32>, CompactError> {
+        commitments: crate::types::DigitalPassportClaimCommitments,
+    ) -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
         Ok(runtime::persistent_hash((
             runtime::FixedBytes::new(*b"midnight:vc:digital-passport:v1\0"),
             (commitments.clone()).firstNameCommitment,
@@ -1623,46 +1607,47 @@ pub mod pure_circuits {
         )))
     }
     pub fn firstNameCommitment(
-        firstNameValuePadded: FixedBytes<64>,
-        opening: FixedBytes<32>,
-    ) -> Result<FixedBytes<32>, CompactError> {
+        firstNameValuePadded: runtime::FixedBytes<64>,
+        opening: runtime::FixedBytes<32>,
+    ) -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
         Ok(runtime::persistent_commit(firstNameValuePadded, opening))
     }
     pub fn lastNameCommitment(
-        lastNameValuePadded: FixedBytes<64>,
-        opening: FixedBytes<32>,
-    ) -> Result<FixedBytes<32>, CompactError> {
+        lastNameValuePadded: runtime::FixedBytes<64>,
+        opening: runtime::FixedBytes<32>,
+    ) -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
         Ok(runtime::persistent_commit(lastNameValuePadded, opening))
     }
     pub fn dateOfBirthCommitment(
-        dateOfBirthDays: BoundedUint<4294967295>,
-        opening: FixedBytes<32>,
-    ) -> Result<FixedBytes<32>, CompactError> {
+        dateOfBirthDays: runtime::BoundedUint<4294967295>,
+        opening: runtime::FixedBytes<32>,
+    ) -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
         Ok(runtime::persistent_commit(dateOfBirthDays, opening))
     }
     pub fn documentNumberCommitment(
-        documentNumberValue: FixedBytes<32>,
-        opening: FixedBytes<32>,
-    ) -> Result<FixedBytes<32>, CompactError> {
+        documentNumberValue: runtime::FixedBytes<32>,
+        opening: runtime::FixedBytes<32>,
+    ) -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
         Ok(runtime::persistent_commit(documentNumberValue, opening))
     }
     pub fn issuingStateCommitment(
-        issuingStateValue: FixedBytes<32>,
-        opening: FixedBytes<32>,
-    ) -> Result<FixedBytes<32>, CompactError> {
+        issuingStateValue: runtime::FixedBytes<32>,
+        opening: runtime::FixedBytes<32>,
+    ) -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
         Ok(runtime::persistent_commit(issuingStateValue, opening))
     }
-    pub fn documentNumberNullCommitment() -> Result<FixedBytes<32>, CompactError> {
+    pub fn documentNumberNullCommitment() -> Result<runtime::FixedBytes<32>, runtime::CompactError>
+    {
         Ok(runtime::persistent_hash((
             runtime::FixedBytes::new(*b"midnight:vc:digital-passport:nil"),
             runtime::FixedBytes::new(*b"document-number\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"),
         )))
     }
     pub fn assertValidDigitalPassportCredentialPrivateParts(
-        claimCommitments: DigitalPassportClaimCommitments,
-        claimRoot: FixedBytes<32>,
+        claimCommitments: crate::types::DigitalPassportClaimCommitments,
+        claimRoot: runtime::FixedBytes<32>,
         privateParts: crate::types::DigitalPassportCredentialPrivateParts,
-    ) -> Result<(), CompactError> {
+    ) -> Result<(), runtime::CompactError> {
         if !(crate::pure_circuits::firstNameCommitment(
             (((privateParts.clone()).claimValues).clone()).firstNameValuePadded,
             (((privateParts.clone()).openings).clone()).firstNameOpening,
@@ -1746,16 +1731,16 @@ pub mod pure_circuits {
         }
         Ok(())
     }
-    pub fn noProtocolResponseReference() -> Result<FixedBytes<32>, CompactError> {
+    pub fn noProtocolResponseReference() -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
         Ok(runtime::FixedBytes::new(
             *b"midnight:vc:protocol:none\0\0\0\0\0\0\0",
         ))
     }
     pub fn assertValidProtocolMessageEnvelope(
-        envelope: ProtocolMessageEnvelope,
-    ) -> Result<(), CompactError> {
+        envelope: crate::types::ProtocolMessageEnvelope,
+    ) -> Result<(), runtime::CompactError> {
         {
-            let __compact_local_noResponse: FixedBytes<32> =
+            let __compact_local_noResponse: runtime::FixedBytes<32> =
                 crate::pure_circuits::noProtocolResponseReference()?;
             if !((envelope.clone()).version
                 == runtime::BoundedUint::<65535>::new(1u128)
@@ -1790,7 +1775,7 @@ pub mod pure_circuits {
             }
             if (envelope.clone()).hasExpiresAt {
                 let __compact_condition: bool = {
-                    let __compact_local_t_35: BoundedUint<18446744073709551615> =
+                    let __compact_local_t_35: runtime::BoundedUint<18446744073709551615> =
                         (envelope.clone()).expiresAt;
                     __compact_local_t_35.value() >= (envelope.clone()).createdAt.value()
                 };
@@ -1804,9 +1789,9 @@ pub mod pure_circuits {
         Ok(())
     }
     pub fn assertProtocolResponseEnvelope(
-        requestEnvelope: ProtocolMessageEnvelope,
-        responseEnvelope: ProtocolMessageEnvelope,
-    ) -> Result<(), CompactError> {
+        requestEnvelope: crate::types::ProtocolMessageEnvelope,
+        responseEnvelope: crate::types::ProtocolMessageEnvelope,
+    ) -> Result<(), runtime::CompactError> {
         crate::pure_circuits::assertValidProtocolMessageEnvelope(requestEnvelope.clone())?;
         crate::pure_circuits::assertValidProtocolMessageEnvelope(responseEnvelope.clone())?;
         if (responseEnvelope.clone()).initialMessage {
@@ -1826,7 +1811,7 @@ pub mod pure_circuits {
             ));
         }
         let __compact_condition: bool = {
-            let __compact_local_t_34: BoundedUint<18446744073709551615> =
+            let __compact_local_t_34: runtime::BoundedUint<18446744073709551615> =
                 (responseEnvelope.clone()).createdAt;
             __compact_local_t_34.value() >= (requestEnvelope.clone()).createdAt.value()
         };
@@ -1838,8 +1823,8 @@ pub mod pure_circuits {
         Ok(())
     }
     pub fn DigitalPassportIssuance_assertValidOfferMessage(
-        offer: DigitalPassportIssuance_OfferMessage,
-    ) -> Result<(), CompactError> {
+        offer: crate::types::DigitalPassportIssuance_OfferMessage,
+    ) -> Result<(), runtime::CompactError> {
         crate::pure_circuits::assertValidProtocolMessageEnvelope(
             ((offer.clone()).envelope).clone(),
         )?;
@@ -1854,8 +1839,8 @@ pub mod pure_circuits {
         Ok(())
     }
     pub fn DigitalPassportIssuance_assertValidRequestMessage(
-        request: DigitalPassportIssuance_RequestMessage,
-    ) -> Result<(), CompactError> {
+        request: crate::types::DigitalPassportIssuance_RequestMessage,
+    ) -> Result<(), runtime::CompactError> {
         crate::pure_circuits::assertValidProtocolMessageEnvelope(
             ((request.clone()).envelope).clone(),
         )?;
@@ -1870,9 +1855,9 @@ pub mod pure_circuits {
         Ok(())
     }
     pub fn DigitalPassportIssuance_assertOfferRequestAlignment(
-        offer: DigitalPassportIssuance_OfferMessage,
-        request: DigitalPassportIssuance_RequestMessage,
-    ) -> Result<(), CompactError> {
+        offer: crate::types::DigitalPassportIssuance_OfferMessage,
+        request: crate::types::DigitalPassportIssuance_RequestMessage,
+    ) -> Result<(), runtime::CompactError> {
         crate::pure_circuits::DigitalPassportIssuance_assertValidOfferMessage(offer.clone())?;
         crate::pure_circuits::DigitalPassportIssuance_assertValidRequestMessage(request.clone())?;
         crate::pure_circuits::assertProtocolResponseEnvelope(
@@ -1903,8 +1888,8 @@ pub mod pure_circuits {
         Ok(())
     }
     pub fn DigitalPassportIssuance_assertValidResultMessage(
-        result: DigitalPassportIssuance_ResultMessage,
-    ) -> Result<(), CompactError> {
+        result: crate::types::DigitalPassportIssuance_ResultMessage,
+    ) -> Result<(), runtime::CompactError> {
         crate::pure_circuits::assertValidProtocolMessageEnvelope(
             ((result.clone()).envelope).clone(),
         )?;
@@ -1919,9 +1904,9 @@ pub mod pure_circuits {
         Ok(())
     }
     pub fn DigitalPassportIssuance_assertRequestResultAlignment(
-        request: DigitalPassportIssuance_RequestMessage,
-        result: DigitalPassportIssuance_ResultMessage,
-    ) -> Result<(), CompactError> {
+        request: crate::types::DigitalPassportIssuance_RequestMessage,
+        result: crate::types::DigitalPassportIssuance_ResultMessage,
+    ) -> Result<(), runtime::CompactError> {
         crate::pure_circuits::DigitalPassportIssuance_assertValidRequestMessage(request.clone())?;
         crate::pure_circuits::DigitalPassportIssuance_assertValidResultMessage(result.clone())?;
         crate::pure_circuits::assertProtocolResponseEnvelope(
@@ -1953,8 +1938,8 @@ pub mod pure_circuits {
         Ok(())
     }
     pub fn DigitalPassportVerification_assertValidRequestMessage(
-        request: DigitalPassportVerification_RequestMessage,
-    ) -> Result<(), CompactError> {
+        request: crate::types::DigitalPassportVerification_RequestMessage,
+    ) -> Result<(), runtime::CompactError> {
         crate::pure_circuits::assertValidProtocolMessageEnvelope(
             ((request.clone()).envelope).clone(),
         )?;
@@ -1969,8 +1954,8 @@ pub mod pure_circuits {
         Ok(())
     }
     pub fn DigitalPassportVerification_assertValidSubmissionMessage(
-        submission: DigitalPassportVerification_SubmissionMessage,
-    ) -> Result<(), CompactError> {
+        submission: crate::types::DigitalPassportVerification_SubmissionMessage,
+    ) -> Result<(), runtime::CompactError> {
         crate::pure_circuits::assertValidProtocolMessageEnvelope(
             ((submission.clone()).envelope).clone(),
         )?;
@@ -1985,9 +1970,9 @@ pub mod pure_circuits {
         Ok(())
     }
     pub fn DigitalPassportVerification_assertRequestSubmissionAlignment(
-        request: DigitalPassportVerification_RequestMessage,
-        submission: DigitalPassportVerification_SubmissionMessage,
-    ) -> Result<(), CompactError> {
+        request: crate::types::DigitalPassportVerification_RequestMessage,
+        submission: crate::types::DigitalPassportVerification_SubmissionMessage,
+    ) -> Result<(), runtime::CompactError> {
         crate::pure_circuits::DigitalPassportVerification_assertValidRequestMessage(
             request.clone(),
         )?;
@@ -2031,8 +2016,8 @@ pub mod pure_circuits {
         Ok(())
     }
     pub fn DigitalPassportVerification_assertValidResultMessage(
-        result: DigitalPassportVerification_ResultMessage,
-    ) -> Result<(), CompactError> {
+        result: crate::types::DigitalPassportVerification_ResultMessage,
+    ) -> Result<(), runtime::CompactError> {
         crate::pure_circuits::assertValidProtocolMessageEnvelope(
             ((result.clone()).envelope).clone(),
         )?;
@@ -2044,9 +2029,9 @@ pub mod pure_circuits {
         Ok(())
     }
     pub fn DigitalPassportVerification_assertSubmissionResultAlignment(
-        submission: DigitalPassportVerification_SubmissionMessage,
-        result: DigitalPassportVerification_ResultMessage,
-    ) -> Result<(), CompactError> {
+        submission: crate::types::DigitalPassportVerification_SubmissionMessage,
+        result: crate::types::DigitalPassportVerification_ResultMessage,
+    ) -> Result<(), runtime::CompactError> {
         crate::pure_circuits::DigitalPassportVerification_assertValidSubmissionMessage(
             submission.clone(),
         )?;
@@ -2058,21 +2043,23 @@ pub mod pure_circuits {
         Ok(())
     }
     pub fn digitalPassportCredentialBodyRoot(
-        credential: Credential,
-    ) -> Result<FixedBytes<32>, CompactError> {
+        credential: crate::types::Credential,
+    ) -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
         crate::pure_circuits::credentialBodyRoot(credential.clone())
     }
     pub fn digitalPassportPresentationBodyRoot(
-        presentation: Presentation,
-    ) -> Result<FixedBytes<32>, CompactError> {
+        presentation: crate::types::Presentation,
+    ) -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
         crate::pure_circuits::presentationBodyRoot(presentation.clone())
     }
     pub fn digitalPassportPresentationRequestBodyRoot(
-        request: DigitalPassportPresentationRequest,
-    ) -> Result<FixedBytes<32>, CompactError> {
+        request: crate::types::DigitalPassportPresentationRequest,
+    ) -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
         Ok(runtime::persistent_hash(request.clone()))
     }
-    pub fn assertValidDigitalPassportSchemaRef(schema: SchemaRef) -> Result<(), CompactError> {
+    pub fn assertValidDigitalPassportSchemaRef(
+        schema: crate::types::SchemaRef,
+    ) -> Result<(), runtime::CompactError> {
         if !((schema.clone()).packageId
             == runtime::FixedBytes::new(*b"midnight:vc:digital-passport\0\0\0\0"))
         {
@@ -2106,8 +2093,8 @@ pub mod pure_circuits {
         Ok(())
     }
     pub fn assertValidDigitalPassportPresentationRequest(
-        request: DigitalPassportPresentationRequest,
-    ) -> Result<(), CompactError> {
+        request: crate::types::DigitalPassportPresentationRequest,
+    ) -> Result<(), runtime::CompactError> {
         if !((request.clone()).version
             == runtime::BoundedUint::<65535>::new(1u128)
                 .expect("Compact Uint literal fits its maximum"))
@@ -2124,7 +2111,7 @@ pub mod pure_circuits {
         )?;
         if (request.clone()).requireAgeOverThreshold {
             let __compact_condition: bool = {
-                let __compact_local_t_33: BoundedUint<255> =
+                let __compact_local_t_33: runtime::BoundedUint<255> =
                     (request.clone()).requestedAgeThresholdYears;
                 __compact_local_t_33.value()
                     > runtime::BoundedUint::<255>::new(0u128)
@@ -2158,8 +2145,8 @@ pub mod pure_circuits {
         Ok(())
     }
     pub fn digitalPassportPresentationRequestFromProtocol(
-        request: DigitalPassportVerification_RequestMessage,
-    ) -> Result<DigitalPassportPresentationRequest, CompactError> {
+        request: crate::types::DigitalPassportVerification_RequestMessage,
+    ) -> Result<crate::types::DigitalPassportPresentationRequest, runtime::CompactError> {
         Ok(crate::types::DigitalPassportPresentationRequest {
             version: runtime::BoundedUint::<65535>::new(1u128)
                 .expect("Compact Uint literal fits its maximum"),
@@ -2179,9 +2166,9 @@ pub mod pure_circuits {
         })
     }
     pub fn assertValidDigitalPassportCredential(
-        credential: Credential,
-        proof: Proof,
-    ) -> Result<(), CompactError> {
+        credential: crate::types::Credential,
+        proof: crate::types::Proof,
+    ) -> Result<(), runtime::CompactError> {
         crate::pure_circuits::assertValidDigitalPassportSchemaRef(
             ((credential.clone()).schema).clone(),
         )?;
@@ -2198,11 +2185,11 @@ pub mod pure_circuits {
         Ok(())
     }
     pub fn assertValidDigitalPassportPresentation(
-        credential: Credential,
-        credentialProof: Proof,
-        presentation: Presentation,
-        presentationProof: Proof,
-    ) -> Result<(), CompactError> {
+        credential: crate::types::Credential,
+        credentialProof: crate::types::Proof,
+        presentation: crate::types::Presentation,
+        presentationProof: crate::types::Proof,
+    ) -> Result<(), runtime::CompactError> {
         crate::pure_circuits::assertValidDigitalPassportCredential(
             credential.clone(),
             credentialProof.clone(),
@@ -2275,7 +2262,7 @@ pub mod pure_circuits {
         }
         if (((presentation.clone()).disclosed).clone()).proveAgeOverThreshold {
             let __compact_condition: bool = {
-                let __compact_local_t_32: BoundedUint<255> =
+                let __compact_local_t_32: runtime::BoundedUint<255> =
                     (((presentation.clone()).disclosed).clone()).ageThresholdYears;
                 __compact_local_t_32.value()
                     > runtime::BoundedUint::<255>::new(0u128)
@@ -2299,11 +2286,11 @@ pub mod pure_circuits {
         Ok(())
     }
     pub fn assertDigitalPassportPresentationSatisfiesRequest(
-        credential: Credential,
-        request: DigitalPassportPresentationRequest,
-        presentation: Presentation,
-        presentationProof: Proof,
-    ) -> Result<(), CompactError> {
+        credential: crate::types::Credential,
+        request: crate::types::DigitalPassportPresentationRequest,
+        presentation: crate::types::Presentation,
+        presentationProof: crate::types::Proof,
+    ) -> Result<(), runtime::CompactError> {
         crate::pure_circuits::assertValidDigitalPassportPresentationRequest(request.clone())?;
         crate::pure_circuits::assertValidDigitalPassportSchemaRef(
             ((presentation.clone()).schema).clone(),
@@ -2383,11 +2370,11 @@ pub mod pure_circuits {
         Ok(())
     }
     pub(crate) fn assertCivilDateMatchesEpochDays(
-        date: DigitalPassportCivilDate,
-        epochDays: BoundedUint<4294967295>,
-    ) -> Result<(), CompactError> {
+        date: crate::types::DigitalPassportCivilDate,
+        epochDays: runtime::BoundedUint<4294967295>,
+    ) -> Result<(), runtime::CompactError> {
         let __compact_condition: bool = {
-            let __compact_local_t_10: BoundedUint<4294967295> = (date.clone()).year;
+            let __compact_local_t_10: runtime::BoundedUint<4294967295> = (date.clone()).year;
             __compact_local_t_10.value()
                 >= runtime::BoundedUint::<4294967295>::new(1970u128)
                     .expect("Compact Uint literal fits its maximum")
@@ -2399,7 +2386,7 @@ pub mod pure_circuits {
             ));
         }
         let __compact_condition: bool = {
-            let __compact_local_t_11: BoundedUint<4294967295> = (date.clone()).month;
+            let __compact_local_t_11: runtime::BoundedUint<4294967295> = (date.clone()).month;
             __compact_local_t_11.value()
                 >= runtime::BoundedUint::<4294967295>::new(1u128)
                     .expect("Compact Uint literal fits its maximum")
@@ -2411,7 +2398,7 @@ pub mod pure_circuits {
             ));
         }
         let __compact_condition: bool = {
-            let __compact_local_t_8: BoundedUint<4294967295> = (date.clone()).month;
+            let __compact_local_t_8: runtime::BoundedUint<4294967295> = (date.clone()).month;
             __compact_local_t_8.value()
                 <= runtime::BoundedUint::<4294967295>::new(12u128)
                     .expect("Compact Uint literal fits its maximum")
@@ -2423,7 +2410,7 @@ pub mod pure_circuits {
             ));
         }
         let __compact_condition: bool = {
-            let __compact_local_t_9: BoundedUint<4294967295> = (date.clone()).day;
+            let __compact_local_t_9: runtime::BoundedUint<4294967295> = (date.clone()).day;
             __compact_local_t_9.value()
                 >= runtime::BoundedUint::<4294967295>::new(1u128)
                     .expect("Compact Uint literal fits its maximum")
@@ -2435,9 +2422,10 @@ pub mod pure_circuits {
             ));
         }
         {
-            let __compact_local_yearAdjusted: BoundedUint<4294967295> = {
+            let __compact_local_yearAdjusted: runtime::BoundedUint<4294967295> = {
                 let __compact_condition: bool = {
-                    let __compact_local_t_12: BoundedUint<4294967295> = (date.clone()).month;
+                    let __compact_local_t_12: runtime::BoundedUint<4294967295> =
+                        (date.clone()).month;
                     __compact_local_t_12.value()
                         <= runtime::BoundedUint::<4294967295>::new(2u128)
                             .expect("Compact Uint literal fits its maximum")
@@ -2445,7 +2433,8 @@ pub mod pure_circuits {
                 };
                 if __compact_condition {
                     {
-                        let __compact_local_t_13: BoundedUint<4294967295> = (date.clone()).year;
+                        let __compact_local_t_13: runtime::BoundedUint<4294967295> =
+                            (date.clone()).year;
                         runtime::subtract_unsigned::<4294967295, 4294967295, 4294967295>(
                             __compact_local_t_13,
                             runtime::BoundedUint::<4294967295>::new(1u128)
@@ -2458,7 +2447,7 @@ pub mod pure_circuits {
             };
             let __compact_condition: bool = {
                 let __compact_condition: bool = {
-                    let __compact_local_t_15: BoundedUint<17179869180> =
+                    let __compact_local_t_15: runtime::BoundedUint<17179869180> =
                         runtime::multiply_unsigned::<17179869180, 17179869180, 17179869180>(
                             runtime::cast_unsigned::<4294967295, 17179869180>(
                                 (date.clone()).yearAdjustedQuotient4,
@@ -2500,7 +2489,7 @@ pub mod pure_circuits {
             }
             let __compact_condition: bool = {
                 let __compact_condition: bool = {
-                    let __compact_local_t_16: BoundedUint<429496729500> =
+                    let __compact_local_t_16: runtime::BoundedUint<429496729500> =
                         runtime::multiply_unsigned::<429496729500, 429496729500, 429496729500>(
                             runtime::cast_unsigned::<4294967295, 429496729500>(
                                 (date.clone()).yearAdjustedQuotient100,
@@ -2548,7 +2537,7 @@ pub mod pure_circuits {
             }
             let __compact_condition: bool = {
                 let __compact_condition: bool = {
-                    let __compact_local_t_14: BoundedUint<1717986918000> =
+                    let __compact_local_t_14: runtime::BoundedUint<1717986918000> =
                         runtime::multiply_unsigned::<1717986918000, 1717986918000, 1717986918000>(
                             runtime::cast_unsigned::<4294967295, 1717986918000>(
                                 (date.clone()).yearAdjustedQuotient400,
@@ -2595,8 +2584,8 @@ pub mod pure_circuits {
                 ));
             }
             {
-                let __compact_local_remainder4: BoundedUint<4294967295> = {
-                    let __compact_local_t_17: BoundedUint<17179869180> =
+                let __compact_local_remainder4: runtime::BoundedUint<4294967295> = {
+                    let __compact_local_t_17: runtime::BoundedUint<17179869180> =
                         runtime::multiply_unsigned::<17179869180, 17179869180, 17179869180>(
                             runtime::cast_unsigned::<4294967295, 17179869180>(
                                 (date.clone()).yearAdjustedQuotient4,
@@ -2622,8 +2611,8 @@ pub mod pure_circuits {
                     }
                 };
                 {
-                    let __compact_local_remainder100: BoundedUint<4294967295> = {
-                        let __compact_local_t_18: BoundedUint<429496729500> =
+                    let __compact_local_remainder100: runtime::BoundedUint<4294967295> = {
+                        let __compact_local_t_18: runtime::BoundedUint<429496729500> =
                             runtime::multiply_unsigned::<429496729500, 429496729500, 429496729500>(
                                 runtime::cast_unsigned::<4294967295, 429496729500>(
                                     (date.clone()).yearAdjustedQuotient100,
@@ -2649,8 +2638,8 @@ pub mod pure_circuits {
                         }
                     };
                     {
-                        let __compact_local_remainder400: BoundedUint<4294967295> = {
-                            let __compact_local_t_19: BoundedUint<1717986918000> =
+                        let __compact_local_remainder400: runtime::BoundedUint<4294967295> = {
+                            let __compact_local_t_19: runtime::BoundedUint<1717986918000> =
                                 runtime::multiply_unsigned::<
                                     1717986918000,
                                     1717986918000,
@@ -2682,7 +2671,7 @@ pub mod pure_circuits {
                         {
                             let __compact_local_isLeap: bool = {
                                 let __compact_condition: bool = {
-                                    let __compact_local_t_20: BoundedUint<4294967295> =
+                                    let __compact_local_t_20: runtime::BoundedUint<4294967295> =
                                         (date.clone()).month;
                                     __compact_local_t_20.value()
                                         >= runtime::BoundedUint::<4294967295>::new(3u128)
@@ -2726,9 +2715,9 @@ pub mod pure_circuits {
                                 }
                             };
                             {
-                                let __compact_local_shiftedMonth: BoundedUint<4294967304> = {
+                                let __compact_local_shiftedMonth: runtime::BoundedUint<4294967304> = {
                                     let __compact_condition: bool = {
-                                        let __compact_local_t_21: BoundedUint<4294967295> =
+                                        let __compact_local_t_21: runtime::BoundedUint<4294967295> =
                                             (date.clone()).month;
                                         __compact_local_t_21.value()
                                             >= runtime::BoundedUint::<4294967295>::new(3u128)
@@ -2737,8 +2726,9 @@ pub mod pure_circuits {
                                     };
                                     if __compact_condition {
                                         runtime::cast_unsigned::<4294967295, 4294967304>({
-                                            let __compact_local_t_22: BoundedUint<4294967295> =
-                                                (date.clone()).month;
+                                            let __compact_local_t_22: runtime::BoundedUint<
+                                                4294967295,
+                                            > = (date.clone()).month;
                                             runtime::subtract_unsigned::<
                                                 4294967295,
                                                 4294967295,
@@ -2762,28 +2752,26 @@ pub mod pure_circuits {
                                     }
                                 };
                                 {
-                                    let __compact_local_monthNumerator: BoundedUint<
+                                    let __compact_local_monthNumerator: runtime::BoundedUint<
                                         657129997514,
                                     > = runtime::add_unsigned::<
                                         657129997514,
                                         657129997514,
                                         657129997514,
                                     >(
-                                        runtime::cast_unsigned::<
-                                            657129997512,
-                                            657129997514,
-                                        >(
+                                        runtime::cast_unsigned::<657129997512, 657129997514>(
                                             runtime::multiply_unsigned::<
                                                 657129997512,
                                                 657129997512,
                                                 657129997512,
                                             >(
                                                 runtime::BoundedUint::<657129997512>::new(153u128)
-                                                    .expect("Compact Uint literal fits its maximum"),
-                                                runtime::cast_unsigned::<
-                                                    4294967304,
-                                                    657129997512,
-                                                >(__compact_local_shiftedMonth)?,
+                                                    .expect(
+                                                        "Compact Uint literal fits its maximum",
+                                                    ),
+                                                runtime::cast_unsigned::<4294967304, 657129997512>(
+                                                    __compact_local_shiftedMonth,
+                                                )?,
                                             )?,
                                         )?,
                                         runtime::BoundedUint::<657129997514>::new(2u128)
@@ -2791,23 +2779,21 @@ pub mod pure_circuits {
                                     )?;
                                     let __compact_condition: bool = {
                                         let __compact_condition: bool = {
-                                            let __compact_local_t_23: BoundedUint<21474836475> =
-                                                runtime::multiply_unsigned::<
-                                                    21474836475,
-                                                    21474836475,
-                                                    21474836475,
-                                                >(
-                                                    runtime::cast_unsigned::<
-                                                        4294967295,
-                                                        21474836475,
-                                                    >(
-                                                        (date.clone()).marchBasedMonthDayOffset
-                                                    )?,
-                                                    runtime::BoundedUint::<21474836475>::new(5u128)
-                                                        .expect(
-                                                            "Compact Uint literal fits its maximum",
-                                                        ),
-                                                )?;
+                                            let __compact_local_t_23: runtime::BoundedUint<
+                                                21474836475,
+                                            > = runtime::multiply_unsigned::<
+                                                21474836475,
+                                                21474836475,
+                                                21474836475,
+                                            >(
+                                                runtime::cast_unsigned::<4294967295, 21474836475>(
+                                                    (date.clone()).marchBasedMonthDayOffset,
+                                                )?,
+                                                runtime::BoundedUint::<21474836475>::new(5u128)
+                                                    .expect(
+                                                        "Compact Uint literal fits its maximum",
+                                                    ),
+                                            )?;
                                             runtime::cast_unsigned::<21474836475, 657129997514>(
                                                 __compact_local_t_23,
                                             )?
@@ -2897,8 +2883,9 @@ pub mod pure_circuits {
                                                 .expect("Compact Uint literal fits its maximum")
                                     } {
                                         let __compact_condition: bool = {
-                                            let __compact_local_t_24: BoundedUint<4294967295> =
-                                                (date.clone()).day;
+                                            let __compact_local_t_24: runtime::BoundedUint<
+                                                4294967295,
+                                            > = (date.clone()).day;
                                             __compact_local_t_24.value()
                                                 <= runtime::BoundedUint::<4294967295>::new(31u128)
                                                     .expect("Compact Uint literal fits its maximum")
@@ -2917,7 +2904,7 @@ pub mod pure_circuits {
                                         {
                                             if !(if __compact_local_isLeap {
                                                 {
-                                                    let __compact_local_t_25: BoundedUint<
+                                                    let __compact_local_t_25: runtime::BoundedUint<
                                                         4294967295,
                                                     > = (date.clone()).day;
                                                     __compact_local_t_25.value()
@@ -2931,7 +2918,7 @@ pub mod pure_circuits {
                                                 }
                                             } else {
                                                 {
-                                                    let __compact_local_t_26: BoundedUint<
+                                                    let __compact_local_t_26: runtime::BoundedUint<
                                                         4294967295,
                                                     > = (date.clone()).day;
                                                     __compact_local_t_26.value()
@@ -2953,8 +2940,9 @@ pub mod pure_circuits {
                                             }
                                         } else {
                                             let __compact_condition: bool = {
-                                                let __compact_local_t_27: BoundedUint<4294967295> =
-                                                    (date.clone()).day;
+                                                let __compact_local_t_27: runtime::BoundedUint<
+                                                    4294967295,
+                                                > = (date.clone()).day;
                                                 __compact_local_t_27.value()
                                                     <= runtime::BoundedUint::<4294967295>::new(
                                                         30u128,
@@ -2974,35 +2962,42 @@ pub mod pure_circuits {
                                     if !(runtime::cast_unsigned::<4294967295, 1584842931855>(
                                         epochDays,
                                     )? == {
-                                        let __compact_local_t_28: BoundedUint<1584842931855> = {
-                                            let __compact_local_t_29: BoundedUint<1584842931855> = runtime::add_unsigned::<
-                                                    1584842931855,
-                                                    1584842931855,
+                                        let __compact_local_t_28: runtime::BoundedUint<
+                                            1584842931855,
+                                        > = {
+                                            let __compact_local_t_29: runtime::BoundedUint<
+                                                1584842931855,
+                                            > = runtime::add_unsigned::<
+                                                1584842931855,
+                                                1584842931855,
+                                                1584842931855,
+                                            >(
+                                                runtime::cast_unsigned::<
+                                                    1580547964560,
                                                     1584842931855,
                                                 >(
-                                                    runtime::cast_unsigned::<
+                                                    runtime::add_unsigned::<
                                                         1580547964560,
-                                                        1584842931855,
+                                                        1580547964560,
+                                                        1580547964560,
                                                     >(
-                                                        runtime::add_unsigned::<
-                                                            1580547964560,
-                                                            1580547964560,
+                                                        runtime::cast_unsigned::<
+                                                            1576252997265,
                                                             1580547964560,
                                                         >(
-                                                            runtime::cast_unsigned::<
+                                                            runtime::add_unsigned::<
                                                                 1576252997265,
-                                                                1580547964560,
+                                                                1576252997265,
+                                                                1576252997265,
                                                             >(
-                                                                runtime::add_unsigned::<
-                                                                    1576252997265,
-                                                                    1576252997265,
+                                                                runtime::cast_unsigned::<
+                                                                    1571958029970,
                                                                     1576252997265,
                                                                 >(
-                                                                    runtime::cast_unsigned::<
-                                                                        1571958029970,
-                                                                        1576252997265,
-                                                                    >({
-                                                                        let __compact_local_t_30: BoundedUint<1571958029970> = runtime::add_unsigned::<
+                                                                    {
+                                                                    let __compact_local_t_30: runtime::BoundedUint<
+                                                                            1571958029970,
+                                                                        > = runtime::add_unsigned::<
                                                                             1571958029970,
                                                                             1571958029970,
                                                                             1571958029970,
@@ -3029,11 +3024,11 @@ pub mod pure_circuits {
                                                                                 1571958029970,
                                                                             >((date.clone()).yearAdjustedQuotient4)?,
                                                                         )?;
-                                                                        {
-                                                                            let __compact_local_t_31: BoundedUint<4294967295> = (date
-                                                                                .clone())
-                                                                                .yearAdjustedQuotient100;
-                                                                            runtime::subtract_unsigned::<
+                                                                    {
+                                                                        let __compact_local_t_31: runtime::BoundedUint<
+                                                                                4294967295,
+                                                                            > = (date.clone()).yearAdjustedQuotient100;
+                                                                        runtime::subtract_unsigned::<
                                                                                 1571958029970,
                                                                                 1571958029970,
                                                                                 1571958029970,
@@ -3044,25 +3039,30 @@ pub mod pure_circuits {
                                                                                     1571958029970,
                                                                                 >(__compact_local_t_31)?,
                                                                             )?
-                                                                        }
-                                                                    })?,
-                                                                    runtime::cast_unsigned::<
-                                                                        4294967295,
-                                                                        1576252997265,
-                                                                    >((date.clone()).yearAdjustedQuotient400)?,
+                                                                    }
+                                                                }
+                                                                )?,
+                                                                runtime::cast_unsigned::<
+                                                                    4294967295,
+                                                                    1576252997265,
+                                                                >(
+                                                                    (date.clone())
+                                                                        .yearAdjustedQuotient400,
                                                                 )?,
                                                             )?,
-                                                            runtime::cast_unsigned::<
-                                                                4294967295,
-                                                                1580547964560,
-                                                            >((date.clone()).marchBasedMonthDayOffset)?,
+                                                        )?,
+                                                        runtime::cast_unsigned::<
+                                                            4294967295,
+                                                            1580547964560,
+                                                        >(
+                                                            (date.clone()).marchBasedMonthDayOffset
                                                         )?,
                                                     )?,
-                                                    runtime::cast_unsigned::<
-                                                        4294967295,
-                                                        1584842931855,
-                                                    >((date.clone()).day)?,
-                                                )?;
+                                                )?,
+                                                runtime::cast_unsigned::<4294967295, 1584842931855>(
+                                                    (date.clone()).day,
+                                                )?,
+                                            )?;
                                             runtime::subtract_unsigned::<
                                                 1584842931855,
                                                 1584842931855,
@@ -3099,14 +3099,14 @@ pub mod pure_circuits {
         Ok(())
     }
     pub fn assertValidDigitalPassportAgePredicate(
-        credential: Credential,
-        presentation: Presentation,
-        currentDay: BoundedUint<4294967295>,
-        dateOfBirthDays: BoundedUint<4294967295>,
-        dateOfBirthOpening: FixedBytes<32>,
-        currentDate: DigitalPassportCivilDate,
-        dateOfBirthDate: DigitalPassportCivilDate,
-    ) -> Result<(), CompactError> {
+        credential: crate::types::Credential,
+        presentation: crate::types::Presentation,
+        currentDay: runtime::BoundedUint<4294967295>,
+        dateOfBirthDays: runtime::BoundedUint<4294967295>,
+        dateOfBirthOpening: runtime::FixedBytes<32>,
+        currentDate: crate::types::DigitalPassportCivilDate,
+        dateOfBirthDate: crate::types::DigitalPassportCivilDate,
+    ) -> Result<(), runtime::CompactError> {
         if !((((presentation.clone()).disclosed).clone()).proveAgeOverThreshold) {
             return Err(runtime::CompactError::AssertionFailed(
                 "Presentation must request the age-over-threshold predicate".to_owned(),
@@ -3132,7 +3132,8 @@ pub mod pure_circuits {
         {
             let __compact_local_beforeBirthdayThisYear: bool = {
                 let __compact_condition: bool = {
-                    let __compact_local_t_2: BoundedUint<4294967295> = (currentDate.clone()).month;
+                    let __compact_local_t_2: runtime::BoundedUint<4294967295> =
+                        (currentDate.clone()).month;
                     __compact_local_t_2.value() < (dateOfBirthDate.clone()).month.value()
                 };
                 if __compact_condition {
@@ -3140,7 +3141,7 @@ pub mod pure_circuits {
                 } else {
                     if (currentDate.clone()).month == (dateOfBirthDate.clone()).month {
                         {
-                            let __compact_local_t_3: BoundedUint<4294967295> =
+                            let __compact_local_t_3: runtime::BoundedUint<4294967295> =
                                 (currentDate.clone()).day;
                             __compact_local_t_3.value() < (dateOfBirthDate.clone()).day.value()
                         }
@@ -3150,12 +3151,12 @@ pub mod pure_circuits {
                 }
             };
             {
-                let __compact_local_ageInYears: BoundedUint<4294967295> = {
-                    let __compact_local_t_4: BoundedUint<4294967295> = {
-                        let __compact_local_t_5: BoundedUint<4294967295> =
+                let __compact_local_ageInYears: runtime::BoundedUint<4294967295> = {
+                    let __compact_local_t_4: runtime::BoundedUint<4294967295> = {
+                        let __compact_local_t_5: runtime::BoundedUint<4294967295> =
                             (currentDate.clone()).year;
                         {
-                            let __compact_local_t_6: BoundedUint<4294967295> =
+                            let __compact_local_t_6: runtime::BoundedUint<4294967295> =
                                 (dateOfBirthDate.clone()).year;
                             runtime::subtract_unsigned::<4294967295, 4294967295, 4294967295>(
                                 __compact_local_t_5,
@@ -3164,7 +3165,7 @@ pub mod pure_circuits {
                         }
                     };
                     {
-                        let __compact_local_t_7: BoundedUint<1> =
+                        let __compact_local_t_7: runtime::BoundedUint<1> =
                             if __compact_local_beforeBirthdayThisYear {
                                 runtime::BoundedUint::<1>::new(1u128)
                                     .expect("Compact Uint literal fits its maximum")
@@ -3193,8 +3194,8 @@ pub mod pure_circuits {
         Ok(())
     }
     pub fn assertValidDigitalPassportIssuanceOffer(
-        offer: DigitalPassportIssuance_OfferMessage,
-    ) -> Result<(), CompactError> {
+        offer: crate::types::DigitalPassportIssuance_OfferMessage,
+    ) -> Result<(), runtime::CompactError> {
         crate::pure_circuits::DigitalPassportIssuance_assertValidOfferMessage(offer.clone())?;
         crate::pure_circuits::assertValidDigitalPassportSchemaRef(
             ((offer.clone()).schema).clone(),
@@ -3208,7 +3209,7 @@ pub mod pure_circuits {
         }
         if (((offer.clone()).body).clone()).supportsExpiration {
             let __compact_condition: bool = {
-                let __compact_local_t_1: BoundedUint<65535> =
+                let __compact_local_t_1: runtime::BoundedUint<65535> =
                     (((offer.clone()).body).clone()).defaultExpirationDays;
                 __compact_local_t_1.value()
                     > runtime::BoundedUint::<65535>::new(0u128)
@@ -3239,8 +3240,8 @@ pub mod pure_circuits {
         Ok(())
     }
     pub fn assertValidDigitalPassportIssuanceRequest(
-        request: DigitalPassportIssuance_RequestMessage,
-    ) -> Result<(), CompactError> {
+        request: crate::types::DigitalPassportIssuance_RequestMessage,
+    ) -> Result<(), runtime::CompactError> {
         crate::pure_circuits::DigitalPassportIssuance_assertValidRequestMessage(request.clone())?;
         crate::pure_circuits::assertValidDigitalPassportSchemaRef(
             ((request.clone()).schema).clone(),
@@ -3264,7 +3265,7 @@ pub mod pure_circuits {
         }
         if (((request.clone()).body).clone()).requestExpiration {
             let __compact_condition: bool = {
-                let __compact_local_t_0: BoundedUint<65535> =
+                let __compact_local_t_0: runtime::BoundedUint<65535> =
                     (((request.clone()).body).clone()).requestedExpirationDays;
                 __compact_local_t_0.value()
                     > runtime::BoundedUint::<65535>::new(0u128)
@@ -3293,9 +3294,9 @@ pub mod pure_circuits {
         Ok(())
     }
     pub fn assertDigitalPassportIssuanceRequestMatchesOffer(
-        offer: DigitalPassportIssuance_OfferMessage,
-        request: DigitalPassportIssuance_RequestMessage,
-    ) -> Result<(), CompactError> {
+        offer: crate::types::DigitalPassportIssuance_OfferMessage,
+        request: crate::types::DigitalPassportIssuance_RequestMessage,
+    ) -> Result<(), runtime::CompactError> {
         crate::pure_circuits::assertValidDigitalPassportIssuanceOffer(offer.clone())?;
         crate::pure_circuits::assertValidDigitalPassportIssuanceRequest(request.clone())?;
         crate::pure_circuits::DigitalPassportIssuance_assertOfferRequestAlignment(
@@ -3315,8 +3316,8 @@ pub mod pure_circuits {
         Ok(())
     }
     pub fn assertValidDigitalPassportIssuanceResult(
-        result: DigitalPassportIssuance_ResultMessage,
-    ) -> Result<(), CompactError> {
+        result: crate::types::DigitalPassportIssuance_ResultMessage,
+    ) -> Result<(), runtime::CompactError> {
         crate::pure_circuits::DigitalPassportIssuance_assertValidResultMessage(result.clone())?;
         crate::pure_circuits::assertValidDigitalPassportSchemaRef(
             ((result.clone()).schema).clone(),
@@ -3348,9 +3349,9 @@ pub mod pure_circuits {
         Ok(())
     }
     pub fn assertDigitalPassportIssuanceResultMatchesRequest(
-        request: DigitalPassportIssuance_RequestMessage,
-        result: DigitalPassportIssuance_ResultMessage,
-    ) -> Result<(), CompactError> {
+        request: crate::types::DigitalPassportIssuance_RequestMessage,
+        result: crate::types::DigitalPassportIssuance_ResultMessage,
+    ) -> Result<(), runtime::CompactError> {
         crate::pure_circuits::assertValidDigitalPassportIssuanceRequest(request.clone())?;
         crate::pure_circuits::assertValidDigitalPassportIssuanceResult(result.clone())?;
         crate::pure_circuits::DigitalPassportIssuance_assertRequestResultAlignment(
@@ -3385,8 +3386,8 @@ pub mod pure_circuits {
         Ok(())
     }
     pub fn assertValidDigitalPassportVerificationRequestMessage(
-        request: DigitalPassportVerification_RequestMessage,
-    ) -> Result<(), CompactError> {
+        request: crate::types::DigitalPassportVerification_RequestMessage,
+    ) -> Result<(), runtime::CompactError> {
         crate::pure_circuits::DigitalPassportVerification_assertValidRequestMessage(
             request.clone(),
         )?;
@@ -3407,8 +3408,8 @@ pub mod pure_circuits {
         Ok(())
     }
     pub fn assertValidDigitalPassportVerificationSubmissionMessage(
-        submission: DigitalPassportVerification_SubmissionMessage,
-    ) -> Result<(), CompactError> {
+        submission: crate::types::DigitalPassportVerification_SubmissionMessage,
+    ) -> Result<(), runtime::CompactError> {
         crate::pure_circuits::DigitalPassportVerification_assertValidSubmissionMessage(
             submission.clone(),
         )?;
@@ -3442,9 +3443,9 @@ pub mod pure_circuits {
         Ok(())
     }
     pub fn assertDigitalPassportVerificationSubmissionMatchesRequest(
-        request: DigitalPassportVerification_RequestMessage,
-        submission: DigitalPassportVerification_SubmissionMessage,
-    ) -> Result<(), CompactError> {
+        request: crate::types::DigitalPassportVerification_RequestMessage,
+        submission: crate::types::DigitalPassportVerification_SubmissionMessage,
+    ) -> Result<(), runtime::CompactError> {
         crate::pure_circuits::assertValidDigitalPassportVerificationRequestMessage(
             request.clone(),
         )?;
@@ -3464,8 +3465,8 @@ pub mod pure_circuits {
         Ok(())
     }
     pub fn assertValidDigitalPassportVerificationResultMessage(
-        result: DigitalPassportVerification_ResultMessage,
-    ) -> Result<(), CompactError> {
+        result: crate::types::DigitalPassportVerification_ResultMessage,
+    ) -> Result<(), runtime::CompactError> {
         crate::pure_circuits::DigitalPassportVerification_assertValidResultMessage(result.clone())?;
         if ((result.clone()).approved)
             && (!((((result.clone()).body).clone()).credentialRoot
@@ -3479,9 +3480,9 @@ pub mod pure_circuits {
         Ok(())
     }
     pub fn assertDigitalPassportVerificationResultMatchesSubmission(
-        submission: DigitalPassportVerification_SubmissionMessage,
-        result: DigitalPassportVerification_ResultMessage,
-    ) -> Result<(), CompactError> {
+        submission: crate::types::DigitalPassportVerification_SubmissionMessage,
+        result: crate::types::DigitalPassportVerification_ResultMessage,
+    ) -> Result<(), runtime::CompactError> {
         crate::pure_circuits::assertValidDigitalPassportVerificationSubmissionMessage(
             submission.clone(),
         )?;

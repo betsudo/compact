@@ -106,12 +106,12 @@ class CurrentSourceRegistryTests(unittest.TestCase):
                 'tests-rust-backend/did-adoption/lib.rs',
                 '4a2f3e9a0f022dcc10fe66822ec6acef45282a1dc1b65f66df829b2d5a45bc5a',
                 'tests-rust-backend/did-adoption/current_generated.rs',
-                'ebec6360fe3c08b1d4e53d369830ae45cb7841c011841a45dbcd84bd627bc387'),
+                '4a4631cd0855d80bc6f76f569a4acb307b78ac324692fbfd94479bc62e89a0fa'),
             'examples/rust_backend/vc_passport_adoption/src/digital-passport-credential.compact': (
                 'tests-rust-backend/vc-passport-adoption/lib.rs',
                 'aa87431e9778970a739221f88fbb83970412576e1a72819d7183613db2621009',
                 'tests-rust-backend/vc-passport-adoption/current_generated.rs',
-                '2476a4e7aee40e2f4c7ad7f326c2870b1100b477c3fa821c25e9f01b19f6b4fe'),
+                '309e45c9569c0a198ff17ce9ba43d9c95a7c4d2e50fb5fc48c3fdfc6550dfd48'),
             'examples/rust_backend/did_digest_read_reducer/contract.compact': (
                 'tests-rust-backend/did-digest-read-reducer/lib.rs',
                 '5df9d759299caee60ce431ae3fc1f5a4825307e35a7787e52365270ce209f892',

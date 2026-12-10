@@ -31,10 +31,6 @@ pub mod ledger_slots {
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod ledger_contract {
-    use self::runtime::CompactError;
-    use self::runtime::FixedVector;
-    use self::runtime::context::CircuitContext;
-    use self::runtime::context::CircuitResult;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub struct LedgerView<'a> {
@@ -50,7 +46,7 @@ pub mod ledger_contract {
     }
     impl<'a, D: runtime::ledger::DB> PublicStateView<'a, D> {
         /// Decode this declared Cell from the borrowed public state.
-        pub fn stored(&self) -> Result<runtime::Field, CompactError> {
+        pub fn stored(&self) -> Result<runtime::Field, runtime::CompactError> {
             crate::ledger_slots::stored.inspect(self.state)
         }
     }
@@ -68,7 +64,7 @@ pub mod ledger_contract {
     pub trait Witnesses<Private> {}
     pub fn initial_state<Private>(
         __compact_context: runtime::context::ConstructorContext<Private>,
-    ) -> Result<runtime::context::ConstructorResult<Private>, CompactError> {
+    ) -> Result<runtime::context::ConstructorResult<Private>, runtime::CompactError> {
         let state = runtime::ledger::contract_state(vec![runtime::ledger::try_constructor_cell::<
             runtime::Field,
             runtime::ledger::DefaultDB,
@@ -85,12 +81,13 @@ pub mod ledger_contract {
         }
     }
     pub fn run<Private>(
-        context: CircuitContext<Private>,
+        context: runtime::context::CircuitContext<Private>,
         acc: runtime::Field,
         item: runtime::Field,
         factor: runtime::Field,
-        values: FixedVector<runtime::Field, 2>,
-    ) -> Result<CircuitResult<Private, runtime::Field>, CompactError> {
+        values: runtime::FixedVector<runtime::Field, 2>,
+    ) -> Result<runtime::context::CircuitResult<Private, runtime::Field>, runtime::CompactError>
+    {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
@@ -146,49 +143,50 @@ pub mod ledger_contract {
     }
     /// Circuits with a replayable ordered ledger program.
     pub mod recorded {
-        use self::runtime::CompactError;
-        use self::runtime::Field;
-        use self::runtime::FixedVector;
-        use self::runtime::context::CircuitContext;
-        use self::runtime::recording::RecordedCircuitResult;
         use midnight_compact_runtime as runtime;
         pub fn run<Private>(
-            context: CircuitContext<Private>,
-            __compact_param_0: Field,
-            __compact_param_1: Field,
-            __compact_param_2: Field,
-            __compact_param_3: FixedVector<Field, 2>,
-        ) -> Result<RecordedCircuitResult<Private, Field>, CompactError> {
+            context: runtime::context::CircuitContext<Private>,
+            __compact_param_0: runtime::Field,
+            __compact_param_1: runtime::Field,
+            __compact_param_2: runtime::Field,
+            __compact_param_3: runtime::FixedVector<runtime::Field, 2>,
+        ) -> Result<
+            runtime::recording::RecordedCircuitResult<Private, runtime::Field>,
+            runtime::CompactError,
+        > {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: Field = __compact_param_0;
-            let __compact_effect_1: Field = __compact_param_1;
-            let __compact_effect_2: Field = __compact_param_2;
-            let __compact_effect_3: FixedVector<Field, 2> = __compact_param_3;
-            let (frame, __compact_effect_10): (_, Field) = {
-                let mut __compact_fold_accumulator: Field = __compact_effect_0;
+            let __compact_effect_0: runtime::Field = __compact_param_0;
+            let __compact_effect_1: runtime::Field = __compact_param_1;
+            let __compact_effect_2: runtime::Field = __compact_param_2;
+            let __compact_effect_3: runtime::FixedVector<runtime::Field, 2> = __compact_param_3;
+            let (frame, __compact_effect_10): (_, runtime::Field) = {
+                let mut __compact_fold_accumulator: runtime::Field = __compact_effect_0;
                 let mut __compact_fold_frame = frame;
                 for __compact_effect_5 in ((__compact_effect_3).clone()).into_array().into_iter() {
                     let frame = __compact_fold_frame;
-                    let __compact_effect_4: Field = __compact_fold_accumulator;
-                    let __compact_effect_6: Field = runtime::Field::from_le_bytes(&[
+                    let __compact_effect_4: runtime::Field = __compact_fold_accumulator;
+                    let __compact_effect_6: runtime::Field = runtime::Field::from_le_bytes(&[
                         1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                         0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                         0u8, 0u8,
                     ])
                     .expect("validated Compact Field literal");
-                    let __compact_effect_7: Field = __compact_effect_5 + __compact_effect_6;
-                    let __compact_effect_8: Field = __compact_effect_4 * __compact_effect_7;
-                    let __compact_effect_9: Field = __compact_effect_8 + __compact_effect_5;
+                    let __compact_effect_7: runtime::Field =
+                        __compact_effect_5 + __compact_effect_6;
+                    let __compact_effect_8: runtime::Field =
+                        __compact_effect_4 * __compact_effect_7;
+                    let __compact_effect_9: runtime::Field =
+                        __compact_effect_8 + __compact_effect_5;
                     __compact_fold_accumulator = __compact_effect_9;
                     __compact_fold_frame = frame;
                 }
                 (__compact_fold_frame, __compact_fold_accumulator)
             };
-            let __compact_effect_11: Field = __compact_effect_10 + __compact_effect_0;
-            let __compact_effect_12: Field = __compact_effect_11 + __compact_effect_1;
-            let __compact_effect_13: Field = __compact_effect_12 + __compact_effect_2;
+            let __compact_effect_11: runtime::Field = __compact_effect_10 + __compact_effect_0;
+            let __compact_effect_12: runtime::Field = __compact_effect_11 + __compact_effect_1;
+            let __compact_effect_13: runtime::Field = __compact_effect_12 + __compact_effect_2;
             let frame = crate::ledger_slots::stored.record_write(frame, __compact_effect_13)?;
-            let (frame, __compact_effect_15): (_, Field) =
+            let (frame, __compact_effect_15): (_, runtime::Field) =
                 crate::ledger_slots::stored.record_read(frame)?;
             Ok(frame.finish(__compact_effect_15))
         }
@@ -197,12 +195,15 @@ pub mod ledger_contract {
         impl Contract {
             pub fn run<Private>(
                 &self,
-                context: CircuitContext<Private>,
-                acc: Field,
-                item: Field,
-                factor: Field,
-                values: FixedVector<Field, 2>,
-            ) -> Result<RecordedCircuitResult<Private, Field>, CompactError> {
+                context: runtime::context::CircuitContext<Private>,
+                acc: runtime::Field,
+                item: runtime::Field,
+                factor: runtime::Field,
+                values: runtime::FixedVector<runtime::Field, 2>,
+            ) -> Result<
+                runtime::recording::RecordedCircuitResult<Private, runtime::Field>,
+                runtime::CompactError,
+            > {
                 crate::ledger_contract::recorded::run(context, acc, item, factor, values)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -262,12 +263,13 @@ pub mod ledger_contract {
     impl<W> Contract<W> {
         pub fn run<Private>(
             &self,
-            context: CircuitContext<Private>,
+            context: runtime::context::CircuitContext<Private>,
             acc: runtime::Field,
             item: runtime::Field,
             factor: runtime::Field,
-            values: FixedVector<runtime::Field, 2>,
-        ) -> Result<CircuitResult<Private, runtime::Field>, CompactError> {
+            values: runtime::FixedVector<runtime::Field, 2>,
+        ) -> Result<runtime::context::CircuitResult<Private, runtime::Field>, runtime::CompactError>
+        {
             crate::ledger_contract::run(context, acc, item, factor, values)
         }
         /// Access replayable circuit calls for this contract.
@@ -278,10 +280,6 @@ pub mod ledger_contract {
     /// Experimental immutable requests over the compiler's checked effect graph.
     pub mod functional {
         pub mod run {
-            use crate::runtime::CompactError;
-            use crate::runtime::Field;
-            use crate::runtime::FixedVector;
-            use crate::runtime::context::CircuitContext;
             /// Review metadata only; never consumed as execution authority.
             pub const CHECKED_PROGRAM: &str = include_str!("checked-programs/program-0.json");
             const CELLS: &[crate::runtime::functional::ledger8::CellBinding] =
@@ -292,25 +290,26 @@ pub mod ledger_contract {
             const COUNTERS: &[crate::runtime::functional::ledger8::CounterBinding] = &[];
             /// Adapts this entry's retained witness identities to existing callbacks.
             pub struct WitnessAdapter<'a, W>(pub &'a W);
-            pub fn ledger8_bindings()
-            -> Result<crate::runtime::functional::ledger8::Ledger8Bindings<'static>, CompactError>
-            {
+            pub fn ledger8_bindings() -> Result<
+                crate::runtime::functional::ledger8::Ledger8Bindings<'static>,
+                crate::runtime::CompactError,
+            > {
                 crate::runtime::functional::ledger8::Ledger8Bindings::with_counters(CELLS, COUNTERS)
             }
             /// Immutable checked request. Creating it performs no ledger or witness work.
             /// Execution consumes the request and its selected interpreter.
             pub struct Program {
-                acc: Field,
-                item: Field,
-                factor: Field,
-                values: FixedVector<Field, 2>,
+                acc: crate::runtime::Field,
+                item: crate::runtime::Field,
+                factor: crate::runtime::Field,
+                values: crate::runtime::FixedVector<crate::runtime::Field, 2>,
             }
             impl Program {
                 pub fn new(
-                    acc: Field,
-                    item: Field,
-                    factor: Field,
-                    values: FixedVector<Field, 2>,
+                    acc: crate::runtime::Field,
+                    item: crate::runtime::Field,
+                    factor: crate::runtime::Field,
+                    values: crate::runtime::FixedVector<crate::runtime::Field, 2>,
                 ) -> Self {
                     Self {
                         acc,
@@ -322,9 +321,11 @@ pub mod ledger_contract {
                 /// Execute with this program's compiler-issued ledger8 bindings.
                 pub fn execute_native<Private>(
                     self,
-                    context: CircuitContext<Private>,
-                ) -> Result<crate::runtime::context::CircuitResult<Private, Field>, CompactError>
-                {
+                    context: crate::runtime::context::CircuitContext<Private>,
+                ) -> Result<
+                    crate::runtime::context::CircuitResult<Private, crate::runtime::Field>,
+                    crate::runtime::CompactError,
+                > {
                     self.run(crate::runtime::functional::ledger8::NativeLedger8::new(
                         context,
                         ledger8_bindings()?,
@@ -333,10 +334,13 @@ pub mod ledger_contract {
                 /// Record with the same checked body and compiler-issued bindings.
                 pub fn execute_recorded<Private>(
                     self,
-                    context: CircuitContext<Private>,
+                    context: crate::runtime::context::CircuitContext<Private>,
                 ) -> Result<
-                    crate::runtime::recording::RecordedCircuitResult<Private, Field>,
-                    CompactError,
+                    crate::runtime::recording::RecordedCircuitResult<
+                        Private,
+                        crate::runtime::Field,
+                    >,
+                    crate::runtime::CompactError,
                 > {
                     self.run(crate::runtime::functional::ledger8::RecordedLedger8::new(
                         context,
@@ -347,7 +351,7 @@ pub mod ledger_contract {
                 pub fn run<E>(
                     self,
                     __compact_executor: E,
-                ) -> Result<E::Outcome<Field>, CompactError>
+                ) -> Result<E::Outcome<crate::runtime::Field>, crate::runtime::CompactError>
                 where
                     E: crate::runtime::functional::Executor
                         + crate::runtime::functional::CellWrite<crate::runtime::Field>
@@ -358,10 +362,13 @@ pub mod ledger_contract {
                     let __compact_param_2 = self.factor;
                     let __compact_param_3 = self.values;
                     ({
-                        let __compact_effect_0: Field = __compact_param_0;
-                        let __compact_effect_1: Field = __compact_param_1;
-                        let __compact_effect_2: Field = __compact_param_2;
-                        let __compact_effect_3: FixedVector<Field, 2> = __compact_param_3;
+                        let __compact_effect_0: crate::runtime::Field = __compact_param_0;
+                        let __compact_effect_1: crate::runtime::Field = __compact_param_1;
+                        let __compact_effect_2: crate::runtime::Field = __compact_param_2;
+                        let __compact_effect_3: crate::runtime::FixedVector<
+                            crate::runtime::Field,
+                            2,
+                        > = __compact_param_3;
                         {
                             let __compact_functional_step = (crate::runtime::functional::Circuit::begin(
                                 __compact_executor,
@@ -374,7 +381,10 @@ pub mod ledger_contract {
                                         .into_iter()
                                     {
                                         __compact_fold_execution = __compact_fold_execution
-                                            .bind(|__compact_effect_4: Field, __compact_execution| {
+                                            .bind(|
+                                                __compact_effect_4: crate::runtime::Field,
+                                                __compact_execution|
+                                            {
                                                 let __compact_functional_step = (__compact_execution)
                                                     .bind(|(), __compact_execution| {
                                                         (__compact_execution)
@@ -391,7 +401,10 @@ pub mod ledger_contract {
                                                             })
                                                     });
                                                 __compact_functional_step
-                                                    .bind(|__compact_effect_6: Field, __compact_execution| {
+                                                    .bind(|
+                                                        __compact_effect_6: crate::runtime::Field,
+                                                        __compact_execution|
+                                                    {
                                                         let __compact_functional_step = (__compact_execution)
                                                             .bind(|(), __compact_execution| {
                                                                 (__compact_execution)
@@ -402,7 +415,10 @@ pub mod ledger_contract {
                                                                     })
                                                             });
                                                         __compact_functional_step
-                                                            .bind(|__compact_effect_7: Field, __compact_execution| {
+                                                            .bind(|
+                                                                __compact_effect_7: crate::runtime::Field,
+                                                                __compact_execution|
+                                                            {
                                                                 let __compact_functional_step = (__compact_execution)
                                                                     .bind(|(), __compact_execution| {
                                                                         (__compact_execution)
@@ -413,7 +429,10 @@ pub mod ledger_contract {
                                                                             })
                                                                     });
                                                                 __compact_functional_step
-                                                                    .bind(|__compact_effect_8: Field, __compact_execution| {
+                                                                    .bind(|
+                                                                        __compact_effect_8: crate::runtime::Field,
+                                                                        __compact_execution|
+                                                                    {
                                                                         let __compact_functional_step = (__compact_execution)
                                                                             .bind(|(), __compact_execution| {
                                                                                 (__compact_execution)
@@ -424,7 +443,10 @@ pub mod ledger_contract {
                                                                                     })
                                                                             });
                                                                         __compact_functional_step
-                                                                            .bind(|__compact_effect_9: Field, __compact_execution| {
+                                                                            .bind(|
+                                                                                __compact_effect_9: crate::runtime::Field,
+                                                                                __compact_execution|
+                                                                            {
                                                                                 (__compact_execution)
                                                                                     .try_returning(|| {
                                                                                         let __compact_functional_result = __compact_effect_9;
@@ -439,7 +461,10 @@ pub mod ledger_contract {
                                     __compact_fold_execution
                                 });
                             __compact_functional_step
-                                .bind(|__compact_effect_10: Field, __compact_execution| {
+                                .bind(|
+                                    __compact_effect_10: crate::runtime::Field,
+                                    __compact_execution|
+                                {
                                     let __compact_functional_step = (__compact_execution)
                                         .bind(|(), __compact_execution| {
                                             (__compact_execution)
@@ -450,7 +475,10 @@ pub mod ledger_contract {
                                                 })
                                         });
                                     __compact_functional_step
-                                        .bind(|__compact_effect_11: Field, __compact_execution| {
+                                        .bind(|
+                                            __compact_effect_11: crate::runtime::Field,
+                                            __compact_execution|
+                                        {
                                             let __compact_functional_step = (__compact_execution)
                                                 .bind(|(), __compact_execution| {
                                                     (__compact_execution)
@@ -461,7 +489,10 @@ pub mod ledger_contract {
                                                         })
                                                 });
                                             __compact_functional_step
-                                                .bind(|__compact_effect_12: Field, __compact_execution| {
+                                                .bind(|
+                                                    __compact_effect_12: crate::runtime::Field,
+                                                    __compact_execution|
+                                                {
                                                     let __compact_functional_step = (__compact_execution)
                                                         .bind(|(), __compact_execution| {
                                                             (__compact_execution)
@@ -472,7 +503,10 @@ pub mod ledger_contract {
                                                                 })
                                                         });
                                                     __compact_functional_step
-                                                        .bind(|__compact_effect_13: Field, __compact_execution| {
+                                                        .bind(|
+                                                            __compact_effect_13: crate::runtime::Field,
+                                                            __compact_execution|
+                                                        {
                                                             let __compact_functional_step = (__compact_execution)
                                                                 .bind(|(), __compact_execution| {
                                                                     __compact_execution
@@ -495,7 +529,10 @@ pub mod ledger_contract {
                                                                                 )
                                                                         });
                                                                     __compact_functional_step
-                                                                        .bind(|__compact_effect_15: Field, __compact_execution| {
+                                                                        .bind(|
+                                                                            __compact_effect_15: crate::runtime::Field,
+                                                                            __compact_execution|
+                                                                        {
                                                                             (__compact_execution)
                                                                                 .try_returning(|| {
                                                                                     let __compact_functional_result = __compact_effect_15;

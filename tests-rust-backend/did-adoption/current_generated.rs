@@ -425,27 +425,16 @@ pub mod types {
 pub use types::Schnorr_SchnorrSignature;
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod pure_circuits {
-    use self::runtime::BoundedUint;
-    use self::runtime::CompactError;
-    use self::runtime::Field;
-    use self::runtime::FixedVector;
-    use self::runtime::JubjubPoint;
-    use self::runtime::OpaqueString;
-    use crate::types::ContractAddress;
-    use crate::types::MapMutation;
-    use crate::types::SetMutation;
-    use crate::types::VerificationMethod;
-    use crate::types::VerificationMethodRelation;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub(crate) fn controllerOperationHash(
         name: runtime::FixedBytes<32>,
-    ) -> Result<Field, CompactError> {
+    ) -> Result<runtime::Field, runtime::CompactError> {
         Ok(runtime::transient_hash(
             crate::types::ControllerAuthorizationOperation { name },
         ))
     }
-    pub(crate) fn controllerNoArgsHash() -> Result<Field, CompactError> {
+    pub(crate) fn controllerNoArgsHash() -> Result<runtime::Field, runtime::CompactError> {
         Ok(runtime::transient_hash(
             crate::types::ControllerAuthorizationNoArgs {
                 domain: runtime::FixedBytes::new(
@@ -455,11 +444,11 @@ pub mod pure_circuits {
         ))
     }
     pub fn controllerAuthorizationDigest(
-        contractId: ContractAddress,
-        expectedVersion: BoundedUint<18446744073709551615>,
-        operationHash: Field,
-        argsHash: Field,
-    ) -> Result<FixedVector<Field, 4>, CompactError> {
+        contractId: crate::types::ContractAddress,
+        expectedVersion: runtime::BoundedUint<18446744073709551615>,
+        operationHash: runtime::Field,
+        argsHash: runtime::Field,
+    ) -> Result<runtime::FixedVector<runtime::Field, 4>, runtime::CompactError> {
         Ok(runtime::FixedVector::new([
             runtime::transient_hash(crate::types::ControllerAuthorizationDomain {
                 domain: runtime::FixedBytes::new(*b"midnight-did-ctrl-sig:v1\0\0\0\0\0\0\0\0"),
@@ -473,10 +462,10 @@ pub mod pure_circuits {
         ]))
     }
     pub fn rotateControllerKeyAuthorizationDigest(
-        contractId: ContractAddress,
-        expectedVersion: BoundedUint<18446744073709551615>,
-        newControllerPublicKey: JubjubPoint,
-    ) -> Result<FixedVector<Field, 4>, CompactError> {
+        contractId: crate::types::ContractAddress,
+        expectedVersion: runtime::BoundedUint<18446744073709551615>,
+        newControllerPublicKey: runtime::JubjubPoint,
+    ) -> Result<runtime::FixedVector<runtime::Field, 4>, runtime::CompactError> {
         crate::pure_circuits::controllerAuthorizationDigest(
             contractId.clone(),
             expectedVersion,
@@ -490,10 +479,10 @@ pub mod pure_circuits {
         )
     }
     pub fn recoverControllerKeyAuthorizationDigest(
-        contractId: ContractAddress,
-        expectedVersion: BoundedUint<18446744073709551615>,
-        newControllerPublicKey: JubjubPoint,
-    ) -> Result<FixedVector<Field, 4>, CompactError> {
+        contractId: crate::types::ContractAddress,
+        expectedVersion: runtime::BoundedUint<18446744073709551615>,
+        newControllerPublicKey: runtime::JubjubPoint,
+    ) -> Result<runtime::FixedVector<runtime::Field, 4>, runtime::CompactError> {
         crate::pure_circuits::controllerAuthorizationDigest(
             contractId.clone(),
             expectedVersion,
@@ -507,11 +496,11 @@ pub mod pure_circuits {
         )
     }
     pub fn setAlsoKnownAsAuthorizationDigest(
-        contractId: ContractAddress,
-        expectedVersion: BoundedUint<18446744073709551615>,
-        value: OpaqueString,
-        mutation: SetMutation,
-    ) -> Result<FixedVector<Field, 4>, CompactError> {
+        contractId: crate::types::ContractAddress,
+        expectedVersion: runtime::BoundedUint<18446744073709551615>,
+        value: runtime::OpaqueString,
+        mutation: crate::types::SetMutation,
+    ) -> Result<runtime::FixedVector<runtime::Field, 4>, runtime::CompactError> {
         crate::pure_circuits::controllerAuthorizationDigest(
             contractId.clone(),
             expectedVersion,
@@ -527,11 +516,11 @@ pub mod pure_circuits {
         )
     }
     pub fn setVerificationMethodAuthorizationDigest(
-        contractId: ContractAddress,
-        expectedVersion: BoundedUint<18446744073709551615>,
-        verificationMethod: VerificationMethod,
-        mutation: MapMutation,
-    ) -> Result<FixedVector<Field, 4>, CompactError> {
+        contractId: crate::types::ContractAddress,
+        expectedVersion: runtime::BoundedUint<18446744073709551615>,
+        verificationMethod: crate::types::VerificationMethod,
+        mutation: crate::types::MapMutation,
+    ) -> Result<runtime::FixedVector<runtime::Field, 4>, runtime::CompactError> {
         crate::pure_circuits::controllerAuthorizationDigest(
             contractId.clone(),
             expectedVersion,
@@ -547,10 +536,10 @@ pub mod pure_circuits {
         )
     }
     pub fn removeVerificationMethodAuthorizationDigest(
-        contractId: ContractAddress,
-        expectedVersion: BoundedUint<18446744073709551615>,
-        id: OpaqueString,
-    ) -> Result<FixedVector<Field, 4>, CompactError> {
+        contractId: crate::types::ContractAddress,
+        expectedVersion: runtime::BoundedUint<18446744073709551615>,
+        id: runtime::OpaqueString,
+    ) -> Result<runtime::FixedVector<runtime::Field, 4>, runtime::CompactError> {
         crate::pure_circuits::controllerAuthorizationDigest(
             contractId.clone(),
             expectedVersion,
@@ -563,11 +552,11 @@ pub mod pure_circuits {
         )
     }
     pub fn setSchnorrJubjubVerificationMethodAuthorizationDigest(
-        contractId: ContractAddress,
-        expectedVersion: BoundedUint<18446744073709551615>,
+        contractId: crate::types::ContractAddress,
+        expectedVersion: runtime::BoundedUint<18446744073709551615>,
         verificationMethod: crate::types::SchnorrJubjubVerificationMethod,
-        mutation: MapMutation,
-    ) -> Result<FixedVector<Field, 4>, CompactError> {
+        mutation: crate::types::MapMutation,
+    ) -> Result<runtime::FixedVector<runtime::Field, 4>, runtime::CompactError> {
         crate::pure_circuits::controllerAuthorizationDigest(
             contractId.clone(),
             expectedVersion,
@@ -585,10 +574,10 @@ pub mod pure_circuits {
         )
     }
     pub fn removeSchnorrJubjubVerificationMethodAuthorizationDigest(
-        contractId: ContractAddress,
-        expectedVersion: BoundedUint<18446744073709551615>,
-        id: OpaqueString,
-    ) -> Result<FixedVector<Field, 4>, CompactError> {
+        contractId: crate::types::ContractAddress,
+        expectedVersion: runtime::BoundedUint<18446744073709551615>,
+        id: runtime::OpaqueString,
+    ) -> Result<runtime::FixedVector<runtime::Field, 4>, runtime::CompactError> {
         crate::pure_circuits::controllerAuthorizationDigest(
             contractId.clone(),
             expectedVersion,
@@ -601,12 +590,12 @@ pub mod pure_circuits {
         )
     }
     pub fn setVerificationMethodRelationAuthorizationDigest(
-        contractId: ContractAddress,
-        expectedVersion: BoundedUint<18446744073709551615>,
-        relation: VerificationMethodRelation,
-        methodId: OpaqueString,
-        mutation: SetMutation,
-    ) -> Result<FixedVector<Field, 4>, CompactError> {
+        contractId: crate::types::ContractAddress,
+        expectedVersion: runtime::BoundedUint<18446744073709551615>,
+        relation: crate::types::VerificationMethodRelation,
+        methodId: runtime::OpaqueString,
+        mutation: crate::types::SetMutation,
+    ) -> Result<runtime::FixedVector<runtime::Field, 4>, runtime::CompactError> {
         crate::pure_circuits::controllerAuthorizationDigest(
             contractId.clone(),
             expectedVersion,
@@ -623,11 +612,11 @@ pub mod pure_circuits {
         )
     }
     pub fn setServiceAuthorizationDigest(
-        contractId: ContractAddress,
-        expectedVersion: BoundedUint<18446744073709551615>,
+        contractId: crate::types::ContractAddress,
+        expectedVersion: runtime::BoundedUint<18446744073709551615>,
         service: crate::types::Service,
-        mutation: MapMutation,
-    ) -> Result<FixedVector<Field, 4>, CompactError> {
+        mutation: crate::types::MapMutation,
+    ) -> Result<runtime::FixedVector<runtime::Field, 4>, runtime::CompactError> {
         crate::pure_circuits::controllerAuthorizationDigest(
             contractId.clone(),
             expectedVersion,
@@ -641,10 +630,10 @@ pub mod pure_circuits {
         )
     }
     pub fn removeServiceAuthorizationDigest(
-        contractId: ContractAddress,
-        expectedVersion: BoundedUint<18446744073709551615>,
-        id: OpaqueString,
-    ) -> Result<FixedVector<Field, 4>, CompactError> {
+        contractId: crate::types::ContractAddress,
+        expectedVersion: runtime::BoundedUint<18446744073709551615>,
+        id: runtime::OpaqueString,
+    ) -> Result<runtime::FixedVector<runtime::Field, 4>, runtime::CompactError> {
         crate::pure_circuits::controllerAuthorizationDigest(
             contractId.clone(),
             expectedVersion,
@@ -657,9 +646,9 @@ pub mod pure_circuits {
         )
     }
     pub fn deactivateAuthorizationDigest(
-        contractId: ContractAddress,
-        expectedVersion: BoundedUint<18446744073709551615>,
-    ) -> Result<FixedVector<Field, 4>, CompactError> {
+        contractId: crate::types::ContractAddress,
+        expectedVersion: runtime::BoundedUint<18446744073709551615>,
+    ) -> Result<runtime::FixedVector<runtime::Field, 4>, runtime::CompactError> {
         crate::pure_circuits::controllerAuthorizationDigest(
             contractId.clone(),
             expectedVersion,
@@ -669,7 +658,9 @@ pub mod pure_circuits {
             crate::pure_circuits::controllerNoArgsHash()?,
         )
     }
-    pub(crate) fn assertMapMutationDefined(mutation: MapMutation) -> Result<(), CompactError> {
+    pub(crate) fn assertMapMutationDefined(
+        mutation: crate::types::MapMutation,
+    ) -> Result<(), runtime::CompactError> {
         if !(if mutation == crate::types::MapMutation::Insert {
             true
         } else {
@@ -681,7 +672,9 @@ pub mod pure_circuits {
         }
         Ok(())
     }
-    pub(crate) fn assertSetMutationDefined(mutation: SetMutation) -> Result<(), CompactError> {
+    pub(crate) fn assertSetMutationDefined(
+        mutation: crate::types::SetMutation,
+    ) -> Result<(), runtime::CompactError> {
         if !(if mutation == crate::types::SetMutation::Insert {
             true
         } else {
@@ -694,8 +687,8 @@ pub mod pure_circuits {
         Ok(())
     }
     pub(crate) fn assertSupportedVerificationMethod(
-        verificationMethod: VerificationMethod,
-    ) -> Result<(), CompactError> {
+        verificationMethod: crate::types::VerificationMethod,
+    ) -> Result<(), runtime::CompactError> {
         if !((verificationMethod.clone()).typ == crate::types::VerificationMethodType::JsonWebKey) {
             return Err(runtime::CompactError::AssertionFailed(
                 "Only JsonWebKey verification methods are supported".to_owned(),
@@ -755,8 +748,8 @@ pub mod pure_circuits {
         Ok(())
     }
     pub(crate) fn isSigningVerificationMethodRelation(
-        relation: VerificationMethodRelation,
-    ) -> Result<bool, CompactError> {
+        relation: crate::types::VerificationMethodRelation,
+    ) -> Result<bool, runtime::CompactError> {
         Ok(
             if if if relation == crate::types::VerificationMethodRelation::Authentication {
                 true
@@ -777,24 +770,21 @@ pub mod pure_circuits {
 /// Typed descriptors for Compact ledger declarations.
 #[allow(non_upper_case_globals)]
 pub mod ledger_slots {
-    use self::runtime::BoundedUint;
-    use self::runtime::JubjubPoint;
-    use self::runtime::OpaqueString;
     use midnight_compact_runtime as runtime;
-    pub const contractVersion: runtime::slots::CellSlot<BoundedUint<4294967295>> =
+    pub const contractVersion: runtime::slots::CellSlot<runtime::BoundedUint<4294967295>> =
         runtime::slots::CellSlot::new(&[0u8, 0u8]);
-    pub const controllerPublicKey: runtime::slots::CellSlot<JubjubPoint> =
+    pub const controllerPublicKey: runtime::slots::CellSlot<runtime::JubjubPoint> =
         runtime::slots::CellSlot::new(&[0u8, 1u8]);
-    pub const recoveryAuthorityPublicKey: runtime::slots::CellSlot<JubjubPoint> =
+    pub const recoveryAuthorityPublicKey: runtime::slots::CellSlot<runtime::JubjubPoint> =
         runtime::slots::CellSlot::new(&[0u8, 2u8]);
     pub const id: runtime::slots::CellSlot<crate::types::ContractAddress> =
         runtime::slots::CellSlot::new(&[0u8, 3u8]);
-    pub const alsoKnownAs: runtime::slots::SetSlot<OpaqueString> =
+    pub const alsoKnownAs: runtime::slots::SetSlot<runtime::OpaqueString> =
         runtime::slots::SetSlot::new(&[1u8, 0u8]);
     pub const version: runtime::slots::CounterSlot = runtime::slots::CounterSlot::new(&[1u8, 1u8]);
-    pub const created: runtime::slots::CellSlot<BoundedUint<18446744073709551615>> =
+    pub const created: runtime::slots::CellSlot<runtime::BoundedUint<18446744073709551615>> =
         runtime::slots::CellSlot::new(&[1u8, 2u8]);
-    pub const updated: runtime::slots::CellSlot<BoundedUint<18446744073709551615>> =
+    pub const updated: runtime::slots::CellSlot<runtime::BoundedUint<18446744073709551615>> =
         runtime::slots::CellSlot::new(&[1u8, 3u8]);
     pub const deactivated: runtime::slots::CellSlot<bool> =
         runtime::slots::CellSlot::new(&[1u8, 4u8]);
@@ -802,36 +792,28 @@ pub mod ledger_slots {
     pub const operationCount: runtime::slots::CounterSlot =
         runtime::slots::CounterSlot::new(&[1u8, 6u8]);
     pub const verificationMethods: runtime::slots::MapSlot<
-        OpaqueString,
+        runtime::OpaqueString,
         crate::types::VerificationMethod,
     > = runtime::slots::MapSlot::new(&[1u8, 7u8]);
     pub const schnorrJubjubVerificationMethods: runtime::slots::MapSlot<
-        OpaqueString,
+        runtime::OpaqueString,
         crate::types::SchnorrJubjubVerificationMethod,
     > = runtime::slots::MapSlot::new(&[1u8, 8u8]);
-    pub const authenticationRelation: runtime::slots::SetSlot<OpaqueString> =
+    pub const authenticationRelation: runtime::slots::SetSlot<runtime::OpaqueString> =
         runtime::slots::SetSlot::new(&[1u8, 9u8]);
-    pub const assertionMethodRelation: runtime::slots::SetSlot<OpaqueString> =
+    pub const assertionMethodRelation: runtime::slots::SetSlot<runtime::OpaqueString> =
         runtime::slots::SetSlot::new(&[1u8, 10u8]);
-    pub const keyAgreementRelation: runtime::slots::SetSlot<OpaqueString> =
+    pub const keyAgreementRelation: runtime::slots::SetSlot<runtime::OpaqueString> =
         runtime::slots::SetSlot::new(&[1u8, 11u8]);
-    pub const capabilityInvocationRelation: runtime::slots::SetSlot<OpaqueString> =
+    pub const capabilityInvocationRelation: runtime::slots::SetSlot<runtime::OpaqueString> =
         runtime::slots::SetSlot::new(&[1u8, 12u8]);
-    pub const capabilityDelegationRelation: runtime::slots::SetSlot<OpaqueString> =
+    pub const capabilityDelegationRelation: runtime::slots::SetSlot<runtime::OpaqueString> =
         runtime::slots::SetSlot::new(&[1u8, 13u8]);
-    pub const services: runtime::slots::MapSlot<OpaqueString, crate::types::Service> =
+    pub const services: runtime::slots::MapSlot<runtime::OpaqueString, crate::types::Service> =
         runtime::slots::MapSlot::new(&[1u8, 14u8]);
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod ledger_contract {
-    use self::runtime::CompactError;
-    use self::runtime::Field;
-    use self::runtime::FixedVector;
-    use self::runtime::OpaqueString;
-    use self::runtime::WideUint;
-    use self::runtime::context::CircuitContext;
-    use self::runtime::context::CircuitResult;
-    use self::runtime::context::WitnessContext;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub struct LedgerView<'a> {
@@ -841,45 +823,55 @@ pub mod ledger_contract {
         meter: &'a runtime::context::WitnessReadMeter<'a>,
     }
     impl<'a> LedgerView<'a> {
-        pub fn contractVersion(&self) -> Result<runtime::BoundedUint<4294967295>, CompactError> {
+        pub fn contractVersion(
+            &self,
+        ) -> Result<runtime::BoundedUint<4294967295>, runtime::CompactError> {
             crate::ledger_slots::contractVersion.witness_read(self.meter)
         }
-        pub fn controllerPublicKey(&self) -> Result<runtime::JubjubPoint, CompactError> {
+        pub fn controllerPublicKey(&self) -> Result<runtime::JubjubPoint, runtime::CompactError> {
             crate::ledger_slots::controllerPublicKey.witness_read(self.meter)
         }
-        pub fn recoveryAuthorityPublicKey(&self) -> Result<runtime::JubjubPoint, CompactError> {
+        pub fn recoveryAuthorityPublicKey(
+            &self,
+        ) -> Result<runtime::JubjubPoint, runtime::CompactError> {
             crate::ledger_slots::recoveryAuthorityPublicKey.witness_read(self.meter)
         }
-        pub fn id(&self) -> Result<crate::types::ContractAddress, CompactError> {
+        pub fn id(&self) -> Result<crate::types::ContractAddress, runtime::CompactError> {
             crate::ledger_slots::id.witness_read(self.meter)
         }
         pub fn alsoKnownAs(
             &self,
         ) -> Result<
-            runtime::ledger::MeteredSetView<'a, OpaqueString, runtime::ledger::DefaultDB>,
-            CompactError,
+            runtime::ledger::MeteredSetView<'a, runtime::OpaqueString, runtime::ledger::DefaultDB>,
+            runtime::CompactError,
         > {
             crate::ledger_slots::alsoKnownAs.witness_view(self.meter)
         }
-        pub fn version(&self) -> Result<runtime::BoundedUint<18446744073709551615>, CompactError> {
+        pub fn version(
+            &self,
+        ) -> Result<runtime::BoundedUint<18446744073709551615>, runtime::CompactError> {
             let value = crate::ledger_slots::version.witness_read(self.meter)?;
             runtime::BoundedUint::<18446744073709551615>::new(value as u128)
         }
-        pub fn created(&self) -> Result<runtime::BoundedUint<18446744073709551615>, CompactError> {
+        pub fn created(
+            &self,
+        ) -> Result<runtime::BoundedUint<18446744073709551615>, runtime::CompactError> {
             crate::ledger_slots::created.witness_read(self.meter)
         }
-        pub fn updated(&self) -> Result<runtime::BoundedUint<18446744073709551615>, CompactError> {
+        pub fn updated(
+            &self,
+        ) -> Result<runtime::BoundedUint<18446744073709551615>, runtime::CompactError> {
             crate::ledger_slots::updated.witness_read(self.meter)
         }
-        pub fn deactivated(&self) -> Result<bool, CompactError> {
+        pub fn deactivated(&self) -> Result<bool, runtime::CompactError> {
             crate::ledger_slots::deactivated.witness_read(self.meter)
         }
-        pub fn active(&self) -> Result<bool, CompactError> {
+        pub fn active(&self) -> Result<bool, runtime::CompactError> {
             crate::ledger_slots::active.witness_read(self.meter)
         }
         pub fn operationCount(
             &self,
-        ) -> Result<runtime::BoundedUint<18446744073709551615>, CompactError> {
+        ) -> Result<runtime::BoundedUint<18446744073709551615>, runtime::CompactError> {
             let value = crate::ledger_slots::operationCount.witness_read(self.meter)?;
             runtime::BoundedUint::<18446744073709551615>::new(value as u128)
         }
@@ -888,11 +880,11 @@ pub mod ledger_contract {
         ) -> Result<
             runtime::ledger::MeteredMapView<
                 'a,
-                OpaqueString,
+                runtime::OpaqueString,
                 crate::types::VerificationMethod,
                 runtime::ledger::DefaultDB,
             >,
-            CompactError,
+            runtime::CompactError,
         > {
             crate::ledger_slots::verificationMethods.witness_view(self.meter)
         }
@@ -901,51 +893,51 @@ pub mod ledger_contract {
         ) -> Result<
             runtime::ledger::MeteredMapView<
                 'a,
-                OpaqueString,
+                runtime::OpaqueString,
                 crate::types::SchnorrJubjubVerificationMethod,
                 runtime::ledger::DefaultDB,
             >,
-            CompactError,
+            runtime::CompactError,
         > {
             crate::ledger_slots::schnorrJubjubVerificationMethods.witness_view(self.meter)
         }
         pub fn authenticationRelation(
             &self,
         ) -> Result<
-            runtime::ledger::MeteredSetView<'a, OpaqueString, runtime::ledger::DefaultDB>,
-            CompactError,
+            runtime::ledger::MeteredSetView<'a, runtime::OpaqueString, runtime::ledger::DefaultDB>,
+            runtime::CompactError,
         > {
             crate::ledger_slots::authenticationRelation.witness_view(self.meter)
         }
         pub fn assertionMethodRelation(
             &self,
         ) -> Result<
-            runtime::ledger::MeteredSetView<'a, OpaqueString, runtime::ledger::DefaultDB>,
-            CompactError,
+            runtime::ledger::MeteredSetView<'a, runtime::OpaqueString, runtime::ledger::DefaultDB>,
+            runtime::CompactError,
         > {
             crate::ledger_slots::assertionMethodRelation.witness_view(self.meter)
         }
         pub fn keyAgreementRelation(
             &self,
         ) -> Result<
-            runtime::ledger::MeteredSetView<'a, OpaqueString, runtime::ledger::DefaultDB>,
-            CompactError,
+            runtime::ledger::MeteredSetView<'a, runtime::OpaqueString, runtime::ledger::DefaultDB>,
+            runtime::CompactError,
         > {
             crate::ledger_slots::keyAgreementRelation.witness_view(self.meter)
         }
         pub fn capabilityInvocationRelation(
             &self,
         ) -> Result<
-            runtime::ledger::MeteredSetView<'a, OpaqueString, runtime::ledger::DefaultDB>,
-            CompactError,
+            runtime::ledger::MeteredSetView<'a, runtime::OpaqueString, runtime::ledger::DefaultDB>,
+            runtime::CompactError,
         > {
             crate::ledger_slots::capabilityInvocationRelation.witness_view(self.meter)
         }
         pub fn capabilityDelegationRelation(
             &self,
         ) -> Result<
-            runtime::ledger::MeteredSetView<'a, OpaqueString, runtime::ledger::DefaultDB>,
-            CompactError,
+            runtime::ledger::MeteredSetView<'a, runtime::OpaqueString, runtime::ledger::DefaultDB>,
+            runtime::CompactError,
         > {
             crate::ledger_slots::capabilityDelegationRelation.witness_view(self.meter)
         }
@@ -954,11 +946,11 @@ pub mod ledger_contract {
         ) -> Result<
             runtime::ledger::MeteredMapView<
                 'a,
-                OpaqueString,
+                runtime::OpaqueString,
                 crate::types::Service,
                 runtime::ledger::DefaultDB,
             >,
-            CompactError,
+            runtime::CompactError,
         > {
             crate::ledger_slots::services.witness_view(self.meter)
         }
@@ -969,29 +961,36 @@ pub mod ledger_contract {
     }
     impl<'a, D: runtime::ledger::DB> PublicStateView<'a, D> {
         /// Decode this declared Cell from the borrowed public state.
-        pub fn contractVersion(&self) -> Result<runtime::BoundedUint<4294967295>, CompactError> {
+        pub fn contractVersion(
+            &self,
+        ) -> Result<runtime::BoundedUint<4294967295>, runtime::CompactError> {
             crate::ledger_slots::contractVersion.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn controllerPublicKey(&self) -> Result<runtime::JubjubPoint, CompactError> {
+        pub fn controllerPublicKey(&self) -> Result<runtime::JubjubPoint, runtime::CompactError> {
             crate::ledger_slots::controllerPublicKey.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn recoveryAuthorityPublicKey(&self) -> Result<runtime::JubjubPoint, CompactError> {
+        pub fn recoveryAuthorityPublicKey(
+            &self,
+        ) -> Result<runtime::JubjubPoint, runtime::CompactError> {
             crate::ledger_slots::recoveryAuthorityPublicKey.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn id(&self) -> Result<crate::types::ContractAddress, CompactError> {
+        pub fn id(&self) -> Result<crate::types::ContractAddress, runtime::CompactError> {
             crate::ledger_slots::id.inspect(self.state)
         }
         /// Inspect this declared Set in the borrowed public state.
         pub fn alsoKnownAs(
             &self,
-        ) -> Result<runtime::ledger::SetView<'a, OpaqueString, D>, CompactError> {
+        ) -> Result<runtime::ledger::SetView<'a, runtime::OpaqueString, D>, runtime::CompactError>
+        {
             crate::ledger_slots::alsoKnownAs.inspect(self.state)
         }
         /// Decode this declared Counter as Compact Uint<64>.
-        pub fn version(&self) -> Result<runtime::BoundedUint<{ u64::MAX as u128 }>, CompactError> {
+        pub fn version(
+            &self,
+        ) -> Result<runtime::BoundedUint<{ u64::MAX as u128 }>, runtime::CompactError> {
             let value = crate::ledger_slots::version.inspect(self.state)?;
             Ok(
                 runtime::BoundedUint::<{ u64::MAX as u128 }>::new(value as u128)
@@ -999,25 +998,29 @@ pub mod ledger_contract {
             )
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn created(&self) -> Result<runtime::BoundedUint<18446744073709551615>, CompactError> {
+        pub fn created(
+            &self,
+        ) -> Result<runtime::BoundedUint<18446744073709551615>, runtime::CompactError> {
             crate::ledger_slots::created.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn updated(&self) -> Result<runtime::BoundedUint<18446744073709551615>, CompactError> {
+        pub fn updated(
+            &self,
+        ) -> Result<runtime::BoundedUint<18446744073709551615>, runtime::CompactError> {
             crate::ledger_slots::updated.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn deactivated(&self) -> Result<bool, CompactError> {
+        pub fn deactivated(&self) -> Result<bool, runtime::CompactError> {
             crate::ledger_slots::deactivated.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn active(&self) -> Result<bool, CompactError> {
+        pub fn active(&self) -> Result<bool, runtime::CompactError> {
             crate::ledger_slots::active.inspect(self.state)
         }
         /// Decode this declared Counter as Compact Uint<64>.
         pub fn operationCount(
             &self,
-        ) -> Result<runtime::BoundedUint<{ u64::MAX as u128 }>, CompactError> {
+        ) -> Result<runtime::BoundedUint<{ u64::MAX as u128 }>, runtime::CompactError> {
             let value = crate::ledger_slots::operationCount.inspect(self.state)?;
             Ok(
                 runtime::BoundedUint::<{ u64::MAX as u128 }>::new(value as u128)
@@ -1028,8 +1031,13 @@ pub mod ledger_contract {
         pub fn verificationMethods(
             &self,
         ) -> Result<
-            runtime::ledger::MapView<'a, OpaqueString, crate::types::VerificationMethod, D>,
-            CompactError,
+            runtime::ledger::MapView<
+                'a,
+                runtime::OpaqueString,
+                crate::types::VerificationMethod,
+                D,
+            >,
+            runtime::CompactError,
         > {
             crate::ledger_slots::verificationMethods.inspect(self.state)
         }
@@ -1039,50 +1047,55 @@ pub mod ledger_contract {
         ) -> Result<
             runtime::ledger::MapView<
                 'a,
-                OpaqueString,
+                runtime::OpaqueString,
                 crate::types::SchnorrJubjubVerificationMethod,
                 D,
             >,
-            CompactError,
+            runtime::CompactError,
         > {
             crate::ledger_slots::schnorrJubjubVerificationMethods.inspect(self.state)
         }
         /// Inspect this declared Set in the borrowed public state.
         pub fn authenticationRelation(
             &self,
-        ) -> Result<runtime::ledger::SetView<'a, OpaqueString, D>, CompactError> {
+        ) -> Result<runtime::ledger::SetView<'a, runtime::OpaqueString, D>, runtime::CompactError>
+        {
             crate::ledger_slots::authenticationRelation.inspect(self.state)
         }
         /// Inspect this declared Set in the borrowed public state.
         pub fn assertionMethodRelation(
             &self,
-        ) -> Result<runtime::ledger::SetView<'a, OpaqueString, D>, CompactError> {
+        ) -> Result<runtime::ledger::SetView<'a, runtime::OpaqueString, D>, runtime::CompactError>
+        {
             crate::ledger_slots::assertionMethodRelation.inspect(self.state)
         }
         /// Inspect this declared Set in the borrowed public state.
         pub fn keyAgreementRelation(
             &self,
-        ) -> Result<runtime::ledger::SetView<'a, OpaqueString, D>, CompactError> {
+        ) -> Result<runtime::ledger::SetView<'a, runtime::OpaqueString, D>, runtime::CompactError>
+        {
             crate::ledger_slots::keyAgreementRelation.inspect(self.state)
         }
         /// Inspect this declared Set in the borrowed public state.
         pub fn capabilityInvocationRelation(
             &self,
-        ) -> Result<runtime::ledger::SetView<'a, OpaqueString, D>, CompactError> {
+        ) -> Result<runtime::ledger::SetView<'a, runtime::OpaqueString, D>, runtime::CompactError>
+        {
             crate::ledger_slots::capabilityInvocationRelation.inspect(self.state)
         }
         /// Inspect this declared Set in the borrowed public state.
         pub fn capabilityDelegationRelation(
             &self,
-        ) -> Result<runtime::ledger::SetView<'a, OpaqueString, D>, CompactError> {
+        ) -> Result<runtime::ledger::SetView<'a, runtime::OpaqueString, D>, runtime::CompactError>
+        {
             crate::ledger_slots::capabilityDelegationRelation.inspect(self.state)
         }
         /// Inspect this declared Map in the borrowed public state.
         pub fn services(
             &self,
         ) -> Result<
-            runtime::ledger::MapView<'a, OpaqueString, crate::types::Service, D>,
-            CompactError,
+            runtime::ledger::MapView<'a, runtime::OpaqueString, crate::types::Service, D>,
+            runtime::CompactError,
         > {
             crate::ledger_slots::services.inspect(self.state)
         }
@@ -1101,13 +1114,13 @@ pub mod ledger_contract {
     pub trait Witnesses<Private> {
         fn getSchnorrReduction(
             &self,
-            context: WitnessContext<'_, Private, LedgerView<'_>>,
-            challengeHash: Field,
+            context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
+            challengeHash: runtime::Field,
         ) -> (
             Private,
             (
                 runtime::BoundedUint<127>,
-                WideUint<
+                runtime::WideUint<
                     1329227995784915872903807060280344575u128,
                     340282366920938463463374607431768211455u128,
                 >,
@@ -1115,21 +1128,21 @@ pub mod ledger_contract {
         );
         fn localControllerPublicKey(
             &self,
-            context: WitnessContext<'_, Private, LedgerView<'_>>,
+            context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
         ) -> (Private, runtime::JubjubPoint);
         fn localRecoveryAuthorityPublicKey(
             &self,
-            context: WitnessContext<'_, Private, LedgerView<'_>>,
+            context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
         ) -> (Private, runtime::JubjubPoint);
         fn currentTimestamp(
             &self,
-            context: WitnessContext<'_, Private, LedgerView<'_>>,
+            context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
         ) -> (Private, runtime::BoundedUint<18446744073709551615>);
     }
     pub fn initial_state<Private, W: TryWitnesses<Private>>(
         __compact_context: runtime::context::ConstructorContext<Private>,
         witnesses: &W,
-    ) -> Result<runtime::context::ConstructorResult<Private>, CompactError> {
+    ) -> Result<runtime::context::ConstructorResult<Private>, runtime::CompactError> {
         let state = runtime::ledger::contract_state(vec![
             runtime::ledger::try_constructor_cell::<
                 runtime::BoundedUint<4294967295>,
@@ -1252,24 +1265,26 @@ pub mod ledger_contract {
         }
     }
     pub(crate) fn schnorrVerify<Private, W: TryWitnesses<Private>>(
-        context: CircuitContext<Private>,
+        context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
-        msg: FixedVector<Field, 4>,
+        msg: runtime::FixedVector<runtime::Field, 4>,
         signature: crate::types::SchnorrSignature,
         pk: runtime::JubjubPoint,
-    ) -> Result<CircuitResult<Private, ()>, CompactError> {
+    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let __compact_action_local_0: crate::types::SchnorrSignature = signature.clone();
         let __compact_action_local_1: runtime::JubjubPoint =
             (__compact_action_local_0.clone()).announcement;
-        let __compact_action_local_2: Field = (__compact_action_local_0.clone()).response;
-        let __compact_struct_member_0: Field = runtime::jubjub_point_x(__compact_action_local_1);
-        let __compact_struct_member_1: Field = runtime::jubjub_point_y(__compact_action_local_1);
-        let __compact_struct_member_2: Field = runtime::jubjub_point_x(pk);
-        let __compact_struct_member_3: Field = runtime::jubjub_point_y(pk);
-        let __compact_struct_member_4: FixedVector<Field, 4> = msg.clone();
-        let __compact_action_local_3: Field =
+        let __compact_action_local_2: runtime::Field = (__compact_action_local_0.clone()).response;
+        let __compact_struct_member_0: runtime::Field =
+            runtime::jubjub_point_x(__compact_action_local_1);
+        let __compact_struct_member_1: runtime::Field =
+            runtime::jubjub_point_y(__compact_action_local_1);
+        let __compact_struct_member_2: runtime::Field = runtime::jubjub_point_x(pk);
+        let __compact_struct_member_3: runtime::Field = runtime::jubjub_point_y(pk);
+        let __compact_struct_member_4: runtime::FixedVector<runtime::Field, 4> = msg.clone();
+        let __compact_action_local_3: runtime::Field =
             runtime::transient_hash(crate::types::SchnorrHashInput {
                 ann_x: __compact_struct_member_0,
                 ann_y: __compact_struct_member_1,
@@ -1277,7 +1292,7 @@ pub mod ledger_contract {
                 pk_y: __compact_struct_member_3,
                 msg: __compact_struct_member_4,
             });
-        let __compact_action_local_4: Field = runtime::Field::from_le_bytes(&[
+        let __compact_action_local_4: runtime::Field = runtime::Field::from_le_bytes(&[
             0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
             0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 1u8,
         ])
@@ -1297,13 +1312,13 @@ pub mod ledger_contract {
         private_transcript_outputs.push(runtime::fab::AlignedValue::from(__compact_witness_6));
         let __compact_action_local_5: (
             runtime::BoundedUint<127>,
-            WideUint<
+            runtime::WideUint<
                 1329227995784915872903807060280344575u128,
                 340282366920938463463374607431768211455u128,
             >,
         ) = __compact_witness_6;
         let __compact_action_local_6: runtime::BoundedUint<127> = (__compact_action_local_5).0;
-        let __compact_action_local_7: WideUint<
+        let __compact_action_local_7: runtime::WideUint<
             1329227995784915872903807060280344575u128,
             340282366920938463463374607431768211455u128,
         > = (__compact_action_local_5).1;
@@ -1328,7 +1343,7 @@ pub mod ledger_contract {
                 "Invalid challenge reduction".to_owned(),
             ));
         }
-        let __compact_action_local_8: Field = (__compact_action_local_7).as_field();
+        let __compact_action_local_8: runtime::Field = (__compact_action_local_7).as_field();
         let __compact_action_local_9: runtime::JubjubPoint =
             runtime::ec_mul_generator(__compact_action_local_2)?;
         let __compact_value_14 = __compact_action_local_1;
@@ -1357,12 +1372,12 @@ pub mod ledger_contract {
         })
     }
     pub(crate) fn schnorrVerifyDigest<Private, W: TryWitnesses<Private>>(
-        context: CircuitContext<Private>,
+        context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
-        digest: FixedVector<Field, 4>,
+        digest: runtime::FixedVector<runtime::Field, 4>,
         signature: crate::types::SchnorrSignature,
         pk: runtime::JubjubPoint,
-    ) -> Result<CircuitResult<Private, ()>, CompactError> {
+    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let __compact_call_argument_0 = digest.clone();
@@ -1387,9 +1402,9 @@ pub mod ledger_contract {
         })
     }
     pub(crate) fn verificationMethodExists<Private>(
-        context: CircuitContext<Private>,
-        id: OpaqueString,
-    ) -> Result<CircuitResult<Private, bool>, CompactError> {
+        context: runtime::context::CircuitContext<Private>,
+        id: runtime::OpaqueString,
+    ) -> Result<runtime::context::CircuitResult<Private, bool>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
@@ -1402,23 +1417,30 @@ pub mod ledger_contract {
             fn __compact_query_branch<C, T>(
                 context: C,
                 body: impl FnOnce(C) -> Result<(C, T), runtime::CompactError>,
-            ) -> Result<(C, T), CompactError> {
+            ) -> Result<(C, T), runtime::CompactError> {
                 body(context)
             }
             let (__compact_next_context, __compact_branch_value) = if __compact_query_0.result {
-                __compact_query_branch(context, |mut context| -> Result<_, CompactError> {
-                    let __compact_branch_value = true;
-                    Ok((context, __compact_branch_value))
-                })?
+                __compact_query_branch(
+                    context,
+                    |mut context| -> Result<_, runtime::CompactError> {
+                        let __compact_branch_value = true;
+                        Ok((context, __compact_branch_value))
+                    },
+                )?
             } else {
-                __compact_query_branch(context, |mut context| -> Result<_, CompactError> {
-                    let __compact_query_1 = crate::ledger_slots::schnorrJubjubVerificationMethods
-                        .member(context, (id.clone()).clone())?;
-                    context = __compact_query_1.context;
-                    total_cost += __compact_query_1.gas_cost;
-                    let __compact_branch_value = __compact_query_1.result;
-                    Ok((context, __compact_branch_value))
-                })?
+                __compact_query_branch(
+                    context,
+                    |mut context| -> Result<_, runtime::CompactError> {
+                        let __compact_query_1 =
+                            crate::ledger_slots::schnorrJubjubVerificationMethods
+                                .member(context, (id.clone()).clone())?;
+                        context = __compact_query_1.context;
+                        total_cost += __compact_query_1.gas_cost;
+                        let __compact_branch_value = __compact_query_1.result;
+                        Ok((context, __compact_branch_value))
+                    },
+                )?
             };
             context = __compact_next_context;
             __compact_branch_value
@@ -1431,12 +1453,12 @@ pub mod ledger_contract {
         })
     }
     pub(crate) fn assertController<Private, W: TryWitnesses<Private>>(
-        context: CircuitContext<Private>,
+        context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
         signature: crate::types::SchnorrSignature,
         expectedVersion: runtime::BoundedUint<18446744073709551615>,
-        digest: FixedVector<Field, 4>,
-    ) -> Result<CircuitResult<Private, ()>, CompactError> {
+        digest: runtime::FixedVector<runtime::Field, 4>,
+    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
@@ -1478,12 +1500,12 @@ pub mod ledger_contract {
         })
     }
     pub(crate) fn assertControllerCanUpdate<Private, W: TryWitnesses<Private>>(
-        context: CircuitContext<Private>,
+        context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
         signature: crate::types::SchnorrSignature,
         expectedVersion: runtime::BoundedUint<18446744073709551615>,
-        digest: FixedVector<Field, 4>,
-    ) -> Result<CircuitResult<Private, ()>, CompactError> {
+        digest: runtime::FixedVector<runtime::Field, 4>,
+    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let __compact_call_argument_0 = signature.clone();
@@ -1517,12 +1539,12 @@ pub mod ledger_contract {
         })
     }
     pub(crate) fn assertRecoveryCanUpdate<Private, W: TryWitnesses<Private>>(
-        context: CircuitContext<Private>,
+        context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
         signature: crate::types::SchnorrSignature,
         expectedVersion: runtime::BoundedUint<18446744073709551615>,
-        digest: FixedVector<Field, 4>,
-    ) -> Result<CircuitResult<Private, ()>, CompactError> {
+        digest: runtime::FixedVector<runtime::Field, 4>,
+    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
@@ -1573,9 +1595,9 @@ pub mod ledger_contract {
         })
     }
     pub(crate) fn assertControllerPublicKeyChanges<Private>(
-        context: CircuitContext<Private>,
+        context: runtime::context::CircuitContext<Private>,
         newControllerPublicKey: runtime::JubjubPoint,
-    ) -> Result<CircuitResult<Private, ()>, CompactError> {
+    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
@@ -1588,26 +1610,32 @@ pub mod ledger_contract {
             fn __compact_query_branch<C, T>(
                 context: C,
                 body: impl FnOnce(C) -> Result<(C, T), runtime::CompactError>,
-            ) -> Result<(C, T), CompactError> {
+            ) -> Result<(C, T), runtime::CompactError> {
                 body(context)
             }
             let (__compact_next_context, __compact_branch_value) =
                 if __compact_value_0 != runtime::jubjub_point_x(__compact_query_1.result) {
-                    __compact_query_branch(context, |mut context| -> Result<_, CompactError> {
-                        let __compact_branch_value = true;
-                        Ok((context, __compact_branch_value))
-                    })?
+                    __compact_query_branch(
+                        context,
+                        |mut context| -> Result<_, runtime::CompactError> {
+                            let __compact_branch_value = true;
+                            Ok((context, __compact_branch_value))
+                        },
+                    )?
                 } else {
-                    __compact_query_branch(context, |mut context| -> Result<_, CompactError> {
-                        let __compact_value_2 = runtime::jubjub_point_y(newControllerPublicKey);
-                        let __compact_query_3 =
-                            crate::ledger_slots::controllerPublicKey.read(context)?;
-                        context = __compact_query_3.context;
-                        total_cost += __compact_query_3.gas_cost;
-                        let __compact_branch_value =
-                            __compact_value_2 != runtime::jubjub_point_y(__compact_query_3.result);
-                        Ok((context, __compact_branch_value))
-                    })?
+                    __compact_query_branch(
+                        context,
+                        |mut context| -> Result<_, runtime::CompactError> {
+                            let __compact_value_2 = runtime::jubjub_point_y(newControllerPublicKey);
+                            let __compact_query_3 =
+                                crate::ledger_slots::controllerPublicKey.read(context)?;
+                            context = __compact_query_3.context;
+                            total_cost += __compact_query_3.gas_cost;
+                            let __compact_branch_value = __compact_value_2
+                                != runtime::jubjub_point_y(__compact_query_3.result);
+                            Ok((context, __compact_branch_value))
+                        },
+                    )?
                 };
             context = __compact_next_context;
             __compact_branch_value
@@ -1625,9 +1653,9 @@ pub mod ledger_contract {
         })
     }
     pub(crate) fn assertControllerPublicKeyDistinctFromRecoveryAuthority<Private>(
-        context: CircuitContext<Private>,
+        context: runtime::context::CircuitContext<Private>,
         newControllerPublicKey: runtime::JubjubPoint,
-    ) -> Result<CircuitResult<Private, ()>, CompactError> {
+    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
@@ -1640,26 +1668,32 @@ pub mod ledger_contract {
             fn __compact_query_branch<C, T>(
                 context: C,
                 body: impl FnOnce(C) -> Result<(C, T), runtime::CompactError>,
-            ) -> Result<(C, T), CompactError> {
+            ) -> Result<(C, T), runtime::CompactError> {
                 body(context)
             }
             let (__compact_next_context, __compact_branch_value) =
                 if __compact_value_0 != runtime::jubjub_point_x(__compact_query_1.result) {
-                    __compact_query_branch(context, |mut context| -> Result<_, CompactError> {
-                        let __compact_branch_value = true;
-                        Ok((context, __compact_branch_value))
-                    })?
+                    __compact_query_branch(
+                        context,
+                        |mut context| -> Result<_, runtime::CompactError> {
+                            let __compact_branch_value = true;
+                            Ok((context, __compact_branch_value))
+                        },
+                    )?
                 } else {
-                    __compact_query_branch(context, |mut context| -> Result<_, CompactError> {
-                        let __compact_value_2 = runtime::jubjub_point_y(newControllerPublicKey);
-                        let __compact_query_3 =
-                            crate::ledger_slots::recoveryAuthorityPublicKey.read(context)?;
-                        context = __compact_query_3.context;
-                        total_cost += __compact_query_3.gas_cost;
-                        let __compact_branch_value =
-                            __compact_value_2 != runtime::jubjub_point_y(__compact_query_3.result);
-                        Ok((context, __compact_branch_value))
-                    })?
+                    __compact_query_branch(
+                        context,
+                        |mut context| -> Result<_, runtime::CompactError> {
+                            let __compact_value_2 = runtime::jubjub_point_y(newControllerPublicKey);
+                            let __compact_query_3 =
+                                crate::ledger_slots::recoveryAuthorityPublicKey.read(context)?;
+                            context = __compact_query_3.context;
+                            total_cost += __compact_query_3.gas_cost;
+                            let __compact_branch_value = __compact_value_2
+                                != runtime::jubjub_point_y(__compact_query_3.result);
+                            Ok((context, __compact_branch_value))
+                        },
+                    )?
                 };
             context = __compact_next_context;
             __compact_branch_value
@@ -1677,9 +1711,9 @@ pub mod ledger_contract {
         })
     }
     pub(crate) fn recordUpdate<Private, W: TryWitnesses<Private>>(
-        context: CircuitContext<Private>,
+        context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
-    ) -> Result<CircuitResult<Private, ()>, CompactError> {
+    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let __compact_action_local_0: runtime::BoundedUint<65535> =
@@ -1720,10 +1754,10 @@ pub mod ledger_contract {
         })
     }
     pub(crate) fn verificationMethodRelationMember<Private>(
-        context: CircuitContext<Private>,
+        context: runtime::context::CircuitContext<Private>,
         relation: crate::types::VerificationMethodRelation,
-        methodId: OpaqueString,
-    ) -> Result<CircuitResult<Private, bool>, CompactError> {
+        methodId: runtime::OpaqueString,
+    ) -> Result<runtime::context::CircuitResult<Private, bool>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
@@ -1733,69 +1767,78 @@ pub mod ledger_contract {
             fn __compact_query_branch<C, T>(
                 context: C,
                 body: impl FnOnce(C) -> Result<(C, T), runtime::CompactError>,
-            ) -> Result<(C, T), CompactError> {
+            ) -> Result<(C, T), runtime::CompactError> {
                 body(context)
             }
             let (__compact_next_context, __compact_branch_value) = if __compact_value_0
                 == crate::types::VerificationMethodRelation::Authentication
             {
-                __compact_query_branch(context, |mut context| -> Result<_, CompactError> {
-                    let __compact_query_1 = crate::ledger_slots::authenticationRelation
-                        .member(context, (methodId.clone()).clone())?;
-                    context = __compact_query_1.context;
-                    total_cost += __compact_query_1.gas_cost;
-                    let __compact_branch_value = __compact_query_1.result;
-                    Ok((context, __compact_branch_value))
-                })?
+                __compact_query_branch(
+                    context,
+                    |mut context| -> Result<_, runtime::CompactError> {
+                        let __compact_query_1 = crate::ledger_slots::authenticationRelation
+                            .member(context, (methodId.clone()).clone())?;
+                        context = __compact_query_1.context;
+                        total_cost += __compact_query_1.gas_cost;
+                        let __compact_branch_value = __compact_query_1.result;
+                        Ok((context, __compact_branch_value))
+                    },
+                )?
             } else {
-                __compact_query_branch(context, |mut context| -> Result<_, CompactError> {
-                    let __compact_value_2 = relation;
-                    let __compact_branch_value = {
-                        #[inline(never)]
-                        fn __compact_query_branch<C, T>(
-                            context: C,
-                            body: impl FnOnce(C) -> Result<(C, T), runtime::CompactError>,
-                        ) -> Result<(C, T), CompactError> {
-                            body(context)
-                        }
-                        let (__compact_next_context, __compact_branch_value) = if __compact_value_2
-                            == crate::types::VerificationMethodRelation::AssertionMethod
-                        {
-                            __compact_query_branch(
-                                context,
-                                |mut context| -> Result<_, CompactError> {
-                                    let __compact_query_3 =
-                                        crate::ledger_slots::assertionMethodRelation
-                                            .member(context, (methodId.clone()).clone())?;
-                                    context = __compact_query_3.context;
-                                    total_cost += __compact_query_3.gas_cost;
-                                    let __compact_branch_value = __compact_query_3.result;
-                                    Ok((context, __compact_branch_value))
-                                },
-                            )?
-                        } else {
-                            __compact_query_branch(
-                                context,
-                                |mut context| -> Result<_, CompactError> {
-                                    let __compact_value_4 = relation;
-                                    let __compact_branch_value = {
-                                        #[inline(never)]
-                                        fn __compact_query_branch<C, T>(
-                                            context: C,
-                                            body: impl FnOnce(
-                                                C,
-                                            )
-                                                -> Result<(C, T), runtime::CompactError>,
-                                        ) -> Result<(C, T), CompactError>
-                                        {
-                                            body(context)
-                                        }
-                                        let (__compact_next_context, __compact_branch_value) = if __compact_value_4
+                __compact_query_branch(
+                    context,
+                    |mut context| -> Result<_, runtime::CompactError> {
+                        let __compact_value_2 = relation;
+                        let __compact_branch_value = {
+                            #[inline(never)]
+                            fn __compact_query_branch<C, T>(
+                                context: C,
+                                body: impl FnOnce(C) -> Result<(C, T), runtime::CompactError>,
+                            ) -> Result<(C, T), runtime::CompactError> {
+                                body(context)
+                            }
+                            let (__compact_next_context, __compact_branch_value) =
+                                if __compact_value_2
+                                    == crate::types::VerificationMethodRelation::AssertionMethod
+                                {
+                                    __compact_query_branch(
+                                        context,
+                                        |mut context| -> Result<_, runtime::CompactError> {
+                                            let __compact_query_3 =
+                                                crate::ledger_slots::assertionMethodRelation
+                                                    .member(context, (methodId.clone()).clone())?;
+                                            context = __compact_query_3.context;
+                                            total_cost += __compact_query_3.gas_cost;
+                                            let __compact_branch_value = __compact_query_3.result;
+                                            Ok((context, __compact_branch_value))
+                                        },
+                                    )?
+                                } else {
+                                    __compact_query_branch(
+                                        context,
+                                        |mut context| -> Result<_, runtime::CompactError> {
+                                            let __compact_value_4 = relation;
+                                            let __compact_branch_value = {
+                                                #[inline(never)]
+                                                fn __compact_query_branch<C, T>(
+                                                    context: C,
+                                                    body: impl FnOnce(
+                                                        C,
+                                                    )
+                                                        -> Result<
+                                                        (C, T),
+                                                        runtime::CompactError,
+                                                    >,
+                                                ) -> Result<(C, T), runtime::CompactError>
+                                                {
+                                                    body(context)
+                                                }
+                                                let (__compact_next_context, __compact_branch_value) = if __compact_value_4
                                                 == crate::types::VerificationMethodRelation::KeyAgreement
                                             {
                                                 __compact_query_branch(
                                                     context,
-                                                    |mut context| -> Result<_, CompactError> {
+                                                    |mut context| -> Result<_, runtime::CompactError> {
                                                         let __compact_query_5 = crate::ledger_slots::keyAgreementRelation
                                                             .member(context, (methodId.clone()).clone())?;
                                                         context = __compact_query_5.context;
@@ -1807,7 +1850,7 @@ pub mod ledger_contract {
                                             } else {
                                                 __compact_query_branch(
                                                     context,
-                                                    |mut context| -> Result<_, CompactError> {
+                                                    |mut context| -> Result<_, runtime::CompactError> {
                                                         let __compact_value_6 = relation;
                                                         let __compact_branch_value = {
                                                             #[inline(never)]
@@ -1816,7 +1859,7 @@ pub mod ledger_contract {
                                                                 body: impl FnOnce(
                                                                     C,
                                                                 ) -> Result<(C, T), runtime::CompactError>,
-                                                            ) -> Result<(C, T), CompactError> {
+                                                            ) -> Result<(C, T), runtime::CompactError> {
                                                                 body(context)
                                                             }
                                                             let (__compact_next_context, __compact_branch_value) = if __compact_value_6
@@ -1824,7 +1867,7 @@ pub mod ledger_contract {
                                                             {
                                                                 __compact_query_branch(
                                                                     context,
-                                                                    |mut context| -> Result<_, CompactError> {
+                                                                    |mut context| -> Result<_, runtime::CompactError> {
                                                                         let __compact_query_7 = crate::ledger_slots::capabilityInvocationRelation
                                                                             .member(context, (methodId.clone()).clone())?;
                                                                         context = __compact_query_7.context;
@@ -1836,7 +1879,7 @@ pub mod ledger_contract {
                                                             } else {
                                                                 __compact_query_branch(
                                                                     context,
-                                                                    |mut context| -> Result<_, CompactError> {
+                                                                    |mut context| -> Result<_, runtime::CompactError> {
                                                                         let __compact_value_8 = relation;
                                                                         let __compact_branch_value = {
                                                                             #[inline(never)]
@@ -1845,7 +1888,7 @@ pub mod ledger_contract {
                                                                                 body: impl FnOnce(
                                                                                     C,
                                                                                 ) -> Result<(C, T), runtime::CompactError>,
-                                                                            ) -> Result<(C, T), CompactError> {
+                                                                            ) -> Result<(C, T), runtime::CompactError> {
                                                                                 body(context)
                                                                             }
                                                                             let (__compact_next_context, __compact_branch_value) = if __compact_value_8
@@ -1853,7 +1896,7 @@ pub mod ledger_contract {
                                                                             {
                                                                                 __compact_query_branch(
                                                                                     context,
-                                                                                    |mut context| -> Result<_, CompactError> {
+                                                                                    |mut context| -> Result<_, runtime::CompactError> {
                                                                                         let __compact_query_9 = crate::ledger_slots::capabilityDelegationRelation
                                                                                             .member(context, (methodId.clone()).clone())?;
                                                                                         context = __compact_query_9.context;
@@ -1865,7 +1908,7 @@ pub mod ledger_contract {
                                                                             } else {
                                                                                 __compact_query_branch(
                                                                                     context,
-                                                                                    |mut context| -> Result<_, CompactError> {
+                                                                                    |mut context| -> Result<_, runtime::CompactError> {
                                                                                         let __compact_branch_value = false;
                                                                                         Ok((context, __compact_branch_value))
                                                                                     },
@@ -1885,18 +1928,19 @@ pub mod ledger_contract {
                                                     },
                                                 )?
                                             };
-                                        context = __compact_next_context;
-                                        __compact_branch_value
-                                    };
-                                    Ok((context, __compact_branch_value))
-                                },
-                            )?
+                                                context = __compact_next_context;
+                                                __compact_branch_value
+                                            };
+                                            Ok((context, __compact_branch_value))
+                                        },
+                                    )?
+                                };
+                            context = __compact_next_context;
+                            __compact_branch_value
                         };
-                        context = __compact_next_context;
-                        __compact_branch_value
-                    };
-                    Ok((context, __compact_branch_value))
-                })?
+                        Ok((context, __compact_branch_value))
+                    },
+                )?
             };
             context = __compact_next_context;
             __compact_branch_value
@@ -1909,10 +1953,10 @@ pub mod ledger_contract {
         })
     }
     pub(crate) fn insertVerificationMethodRelation<Private>(
-        context: CircuitContext<Private>,
+        context: runtime::context::CircuitContext<Private>,
         relation: crate::types::VerificationMethodRelation,
-        methodId: OpaqueString,
-    ) -> Result<CircuitResult<Private, ()>, CompactError> {
+        methodId: runtime::OpaqueString,
+    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
@@ -2006,10 +2050,10 @@ pub mod ledger_contract {
         })
     }
     pub(crate) fn removeVerificationMethodRelationFromLedger<Private>(
-        context: CircuitContext<Private>,
+        context: runtime::context::CircuitContext<Private>,
         relation: crate::types::VerificationMethodRelation,
-        methodId: OpaqueString,
-    ) -> Result<CircuitResult<Private, ()>, CompactError> {
+        methodId: runtime::OpaqueString,
+    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
@@ -2103,9 +2147,9 @@ pub mod ledger_contract {
         })
     }
     pub(crate) fn assertVerificationMethodIsNotReferenced<Private>(
-        context: CircuitContext<Private>,
-        id: OpaqueString,
-    ) -> Result<CircuitResult<Private, ()>, CompactError> {
+        context: runtime::context::CircuitContext<Private>,
+        id: runtime::OpaqueString,
+    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
@@ -2167,10 +2211,10 @@ pub mod ledger_contract {
         })
     }
     pub(crate) fn assertVerificationMethodRelationCompatible<Private>(
-        context: CircuitContext<Private>,
+        context: runtime::context::CircuitContext<Private>,
         relation: crate::types::VerificationMethodRelation,
-        methodId: OpaqueString,
-    ) -> Result<CircuitResult<Private, ()>, CompactError> {
+        methodId: runtime::OpaqueString,
+    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
@@ -2222,28 +2266,34 @@ pub mod ledger_contract {
                     fn __compact_query_branch<C, T>(
                         context: C,
                         body: impl FnOnce(C) -> Result<(C, T), runtime::CompactError>,
-                    ) -> Result<(C, T), CompactError> {
+                    ) -> Result<(C, T), runtime::CompactError> {
                         body(context)
                     }
                     let (__compact_next_context, __compact_branch_value) = if !(__compact_query_5
                         .result)
                     {
-                        __compact_query_branch(context, |mut context| -> Result<_, CompactError> {
-                            let __compact_branch_value = true;
-                            Ok((context, __compact_branch_value))
-                        })?
+                        __compact_query_branch(
+                            context,
+                            |mut context| -> Result<_, runtime::CompactError> {
+                                let __compact_branch_value = true;
+                                Ok((context, __compact_branch_value))
+                            },
+                        )?
                     } else {
-                        __compact_query_branch(context, |mut context| -> Result<_, CompactError> {
-                            let __compact_query_6 = crate::ledger_slots::verificationMethods
-                                .lookup(context, (methodId.clone()).clone())?;
-                            context = __compact_query_6.context;
-                            total_cost += __compact_query_6.gas_cost;
-                            let __compact_value_7 =
-                                (((__compact_query_6.result).publicKeyJwk).clone()).crv;
-                            let __compact_branch_value =
-                                __compact_value_7 != crate::types::CurveType::X25519;
-                            Ok((context, __compact_branch_value))
-                        })?
+                        __compact_query_branch(
+                            context,
+                            |mut context| -> Result<_, runtime::CompactError> {
+                                let __compact_query_6 = crate::ledger_slots::verificationMethods
+                                    .lookup(context, (methodId.clone()).clone())?;
+                                context = __compact_query_6.context;
+                                total_cost += __compact_query_6.gas_cost;
+                                let __compact_value_7 =
+                                    (((__compact_query_6.result).publicKeyJwk).clone()).crv;
+                                let __compact_branch_value =
+                                    __compact_value_7 != crate::types::CurveType::X25519;
+                                Ok((context, __compact_branch_value))
+                            },
+                        )?
                     };
                     context = __compact_next_context;
                     __compact_branch_value
@@ -2270,10 +2320,10 @@ pub mod ledger_contract {
         })
     }
     pub(crate) fn assertExistingVerificationMethodRelationsCompatible<Private>(
-        context: CircuitContext<Private>,
-        methodId: OpaqueString,
+        context: runtime::context::CircuitContext<Private>,
+        methodId: runtime::OpaqueString,
         curve: crate::types::CurveType,
-    ) -> Result<CircuitResult<Private, ()>, CompactError> {
+    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
@@ -2307,7 +2357,7 @@ pub mod ledger_contract {
             fn __compact_query_branch<C, T>(
                 context: C,
                 body: impl FnOnce(C) -> Result<(C, T), runtime::CompactError>,
-            ) -> Result<(C, T), CompactError> {
+            ) -> Result<(C, T), runtime::CompactError> {
                 body(context)
             }
             let __compact_branch_condition = {
@@ -2315,7 +2365,7 @@ pub mod ledger_contract {
                 fn __compact_query_branch<C, T>(
                     context: C,
                     body: impl FnOnce(C) -> Result<(C, T), runtime::CompactError>,
-                ) -> Result<(C, T), CompactError> {
+                ) -> Result<(C, T), runtime::CompactError> {
                     body(context)
                 }
                 let __compact_branch_condition = {
@@ -2323,62 +2373,81 @@ pub mod ledger_contract {
                     fn __compact_query_branch<C, T>(
                         context: C,
                         body: impl FnOnce(C) -> Result<(C, T), runtime::CompactError>,
-                    ) -> Result<(C, T), CompactError> {
+                    ) -> Result<(C, T), runtime::CompactError> {
                         body(context)
                     }
-                    let (__compact_next_context, __compact_branch_value) = if __compact_query_2
-                        .result
-                    {
-                        __compact_query_branch(context, |mut context| -> Result<_, CompactError> {
-                            let __compact_branch_value = true;
-                            Ok((context, __compact_branch_value))
-                        })?
-                    } else {
-                        __compact_query_branch(context, |mut context| -> Result<_, CompactError> {
-                            let __compact_query_3 = crate::ledger_slots::assertionMethodRelation
-                                .member(context, (methodId.clone()).clone())?;
-                            context = __compact_query_3.context;
-                            total_cost += __compact_query_3.gas_cost;
-                            let __compact_branch_value = __compact_query_3.result;
-                            Ok((context, __compact_branch_value))
-                        })?
-                    };
+                    let (__compact_next_context, __compact_branch_value) =
+                        if __compact_query_2.result {
+                            __compact_query_branch(
+                                context,
+                                |mut context| -> Result<_, runtime::CompactError> {
+                                    let __compact_branch_value = true;
+                                    Ok((context, __compact_branch_value))
+                                },
+                            )?
+                        } else {
+                            __compact_query_branch(
+                                context,
+                                |mut context| -> Result<_, runtime::CompactError> {
+                                    let __compact_query_3 =
+                                        crate::ledger_slots::assertionMethodRelation
+                                            .member(context, (methodId.clone()).clone())?;
+                                    context = __compact_query_3.context;
+                                    total_cost += __compact_query_3.gas_cost;
+                                    let __compact_branch_value = __compact_query_3.result;
+                                    Ok((context, __compact_branch_value))
+                                },
+                            )?
+                        };
                     context = __compact_next_context;
                     __compact_branch_value
                 };
                 let (__compact_next_context, __compact_branch_value) = if __compact_branch_condition
                 {
-                    __compact_query_branch(context, |mut context| -> Result<_, CompactError> {
-                        let __compact_branch_value = true;
-                        Ok((context, __compact_branch_value))
-                    })?
+                    __compact_query_branch(
+                        context,
+                        |mut context| -> Result<_, runtime::CompactError> {
+                            let __compact_branch_value = true;
+                            Ok((context, __compact_branch_value))
+                        },
+                    )?
                 } else {
-                    __compact_query_branch(context, |mut context| -> Result<_, CompactError> {
-                        let __compact_query_4 = crate::ledger_slots::capabilityInvocationRelation
-                            .member(context, (methodId.clone()).clone())?;
-                        context = __compact_query_4.context;
-                        total_cost += __compact_query_4.gas_cost;
-                        let __compact_branch_value = __compact_query_4.result;
-                        Ok((context, __compact_branch_value))
-                    })?
+                    __compact_query_branch(
+                        context,
+                        |mut context| -> Result<_, runtime::CompactError> {
+                            let __compact_query_4 =
+                                crate::ledger_slots::capabilityInvocationRelation
+                                    .member(context, (methodId.clone()).clone())?;
+                            context = __compact_query_4.context;
+                            total_cost += __compact_query_4.gas_cost;
+                            let __compact_branch_value = __compact_query_4.result;
+                            Ok((context, __compact_branch_value))
+                        },
+                    )?
                 };
                 context = __compact_next_context;
                 __compact_branch_value
             };
             let (__compact_next_context, __compact_branch_value) = if __compact_branch_condition {
-                __compact_query_branch(context, |mut context| -> Result<_, CompactError> {
-                    let __compact_branch_value = true;
-                    Ok((context, __compact_branch_value))
-                })?
+                __compact_query_branch(
+                    context,
+                    |mut context| -> Result<_, runtime::CompactError> {
+                        let __compact_branch_value = true;
+                        Ok((context, __compact_branch_value))
+                    },
+                )?
             } else {
-                __compact_query_branch(context, |mut context| -> Result<_, CompactError> {
-                    let __compact_query_5 = crate::ledger_slots::capabilityDelegationRelation
-                        .member(context, (methodId.clone()).clone())?;
-                    context = __compact_query_5.context;
-                    total_cost += __compact_query_5.gas_cost;
-                    let __compact_branch_value = __compact_query_5.result;
-                    Ok((context, __compact_branch_value))
-                })?
+                __compact_query_branch(
+                    context,
+                    |mut context| -> Result<_, runtime::CompactError> {
+                        let __compact_query_5 = crate::ledger_slots::capabilityDelegationRelation
+                            .member(context, (methodId.clone()).clone())?;
+                        context = __compact_query_5.context;
+                        total_cost += __compact_query_5.gas_cost;
+                        let __compact_branch_value = __compact_query_5.result;
+                        Ok((context, __compact_branch_value))
+                    },
+                )?
             };
             context = __compact_next_context;
             __compact_branch_value
@@ -2410,12 +2479,12 @@ pub mod ledger_contract {
         })
     }
     pub fn rotateControllerKey<Private, W: TryWitnesses<Private>>(
-        context: CircuitContext<Private>,
+        context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
         newControllerPublicKey: runtime::JubjubPoint,
         controllerSignature: crate::types::SchnorrSignature,
         expectedVersion: runtime::BoundedUint<18446744073709551615>,
-    ) -> Result<CircuitResult<Private, ()>, CompactError> {
+    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let __compact_action_local_0: runtime::JubjubPoint = newControllerPublicKey;
@@ -2472,12 +2541,12 @@ pub mod ledger_contract {
         })
     }
     pub fn recoverControllerKey<Private, W: TryWitnesses<Private>>(
-        context: CircuitContext<Private>,
+        context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
         newControllerPublicKey: runtime::JubjubPoint,
         recoverySignature: crate::types::SchnorrSignature,
         expectedVersion: runtime::BoundedUint<18446744073709551615>,
-    ) -> Result<CircuitResult<Private, ()>, CompactError> {
+    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let __compact_action_local_0: runtime::JubjubPoint = newControllerPublicKey;
@@ -2534,17 +2603,17 @@ pub mod ledger_contract {
         })
     }
     pub fn setAlsoKnownAs<Private, W: TryWitnesses<Private>>(
-        context: CircuitContext<Private>,
+        context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
-        value: OpaqueString,
+        value: runtime::OpaqueString,
         mutation: crate::types::SetMutation,
         controllerSignature: crate::types::SchnorrSignature,
         expectedVersion: runtime::BoundedUint<18446744073709551615>,
-    ) -> Result<CircuitResult<Private, ()>, CompactError> {
+    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let __compact_action_local_0: crate::types::SetMutation = mutation;
-        let __compact_action_local_1: OpaqueString = value.clone();
+        let __compact_action_local_1: runtime::OpaqueString = value.clone();
         let mut context = context;
         let __compact_call_argument_0 = controllerSignature.clone();
         let __compact_call_argument_1 = expectedVersion;
@@ -2635,13 +2704,13 @@ pub mod ledger_contract {
         })
     }
     pub fn setVerificationMethod<Private, W: TryWitnesses<Private>>(
-        context: CircuitContext<Private>,
+        context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
         verificationMethod: crate::types::VerificationMethod,
         mutation: crate::types::MapMutation,
         controllerSignature: crate::types::SchnorrSignature,
         expectedVersion: runtime::BoundedUint<18446744073709551615>,
-    ) -> Result<CircuitResult<Private, ()>, CompactError> {
+    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let __compact_action_local_0: crate::types::VerificationMethod = verificationMethod.clone();
@@ -2681,7 +2750,7 @@ pub mod ledger_contract {
             #[allow(unused_mut)]
             let mut context = context;
             let mut context = context;
-            let __compact_expression_local_9: OpaqueString =
+            let __compact_expression_local_9: runtime::OpaqueString =
                 ((__compact_action_local_0.clone()).id).clone();
             let __compact_query_10 = crate::ledger_slots::verificationMethods
                 .member(context, (__compact_expression_local_9.clone()).clone())?;
@@ -2702,7 +2771,7 @@ pub mod ledger_contract {
             )?;
             let context = call_step.context;
             total_cost += call_step.gas_cost;
-            let __compact_action_local_2: OpaqueString =
+            let __compact_action_local_2: runtime::OpaqueString =
                 ((__compact_action_local_0.clone()).id).clone();
             let step = crate::ledger_slots::verificationMethods
                 .remove(context, __compact_action_local_2.clone())?;
@@ -2736,7 +2805,7 @@ pub mod ledger_contract {
             };
             context
         };
-        let __compact_action_local_3: OpaqueString =
+        let __compact_action_local_3: runtime::OpaqueString =
             ((__compact_action_local_0.clone()).id).clone();
         let step = crate::ledger_slots::verificationMethods.insert(
             context,
@@ -2758,15 +2827,15 @@ pub mod ledger_contract {
         })
     }
     pub fn removeVerificationMethod<Private, W: TryWitnesses<Private>>(
-        context: CircuitContext<Private>,
+        context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
-        methodId: OpaqueString,
+        methodId: runtime::OpaqueString,
         controllerSignature: crate::types::SchnorrSignature,
         expectedVersion: runtime::BoundedUint<18446744073709551615>,
-    ) -> Result<CircuitResult<Private, ()>, CompactError> {
+    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
-        let __compact_action_local_0: OpaqueString = methodId.clone();
+        let __compact_action_local_0: runtime::OpaqueString = methodId.clone();
         let mut context = context;
         let __compact_call_argument_0 = controllerSignature.clone();
         let __compact_call_argument_1 = expectedVersion;
@@ -2824,13 +2893,13 @@ pub mod ledger_contract {
         })
     }
     pub fn setSchnorrJubjubVerificationMethod<Private, W: TryWitnesses<Private>>(
-        context: CircuitContext<Private>,
+        context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
         verificationMethod: crate::types::SchnorrJubjubVerificationMethod,
         mutation: crate::types::MapMutation,
         controllerSignature: crate::types::SchnorrSignature,
         expectedVersion: runtime::BoundedUint<18446744073709551615>,
-    ) -> Result<CircuitResult<Private, ()>, CompactError> {
+    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let __compact_action_local_0: crate::types::SchnorrJubjubVerificationMethod =
@@ -2870,7 +2939,7 @@ pub mod ledger_contract {
             #[allow(unused_mut)]
             let mut context = context;
             let mut context = context;
-            let __compact_expression_local_9: OpaqueString =
+            let __compact_expression_local_9: runtime::OpaqueString =
                 ((__compact_action_local_0.clone()).id).clone();
             let __compact_query_10 = crate::ledger_slots::schnorrJubjubVerificationMethods
                 .member(context, (__compact_expression_local_9.clone()).clone())?;
@@ -2881,7 +2950,7 @@ pub mod ledger_contract {
                     "Verification method does not exist".to_owned(),
                 ));
             }
-            let __compact_action_local_2: OpaqueString =
+            let __compact_action_local_2: runtime::OpaqueString =
                 ((__compact_action_local_0.clone()).id).clone();
             let step = crate::ledger_slots::schnorrJubjubVerificationMethods
                 .remove(context, __compact_action_local_2.clone())?;
@@ -2915,7 +2984,7 @@ pub mod ledger_contract {
             };
             context
         };
-        let __compact_action_local_3: OpaqueString =
+        let __compact_action_local_3: runtime::OpaqueString =
             ((__compact_action_local_0.clone()).id).clone();
         let step = crate::ledger_slots::schnorrJubjubVerificationMethods.insert(
             context,
@@ -2937,15 +3006,15 @@ pub mod ledger_contract {
         })
     }
     pub fn removeSchnorrJubjubVerificationMethod<Private, W: TryWitnesses<Private>>(
-        context: CircuitContext<Private>,
+        context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
-        methodId: OpaqueString,
+        methodId: runtime::OpaqueString,
         controllerSignature: crate::types::SchnorrSignature,
         expectedVersion: runtime::BoundedUint<18446744073709551615>,
-    ) -> Result<CircuitResult<Private, ()>, CompactError> {
+    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
-        let __compact_action_local_0: OpaqueString = methodId.clone();
+        let __compact_action_local_0: runtime::OpaqueString = methodId.clone();
         let mut context = context;
         let __compact_call_argument_0 = controllerSignature.clone();
         let __compact_call_argument_1 = expectedVersion;
@@ -3003,12 +3072,12 @@ pub mod ledger_contract {
         })
     }
     pub fn verifySchnorrJubjubDigestSignature<Private, W: TryWitnesses<Private>>(
-        context: CircuitContext<Private>,
+        context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
-        methodId: OpaqueString,
-        digest: FixedVector<Field, 4>,
+        methodId: runtime::OpaqueString,
+        digest: runtime::FixedVector<runtime::Field, 4>,
         signature: crate::types::SchnorrSignature,
-    ) -> Result<CircuitResult<Private, ()>, CompactError> {
+    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
@@ -3020,7 +3089,7 @@ pub mod ledger_contract {
                 "Contract is not active".to_owned(),
             ));
         }
-        let __compact_action_local_0: OpaqueString = methodId.clone();
+        let __compact_action_local_0: runtime::OpaqueString = methodId.clone();
         let mut context = context;
         let __compact_query_1 = crate::ledger_slots::schnorrJubjubVerificationMethods
             .member(context, (__compact_action_local_0.clone()).clone())?;
@@ -3060,18 +3129,18 @@ pub mod ledger_contract {
         })
     }
     pub fn setVerificationMethodRelation<Private, W: TryWitnesses<Private>>(
-        context: CircuitContext<Private>,
+        context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
         relation: crate::types::VerificationMethodRelation,
-        methodId: OpaqueString,
+        methodId: runtime::OpaqueString,
         mutation: crate::types::SetMutation,
         controllerSignature: crate::types::SchnorrSignature,
         expectedVersion: runtime::BoundedUint<18446744073709551615>,
-    ) -> Result<CircuitResult<Private, ()>, CompactError> {
+    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let __compact_action_local_0: crate::types::VerificationMethodRelation = relation;
-        let __compact_action_local_1: OpaqueString = methodId.clone();
+        let __compact_action_local_1: runtime::OpaqueString = methodId.clone();
         let __compact_action_local_2: crate::types::SetMutation = mutation;
         let mut context = context;
         let __compact_call_argument_0 = controllerSignature.clone();
@@ -3202,13 +3271,13 @@ pub mod ledger_contract {
         })
     }
     pub fn setService<Private, W: TryWitnesses<Private>>(
-        context: CircuitContext<Private>,
+        context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
         service: crate::types::Service,
         mutation: crate::types::MapMutation,
         controllerSignature: crate::types::SchnorrSignature,
         expectedVersion: runtime::BoundedUint<18446744073709551615>,
-    ) -> Result<CircuitResult<Private, ()>, CompactError> {
+    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let __compact_action_local_0: crate::types::Service = service.clone();
@@ -3246,7 +3315,7 @@ pub mod ledger_contract {
             #[allow(unused_mut)]
             let mut context = context;
             let mut context = context;
-            let __compact_expression_local_9: OpaqueString =
+            let __compact_expression_local_9: runtime::OpaqueString =
                 ((__compact_action_local_0.clone()).id).clone();
             let __compact_query_10 = crate::ledger_slots::services
                 .member(context, (__compact_expression_local_9.clone()).clone())?;
@@ -3257,7 +3326,7 @@ pub mod ledger_contract {
                     "Service with a given id does not exist".to_owned(),
                 ));
             }
-            let __compact_action_local_2: OpaqueString =
+            let __compact_action_local_2: runtime::OpaqueString =
                 ((__compact_action_local_0.clone()).id).clone();
             let step =
                 crate::ledger_slots::services.remove(context, __compact_action_local_2.clone())?;
@@ -3273,7 +3342,7 @@ pub mod ledger_contract {
                 #[allow(unused_mut)]
                 let mut context = context;
                 let mut context = context;
-                let __compact_expression_local_12: OpaqueString =
+                let __compact_expression_local_12: runtime::OpaqueString =
                     ((__compact_action_local_0.clone()).id).clone();
                 let __compact_query_13 = crate::ledger_slots::services
                     .member(context, (__compact_expression_local_12.clone()).clone())?;
@@ -3292,7 +3361,7 @@ pub mod ledger_contract {
             };
             context
         };
-        let __compact_action_local_3: OpaqueString =
+        let __compact_action_local_3: runtime::OpaqueString =
             ((__compact_action_local_0.clone()).id).clone();
         let step = crate::ledger_slots::services.insert(
             context,
@@ -3314,15 +3383,15 @@ pub mod ledger_contract {
         })
     }
     pub fn removeService<Private, W: TryWitnesses<Private>>(
-        context: CircuitContext<Private>,
+        context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
-        serviceId: OpaqueString,
+        serviceId: runtime::OpaqueString,
         controllerSignature: crate::types::SchnorrSignature,
         expectedVersion: runtime::BoundedUint<18446744073709551615>,
-    ) -> Result<CircuitResult<Private, ()>, CompactError> {
+    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
-        let __compact_action_local_0: OpaqueString = serviceId.clone();
+        let __compact_action_local_0: runtime::OpaqueString = serviceId.clone();
         let mut context = context;
         let __compact_call_argument_0 = controllerSignature.clone();
         let __compact_call_argument_1 = expectedVersion;
@@ -3374,11 +3443,11 @@ pub mod ledger_contract {
         })
     }
     pub fn deactivate<Private, W: TryWitnesses<Private>>(
-        context: CircuitContext<Private>,
+        context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
         controllerSignature: crate::types::SchnorrSignature,
         expectedVersion: runtime::BoundedUint<18446744073709551615>,
-    ) -> Result<CircuitResult<Private, ()>, CompactError> {
+    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
@@ -3432,41 +3501,22 @@ pub mod ledger_contract {
     }
     /// Circuits with a replayable ordered ledger program.
     pub mod recorded {
-        use self::runtime::BoundedUint;
-        use self::runtime::CompactError;
-        use self::runtime::Field;
-        use self::runtime::FixedVector;
-        use self::runtime::JubjubPoint;
-        use self::runtime::OpaqueString;
-        use self::runtime::WideUint;
-        use self::runtime::context::CircuitContext;
-        use self::runtime::recording::RecordedCircuitResult;
-        use crate::types::ContractAddress;
-        use crate::types::CurveType;
-        use crate::types::MapMutation;
-        use crate::types::PublicKeyJwk;
-        use crate::types::SchnorrHashInput;
-        use crate::types::SchnorrJubjubVerificationMethod;
-        use crate::types::SchnorrSignature;
-        use crate::types::Service;
-        use crate::types::SetMutation;
-        use crate::types::VerificationMethod;
-        use crate::types::VerificationMethodRelation;
         use midnight_compact_runtime as runtime;
         pub fn rotateControllerKey<Private, W: super::TryWitnesses<Private>>(
-            context: CircuitContext<Private>,
+            context: runtime::context::CircuitContext<Private>,
             witnesses: &W,
-            __compact_param_0: JubjubPoint,
-            __compact_param_1: SchnorrSignature,
-            __compact_param_2: BoundedUint<18446744073709551615>,
-        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
+            __compact_param_0: runtime::JubjubPoint,
+            __compact_param_1: crate::types::SchnorrSignature,
+            __compact_param_2: runtime::BoundedUint<18446744073709551615>,
+        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
+        {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: JubjubPoint = __compact_param_0;
-            let __compact_effect_1: SchnorrSignature = __compact_param_1;
-            let __compact_effect_2: BoundedUint<18446744073709551615> = __compact_param_2;
-            let (frame, __compact_effect_3): (_, ContractAddress) =
+            let __compact_effect_0: runtime::JubjubPoint = __compact_param_0;
+            let __compact_effect_1: crate::types::SchnorrSignature = __compact_param_1;
+            let __compact_effect_2: runtime::BoundedUint<18446744073709551615> = __compact_param_2;
+            let (frame, __compact_effect_3): (_, crate::types::ContractAddress) =
                 crate::ledger_slots::id.record_read(frame)?;
-            let __compact_effect_4: FixedVector<Field, 4> =
+            let __compact_effect_4: runtime::FixedVector<runtime::Field, 4> =
                 crate::pure_circuits::rotateControllerKeyAuthorizationDigest(
                     (__compact_effect_3).clone(),
                     __compact_effect_2,
@@ -3477,20 +3527,26 @@ pub mod ledger_contract {
                 reason = "uniform Unit frames preserve ordered recording steps"
             )]
             let frame = {
-                let __compact_effect_5: SchnorrSignature = (__compact_effect_1).clone();
-                let __compact_effect_6: BoundedUint<18446744073709551615> = __compact_effect_2;
-                let __compact_effect_7: FixedVector<Field, 4> = (__compact_effect_4).clone();
+                let __compact_effect_5: crate::types::SchnorrSignature =
+                    (__compact_effect_1).clone();
+                let __compact_effect_6: runtime::BoundedUint<18446744073709551615> =
+                    __compact_effect_2;
+                let __compact_effect_7: runtime::FixedVector<runtime::Field, 4> =
+                    (__compact_effect_4).clone();
                 #[allow(
                     clippy::let_and_return,
                     reason = "uniform Unit frames preserve ordered recording steps"
                 )]
                 let frame = {
-                    let __compact_effect_8: SchnorrSignature = (__compact_effect_5).clone();
-                    let __compact_effect_9: BoundedUint<18446744073709551615> = __compact_effect_6;
-                    let __compact_effect_10: FixedVector<Field, 4> = (__compact_effect_7).clone();
+                    let __compact_effect_8: crate::types::SchnorrSignature =
+                        (__compact_effect_5).clone();
+                    let __compact_effect_9: runtime::BoundedUint<18446744073709551615> =
+                        __compact_effect_6;
+                    let __compact_effect_10: runtime::FixedVector<runtime::Field, 4> =
+                        (__compact_effect_7).clone();
                     let (frame, __compact_effect_raw_11) =
                         crate::ledger_slots::version.record_read(frame)?;
-                    let __compact_effect_11: BoundedUint<18446744073709551615> =
+                    let __compact_effect_11: runtime::BoundedUint<18446744073709551615> =
                         <runtime::BoundedUint<18446744073709551615>>::new(
                             __compact_effect_raw_11 as u128,
                         )?;
@@ -3500,38 +3556,40 @@ pub mod ledger_contract {
                             "Controller authorization version is stale".to_owned(),
                         ));
                     }
-                    let (frame, __compact_effect_14): (_, JubjubPoint) =
+                    let (frame, __compact_effect_14): (_, runtime::JubjubPoint) =
                         crate::ledger_slots::controllerPublicKey.record_read(frame)?;
                     #[allow(
                         clippy::let_and_return,
                         reason = "uniform Unit frames preserve ordered recording steps"
                     )]
                     let frame = {
-                        let __compact_effect_15: FixedVector<Field, 4> =
+                        let __compact_effect_15: runtime::FixedVector<runtime::Field, 4> =
                             (__compact_effect_10).clone();
-                        let __compact_effect_16: SchnorrSignature = (__compact_effect_8).clone();
-                        let __compact_effect_17: JubjubPoint = __compact_effect_14;
+                        let __compact_effect_16: crate::types::SchnorrSignature =
+                            (__compact_effect_8).clone();
+                        let __compact_effect_17: runtime::JubjubPoint = __compact_effect_14;
                         #[allow(
                             clippy::let_and_return,
                             reason = "uniform Unit frames preserve ordered recording steps"
                         )]
                         let frame = {
-                            let __compact_effect_18: FixedVector<Field, 4> =
+                            let __compact_effect_18: runtime::FixedVector<runtime::Field, 4> =
                                 (__compact_effect_15).clone();
-                            let __compact_effect_19: SchnorrSignature =
+                            let __compact_effect_19: crate::types::SchnorrSignature =
                                 (__compact_effect_16).clone();
-                            let __compact_effect_20: JubjubPoint = __compact_effect_17;
-                            let __compact_effect_21: JubjubPoint = __compact_effect_19.announcement;
-                            let __compact_effect_22: Field = __compact_effect_19.response;
-                            let __compact_effect_23: Field =
+                            let __compact_effect_20: runtime::JubjubPoint = __compact_effect_17;
+                            let __compact_effect_21: runtime::JubjubPoint =
+                                __compact_effect_19.announcement;
+                            let __compact_effect_22: runtime::Field = __compact_effect_19.response;
+                            let __compact_effect_23: runtime::Field =
                                 runtime::jubjub_point_x(__compact_effect_21);
-                            let __compact_effect_24: Field =
+                            let __compact_effect_24: runtime::Field =
                                 runtime::jubjub_point_y(__compact_effect_21);
-                            let __compact_effect_25: Field =
+                            let __compact_effect_25: runtime::Field =
                                 runtime::jubjub_point_x(__compact_effect_20);
-                            let __compact_effect_26: Field =
+                            let __compact_effect_26: runtime::Field =
                                 runtime::jubjub_point_y(__compact_effect_20);
-                            let __compact_effect_27: SchnorrHashInput =
+                            let __compact_effect_27: crate::types::SchnorrHashInput =
                                 crate::types::SchnorrHashInput {
                                     ann_x: __compact_effect_23,
                                     ann_y: __compact_effect_24,
@@ -3539,19 +3597,20 @@ pub mod ledger_contract {
                                     pk_y: __compact_effect_26,
                                     msg: (__compact_effect_18).clone(),
                                 };
-                            let __compact_effect_28: Field =
+                            let __compact_effect_28: runtime::Field =
                                 runtime::transient_hash((__compact_effect_27).clone());
-                            let __compact_effect_29: Field = runtime::Field::from_le_bytes(&[
-                                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                                0u8, 0u8, 0u8, 0u8, 0u8, 1u8,
-                            ])
-                            .expect("validated Compact Field literal");
+                            let __compact_effect_29: runtime::Field =
+                                runtime::Field::from_le_bytes(&[
+                                    0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+                                    0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+                                    0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 1u8,
+                                ])
+                                .expect("validated Compact Field literal");
                             let (frame, __compact_effect_30): (
                                 _,
                                 (
-                                    BoundedUint<127>,
-                                    WideUint<
+                                    runtime::BoundedUint<127>,
+                                    runtime::WideUint<
                                         1329227995784915872903807060280344575u128,
                                         340282366920938463463374607431768211455u128,
                                     >,
@@ -3565,12 +3624,13 @@ pub mod ledger_contract {
                                     __compact_effect_28,
                                 )
                             })?;
-                            let __compact_effect_31: BoundedUint<127> = __compact_effect_30.0;
-                            let __compact_effect_32: WideUint<
+                            let __compact_effect_31: runtime::BoundedUint<127> =
+                                __compact_effect_30.0;
+                            let __compact_effect_32: runtime::WideUint<
                                 1329227995784915872903807060280344575u128,
                                 340282366920938463463374607431768211455u128,
                             > = __compact_effect_30.1;
-                            let __compact_effect_33: BoundedUint<127> =
+                            let __compact_effect_33: runtime::BoundedUint<127> =
                                 <runtime::BoundedUint<127>>::new(116u128)?;
                             let __compact_effect_34: bool =
                                 __compact_effect_31.value() < __compact_effect_33.value();
@@ -3579,12 +3639,13 @@ pub mod ledger_contract {
                                     "Schnorr quotient out of range".to_owned(),
                                 ));
                             }
-                            let __compact_effect_36: Field =
+                            let __compact_effect_36: runtime::Field =
                                 runtime::Field::from((__compact_effect_31).value());
-                            let __compact_effect_37: Field =
+                            let __compact_effect_37: runtime::Field =
                                 __compact_effect_36 * __compact_effect_29;
-                            let __compact_effect_38: Field = (__compact_effect_32).as_field();
-                            let __compact_effect_39: Field =
+                            let __compact_effect_38: runtime::Field =
+                                (__compact_effect_32).as_field();
+                            let __compact_effect_39: runtime::Field =
                                 __compact_effect_37 + __compact_effect_38;
                             let __compact_effect_40: bool =
                                 __compact_effect_39 == __compact_effect_28;
@@ -3593,23 +3654,24 @@ pub mod ledger_contract {
                                     "Invalid challenge reduction".to_owned(),
                                 ));
                             }
-                            let __compact_effect_42: Field = (__compact_effect_32).as_field();
-                            let __compact_effect_43: JubjubPoint =
+                            let __compact_effect_42: runtime::Field =
+                                (__compact_effect_32).as_field();
+                            let __compact_effect_43: runtime::JubjubPoint =
                                 runtime::ec_mul_generator(__compact_effect_22)?;
-                            let __compact_effect_44: JubjubPoint =
+                            let __compact_effect_44: runtime::JubjubPoint =
                                 runtime::ec_mul(__compact_effect_20, __compact_effect_42)?;
-                            let __compact_effect_45: JubjubPoint =
+                            let __compact_effect_45: runtime::JubjubPoint =
                                 runtime::ec_add(__compact_effect_21, __compact_effect_44);
-                            let __compact_effect_46: Field =
+                            let __compact_effect_46: runtime::Field =
                                 runtime::jubjub_point_x(__compact_effect_43);
-                            let __compact_effect_47: Field =
+                            let __compact_effect_47: runtime::Field =
                                 runtime::jubjub_point_x(__compact_effect_45);
                             let __compact_effect_48: bool =
                                 __compact_effect_46 == __compact_effect_47;
                             let (frame, __compact_effect_53): (_, bool) = if __compact_effect_48 {
-                                let __compact_effect_49: Field =
+                                let __compact_effect_49: runtime::Field =
                                     runtime::jubjub_point_y(__compact_effect_43);
-                                let __compact_effect_50: Field =
+                                let __compact_effect_50: runtime::Field =
                                     runtime::jubjub_point_y(__compact_effect_45);
                                 let __compact_effect_51: bool =
                                     __compact_effect_49 == __compact_effect_50;
@@ -3643,20 +3705,24 @@ pub mod ledger_contract {
                 reason = "uniform Unit frames preserve ordered recording steps"
             )]
             let frame = {
-                let __compact_effect_65: JubjubPoint = __compact_effect_0;
-                let __compact_effect_66: Field = runtime::jubjub_point_x(__compact_effect_65);
-                let (frame, __compact_effect_67): (_, JubjubPoint) =
+                let __compact_effect_65: runtime::JubjubPoint = __compact_effect_0;
+                let __compact_effect_66: runtime::Field =
+                    runtime::jubjub_point_x(__compact_effect_65);
+                let (frame, __compact_effect_67): (_, runtime::JubjubPoint) =
                     crate::ledger_slots::controllerPublicKey.record_read(frame)?;
-                let __compact_effect_68: Field = runtime::jubjub_point_x(__compact_effect_67);
+                let __compact_effect_68: runtime::Field =
+                    runtime::jubjub_point_x(__compact_effect_67);
                 let __compact_effect_69: bool = __compact_effect_66 != __compact_effect_68;
                 let (frame, __compact_effect_75): (_, bool) = if __compact_effect_69 {
                     let __compact_effect_70: bool = true;
                     (frame, __compact_effect_70)
                 } else {
-                    let __compact_effect_71: Field = runtime::jubjub_point_y(__compact_effect_65);
-                    let (frame, __compact_effect_72): (_, JubjubPoint) =
+                    let __compact_effect_71: runtime::Field =
+                        runtime::jubjub_point_y(__compact_effect_65);
+                    let (frame, __compact_effect_72): (_, runtime::JubjubPoint) =
                         crate::ledger_slots::controllerPublicKey.record_read(frame)?;
-                    let __compact_effect_73: Field = runtime::jubjub_point_y(__compact_effect_72);
+                    let __compact_effect_73: runtime::Field =
+                        runtime::jubjub_point_y(__compact_effect_72);
                     let __compact_effect_74: bool = __compact_effect_71 != __compact_effect_73;
                     (frame, __compact_effect_74)
                 };
@@ -3672,20 +3738,24 @@ pub mod ledger_contract {
                 reason = "uniform Unit frames preserve ordered recording steps"
             )]
             let frame = {
-                let __compact_effect_79: JubjubPoint = __compact_effect_0;
-                let __compact_effect_80: Field = runtime::jubjub_point_x(__compact_effect_79);
-                let (frame, __compact_effect_81): (_, JubjubPoint) =
+                let __compact_effect_79: runtime::JubjubPoint = __compact_effect_0;
+                let __compact_effect_80: runtime::Field =
+                    runtime::jubjub_point_x(__compact_effect_79);
+                let (frame, __compact_effect_81): (_, runtime::JubjubPoint) =
                     crate::ledger_slots::recoveryAuthorityPublicKey.record_read(frame)?;
-                let __compact_effect_82: Field = runtime::jubjub_point_x(__compact_effect_81);
+                let __compact_effect_82: runtime::Field =
+                    runtime::jubjub_point_x(__compact_effect_81);
                 let __compact_effect_83: bool = __compact_effect_80 != __compact_effect_82;
                 let (frame, __compact_effect_89): (_, bool) = if __compact_effect_83 {
                     let __compact_effect_84: bool = true;
                     (frame, __compact_effect_84)
                 } else {
-                    let __compact_effect_85: Field = runtime::jubjub_point_y(__compact_effect_79);
-                    let (frame, __compact_effect_86): (_, JubjubPoint) =
+                    let __compact_effect_85: runtime::Field =
+                        runtime::jubjub_point_y(__compact_effect_79);
+                    let (frame, __compact_effect_86): (_, runtime::JubjubPoint) =
                         crate::ledger_slots::recoveryAuthorityPublicKey.record_read(frame)?;
-                    let __compact_effect_87: Field = runtime::jubjub_point_y(__compact_effect_86);
+                    let __compact_effect_87: runtime::Field =
+                        runtime::jubjub_point_y(__compact_effect_86);
                     let __compact_effect_88: bool = __compact_effect_85 != __compact_effect_87;
                     (frame, __compact_effect_88)
                 };
@@ -3703,16 +3773,16 @@ pub mod ledger_contract {
                 reason = "uniform Unit frames preserve ordered recording steps"
             )]
             let frame = {
-                let __compact_effect_94: BoundedUint<65535> =
+                let __compact_effect_94: runtime::BoundedUint<65535> =
                     <runtime::BoundedUint<65535>>::new(1u128)?;
                 let frame = crate::ledger_slots::operationCount
                     .record_increment(frame, (__compact_effect_94).value() as u16)?;
-                let __compact_effect_96: BoundedUint<65535> =
+                let __compact_effect_96: runtime::BoundedUint<65535> =
                     <runtime::BoundedUint<65535>>::new(1u128)?;
                 let frame = crate::ledger_slots::version
                     .record_increment(frame, (__compact_effect_96).value() as u16)?;
-                let (frame, __compact_effect_98): (_, BoundedUint<18446744073709551615>) = frame
-                    .try_witness_metered(|context, meter| {
+                let (frame, __compact_effect_98): (_, runtime::BoundedUint<18446744073709551615>) =
+                    frame.try_witness_metered(|context, meter| {
                         witnesses.currentTimestamp(context.witness_context_with(
                             super::LedgerView {
                                 state: context.query.state.get_ref(),
@@ -3727,19 +3797,20 @@ pub mod ledger_contract {
             Ok(frame.finish(()))
         }
         pub fn recoverControllerKey<Private, W: super::TryWitnesses<Private>>(
-            context: CircuitContext<Private>,
+            context: runtime::context::CircuitContext<Private>,
             witnesses: &W,
-            __compact_param_0: JubjubPoint,
-            __compact_param_1: SchnorrSignature,
-            __compact_param_2: BoundedUint<18446744073709551615>,
-        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
+            __compact_param_0: runtime::JubjubPoint,
+            __compact_param_1: crate::types::SchnorrSignature,
+            __compact_param_2: runtime::BoundedUint<18446744073709551615>,
+        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
+        {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: JubjubPoint = __compact_param_0;
-            let __compact_effect_1: SchnorrSignature = __compact_param_1;
-            let __compact_effect_2: BoundedUint<18446744073709551615> = __compact_param_2;
-            let (frame, __compact_effect_3): (_, ContractAddress) =
+            let __compact_effect_0: runtime::JubjubPoint = __compact_param_0;
+            let __compact_effect_1: crate::types::SchnorrSignature = __compact_param_1;
+            let __compact_effect_2: runtime::BoundedUint<18446744073709551615> = __compact_param_2;
+            let (frame, __compact_effect_3): (_, crate::types::ContractAddress) =
                 crate::ledger_slots::id.record_read(frame)?;
-            let __compact_effect_4: FixedVector<Field, 4> =
+            let __compact_effect_4: runtime::FixedVector<runtime::Field, 4> =
                 crate::pure_circuits::recoverControllerKeyAuthorizationDigest(
                     (__compact_effect_3).clone(),
                     __compact_effect_2,
@@ -3750,12 +3821,15 @@ pub mod ledger_contract {
                 reason = "uniform Unit frames preserve ordered recording steps"
             )]
             let frame = {
-                let __compact_effect_5: SchnorrSignature = (__compact_effect_1).clone();
-                let __compact_effect_6: BoundedUint<18446744073709551615> = __compact_effect_2;
-                let __compact_effect_7: FixedVector<Field, 4> = (__compact_effect_4).clone();
+                let __compact_effect_5: crate::types::SchnorrSignature =
+                    (__compact_effect_1).clone();
+                let __compact_effect_6: runtime::BoundedUint<18446744073709551615> =
+                    __compact_effect_2;
+                let __compact_effect_7: runtime::FixedVector<runtime::Field, 4> =
+                    (__compact_effect_4).clone();
                 let (frame, __compact_effect_raw_8) =
                     crate::ledger_slots::version.record_read(frame)?;
-                let __compact_effect_8: BoundedUint<18446744073709551615> =
+                let __compact_effect_8: runtime::BoundedUint<18446744073709551615> =
                     <runtime::BoundedUint<18446744073709551615>>::new(
                         __compact_effect_raw_8 as u128,
                     )?;
@@ -3765,36 +3839,40 @@ pub mod ledger_contract {
                         "Recovery authorization version is stale".to_owned(),
                     ));
                 }
-                let (frame, __compact_effect_11): (_, JubjubPoint) =
+                let (frame, __compact_effect_11): (_, runtime::JubjubPoint) =
                     crate::ledger_slots::recoveryAuthorityPublicKey.record_read(frame)?;
                 #[allow(
                     clippy::let_and_return,
                     reason = "uniform Unit frames preserve ordered recording steps"
                 )]
                 let frame = {
-                    let __compact_effect_12: FixedVector<Field, 4> = (__compact_effect_7).clone();
-                    let __compact_effect_13: SchnorrSignature = (__compact_effect_5).clone();
-                    let __compact_effect_14: JubjubPoint = __compact_effect_11;
+                    let __compact_effect_12: runtime::FixedVector<runtime::Field, 4> =
+                        (__compact_effect_7).clone();
+                    let __compact_effect_13: crate::types::SchnorrSignature =
+                        (__compact_effect_5).clone();
+                    let __compact_effect_14: runtime::JubjubPoint = __compact_effect_11;
                     #[allow(
                         clippy::let_and_return,
                         reason = "uniform Unit frames preserve ordered recording steps"
                     )]
                     let frame = {
-                        let __compact_effect_15: FixedVector<Field, 4> =
+                        let __compact_effect_15: runtime::FixedVector<runtime::Field, 4> =
                             (__compact_effect_12).clone();
-                        let __compact_effect_16: SchnorrSignature = (__compact_effect_13).clone();
-                        let __compact_effect_17: JubjubPoint = __compact_effect_14;
-                        let __compact_effect_18: JubjubPoint = __compact_effect_16.announcement;
-                        let __compact_effect_19: Field = __compact_effect_16.response;
-                        let __compact_effect_20: Field =
+                        let __compact_effect_16: crate::types::SchnorrSignature =
+                            (__compact_effect_13).clone();
+                        let __compact_effect_17: runtime::JubjubPoint = __compact_effect_14;
+                        let __compact_effect_18: runtime::JubjubPoint =
+                            __compact_effect_16.announcement;
+                        let __compact_effect_19: runtime::Field = __compact_effect_16.response;
+                        let __compact_effect_20: runtime::Field =
                             runtime::jubjub_point_x(__compact_effect_18);
-                        let __compact_effect_21: Field =
+                        let __compact_effect_21: runtime::Field =
                             runtime::jubjub_point_y(__compact_effect_18);
-                        let __compact_effect_22: Field =
+                        let __compact_effect_22: runtime::Field =
                             runtime::jubjub_point_x(__compact_effect_17);
-                        let __compact_effect_23: Field =
+                        let __compact_effect_23: runtime::Field =
                             runtime::jubjub_point_y(__compact_effect_17);
-                        let __compact_effect_24: SchnorrHashInput =
+                        let __compact_effect_24: crate::types::SchnorrHashInput =
                             crate::types::SchnorrHashInput {
                                 ann_x: __compact_effect_20,
                                 ann_y: __compact_effect_21,
@@ -3802,9 +3880,9 @@ pub mod ledger_contract {
                                 pk_y: __compact_effect_23,
                                 msg: (__compact_effect_15).clone(),
                             };
-                        let __compact_effect_25: Field =
+                        let __compact_effect_25: runtime::Field =
                             runtime::transient_hash((__compact_effect_24).clone());
-                        let __compact_effect_26: Field = runtime::Field::from_le_bytes(&[
+                        let __compact_effect_26: runtime::Field = runtime::Field::from_le_bytes(&[
                             0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                             0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                             0u8, 0u8, 0u8, 1u8,
@@ -3813,8 +3891,8 @@ pub mod ledger_contract {
                         let (frame, __compact_effect_27): (
                             _,
                             (
-                                BoundedUint<127>,
-                                WideUint<
+                                runtime::BoundedUint<127>,
+                                runtime::WideUint<
                                     1329227995784915872903807060280344575u128,
                                     340282366920938463463374607431768211455u128,
                                 >,
@@ -3828,12 +3906,12 @@ pub mod ledger_contract {
                                 __compact_effect_25,
                             )
                         })?;
-                        let __compact_effect_28: BoundedUint<127> = __compact_effect_27.0;
-                        let __compact_effect_29: WideUint<
+                        let __compact_effect_28: runtime::BoundedUint<127> = __compact_effect_27.0;
+                        let __compact_effect_29: runtime::WideUint<
                             1329227995784915872903807060280344575u128,
                             340282366920938463463374607431768211455u128,
                         > = __compact_effect_27.1;
-                        let __compact_effect_30: BoundedUint<127> =
+                        let __compact_effect_30: runtime::BoundedUint<127> =
                             <runtime::BoundedUint<127>>::new(116u128)?;
                         let __compact_effect_31: bool =
                             __compact_effect_28.value() < __compact_effect_30.value();
@@ -3842,33 +3920,35 @@ pub mod ledger_contract {
                                 "Schnorr quotient out of range".to_owned(),
                             ));
                         }
-                        let __compact_effect_33: Field =
+                        let __compact_effect_33: runtime::Field =
                             runtime::Field::from((__compact_effect_28).value());
-                        let __compact_effect_34: Field = __compact_effect_33 * __compact_effect_26;
-                        let __compact_effect_35: Field = (__compact_effect_29).as_field();
-                        let __compact_effect_36: Field = __compact_effect_34 + __compact_effect_35;
+                        let __compact_effect_34: runtime::Field =
+                            __compact_effect_33 * __compact_effect_26;
+                        let __compact_effect_35: runtime::Field = (__compact_effect_29).as_field();
+                        let __compact_effect_36: runtime::Field =
+                            __compact_effect_34 + __compact_effect_35;
                         let __compact_effect_37: bool = __compact_effect_36 == __compact_effect_25;
                         if !__compact_effect_37 {
                             return Err(runtime::CompactError::AssertionFailed(
                                 "Invalid challenge reduction".to_owned(),
                             ));
                         }
-                        let __compact_effect_39: Field = (__compact_effect_29).as_field();
-                        let __compact_effect_40: JubjubPoint =
+                        let __compact_effect_39: runtime::Field = (__compact_effect_29).as_field();
+                        let __compact_effect_40: runtime::JubjubPoint =
                             runtime::ec_mul_generator(__compact_effect_19)?;
-                        let __compact_effect_41: JubjubPoint =
+                        let __compact_effect_41: runtime::JubjubPoint =
                             runtime::ec_mul(__compact_effect_17, __compact_effect_39)?;
-                        let __compact_effect_42: JubjubPoint =
+                        let __compact_effect_42: runtime::JubjubPoint =
                             runtime::ec_add(__compact_effect_18, __compact_effect_41);
-                        let __compact_effect_43: Field =
+                        let __compact_effect_43: runtime::Field =
                             runtime::jubjub_point_x(__compact_effect_40);
-                        let __compact_effect_44: Field =
+                        let __compact_effect_44: runtime::Field =
                             runtime::jubjub_point_x(__compact_effect_42);
                         let __compact_effect_45: bool = __compact_effect_43 == __compact_effect_44;
                         let (frame, __compact_effect_50): (_, bool) = if __compact_effect_45 {
-                            let __compact_effect_46: Field =
+                            let __compact_effect_46: runtime::Field =
                                 runtime::jubjub_point_y(__compact_effect_40);
-                            let __compact_effect_47: Field =
+                            let __compact_effect_47: runtime::Field =
                                 runtime::jubjub_point_y(__compact_effect_42);
                             let __compact_effect_48: bool =
                                 __compact_effect_46 == __compact_effect_47;
@@ -3900,20 +3980,24 @@ pub mod ledger_contract {
                 reason = "uniform Unit frames preserve ordered recording steps"
             )]
             let frame = {
-                let __compact_effect_60: JubjubPoint = __compact_effect_0;
-                let __compact_effect_61: Field = runtime::jubjub_point_x(__compact_effect_60);
-                let (frame, __compact_effect_62): (_, JubjubPoint) =
+                let __compact_effect_60: runtime::JubjubPoint = __compact_effect_0;
+                let __compact_effect_61: runtime::Field =
+                    runtime::jubjub_point_x(__compact_effect_60);
+                let (frame, __compact_effect_62): (_, runtime::JubjubPoint) =
                     crate::ledger_slots::controllerPublicKey.record_read(frame)?;
-                let __compact_effect_63: Field = runtime::jubjub_point_x(__compact_effect_62);
+                let __compact_effect_63: runtime::Field =
+                    runtime::jubjub_point_x(__compact_effect_62);
                 let __compact_effect_64: bool = __compact_effect_61 != __compact_effect_63;
                 let (frame, __compact_effect_70): (_, bool) = if __compact_effect_64 {
                     let __compact_effect_65: bool = true;
                     (frame, __compact_effect_65)
                 } else {
-                    let __compact_effect_66: Field = runtime::jubjub_point_y(__compact_effect_60);
-                    let (frame, __compact_effect_67): (_, JubjubPoint) =
+                    let __compact_effect_66: runtime::Field =
+                        runtime::jubjub_point_y(__compact_effect_60);
+                    let (frame, __compact_effect_67): (_, runtime::JubjubPoint) =
                         crate::ledger_slots::controllerPublicKey.record_read(frame)?;
-                    let __compact_effect_68: Field = runtime::jubjub_point_y(__compact_effect_67);
+                    let __compact_effect_68: runtime::Field =
+                        runtime::jubjub_point_y(__compact_effect_67);
                     let __compact_effect_69: bool = __compact_effect_66 != __compact_effect_68;
                     (frame, __compact_effect_69)
                 };
@@ -3929,20 +4013,24 @@ pub mod ledger_contract {
                 reason = "uniform Unit frames preserve ordered recording steps"
             )]
             let frame = {
-                let __compact_effect_74: JubjubPoint = __compact_effect_0;
-                let __compact_effect_75: Field = runtime::jubjub_point_x(__compact_effect_74);
-                let (frame, __compact_effect_76): (_, JubjubPoint) =
+                let __compact_effect_74: runtime::JubjubPoint = __compact_effect_0;
+                let __compact_effect_75: runtime::Field =
+                    runtime::jubjub_point_x(__compact_effect_74);
+                let (frame, __compact_effect_76): (_, runtime::JubjubPoint) =
                     crate::ledger_slots::recoveryAuthorityPublicKey.record_read(frame)?;
-                let __compact_effect_77: Field = runtime::jubjub_point_x(__compact_effect_76);
+                let __compact_effect_77: runtime::Field =
+                    runtime::jubjub_point_x(__compact_effect_76);
                 let __compact_effect_78: bool = __compact_effect_75 != __compact_effect_77;
                 let (frame, __compact_effect_84): (_, bool) = if __compact_effect_78 {
                     let __compact_effect_79: bool = true;
                     (frame, __compact_effect_79)
                 } else {
-                    let __compact_effect_80: Field = runtime::jubjub_point_y(__compact_effect_74);
-                    let (frame, __compact_effect_81): (_, JubjubPoint) =
+                    let __compact_effect_80: runtime::Field =
+                        runtime::jubjub_point_y(__compact_effect_74);
+                    let (frame, __compact_effect_81): (_, runtime::JubjubPoint) =
                         crate::ledger_slots::recoveryAuthorityPublicKey.record_read(frame)?;
-                    let __compact_effect_82: Field = runtime::jubjub_point_y(__compact_effect_81);
+                    let __compact_effect_82: runtime::Field =
+                        runtime::jubjub_point_y(__compact_effect_81);
                     let __compact_effect_83: bool = __compact_effect_80 != __compact_effect_82;
                     (frame, __compact_effect_83)
                 };
@@ -3960,16 +4048,16 @@ pub mod ledger_contract {
                 reason = "uniform Unit frames preserve ordered recording steps"
             )]
             let frame = {
-                let __compact_effect_89: BoundedUint<65535> =
+                let __compact_effect_89: runtime::BoundedUint<65535> =
                     <runtime::BoundedUint<65535>>::new(1u128)?;
                 let frame = crate::ledger_slots::operationCount
                     .record_increment(frame, (__compact_effect_89).value() as u16)?;
-                let __compact_effect_91: BoundedUint<65535> =
+                let __compact_effect_91: runtime::BoundedUint<65535> =
                     <runtime::BoundedUint<65535>>::new(1u128)?;
                 let frame = crate::ledger_slots::version
                     .record_increment(frame, (__compact_effect_91).value() as u16)?;
-                let (frame, __compact_effect_93): (_, BoundedUint<18446744073709551615>) = frame
-                    .try_witness_metered(|context, meter| {
+                let (frame, __compact_effect_93): (_, runtime::BoundedUint<18446744073709551615>) =
+                    frame.try_witness_metered(|context, meter| {
                         witnesses.currentTimestamp(context.witness_context_with(
                             super::LedgerView {
                                 state: context.query.state.get_ref(),
@@ -3984,21 +4072,22 @@ pub mod ledger_contract {
             Ok(frame.finish(()))
         }
         pub fn setAlsoKnownAs<Private, W: super::TryWitnesses<Private>>(
-            context: CircuitContext<Private>,
+            context: runtime::context::CircuitContext<Private>,
             witnesses: &W,
-            __compact_param_0: OpaqueString,
-            __compact_param_1: SetMutation,
-            __compact_param_2: SchnorrSignature,
-            __compact_param_3: BoundedUint<18446744073709551615>,
-        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
+            __compact_param_0: runtime::OpaqueString,
+            __compact_param_1: crate::types::SetMutation,
+            __compact_param_2: crate::types::SchnorrSignature,
+            __compact_param_3: runtime::BoundedUint<18446744073709551615>,
+        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
+        {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: OpaqueString = __compact_param_0;
-            let __compact_effect_1: SetMutation = __compact_param_1;
-            let __compact_effect_2: SchnorrSignature = __compact_param_2;
-            let __compact_effect_3: BoundedUint<18446744073709551615> = __compact_param_3;
-            let (frame, __compact_effect_4): (_, ContractAddress) =
+            let __compact_effect_0: runtime::OpaqueString = __compact_param_0;
+            let __compact_effect_1: crate::types::SetMutation = __compact_param_1;
+            let __compact_effect_2: crate::types::SchnorrSignature = __compact_param_2;
+            let __compact_effect_3: runtime::BoundedUint<18446744073709551615> = __compact_param_3;
+            let (frame, __compact_effect_4): (_, crate::types::ContractAddress) =
                 crate::ledger_slots::id.record_read(frame)?;
-            let __compact_effect_5: FixedVector<Field, 4> =
+            let __compact_effect_5: runtime::FixedVector<runtime::Field, 4> =
                 crate::pure_circuits::setAlsoKnownAsAuthorizationDigest(
                     (__compact_effect_4).clone(),
                     __compact_effect_3,
@@ -4010,20 +4099,26 @@ pub mod ledger_contract {
                 reason = "uniform Unit frames preserve ordered recording steps"
             )]
             let frame = {
-                let __compact_effect_6: SchnorrSignature = (__compact_effect_2).clone();
-                let __compact_effect_7: BoundedUint<18446744073709551615> = __compact_effect_3;
-                let __compact_effect_8: FixedVector<Field, 4> = (__compact_effect_5).clone();
+                let __compact_effect_6: crate::types::SchnorrSignature =
+                    (__compact_effect_2).clone();
+                let __compact_effect_7: runtime::BoundedUint<18446744073709551615> =
+                    __compact_effect_3;
+                let __compact_effect_8: runtime::FixedVector<runtime::Field, 4> =
+                    (__compact_effect_5).clone();
                 #[allow(
                     clippy::let_and_return,
                     reason = "uniform Unit frames preserve ordered recording steps"
                 )]
                 let frame = {
-                    let __compact_effect_9: SchnorrSignature = (__compact_effect_6).clone();
-                    let __compact_effect_10: BoundedUint<18446744073709551615> = __compact_effect_7;
-                    let __compact_effect_11: FixedVector<Field, 4> = (__compact_effect_8).clone();
+                    let __compact_effect_9: crate::types::SchnorrSignature =
+                        (__compact_effect_6).clone();
+                    let __compact_effect_10: runtime::BoundedUint<18446744073709551615> =
+                        __compact_effect_7;
+                    let __compact_effect_11: runtime::FixedVector<runtime::Field, 4> =
+                        (__compact_effect_8).clone();
                     let (frame, __compact_effect_raw_12) =
                         crate::ledger_slots::version.record_read(frame)?;
-                    let __compact_effect_12: BoundedUint<18446744073709551615> =
+                    let __compact_effect_12: runtime::BoundedUint<18446744073709551615> =
                         <runtime::BoundedUint<18446744073709551615>>::new(
                             __compact_effect_raw_12 as u128,
                         )?;
@@ -4033,38 +4128,40 @@ pub mod ledger_contract {
                             "Controller authorization version is stale".to_owned(),
                         ));
                     }
-                    let (frame, __compact_effect_15): (_, JubjubPoint) =
+                    let (frame, __compact_effect_15): (_, runtime::JubjubPoint) =
                         crate::ledger_slots::controllerPublicKey.record_read(frame)?;
                     #[allow(
                         clippy::let_and_return,
                         reason = "uniform Unit frames preserve ordered recording steps"
                     )]
                     let frame = {
-                        let __compact_effect_16: FixedVector<Field, 4> =
+                        let __compact_effect_16: runtime::FixedVector<runtime::Field, 4> =
                             (__compact_effect_11).clone();
-                        let __compact_effect_17: SchnorrSignature = (__compact_effect_9).clone();
-                        let __compact_effect_18: JubjubPoint = __compact_effect_15;
+                        let __compact_effect_17: crate::types::SchnorrSignature =
+                            (__compact_effect_9).clone();
+                        let __compact_effect_18: runtime::JubjubPoint = __compact_effect_15;
                         #[allow(
                             clippy::let_and_return,
                             reason = "uniform Unit frames preserve ordered recording steps"
                         )]
                         let frame = {
-                            let __compact_effect_19: FixedVector<Field, 4> =
+                            let __compact_effect_19: runtime::FixedVector<runtime::Field, 4> =
                                 (__compact_effect_16).clone();
-                            let __compact_effect_20: SchnorrSignature =
+                            let __compact_effect_20: crate::types::SchnorrSignature =
                                 (__compact_effect_17).clone();
-                            let __compact_effect_21: JubjubPoint = __compact_effect_18;
-                            let __compact_effect_22: JubjubPoint = __compact_effect_20.announcement;
-                            let __compact_effect_23: Field = __compact_effect_20.response;
-                            let __compact_effect_24: Field =
+                            let __compact_effect_21: runtime::JubjubPoint = __compact_effect_18;
+                            let __compact_effect_22: runtime::JubjubPoint =
+                                __compact_effect_20.announcement;
+                            let __compact_effect_23: runtime::Field = __compact_effect_20.response;
+                            let __compact_effect_24: runtime::Field =
                                 runtime::jubjub_point_x(__compact_effect_22);
-                            let __compact_effect_25: Field =
+                            let __compact_effect_25: runtime::Field =
                                 runtime::jubjub_point_y(__compact_effect_22);
-                            let __compact_effect_26: Field =
+                            let __compact_effect_26: runtime::Field =
                                 runtime::jubjub_point_x(__compact_effect_21);
-                            let __compact_effect_27: Field =
+                            let __compact_effect_27: runtime::Field =
                                 runtime::jubjub_point_y(__compact_effect_21);
-                            let __compact_effect_28: SchnorrHashInput =
+                            let __compact_effect_28: crate::types::SchnorrHashInput =
                                 crate::types::SchnorrHashInput {
                                     ann_x: __compact_effect_24,
                                     ann_y: __compact_effect_25,
@@ -4072,19 +4169,20 @@ pub mod ledger_contract {
                                     pk_y: __compact_effect_27,
                                     msg: (__compact_effect_19).clone(),
                                 };
-                            let __compact_effect_29: Field =
+                            let __compact_effect_29: runtime::Field =
                                 runtime::transient_hash((__compact_effect_28).clone());
-                            let __compact_effect_30: Field = runtime::Field::from_le_bytes(&[
-                                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                                0u8, 0u8, 0u8, 0u8, 0u8, 1u8,
-                            ])
-                            .expect("validated Compact Field literal");
+                            let __compact_effect_30: runtime::Field =
+                                runtime::Field::from_le_bytes(&[
+                                    0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+                                    0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+                                    0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 1u8,
+                                ])
+                                .expect("validated Compact Field literal");
                             let (frame, __compact_effect_31): (
                                 _,
                                 (
-                                    BoundedUint<127>,
-                                    WideUint<
+                                    runtime::BoundedUint<127>,
+                                    runtime::WideUint<
                                         1329227995784915872903807060280344575u128,
                                         340282366920938463463374607431768211455u128,
                                     >,
@@ -4098,12 +4196,13 @@ pub mod ledger_contract {
                                     __compact_effect_29,
                                 )
                             })?;
-                            let __compact_effect_32: BoundedUint<127> = __compact_effect_31.0;
-                            let __compact_effect_33: WideUint<
+                            let __compact_effect_32: runtime::BoundedUint<127> =
+                                __compact_effect_31.0;
+                            let __compact_effect_33: runtime::WideUint<
                                 1329227995784915872903807060280344575u128,
                                 340282366920938463463374607431768211455u128,
                             > = __compact_effect_31.1;
-                            let __compact_effect_34: BoundedUint<127> =
+                            let __compact_effect_34: runtime::BoundedUint<127> =
                                 <runtime::BoundedUint<127>>::new(116u128)?;
                             let __compact_effect_35: bool =
                                 __compact_effect_32.value() < __compact_effect_34.value();
@@ -4112,12 +4211,13 @@ pub mod ledger_contract {
                                     "Schnorr quotient out of range".to_owned(),
                                 ));
                             }
-                            let __compact_effect_37: Field =
+                            let __compact_effect_37: runtime::Field =
                                 runtime::Field::from((__compact_effect_32).value());
-                            let __compact_effect_38: Field =
+                            let __compact_effect_38: runtime::Field =
                                 __compact_effect_37 * __compact_effect_30;
-                            let __compact_effect_39: Field = (__compact_effect_33).as_field();
-                            let __compact_effect_40: Field =
+                            let __compact_effect_39: runtime::Field =
+                                (__compact_effect_33).as_field();
+                            let __compact_effect_40: runtime::Field =
                                 __compact_effect_38 + __compact_effect_39;
                             let __compact_effect_41: bool =
                                 __compact_effect_40 == __compact_effect_29;
@@ -4126,23 +4226,24 @@ pub mod ledger_contract {
                                     "Invalid challenge reduction".to_owned(),
                                 ));
                             }
-                            let __compact_effect_43: Field = (__compact_effect_33).as_field();
-                            let __compact_effect_44: JubjubPoint =
+                            let __compact_effect_43: runtime::Field =
+                                (__compact_effect_33).as_field();
+                            let __compact_effect_44: runtime::JubjubPoint =
                                 runtime::ec_mul_generator(__compact_effect_23)?;
-                            let __compact_effect_45: JubjubPoint =
+                            let __compact_effect_45: runtime::JubjubPoint =
                                 runtime::ec_mul(__compact_effect_21, __compact_effect_43)?;
-                            let __compact_effect_46: JubjubPoint =
+                            let __compact_effect_46: runtime::JubjubPoint =
                                 runtime::ec_add(__compact_effect_22, __compact_effect_45);
-                            let __compact_effect_47: Field =
+                            let __compact_effect_47: runtime::Field =
                                 runtime::jubjub_point_x(__compact_effect_44);
-                            let __compact_effect_48: Field =
+                            let __compact_effect_48: runtime::Field =
                                 runtime::jubjub_point_x(__compact_effect_46);
                             let __compact_effect_49: bool =
                                 __compact_effect_47 == __compact_effect_48;
                             let (frame, __compact_effect_54): (_, bool) = if __compact_effect_49 {
-                                let __compact_effect_50: Field =
+                                let __compact_effect_50: runtime::Field =
                                     runtime::jubjub_point_y(__compact_effect_44);
-                                let __compact_effect_51: Field =
+                                let __compact_effect_51: runtime::Field =
                                     runtime::jubjub_point_y(__compact_effect_46);
                                 let __compact_effect_52: bool =
                                     __compact_effect_50 == __compact_effect_51;
@@ -4173,7 +4274,7 @@ pub mod ledger_contract {
             };
             let __compact_effect_66: () =
                 crate::pure_circuits::assertSetMutationDefined(__compact_effect_1)?;
-            let __compact_effect_67: SetMutation = crate::types::SetMutation::Insert;
+            let __compact_effect_67: crate::types::SetMutation = crate::types::SetMutation::Insert;
             let __compact_effect_68: bool = __compact_effect_1 == __compact_effect_67;
             #[allow(
                 clippy::let_and_return,
@@ -4198,7 +4299,8 @@ pub mod ledger_contract {
                     .record_insert(frame, (__compact_effect_0).clone())?;
                 frame
             } else {
-                let __compact_effect_76: SetMutation = crate::types::SetMutation::Remove;
+                let __compact_effect_76: crate::types::SetMutation =
+                    crate::types::SetMutation::Remove;
                 let __compact_effect_77: bool = __compact_effect_1 == __compact_effect_76;
                 #[allow(
                     clippy::let_and_return,
@@ -4225,16 +4327,16 @@ pub mod ledger_contract {
                 reason = "uniform Unit frames preserve ordered recording steps"
             )]
             let frame = {
-                let __compact_effect_86: BoundedUint<65535> =
+                let __compact_effect_86: runtime::BoundedUint<65535> =
                     <runtime::BoundedUint<65535>>::new(1u128)?;
                 let frame = crate::ledger_slots::operationCount
                     .record_increment(frame, (__compact_effect_86).value() as u16)?;
-                let __compact_effect_88: BoundedUint<65535> =
+                let __compact_effect_88: runtime::BoundedUint<65535> =
                     <runtime::BoundedUint<65535>>::new(1u128)?;
                 let frame = crate::ledger_slots::version
                     .record_increment(frame, (__compact_effect_88).value() as u16)?;
-                let (frame, __compact_effect_90): (_, BoundedUint<18446744073709551615>) = frame
-                    .try_witness_metered(|context, meter| {
+                let (frame, __compact_effect_90): (_, runtime::BoundedUint<18446744073709551615>) =
+                    frame.try_witness_metered(|context, meter| {
                         witnesses.currentTimestamp(context.witness_context_with(
                             super::LedgerView {
                                 state: context.query.state.get_ref(),
@@ -4249,21 +4351,22 @@ pub mod ledger_contract {
             Ok(frame.finish(()))
         }
         pub fn setVerificationMethod<Private, W: super::TryWitnesses<Private>>(
-            context: CircuitContext<Private>,
+            context: runtime::context::CircuitContext<Private>,
             witnesses: &W,
-            __compact_param_0: VerificationMethod,
-            __compact_param_1: MapMutation,
-            __compact_param_2: SchnorrSignature,
-            __compact_param_3: BoundedUint<18446744073709551615>,
-        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
+            __compact_param_0: crate::types::VerificationMethod,
+            __compact_param_1: crate::types::MapMutation,
+            __compact_param_2: crate::types::SchnorrSignature,
+            __compact_param_3: runtime::BoundedUint<18446744073709551615>,
+        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
+        {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: VerificationMethod = __compact_param_0;
-            let __compact_effect_1: MapMutation = __compact_param_1;
-            let __compact_effect_2: SchnorrSignature = __compact_param_2;
-            let __compact_effect_3: BoundedUint<18446744073709551615> = __compact_param_3;
-            let (frame, __compact_effect_4): (_, ContractAddress) =
+            let __compact_effect_0: crate::types::VerificationMethod = __compact_param_0;
+            let __compact_effect_1: crate::types::MapMutation = __compact_param_1;
+            let __compact_effect_2: crate::types::SchnorrSignature = __compact_param_2;
+            let __compact_effect_3: runtime::BoundedUint<18446744073709551615> = __compact_param_3;
+            let (frame, __compact_effect_4): (_, crate::types::ContractAddress) =
                 crate::ledger_slots::id.record_read(frame)?;
-            let __compact_effect_5: FixedVector<Field, 4> =
+            let __compact_effect_5: runtime::FixedVector<runtime::Field, 4> =
                 crate::pure_circuits::setVerificationMethodAuthorizationDigest(
                     (__compact_effect_4).clone(),
                     __compact_effect_3,
@@ -4275,20 +4378,26 @@ pub mod ledger_contract {
                 reason = "uniform Unit frames preserve ordered recording steps"
             )]
             let frame = {
-                let __compact_effect_6: SchnorrSignature = (__compact_effect_2).clone();
-                let __compact_effect_7: BoundedUint<18446744073709551615> = __compact_effect_3;
-                let __compact_effect_8: FixedVector<Field, 4> = (__compact_effect_5).clone();
+                let __compact_effect_6: crate::types::SchnorrSignature =
+                    (__compact_effect_2).clone();
+                let __compact_effect_7: runtime::BoundedUint<18446744073709551615> =
+                    __compact_effect_3;
+                let __compact_effect_8: runtime::FixedVector<runtime::Field, 4> =
+                    (__compact_effect_5).clone();
                 #[allow(
                     clippy::let_and_return,
                     reason = "uniform Unit frames preserve ordered recording steps"
                 )]
                 let frame = {
-                    let __compact_effect_9: SchnorrSignature = (__compact_effect_6).clone();
-                    let __compact_effect_10: BoundedUint<18446744073709551615> = __compact_effect_7;
-                    let __compact_effect_11: FixedVector<Field, 4> = (__compact_effect_8).clone();
+                    let __compact_effect_9: crate::types::SchnorrSignature =
+                        (__compact_effect_6).clone();
+                    let __compact_effect_10: runtime::BoundedUint<18446744073709551615> =
+                        __compact_effect_7;
+                    let __compact_effect_11: runtime::FixedVector<runtime::Field, 4> =
+                        (__compact_effect_8).clone();
                     let (frame, __compact_effect_raw_12) =
                         crate::ledger_slots::version.record_read(frame)?;
-                    let __compact_effect_12: BoundedUint<18446744073709551615> =
+                    let __compact_effect_12: runtime::BoundedUint<18446744073709551615> =
                         <runtime::BoundedUint<18446744073709551615>>::new(
                             __compact_effect_raw_12 as u128,
                         )?;
@@ -4298,38 +4407,40 @@ pub mod ledger_contract {
                             "Controller authorization version is stale".to_owned(),
                         ));
                     }
-                    let (frame, __compact_effect_15): (_, JubjubPoint) =
+                    let (frame, __compact_effect_15): (_, runtime::JubjubPoint) =
                         crate::ledger_slots::controllerPublicKey.record_read(frame)?;
                     #[allow(
                         clippy::let_and_return,
                         reason = "uniform Unit frames preserve ordered recording steps"
                     )]
                     let frame = {
-                        let __compact_effect_16: FixedVector<Field, 4> =
+                        let __compact_effect_16: runtime::FixedVector<runtime::Field, 4> =
                             (__compact_effect_11).clone();
-                        let __compact_effect_17: SchnorrSignature = (__compact_effect_9).clone();
-                        let __compact_effect_18: JubjubPoint = __compact_effect_15;
+                        let __compact_effect_17: crate::types::SchnorrSignature =
+                            (__compact_effect_9).clone();
+                        let __compact_effect_18: runtime::JubjubPoint = __compact_effect_15;
                         #[allow(
                             clippy::let_and_return,
                             reason = "uniform Unit frames preserve ordered recording steps"
                         )]
                         let frame = {
-                            let __compact_effect_19: FixedVector<Field, 4> =
+                            let __compact_effect_19: runtime::FixedVector<runtime::Field, 4> =
                                 (__compact_effect_16).clone();
-                            let __compact_effect_20: SchnorrSignature =
+                            let __compact_effect_20: crate::types::SchnorrSignature =
                                 (__compact_effect_17).clone();
-                            let __compact_effect_21: JubjubPoint = __compact_effect_18;
-                            let __compact_effect_22: JubjubPoint = __compact_effect_20.announcement;
-                            let __compact_effect_23: Field = __compact_effect_20.response;
-                            let __compact_effect_24: Field =
+                            let __compact_effect_21: runtime::JubjubPoint = __compact_effect_18;
+                            let __compact_effect_22: runtime::JubjubPoint =
+                                __compact_effect_20.announcement;
+                            let __compact_effect_23: runtime::Field = __compact_effect_20.response;
+                            let __compact_effect_24: runtime::Field =
                                 runtime::jubjub_point_x(__compact_effect_22);
-                            let __compact_effect_25: Field =
+                            let __compact_effect_25: runtime::Field =
                                 runtime::jubjub_point_y(__compact_effect_22);
-                            let __compact_effect_26: Field =
+                            let __compact_effect_26: runtime::Field =
                                 runtime::jubjub_point_x(__compact_effect_21);
-                            let __compact_effect_27: Field =
+                            let __compact_effect_27: runtime::Field =
                                 runtime::jubjub_point_y(__compact_effect_21);
-                            let __compact_effect_28: SchnorrHashInput =
+                            let __compact_effect_28: crate::types::SchnorrHashInput =
                                 crate::types::SchnorrHashInput {
                                     ann_x: __compact_effect_24,
                                     ann_y: __compact_effect_25,
@@ -4337,19 +4448,20 @@ pub mod ledger_contract {
                                     pk_y: __compact_effect_27,
                                     msg: (__compact_effect_19).clone(),
                                 };
-                            let __compact_effect_29: Field =
+                            let __compact_effect_29: runtime::Field =
                                 runtime::transient_hash((__compact_effect_28).clone());
-                            let __compact_effect_30: Field = runtime::Field::from_le_bytes(&[
-                                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                                0u8, 0u8, 0u8, 0u8, 0u8, 1u8,
-                            ])
-                            .expect("validated Compact Field literal");
+                            let __compact_effect_30: runtime::Field =
+                                runtime::Field::from_le_bytes(&[
+                                    0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+                                    0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+                                    0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 1u8,
+                                ])
+                                .expect("validated Compact Field literal");
                             let (frame, __compact_effect_31): (
                                 _,
                                 (
-                                    BoundedUint<127>,
-                                    WideUint<
+                                    runtime::BoundedUint<127>,
+                                    runtime::WideUint<
                                         1329227995784915872903807060280344575u128,
                                         340282366920938463463374607431768211455u128,
                                     >,
@@ -4363,12 +4475,13 @@ pub mod ledger_contract {
                                     __compact_effect_29,
                                 )
                             })?;
-                            let __compact_effect_32: BoundedUint<127> = __compact_effect_31.0;
-                            let __compact_effect_33: WideUint<
+                            let __compact_effect_32: runtime::BoundedUint<127> =
+                                __compact_effect_31.0;
+                            let __compact_effect_33: runtime::WideUint<
                                 1329227995784915872903807060280344575u128,
                                 340282366920938463463374607431768211455u128,
                             > = __compact_effect_31.1;
-                            let __compact_effect_34: BoundedUint<127> =
+                            let __compact_effect_34: runtime::BoundedUint<127> =
                                 <runtime::BoundedUint<127>>::new(116u128)?;
                             let __compact_effect_35: bool =
                                 __compact_effect_32.value() < __compact_effect_34.value();
@@ -4377,12 +4490,13 @@ pub mod ledger_contract {
                                     "Schnorr quotient out of range".to_owned(),
                                 ));
                             }
-                            let __compact_effect_37: Field =
+                            let __compact_effect_37: runtime::Field =
                                 runtime::Field::from((__compact_effect_32).value());
-                            let __compact_effect_38: Field =
+                            let __compact_effect_38: runtime::Field =
                                 __compact_effect_37 * __compact_effect_30;
-                            let __compact_effect_39: Field = (__compact_effect_33).as_field();
-                            let __compact_effect_40: Field =
+                            let __compact_effect_39: runtime::Field =
+                                (__compact_effect_33).as_field();
+                            let __compact_effect_40: runtime::Field =
                                 __compact_effect_38 + __compact_effect_39;
                             let __compact_effect_41: bool =
                                 __compact_effect_40 == __compact_effect_29;
@@ -4391,23 +4505,24 @@ pub mod ledger_contract {
                                     "Invalid challenge reduction".to_owned(),
                                 ));
                             }
-                            let __compact_effect_43: Field = (__compact_effect_33).as_field();
-                            let __compact_effect_44: JubjubPoint =
+                            let __compact_effect_43: runtime::Field =
+                                (__compact_effect_33).as_field();
+                            let __compact_effect_44: runtime::JubjubPoint =
                                 runtime::ec_mul_generator(__compact_effect_23)?;
-                            let __compact_effect_45: JubjubPoint =
+                            let __compact_effect_45: runtime::JubjubPoint =
                                 runtime::ec_mul(__compact_effect_21, __compact_effect_43)?;
-                            let __compact_effect_46: JubjubPoint =
+                            let __compact_effect_46: runtime::JubjubPoint =
                                 runtime::ec_add(__compact_effect_22, __compact_effect_45);
-                            let __compact_effect_47: Field =
+                            let __compact_effect_47: runtime::Field =
                                 runtime::jubjub_point_x(__compact_effect_44);
-                            let __compact_effect_48: Field =
+                            let __compact_effect_48: runtime::Field =
                                 runtime::jubjub_point_x(__compact_effect_46);
                             let __compact_effect_49: bool =
                                 __compact_effect_47 == __compact_effect_48;
                             let (frame, __compact_effect_54): (_, bool) = if __compact_effect_49 {
-                                let __compact_effect_50: Field =
+                                let __compact_effect_50: runtime::Field =
                                     runtime::jubjub_point_y(__compact_effect_44);
-                                let __compact_effect_51: Field =
+                                let __compact_effect_51: runtime::Field =
                                     runtime::jubjub_point_y(__compact_effect_46);
                                 let __compact_effect_52: bool =
                                     __compact_effect_50 == __compact_effect_51;
@@ -4441,14 +4556,14 @@ pub mod ledger_contract {
             let __compact_effect_67: () = crate::pure_circuits::assertSupportedVerificationMethod(
                 (__compact_effect_0).clone(),
             )?;
-            let __compact_effect_68: MapMutation = crate::types::MapMutation::Update;
+            let __compact_effect_68: crate::types::MapMutation = crate::types::MapMutation::Update;
             let __compact_effect_69: bool = __compact_effect_1 == __compact_effect_68;
             #[allow(
                 clippy::let_and_return,
                 reason = "uniform Unit frames preserve ordered recording steps"
             )]
             let frame = if __compact_effect_69 {
-                let __compact_effect_70: OpaqueString = (__compact_effect_0.id).clone();
+                let __compact_effect_70: runtime::OpaqueString = (__compact_effect_0.id).clone();
                 let (frame, __compact_effect_71): (_, bool) =
                     crate::ledger_slots::verificationMethods
                         .record_member(frame, (__compact_effect_70).clone())?;
@@ -4457,16 +4572,17 @@ pub mod ledger_contract {
                         "Verification method does not exist".to_owned(),
                     ));
                 }
-                let __compact_effect_73: OpaqueString = (__compact_effect_0.id).clone();
-                let __compact_effect_74: PublicKeyJwk = (__compact_effect_0.publicKeyJwk).clone();
-                let __compact_effect_75: CurveType = __compact_effect_74.crv;
+                let __compact_effect_73: runtime::OpaqueString = (__compact_effect_0.id).clone();
+                let __compact_effect_74: crate::types::PublicKeyJwk =
+                    (__compact_effect_0.publicKeyJwk).clone();
+                let __compact_effect_75: crate::types::CurveType = __compact_effect_74.crv;
                 #[allow(
                     clippy::let_and_return,
                     reason = "uniform Unit frames preserve ordered recording steps"
                 )]
                 let frame = {
-                    let __compact_effect_76: OpaqueString = (__compact_effect_73).clone();
-                    let __compact_effect_77: CurveType = __compact_effect_75;
+                    let __compact_effect_76: runtime::OpaqueString = (__compact_effect_73).clone();
+                    let __compact_effect_77: crate::types::CurveType = __compact_effect_75;
                     let (frame, __compact_effect_78): (_, bool) =
                         crate::ledger_slots::keyAgreementRelation
                             .record_member(frame, (__compact_effect_76).clone())?;
@@ -4475,7 +4591,8 @@ pub mod ledger_contract {
                         reason = "uniform Unit frames preserve ordered recording steps"
                     )]
                     let frame = if __compact_effect_78 {
-                        let __compact_effect_79: CurveType = crate::types::CurveType::X25519;
+                        let __compact_effect_79: crate::types::CurveType =
+                            crate::types::CurveType::X25519;
                         let __compact_effect_80: bool = __compact_effect_77 == __compact_effect_79;
                         if !__compact_effect_80 {
                             return Err(
@@ -4524,7 +4641,8 @@ pub mod ledger_contract {
                         reason = "uniform Unit frames preserve ordered recording steps"
                     )]
                     let frame = if __compact_effect_94 {
-                        let __compact_effect_95: CurveType = crate::types::CurveType::X25519;
+                        let __compact_effect_95: crate::types::CurveType =
+                            crate::types::CurveType::X25519;
                         let __compact_effect_96: bool = __compact_effect_77 != __compact_effect_95;
                         if !__compact_effect_96 {
                             return Err(
@@ -4540,21 +4658,24 @@ pub mod ledger_contract {
                     };
                     frame
                 };
-                let __compact_effect_103: OpaqueString = (__compact_effect_0.id).clone();
+                let __compact_effect_103: runtime::OpaqueString = (__compact_effect_0.id).clone();
                 let frame = crate::ledger_slots::verificationMethods
                     .record_remove(frame, (__compact_effect_103).clone())?;
                 frame
             } else {
-                let __compact_effect_106: MapMutation = crate::types::MapMutation::Insert;
+                let __compact_effect_106: crate::types::MapMutation =
+                    crate::types::MapMutation::Insert;
                 let __compact_effect_107: bool = __compact_effect_1 == __compact_effect_106;
                 #[allow(
                     clippy::let_and_return,
                     reason = "uniform Unit frames preserve ordered recording steps"
                 )]
                 let frame = if __compact_effect_107 {
-                    let __compact_effect_108: OpaqueString = (__compact_effect_0.id).clone();
+                    let __compact_effect_108: runtime::OpaqueString =
+                        (__compact_effect_0.id).clone();
                     let (frame, __compact_effect_114): (_, bool) = {
-                        let __compact_effect_109: OpaqueString = (__compact_effect_108).clone();
+                        let __compact_effect_109: runtime::OpaqueString =
+                            (__compact_effect_108).clone();
                         let (frame, __compact_effect_110): (_, bool) =
                             crate::ledger_slots::verificationMethods
                                 .record_member(frame, (__compact_effect_109).clone())?;
@@ -4587,7 +4708,7 @@ pub mod ledger_contract {
                 };
                 frame
             };
-            let __compact_effect_124: OpaqueString = (__compact_effect_0.id).clone();
+            let __compact_effect_124: runtime::OpaqueString = (__compact_effect_0.id).clone();
             let frame = crate::ledger_slots::verificationMethods.record_insert(
                 frame,
                 (__compact_effect_124).clone(),
@@ -4598,15 +4719,15 @@ pub mod ledger_contract {
                 reason = "uniform Unit frames preserve ordered recording steps"
             )]
             let frame = {
-                let __compact_effect_126: BoundedUint<65535> =
+                let __compact_effect_126: runtime::BoundedUint<65535> =
                     <runtime::BoundedUint<65535>>::new(1u128)?;
                 let frame = crate::ledger_slots::operationCount
                     .record_increment(frame, (__compact_effect_126).value() as u16)?;
-                let __compact_effect_128: BoundedUint<65535> =
+                let __compact_effect_128: runtime::BoundedUint<65535> =
                     <runtime::BoundedUint<65535>>::new(1u128)?;
                 let frame = crate::ledger_slots::version
                     .record_increment(frame, (__compact_effect_128).value() as u16)?;
-                let (frame, __compact_effect_130): (_, BoundedUint<18446744073709551615>) =
+                let (frame, __compact_effect_130): (_, runtime::BoundedUint<18446744073709551615>) =
                     frame.try_witness_metered(|context, meter| {
                         witnesses.currentTimestamp(context.witness_context_with(
                             super::LedgerView {
@@ -4622,19 +4743,20 @@ pub mod ledger_contract {
             Ok(frame.finish(()))
         }
         pub fn removeVerificationMethod<Private, W: super::TryWitnesses<Private>>(
-            context: CircuitContext<Private>,
+            context: runtime::context::CircuitContext<Private>,
             witnesses: &W,
-            __compact_param_0: OpaqueString,
-            __compact_param_1: SchnorrSignature,
-            __compact_param_2: BoundedUint<18446744073709551615>,
-        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
+            __compact_param_0: runtime::OpaqueString,
+            __compact_param_1: crate::types::SchnorrSignature,
+            __compact_param_2: runtime::BoundedUint<18446744073709551615>,
+        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
+        {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: OpaqueString = __compact_param_0;
-            let __compact_effect_1: SchnorrSignature = __compact_param_1;
-            let __compact_effect_2: BoundedUint<18446744073709551615> = __compact_param_2;
-            let (frame, __compact_effect_3): (_, ContractAddress) =
+            let __compact_effect_0: runtime::OpaqueString = __compact_param_0;
+            let __compact_effect_1: crate::types::SchnorrSignature = __compact_param_1;
+            let __compact_effect_2: runtime::BoundedUint<18446744073709551615> = __compact_param_2;
+            let (frame, __compact_effect_3): (_, crate::types::ContractAddress) =
                 crate::ledger_slots::id.record_read(frame)?;
-            let __compact_effect_4: FixedVector<Field, 4> =
+            let __compact_effect_4: runtime::FixedVector<runtime::Field, 4> =
                 crate::pure_circuits::removeVerificationMethodAuthorizationDigest(
                     (__compact_effect_3).clone(),
                     __compact_effect_2,
@@ -4645,20 +4767,26 @@ pub mod ledger_contract {
                 reason = "uniform Unit frames preserve ordered recording steps"
             )]
             let frame = {
-                let __compact_effect_5: SchnorrSignature = (__compact_effect_1).clone();
-                let __compact_effect_6: BoundedUint<18446744073709551615> = __compact_effect_2;
-                let __compact_effect_7: FixedVector<Field, 4> = (__compact_effect_4).clone();
+                let __compact_effect_5: crate::types::SchnorrSignature =
+                    (__compact_effect_1).clone();
+                let __compact_effect_6: runtime::BoundedUint<18446744073709551615> =
+                    __compact_effect_2;
+                let __compact_effect_7: runtime::FixedVector<runtime::Field, 4> =
+                    (__compact_effect_4).clone();
                 #[allow(
                     clippy::let_and_return,
                     reason = "uniform Unit frames preserve ordered recording steps"
                 )]
                 let frame = {
-                    let __compact_effect_8: SchnorrSignature = (__compact_effect_5).clone();
-                    let __compact_effect_9: BoundedUint<18446744073709551615> = __compact_effect_6;
-                    let __compact_effect_10: FixedVector<Field, 4> = (__compact_effect_7).clone();
+                    let __compact_effect_8: crate::types::SchnorrSignature =
+                        (__compact_effect_5).clone();
+                    let __compact_effect_9: runtime::BoundedUint<18446744073709551615> =
+                        __compact_effect_6;
+                    let __compact_effect_10: runtime::FixedVector<runtime::Field, 4> =
+                        (__compact_effect_7).clone();
                     let (frame, __compact_effect_raw_11) =
                         crate::ledger_slots::version.record_read(frame)?;
-                    let __compact_effect_11: BoundedUint<18446744073709551615> =
+                    let __compact_effect_11: runtime::BoundedUint<18446744073709551615> =
                         <runtime::BoundedUint<18446744073709551615>>::new(
                             __compact_effect_raw_11 as u128,
                         )?;
@@ -4668,38 +4796,40 @@ pub mod ledger_contract {
                             "Controller authorization version is stale".to_owned(),
                         ));
                     }
-                    let (frame, __compact_effect_14): (_, JubjubPoint) =
+                    let (frame, __compact_effect_14): (_, runtime::JubjubPoint) =
                         crate::ledger_slots::controllerPublicKey.record_read(frame)?;
                     #[allow(
                         clippy::let_and_return,
                         reason = "uniform Unit frames preserve ordered recording steps"
                     )]
                     let frame = {
-                        let __compact_effect_15: FixedVector<Field, 4> =
+                        let __compact_effect_15: runtime::FixedVector<runtime::Field, 4> =
                             (__compact_effect_10).clone();
-                        let __compact_effect_16: SchnorrSignature = (__compact_effect_8).clone();
-                        let __compact_effect_17: JubjubPoint = __compact_effect_14;
+                        let __compact_effect_16: crate::types::SchnorrSignature =
+                            (__compact_effect_8).clone();
+                        let __compact_effect_17: runtime::JubjubPoint = __compact_effect_14;
                         #[allow(
                             clippy::let_and_return,
                             reason = "uniform Unit frames preserve ordered recording steps"
                         )]
                         let frame = {
-                            let __compact_effect_18: FixedVector<Field, 4> =
+                            let __compact_effect_18: runtime::FixedVector<runtime::Field, 4> =
                                 (__compact_effect_15).clone();
-                            let __compact_effect_19: SchnorrSignature =
+                            let __compact_effect_19: crate::types::SchnorrSignature =
                                 (__compact_effect_16).clone();
-                            let __compact_effect_20: JubjubPoint = __compact_effect_17;
-                            let __compact_effect_21: JubjubPoint = __compact_effect_19.announcement;
-                            let __compact_effect_22: Field = __compact_effect_19.response;
-                            let __compact_effect_23: Field =
+                            let __compact_effect_20: runtime::JubjubPoint = __compact_effect_17;
+                            let __compact_effect_21: runtime::JubjubPoint =
+                                __compact_effect_19.announcement;
+                            let __compact_effect_22: runtime::Field = __compact_effect_19.response;
+                            let __compact_effect_23: runtime::Field =
                                 runtime::jubjub_point_x(__compact_effect_21);
-                            let __compact_effect_24: Field =
+                            let __compact_effect_24: runtime::Field =
                                 runtime::jubjub_point_y(__compact_effect_21);
-                            let __compact_effect_25: Field =
+                            let __compact_effect_25: runtime::Field =
                                 runtime::jubjub_point_x(__compact_effect_20);
-                            let __compact_effect_26: Field =
+                            let __compact_effect_26: runtime::Field =
                                 runtime::jubjub_point_y(__compact_effect_20);
-                            let __compact_effect_27: SchnorrHashInput =
+                            let __compact_effect_27: crate::types::SchnorrHashInput =
                                 crate::types::SchnorrHashInput {
                                     ann_x: __compact_effect_23,
                                     ann_y: __compact_effect_24,
@@ -4707,19 +4837,20 @@ pub mod ledger_contract {
                                     pk_y: __compact_effect_26,
                                     msg: (__compact_effect_18).clone(),
                                 };
-                            let __compact_effect_28: Field =
+                            let __compact_effect_28: runtime::Field =
                                 runtime::transient_hash((__compact_effect_27).clone());
-                            let __compact_effect_29: Field = runtime::Field::from_le_bytes(&[
-                                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                                0u8, 0u8, 0u8, 0u8, 0u8, 1u8,
-                            ])
-                            .expect("validated Compact Field literal");
+                            let __compact_effect_29: runtime::Field =
+                                runtime::Field::from_le_bytes(&[
+                                    0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+                                    0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+                                    0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 1u8,
+                                ])
+                                .expect("validated Compact Field literal");
                             let (frame, __compact_effect_30): (
                                 _,
                                 (
-                                    BoundedUint<127>,
-                                    WideUint<
+                                    runtime::BoundedUint<127>,
+                                    runtime::WideUint<
                                         1329227995784915872903807060280344575u128,
                                         340282366920938463463374607431768211455u128,
                                     >,
@@ -4733,12 +4864,13 @@ pub mod ledger_contract {
                                     __compact_effect_28,
                                 )
                             })?;
-                            let __compact_effect_31: BoundedUint<127> = __compact_effect_30.0;
-                            let __compact_effect_32: WideUint<
+                            let __compact_effect_31: runtime::BoundedUint<127> =
+                                __compact_effect_30.0;
+                            let __compact_effect_32: runtime::WideUint<
                                 1329227995784915872903807060280344575u128,
                                 340282366920938463463374607431768211455u128,
                             > = __compact_effect_30.1;
-                            let __compact_effect_33: BoundedUint<127> =
+                            let __compact_effect_33: runtime::BoundedUint<127> =
                                 <runtime::BoundedUint<127>>::new(116u128)?;
                             let __compact_effect_34: bool =
                                 __compact_effect_31.value() < __compact_effect_33.value();
@@ -4747,12 +4879,13 @@ pub mod ledger_contract {
                                     "Schnorr quotient out of range".to_owned(),
                                 ));
                             }
-                            let __compact_effect_36: Field =
+                            let __compact_effect_36: runtime::Field =
                                 runtime::Field::from((__compact_effect_31).value());
-                            let __compact_effect_37: Field =
+                            let __compact_effect_37: runtime::Field =
                                 __compact_effect_36 * __compact_effect_29;
-                            let __compact_effect_38: Field = (__compact_effect_32).as_field();
-                            let __compact_effect_39: Field =
+                            let __compact_effect_38: runtime::Field =
+                                (__compact_effect_32).as_field();
+                            let __compact_effect_39: runtime::Field =
                                 __compact_effect_37 + __compact_effect_38;
                             let __compact_effect_40: bool =
                                 __compact_effect_39 == __compact_effect_28;
@@ -4761,23 +4894,24 @@ pub mod ledger_contract {
                                     "Invalid challenge reduction".to_owned(),
                                 ));
                             }
-                            let __compact_effect_42: Field = (__compact_effect_32).as_field();
-                            let __compact_effect_43: JubjubPoint =
+                            let __compact_effect_42: runtime::Field =
+                                (__compact_effect_32).as_field();
+                            let __compact_effect_43: runtime::JubjubPoint =
                                 runtime::ec_mul_generator(__compact_effect_22)?;
-                            let __compact_effect_44: JubjubPoint =
+                            let __compact_effect_44: runtime::JubjubPoint =
                                 runtime::ec_mul(__compact_effect_20, __compact_effect_42)?;
-                            let __compact_effect_45: JubjubPoint =
+                            let __compact_effect_45: runtime::JubjubPoint =
                                 runtime::ec_add(__compact_effect_21, __compact_effect_44);
-                            let __compact_effect_46: Field =
+                            let __compact_effect_46: runtime::Field =
                                 runtime::jubjub_point_x(__compact_effect_43);
-                            let __compact_effect_47: Field =
+                            let __compact_effect_47: runtime::Field =
                                 runtime::jubjub_point_x(__compact_effect_45);
                             let __compact_effect_48: bool =
                                 __compact_effect_46 == __compact_effect_47;
                             let (frame, __compact_effect_53): (_, bool) = if __compact_effect_48 {
-                                let __compact_effect_49: Field =
+                                let __compact_effect_49: runtime::Field =
                                     runtime::jubjub_point_y(__compact_effect_43);
-                                let __compact_effect_50: Field =
+                                let __compact_effect_50: runtime::Field =
                                     runtime::jubjub_point_y(__compact_effect_45);
                                 let __compact_effect_51: bool =
                                     __compact_effect_49 == __compact_effect_50;
@@ -4818,7 +4952,7 @@ pub mod ledger_contract {
                 reason = "uniform Unit frames preserve ordered recording steps"
             )]
             let frame = {
-                let __compact_effect_67: OpaqueString = (__compact_effect_0).clone();
+                let __compact_effect_67: runtime::OpaqueString = (__compact_effect_0).clone();
                 let (frame, __compact_effect_68): (_, bool) =
                     crate::ledger_slots::authenticationRelation
                         .record_member(frame, (__compact_effect_67).clone())?;
@@ -4906,15 +5040,15 @@ pub mod ledger_contract {
                 reason = "uniform Unit frames preserve ordered recording steps"
             )]
             let frame = {
-                let __compact_effect_96: BoundedUint<65535> =
+                let __compact_effect_96: runtime::BoundedUint<65535> =
                     <runtime::BoundedUint<65535>>::new(1u128)?;
                 let frame = crate::ledger_slots::operationCount
                     .record_increment(frame, (__compact_effect_96).value() as u16)?;
-                let __compact_effect_98: BoundedUint<65535> =
+                let __compact_effect_98: runtime::BoundedUint<65535> =
                     <runtime::BoundedUint<65535>>::new(1u128)?;
                 let frame = crate::ledger_slots::version
                     .record_increment(frame, (__compact_effect_98).value() as u16)?;
-                let (frame, __compact_effect_100): (_, BoundedUint<18446744073709551615>) =
+                let (frame, __compact_effect_100): (_, runtime::BoundedUint<18446744073709551615>) =
                     frame.try_witness_metered(|context, meter| {
                         witnesses.currentTimestamp(context.witness_context_with(
                             super::LedgerView {
@@ -4930,21 +5064,23 @@ pub mod ledger_contract {
             Ok(frame.finish(()))
         }
         pub fn setSchnorrJubjubVerificationMethod<Private, W: super::TryWitnesses<Private>>(
-            context: CircuitContext<Private>,
+            context: runtime::context::CircuitContext<Private>,
             witnesses: &W,
-            __compact_param_0: SchnorrJubjubVerificationMethod,
-            __compact_param_1: MapMutation,
-            __compact_param_2: SchnorrSignature,
-            __compact_param_3: BoundedUint<18446744073709551615>,
-        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
+            __compact_param_0: crate::types::SchnorrJubjubVerificationMethod,
+            __compact_param_1: crate::types::MapMutation,
+            __compact_param_2: crate::types::SchnorrSignature,
+            __compact_param_3: runtime::BoundedUint<18446744073709551615>,
+        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
+        {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: SchnorrJubjubVerificationMethod = __compact_param_0;
-            let __compact_effect_1: MapMutation = __compact_param_1;
-            let __compact_effect_2: SchnorrSignature = __compact_param_2;
-            let __compact_effect_3: BoundedUint<18446744073709551615> = __compact_param_3;
-            let (frame, __compact_effect_4): (_, ContractAddress) =
+            let __compact_effect_0: crate::types::SchnorrJubjubVerificationMethod =
+                __compact_param_0;
+            let __compact_effect_1: crate::types::MapMutation = __compact_param_1;
+            let __compact_effect_2: crate::types::SchnorrSignature = __compact_param_2;
+            let __compact_effect_3: runtime::BoundedUint<18446744073709551615> = __compact_param_3;
+            let (frame, __compact_effect_4): (_, crate::types::ContractAddress) =
                 crate::ledger_slots::id.record_read(frame)?;
-            let __compact_effect_5: FixedVector<Field, 4> =
+            let __compact_effect_5: runtime::FixedVector<runtime::Field, 4> =
                 crate::pure_circuits::setSchnorrJubjubVerificationMethodAuthorizationDigest(
                     (__compact_effect_4).clone(),
                     __compact_effect_3,
@@ -4956,20 +5092,26 @@ pub mod ledger_contract {
                 reason = "uniform Unit frames preserve ordered recording steps"
             )]
             let frame = {
-                let __compact_effect_6: SchnorrSignature = (__compact_effect_2).clone();
-                let __compact_effect_7: BoundedUint<18446744073709551615> = __compact_effect_3;
-                let __compact_effect_8: FixedVector<Field, 4> = (__compact_effect_5).clone();
+                let __compact_effect_6: crate::types::SchnorrSignature =
+                    (__compact_effect_2).clone();
+                let __compact_effect_7: runtime::BoundedUint<18446744073709551615> =
+                    __compact_effect_3;
+                let __compact_effect_8: runtime::FixedVector<runtime::Field, 4> =
+                    (__compact_effect_5).clone();
                 #[allow(
                     clippy::let_and_return,
                     reason = "uniform Unit frames preserve ordered recording steps"
                 )]
                 let frame = {
-                    let __compact_effect_9: SchnorrSignature = (__compact_effect_6).clone();
-                    let __compact_effect_10: BoundedUint<18446744073709551615> = __compact_effect_7;
-                    let __compact_effect_11: FixedVector<Field, 4> = (__compact_effect_8).clone();
+                    let __compact_effect_9: crate::types::SchnorrSignature =
+                        (__compact_effect_6).clone();
+                    let __compact_effect_10: runtime::BoundedUint<18446744073709551615> =
+                        __compact_effect_7;
+                    let __compact_effect_11: runtime::FixedVector<runtime::Field, 4> =
+                        (__compact_effect_8).clone();
                     let (frame, __compact_effect_raw_12) =
                         crate::ledger_slots::version.record_read(frame)?;
-                    let __compact_effect_12: BoundedUint<18446744073709551615> =
+                    let __compact_effect_12: runtime::BoundedUint<18446744073709551615> =
                         <runtime::BoundedUint<18446744073709551615>>::new(
                             __compact_effect_raw_12 as u128,
                         )?;
@@ -4979,38 +5121,40 @@ pub mod ledger_contract {
                             "Controller authorization version is stale".to_owned(),
                         ));
                     }
-                    let (frame, __compact_effect_15): (_, JubjubPoint) =
+                    let (frame, __compact_effect_15): (_, runtime::JubjubPoint) =
                         crate::ledger_slots::controllerPublicKey.record_read(frame)?;
                     #[allow(
                         clippy::let_and_return,
                         reason = "uniform Unit frames preserve ordered recording steps"
                     )]
                     let frame = {
-                        let __compact_effect_16: FixedVector<Field, 4> =
+                        let __compact_effect_16: runtime::FixedVector<runtime::Field, 4> =
                             (__compact_effect_11).clone();
-                        let __compact_effect_17: SchnorrSignature = (__compact_effect_9).clone();
-                        let __compact_effect_18: JubjubPoint = __compact_effect_15;
+                        let __compact_effect_17: crate::types::SchnorrSignature =
+                            (__compact_effect_9).clone();
+                        let __compact_effect_18: runtime::JubjubPoint = __compact_effect_15;
                         #[allow(
                             clippy::let_and_return,
                             reason = "uniform Unit frames preserve ordered recording steps"
                         )]
                         let frame = {
-                            let __compact_effect_19: FixedVector<Field, 4> =
+                            let __compact_effect_19: runtime::FixedVector<runtime::Field, 4> =
                                 (__compact_effect_16).clone();
-                            let __compact_effect_20: SchnorrSignature =
+                            let __compact_effect_20: crate::types::SchnorrSignature =
                                 (__compact_effect_17).clone();
-                            let __compact_effect_21: JubjubPoint = __compact_effect_18;
-                            let __compact_effect_22: JubjubPoint = __compact_effect_20.announcement;
-                            let __compact_effect_23: Field = __compact_effect_20.response;
-                            let __compact_effect_24: Field =
+                            let __compact_effect_21: runtime::JubjubPoint = __compact_effect_18;
+                            let __compact_effect_22: runtime::JubjubPoint =
+                                __compact_effect_20.announcement;
+                            let __compact_effect_23: runtime::Field = __compact_effect_20.response;
+                            let __compact_effect_24: runtime::Field =
                                 runtime::jubjub_point_x(__compact_effect_22);
-                            let __compact_effect_25: Field =
+                            let __compact_effect_25: runtime::Field =
                                 runtime::jubjub_point_y(__compact_effect_22);
-                            let __compact_effect_26: Field =
+                            let __compact_effect_26: runtime::Field =
                                 runtime::jubjub_point_x(__compact_effect_21);
-                            let __compact_effect_27: Field =
+                            let __compact_effect_27: runtime::Field =
                                 runtime::jubjub_point_y(__compact_effect_21);
-                            let __compact_effect_28: SchnorrHashInput =
+                            let __compact_effect_28: crate::types::SchnorrHashInput =
                                 crate::types::SchnorrHashInput {
                                     ann_x: __compact_effect_24,
                                     ann_y: __compact_effect_25,
@@ -5018,19 +5162,20 @@ pub mod ledger_contract {
                                     pk_y: __compact_effect_27,
                                     msg: (__compact_effect_19).clone(),
                                 };
-                            let __compact_effect_29: Field =
+                            let __compact_effect_29: runtime::Field =
                                 runtime::transient_hash((__compact_effect_28).clone());
-                            let __compact_effect_30: Field = runtime::Field::from_le_bytes(&[
-                                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                                0u8, 0u8, 0u8, 0u8, 0u8, 1u8,
-                            ])
-                            .expect("validated Compact Field literal");
+                            let __compact_effect_30: runtime::Field =
+                                runtime::Field::from_le_bytes(&[
+                                    0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+                                    0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+                                    0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 1u8,
+                                ])
+                                .expect("validated Compact Field literal");
                             let (frame, __compact_effect_31): (
                                 _,
                                 (
-                                    BoundedUint<127>,
-                                    WideUint<
+                                    runtime::BoundedUint<127>,
+                                    runtime::WideUint<
                                         1329227995784915872903807060280344575u128,
                                         340282366920938463463374607431768211455u128,
                                     >,
@@ -5044,12 +5189,13 @@ pub mod ledger_contract {
                                     __compact_effect_29,
                                 )
                             })?;
-                            let __compact_effect_32: BoundedUint<127> = __compact_effect_31.0;
-                            let __compact_effect_33: WideUint<
+                            let __compact_effect_32: runtime::BoundedUint<127> =
+                                __compact_effect_31.0;
+                            let __compact_effect_33: runtime::WideUint<
                                 1329227995784915872903807060280344575u128,
                                 340282366920938463463374607431768211455u128,
                             > = __compact_effect_31.1;
-                            let __compact_effect_34: BoundedUint<127> =
+                            let __compact_effect_34: runtime::BoundedUint<127> =
                                 <runtime::BoundedUint<127>>::new(116u128)?;
                             let __compact_effect_35: bool =
                                 __compact_effect_32.value() < __compact_effect_34.value();
@@ -5058,12 +5204,13 @@ pub mod ledger_contract {
                                     "Schnorr quotient out of range".to_owned(),
                                 ));
                             }
-                            let __compact_effect_37: Field =
+                            let __compact_effect_37: runtime::Field =
                                 runtime::Field::from((__compact_effect_32).value());
-                            let __compact_effect_38: Field =
+                            let __compact_effect_38: runtime::Field =
                                 __compact_effect_37 * __compact_effect_30;
-                            let __compact_effect_39: Field = (__compact_effect_33).as_field();
-                            let __compact_effect_40: Field =
+                            let __compact_effect_39: runtime::Field =
+                                (__compact_effect_33).as_field();
+                            let __compact_effect_40: runtime::Field =
                                 __compact_effect_38 + __compact_effect_39;
                             let __compact_effect_41: bool =
                                 __compact_effect_40 == __compact_effect_29;
@@ -5072,23 +5219,24 @@ pub mod ledger_contract {
                                     "Invalid challenge reduction".to_owned(),
                                 ));
                             }
-                            let __compact_effect_43: Field = (__compact_effect_33).as_field();
-                            let __compact_effect_44: JubjubPoint =
+                            let __compact_effect_43: runtime::Field =
+                                (__compact_effect_33).as_field();
+                            let __compact_effect_44: runtime::JubjubPoint =
                                 runtime::ec_mul_generator(__compact_effect_23)?;
-                            let __compact_effect_45: JubjubPoint =
+                            let __compact_effect_45: runtime::JubjubPoint =
                                 runtime::ec_mul(__compact_effect_21, __compact_effect_43)?;
-                            let __compact_effect_46: JubjubPoint =
+                            let __compact_effect_46: runtime::JubjubPoint =
                                 runtime::ec_add(__compact_effect_22, __compact_effect_45);
-                            let __compact_effect_47: Field =
+                            let __compact_effect_47: runtime::Field =
                                 runtime::jubjub_point_x(__compact_effect_44);
-                            let __compact_effect_48: Field =
+                            let __compact_effect_48: runtime::Field =
                                 runtime::jubjub_point_x(__compact_effect_46);
                             let __compact_effect_49: bool =
                                 __compact_effect_47 == __compact_effect_48;
                             let (frame, __compact_effect_54): (_, bool) = if __compact_effect_49 {
-                                let __compact_effect_50: Field =
+                                let __compact_effect_50: runtime::Field =
                                     runtime::jubjub_point_y(__compact_effect_44);
-                                let __compact_effect_51: Field =
+                                let __compact_effect_51: runtime::Field =
                                     runtime::jubjub_point_y(__compact_effect_46);
                                 let __compact_effect_52: bool =
                                     __compact_effect_50 == __compact_effect_51;
@@ -5119,14 +5267,14 @@ pub mod ledger_contract {
             };
             let __compact_effect_66: () =
                 crate::pure_circuits::assertMapMutationDefined(__compact_effect_1)?;
-            let __compact_effect_67: MapMutation = crate::types::MapMutation::Update;
+            let __compact_effect_67: crate::types::MapMutation = crate::types::MapMutation::Update;
             let __compact_effect_68: bool = __compact_effect_1 == __compact_effect_67;
             #[allow(
                 clippy::let_and_return,
                 reason = "uniform Unit frames preserve ordered recording steps"
             )]
             let frame = if __compact_effect_68 {
-                let __compact_effect_69: OpaqueString = (__compact_effect_0.id).clone();
+                let __compact_effect_69: runtime::OpaqueString = (__compact_effect_0.id).clone();
                 let (frame, __compact_effect_70): (_, bool) =
                     crate::ledger_slots::schnorrJubjubVerificationMethods
                         .record_member(frame, (__compact_effect_69).clone())?;
@@ -5135,21 +5283,24 @@ pub mod ledger_contract {
                         "Verification method does not exist".to_owned(),
                     ));
                 }
-                let __compact_effect_72: OpaqueString = (__compact_effect_0.id).clone();
+                let __compact_effect_72: runtime::OpaqueString = (__compact_effect_0.id).clone();
                 let frame = crate::ledger_slots::schnorrJubjubVerificationMethods
                     .record_remove(frame, (__compact_effect_72).clone())?;
                 frame
             } else {
-                let __compact_effect_75: MapMutation = crate::types::MapMutation::Insert;
+                let __compact_effect_75: crate::types::MapMutation =
+                    crate::types::MapMutation::Insert;
                 let __compact_effect_76: bool = __compact_effect_1 == __compact_effect_75;
                 #[allow(
                     clippy::let_and_return,
                     reason = "uniform Unit frames preserve ordered recording steps"
                 )]
                 let frame = if __compact_effect_76 {
-                    let __compact_effect_77: OpaqueString = (__compact_effect_0.id).clone();
+                    let __compact_effect_77: runtime::OpaqueString =
+                        (__compact_effect_0.id).clone();
                     let (frame, __compact_effect_83): (_, bool) = {
-                        let __compact_effect_78: OpaqueString = (__compact_effect_77).clone();
+                        let __compact_effect_78: runtime::OpaqueString =
+                            (__compact_effect_77).clone();
                         let (frame, __compact_effect_79): (_, bool) =
                             crate::ledger_slots::verificationMethods
                                 .record_member(frame, (__compact_effect_78).clone())?;
@@ -5182,7 +5333,7 @@ pub mod ledger_contract {
                 };
                 frame
             };
-            let __compact_effect_93: OpaqueString = (__compact_effect_0.id).clone();
+            let __compact_effect_93: runtime::OpaqueString = (__compact_effect_0.id).clone();
             let frame = crate::ledger_slots::schnorrJubjubVerificationMethods.record_insert(
                 frame,
                 (__compact_effect_93).clone(),
@@ -5193,16 +5344,16 @@ pub mod ledger_contract {
                 reason = "uniform Unit frames preserve ordered recording steps"
             )]
             let frame = {
-                let __compact_effect_95: BoundedUint<65535> =
+                let __compact_effect_95: runtime::BoundedUint<65535> =
                     <runtime::BoundedUint<65535>>::new(1u128)?;
                 let frame = crate::ledger_slots::operationCount
                     .record_increment(frame, (__compact_effect_95).value() as u16)?;
-                let __compact_effect_97: BoundedUint<65535> =
+                let __compact_effect_97: runtime::BoundedUint<65535> =
                     <runtime::BoundedUint<65535>>::new(1u128)?;
                 let frame = crate::ledger_slots::version
                     .record_increment(frame, (__compact_effect_97).value() as u16)?;
-                let (frame, __compact_effect_99): (_, BoundedUint<18446744073709551615>) = frame
-                    .try_witness_metered(|context, meter| {
+                let (frame, __compact_effect_99): (_, runtime::BoundedUint<18446744073709551615>) =
+                    frame.try_witness_metered(|context, meter| {
                         witnesses.currentTimestamp(context.witness_context_with(
                             super::LedgerView {
                                 state: context.query.state.get_ref(),
@@ -5217,19 +5368,20 @@ pub mod ledger_contract {
             Ok(frame.finish(()))
         }
         pub fn removeSchnorrJubjubVerificationMethod<Private, W: super::TryWitnesses<Private>>(
-            context: CircuitContext<Private>,
+            context: runtime::context::CircuitContext<Private>,
             witnesses: &W,
-            __compact_param_0: OpaqueString,
-            __compact_param_1: SchnorrSignature,
-            __compact_param_2: BoundedUint<18446744073709551615>,
-        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
+            __compact_param_0: runtime::OpaqueString,
+            __compact_param_1: crate::types::SchnorrSignature,
+            __compact_param_2: runtime::BoundedUint<18446744073709551615>,
+        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
+        {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: OpaqueString = __compact_param_0;
-            let __compact_effect_1: SchnorrSignature = __compact_param_1;
-            let __compact_effect_2: BoundedUint<18446744073709551615> = __compact_param_2;
-            let (frame, __compact_effect_3): (_, ContractAddress) =
+            let __compact_effect_0: runtime::OpaqueString = __compact_param_0;
+            let __compact_effect_1: crate::types::SchnorrSignature = __compact_param_1;
+            let __compact_effect_2: runtime::BoundedUint<18446744073709551615> = __compact_param_2;
+            let (frame, __compact_effect_3): (_, crate::types::ContractAddress) =
                 crate::ledger_slots::id.record_read(frame)?;
-            let __compact_effect_4: FixedVector<Field, 4> =
+            let __compact_effect_4: runtime::FixedVector<runtime::Field, 4> =
                 crate::pure_circuits::removeSchnorrJubjubVerificationMethodAuthorizationDigest(
                     (__compact_effect_3).clone(),
                     __compact_effect_2,
@@ -5240,20 +5392,26 @@ pub mod ledger_contract {
                 reason = "uniform Unit frames preserve ordered recording steps"
             )]
             let frame = {
-                let __compact_effect_5: SchnorrSignature = (__compact_effect_1).clone();
-                let __compact_effect_6: BoundedUint<18446744073709551615> = __compact_effect_2;
-                let __compact_effect_7: FixedVector<Field, 4> = (__compact_effect_4).clone();
+                let __compact_effect_5: crate::types::SchnorrSignature =
+                    (__compact_effect_1).clone();
+                let __compact_effect_6: runtime::BoundedUint<18446744073709551615> =
+                    __compact_effect_2;
+                let __compact_effect_7: runtime::FixedVector<runtime::Field, 4> =
+                    (__compact_effect_4).clone();
                 #[allow(
                     clippy::let_and_return,
                     reason = "uniform Unit frames preserve ordered recording steps"
                 )]
                 let frame = {
-                    let __compact_effect_8: SchnorrSignature = (__compact_effect_5).clone();
-                    let __compact_effect_9: BoundedUint<18446744073709551615> = __compact_effect_6;
-                    let __compact_effect_10: FixedVector<Field, 4> = (__compact_effect_7).clone();
+                    let __compact_effect_8: crate::types::SchnorrSignature =
+                        (__compact_effect_5).clone();
+                    let __compact_effect_9: runtime::BoundedUint<18446744073709551615> =
+                        __compact_effect_6;
+                    let __compact_effect_10: runtime::FixedVector<runtime::Field, 4> =
+                        (__compact_effect_7).clone();
                     let (frame, __compact_effect_raw_11) =
                         crate::ledger_slots::version.record_read(frame)?;
-                    let __compact_effect_11: BoundedUint<18446744073709551615> =
+                    let __compact_effect_11: runtime::BoundedUint<18446744073709551615> =
                         <runtime::BoundedUint<18446744073709551615>>::new(
                             __compact_effect_raw_11 as u128,
                         )?;
@@ -5263,38 +5421,40 @@ pub mod ledger_contract {
                             "Controller authorization version is stale".to_owned(),
                         ));
                     }
-                    let (frame, __compact_effect_14): (_, JubjubPoint) =
+                    let (frame, __compact_effect_14): (_, runtime::JubjubPoint) =
                         crate::ledger_slots::controllerPublicKey.record_read(frame)?;
                     #[allow(
                         clippy::let_and_return,
                         reason = "uniform Unit frames preserve ordered recording steps"
                     )]
                     let frame = {
-                        let __compact_effect_15: FixedVector<Field, 4> =
+                        let __compact_effect_15: runtime::FixedVector<runtime::Field, 4> =
                             (__compact_effect_10).clone();
-                        let __compact_effect_16: SchnorrSignature = (__compact_effect_8).clone();
-                        let __compact_effect_17: JubjubPoint = __compact_effect_14;
+                        let __compact_effect_16: crate::types::SchnorrSignature =
+                            (__compact_effect_8).clone();
+                        let __compact_effect_17: runtime::JubjubPoint = __compact_effect_14;
                         #[allow(
                             clippy::let_and_return,
                             reason = "uniform Unit frames preserve ordered recording steps"
                         )]
                         let frame = {
-                            let __compact_effect_18: FixedVector<Field, 4> =
+                            let __compact_effect_18: runtime::FixedVector<runtime::Field, 4> =
                                 (__compact_effect_15).clone();
-                            let __compact_effect_19: SchnorrSignature =
+                            let __compact_effect_19: crate::types::SchnorrSignature =
                                 (__compact_effect_16).clone();
-                            let __compact_effect_20: JubjubPoint = __compact_effect_17;
-                            let __compact_effect_21: JubjubPoint = __compact_effect_19.announcement;
-                            let __compact_effect_22: Field = __compact_effect_19.response;
-                            let __compact_effect_23: Field =
+                            let __compact_effect_20: runtime::JubjubPoint = __compact_effect_17;
+                            let __compact_effect_21: runtime::JubjubPoint =
+                                __compact_effect_19.announcement;
+                            let __compact_effect_22: runtime::Field = __compact_effect_19.response;
+                            let __compact_effect_23: runtime::Field =
                                 runtime::jubjub_point_x(__compact_effect_21);
-                            let __compact_effect_24: Field =
+                            let __compact_effect_24: runtime::Field =
                                 runtime::jubjub_point_y(__compact_effect_21);
-                            let __compact_effect_25: Field =
+                            let __compact_effect_25: runtime::Field =
                                 runtime::jubjub_point_x(__compact_effect_20);
-                            let __compact_effect_26: Field =
+                            let __compact_effect_26: runtime::Field =
                                 runtime::jubjub_point_y(__compact_effect_20);
-                            let __compact_effect_27: SchnorrHashInput =
+                            let __compact_effect_27: crate::types::SchnorrHashInput =
                                 crate::types::SchnorrHashInput {
                                     ann_x: __compact_effect_23,
                                     ann_y: __compact_effect_24,
@@ -5302,19 +5462,20 @@ pub mod ledger_contract {
                                     pk_y: __compact_effect_26,
                                     msg: (__compact_effect_18).clone(),
                                 };
-                            let __compact_effect_28: Field =
+                            let __compact_effect_28: runtime::Field =
                                 runtime::transient_hash((__compact_effect_27).clone());
-                            let __compact_effect_29: Field = runtime::Field::from_le_bytes(&[
-                                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                                0u8, 0u8, 0u8, 0u8, 0u8, 1u8,
-                            ])
-                            .expect("validated Compact Field literal");
+                            let __compact_effect_29: runtime::Field =
+                                runtime::Field::from_le_bytes(&[
+                                    0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+                                    0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+                                    0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 1u8,
+                                ])
+                                .expect("validated Compact Field literal");
                             let (frame, __compact_effect_30): (
                                 _,
                                 (
-                                    BoundedUint<127>,
-                                    WideUint<
+                                    runtime::BoundedUint<127>,
+                                    runtime::WideUint<
                                         1329227995784915872903807060280344575u128,
                                         340282366920938463463374607431768211455u128,
                                     >,
@@ -5328,12 +5489,13 @@ pub mod ledger_contract {
                                     __compact_effect_28,
                                 )
                             })?;
-                            let __compact_effect_31: BoundedUint<127> = __compact_effect_30.0;
-                            let __compact_effect_32: WideUint<
+                            let __compact_effect_31: runtime::BoundedUint<127> =
+                                __compact_effect_30.0;
+                            let __compact_effect_32: runtime::WideUint<
                                 1329227995784915872903807060280344575u128,
                                 340282366920938463463374607431768211455u128,
                             > = __compact_effect_30.1;
-                            let __compact_effect_33: BoundedUint<127> =
+                            let __compact_effect_33: runtime::BoundedUint<127> =
                                 <runtime::BoundedUint<127>>::new(116u128)?;
                             let __compact_effect_34: bool =
                                 __compact_effect_31.value() < __compact_effect_33.value();
@@ -5342,12 +5504,13 @@ pub mod ledger_contract {
                                     "Schnorr quotient out of range".to_owned(),
                                 ));
                             }
-                            let __compact_effect_36: Field =
+                            let __compact_effect_36: runtime::Field =
                                 runtime::Field::from((__compact_effect_31).value());
-                            let __compact_effect_37: Field =
+                            let __compact_effect_37: runtime::Field =
                                 __compact_effect_36 * __compact_effect_29;
-                            let __compact_effect_38: Field = (__compact_effect_32).as_field();
-                            let __compact_effect_39: Field =
+                            let __compact_effect_38: runtime::Field =
+                                (__compact_effect_32).as_field();
+                            let __compact_effect_39: runtime::Field =
                                 __compact_effect_37 + __compact_effect_38;
                             let __compact_effect_40: bool =
                                 __compact_effect_39 == __compact_effect_28;
@@ -5356,23 +5519,24 @@ pub mod ledger_contract {
                                     "Invalid challenge reduction".to_owned(),
                                 ));
                             }
-                            let __compact_effect_42: Field = (__compact_effect_32).as_field();
-                            let __compact_effect_43: JubjubPoint =
+                            let __compact_effect_42: runtime::Field =
+                                (__compact_effect_32).as_field();
+                            let __compact_effect_43: runtime::JubjubPoint =
                                 runtime::ec_mul_generator(__compact_effect_22)?;
-                            let __compact_effect_44: JubjubPoint =
+                            let __compact_effect_44: runtime::JubjubPoint =
                                 runtime::ec_mul(__compact_effect_20, __compact_effect_42)?;
-                            let __compact_effect_45: JubjubPoint =
+                            let __compact_effect_45: runtime::JubjubPoint =
                                 runtime::ec_add(__compact_effect_21, __compact_effect_44);
-                            let __compact_effect_46: Field =
+                            let __compact_effect_46: runtime::Field =
                                 runtime::jubjub_point_x(__compact_effect_43);
-                            let __compact_effect_47: Field =
+                            let __compact_effect_47: runtime::Field =
                                 runtime::jubjub_point_x(__compact_effect_45);
                             let __compact_effect_48: bool =
                                 __compact_effect_46 == __compact_effect_47;
                             let (frame, __compact_effect_53): (_, bool) = if __compact_effect_48 {
-                                let __compact_effect_49: Field =
+                                let __compact_effect_49: runtime::Field =
                                     runtime::jubjub_point_y(__compact_effect_43);
-                                let __compact_effect_50: Field =
+                                let __compact_effect_50: runtime::Field =
                                     runtime::jubjub_point_y(__compact_effect_45);
                                 let __compact_effect_51: bool =
                                     __compact_effect_49 == __compact_effect_50;
@@ -5414,7 +5578,7 @@ pub mod ledger_contract {
                 reason = "uniform Unit frames preserve ordered recording steps"
             )]
             let frame = {
-                let __compact_effect_67: OpaqueString = (__compact_effect_0).clone();
+                let __compact_effect_67: runtime::OpaqueString = (__compact_effect_0).clone();
                 let (frame, __compact_effect_68): (_, bool) =
                     crate::ledger_slots::authenticationRelation
                         .record_member(frame, (__compact_effect_67).clone())?;
@@ -5502,15 +5666,15 @@ pub mod ledger_contract {
                 reason = "uniform Unit frames preserve ordered recording steps"
             )]
             let frame = {
-                let __compact_effect_96: BoundedUint<65535> =
+                let __compact_effect_96: runtime::BoundedUint<65535> =
                     <runtime::BoundedUint<65535>>::new(1u128)?;
                 let frame = crate::ledger_slots::operationCount
                     .record_increment(frame, (__compact_effect_96).value() as u16)?;
-                let __compact_effect_98: BoundedUint<65535> =
+                let __compact_effect_98: runtime::BoundedUint<65535> =
                     <runtime::BoundedUint<65535>>::new(1u128)?;
                 let frame = crate::ledger_slots::version
                     .record_increment(frame, (__compact_effect_98).value() as u16)?;
-                let (frame, __compact_effect_100): (_, BoundedUint<18446744073709551615>) =
+                let (frame, __compact_effect_100): (_, runtime::BoundedUint<18446744073709551615>) =
                     frame.try_witness_metered(|context, meter| {
                         witnesses.currentTimestamp(context.witness_context_with(
                             super::LedgerView {
@@ -5526,16 +5690,17 @@ pub mod ledger_contract {
             Ok(frame.finish(()))
         }
         pub fn verifySchnorrJubjubDigestSignature<Private, W: super::TryWitnesses<Private>>(
-            context: CircuitContext<Private>,
+            context: runtime::context::CircuitContext<Private>,
             witnesses: &W,
-            __compact_param_0: OpaqueString,
-            __compact_param_1: FixedVector<Field, 4>,
-            __compact_param_2: SchnorrSignature,
-        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
+            __compact_param_0: runtime::OpaqueString,
+            __compact_param_1: runtime::FixedVector<runtime::Field, 4>,
+            __compact_param_2: crate::types::SchnorrSignature,
+        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
+        {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: OpaqueString = __compact_param_0;
-            let __compact_effect_1: FixedVector<Field, 4> = __compact_param_1;
-            let __compact_effect_2: SchnorrSignature = __compact_param_2;
+            let __compact_effect_0: runtime::OpaqueString = __compact_param_0;
+            let __compact_effect_1: runtime::FixedVector<runtime::Field, 4> = __compact_param_1;
+            let __compact_effect_2: crate::types::SchnorrSignature = __compact_param_2;
             let (frame, __compact_effect_3): (_, bool) =
                 crate::ledger_slots::active.record_read(frame)?;
             if !__compact_effect_3 {
@@ -5551,42 +5716,52 @@ pub mod ledger_contract {
                     "Verification method does not exist".to_owned(),
                 ));
             }
-            let (frame, __compact_effect_7): (_, SchnorrJubjubVerificationMethod) =
+            let (frame, __compact_effect_7): (_, crate::types::SchnorrJubjubVerificationMethod) =
                 crate::ledger_slots::schnorrJubjubVerificationMethods
                     .record_lookup(frame, (__compact_effect_0).clone())?;
-            let __compact_effect_8: JubjubPoint = __compact_effect_7.publicKey;
+            let __compact_effect_8: runtime::JubjubPoint = __compact_effect_7.publicKey;
             #[allow(
                 clippy::let_and_return,
                 reason = "uniform Unit frames preserve ordered recording steps"
             )]
             let frame = {
-                let __compact_effect_9: FixedVector<Field, 4> = (__compact_effect_1).clone();
-                let __compact_effect_10: SchnorrSignature = (__compact_effect_2).clone();
-                let __compact_effect_11: JubjubPoint = __compact_effect_8;
+                let __compact_effect_9: runtime::FixedVector<runtime::Field, 4> =
+                    (__compact_effect_1).clone();
+                let __compact_effect_10: crate::types::SchnorrSignature =
+                    (__compact_effect_2).clone();
+                let __compact_effect_11: runtime::JubjubPoint = __compact_effect_8;
                 #[allow(
                     clippy::let_and_return,
                     reason = "uniform Unit frames preserve ordered recording steps"
                 )]
                 let frame = {
-                    let __compact_effect_12: FixedVector<Field, 4> = (__compact_effect_9).clone();
-                    let __compact_effect_13: SchnorrSignature = (__compact_effect_10).clone();
-                    let __compact_effect_14: JubjubPoint = __compact_effect_11;
-                    let __compact_effect_15: JubjubPoint = __compact_effect_13.announcement;
-                    let __compact_effect_16: Field = __compact_effect_13.response;
-                    let __compact_effect_17: Field = runtime::jubjub_point_x(__compact_effect_15);
-                    let __compact_effect_18: Field = runtime::jubjub_point_y(__compact_effect_15);
-                    let __compact_effect_19: Field = runtime::jubjub_point_x(__compact_effect_14);
-                    let __compact_effect_20: Field = runtime::jubjub_point_y(__compact_effect_14);
-                    let __compact_effect_21: SchnorrHashInput = crate::types::SchnorrHashInput {
-                        ann_x: __compact_effect_17,
-                        ann_y: __compact_effect_18,
-                        pk_x: __compact_effect_19,
-                        pk_y: __compact_effect_20,
-                        msg: (__compact_effect_12).clone(),
-                    };
-                    let __compact_effect_22: Field =
+                    let __compact_effect_12: runtime::FixedVector<runtime::Field, 4> =
+                        (__compact_effect_9).clone();
+                    let __compact_effect_13: crate::types::SchnorrSignature =
+                        (__compact_effect_10).clone();
+                    let __compact_effect_14: runtime::JubjubPoint = __compact_effect_11;
+                    let __compact_effect_15: runtime::JubjubPoint =
+                        __compact_effect_13.announcement;
+                    let __compact_effect_16: runtime::Field = __compact_effect_13.response;
+                    let __compact_effect_17: runtime::Field =
+                        runtime::jubjub_point_x(__compact_effect_15);
+                    let __compact_effect_18: runtime::Field =
+                        runtime::jubjub_point_y(__compact_effect_15);
+                    let __compact_effect_19: runtime::Field =
+                        runtime::jubjub_point_x(__compact_effect_14);
+                    let __compact_effect_20: runtime::Field =
+                        runtime::jubjub_point_y(__compact_effect_14);
+                    let __compact_effect_21: crate::types::SchnorrHashInput =
+                        crate::types::SchnorrHashInput {
+                            ann_x: __compact_effect_17,
+                            ann_y: __compact_effect_18,
+                            pk_x: __compact_effect_19,
+                            pk_y: __compact_effect_20,
+                            msg: (__compact_effect_12).clone(),
+                        };
+                    let __compact_effect_22: runtime::Field =
                         runtime::transient_hash((__compact_effect_21).clone());
-                    let __compact_effect_23: Field = runtime::Field::from_le_bytes(&[
+                    let __compact_effect_23: runtime::Field = runtime::Field::from_le_bytes(&[
                         0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                         0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                         0u8, 1u8,
@@ -5595,8 +5770,8 @@ pub mod ledger_contract {
                     let (frame, __compact_effect_24): (
                         _,
                         (
-                            BoundedUint<127>,
-                            WideUint<
+                            runtime::BoundedUint<127>,
+                            runtime::WideUint<
                                 1329227995784915872903807060280344575u128,
                                 340282366920938463463374607431768211455u128,
                             >,
@@ -5610,12 +5785,12 @@ pub mod ledger_contract {
                             __compact_effect_22,
                         )
                     })?;
-                    let __compact_effect_25: BoundedUint<127> = __compact_effect_24.0;
-                    let __compact_effect_26: WideUint<
+                    let __compact_effect_25: runtime::BoundedUint<127> = __compact_effect_24.0;
+                    let __compact_effect_26: runtime::WideUint<
                         1329227995784915872903807060280344575u128,
                         340282366920938463463374607431768211455u128,
                     > = __compact_effect_24.1;
-                    let __compact_effect_27: BoundedUint<127> =
+                    let __compact_effect_27: runtime::BoundedUint<127> =
                         <runtime::BoundedUint<127>>::new(116u128)?;
                     let __compact_effect_28: bool =
                         __compact_effect_25.value() < __compact_effect_27.value();
@@ -5624,31 +5799,35 @@ pub mod ledger_contract {
                             "Schnorr quotient out of range".to_owned(),
                         ));
                     }
-                    let __compact_effect_30: Field =
+                    let __compact_effect_30: runtime::Field =
                         runtime::Field::from((__compact_effect_25).value());
-                    let __compact_effect_31: Field = __compact_effect_30 * __compact_effect_23;
-                    let __compact_effect_32: Field = (__compact_effect_26).as_field();
-                    let __compact_effect_33: Field = __compact_effect_31 + __compact_effect_32;
+                    let __compact_effect_31: runtime::Field =
+                        __compact_effect_30 * __compact_effect_23;
+                    let __compact_effect_32: runtime::Field = (__compact_effect_26).as_field();
+                    let __compact_effect_33: runtime::Field =
+                        __compact_effect_31 + __compact_effect_32;
                     let __compact_effect_34: bool = __compact_effect_33 == __compact_effect_22;
                     if !__compact_effect_34 {
                         return Err(runtime::CompactError::AssertionFailed(
                             "Invalid challenge reduction".to_owned(),
                         ));
                     }
-                    let __compact_effect_36: Field = (__compact_effect_26).as_field();
-                    let __compact_effect_37: JubjubPoint =
+                    let __compact_effect_36: runtime::Field = (__compact_effect_26).as_field();
+                    let __compact_effect_37: runtime::JubjubPoint =
                         runtime::ec_mul_generator(__compact_effect_16)?;
-                    let __compact_effect_38: JubjubPoint =
+                    let __compact_effect_38: runtime::JubjubPoint =
                         runtime::ec_mul(__compact_effect_14, __compact_effect_36)?;
-                    let __compact_effect_39: JubjubPoint =
+                    let __compact_effect_39: runtime::JubjubPoint =
                         runtime::ec_add(__compact_effect_15, __compact_effect_38);
-                    let __compact_effect_40: Field = runtime::jubjub_point_x(__compact_effect_37);
-                    let __compact_effect_41: Field = runtime::jubjub_point_x(__compact_effect_39);
+                    let __compact_effect_40: runtime::Field =
+                        runtime::jubjub_point_x(__compact_effect_37);
+                    let __compact_effect_41: runtime::Field =
+                        runtime::jubjub_point_x(__compact_effect_39);
                     let __compact_effect_42: bool = __compact_effect_40 == __compact_effect_41;
                     let (frame, __compact_effect_47): (_, bool) = if __compact_effect_42 {
-                        let __compact_effect_43: Field =
+                        let __compact_effect_43: runtime::Field =
                             runtime::jubjub_point_y(__compact_effect_37);
-                        let __compact_effect_44: Field =
+                        let __compact_effect_44: runtime::Field =
                             runtime::jubjub_point_y(__compact_effect_39);
                         let __compact_effect_45: bool = __compact_effect_43 == __compact_effect_44;
                         (frame, __compact_effect_45)
@@ -5668,23 +5847,24 @@ pub mod ledger_contract {
             Ok(frame.finish(()))
         }
         pub fn setVerificationMethodRelation<Private, W: super::TryWitnesses<Private>>(
-            context: CircuitContext<Private>,
+            context: runtime::context::CircuitContext<Private>,
             witnesses: &W,
-            __compact_param_0: VerificationMethodRelation,
-            __compact_param_1: OpaqueString,
-            __compact_param_2: SetMutation,
-            __compact_param_3: SchnorrSignature,
-            __compact_param_4: BoundedUint<18446744073709551615>,
-        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
+            __compact_param_0: crate::types::VerificationMethodRelation,
+            __compact_param_1: runtime::OpaqueString,
+            __compact_param_2: crate::types::SetMutation,
+            __compact_param_3: crate::types::SchnorrSignature,
+            __compact_param_4: runtime::BoundedUint<18446744073709551615>,
+        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
+        {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: VerificationMethodRelation = __compact_param_0;
-            let __compact_effect_1: OpaqueString = __compact_param_1;
-            let __compact_effect_2: SetMutation = __compact_param_2;
-            let __compact_effect_3: SchnorrSignature = __compact_param_3;
-            let __compact_effect_4: BoundedUint<18446744073709551615> = __compact_param_4;
-            let (frame, __compact_effect_5): (_, ContractAddress) =
+            let __compact_effect_0: crate::types::VerificationMethodRelation = __compact_param_0;
+            let __compact_effect_1: runtime::OpaqueString = __compact_param_1;
+            let __compact_effect_2: crate::types::SetMutation = __compact_param_2;
+            let __compact_effect_3: crate::types::SchnorrSignature = __compact_param_3;
+            let __compact_effect_4: runtime::BoundedUint<18446744073709551615> = __compact_param_4;
+            let (frame, __compact_effect_5): (_, crate::types::ContractAddress) =
                 crate::ledger_slots::id.record_read(frame)?;
-            let __compact_effect_6: FixedVector<Field, 4> =
+            let __compact_effect_6: runtime::FixedVector<runtime::Field, 4> =
                 crate::pure_circuits::setVerificationMethodRelationAuthorizationDigest(
                     (__compact_effect_5).clone(),
                     __compact_effect_4,
@@ -5697,20 +5877,26 @@ pub mod ledger_contract {
                 reason = "uniform Unit frames preserve ordered recording steps"
             )]
             let frame = {
-                let __compact_effect_7: SchnorrSignature = (__compact_effect_3).clone();
-                let __compact_effect_8: BoundedUint<18446744073709551615> = __compact_effect_4;
-                let __compact_effect_9: FixedVector<Field, 4> = (__compact_effect_6).clone();
+                let __compact_effect_7: crate::types::SchnorrSignature =
+                    (__compact_effect_3).clone();
+                let __compact_effect_8: runtime::BoundedUint<18446744073709551615> =
+                    __compact_effect_4;
+                let __compact_effect_9: runtime::FixedVector<runtime::Field, 4> =
+                    (__compact_effect_6).clone();
                 #[allow(
                     clippy::let_and_return,
                     reason = "uniform Unit frames preserve ordered recording steps"
                 )]
                 let frame = {
-                    let __compact_effect_10: SchnorrSignature = (__compact_effect_7).clone();
-                    let __compact_effect_11: BoundedUint<18446744073709551615> = __compact_effect_8;
-                    let __compact_effect_12: FixedVector<Field, 4> = (__compact_effect_9).clone();
+                    let __compact_effect_10: crate::types::SchnorrSignature =
+                        (__compact_effect_7).clone();
+                    let __compact_effect_11: runtime::BoundedUint<18446744073709551615> =
+                        __compact_effect_8;
+                    let __compact_effect_12: runtime::FixedVector<runtime::Field, 4> =
+                        (__compact_effect_9).clone();
                     let (frame, __compact_effect_raw_13) =
                         crate::ledger_slots::version.record_read(frame)?;
-                    let __compact_effect_13: BoundedUint<18446744073709551615> =
+                    let __compact_effect_13: runtime::BoundedUint<18446744073709551615> =
                         <runtime::BoundedUint<18446744073709551615>>::new(
                             __compact_effect_raw_13 as u128,
                         )?;
@@ -5720,38 +5906,40 @@ pub mod ledger_contract {
                             "Controller authorization version is stale".to_owned(),
                         ));
                     }
-                    let (frame, __compact_effect_16): (_, JubjubPoint) =
+                    let (frame, __compact_effect_16): (_, runtime::JubjubPoint) =
                         crate::ledger_slots::controllerPublicKey.record_read(frame)?;
                     #[allow(
                         clippy::let_and_return,
                         reason = "uniform Unit frames preserve ordered recording steps"
                     )]
                     let frame = {
-                        let __compact_effect_17: FixedVector<Field, 4> =
+                        let __compact_effect_17: runtime::FixedVector<runtime::Field, 4> =
                             (__compact_effect_12).clone();
-                        let __compact_effect_18: SchnorrSignature = (__compact_effect_10).clone();
-                        let __compact_effect_19: JubjubPoint = __compact_effect_16;
+                        let __compact_effect_18: crate::types::SchnorrSignature =
+                            (__compact_effect_10).clone();
+                        let __compact_effect_19: runtime::JubjubPoint = __compact_effect_16;
                         #[allow(
                             clippy::let_and_return,
                             reason = "uniform Unit frames preserve ordered recording steps"
                         )]
                         let frame = {
-                            let __compact_effect_20: FixedVector<Field, 4> =
+                            let __compact_effect_20: runtime::FixedVector<runtime::Field, 4> =
                                 (__compact_effect_17).clone();
-                            let __compact_effect_21: SchnorrSignature =
+                            let __compact_effect_21: crate::types::SchnorrSignature =
                                 (__compact_effect_18).clone();
-                            let __compact_effect_22: JubjubPoint = __compact_effect_19;
-                            let __compact_effect_23: JubjubPoint = __compact_effect_21.announcement;
-                            let __compact_effect_24: Field = __compact_effect_21.response;
-                            let __compact_effect_25: Field =
+                            let __compact_effect_22: runtime::JubjubPoint = __compact_effect_19;
+                            let __compact_effect_23: runtime::JubjubPoint =
+                                __compact_effect_21.announcement;
+                            let __compact_effect_24: runtime::Field = __compact_effect_21.response;
+                            let __compact_effect_25: runtime::Field =
                                 runtime::jubjub_point_x(__compact_effect_23);
-                            let __compact_effect_26: Field =
+                            let __compact_effect_26: runtime::Field =
                                 runtime::jubjub_point_y(__compact_effect_23);
-                            let __compact_effect_27: Field =
+                            let __compact_effect_27: runtime::Field =
                                 runtime::jubjub_point_x(__compact_effect_22);
-                            let __compact_effect_28: Field =
+                            let __compact_effect_28: runtime::Field =
                                 runtime::jubjub_point_y(__compact_effect_22);
-                            let __compact_effect_29: SchnorrHashInput =
+                            let __compact_effect_29: crate::types::SchnorrHashInput =
                                 crate::types::SchnorrHashInput {
                                     ann_x: __compact_effect_25,
                                     ann_y: __compact_effect_26,
@@ -5759,19 +5947,20 @@ pub mod ledger_contract {
                                     pk_y: __compact_effect_28,
                                     msg: (__compact_effect_20).clone(),
                                 };
-                            let __compact_effect_30: Field =
+                            let __compact_effect_30: runtime::Field =
                                 runtime::transient_hash((__compact_effect_29).clone());
-                            let __compact_effect_31: Field = runtime::Field::from_le_bytes(&[
-                                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                                0u8, 0u8, 0u8, 0u8, 0u8, 1u8,
-                            ])
-                            .expect("validated Compact Field literal");
+                            let __compact_effect_31: runtime::Field =
+                                runtime::Field::from_le_bytes(&[
+                                    0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+                                    0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+                                    0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 1u8,
+                                ])
+                                .expect("validated Compact Field literal");
                             let (frame, __compact_effect_32): (
                                 _,
                                 (
-                                    BoundedUint<127>,
-                                    WideUint<
+                                    runtime::BoundedUint<127>,
+                                    runtime::WideUint<
                                         1329227995784915872903807060280344575u128,
                                         340282366920938463463374607431768211455u128,
                                     >,
@@ -5785,12 +5974,13 @@ pub mod ledger_contract {
                                     __compact_effect_30,
                                 )
                             })?;
-                            let __compact_effect_33: BoundedUint<127> = __compact_effect_32.0;
-                            let __compact_effect_34: WideUint<
+                            let __compact_effect_33: runtime::BoundedUint<127> =
+                                __compact_effect_32.0;
+                            let __compact_effect_34: runtime::WideUint<
                                 1329227995784915872903807060280344575u128,
                                 340282366920938463463374607431768211455u128,
                             > = __compact_effect_32.1;
-                            let __compact_effect_35: BoundedUint<127> =
+                            let __compact_effect_35: runtime::BoundedUint<127> =
                                 <runtime::BoundedUint<127>>::new(116u128)?;
                             let __compact_effect_36: bool =
                                 __compact_effect_33.value() < __compact_effect_35.value();
@@ -5799,12 +5989,13 @@ pub mod ledger_contract {
                                     "Schnorr quotient out of range".to_owned(),
                                 ));
                             }
-                            let __compact_effect_38: Field =
+                            let __compact_effect_38: runtime::Field =
                                 runtime::Field::from((__compact_effect_33).value());
-                            let __compact_effect_39: Field =
+                            let __compact_effect_39: runtime::Field =
                                 __compact_effect_38 * __compact_effect_31;
-                            let __compact_effect_40: Field = (__compact_effect_34).as_field();
-                            let __compact_effect_41: Field =
+                            let __compact_effect_40: runtime::Field =
+                                (__compact_effect_34).as_field();
+                            let __compact_effect_41: runtime::Field =
                                 __compact_effect_39 + __compact_effect_40;
                             let __compact_effect_42: bool =
                                 __compact_effect_41 == __compact_effect_30;
@@ -5813,23 +6004,24 @@ pub mod ledger_contract {
                                     "Invalid challenge reduction".to_owned(),
                                 ));
                             }
-                            let __compact_effect_44: Field = (__compact_effect_34).as_field();
-                            let __compact_effect_45: JubjubPoint =
+                            let __compact_effect_44: runtime::Field =
+                                (__compact_effect_34).as_field();
+                            let __compact_effect_45: runtime::JubjubPoint =
                                 runtime::ec_mul_generator(__compact_effect_24)?;
-                            let __compact_effect_46: JubjubPoint =
+                            let __compact_effect_46: runtime::JubjubPoint =
                                 runtime::ec_mul(__compact_effect_22, __compact_effect_44)?;
-                            let __compact_effect_47: JubjubPoint =
+                            let __compact_effect_47: runtime::JubjubPoint =
                                 runtime::ec_add(__compact_effect_23, __compact_effect_46);
-                            let __compact_effect_48: Field =
+                            let __compact_effect_48: runtime::Field =
                                 runtime::jubjub_point_x(__compact_effect_45);
-                            let __compact_effect_49: Field =
+                            let __compact_effect_49: runtime::Field =
                                 runtime::jubjub_point_x(__compact_effect_47);
                             let __compact_effect_50: bool =
                                 __compact_effect_48 == __compact_effect_49;
                             let (frame, __compact_effect_55): (_, bool) = if __compact_effect_50 {
-                                let __compact_effect_51: Field =
+                                let __compact_effect_51: runtime::Field =
                                     runtime::jubjub_point_y(__compact_effect_45);
-                                let __compact_effect_52: Field =
+                                let __compact_effect_52: runtime::Field =
                                     runtime::jubjub_point_y(__compact_effect_47);
                                 let __compact_effect_53: bool =
                                     __compact_effect_51 == __compact_effect_52;
@@ -5861,7 +6053,7 @@ pub mod ledger_contract {
             let __compact_effect_67: () =
                 crate::pure_circuits::assertSetMutationDefined(__compact_effect_2)?;
             let (frame, __compact_effect_73): (_, bool) = {
-                let __compact_effect_68: OpaqueString = (__compact_effect_1).clone();
+                let __compact_effect_68: runtime::OpaqueString = (__compact_effect_1).clone();
                 let (frame, __compact_effect_69): (_, bool) =
                     crate::ledger_slots::verificationMethods
                         .record_member(frame, (__compact_effect_68).clone())?;
@@ -5881,7 +6073,7 @@ pub mod ledger_contract {
                     "Verification method does not exist".to_owned(),
                 ));
             }
-            let __compact_effect_75: VerificationMethodRelation =
+            let __compact_effect_75: crate::types::VerificationMethodRelation =
                 crate::types::VerificationMethodRelation::Undefined;
             let __compact_effect_76: bool = __compact_effect_0 != __compact_effect_75;
             if !__compact_effect_76 {
@@ -5890,9 +6082,10 @@ pub mod ledger_contract {
                 ));
             }
             let (frame, __compact_effect_101): (_, bool) = {
-                let __compact_effect_78: VerificationMethodRelation = __compact_effect_0;
-                let __compact_effect_79: OpaqueString = (__compact_effect_1).clone();
-                let __compact_effect_80: VerificationMethodRelation =
+                let __compact_effect_78: crate::types::VerificationMethodRelation =
+                    __compact_effect_0;
+                let __compact_effect_79: runtime::OpaqueString = (__compact_effect_1).clone();
+                let __compact_effect_80: crate::types::VerificationMethodRelation =
                     crate::types::VerificationMethodRelation::Authentication;
                 let __compact_effect_81: bool = __compact_effect_78 == __compact_effect_80;
                 let (frame, __compact_effect_100): (_, bool) = if __compact_effect_81 {
@@ -5901,7 +6094,7 @@ pub mod ledger_contract {
                             .record_member(frame, (__compact_effect_79).clone())?;
                     (frame, __compact_effect_82)
                 } else {
-                    let __compact_effect_83: VerificationMethodRelation =
+                    let __compact_effect_83: crate::types::VerificationMethodRelation =
                         crate::types::VerificationMethodRelation::AssertionMethod;
                     let __compact_effect_84: bool = __compact_effect_78 == __compact_effect_83;
                     let (frame, __compact_effect_99): (_, bool) = if __compact_effect_84 {
@@ -5910,7 +6103,7 @@ pub mod ledger_contract {
                                 .record_member(frame, (__compact_effect_79).clone())?;
                         (frame, __compact_effect_85)
                     } else {
-                        let __compact_effect_86: VerificationMethodRelation =
+                        let __compact_effect_86: crate::types::VerificationMethodRelation =
                             crate::types::VerificationMethodRelation::KeyAgreement;
                         let __compact_effect_87: bool = __compact_effect_78 == __compact_effect_86;
                         let (frame, __compact_effect_98): (_, bool) = if __compact_effect_87 {
@@ -5919,7 +6112,7 @@ pub mod ledger_contract {
                                     .record_member(frame, (__compact_effect_79).clone())?;
                             (frame, __compact_effect_88)
                         } else {
-                            let __compact_effect_89: VerificationMethodRelation =
+                            let __compact_effect_89: crate::types::VerificationMethodRelation =
                                 crate::types::VerificationMethodRelation::CapabilityInvocation;
                             let __compact_effect_90: bool =
                                 __compact_effect_78 == __compact_effect_89;
@@ -5929,7 +6122,7 @@ pub mod ledger_contract {
                                         .record_member(frame, (__compact_effect_79).clone())?;
                                 (frame, __compact_effect_91)
                             } else {
-                                let __compact_effect_92: VerificationMethodRelation =
+                                let __compact_effect_92: crate::types::VerificationMethodRelation =
                                     crate::types::VerificationMethodRelation::CapabilityDelegation;
                                 let __compact_effect_93: bool =
                                     __compact_effect_78 == __compact_effect_92;
@@ -5953,7 +6146,7 @@ pub mod ledger_contract {
                 };
                 (frame, __compact_effect_100)
             };
-            let __compact_effect_102: SetMutation = crate::types::SetMutation::Insert;
+            let __compact_effect_102: crate::types::SetMutation = crate::types::SetMutation::Insert;
             let __compact_effect_103: bool = __compact_effect_2 == __compact_effect_102;
             #[allow(
                 clippy::let_and_return,
@@ -5977,9 +6170,10 @@ pub mod ledger_contract {
                     reason = "uniform Unit frames preserve ordered recording steps"
                 )]
                 let frame = {
-                    let __compact_effect_108: VerificationMethodRelation = __compact_effect_0;
-                    let __compact_effect_109: OpaqueString = (__compact_effect_1).clone();
-                    let __compact_effect_110: VerificationMethodRelation =
+                    let __compact_effect_108: crate::types::VerificationMethodRelation =
+                        __compact_effect_0;
+                    let __compact_effect_109: runtime::OpaqueString = (__compact_effect_1).clone();
+                    let __compact_effect_110: crate::types::VerificationMethodRelation =
                         crate::types::VerificationMethodRelation::KeyAgreement;
                     let __compact_effect_111: bool = __compact_effect_108 == __compact_effect_110;
                     #[allow(
@@ -5995,13 +6189,15 @@ pub mod ledger_contract {
                                 "KeyAgreement requires an agreement verification method".to_owned(),
                             ));
                         }
-                        let (frame, __compact_effect_114): (_, VerificationMethod) =
+                        let (frame, __compact_effect_114): (_, crate::types::VerificationMethod) =
                             crate::ledger_slots::verificationMethods
                                 .record_lookup(frame, (__compact_effect_109).clone())?;
-                        let __compact_effect_115: PublicKeyJwk =
+                        let __compact_effect_115: crate::types::PublicKeyJwk =
                             (__compact_effect_114.publicKeyJwk).clone();
-                        let __compact_effect_116: CurveType = __compact_effect_115.crv;
-                        let __compact_effect_117: CurveType = crate::types::CurveType::X25519;
+                        let __compact_effect_116: crate::types::CurveType =
+                            __compact_effect_115.crv;
+                        let __compact_effect_117: crate::types::CurveType =
+                            crate::types::CurveType::X25519;
                         let __compact_effect_118: bool =
                             __compact_effect_116 == __compact_effect_117;
                         if !__compact_effect_118 {
@@ -6034,13 +6230,16 @@ pub mod ledger_contract {
                                 let __compact_effect_126: bool = true;
                                 (frame, __compact_effect_126)
                             } else {
-                                let (frame, __compact_effect_127): (_, VerificationMethod) =
-                                    crate::ledger_slots::verificationMethods
-                                        .record_lookup(frame, (__compact_effect_109).clone())?;
-                                let __compact_effect_128: PublicKeyJwk =
+                                let (frame, __compact_effect_127): (
+                                    _,
+                                    crate::types::VerificationMethod,
+                                ) = crate::ledger_slots::verificationMethods
+                                    .record_lookup(frame, (__compact_effect_109).clone())?;
+                                let __compact_effect_128: crate::types::PublicKeyJwk =
                                     (__compact_effect_127.publicKeyJwk).clone();
-                                let __compact_effect_129: CurveType = __compact_effect_128.crv;
-                                let __compact_effect_130: CurveType =
+                                let __compact_effect_129: crate::types::CurveType =
+                                    __compact_effect_128.crv;
+                                let __compact_effect_130: crate::types::CurveType =
                                     crate::types::CurveType::X25519;
                                 let __compact_effect_131: bool =
                                     __compact_effect_129 != __compact_effect_130;
@@ -6067,9 +6266,10 @@ pub mod ledger_contract {
                     reason = "uniform Unit frames preserve ordered recording steps"
                 )]
                 let frame = {
-                    let __compact_effect_141: VerificationMethodRelation = __compact_effect_0;
-                    let __compact_effect_142: OpaqueString = (__compact_effect_1).clone();
-                    let __compact_effect_143: VerificationMethodRelation =
+                    let __compact_effect_141: crate::types::VerificationMethodRelation =
+                        __compact_effect_0;
+                    let __compact_effect_142: runtime::OpaqueString = (__compact_effect_1).clone();
+                    let __compact_effect_143: crate::types::VerificationMethodRelation =
                         crate::types::VerificationMethodRelation::Authentication;
                     let __compact_effect_144: bool = __compact_effect_141 == __compact_effect_143;
                     #[allow(
@@ -6081,7 +6281,7 @@ pub mod ledger_contract {
                             .record_insert(frame, (__compact_effect_142).clone())?;
                         frame
                     } else {
-                        let __compact_effect_147: VerificationMethodRelation =
+                        let __compact_effect_147: crate::types::VerificationMethodRelation =
                             crate::types::VerificationMethodRelation::AssertionMethod;
                         let __compact_effect_148: bool =
                             __compact_effect_141 == __compact_effect_147;
@@ -6094,7 +6294,7 @@ pub mod ledger_contract {
                                 .record_insert(frame, (__compact_effect_142).clone())?;
                             frame
                         } else {
-                            let __compact_effect_151: VerificationMethodRelation =
+                            let __compact_effect_151: crate::types::VerificationMethodRelation =
                                 crate::types::VerificationMethodRelation::KeyAgreement;
                             let __compact_effect_152: bool =
                                 __compact_effect_141 == __compact_effect_151;
@@ -6107,7 +6307,7 @@ pub mod ledger_contract {
                                     .record_insert(frame, (__compact_effect_142).clone())?;
                                 frame
                             } else {
-                                let __compact_effect_155: VerificationMethodRelation =
+                                let __compact_effect_155: crate::types::VerificationMethodRelation =
                                     crate::types::VerificationMethodRelation::CapabilityInvocation;
                                 let __compact_effect_156: bool =
                                     __compact_effect_141 == __compact_effect_155;
@@ -6121,7 +6321,7 @@ pub mod ledger_contract {
                                             .record_insert(frame, (__compact_effect_142).clone())?;
                                     frame
                                 } else {
-                                    let __compact_effect_159: VerificationMethodRelation = crate::types::VerificationMethodRelation::CapabilityDelegation;
+                                    let __compact_effect_159: crate::types::VerificationMethodRelation = crate::types::VerificationMethodRelation::CapabilityDelegation;
                                     let __compact_effect_160: bool =
                                         __compact_effect_141 == __compact_effect_159;
                                     #[allow(
@@ -6151,7 +6351,8 @@ pub mod ledger_contract {
                 };
                 frame
             } else {
-                let __compact_effect_176: SetMutation = crate::types::SetMutation::Remove;
+                let __compact_effect_176: crate::types::SetMutation =
+                    crate::types::SetMutation::Remove;
                 let __compact_effect_177: bool = __compact_effect_2 == __compact_effect_176;
                 #[allow(
                     clippy::let_and_return,
@@ -6168,9 +6369,11 @@ pub mod ledger_contract {
                         reason = "uniform Unit frames preserve ordered recording steps"
                     )]
                     let frame = {
-                        let __compact_effect_179: VerificationMethodRelation = __compact_effect_0;
-                        let __compact_effect_180: OpaqueString = (__compact_effect_1).clone();
-                        let __compact_effect_181: VerificationMethodRelation =
+                        let __compact_effect_179: crate::types::VerificationMethodRelation =
+                            __compact_effect_0;
+                        let __compact_effect_180: runtime::OpaqueString =
+                            (__compact_effect_1).clone();
+                        let __compact_effect_181: crate::types::VerificationMethodRelation =
                             crate::types::VerificationMethodRelation::Authentication;
                         let __compact_effect_182: bool =
                             __compact_effect_179 == __compact_effect_181;
@@ -6183,7 +6386,7 @@ pub mod ledger_contract {
                                 .record_remove(frame, (__compact_effect_180).clone())?;
                             frame
                         } else {
-                            let __compact_effect_185: VerificationMethodRelation =
+                            let __compact_effect_185: crate::types::VerificationMethodRelation =
                                 crate::types::VerificationMethodRelation::AssertionMethod;
                             let __compact_effect_186: bool =
                                 __compact_effect_179 == __compact_effect_185;
@@ -6196,7 +6399,7 @@ pub mod ledger_contract {
                                     .record_remove(frame, (__compact_effect_180).clone())?;
                                 frame
                             } else {
-                                let __compact_effect_189: VerificationMethodRelation =
+                                let __compact_effect_189: crate::types::VerificationMethodRelation =
                                     crate::types::VerificationMethodRelation::KeyAgreement;
                                 let __compact_effect_190: bool =
                                     __compact_effect_179 == __compact_effect_189;
@@ -6209,7 +6412,7 @@ pub mod ledger_contract {
                                         .record_remove(frame, (__compact_effect_180).clone())?;
                                     frame
                                 } else {
-                                    let __compact_effect_193: VerificationMethodRelation = crate::types::VerificationMethodRelation::CapabilityInvocation;
+                                    let __compact_effect_193: crate::types::VerificationMethodRelation = crate::types::VerificationMethodRelation::CapabilityInvocation;
                                     let __compact_effect_194: bool =
                                         __compact_effect_179 == __compact_effect_193;
                                     #[allow(
@@ -6225,7 +6428,7 @@ pub mod ledger_contract {
                                                 )?;
                                         frame
                                     } else {
-                                        let __compact_effect_197: VerificationMethodRelation = crate::types::VerificationMethodRelation::CapabilityDelegation;
+                                        let __compact_effect_197: crate::types::VerificationMethodRelation = crate::types::VerificationMethodRelation::CapabilityDelegation;
                                         let __compact_effect_198: bool =
                                             __compact_effect_179 == __compact_effect_197;
                                         #[allow(
@@ -6264,15 +6467,15 @@ pub mod ledger_contract {
                 reason = "uniform Unit frames preserve ordered recording steps"
             )]
             let frame = {
-                let __compact_effect_218: BoundedUint<65535> =
+                let __compact_effect_218: runtime::BoundedUint<65535> =
                     <runtime::BoundedUint<65535>>::new(1u128)?;
                 let frame = crate::ledger_slots::operationCount
                     .record_increment(frame, (__compact_effect_218).value() as u16)?;
-                let __compact_effect_220: BoundedUint<65535> =
+                let __compact_effect_220: runtime::BoundedUint<65535> =
                     <runtime::BoundedUint<65535>>::new(1u128)?;
                 let frame = crate::ledger_slots::version
                     .record_increment(frame, (__compact_effect_220).value() as u16)?;
-                let (frame, __compact_effect_222): (_, BoundedUint<18446744073709551615>) =
+                let (frame, __compact_effect_222): (_, runtime::BoundedUint<18446744073709551615>) =
                     frame.try_witness_metered(|context, meter| {
                         witnesses.currentTimestamp(context.witness_context_with(
                             super::LedgerView {
@@ -6288,21 +6491,22 @@ pub mod ledger_contract {
             Ok(frame.finish(()))
         }
         pub fn setService<Private, W: super::TryWitnesses<Private>>(
-            context: CircuitContext<Private>,
+            context: runtime::context::CircuitContext<Private>,
             witnesses: &W,
-            __compact_param_0: Service,
-            __compact_param_1: MapMutation,
-            __compact_param_2: SchnorrSignature,
-            __compact_param_3: BoundedUint<18446744073709551615>,
-        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
+            __compact_param_0: crate::types::Service,
+            __compact_param_1: crate::types::MapMutation,
+            __compact_param_2: crate::types::SchnorrSignature,
+            __compact_param_3: runtime::BoundedUint<18446744073709551615>,
+        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
+        {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: Service = __compact_param_0;
-            let __compact_effect_1: MapMutation = __compact_param_1;
-            let __compact_effect_2: SchnorrSignature = __compact_param_2;
-            let __compact_effect_3: BoundedUint<18446744073709551615> = __compact_param_3;
-            let (frame, __compact_effect_4): (_, ContractAddress) =
+            let __compact_effect_0: crate::types::Service = __compact_param_0;
+            let __compact_effect_1: crate::types::MapMutation = __compact_param_1;
+            let __compact_effect_2: crate::types::SchnorrSignature = __compact_param_2;
+            let __compact_effect_3: runtime::BoundedUint<18446744073709551615> = __compact_param_3;
+            let (frame, __compact_effect_4): (_, crate::types::ContractAddress) =
                 crate::ledger_slots::id.record_read(frame)?;
-            let __compact_effect_5: FixedVector<Field, 4> =
+            let __compact_effect_5: runtime::FixedVector<runtime::Field, 4> =
                 crate::pure_circuits::setServiceAuthorizationDigest(
                     (__compact_effect_4).clone(),
                     __compact_effect_3,
@@ -6314,20 +6518,26 @@ pub mod ledger_contract {
                 reason = "uniform Unit frames preserve ordered recording steps"
             )]
             let frame = {
-                let __compact_effect_6: SchnorrSignature = (__compact_effect_2).clone();
-                let __compact_effect_7: BoundedUint<18446744073709551615> = __compact_effect_3;
-                let __compact_effect_8: FixedVector<Field, 4> = (__compact_effect_5).clone();
+                let __compact_effect_6: crate::types::SchnorrSignature =
+                    (__compact_effect_2).clone();
+                let __compact_effect_7: runtime::BoundedUint<18446744073709551615> =
+                    __compact_effect_3;
+                let __compact_effect_8: runtime::FixedVector<runtime::Field, 4> =
+                    (__compact_effect_5).clone();
                 #[allow(
                     clippy::let_and_return,
                     reason = "uniform Unit frames preserve ordered recording steps"
                 )]
                 let frame = {
-                    let __compact_effect_9: SchnorrSignature = (__compact_effect_6).clone();
-                    let __compact_effect_10: BoundedUint<18446744073709551615> = __compact_effect_7;
-                    let __compact_effect_11: FixedVector<Field, 4> = (__compact_effect_8).clone();
+                    let __compact_effect_9: crate::types::SchnorrSignature =
+                        (__compact_effect_6).clone();
+                    let __compact_effect_10: runtime::BoundedUint<18446744073709551615> =
+                        __compact_effect_7;
+                    let __compact_effect_11: runtime::FixedVector<runtime::Field, 4> =
+                        (__compact_effect_8).clone();
                     let (frame, __compact_effect_raw_12) =
                         crate::ledger_slots::version.record_read(frame)?;
-                    let __compact_effect_12: BoundedUint<18446744073709551615> =
+                    let __compact_effect_12: runtime::BoundedUint<18446744073709551615> =
                         <runtime::BoundedUint<18446744073709551615>>::new(
                             __compact_effect_raw_12 as u128,
                         )?;
@@ -6337,38 +6547,40 @@ pub mod ledger_contract {
                             "Controller authorization version is stale".to_owned(),
                         ));
                     }
-                    let (frame, __compact_effect_15): (_, JubjubPoint) =
+                    let (frame, __compact_effect_15): (_, runtime::JubjubPoint) =
                         crate::ledger_slots::controllerPublicKey.record_read(frame)?;
                     #[allow(
                         clippy::let_and_return,
                         reason = "uniform Unit frames preserve ordered recording steps"
                     )]
                     let frame = {
-                        let __compact_effect_16: FixedVector<Field, 4> =
+                        let __compact_effect_16: runtime::FixedVector<runtime::Field, 4> =
                             (__compact_effect_11).clone();
-                        let __compact_effect_17: SchnorrSignature = (__compact_effect_9).clone();
-                        let __compact_effect_18: JubjubPoint = __compact_effect_15;
+                        let __compact_effect_17: crate::types::SchnorrSignature =
+                            (__compact_effect_9).clone();
+                        let __compact_effect_18: runtime::JubjubPoint = __compact_effect_15;
                         #[allow(
                             clippy::let_and_return,
                             reason = "uniform Unit frames preserve ordered recording steps"
                         )]
                         let frame = {
-                            let __compact_effect_19: FixedVector<Field, 4> =
+                            let __compact_effect_19: runtime::FixedVector<runtime::Field, 4> =
                                 (__compact_effect_16).clone();
-                            let __compact_effect_20: SchnorrSignature =
+                            let __compact_effect_20: crate::types::SchnorrSignature =
                                 (__compact_effect_17).clone();
-                            let __compact_effect_21: JubjubPoint = __compact_effect_18;
-                            let __compact_effect_22: JubjubPoint = __compact_effect_20.announcement;
-                            let __compact_effect_23: Field = __compact_effect_20.response;
-                            let __compact_effect_24: Field =
+                            let __compact_effect_21: runtime::JubjubPoint = __compact_effect_18;
+                            let __compact_effect_22: runtime::JubjubPoint =
+                                __compact_effect_20.announcement;
+                            let __compact_effect_23: runtime::Field = __compact_effect_20.response;
+                            let __compact_effect_24: runtime::Field =
                                 runtime::jubjub_point_x(__compact_effect_22);
-                            let __compact_effect_25: Field =
+                            let __compact_effect_25: runtime::Field =
                                 runtime::jubjub_point_y(__compact_effect_22);
-                            let __compact_effect_26: Field =
+                            let __compact_effect_26: runtime::Field =
                                 runtime::jubjub_point_x(__compact_effect_21);
-                            let __compact_effect_27: Field =
+                            let __compact_effect_27: runtime::Field =
                                 runtime::jubjub_point_y(__compact_effect_21);
-                            let __compact_effect_28: SchnorrHashInput =
+                            let __compact_effect_28: crate::types::SchnorrHashInput =
                                 crate::types::SchnorrHashInput {
                                     ann_x: __compact_effect_24,
                                     ann_y: __compact_effect_25,
@@ -6376,19 +6588,20 @@ pub mod ledger_contract {
                                     pk_y: __compact_effect_27,
                                     msg: (__compact_effect_19).clone(),
                                 };
-                            let __compact_effect_29: Field =
+                            let __compact_effect_29: runtime::Field =
                                 runtime::transient_hash((__compact_effect_28).clone());
-                            let __compact_effect_30: Field = runtime::Field::from_le_bytes(&[
-                                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                                0u8, 0u8, 0u8, 0u8, 0u8, 1u8,
-                            ])
-                            .expect("validated Compact Field literal");
+                            let __compact_effect_30: runtime::Field =
+                                runtime::Field::from_le_bytes(&[
+                                    0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+                                    0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+                                    0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 1u8,
+                                ])
+                                .expect("validated Compact Field literal");
                             let (frame, __compact_effect_31): (
                                 _,
                                 (
-                                    BoundedUint<127>,
-                                    WideUint<
+                                    runtime::BoundedUint<127>,
+                                    runtime::WideUint<
                                         1329227995784915872903807060280344575u128,
                                         340282366920938463463374607431768211455u128,
                                     >,
@@ -6402,12 +6615,13 @@ pub mod ledger_contract {
                                     __compact_effect_29,
                                 )
                             })?;
-                            let __compact_effect_32: BoundedUint<127> = __compact_effect_31.0;
-                            let __compact_effect_33: WideUint<
+                            let __compact_effect_32: runtime::BoundedUint<127> =
+                                __compact_effect_31.0;
+                            let __compact_effect_33: runtime::WideUint<
                                 1329227995784915872903807060280344575u128,
                                 340282366920938463463374607431768211455u128,
                             > = __compact_effect_31.1;
-                            let __compact_effect_34: BoundedUint<127> =
+                            let __compact_effect_34: runtime::BoundedUint<127> =
                                 <runtime::BoundedUint<127>>::new(116u128)?;
                             let __compact_effect_35: bool =
                                 __compact_effect_32.value() < __compact_effect_34.value();
@@ -6416,12 +6630,13 @@ pub mod ledger_contract {
                                     "Schnorr quotient out of range".to_owned(),
                                 ));
                             }
-                            let __compact_effect_37: Field =
+                            let __compact_effect_37: runtime::Field =
                                 runtime::Field::from((__compact_effect_32).value());
-                            let __compact_effect_38: Field =
+                            let __compact_effect_38: runtime::Field =
                                 __compact_effect_37 * __compact_effect_30;
-                            let __compact_effect_39: Field = (__compact_effect_33).as_field();
-                            let __compact_effect_40: Field =
+                            let __compact_effect_39: runtime::Field =
+                                (__compact_effect_33).as_field();
+                            let __compact_effect_40: runtime::Field =
                                 __compact_effect_38 + __compact_effect_39;
                             let __compact_effect_41: bool =
                                 __compact_effect_40 == __compact_effect_29;
@@ -6430,23 +6645,24 @@ pub mod ledger_contract {
                                     "Invalid challenge reduction".to_owned(),
                                 ));
                             }
-                            let __compact_effect_43: Field = (__compact_effect_33).as_field();
-                            let __compact_effect_44: JubjubPoint =
+                            let __compact_effect_43: runtime::Field =
+                                (__compact_effect_33).as_field();
+                            let __compact_effect_44: runtime::JubjubPoint =
                                 runtime::ec_mul_generator(__compact_effect_23)?;
-                            let __compact_effect_45: JubjubPoint =
+                            let __compact_effect_45: runtime::JubjubPoint =
                                 runtime::ec_mul(__compact_effect_21, __compact_effect_43)?;
-                            let __compact_effect_46: JubjubPoint =
+                            let __compact_effect_46: runtime::JubjubPoint =
                                 runtime::ec_add(__compact_effect_22, __compact_effect_45);
-                            let __compact_effect_47: Field =
+                            let __compact_effect_47: runtime::Field =
                                 runtime::jubjub_point_x(__compact_effect_44);
-                            let __compact_effect_48: Field =
+                            let __compact_effect_48: runtime::Field =
                                 runtime::jubjub_point_x(__compact_effect_46);
                             let __compact_effect_49: bool =
                                 __compact_effect_47 == __compact_effect_48;
                             let (frame, __compact_effect_54): (_, bool) = if __compact_effect_49 {
-                                let __compact_effect_50: Field =
+                                let __compact_effect_50: runtime::Field =
                                     runtime::jubjub_point_y(__compact_effect_44);
-                                let __compact_effect_51: Field =
+                                let __compact_effect_51: runtime::Field =
                                     runtime::jubjub_point_y(__compact_effect_46);
                                 let __compact_effect_52: bool =
                                     __compact_effect_50 == __compact_effect_51;
@@ -6477,14 +6693,14 @@ pub mod ledger_contract {
             };
             let __compact_effect_66: () =
                 crate::pure_circuits::assertMapMutationDefined(__compact_effect_1)?;
-            let __compact_effect_67: MapMutation = crate::types::MapMutation::Update;
+            let __compact_effect_67: crate::types::MapMutation = crate::types::MapMutation::Update;
             let __compact_effect_68: bool = __compact_effect_1 == __compact_effect_67;
             #[allow(
                 clippy::let_and_return,
                 reason = "uniform Unit frames preserve ordered recording steps"
             )]
             let frame = if __compact_effect_68 {
-                let __compact_effect_69: OpaqueString = (__compact_effect_0.id).clone();
+                let __compact_effect_69: runtime::OpaqueString = (__compact_effect_0.id).clone();
                 let (frame, __compact_effect_70): (_, bool) = crate::ledger_slots::services
                     .record_member(frame, (__compact_effect_69).clone())?;
                 if !__compact_effect_70 {
@@ -6492,19 +6708,21 @@ pub mod ledger_contract {
                         "Service with a given id does not exist".to_owned(),
                     ));
                 }
-                let __compact_effect_72: OpaqueString = (__compact_effect_0.id).clone();
+                let __compact_effect_72: runtime::OpaqueString = (__compact_effect_0.id).clone();
                 let frame = crate::ledger_slots::services
                     .record_remove(frame, (__compact_effect_72).clone())?;
                 frame
             } else {
-                let __compact_effect_75: MapMutation = crate::types::MapMutation::Insert;
+                let __compact_effect_75: crate::types::MapMutation =
+                    crate::types::MapMutation::Insert;
                 let __compact_effect_76: bool = __compact_effect_1 == __compact_effect_75;
                 #[allow(
                     clippy::let_and_return,
                     reason = "uniform Unit frames preserve ordered recording steps"
                 )]
                 let frame = if __compact_effect_76 {
-                    let __compact_effect_77: OpaqueString = (__compact_effect_0.id).clone();
+                    let __compact_effect_77: runtime::OpaqueString =
+                        (__compact_effect_0.id).clone();
                     let (frame, __compact_effect_78): (_, bool) = crate::ledger_slots::services
                         .record_member(frame, (__compact_effect_77).clone())?;
                     let (frame, __compact_effect_81): (_, bool) = if __compact_effect_78 {
@@ -6525,7 +6743,7 @@ pub mod ledger_contract {
                 };
                 frame
             };
-            let __compact_effect_88: OpaqueString = (__compact_effect_0.id).clone();
+            let __compact_effect_88: runtime::OpaqueString = (__compact_effect_0.id).clone();
             let frame = crate::ledger_slots::services.record_insert(
                 frame,
                 (__compact_effect_88).clone(),
@@ -6536,16 +6754,16 @@ pub mod ledger_contract {
                 reason = "uniform Unit frames preserve ordered recording steps"
             )]
             let frame = {
-                let __compact_effect_90: BoundedUint<65535> =
+                let __compact_effect_90: runtime::BoundedUint<65535> =
                     <runtime::BoundedUint<65535>>::new(1u128)?;
                 let frame = crate::ledger_slots::operationCount
                     .record_increment(frame, (__compact_effect_90).value() as u16)?;
-                let __compact_effect_92: BoundedUint<65535> =
+                let __compact_effect_92: runtime::BoundedUint<65535> =
                     <runtime::BoundedUint<65535>>::new(1u128)?;
                 let frame = crate::ledger_slots::version
                     .record_increment(frame, (__compact_effect_92).value() as u16)?;
-                let (frame, __compact_effect_94): (_, BoundedUint<18446744073709551615>) = frame
-                    .try_witness_metered(|context, meter| {
+                let (frame, __compact_effect_94): (_, runtime::BoundedUint<18446744073709551615>) =
+                    frame.try_witness_metered(|context, meter| {
                         witnesses.currentTimestamp(context.witness_context_with(
                             super::LedgerView {
                                 state: context.query.state.get_ref(),
@@ -6560,19 +6778,20 @@ pub mod ledger_contract {
             Ok(frame.finish(()))
         }
         pub fn removeService<Private, W: super::TryWitnesses<Private>>(
-            context: CircuitContext<Private>,
+            context: runtime::context::CircuitContext<Private>,
             witnesses: &W,
-            __compact_param_0: OpaqueString,
-            __compact_param_1: SchnorrSignature,
-            __compact_param_2: BoundedUint<18446744073709551615>,
-        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
+            __compact_param_0: runtime::OpaqueString,
+            __compact_param_1: crate::types::SchnorrSignature,
+            __compact_param_2: runtime::BoundedUint<18446744073709551615>,
+        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
+        {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: OpaqueString = __compact_param_0;
-            let __compact_effect_1: SchnorrSignature = __compact_param_1;
-            let __compact_effect_2: BoundedUint<18446744073709551615> = __compact_param_2;
-            let (frame, __compact_effect_3): (_, ContractAddress) =
+            let __compact_effect_0: runtime::OpaqueString = __compact_param_0;
+            let __compact_effect_1: crate::types::SchnorrSignature = __compact_param_1;
+            let __compact_effect_2: runtime::BoundedUint<18446744073709551615> = __compact_param_2;
+            let (frame, __compact_effect_3): (_, crate::types::ContractAddress) =
                 crate::ledger_slots::id.record_read(frame)?;
-            let __compact_effect_4: FixedVector<Field, 4> =
+            let __compact_effect_4: runtime::FixedVector<runtime::Field, 4> =
                 crate::pure_circuits::removeServiceAuthorizationDigest(
                     (__compact_effect_3).clone(),
                     __compact_effect_2,
@@ -6583,20 +6802,26 @@ pub mod ledger_contract {
                 reason = "uniform Unit frames preserve ordered recording steps"
             )]
             let frame = {
-                let __compact_effect_5: SchnorrSignature = (__compact_effect_1).clone();
-                let __compact_effect_6: BoundedUint<18446744073709551615> = __compact_effect_2;
-                let __compact_effect_7: FixedVector<Field, 4> = (__compact_effect_4).clone();
+                let __compact_effect_5: crate::types::SchnorrSignature =
+                    (__compact_effect_1).clone();
+                let __compact_effect_6: runtime::BoundedUint<18446744073709551615> =
+                    __compact_effect_2;
+                let __compact_effect_7: runtime::FixedVector<runtime::Field, 4> =
+                    (__compact_effect_4).clone();
                 #[allow(
                     clippy::let_and_return,
                     reason = "uniform Unit frames preserve ordered recording steps"
                 )]
                 let frame = {
-                    let __compact_effect_8: SchnorrSignature = (__compact_effect_5).clone();
-                    let __compact_effect_9: BoundedUint<18446744073709551615> = __compact_effect_6;
-                    let __compact_effect_10: FixedVector<Field, 4> = (__compact_effect_7).clone();
+                    let __compact_effect_8: crate::types::SchnorrSignature =
+                        (__compact_effect_5).clone();
+                    let __compact_effect_9: runtime::BoundedUint<18446744073709551615> =
+                        __compact_effect_6;
+                    let __compact_effect_10: runtime::FixedVector<runtime::Field, 4> =
+                        (__compact_effect_7).clone();
                     let (frame, __compact_effect_raw_11) =
                         crate::ledger_slots::version.record_read(frame)?;
-                    let __compact_effect_11: BoundedUint<18446744073709551615> =
+                    let __compact_effect_11: runtime::BoundedUint<18446744073709551615> =
                         <runtime::BoundedUint<18446744073709551615>>::new(
                             __compact_effect_raw_11 as u128,
                         )?;
@@ -6606,38 +6831,40 @@ pub mod ledger_contract {
                             "Controller authorization version is stale".to_owned(),
                         ));
                     }
-                    let (frame, __compact_effect_14): (_, JubjubPoint) =
+                    let (frame, __compact_effect_14): (_, runtime::JubjubPoint) =
                         crate::ledger_slots::controllerPublicKey.record_read(frame)?;
                     #[allow(
                         clippy::let_and_return,
                         reason = "uniform Unit frames preserve ordered recording steps"
                     )]
                     let frame = {
-                        let __compact_effect_15: FixedVector<Field, 4> =
+                        let __compact_effect_15: runtime::FixedVector<runtime::Field, 4> =
                             (__compact_effect_10).clone();
-                        let __compact_effect_16: SchnorrSignature = (__compact_effect_8).clone();
-                        let __compact_effect_17: JubjubPoint = __compact_effect_14;
+                        let __compact_effect_16: crate::types::SchnorrSignature =
+                            (__compact_effect_8).clone();
+                        let __compact_effect_17: runtime::JubjubPoint = __compact_effect_14;
                         #[allow(
                             clippy::let_and_return,
                             reason = "uniform Unit frames preserve ordered recording steps"
                         )]
                         let frame = {
-                            let __compact_effect_18: FixedVector<Field, 4> =
+                            let __compact_effect_18: runtime::FixedVector<runtime::Field, 4> =
                                 (__compact_effect_15).clone();
-                            let __compact_effect_19: SchnorrSignature =
+                            let __compact_effect_19: crate::types::SchnorrSignature =
                                 (__compact_effect_16).clone();
-                            let __compact_effect_20: JubjubPoint = __compact_effect_17;
-                            let __compact_effect_21: JubjubPoint = __compact_effect_19.announcement;
-                            let __compact_effect_22: Field = __compact_effect_19.response;
-                            let __compact_effect_23: Field =
+                            let __compact_effect_20: runtime::JubjubPoint = __compact_effect_17;
+                            let __compact_effect_21: runtime::JubjubPoint =
+                                __compact_effect_19.announcement;
+                            let __compact_effect_22: runtime::Field = __compact_effect_19.response;
+                            let __compact_effect_23: runtime::Field =
                                 runtime::jubjub_point_x(__compact_effect_21);
-                            let __compact_effect_24: Field =
+                            let __compact_effect_24: runtime::Field =
                                 runtime::jubjub_point_y(__compact_effect_21);
-                            let __compact_effect_25: Field =
+                            let __compact_effect_25: runtime::Field =
                                 runtime::jubjub_point_x(__compact_effect_20);
-                            let __compact_effect_26: Field =
+                            let __compact_effect_26: runtime::Field =
                                 runtime::jubjub_point_y(__compact_effect_20);
-                            let __compact_effect_27: SchnorrHashInput =
+                            let __compact_effect_27: crate::types::SchnorrHashInput =
                                 crate::types::SchnorrHashInput {
                                     ann_x: __compact_effect_23,
                                     ann_y: __compact_effect_24,
@@ -6645,19 +6872,20 @@ pub mod ledger_contract {
                                     pk_y: __compact_effect_26,
                                     msg: (__compact_effect_18).clone(),
                                 };
-                            let __compact_effect_28: Field =
+                            let __compact_effect_28: runtime::Field =
                                 runtime::transient_hash((__compact_effect_27).clone());
-                            let __compact_effect_29: Field = runtime::Field::from_le_bytes(&[
-                                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                                0u8, 0u8, 0u8, 0u8, 0u8, 1u8,
-                            ])
-                            .expect("validated Compact Field literal");
+                            let __compact_effect_29: runtime::Field =
+                                runtime::Field::from_le_bytes(&[
+                                    0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+                                    0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
+                                    0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 1u8,
+                                ])
+                                .expect("validated Compact Field literal");
                             let (frame, __compact_effect_30): (
                                 _,
                                 (
-                                    BoundedUint<127>,
-                                    WideUint<
+                                    runtime::BoundedUint<127>,
+                                    runtime::WideUint<
                                         1329227995784915872903807060280344575u128,
                                         340282366920938463463374607431768211455u128,
                                     >,
@@ -6671,12 +6899,13 @@ pub mod ledger_contract {
                                     __compact_effect_28,
                                 )
                             })?;
-                            let __compact_effect_31: BoundedUint<127> = __compact_effect_30.0;
-                            let __compact_effect_32: WideUint<
+                            let __compact_effect_31: runtime::BoundedUint<127> =
+                                __compact_effect_30.0;
+                            let __compact_effect_32: runtime::WideUint<
                                 1329227995784915872903807060280344575u128,
                                 340282366920938463463374607431768211455u128,
                             > = __compact_effect_30.1;
-                            let __compact_effect_33: BoundedUint<127> =
+                            let __compact_effect_33: runtime::BoundedUint<127> =
                                 <runtime::BoundedUint<127>>::new(116u128)?;
                             let __compact_effect_34: bool =
                                 __compact_effect_31.value() < __compact_effect_33.value();
@@ -6685,12 +6914,13 @@ pub mod ledger_contract {
                                     "Schnorr quotient out of range".to_owned(),
                                 ));
                             }
-                            let __compact_effect_36: Field =
+                            let __compact_effect_36: runtime::Field =
                                 runtime::Field::from((__compact_effect_31).value());
-                            let __compact_effect_37: Field =
+                            let __compact_effect_37: runtime::Field =
                                 __compact_effect_36 * __compact_effect_29;
-                            let __compact_effect_38: Field = (__compact_effect_32).as_field();
-                            let __compact_effect_39: Field =
+                            let __compact_effect_38: runtime::Field =
+                                (__compact_effect_32).as_field();
+                            let __compact_effect_39: runtime::Field =
                                 __compact_effect_37 + __compact_effect_38;
                             let __compact_effect_40: bool =
                                 __compact_effect_39 == __compact_effect_28;
@@ -6699,23 +6929,24 @@ pub mod ledger_contract {
                                     "Invalid challenge reduction".to_owned(),
                                 ));
                             }
-                            let __compact_effect_42: Field = (__compact_effect_32).as_field();
-                            let __compact_effect_43: JubjubPoint =
+                            let __compact_effect_42: runtime::Field =
+                                (__compact_effect_32).as_field();
+                            let __compact_effect_43: runtime::JubjubPoint =
                                 runtime::ec_mul_generator(__compact_effect_22)?;
-                            let __compact_effect_44: JubjubPoint =
+                            let __compact_effect_44: runtime::JubjubPoint =
                                 runtime::ec_mul(__compact_effect_20, __compact_effect_42)?;
-                            let __compact_effect_45: JubjubPoint =
+                            let __compact_effect_45: runtime::JubjubPoint =
                                 runtime::ec_add(__compact_effect_21, __compact_effect_44);
-                            let __compact_effect_46: Field =
+                            let __compact_effect_46: runtime::Field =
                                 runtime::jubjub_point_x(__compact_effect_43);
-                            let __compact_effect_47: Field =
+                            let __compact_effect_47: runtime::Field =
                                 runtime::jubjub_point_x(__compact_effect_45);
                             let __compact_effect_48: bool =
                                 __compact_effect_46 == __compact_effect_47;
                             let (frame, __compact_effect_53): (_, bool) = if __compact_effect_48 {
-                                let __compact_effect_49: Field =
+                                let __compact_effect_49: runtime::Field =
                                     runtime::jubjub_point_y(__compact_effect_43);
-                                let __compact_effect_50: Field =
+                                let __compact_effect_50: runtime::Field =
                                     runtime::jubjub_point_y(__compact_effect_45);
                                 let __compact_effect_51: bool =
                                     __compact_effect_49 == __compact_effect_50;
@@ -6758,16 +6989,16 @@ pub mod ledger_contract {
                 reason = "uniform Unit frames preserve ordered recording steps"
             )]
             let frame = {
-                let __compact_effect_68: BoundedUint<65535> =
+                let __compact_effect_68: runtime::BoundedUint<65535> =
                     <runtime::BoundedUint<65535>>::new(1u128)?;
                 let frame = crate::ledger_slots::operationCount
                     .record_increment(frame, (__compact_effect_68).value() as u16)?;
-                let __compact_effect_70: BoundedUint<65535> =
+                let __compact_effect_70: runtime::BoundedUint<65535> =
                     <runtime::BoundedUint<65535>>::new(1u128)?;
                 let frame = crate::ledger_slots::version
                     .record_increment(frame, (__compact_effect_70).value() as u16)?;
-                let (frame, __compact_effect_72): (_, BoundedUint<18446744073709551615>) = frame
-                    .try_witness_metered(|context, meter| {
+                let (frame, __compact_effect_72): (_, runtime::BoundedUint<18446744073709551615>) =
+                    frame.try_witness_metered(|context, meter| {
                         witnesses.currentTimestamp(context.witness_context_with(
                             super::LedgerView {
                                 state: context.query.state.get_ref(),
@@ -6782,17 +7013,18 @@ pub mod ledger_contract {
             Ok(frame.finish(()))
         }
         pub fn deactivate<Private, W: super::TryWitnesses<Private>>(
-            context: CircuitContext<Private>,
+            context: runtime::context::CircuitContext<Private>,
             witnesses: &W,
-            __compact_param_0: SchnorrSignature,
-            __compact_param_1: BoundedUint<18446744073709551615>,
-        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
+            __compact_param_0: crate::types::SchnorrSignature,
+            __compact_param_1: runtime::BoundedUint<18446744073709551615>,
+        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
+        {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: SchnorrSignature = __compact_param_0;
-            let __compact_effect_1: BoundedUint<18446744073709551615> = __compact_param_1;
-            let (frame, __compact_effect_2): (_, ContractAddress) =
+            let __compact_effect_0: crate::types::SchnorrSignature = __compact_param_0;
+            let __compact_effect_1: runtime::BoundedUint<18446744073709551615> = __compact_param_1;
+            let (frame, __compact_effect_2): (_, crate::types::ContractAddress) =
                 crate::ledger_slots::id.record_read(frame)?;
-            let __compact_effect_3: FixedVector<Field, 4> =
+            let __compact_effect_3: runtime::FixedVector<runtime::Field, 4> =
                 crate::pure_circuits::deactivateAuthorizationDigest(
                     (__compact_effect_2).clone(),
                     __compact_effect_1,
@@ -6802,12 +7034,15 @@ pub mod ledger_contract {
                 reason = "uniform Unit frames preserve ordered recording steps"
             )]
             let frame = {
-                let __compact_effect_4: SchnorrSignature = (__compact_effect_0).clone();
-                let __compact_effect_5: BoundedUint<18446744073709551615> = __compact_effect_1;
-                let __compact_effect_6: FixedVector<Field, 4> = (__compact_effect_3).clone();
+                let __compact_effect_4: crate::types::SchnorrSignature =
+                    (__compact_effect_0).clone();
+                let __compact_effect_5: runtime::BoundedUint<18446744073709551615> =
+                    __compact_effect_1;
+                let __compact_effect_6: runtime::FixedVector<runtime::Field, 4> =
+                    (__compact_effect_3).clone();
                 let (frame, __compact_effect_raw_7) =
                     crate::ledger_slots::version.record_read(frame)?;
-                let __compact_effect_7: BoundedUint<18446744073709551615> =
+                let __compact_effect_7: runtime::BoundedUint<18446744073709551615> =
                     <runtime::BoundedUint<18446744073709551615>>::new(
                         __compact_effect_raw_7 as u128,
                     )?;
@@ -6817,36 +7052,40 @@ pub mod ledger_contract {
                         "Controller authorization version is stale".to_owned(),
                     ));
                 }
-                let (frame, __compact_effect_10): (_, JubjubPoint) =
+                let (frame, __compact_effect_10): (_, runtime::JubjubPoint) =
                     crate::ledger_slots::controllerPublicKey.record_read(frame)?;
                 #[allow(
                     clippy::let_and_return,
                     reason = "uniform Unit frames preserve ordered recording steps"
                 )]
                 let frame = {
-                    let __compact_effect_11: FixedVector<Field, 4> = (__compact_effect_6).clone();
-                    let __compact_effect_12: SchnorrSignature = (__compact_effect_4).clone();
-                    let __compact_effect_13: JubjubPoint = __compact_effect_10;
+                    let __compact_effect_11: runtime::FixedVector<runtime::Field, 4> =
+                        (__compact_effect_6).clone();
+                    let __compact_effect_12: crate::types::SchnorrSignature =
+                        (__compact_effect_4).clone();
+                    let __compact_effect_13: runtime::JubjubPoint = __compact_effect_10;
                     #[allow(
                         clippy::let_and_return,
                         reason = "uniform Unit frames preserve ordered recording steps"
                     )]
                     let frame = {
-                        let __compact_effect_14: FixedVector<Field, 4> =
+                        let __compact_effect_14: runtime::FixedVector<runtime::Field, 4> =
                             (__compact_effect_11).clone();
-                        let __compact_effect_15: SchnorrSignature = (__compact_effect_12).clone();
-                        let __compact_effect_16: JubjubPoint = __compact_effect_13;
-                        let __compact_effect_17: JubjubPoint = __compact_effect_15.announcement;
-                        let __compact_effect_18: Field = __compact_effect_15.response;
-                        let __compact_effect_19: Field =
+                        let __compact_effect_15: crate::types::SchnorrSignature =
+                            (__compact_effect_12).clone();
+                        let __compact_effect_16: runtime::JubjubPoint = __compact_effect_13;
+                        let __compact_effect_17: runtime::JubjubPoint =
+                            __compact_effect_15.announcement;
+                        let __compact_effect_18: runtime::Field = __compact_effect_15.response;
+                        let __compact_effect_19: runtime::Field =
                             runtime::jubjub_point_x(__compact_effect_17);
-                        let __compact_effect_20: Field =
+                        let __compact_effect_20: runtime::Field =
                             runtime::jubjub_point_y(__compact_effect_17);
-                        let __compact_effect_21: Field =
+                        let __compact_effect_21: runtime::Field =
                             runtime::jubjub_point_x(__compact_effect_16);
-                        let __compact_effect_22: Field =
+                        let __compact_effect_22: runtime::Field =
                             runtime::jubjub_point_y(__compact_effect_16);
-                        let __compact_effect_23: SchnorrHashInput =
+                        let __compact_effect_23: crate::types::SchnorrHashInput =
                             crate::types::SchnorrHashInput {
                                 ann_x: __compact_effect_19,
                                 ann_y: __compact_effect_20,
@@ -6854,9 +7093,9 @@ pub mod ledger_contract {
                                 pk_y: __compact_effect_22,
                                 msg: (__compact_effect_14).clone(),
                             };
-                        let __compact_effect_24: Field =
+                        let __compact_effect_24: runtime::Field =
                             runtime::transient_hash((__compact_effect_23).clone());
-                        let __compact_effect_25: Field = runtime::Field::from_le_bytes(&[
+                        let __compact_effect_25: runtime::Field = runtime::Field::from_le_bytes(&[
                             0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                             0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                             0u8, 0u8, 0u8, 1u8,
@@ -6865,8 +7104,8 @@ pub mod ledger_contract {
                         let (frame, __compact_effect_26): (
                             _,
                             (
-                                BoundedUint<127>,
-                                WideUint<
+                                runtime::BoundedUint<127>,
+                                runtime::WideUint<
                                     1329227995784915872903807060280344575u128,
                                     340282366920938463463374607431768211455u128,
                                 >,
@@ -6880,12 +7119,12 @@ pub mod ledger_contract {
                                 __compact_effect_24,
                             )
                         })?;
-                        let __compact_effect_27: BoundedUint<127> = __compact_effect_26.0;
-                        let __compact_effect_28: WideUint<
+                        let __compact_effect_27: runtime::BoundedUint<127> = __compact_effect_26.0;
+                        let __compact_effect_28: runtime::WideUint<
                             1329227995784915872903807060280344575u128,
                             340282366920938463463374607431768211455u128,
                         > = __compact_effect_26.1;
-                        let __compact_effect_29: BoundedUint<127> =
+                        let __compact_effect_29: runtime::BoundedUint<127> =
                             <runtime::BoundedUint<127>>::new(116u128)?;
                         let __compact_effect_30: bool =
                             __compact_effect_27.value() < __compact_effect_29.value();
@@ -6894,33 +7133,35 @@ pub mod ledger_contract {
                                 "Schnorr quotient out of range".to_owned(),
                             ));
                         }
-                        let __compact_effect_32: Field =
+                        let __compact_effect_32: runtime::Field =
                             runtime::Field::from((__compact_effect_27).value());
-                        let __compact_effect_33: Field = __compact_effect_32 * __compact_effect_25;
-                        let __compact_effect_34: Field = (__compact_effect_28).as_field();
-                        let __compact_effect_35: Field = __compact_effect_33 + __compact_effect_34;
+                        let __compact_effect_33: runtime::Field =
+                            __compact_effect_32 * __compact_effect_25;
+                        let __compact_effect_34: runtime::Field = (__compact_effect_28).as_field();
+                        let __compact_effect_35: runtime::Field =
+                            __compact_effect_33 + __compact_effect_34;
                         let __compact_effect_36: bool = __compact_effect_35 == __compact_effect_24;
                         if !__compact_effect_36 {
                             return Err(runtime::CompactError::AssertionFailed(
                                 "Invalid challenge reduction".to_owned(),
                             ));
                         }
-                        let __compact_effect_38: Field = (__compact_effect_28).as_field();
-                        let __compact_effect_39: JubjubPoint =
+                        let __compact_effect_38: runtime::Field = (__compact_effect_28).as_field();
+                        let __compact_effect_39: runtime::JubjubPoint =
                             runtime::ec_mul_generator(__compact_effect_18)?;
-                        let __compact_effect_40: JubjubPoint =
+                        let __compact_effect_40: runtime::JubjubPoint =
                             runtime::ec_mul(__compact_effect_16, __compact_effect_38)?;
-                        let __compact_effect_41: JubjubPoint =
+                        let __compact_effect_41: runtime::JubjubPoint =
                             runtime::ec_add(__compact_effect_17, __compact_effect_40);
-                        let __compact_effect_42: Field =
+                        let __compact_effect_42: runtime::Field =
                             runtime::jubjub_point_x(__compact_effect_39);
-                        let __compact_effect_43: Field =
+                        let __compact_effect_43: runtime::Field =
                             runtime::jubjub_point_x(__compact_effect_41);
                         let __compact_effect_44: bool = __compact_effect_42 == __compact_effect_43;
                         let (frame, __compact_effect_49): (_, bool) = if __compact_effect_44 {
-                            let __compact_effect_45: Field =
+                            let __compact_effect_45: runtime::Field =
                                 runtime::jubjub_point_y(__compact_effect_39);
-                            let __compact_effect_46: Field =
+                            let __compact_effect_46: runtime::Field =
                                 runtime::jubjub_point_y(__compact_effect_41);
                             let __compact_effect_47: bool =
                                 __compact_effect_45 == __compact_effect_46;
@@ -6957,16 +7198,16 @@ pub mod ledger_contract {
                 reason = "uniform Unit frames preserve ordered recording steps"
             )]
             let frame = {
-                let __compact_effect_63: BoundedUint<65535> =
+                let __compact_effect_63: runtime::BoundedUint<65535> =
                     <runtime::BoundedUint<65535>>::new(1u128)?;
                 let frame = crate::ledger_slots::operationCount
                     .record_increment(frame, (__compact_effect_63).value() as u16)?;
-                let __compact_effect_65: BoundedUint<65535> =
+                let __compact_effect_65: runtime::BoundedUint<65535> =
                     <runtime::BoundedUint<65535>>::new(1u128)?;
                 let frame = crate::ledger_slots::version
                     .record_increment(frame, (__compact_effect_65).value() as u16)?;
-                let (frame, __compact_effect_67): (_, BoundedUint<18446744073709551615>) = frame
-                    .try_witness_metered(|context, meter| {
+                let (frame, __compact_effect_67): (_, runtime::BoundedUint<18446744073709551615>) =
+                    frame.try_witness_metered(|context, meter| {
                         witnesses.currentTimestamp(context.witness_context_with(
                             super::LedgerView {
                                 state: context.query.state.get_ref(),
@@ -6990,11 +7231,11 @@ pub mod ledger_contract {
         impl<W> BorrowedContract<'_, W> {
             pub fn rotateControllerKey<Private>(
                 &self,
-                context: CircuitContext<Private>,
-                newControllerPublicKey: JubjubPoint,
-                controllerSignature: SchnorrSignature,
-                expectedVersion: BoundedUint<18446744073709551615>,
-            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError>
+                context: runtime::context::CircuitContext<Private>,
+                newControllerPublicKey: runtime::JubjubPoint,
+                controllerSignature: crate::types::SchnorrSignature,
+                expectedVersion: runtime::BoundedUint<18446744073709551615>,
+            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
             where
                 W: super::TryWitnesses<Private>,
             {
@@ -7041,11 +7282,11 @@ pub mod ledger_contract {
             }
             pub fn recoverControllerKey<Private>(
                 &self,
-                context: CircuitContext<Private>,
-                newControllerPublicKey: JubjubPoint,
-                recoverySignature: SchnorrSignature,
-                expectedVersion: BoundedUint<18446744073709551615>,
-            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError>
+                context: runtime::context::CircuitContext<Private>,
+                newControllerPublicKey: runtime::JubjubPoint,
+                recoverySignature: crate::types::SchnorrSignature,
+                expectedVersion: runtime::BoundedUint<18446744073709551615>,
+            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
             where
                 W: super::TryWitnesses<Private>,
             {
@@ -7092,12 +7333,12 @@ pub mod ledger_contract {
             }
             pub fn setAlsoKnownAs<Private>(
                 &self,
-                context: CircuitContext<Private>,
-                value: OpaqueString,
-                mutation: SetMutation,
-                controllerSignature: SchnorrSignature,
-                expectedVersion: BoundedUint<18446744073709551615>,
-            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError>
+                context: runtime::context::CircuitContext<Private>,
+                value: runtime::OpaqueString,
+                mutation: crate::types::SetMutation,
+                controllerSignature: crate::types::SchnorrSignature,
+                expectedVersion: runtime::BoundedUint<18446744073709551615>,
+            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
             where
                 W: super::TryWitnesses<Private>,
             {
@@ -7149,12 +7390,12 @@ pub mod ledger_contract {
             }
             pub fn setVerificationMethod<Private>(
                 &self,
-                context: CircuitContext<Private>,
-                verificationMethod: VerificationMethod,
-                mutation: MapMutation,
-                controllerSignature: SchnorrSignature,
-                expectedVersion: BoundedUint<18446744073709551615>,
-            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError>
+                context: runtime::context::CircuitContext<Private>,
+                verificationMethod: crate::types::VerificationMethod,
+                mutation: crate::types::MapMutation,
+                controllerSignature: crate::types::SchnorrSignature,
+                expectedVersion: runtime::BoundedUint<18446744073709551615>,
+            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
             where
                 W: super::TryWitnesses<Private>,
             {
@@ -7212,11 +7453,11 @@ pub mod ledger_contract {
             }
             pub fn removeVerificationMethod<Private>(
                 &self,
-                context: CircuitContext<Private>,
-                methodId: OpaqueString,
-                controllerSignature: SchnorrSignature,
-                expectedVersion: BoundedUint<18446744073709551615>,
-            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError>
+                context: runtime::context::CircuitContext<Private>,
+                methodId: runtime::OpaqueString,
+                controllerSignature: crate::types::SchnorrSignature,
+                expectedVersion: runtime::BoundedUint<18446744073709551615>,
+            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
             where
                 W: super::TryWitnesses<Private>,
             {
@@ -7264,12 +7505,12 @@ pub mod ledger_contract {
             }
             pub fn setSchnorrJubjubVerificationMethod<Private>(
                 &self,
-                context: CircuitContext<Private>,
-                verificationMethod: SchnorrJubjubVerificationMethod,
-                mutation: MapMutation,
-                controllerSignature: SchnorrSignature,
-                expectedVersion: BoundedUint<18446744073709551615>,
-            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError>
+                context: runtime::context::CircuitContext<Private>,
+                verificationMethod: crate::types::SchnorrJubjubVerificationMethod,
+                mutation: crate::types::MapMutation,
+                controllerSignature: crate::types::SchnorrSignature,
+                expectedVersion: runtime::BoundedUint<18446744073709551615>,
+            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
             where
                 W: super::TryWitnesses<Private>,
             {
@@ -7321,11 +7562,11 @@ pub mod ledger_contract {
             }
             pub fn removeSchnorrJubjubVerificationMethod<Private>(
                 &self,
-                context: CircuitContext<Private>,
-                methodId: OpaqueString,
-                controllerSignature: SchnorrSignature,
-                expectedVersion: BoundedUint<18446744073709551615>,
-            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError>
+                context: runtime::context::CircuitContext<Private>,
+                methodId: runtime::OpaqueString,
+                controllerSignature: crate::types::SchnorrSignature,
+                expectedVersion: runtime::BoundedUint<18446744073709551615>,
+            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
             where
                 W: super::TryWitnesses<Private>,
             {
@@ -7373,11 +7614,11 @@ pub mod ledger_contract {
             }
             pub fn verifySchnorrJubjubDigestSignature<Private>(
                 &self,
-                context: CircuitContext<Private>,
-                methodId: OpaqueString,
-                digest: FixedVector<Field, 4>,
-                signature: SchnorrSignature,
-            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError>
+                context: runtime::context::CircuitContext<Private>,
+                methodId: runtime::OpaqueString,
+                digest: runtime::FixedVector<runtime::Field, 4>,
+                signature: crate::types::SchnorrSignature,
+            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
             where
                 W: super::TryWitnesses<Private>,
             {
@@ -7425,13 +7666,13 @@ pub mod ledger_contract {
             }
             pub fn setVerificationMethodRelation<Private>(
                 &self,
-                context: CircuitContext<Private>,
-                relation: VerificationMethodRelation,
-                methodId: OpaqueString,
-                mutation: SetMutation,
-                controllerSignature: SchnorrSignature,
-                expectedVersion: BoundedUint<18446744073709551615>,
-            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError>
+                context: runtime::context::CircuitContext<Private>,
+                relation: crate::types::VerificationMethodRelation,
+                methodId: runtime::OpaqueString,
+                mutation: crate::types::SetMutation,
+                controllerSignature: crate::types::SchnorrSignature,
+                expectedVersion: runtime::BoundedUint<18446744073709551615>,
+            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
             where
                 W: super::TryWitnesses<Private>,
             {
@@ -7491,12 +7732,12 @@ pub mod ledger_contract {
             }
             pub fn setService<Private>(
                 &self,
-                context: CircuitContext<Private>,
-                service: Service,
-                mutation: MapMutation,
-                controllerSignature: SchnorrSignature,
-                expectedVersion: BoundedUint<18446744073709551615>,
-            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError>
+                context: runtime::context::CircuitContext<Private>,
+                service: crate::types::Service,
+                mutation: crate::types::MapMutation,
+                controllerSignature: crate::types::SchnorrSignature,
+                expectedVersion: runtime::BoundedUint<18446744073709551615>,
+            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
             where
                 W: super::TryWitnesses<Private>,
             {
@@ -7550,11 +7791,11 @@ pub mod ledger_contract {
             }
             pub fn removeService<Private>(
                 &self,
-                context: CircuitContext<Private>,
-                serviceId: OpaqueString,
-                controllerSignature: SchnorrSignature,
-                expectedVersion: BoundedUint<18446744073709551615>,
-            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError>
+                context: runtime::context::CircuitContext<Private>,
+                serviceId: runtime::OpaqueString,
+                controllerSignature: crate::types::SchnorrSignature,
+                expectedVersion: runtime::BoundedUint<18446744073709551615>,
+            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
             where
                 W: super::TryWitnesses<Private>,
             {
@@ -7602,10 +7843,10 @@ pub mod ledger_contract {
             }
             pub fn deactivate<Private>(
                 &self,
-                context: CircuitContext<Private>,
-                controllerSignature: SchnorrSignature,
-                expectedVersion: BoundedUint<18446744073709551615>,
-            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError>
+                context: runtime::context::CircuitContext<Private>,
+                controllerSignature: crate::types::SchnorrSignature,
+                expectedVersion: runtime::BoundedUint<18446744073709551615>,
+            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
             where
                 W: super::TryWitnesses<Private>,
             {
@@ -7673,11 +7914,11 @@ pub mod ledger_contract {
     impl<W> Contract<W> {
         pub fn rotateControllerKey<Private>(
             &self,
-            context: CircuitContext<Private>,
+            context: runtime::context::CircuitContext<Private>,
             newControllerPublicKey: runtime::JubjubPoint,
             controllerSignature: crate::types::SchnorrSignature,
             expectedVersion: runtime::BoundedUint<18446744073709551615>,
-        ) -> Result<CircuitResult<Private, ()>, CompactError>
+        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError>
         where
             W: TryWitnesses<Private>,
         {
@@ -7691,11 +7932,11 @@ pub mod ledger_contract {
         }
         pub fn recoverControllerKey<Private>(
             &self,
-            context: CircuitContext<Private>,
+            context: runtime::context::CircuitContext<Private>,
             newControllerPublicKey: runtime::JubjubPoint,
             recoverySignature: crate::types::SchnorrSignature,
             expectedVersion: runtime::BoundedUint<18446744073709551615>,
-        ) -> Result<CircuitResult<Private, ()>, CompactError>
+        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError>
         where
             W: TryWitnesses<Private>,
         {
@@ -7709,12 +7950,12 @@ pub mod ledger_contract {
         }
         pub fn setAlsoKnownAs<Private>(
             &self,
-            context: CircuitContext<Private>,
-            value: OpaqueString,
+            context: runtime::context::CircuitContext<Private>,
+            value: runtime::OpaqueString,
             mutation: crate::types::SetMutation,
             controllerSignature: crate::types::SchnorrSignature,
             expectedVersion: runtime::BoundedUint<18446744073709551615>,
-        ) -> Result<CircuitResult<Private, ()>, CompactError>
+        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError>
         where
             W: TryWitnesses<Private>,
         {
@@ -7729,12 +7970,12 @@ pub mod ledger_contract {
         }
         pub fn setVerificationMethod<Private>(
             &self,
-            context: CircuitContext<Private>,
+            context: runtime::context::CircuitContext<Private>,
             verificationMethod: crate::types::VerificationMethod,
             mutation: crate::types::MapMutation,
             controllerSignature: crate::types::SchnorrSignature,
             expectedVersion: runtime::BoundedUint<18446744073709551615>,
-        ) -> Result<CircuitResult<Private, ()>, CompactError>
+        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError>
         where
             W: TryWitnesses<Private>,
         {
@@ -7749,11 +7990,11 @@ pub mod ledger_contract {
         }
         pub fn removeVerificationMethod<Private>(
             &self,
-            context: CircuitContext<Private>,
-            methodId: OpaqueString,
+            context: runtime::context::CircuitContext<Private>,
+            methodId: runtime::OpaqueString,
             controllerSignature: crate::types::SchnorrSignature,
             expectedVersion: runtime::BoundedUint<18446744073709551615>,
-        ) -> Result<CircuitResult<Private, ()>, CompactError>
+        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError>
         where
             W: TryWitnesses<Private>,
         {
@@ -7767,12 +8008,12 @@ pub mod ledger_contract {
         }
         pub fn setSchnorrJubjubVerificationMethod<Private>(
             &self,
-            context: CircuitContext<Private>,
+            context: runtime::context::CircuitContext<Private>,
             verificationMethod: crate::types::SchnorrJubjubVerificationMethod,
             mutation: crate::types::MapMutation,
             controllerSignature: crate::types::SchnorrSignature,
             expectedVersion: runtime::BoundedUint<18446744073709551615>,
-        ) -> Result<CircuitResult<Private, ()>, CompactError>
+        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError>
         where
             W: TryWitnesses<Private>,
         {
@@ -7787,11 +8028,11 @@ pub mod ledger_contract {
         }
         pub fn removeSchnorrJubjubVerificationMethod<Private>(
             &self,
-            context: CircuitContext<Private>,
-            methodId: OpaqueString,
+            context: runtime::context::CircuitContext<Private>,
+            methodId: runtime::OpaqueString,
             controllerSignature: crate::types::SchnorrSignature,
             expectedVersion: runtime::BoundedUint<18446744073709551615>,
-        ) -> Result<CircuitResult<Private, ()>, CompactError>
+        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError>
         where
             W: TryWitnesses<Private>,
         {
@@ -7805,11 +8046,11 @@ pub mod ledger_contract {
         }
         pub fn verifySchnorrJubjubDigestSignature<Private>(
             &self,
-            context: CircuitContext<Private>,
-            methodId: OpaqueString,
-            digest: FixedVector<Field, 4>,
+            context: runtime::context::CircuitContext<Private>,
+            methodId: runtime::OpaqueString,
+            digest: runtime::FixedVector<runtime::Field, 4>,
             signature: crate::types::SchnorrSignature,
-        ) -> Result<CircuitResult<Private, ()>, CompactError>
+        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError>
         where
             W: TryWitnesses<Private>,
         {
@@ -7823,13 +8064,13 @@ pub mod ledger_contract {
         }
         pub fn setVerificationMethodRelation<Private>(
             &self,
-            context: CircuitContext<Private>,
+            context: runtime::context::CircuitContext<Private>,
             relation: crate::types::VerificationMethodRelation,
-            methodId: OpaqueString,
+            methodId: runtime::OpaqueString,
             mutation: crate::types::SetMutation,
             controllerSignature: crate::types::SchnorrSignature,
             expectedVersion: runtime::BoundedUint<18446744073709551615>,
-        ) -> Result<CircuitResult<Private, ()>, CompactError>
+        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError>
         where
             W: TryWitnesses<Private>,
         {
@@ -7845,12 +8086,12 @@ pub mod ledger_contract {
         }
         pub fn setService<Private>(
             &self,
-            context: CircuitContext<Private>,
+            context: runtime::context::CircuitContext<Private>,
             service: crate::types::Service,
             mutation: crate::types::MapMutation,
             controllerSignature: crate::types::SchnorrSignature,
             expectedVersion: runtime::BoundedUint<18446744073709551615>,
-        ) -> Result<CircuitResult<Private, ()>, CompactError>
+        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError>
         where
             W: TryWitnesses<Private>,
         {
@@ -7865,11 +8106,11 @@ pub mod ledger_contract {
         }
         pub fn removeService<Private>(
             &self,
-            context: CircuitContext<Private>,
-            serviceId: OpaqueString,
+            context: runtime::context::CircuitContext<Private>,
+            serviceId: runtime::OpaqueString,
             controllerSignature: crate::types::SchnorrSignature,
             expectedVersion: runtime::BoundedUint<18446744073709551615>,
-        ) -> Result<CircuitResult<Private, ()>, CompactError>
+        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError>
         where
             W: TryWitnesses<Private>,
         {
@@ -7883,10 +8124,10 @@ pub mod ledger_contract {
         }
         pub fn deactivate<Private>(
             &self,
-            context: CircuitContext<Private>,
+            context: runtime::context::CircuitContext<Private>,
             controllerSignature: crate::types::SchnorrSignature,
             expectedVersion: runtime::BoundedUint<18446744073709551615>,
-        ) -> Result<CircuitResult<Private, ()>, CompactError>
+        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError>
         where
             W: TryWitnesses<Private>,
         {
