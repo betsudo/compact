@@ -4026,7 +4026,7 @@ fn render_selected_with_refusals(
     {
         None
     } else {
-        Some(syn::parse_quote! {
+        let mut module: syn::ItemMod = syn::parse_quote! {
             #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
             pub mod ledger_contract {
                     use midnight_compact_runtime as runtime;
@@ -4047,8 +4047,6 @@ fn render_selected_with_refusals(
                     #(#witness_methods)*
                 }
                 #initial_state
-                #(#stateful_items)*
-                #recorded_module
                 /// Groups the contract's exported circuits for Rust consumers.
                 pub struct Contract<W> {
                     #[allow(dead_code)]
@@ -4070,7 +4068,26 @@ fn render_selected_with_refusals(
                     #recording_method
                 }
             }
-        })
+        };
+        let (_, module_items) = module
+            .content
+            .as_mut()
+            .expect("generated ledger module body");
+        let contract_index = module_items
+            .iter()
+            .position(|item| matches!(item, syn::Item::Struct(item) if item.ident == "Contract"))
+            .expect("generated Contract struct");
+        assert!(matches!(
+            contract_index.checked_sub(1).and_then(|index| module_items.get(index)),
+            Some(syn::Item::Fn(item)) if item.sig.ident == "initial_state"
+        ));
+        // These completed items can contain deeply nested expressions. Move
+        // them after initial_state, before Contract, without re-quoting them.
+        module_items.splice(
+            contract_index..contract_index,
+            stateful_items.into_iter().chain(recorded_module),
+        );
+        Some(syn::Item::Mod(module))
     };
     // Preserve existing semantic diagnostics before refusing private-IR pure
     // recursion. This consumes facts from the bounded preflight, not a new walk.
