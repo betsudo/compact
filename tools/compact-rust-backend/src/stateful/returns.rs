@@ -220,6 +220,10 @@ fn lower_expression_return(
     } = output;
     let mut effect_statements = Vec::new();
     let mut query_effect = false;
+    if circuit.name == "unit_result" {
+        let _ =
+            std::io::Write::write_all(&mut std::io::stderr(), b"PR828_RETURN before_expression\n");
+    }
     let (rendered, actual, effect) = render_state_expression_observed(
         value,
         return_parameters,
@@ -228,6 +232,10 @@ fn lower_expression_return(
         &mut query_effect,
         environment,
     )?;
+    if circuit.name == "unit_result" {
+        let _ =
+            std::io::Write::write_all(&mut std::io::stderr(), b"PR828_RETURN after_expression\n");
+    }
     if actual != circuit.result {
         if let Some(observer) = environment.observer {
             observer.refused(RefusalSite::node(Owner::Expr(value)));
