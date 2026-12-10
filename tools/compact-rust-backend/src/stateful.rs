@@ -86,6 +86,12 @@ pub(crate) fn render_stateful_circuit_observed(
     stateful_circuits: &HashMap<&str, &StatefulCircuit>,
     observer: Option<&dyn RefusalObserver>,
 ) -> Result<syn::Item, RenderError> {
+    let trace = |marker: &'static [u8]| {
+        if circuit.name == "unit_result" {
+            let _ = std::io::Write::write_all(&mut std::io::stderr(), marker);
+        }
+    };
+    trace(b"PR828_STATEFUL entry\n");
     if matches!(circuit.return_value, StateReturn::Effectful { .. }) && !circuit.actions.is_empty()
     {
         if let Some(observer) = observer {
@@ -100,6 +106,7 @@ pub(crate) fn render_stateful_circuit_observed(
         ledger_fields,
         observer,
     };
+    trace(b"PR828_STATEFUL before_frame\n");
     let frame = if observer.is_some() {
         crate::native_frame::render_if_supported_observed(circuit, &environment)
     } else {
@@ -110,6 +117,7 @@ pub(crate) fn render_stateful_circuit_observed(
             stateful_circuits,
         )
     }?;
+    trace(b"PR828_STATEFUL after_frame\n");
     if let Some(item) = frame {
         return Ok(item);
     }
@@ -137,7 +145,9 @@ pub(crate) fn render_stateful_circuit_observed(
     }
     // Reserve body names only after every original header guard has succeeded.
     // The chosen identifiers enter both headers and the existing lexical map.
+    trace(b"PR828_STATEFUL before_names\n");
     let names = crate::naming::native_parameter_idents(circuit, stateful_circuits);
+    trace(b"PR828_STATEFUL after_names\n");
     let mut parameters = HashMap::new();
     let mut args = Vec::<syn::FnArg>::new();
     for ((parameter, arg_ty), rust_name) in checked_parameters.into_iter().zip(names) {
@@ -159,6 +169,7 @@ pub(crate) fn render_stateful_circuit_observed(
         None,
         observer,
     )?;
+    trace(b"PR828_STATEFUL after_effect_checks\n");
     let mut next_temp = 0;
     let mut next_local = 0;
     let result_ty = crate::native_header::carrier(&circuit.result, observer)?;
@@ -510,6 +521,7 @@ pub(crate) fn render_stateful_circuit_observed(
             )
         }?;
     }
+    trace(b"PR828_STATEFUL before_return\n");
     let checked_return = returns::lower_checked_observed(
         circuit,
         &parameters,
@@ -522,11 +534,13 @@ pub(crate) fn render_stateful_circuit_observed(
             uses_witness: &mut uses_witness,
         },
     )?;
+    trace(b"PR828_STATEFUL after_return\n");
     // Choose representation only after ordinary action/return admission. A new
     // frame cannot absorb already accumulated manual cost or private outputs.
     // Keep every actionful circuit on its existing layout in this first slice.
     let can_use_query_frame =
         circuit.actions.is_empty() && !uses_witness && !has_native_private_output;
+    trace(b"PR828_STATEFUL before_body\n");
     let body: syn::Block = match checked_return {
         returns::CheckedReturn::CounterRead(query) if can_use_query_frame => {
             query.into_frame_body()
@@ -569,11 +583,13 @@ pub(crate) fn render_stateful_circuit_observed(
             })
         }
     };
+    trace(b"PR828_STATEFUL after_body\n");
     let visibility: syn::Visibility = if circuit.internal {
         syn::parse_quote!(pub(crate))
     } else {
         syn::parse_quote!(pub)
     };
+    trace(b"PR828_STATEFUL before_item\n");
     let item: syn::Item = if uses_witness {
         syn::parse_quote! {
             #visibility fn #name<Private, W: TryWitnesses<Private>>(
@@ -590,6 +606,7 @@ pub(crate) fn render_stateful_circuit_observed(
             ) -> Result<runtime::context::CircuitResult<Private, #result_ty>, runtime::CompactError> #body
         }
     };
+    trace(b"PR828_STATEFUL after_item\n");
     Ok(item)
 }
 
