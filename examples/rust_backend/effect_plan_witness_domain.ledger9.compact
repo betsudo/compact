@@ -1,0 +1,39 @@
+// This file is part of Compact.
+// Copyright (C) 2026 Midnight Foundation
+// SPDX-License-Identifier: Apache-2.0
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//  	http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+import CompactStandardLibrary;
+export struct Packet { first: Field; values: Vector<2, Field>; pair: [Field, Boolean]; large: Uint<160>; }
+export ledger marker: Field;
+export ledger blob: Opaque<"Uint8Array">;
+witness bytes(): Opaque<"Uint8Array">;
+witness vector(): Vector<2, Field>;
+witness tuple(): [Field, Boolean];
+witness wide(): Uint<160>;
+witness packet(): Packet;
+constructor() { marker = 0 as Field; blob = default<Opaque<"Uint8Array">>; }
+export circuit run(selected: Boolean): Boolean {
+  marker = 1 as Field;
+  const payload = bytes();
+  blob = disclose(payload);
+  if (disclose(selected)) {
+    const values = vector();
+    const pair = tuple();
+    const large = wide();
+    const object = packet();
+    marker = disclose(transientHash<Vector<2, Field>>(values));
+    return disclose(payload == payload && values == values && pair == object.pair && large == object.large && object == object);
+  } else {
+    return disclose(payload == payload);
+  }
+}

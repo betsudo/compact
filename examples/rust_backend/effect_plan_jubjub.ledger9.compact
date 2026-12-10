@@ -1,0 +1,53 @@
+// This file is part of Compact.
+// Copyright (C) 2026 Midnight Foundation
+// SPDX-License-Identifier: Apache-2.0
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//  	http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+import CompactStandardLibrary;
+export ledger first: JubjubPoint;
+export ledger second: JubjubPoint;
+constructor() {
+  first = ecMulGenerator(0 as Field);
+  second = ecMulGenerator(0 as Field);
+}
+
+// Old family's one-write grammar; returned value intentionally differs from storage.
+export circuit compose(point: JubjubPoint, scalar: Field): JubjubPoint {
+  const reduced = jubjubScalarFromNative(scalar);
+  const combined = ecAdd(ecMulGenerator(reduced), point);
+  const value = ecMul(combined, reduced);
+  first = disclose(value);
+  return ecAdd(value, ecMulGenerator(1 as Field));
+}
+
+// New composition: ordered writes, a Unit branch and point reads.
+export circuit read_branch(selected: Boolean, point: JubjubPoint, scalar: Field): JubjubPoint {
+  first = disclose(point);
+  const reduced = jubjubScalarFromNative(scalar);
+  // CoPS-004: shared read keeps unselected ZKIR curve operands valid.
+  const saved = first;
+  if (disclose(selected)) {
+    second = ecAdd(saved, ecMulGenerator(disclose(reduced)));
+  } else {
+    second = ecMul(saved, disclose(reduced));
+  }
+  return second;
+}
+
+// Failure after an earlier write must not commit a partial ContractLab state.
+export circuit raw_after_write(point: JubjubPoint, scalar: Field): JubjubPoint {
+  first = disclose(point);
+  const value = ecMul(point, scalar);
+  second = disclose(value);
+  return value;
+}
