@@ -5,6 +5,31 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Toolchain 0.31.225, language 0.23.105, runtime 0.18.0]
+
+Unreleased v3 Uint frontend compatibility (#822).
+
+### Fixed
+
+- Accept the pinned Ledger 9 v3 zero-width Uint boundaries while preserving
+  the default profile's width refusals and original frontend assertions.
+- Format the inherited installer transport code and complete its license headers
+  without changing either retained upstream test body.
+
+### Added
+
+- Retain the original sized-zero frontend suites and adjacent refusal fixtures.
+  Record header-only amendments to the three local controls separately from the
+  unchanged historical source manifest and qualifications.
+
+### Qualification scope
+
+- Earlier local frontend results remain bound to their recorded source and input
+  closures. This release metadata changes compiler identity, version pragmas and
+  generated manifest/info metadata; it does not requalify the new source epoch.
+  The current header-amended controls are unexecuted. Exact-head CI, native Linux,
+  remaining interoperability and held cross-contract gates remain separate.
+
 ## [Toolchain 0.31.224, language 0.23.105, runtime 0.18.0]
 
 Unreleased Ledger 9 proving-source alignment.

@@ -5,13 +5,22 @@ suites, their Compact contracts and refusal fixtures, and the exact local input
 closure used by the separately reviewed qualification actor. It is an auditable
 fixture port, not a standalone test package or a general qualification runner.
 
-`inputs/` preserves all 43 files byte for byte from the source packet recorded in
-`provenance.json`. Forty are exact files from mainstream commit
-`672bd0f226f47a7d036c5c074ce71fbe1af1925e`; three under `inputs/supplementals/`
-are explicitly local controls. `source-manifest.json` is the unchanged source
-map: its relative file keys resolve beneath `inputs/`. Original package files,
-lockfile, configuration and setup files are retained as source context; they do
-not add a package workspace, install hook or CI job to this repository.
+`source-manifest.json` and `provenance.json` retain the historical 43-file
+source-port identity unchanged. Forty files from mainstream commit
+`672bd0f226f47a7d036c5c074ce71fbe1af1925e` remain exact beneath `inputs/`.
+The three explicitly local controls under `inputs/supplementals/` now carry the
+required license header; their entire prior bodies, including EOF bytes, are
+unchanged. `current-header-amendment.json` records the old exact texts and hashes,
+the added header identity and the three current file hashes. It reconstructs the
+historical closure without rewriting its source map or qualification pins.
+
+The current header-amended controls have **not been executed or qualified**.
+Earlier results belong to the historical closure. To reproduce it, restore the
+three historical text fields in a fresh owned layout and validate all 43 original
+manifest hashes. To use the current closure, validate the forty unchanged rows and
+the three current replacement hashes instead. Neither choice transfers execution
+rights or prior qualification. Original package files, lockfile, configuration and
+setup remain source context; they add no workspace, install hook or CI job.
 
 ## Assertions and accounting
 
