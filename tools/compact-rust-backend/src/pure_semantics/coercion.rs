@@ -1,6 +1,17 @@
 // This file is part of Compact.
 // Copyright (C) 2026 Midnight Foundation
 // SPDX-License-Identifier: Apache-2.0
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//  	http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
 
 //! Bounded implicit conversion decisions, independent of Rust syntax.
 //!
@@ -63,6 +74,23 @@ impl CoercionPlan {
 pub(crate) fn plan_coercion(actual: &Type, target: &Type) -> Result<CoercionPlan, RenderError> {
     preflight(actual, target)?;
     plan_bounded(actual, target, &mut Work::new())
+}
+
+/// Equality may change only the outer aggregate carrier. Numeric widening and
+/// recursive subtype conversion remain explicit Coerce operations.
+/// Bound both borrowed Types before their derived equality is inspected.
+pub(crate) fn exact_tuple_vector_carrier(
+    actual: &Type,
+    target: &Type,
+) -> Result<bool, RenderError> {
+    let (Type::Tuple { elements }, Type::Vector { element, length }) = (actual, target) else {
+        return Ok(false);
+    };
+    if elements.is_empty() || elements.len() != *length {
+        return Ok(false);
+    }
+    preflight(actual, target)?;
+    Ok(elements.iter().all(|source| source == element.as_ref()))
 }
 
 fn preflight(actual: &Type, target: &Type) -> Result<(), RenderError> {

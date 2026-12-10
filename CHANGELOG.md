@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Toolchain 0.31.225, language 0.23.105, runtime 0.18.0]
 
-Unreleased v3 Uint frontend compatibility (#822).
+Unreleased v3 frontend and generated Rust compatibility (#822).
 
 ### Fixed
 
@@ -15,9 +15,13 @@ Unreleased v3 Uint frontend compatibility (#822).
   the default profile's width refusals and original frontend assertions.
 - Format the inherited installer transport code and complete its license headers
   without changing either retained upstream test body.
+- Preserve equivalent, nonempty tuple/vector carriers in native and recorded
+  List operands and comparisons, with exact leaf types and widths.
 
 ### Added
 
+- Select separately pinned current Ledger 9 inputs while preserving all 291
+  original Compact source identities, bytes and hashes.
 - Retain the original sized-zero frontend suites and adjacent refusal fixtures.
   Record header-only amendments to the three local controls separately from the
   unchanged historical source manifest and qualifications.
