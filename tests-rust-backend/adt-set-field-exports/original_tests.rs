@@ -86,7 +86,7 @@ fn authenticate_fixture() -> Result<()> {
     );
     ensure!(
         format!("{:x}", Sha256::digest(rust))
-            == "86ddd47c3822c6596b07faa29de1118e642d6821a9e0b78c68a34654cef2c3e2",
+            == "36f1c7e7db80f6621f3dcd2d77a5a08d55a8185018d60dbc56225c49eee957ba",
         "fresh exact OUT_DIR Rust"
     );
     ensure!(runtime::RUST_RUNTIME_ABI == 54, "ABI54");
