@@ -21,7 +21,12 @@ pub(super) fn is_closed(file: &mut syn::File) -> bool {
 #[derive(Default)]
 struct WholeFileProviders {
     risky: bool,
+    expression_depth: usize,
 }
+
+// Presentation is optional. Deep syntax stays qualified before the provider,
+// scope and rewrite visitors can compound the renderer's default-worker stack.
+const MAX_EXPRESSION_DEPTH: usize = 16;
 
 // Only these two exact lists are emitted for ordinary named source structs
 // and unit enums. The project derives were audited to emit trait impls only.
@@ -106,6 +111,19 @@ fn contains_nested_provider(tokens: TokenStream) -> bool {
 }
 
 impl VisitMut for WholeFileProviders {
+    fn visit_expr_mut(&mut self, expression: &mut syn::Expr) {
+        if self.risky {
+            return;
+        }
+        if self.expression_depth >= MAX_EXPRESSION_DEPTH {
+            self.risky = true;
+            return;
+        }
+        self.expression_depth += 1;
+        visit_mut::visit_expr_mut(self, expression);
+        self.expression_depth -= 1;
+    }
+
     fn visit_item_mut(&mut self, item: &mut syn::Item) {
         // Item-position macros may define/export names even when the invocation
         // has a spelling otherwise recognized as a standard expression macro.

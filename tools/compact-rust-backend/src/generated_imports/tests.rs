@@ -1653,3 +1653,22 @@ fn augmented_output_defers_imports_until_the_complete_provider_boundary_is_known
     let before = print(&complete);
     assert_eq!(super::render(complete), before);
 }
+
+#[test]
+fn deep_expressions_keep_qualified_types_before_import_visitors() {
+    let mut expression = "value".to_owned();
+    for _ in 0..17 {
+        expression = format!("if flag {{ {expression} }} else {{ value }}");
+    }
+    let source = format!(
+        "pub use midnight_compact_runtime as runtime; \
+         mod api {{ use midnight_compact_runtime as runtime; \
+         fn id(value: runtime::Field, flag: bool) -> runtime::Field {{ \
+         let _: runtime::Field = value; {expression} }} }}"
+    );
+    let syntax = syn::parse_file(&source).unwrap();
+    let qualified = print(&syntax);
+    let actual = super::render(syntax);
+    assert_eq!(actual, qualified);
+    assert!(!actual.contains("use self::runtime::Field;"));
+}
