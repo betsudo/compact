@@ -125,6 +125,9 @@ class CompilerEpochExpectation:
 
 
 def check_epoch_root(root, expectation):
+    import current_artifact_composite_gate as composite
+    if isinstance(expectation,composite.CompositeEpochExpectation):
+        return composite.check_epoch_root(root,expectation)
     require(isinstance(expectation,CompilerEpochExpectation), 'explicit Root compiler expectation required')
     require(isinstance(expectation.compiler_commit,str)
             and re.fullmatch('[0-9a-f]{40}',expectation.compiler_commit)
@@ -180,10 +183,16 @@ def unchanged(binding):
     custody.check_input_fingerprints([binding.registration])
     for row in binding.pins:
         pin(binding.root,row)
+    import current_artifact_composite_gate as composite
+    if isinstance(binding.compiler_epoch_expectation,composite.CompositeEpochExpectation):
+        composite.check_namespace(binding)
 
 
 def validate_entry(root, entry, registration, *, compiler_epoch_expectation):
     root = Path(root)
+    import current_artifact_composite_gate as composite
+    if isinstance(compiler_epoch_expectation,composite.CompositeEpochExpectation):
+        return composite.validate_entry(root,entry,registration,compiler_epoch_expectation)
     check_epoch_root(root,compiler_epoch_expectation)
     require(isinstance(entry,dict) and set(entry) == ENTRY_KEYS, 'partial or unknown current binding')
     require(entry['family'] in FAMILIES, 'unknown current family')
@@ -261,6 +270,18 @@ def validate_entry(root, entry, registration, *, compiler_epoch_expectation):
     require(isinstance(manifest.get('rows'),list), 'missing producer Software inventory')
     raw = {r['path']:r for r in manifest['rows']}
     require(len(raw) == len(manifest['rows']), 'duplicate producer asset')
+    return _validate_payload(root,entry,registration,compiler_epoch_expectation,pins,raw,prefix)
+
+
+def _validate_payload(root,entry,registration,compiler_epoch_expectation,pins,raw,prefix):
+    # Shared exact asset/consumer/SDK predicates; no producer receipt translation.
+    family = FAMILIES[entry['family']]
+    original = family['original']
+    current = registration.current_source.relative_to(root).as_posix()
+    def data(row):
+        value = pin(root,row); pins.append(row); return value
+    def obj(row):
+        value = json.loads(data(row)); require(isinstance(value,dict), 'metadata object required'); return value
     require(set(entry['assets']) == {'ir','rawRust','rust','runtimeCompatibility'}, 'partial asset roles')
     roles = {'ir':'contract/compact-rust-ir.json','rawRust':'contract/lib.rs',
              'runtimeCompatibility':'compiler/rust-compatibility.json'}
@@ -335,6 +356,9 @@ def validate_entry(root, entry, registration, *, compiler_epoch_expectation):
 def load_bindings(root, sidecar, *, compiler_epoch_expectations):
     root = Path(root)
     value = json.loads(read(root,sidecar))
+    import current_artifact_composite_gate as composite
+    if isinstance(value,dict) and value.get('schema') == composite.SCHEMA:
+        return composite.load_bindings(root,sidecar,value,compiler_epoch_expectations)
     require(set(value) == {'schema','entries'} and value['schema'] == SCHEMA and isinstance(value['entries'],list), 'unknown sidecar')
     require(all(isinstance(e,dict) for e in value['entries']), 'invalid current entry')
     require(len({e.get('family') for e in value['entries']}) == len(value['entries'])
