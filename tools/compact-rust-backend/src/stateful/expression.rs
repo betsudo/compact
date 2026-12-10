@@ -2664,6 +2664,7 @@ fn render_assertion_operation(
                 query_effect,
                 environment,
             )?;
+            trace_if("assert_condition_done", 0);
             if actual != Type::Boolean {
                 return Err(RenderError::TypeMismatch {
                     expected: Type::Boolean,
@@ -2673,11 +2674,13 @@ fn render_assertion_operation(
             // Parse the fixed wrapper before grafting the completed condition.
             // Quoting a deeply nested query expression here traverses it again
             // on the ordinary Rust worker stack.
+            trace_if("assert_before_template", 0);
             let mut rendered: syn::Expr = syn::parse_quote!({
                 if !(__compact_assertion_condition_placeholder) {
                     return Err(runtime::CompactError::AssertionFailed(#message.to_owned()));
                 }
             });
+            trace_if("assert_after_template", 0);
             let syn::Expr::Block(block) = &mut rendered else {
                 unreachable!("assertion wrapper is a block")
             };
@@ -2692,6 +2695,7 @@ fn render_assertion_operation(
                 unreachable!("assertion condition is parenthesized")
             };
             grouped.expr = Box::new(condition);
+            trace_if("assert_after_graft", 0);
             Ok((rendered, Type::Unit, effect))
         }
         _ => environment
