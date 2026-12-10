@@ -36,6 +36,7 @@ FIXTURES = ROOT / "tests-rust-backend"
 BACKEND = ROOT / "target" / "debug" / "compact-rustc"
 import fixture_inventory
 import source_consumer_gate
+import current_emission_gate
 
 # Compatibility alias for existing evidence scripts. The mapping is owned once.
 EXTRA_SOURCES = fixture_inventory.extra_sources(ROOT)
@@ -50,9 +51,17 @@ def main() -> int:
     parser.add_argument("--update", action="store_true", help="write fresh generated fixtures")
     parser.add_argument("--only", action="append", default=[],
                         help="check one source basename (repeatable) for a focused gate")
+    parser.add_argument("--current-emission-admission", help="explicit repository-relative current-golden admission")
+    parser.add_argument("--current-emission-admission-sha256", help="independently authenticated admission SHA256")
     args = parser.parse_args()
+    current_requested = args.current_emission_admission is not None
+    if current_requested != (args.current_emission_admission_sha256 is not None):
+        parser.error("current admission path and independent SHA256 are required together")
 
     compiler = os.environ.get("COMPACTC")
+    if current_requested and compiler is None:
+        print("FAIL current emission requires explicitly admitted COMPACTC", file=sys.stderr)
+        return 1
     if compiler is None:
         build = run(["cargo", "build", "-q", "-p", "compact-rust-backend", "--bin", "compact-rustc"])
         if build.returncode:
@@ -73,15 +82,32 @@ def main() -> int:
         missing = selected - {source.name for source, _ in source_fixtures}
         if missing:
             raise SystemExit(f"unknown fixture source basename(s): {sorted(missing)}")
+    current_bindings = {}
+    if current_requested and not args.update and any(registrations[source].current_source is not None
+                                                      for source, _ in source_fixtures):
+        try:
+            current_bindings = current_emission_gate.load_bindings(
+                ROOT, args.current_emission_admission, args.current_emission_admission_sha256, compiler)
+            # load_bindings checked this exact file; never hand a basename to PATH.
+            compiler = str(Path(compiler) if Path(compiler).is_absolute() else ROOT / compiler)
+        except (ValueError, OSError, KeyError, TypeError) as error:
+            print(f"FAIL current emission admission: {error}", file=sys.stderr)
+            return 1
     for source, fixture in sorted(source_fixtures):
         registration = registrations[source]
         if args.update and registration.current_source is not None:
             failures.append(f"{source.name}: current source cannot update an original oracle")
             continue
+        if current_requested and registration.current_source is not None:
+            # Missing bindings refuse; the retained oracle is never a fallback.
+            fixture = current_bindings[source].fixture
         if not fixture.exists() and not args.update:
             failures.append(f"{source.name}: missing {fixture.relative_to(ROOT)}")
             continue
         with tempfile.TemporaryDirectory(prefix="compact-rust-fixture-") as output:
+            # Resolve this newly owned root once. Readers still refuse aliases
+            # within it; producer and formatter receive the same canonical root.
+            output = str(Path(output).resolve(strict=True))
             if compiler is None and registrations[source].frontend_flags:
                 failures.append(f"{source.name}: set COMPACTC to pass registered frontend flags")
                 continue
@@ -90,17 +116,22 @@ def main() -> int:
             # program assets. Passing a relative source path is a compiler input,
             # not post-generation metadata rewriting.
             current = registration.compile_source
-            source_argument = str(current.relative_to(ROOT) if functional else current)
+            source_argument = str(current.relative_to(ROOT) if functional or source in current_bindings else current)
             compile_command = (
                 [compiler, "--target", "rust", "--skip-zk",
+                 *(["--feature-zkir-v3"] if source in current_bindings else []),
                  *registrations[source].frontend_flags, source_argument, output]
                 if compiler is not None
                 else [str(BACKEND), str(current), output]
             )
             try:
                 source_consumer_gate.check_input_fingerprints([registration])
+                if source in current_bindings:
+                    current_emission_gate.unchanged(current_bindings[source])
                 compile_result = run(compile_command)
                 source_consumer_gate.check_input_fingerprints([registration])
+                if source in current_bindings:
+                    current_emission_gate.unchanged(current_bindings[source])
             except ValueError as error:
                 failures.append(f"{source.name}: {error}")
                 continue
@@ -132,16 +163,33 @@ def main() -> int:
                 continue
             try:
                 source_consumer_gate.check_input_fingerprints([registration])
+                if source in current_bindings:
+                    current_emission_gate.unchanged(current_bindings[source])
             except ValueError as error:
                 failures.append(f"{source.name}: {error}")
                 continue
             checked += 1
             fresh = generated.read_bytes()
+            current_expected = None
+            if source in current_bindings:
+                try:
+                    current_expected = current_emission_gate.expected_outputs(current_bindings[source])
+                    if not functional and current_emission_gate.fresh_programs(Path(output)):
+                        raise ValueError("unexpected programs for ordinary current output")
+                except (ValueError, OSError) as error:
+                    failures.append(f"{source.name}: {error}")
+                    continue
             programs_changed = False
             if functional:
-                fresh_programs = {p.name: p.read_bytes() for p in (Path(output) / "contract/checked-programs").glob("*.json")}
+                try:
+                    fresh_programs = (current_emission_gate.fresh_programs(Path(output)) if current_expected is not None
+                        else {p.name: p.read_bytes() for p in (Path(output) / "contract/checked-programs").glob("*.json")})
+                except (ValueError, OSError) as error:
+                    failures.append(f"{source.name}: {error}")
+                    continue
                 program_directory = fixture.parent / "checked-programs"
-                retained_programs = {p.name: p.read_bytes() for p in program_directory.glob("*.json")}
+                retained_programs = (current_expected[1] if current_expected is not None
+                    else {p.name: p.read_bytes() for p in program_directory.glob("*.json")})
                 if not fresh_programs:
                     failures.append(f"{source.name}: fresh functional checked programs are missing")
                     continue
@@ -155,7 +203,7 @@ def main() -> int:
                             (program_directory / name).unlink()
                     else:
                         failures.append(f"{source.name}: complete functional checked programs differ")
-            if not fixture.is_file() or fresh != fixture.read_bytes():
+            if not fixture.is_file() or fresh != (current_expected[0] if current_expected is not None else fixture.read_bytes()):
                 changed.append(str(fixture.relative_to(ROOT)))
                 if args.update:
                     fixture.parent.mkdir(parents=True, exist_ok=True)
