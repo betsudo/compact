@@ -144,6 +144,13 @@ pub(crate) fn render_state_expression_observed(
     }
 }
 
+fn trace_if(stage: &str, depth: usize) {
+    let _ = std::io::Write::write_fmt(
+        &mut std::io::stderr(),
+        format_args!("PR828_IF {stage} {depth}\n"),
+    );
+}
+
 /// Lower a conditional without carrying the Let/Sequence or syntax-assembly frames
 /// through each nested branch on the ordinary Rust worker stack.
 #[inline(never)]
@@ -155,6 +162,7 @@ fn render_if_expression(
     query_effect: &mut bool,
     environment: &StateExpressionContext<'_, '_>,
 ) -> Result<(syn::Expr, Type, bool), RenderError> {
+    trace_if("entry", 0);
     let Expr::If {
         condition,
         then,
@@ -329,6 +337,7 @@ fn render_then_if_chain(
     environment: &StateExpressionContext<'_, '_>,
 ) -> Result<(syn::Expr, Type, bool), RenderError> {
     let mut pending = Vec::<DeferredThenIf<'_>>::new();
+    trace_if("chain_entry", 0);
     let mut current = value;
     let mut current_statements = Vec::new();
     let mut current_query = false;
@@ -367,9 +376,11 @@ fn render_then_if_chain(
             prefix_statements: std::mem::take(&mut current_statements),
             prefix_query: current_query,
         });
+        trace_if("chain_push", pending.len());
         current = then;
         current_query = false;
     }
+    trace_if("before_terminal", pending.len());
     let mut rendered = render_if_expression(
         current,
         parameters,
@@ -378,7 +389,9 @@ fn render_then_if_chain(
         &mut current_query,
         environment,
     )?;
+    trace_if("after_terminal", pending.len());
     while let Some(frame) = pending.pop() {
+        trace_if("unwind_entry", pending.len() + 1);
         let then_arm = IfArm {
             value: rendered.0,
             ty: rendered.1,
@@ -397,6 +410,7 @@ fn render_then_if_chain(
             environment,
         )?;
         current_query = frame.prefix_query;
+        trace_if("before_finish", pending.len() + 1);
         rendered = finish_if(
             frame.condition,
             frame.condition_effect,
@@ -410,6 +424,7 @@ fn render_then_if_chain(
             },
             &mut current_query,
         )?;
+        trace_if("after_finish", pending.len() + 1);
         current_statements = frame.prefix_statements;
     }
     statements.extend(current_statements);
@@ -430,6 +445,7 @@ struct IfBranches {
 /// transcript order without growing the recursive lowering frame.
 #[inline(never)]
 fn finish_query_if(branches: IfBranches, result_ty: &Type) -> syn::Expr {
+    trace_if("query_entry", 0);
     let IfBranches {
         condition,
         then_statements,
@@ -474,7 +490,8 @@ fn finish_query_if(branches: IfBranches, result_ty: &Type) -> syn::Expr {
         } else {
             (None, condition)
         };
-    syn::parse_quote!({
+    trace_if("before_query_quote", 0);
+    let rendered = syn::parse_quote!({
         #[inline(never)]
         fn __compact_query_branch<C, T>(
             context: C,
@@ -496,7 +513,9 @@ fn finish_query_if(branches: IfBranches, result_ty: &Type) -> syn::Expr {
         };
         context = __compact_next_context;
         __compact_branch_value
-    })
+    });
+    trace_if("after_query_quote", 0);
+    rendered
 }
 
 #[inline(never)]
