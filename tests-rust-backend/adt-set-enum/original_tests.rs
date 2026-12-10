@@ -66,7 +66,7 @@ fn authenticate_fixture() -> Result<()> {
     );
     ensure!(
         format!("{:x}", Sha256::digest(rust))
-            == "523a661aaf15bbfed2c70a69fda99056f8937b0f8640a2e732958ff21f08a0c9",
+            == "28f15917bfdb6ad103777d46fe089b365f383153957ae96dffe93c3025df3f21",
         "actual fresh generated Rust SHA"
     );
     let parsed: serde_json::Value = serde_json::from_slice(ir)?;

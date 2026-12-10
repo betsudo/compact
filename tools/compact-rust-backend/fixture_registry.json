@@ -67,7 +67,7 @@
         "tests-rust-backend/adt-set-enum/Cargo.toml": "fcaa78b8890b7d039073e9fb6740dc2f66780995d437369089b443360977c4a2",
         "tests-rust-backend/adt-set-enum/lib.rs": "4dfff7e3305ab82043728b6bbd4f39a79475c428e48a7d7d55c39ef431d7e039",
         "tests-rust-backend/adt-set-enum/build.rs": "3ebfe1923f636fbe69e34e53e62a82f80c8f04e28c7b0d7a0b0b1d990202648c",
-        "tests-rust-backend/adt-set-enum/original_tests.rs": "4b12acf568ef3add510972cd53d67705bf2707c72dd23e3a02b4c89fd2f69d41"
+        "tests-rust-backend/adt-set-enum/original_tests.rs": "ceabd5f04bb47641a855d1e7a9c4bf338d98a6dc06c1e07b565df04b75d85a19"
       },
       "supplemental_build_inputs": [
         "tests-rust-backend/adt-set-enum/original_tests.rs"

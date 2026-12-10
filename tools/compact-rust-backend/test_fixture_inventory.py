@@ -187,7 +187,7 @@ class CurrentSourceRegistryTests(unittest.TestCase):
                 tests = 'tests-rust-backend/adt-set-enum/original_tests.rs'
                 expected_additions = {
                     library: '4dfff7e3305ab82043728b6bbd4f39a79475c428e48a7d7d55c39ef431d7e039',
-                    tests: '4b12acf568ef3add510972cd53d67705bf2707c72dd23e3a02b4c89fd2f69d41',
+                    tests: 'ceabd5f04bb47641a855d1e7a9c4bf338d98a6dc06c1e07b565df04b75d85a19',
                 }
                 self.assertNotIn('supplemental_build_inputs', original)
                 self.assertEqual(row.pop('supplemental_build_inputs'), [tests])
