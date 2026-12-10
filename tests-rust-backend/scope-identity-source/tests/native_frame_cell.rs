@@ -149,8 +149,8 @@ fn assert_execution(
     assert!(actual.context.events() == expected.context.events());
     assert!(actual.context.events().is_empty());
     assert_eq!(actual.gas_cost, expected.gas_cost);
-    let actual_cost = serde_json::to_value(&actual.gas_cost).unwrap();
-    let expected_cost = serde_json::to_value(&expected.gas_cost).unwrap();
+    let actual_cost = serde_json::to_value(actual.gas_cost).unwrap();
+    let expected_cost = serde_json::to_value(expected.gas_cost).unwrap();
     for dimension in ["readTime", "computeTime", "bytesWritten", "bytesDeleted"] {
         assert!(actual_cost.get(dimension).is_some(), "{dimension}");
         assert_eq!(
