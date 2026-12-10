@@ -564,23 +564,35 @@ pub(crate) fn render_stateful_circuit_observed(
                         syn::parse_quote!(result: ()),
                     )
                 } else {
-                    (
-                        vec![syn::parse_quote!(let result = #return_expr;)],
-                        syn::parse_quote!(result),
-                    )
+                    let mut binding: syn::Stmt = syn::parse_quote!(let result = (););
+                    let syn::Stmt::Local(local) = &mut binding else {
+                        unreachable!("result binding is a local")
+                    };
+                    local
+                        .init
+                        .as_mut()
+                        .expect("result binding has initializer")
+                        .expr = Box::new(return_expr);
+                    (vec![binding], syn::parse_quote!(result))
                 };
-            syn::parse_quote!({
-                #cost_init
-                #transcript_init
-                #(#statements)*
-                #(#result_statements)*
+            // Parse only the shallow fixed tail. The completed return syntax
+            // can be deeply nested; move its statements into the body directly
+            // instead of recursively tokenizing them through parse_quote.
+            let mut body: syn::Block = syn::parse_quote!({
                 Ok(runtime::context::CircuitResult {
                     context,
                     #final_result,
                     gas_cost: total_cost,
                     private_transcript_outputs,
                 })
-            })
+            });
+            let tail = body.stmts.pop().expect("circuit result tail");
+            body.stmts.push(cost_init);
+            body.stmts.push(transcript_init);
+            body.stmts.append(&mut statements);
+            body.stmts.extend(result_statements);
+            body.stmts.push(tail);
+            body
         }
     };
     trace(b"PR828_STATEFUL after_body\n");
@@ -590,24 +602,27 @@ pub(crate) fn render_stateful_circuit_observed(
         syn::parse_quote!(pub)
     };
     trace(b"PR828_STATEFUL before_item\n");
-    let item: syn::Item = if uses_witness {
+    let mut item: syn::ItemFn = if uses_witness {
         syn::parse_quote! {
             #visibility fn #name<Private, W: TryWitnesses<Private>>(
                 context: runtime::context::CircuitContext<Private>,
                 witnesses: &W,
                 #(#args),*
-            ) -> Result<runtime::context::CircuitResult<Private, #result_ty>, runtime::CompactError> #body
+            ) -> Result<runtime::context::CircuitResult<Private, #result_ty>, runtime::CompactError> {}
         }
     } else {
         syn::parse_quote! {
             #visibility fn #name<Private>(
                 context: runtime::context::CircuitContext<Private>,
                 #(#args),*
-            ) -> Result<runtime::context::CircuitResult<Private, #result_ty>, runtime::CompactError> #body
+            ) -> Result<runtime::context::CircuitResult<Private, #result_ty>, runtime::CompactError> {}
         }
     };
+    // The completed body is already a checked syn tree. Quoting it into the
+    // signature would walk every nested expression once more on this worker.
+    item.block = Box::new(body);
     trace(b"PR828_STATEFUL after_item\n");
-    Ok(item)
+    Ok(syn::Item::Fn(item))
 }
 
 #[cfg(test)]
