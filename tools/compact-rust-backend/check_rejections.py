@@ -65,7 +65,7 @@ ROOT = Path(__file__).resolve().parents[2]
 CONTEXT_CASES = {
     "nested": (
         'export pure circuit shorten(f: Field): Bytes<16> {\n'
-        '  return (true ? f : 1) as Bytes<16>;\n}\n',
+        '  return (true ? f : (1 as Field)) as Bytes<16>;\n}\n',
         "nested.compact", (2, 10), False,
     ),
     "constructor": (
@@ -154,7 +154,7 @@ def check_supported_field_to_uint(compactc: str, directory: Path) -> list[str]:
         "pure": 'export pure circuit narrow(f: Field): Uint<64> { return f as Uint<64>; }\n',
         "nested": (
             'export pure circuit narrow(f: Field): Uint<64> {\n'
-            '  return (true ? f : 1) as Uint<64>;\n}\n'
+            '  return (true ? f : (1 as Field)) as Uint<64>;\n}\n'
         ),
         "constructor": (
             'export ledger n: Uint<64>;\n'
@@ -613,16 +613,16 @@ def check_proof_capabilities(compactc: str, directory: Path) -> list[str]:
         except (AssertionError, FileNotFoundError, KeyError, ValueError) as error:
             failures.append(f"supported Vector3 hash report or manifest is wrong ({strict=}): {error}")
 
-    # #661 deliberately admits this exact former source-qualified refusal.
-    # Keep its bytes/labels and test both ordinary and required recording,
-    # including replacement and fresh publication, rather than inventing a
-    # missing-callee negative. Other genuine refusal/recovery controls remain.
+    # #661 admits this authored direct-Fold control.
+    # Give its Field accumulator an explicit seed under strict v3. Keep labels,
+    # ordinary/required-recording replacement and fresh publication checks.
+    # Other genuine refusal/recovery controls remain unchanged.
     source = directory / "fold.compact"
     source.write_text(
         "import CompactStandardLibrary;\n"
         "export ledger value: Field;\n"
         "pure circuit add(acc: Field, x: Field): Field { return acc+x; }\n"
-        "export circuit write(input: Vector<3, Field>): [] { value = disclose(fold(add, 0, input)); }\n"
+        "export circuit write(input: Vector<3, Field>): [] { value = disclose(fold(add, 0 as Field, input)); }\n"
     )
     source_bytes = source.read_bytes()
     output = directory / "fold-output"
@@ -837,8 +837,8 @@ def main() -> int:
             if output_path.exists() or any(directory.glob(f".{name}.compactc-stage-*")):
                 failures.append(f"{name}: rejected source left output or staging debris")
         for name, source in (
-            ("vector", 'export pure circuit values(): Vector<2, Field> { return [1, 2]; }\n'),
-            ("tuple", 'export pure circuit values(): [Field, Field] { return [1, 2]; }\n'),
+            ("vector", 'export pure circuit values(): Vector<2, Field> { return [1 as Field, 2 as Field]; }\n'),
+            ("tuple", 'export pure circuit values(): [Field, Field] { return [1 as Field, 2 as Field]; }\n'),
         ):
             control_source = directory / f"{name}-without-spread.compact"
             control_output = directory / f"{name}-without-spread"
