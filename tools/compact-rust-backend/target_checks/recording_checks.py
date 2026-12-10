@@ -26,6 +26,8 @@ import json
 from pathlib import Path
 from subprocess import CompletedProcess
 
+from target_checks import generated_contract
+
 
 def prove_stateful_assert(
     compiler: str,
@@ -79,7 +81,7 @@ def check_stateful_assert(
     assert len(report["circuits"]) == 7
     assert all(c["proof_required"] for c in report["circuits"])
     assert {c["name"] for c in report["circuits"] if c["recorded"]} == {"advance", "vote_reveal", "dao_voting_token", "set_topic", "buy_in", "cash_out", "vote_commit"}
-    run("cargo", "+1.99.0", "check", "--offline", "--manifest-path", str(original / "contract/Cargo.toml"))
+    generated_contract.check_generated_contract(original, root=root, run=run)
     print("nested stateful assertions admitted; original micro-dao native crate checks, all seven proof-required APIs recorded; advance, vote_reveal, dao_voting_token, set_topic, buy_in, cash_out and vote_commit recorded")
 
 
@@ -100,7 +102,7 @@ def check_terminal_lexical_return(
     assert {c["name"] for c in info["circuits"] if c["proof"]} == names
     assert {c["name"] for c in report["circuits"]} == names
     assert all(c["proof_required"] and c["recorded"] and c["observed_call"] for c in report["circuits"])
-    run("cargo", "+1.99.0", "check", "--offline", "--manifest-path", str(output / "contract/Cargo.toml"))
+    generated_contract.check_generated_contract(output, root=root, run=run)
     if proof_requested:
         (output / "keys").mkdir(exist_ok=True)
         for name in ["two", "three", "nested", "observed"]:

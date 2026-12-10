@@ -29,7 +29,7 @@ import unittest
 from unittest.mock import patch
 
 import check_compactc_target as cli
-from target_checks import application_checks, intent_checks, recording_checks, scalar_checks
+from target_checks import application_checks, generated_contract, intent_checks, recording_checks, scalar_checks
 
 
 OWNERS = (application_checks, intent_checks, recording_checks, scalar_checks)
@@ -168,17 +168,22 @@ class FocusedTargetChecks(unittest.TestCase):
         for proof in (False, True):
             with self.subTest(proof=proof), tempfile.TemporaryDirectory() as tmp:
                 base = Path(tmp)
+                root = base / "repo"
+                root.mkdir()
+                (root / "Cargo.lock").write_text("version = 4\n")
                 output = base / "transient-receive-send"
                 events = []
                 run = self.compiler(events, ["receive_then_send"],
                                     info={"circuits": [{"name": "receive_then_send", "proof": True}]})
                 with redirect_stdout(io.StringIO()):
                     intent_checks.check_transient_receive_send("compiler-under-test", base,
-                        root=Path("repo"), proof_requested=proof, run=run)
+                        root=root, proof_requested=proof, run=run)
                 expected = [("compiler-under-test", "--target", "rust", "--rust-require-recording",
-                             "--skip-zk", "repo/examples/rust_backend/transient_receive_send_oracle.compact",
+                             "--skip-zk", str(root / "examples/rust_backend/transient_receive_send_oracle.compact"),
                              str(output)),
-                            ("cargo", "+1.99.0", "check", "--offline", "--manifest-path",
+                            ("cargo", "+1.99.0", "metadata", "--offline", "--format-version", "1",
+                             "--manifest-path", str(output / "contract/Cargo.toml")),
+                            ("cargo", "+1.99.0", "check", "--locked", "--offline", "--manifest-path",
                              str(output / "contract/Cargo.toml"))]
                 if proof:
                     expected += [("zkir-v3", "compile", str(output / "zkir/receive_then_send.zkir"),
@@ -187,6 +192,35 @@ class FocusedTargetChecks(unittest.TestCase):
                                  ("cargo", "run", "--quiet", "-p", "compact-rust-proof-smoke",
                                   "--", "--transient-receive-send", str(output))]
                 self.assertEqual(events, expected)
+
+    def test_generated_contract_rejects_external_lock_drift_before_check(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            root = base / "repo"
+            root.mkdir()
+            (root / "Cargo.lock").write_text('''version = 4
+[[package]]
+name = "ecdsa"
+version = "0.17.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "root-checksum"
+''')
+            output = base / "generated"
+            (output / "contract").mkdir(parents=True)
+            (output / "contract/Cargo.toml").write_text('[package]\nname="generated"\nversion="0.1.0"\n')
+            events = []
+            def run(*args):
+                events.append(args)
+                (output / "contract/Cargo.lock").write_text('''version = 4
+[[package]]
+name = "ecdsa"
+version = "0.17.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "changed-checksum"
+''')
+            with self.assertRaisesRegex(ValueError, "outside the exact root lock"):
+                generated_contract.check_generated_contract(output, root=root, run=run)
+            self.assertEqual([event[2] for event in events], ["metadata"])
 
     def test_coracle_source_boundary_precedes_proof_generation(self):
         checks = {

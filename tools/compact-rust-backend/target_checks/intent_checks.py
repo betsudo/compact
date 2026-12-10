@@ -25,6 +25,8 @@ import json
 from pathlib import Path
 from subprocess import CompletedProcess
 
+from target_checks import generated_contract
+
 
 def check_transient_receive_send(
     compiler: str,
@@ -43,7 +45,7 @@ def check_transient_receive_send(
     assert len(report["circuits"]) == 1
     row = report["circuits"][0]
     assert row["name"] == "receive_then_send" and row["proof_required"] and row["recorded"] and row["observed_call"]
-    run("cargo", "+1.99.0", "check", "--offline", "--manifest-path", str(output / "contract/Cargo.toml"))
+    generated_contract.check_generated_contract(output, root=root, run=run)
     if proof_requested:
         (output / "keys").mkdir(exist_ok=True)
         run("zkir-v3", "compile", str(output / "zkir/receive_then_send.zkir"), str(output / "keys/receive_then_send.prover"), str(output / "keys/receive_then_send.verifier"))
@@ -68,7 +70,7 @@ def check_canonical_output_order(
     assert {c["name"] for c in info["circuits"] if c["proof"]} == names
     assert {c["name"] for c in report["circuits"]} == names
     assert all(c["proof_required"] and c["recorded"] and c["observed_call"] for c in report["circuits"])
-    run("cargo", "+1.99.0", "check", "--offline", "--manifest-path", str(output / "contract/Cargo.toml"))
+    generated_contract.check_generated_contract(output, root=root, run=run)
     if proof_requested:
         (output / "keys").mkdir(exist_ok=True)
         run("zkir-v3", "compile", str(output / "zkir/distribute.zkir"),
