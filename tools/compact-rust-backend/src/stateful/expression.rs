@@ -45,6 +45,7 @@ use crate::{
 };
 use proc_macro2::Span;
 use std::collections::{HashMap, HashSet};
+use syn::visit_mut::{self, VisitMut};
 
 mod fold;
 mod fold_body;
@@ -455,43 +456,23 @@ fn finish_query_if(branches: IfBranches, result_ty: &Type) -> syn::Expr {
     } = branches;
     let then_value = then_value.unwrap_or_else(|| syn::parse_quote!(()));
     let else_value = else_value.unwrap_or_else(|| syn::parse_quote!(()));
-    // A Unit-valued arm still evaluates its tail before moving context, but
-    // binding that result trips Clippy's let_unit_value lint in consumers.
-    let branch_tail = |value: syn::Expr| {
-        if result_ty == &Type::Unit {
-            let inert_unit_value = match &value {
-                syn::Expr::Tuple(tuple) => tuple.elems.is_empty(),
-                syn::Expr::Path(_) => true,
-                syn::Expr::Field(field) => matches!(&*field.base, syn::Expr::Path(_)),
-                _ => false,
-            };
-            if inert_unit_value {
-                quote::quote!(Ok((context, ())))
-            } else {
-                quote::quote!(#value; Ok((context, ())))
-            }
-        } else {
-            quote::quote!(
-                let __compact_branch_value = #value;
-                Ok((context, __compact_branch_value))
-            )
-        }
-    };
-    let then_tail = branch_tail(then_value);
-    let else_tail = branch_tail(else_value);
+    let mut then_body = then_statements;
+    then_body.extend(query_branch_tail(then_value, result_ty));
+    let mut else_body = else_statements;
+    else_body.extend(query_branch_tail(else_value, result_ty));
     // A nested query conditional can itself be a block. Bind it before the
     // outer `if` to satisfy Clippy's blocks_in_conditions lint without reevaluation.
-    let (condition_binding, branch_condition): (Option<syn::Stmt>, syn::Expr) =
-        if matches!(&condition, syn::Expr::Block(_)) {
-            (
-                Some(syn::parse_quote!(let __compact_branch_condition = #condition;)),
-                syn::parse_quote!(__compact_branch_condition),
-            )
-        } else {
-            (None, condition)
-        };
+    let mut block_condition = None;
+    let branch_condition: syn::Expr = if matches!(&condition, syn::Expr::Block(_)) {
+        block_condition = Some(condition);
+        syn::parse_quote!(__compact_branch_condition)
+    } else {
+        condition
+    };
+    // Parse only the shallow fixed syntax. Interpolating a completed branch
+    // here recursively tokenizes its entire nested AST on every enclosing If.
     trace_if("before_query_quote", 0);
-    let rendered = syn::parse_quote!({
+    let mut rendered: syn::Expr = syn::parse_quote!({
         #[inline(never)]
         fn __compact_query_branch<C, T>(
             context: C,
@@ -499,23 +480,121 @@ fn finish_query_if(branches: IfBranches, result_ty: &Type) -> syn::Expr {
         ) -> Result<(C, T), runtime::CompactError> {
             body(context)
         }
-        #condition_binding
-        let (__compact_next_context, __compact_branch_value) = if #branch_condition {
-            __compact_query_branch(context, |mut context| -> Result<_, runtime::CompactError> {
-                #(#then_statements)*
-                #then_tail
-            })?
+        let (__compact_next_context, __compact_branch_value) = if __compact_condition_placeholder {
+            __compact_query_branch(
+                context,
+                |mut context| -> Result<_, runtime::CompactError> {},
+            )?
         } else {
-            __compact_query_branch(context, |mut context| -> Result<_, runtime::CompactError> {
-                #(#else_statements)*
-                #else_tail
-            })?
+            __compact_query_branch(
+                context,
+                |mut context| -> Result<_, runtime::CompactError> {},
+            )?
         };
         context = __compact_next_context;
         __compact_branch_value
     });
     trace_if("after_query_quote", 0);
+    let mut graft = QueryBranchGraft {
+        condition: Some(branch_condition),
+        then_body: Some(then_body),
+        else_body: Some(else_body),
+        closures: 0,
+    };
+    graft.visit_expr_mut(&mut rendered);
+    trace_if("after_query_graft", 0);
+    assert!(graft.condition.is_none() && graft.then_body.is_none() && graft.else_body.is_none());
+    assert_eq!(graft.closures, 2);
+    if let Some(condition) = block_condition {
+        let mut binding: syn::Stmt = syn::parse_quote!(let __compact_branch_condition = (););
+        let syn::Stmt::Local(local) = &mut binding else {
+            unreachable!("query condition binding is a local")
+        };
+        local
+            .init
+            .as_mut()
+            .expect("query condition binding has initializer")
+            .expr = Box::new(condition);
+        let syn::Expr::Block(block) = &mut rendered else {
+            unreachable!("query branch template is a block")
+        };
+        block.block.stmts.insert(1, binding);
+    }
     rendered
+}
+
+/// A Unit tail still runs unless it is inert, while non-Unit tails bind the
+/// result before returning context. Move the owned child expression directly
+/// into the parsed statement so no deep ToTokens pass is needed.
+fn query_branch_tail(value: syn::Expr, result_ty: &Type) -> Vec<syn::Stmt> {
+    if result_ty == &Type::Unit {
+        let inert_unit_value = match &value {
+            syn::Expr::Tuple(tuple) => tuple.elems.is_empty(),
+            syn::Expr::Path(_) => true,
+            syn::Expr::Field(field) => matches!(&*field.base, syn::Expr::Path(_)),
+            _ => false,
+        };
+        let mut tail = Vec::new();
+        if !inert_unit_value {
+            tail.push(syn::Stmt::Expr(value, Some(Default::default())));
+        }
+        tail.push(syn::Stmt::Expr(syn::parse_quote!(Ok((context, ()))), None));
+        tail
+    } else {
+        let mut binding: syn::Stmt = syn::parse_quote!(let __compact_branch_value = (););
+        let syn::Stmt::Local(local) = &mut binding else {
+            unreachable!("query branch value binding is a local")
+        };
+        local
+            .init
+            .as_mut()
+            .expect("query branch value binding has initializer")
+            .expr = Box::new(value);
+        vec![
+            binding,
+            syn::Stmt::Expr(
+                syn::parse_quote!(Ok((context, __compact_branch_value))),
+                None,
+            ),
+        ]
+    }
+}
+
+struct QueryBranchGraft {
+    condition: Option<syn::Expr>,
+    then_body: Option<Vec<syn::Stmt>>,
+    else_body: Option<Vec<syn::Stmt>>,
+    closures: usize,
+}
+
+impl VisitMut for QueryBranchGraft {
+    fn visit_expr_mut(&mut self, value: &mut syn::Expr) {
+        if matches!(value, syn::Expr::Path(path) if path.path.is_ident("__compact_condition_placeholder"))
+        {
+            *value = self
+                .condition
+                .take()
+                .expect("one query condition placeholder");
+            return;
+        }
+        visit_mut::visit_expr_mut(self, value);
+    }
+
+    fn visit_expr_closure_mut(&mut self, value: &mut syn::ExprClosure) {
+        let body = match self.closures {
+            0 => self.then_body.take(),
+            1 => self.else_body.take(),
+            _ => None,
+        }
+        .expect("two query branch closures");
+        self.closures += 1;
+        let syn::Expr::Block(block) = value.body.as_mut() else {
+            unreachable!("query branch closure has a block body")
+        };
+        assert!(block.block.stmts.is_empty());
+        block.block.stmts = body;
+        // The inserted body may be deeply nested; it is already complete.
+    }
 }
 
 #[inline(never)]
