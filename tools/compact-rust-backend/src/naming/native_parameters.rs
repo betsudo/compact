@@ -72,10 +72,9 @@ pub(crate) fn idents(
     // Pure calls and typed constructors already use qualified paths. Stateful
     // calls emitted by the general native owner may be unqualified. First
     // allocate with the fixed namespace: if none of those bindings can shadow
-    // a stateful declaration, no body inspection is needed. If one can, keep
-    // the binding safe by reserving all stateful declarations. This avoids a
-    // new recursive walk over arbitrarily deep expressions merely to choose
-    // parameter spellings.
+    // a stateful declaration, no body inspection is needed. Otherwise inspect
+    // the body so an unused declaration cannot rename a source parameter.
+    // Deep bodies without a possible collision avoid this extra recursive walk.
     let provisional_reserved = reserved.iter().map(String::as_str).collect::<Vec<_>>();
     let provisional = super::parameter_idents(&circuit.parameters, &provisional_reserved);
     let callee_names = stateful_circuits
@@ -89,7 +88,11 @@ pub(crate) fn idents(
     {
         return provisional;
     }
-    reserved.extend(callee_names);
+    for name in crate::circuit_analysis::native_parameter_callees(circuit, stateful_circuits) {
+        if let Ok(ident) = super::ident(&name) {
+            reserved.insert(ident.unraw().to_string());
+        }
+    }
     let reserved = reserved.iter().map(String::as_str).collect::<Vec<_>>();
     super::parameter_idents(&circuit.parameters, &reserved)
 }

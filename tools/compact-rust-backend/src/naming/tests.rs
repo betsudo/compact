@@ -154,6 +154,15 @@ fn native_parameter_names_reserve_declared_callee_collisions() {
         .collect();
     assert_eq!(
         native_parameter_idents(&circuit, &circuits)[0].to_string(),
+        "selected"
+    );
+
+    circuit.actions.push(StateAction::CircuitCall {
+        name: "selected".into(),
+        arguments: vec![],
+    });
+    assert_eq!(
+        native_parameter_idents(&circuit, &circuits)[0].to_string(),
         "__compact_param_0"
     );
 }
