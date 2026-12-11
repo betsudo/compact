@@ -24,6 +24,8 @@ import json
 from pathlib import Path
 import os
 import re
+import base64
+import shlex
 
 import current_emission_gate as legacy
 
@@ -48,6 +50,10 @@ COUNT_EXPECTATIONS={(54,'program-0.json'):(10,9),(54,'program-2.json'):(20,17),(
  (69,'program-0.json'):(16,15),(69,'program-3.json'):(22,19),(69,'program-8.json'):(29,25)}
 REASSESSMENT_KEYS={'plan','actor','sourceReview','go','goSignature','result','completed','terminal','actualReview',
                   'actualReviewManifest','qualification','qualificationSignature','countSuccessors','pathMappings'}
+NIX_REPRODUCTION='compact-current-emission-nix-forwarder-reproduction/v1'
+NIX_FORWARDER=legacy.TOOLS+'tests/current-emission-native/compiler/compactc'
+NIX_IMPORT=legacy.TOOLS+'tests/current-emission-native/import.json'
+NIX_STORE=re.compile(r'/nix/store/[a-z0-9]{32}-[A-Za-z0-9+._?=-]+')
 
 
 def content(left,right):
@@ -149,7 +155,68 @@ def finish_batch(bindings):
     return {'pinsRehashed':len(pins),'rawFiles':len(json.loads(snapshot.raw_bytes)),'scope':'full final byte/identity/namespace barrier only'}
 
 
-def load_bindings(root,admission_path,admission_sha256,compiler,*,reproduction_path,reproduction_sha256):
+def native_import_reproduction(root,value,context,compiler,capture,obj,source69):
+    """Receipt consistency under external Root authentication, never self-trust.
+
+    The imported Nix closure is a trusted immutable service boundary. Only the
+    new ordinary forwarder/receipt are read and continuously pinned under ROOT.
+    This does not claim per-phase NAR rehashing or consumed-image provenance.
+    """
+    require(isinstance(context,dict) and set(context)=={'repository','source_sha','system','run_id','run_attempt','producer_attempt','artifact_id'},'explicit independent same-run import context required')
+    require(all(type(v) is str for v in context.values()) and re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+',context['repository'])
+            and re.fullmatch('[0-9a-f]{40}',context['source_sha']) and context['system']=='x86_64-linux'
+            and all(re.fullmatch('[1-9][0-9]*',context[k]) for k in ('run_id','run_attempt','producer_attempt','artifact_id'))
+            and int(context['producer_attempt'])<=int(context['run_attempt']),'invalid native import context')
+    require(legacy.sys.platform=='linux' and legacy.platform.machine()=='x86_64','native Linux reproduction only')
+    require(set(value)=={'schema','stagingAdmissionSHA256','host','rawLineage','compilerBuildCommit','compilerExecutable','compilerMaterial','compilerSource'}
+            and value['rawLineage']=={'rustCommit':RUST,'schemeCommit':SCHEME,'inputCommit':INPUT}
+            and value['compilerBuildCommit']==context['source_sha'],'actual build and historical raw owners must stay separate')
+    require(value['compilerMaterial']['path']==NIX_IMPORT and value['compilerExecutable']==NIX_FORWARDER,'fixed native material roles')
+    receipt=obj(value['compilerMaterial'])
+    require(set(receipt)=={'schema','context','producer','artifact','nix','packageFiles','forwarder','interpreter','materialScope','nixTrust','qualified'}
+            and receipt['schema']=='compact-compiler-import-forwarder/v1' and receipt['context']==context
+            and receipt['materialScope']=='VERIFIED_SAME_RUN_NIX_IMPORT_AND_ORDINARY_FORWARDER_SMOKE_ONLY'
+            and receipt['nixTrust']=='IMPORTED_IMMUTABLE_STORE_SERVICE_BOUNDARY_NOT_CONSUMED_IMAGE_PROOF'
+            and receipt['interpreter']=='/bin/sh' and receipt['qualified'] is False,'authenticated material receipt scope differs')
+    producer=receipt['producer'];require(set(producer)=={'source_sha','system','run_id','run_attempt','flake_sha256','lock_sha256'}
+            and all(producer[k]==context[k] for k in ('source_sha','system','run_id'))
+            and producer['run_attempt']==context['producer_attempt'],'producer source/platform/attempt differs')
+    for path,key in (('flake.nix','flake_sha256'),('flake.lock','lock_sha256')):
+        raw=safe.read(root,path);require(legacy.digest(raw)==producer[key],'actual build flake input differs')
+        capture(dict(path=path,bytes=len(raw),sha256=producer[key]),keep=False)
+    artifact=receipt['artifact'];name='compiler-%s-%s-%s-%s'%(context['run_id'],context['producer_attempt'],context['system'],context['source_sha'])
+    require(set(artifact)=={'id','name','run_id','digest','zipSHA256'} and artifact['id']==context['artifact_id']
+            and artifact['run_id']==context['run_id'] and artifact['name']==name
+            and re.fullmatch('[0-9a-f]{64}',artifact['zipSHA256']) and artifact['digest']=='sha256:'+artifact['zipSHA256'],'same-run service artifact binding differs')
+    nix=receipt['nix'];require(set(nix)=={'output','derivation','closure','archiveSHA256'}
+            and NIX_STORE.fullmatch(nix['output']) and NIX_STORE.fullmatch(nix['derivation']) and nix['derivation'].endswith('.drv')
+            and re.fullmatch('[0-9a-f]{64}',nix['archiveSHA256']),'invalid imported Nix material')
+    closure=nix['closure'];require(isinstance(closure,dict) and 0<len(closure)<=10000 and nix['output'] in closure,'finite complete NAR roster required')
+    for path,nar in closure.items():
+        require(NIX_STORE.fullmatch(path) and isinstance(nar,str) and nar.startswith('sha256-'),'invalid closure root/NAR identity')
+        try:decoded=base64.b64decode(nar[7:],validate=True)
+        except (ValueError,TypeError) as error:raise ValueError('invalid NAR digest') from error
+        require(len(decoded)==32 and base64.b64encode(decoded).decode()==nar[7:],'noncanonical NAR identity')
+    package_files=indexed(receipt['packageFiles'],'path')
+    require(set(package_files)=={nix['output']+'/'+p for p in ('bin/compactc','bin/compactc-scheme','share/compactc/runtime-rs/Cargo.toml','share/compactc/runtime-rs-macros/Cargo.toml')},'paired package entry/runtime roster differs')
+    require(all(set(p)=={'path','bytes','sha256'} and type(p['bytes']) is int and 0<=p['bytes']<=64*1024**2
+                and re.fullmatch('[0-9a-f]{64}',p['sha256']) for p in package_files.values()),'invalid ordinary package-file observation')
+    forwarder=receipt['forwarder'];require(forwarder['path']==NIX_FORWARDER,'wrong forwarder path')
+    actual=Path(compiler)
+    if not actual.is_absolute():actual=root/actual
+    require(actual==root/NIX_FORWARDER,'fresh ordinary forwarder executable differs')
+    quote=shlex.quote;output=nix['output']
+    expected=('#!/bin/sh\nexport COMPACTC_SCHEME='+quote(output+'/bin/compactc-scheme')+
+              '\nexport COMPACT_RUST_RUNTIME_DIR='+quote(output+'/share/compactc')+
+              '\nexport COMPACT_PATH=\nexec '+quote(output+'/bin/compactc')+' "$@"\n').encode()
+    capture(forwarder,keep=False)
+    require(safe.read(root,NIX_FORWARDER)==expected and safe.ordinary(root,NIX_FORWARDER).lstat().st_mode&0o111,'exact executable forwarder body required')
+    source=indexed(value['compilerSource'],'path');require(set(source)==safe.COMPILER_PATHS
+            and sorted(source.values(),key=lambda p:p['path'])==sorted(source69,key=lambda p:p['path']),'fresh Source69 does not match admitted Rust/Scheme equality')
+    for pin in source.values():capture(pin,keep=False)
+
+
+def load_bindings(root,admission_path,admission_sha256,compiler,*,reproduction_path,reproduction_sha256,compiler_import_context=None):
     root=Path(root)
     require(root.is_absolute() and root==Path(os.path.normpath(str(root))),'canonical Source root required')
     value=root.lstat();identity=(value.st_dev,value.st_ino,value.st_uid,value.st_mode)
@@ -443,20 +510,27 @@ def load_bindings(root,admission_path,admission_sha256,compiler,*,reproduction_p
     require(covered==set(outputs),'raw inventory has unowned files')
     require(used_successors==set(COUNT_EXPECTATIONS),'not all ten exact current counts checked')
     reproduction=external(reproduction_path,reproduction_sha256)
-    require(set(reproduction)=={'schema','stagingAdmissionSHA256','host','compilerCommit','sourceCommit','compilerExecutable',
-            'compilerSoftware','compilerSource'} and reproduction['schema']=='compact-current-emission-reproduction/v1'
-            and reproduction['stagingAdmissionSHA256']==admission_sha256
-            and reproduction['host']=={'system':legacy.sys.platform,'machine':legacy.platform.machine()}
-            and reproduction['compilerCommit']==RUST and reproduction['sourceCommit']==INPUT,
-            'independent host reproduction admission differs')
-    executable=legacy.relative(reproduction['compilerExecutable']);actual=Path(compiler)
-    if not actual.is_absolute():actual=root/actual
-    require(actual==root/executable,'fresh compiler executable differs')
-    software=indexed(reproduction['compilerSoftware'],'path');require(executable in software,'fresh compiler Software closure missing')
-    source=indexed(reproduction['compilerSource'],'path');require(set(source)==safe.COMPILER_PATHS,'fresh Source69 roster differs')
-    require(list(sorted(source.values(),key=lambda p:p['path']))==list(sorted(source69_pins,key=lambda p:p['path'])),
-            'fresh Source69 does not match admitted Rust/Scheme equality')
-    for pin in [*software.values(),*source.values()]:capture(pin,keep=False)
+    require(isinstance(reproduction,dict),'host reproduction object required')
+    if reproduction.get('schema')==NIX_REPRODUCTION:
+        require(reproduction['stagingAdmissionSHA256']==admission_sha256
+                and reproduction['host']=={'system':legacy.sys.platform,'machine':legacy.platform.machine()},'independent native host/staging admission differs')
+        native_import_reproduction(root,reproduction,compiler_import_context,compiler,capture,obj,source69_pins)
+    else:
+        require(compiler_import_context is None,'import context cannot be ignored by legacy reproduction')
+        require(set(reproduction)=={'schema','stagingAdmissionSHA256','host','compilerCommit','sourceCommit','compilerExecutable',
+                'compilerSoftware','compilerSource'} and reproduction['schema']=='compact-current-emission-reproduction/v1'
+                and reproduction['stagingAdmissionSHA256']==admission_sha256
+                and reproduction['host']=={'system':legacy.sys.platform,'machine':legacy.platform.machine()}
+                and reproduction['compilerCommit']==RUST and reproduction['sourceCommit']==INPUT,
+                'independent host reproduction admission differs')
+        executable=legacy.relative(reproduction['compilerExecutable']);actual=Path(compiler)
+        if not actual.is_absolute():actual=root/actual
+        require(actual==root/executable,'fresh compiler executable differs')
+        software=indexed(reproduction['compilerSoftware'],'path');require(executable in software,'fresh compiler Software closure missing')
+        source=indexed(reproduction['compilerSource'],'path');require(set(source)==safe.COMPILER_PATHS,'fresh Source69 roster differs')
+        require(list(sorted(source.values(),key=lambda p:p['path']))==list(sorted(source69_pins,key=lambda p:p['path'])),
+                'fresh Source69 does not match admitted Rust/Scheme equality')
+        for pin in [*software.values(),*source.values()]:capture(pin,keep=False)
     require(legacy.directory_files(root,legacy.GOLDENS)==goldens,'derived golden namespace incomplete/extra')
     pins=list(pin_map.values())
     immutable=json.dumps(pins,sort_keys=True).encode();golden_bytes=json.dumps(sorted(goldens)).encode();raw_bytes=json.dumps(sorted(raw_roster)).encode()

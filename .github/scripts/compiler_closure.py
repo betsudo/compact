@@ -21,6 +21,8 @@ import json
 import os
 from pathlib import Path
 import re
+import shlex
+import stat
 import subprocess
 import tempfile
 import sys
@@ -30,6 +32,9 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[2]
 STORE = re.compile(r'/nix/store/[a-z0-9]{32}-[^/\s]+')
 SHELL_TRANSFER_LIMIT = 10_000_000_000
+FORWARDER = 'tools/compact-rust-backend/tests/current-emission-native/compiler/compactc'
+IMPORT_RECEIPT = 'tools/compact-rust-backend/tests/current-emission-native/import.json'
+NATIVE_STORE = re.compile(r'/nix/store/[a-z0-9]{32}-[A-Za-z0-9+._?=-]+')
 
 
 def material(args):
@@ -178,10 +183,123 @@ def unpack_artifact(args, directory):
             with bundle.open(name) as source, (directory/name).open('xb') as target:
                 import shutil
                 shutil.copyfileobj(source, target)
+    return value
+
+
+def ordinary_material_bytes(path):
+    """Bounded no-follow file custody; no Nix alias or large-file exception."""
+    path = Path(path)
+    require(path.is_absolute() and str(path) == os.path.normpath(str(path)), 'canonical material path')
+    parent = os.open('/', os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        for part in path.parent.parts[1:]:
+            child = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=parent)
+            os.close(parent); parent = child
+        file = os.open(path.name, os.O_RDONLY | os.O_NOFOLLOW, dir_fd=parent)
+        try:
+            before = os.fstat(file)
+            require(stat.S_ISREG(before.st_mode) and before.st_nlink == 1 and before.st_size <= 64*1024**2, 'ordinary material size/link')
+            with os.fdopen(os.dup(file), 'rb') as stream: body = stream.read(64*1024**2+1)
+            after = os.fstat(file); entry = os.stat(path.name, dir_fd=parent, follow_symlinks=False)
+            stamp = lambda s: (s.st_dev,s.st_ino,s.st_uid,s.st_gid,s.st_mode,s.st_nlink,s.st_size,s.st_mtime_ns,s.st_ctime_ns)
+            require(stamp(before) == stamp(after) == stamp(entry) and len(body) == before.st_size, 'material changed')
+            return body
+        finally: os.close(file)
+    finally: os.close(parent)
+
+
+def native_forwarder_body(output):
+    require(NATIVE_STORE.fullmatch(output), 'finite Nix package output')
+    quote = shlex.quote
+    return ('#!/bin/sh\nexport COMPACTC_SCHEME='+quote(output+'/bin/compactc-scheme')+
+            '\nexport COMPACT_RUST_RUNTIME_DIR='+quote(output+'/share/compactc')+
+            '\nexport COMPACT_PATH=\nexec '+quote(output+'/bin/compactc')+' "$@"\n').encode()
+
+
+def write_new_current_material(relative, body, mode):
+    """Only two fixed, new ordinary outputs; retain partial failures."""
+    require((relative,mode) in ((FORWARDER,0o555),(IMPORT_RECEIPT,0o444)) and len(body) <= 4*1024**2, 'finite material output')
+    require(ROOT.is_absolute() and str(ROOT) == os.path.normpath(str(ROOT)), 'canonical declared material Root')
+    held=[]; file=None
+    directory_identity=lambda s:(s.st_dev,s.st_ino,s.st_uid,s.st_gid,s.st_mode)
+    file_stamp=lambda s:directory_identity(s)+(s.st_nlink,s.st_size,s.st_mtime_ns,s.st_ctime_ns)
+    def hold(parent,name):
+        handle=os.open(name,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW,**({} if parent is None else dict(dir_fd=parent)))
+        try:observed=os.fstat(handle)
+        except BaseException:os.close(handle);raise
+        held.append((parent,name,handle,directory_identity(observed)))
+        return handle
+    def recheck():
+        for parent,name,handle,identity in held:
+            observed=os.fstat(handle)
+            entry=os.stat(name,follow_symlinks=False,**({} if parent is None else dict(dir_fd=parent)))
+            require(stat.S_ISDIR(entry.st_mode) and directory_identity(observed)==directory_identity(entry)==identity, 'declared Root/ancestor/parent rebound')
+    try:
+        parent=hold(None,'/')
+        for part in ROOT.parts[1:]:
+            parent=hold(parent,part)
+        recheck()
+        for part in Path(relative).parts[:-1]:
+            recheck()
+            try: os.mkdir(part, 0o755, dir_fd=parent)
+            except FileExistsError: pass
+            parent=hold(parent,part)
+        recheck()
+        file = os.open(Path(relative).name, os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600, dir_fd=parent)
+        remaining=memoryview(body)
+        while remaining:
+            count=os.write(file,remaining);require(count>0,'short material write');remaining=remaining[count:]
+        os.fchmod(file,mode);os.fsync(file);before=os.fstat(file)
+        require(stat.S_ISREG(before.st_mode) and before.st_nlink==1 and stat.S_IMODE(before.st_mode)==mode and before.st_size==len(body),'new material mode/link/size')
+        os.lseek(file,0,os.SEEK_SET);observed=bytearray()
+        while len(observed)<=len(body):
+            chunk=os.read(file,min(1048576,len(body)+1-len(observed)))
+            if not chunk:break
+            observed.extend(chunk)
+        after=os.fstat(file);entry=os.stat(Path(relative).name,dir_fd=parent,follow_symlinks=False)
+        require(file_stamp(before)==file_stamp(after)==file_stamp(entry) and bytes(observed)==body,'new material fd/body/named entry rebound')
+        recheck()
+        return dict(path=relative,bytes=len(observed),sha256=hashlib.sha256(observed).hexdigest())
+    finally:
+        if file is not None:os.close(file)
+        for _,_,handle,_ in reversed(held):os.close(handle)
+
+
+def emit_current_emission_material(args, expected, value, service):
+    """Called only AFTER authenticated same-run import/closure/source checks."""
+    require(material(args) == 'compiler' and args.system == 'x86_64-linux' and sys.platform == 'linux', 'native Linux compiler import only')
+    context = dict(repository=args.repository, source_sha=args.source_sha, system=args.system,
+                   run_id=args.run_id, run_attempt=args.run_attempt, producer_attempt=expected['run_attempt'], artifact_id=args.artifact_id)
+    package_files = []
+    for relative in ('bin/compactc','bin/compactc-scheme','share/compactc/runtime-rs/Cargo.toml','share/compactc/runtime-rs-macros/Cargo.toml'):
+        path = Path(value['output'])/relative; body = ordinary_material_bytes(path)
+        package_files.append(dict(path=str(path), bytes=len(body), sha256=hashlib.sha256(body).hexdigest()))
+    # This boundary trusts the verified imported Nix store, not copied images.
+    for path in value['closure']:
+        st = Path(path).lstat()
+        require((stat.S_ISDIR(st.st_mode) or stat.S_ISREG(st.st_mode)) and st.st_uid == 0 and not st.st_mode & 0o222, 'immutable ordinary Nix store root required')
+    forwarder = write_new_current_material(FORWARDER, native_forwarder_body(value['output']), 0o555)
+    command = str(ROOT/FORWARDER)
+    run([command, '--version'], timeout=30)
+    run([command, '--help'], timeout=30)
+    with tempfile.TemporaryDirectory(prefix='current-forwarder-smoke-') as temporary:
+        run([command, '--target', 'rust', '--skip-zk', str(ROOT/'examples/rust_backend/effect_plan_counter_only.compact'), temporary+'/contract'], timeout=120)
+        require((Path(temporary)/'contract/contract/lib.rs').is_file() and (Path(temporary)/'contract/compiler/contract-manifest.json').is_file(), 'forwarder generation smoke absent')
+    require(identity(args) == expected and ordinary_material_bytes(ROOT/FORWARDER) == native_forwarder_body(value['output']), 'source/forwarder changed during material smoke')
+    for row in package_files:
+        body = ordinary_material_bytes(row['path'])
+        require(len(body) == row['bytes'] and hashlib.sha256(body).hexdigest() == row['sha256'], 'package entry changed during forwarder smoke')
+    receipt = dict(schema='compact-compiler-import-forwarder/v1', context=context, producer=expected,
+        artifact=dict(id=str(service['id']), name=service['name'], run_id=str(service['workflow_run']['id']), digest=service['digest'], zipSHA256=sha(args.artifact_zip)),
+        nix=dict(output=value['output'], derivation=value['derivation'], closure=value['closure'], archiveSHA256=value['archive_sha256']),
+        packageFiles=package_files, forwarder=forwarder, interpreter='/bin/sh',
+        materialScope='VERIFIED_SAME_RUN_NIX_IMPORT_AND_ORDINARY_FORWARDER_SMOKE_ONLY',
+        nixTrust='IMPORTED_IMMUTABLE_STORE_SERVICE_BOUNDARY_NOT_CONSUMED_IMAGE_PROOF', qualified=False)
+    write_new_current_material(IMPORT_RECEIPT, (json.dumps(receipt,sort_keys=True,indent=2)+'\n').encode(), 0o444)
 
 
 def consume(args, expected, directory, derivation, expected_output):
-    unpack_artifact(args, directory)
+    service = unpack_artifact(args, directory)
     archive, receipt = directory/'closure.nar-export', directory/'manifest.json'
     require(receipt.is_file() and not receipt.is_symlink() and receipt.stat().st_size <= 4*1024*1024,
             'invalid manifest file')
@@ -208,6 +326,8 @@ def consume(args, expected, directory, derivation, expected_output):
             'imported declared deriver mismatch')
     smoke_material(args, value['output'])
     require(identity(args) == expected, 'source changed during consumer import')
+    if getattr(args, 'emit_current_emission_material', False):
+        emit_current_emission_material(args, expected, value, service)
     print(value['output'])
 
 
@@ -222,7 +342,9 @@ def main():
     parser.add_argument('--artifact-id')
     parser.add_argument('--artifact-zip', type=Path)
     parser.add_argument('--material', choices=['compiler', 'compiler-shell'], default='compiler')
+    parser.add_argument('--emit-current-emission-material', action='store_true', help='after verified native import, create fixed ordinary forwarder and material-only receipt')
     args = parser.parse_args()
+    require(not args.emit_current_emission_material or (args.mode == 'import' and material(args) == 'compiler' and args.system == 'x86_64-linux'), 'forwarder requires native compiler import')
     if args.mode == 'import':
         require(all((args.repository, args.artifact_id, args.artifact_zip, args.producer_attempt)), 'import requires same-run service artifact identity and ZIP')
     expected = identity(args)

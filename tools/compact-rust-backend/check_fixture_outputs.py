@@ -57,6 +57,7 @@ def main() -> int:
     parser.add_argument("--current-emission-schema", choices=("legacy-v1", "derived-audit-v2"), default="legacy-v1")
     parser.add_argument("--current-emission-reproduction-admission")
     parser.add_argument("--current-emission-reproduction-admission-sha256")
+    parser.add_argument("--current-emission-compiler-import-context", help="independent same-run native import context JSON; never inferred from an admission")
     parser.add_argument("--fixture-source", choices=("registered", "original", "current"), default="registered",
                         help="explicit original retained lane or admitted current-only lane; registered preserves existing default")
     args = parser.parse_args()
@@ -65,6 +66,14 @@ def main() -> int:
         parser.error("current admission path and independent SHA256 are required together")
 
     derived_requested = args.current_emission_schema == "derived-audit-v2"
+    compiler_import_context = None
+    if args.current_emission_compiler_import_context is not None:
+        if not derived_requested or args.fixture_source != "current" or args.update:
+            parser.error("compiler import context requires the explicit read-only derived current lane")
+        try:
+            compiler_import_context = json.loads(args.current_emission_compiler_import_context)
+        except ValueError:
+            parser.error("compiler import context must be JSON")
     reproduction_present = args.current_emission_reproduction_admission is not None
     if reproduction_present != (args.current_emission_reproduction_admission_sha256 is not None):
         parser.error("reproduction admission path and independent SHA256 are required together")
@@ -111,10 +120,17 @@ def main() -> int:
                                                       for source, _ in source_fixtures):
         try:
             if derived_requested:
-                current_bindings = current_reader.load_bindings(
-                    ROOT, args.current_emission_admission, args.current_emission_admission_sha256, compiler,
-                    reproduction_path=args.current_emission_reproduction_admission,
-                    reproduction_sha256=args.current_emission_reproduction_admission_sha256)
+                if compiler_import_context is None:
+                    current_bindings = current_reader.load_bindings(
+                        ROOT, args.current_emission_admission, args.current_emission_admission_sha256, compiler,
+                        reproduction_path=args.current_emission_reproduction_admission,
+                        reproduction_sha256=args.current_emission_reproduction_admission_sha256)
+                else:
+                    current_bindings = current_reader.load_bindings(
+                        ROOT, args.current_emission_admission, args.current_emission_admission_sha256, compiler,
+                        reproduction_path=args.current_emission_reproduction_admission,
+                        reproduction_sha256=args.current_emission_reproduction_admission_sha256,
+                        compiler_import_context=compiler_import_context)
             else:
                 current_bindings = current_reader.load_bindings(
                     ROOT, args.current_emission_admission, args.current_emission_admission_sha256, compiler)
