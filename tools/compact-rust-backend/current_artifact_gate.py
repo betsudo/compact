@@ -440,6 +440,7 @@ def bind_compiled(binding, metadata_path, messages_path, target, command_result)
                 captured(path)  # Metadata/alias checks before shared helper body reads.
     units=normal.bind_selected_normal_units(messages_path,expected,target)
     source=str(root/family['directory']/'current_fixture.rs');unit=units[source];proofs=[];published_proofs=[]
+    depfile_base=Path(unit['manifest_path']).parent
     if str(published) in unit['artifact_hashes']:
         peers=[Path(path).with_suffix('.rlib') for path in unit['artifact_hashes']
                if Path(path).parent==target/'proof-checks/deps' and
@@ -466,7 +467,7 @@ def bind_compiled(binding, metadata_path, messages_path, target, command_result)
             else:word+=char
         require(not escaped, 'unterminated depfile escape')
         if word:tokens.append(word)
-        inputs={Path(os.path.normpath(str(root/token))) for token in tokens}
+        inputs={Path(os.path.normpath(str(depfile_base/token))) for token in tokens}
         require(all(p.is_relative_to(root) or p.is_relative_to(target) for p in inputs), 'depfile input outside Software roots')
         required={root/family['directory']/'current_fixture.rs',root/family['directory']/'current/current_generated.rs',
                   root/family['directory']/'current/compact-rust-ir.json',root/family['support']}

@@ -462,5 +462,42 @@ class CurrentArtifactTests(unittest.TestCase):
         self.assertEqual(error.exception.filename,str(deps_dep))
         self.assertTrue(prefixed.is_file())
 
+    def test_manifest_relative_direct_and_absolute_transitive_depfiles_bind(self):
+        binding=self.bind();target,meta,messages,_,rmeta,_,root_dep,deps_dep,_=self.root_cargo(binding)
+        # Exact closed real owned-calls token pattern; this existing synthetic
+        # fixture is owned-values, so only its explicitly selected support role
+        # is substituted. No genuine Cargo output is changed by this unit test.
+        calls_tokens=('current_fixture.rs',
+            '../../../../tests-rust-backend/effect-plan-owned-calls-source/support.rs',
+            'current/current_generated.rs','current/compact-rust-ir.json')
+        tokens=(calls_tokens[0],'../../../../'+self.family['support'],*calls_tokens[2:])
+        deps_dep.write_text(str(rmeta)+': '+' '.join(tokens)+'\n')
+        # Real published depfiles include transitive absolute runtime inputs;
+        # their required direct include set is a subset, not the entire roster.
+        root_dep.write_text(root_dep.read_text().rstrip()+' '+str(self.root/'runtime-rs/src/lib.rs')+'\n')
+        before=(messages.read_bytes(),root_dep.read_bytes(),deps_dep.read_bytes())
+        result=gate.bind_compiled(binding,meta,messages,target,dict(exit=0,limitError=None,postcheckError=None,survivingGroupPids=[]))
+        self.assertEqual(len(result['includeDependencies']),2)
+        self.assertEqual((messages.read_bytes(),root_dep.read_bytes(),deps_dep.read_bytes()),before)
+        self.assertEqual({row['depfile'] for row in result['includeDependencies']},{str(root_dep),str(deps_dep)})
+
+    def test_manifest_relative_depfile_escape_still_refuses(self):
+        binding=self.bind();target,meta,messages,_,rmeta,_,_,deps_dep,_=self.root_cargo(binding)
+        tokens=('current_fixture.rs','../../../../'+self.family['support'],
+                'current/current_generated.rs','current/compact-rust-ir.json','../../../../../outside.rs')
+        deps_dep.write_text(str(rmeta)+': '+' '.join(tokens)+'\n')
+        with self.assertRaisesRegex(ValueError,'depfile input outside Software roots'):
+            gate.bind_compiled(binding,meta,messages,target,dict(exit=0,limitError=None,postcheckError=None,survivingGroupPids=[]))
+
+    def test_source_root_relative_depfile_cannot_trigger_alternate_base_fallback(self):
+        binding=self.bind();target,meta,messages,_,rmeta,_,_,deps_dep,_=self.root_cargo(binding)
+        # These would satisfy the includes only with the old, wrong Source-root
+        # interpretation. The single pinned manifest-parent base must refuse.
+        tokens=(self.directory+'/current_fixture.rs',self.family['support'],
+                self.local+'current_generated.rs',self.local+'compact-rust-ir.json')
+        deps_dep.write_text(str(rmeta)+': '+' '.join(tokens)+'\n')
+        with self.assertRaisesRegex(ValueError,'omits current Rust/IR/reference inputs'):
+            gate.bind_compiled(binding,meta,messages,target,dict(exit=0,limitError=None,postcheckError=None,survivingGroupPids=[]))
+
 if __name__ == '__main__':
     unittest.main()
