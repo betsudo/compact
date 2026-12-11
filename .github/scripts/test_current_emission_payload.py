@@ -148,5 +148,62 @@ class PayloadTests(unittest.TestCase):
             self.assertEqual(stat.S_IMODE((self.path / name).stat().st_mode), 0o444)
 
 
+    def test_host_disk_reserve_refuses_below_floor_and_allows_real_import(self):
+        data = {
+            m.PREFIXES[0] + 'outputs/public.rs': (b'raw', 'raw'),
+            m.PREFIXES[1] + 'public.json': (b'{}', 'retainedMetadata'),
+            m.PREFIXES[2] + 'example/lib.rs': (b'golden', 'formattedRust'),
+            m.SIDECAR: (b'admitted-data', 'candidateAfterimage'),
+        }
+        index = (json.dumps(dict(schema='compact-current-emission-payload-index/v1', rows=[
+            dict(path=name, bytes=len(body), sha256=m.digest(body), role=role)
+            for name, (body, role) in sorted(data.items())]), sort_keys=True, indent=2) + '\n').encode()
+        packed = io.BytesIO()
+        with gzip.GzipFile(filename='', mode='wb', fileobj=packed, mtime=0) as compressed:
+            with tarfile.open(fileobj=compressed, mode='w|', format=tarfile.USTAR_FORMAT) as tar:
+                for name, body in [('payload-index.json', index), *[(name, body) for name, (body, _) in sorted(data.items())]]:
+                    info = tarfile.TarInfo(name); info.mode = 0o444; info.mtime = 0
+                    info.uid = info.gid = 0; info.uname = info.gname = ''; info.size = len(body)
+                    tar.addfile(info, io.BytesIO(body))
+        archive = self.path / 'owned-budget-control.tar.gz'; archive.write_bytes(packed.getvalue())
+        total = sum(len(body) for body, _ in data.values())
+        counts = dict(retainedMetadata=1, raw=1, formattedRust=1, programGolden=0, candidateAfterimage=1)
+        usage_type = type(m.shutil.disk_usage(self.path))
+        # Load the actual Source under each platform. FREE_FLOOR is never patched.
+        for host, reserve in (('linux', 2 * 1024**3), ('darwin', 50 * 1024**3)):
+            with self.subTest(host=host):
+                loaded_spec = importlib.util.spec_from_file_location('payload_budget_' + host,
+                    Path(__file__).with_name('current_emission_payload.py'))
+                loaded = importlib.util.module_from_spec(loaded_spec)
+                with patch.object(sys, 'platform', host): loaded_spec.loader.exec_module(loaded)
+                root = self.path / host; root.mkdir(); sidecar = root / loaded.SIDECAR
+                sidecar.parent.mkdir(parents=True); sidecar.write_bytes(EMPTY)
+                argv = ['current_emission_payload.py', '--root', str(root), '--archive', str(archive),
+                        '--archive-sha256', loaded.digest(packed.getvalue())]
+                fixture = dict(INDEX_SHA256=loaded.digest(index), ROW_COUNT=4, INDEX_BYTES=len(index),
+                               COUNTS=counts, TOTAL_BYTES=total)
+                required = reserve + total
+                below = usage_type(total=required + 1024, used=1025, free=required - 1)
+                enough = usage_type(total=required + 1024, used=1024, free=required)
+                with patch.multiple(loaded, **fixture), patch.object(sys, 'argv', argv):
+                    # Only the disk query is simulated. Real main must refuse
+                    # before touching data at one byte below the host reserve.
+                    with patch.object(loaded.shutil, 'disk_usage', return_value=below), \
+                            self.assertRaisesRegex(ValueError, 'payload disk floor'):
+                        loaded.main()
+                    self.assertEqual(sidecar.read_bytes(), EMPTY)
+                    self.assertTrue(all(not (root / prefix).exists() for prefix in loaded.PREFIXES))
+                    captured = io.StringIO()
+                    with patch.object(loaded.shutil, 'disk_usage', return_value=enough), \
+                            contextlib.redirect_stdout(captured):
+                        self.assertEqual(loaded.main(), 0)
+                receipt = json.loads(captured.getvalue())
+                self.assertEqual(receipt['files'], 4); self.assertFalse(receipt['qualified'])
+                self.assertFalse(receipt['stagingAdmissionIssued']); self.assertFalse(receipt['compilerExecuted'])
+                for name, (body, _) in data.items():
+                    self.assertEqual((root / name).read_bytes(), body)
+                    self.assertEqual(stat.S_IMODE((root / name).stat().st_mode), 0o444)
+
+
 if __name__ == '__main__':
     unittest.main()

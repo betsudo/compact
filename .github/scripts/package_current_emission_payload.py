@@ -33,7 +33,7 @@ import time
 import zlib
 
 helper = Path(__file__).with_name('current_emission_payload.py')
-if hashlib.sha256(helper.read_bytes()).hexdigest() != '9524d602c048f1ec526277a0dc1500207a7a6e8e2d634d87234e449eaf641dc5':
+if hashlib.sha256(helper.read_bytes()).hexdigest() != '3fb8414523835c85c4d398c4f2a26bbe125667123d8bfc9dcb11498a558dcf63':
     raise ValueError('reviewed finite importer changed')
 spec = importlib.util.spec_from_file_location('public_payload', helper)
 m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)

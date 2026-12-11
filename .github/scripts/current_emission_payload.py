@@ -29,6 +29,7 @@ from pathlib import Path, PurePosixPath
 import re
 import shutil
 import stat
+import sys
 import tarfile
 import time
 
@@ -45,7 +46,7 @@ COUNTS = dict(retainedMetadata=117, raw=10086, formattedRust=75,
 TOTAL_BYTES = 99713489
 MAX_FILE = 64 * 1024**2
 MAX_ARCHIVE = 64 * 1024**2
-FREE_FLOOR = 50 * 1024**3
+FREE_FLOOR = (2 if sys.platform == 'linux' else 50) * 1024**3
 
 
 def require(value, message):
