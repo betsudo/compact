@@ -17,6 +17,10 @@
 """Fixed existing pair selection and historical/current artifact separation."""
 import hashlib
 import json
+import tarfile
+import tempfile
+from unittest import mock
+from target_checks import recording_checks
 from pathlib import Path
 import unittest
 import source_consumer_gate as gate
@@ -54,6 +58,45 @@ class CurrentScenarioPairTests(unittest.TestCase):
                 self.assertNotEqual(old["contract/compact-rust-ir.json"], expected)
                 self.assertEqual({k:v for k,v in old.items() if k != "contract/compact-rust-ir.json"},
                                  {k:v for k,v in new.items() if k != "contract/compact-rust-ir.json"})
+
+
+    def test_effectful_uses_only_its_explicit_existing_pair(self):
+        original = ROOT / "examples/rust_backend/effectful_return_oracle.compact"
+        row = recording_checks._effectful_current_registration(original)
+        self.assertEqual(row.source, original)
+        self.assertEqual(row.compile_source, ROOT / "examples/rust_backend/effectful_return_oracle.ledger9.compact")
+        with self.assertRaisesRegex(ValueError, "exact historical effectful-return owner required"):
+            recording_checks._effectful_current_registration(row.compile_source)
+
+    def test_effectful_current_ir_and_raw_core_keep_separate_authority(self):
+        directory = ROOT / "tools/compact-rust-backend/tests"
+        descriptor = json.loads((directory / "effectful-return-current-typed-ledger9-artifacts.json").read_bytes())
+        current = (directory / "current-typed-scenarios/effectful-return/compact-rust-ir.json").read_bytes()
+        original = (directory / "effectful-return-schema20-ir.json").read_bytes()
+        self.assertEqual(hashlib.sha256(current).hexdigest(), descriptor["artifacts"]["contract/compact-rust-ir.json"])
+        self.assertNotEqual(json.loads(current), json.loads(original))
+        self.assertEqual(descriptor["formattedRustSHA256"], hashlib.sha256(
+            (ROOT / "tests-rust-backend/effectful-return-oracle/lib.rs").read_bytes()).hexdigest())
+        self.assertNotIn("keys/choose.verifier", descriptor["artifacts"])
+
+    def test_effectful_wrong_raw_ir_rust_or_program_refuses_before_formatter(self):
+        original = ROOT / "examples/rust_backend/effectful_return_oracle.compact"
+        registration = recording_checks._effectful_current_registration(original)
+        archive = ROOT / "tools/compact-rust-backend/tests/current-emission-payload.tar.gz"
+        with tarfile.open(archive, "r:gz") as retained:
+            core = {name: retained.extractfile(
+                "tools/compact-rust-backend/tests/current-emission-capture/outputs/fixture-52/" + name).read()
+                for name in ("contract/compact-rust-ir.json", "contract/lib.rs", "zkir/choose.zkir")}
+        for changed in core:
+            with self.subTest(changed=changed), tempfile.TemporaryDirectory() as temporary:
+                output = Path(temporary) / "generated";output.mkdir()
+                for name, body in core.items():
+                    path = output / name;path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_bytes(body + (b"foreign\n" if name == changed else b""))
+                run = mock.Mock()
+                with self.assertRaisesRegex(ValueError, "effectful current artifact differs"):
+                    recording_checks._check_effectful_current_artifacts(output, registration, run=run)
+                run.assert_not_called()
 
 
 if __name__ == "__main__":

@@ -213,6 +213,41 @@ def check_stateful_struct(
     print("ordered typed stateful structs admitted; original micro-dao emits native Rust")
 
 
+def _effectful_current_registration(source: Path):
+    root = Path(__file__).resolve().parents[3]
+    registration = source_consumer_gate.paired_current_registration(
+        root, "examples/rust_backend/effectful_return_oracle.compact",
+        "examples/rust_backend/effectful_return_oracle.ledger9.compact")
+    if source != registration.source:
+        raise ValueError("exact historical effectful-return owner required")
+    return registration
+
+
+def _check_effectful_current_artifacts(output: Path, registration, *, run) -> None:
+    root = Path(__file__).resolve().parents[3]
+    descriptor = json.loads((root / "tools/compact-rust-backend/tests/effectful-return-current-typed-ledger9-artifacts.json").read_bytes())
+    if (descriptor["schema"] != "compact-current-typed-effectful-return-artifacts/v1"
+            or descriptor["currentSourceSHA256"] != registration.compile_source_sha256
+            or set(descriptor["artifacts"]) != {"contract/compact-rust-ir.json", "contract/lib.rs", "zkir/choose.zkir"}
+            or (output / "keys").exists()):
+        raise ValueError("effectful current source/artifact preflight differs or produced keys")
+    for path, expected in descriptor["artifacts"].items():
+        if hashlib.sha256((output / path).read_bytes()).hexdigest() != expected:
+            raise ValueError(f"effectful current artifact differs: {path}")
+    # Keep raw generated Rust intact. Formatting is an explicit, disposable
+    # comparison to the retained flat library, never source/IR normalization.
+    formatted = output.with_name(output.name + "-current-formatted.rs")
+    with formatted.open("xb") as stream:
+        stream.write((output / "contract/lib.rs").read_bytes())
+    run("rustfmt", "--edition", "2024", str(formatted))
+    expected = descriptor["formattedRustSHA256"]
+    if (hashlib.sha256(formatted.read_bytes()).hexdigest() != expected
+            or registration.generated_library is None
+            or hashlib.sha256(registration.generated_library.read_bytes()).hexdigest() != expected):
+        raise ValueError("effectful current generated Rust differs from retained flat library")
+    source_consumer_gate.check_input_fingerprints([registration])
+
+
 def prove_effectful_return(
     compiler: str,
     source: Path,
@@ -220,9 +255,12 @@ def prove_effectful_return(
     *,
     run: Callable[..., None],
 ) -> None:
-    retained = Path(__file__).resolve().parents[1] / "tests/effectful-return-schema20-ir.json"
+    registration = _effectful_current_registration(source)
+    retained = Path(__file__).resolve().parents[1] / "tests/current-typed-scenarios/effectful-return/compact-rust-ir.json"
     run(compiler, "--target", "rust", "--rust-require-recording", "--skip-zk",
-        str(source), str(output))
+        str(registration.compile_source), str(output))
+    source_consumer_gate.check_input_fingerprints([registration])
+    _check_effectful_current_artifacts(output, registration, run=run)
     expected = json.dumps(json.loads(retained.read_text()), sort_keys=True)
     actual = json.dumps(json.loads((output / "contract/compact-rust-ir.json").read_text()),
                         sort_keys=True)
@@ -249,9 +287,12 @@ def check_effectful_return(
     run: Callable[..., None],
     check_coracle_source: Callable[[str, Path], None],
 ) -> None:
+    registration = _effectful_current_registration(effectful_return_source)
     output = base / "effectful-return"
     run(compiler, "--target", "rust", "--skip-zk",
-        str(effectful_return_source), str(output))
+        str(registration.compile_source), str(output))
+    source_consumer_gate.check_input_fingerprints([registration])
+    _check_effectful_current_artifacts(output, registration, run=run)
     ir = json.loads((output / "contract/compact-rust-ir.json").read_text())
     assert ir["schema_version"] == 20
     circuit, = ir["stateful_circuits"]
@@ -277,7 +318,8 @@ def check_effectful_return(
     assert [(row["name"], row["recorded"], row["observed_call"])
             for row in caps["circuits"]] == [("choose", True, True)]
     run(compiler, "--target", "rust", "--rust-require-recording", "--skip-zk",
-        str(effectful_return_source), str(base / "strict"))
+        str(registration.compile_source), str(base / "strict"))
+    source_consumer_gate.check_input_fingerprints([registration])
     for name, source, expected in [
         ("welcome", test_center_welcome_source, 3),
         ("bboard", test_center_bboard_source, 2),

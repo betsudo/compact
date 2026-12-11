@@ -69,6 +69,13 @@ class FocusedTargetChecks(unittest.TestCase):
                                 "examples/rust_backend/field_observation_oracle.ledger9.compact")
                             stack.enter_context(patch.object(recording_checks.source_consumer_gate,
                                 "paired_current_registration", return_value=registration))
+                        if module is recording_checks and name == "check_effectful_return":
+                            from types import SimpleNamespace
+                            registration = SimpleNamespace(
+                                source=arguments["effectful_return_source"],
+                                compile_source=Path(tmp) / "effectful_return_source.ledger9.compact")
+                            stack.enter_context(patch.object(recording_checks.source_consumer_gate,
+                                "paired_current_registration", return_value=registration))
                         with self.assertRaises(subprocess.CalledProcessError) as error:
                             function("compiler-under-test", Path(tmp), **arguments)
                     self.assertIs(error.exception, failure)
