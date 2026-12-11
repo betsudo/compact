@@ -505,7 +505,9 @@ class CompilerFanoutTests(unittest.TestCase):
 
     def test_consumers_keep_exact_platform_producers_and_complete_gates(self):
         caller = (owner.ROOT/'.github/workflows/build-compiler.yml').read_text()
-        self.assertEqual(caller.count('uses: ./.github/workflows/compiler-producer.yml'), 2)
+        self.assertEqual(caller.count('uses: ./.github/workflows/compiler-producer.yml'), 3)
+        self.assertIn('  compiler-linux-b4:', caller)
+        self.assertIn('      compiler-material: compiler-b4', caller)
         self.assertIn('    needs: compiler-darwin', caller)
         self.assertIn('    needs: [license-check, source-preflight, compiler-linux, fixture-freshness]', caller)
         for required in ('check_native_ci.sh', 'check_archive_consumer.py', 'check_rejections.py',
@@ -1123,7 +1125,8 @@ class RunnerResourceControls(unittest.TestCase):
         full = ['license-check', 'source-preflight', 'compiler-linux', 'fixture-freshness']
         expected = {name: full for name in ('generated-api', 'build', 'product-proofs',
                     'component-vector-proof', 'outer-vector-proof', 'native-scenarios', 'native-backend')}
-        expected.update({name: ['compiler-linux'] for name in ('fixture-freshness', 'compiler-tests', 'package-outputs', 'e2e-tests')})
+        expected.update({name: ['compiler-linux'] for name in ('compiler-tests', 'package-outputs', 'e2e-tests')})
+        expected['fixture-freshness'] = ['compiler-linux', 'compiler-linux-b4']
         expected.update({'constructor-vector': ['license-check', 'source-preflight', 'compiler-linux'],
                          'workspace-rust': ['license-check', 'source-preflight']})
         for name, deps in expected.items():
@@ -1168,12 +1171,12 @@ class RunnerResourceControls(unittest.TestCase):
         required = re.search(r'^    needs: \[(.+)\]$', complete, re.M).group(1)
         self.assertEqual({x.strip() for x in required.split(',')},
                          set(expected) | {'license-check', 'source-preflight',
-                                          'compiler-linux', 'did-primitive-reducers'})
+                                          'compiler-linux', 'compiler-linux-b4', 'did-primitive-reducers'})
         self.assertNotIn('continue-on-error', complete)
 
     def test_cheap_controls_precede_producer_and_workspace_allocations(self):
         jobs = self.jobs()
-        for producer in ('compiler-linux', 'compiler-darwin'):
+        for producer in ('compiler-linux', 'compiler-linux-b4', 'compiler-darwin'):
             self.assertIn('needs: [license-check, source-preflight]', jobs[producer])
         self.assertIn('run: python3 -B .github/scripts/test_compiler_closure.py', jobs['source-preflight'])
         for name, cap in [('license-check', 10), ('source-preflight', 10), ('complete', 5)]:
