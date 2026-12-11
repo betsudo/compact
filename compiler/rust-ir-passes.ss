@@ -4175,7 +4175,17 @@
                        (cons "value" (stateful-return-expression-ir return-expr expected-type src witness-ids))))]
           [(var-ref ,src ,var-name)
            (object (cons "kind" "expression")
-                   (cons "value" (expression-ir return-expr src)))]
+                   (cons "value"
+                         ;; Frontend sametype? deliberately equates recursive
+                         ;; Tuple/Vector carriers, so this boundary may have no
+                         ;; safe-cast node. Preserve the declared Vector result;
+                         ;; checked Coerce still validates the actual carrier.
+                         (nanopass-case (Lnodisclose Type) (vector-carrier-type expected-type)
+                           [(tvector ,src^ ,len ,type)
+                            (object (cons "kind" "coerce")
+                                    (cons "value" (expression-ir return-expr src))
+                                    (cons "ty" (type-ir expected-type src)))]
+                           [else (expression-ir return-expr src)])))]
           [(new ,src ,type ,expr* ...)
            (object (cons "kind" "expression")
                    (cons "value" (stateful-expression-ir return-expr src witness-ids)))]

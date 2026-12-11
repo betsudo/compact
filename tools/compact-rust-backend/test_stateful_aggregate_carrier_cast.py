@@ -68,6 +68,15 @@ class StatefulAggregateCarrierCompilerTests(unittest.TestCase):
             self.assertEqual(otherwise.get("kind"), "coerce")
             self.assertEqual(then["ty"], otherwise["ty"])
         self.assertIn("map body denied", json.dumps(ir))
+        nested = [circuit for circuit in ir["stateful_circuits"]
+                  if circuit["name"] == "nested"]
+        self.assertEqual(len(nested), 1)
+        returned = nested[0]["return_value"]
+        self.assertEqual(returned["kind"], "expression")
+        self.assertEqual(returned["value"]["kind"], "coerce")
+        self.assertEqual(returned["value"]["ty"], nested[0]["result"])
+        self.assertEqual(returned["value"]["value"],
+                         {"kind": "parameter", "name": "mapped"})
         rust = self.run_compiler(os.environ["COMPACTC"],
             ["--target", "rust", "--skip-zk", "--rust-functional-ledger9",
              "--rust-require-recording", "--rust-runtime-root", str(ROOT), str(source), str(output / "rust")])
