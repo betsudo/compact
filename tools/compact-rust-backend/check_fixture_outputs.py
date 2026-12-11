@@ -38,6 +38,7 @@ import fixture_inventory
 import source_consumer_gate
 import current_emission_gate
 import current_emission_derived_gate
+import current_emission_corpus_epoch_gate
 
 # Compatibility alias for existing evidence scripts. The mapping is owned once.
 EXTRA_SOURCES = fixture_inventory.extra_sources(ROOT)
@@ -54,7 +55,7 @@ def main() -> int:
                         help="check a source basename or exact repository-relative source path (repeatable)")
     parser.add_argument("--current-emission-admission", help="explicit repository-relative current-golden admission")
     parser.add_argument("--current-emission-admission-sha256", help="independently authenticated admission SHA256")
-    parser.add_argument("--current-emission-schema", choices=("legacy-v1", "derived-audit-v2"), default="legacy-v1")
+    parser.add_argument("--current-emission-schema", choices=("legacy-v1", "derived-audit-v2", "corpus-epoch-v1"), default="legacy-v1")
     parser.add_argument("--current-emission-reproduction-admission")
     parser.add_argument("--current-emission-reproduction-admission-sha256")
     parser.add_argument("--current-emission-compiler-import-context", help="independent same-run native import context JSON; never inferred from an admission")
@@ -65,7 +66,8 @@ def main() -> int:
     if current_requested != (args.current_emission_admission_sha256 is not None):
         parser.error("current admission path and independent SHA256 are required together")
 
-    derived_requested = args.current_emission_schema == "derived-audit-v2"
+    epoch_requested = args.current_emission_schema == "corpus-epoch-v1"
+    derived_requested = args.current_emission_schema in ("derived-audit-v2", "corpus-epoch-v1")
     compiler_import_context = None
     if args.current_emission_compiler_import_context is not None:
         if not derived_requested or args.fixture_source != "current" or args.update:
@@ -74,6 +76,8 @@ def main() -> int:
             compiler_import_context = json.loads(args.current_emission_compiler_import_context)
         except ValueError:
             parser.error("compiler import context must be JSON")
+    if epoch_requested and (args.fixture_source != "current" or args.update or compiler_import_context is None):
+        parser.error("corpus epoch requires explicit read-only current lane and independent same-run context")
     reproduction_present = args.current_emission_reproduction_admission is not None
     if reproduction_present != (args.current_emission_reproduction_admission_sha256 is not None):
         parser.error("reproduction admission path and independent SHA256 are required together")
@@ -85,7 +89,8 @@ def main() -> int:
         parser.error("original fixture lane cannot use current-golden admissions")
     if args.fixture_source == "current" and not current_requested:
         parser.error("current fixture lane requires explicit admission")
-    current_reader = current_emission_derived_gate if derived_requested else current_emission_gate
+    current_reader = (current_emission_corpus_epoch_gate if epoch_requested else
+                      current_emission_derived_gate if derived_requested else current_emission_gate)
 
     compiler = os.environ.get("COMPACTC")
     if current_requested and compiler is None:

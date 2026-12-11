@@ -158,13 +158,34 @@ def stage(root,context,capture_sha):
     return dict(staging=staging_pin,reproduction=reproduction_pin,compilerImportContext=context,
         compiler=str(ROOT/gate.NIX_FORWARDER),historicalAuditChanged=False,compilerExecuted=False,qualified=False)
 
+def validate_corpus_epoch(root,context,args):
+    # Readiness validation only: no metadata hydration, signature or audit facts.
+    # Old capture/payload/stage must precede the separately admitted new overlay.
+    import current_emission_corpus_epoch_gate as epoch
+    require(git('rev-parse','HEAD').decode().strip()==context['source_sha'],'current issuer checkout differs')
+    root.check()
+    bindings=epoch.load_bindings(ROOT,args.epoch_admission,args.epoch_admission_sha256,
+        str(ROOT/gate.NIX_FORWARDER),reproduction_path=args.epoch_reproduction,
+        reproduction_sha256=args.epoch_reproduction_sha256,compiler_import_context=context)
+    try:
+        require(len(bindings)==75,'new corpus75 readiness incomplete')
+        return dict(corpusBindings=75,compilerExecuted=False,qualified=False,
+            scope='ADMITTED_NEW_CORPUS_INPUT_READINESS_ONLY_NOT_COMPARISON')
+    finally:epoch.finish_batch(bindings)
+
+
 def main():
-    ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('mode',choices=('capture','stage'))
+    ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('mode',choices=('capture','stage','validate-corpus-epoch'))
     ap.add_argument('--source-sha',required=True);ap.add_argument('--compiler-import-context',required=True);ap.add_argument('--source-capture-sha256')
+    ap.add_argument('--epoch-admission');ap.add_argument('--epoch-admission-sha256')
+    ap.add_argument('--epoch-reproduction');ap.add_argument('--epoch-reproduction-sha256')
     args=ap.parse_args();require(sys.platform=='linux' and platform.machine()=='x86_64','native Linux CI staging only')
     context=context_value(args.compiler_import_context,args.source_sha);root=payload.Root(ROOT)
     try:
-        if args.mode=='capture':require(args.source_capture_sha256 is None,'no fabricated capture authority');value=capture_source(root,context)
+        if args.mode=='validate-corpus-epoch':
+            require(args.source_capture_sha256 is None,'readiness does not mint Source capture authority')
+            value=validate_corpus_epoch(root,context,args)
+        elif args.mode=='capture':require(args.source_capture_sha256 is None,'no fabricated capture authority');value=capture_source(root,context)
         else:
             require(re.fullmatch('[0-9a-f]{64}',args.source_capture_sha256 or ''),'external Source capture digest required')
             value=stage(root,context,args.source_capture_sha256)
