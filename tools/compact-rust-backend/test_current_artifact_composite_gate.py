@@ -87,7 +87,10 @@ class CompositeArtifactTests(unittest.TestCase):
                        'qualified':False,'sourceLabelNormalization':False}
         self.completed=dict(allCommandsAssessed=True,allCommandsPassed=False,freshCommands=75,freshCompilerCapturesPassed=72,
                             finalGuardPassed=True,previousPhaseCredit=0,qualified=False,currentConsumerQualified=False,sourceLabelNormalization=False)
-        self.terminal=dict(terminalExit=1,limitError=None,survivingGroupPids=[])
+        self.terminal=dict(utc='2000-01-01T00:00:00+00:00',rootToolSession=1,rootPid=1,terminalExit=1,
+                           survivingControlledProcesses=[],compilerInvocations=75,compilerExitsZero=75,
+                           postAssessmentPass=72,postAssessmentRed=[54,67,69],scope='SYNTHETIC raw terminal fixture only')
+        self.terminal_overrides={};self.terminal_omissions=set()
         self.reassessment=dict(schema='read-only-current75-ten-count-two-path-reassessment/v1',
             status='READONLY_CAPTURE_PREDICATES_PASS_WITH_TEN_COUNTS_TWO_PATHS',originalExit=1,originalAssessmentPASS=72,
             originalAssessmentRED=[54,67,69],readonlyCasesAssessed=75,exactCurrentSuccessors=10,unchangedHistoricalCounts=57,
@@ -125,9 +128,13 @@ class CompositeArtifactTests(unittest.TestCase):
         source_review=obj('raw-source-review.json',dict(verdict='ACCEPT_SOURCE_ONLY_BOUND_FRESH75_COMPILER_CAPTURE',findings=[],inputPlanSHA256=plan['sha256'],inputDriverSHA256=actor['sha256']))
         go=obj('raw-go.json',dict(inputPlanSHA256=plan['sha256'],inputDriverSHA256=actor['sha256'],reviewSHA256=source_review['sha256'],
               compilerSourceCommit=composite.RUST,currentInputCommit=composite.INPUT,limits=self.plan['limits'],cohort75SHA256=cohort['sha256']))
+        result=obj('raw-result.json',self.result);completed=obj('raw-completed.json',self.completed)
+        terminal=dict(self.terminal,resultSHA256=result['sha256'],completedSHA256=completed['sha256'])
+        terminal.update(self.terminal_overrides)
+        for key in self.terminal_omissions:terminal.pop(key)
         raw=dict(plan=plan,actor=actor,sourceReview=source_review,go=go,goSignature=self.owner.put(self.meta+'raw-go.asc','SYNTHETIC NOT A SIGNATURE\n'),
-                 result=obj('raw-result.json',self.result),completed=obj('raw-completed.json',self.completed),manifest=obj('raw-manifest.json',self.manifest),
-                 terminal=obj('raw-terminal.json',self.terminal),cohort=cohort,case=obj('raw-case.json',self.case))
+                 result=result,completed=completed,manifest=obj('raw-manifest.json',self.manifest),
+                 terminal=obj('raw-terminal.json',terminal),cohort=cohort,case=obj('raw-case.json',self.case))
         self.reassessment['originalResultUnchanged']=raw['result']
         assessment=dict(rawReview=obj('raw-review.json',dict(verdict='ACCEPT_EVIDENCE_INTEGRITY_WITH_ASSESSMENT_RED',inputResultSHA256=raw['result']['sha256'])),
                         reassessment=obj('reassessment.json',self.reassessment),actualReview=obj('actual-review.json',self.actual_review),qualification=obj('qualification.json',self.qualification))
@@ -253,6 +260,63 @@ class CompositeArtifactTests(unittest.TestCase):
         self.owner.json('unknown.json',dict(schema=composite.SCHEMA+'-unknown',entries=[self.entry]))
         with self.assertRaisesRegex(ValueError,'unknown sidecar'):
             gate.load_bindings(self.root,'unknown.json',compiler_epoch_expectations={'owned_values':self.expectation})
+
+
+    def test_genuine_terminal_field_shape_and_optional_null_limit(self):
+        terminal=json.loads((self.root/(self.meta+'raw-terminal.json')).read_bytes())
+        self.assertNotIn('survivingGroupPids',terminal)
+        self.assertNotIn('limitError',terminal)
+        self.assertEqual(terminal['survivingControlledProcesses'],[])
+        self.assertEqual(terminal['resultSHA256'],digest((self.root/(self.meta+'raw-result.json')).read_bytes()))
+        self.assertEqual(terminal['completedSHA256'],digest((self.root/(self.meta+'raw-completed.json')).read_bytes()))
+        self.bind()
+        self.terminal['limitError']=None;self.sync();self.bind()
+
+    def test_wrong_terminal_survivor_field_cannot_replace_genuine_field(self):
+        for field in ('survivingGroupPids','survivingControlledProcess'):
+            self.terminal_omissions={'survivingControlledProcesses'};self.terminal_overrides={field:[]};self.sync()
+            with self.subTest(field=field),self.assertRaisesRegex(ValueError,'raw failed assessment terminal'):
+                self.bind()
+
+    def test_missing_terminal_semantic_fields_refuse(self):
+        for field in ('terminalExit','survivingControlledProcesses','resultSHA256','completedSHA256',
+                      'compilerInvocations','compilerExitsZero','postAssessmentPass','postAssessmentRed'):
+            self.terminal_omissions={field};self.sync()
+            with self.subTest(field=field),self.assertRaisesRegex(ValueError,'raw failed assessment terminal'):
+                self.bind()
+
+    def test_nonempty_terminal_controlled_survivors_refuse(self):
+        self.terminal['survivingControlledProcesses']=[{'pid':12345,'synthetic':True}];self.sync()
+        with self.assertRaisesRegex(ValueError,'raw failed assessment terminal'):self.bind()
+
+    def test_terminal_result_and_completed_hash_joins_refuse(self):
+        for field in ('resultSHA256','completedSHA256'):
+            self.terminal_overrides={field:'0'*64};self.sync()
+            with self.subTest(field=field),self.assertRaisesRegex(ValueError,'raw failed assessment terminal'):
+                self.bind()
+
+    def test_terminal_exact_invocation_exit_and_pass_counts_refuse_drift(self):
+        for field,value in (('compilerInvocations',74),('compilerExitsZero',74),('postAssessmentPass',75),
+                            ('compilerInvocations','75'),('compilerExitsZero',75.0),('postAssessmentPass',True)):
+            self.terminal_overrides={field:value};self.sync()
+            with self.subTest(field=field,value=value),self.assertRaisesRegex(ValueError,'raw failed assessment terminal'):
+                self.bind()
+
+    def test_terminal_exact_red_history_refuses_reordering_or_relabelling(self):
+        for red in ([],[54,67],[67,54,69],[54,67,69,70],[54,67,67]):
+            self.terminal_overrides={'postAssessmentRed':red};self.sync()
+            with self.subTest(red=red),self.assertRaisesRegex(ValueError,'raw failed assessment terminal'):
+                self.bind()
+
+    def test_terminal_optional_limit_error_must_stay_null(self):
+        for error in ('synthetic limit',False,0,''):
+            self.terminal['limitError']=error;self.sync()
+            with self.subTest(error=error),self.assertRaisesRegex(ValueError,'raw failed assessment terminal'):
+                self.bind()
+
+    def test_terminal_exit_type_cannot_claim_original_failure_with_boolean(self):
+        self.terminal['terminalExit']=True;self.sync()
+        with self.assertRaisesRegex(ValueError,'raw failed assessment terminal'):self.bind()
 
 
 if __name__=='__main__':unittest.main()

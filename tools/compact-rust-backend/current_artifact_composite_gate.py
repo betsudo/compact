@@ -186,8 +186,13 @@ def validate_entry(root,entry,registration,expectation):
             and result.get('previousPhaseCredit')==manifest.get('previousPhaseCredit')==completed.get('previousPhaseCredit')==0,
             'raw qualification hold changed')
     terminal=documents['terminal']
-    require(terminal.get('terminalExit')==1 and terminal.get('limitError') is None
-            and terminal.get('survivingGroupPids')==[], 'raw failed assessment terminal changed')
+    require(type(terminal.get('terminalExit')) is int and terminal['terminalExit']==1
+            and terminal.get('limitError') is None and terminal.get('survivingControlledProcesses')==[]
+            and terminal.get('resultSHA256')==raw['result']['sha256']
+            and terminal.get('completedSHA256')==raw['completed']['sha256']
+            and all(type(terminal.get(key)) is int and terminal[key]==expected for key,expected in (
+                ('compilerInvocations',75),('compilerExitsZero',75),('postAssessmentPass',72)))
+            and terminal.get('postAssessmentRed')==[54,67,69], 'raw failed assessment terminal changed')
     require(reports['rawReview'].get('verdict')=='ACCEPT_EVIDENCE_INTEGRITY_WITH_ASSESSMENT_RED'
             and reports['rawReview'].get('inputResultSHA256')==raw['result']['sha256'], 'raw integrity review differs')
     reassessment=reports['reassessment']
