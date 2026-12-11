@@ -35,15 +35,21 @@ SHELL_TRANSFER_LIMIT = 10_000_000_000
 FORWARDER = 'tools/compact-rust-backend/tests/current-emission-native/compiler/compactc'
 IMPORT_RECEIPT = 'tools/compact-rust-backend/tests/current-emission-native/import.json'
 NATIVE_STORE = re.compile(r'/nix/store/[a-z0-9]{32}-[A-Za-z0-9+._?=-]+')
+B4_SHA = 'b4fe21fade2818ea77798033e206a6d03ca5e631'
+B4_FLAKE_SHA256 = '00b12a21e720baa6b00af19669e40583b6bbe9f22f000fd38eb87c581a870569'
+B4_LOCK_SHA256 = 'f7292ed54052c73f19c5aec4da2772582ca5d9d70dc134fb3d8d94822b8cef66'
 
 
 def material(args):
     value = getattr(args, 'material', 'compiler')
-    require(value in ('compiler', 'compiler-shell'), 'unsupported material')
+    require(value in ('compiler', 'compiler-shell', 'compiler-b4'), 'unsupported material')
     return value
 
 
 def installable(args):
+    if material(args) == 'compiler-b4':
+        require(args.system == 'x86_64-linux' and sys.platform == 'linux', 'B4 material requires native x86_64 Linux')
+        return 'git+' + (ROOT/'.compiler-source-b4').as_uri() + '?rev=' + B4_SHA + '#compactc'
     return '.#compactc' if material(args) == 'compiler' else f'.#devShells.{args.system}.compiler'
 
 
@@ -76,6 +82,25 @@ def producer_attempt(current, produced):
     return produced
 
 
+def legacy_source_identity():
+    """Fixed second checkout: issuer controls never execute from the B4 tree."""
+    root = ROOT/'.compiler-source-b4'
+    require(root.is_dir() and not root.is_symlink(), 'fixed B4 checkout required')
+    require(Path(text(['git', '-C', str(root), 'rev-parse', '--show-toplevel'])) == root,
+            'B4 checkout must be its own Git root')
+    require(text(['git', '-C', str(root), 'rev-parse', 'HEAD']) == B4_SHA, 'B4 checkout SHA mismatch')
+    require(not text(['git', '-C', str(root), 'status', '--porcelain', '--untracked-files=no']),
+            'tracked B4 source mutation')
+    require(sha(root/'flake.nix') == B4_FLAKE_SHA256 and sha(root/'flake.lock') == B4_LOCK_SHA256,
+            'B4 flake/lock mismatch')
+    return dict(source_sha=B4_SHA, flake_sha256=B4_FLAKE_SHA256, lock_sha256=B4_LOCK_SHA256)
+
+
+def artifact_name(args, attempt):
+    name = f'{material(args)}-{args.run_id}-{attempt}-{args.system}-{args.source_sha}'
+    return name + '-' + B4_SHA if material(args) == 'compiler-b4' else name
+
+
 def identity(args):
     require(re.fullmatch('[0-9a-f]{40}', args.source_sha), 'invalid source SHA')
     require(args.system in ('x86_64-linux', 'aarch64-darwin'), 'unsupported system')
@@ -88,7 +113,12 @@ def identity(args):
     result = dict(source_sha=args.source_sha, system=args.system, run_id=args.run_id,
                 run_attempt=actual_attempt, flake_sha256=sha(ROOT/'flake.nix'),
                 lock_sha256=sha(ROOT/'flake.lock'))
-    if material(args) != 'compiler':
+    if material(args) == 'compiler-b4':
+        require(args.system == 'x86_64-linux' and sys.platform == 'linux', 'B4 material requires native x86_64 Linux')
+        result = dict(material='compiler-b4', issuer=dict(source_sha=args.source_sha,
+            flake_sha256=result['flake_sha256'], lock_sha256=result['lock_sha256']),
+            compiler=legacy_source_identity(), system=args.system, run_id=args.run_id, run_attempt=actual_attempt)
+    elif material(args) != 'compiler':
         result['material'] = material(args)
     return result
 
@@ -112,7 +142,8 @@ def canonical_sri(value):
 def validate_receipt(value, expected, archive):
     require(set(value) == {'schema', 'identity', 'derivation', 'output', 'closure', 'archive_sha256'},
             'unknown/missing receipt fields')
-    require(value['schema'] == 1 and value['identity'] == expected, 'handoff identity mismatch')
+    schema = 2 if expected.get('material') == 'compiler-b4' else 1
+    require(value['schema'] == schema and value['identity'] == expected, 'handoff identity mismatch')
     require(STORE.fullmatch(value['derivation']) and value['derivation'].endswith('.drv'), 'invalid derivation')
     require(STORE.fullmatch(value['output']), 'invalid output')
     closure = value['closure']
@@ -140,8 +171,31 @@ def smoke(output):
 def smoke_material(args, output):
     if material(args) == 'compiler':
         smoke(output)
+    elif material(args) == 'compiler-b4':
+        smoke_b4(output)
     # A mkShell output is a reference file, not a compiler executable. Consumer
     # tool/version checks still run independently in the original nix develop.
+
+
+def smoke_b4(output):
+    legacy_source_identity()
+    root = ROOT/'.compiler-source-b4'
+    for name in ('compactc', 'compactc-scheme'):
+        require(os.access(Path(output)/'bin'/name, os.X_OK), 'missing B4 compiler sibling ' + name)
+    for name in ('runtime-rs', 'runtime-rs-macros'):
+        require((Path(output)/'share/compactc'/name/'Cargo.toml').is_file(), 'missing B4 packaged runtime ' + name)
+    env = dict(os.environ, COMPACTC_SCHEME=output+'/bin/compactc-scheme',
+               COMPACT_RUST_RUNTIME_DIR=output+'/share/compactc', COMPACT_PATH='')
+    env.pop('CHEZSCHEMELIBDIRS', None)
+    version = run([output+'/bin/compactc', '--version'], stdout=subprocess.PIPE, text=True, env=env).stdout.strip()
+    require(version == '0.31.213', 'B4 compiler version mismatch')
+    run([output+'/bin/compactc', '--help'], env=env)
+    with tempfile.TemporaryDirectory(prefix='compiler-b4-smoke-') as directory:
+        run([output+'/bin/compactc', '--target', 'rust', '--skip-zk',
+             str(root/'examples/rust_backend/effect_plan_counter_only.compact'), directory+'/contract'], env=env)
+        require((Path(directory)/'contract/contract/lib.rs').is_file(), 'B4 fixture source absent')
+        require((Path(directory)/'contract/compiler/contract-manifest.json').is_file(), 'B4 fixture manifest absent')
+    legacy_source_identity()
 
 
 def service_artifact(args):
@@ -167,7 +221,7 @@ def service_artifact(args):
 def unpack_artifact(args, directory):
     value = service_artifact(args)
     actual_attempt = producer_attempt(args.run_attempt, args.producer_attempt)
-    expected_name = f'{material(args)}-{args.run_id}-{actual_attempt}-{args.system}-{args.source_sha}'
+    expected_name = artifact_name(args, actual_attempt)
     require(str(value['id']) == args.artifact_id and not value['expired']
             and str(value['workflow_run']['id']) == args.run_id and value['name'] == expected_name,
             'artifact is not the expected same-run platform producer')
@@ -341,7 +395,7 @@ def main():
     parser.add_argument('--repository')
     parser.add_argument('--artifact-id')
     parser.add_argument('--artifact-zip', type=Path)
-    parser.add_argument('--material', choices=['compiler', 'compiler-shell'], default='compiler')
+    parser.add_argument('--material', choices=['compiler', 'compiler-shell', 'compiler-b4'], default='compiler')
     parser.add_argument('--emit-current-emission-material', action='store_true', help='after verified native import, create fixed ordinary forwarder and material-only receipt')
     args = parser.parse_args()
     require(not args.emit_current_emission_material or (args.mode == 'import' and material(args) == 'compiler' and args.system == 'x86_64-linux'), 'forwarder requires native compiler import')
@@ -351,11 +405,12 @@ def main():
     directory = args.directory.resolve()
     archive, receipt = directory/'closure.nar-export', directory/'manifest.json'
     target = installable(args)
-    derivation = text(['nix', 'eval', '--raw', target+'.drvPath'])
-    expected_output = text(['nix', 'eval', '--raw', target+'.outPath'])
+    lock_flags = ['--no-write-lock-file'] if material(args) == 'compiler-b4' else []
+    derivation = text(['nix', 'eval', *lock_flags, '--raw', target+'.drvPath'])
+    expected_output = text(['nix', 'eval', *lock_flags, '--raw', target+'.outPath'])
     if args.mode == 'export':
         directory.mkdir(parents=True, exist_ok=False)
-        output = text(['nix', 'build', target, '--no-link', '--print-out-paths'])
+        output = text(['nix', 'build', *lock_flags, target, '--no-link', '--print-out-paths'])
         require(STORE.fullmatch(output) and output == expected_output, 'unexpected build output')
         smoke_material(args, output)
         paths = sorted(text(['nix-store', '--query', '--requisites', output]).splitlines())
@@ -371,7 +426,7 @@ def main():
         if material(args) == 'compiler-shell':
             require(archive.stat().st_size <= SHELL_TRANSFER_LIMIT, 'shell export exceeds decimal 10GB bound')
             print(f'Compiler shell export: {archive.stat().st_size} bytes', file=sys.stderr)
-        value = dict(schema=1, identity=expected, derivation=derivation, output=output,
+        value = dict(schema=2 if material(args) == 'compiler-b4' else 1, identity=expected, derivation=derivation, output=output,
                      closure=closure, archive_sha256=sha(archive))
         receipt.write_text(json.dumps(value, sort_keys=True, indent=2)+'\n')
         require(identity(args) == expected, 'source changed during producer')

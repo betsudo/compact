@@ -15,6 +15,7 @@
 # limitations under the License.
 """Mock-boundary tests; never export/import the host Nix store."""
 import copy
+from contextlib import contextmanager
 import argparse
 import base64
 import json
@@ -1202,6 +1203,124 @@ class RunnerResourceControls(unittest.TestCase):
             self.assertEqual(render(manual), render(dict(manual)))
             self.assertNotEqual(render(manual), render(manual | {'github.ref': 'refs/heads/codex/other-branch'}))
 
+
+
+
+
+class B4MaterialTests(unittest.TestCase):
+    """Real temporary Git/file refusals plus explicit service/NAR boundary controls."""
+    @staticmethod
+    def _commit(root):
+        root.mkdir(parents=True, exist_ok=True)
+        (root/'flake.nix').write_text('fixture issuer, never a build input')
+        (root/'flake.lock').write_text('{}')
+        for argv in (['git','init','-q',str(root)],
+                     ['git','-C',str(root),'add','flake.nix','flake.lock'],
+                     ['git','-C',str(root),'-c','commit.gpgsign=false','-c','core.hooksPath=/dev/null',
+                      '-c','user.name=Control','-c','user.email=control@example.invalid','commit','-qm','owned context']):
+            owner.subprocess.run(argv,check=True,capture_output=True)
+
+    @contextmanager
+    def _issuer(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory).resolve();template=root/'empty-git-template';template.mkdir()
+            config=dict(GIT_CONFIG_GLOBAL=os.devnull,GIT_CONFIG_SYSTEM=os.devnull,GIT_CONFIG_NOSYSTEM='1',
+                GIT_TEMPLATE_DIR=str(template),GIT_TERMINAL_PROMPT='0',GIT_AUTHOR_DATE='2000-01-01T00:00:00Z',
+                GIT_COMMITTER_DATE='2000-01-01T00:00:00Z')
+            with patch.dict(os.environ,config),patch.object(owner,'ROOT',root):
+                self._commit(root);yield root
+
+    def test_b4_literal_is_not_current_issuer_authority(self):
+        with self._issuer():
+            args=argparse.Namespace(source_sha='b4fe21fade2818ea77798033e206a6d03ca5e631',
+                system='x86_64-linux',run_id='1',run_attempt='1',material='compiler-b4')
+            # Genuine HEAD mismatch refuses before any Nix invocation.
+            with self.assertRaisesRegex(ValueError,'checkout SHA mismatch'):
+                owner.identity(args)
+
+    def test_b4_secondary_directory_cannot_inherit_the_issuer_git_root(self):
+        with self._issuer() as root:
+            (root/'.compiler-source-b4').mkdir()
+            with self.assertRaisesRegex(ValueError,'own Git root'):
+                owner.legacy_source_identity()
+
+    def test_b4_secondary_git_root_refuses_a_different_real_commit(self):
+        with self._issuer() as root:
+            self._commit(root/'.compiler-source-b4')
+            with self.assertRaisesRegex(ValueError,'B4 checkout SHA mismatch'):
+                owner.legacy_source_identity()
+
+    def test_b4_secondary_checkout_alias_is_refused_before_git_use(self):
+        with self._issuer() as root, tempfile.TemporaryDirectory() as outside:
+            (root/'.compiler-source-b4').symlink_to(Path(outside).resolve(),target_is_directory=True)
+            with self.assertRaisesRegex(ValueError,'fixed B4 checkout required'):
+                owner.legacy_source_identity()
+
+    def test_b4_material_cannot_evaluate_on_a_different_host_platform(self):
+        for host,system in [('darwin','x86_64-linux'),('linux','aarch64-darwin')]:
+            with self.subTest(host=host,system=system), patch.object(owner.sys,'platform',host):
+                with self.assertRaisesRegex(ValueError,'native x86_64 Linux'):
+                    owner.installable(argparse.Namespace(material='compiler-b4',system=system))
+
+    def test_b4_receipt_cannot_swap_issuer_compiler_or_schema(self):
+        expected=dict(material='compiler-b4',system='x86_64-linux',run_id='10',run_attempt='2',
+            issuer=dict(source_sha='b'*40,flake_sha256='c'*64,lock_sha256='d'*64),
+            compiler=dict(source_sha='b4fe21fade2818ea77798033e206a6d03ca5e631',
+                flake_sha256=owner.B4_FLAKE_SHA256,lock_sha256=owner.B4_LOCK_SHA256))
+        with tempfile.TemporaryDirectory() as directory:
+            archive=Path(directory)/'archive';archive.write_bytes(b'boundary placeholder, not a Nix export')
+            output='/nix/store/'+'a'*32+'-compactc'
+            value=dict(schema=2,identity=expected,derivation=output+'.drv',output=output,
+                closure={output:'sha256-'+base64.b64encode(bytes(32)).decode()},archive_sha256=owner.sha(archive))
+            owner.validate_receipt(value,expected,archive)
+            for change in ('schema','issuer','compiler','material'):
+                altered=copy.deepcopy(value)
+                if change=='schema':altered['schema']=1
+                elif change=='issuer':altered['identity']['issuer']['source_sha']=owner.B4_SHA
+                elif change=='compiler':altered['identity']['compiler']['source_sha']='b'*40
+                else:altered['identity']['material']='compiler'
+                with self.subTest(change=change), self.assertRaisesRegex(ValueError,'identity mismatch'):
+                    owner.validate_receipt(altered,expected,archive)
+
+    def test_b4_service_zip_requires_both_revisions_before_writing(self):
+        with tempfile.TemporaryDirectory() as directory:
+            directory=Path(directory);archive=directory/'artifact.zip'
+            with owner.zipfile.ZipFile(archive,'w') as bundle:
+                bundle.writestr('manifest.json',b'{}');bundle.writestr('closure.nar-export',b'placeholder')
+            args=argparse.Namespace(material='compiler-b4',artifact_id='42',run_id='10',
+                run_attempt='3',producer_attempt='2',system='x86_64-linux',source_sha='b'*40,artifact_zip=archive)
+            name='compiler-b4-10-2-x86_64-linux-'+'b'*40+'-b4fe21fade2818ea77798033e206a6d03ca5e631'
+            service=dict(id=42,expired=False,workflow_run={'id':10},name=name,digest='sha256:'+owner.sha(archive))
+            names=[name.replace('compiler-b4-','compiler-',1),name.replace('b'*40,'c'*40),
+                   name.replace('b4fe21fade2818ea77798033e206a6d03ca5e631','d'*40),name.replace('-10-2-','-11-2-')]
+            for index,bad in enumerate(names):
+                target=directory/f'refused-{index}'
+                with self.subTest(name=bad),patch.object(owner,'service_artifact',return_value=dict(service,name=bad)):
+                    with self.assertRaises(ValueError):owner.unpack_artifact(args,target)
+                    self.assertFalse(target.exists())
+            with patch.object(owner,'service_artifact',return_value=service):
+                target=directory/'accepted-boundary';owner.unpack_artifact(args,target)
+                self.assertEqual((target/'closure.nar-export').read_bytes(),b'placeholder')
+
+    def test_b4_cannot_emit_current_native_material(self):
+        args=argparse.Namespace(material='compiler-b4',system='x86_64-linux')
+        with patch.object(owner,'write_new_current_material') as writer,patch.object(owner,'run') as command:
+            with self.assertRaisesRegex(ValueError,'native Linux compiler import only'):
+                owner.emit_current_emission_material(args,{}, {}, {})
+            writer.assert_not_called();command.assert_not_called()
+
+    def test_b4_reusable_workflow_executes_fixed_input_refusals(self):
+        producer=(owner.ROOT/'.github/workflows/compiler-producer.yml').read_text()
+        step=producer.split('      - name: Validate fixed platform input\n',1)[1].split('      - uses:',1)[0]
+        shell=textwrap.dedent(step.split('        run: |\n',1)[1])
+        cases=[('compiler','x86_64-linux','true',True),('compiler','aarch64-darwin','false',True),
+               ('compiler-b4','x86_64-linux','false',True),('compiler-b4','x86_64-linux','true',False),
+               ('compiler-b4','aarch64-darwin','false',False),('.#other','x86_64-linux','false',False)]
+        for material,system,export_shell,success in cases:
+            with self.subTest(material=material,system=system,export_shell=export_shell):
+                env=dict(os.environ,COMPILER_MATERIAL=material,NIX_SYSTEM=system,EXPORT_SHELL=export_shell)
+                result=owner.subprocess.run(['bash','-e','-o','pipefail','-c',shell],env=env,capture_output=True,timeout=10)
+                self.assertEqual(result.returncode==0,success)
 
 
 if __name__ == '__main__':
