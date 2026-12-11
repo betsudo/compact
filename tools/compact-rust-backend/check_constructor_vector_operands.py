@@ -40,6 +40,14 @@ from check_stateful_product_vector_widening import (
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = Path(__file__).with_name("tests") / "constructor_vector_operands"
 
+# These mutations must apply once to the complete maintained source successor.
+SOURCE_MUTATIONS = (
+    ("owned_reuse", "return input;", "return [input[1], input[0]];"),
+    ("checked_helper", 'assert(ok, "iterable-helper-denied");', ""),
+    ("conditional_witness", "flag ? first() : second()", "flag ? second() : first()"),
+    ("nested_capture", "stored = 7 as Field;", "stored = 8 as Field;"),
+)
+
 
 def program_assets(folder, entries):
     assets = {}
@@ -147,6 +155,29 @@ def check_lock(lock, metadata, root, allowed, local_roots):
         if package["source"] is None:
             path = Path(package["manifest_path"]).resolve(strict=True)
             require(any(path.is_relative_to(p.resolve()) for p in local_roots), "unexpected local dependency: " + str(path))
+
+
+def validate_source_roster(definitions, cases, fixtures=FIXTURES, root=ROOT):
+    """Keep the fourteen maintained roles and one retained original distinct."""
+    require(len(definitions) == 14 and len({s["role"] for s in definitions}) == 14,
+            "complete source roster differs")
+    require({s["role"] for s in definitions} == {c["role"] for c in cases},
+            "uncovered or missing source")
+    declared = set()
+    for spec in definitions:
+        name = spec["role"] + (".ledger9.compact" if spec["role"] == "nested_capture" else ".compact")
+        expected = fixtures / "sources" / name
+        require(spec["path"] == expected.relative_to(root).as_posix(),
+                "declared constructor source path differs: " + spec["role"])
+        declared.add(name)
+    original = fixtures / "sources/nested_capture.compact"
+    original_sha = "b0b239bd786b8625621cf0ba7c24976e4162e2c53422959903a4d08becc8540d"
+    nested = next(s for s in definitions if s["role"] == "nested_capture")
+    require(nested.get("characterized_original_sha256") == original_sha
+            and digest(original) == original_sha, "retained nested constructor original differs")
+    require({p.name for p in (fixtures / "sources").glob("*.compact")}
+            == declared | {original.name}, "uncovered or missing source")
+    require(len(cases) == len({c["id"] for c in cases}) == 24, "case roster differs")
 
 
 def main():
@@ -258,14 +289,7 @@ def main():
     try:
         definitions = json.loads((FIXTURES / "sources.json").read_text())
         cases = json.loads((FIXTURES / "cases.json").read_text())
-        require(len(definitions) == 14 and len({s["role"] for s in definitions}) == 14, "complete source roster differs")
-        require(
-            {s["role"] for s in definitions}
-            == {p.stem for p in (FIXTURES / "sources").glob("*.compact")}
-            == {c["role"] for c in cases},
-            "uncovered or missing source",
-        )
-        require(len(cases) == len({c["id"] for c in cases}) == 24, "case roster differs")
+        validate_source_roster(definitions, cases)
         root_lock = (ROOT / "Cargo.lock").read_bytes()
         root = {(p["name"], p["version"], p.get("source")): p.get("checksum") for p in tomllib.loads(root_lock.decode())["package"]}
         generated, irs, snapshots, consumers = output / "generated", {}, {}, {}
@@ -564,11 +588,7 @@ def main():
             "changed replay expectation did not execute",
         )
         report["semantic_controls"]["replay_expectation"] = digest(consumer_source)
-        for role, old, new in [
-                ("owned_reuse", "return input;", "return [input[1], input[0]];"),
-                ("checked_helper", 'assert(ok, "iterable-helper-denied");', ""),
-                ("conditional_witness", "flag ? first() : second()", "flag ? second() : first()"),
-                ("nested_capture", "stored = 7;", "stored = 8;")]:
+        for role, old, new in SOURCE_MUTATIONS:
             # Regenerate complete source mutations. Never edit generated Rust,
             # trim exports, or substitute native failures for TS observations.
             spec = next(row for row in definitions if row["role"] == role)
