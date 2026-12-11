@@ -1,0 +1,477 @@
+# This file is part of Compact.
+# Copyright (C) 2026 Midnight Foundation
+# SPDX-License-Identifier: Apache-2.0
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+"""Finite f1/d9/947 raw-capture staging reader, not a producer or consumer gate.
+
+Two external digests are authenticated by Root: historical staging/audit and
+host-fresh reproduction. This module checks consistency, not signatures or
+supervisor authenticity. Raw receipts are never normalized or overwritten.
+"""
+from dataclasses import dataclass
+import json
+from pathlib import Path
+import os
+import re
+
+import current_emission_gate as legacy
+
+safe=legacy.safe
+require=legacy.require
+RUST='d9a08e13ab5aa1ab838a860534ec4602105379d3'
+SCHEME='94760a5162319a6c1cb563d9dc70a1528665f0ee'
+INPUT='f1e05e0867ded198b47f8c478e2c6c7cf3ae0107'
+SIDECAR=legacy.TOOLS+'current_emission_derived_fixtures.json'
+RAW_ROOT=legacy.TOOLS+'tests/current-emission-capture'
+RAW_KEYS={'plan','actor','sourceReview','go','goSignature','result','completed','manifest','terminal','cohort','cases'}
+AUDIT_CHECKS={'terminalAndGroupsVerified','complete75Verified','rawCopiesVerified','source69Equal',
+              'runtime836Verified','helperInputsVerified','noSourceLabelRewrite','formatterExecutionVerified',
+              'rootGoSignatureVerified','compilerClosureVerified','producerReviewVerified',
+              'reassessmentActualVerified','scopedQualificationVerified','originalRedPreserved'}
+
+QUALIFICATION_SHA256='ce341f3623b56cfbdaa0d198c93fc9077563247d3e7c67e5084ced5cf6fdb745'
+COUNT_TABLE_SHA256='41a83c08427842431390a4dab340f90afa824ccf3848ad1f275b9e54b25aca70'
+PATH_TABLE_SHA256='4744af08550a7ec29808bca4e22fa4010f1f6f58b068294d7af84ebbdfd7aaca'
+COUNT_EXPECTATIONS={(54,'program-0.json'):(10,9),(54,'program-2.json'):(20,17),(54,'program-3.json'):(14,13),
+ (67,'program-0.json'):(14,11),(67,'program-2.json'):(25,19),(67,'program-3.json'):(14,13),(67,'program-7.json'):(19,16),
+ (69,'program-0.json'):(16,15),(69,'program-3.json'):(22,19),(69,'program-8.json'):(29,25)}
+REASSESSMENT_KEYS={'plan','actor','sourceReview','go','goSignature','result','completed','terminal','actualReview',
+                  'actualReviewManifest','qualification','qualificationSignature','countSuccessors','pathMappings'}
+
+
+def content(left,right):
+    return (left.get('bytes'),left.get('sha256'))==(right.get('bytes'),right.get('sha256'))
+
+
+def indexed(rows,key):
+    require(isinstance(rows,list) and all(isinstance(r,dict) and key in r for r in rows),'missing evidence rows')
+    if key in ('ordinal','case'):
+        require(all(type(r[key]) is int for r in rows),'noninteger case ordinal')
+    require(len({r[key] for r in rows})==len(rows),'duplicate evidence row')
+    return {r[key]:r for r in rows}
+
+
+def source_labels(document):
+    found=[]
+    def walk(value):
+        if isinstance(value,dict):
+            if isinstance(value.get('source'),dict) and 'file' in value['source']:
+                found.append(value['source']['file'])
+            for child in value.values():walk(child)
+        elif isinstance(value,list):
+            for child in value:walk(child)
+    walk(document);return found
+
+
+def file_state(root,pin):
+    value=safe.ordinary(root,pin['path']).lstat()
+    return [value.st_dev,value.st_ino,value.st_uid,value.st_gid,value.st_mode,value.st_nlink,value.st_size,value.st_mtime_ns,value.st_ctime_ns]
+
+
+@dataclass(frozen=True)
+class Snapshot:
+    pins_bytes: bytes
+    states_bytes: bytes
+    critical_bytes: bytes
+    golden_bytes: bytes
+    raw_bytes: bytes
+    identity: tuple
+
+
+@dataclass(frozen=True)
+class Binding:
+    root: Path
+    rust: str
+    programs: tuple
+    pins_bytes: bytes
+    golden_bytes: bytes
+    raw_bytes: bytes
+    identity: tuple
+    snapshot: Snapshot
+    raw_directory: str
+    golden_directory: str
+
+    @property
+    def fixture(self):return self.root/self.rust
+
+
+def unchanged(binding):
+    value=binding.root.lstat()
+    require((value.st_dev,value.st_ino,value.st_uid,value.st_mode)==binding.identity,'derived Source root changed')
+    states=json.loads(binding.snapshot.states_bytes)
+    # Shared metadata/Source/compiler bytes were fully hashed on load and are
+    # rehashed at the final barrier. Physical identity/ctime guards detect any
+    # intervening change; this is never an mtime-only successful hash cache.
+    for pin in json.loads(binding.snapshot.critical_bytes):
+        require(file_state(binding.root,pin)==states[pin['path']],'pin changed: shared snapshot identity/content metadata')
+    for pin in json.loads(binding.pins_bytes):
+        require(file_state(binding.root,pin)==states[pin['path']],'pin changed: case snapshot identity')
+        safe.pin(binding.root,pin)
+    require(legacy.directory_files(binding.root,binding.raw_directory)==set(json.loads(binding.raw_bytes)),
+            'raw captured namespace changed')
+    require(legacy.directory_files(binding.root,binding.golden_directory)==set(json.loads(binding.golden_bytes)),
+            'current golden namespace changed')
+
+
+def expected_outputs(binding):
+    unchanged(binding);pins={p['path']:p for p in json.loads(binding.pins_bytes)}
+    rust=safe.pin(binding.root,pins[binding.rust])
+    programs={Path(p).name:safe.pin(binding.root,pins[p]) for p in binding.programs}
+    unchanged(binding);return rust,programs
+
+
+def finish_batch(bindings):
+    # Mandatory on every checker exit after successful loading, including
+    # failed producers, equality failures, exceptions and focused subsets.
+    values=tuple(bindings.values());require(values,'missing derived snapshot barrier')
+    sample=values[0];snapshot=sample.snapshot
+    require(all(b.root==sample.root and b.snapshot is snapshot for b in values),'mixed derived snapshots')
+    value=sample.root.lstat()
+    require((value.st_dev,value.st_ino,value.st_uid,value.st_mode)==snapshot.identity,'derived Source root changed')
+    states=json.loads(snapshot.states_bytes);pins=json.loads(snapshot.pins_bytes)
+    for pin in pins:
+        require(file_state(sample.root,pin)==states[pin['path']],'pin changed: shared final snapshot identity')
+        safe.pin(sample.root,pin)
+        require(file_state(sample.root,pin)==states[pin['path']],'shared final snapshot changed during hash')
+    require(legacy.directory_files(sample.root,RAW_ROOT)==set(json.loads(snapshot.raw_bytes)),'raw captured final namespace changed')
+    require(legacy.directory_files(sample.root,legacy.GOLDENS)==set(json.loads(snapshot.golden_bytes)),'current golden final namespace changed')
+    return {'pinsRehashed':len(pins),'rawFiles':len(json.loads(snapshot.raw_bytes)),'scope':'full final byte/identity/namespace barrier only'}
+
+
+def load_bindings(root,admission_path,admission_sha256,compiler,*,reproduction_path,reproduction_sha256):
+    root=Path(root)
+    require(root.is_absolute() and root==Path(os.path.normpath(str(root))),'canonical Source root required')
+    value=root.lstat();identity=(value.st_dev,value.st_ino,value.st_uid,value.st_mode)
+    pin_map={};states={};cache={};cached_bytes=0
+    def capture(pin,keep=True):
+        nonlocal cached_bytes
+        legacy.relative(pin['path']);pin=dict(pin);path=pin['path']
+        before=file_state(root,pin)
+        if path in pin_map:
+            require(pin_map[path]==pin and states[path]==before,'conflicting/changed snapshot pin')
+            if path in cache:return cache[path]
+            if not keep:return None
+        raw=safe.pin(root,pin);require(file_state(root,pin)==before,'snapshot input changed during initial hash')
+        pin_map[path]=pin;states[path]=before;require(len(pin_map)<=20000,'snapshot pin-count budget')
+        if keep:
+            cached_bytes+=len(raw);require(cached_bytes<=33554432,'snapshot metadata byte-cache budget')
+            cache[path]=raw
+        return raw
+    def obj(pin):
+        value=json.loads(capture(pin));require(isinstance(value,dict),'metadata object required');return value
+    def external(path,digest):
+        legacy.relative(path);require(isinstance(digest,str) and re.fullmatch('[0-9a-f]{64}',digest),'independent external digest required')
+        before=file_state(root,{'path':path});raw=safe.read(root,path)
+        require(file_state(root,{'path':path})==before and legacy.digest(raw)==digest,'external admission digest differs')
+        pin={'path':path,'bytes':len(raw),'sha256':digest};capture(pin);return json.loads(raw)
+    def snapshot(path):
+        before=file_state(root,{'path':path});raw=safe.read(root,path)
+        require(file_state(root,{'path':path})==before,'snapshot metadata changed during read')
+        capture(dict(path=path,bytes=len(raw),sha256=legacy.digest(raw)));return json.loads(raw)
+    cohort_raw=safe.read(root,legacy.COHORT)
+    require(legacy.digest(cohort_raw)==legacy.COHORT_SHA256,'finite75 cohort changed')
+    capture(dict(path=legacy.COHORT,bytes=len(cohort_raw),sha256=legacy.COHORT_SHA256))
+    cohort=json.loads(cohort_raw);require(len(cohort)==75,'finite75 cohort required')
+    registry=snapshot(legacy.TOOLS+'fixture_registry.json');original=json.loads(json.dumps(registry));paired=[]
+    for row in original['sources']:
+        if 'current_source' in row:
+            paired.append(dict(original=row['source'],originalSHA256=row['source_sha256'],current=row['current_source'],
+                currentSHA256=row['current_source_sha256'],role=row['role'],flags=row['frontend_flags']))
+        row.pop('current_source',None);row.pop('current_source_sha256',None)
+    require(len(original['sources'])==291 and legacy.digest(json.dumps(original,sort_keys=True,separators=(',',':')).encode())
+            ==legacy.ORIGINAL_FIELDS_SHA256,'original291 fields changed')
+    require(sorted(paired,key=lambda r:r['original'])==cohort,'finite75 current pairs changed')
+    for row in cohort:
+        for path,key in ((row['original'],'originalSHA256'),(row['current'],'currentSHA256')):
+            raw=safe.read(root,legacy.relative(path));require(legacy.digest(raw)==row[key],'Source pair changed')
+            capture(dict(path=path,bytes=len(raw),sha256=row[key]),keep=False)
+    admission=external(admission_path,admission_sha256)
+    require(isinstance(admission,dict) and set(admission)=={'schema','raw','audit','lineage','sidecar','formatter','stagingRootIdentity','reassessment'}
+            and admission['schema']=='compact-current-capture-derived-audit/v2','explicit derived-audit schema required')
+    require(admission['stagingRootIdentity']==list(identity),'explicit staging root identity differs')
+    raw=admission['raw'];require(isinstance(raw,dict) and set(raw)==RAW_KEYS,'complete raw evidence set required')
+    plan=obj(raw['plan']);actor=capture(raw['actor']);source_review=obj(raw['sourceReview'])
+    go=obj(raw['go']);require(bool(capture(raw['goSignature'])),'raw GO signature missing')
+    result=obj(raw['result']);completed=obj(raw['completed'])
+    manifest=obj(raw['manifest']);terminal=obj(raw['terminal']);frozen=obj(raw['cohort'])
+    require(plan.get('schema')=='fresh-current75-compiler-capture-only-plan/v1'
+            and plan.get('compilerSourceCommit')==RUST and plan.get('schemeSourceCommit')==SCHEME
+            and plan.get('currentInputCommit')==INPUT,'raw plan split epochs differ')
+    require(source_review.get('verdict')=='ACCEPT_SOURCE_ONLY_BOUND_FRESH75_COMPILER_CAPTURE',
+            'raw Source review not accepted')
+    require(source_review.get('inputPlanSHA256')==raw['plan']['sha256']
+            and source_review.get('inputDriverSHA256')==legacy.digest(actor)
+            and go.get('inputPlanSHA256')==raw['plan']['sha256']
+            and go.get('inputDriverSHA256')==raw['actor']['sha256']
+            and go.get('reviewSHA256')==raw['sourceReview']['sha256'],'raw plan/actor/review/GO binding differs')
+    require(go.get('compilerSourceCommit')==RUST and go.get('currentInputCommit')==INPUT
+            and go.get('cohort75SHA256')==raw['cohort']['sha256']
+            and content(plan['cohort75'],raw['cohort'])
+            and go.get('compilerArtifactsSHA256')==plan['compilerArtifacts']['sha256']
+            and isinstance(go.get('nonce'),str) and re.fullmatch('[0-9a-f]{32}',go['nonce']),
+            'raw GO/cohort epochs differ')
+    require(go.get('limits')==plan.get('limits') and isinstance(plan.get('limits'),dict)
+            and plan['limits'],'raw GO/plan limits differ')
+    for key in ('compilerRoot','freshRoot','currentRoot','evidence'):
+        require(isinstance(plan.get(key),str) and Path(plan[key]).is_absolute(),'raw physical roots required')
+    for document in (result,manifest,frozen):
+        require(document.get('compilerSourceCommit')==RUST and document.get('currentInputCommit')==INPUT,
+                'raw capture epoch differs')
+    require(result.get('previousPhaseCredit')==manifest.get('previousPhaseCredit')==0
+            and result.get('sourceLabelNormalization') is manifest.get('sourceLabelNormalization') is False,
+            'old phase credit or source-label rewriting')
+    require(manifest.get('captureRoot')==str(Path(plan['evidence'])/'captured-software'),
+            'raw capture root was rewritten')
+    require(completed.get('RootTerminalObservationAndIndependentActualAuditRequired') is True,
+            'raw final audit hold removed')
+    require(completed.get('allCommandsAssessed') is True and completed.get('allCommandsPassed') is False
+            and completed.get('freshCommands')==completed.get('selectedOriginals')==75 and completed.get('freshCompilerCapturesPassed')==72
+            and completed.get('previousPhaseCredit')==0 and completed.get('finalGuardPassed') is True
+            and completed.get('sourceLabelNormalization') is False,'raw72/3 history changed')
+    require(type(terminal.get('terminalExit')) is int and terminal['terminalExit']==1
+            and terminal.get('limitError') is None and terminal.get('survivingControlledProcesses')==[]
+            and terminal.get('resultSHA256')==raw['result']['sha256']
+            and terminal.get('completedSHA256')==raw['completed']['sha256']
+            and all(type(terminal.get(key)) is int and terminal[key]==expected for key,expected in (
+                ('compilerInvocations',75),('compilerExitsZero',75),('postAssessmentPass',72)))
+            and terminal.get('postAssessmentRed')==[54,67,69], 'raw terminal1/groups changed')
+    require(result.get('qualified') is manifest.get('qualified') is completed.get('qualified') is False
+            and result.get('currentConsumerQualified') is completed.get('currentConsumerQualified') is False
+            and frozen.get('referenceEpochsCredit')==0 and frozen.get('automaticLedger9HelperSelection') is False
+            and content(result['cohort75'],raw['cohort']) and content(manifest['cohort75'],raw['cohort']),
+            'raw scope/qualification facts were changed')
+    audit=obj(admission['audit'])
+    require(set(audit)=={'schema','raw','lineage','formatter','checks','reassessment'}
+            and audit['schema']=='compact-current-capture-actual-audit/v2' and audit['raw']==raw
+            and audit['lineage']==admission['lineage'] and audit['formatter']==admission['formatter']
+            and audit['reassessment']==admission['reassessment']
+            and set(audit['checks'])==AUDIT_CHECKS and all(audit['checks'][k] is True for k in AUDIT_CHECKS),
+            'independent actual audit missing or mismatched')
+    lineage=admission['lineage']
+    require(set(lineage)=={'rustCommit','schemeCommit','inputCommit','rustSource69','schemeSource69',
+            'rustArtifacts','schemeArtifacts','runtimeInputs','currentInputs'}
+            and (lineage['rustCommit'],lineage['schemeCommit'],lineage['inputCommit'])==(RUST,SCHEME,INPUT),
+            'composite provenance cannot become one epoch')
+    rust69=obj(lineage['rustSource69']);scheme69=obj(lineage['schemeSource69'])
+    require(rust69.get('sourceCommit')==RUST and scheme69.get('buildCommit')==SCHEME and rust69.get('rows')==scheme69.get('rows')
+            and len(rust69['rows'])==69 and {p['path'] for p in rust69['rows']}==safe.COMPILER_PATHS,
+            'Rust/Scheme Source69 equality changed')
+    source69_pins=[{k:p[k] for k in ('path','bytes','sha256')} for p in rust69['rows']]
+    for pin in source69_pins:capture(pin,keep=False)
+    rust_artifacts=obj(lineage['rustArtifacts']);scheme_artifacts=obj(lineage['schemeArtifacts'])
+    require(rust_artifacts.get('sourceCommit')==RUST and len(rust_artifacts.get('artifacts',[]))==4
+            and scheme_artifacts.get('sourceCommit')==SCHEME and len(scheme_artifacts.get('artifacts',[]))==63,
+            'raw4/63 artifact lineage changed')
+    require(content(plan['compilerArtifacts'],lineage['rustArtifacts']) and content(manifest['compilerArtifacts'],lineage['rustArtifacts']) and content(plan['borrowedScheme'],lineage['schemeArtifacts'])
+            and content(plan['futureSource69'],lineage['rustSource69']) and content(plan['source69'],lineage['schemeSource69'])
+            and content(plan['runtimeEquivalence'],lineage['runtimeInputs']) and content(plan['currentInputs'],lineage['currentInputs']),
+            'lineage no longer references raw plan inputs')
+    runtime_inputs=obj(lineage['runtimeInputs']);current_inputs=obj(lineage['currentInputs'])
+    require(runtime_inputs.get('sourceCommit')==RUST and len(runtime_inputs.get('rows',[]))==836
+            and current_inputs.get('sourceCommit')==INPUT and len(current_inputs.get('rows',[]))==152,'runtime/current closure records incomplete')
+    runtime_by=indexed(runtime_inputs['rows'],'path');require(len(runtime_by)==836,'runtime Source roster duplicated')
+    for path,pin in runtime_by.items():
+        require(pin.get('kind')=='file' and Path(path).parts[0] in ('runtime-rs','runtime-rs-macros'),'unexpected runtime Source role')
+        capture({k:pin[k] for k in ('path','bytes','sha256')},keep=False)
+    current_by=indexed(current_inputs['rows'],'relativePath');require(len(current_by)==152,'current Source roster duplicated')
+    for path,pin in current_by.items():
+        legacy.relative(path);require(pin['path']==str(Path(plan['currentRoot'])/path),'raw current Source path changed')
+        capture(dict(path=path,bytes=pin['bytes'],sha256=pin['sha256']),keep=False)
+    helpers=frozen.get('helperSourcePins');require(isinstance(helpers,list),'frozen helper Source roster missing')
+    expected_current={r[key] for r in cohort for key in ('original','current')}|{legacy.TOOLS+'fixture_registry.json'}|{p['path'] for p in helpers}
+    require(set(current_by)==expected_current,'current152 Source/helper roster differs')
+    for pin in helpers:
+        require(pin['path'] in current_by and content(pin,current_by[pin['path']]),'frozen helper Source pin missing')
+    context=admission['reassessment']
+    require(isinstance(context,dict) and set(context)==REASSESSMENT_KEYS,'complete separate reassessment authority required')
+    require(context['qualification']['sha256']==QUALIFICATION_SHA256 and context['countSuccessors']['sha256']==COUNT_TABLE_SHA256
+            and context['pathMappings']['sha256']==PATH_TABLE_SHA256,'unreviewed scoped Q/count/path authority')
+    qualification=obj(context['qualification']);reassessed=obj(context['result']);reassess_completed=obj(context['completed'])
+    qreview=obj(context['actualReview']);obj(context['actualReviewManifest']);paths=json.loads(capture(context['pathMappings']))
+    require(capture(context['qualificationSignature']) and capture(context['goSignature']),'signed reassessment/Q bodies missing')
+    for key in ('plan','actor','sourceReview','go','terminal'):capture(context[key])
+    require(qualification.get('schema')=='root-qualified-current75-capture-predicate-integrity-darwin/v1'
+            and qualification.get('status')=='QUALIFIED_SCOPED_COMPILER_CAPTURE_PREDICATE_INTEGRITY_WITH_EXPLICIT_SUCCESSORS'
+            and qualification.get('qualified') is True
+            and qualification.get('host')=={'system':'darwin','machine':'arm64'}
+            and all(qualification.get(k) is False for k in ('full75BehaviorQualification','currentConsumersQualified','sdkOrProofQualified',
+                'nativeLinuxQualified','ciQualified','combinedStackQualified','broadGoalComplete')), 'scoped capture Q cannot grant execution/CI qualification')
+    qr=qualification['raw'];qs=qualification['reassessment']
+    require(qr['originalExit']==1 and qr['originalAssessmentPASS']==72 and qr['originalAssessmentRED']==[54,67,69]
+            and qr['compilerCommandsExitsZero']==75 and qs['exactHistoricalCounts']==57 and qs['explicitCountSuccessors']==10
+            and qs['explicitDiagnosticPathCorrespondences']==2 and qs['failedV2Preserved'] is True,'Q raw/reassessment history changed')
+    for field,key in [('originalResult','result'),('originalCompleted','completed'),('manifest','manifest'),('rootTerminal','terminal')]:
+        require(content(qr[field],raw[key]),'Q binds different raw evidence')
+    joins={'plan':'plan','actor':'actor','sourceReview':'sourceReview','go':'go','goSignature':'goSignature','result':'result','completed':'completed',
+           'terminal':'terminal','actualReview':'independentAudit','actualReviewManifest':'independentAuditManifest',
+           'countSuccessors':'countSuccessors','pathMappings':'diagnosticPathMappings'}
+    for key,field in joins.items():require(content(context[key],qs[field]),'Q binds different separate reassessment evidence')
+    require(reassessed.get('schema')=='read-only-current75-ten-count-two-path-reassessment/v1'
+            and reassessed.get('status')=='READONLY_CAPTURE_PREDICATES_PASS_WITH_TEN_COUNTS_TWO_PATHS'
+            and reassessed.get('originalExit')==1 and reassessed.get('originalAssessmentPASS')==72
+            and reassessed.get('originalAssessmentRED')==[54,67,69] and reassessed.get('readonlyCasesAssessed')==75
+            and reassessed.get('exactCurrentSuccessors')==10 and reassessed.get('unchangedHistoricalCounts')==57
+            and len(reassessed.get('diagnosticPathMappings',[]))==2 and reassessed.get('failedV2Preserved') is True
+            and reassessed.get('sourceOrRawChanged') is False and reassessed.get('qualificationIssued') is False
+            and content(reassessed['originalResultUnchanged'],raw['result']), 'separate v3 reassessment absent or changed')
+    require(reassess_completed.get('readOnlyAssessmentPassed') is True
+            and reassess_completed.get('reassessmentSHA256')==context['result']['sha256']
+            and qreview.get('verdict')=='ACCEPT_SCOPED_READONLY_CAPTURE_INTEGRITY_ACTUAL','independent actual reassessment not accepted')
+    origin=qualification['originScope']
+    require(origin.get('fallbackOriginsStillUnknown') is True and origin.get('consumedSourceBytes')=='unknown'
+            and origin.get('snapshotCorrespondence')=='unknown' and origin.get('diagnosticCorrespondenceIsNotBehaviorEquivalence') is True,
+            'fallback origins/diagnostics cannot gain behavior equivalence')
+    successor_rows=json.loads(capture(context['countSuccessors']));require(isinstance(successor_rows,list) and len(successor_rows)==10,'exact ten successors required')
+    successors={(r['ordinal'],r['program']):r for r in successor_rows}
+    require(len(successors)==10 and {key:(r['historicalCount'],r['currentCount']) for key,r in successors.items()}==COUNT_EXPECTATIONS
+            and reassessed.get('successors')==successor_rows,'count successors changed')
+    cases=indexed(frozen.get('cases'),'ordinal');phases=indexed(result.get('phases'),'ordinal')
+    require(set(cases)==set(phases)==set(range(75)),'raw case ordinal coverage differs')
+    require(isinstance(raw['cases'],list) and len(raw['cases'])==75,'raw per-case pins required')
+    case_records=indexed([obj(p) for p in raw['cases']],'case')
+    require(set(case_records)==set(cases),'per-case evidence incomplete')
+    commands=indexed(plan.get('commands'),'name');require(len(commands)==75,'frozen75 commands required')
+    for (ordinal,name),successor in successors.items():
+        case=cases[ordinal];registered=case['registryRow'];prefix=case['outputRelative'];references=indexed(case['programs'],'name')
+        require(name in references and successor['historicalCount']==references[name]['sourceFileLabels']
+                and successor['originalSource']==registered['source'] and successor['originalSHA256']==registered['source_sha256']
+                and successor['currentSource']==registered['current_source'] and successor['currentSHA256']==registered['current_source_sha256']
+                and successor['historicalProgram']==references[name]['referenceSource'],'successor frozen Source/program identity changed')
+        require(successor['currentSourceFile']['path']==str(Path(plan['currentRoot'])/registered['current_source'])
+                and successor['currentSourceFile']['sha256']==registered['current_source_sha256'],'successor current Source identity changed')
+        capture(dict(successor['currentSourceFile'],path=registered['current_source']),keep=False)
+        for field in ('historicalIR','historicalProgram'):
+            old=successor[field];relative=Path(old['path']).relative_to(Path(plan['currentRoot'])).as_posix()
+            capture(dict(old,path=relative),keep=False)
+        for field,suffix in [('currentIR','contract/compact-rust-ir.json'),('currentProgram','contract/checked-programs/'+name)]:
+            require(successor[field]['path']==str(Path(manifest['captureRoot'])/prefix/suffix),'successor current IR/program path changed')
+
+    outputs=indexed(manifest.get('rows'),'path');raw_roster=set()
+    for path,pin in outputs.items():
+        legacy.relative(path);staged=dict(pin,path=RAW_ROOT+'/'+path);capture(staged,keep=False);raw_roster.add(staged['path'])
+    require(legacy.directory_files(root,RAW_ROOT)==raw_roster,'raw copied namespace incomplete/extra')
+    for (ordinal,name),successor in successors.items():
+        prefix=cases[ordinal]['outputRelative']
+        for field,suffix in [('currentIR','contract/compact-rust-ir.json'),('currentProgram','contract/checked-programs/'+name)]:
+            require(content(successor[field],outputs[prefix+'/'+suffix]),'successor whole IR/program pin changed')
+    require(len(outputs)==qr['rawFiles'] and sum(len(c['programs']) for c in cases.values())==qr['programs']==67,'Q full raw/program roster differs')
+    used_successors=set()
+
+    require(admission['sidecar']['path']==SIDECAR,'wrong derived sidecar role')
+    sidecar=obj(admission['sidecar'])
+    require(set(sidecar)=={'schema','entries'} and sidecar['schema']=='compact-current-emission-derived-fixtures/v2',
+            'explicit derived sidecar schema required')
+    require(sidecar['entries'],'UNREGISTERED derived current emissions')
+    entries=indexed(sidecar['entries'],'ordinal');require(set(entries)==set(cases),'derived staging cohort incomplete')
+    formatter=obj(admission['formatter'])
+    require(set(formatter)=={'schema','job','rows'} and formatter['schema']=='compact-current-emission-derived-format/v1',
+            'explicit actual formatter record required')
+    job=obj(formatter['job']);require(job.get('schema')=='compact-current-emission-format-job/v1','actual formatter job required')
+    formats=indexed(formatter['rows'],'ordinal');jobs=indexed(job.get('phases'),'ordinal')
+    require(set(formats)==set(jobs)==set(cases),'formatter75 coverage incomplete')
+    goldens=set();validated=[];covered=set()
+    for ordinal,row in enumerate(cohort):
+        case=cases[ordinal];phase=phases[ordinal];record=case_records[ordinal];entry=entries[ordinal]
+        registered=case['registryRow'];prefix='outputs/fixture-%02d'%ordinal
+        require((registered['source'],registered['source_sha256'],registered['current_source'],registered['current_source_sha256'],registered['frontend_flags'])
+                ==(row['original'],row['originalSHA256'],row['current'],row['currentSHA256'],row['flags'])
+                and case['outputRelative']==prefix,'raw frozen source/prefix differs')
+        command=commands['capture-%02d'%ordinal]
+        expected=[str(Path(plan['compilerRoot'])/'cargo-target/debug/compactc'),'--target','rust','--skip-zk',
+                  '--feature-zkir-v3',*row['flags'],row['current'],str(Path(plan['freshRoot'])/prefix)]
+        require(command['argv']==phase.get('argv')==expected and command['cwd']==phase.get('cwd')==plan['currentRoot'],
+                'raw absolute argv/cwd must stay exact')
+        require(not Path(row['current']).is_absolute() and phase.get('originalSource')==row['original']
+                and phase.get('currentSource')==row['current'] and phase.get('currentSHA256')==row['currentSHA256']
+                and phase.get('semantic')==('RED_RETAINED' if ordinal in (54,67,69) else 'PASS_FRESH_COMPILER_CAPTURE_ONLY')
+                and (ordinal not in (54,67,69) or phase.get('semanticError')=='AssertionError()'),'raw Source/semantic changed')
+        legacy.successful({k:phase[k] for k in legacy.STATUS_KEYS})
+        require(record.get('compilerSourceCommit')==RUST and record.get('currentInputCommit')==INPUT
+                and record.get('registryRow')==registered and record.get('sourceLabelNormalization') is False
+                and record.get('qualified') is False,'raw case identity differs')
+        require(('assessment' not in record) if ordinal in (54,67,69) else record.get('assessment',{}).get('emittedOnly') is True,
+                'raw72/3 case assessment history changed')
+        subset={p:v for p,v in outputs.items() if p.startswith(prefix+'/')}
+        lock='outputs/.fixture-%02d.compactc.lock'%ordinal
+        lock_row={'path':lock,'bytes':0,'sha256':legacy.digest(b'')}
+        require(outputs.get(lock)==lock_row and indexed(record['rows'],'path')==dict(subset,**{lock:lock_row}),
+                'raw per-case/global inventory or empty lock differs');covered.update(subset);covered.add(lock)
+        require(set(entry)=={'ordinal','original','currentSHA256','rawPrefix','rust','programs'}
+                and entry['original']==row['original'] and entry['currentSHA256']==row['currentSHA256']
+                and entry['rawPrefix']==prefix,'explicit staging map differs')
+        destination=legacy.GOLDENS+'/'+Path(row['original']).with_suffix('').as_posix()
+        require(entry['rust']['path']==destination+'/lib.rs','wrong current golden destination')
+        required={prefix+'/'+p for p in ('contract/lib.rs','contract/compact-rust-ir.json','contract/rust-capabilities.json',
+                  'compiler/rust-compatibility.json')};require(required<=set(subset),'raw case required files absent')
+        capture(entry['rust']);goldens.add(entry['rust']['path'])
+        fmt=formats[ordinal];fmt_job=jobs[ordinal]
+        require(set(fmt)=={'ordinal','rawRust','formattedRust','jobOrdinal'} and fmt['jobOrdinal']==ordinal
+                and fmt['rawRust']==outputs[prefix+'/contract/lib.rs'] and fmt['formattedRust']==entry['rust']
+                and fmt_job.get('rawSHA256')==fmt['rawRust']['sha256']
+                and fmt_job.get('formattedSHA256')==entry['rust']['sha256'], 'formatter raw/current hash join differs')
+        legacy.successful({k:fmt_job[k] for k in legacy.STATUS_KEYS})
+        require(isinstance(fmt_job.get('argv'),list) and fmt_job['argv'] and isinstance(fmt_job.get('cwd'),str),
+                'formatter actual argv/cwd missing')
+        programs=indexed(entry['programs'],'path');frozen_programs=indexed(case['programs'],'name');expected_programs=set(frozen_programs)
+        require({Path(p).name for p in programs}==expected_programs
+                and bool(expected_programs)==('--rust-functional-ledger9' in row['flags']),'full program roster differs')
+        require({p.removeprefix(prefix+'/contract/checked-programs/') for p in subset if p.startswith(prefix+'/contract/checked-programs/')}
+                ==expected_programs,'raw checked-program inventory differs')
+        for path,pin in programs.items():
+            name=Path(path).name;producer=prefix+'/contract/checked-programs/'+name
+            require(path==destination+'/checked-programs/'+name and dict(pin,path=producer)==outputs[producer],
+                    'raw program bytes or destination changed')
+            program_bytes=capture(pin);goldens.add(path)
+            labels=source_labels(json.loads(program_bytes))
+            expected_count=frozen_programs[name]['sourceFileLabels']
+            if (ordinal,name) in successors:
+                expected_count=successors[ordinal,name]['currentCount'];used_successors.add((ordinal,name))
+            require(type(expected_count) is int and expected_count>0 and len(labels)==expected_count
+                    and all(label==row['current'] for label in labels),'raw program Source labels changed')
+        validated.append((row['original'],entry))
+    require(covered==set(outputs),'raw inventory has unowned files')
+    require(used_successors==set(COUNT_EXPECTATIONS),'not all ten exact current counts checked')
+    reproduction=external(reproduction_path,reproduction_sha256)
+    require(set(reproduction)=={'schema','stagingAdmissionSHA256','host','compilerCommit','sourceCommit','compilerExecutable',
+            'compilerSoftware','compilerSource'} and reproduction['schema']=='compact-current-emission-reproduction/v1'
+            and reproduction['stagingAdmissionSHA256']==admission_sha256
+            and reproduction['host']=={'system':legacy.sys.platform,'machine':legacy.platform.machine()}
+            and reproduction['compilerCommit']==RUST and reproduction['sourceCommit']==INPUT,
+            'independent host reproduction admission differs')
+    executable=legacy.relative(reproduction['compilerExecutable']);actual=Path(compiler)
+    if not actual.is_absolute():actual=root/actual
+    require(actual==root/executable,'fresh compiler executable differs')
+    software=indexed(reproduction['compilerSoftware'],'path');require(executable in software,'fresh compiler Software closure missing')
+    source=indexed(reproduction['compilerSource'],'path');require(set(source)==safe.COMPILER_PATHS,'fresh Source69 roster differs')
+    require(list(sorted(source.values(),key=lambda p:p['path']))==list(sorted(source69_pins,key=lambda p:p['path'])),
+            'fresh Source69 does not match admitted Rust/Scheme equality')
+    for pin in [*software.values(),*source.values()]:capture(pin,keep=False)
+    require(legacy.directory_files(root,legacy.GOLDENS)==goldens,'derived golden namespace incomplete/extra')
+    pins=list(pin_map.values())
+    immutable=json.dumps(pins,sort_keys=True).encode();golden_bytes=json.dumps(sorted(goldens)).encode();raw_bytes=json.dumps(sorted(raw_roster)).encode()
+    critical=[pin for pin in pins if not Path(pin['path']).is_relative_to(RAW_ROOT) and not Path(pin['path']).is_relative_to(legacy.GOLDENS)]
+    shared=Snapshot(immutable,json.dumps(states,sort_keys=True).encode(),json.dumps(critical,sort_keys=True).encode(),golden_bytes,raw_bytes,identity)
+    bindings={}
+    for original,entry in validated:
+        row=next(r for r in cohort if r['original']==original);prefix=entry['rawPrefix'];raw_directory=RAW_ROOT+'/'+prefix
+        golden_directory=str(Path(entry['rust']['path']).parent)
+        case_raw={path for path in raw_roster if Path(path).is_relative_to(raw_directory)}
+        lock=RAW_ROOT+'/outputs/.fixture-%02d.compactc.lock'%entry['ordinal']
+        case_gold={entry['rust']['path'],*(p['path'] for p in entry['programs'])}
+        selected=case_raw|case_gold|{lock,row['original'],row['current']}
+        case_pins=[pin_map[path] for path in sorted(selected)]
+        bindings[root/original]=Binding(root,entry['rust']['path'],tuple(p['path'] for p in entry['programs']),
+            json.dumps(case_pins,sort_keys=True).encode(),json.dumps(sorted(case_gold)).encode(),json.dumps(sorted(case_raw)).encode(),
+            identity,shared,raw_directory,golden_directory)
+    unchanged(next(iter(bindings.values())));return bindings
