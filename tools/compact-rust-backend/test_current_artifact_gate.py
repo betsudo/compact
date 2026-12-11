@@ -343,5 +343,104 @@ class CurrentArtifactTests(unittest.TestCase):
             gate.bind_compiled(binding,meta,messages,target,dict(exit=0,limitError=None,postcheckError=None,survivingGroupPids=[]))
 
 
+
+
+    def root_cargo(self,binding):
+        # Reproduce the real Cargo1.99 canary transport: advertised root rlib
+        # plus hashed deps rmeta, with a separate identical ordinary deps rlib.
+        target,meta,messages,old_dep,events,metadata=self.cargo(binding)
+        crate=self.family['package'].replace('-','_')
+        published=target/'proof-checks'/('lib'+crate+'.rlib')
+        rmeta=target/'proof-checks/deps'/('lib'+crate+'-0123456789abcdef.rmeta')
+        peer=rmeta.with_suffix('.rlib');body=b'synthetic library transport, never compiled'
+        self.put(published.relative_to(self.root).as_posix(),body)
+        self.put(peer.relative_to(self.root).as_posix(),body)
+        self.put(rmeta.relative_to(self.root).as_posix(),b'synthetic metadata transport')
+        root_dep=published.with_name(published.name[3:]).with_suffix('.d')
+        deps_dep=rmeta.with_name(rmeta.name[3:]).with_suffix('.d')
+        for artifact,dep in [(published,root_dep),(rmeta,deps_dep)]:
+            self.put(dep.relative_to(self.root).as_posix(),str(artifact)+': '+old_dep.read_text().split(': ',1)[1])
+        events[0]['filenames']=[str(published),str(rmeta)]
+        messages.write_text('\n'.join(json.dumps(e) for e in events)+'\n')
+        return target,meta,messages,published,rmeta,peer,root_dep,deps_dep,events
+
+    def test_exact_published_root_rlib_and_hashed_metadata_bind_without_event_rewrite(self):
+        binding=self.bind();target,meta,messages,published,rmeta,peer,_,_,_=self.root_cargo(binding)
+        before=messages.read_bytes()
+        result=gate.bind_compiled(binding,meta,messages,target,dict(exit=0,limitError=None,postcheckError=None,survivingGroupPids=[]))
+        self.assertEqual(len(result['units']),2);self.assertEqual(len(result['includeDependencies']),2)
+        self.assertEqual(result['publishedArtifacts'],[dict(artifact=str(published),peer=str(peer),sha256=digest(published.read_bytes()))])
+        self.assertEqual(published.read_bytes(),peer.read_bytes());self.assertNotEqual(published.stat().st_ino,peer.stat().st_ino)
+        self.assertEqual(published.stat().st_nlink,1);self.assertEqual(peer.stat().st_nlink,1)
+        self.assertEqual(messages.read_bytes(),before)
+
+    def test_published_root_filename_or_root_metadata_role_cannot_be_substituted(self):
+        binding=self.bind();target,meta,messages,published,_,_,_,_,events=self.root_cargo(binding)
+        for name in ['libunknown.rlib',published.with_suffix('.rmeta').name,'libmidnight_compact_runtime.rlib']:
+            with self.subTest(name=name):
+                path=published.with_name(name);self.put(path.relative_to(self.root).as_posix(),published.read_bytes())
+                events[0]['filenames'][0]=str(path);messages.write_text('\n'.join(json.dumps(e) for e in events)+'\n')
+                with self.assertRaises(ValueError):gate.bind_compiled(binding,meta,messages,target,dict(exit=0,limitError=None,postcheckError=None,survivingGroupPids=[]))
+
+    def test_sdk_event_cannot_advertise_the_selected_consumer_root_library(self):
+        binding=self.bind();target,meta,messages,published,_,_,_,_,events=self.root_cargo(binding)
+        events[1]['filenames']=[str(published)];messages.write_text('\n'.join(json.dumps(e) for e in events)+'\n')
+        with self.assertRaisesRegex(ValueError,'unowned root'):
+            gate.bind_compiled(binding,meta,messages,target,dict(exit=0,limitError=None,postcheckError=None,survivingGroupPids=[]))
+
+    def test_root_advertisement_requires_exact_consumer_source_package_and_unit(self):
+        binding=self.bind();target,meta,messages,_,_,_,_,_,events=self.root_cargo(binding)
+        original=copy.deepcopy(events[0])
+        mutations=[('package_id','foreign-package'),('src_path',str(self.root/'historical/lib.rs')),('name','foreign_crate'),('kind',['bin']),('crate_types',['rlib'])]
+        for field,value in mutations:
+            with self.subTest(field=field):
+                events[0]=copy.deepcopy(original)
+                if field=='package_id':events[0][field]=value
+                else:events[0]['target'][field]=value
+                messages.write_text('\n'.join(json.dumps(e) for e in events)+'\n')
+                with self.assertRaises(ValueError):gate.bind_compiled(binding,meta,messages,target,dict(exit=0,limitError=None,postcheckError=None,survivingGroupPids=[]))
+
+    def test_published_root_requires_matching_same_unit_peer_bytes_and_metadata(self):
+        binding=self.bind();target,meta,messages,published,_,peer,_,_,events=self.root_cargo(binding)
+        peer.write_bytes(b'wrong actual peer bytes')
+        with self.assertRaisesRegex(ValueError,'rlib bytes differ'):
+            gate.bind_compiled(binding,meta,messages,target,dict(exit=0,limitError=None,postcheckError=None,survivingGroupPids=[]))
+        peer.unlink()
+        with self.assertRaises(OSError):gate.bind_compiled(binding,meta,messages,target,dict(exit=0,limitError=None,postcheckError=None,survivingGroupPids=[]))
+        peer.write_bytes(published.read_bytes());events[0]['filenames']=[str(published)]
+        messages.write_text('\n'.join(json.dumps(e) for e in events)+'\n')
+        with self.assertRaisesRegex(ValueError,'same-unit metadata peer'):
+            gate.bind_compiled(binding,meta,messages,target,dict(exit=0,limitError=None,postcheckError=None,survivingGroupPids=[]))
+
+    def test_published_root_library_rejects_symlink_and_hardlink_aliases(self):
+        binding=self.bind();target,meta,messages,published,_,peer,_,_,_=self.root_cargo(binding)
+        body=published.read_bytes()
+        for hardlink in (False,True):
+            with self.subTest(hardlink=hardlink):
+                published.unlink()
+                if hardlink:os.link(peer,published)
+                else:published.symlink_to(peer)
+                with self.assertRaises(ValueError):gate.bind_compiled(binding,meta,messages,target,dict(exit=0,limitError=None,postcheckError=None,survivingGroupPids=[]))
+                published.unlink();published.write_bytes(body)
+
+    def test_hashed_peer_rejects_symlink_and_hardlink_aliases(self):
+        binding=self.bind();target,meta,messages,published,_,peer,_,_,_=self.root_cargo(binding)
+        body=peer.read_bytes()
+        for hardlink in (False,True):
+            with self.subTest(hardlink=hardlink):
+                peer.unlink()
+                if hardlink:os.link(published,peer)
+                else:peer.symlink_to(published)
+                with self.assertRaises(ValueError):gate.bind_compiled(binding,meta,messages,target,dict(exit=0,limitError=None,postcheckError=None,survivingGroupPids=[]))
+                peer.unlink();peer.write_bytes(body)
+
+    def test_root_and_hashed_depfiles_each_require_complete_current_includes(self):
+        binding=self.bind();target,meta,messages,_,_,_,root_dep,deps_dep,_=self.root_cargo(binding)
+        for dep in (root_dep,deps_dep):
+            body=dep.read_text();dep.write_text('artifact: '+str(self.root/self.directory/'current_fixture.rs')+'\n')
+            with self.subTest(depfile=dep),self.assertRaisesRegex(ValueError,'omits current Rust/IR'):
+                gate.bind_compiled(binding,meta,messages,target,dict(exit=0,limitError=None,postcheckError=None,survivingGroupPids=[]))
+            dep.write_text(body)
+
 if __name__ == '__main__':
     unittest.main()

@@ -394,9 +394,13 @@ def bind_compiled(binding, metadata_path, messages_path, target, command_result)
             'failed Cargo command cannot qualify current artifact')
     unchanged(binding);root=binding.root;entry=binding.entry;family=FAMILIES[entry['family']]
     target=Path(target); require(target.is_absolute() and stat.S_ISDIR(target.lstat().st_mode), 'owned Software target required')
+    crate=family['package'].replace('-','_')
+    published=target/'proof-checks'/('lib'+crate+'.rlib')
+    published_dep=published.with_name(published.name[3:]).with_suffix('.d')
+    root_roles=set()
     def captured(path):
         path=Path(path);require(path.is_relative_to(target), 'Cargo evidence outside owned target')
-        require(path in (Path(metadata_path),Path(messages_path)) or
+        require(path in (Path(metadata_path),Path(messages_path)) or path in root_roles or
                 (path.is_relative_to(target/'proof-checks/deps') and path.suffix in ('.rlib','.rmeta','.d')),
                 'unexpected captured Software role')
         return read(target,path.relative_to(target).as_posix())
@@ -425,9 +429,27 @@ def bind_compiled(binding, metadata_path, messages_path, target, command_result)
         if event.get('reason') == 'compiler-artifact' and event.get('manifest_path') in {str(x[1]) for x in manifests}:
             for path in event.get('filenames',[]):
                 require(Path(path).suffix in ('.rlib','.rmeta'), 'unexpected normal artifact role')
+                path=Path(path)
+                if path.parent==target/'proof-checks':
+                    require(path==published and event.get('manifest_path')==str(manifests[0][1])
+                            and event.get('package_id')==packages[family['package']]['id']
+                            and event.get('target',{}).get('src_path')==str(root/family['directory']/'current_fixture.rs')
+                            and event['target'].get('name')==crate and event['target'].get('kind')==['lib']
+                            and event['target'].get('crate_types')==['lib'], 'unowned root normal artifact')
+                    root_roles.add(published)
                 captured(path)  # Metadata/alias checks before shared helper body reads.
     units=normal.bind_selected_normal_units(messages_path,expected,target)
-    source=str(root/family['directory']/'current_fixture.rs');unit=units[source];proofs=[]
+    source=str(root/family['directory']/'current_fixture.rs');unit=units[source];proofs=[];published_proofs=[]
+    if str(published) in unit['artifact_hashes']:
+        peers=[Path(path).with_suffix('.rlib') for path in unit['artifact_hashes']
+               if Path(path).parent==target/'proof-checks/deps' and
+               re.fullmatch('lib'+re.escape(crate)+r'-[0-9a-f]+\.rmeta',Path(path).name)]
+        require(len(peers)==1, 'published rlib lacks unique same-unit metadata peer')
+        peer=peers[0];peer_hash=hashlib.sha256(captured(peer)).hexdigest()
+        require(peer_hash==unit['artifact_hashes'][str(published)]
+                ==hashlib.sha256(captured(published)).hexdigest(), 'published/deps rlib bytes differ')
+        root_roles.add(published_dep)
+        published_proofs.append(dict(artifact=str(published),peer=str(peer),sha256=peer_hash))
     for artifact in unit['artifact_hashes']:
         artifact=Path(artifact)
         if artifact.suffix not in ('.rlib','.rmeta') or not artifact.name.startswith('lib'):continue
@@ -456,7 +478,10 @@ def bind_compiled(binding, metadata_path, messages_path, target, command_result)
     for unit in units.values():
         for path, digest in unit['artifact_hashes'].items():
             require(hashlib.sha256(captured(path)).hexdigest() == digest, 'compiled artifact changed')
+    for record in published_proofs:
+        require(hashlib.sha256(captured(record['artifact'])).hexdigest()
+                ==hashlib.sha256(captured(record['peer'])).hexdigest()==record['sha256'], 'published artifact changed')
     unchanged(binding)
-    return {'family':entry['family'],'units':units,'includeDependencies':proofs,
+    return {'family':entry['family'],'units':units,'includeDependencies':proofs,'publishedArtifacts':published_proofs,
             'metadataSHA256':hashlib.sha256(meta_bytes).hexdigest(),'messagesSHA256':hashlib.sha256(message_bytes).hexdigest(),
             'scope':'Current Source/artifact/normal-unit custody only; no runtime or proof qualification'}
