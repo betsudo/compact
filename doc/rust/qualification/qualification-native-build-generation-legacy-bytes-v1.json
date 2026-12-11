@@ -1,0 +1,54 @@
+{
+  "schema": "ledger9-scoped-qualification/v1",
+  "scope": "Native compiler build, two-profile generation and exact legacy JS/declaration/source-map preservation",
+  "sourceCommit": "4ca33eb3fcb270b95f3d6bd4dad842da548487c1",
+  "platform": "Darwin arm64",
+  "scopedQualified": true,
+  "overallCompatibilityQualified": false,
+  "rootResult": {
+    "name": "root-launch-result.json",
+    "bytes": 159,
+    "sha256": "9e130628ee686a2e2e1e4780dbb78aa34f093aea9611a97df89801c59ccd4070"
+  },
+  "actualReceipt": {
+    "name": "receipt.json",
+    "bytes": 7634,
+    "sha256": "4082d3c7a904154d42b60d41635c1247c4ac5f14891112384f77d444af82c564"
+  },
+  "sourceCompilerLink": {
+    "name": "source-compiler-link.json",
+    "bytes": 107360,
+    "sha256": "db8879b565bee783982666835ae27252ffe795430293c679b50b8c83d059ac10"
+  },
+  "generationLink": {
+    "name": "generation-link.json",
+    "bytes": 10579,
+    "sha256": "d9df99c9c866b1bec977a5fdcbc2eed9afb1970aa965d4cc1121a0a4258bd33e"
+  },
+  "legacyComparison": {
+    "name": "legacy-artifact-comparison.json",
+    "bytes": 2830,
+    "sha256": "3442b0f73f4690dbc46cb93e97ff915d8b6451026f3b3c324814f92e91a961e9"
+  },
+  "independentAudit": {
+    "name": "review.json",
+    "bytes": 6018,
+    "sha256": "3382ad3b6ac21f3882dddf927b5317e05c8cdbfde119fe9090e214604e5c5b87"
+  },
+  "commandsPassed": 2,
+  "commandsReaped": true,
+  "retainedGeneratedCodeAndTextIRFiles": 12,
+  "retainedGeneratedBytes": 32833,
+  "legacyFilesByteIdentical": 3,
+  "legacyReferenceSource": "147923edc7e7ca80ef93d66c633bcacdad0cfe05",
+  "compilerObjects": 128,
+  "nativeBinaryCustody": "Root executor pinned/retained image and object closure; independent reviewer metadata-only for native binaries",
+  "nodeExecuted": false,
+  "modernWholeJSTypingQualified": false,
+  "originalJSExecuted": false,
+  "genuineCheckerExecuted": false,
+  "tinyWholeGoldenQualified": false,
+  "proofsGenerated": false,
+  "heldRoutesInvoked": false,
+  "nativeLinuxQualified": false
+}

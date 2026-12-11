@@ -664,7 +664,9 @@ export const queryLedgerState = (
         ? (circuitContext.callContext?.currentQueryContext ?? circuitContext.currentQueryContext)
         : circuitContext.currentQueryContext;
     const res = currentQueryContext.query(program, circuitContext.costModel, circuitContext.gasLimit);
-    if (ledger9) assertCircuitQueryIdentity(circuitContext, res.context);
+    // The SDK getter returns a fresh wrapper on each read; commit one identity.
+    const nextQueryContext = res.context;
+    if (ledger9) assertCircuitQueryIdentity(circuitContext, nextQueryContext);
     const frame = circuitContext.callContext;
     const nextGasCost: ocrt.RunningCost | undefined =
       frame && mode !== 'synthetic'
@@ -677,13 +679,13 @@ export const queryLedgerState = (
         : undefined;
     const nextFrame =
       frame && mode === 'synthetic'
-        ? { ...frame, currentQueryContext: res.context }
+        ? { ...frame, currentQueryContext: nextQueryContext }
         : frame && nextGasCost
-          ? { ...frame, currentQueryContext: res.context, currentGasCost: nextGasCost }
+          ? { ...frame, currentQueryContext: nextQueryContext, currentGasCost: nextGasCost }
           : undefined;
     const nextQueryContexts =
       frame && circuitContext.queryContexts !== undefined
-        ? { ...circuitContext.queryContexts, [frame.contractAddress]: res.context }
+        ? { ...circuitContext.queryContexts, [frame.contractAddress]: nextQueryContext }
         : undefined;
     const nextGasCosts =
       frame && nextGasCost && circuitContext.gasCosts !== undefined
@@ -700,7 +702,7 @@ export const queryLedgerState = (
     };
     const logs = res.events
       .filter((event) => event.tag === 'log')
-      .map((event) => ({ ...event.content, address: frame?.contractAddress ?? res.context.address }));
+      .map((event) => ({ ...event.content, address: frame?.contractAddress ?? nextQueryContext.address }));
     const nextEvents = logs.length === 0 ? circuitContext.events : [...(circuitContext.events ?? []), ...logs];
     const reads = res.events.filter((e) => e.tag === 'read');
     let i = 0;
@@ -716,9 +718,9 @@ export const queryLedgerState = (
           : op,
       ) as ocrt.Op<ocrt.AlignedValue>[],
     );
-    if (ledger9) inheritQuerySourceState(currentQueryContext, res.context);
+    if (ledger9) inheritQuerySourceState(currentQueryContext, nextQueryContext);
     // Commit after all identity, transcript and copy checks have succeeded.
-    circuitContext.currentQueryContext = res.context;
+    circuitContext.currentQueryContext = nextQueryContext;
     if (nextFrame) circuitContext.callContext = nextFrame;
     if (nextQueryContexts) circuitContext.queryContexts = nextQueryContexts;
     if (nextGasCosts) circuitContext.gasCosts = nextGasCosts;

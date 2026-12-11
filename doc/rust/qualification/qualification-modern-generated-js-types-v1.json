@@ -1,0 +1,77 @@
+{
+  "schema": "ledger9-scoped-qualification/v1",
+  "scope": "Named Ledger9 generated JavaScript checkJs and actual type/call/declaration bindings; legacy diagnostics retained",
+  "sourceCommit": "4ca33eb3fcb270b95f3d6bd4dad842da548487c1",
+  "runtimeSourceCommit": "7abce8f4bd2a396870b5e4a5e8232fef3c7ed482",
+  "platform": "Darwin arm64",
+  "scopedModernQualified": true,
+  "overallWholeJSQualified": false,
+  "overallCompatibilityQualified": false,
+  "rootExit": 1,
+  "commands": [
+    0,
+    2,
+    0,
+    0
+  ],
+  "rootResult": {
+    "name": "root-launch-result.json",
+    "bytes": 159,
+    "sha256": "3b0077cfa42c676f4c22fce7ad0254c99df7b5784ae2eba826dec8e9a1251236"
+  },
+  "actualReceipt": {
+    "name": "receipt.json",
+    "bytes": 13541,
+    "sha256": "737a039addf9d9e4b0427986981b3925cb85e22a0e1bbc77d5deed6bd3f54571"
+  },
+  "sourceTypeLink": {
+    "name": "retained-code-type-check-link.json",
+    "bytes": 31783,
+    "sha256": "7172e0f820cc470da3a01fac8a3f4e70bac074f96bbe81fc69a8689ec899e938"
+  },
+  "actualTypeAndCallFacts": {
+    "name": "actual-call-checks.json",
+    "bytes": 38808,
+    "sha256": "1d53c39bb9f2e1be9f86a6a7b6c9ab421d52fbe070476015b39840eedeef299c"
+  },
+  "codeRetention": {
+    "name": "typecheck-code-retention.json",
+    "bytes": 79656,
+    "sha256": "bd40aa6028f8c742fc4862985367f687d8db5d196d926485e01d3ef4c557ac94"
+  },
+  "independentAudit": {
+    "name": "review.json",
+    "bytes": 8696,
+    "sha256": "92edb8fade140b7006dc6ce30ffdf83ee76766fe6cfa1813c2a90c9ff4a5b6fc"
+  },
+  "generationLinkSHA256": "d9df99c9c866b1bec977a5fdcbc2eed9afb1970aa965d4cc1121a0a4258bd33e",
+  "modernWholeJSDiagnostics": 0,
+  "legacyWholeJSExit": 2,
+  "legacyDiagnosticsUnwaived": 4,
+  "modernDiagnosticsResolved": 5,
+  "queryParameterMatchesActualRuntimeUnion": true,
+  "queryReturnAndCompletedOutputAssignableToActualSDKAlignedValue": true,
+  "newTypedPathsRejectAnyUnknownNeverUndefined": true,
+  "actualLegacyAndNamedCastOverloadsVerified": true,
+  "strictDeclarationClientPassed": true,
+  "checkJsPolicy": {
+    "strict": true,
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "noImplicitAny": false,
+    "skipLibCheck": "default false"
+  },
+  "runtimeVersion": "0.18.0",
+  "sdkOnchainRuntimeVersion": "4.0.1",
+  "typescriptVersion": "6.0.3",
+  "retainedCodeRows": 106,
+  "retainedCodeBytes": 783377,
+  "originalJSExecuted": false,
+  "SDKOrCheckerImported": false,
+  "tinyWholeGoldenQualified": false,
+  "proofsGenerated": false,
+  "fundedApplicationOrReplayQualified": false,
+  "heldRoutesInvoked": false,
+  "nativeLinuxQualified": false
+}

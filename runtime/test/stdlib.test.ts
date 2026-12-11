@@ -393,3 +393,24 @@ test('sanity check for contract address utilities', () => {
   const encodedBogusAddress = { bytes: compactRuntime.fromHex(bogusAddress) };
   expect(compactRuntime.isEncodedContractAddress(encodedBogusAddress)).toBe(false);
 });
+
+describe('__compact.convertBigintToBytes', () => {
+  const x = 256n;
+
+  test('Check for success', () => {
+    const a = compactRuntime.convertBigintToBytes(2, x, 'source');
+    expect(a).toEqual(new Uint8Array([0, 1]));
+  });
+
+  const f = () => {
+    compactRuntime.convertBigintToBytes(1, x, 'source');
+  };
+
+  test('Check for error type', () => {
+    expect(f).toThrow(compactRuntime.CompactError);
+  });
+
+  test('Check for error message', () => {
+    expect(f).toThrow(/range error/);
+  });
+});
