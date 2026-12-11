@@ -59,10 +59,16 @@ class FocusedTargetChecks(unittest.TestCase):
                         events.append((args, kwargs))
                         raise failure
 
-                    with tempfile.TemporaryDirectory() as tmp:
+                    with tempfile.TemporaryDirectory() as tmp, ExitStack() as stack:
                         arguments = self.arguments(function, Path(tmp), run)
                         if "proof_requested" in arguments:
                             arguments["proof_requested"] = proof
+                        if module is recording_checks and name == "check_field_observation":
+                            from types import SimpleNamespace
+                            registration = SimpleNamespace(compile_source=arguments["root"] /
+                                "examples/rust_backend/field_observation_oracle.ledger9.compact")
+                            stack.enter_context(patch.object(recording_checks.source_consumer_gate,
+                                "paired_current_registration", return_value=registration))
                         with self.assertRaises(subprocess.CalledProcessError) as error:
                             function("compiler-under-test", Path(tmp), **arguments)
                     self.assertIs(error.exception, failure)
@@ -125,7 +131,7 @@ class FocusedTargetChecks(unittest.TestCase):
                     compile_fixture = self.compiler(events, names, recorded=recorded)
                     artifacts = ("contract/compact-rust-ir.json", "contract/lib.rs",
                                  *(f"zkir/{name}.zkir" for name in names))
-                    pins = root / "tools/compact-rust-backend/tests/field-observation-ledger9-artifacts.json"
+                    pins = root / "tools/compact-rust-backend/tests/field-observation-current-typed-ledger9-artifacts.json"
                     pins.parent.mkdir(parents=True)
                     pins.write_text(json.dumps({
                         path: hashlib.sha256(path.encode()).hexdigest() for path in artifacts
@@ -138,8 +144,12 @@ class FocusedTargetChecks(unittest.TestCase):
                                 artifact.parent.mkdir(parents=True, exist_ok=True)
                                 artifact.write_text(path)
                     def invoke():
-                        recording_checks.check_field_observation("compiler-under-test", base,
-                            root=root, proof_requested=proof, run=run)
+                        from types import SimpleNamespace
+                        registration = SimpleNamespace(compile_source=root / "examples/rust_backend/field_observation_oracle.ledger9.compact")
+                        with patch.object(recording_checks.source_consumer_gate, "paired_current_registration", return_value=registration), \
+                             patch.object(recording_checks.source_consumer_gate, "check_input_fingerprints", return_value=[]):
+                            recording_checks.check_field_observation("compiler-under-test", base,
+                                root=root, proof_requested=proof, run=run)
                     with redirect_stdout(io.StringIO()):
                         if recorded:
                             invoke()
@@ -148,7 +158,7 @@ class FocusedTargetChecks(unittest.TestCase):
                                 invoke()
                     self.assertEqual(events[0], ("compiler-under-test", "--target", "rust",
                         "--rust-require-recording", "--skip-zk",
-                        str(root / "examples/rust_backend/field_observation_oracle.compact"),
+                        str(root / "examples/rust_backend/field_observation_oracle.ledger9.compact"),
                         str(output)))
                     self.assertEqual(len(events), 4 if proof and recorded else 1)
                     if proof and recorded:

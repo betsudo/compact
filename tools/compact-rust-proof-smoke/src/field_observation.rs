@@ -20,8 +20,9 @@ use compact_rust_field_observation_oracle_fixture::{GENERATED_RUST, ledger_contr
 use midnight_base_crypto::hash::persistent_hash;
 use midnight_compact_runtime as runtime;
 
-const ARTIFACTS: &str =
-    include_str!("../../compact-rust-backend/tests/field-observation-ledger9-artifacts.json");
+const ARTIFACTS: &str = include_str!(
+    "../../compact-rust-backend/tests/field-observation-current-typed-ledger9-artifacts.json"
+);
 const CASES: [(&str, bool, u8); 8] = [
     ("direct", false, 6),
     ("snapshot", false, 6),

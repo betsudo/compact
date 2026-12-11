@@ -1,0 +1,52 @@
+{
+  "schema": "two-fixed-current-typed-scenario-inputs/v1",
+  "sourceBase": "6304de5857c5512b5291dbe6946cb0df65fd803f",
+  "payloadSHA256": "c4b5dd7c8d3326e4dbaa734eae22a766abc0885d2c0b6d2d144b797a227ec740",
+  "families": [
+    {
+      "family": "field-observation",
+      "original": {
+        "path": "examples/rust_backend/field_observation_oracle.compact",
+        "sha256": "2a6f8804d4fff23769588d838d2225c7dfb1db82278c6f535ad2946e2f6c9f4c"
+      },
+      "current": {
+        "path": "examples/rust_backend/field_observation_oracle.ledger9.compact",
+        "sha256": "7b0e872ea6a2300f96527d13aa625a2c28bf23059f4db28673efede0b6b9887d"
+      },
+      "rawCase": 53,
+      "rawPrefix": "tools/compact-rust-backend/tests/current-emission-capture/outputs/fixture-53",
+      "rawRustCommit": "d9a08e13ab5aa1ab838a860534ec4602105379d3",
+      "rawSchemeCommit": "94760a5162319a6c1cb563d9dc70a1528665f0ee",
+      "rawInputCommit": "f1e05e0867ded198b47f8c478e2c6c7cf3ae0107",
+      "newIR": {
+        "path": "tools/compact-rust-backend/tests/current-typed-scenarios/field-observation/compact-rust-ir.json",
+        "bytes": 10788,
+        "sha256": "d507aa8de9d86398613a32a2c7f0b828fd1efabf1d05c74fe2839186c789bf22"
+      },
+      "proofQualified": false
+    },
+    {
+      "family": "coracle",
+      "original": {
+        "path": "test-center/test-contracts/coracle.compact",
+        "sha256": "10ced7203dddacb0f8f72fb7b8cd77601ce48e27d44e1629404971c9500a919f"
+      },
+      "current": {
+        "path": "test-center/test-contracts/coracle.ledger9.compact",
+        "sha256": "aa671db5b5b03d681655783e5f6f6b8c270067edc17f659aa381f10641506fc5"
+      },
+      "rawCase": 73,
+      "rawPrefix": "tools/compact-rust-backend/tests/current-emission-capture/outputs/fixture-73",
+      "rawRustCommit": "d9a08e13ab5aa1ab838a860534ec4602105379d3",
+      "rawSchemeCommit": "94760a5162319a6c1cb563d9dc70a1528665f0ee",
+      "rawInputCommit": "f1e05e0867ded198b47f8c478e2c6c7cf3ae0107",
+      "newIR": {
+        "path": "tools/compact-rust-backend/tests/current-typed-scenarios/coracle/compact-rust-ir.json",
+        "bytes": 345758,
+        "sha256": "b2ae4553b2ca545a9490389992fec5768ff5d8b98d8be05e82d9e66b1c29c06e"
+      },
+      "proofQualified": false
+    }
+  ],
+  "authority": "Code/data lineage only; not Root execution authority, consumed-source attestation, fresh proof or CI qualification."
+}

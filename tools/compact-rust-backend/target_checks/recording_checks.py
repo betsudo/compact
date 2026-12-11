@@ -26,6 +26,8 @@ import json
 from pathlib import Path
 from subprocess import CompletedProcess
 
+import source_consumer_gate
+
 
 def prove_stateful_assert(
     compiler: str,
@@ -117,10 +119,14 @@ def check_field_observation(
     proof_requested: bool,
     run: Callable[..., None],
 ) -> None:
-    source = root / "examples/rust_backend/field_observation_oracle.compact"
+    registration = source_consumer_gate.paired_current_registration(
+        root, "examples/rust_backend/field_observation_oracle.compact",
+        "examples/rust_backend/field_observation_oracle.ledger9.compact")
+    source = registration.compile_source
     output = base / "field-observation"
     run(compiler, "--target", "rust", "--rust-require-recording",
         "--skip-zk", str(source), str(output))
+    source_consumer_gate.check_input_fingerprints([registration])
     report = json.loads((output / "contract/rust-capabilities.json").read_text())
     names = {
         "direct", "snapshot", "via_field_helper", "via_snapshot_helper",
@@ -135,7 +141,7 @@ def check_field_observation(
             f"{name}.zkir" for name in names
         }:
             raise ValueError("field observation preflight produced unexpected proof artifacts")
-        pins = root / "tools/compact-rust-backend/tests/field-observation-ledger9-artifacts.json"
+        pins = root / "tools/compact-rust-backend/tests/field-observation-current-typed-ledger9-artifacts.json"
         for path, expected in json.loads(pins.read_text()).items():
             if not path.startswith("keys/") and hashlib.sha256(
                 (output / path).read_bytes()
@@ -145,7 +151,7 @@ def check_field_observation(
         for selector in ("--field-observation", "--field-observation-verify"):
             run("cargo", "run", "--quiet", "-p", "compact-rust-proof-smoke", "--",
                 selector, str(output))
-    print("Field observations compose into typed structs and scoped helpers; empty selected path refuses preparation")
+    print("The existing typed Field-observation companion composes into typed structs and scoped helpers; empty selected path refuses preparation")
 
 
 def prove_stateful_struct(

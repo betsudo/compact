@@ -30,6 +30,7 @@ import tomllib
 
 from consumer_cargo import with_pinned_patches
 import proof_commands
+import source_consumer_gate
 
 from target_checks import (
     application_checks, collection_proofs, intent_checks, native_targets, proof_artifacts,
@@ -751,8 +752,13 @@ def check_merkle_witness_consumer(compiler: str, base: Path) -> None:
 def check_coracle_source(compiler: str, base: Path) -> None:
     manifest = json.loads((ROOT / "tools/compact-rust-backend/parity_positive_test_center_coracle_sources.json").read_text())
     expected, = manifest["positive_sources"]
+    registration = source_consumer_gate.paired_current_registration(
+        ROOT, "test-center/test-contracts/coracle.compact",
+        "test-center/test-contracts/coracle.ledger9.compact")
+    source = registration.compile_source
     output = base / "coracle"
-    run(compiler, "--target", "rust", "--skip-zk", str(CORACLE_SOURCE), str(output))
+    run(compiler, "--target", "rust", "--skip-zk", str(source), str(output))
+    source_consumer_gate.check_input_fingerprints([registration])
     assert (output / "contract/lib.rs").is_file()
     info = json.loads((output / "compiler/contract-info.json").read_text())
     assert [{key: row[key] for key in ("name", "pure", "proof")}
@@ -773,12 +779,13 @@ def check_coracle_source(compiler: str, base: Path) -> None:
         assert row["observed_call_unavailable"]["code"] == "recording_unavailable"
     strict = subprocess.run(
         [compiler, "--target", "rust", "--rust-require-recording", "--skip-zk",
-         str(CORACLE_SOURCE), str(base / "coracle-strict")],
+         str(source), str(base / "coracle-strict")],
         cwd=ROOT, capture_output=True, text=True)
     assert strict.returncode == 0, strict.stderr
     strict_report = json.loads((base / "coracle-strict/contract/rust-capabilities.json").read_text())
     assert {row["name"] for row in strict_report["circuits"] if row["recorded"] and row["observed_call"]} == set(expected["expected_recorded_circuits"])
 
+    source_consumer_gate.check_input_fingerprints([registration])
 
 def check_list_shapes_consumer(compiler: str, base: Path) -> None:
     output = base / "list-shapes-contract"

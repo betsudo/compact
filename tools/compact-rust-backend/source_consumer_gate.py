@@ -185,3 +185,14 @@ def compare_consumer_artifact(registration, generated: Path, formatted: Path,
             "host_placed_generated": str(expected), "host_placed_sha256": sha256(expected),
             "namespace": registration.namespace,
             "scope": "Artifact identity; execution and proof receipts are separate gates."}
+
+
+def paired_current_registration(root: Path, original: str, current: str):
+    """Select an explicit existing pair; selection is not artifact qualification."""
+    import fixture_inventory
+    rows = [row for row in fixture_inventory.source_registry(root)
+            if row.source == root / original]
+    if len(rows) != 1 or rows[0].current_source != root / current:
+        raise ValueError("explicit paired current input required")
+    check_input_fingerprints(rows)
+    return rows[0]
