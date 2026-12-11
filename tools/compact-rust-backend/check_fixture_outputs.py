@@ -51,7 +51,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--update", action="store_true", help="write fresh generated fixtures")
     parser.add_argument("--only", action="append", default=[],
-                        help="check one source basename (repeatable) for a focused gate")
+                        help="check a source basename or exact repository-relative source path (repeatable)")
     parser.add_argument("--current-emission-admission", help="explicit repository-relative current-golden admission")
     parser.add_argument("--current-emission-admission-sha256", help="independently authenticated admission SHA256")
     parser.add_argument("--current-emission-schema", choices=("legacy-v1", "derived-audit-v2"), default="legacy-v1")
@@ -101,10 +101,11 @@ def main() -> int:
     if args.only:
         selected = set(args.only)
         source_fixtures = [(source, fixture) for source, fixture in source_fixtures
-                           if source.name in selected]
-        missing = selected - {source.name for source, _ in source_fixtures}
+                           if source.name in selected or source.relative_to(ROOT).as_posix() in selected]
+        missing = selected - {selector for source, _ in source_fixtures
+                              for selector in (source.name, source.relative_to(ROOT).as_posix())}
         if missing:
-            raise SystemExit(f"unknown fixture source basename(s): {sorted(missing)}")
+            raise SystemExit(f"unknown fixture source selector(s): {sorted(missing)}")
     current_bindings = {}
     if current_requested and not args.update and any(registrations[source].current_source is not None
                                                       for source, _ in source_fixtures):
