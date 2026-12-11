@@ -25,6 +25,7 @@ from pathlib import Path
 import os
 import re
 import base64
+import hashlib
 import shlex
 
 import current_emission_gate as legacy
@@ -51,6 +52,11 @@ COUNT_EXPECTATIONS={(54,'program-0.json'):(10,9),(54,'program-2.json'):(20,17),(
 REASSESSMENT_KEYS={'plan','actor','sourceReview','go','goSignature','result','completed','terminal','actualReview',
                   'actualReviewManifest','qualification','qualificationSignature','countSuccessors','pathMappings'}
 NIX_REPRODUCTION='compact-current-emission-nix-forwarder-reproduction/v1'
+NIX_SOURCE_REPRODUCTION='compact-current-emission-nix-forwarder-reproduction/v2'
+NIX_SOURCE_CAPTURE='compact-current-emission-ci-source/v2'
+NIX_SOURCE=legacy.TOOLS+'tests/current-emission-native/ci-source.json'
+PAYLOAD_CHANNEL=legacy.TOOLS+'tests/current-emission-payload.json'
+PAYLOAD_ARCHIVE=legacy.TOOLS+'tests/current-emission-payload.tar.gz'
 NIX_FORWARDER=legacy.TOOLS+'tests/current-emission-native/compiler/compactc'
 NIX_IMPORT=legacy.TOOLS+'tests/current-emission-native/import.json'
 NIX_STORE=re.compile(r'/nix/store/[a-z0-9]{32}-[A-Za-z0-9+._?=-]+')
@@ -216,6 +222,76 @@ def native_import_reproduction(root,value,context,compiler,capture,obj,source69)
     for pin in source.values():capture(pin,keep=False)
 
 
+def committed_tree(source_sha,commit_object):
+    """Check the exact Git commit object; a self-declared tree is insufficient."""
+    require(isinstance(source_sha,str) and re.fullmatch('[0-9a-f]{40}',source_sha)
+            and isinstance(commit_object,str) and len(commit_object)<=1048576,'invalid Git commit observation')
+    try:body=base64.b64decode(commit_object,validate=True)
+    except (ValueError,TypeError) as error:raise ValueError('invalid Git commit encoding') from error
+    require(base64.b64encode(body).decode()==commit_object and len(body)<=786432
+            and hashlib.sha1(b'commit '+str(len(body)).encode()+b'\0'+body).hexdigest()==source_sha,
+            'Git commit object does not identify authenticated producer')
+    tree=re.match(rb'tree ([0-9a-f]{40})\n',body)
+    require(tree is not None,'Git commit tree missing')
+    return tree[1].decode()
+
+
+def compiler_source_delta(historical,current):
+    values=[]
+    for rows in (historical,current):
+        rows=indexed(rows,'path');require(set(rows)==safe.COMPILER_PATHS,'fixed compiler Source69 required')
+        for pin in rows.values():
+            require(set(pin)=={'path','bytes','sha256'} and type(pin['bytes']) is int
+                    and 0<=pin['bytes']<=64*1024**2 and isinstance(pin['sha256'],str)
+                    and re.fullmatch('[0-9a-f]{64}',pin['sha256']),'invalid compiler Source69 pin')
+        values.append(rows)
+    old,new=values
+    return [dict(path=path,historicalBytes=old[path]['bytes'],historicalSHA256=old[path]['sha256'],
+                 currentBytes=new[path]['bytes'],currentSHA256=new[path]['sha256'])
+            for path in sorted(old) if old[path]!=new[path]]
+
+
+def native_source_epoch_reproduction(root,value,context,compiler,capture,obj,historical69):
+    # The externally authenticated reproduction points to the exact clean-Git
+    # capture made BEFORE overlay. It grants no output-comparison qualification.
+    require(set(value)=={'schema','stagingAdmissionSHA256','host','rawLineage','compilerBuildCommit',
+            'compilerExecutable','compilerMaterial','compilerSource','sourceEpoch','sourceDelta','compilerBuildTree'}
+            and value['schema']==NIX_SOURCE_REPRODUCTION,'explicit native source-epoch v2 required')
+    require(isinstance(value['sourceEpoch'],dict) and set(value['sourceEpoch'])=={'path','bytes','sha256'}
+            and value['sourceEpoch']['path']==NIX_SOURCE and type(value['sourceEpoch']['bytes']) is int
+            and 0<=value['sourceEpoch']['bytes']<=4*1024**2
+            and isinstance(value['sourceEpoch']['sha256'],str) and re.fullmatch('[0-9a-f]{64}',value['sourceEpoch']['sha256']),
+            'fixed bounded clean-Git Source capture role required')
+    epoch=obj(value['sourceEpoch'])
+    require(set(epoch)=={'schema','context','rootIdentity','compilerSource','states','archiveSHA256',
+            'sourceTree','commitObject','trackedSourceClean','qualified'}
+            and epoch['schema']==NIX_SOURCE_CAPTURE and epoch['context']==context
+            and epoch['trackedSourceClean'] is True and epoch['qualified'] is False,
+            'authenticated clean-Git capture scope differs')
+    require(isinstance(context,dict) and epoch['sourceTree']==value['compilerBuildTree']
+            ==committed_tree(context.get('source_sha'),epoch['commitObject']),
+            'current producer Git tree differs')
+    state=root.lstat()
+    require(type(epoch['rootIdentity']) is list and len(epoch['rootIdentity'])==4
+            and all(type(item) is int for item in epoch['rootIdentity'])
+            and epoch['rootIdentity']==[state.st_dev,state.st_ino,state.st_uid,state.st_mode],
+            'clean-Git capture copied from another Root')
+    require(epoch['compilerSource']==value['compilerSource'],'current compiler Source differs from Git capture')
+    delta=compiler_source_delta(historical69,epoch['compilerSource'])
+    require(delta and value['sourceDelta']==delta,'exact nonempty historical/current Source delta required')
+    expected_states=safe.COMPILER_PATHS|{'flake.lock',PAYLOAD_CHANNEL,PAYLOAD_ARCHIVE,NIX_IMPORT,NIX_FORWARDER}
+    require(isinstance(epoch['states'],dict) and set(epoch['states'])==expected_states
+            and isinstance(epoch['archiveSHA256'],str) and re.fullmatch('[0-9a-f]{64}',epoch['archiveSHA256']),
+            'complete clean-Git capture states required')
+    for path,state in epoch['states'].items():
+        require(type(state) is list and len(state)==9 and all(type(item) is int for item in state)
+                and file_state(root,{'path':path})==state,'clean-Git capture file changed or rebound')
+    # Reuse the unchanged v1 MATERIAL checks. The v2 schema is kept explicit;
+    # only its three separately validated source-epoch fields leave this view.
+    material={key:item for key,item in value.items() if key not in ('sourceEpoch','sourceDelta','compilerBuildTree')}
+    native_import_reproduction(root,material,context,compiler,capture,obj,epoch['compilerSource'])
+
+
 def load_bindings(root,admission_path,admission_sha256,compiler,*,reproduction_path,reproduction_sha256,compiler_import_context=None):
     root=Path(root)
     require(root.is_absolute() and root==Path(os.path.normpath(str(root))),'canonical Source root required')
@@ -335,7 +411,14 @@ def load_bindings(root,admission_path,admission_sha256,compiler,*,reproduction_p
             and len(rust69['rows'])==69 and {p['path'] for p in rust69['rows']}==safe.COMPILER_PATHS,
             'Rust/Scheme Source69 equality changed')
     source69_pins=[{k:p[k] for k in ('path','bytes','sha256')} for p in rust69['rows']]
-    for pin in source69_pins:capture(pin,keep=False)
+    reproduction=external(reproduction_path,reproduction_sha256)
+    require(isinstance(reproduction,dict),'host reproduction object required')
+    if reproduction.get('schema')==NIX_SOURCE_REPRODUCTION:
+        require(reproduction['stagingAdmissionSHA256']==admission_sha256
+                and reproduction['host']=={'system':legacy.sys.platform,'machine':legacy.platform.machine()},'independent native host/staging admission differs')
+        native_source_epoch_reproduction(root,reproduction,compiler_import_context,compiler,capture,obj,source69_pins)
+    else:
+        for pin in source69_pins:capture(pin,keep=False)
     rust_artifacts=obj(lineage['rustArtifacts']);scheme_artifacts=obj(lineage['schemeArtifacts'])
     require(rust_artifacts.get('sourceCommit')==RUST and len(rust_artifacts.get('artifacts',[]))==4
             and scheme_artifacts.get('sourceCommit')==SCHEME and len(scheme_artifacts.get('artifacts',[]))==63,
@@ -509,9 +592,11 @@ def load_bindings(root,admission_path,admission_sha256,compiler,*,reproduction_p
         validated.append((row['original'],entry))
     require(covered==set(outputs),'raw inventory has unowned files')
     require(used_successors==set(COUNT_EXPECTATIONS),'not all ten exact current counts checked')
-    reproduction=external(reproduction_path,reproduction_sha256)
-    require(isinstance(reproduction,dict),'host reproduction object required')
-    if reproduction.get('schema')==NIX_REPRODUCTION:
+    if reproduction.get('schema')==NIX_SOURCE_REPRODUCTION:
+        # Already authenticated before historical/live Source roles diverged.
+        # All actual current Source/material pins remain in the final barrier.
+        pass
+    elif reproduction.get('schema')==NIX_REPRODUCTION:
         require(reproduction['stagingAdmissionSHA256']==admission_sha256
                 and reproduction['host']=={'system':legacy.sys.platform,'machine':legacy.platform.machine()},'independent native host/staging admission differs')
         native_import_reproduction(root,reproduction,compiler_import_context,compiler,capture,obj,source69_pins)

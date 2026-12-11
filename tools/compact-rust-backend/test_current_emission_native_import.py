@@ -123,6 +123,107 @@ class NativeImportReproductionControls(unittest.TestCase):
                 command.assert_not_called()
 
 
+    def source_epoch(self):
+        # Synthetic owned-Git observations only, never a service/Nix admission.
+        self.historical69=copy.deepcopy(self.d.reproduction['compilerSource'])
+        changed='compiler/rust-ir-passes.ss'
+        self.current_body=b'owned synthetic NEW compiler Source, never executed\n'
+        current=self.d.put(changed,self.current_body)
+        current69=[current if pin['path']==changed else copy.deepcopy(pin) for pin in self.historical69]
+        commit=b'tree '+b'd'*40+b'\nauthor Synthetic <synthetic@example.invalid> 0 +0000\ncommitter Synthetic <synthetic@example.invalid> 0 +0000\n\nOwned synthetic commit object, never a repository claim.\n'
+        self.context['source_sha']=hashlib.sha1(b'commit '+str(len(commit)).encode()+b'\0'+commit).hexdigest()
+        self.receipt['context']=copy.deepcopy(self.context)
+        self.receipt['producer']['source_sha']=self.context['source_sha']
+        self.receipt['artifact']['name']='compiler-100-1-x86_64-linux-'+self.context['source_sha']
+        self.sync()
+        self.d.put(gate.PAYLOAD_CHANNEL,b'owned synthetic channel, not an admission\n')
+        self.d.put(gate.PAYLOAD_ARCHIVE,b'owned synthetic archive bytes, never extracted\n')
+        info=self.d.root.lstat()
+        paths=gate.safe.COMPILER_PATHS|{'flake.lock',gate.PAYLOAD_CHANNEL,gate.PAYLOAD_ARCHIVE,gate.NIX_IMPORT,gate.NIX_FORWARDER}
+        self.epoch=dict(schema=gate.NIX_SOURCE_CAPTURE,context=copy.deepcopy(self.context),
+            rootIdentity=[info.st_dev,info.st_ino,info.st_uid,info.st_mode],compilerSource=current69,
+            states={path:gate.file_state(self.d.root,{'path':path}) for path in paths},archiveSHA256='e'*64,
+            sourceTree='d'*40,commitObject=base64.b64encode(commit).decode(),trackedSourceClean=True,qualified=False)
+        self.d.reproduction.update(schema=gate.NIX_SOURCE_REPRODUCTION,compilerSource=current69,
+            sourceDelta=gate.compiler_source_delta(self.historical69,current69),compilerBuildTree='d'*40,
+            compilerBuildCommit=self.context['source_sha'])
+        self.save_epoch()
+
+    def save_epoch(self):
+        self.d.reproduction['sourceEpoch']=self.d.json(gate.NIX_SOURCE,self.epoch)
+        # Do not rewrite the already captured import receipt or its physical state.
+        self.d.sync()
+
+    def test_new_source_epoch_keeps_historical_raw_and_all75_goldens(self):
+        self.source_epoch()
+        original=self.d.stage['lineage']['rustSource69'].copy()
+        raw=(self.d.root/self.d.stage['raw']['result']['path']).read_bytes()
+        bindings=self.load(self.context)
+        self.assertEqual(len(bindings),75);gate.finish_batch(bindings)
+        self.assertEqual(self.d.stage['lineage']['rustSource69'],original)
+        self.assertEqual((self.d.root/self.d.stage['raw']['result']['path']).read_bytes(),raw)
+        self.assertEqual(self.d.reproduction['sourceDelta'][0]['path'],'compiler/rust-ir-passes.ss')
+        self.assertNotEqual(self.historical69,self.d.reproduction['compilerSource'])
+        self.assertFalse(self.epoch['qualified'])
+
+    def test_old_native_schema_still_refuses_a_new_source_body(self):
+        self.source_epoch();self.d.reproduction['schema']=gate.NIX_REPRODUCTION
+        for key in ('sourceEpoch','sourceDelta','compilerBuildTree'):self.d.reproduction.pop(key)
+        self.d.sync()
+        with self.assertRaises(ValueError):self.load(self.context)
+
+    def test_foreign_commit_tree_dirty_scope_and_copied_context_refuse(self):
+        self.source_epoch();baseline=copy.deepcopy(self.epoch)
+        for change in ('source','tree','object','dirty','qualified','context','root','state'):
+            self.epoch=copy.deepcopy(baseline)
+            if change=='source':self.epoch['context']['source_sha']='b'*40
+            elif change=='tree':self.epoch['sourceTree']='b'*40
+            elif change=='object':self.epoch['commitObject']=base64.b64encode(b'tree '+b'b'*40+b'\n').decode()
+            elif change=='dirty':self.epoch['trackedSourceClean']=False
+            elif change=='qualified':self.epoch['qualified']=True
+            elif change=='context':self.epoch['context']['repository']='other/repository'
+            elif change=='root':self.epoch['rootIdentity'][1]+=1
+            else:self.epoch['states']['compiler/rust-ir-passes.ss'][1]+=1
+            self.save_epoch()
+            with self.subTest(change=change),self.assertRaises(ValueError):self.load(self.context)
+
+    def test_source_roster_missing_duplicate_extra_and_foreign_digest_refuse(self):
+        self.source_epoch();baseline=copy.deepcopy(self.epoch)
+        for change in ('missing','duplicate','extra','digest'):
+            self.epoch=copy.deepcopy(baseline);rows=self.epoch['compilerSource']
+            if change=='missing':rows.pop()
+            elif change=='duplicate':rows.append(copy.deepcopy(rows[0]))
+            elif change=='extra':rows.append(dict(path='foreign/compiler.ss',bytes=1,sha256='1'*64))
+            else:rows[0]['sha256']='1'*64
+            self.d.reproduction['compilerSource']=copy.deepcopy(rows);self.save_epoch()
+            with self.subTest(change=change),self.assertRaises(ValueError):self.load(self.context)
+
+    def test_delta_empty_missing_path_or_wrong_old_new_identity_refuses(self):
+        self.source_epoch();baseline=copy.deepcopy(self.d.reproduction['sourceDelta'])
+        for change in ('empty','missing-path','old','new','duplicate'):
+            delta=copy.deepcopy(baseline)
+            if change=='empty':delta=[]
+            elif change=='missing-path':delta[0].pop('path')
+            elif change=='old':delta[0]['historicalSHA256']='1'*64
+            elif change=='new':delta[0]['currentSHA256']='2'*64
+            else:delta.append(copy.deepcopy(delta[0]))
+            self.d.reproduction['sourceDelta']=delta;self.d.sync()
+            with self.subTest(change=change),self.assertRaises(ValueError):self.load(self.context)
+
+    def test_current_source_body_substitution_is_not_an_epoch_exception(self):
+        self.source_epoch();self.d.put('compiler/rust-ir-passes.ss',b'foreign current Source body\n')
+        with self.assertRaises(ValueError):self.load(self.context)
+
+    def test_new_source_and_capture_remain_in_final_immutable_barrier(self):
+        self.source_epoch();bindings=self.load(self.context)
+        self.d.put('compiler/rust-ir-passes.ss',self.current_body+b'changed\n')
+        with self.assertRaises(ValueError):gate.finish_batch(bindings)
+
+    def test_new_epoch_does_not_relabel_failed_historical_raw_capture(self):
+        self.source_epoch();self.d.result['qualified']=True;self.d.sync()
+        with self.assertRaises(ValueError):self.load(self.context)
+
+
 class ImportForwarderOwnedFileControls(unittest.TestCase):
     def test_forwarder_uses_only_exact_validated_package_context(self):
         output='/nix/store/'+'a'*32+'-compactc'

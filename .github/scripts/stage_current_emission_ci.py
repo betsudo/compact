@@ -20,6 +20,7 @@ supplied independently by workflow metadata, never copied from the import receip
 No compiler, Nix, signer, archive importer or cleanup runs in this helper.
 """
 import argparse
+import base64
 import hashlib
 import json
 import os
@@ -110,15 +111,20 @@ def capture_source(root,context):
         and channel['index_sha256']==payload.INDEX_SHA256 and channel['files']==payload.ROW_COUNT
         and channel['body_bytes']==payload.TOTAL_BYTES and len(archive)==channel['archive_bytes']
         and digest(archive)==channel['archive_sha256'],'trusted checkout payload channel differs')
-    value=dict(schema='compact-current-emission-ci-source/v1',context=context,rootIdentity=root_identity(root),
-        compilerSource=pins,states=states,archiveSHA256=channel['archive_sha256'])
+    commit_object=git('cat-file','commit',context['source_sha'])
+    encoded=base64.b64encode(commit_object).decode()
+    tree=git('rev-parse',context['source_sha']+'^{tree}').decode().strip()
+    require(tree==gate.committed_tree(context['source_sha'],encoded),'actual commit/tree observation differs')
+    value=dict(schema=gate.NIX_SOURCE_CAPTURE,context=context,rootIdentity=root_identity(root),
+        compilerSource=pins,states=states,archiveSHA256=channel['archive_sha256'],
+        sourceTree=tree,commitObject=encoded,trackedSourceClean=True,qualified=False)
     pin=write_new(root,CAPTURE,data(value))
     for path,state in states.items():root.read(path,tuple(state))
     return dict(capture=pin,archiveSHA256=value['archiveSHA256'],compilerExecuted=False,qualified=False)
 
 def stage(root,context,capture_sha):
     raw,_=root.read(CAPTURE);require(digest(raw)==capture_sha,'externally passed Source capture digest differs');captured=json.loads(raw)
-    require(captured['schema']=='compact-current-emission-ci-source/v1' and captured['context']==context
+    require(captured['schema']==gate.NIX_SOURCE_CAPTURE and captured['context']==context
         and captured['rootIdentity']==root_identity(root) and git('rev-parse','HEAD').decode().strip()==context['source_sha'],'captured Source/context/root differs')
     # Only the reviewed payload's formerly empty tracked sidecar may now differ.
     require(not git('diff','--name-only','HEAD','--','.',':(exclude)'+payload.SIDECAR),'tracked Source changed outside payload sidecar')
@@ -133,9 +139,18 @@ def stage(root,context,capture_sha):
     def capture(pin,keep=True):
         body,_=root.read(pin['path']);require(len(body)==pin['bytes'] and digest(body)==pin['sha256'],'native metadata pin differs');return body
     def obj(pin):return json.loads(capture(pin))
+    historical=obj(json.loads(admission)['lineage']['rustSource69'])
+    historical69=[{key:pin[key] for key in ('path','bytes','sha256')} for pin in historical['rows']]
+    delta=gate.compiler_source_delta(historical69,captured['compilerSource'])
+    if delta:
+        reproduction.update(schema=gate.NIX_SOURCE_REPRODUCTION,sourceEpoch=dict(path=CAPTURE,bytes=len(raw),sha256=capture_sha),
+            sourceDelta=delta,compilerBuildTree=captured['sourceTree'])
     # Existing gate checks receipt consistency under the independently supplied
     # workflow context; it issues no signature, audit fact or behavior result.
-    gate.native_import_reproduction(ROOT,reproduction,context,str(ROOT/gate.NIX_FORWARDER),capture,obj,captured['compilerSource'])
+    if delta:
+        gate.native_source_epoch_reproduction(ROOT,reproduction,context,str(ROOT/gate.NIX_FORWARDER),capture,obj,historical69)
+    else:
+        gate.native_import_reproduction(ROOT,reproduction,context,str(ROOT/gate.NIX_FORWARDER),capture,obj,captured['compilerSource'])
     staging_pin=write_new(root,STAGE,admission);reproduction_pin=write_new(root,REPRODUCTION,data(reproduction))
     for path,state in captured['states'].items():root.read(path,tuple(state))
     root.read(gate.NIX_IMPORT,receipt_state)

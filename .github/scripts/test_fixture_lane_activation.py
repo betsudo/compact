@@ -151,4 +151,59 @@ class FixtureLaneActivationTests(unittest.TestCase):
             self.assertIn(b'canonical Root',refused.stderr)
             self.assertEqual(archive.read_bytes(),body)
 
+    def source_capture_fixture(self):
+        temporary=tempfile.TemporaryDirectory();self.addCleanup(temporary.cleanup)
+        base=Path(temporary.name).resolve();project=base/'project';project.mkdir();home=base/'home';home.mkdir()
+        env={key:value for key,value in os.environ.items() if not key.startswith('GIT_')}
+        env.update(HOME=str(home),XDG_CONFIG_HOME=str(home/'xdg'),GIT_CONFIG_GLOBAL='/dev/null',
+            GIT_CONFIG_SYSTEM='/dev/null',GIT_CONFIG_NOSYSTEM='1')
+        def write(path,body):
+            target=project/path;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(body)
+        for path in stage.gate.safe.COMPILER_PATHS:write(path,('owned synthetic '+path+'\n').encode())
+        write('flake.lock',b'owned synthetic lock\n');archive=b'owned synthetic bytes; never extracted\n'
+        write(stage.ARCHIVE,archive)
+        write(stage.CHANNEL,json.dumps(dict(schema='compact-current-emission-payload-channel/v1',
+            archive='current-emission-payload.tar.gz',index_sha256=stage.payload.INDEX_SHA256,
+            files=stage.payload.ROW_COUNT,body_bytes=stage.payload.TOTAL_BYTES,
+            archive_bytes=len(archive),archive_sha256=stage.digest(archive))).encode())
+        def git(*args):
+            return stage.subprocess.run(['git',*args],cwd=project,env=env,check=True,stdout=stage.subprocess.PIPE).stdout
+        git('init','-q');git('add','.')
+        git('-c','user.name=Synthetic','-c','user.email=synthetic@example.invalid','-c','commit.gpgsign=false','commit','-qm','owned source capture fixture')
+        context=dict(repository='betsudo/compact',source_sha=git('rev-parse','HEAD').decode().strip(),
+            system='x86_64-linux',run_id='1',run_attempt='1',producer_attempt='1',artifact_id='1')
+        write(stage.gate.NIX_IMPORT,json.dumps(dict(context=context)).encode())
+        write(stage.gate.NIX_FORWARDER,b'owned synthetic forwarder; never executed\n')
+        root=stage.payload.Root(project);self.addCleanup(root.close)
+        return root,context,env
+
+    def test_actual_owned_git_capture_binds_current_source_tree_without_qualification(self):
+        root,context,env=self.source_capture_fixture()
+        with mock.patch.object(stage,'ROOT',root.path),mock.patch.dict(stage.os.environ,env,clear=True):
+            result=stage.capture_source(root,context)
+            capture=json.loads(root.read(stage.CAPTURE)[0])
+            self.assertEqual(capture['sourceTree'],stage.git('rev-parse','HEAD^{tree}').decode().strip())
+        self.assertEqual(capture['sourceTree'],stage.gate.committed_tree(context['source_sha'],capture['commitObject']))
+        self.assertEqual(len(capture['compilerSource']),69);self.assertTrue(capture['trackedSourceClean'])
+        self.assertFalse(capture['qualified']);self.assertFalse(result['qualified']);self.assertFalse(result['compilerExecuted'])
+        self.assertEqual(result['capture']['sha256'],stage.digest(root.read(stage.CAPTURE)[0]))
+
+    def test_dirty_or_foreign_checkout_cannot_issue_current_source_capture(self):
+        for change in ('dirty','source'):
+            with self.subTest(change=change):
+                root,context,env=self.source_capture_fixture()
+                if change=='dirty':(root.path/'compiler/rust-ir-passes.ss').write_bytes(b'dirty tracked Source\n')
+                else:context=dict(context,source_sha='a'*40)
+                with mock.patch.object(stage,'ROOT',root.path),mock.patch.dict(stage.os.environ,env,clear=True):
+                    with self.assertRaises(ValueError):stage.capture_source(root,context)
+                self.assertFalse((root.path/stage.CAPTURE).exists())
+
+    def test_mismatched_observed_tree_is_not_a_self_declared_epoch(self):
+        root,context,env=self.source_capture_fixture();real_git=stage.git
+        def wrong_tree(*args):
+            return b'a'*40+b'\n' if args==('rev-parse',context['source_sha']+'^{tree}') else real_git(*args)
+        with mock.patch.object(stage,'ROOT',root.path),mock.patch.dict(stage.os.environ,env,clear=True),mock.patch.object(stage,'git',side_effect=wrong_tree):
+            with self.assertRaises(ValueError):stage.capture_source(root,context)
+        self.assertFalse((root.path/stage.CAPTURE).exists())
+
 if __name__=='__main__':unittest.main()

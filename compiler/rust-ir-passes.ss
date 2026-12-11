@@ -3732,6 +3732,18 @@
                     (object (cons "kind" "unsigned_cast")
                             (cons "max" (number->string nat))
                             (cons "value" (stateful-typed-expression-ir expr type^ src witness-ids)))))]
+             [(tvector ,src^ ,len ,type1)
+              ;; A checked aggregate cast can change nested Tuple/Vector
+              ;; carriers even when it is not a Vector-to-Vector widening.
+              ;; Preserve the frontend source carrier before the target Coerce;
+              ;; typed conditional arms and their effects keep their owners.
+              (object (cons "kind" "coerce")
+                      (cons "value" (stateful-typed-expression-ir expr type^ src witness-ids))
+                      (cons "ty" (type-ir type src)))]
+             [(ttuple ,src^ ,type* ...)
+              (object (cons "kind" "coerce")
+                      (cons "value" (stateful-typed-expression-ir expr type^ src witness-ids))
+                      (cons "ty" (type-ir type src)))]
              [else (stateful-expression-ir value-expr owner-src witness-ids)]))]
           [else (stateful-expression-ir value-expr owner-src witness-ids)]))
 
