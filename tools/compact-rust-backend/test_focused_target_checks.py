@@ -172,20 +172,50 @@ class FocusedTargetChecks(unittest.TestCase):
                 events = []
                 run = self.compiler(events, ["receive_then_send"],
                                     info={"circuits": [{"name": "receive_then_send", "proof": True}]})
-                with redirect_stdout(io.StringIO()):
+                def check_consumer(generated, consumer, *, workspace, run):
+                    self.assertEqual(generated, output)
+                    self.assertEqual(workspace, Path("repo"))
+                    run("cargo", "+1.99.0", "check", "--locked", "--offline", "--manifest-path",
+                        str(consumer / "Cargo.toml"))
+                with patch.object(intent_checks.consumer_cargo, "check_generated_crate", side_effect=check_consumer), redirect_stdout(io.StringIO()):
                     intent_checks.check_transient_receive_send("compiler-under-test", base,
                         root=Path("repo"), proof_requested=proof, run=run)
                 expected = [("compiler-under-test", "--target", "rust", "--rust-require-recording",
                              "--skip-zk", "repo/examples/rust_backend/transient_receive_send_oracle.compact",
                              str(output)),
-                            ("cargo", "+1.99.0", "check", "--offline", "--manifest-path",
-                             str(output / "contract/Cargo.toml"))]
+                            ("cargo", "+1.99.0", "check", "--locked", "--offline", "--manifest-path",
+                             str(base / "transient-receive-send-consumer/Cargo.toml"))]
                 if proof:
                     expected += [("zkir-v3", "compile", str(output / "zkir/receive_then_send.zkir"),
                                   str(output / "keys/receive_then_send.prover"),
                                   str(output / "keys/receive_then_send.verifier")),
                                  ("cargo", "run", "--quiet", "-p", "compact-rust-proof-smoke",
                                   "--", "--transient-receive-send", str(output))]
+                self.assertEqual(events, expected)
+
+    def test_canonical_intent_isolated_check_precedes_both_proof_steps(self):
+        for proof in (False, True):
+            with self.subTest(proof=proof), tempfile.TemporaryDirectory() as tmp:
+                base = Path(tmp)
+                output = base / "canonical-output-order"
+                events = []
+                run = self.compiler(events, ["distribute", "read_coin"],
+                    info={"circuits": [{"name": name, "proof": True}
+                                        for name in ("distribute", "read_coin")]})
+                def check_consumer(generated, consumer, *, workspace, run):
+                    events.append(("isolated-consumer", generated, consumer, workspace))
+                with patch.object(intent_checks.consumer_cargo, "check_generated_crate", side_effect=check_consumer), redirect_stdout(io.StringIO()):
+                    intent_checks.check_canonical_output_order("compiler-under-test", base,
+                        root=Path("repo"), proof_requested=proof, run=run)
+                expected = [("compiler-under-test", "--target", "rust", "--rust-require-recording",
+                    "--skip-zk", "repo/examples/rust_backend/canonical_output_order_oracle.compact", str(output)),
+                    ("isolated-consumer", output, base / "canonical-output-order-consumer", Path("repo"))]
+                if proof:
+                    expected.extend([
+                        ("zkir-v3", "compile", str(output / "zkir/distribute.zkir"),
+                         str(output / "keys/distribute.prover"), str(output / "keys/distribute.verifier")),
+                        ("cargo", "run", "--quiet", "-p", "compact-rust-proof-smoke", "--",
+                         "--canonical-output-order", str(output))])
                 self.assertEqual(events, expected)
 
     def test_coracle_source_boundary_precedes_proof_generation(self):
