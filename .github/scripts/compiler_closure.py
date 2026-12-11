@@ -49,7 +49,7 @@ def material(args):
 def installable(args):
     if material(args) == 'compiler-b4':
         require(args.system == 'x86_64-linux' and sys.platform == 'linux', 'B4 material requires native x86_64 Linux')
-        return 'git+' + (ROOT/'.compiler-source-b4').as_uri() + '?rev=' + B4_SHA + '#compactc'
+        return 'git+' + (ROOT/'.compiler-source-b4').as_uri() + '?rev=' + B4_SHA + '&shallow=1#compactc'
     return '.#compactc' if material(args) == 'compiler' else f'.#devShells.{args.system}.compiler'
 
 
