@@ -327,6 +327,8 @@ jobs:
         run: python3 -B .github/scripts/test_compiler_closure.py
       - name: Check fixed fixture lane staging controls
         run: python3 -B .github/scripts/test_fixture_lane_activation.py
+      - name: Check authenticated payload and disk-budget controls
+        run: python3 -B .github/scripts/test_current_emission_payload.py
 
       - name: Check pinned oracle inventory before expensive builds
         run: python3 tools/compact-rust-backend/check_oracle_acceptance.py
