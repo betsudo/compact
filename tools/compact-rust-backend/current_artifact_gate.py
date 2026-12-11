@@ -396,7 +396,7 @@ def bind_compiled(binding, metadata_path, messages_path, target, command_result)
     target=Path(target); require(target.is_absolute() and stat.S_ISDIR(target.lstat().st_mode), 'owned Software target required')
     crate=family['package'].replace('-','_')
     published=target/'proof-checks'/('lib'+crate+'.rlib')
-    published_dep=published.with_name(published.name[3:]).with_suffix('.d')
+    published_dep=published.with_suffix('.d')
     root_roles=set()
     def captured(path):
         path=Path(path);require(path.is_relative_to(target), 'Cargo evidence outside owned target')
@@ -453,7 +453,7 @@ def bind_compiled(binding, metadata_path, messages_path, target, command_result)
     for artifact in unit['artifact_hashes']:
         artifact=Path(artifact)
         if artifact.suffix not in ('.rlib','.rmeta') or not artifact.name.startswith('lib'):continue
-        depfile=artifact.with_name(artifact.name[3:]).with_suffix('.d');captured(depfile)
+        depfile=published_dep if artifact==published else artifact.with_name(artifact.name[3:]).with_suffix('.d');captured(depfile)
         # Reuse the Make-rule algorithm without resolve() on reflected inputs.
         text=captured(depfile).decode().replace('\\\n','').splitlines()[0]
         _, separator, words=text.partition(': ');require(separator, 'invalid current depfile')

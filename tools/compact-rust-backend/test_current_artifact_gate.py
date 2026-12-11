@@ -356,7 +356,7 @@ class CurrentArtifactTests(unittest.TestCase):
         self.put(published.relative_to(self.root).as_posix(),body)
         self.put(peer.relative_to(self.root).as_posix(),body)
         self.put(rmeta.relative_to(self.root).as_posix(),b'synthetic metadata transport')
-        root_dep=published.with_name(published.name[3:]).with_suffix('.d')
+        root_dep=published.with_suffix('.d')
         deps_dep=rmeta.with_name(rmeta.name[3:]).with_suffix('.d')
         for artifact,dep in [(published,root_dep),(rmeta,deps_dep)]:
             self.put(dep.relative_to(self.root).as_posix(),str(artifact)+': '+old_dep.read_text().split(': ',1)[1])
@@ -441,6 +441,26 @@ class CurrentArtifactTests(unittest.TestCase):
             with self.subTest(depfile=dep),self.assertRaisesRegex(ValueError,'omits current Rust/IR'):
                 gate.bind_compiled(binding,meta,messages,target,dict(exit=0,limitError=None,postcheckError=None,survivingGroupPids=[]))
             dep.write_text(body)
+
+    def test_published_depfile_cannot_use_stripped_lib_basename_fallback(self):
+        binding=self.bind();target,meta,messages,published,_,_,root_dep,_,_=self.root_cargo(binding)
+        stripped=published.with_name(published.name[3:]).with_suffix('.d')
+        self.assertNotEqual(root_dep,stripped)
+        root_dep.rename(stripped)
+        with self.assertRaises(FileNotFoundError) as error:
+            gate.bind_compiled(binding,meta,messages,target,dict(exit=0,limitError=None,postcheckError=None,survivingGroupPids=[]))
+        self.assertEqual(error.exception.filename,str(root_dep))
+        self.assertTrue(stripped.is_file())
+
+    def test_hashed_depfile_still_requires_its_existing_stripped_lib_basename(self):
+        binding=self.bind();target,meta,messages,_,rmeta,_,_,deps_dep,_=self.root_cargo(binding)
+        prefixed=rmeta.with_suffix('.d')
+        self.assertNotEqual(deps_dep,prefixed)
+        deps_dep.rename(prefixed)
+        with self.assertRaises(FileNotFoundError) as error:
+            gate.bind_compiled(binding,meta,messages,target,dict(exit=0,limitError=None,postcheckError=None,survivingGroupPids=[]))
+        self.assertEqual(error.exception.filename,str(deps_dep))
+        self.assertTrue(prefixed.is_file())
 
 if __name__ == '__main__':
     unittest.main()
