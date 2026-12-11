@@ -18,9 +18,9 @@
 use super::effectful_scenario::ChooseScenario;
 use super::*;
 use compact_rust_effectful_return_oracle_fixture::ledger_contract as contract;
+use midnight_compact_runtime::CompactError;
 use midnight_compact_runtime::context::{CircuitContext, CircuitResult};
 use midnight_compact_runtime::ledger::ContractAddress;
-use midnight_compact_runtime::CompactError;
 
 struct Mark;
 impl contract::Witnesses<u64> for Mark {

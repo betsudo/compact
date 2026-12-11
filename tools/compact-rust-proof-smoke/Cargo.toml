@@ -131,6 +131,7 @@ compact-rust-test-center-counter-fixture = { path = "../../tests-rust-backend/te
 compact-rust-test-center-welcome-fixture = { path = "../../tests-rust-backend/test-center-welcome", features = ["ledger-transaction"] }
 compact-rust-opaque-string-set-oracle-fixture = { path = "../../tests-rust-backend/opaque-string-set-oracle", features = ["ledger-transaction"] }
 compact-rust-opaque-string-map-query-oracle-fixture = { path = "../../tests-rust-backend/opaque-string-map-query-oracle", features = ["ledger-transaction"] }
+compact-rust-call-arg-declared-type-current-typed-fixture = { path = "../../tests-rust-backend/call-arg-declared-type-current-typed", features = ["ledger-transaction"] }
 compact-rust-call-arg-declared-type-fixture = { path = "../../tests-rust-backend/call-arg-declared-type", features = ["ledger-transaction"] }
 compact-rust-let-return-oracle-fixture = { path = "../../tests-rust-backend/let-return-oracle", features = ["ledger-transaction"] }
 compact-rust-field-to-bytes32-oracle-fixture = { path = "../../tests-rust-backend/field-to-bytes32-oracle", features = ["ledger-transaction"] }
@@ -176,6 +177,7 @@ compact-rust-tiny-oracle-fixture = { path = "../../tests-rust-backend/tiny-oracl
 compact-rust-merkle-tree-oracle-fixture = { path = "../../tests-rust-backend/merkle-tree-oracle", features = ["ledger-transaction"] }
 compact-rust-merkle-path-verify-fixture = { path = "../../tests-rust-backend/merkle-path-verify", features = ["ledger-transaction"] }
 compact-rust-hmt-insert-oracle-fixture = { path = "../../tests-rust-backend/hmt-insert-oracle", features = ["ledger-transaction"] }
+compact-rust-inline-type-scope-oracle-current-typed-fixture = { path = "../../tests-rust-backend/inline-type-scope-oracle-current-typed", features = ["ledger-transaction"] }
 compact-rust-inline-type-scope-oracle-fixture = { path = "../../tests-rust-backend/inline-type-scope-oracle", features = ["ledger-transaction"] }
 compact-rust-hmt-default-oracle-fixture = { path = "../../tests-rust-backend/hmt-default-oracle", features = ["ledger-transaction"] }
 compact-rust-vector-key-adt-fixture = { path = "../../tests-rust-backend/vector-key-adt" }
@@ -187,6 +189,7 @@ compact-rust-chunked-cell-fixture = { path = "../../tests-rust-backend/chunked-c
 compact-rust-recorded-enum-cell-fixture = { path = "../../tests-rust-backend/recorded-enum-cell" }
 compact-rust-witness-cell-write-fixture = { path = "../../tests-rust-backend/witness-cell-write", features = ["ledger-transaction"] }
 compact-rust-stateful-circuit-call-fixture = { path = "../../tests-rust-backend/stateful-circuit-call", features = ["ledger-transaction"] }
+compact-rust-ternary-cond-oracle-current-typed-fixture = { path = "../../tests-rust-backend/ternary-cond-oracle-current-typed", features = ["ledger-transaction"] }
 compact-rust-ternary-cond-oracle-fixture = { path = "../../tests-rust-backend/ternary-cond-oracle", features = ["ledger-transaction"] }
 compact-rust-cross-circuit-oracle-fixture = { path = "../../tests-rust-backend/cross-circuit-oracle", features = ["ledger-transaction"] }
 compact-rust-pure-call-action-fixture = { path = "../../tests-rust-backend/pure-call-action", features = ["ledger-transaction"] }

@@ -1,0 +1,27 @@
+{
+  "schema": "compact-current-typed-native-pair-artifacts/v1",
+  "family": "witness-vector-action",
+  "originalSource": "examples/rust_backend/witness_vector_action.compact",
+  "originalSourceSHA256": "2c8403d8dbc0f9127b38dd7be87864b363aec91f40b09369633c0a99d604aacf",
+  "currentSource": "examples/rust_backend/witness_vector_action.ledger9.compact",
+  "currentSourceSHA256": "18cd7f328e2552145a98447599f2b9a117909a611484f325be024e3edcbf7ef4",
+  "artifacts": {
+    "contract/compact-rust-ir.json": "c22e96b77d16edc90acbfff879206314a913362ecbb56194723ee807a8583838",
+    "contract/lib.rs": "03b88b68e9ca1d74be623c4aefa9f5a7549e68e137f2d6ad3590914261523a05",
+    "zkir/discardResult.zkir": "2143b72b38a7970b753b7fd23cba5389131c161db650fd5010566c9731e4ba01",
+    "zkir/keepResult.zkir": "ac4a13a1a40b67e46bb440ca3ed4c2ce630a1d700c9702ef1e9ed1ed081fc77f",
+    "zkir/reuseResult.zkir": "17d0328d902745a1bbc7e8b655b5914064d2a157bd6722c6ed3830c88342b177"
+  },
+  "compiledLibrary": {
+    "path": "tests-rust-backend/witness-vector-action/lib.rs",
+    "bytes": 23584,
+    "sha256": "5d0c283edd16d54ad4b1dd5f65b13ee7fd68335fefed45ebfa2c87b6e1316a5f"
+  },
+  "rawEpoch": {
+    "rust": "d9a08e13ab5aa1ab838a860534ec4602105379d3",
+    "scheme": "94760a5162319a6c1cb563d9dc70a1528665f0ee",
+    "input": "f1e05e0867ded198b47f8c478e2c6c7cf3ae0107",
+    "ordinal": 72
+  },
+  "qualification": "Expected data only. Fresh current compiler generation, exact formatted-source binding, Cargo/runtime/SDK proofs/ledger application not yet performed; no key/VK hashes inherited."
+}

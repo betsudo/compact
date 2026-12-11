@@ -16,18 +16,16 @@
 //! Original declared-Field commitment with source binding and strict funded application.
 use super::super::positional_transaction::{check_generated_trace, check_transaction, make_deploy};
 use super::*;
-use compact_rust_call_arg_declared_type_fixture::ledger_slots as slots;
+use compact_rust_call_arg_declared_type_current_typed_fixture::ledger_slots as slots;
 use midnight_compact_runtime::recording::RecordingFrame;
 
+#[cfg(test)]
 const RETAINED_IR: &str =
     include_str!("../../../compact-rust-backend/tests/call-arg-declared-type-schema20-ir.json");
 const CIRCUIT: &str = "commitSmall";
 
 pub(crate) fn run(root: &Path) -> Result<(), Box<dyn Error>> {
-    counter_scenario::validate_ir(
-        &std::fs::read(root.join("contract/compact-rust-ir.json"))?,
-        RETAINED_IR,
-    )?;
+    super::super::current_typed_pair::call_arg(root)?;
     let mut rng = StdRng::seed_from_u64(0x0611_434f_4d4d);
     let initial = contract::initial_state(ConstructorContext::new(7_u64))?;
     let deploy = make_deploy(

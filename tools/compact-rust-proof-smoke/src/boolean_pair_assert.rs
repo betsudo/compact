@@ -17,9 +17,10 @@
 
 use super::positional_transaction::{check_generated_trace, check_transaction, make_deploy};
 use super::*;
-use compact_rust_call_arg_declared_type_fixture::ledger_contract as contract;
+use compact_rust_call_arg_declared_type_current_typed_fixture::ledger_contract as contract;
 
 pub(super) fn run(root: &Path) -> Result<(), Box<dyn Error>> {
+    super::current_typed_pair::call_arg(root)?;
     const CIRCUIT: &str = "inlinedAssert";
     let mut rng = StdRng::seed_from_u64(0x0110_4153_5345_5254);
     let initial = contract::initial_state(ConstructorContext::new(()))?;

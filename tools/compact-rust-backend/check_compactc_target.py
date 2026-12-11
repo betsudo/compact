@@ -31,6 +31,7 @@ import tomllib
 from consumer_cargo import with_pinned_patches
 import proof_commands
 import source_consumer_gate
+from target_checks import native_pair_checks
 
 from target_checks import (
     application_checks, collection_proofs, intent_checks, native_targets, proof_artifacts,
@@ -1438,9 +1439,17 @@ def main() -> None:
                 row = next(row for row in election_capabilities["circuits"] if row["name"] == circuit)
                 assert row["proof_required"] and row["recorded"] and row["observed_call"]
                 proof_artifacts.require_circuit_files(election_topic_proof, circuit)
+            inline_type_scope_current = native_pair_checks.registration("inline-type-scope")
+            assert inline_type_scope_current.source == INLINE_TYPE_SCOPE_SOURCE
+            inline_type_scope_preflight = base / "inline-type-scope-current-preflight"
+            run(compiler, "--target", "rust", "--rust-require-recording", "--skip-zk",
+                str(inline_type_scope_current.compile_source), str(inline_type_scope_preflight))
+            check_manifest(inline_type_scope_preflight)
+            native_pair_checks.check_artifacts(inline_type_scope_preflight, "inline-type-scope", inline_type_scope_current, run=run)
             inline_type_scope_proof = base / "inline-type-scope-proof"
             run(compiler, "--target", "rust", "--rust-require-recording",
-                str(INLINE_TYPE_SCOPE_SOURCE), str(inline_type_scope_proof))
+                str(inline_type_scope_current.compile_source), str(inline_type_scope_proof))
+            native_pair_checks.check_artifacts(inline_type_scope_proof, "inline-type-scope", inline_type_scope_current, run=run)
             check_manifest(inline_type_scope_proof)
             capabilities = json.loads(
                 (inline_type_scope_proof / "contract/rust-capabilities.json").read_text()
@@ -1470,9 +1479,17 @@ def main() -> None:
             for circuit in ("verify", "replace"):
                 assert by_name[circuit]["recorded"] and by_name[circuit]["observed_call"]
                 proof_artifacts.require_circuit_files(merkle_verify_proof, circuit)
+            persistent_commit_current = native_pair_checks.registration("call-arg")
+            assert persistent_commit_current.source == PERSISTENT_COMMIT_SOURCE
+            persistent_commit_preflight = base / "call-arg-current-preflight"
+            run(compiler, "--target", "rust", "--skip-zk",
+                str(persistent_commit_current.compile_source), str(persistent_commit_preflight))
+            check_manifest(persistent_commit_preflight)
+            native_pair_checks.check_artifacts(persistent_commit_preflight, "call-arg", persistent_commit_current, run=run)
             persistent_commit_proof = base / "persistent-commit-proof"
-            run(compiler, "--target", "rust", str(PERSISTENT_COMMIT_SOURCE),
-                str(persistent_commit_proof))
+            run(compiler, "--target", "rust",
+                str(persistent_commit_current.compile_source), str(persistent_commit_proof))
+            native_pair_checks.check_artifacts(persistent_commit_proof, "call-arg", persistent_commit_current, run=run)
             check_manifest(persistent_commit_proof)
             capabilities = json.loads(
                 (persistent_commit_proof / "contract/rust-capabilities.json").read_text()
@@ -1496,9 +1513,17 @@ def main() -> None:
             for name in ("impureBare", "impureInIfArm", "inlinedAssert",
                          "hashPersistentVec", "hashTransientVec"):
                 proof_artifacts.require_circuit_files(persistent_commit_proof, name)
+            witness_vector_action_current = native_pair_checks.registration("witness-vector-action")
+            assert witness_vector_action_current.source == WITNESS_VECTOR_ACTION_SOURCE
+            witness_vector_action_preflight = base / "witness-vector-action-current-preflight"
+            run(compiler, "--target", "rust", "--rust-require-recording", "--skip-zk",
+                str(witness_vector_action_current.compile_source), str(witness_vector_action_preflight))
+            check_manifest(witness_vector_action_preflight)
+            native_pair_checks.check_artifacts(witness_vector_action_preflight, "witness-vector-action", witness_vector_action_current, run=run)
             witness_vector_action_proof = base / "witness-vector-action-proof"
             run(compiler, "--target", "rust", "--rust-require-recording",
-                str(WITNESS_VECTOR_ACTION_SOURCE), str(witness_vector_action_proof))
+                str(witness_vector_action_current.compile_source), str(witness_vector_action_proof))
+            native_pair_checks.check_artifacts(witness_vector_action_proof, "witness-vector-action", witness_vector_action_current, run=run)
             check_manifest(witness_vector_action_proof)
             capabilities = json.loads(
                 (witness_vector_action_proof / "contract/rust-capabilities.json").read_text()
@@ -1544,8 +1569,17 @@ def main() -> None:
                 assert capability["proof_required"] and capability["recorded"] and capability["observed_call"]
                 proof_artifacts.require_circuit_files(proof_output, circuit)
                 unsigned_recording_proofs[label] = proof_output
+            ternary_cond_current = native_pair_checks.registration("ternary-cond")
+            assert ternary_cond_current.source == TERNARY_COND_SOURCE
+            ternary_cond_preflight = base / "ternary-cond-current-preflight"
+            run(compiler, "--target", "rust", "--skip-zk",
+                str(ternary_cond_current.compile_source), str(ternary_cond_preflight))
+            check_manifest(ternary_cond_preflight)
+            native_pair_checks.check_artifacts(ternary_cond_preflight, "ternary-cond", ternary_cond_current, run=run)
             ternary_cond_proof = base / "ternary-cond-proof"
-            run(compiler, "--target", "rust", str(TERNARY_COND_SOURCE), str(ternary_cond_proof))
+            run(compiler, "--target", "rust",
+                str(ternary_cond_current.compile_source), str(ternary_cond_proof))
+            native_pair_checks.check_artifacts(ternary_cond_proof, "ternary-cond", ternary_cond_current, run=run)
             check_manifest(ternary_cond_proof)
             capabilities = json.loads(
                 (ternary_cond_proof / "contract/rust-capabilities.json").read_text()

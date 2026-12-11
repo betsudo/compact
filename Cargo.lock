@@ -923,6 +923,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "compact-rust-call-arg-declared-type-current-typed-fixture"
+version = "0.1.0"
+dependencies = [
+ "midnight-compact-runtime",
+]
+
+[[package]]
 name = "compact-rust-call-arg-declared-type-fixture"
 version = "0.1.0"
 dependencies = [
@@ -2491,6 +2498,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "compact-rust-inline-type-scope-oracle-current-typed-fixture"
+version = "0.1.0"
+dependencies = [
+ "midnight-compact-runtime",
+]
+
+[[package]]
 name = "compact-rust-inline-type-scope-oracle-fixture"
 version = "0.1.0"
 dependencies = [
@@ -3135,6 +3149,7 @@ dependencies = [
  "compact-rust-assert-parity-oracle-fixture",
  "compact-rust-assert-witness-fixture",
  "compact-rust-asset-registry-oracle-fixture",
+ "compact-rust-call-arg-declared-type-current-typed-fixture",
  "compact-rust-call-arg-declared-type-fixture",
  "compact-rust-canonical-output-order-oracle-fixture",
  "compact-rust-cell-boolean-fixture",
@@ -3214,6 +3229,7 @@ dependencies = [
  "compact-rust-guarded-point-read-source-fixture",
  "compact-rust-hmt-default-oracle-fixture",
  "compact-rust-hmt-insert-oracle-fixture",
+ "compact-rust-inline-type-scope-oracle-current-typed-fixture",
  "compact-rust-inline-type-scope-oracle-fixture",
  "compact-rust-internal-pure-call-fixture",
  "compact-rust-jubjub-scalar-cell-fixture",
@@ -3262,6 +3278,7 @@ dependencies = [
  "compact-rust-stateful-struct-oracle-fixture",
  "compact-rust-struct-collision-oracle-fixture",
  "compact-rust-terminal-lexical-return-oracle-fixture",
+ "compact-rust-ternary-cond-oracle-current-typed-fixture",
  "compact-rust-ternary-cond-oracle-fixture",
  "compact-rust-test-center-bboard-fixture",
  "compact-rust-test-center-coracle-fixture",
@@ -3652,6 +3669,13 @@ dependencies = [
  "midnight-serialize",
  "midnight-storage",
  "serde_json",
+]
+
+[[package]]
+name = "compact-rust-ternary-cond-oracle-current-typed-fixture"
+version = "0.1.0"
+dependencies = [
+ "midnight-compact-runtime",
 ]
 
 [[package]]

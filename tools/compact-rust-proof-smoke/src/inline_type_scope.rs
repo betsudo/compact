@@ -17,10 +17,13 @@
 
 use super::positional_transaction::{check_generated_trace, check_transaction, make_deploy};
 use super::*;
-use compact_rust_inline_type_scope_oracle_fixture::ledger_contract as contract;
+use compact_rust_inline_type_scope_oracle_current_typed_fixture::{
+    ledger_contract as contract, ledger_slots,
+};
 use midnight_compact_runtime as runtime;
 
 pub(super) fn run(root: &Path) -> Result<(), Box<dyn Error>> {
+    super::current_typed_pair::inline_type_scope(root)?;
     let pair = |a, b| FixedVector::new([Field::from(a), Field::from(b)]);
     let scalar = Field::from(5_u64);
     let aggregate = FixedVector::new([
@@ -36,6 +39,15 @@ pub(super) fn run(root: &Path) -> Result<(), Box<dyn Error>> {
             let hash: FixedBytes<32> = $hash;
             let expected_vector: FixedVector<Field, 2> = $expected;
             let initial = contract::initial_state(ConstructorContext::new(()))?;
+            // The typed constructor's tuple/native carrier must still hash the
+            // declared zero Field vector; prove this before setHash replaces it.
+            let zeros = FixedVector::new([Field::from(0_u64), Field::from(0_u64)]);
+            if ledger_slots::fieldVec.inspect(initial.ledger_state.get_ref())? != zeros
+                || ledger_slots::hashCell.inspect(initial.ledger_state.get_ref())?
+                    != runtime::persistent_hash(zeros)
+            {
+                return Err("current inline constructor zero-vector/hash differs".into());
+            }
             let seeded = contract::setHash(
                 initial.into_circuit_context(runtime::ledger::ContractAddress::default()),
                 hash,
