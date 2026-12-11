@@ -1,0 +1,54 @@
+{
+  "schema": "compact-sized-zero-current-header-amendment/v1",
+  "status": "UNRUN_CURRENT_HEADER_AMENDMENT",
+  "historicalSourceManifestSHA256": "b08e17652c3c7dd898dbee1dc3eaabf9157301f717332e49e698ec003d7f3645",
+  "historicalProvenanceSHA256": "57300193be0348e4a942eb361d94634c89e2cd59deb31d1f8e11a5636f7b385d",
+  "header": {
+    "bytes": 668,
+    "sha256": "6a4d1f972cef25d238e82f684333470c60e52b44dc74a566a742457b5e800280"
+  },
+  "replacements": [
+    {
+      "relative": "supplementals/v2-default.compact",
+      "historical": {
+        "bytes": 60,
+        "sha256": "f880ca3144b527a4e795d99beda2e5462698322c98497782d39dcdd4eed18e38",
+        "text": "export circuit foo(): Uint<0> {\n  return default<Uint<0>>;\n}"
+      },
+      "current": {
+        "bytes": 728,
+        "sha256": "2e1c44c3c59fc87d98bfbb3a151c9d6f6d42b371d87ee3a8163b6095fe661e73"
+      },
+      "bodyBytesUnchanged": true
+    },
+    {
+      "relative": "supplementals/v2-generic.compact",
+      "historical": {
+        "bytes": 106,
+        "sha256": "a0a7aaf57a561904633af9fc00a2bfd6a5c2f4c3a401e10c59fc4aefdf131126",
+        "text": "circuit foo<#n>(x: Uint<n>): Uint<n> {\n  return x;\n}\nexport circuit bar(): Uint<0> {\n  return foo<0>(0);\n}"
+      },
+      "current": {
+        "bytes": 774,
+        "sha256": "6581562580bdbc22b18c8ff340024cb0fd322b8d96adb664213292e080492746"
+      },
+      "bodyBytesUnchanged": true
+    },
+    {
+      "relative": "supplementals/v2-vector.compact",
+      "historical": {
+        "bytes": 69,
+        "sha256": "fa30c72a78bd675bae9d07c7cb277dba8e5c347e9ae562d7cec58ef2a6cdff72",
+        "text": "export circuit foo(v: Vector<3, Uint<0>>): Uint<0> {\n  return v[0];\n}"
+      },
+      "current": {
+        "bytes": 737,
+        "sha256": "c1699b8781d2e25da35800b7ba1ab86b7a1fd9300fa303cdd5120dec3c8166da"
+      },
+      "bodyBytesUnchanged": true
+    }
+  ],
+  "unchangedHistoricalInputs": 40,
+  "qualificationTransferred": false,
+  "reconstruction": "Current inputs except these three plus the three historical text fields reconstruct the unchanged historical 43-file source manifest. Current inputs plus these replacement current hashes define the unexecuted header-amended closure."
+}

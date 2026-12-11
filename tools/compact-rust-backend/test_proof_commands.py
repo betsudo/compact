@@ -264,7 +264,11 @@ class ProofCommands(unittest.TestCase):
         self.assertEqual(final_step.count(invocation), 1)
         self.assertEqual(workflow.count(invocation), 1)
         self.assertNotIn("continue-on-error", final_step)
-        self.assertIn('workspace-rust, compiler-linux, fixture-freshness', workflow)
+        complete = workflow.split('  complete:\n', 1)[1]
+        required_owners = complete.split('    needs: [', 1)[1].split(']', 1)[0]
+        required_owners = {owner.strip() for owner in required_owners.split(',')}
+        for owner in ('workspace-rust', 'compiler-linux', 'compiler-linux-b4', 'fixture-freshness'):
+            self.assertIn(owner, required_owners)
         native = (ROOT / "tools/compact-rust-backend/check_native_ci.sh").read_text()
         self.assertIn("set -e -o pipefail", native)
         self.assertEqual(native.count(expected), 1)

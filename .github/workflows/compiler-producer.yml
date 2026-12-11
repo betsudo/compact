@@ -7,6 +7,11 @@ on:
         description: Exact platform; callers create independent same-platform dependencies
         required: true
         type: string
+      compiler-material:
+        description: Fixed current compiler or literal B4 source, never an arbitrary ref
+        required: false
+        default: compiler
+        type: string
       export-shell:
         description: Also hand off the unchanged compiler devShell inputs
         required: false
@@ -39,11 +44,25 @@ jobs:
       - name: Validate fixed platform input
         env:
           NIX_SYSTEM: ${{ inputs.system }}
+          COMPILER_MATERIAL: ${{ inputs.compiler-material }}
+          EXPORT_SHELL: ${{ inputs.export-shell }}
         run: |
           case "$NIX_SYSTEM" in x86_64-linux|aarch64-darwin) ;; *) exit 2 ;; esac
+          case "$COMPILER_MATERIAL" in
+            compiler) ;;
+            compiler-b4) test "$NIX_SYSTEM" = x86_64-linux && test "$EXPORT_SHELL" = false ;;
+            *) exit 2 ;;
+          esac
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Checkout literal B4 compiler source alongside issuer controls
+        if: ${{ inputs.compiler-material == 'compiler-b4' }}
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: b4fe21fade2818ea77798033e206a6d03ca5e631
+          path: .compiler-source-b4
           persist-credentials: false
       - name: Check compiler handoff controls
         run: python3 -B .github/scripts/test_compiler_closure.py
@@ -55,10 +74,11 @@ jobs:
         run: echo "producer-attempt=$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
       - name: Build exact compiler and export runtime closure
         env:
+          COMPILER_MATERIAL: ${{ inputs.compiler-material }}
           SOURCE_SHA: ${{ github.sha }}
           NIX_SYSTEM: ${{ inputs.system }}
         run: |
-          python3 .github/scripts/compiler_closure.py export \
+          python3 .github/scripts/compiler_closure.py export --material "$COMPILER_MATERIAL" \
             --source-sha "$SOURCE_SHA" --system "$NIX_SYSTEM" \
             --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" \
             --directory "$RUNNER_TEMP/compiler-material"
@@ -66,7 +86,7 @@ jobs:
         id: upload
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: compiler-${{ github.run_id }}-${{ github.run_attempt }}-${{ inputs.system }}-${{ github.sha }}
+          name: ${{ inputs.compiler-material == 'compiler-b4' && format('compiler-b4-{0}-{1}-{2}-{3}-b4fe21fade2818ea77798033e206a6d03ca5e631', github.run_id, github.run_attempt, inputs.system, github.sha) || format('compiler-{0}-{1}-{2}-{3}', github.run_id, github.run_attempt, inputs.system, github.sha) }}
           path: |
             ${{ runner.temp }}/compiler-material/manifest.json
             ${{ runner.temp }}/compiler-material/closure.nar-export

@@ -1005,3 +1005,5 @@ fn pure_vector_keeps_existing_native_ast_without_statements() {
 // WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 // See the License for the specific language governing permissions and
 // limitations under the License.
+
+mod equality_carriers;

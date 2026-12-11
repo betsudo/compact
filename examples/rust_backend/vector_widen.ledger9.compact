@@ -1,0 +1,85 @@
+// This file is part of Compact.
+// Copyright (C) 2026 Midnight Foundation
+// SPDX-License-Identifier: Apache-2.0
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//  	http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+import CompactStandardLibrary;
+
+export pure circuit widen(values: Vector<2, Uint<8>>): Vector<2, Field> {
+  return [values[0] as Field, values[1] as Field];
+}
+
+export pure circuit widen_elements(value: Uint<32>): Vector<2, Field> {
+  return [value as Field, value as Field];
+}
+
+export pure circuit hash_widened(values: Vector<2, Uint<8>>): Bytes<32> {
+  return persistentHash<Vector<2, Field>>([values[0] as Field, values[1] as Field]);
+}
+
+export pure circuit hash_nested(values: Vector<2, Uint<8>>): Bytes<32> {
+  return persistentHash<Vector<1, Vector<2, Field>>>([[values[0] as Field, values[1] as Field]]);
+}
+
+// Source-semantic regression controls for fallible unsigned coercion emission.
+export pure circuit widen_unsigned(values: Vector<2, Uint<8>>): Vector<2, Uint<16>> {
+  return values;
+}
+
+export pure circuit widen_unsigned_nested(values: Vector<2, Vector<2, Uint<8>>>): Vector<2, Vector<2, Uint<16>>> {
+  return values;
+}
+
+export pure circuit widen_unsigned_tuple(values: Vector<2, [Uint<8>, Uint<16>]>): Vector<2, [Uint<16>, Uint<32>]> {
+  return values;
+}
+
+export pure circuit widen_unsigned_to_wide(values: Vector<2, Uint<8>>): Vector<2, Uint<129>> {
+  return values;
+}
+
+export pure circuit widen_wide_unsigned(values: Vector<2, Uint<129>>): Vector<2, Uint<248>> {
+  return values;
+}
+
+export pure circuit widen_empty_unsigned(values: Vector<0, Uint<8>>): Vector<0, Uint<16>> {
+  return values;
+}
+
+export pure circuit map_unsigned(values: Vector<2, Uint<8>>): Vector<2, Uint<16>> {
+  return map((value: Uint<16>): Uint<16> => value, values);
+}
+
+pure circuit last_unsigned(accumulator: Uint<16>, item: Uint<16>): Uint<16> {
+  return item;
+}
+
+export pure circuit fold_unsigned(values: Vector<2, Uint<8>>): Uint<16> {
+  return fold(last_unsigned, 0 as Uint<16>, values);
+}
+
+export pure circuit fold_mapped_unsigned(values: Vector<2, Uint<8>>): Uint<16> {
+  return fold(last_unsigned, 0 as Uint<16>,
+              map((value: Uint<16>): Uint<16> => value, values));
+}
+
+// Empty literals must retain their element type when no later use constrains it.
+export pure circuit map_empty_fields(values: Vector<2, Field>): Vector<2, Field> {
+  return map((ignored: Vector<0, Field>): Field => (1 as Field),
+             map((value: Field): Vector<0, Field> => [], values));
+}
+
+export pure circuit map_empty_booleans(values: Vector<2, Boolean>): Vector<2, Boolean> {
+  return map((ignored: Vector<0, Boolean>): Boolean => true,
+             map((value: Boolean): Vector<0, Boolean> => [], values));
+}

@@ -499,3 +499,88 @@ fn equal_live_action_and_operand_occurrences_keep_distinct_borrowed_identity() {
     }
     assert_ne!(ids[0], ids[1]);
 }
+
+#[test]
+fn list_push_front_accepts_equivalent_field_tuple_vector_carrier() {
+    let target = ledger(
+        "items",
+        LedgerFieldKind::List {
+            ty: Type::Vector {
+                element: Box::new(Type::Field),
+                length: 4,
+            },
+        },
+    );
+    let action = StateAction::ListPushFront {
+        field: "items".into(),
+        index: 0,
+        value: Expr::Tuple {
+            elements: vec![literal("3"), literal("320"), literal("4"), literal("4")],
+        },
+    };
+    let fields = HashMap::from([("items", &target)]);
+    let trace = Trace::default();
+    let bare = run(&action, &fields, None);
+    let observed = run(&action, &fields, Some(&trace));
+    assert_eq!(bare, observed);
+    assert!(observed.0.is_ok());
+    assert!(trace.0.borrow().is_empty());
+    assert!(observed.1.contains("FixedVector :: new"));
+    assert_eq!(observed.1.matches("push_front").count(), 1);
+    assert_eq!((observed.2, observed.3, observed.4), (19, true, 4));
+}
+
+#[test]
+fn list_tuple_vector_context_keeps_width_leaf_and_unsigned_refusals() {
+    let vector = Type::Vector {
+        element: Box::new(Type::Field),
+        length: 4,
+    };
+    let target = ledger("crate", LedgerFieldKind::List { ty: vector.clone() });
+    let candidates = [
+        (
+            vec![literal("3"), literal("4"), literal("4")],
+            vec![Type::Field; 3],
+        ),
+        (
+            vec![
+                literal("3"),
+                Expr::Boolean { value: true },
+                literal("4"),
+                literal("4"),
+            ],
+            vec![Type::Field, Type::Boolean, Type::Field, Type::Field],
+        ),
+        (
+            vec![
+                Expr::UnsignedLiteral {
+                    value: "3".into(),
+                    max: "255".into()
+                };
+                4
+            ],
+            vec![Type::Unsigned { max: "255".into() }; 4],
+        ),
+    ];
+    for (elements, types) in candidates {
+        let action = StateAction::ListPushFront {
+            field: "crate".into(),
+            index: 0,
+            value: Expr::Tuple { elements },
+        };
+        let trace = Trace::default();
+        error(
+            &action,
+            &HashMap::from([("crate", &target)]),
+            &trace,
+            RenderError::TypeMismatch {
+                expected: vector.clone(),
+                actual: Type::Tuple { elements: types },
+            },
+        );
+        let StateAction::ListPushFront { value, .. } = &action else {
+            unreachable!()
+        };
+        one(&trace, Owner::Expr(value), Slot::Node);
+    }
+}

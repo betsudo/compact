@@ -1,2 +1,8 @@
 docs/**/* linguist-generated=true
 * text=auto
+# Preserve the byte-exact upstream Scheme fixture, including two inherited trailing spaces.
+tools/compact-rust-backend/fixtures/sized-uint-zero-originals/focused-sized-uint-zero.ss whitespace=-blank-at-eol
+
+# Preserve exact inherited whitespace in pinned aggregate fixtures.
+tools/compact-rust-backend/fixtures/sized-uint-zero-aggregates/inputs/examples/bugs/pm-20028/examples.compact whitespace=-blank-at-eol
+tools/compact-rust-backend/fixtures/sized-uint-zero-aggregates/inputs/examples/types/examples.compact whitespace=-blank-at-eol

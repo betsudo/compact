@@ -2178,3 +2178,46 @@ Source `17171c3f` preserves the pinned extractor, 16 original unit fixtures/refu
 Recorded Darwin arm64 runs passed: original ZIP prefix 16/12 filtered; full library 28/0 filtered (12 retained); corrupt original 1 exact and isolated harness 2 unfiltered; prior incomplete original 1 exact and harness 2 unfiltered; retained update/fixture targets 11/4 unfiltered. New unique upstream credit is 17 here and 18 across both slices; repeated runs and shared controls add no credit. Expected harness debug stderr is retained; original child stderr/default-exit assertions are unchanged.
 
 Official 0.36 bytes and historical 0.31 fixtures stay separate. Root retained six code artifacts with Cargo/depfile bindings and removed only the idle owned target. Actual audit `ca21851a8ece1e1be3a6a170ddcca08239e73040bbe3043f81be1776815ec1e5` and Root qualification `d763628341e10b3e898a5c2607d913518f9448d7a86307cc4e85882db1aeb1b1` record this scoped result. Native Linux, other platforms, full host coverage, broad Ledger9 parity and held EntryPoint/real two-contract gates remain open.
+
+### 2026-12-09 — v3 Uint boundaries and original frontend regressions
+
+The focused compiler port admits `Uint<0>` under the explicit ZKIR v3 profile,
+retains the legacy width/range refusals, rejects implicit Uint-to-Field coercion
+under v3 and preserves explicit checked casts. Production commit `79c4c238`
+was freshly built at source epoch `a228ea14`, rather than inheriting the older
+canonical-base results. The native Darwin arm64 gate binds 69 compiler inputs,
+10 separately current supervisor helpers and 128 compiler objects (63 library
+pairs, the image and derived entry). Importing the internal EntryPoint compiler
+library does not execute or release the held public EntryPoint flow.
+
+Signed qualification `9100977f` binds twelve exact original Scheme assertions
+(one expansion and eleven inference cases), both complete original TypeScript
+frontend suites (two positive aggregate contracts and eleven exact refusals),
+and four separately counted legacy/range controls. Independent actual audits
+`78f1c5d0` and `daa170be` passed. The build/raw12, controls and aggregate Root
+runs took 44.097, 2.594 and 8.794 seconds; these are qualification observations,
+not benchmarks. All nine outer commands exited zero and reaped. The two
+aggregate commands retain their 475-byte tool warnings. Original Acorn checks
+parsed the complete generated JavaScript; no generated contract was executed.
+No global deduplicated coverage increment follows from repeated qualification,
+fixture retention or the four supplemental controls.
+
+The original twelve Scheme blocks are also appended unchanged to the standard
+`compiler/test.ss` framework inside a scoped v3 parameterization. A focused
+execution of that exact registration wrapper and the unchanged framework prefix
+passed all twelve cases in a fresh working directory and restored the previous
+feature setting. This reuses the already built production library graph; the
+changed test file is not a new compiler build or an unchanged 69-input claim.
+The complete standard test suite was not run. Both complete TypeScript suites,
+all refusal fixtures, helpers, package lock and setup source are retained;
+a portable repository runner for those two suites remains a coverage follow-up.
+
+Frontend acceptance remains separate from physical encoding and generated API
+compatibility. Current TS/Rust Uint0 alignment is zero bytes, whereas pinned
+mainstream TS uses a one-byte minimum; profile-specific repair stays in #784.
+The direct TypeScript unsigned encoder bounds fix remains a source-reviewed
+next slice under #785, requiring the exact runtime dependencies. Full pinned
+suite accounting (#727), generated Rust/TypeScript behavior, SDK/proofs, native
+Linux qualification and held public EntryPoint/real secure two-contract joint
+finalization remain incomplete. Ledger 8, Forge archives, canonical compiler
+WIPs and existing qualification evidence are preserved.

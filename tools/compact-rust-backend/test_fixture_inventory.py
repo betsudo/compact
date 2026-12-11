@@ -33,10 +33,34 @@ def fingerprint(path):
 
 
 class CurrentSourceRegistryTests(unittest.TestCase):
+    def test_all_291_original_source_identities_and_bytes_stay_frozen(self):
+        path = inventory.ROOT / 'tools/compact-rust-backend/tests/fixture-source-identities.94760.json'
+        self.assertEqual(fingerprint(path),
+                         'eb4a3f60b47a6dff5eae6e9ea0c6bdee7ad41361d9580f8c1c83a56ba9e714a7')
+        originals = json.loads(path.read_text())['sources']
+        rows = inventory.source_registry()
+        self.assertEqual(len(originals), 291)
+        self.assertEqual({row.source.relative_to(inventory.ROOT).as_posix(): row.source_sha256 for row in rows},
+                         {row['source']: row['source_sha256'] for row in originals})
+        for row in rows:
+            self.assertEqual(fingerprint(row.source), row.source_sha256)
+
     def test_expression_extensions_preserve_every_accepted_ledger813_registration(self):
         directory = inventory.ROOT / 'tools/compact-rust-backend'
         baseline = json.loads((directory / 'fixture_registry.ledger-8.1.3.json').read_text())
         current = json.loads((directory / 'fixture_registry.json').read_text())
+        registrations = {row.source.relative_to(inventory.ROOT).as_posix(): row
+                         for row in inventory.source_registry()}
+        for row in current['sources']:
+            registration = registrations[row['source']]
+            if registration.current_source is not None:
+                self.assertEqual(row['current_source'],
+                                 registration.current_source.relative_to(inventory.ROOT).as_posix())
+                self.assertEqual(row['current_source_sha256'], fingerprint(registration.current_source))
+                # Separate validated current metadata from the historical row.
+                # Original source/path/hash values are never replaced.
+                del row['current_source']
+                del row['current_source_sha256']
         names = {'examples/rust_backend/constant_vector_projection.compact',
                  'examples/rust_backend/constant_valued_vector_indices.compact',
                  'examples/rust_backend/wide_zero_multiplication.compact',

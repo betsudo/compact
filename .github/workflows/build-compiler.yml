@@ -40,6 +40,15 @@ jobs:
       system: x86_64-linux
       export-shell: true
 
+  compiler-linux-b4:
+    needs: [license-check, source-preflight]
+    uses: ./.github/workflows/compiler-producer.yml
+    permissions:
+      contents: read
+    with:
+      system: x86_64-linux
+      compiler-material: compiler-b4
+
   compiler-darwin:
     needs: [license-check, source-preflight]
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_macos }}
@@ -316,6 +325,10 @@ jobs:
 
       - name: Check workflow and compiler handoff controls before expensive builds
         run: python3 -B .github/scripts/test_compiler_closure.py
+      - name: Check fixed fixture lane staging controls
+        run: python3 -B .github/scripts/test_fixture_lane_activation.py
+      - name: Check authenticated payload and disk-budget controls
+        run: python3 -B .github/scripts/test_current_emission_payload.py
 
       - name: Check pinned oracle inventory before expensive builds
         run: python3 tools/compact-rust-backend/check_oracle_acceptance.py
@@ -466,37 +479,55 @@ jobs:
           fi
 
   fixture-freshness:
-    name: Generated Rust fixtures are fresh
-    needs: compiler-linux
-    if: ${{ !cancelled() && needs.compiler-linux.result == 'success' }}
+    name: Original289 routes and current75 emission
+    needs: [compiler-linux, compiler-linux-b4]
+    if: ${{ !cancelled() && needs.compiler-linux.result == 'success' && needs.compiler-linux-b4.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
       actions: read
     timeout-minutes: 30
     steps:
-      - name: Require successful compiler producer
+      - name: Require both successful compiler producers
         env:
-          PRODUCER_RESULT: ${{ needs.compiler-linux.result }}
-          PRODUCER_ARTIFACT: ${{ needs.compiler-linux.outputs.artifact-id }}
-          PRODUCER_ATTEMPT: ${{ needs.compiler-linux.outputs.producer-attempt }}
+          CURRENT_RESULT: ${{ needs.compiler-linux.result }}
+          B4_RESULT: ${{ needs.compiler-linux-b4.result }}
+          CURRENT_ARTIFACT: ${{ needs.compiler-linux.outputs.artifact-id }}
+          B4_ARTIFACT: ${{ needs.compiler-linux-b4.outputs.artifact-id }}
+          CURRENT_ATTEMPT: ${{ needs.compiler-linux.outputs.producer-attempt }}
+          B4_ATTEMPT: ${{ needs.compiler-linux-b4.outputs.producer-attempt }}
         run: |
-          test "$PRODUCER_RESULT" = success
-          test -n "$PRODUCER_ARTIFACT"
-          test -n "$PRODUCER_ATTEMPT"
+          test "$CURRENT_RESULT" = success
+          test "$B4_RESULT" = success
+          test -n "$CURRENT_ARTIFACT" && test -n "$B4_ARTIFACT"
+          test -n "$CURRENT_ATTEMPT" && test -n "$B4_ATTEMPT"
 
-      - name: Checkout exact source
+      - name: Checkout exact issuer source
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-
+      - name: Checkout literal B4 for independent import evaluation
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: b4fe21fade2818ea77798033e206a6d03ca5e631
+          path: .compiler-source-b4
+          persist-credentials: false
       - name: Setup Nix with cache
         uses: ./.github/actions/setup-nix-cache
         with:
           skip_cache: 'true'
+      - name: Setup Rust formatter
+        uses: dtolnay/rust-toolchain@631a55b12751854ce901bb631d5902ceb48146f7 # stable (branch)
+        with:
+          toolchain: 1.99.0
+          components: rustfmt
+      - name: Setup Python
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: 3.13
 
-      - name: Import authenticated same-run compiler closure
+      - name: Import current same-run compiler before payload overlay
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
@@ -505,29 +536,93 @@ jobs:
           COMPILER_PRODUCER_ATTEMPT: ${{ needs.compiler-linux.outputs.producer-attempt }}
         run: |
           gh api "repos/$REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > "$RUNNER_TEMP/compiler-material.zip"
-          compiler=$(python3 .github/scripts/compiler_closure.py import \
+          compiler=$(python3 .github/scripts/compiler_closure.py import --emit-current-emission-material \
             --source-sha "$SOURCE_SHA" --system x86_64-linux \
             --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" \
             --producer-attempt "$COMPILER_PRODUCER_ATTEMPT" \
             --repository "$REPOSITORY" --artifact-id "$ARTIFACT_ID" \
             --artifact-zip "$RUNNER_TEMP/compiler-material.zip" \
             --directory "$RUNNER_TEMP/imported-compiler")
-          echo "COMPACTC=$compiler/bin/compactc" >> "$GITHUB_ENV"
+          echo "CURRENT_COMPILER_PACKAGE=$compiler" >> "$GITHUB_ENV"
+          python3 - <<'PYCONTEXT' >> "$GITHUB_ENV"
+          import json, os
+          context = dict(repository=os.environ['REPOSITORY'], source_sha=os.environ['SOURCE_SHA'], system='x86_64-linux',
+                         run_id=os.environ['GITHUB_RUN_ID'], run_attempt=os.environ['GITHUB_RUN_ATTEMPT'],
+                         producer_attempt=os.environ['COMPILER_PRODUCER_ATTEMPT'], artifact_id=os.environ['ARTIFACT_ID'])
+          print('CURRENT_IMPORT_CONTEXT='+json.dumps(context,separators=(',',':')))
+          PYCONTEXT
 
-      - name: Setup Rust formatter
-        uses: dtolnay/rust-toolchain@631a55b12751854ce901bb631d5902ceb48146f7 # stable (branch)
-        with:
-          toolchain: 1.99.0
-          components: rustfmt
-
-      - name: Setup Python
-        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
-        with:
-          python-version: 3.13
-
-      - name: Check all generated Rust fixtures
+      - name: Import B4 same-run compiler before payload overlay
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SOURCE_SHA: ${{ github.sha }}
+          ARTIFACT_ID: ${{ needs.compiler-linux-b4.outputs.artifact-id }}
+          COMPILER_PRODUCER_ATTEMPT: ${{ needs.compiler-linux-b4.outputs.producer-attempt }}
         run: |
-          python3 -X faulthandler -u tools/compact-rust-backend/check_fixture_outputs.py
+          gh api "repos/$REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > "$RUNNER_TEMP/compiler-b4-material.zip"
+          compiler=$(python3 .github/scripts/compiler_closure.py import --material compiler-b4 \
+            --source-sha "$SOURCE_SHA" --system x86_64-linux \
+            --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" \
+            --producer-attempt "$COMPILER_PRODUCER_ATTEMPT" \
+            --repository "$REPOSITORY" --artifact-id "$ARTIFACT_ID" \
+            --artifact-zip "$RUNNER_TEMP/compiler-b4-material.zip" \
+            --directory "$RUNNER_TEMP/imported-compiler-b4")
+          echo "B4_COMPILER_PACKAGE=$compiler" >> "$GITHUB_ENV"
+
+      - name: Capture clean actual compiler Source69 and independent context
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          python3 -B .github/scripts/stage_current_emission_ci.py capture \
+            --source-sha "$SOURCE_SHA" --compiler-import-context "$CURRENT_IMPORT_CONTEXT" \
+            > "$RUNNER_TEMP/current-source-control.json"
+      - name: Check modern213 original fixtures without fallback
+        run: |
+          python3 -B .github/scripts/check_original_fixture_routes.py --route modern --package "$CURRENT_COMPILER_PACKAGE" \
+            > "$RUNNER_TEMP/original-modern.stdout.log" 2> "$RUNNER_TEMP/original-modern.stderr.log"
+      - name: Check B4 original76 fixtures without fallback
+        run: |
+          python3 -B .github/scripts/check_original_fixture_routes.py --route b4 --package "$B4_COMPILER_PACKAGE" \
+            > "$RUNNER_TEMP/original-b4.stdout.log" 2> "$RUNNER_TEMP/original-b4.stderr.log"
+      - name: Import reviewed public current75 data from trusted checkout
+        run: |
+          archive_sha=$(python3 -c 'import json,os;print(json.load(open(os.environ["RUNNER_TEMP"]+"/current-source-control.json"))["archiveSHA256"])')
+          python3 -B .github/scripts/current_emission_payload.py --root "$GITHUB_WORKSPACE" \
+            --archive "$GITHUB_WORKSPACE/tools/compact-rust-backend/tests/current-emission-payload.tar.gz" --archive-sha256 "$archive_sha" \
+            > "$RUNNER_TEMP/current-payload-import.json"
+      - name: Bind fresh Linux staging identity with unchanged historical audit
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          capture_sha=$(python3 -c 'import json,os;print(json.load(open(os.environ["RUNNER_TEMP"]+"/current-source-control.json"))["capture"]["sha256"])')
+          python3 -B .github/scripts/stage_current_emission_ci.py stage \
+            --source-sha "$SOURCE_SHA" --compiler-import-context "$CURRENT_IMPORT_CONTEXT" --source-capture-sha256 "$capture_sha" \
+            > "$RUNNER_TEMP/current-stage-control.json"
+      - name: Check full75 current fixtures with independent native import context
+        run: |
+          staging_sha=$(python3 -c 'import json,os;print(json.load(open(os.environ["RUNNER_TEMP"]+"/current-stage-control.json"))["staging"]["sha256"])')
+          reproduction_sha=$(python3 -c 'import json,os;print(json.load(open(os.environ["RUNNER_TEMP"]+"/current-stage-control.json"))["reproduction"]["sha256"])')
+          COMPACTC="$GITHUB_WORKSPACE/tools/compact-rust-backend/tests/current-emission-native/compiler/compactc" \
+          python3 -X faulthandler -u tools/compact-rust-backend/check_fixture_outputs.py \
+            --fixture-source current --current-emission-schema derived-audit-v2 \
+            --current-emission-admission tools/compact-rust-backend/tests/current-emission-native/ci-staging-admission.json \
+            --current-emission-admission-sha256 "$staging_sha" \
+            --current-emission-reproduction-admission tools/compact-rust-backend/tests/current-emission-native/ci-reproduction.json \
+            --current-emission-reproduction-admission-sha256 "$reproduction_sha" \
+            --current-emission-compiler-import-context "$CURRENT_IMPORT_CONTEXT" \
+            > "$RUNNER_TEMP/current75.stdout.log" 2> "$RUNNER_TEMP/current75.stderr.log"
+      - name: Retain fixture lane diagnostics
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: fixture-lanes-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/original-*.log
+            ${{ runner.temp }}/current*.json
+            ${{ runner.temp }}/current75.*.log
+          if-no-files-found: warn
+          retention-days: 7
 
   compiler-tests:
     name: Scheme compiler, source maps and coverage
@@ -2422,7 +2517,7 @@ jobs:
 
   complete:
     name: Build and test compiler
-    needs: [license-check, source-preflight, workspace-rust, compiler-linux, fixture-freshness, compiler-tests, package-outputs, generated-api, product-proofs, component-vector-proof, outer-vector-proof, native-scenarios, native-backend, e2e-tests, build, constructor-vector, did-primitive-reducers]
+    needs: [license-check, source-preflight, workspace-rust, compiler-linux, compiler-linux-b4, fixture-freshness, compiler-tests, package-outputs, generated-api, product-proofs, component-vector-proof, outer-vector-proof, native-scenarios, native-backend, e2e-tests, build, constructor-vector, did-primitive-reducers]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -2434,6 +2529,7 @@ jobs:
           PREFLIGHT_RESULT: ${{ needs.source-preflight.result }}
           WORKSPACE_RUST_RESULT: ${{ needs.workspace-rust.result }}
           PRODUCER_RESULT: ${{ needs.compiler-linux.result }}
+          B4_PRODUCER_RESULT: ${{ needs.compiler-linux-b4.result }}
           FIXTURES_RESULT: ${{ needs.fixture-freshness.result }}
           COMPILER_TESTS_RESULT: ${{ needs.compiler-tests.result }}
           PACKAGES_RESULT: ${{ needs.package-outputs.result }}
@@ -2453,6 +2549,7 @@ jobs:
           test "$PREFLIGHT_RESULT" = success
           test "$WORKSPACE_RUST_RESULT" = success
           test "$PRODUCER_RESULT" = success
+          test "$B4_PRODUCER_RESULT" = success
           test "$FIXTURES_RESULT" = success
           test "$COMPILER_TESTS_RESULT" = success
           test "$PACKAGES_RESULT" = success

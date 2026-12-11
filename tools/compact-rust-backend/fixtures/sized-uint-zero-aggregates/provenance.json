@@ -1,0 +1,186 @@
+{
+  "schema": "compact-sized-zero-original-aggregate-fixtures/v1",
+  "purpose": "Exact original frontend TS suite/helper/fixture retention; no runner/default-suite/package/CI activation",
+  "integrationBase": "d2b720d856376e000e7058a89adea150c98977b9",
+  "upstream": {
+    "commit": "672bd0f226f47a7d036c5c074ce71fbe1af1925e",
+    "exactFiles": 40
+  },
+  "inputRoot": "inputs",
+  "sourceManifest": {
+    "path": "source-manifest.json",
+    "bytes": 11910,
+    "sha256": "b08e17652c3c7dd898dbee1dc3eaabf9157301f717332e49e698ec003d7f3645",
+    "relativeFileKeysUnder": "inputs/",
+    "files": 43
+  },
+  "sourceDonor": {
+    "packetName": "ledger9-sized-uint-zero-aggregate-controller-source-20261209-v3",
+    "manifestSHA256": "0a1038979b037d9c3317e25949a96336c136439174aeeb48a81a1c70924956c3",
+    "sourceManifestSHA256": "b08e17652c3c7dd898dbee1dc3eaabf9157301f717332e49e698ec003d7f3645"
+  },
+  "exactUpstreamFiles": [
+    "examples/bugs/pm-20028/examples.compact",
+    "examples/bugs/pm-20028/negative/example_five.compact",
+    "examples/bugs/pm-20028/negative/example_four.compact",
+    "examples/bugs/pm-20028/negative/example_one.compact",
+    "examples/bugs/pm-20028/negative/example_six.compact",
+    "examples/bugs/pm-20028/negative/example_two.compact",
+    "examples/types/examples.compact",
+    "examples/types/negative/example_eleven.compact",
+    "examples/types/negative/example_fifteen.compact",
+    "examples/types/negative/example_fourteen.compact",
+    "examples/types/negative/example_seventeen.compact",
+    "examples/types/negative/example_sixteen.compact",
+    "examples/types/negative/example_thirteen.compact",
+    "test-contracts/compact-test-runner.ts",
+    "test-contracts/compact-test.ts",
+    "test-contracts/package.json",
+    "test-contracts/primitives/uint/ranges/zero_upper_bound/compile.fail.test.ts",
+    "test-contracts/primitives/uint/ranges/zero_upper_bound/uint_ranges_zero_upper_bound.compact",
+    "test-contracts/tsconfig.json",
+    "test-contracts/types.ts",
+    "test-contracts/utils.ts",
+    "test-contracts/vitest.config.ts",
+    "tests-e2e/package.json",
+    "tests-e2e/src/binary-utils.ts",
+    "tests-e2e/src/contract-assertions.ts",
+    "tests-e2e/src/file-utils.ts",
+    "tests-e2e/src/files-assertions.ts",
+    "tests-e2e/src/index.ts",
+    "tests-e2e/src/logger-utils.ts",
+    "tests-e2e/src/man-utils.ts",
+    "tests-e2e/src/parser.ts",
+    "tests-e2e/src/result-assertions.ts",
+    "tests-e2e/src/test-utils.ts",
+    "tests-e2e/src/tests/bugs/compiler.bugs.pm20028.e2e.test.ts",
+    "tests-e2e/src/tests/compiler/compiler.types.e2e.test.ts",
+    "tests-e2e/src/types.ts",
+    "tests-e2e/tsconfig.json",
+    "tests-e2e/vitest.config.ts",
+    "tests-e2e/vitest.setup.mjs",
+    "tests-e2e/yarn.lock"
+  ],
+  "localSupplementalFiles": [
+    "supplementals/v2-default.compact",
+    "supplementals/v2-generic.compact",
+    "supplementals/v2-vector.compact"
+  ],
+  "originalTests": {
+    "wholeSuites": 2,
+    "cases": 13,
+    "validAggregateContracts": 2,
+    "adjacentRefusalContracts": 11,
+    "suitePathsRelativeToInputsTestsE2E": [
+      "src/tests/bugs/compiler.bugs.pm20028.e2e.test.ts",
+      "src/tests/compiler/compiler.types.e2e.test.ts"
+    ],
+    "exactTitles": {
+      "src/tests/bugs/compiler.bugs.pm20028.e2e.test.ts": [
+        "example contract should be compiled successfully",
+        "example 1 - adding two Uint<248>",
+        "example 2 - return default<Uint<254>>",
+        "example 4 - cast Uint<249> to Uint<64>",
+        "example 5 - multiply two Uint<248>",
+        "example 6 - constructor"
+      ],
+      "src/tests/compiler/compiler.types.e2e.test.ts": [
+        "example contract should be compiled successfully",
+        "example 11 - Uint type with range starting 0",
+        "example 13 - Uint type with range in struct, starting with 0",
+        "example 14 - Uint type with 249",
+        "example 15 - Uint type with range ending 2^248",
+        "example 16 - Uint type in struct, ending with 249",
+        "example 17 - Uint type with range in struct, ending with ending 2^248"
+      ]
+    },
+    "assertionOrHelperEdits": false
+  },
+  "supplementalControls": {
+    "cases": 4,
+    "specifications": [
+      {
+        "id": "v2-default",
+        "relative": "supplementals/v2-default.compact",
+        "v3": false,
+        "diagnostic": "Uint width 0 is not between 1 and the maximum Uint width 248 (inclusive)"
+      },
+      {
+        "id": "v2-generic",
+        "relative": "supplementals/v2-generic.compact",
+        "v3": false,
+        "diagnostic": "Uint width 0 is not between 1 and the maximum Uint width 248 (inclusive)"
+      },
+      {
+        "id": "v2-vector",
+        "relative": "supplementals/v2-vector.compact",
+        "v3": false,
+        "diagnostic": "Uint width 0 is not between 1 and the maximum Uint width 248 (inclusive)"
+      },
+      {
+        "id": "range-end-zero",
+        "relative": "test-contracts/primitives/uint/ranges/zero_upper_bound/uint_ranges_zero_upper_bound.compact",
+        "v3": true,
+        "diagnostic": "range end for Uint type is 0 but must be at least 1"
+      }
+    ],
+    "originalCredit": 0,
+    "standaloneRangeFrameworkExecutedBySupplementalTransport": false
+  },
+  "separateSchemeRaw12": {
+    "sibling": "../sized-uint-zero-originals",
+    "cases": 12,
+    "thisPortRerunsThem": false
+  },
+  "originalPackageContext": {
+    "lockSHA256": "510b5f583b1e2070399a102fa9f937aa8fc21751c5da9fa4f2034d81cfeaeb67",
+    "noWorkspaceOrInstallWiringAdded": true,
+    "originalConfigurationsNotDirectlyRunnableFromRepo": true
+  },
+  "reproduction": {
+    "portableRepoRunnerIncluded": false,
+    "freshOwnedScratchRequiredEvenCollection": true,
+    "exactCompilerSourceInputs": 69,
+    "matchingCompiledLibrariesAndRetainedCompilerRequired": true,
+    "currentStdlibRequired": true,
+    "explicitV3ForOriginals": true,
+    "recordedActualToolSelection": {
+      "chez": "10.3.0",
+      "node": "24.14.0",
+      "vitest": "4.1.11"
+    },
+    "nodeCodeAndLinkAndNativeToolBindingsRequired": true,
+    "sourcePreservationDoesNotGrantExecutionRights": true,
+    "wholeOriginalTSAssertionsMustExecute": true,
+    "expectedListedAndPassedCases": 13,
+    "additionalRunnerControls": "Exact source/compiler/capture bindings, reaping, resource/disk floors and before/after fingerprints; JSON reporter and compiler transport separately reviewed"
+  },
+  "preservation": {
+    "all43InputFilesByteExact": true,
+    "originalTrailingWhitespaceRetained": [
+      {
+        "path": "inputs/examples/bugs/pm-20028/examples.compact",
+        "line": 102
+      },
+      {
+        "path": "inputs/examples/bugs/pm-20028/examples.compact",
+        "line": 113
+      },
+      {
+        "path": "inputs/examples/types/examples.compact",
+        "line": 282
+      },
+      {
+        "path": "inputs/examples/types/examples.compact",
+        "line": 509
+      }
+    ],
+    "generatedArtifactsIncluded": false
+  },
+  "scopeExclusions": [
+    "New execution or unique original coverage credit from source retention",
+    "Standalone original range test framework execution through supplemental transport",
+    "SDK/proofs/funding/replay/Rust backend/physical encoding/generated parity/nativeLinux/fullsuite/held routes"
+  ],
+  "sourceOnlyPort": true
+}

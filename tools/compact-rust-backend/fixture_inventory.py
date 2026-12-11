@@ -28,6 +28,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import stat
 import tomllib
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -177,6 +178,19 @@ class SourceRegistration:
     input_fingerprints: tuple[tuple[Path, str], ...]
     frontend_flags: tuple[str, ...]
     qualification: str
+    current_source: Path | None = None
+    current_source_sha256: str | None = None
+    registry_root: Path | None = None
+    registry_root_identity: tuple[int, int, int, int] | None = None
+
+    @property
+    def compile_source(self) -> Path:
+        return self.current_source if self.current_source is not None else self.source
+
+    @property
+    def compile_source_sha256(self) -> str:
+        return (self.current_source_sha256 if self.current_source is not None
+                else self.source_sha256)
 
     @property
     def flat_fixture(self) -> Path | None:
@@ -199,6 +213,85 @@ def _fingerprint(path: Path, expected: str) -> None:
     if (not isinstance(expected, str) or not re.fullmatch(r"[0-9a-f]{64}", expected)
             or hashlib.sha256(path.read_bytes()).hexdigest() != expected):
         raise ValueError(f"registry source binding changed: {path}")
+
+
+CURRENT_SOURCE_FIELDS = {"current_source", "current_source_sha256"}
+
+
+def _root_identity(root: Path) -> tuple[int, int, int, int]:
+    info = root.lstat()
+    if not stat.S_ISDIR(info.st_mode):
+        raise ValueError("original registry root is not an ordinary directory")
+    return info.st_dev, info.st_ino, info.st_uid, info.st_mode
+
+
+def _ordinary_source_path(root: Path, path: Path) -> None:
+    parts = path.relative_to(root).parts
+    if not parts:
+        raise ValueError("source cannot be the registry root")
+    current = root
+    # Check ancestors top-down, before any file body or parser is consulted.
+    for index, part in enumerate(parts):
+        current = current / part
+        info = current.lstat()
+        if stat.S_ISLNK(info.st_mode):
+            raise ValueError("current source alias is not an ordinary input")
+        if index < len(parts) - 1:
+            if not stat.S_ISDIR(info.st_mode):
+                raise ValueError("current source ancestor is not an ordinary directory")
+        elif not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+            raise ValueError("current source must be an unaliased ordinary file")
+
+
+def _current_source(root: Path, row: dict, source: Path, *, fingerprint: bool = True
+                    ) -> tuple[Path | None, str | None]:
+    present = set(row) & CURRENT_SOURCE_FIELDS
+    if not present:
+        return None, None
+    if present != CURRENT_SOURCE_FIELDS:
+        raise ValueError("current source requires paired path and hash")
+    relative = row["current_source"]
+    original = Path(row["source"])
+    expected = original.with_name(original.stem + ".ledger9.compact").as_posix()
+    if not isinstance(relative, str) or relative != expected:
+        raise ValueError("current source must be its declared original's .ledger9.compact sibling")
+    lexical = root / relative
+    try:
+        _ordinary_source_path(root, root / row["source"])
+        _ordinary_source_path(root, lexical)
+    except FileNotFoundError as error:
+        raise ValueError("missing registry input in current source pair") from error
+    current = _path(root, relative)
+    if current == source or current.parent != source.parent:
+        raise ValueError("current source aliases or relocates its original")
+    if fingerprint:
+        _fingerprint(current, row["current_source_sha256"])
+    return current, row["current_source_sha256"]
+
+
+def revalidate_current_source(registration: SourceRegistration) -> None:
+    """Repeat declared pair metadata checks before hashing any admitted inputs."""
+    if registration.current_source is None:
+        return
+    root = registration.registry_root
+    if root is None or registration.registry_root_identity is None:
+        raise ValueError("current source lacks its original registry root binding")
+    for component in reversed((root, *root.parents)):
+        if stat.S_ISLNK(component.lstat().st_mode):
+            raise ValueError("original registry root ancestor is an alias")
+    if _root_identity(root) != registration.registry_root_identity:
+        raise ValueError("original registry root binding changed")
+    row = {"source": registration.source.relative_to(root).as_posix(),
+           "current_source": registration.current_source.relative_to(root).as_posix(),
+           "current_source_sha256": registration.current_source_sha256}
+    current, expected = _current_source(root, row, registration.source, fingerprint=False)
+    if current != registration.current_source or expected != registration.current_source_sha256:
+        raise ValueError("declared current source binding changed")
+
+
+def current_source_paths(registrations) -> set[Path]:
+    """Only already validated declarations may leave the identity census."""
+    return {row.current_source for row in registrations if row.current_source is not None}
 
 
 def _has_out_dir_include(path: Path) -> bool:
@@ -249,12 +342,14 @@ def source_registry(root: Path = ROOT, *, registry_path: Path | None = None
     frontend compilation, output identity and actual consumer execution.
     """
     root = root.resolve()
+    root_identity = _root_identity(root)
     path = registry_path or root / "tools/compact-rust-backend/fixture_registry.json"
     data = json.loads(path.read_text())
     if data.get("schema_version") != 1 or not isinstance(data.get("sources"), list):
         raise ValueError("invalid source registry schema")
     registrations = []
     identities, flat_destinations, artifact_destinations = set(), set(), set()
+    current_inputs = set()
     for row in data["sources"]:
         source = _path(root, row["source"])
         if source.suffix != ".compact" or source in identities:
@@ -266,7 +361,16 @@ def source_registry(root: Path = ROOT, *, registry_path: Path | None = None
             raise ValueError(f"unreviewed source role: {row.get('role')}") from error
         if row.get("frontend_outcome") != "accepted":
             raise ValueError("current registry contains only reviewed accepted source roles")
+        current, current_sha = _current_source(root, row, source, fingerprint=False)
         _fingerprint(source, row["source_sha256"])
+        if current is not None:
+            _fingerprint(current, current_sha)
+        if current is not None:
+            if current in current_inputs:
+                raise ValueError("duplicate current source owner")
+            current_inputs.add(current)
+        # Pair validation precedes this exact, finite field projection.
+        row_fields = set(row) - CURRENT_SOURCE_FIELDS
         flags = row.get("frontend_flags", [])
         if flags not in ([], ["--feature-zkir-v3"], ["--rust-functional-ledger9"]):
             raise ValueError(f"unreviewed frontend flags: {source}")
@@ -277,11 +381,13 @@ def source_registry(root: Path = ROOT, *, registry_path: Path | None = None
         package = artifact = namespace = ir_sha = None
         compiler_tests = ()
         fingerprints = [(source, row["source_sha256"])]
+        if current is not None:
+            fingerprints.append((current, current_sha))
         if role is SourceRole.FLAT_LIBRARY:
             fields = {"source", "source_sha256", "role", "frontend_outcome",
                             "frontend_flags", "qualification", "manifest", "library",
                             "generated_library"}
-            if set(row) not in (fields, fields | {"build_binding"}):
+            if row_fields not in (fields, fields | {"build_binding"}):
                 raise ValueError(f"invalid flat-library fields: {source}")
             library = _path(root, row["library"])
             generated_library = _path(root, row["generated_library"])
@@ -318,13 +424,13 @@ def source_registry(root: Path = ROOT, *, registry_path: Path | None = None
                                    "retained_ir_sha256", "manifest", "library", "build_script",
                                    "generated_artifact", "consumer", "namespace",
                                    "consumer_input_sha256"}
-                if set(row) not in (consumer_fields, consumer_fields | {"supplemental_build_inputs"}):
+                if row_fields not in (consumer_fields, consumer_fields | {"supplemental_build_inputs"}):
                     raise ValueError(f"invalid generated-consumer fields: {source}")
                 manifest = _path(root, row["manifest"])
                 library = _path(root, row["library"])
                 build, consumer, artifact, namespace, pins = _build_binding(root, row, manifest, library)
                 fingerprints.extend(pins)
-            elif set(row) != {"source", "source_sha256", "role", "frontend_outcome",
+            elif row_fields != {"source", "source_sha256", "role", "frontend_outcome",
                               "frontend_flags", "qualification", "retained_ir",
                               "retained_ir_sha256", "compiler_tests", "compiler_test_sha256"}:
                 raise ValueError(f"invalid compiler-probe fields: {source}")
@@ -355,12 +461,19 @@ def source_registry(root: Path = ROOT, *, registry_path: Path | None = None
         registrations.append(SourceRegistration(
             source, role, row["source_sha256"], manifest, package, library, generated_library, ir, ir_sha,
             build, artifact, consumer, namespace, compiler_tests,
-            tuple(sorted(fingerprints, key=lambda pair: str(pair[0]))), tuple(flags), qualification))
+            tuple(sorted(fingerprints, key=lambda pair: str(pair[0]))), tuple(flags), qualification,
+            current, current_sha, root, root_identity))
     top_level = {path.resolve() for path in (root / "examples/rust_backend").glob("*.compact")}
     extras = {path.resolve(): target.resolve() for path, target in extra_sources(root).items()}
     if top_level & extras.keys():
         raise ValueError("duplicate registered Compact source")
-    expected = top_level | extras.keys()
+    if current_inputs & identities:
+        raise ValueError("current source collides with an original identity")
+    for parent in {source.parent for source in identities}:
+        for candidate in parent.glob("*.ledger9.compact"):
+            if candidate not in current_inputs:
+                raise ValueError(f"undeclared current source sibling: {candidate}")
+    expected = (top_level | extras.keys()) - current_inputs
     if identities != expected:
         missing = sorted(str(path.relative_to(root)) for path in expected - identities)
         unknown = sorted(str(path.relative_to(root)) for path in identities - expected)

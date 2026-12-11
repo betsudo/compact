@@ -1,0 +1,116 @@
+{
+  "pinnedUpstream": "672bd0f226f47a7d036c5c074ce71fbe1af1925e",
+  "wholeOriginalTestFileSHA256": "46d627e168311a5a0d7d4397fab8c1d177a36dd5cfd75ea91b3e5a62d5d83b5a",
+  "blocks": [
+    {
+      "commit": "672bd0f226f47a7d036c5c074ce71fbe1af1925e",
+      "path": "compiler/test.ss",
+      "start_line": 13193,
+      "end_line": 13208,
+      "sha256": "7b54a74914b581ed6d31befdbc1152d51f3b340b6a4d2e68582ec8245878f1dd",
+      "verbatim": "  (test\n    '(\n      \"circuit foo<#n>(x: Uint<n>): Uint<n> {\"\n      \"  return x;\"\n      \"}\"\n      \"export circuit bar(): Uint<0> {\"\n      \"  return foo<0>(0);\"\n      \"}\"\n      )\n    (returns\n      (program ((bar %bar.0))\n        (circuit %foo.1 ([%x.2 (tunsigned 0)])\n             (tunsigned 0)\n          %x.2)\n        (circuit %bar.0 () (tunsigned 0) (call (fref ((%foo.1))) 0))))\n    )\n",
+      "expectedKind": "positive"
+    },
+    {
+      "commit": "672bd0f226f47a7d036c5c074ce71fbe1af1925e",
+      "path": "compiler/test.ss",
+      "start_line": 17990,
+      "end_line": 18003,
+      "sha256": "014a154cc4f5e2c9377122f749b95c53ade4abcbdaa0e589914ed92a6eca8810",
+      "verbatim": "  (test\n    '(\n      \"export circuit foo(b: Boolean): Uint<10> {\"\n      \"  return b as Uint<0>;\"\n      \"}\"\n      )\n    (returns\n      (program\n        (circuit %foo.0 ([%b.1 (tboolean)])\n             (tunsigned 1023)\n          (safe-cast (tunsigned 1023)\n                     (tunsigned 0)\n            (if %b.1 (downcast-unsigned 1 0 1) 0)))))\n    )\n",
+      "expectedKind": "positive"
+    },
+    {
+      "commit": "672bd0f226f47a7d036c5c074ce71fbe1af1925e",
+      "path": "compiler/test.ss",
+      "start_line": 18020,
+      "end_line": 18029,
+      "sha256": "9669897684e17bb9835942dbf17b9fd9db20db23c919796a75badacd3a2be1d1",
+      "verbatim": "  (test\n    `(\n      \"export circuit foo(b: Boolean): Field {\"\n      \"  return b as Uint<0>;\"\n      \"}\"\n      )\n    (oops\n      message: \"~a:\\n  ~?\"\n      irritants: '(\"testfile.compact line 2 char 3\" \"mismatch between actual return type ~a and declared return type ~a of ~a\" (\"Uint<0..1>\" \"Field\" \"circuit foo\")))\n    )\n",
+      "expectedKind": "refusal"
+    },
+    {
+      "commit": "672bd0f226f47a7d036c5c074ce71fbe1af1925e",
+      "path": "compiler/test.ss",
+      "start_line": 18031,
+      "end_line": 18040,
+      "sha256": "6898b2c920ff5ba593fbd5e5a9114ebd5960409914c0bf2fc0daa2ab74a0aa20",
+      "verbatim": "  (test\n    '(\n      \"export circuit foo(): Uint<0> {\"\n      \"  return default<Uint<0>>;\"\n      \"}\"\n      )\n    (returns\n      (program\n        (circuit %foo.0 () (tunsigned 0) (default (tunsigned 0)))))\n    )\n",
+      "expectedKind": "positive"
+    },
+    {
+      "commit": "672bd0f226f47a7d036c5c074ce71fbe1af1925e",
+      "path": "compiler/test.ss",
+      "start_line": 18042,
+      "end_line": 18051,
+      "sha256": "bffb267015e15b46100181b408e0b06151438c73c97860c8dd0c2a6d5e9a184c",
+      "verbatim": "  (test\n    '(\n      \"export circuit foo(): [] {\"\n      \"  const x: Uint<0> = 1;\"\n      \"}\"\n      )\n    (oops\n      message: \"~a:\\n  ~?\"\n      irritants: '(\"testfile.compact line 2 char 9\" \"mismatch between actual type ~a and declared type ~a of const binding\" (\"Uint<1>\" \"Uint<0..1>\")))\n    )\n",
+      "expectedKind": "refusal"
+    },
+    {
+      "commit": "672bd0f226f47a7d036c5c074ce71fbe1af1925e",
+      "path": "compiler/test.ss",
+      "start_line": 18053,
+      "end_line": 18060,
+      "sha256": "19f29601231f600dc60775f549abcc934322bfa04f975c720d8f49d7d7fdeec4",
+      "verbatim": "  (test\n    '(\n      \"export circuit foo(v: Vector<3, Uint<0>>): Uint<0> {\"\n      \"  return v[0];\"\n      \"}\"\n      )\n    (succeeds)\n    )\n",
+      "expectedKind": "positive"
+    },
+    {
+      "commit": "672bd0f226f47a7d036c5c074ce71fbe1af1925e",
+      "path": "compiler/test.ss",
+      "start_line": 18062,
+      "end_line": 18069,
+      "sha256": "bf3c8de52a59ea3cd32e3025c70b3555f0fc14df1702794c6b277b7c86a604d4",
+      "verbatim": "  (test\n    '(\n      \"export circuit foo(x: Uint<0>): Uint<8> {\"\n      \"  return x;\"\n      \"}\"\n      )\n    (succeeds)\n    )\n",
+      "expectedKind": "positive"
+    },
+    {
+      "commit": "672bd0f226f47a7d036c5c074ce71fbe1af1925e",
+      "path": "compiler/test.ss",
+      "start_line": 18071,
+      "end_line": 18078,
+      "sha256": "7524d5a56c6819d7072590403af62275b0d16e66a1249bdac5ff1cda4bf515ba",
+      "verbatim": "  (test\n    '(\n      \"export circuit foo(x: Uint<0>): Field {\"\n      \"  return x as Field;\"\n      \"}\"\n      )\n    (succeeds)\n    )\n",
+      "expectedKind": "positive"
+    },
+    {
+      "commit": "672bd0f226f47a7d036c5c074ce71fbe1af1925e",
+      "path": "compiler/test.ss",
+      "start_line": 18082,
+      "end_line": 18089,
+      "sha256": "178b2a8862cbded4c9393a8ddc04233f1106751459c873a02f2ddc0ce2a15358",
+      "verbatim": "  (test\n    '(\n      \"export circuit foo(x: Uint<0>, y: Uint<0>): Uint<0> {\"\n      \"  return x + y;\"\n      \"}\"\n      )\n    (succeeds)\n    )\n",
+      "expectedKind": "positive"
+    },
+    {
+      "commit": "672bd0f226f47a7d036c5c074ce71fbe1af1925e",
+      "path": "compiler/test.ss",
+      "start_line": 18092,
+      "end_line": 18101,
+      "sha256": "22ab074a1efc39f1775cbd077e259b264367e1a29fc19b320fc60e9c747cdbe7",
+      "verbatim": "  (test\n    '(\n      \"export circuit foo(x: Uint<0>, y: Uint<0>): Uint<0> {\"\n      \"  return x + y + 1;\"\n      \"}\"\n      )\n    (oops\n      message: \"~a:\\n  ~?\"\n      irritants: '(\"testfile.compact line 2 char 3\" \"mismatch between actual return type ~a and declared return type ~a of ~a\" (\"Uint<1>\" \"Uint<0..1>\" \"circuit foo\")))\n    )\n",
+      "expectedKind": "refusal"
+    },
+    {
+      "commit": "672bd0f226f47a7d036c5c074ce71fbe1af1925e",
+      "path": "compiler/test.ss",
+      "start_line": 18103,
+      "end_line": 18110,
+      "sha256": "280fb1515d62b1efbc5d356c4127dc2efa92c489aae569e510ca47f688aee0f3",
+      "verbatim": "  (test\n    '(\n      \"export circuit foo(x: Uint<0>, y: Uint<0>): Uint<0> {\"\n      \"  return x - y;\"\n      \"}\"\n      )\n    (succeeds)\n    )\n",
+      "expectedKind": "positive"
+    },
+    {
+      "commit": "672bd0f226f47a7d036c5c074ce71fbe1af1925e",
+      "path": "compiler/test.ss",
+      "start_line": 18112,
+      "end_line": 18119,
+      "sha256": "8a46e61c05f097ac5d3ad217ea120c6029a90e15204affde7fa5744db5ee2524",
+      "verbatim": "  (test\n    '(\n      \"export circuit foo(x: Uint<0>, y: Uint<0>): Uint<0> {\"\n      \"  return x * y;\"\n      \"}\"\n      )\n    (succeeds)\n    )\n",
+      "expectedKind": "positive"
+    }
+  ],
+  "sourceVerified": true,
+  "executed": false
+}

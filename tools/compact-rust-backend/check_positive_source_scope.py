@@ -45,12 +45,22 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def compile_source(compiler: Path, source: Path, target: str, output: Path) -> subprocess.CompletedProcess[str]:
+def compile_source(compiler: Path, source: Path, target: str, output: Path, *,
+                   registration=None) -> subprocess.CompletedProcess[str]:
     command = [str(compiler), "--target", target, "--skip-zk"]
     if target == "rust":
         command += ["--rust-runtime-root", str(ROOT)]
-    return subprocess.run([*command, str(source), str(output)], cwd=ROOT,
-                          env=os.environ.copy(), capture_output=True, text=True, check=False)
+    current = registration.compile_source if registration is not None else source
+    if registration is not None:
+        if registration.source != source:
+            raise ValueError("source identity disagrees with current registration")
+        source_consumer_gate.check_input_fingerprints([registration])
+        command += list(registration.frontend_flags)
+    result = subprocess.run([*command, str(current), str(output)], cwd=ROOT,
+                            env=os.environ.copy(), capture_output=True, text=True, check=False)
+    if registration is not None:
+        source_consumer_gate.check_input_fingerprints([registration])
+    return result
 
 
 def proof_map(circuits: list[dict]) -> dict[str, tuple[bool, bool]]:
@@ -67,6 +77,11 @@ def cohort_membership_failures(manifest: dict, root: Path = ROOT) -> list[str]:
     if "source_glob" not in manifest:
         return []
     actual = {path.relative_to(root).as_posix() for path in root.glob(manifest["source_glob"])}
+    registry_path = root / "tools/compact-rust-backend/fixture_registry.json"
+    if root.resolve() == ROOT.resolve() or registry_path.is_file():
+        registrations = fixture_inventory.source_registry(root)
+        actual -= {path.relative_to(root).as_posix()
+                   for path in fixture_inventory.current_source_paths(registrations)}
     expected = {entry["source"] for entry in manifest["positive_sources"]}
     if actual == expected:
         return []
@@ -108,6 +123,8 @@ def generated_consumer_artifact(expected: dict, output: Path) -> tuple[Path, dic
         "rust_consumer": expected["rust_consumer"],
         "rust_consumer_source": str(source.relative_to(ROOT)),
         "rust_consumer_source_sha256": registration.source_sha256,
+        "rust_consumer_compile_source": str(registration.compile_source.relative_to(ROOT)),
+        "rust_consumer_compile_source_sha256": registration.compile_source_sha256,
         "rust_consumer_artifact": str(original),
         "rust_consumer_artifact_sha256": sha256(original),
         "rust_consumer_build_sha256": sha256(messages),
@@ -127,13 +144,21 @@ def check(compiler: Path, manifest_path: Path = MANIFEST) -> tuple[dict, list[st
         "sources": [],
     }
     failures = cohort_membership_failures(manifest)
+    registry = {row.source: row for row in fixture_inventory.source_registry(ROOT)}
+    positive = {item["source"] for item in manifest["positive_sources"]}
     for expected in [*manifest["positive_sources"], *manifest["expected_rejections"]]:
         source = ROOT / expected["source"]
+        registration = registry.get(source) if expected["source"] in positive else None
+        if registration is not None and registration.current_source is not None:
+            source_consumer_gate.check_input_fingerprints([registration])
+        current = registration.compile_source if registration is not None else source
         row = {"source": expected["source"], "source_sha256": sha256(source),
+                "compile_source": str(current.relative_to(ROOT)),
+                "compile_source_sha256": sha256(current),
                "expected_ts": expected["expected_ts"]}
         with tempfile.TemporaryDirectory(prefix="compact-positive-scope-") as temporary:
             output = Path(temporary)
-            ts = compile_source(compiler, source, "ts", output / "ts")
+            ts = compile_source(compiler, source, "ts", output / "ts", registration=registration)
             row["ts_compile"] = "success" if ts.returncode == 0 else "rejection"
             if row["ts_compile"] != expected["expected_ts"]:
                 failures.append(f"{source.name}: TypeScript compile status changed")
@@ -156,7 +181,7 @@ def check(compiler: Path, manifest_path: Path = MANIFEST) -> tuple[dict, list[st
                     failures.append(f"{source.name}: compiler proof applicability changed")
             except (KeyError, ValueError) as error:
                 failures.append(f"{source.name}: {error}")
-            rust = compile_source(compiler, source, "rust", output / "rust")
+            rust = compile_source(compiler, source, "rust", output / "rust", registration=registration)
             row["rust_compile"] = "success" if rust.returncode == 0 else "rejection"
             if row["rust_compile"] != expected["expected_rust"]:
                 failures.append(f"{source.name}: Rust compile status changed")
