@@ -71,8 +71,6 @@ pub(super) fn ternary(root: &Path) -> Result<(), Box<dyn Error>> {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-
     #[test]
     fn current_ir_cannot_be_substituted_by_same_json_with_different_bytes() {
         let expected = include_str!(
