@@ -625,7 +625,10 @@ def load_bindings(root,admission_path,admission_sha256,compiler,*,reproduction_p
     for original,entry in validated:
         row=next(r for r in cohort if r['original']==original);prefix=entry['rawPrefix'];raw_directory=RAW_ROOT+'/'+prefix
         golden_directory=str(Path(entry['rust']['path']).parent)
-        case_raw={path for path in raw_roster if Path(path).is_relative_to(raw_directory)}
+        # Both paths are already canonical portable names; avoid reparsing the
+        # complete raw roster as Path objects for each of the 75 cases.
+        case_raw={path for path in raw_roster
+                  if path==raw_directory or path.startswith(raw_directory+'/')}
         lock=RAW_ROOT+'/outputs/.fixture-%02d.compactc.lock'%entry['ordinal']
         case_gold={entry['rust']['path'],*(p['path'] for p in entry['programs'])}
         selected=case_raw|case_gold|{lock,row['original'],row['current']}
