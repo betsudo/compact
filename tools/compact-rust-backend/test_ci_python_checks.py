@@ -15,6 +15,7 @@
 
 """Prove that the public gate cannot turn failed/skipped/incomplete work green."""
 import io
+import json
 from pathlib import Path
 import unittest
 
@@ -36,6 +37,11 @@ class PublicGateTests(unittest.TestCase):
         self.assertNotIn('if:', setup)
         self.assertNotIn('continue-on-error', public)
         self.assertIn('ci_python_checks.py', execution)
+        self.assertIn('timeout-minutes: 15', public)
+        self.assertIn('--diagnostics', execution)
+        self.assertIn('path: ${{ runner.temp }}/public-python.json', execution)
+        self.assertIn('if-no-files-found: error', execution)
+        self.assertNotIn('public-python-progress', execution)
         self.assertFalse(any('test_external_library_clippy' in name for name in gate.MANUAL_GRAPH_METHODS))
 
     def test_compiler_proof_jobs_fetch_pinned_source_before_broad_python_suite(self):
@@ -56,19 +62,51 @@ class PublicGateTests(unittest.TestCase):
             self.assertIn(object_check, run)
             self.assertLess(run.index(fetch), run.index(object_check))
 
-    def execute(self, action, expected_skips=frozenset()):
+    def execute(self, action, expected_skips=frozenset(), *, stream=None, **options):
         class Probe(unittest.TestCase):
             def runTest(self):
                 action(self)
         return gate.run_suite(unittest.TestSuite([Probe()]),
-                              expected_skips=expected_skips, stream=io.StringIO())
+                              expected_skips=expected_skips,
+                              stream=io.StringIO() if stream is None else stream, **options)
 
     def test_success_runs_the_body(self):
         called = []
-        receipt = self.execute(lambda _: called.append("executed"))
+        default_output = io.StringIO()
+        receipt = self.execute(lambda _: called.append("executed"), stream=default_output)
         self.assertEqual(called, ["executed"])
         self.assertTrue(receipt["successful"])
         self.assertEqual(receipt["fully_exercised_methods"], 1)
+        self.assertNotIn("PUBLIC_TEST ", default_output.getvalue())
+        class FlushedOutput(io.StringIO):
+            def __init__(self):
+                super().__init__()
+                self.flushed = []
+            def flush(self):
+                self.flushed.append(self.getvalue())
+                super().flush()
+        observed_output, nested_output = FlushedOutput(), io.StringIO()
+        def observed_action(_):
+            called.append("observed")
+            starts = [line for line in observed_output.getvalue().splitlines()
+                      if line.startswith("PUBLIC_TEST ")]
+            self.assertEqual(len(starts), 1)
+            self.assertEqual(json.loads(starts[0][len("PUBLIC_TEST "):])["event"], "START")
+            self.assertTrue(any(frame.endswith(starts[0] + "\n")
+                                for frame in observed_output.flushed))
+            nested = self.execute(lambda _: called.append("nested"), stream=nested_output)
+            self.assertTrue(nested["successful"])
+        observed = self.execute(observed_action, diagnostics=True, stream=observed_output)
+        self.assertEqual(called, ["executed", "observed", "nested"])
+        self.assertEqual(observed, receipt)
+        self.assertNotIn("PUBLIC_TEST ", nested_output.getvalue())
+        events = [json.loads(line[len("PUBLIC_TEST "):])
+                  for line in observed_output.getvalue().splitlines() if line.startswith("PUBLIC_TEST ")]
+        self.assertEqual([row["event"] for row in events], ["START", "END"])
+        self.assertEqual(events[0]["test_id"], events[1]["test_id"])
+        self.assertEqual([row["ordinal"] for row in events], [1, 1])
+        self.assertGreaterEqual(events[1]["seconds"], 0)
+        self.assertNotIn("successful", events[1])
 
     def test_failure_and_exception_fail_the_gate(self):
         def error(_):
@@ -78,12 +116,15 @@ class PublicGateTests(unittest.TestCase):
                 receipt = self.execute(action)
                 self.assertFalse(receipt["successful"])
                 self.assertEqual(receipt["failures"] + receipt["errors"], 1)
+                self.assertEqual(self.execute(action, diagnostics=True), receipt)
 
     def test_unknown_skip_cannot_pass(self):
         receipt = self.execute(lambda case: case.skipTest("unexpected"))
         self.assertFalse(receipt["successful"])
         self.assertEqual(len(receipt["unexpected_skips"]), 1)
         self.assertEqual(receipt["fully_exercised_methods"], 0)
+        observed = self.execute(lambda case: case.skipTest("unexpected"), diagnostics=True)
+        self.assertEqual(observed, receipt)
 
     def test_missing_expected_skip_requires_a_policy_review(self):
         receipt = self.execute(lambda _: None, frozenset({"previously.manual.case"}))
@@ -111,6 +152,11 @@ class PublicGateTests(unittest.TestCase):
         self.assertEqual(receipt["skip_events"], 2)
         self.assertEqual(len(receipt["skipped_parent_methods"]), 1)
         self.assertEqual(receipt["fully_exercised_methods"], 0)
+        observed_case = Probe()
+        observed = gate.run_suite(unittest.TestSuite([observed_case]),
+                                 expected_skips=frozenset({observed_case.id()}),
+                                 stream=io.StringIO(), diagnostics=True)
+        self.assertEqual(observed, receipt)
 
     def test_early_termination_cannot_qualify_unrun_cases(self):
         class Stopper(unittest.TestCase):
@@ -132,3 +178,13 @@ class PublicGateTests(unittest.TestCase):
         self.assertEqual(receipt["methods_run"], 1)
         self.assertEqual(receipt["failures"], 0)
         self.assertFalse(receipt["successful"])
+        observed_output = io.StringIO()
+        observed = gate.run_suite(unittest.TestSuite([Stopper(), Unrun()]),
+                                 expected_skips=frozenset(), stream=observed_output,
+                                 diagnostics=True)
+        self.assertEqual(observed, receipt)
+        events = [json.loads(line[len("PUBLIC_TEST "):])
+                  for line in observed_output.getvalue().splitlines() if line.startswith("PUBLIC_TEST ")]
+        self.assertEqual([row["event"] for row in events], ["START", "END"])
+        self.assertTrue(all("Stopper" in row["test_id"] for row in events))
+        self.assertFalse(observed["successful"])

@@ -24,6 +24,7 @@ import json
 import os
 from pathlib import Path
 import sys
+import time
 import unittest
 
 ROOT = Path(__file__).resolve().parent
@@ -62,12 +63,37 @@ def cases(suite):
             yield item
 
 
-def run_suite(suite, *, expected_skips=MANUAL_GRAPH_METHODS, stream=None):
+def run_suite(suite, *, expected_skips=MANUAL_GRAPH_METHODS, stream=None, diagnostics=False):
     selected = list(cases(suite))
     ids = [test.id() for test in selected]
     if not ids or len(ids) != len(set(ids)):
         raise ValueError("public discovery is empty or has duplicate case IDs")
-    result = unittest.TextTestRunner(stream=stream, verbosity=1).run(suite)
+    if type(diagnostics) is not bool:
+        raise ValueError("diagnostics must be Boolean")
+    options = {}
+    if diagnostics:
+        began = time.monotonic()
+
+        class DiagnosticResult(unittest.TextTestResult):
+            def emit(self, event, test, **fields):
+                # Separate lines survive a later timeout; they are diagnostics,
+                # never a substitute for the complete strict accounting receipt.
+                value = dict(event=event, test_id=test.id(), ordinal=self.testsRun,
+                             elapsed_seconds=time.monotonic() - began, **fields)
+                self.stream.write("\nPUBLIC_TEST " + json.dumps(value, sort_keys=True) + "\n")
+                self.stream.flush()
+
+            def startTest(self, test):
+                super().startTest(test)
+                self.started = time.monotonic()
+                self.emit("START", test)
+
+            def stopTest(self, test):
+                self.emit("END", test, seconds=time.monotonic() - self.started)
+                super().stopTest(test)
+
+        options["resultclass"] = DiagnosticResult
+    result = unittest.TextTestRunner(stream=stream, verbosity=1, **options).run(suite)
     skipped = {test.id().split(" (", 1)[0] for test, _ in result.skipped}
     accounting = result.testsRun == len(ids) and skipped == set(expected_skips)
     return {
@@ -97,11 +123,13 @@ def discover():
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--receipt", type=Path)
+    parser.add_argument("--diagnostics", action="store_true",
+                        help="flush outer method START/END timing lines to stderr; accounting is unchanged")
     args = parser.parse_args(argv)
     for name in ("COMPACT_GUARDED_POINT_ROOT", "COMPACT_CONFORMANCE_BASELINE_ROOT"):
         if name in os.environ:
             parser.error("public checks require " + name + " to be unset")
-    receipt = run_suite(discover())
+    receipt = run_suite(discover(), diagnostics=args.diagnostics)
     if args.receipt:
         args.receipt.parent.mkdir(parents=True, exist_ok=True)
         args.receipt.write_text(json.dumps(receipt, indent=2) + "\n")
