@@ -1,0 +1,196 @@
+#!/usr/bin/env python3
+# This file is part of Compact.
+# Copyright (C) 2026 Midnight Foundation
+# SPDX-License-Identifier: Apache-2.0
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+"""Finite entry for current75 authorize/hydrate; no ambient checkout imports."""
+import sys
+
+def isolated():
+    f=sys.flags
+    return (f.isolated==1 and f.no_site==1 and f.ignore_environment==1
+        and f.no_user_site==1 and f.safe_path and f.dont_write_bytecode==1 and f.optimize==0)
+
+# This must precede every non-builtin/stdlib import. The workflow launches the
+# physically admitted interpreter with -I -S -B, not ordinary python3 -B.
+if not isolated():raise SystemExit('trusted entry requires python -I -S -B')
+if sys.platform!='linux':raise SystemExit('native Linuxx86 entry only')
+import os
+if os.uname().machine!='x86_64' or os.getuid()==0:
+    raise SystemExit('non-root native Linuxx86 runner required')
+
+INITIAL_PATH=tuple(sys.path)
+
+def require(value,message):
+    if not value:raise ValueError(message)
+
+def file_kind(mode,kind):return mode&0o170000==kind
+
+def held(path,limit,uid,single=True):
+    """Absolute no-follow ancestor chain and named file, retained through use."""
+    require(isinstance(path,str) and path.startswith('/') and path==os.path.normpath(path),'canonical held path required')
+    parts=path.split('/')[1:];require(parts and all(p not in ('','.','..') for p in parts),'canonical held components required')
+    dirs=[];parent=None
+    try:
+        for name in ['/',*parts[:-1]]:
+            fd=os.open(name,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW,**({} if parent is None else {'dir_fd':parent}))
+            value=os.fstat(fd);dirs.append((parent,name,fd,(value.st_dev,value.st_ino,value.st_uid,value.st_gid,value.st_mode)));parent=fd
+        fd=os.open(parts[-1],os.O_RDONLY|os.O_NOFOLLOW,dir_fd=parent);value=os.fstat(fd)
+        state=(value.st_dev,value.st_ino,value.st_uid,value.st_gid,value.st_mode,value.st_nlink,value.st_size,value.st_mtime_ns,value.st_ctime_ns)
+        require(file_kind(value.st_mode,0o100000) and value.st_uid in uid and value.st_size<=limit
+            and (value.st_nlink==1 if single else value.st_nlink>=1),'held ordinary role differs')
+        raw=bytearray()
+        while len(raw)<=limit:
+            chunk=os.read(fd,min(1048576,limit+1-len(raw)))
+            if not chunk:break
+            raw.extend(chunk)
+        result=(dirs,fd,parts[-1],state,bytes(raw));check_held(result);require(len(raw)==value.st_size,'held read size differs');return result
+    except BaseException:
+        if 'fd' in locals() and (not dirs or fd!=dirs[-1][2]):os.close(fd)
+        for _,_,d,_ in reversed(dirs):os.close(d)
+        raise
+
+def check_held(value):
+    dirs,fd,leaf,state,_=value
+    for parent,name,d,identity in dirs:
+        named=os.stat(name,follow_symlinks=False,**({} if parent is None else {'dir_fd':parent}));current=os.fstat(d)
+        project=lambda s:(s.st_dev,s.st_ino,s.st_uid,s.st_gid,s.st_mode)
+        require(file_kind(named.st_mode,0o040000) and project(named)==project(current)==identity,'held ancestor rebound')
+    project=lambda s:(s.st_dev,s.st_ino,s.st_uid,s.st_gid,s.st_mode,s.st_nlink,s.st_size,s.st_mtime_ns,s.st_ctime_ns)
+    require(project(os.fstat(fd))==project(os.stat(leaf,dir_fd=dirs[-1][2],follow_symlinks=False))==state,'held Code file rebound')
+
+def close_held(value):
+    os.close(value[1])
+    for _,_,fd,_ in reversed(value[0]):os.close(fd)
+
+# The initial isolated search domain must be a non-job-writable platform role,
+# before importing hashlib/importlib/json. No checkout/data/user-site path is
+# admitted. A future Root-signed policy additionally pins this Python contract.
+for path in INITIAL_PATH:
+    require(path.startswith('/') and path==os.path.normpath(path),'absolute isolated stdlib search required')
+    current='/'
+    for part in path.split('/')[1:]:
+        current=os.path.join(current,part)
+        if not os.path.lexists(current):
+            require(current==path and path.endswith('.zip'),'only absent terminal Python zip search is allowed');break
+        st=os.lstat(current)
+        require(st.st_uid==0 and not st.st_mode&0o022 and not file_kind(st.st_mode,0o120000),
+            'Root-admitted non-job-writable stdlib domain required')
+
+import hashlib
+import importlib.machinery as machinery
+import importlib.util as util
+import importlib
+import json
+from pathlib import Path
+
+ROOT=Path(__file__).absolute().parents[2]
+SELF='.github/scripts/current75_native_entry.py'
+PINS={'.github/scripts/authorize_current_emission_corpus.py': {'path': '.github/scripts/authorize_current_emission_corpus.py', 'bytes': 20940, 'sha256': '2d052e1e88f351b9455ffdfdb7b495c468d03fb6bfc90475239383a778abd458'}, '.github/scripts/current_emission_corpus_transport.py': {'bytes': 20717, 'path': '.github/scripts/current_emission_corpus_transport.py', 'sha256': 'ba457319515975a5f9853a99d04985ea9a8cc78eb04843b94c0e2f537302d279'}, '.github/scripts/current_emission_payload.py': {'bytes': 15722, 'path': '.github/scripts/current_emission_payload.py', 'sha256': '3fb8414523835c85c4d398c4f2a26bbe125667123d8bfc9dcb11498a558dcf63'}, '.github/scripts/stage_current_emission_ci.py': {'bytes': 12607, 'path': '.github/scripts/stage_current_emission_ci.py', 'sha256': 'f14dbc6b80cd0225c23093358bf529ab780cd1bb2ce7555aa31c702c991ae1b5'}, 'tools/compact-rust-backend/current_artifact_gate.py': {'bytes': 33315, 'path': 'tools/compact-rust-backend/current_artifact_gate.py', 'sha256': '4aa783f6eb1ab3243f5558959080859a27055ae6f4b1ca06d6384d97a9304480'}, 'tools/compact-rust-backend/current_emission_corpus_epoch_gate.py': {'bytes': 23835, 'path': 'tools/compact-rust-backend/current_emission_corpus_epoch_gate.py', 'sha256': '550a8d4743bfc8b1e392363745cba119d57e7eb65548059f75b90852f07a60d4'}, 'tools/compact-rust-backend/current_emission_derived_gate.py': {'bytes': 49488, 'path': 'tools/compact-rust-backend/current_emission_derived_gate.py', 'sha256': 'd1f6bf52d87d772cbb1363a49b6bf20bab82ef0ef95be5dda8a84e3014fe59b8'}, 'tools/compact-rust-backend/current_emission_gate.py': {'bytes': 14397, 'path': 'tools/compact-rust-backend/current_emission_gate.py', 'sha256': '9668370689e570c6e5e518bae954ab8ebd27eb471357ae8a5ce0c3a3db6b57d0'}, 'tools/compact-rust-backend/fixture_inventory.py': {'bytes': 27064, 'path': 'tools/compact-rust-backend/fixture_inventory.py', 'sha256': 'eb9eefaa24d70f371b6da678d5d0d8a37f9e30acc26bfc77ec4afb16050ab055'}, 'tools/compact-rust-backend/normal_unit_identity.py': {'bytes': 9157, 'path': 'tools/compact-rust-backend/normal_unit_identity.py', 'sha256': '354dea171bebd9bd920d938313b21460f5d6c648f9c397dc0ab9d471e59fb15e'}, 'tools/compact-rust-backend/source_consumer_gate.py': {'bytes': 8948, 'path': 'tools/compact-rust-backend/source_consumer_gate.py', 'sha256': 'e6f28cb3f8cf336a63ed9184cef003b0d088d488d2c1721bd3ddfa6613924a77'}}
+LOCAL={Path(row['path']).stem:row for row in PINS.values()}
+
+class ClosedCurrent75:
+    """Exactly eleven local modules; standard origins stay in isolated Python."""
+    def __init__(self):
+        self.held=[];self.bodies={};self.guard=self;self.initial_hooks=tuple(sys.path_hooks)
+        try:
+            self.entry=self.capture(dict(path=SELF,bytes=None,sha256=None),entry=True)
+            self.entry_pin=dict(path=SELF,bytes=len(self.entry[4]),sha256=hashlib.sha256(self.entry[4]).hexdigest())
+            self.executable=held(sys.executable,64*1024**2,{0},single=False);self.held.append(self.executable)
+            require(not self.executable[3][4]&0o022 and all(v[3][2]==0 and not v[3][4]&0o022 for v in self.executable[0]),
+                'non-job-writable admitted Python executable/ancestors required')
+            for name,pin in LOCAL.items():self.bodies[name]=self.capture(pin)
+            self.check_initial_modules()
+            sys.meta_path[:]=[self]
+            self.check()
+        except BaseException:
+            self.close();raise
+    def isolated(self):return isolated()
+    def capture(self,pin,entry=False):
+        value=held(str(ROOT/pin['path']),64*1024**2,{os.getuid()});self.held.append(value)
+        if not entry:require(len(value[4])==pin['bytes'] and hashlib.sha256(value[4]).hexdigest()==pin['sha256'],'exact held local Code bytes required')
+        return value
+    def standard_origin(self,origin):
+        if origin in ('built-in','frozen'):return True
+        if not isinstance(origin,str):return False
+        for base in INITIAL_PATH:
+            if origin==base or origin.startswith(base.rstrip('/')+'/'):
+                if base.endswith('.zip'):
+                    require(os.path.isfile(base),'stdlib zip absent');return True
+                current=origin
+                while current and current!='/':
+                    st=os.lstat(current)
+                    require(st.st_uid==0 and not st.st_mode&0o022 and not file_kind(st.st_mode,0o120000),'mutable/aliased stdlib origin')
+                    current=os.path.dirname(current)
+                return True
+        return False
+    def check_initial_modules(self):
+        for name,module in tuple(sys.modules.items()):
+            if module is None or name=='__main__':continue
+            spec=getattr(module,'__spec__',None)
+            require(spec is not None and self.standard_origin(spec.origin),'unlisted preloaded module origin')
+    def find_spec(self,fullname,path=None,target=None):
+        self.check()
+        if fullname in LOCAL:return util.spec_from_loader(fullname,self,origin=str(ROOT/LOCAL[fullname]['path']))
+        top=fullname.split('.')[0]
+        require(top in sys.stdlib_module_names,'unlisted module is outside finite native domain')
+        for finder in (machinery.BuiltinImporter,machinery.FrozenImporter):
+            spec=finder.find_spec(fullname,path,target)
+            if spec is not None:return spec
+        search=INITIAL_PATH if path is None else tuple(path)
+        require(all(p in INITIAL_PATH or self.standard_origin(p) for p in search),'unlisted package search domain')
+        spec=machinery.PathFinder.find_spec(fullname,search,target)
+        if spec is None:raise ModuleNotFoundError('trusted Python module unavailable: '+fullname,name=fullname)
+        require(self.standard_origin(spec.origin),'unlisted module origin')
+        return spec
+    def create_module(self,spec):return None
+    def exec_module(self,module):
+        name=module.__spec__.name;require(name in self.bodies,'unlisted local execution')
+        self.check();module.__file__=str(ROOT/LOCAL[name]['path']);module.__current75_bootstrap__=self
+        exec(compile(self.bodies[name][4],module.__file__,'exec',dont_inherit=True),module.__dict__)
+        self.check()
+    def check(self):
+        require(isolated() and tuple(sys.path_hooks)==self.initial_hooks,'isolated import configuration changed')
+        # Helpers may prepend repo paths; this finder never uses that ambient
+        # list. Removing/replacing the closed finder is always a hard refusal.
+        require(sys.meta_path==[self] or not self.bodies,'closed native import guard removed')
+        for value in self.held:check_held(value)
+    def python_contract(self):
+        return dict(implementation=sys.implementation.name,version=sys.version,executable=dict(path=sys.executable,
+            bytes=len(self.executable[4]),sha256=hashlib.sha256(self.executable[4]).hexdigest()),basePrefix=sys.base_prefix,
+            initialSearchPath=list(INITIAL_PATH),flags=dict(isolated=1,noSite=1,ignoreEnvironment=1,noUserSite=1,safePath=True,bytecodeOff=True,optimize=0),
+            platformTrust='ROOT_ADMITTED_NON_JOB_WRITABLE_ISOLATED_PYTHON_STDLIB_BOUNDARY')
+    def transport(self):
+        self.check();return importlib.import_module('current_emission_corpus_transport')
+    def close(self):
+        for value in reversed(self.held):close_held(value)
+        self.held=[]
+
+def main():
+    require(len(sys.argv)>=2 and sys.argv[1] in ('authorize','hydrate'),'fixed authorize or hydrate entry required')
+    domain=ClosedCurrent75()
+    try:
+        mode=sys.argv[1];rest=sys.argv[2:]
+        if mode=='hydrate':
+            require(len(rest)>=7 and rest[0]=='--launch-policy' and rest[2]=='--launch-policy-signature'
+                and rest[4]=='--launch-evidence' and rest[6]=='--','fixed delegation launch inputs required')
+            authorizer=importlib.import_module('authorize_current_emission_corpus')
+            authorizer.verify_hydration_launch(rest[1],rest[3],rest[5]);rest=rest[7:]
+        sys.argv=[str(ROOT/(LOCAL['authorize_current_emission_corpus']['path'] if mode=='authorize'
+            else LOCAL['current_emission_corpus_transport']['path'])),*rest]
+        if mode=='hydrate':sys.argv.insert(1,'hydrate')
+        module=importlib.import_module('authorize_current_emission_corpus') if mode=='authorize' else domain.transport()
+        result=module.main();domain.check();return result
+    finally:domain.close()
+
+if __name__=='__main__':raise SystemExit(main())
