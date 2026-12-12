@@ -1186,6 +1186,28 @@ class RunnerResourceControls(unittest.TestCase):
             self.assertIn('timeout-minutes: 180', jobs[name])
         self.assertIn('check_constructor_tuple_equality_proof.py', jobs['build'])
 
+    def test_native75_entry_startup_is_required_early_bounded_and_authority_free(self):
+        job=self.jobs()['source-preflight']
+        label='      - name: Check native current75 isolated entry startup before expensive builds\n'
+        self.assertLess(job.index('      - name: Checkout exact source'),job.index(label))
+        self.assertLess(job.index(label),job.index('      - name: Setup Python'))
+        step=job.split(label,1)[1].split('      - name:',1)[0]
+        self.assertIn('be9a2a5eada8c89c1c399fdfb8397179e877c20d8db0739c802f726d4d0e69fd  /usr/bin/python3.14',step)
+        self.assertIn('/usr/bin/sha256sum --check --strict',step)
+        self.assertIn('/usr/bin/timeout --signal=TERM --kill-after=5s 60s',step)
+        self.assertIn('/usr/bin/python3.14 -I -S -B .github/scripts/current75_native_entry.py authorize --help',step)
+        self.assertLess(step.index('/usr/bin/sha256sum'),step.index('/usr/bin/timeout'))
+        for token in ('--policy ', '--policy-signature ', '--context ', ' hydrate', 'nix ', 'compactc ', 'continue-on-error', 'if:'):
+            self.assertNotIn(token,step)
+        retained=job.split('      - name: Retain native current75 entry startup diagnostics\n',1)[1].split('      - name:',1)[0]
+        self.assertIn('if: always()',retained)
+        self.assertIn('current75-entry-python.sha256.log',retained)
+        self.assertIn('current75-entry-help.stdout.log',retained)
+        self.assertIn('current75-entry-help.stderr.log',retained)
+        self.assertIn('timeout-minutes: 10',job)
+        for producer in ('compiler-linux','compiler-linux-b4'):
+            self.assertIn('needs: [license-check, source-preflight]',self.jobs()[producer])
+
     def test_pr_and_manual_scopes_preserve_distinct_tested_trees(self):
         import re
         for filename in ('build-compiler.yml', 'rust-backend-checks.yml'):

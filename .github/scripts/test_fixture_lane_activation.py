@@ -14,7 +14,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 """Owned file/data controls only; no Nix, compiler, fake audit or Linux claim."""
+import ast
 import copy
+import hashlib
 import importlib.util
 import json
 import os
@@ -97,9 +99,11 @@ class FixtureLaneActivationTests(unittest.TestCase):
         workflow=(stage.ROOT/'.github/workflows/build-compiler.yml').read_text()
         job=workflow.split('  fixture-freshness:\n',1)[1].split('  compiler-tests:\n',1)[0]
         labels=['Import current same-run compiler before payload overlay','Import B4 same-run compiler before payload overlay',
-            'Capture clean actual compiler Source69 and independent context','Check modern213 original fixtures without fallback',
+            'Capture clean actual compiler Source69 and independent context',
+            'Check four stateful carrier compiler regressions with current same-run pair','Check modern213 original fixtures without fallback',
             'Check B4 original76 fixtures without fallback','Import reviewed public current75 data from trusted checkout',
-            'Bind fresh Linux staging identity with unchanged historical audit','Check full75 current fixtures with independent native import context']
+            'Bind fresh Linux staging identity with unchanged historical audit',
+            'Import and externally authorize the reviewed current75 corpus','Check full75 current fixtures with independent native import context']
         positions=[job.index(label) for label in labels];self.assertEqual(positions,sorted(positions))
         self.assertIn('needs: [compiler-linux, compiler-linux-b4]',job)
         self.assertIn('--emit-current-emission-material',job);self.assertIn('--material compiler-b4',job)
@@ -110,6 +114,71 @@ class FixtureLaneActivationTests(unittest.TestCase):
         self.assertIn('B4_PRODUCER_RESULT: ${{ needs.compiler-linux-b4.result }}',complete)
         self.assertIn('test "$B4_PRODUCER_RESULT" = success',complete)
 
+
+    def test_native75_activation_uses_separate_closed_entries_and_explicit_final_lane(self):
+        workflow=(stage.ROOT/'.github/workflows/build-compiler.yml').read_text()
+        job=workflow.split('  fixture-freshness:\n',1)[1].split('  compiler-tests:\n',1)[0]
+        activation=job.split('      - name: Import and externally authorize the reviewed current75 corpus\n',1)[1].split('      - name:',1)[0]
+        final=job.split('      - name: Check full75 current fixtures with independent native import context\n',1)[1].split('      - name:',1)[0]
+        self.assertIn("CURRENT75_NATIVE_PYTHON: '/usr/bin/python3.14'",activation)
+        self.assertIn('set -euo pipefail',activation)
+        self.assertIn(': "${CURRENT75_NATIVE_PYTHON:?',activation)
+        self.assertIn('"$CURRENT75_NATIVE_PYTHON" -I -S -B "$entry" authorize',activation)
+        self.assertIn('"$CURRENT75_NATIVE_PYTHON" -I -S -B "$entry" hydrate',activation)
+        self.assertLess(activation.index('current_emission_corpus_transport.py" unpack'),activation.index('"$entry" authorize'))
+        self.assertLess(activation.index('"$entry" authorize'),activation.index('"$entry" hydrate'))
+        self.assertIn('--policy .github/current75-corpus/delegation.json',activation)
+        self.assertIn('--policy-signature .github/current75-corpus/delegation.json.asc',activation)
+        self.assertIn('--launch-policy .github/current75-corpus/delegation.json',activation)
+        self.assertIn('--launch-policy-signature .github/current75-corpus/delegation.json.asc',activation)
+        self.assertIn('["authorization"]["sha256"]',activation)
+        self.assertIn('--authorization "$RUNNER_TEMP/current75-corpus-authority/authorization.json"',activation)
+        self.assertIn('--authorization-sha256 "$auth_sha"',activation)
+        self.assertNotIn('--preview',activation);self.assertNotIn('continue-on-error',job)
+        self.assertIn('--current-emission-schema corpus-epoch-v1',final)
+        self.assertIn('--current-emission-admission tools/compact-rust-backend/tests/current-emission-corpus-8a75/admission.json',final)
+        self.assertIn('--current-emission-reproduction-admission tools/compact-rust-backend/tests/current-emission-corpus-8a75/reproduction.json',final)
+        self.assertEqual(final.count('current-corpus-hydrate.json'),2)
+        self.assertIn('--current-emission-compiler-import-context "$CURRENT_IMPORT_CONTEXT"',final)
+        self.assertEqual(job.count('check_fixture_outputs.py'),1)
+        self.assertNotIn('--only',final);self.assertNotIn('--update',final)
+
+    def test_final_native75_policy_joins_exact_source_python_and_archive_inputs(self):
+        root=stage.ROOT
+        policy=json.loads((root/'.github/current75-corpus/delegation.json').read_text())
+        self.assertEqual(policy['schema'],'root-delegated-current75-hydration-policy/v1')
+        self.assertEqual(policy['purpose'],'CURRENT75_BYTE_EQUALITY_INPUTS_HYDRATION_ONLY')
+        self.assertEqual(policy['repository'],'betsudo/compact')
+        self.assertEqual(policy['events'],['pull_request','schedule','workflow_dispatch'])
+        self.assertEqual(policy['authorizedActions'],['AUTHORIZE_EXACT_INPUT_CONSISTENCY_DIGESTS'])
+        self.assertEqual(policy['notQualifiedFor'],['PROOF','SDK_MATRIX','NATIVE_LINUX_RESULT','CI_RESULT','MERGE'])
+        self.assertEqual(policy['python']['executable']['path'],'/usr/bin/python3.14')
+        self.assertEqual(policy['python']['executable']['sha256'],'be9a2a5eada8c89c1c399fdfb8397179e877c20d8db0739c802f726d4d0e69fd')
+        self.assertEqual(policy['python']['platformTrust'],'ROOT_ADMITTED_NON_JOB_WRITABLE_ISOLATED_PYTHON_STDLIB_BOUNDARY')
+        self.assertEqual(policy['python']['flags'],dict(isolated=1,noSite=1,ignoreEnvironment=1,noUserSite=1,safePath=True,bytecodeOff=True,optimize=0))
+        def pinned(pin):
+            raw=(root/pin['path']).read_bytes()
+            self.assertEqual(len(raw),pin['bytes']);self.assertEqual(hashlib.sha256(raw).hexdigest(),pin['sha256'])
+        pinned(policy['caller']);pinned(policy['bootstrap'])
+        workflow=policy['workflow'];self.assertEqual(workflow['path'],'.github/workflows/build-compiler.yml');self.assertEqual(workflow['job'],'fixture-freshness')
+        pinned({key:workflow[key] for key in ('path','bytes','sha256')})
+        tree=ast.parse((root/'.github/scripts/authorize_current_emission_corpus.py').read_bytes())
+        declaration=next(node for node in tree.body if isinstance(node,ast.Assign) and any(isinstance(target,ast.Name) and target.id=='CODE_PINS' for target in node.targets))
+        self.assertEqual(policy['code'],ast.literal_eval(declaration.value));self.assertEqual(len(policy['code']),10)
+        for pin in policy['code'].values():pinned(pin)
+        expected=dict(channel='.github/current75-corpus/channel.json',index='.github/current75-corpus/index49.json',recipe='.github/current75-corpus/recipe.json',sidecar='.github/current75-corpus/fixtures.candidate.json',template='.github/current75-corpus/admission-template.json')
+        self.assertEqual(set(policy['inputs']),set(expected)|{'qualification','signature'})
+        for role,path in expected.items():self.assertEqual(policy['inputs'][role]['path'],path);pinned(policy['inputs'][role])
+        with tarfile.open(root/'tools/compact-rust-backend/tests/current75-corpus.tar.gz','r:gz') as archive:
+            for role,suffix in [('qualification','qualification.json'),('signature','qualification.json.asc')]:
+                pin=policy['inputs'][role];self.assertEqual(pin['path'],'tools/compact-rust-backend/tests/current-emission-corpus-8a75/'+suffix)
+                names=[row for row in archive.getmembers() if row.isfile() and row.name.endswith('/'+suffix)]
+                self.assertEqual(len(names),1);raw=archive.extractfile(names[0]).read()
+                self.assertEqual(len(raw),pin['bytes']);self.assertEqual(hashlib.sha256(raw).hexdigest(),pin['sha256'])
+        self.assertIn(b'BEGIN PGP SIGNATURE',(root/'.github/current75-corpus/delegation.json.asc').read_bytes())
+        # Source/data consistency is not signature authority or runtime hydration.
+        master=(root/'tools/compact-rust-backend/current_emission_corpus_epoch_fixtures.json').read_bytes()
+        self.assertEqual(len(master),85);self.assertEqual(json.loads(master)['entries'],[])
 
     def test_actual_payload_shell_passes_an_absolute_archive_to_reader_boundary(self):
         workflow=(stage.ROOT/'.github/workflows/build-compiler.yml').read_text()

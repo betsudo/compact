@@ -318,6 +318,27 @@ jobs:
           ref: ${{ github.sha }}
           persist-credentials: false
 
+      - name: Check native current75 isolated entry startup before expensive builds
+        run: |
+          printf '%s\n' 'be9a2a5eada8c89c1c399fdfb8397179e877c20d8db0739c802f726d4d0e69fd  /usr/bin/python3.14' | \
+            /usr/bin/sha256sum --check --strict > "$RUNNER_TEMP/current75-entry-python.sha256.log" 2>&1
+          /usr/bin/timeout --signal=TERM --kill-after=5s 60s \
+            /usr/bin/python3.14 -I -S -B .github/scripts/current75_native_entry.py authorize --help \
+            > "$RUNNER_TEMP/current75-entry-help.stdout.log" 2> "$RUNNER_TEMP/current75-entry-help.stderr.log"
+          grep -Fq -- '--policy-signature' "$RUNNER_TEMP/current75-entry-help.stdout.log"
+
+      - name: Retain native current75 entry startup diagnostics
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: current75-entry-startup-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/current75-entry-python.sha256.log
+            ${{ runner.temp }}/current75-entry-help.stdout.log
+            ${{ runner.temp }}/current75-entry-help.stderr.log
+          if-no-files-found: warn
+          retention-days: 7
+
       - name: Setup Python
         uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
         with:
@@ -607,16 +628,67 @@ jobs:
           python3 -B .github/scripts/stage_current_emission_ci.py stage \
             --source-sha "$SOURCE_SHA" --compiler-import-context "$CURRENT_IMPORT_CONTEXT" --source-capture-sha256 "$capture_sha" \
             > "$RUNNER_TEMP/current-stage-control.json"
+      - name: Import and externally authorize the reviewed current75 corpus
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+          # Canonical isolated Python is bound by the Root-signed input policy.
+          CURRENT75_NATIVE_PYTHON: '/usr/bin/python3.14'
+        run: |
+          set -euo pipefail
+          : "${CURRENT75_NATIVE_PYTHON:?current75 Python/Root policy binding required}"
+          controls="$GITHUB_WORKSPACE/.github/current75-corpus"
+          corpus="$GITHUB_WORKSPACE/tools/compact-rust-backend/tests/current-emission-corpus-8a75"
+          entry="$GITHUB_WORKSPACE/.github/scripts/current75_native_entry.py"
+          key="$GITHUB_WORKSPACE/.github/keys/ledger9-vector-source-signing.asc"
+          umask 077
+          for name in unpack-gpg authority launch hydrate-gpg; do
+            test ! -e "$RUNNER_TEMP/current75-corpus-$name"
+            mkdir -m 700 "$RUNNER_TEMP/current75-corpus-$name"
+          done
+          # Public data import is not delegated authorization; no authority is read
+          # from its stdout. The shared entry independently checks every input.
+          PATH=/usr/bin:/bin "$CURRENT75_NATIVE_PYTHON" -B \
+            "$GITHUB_WORKSPACE/.github/scripts/current_emission_corpus_transport.py" unpack \
+            --root "$GITHUB_WORKSPACE" \
+            --archive "$GITHUB_WORKSPACE/tools/compact-rust-backend/tests/current75-corpus.tar.gz" \
+            --archive-sha256 36ed617b0037b8d9e08a96a0ad6774a9ec5e345adf6f927ce71f60997cbcac61 \
+            --channel "$controls/channel.json" --recipe "$controls/recipe.json" \
+            --key "$key" --gpg-home "$RUNNER_TEMP/current75-corpus-unpack-gpg" \
+            > "$RUNNER_TEMP/current-corpus-unpack.json"
+          "$CURRENT75_NATIVE_PYTHON" -I -S -B "$entry" authorize \
+            --policy .github/current75-corpus/delegation.json \
+            --policy-signature .github/current75-corpus/delegation.json.asc \
+            --source-sha "$SOURCE_SHA" --context "$CURRENT_IMPORT_CONTEXT" \
+            --evidence-root "$RUNNER_TEMP/current75-corpus-authority" \
+            > "$RUNNER_TEMP/current-corpus-authorize.json"
+          auth_sha=$("$CURRENT75_NATIVE_PYTHON" -I -S -B -c \
+            'import json,sys; print(json.load(open(sys.argv[1]))["authorization"]["sha256"])' \
+            "$RUNNER_TEMP/current-corpus-authorize.json")
+          "$CURRENT75_NATIVE_PYTHON" -I -S -B "$entry" hydrate \
+            --launch-policy .github/current75-corpus/delegation.json \
+            --launch-policy-signature .github/current75-corpus/delegation.json.asc \
+            --launch-evidence "$RUNNER_TEMP/current75-corpus-launch" -- \
+            --root "$GITHUB_WORKSPACE" --source-sha "$SOURCE_SHA" --context "$CURRENT_IMPORT_CONTEXT" \
+            --template "$controls/admission-template.json" --recipe "$controls/recipe.json" \
+            --qualification "$corpus/qualification.json" \
+            --qualification-sha256 b86120d084752af9fb482cb8806c6e2ac2df985db0399e69b01ce08e8fc96f9d \
+            --signature "$corpus/qualification.json.asc" \
+            --signature-sha256 dc74e1cf5a7e0552562051739b8bd3f653e0fcb18e5398f7e208888f88bcf6d4 \
+            --sidecar "$controls/fixtures.candidate.json" --channel "$controls/channel.json" \
+            --key "$key" --gpg-home "$RUNNER_TEMP/current75-corpus-hydrate-gpg" \
+            --authorization "$RUNNER_TEMP/current75-corpus-authority/authorization.json" \
+            --authorization-sha256 "$auth_sha" \
+            > "$RUNNER_TEMP/current-corpus-hydrate.json"
       - name: Check full75 current fixtures with independent native import context
         run: |
-          staging_sha=$(python3 -c 'import json,os;print(json.load(open(os.environ["RUNNER_TEMP"]+"/current-stage-control.json"))["staging"]["sha256"])')
-          reproduction_sha=$(python3 -c 'import json,os;print(json.load(open(os.environ["RUNNER_TEMP"]+"/current-stage-control.json"))["reproduction"]["sha256"])')
+          staging_sha=$(python3 -c 'import json,os;print(json.load(open(os.environ["RUNNER_TEMP"]+"/current-corpus-hydrate.json"))["admission"]["sha256"])')
+          reproduction_sha=$(python3 -c 'import json,os;print(json.load(open(os.environ["RUNNER_TEMP"]+"/current-corpus-hydrate.json"))["reproduction"]["sha256"])')
           COMPACTC="$GITHUB_WORKSPACE/tools/compact-rust-backend/tests/current-emission-native/compiler/compactc" \
           python3 -X faulthandler -u tools/compact-rust-backend/check_fixture_outputs.py \
-            --fixture-source current --current-emission-schema derived-audit-v2 \
-            --current-emission-admission tools/compact-rust-backend/tests/current-emission-native/ci-staging-admission.json \
+            --fixture-source current --current-emission-schema corpus-epoch-v1 \
+            --current-emission-admission tools/compact-rust-backend/tests/current-emission-corpus-8a75/admission.json \
             --current-emission-admission-sha256 "$staging_sha" \
-            --current-emission-reproduction-admission tools/compact-rust-backend/tests/current-emission-native/ci-reproduction.json \
+            --current-emission-reproduction-admission tools/compact-rust-backend/tests/current-emission-corpus-8a75/reproduction.json \
             --current-emission-reproduction-admission-sha256 "$reproduction_sha" \
             --current-emission-compiler-import-context "$CURRENT_IMPORT_CONTEXT" \
             > "$RUNNER_TEMP/current75.stdout.log" 2> "$RUNNER_TEMP/current75.stderr.log"
@@ -630,6 +702,13 @@ jobs:
             ${{ runner.temp }}/current*.json
             ${{ runner.temp }}/current75.*.log
             ${{ runner.temp }}/stateful-carrier.*.log
+            ${{ runner.temp }}/current75-corpus-authority/
+            ${{ runner.temp }}/current75-corpus-launch/
+            ${{ runner.temp }}/current75-corpus-unpack-gpg/
+            ${{ runner.temp }}/current75-corpus-hydrate-gpg/
+            tools/compact-rust-backend/tests/current-emission-native/*.json
+            tools/compact-rust-backend/tests/current-emission-corpus-8a75/admission.json
+            tools/compact-rust-backend/tests/current-emission-corpus-8a75/reproduction.json
           if-no-files-found: warn
           retention-days: 7
 
