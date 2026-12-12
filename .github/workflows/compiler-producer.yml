@@ -50,7 +50,7 @@ jobs:
           case "$NIX_SYSTEM" in x86_64-linux|aarch64-darwin) ;; *) exit 2 ;; esac
           case "$COMPILER_MATERIAL" in
             compiler) ;;
-            compiler-b4) test "$NIX_SYSTEM" = x86_64-linux && test "$EXPORT_SHELL" = false ;;
+            compiler-b4) test "$NIX_SYSTEM" = x86_64-linux ;;
             *) exit 2 ;;
           esac
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -69,6 +69,9 @@ jobs:
       - uses: ./.github/actions/setup-nix-cache
         with:
           skip_cache: 'true'
+      - name: Check recorded-shell Nix version before producer realization
+        if: ${{ inputs.compiler-material == 'compiler-b4' && inputs.export-shell }}
+        run: test "$(nix --version)" = 'nix (Nix) 2.34.4'
       - name: Capture actual producer attempt
         id: identity
         run: echo "producer-attempt=$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
@@ -93,22 +96,30 @@ jobs:
           if-no-files-found: error
           retention-days: 1
           compression-level: 0
-      - name: Realize unchanged compiler shell and export its closure once
+      - name: Export requested fixed shell material once
         if: ${{ inputs.export-shell }}
         env:
           SOURCE_SHA: ${{ github.sha }}
           NIX_SYSTEM: ${{ inputs.system }}
+          COMPILER_MATERIAL: ${{ inputs.compiler-material }}
         run: |
-          python3 -B .github/scripts/compiler_closure.py export --material compiler-shell \
-            --source-sha "$SOURCE_SHA" --system "$NIX_SYSTEM" \
-            --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" \
-            --directory "$RUNNER_TEMP/compiler-shell-material"
+          if [ "$COMPILER_MATERIAL" = compiler-b4 ]; then
+            python3 -B .github/scripts/b4_shell.py export \
+              --source-sha "$SOURCE_SHA" --system "$NIX_SYSTEM" \
+              --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" \
+              --directory "$RUNNER_TEMP/compiler-shell-material"
+          else
+            python3 -B .github/scripts/compiler_closure.py export --material compiler-shell \
+              --source-sha "$SOURCE_SHA" --system "$NIX_SYSTEM" \
+              --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" \
+              --directory "$RUNNER_TEMP/compiler-shell-material"
+          fi
       - name: Upload same-run compiler shell prerequisites
         if: ${{ inputs.export-shell }}
         id: shell-upload
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: compiler-shell-${{ github.run_id }}-${{ github.run_attempt }}-${{ inputs.system }}-${{ github.sha }}
+          name: ${{ inputs.compiler-material == 'compiler-b4' && format('compiler-b4-shell-{0}-{1}-{2}-{3}-b4fe21fade2818ea77798033e206a6d03ca5e631', github.run_id, github.run_attempt, inputs.system, github.sha) || format('compiler-shell-{0}-{1}-{2}-{3}', github.run_id, github.run_attempt, inputs.system, github.sha) }}
           path: |
             ${{ runner.temp }}/compiler-shell-material/manifest.json
             ${{ runner.temp }}/compiler-shell-material/closure.nar-export

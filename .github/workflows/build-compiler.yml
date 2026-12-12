@@ -48,6 +48,7 @@ jobs:
     with:
       system: x86_64-linux
       compiler-material: compiler-b4
+      export-shell: true
 
   compiler-darwin:
     needs: [license-check, source-preflight]
@@ -902,11 +903,11 @@ jobs:
         uses: ./.github/actions/setup-nix-cache
         with:
           skip_cache: 'true'
-      - name: Import compiler shell prerequisites
-        uses: ./.github/actions/import-compiler-shell
+      - name: Import fixed B4 recorded shell material
+        uses: ./.github/actions/import-b4-shell
         with:
-          artifact-id: ${{ needs.compiler-linux.outputs.shell-artifact-id }}
-          producer-attempt: ${{ needs.compiler-linux.outputs.producer-attempt }}
+          artifact-id: ${{ needs.compiler-linux-b4.outputs.shell-artifact-id }}
+          producer-attempt: ${{ needs.compiler-linux-b4.outputs.producer-attempt }}
       - name: Import authenticated same-run fixed B4 compiler closure
         env:
           GH_TOKEN: ${{ github.token }}
@@ -930,15 +931,25 @@ jobs:
         run: |
           set -o pipefail
           cd .compiler-source-b4
-          timeout --kill-after=30s 30m nix develop --offline --no-write-lock-file . \
-            --command "$RUNNER_TEMP/scheme-b4/go-build" 2>&1 | tee "$RUNNER_TEMP/scheme-b4/build.log"
+          timeout --kill-after=30s 30m python3 -B "$GITHUB_WORKSPACE/.github/scripts/b4_shell.py" enter \
+            --source-sha "$GITHUB_SHA" --system x86_64-linux \
+            --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" \
+            --producer-attempt "${{ needs.compiler-linux-b4.outputs.producer-attempt }}" \
+            --directory "$B4_SHELL_DIRECTORY" --manifest-sha256 "$B4_SHELL_MANIFEST_SHA256" \
+            --phase build --cwd "$GITHUB_WORKSPACE/.compiler-source-b4" \
+            -- "$RUNNER_TEMP/scheme-b4/go-build" 2>&1 | tee "$RUNNER_TEMP/scheme-b4/build.log"
       - name: Run original B4 selected owners under both original profiles
         run: |
           set -o pipefail
           ln -s "$GITHUB_WORKSPACE/.compiler-source-b4/obj" "$RUNNER_TEMP/scheme-b4-context/obj"
           cd "$RUNNER_TEMP/scheme-b4-context"
-          timeout --kill-after=30s 30m nix develop --offline --no-write-lock-file "$GITHUB_WORKSPACE/.compiler-source-b4" \
-            --command "$RUNNER_TEMP/scheme-b4/go" 2>&1 | tee "$RUNNER_TEMP/scheme-b4/go.log"
+          timeout --kill-after=30s 30m python3 -B "$GITHUB_WORKSPACE/.github/scripts/b4_shell.py" enter \
+            --source-sha "$GITHUB_SHA" --system x86_64-linux \
+            --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" \
+            --producer-attempt "${{ needs.compiler-linux-b4.outputs.producer-attempt }}" \
+            --directory "$B4_SHELL_DIRECTORY" --manifest-sha256 "$B4_SHELL_MANIFEST_SHA256" \
+            --phase selected --cwd "$RUNNER_TEMP/scheme-b4-context" \
+            -- "$RUNNER_TEMP/scheme-b4/go" 2>&1 | tee "$RUNNER_TEMP/scheme-b4/go.log"
           python3 -B "$GITHUB_WORKSPACE/.github/scripts/scheme_ci.py" verify --owner b4 \
             --root . --b4-root "$GITHUB_WORKSPACE/.compiler-source-b4" \
             --out "$RUNNER_TEMP/scheme-b4" --log "$RUNNER_TEMP/scheme-b4/go.log"
@@ -949,6 +960,10 @@ jobs:
           name: scheme-b4-${{ github.sha }}-attempt-${{ github.run_attempt }}
           path: |
             ${{ runner.temp }}/scheme-b4/
+            ${{ runner.temp }}/imported-b4-shell/manifest.json
+            ${{ runner.temp }}/imported-b4-shell/import.json
+            ${{ runner.temp }}/imported-b4-shell/entry-*.json
+            ${{ runner.temp }}/imported-b4-shell/entry-*.sh
             ${{ runner.temp }}/scheme-b4-context/test-center/test.out
             ${{ runner.temp }}/scheme-b4-context/compiler/javascript-tests.ts
             ${{ runner.temp }}/scheme-b4-context/replacement-results.ss

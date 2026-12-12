@@ -460,34 +460,34 @@ class CompilerFanoutTests(unittest.TestCase):
             with self.subTest(job=name):
                 action = 'uses: ./.github/actions/import-compiler-shell'
                 if name == 'compiler-tests-b4':
-                    # One additional fixed consumer uses the literal B4 flake,
-                    # while every original .#compiler consumer stays required.
+                    # The fixed B4 default environment comes from its own
+                    # producer. Every old .#compiler shell owner stays intact.
+                    b4_action = 'uses: ./.github/actions/import-b4-shell'
                     self.assertIn('needs: [compiler-linux, compiler-linux-b4]', body)
-                    self.assertEqual(body.count(action), 1)
-                    self.assertIn('artifact-id: ${{ needs.compiler-linux.outputs.shell-artifact-id }}', body)
-                    self.assertIn('producer-attempt: ${{ needs.compiler-linux.outputs.producer-attempt }}', body)
+                    self.assertNotIn(action, body)
+                    self.assertEqual(body.count(b4_action), 1)
+                    self.assertIn('artifact-id: ${{ needs.compiler-linux-b4.outputs.shell-artifact-id }}', body)
+                    self.assertIn('producer-attempt: ${{ needs.compiler-linux-b4.outputs.producer-attempt }}', body)
                     self.assertIn('actions: read', body)
                     self.assertIn('ref: b4fe21fade2818ea77798033e206a6d03ca5e631', body)
                     b4_import = 'compiler_closure.py import --material compiler-b4'
                     prepare = 'scheme_ci.py prepare --owner b4'
-                    native_build = 'nix develop --offline --no-write-lock-file . '
-                    native_selected = 'nix develop --offline --no-write-lock-file "$GITHUB_WORKSPACE/.compiler-source-b4" '
+                    entry = 'python3 -B "$GITHUB_WORKSPACE/.github/scripts/b4_shell.py" enter '
                     native_alias = 'ln -s "$GITHUB_WORKSPACE/.compiler-source-b4/obj" "$RUNNER_TEMP/scheme-b4-context/obj"'
-                    self.assertEqual(body.count(native_build), 1)
-                    self.assertEqual(body.count(native_selected), 1)
+                    self.assertEqual(body.count(entry), 2)
+                    self.assertEqual(body.count('--manifest-sha256 "$B4_SHELL_MANIFEST_SHA256"'), 2)
+                    self.assertEqual(body.count('--directory "$B4_SHELL_DIRECTORY"'), 2)
                     self.assertEqual(body.count('timeout --kill-after=30s 30m'), 2)
-                    ordered = [action, b4_import, prepare,
-                               'cd .compiler-source-b4', native_build,
-                               '--command "$RUNNER_TEMP/scheme-b4/go-build"',
-                               native_alias, 'cd "$RUNNER_TEMP/scheme-b4-context"',
-                               native_selected, '--command "$RUNNER_TEMP/scheme-b4/go"',
-                               'scheme_ci.py" verify --owner b4']
+                    ordered = [b4_action, b4_import, prepare, 'cd .compiler-source-b4',
+                               '--phase build --cwd "$GITHUB_WORKSPACE/.compiler-source-b4"',
+                               '-- "$RUNNER_TEMP/scheme-b4/go-build"', native_alias,
+                               'cd "$RUNNER_TEMP/scheme-b4-context"',
+                               '--phase selected --cwd "$RUNNER_TEMP/scheme-b4-context"',
+                               '-- "$RUNNER_TEMP/scheme-b4/go"', 'scheme_ci.py" verify --owner b4']
                     positions = [body.index(text) for text in ordered]
                     self.assertEqual(positions, sorted(positions))
-                    self.assertNotIn('nix develop .#compiler', body)
-                    self.assertNotIn('nix build', body)
-                    self.assertNotIn('npm install', body)
-                    self.assertNotIn('npm ci', body)
+                    for forbidden in ('nix develop', 'nix build', 'npm install', 'npm ci'):
+                        self.assertNotIn(forbidden, body)
                     continue
                 if name not in users:
                     self.assertNotIn(action, body)
@@ -499,6 +499,7 @@ class CompilerFanoutTests(unittest.TestCase):
                 self.assertIn('producer-attempt: ${{ needs.compiler-linux.outputs.producer-attempt }}', body)
                 self.assertIn('actions: read', body)
         self.assertIn('export-shell: true', jobs['compiler-linux'])
+        self.assertIn('export-shell: true', jobs['compiler-linux-b4'])
         self.assertNotIn('export-shell: true', jobs['compiler-darwin'])
 
     def test_shell_bundle_service_output_and_import_are_fail_closed(self):
@@ -1370,13 +1371,142 @@ class B4MaterialTests(unittest.TestCase):
         step=producer.split('      - name: Validate fixed platform input\n',1)[1].split('      - uses:',1)[0]
         shell=textwrap.dedent(step.split('        run: |\n',1)[1])
         cases=[('compiler','x86_64-linux','true',True),('compiler','aarch64-darwin','false',True),
-               ('compiler-b4','x86_64-linux','false',True),('compiler-b4','x86_64-linux','true',False),
+               ('compiler-b4','x86_64-linux','false',True),('compiler-b4','x86_64-linux','true',True),
                ('compiler-b4','aarch64-darwin','false',False),('.#other','x86_64-linux','false',False)]
         for material,system,export_shell,success in cases:
             with self.subTest(material=material,system=system,export_shell=export_shell):
                 env=dict(os.environ,COMPILER_MATERIAL=material,NIX_SYSTEM=system,EXPORT_SHELL=export_shell)
                 result=owner.subprocess.run(['bash','-e','-o','pipefail','-c',shell],env=env,capture_output=True,timeout=10)
                 self.assertEqual(result.returncode==0,success)
+
+
+class B4RecordedShellTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import sys
+        spec = importlib.util.spec_from_file_location('b4_recorded_shell',
+                Path(__file__).with_name('b4_shell.py'))
+        cls.shell = importlib.util.module_from_spec(spec)
+        with patch.dict(sys.modules, {'compiler_closure': owner}):
+            spec.loader.exec_module(cls.shell)
+
+    def manifest(self, archive):
+        p = '/nix/store/' + 'a'*32
+        record, bash, drv = p+'-shell-env', p+'-bash', p+'-shell.drv'
+        expected = dict(material='compiler-b4-shell', system='x86_64-linux')
+        value = dict(schema=self.shell.SCHEMA, identity=expected,
+            source_shell=dict(attribute='devShells.x86_64-linux.default', derivation=drv, output=p+'-shell'),
+            recorded=dict(output=record, deriver=drv, sha256='b'*64),
+            bash=dict(path=bash+'/bin/bash', root=bash, sha256='c'*64),
+            roots=sorted([record,bash]), closure={record:'sha256-'+'A'*43+'=', bash:'sha256-'+'A'*43+'='},
+            archive_sha256=owner.sha(archive))
+        return expected, value
+
+    def test_receipt_refuses_other_role_architecture_roots_bash_and_archive(self):
+        with tempfile.TemporaryDirectory() as name:
+            archive=Path(name)/'closure.nar-export'; archive.write_bytes(b'fixed material')
+            expected,value=self.manifest(archive)
+            self.shell.validate(value,expected,archive)
+            bad=[]
+            for key,replacement in [('schema','other'),('identity',dict(expected,system='aarch64-linux')),
+                                    ('archive_sha256','0'*64),('roots',[]),('closure',{})]:
+                item=copy.deepcopy(value);item[key]=replacement;bad.append(item)
+            for section,key,replacement in [('bash','path','/bin/bash'),('bash','sha256','no'),
+                    ('recorded','output','/tmp/env'),('source_shell','attribute','devShells.x86_64-linux.compiler')]:
+                item=copy.deepcopy(value);item[section][key]=replacement;bad.append(item)
+            for item in bad:
+                with self.subTest(item=item):
+                    with self.assertRaises(ValueError):self.shell.validate(item,expected,archive)
+            with self.assertRaises(ValueError):self.shell.load('{"identity":1,"identity":2}')
+
+    def test_nix_recognized_variants_preserve_values_and_drop_only_raw_unknowns(self):
+        data=dict(variables=dict(
+            plain=dict(type='var',value='literal'), exported=dict(type='exported',value='line\nvalue'),
+            sequence=dict(type='array',value=['a','b']),
+            mapping=dict(type='associative',value={'key':'value'}),
+            anyCapturedUnknownName=dict(type='unknown')),bashFunctions={'f':'echo literal'})
+        expected=copy.deepcopy(data);del expected['variables']['anyCapturedUnknownName']
+        self.assertEqual(self.shell.recognized_environment(data,raw=True),expected)
+        self.assertEqual(self.shell.recognized_environment(expected,raw=False),expected)
+        self.assertIn('anyCapturedUnknownName',data['variables'])
+        with self.assertRaises(ValueError):self.shell.recognized_environment(data,raw=False)
+
+    def test_environment_normalization_refuses_unsupported_shapes_and_types(self):
+        original=dict(variables={'x':dict(type='var',value='literal')},bashFunctions={})
+        bad=[]
+        for descriptor in [dict(type='unknown',value='discard-me'),dict(type='future'),
+                dict(type='var',value=1),dict(type='var',value='literal',extra=True),
+                dict(type='array',value=['a',1]),dict(type='associative',value={'x':1}),
+                dict(type='associative',value=[]),dict(type='exported')]:
+            item=copy.deepcopy(original);item['variables']['x']=descriptor;bad.append(item)
+        item=copy.deepcopy(original);item['structuredAttrs']={};bad.append(item)
+        item=copy.deepcopy(original);item['bashFunctions']['f']=1;bad.append(item)
+        for item in bad:
+            with self.subTest(item=item):
+                with self.assertRaises(ValueError):self.shell.recognized_environment(item,raw=True)
+
+    def test_captured_bash_must_be_explicit_store_binary(self):
+        root='/nix/store/'+'a'*32+'-bash'
+        data=dict(variables=dict(BASH=dict(type='var',value=root+'/bin/bash')),bashFunctions={})
+        self.assertEqual(self.shell.environment(data),(root+'/bin/bash',root))
+        for path in ('/usr/bin/bash','/bin/bash',root+'/bin/sh',root+'/bin/bash/other'):
+            with self.subTest(path=path):
+                data['variables']['BASH']['value']=path
+                with self.assertRaises(ValueError):self.shell.environment(data)
+
+    def test_recorded_reader_never_selects_flake_or_develop(self):
+        record=Path('/nix/store/'+'a'*32+'-shell-env')
+        for json_mode in (False,True):
+            argv=self.shell.nix_record(record,json_mode=json_mode)
+            self.assertEqual(argv[:2],['nix','print-dev-env'])
+            self.assertIn('--offline',argv)
+            self.assertEqual(argv[argv.index('substitute')+1],'false')
+            self.assertEqual(argv[argv.index('--max-jobs')+1],'0')
+            self.assertEqual(argv[-1],str(record))
+            self.assertEqual('--json' in argv,json_mode)
+            self.assertNotIn('--profile',argv)
+            self.assertNotIn('develop',argv)
+
+    def test_same_run_role_and_full_b4_identity_are_separate(self):
+        args=argparse.Namespace(run_id='10',run_attempt='3',producer_attempt='2',system='x86_64-linux',
+                                source_sha='b'*40,artifact_id='42',artifact_zip=Path('unused'))
+        name=self.shell.artifact_name(args,'2')
+        self.assertEqual(name,'compiler-b4-shell-10-2-x86_64-linux-'+'b'*40+'-'+owner.B4_SHA)
+        valid=dict(id=42,expired=False,workflow_run=dict(id=10),name=name,digest='sha256:'+'c'*64)
+        bad=[dict(valid,name=name.replace('compiler-b4-shell-','compiler-shell-')),
+             dict(valid,name=name.replace(owner.B4_SHA,'d'*40)),dict(valid,workflow_run=dict(id=11)),
+             dict(valid,digest='sha256:'+'d'*64),dict(valid,expired=True)]
+        for metadata in bad:
+            with patch.object(owner,'service_artifact',return_value=metadata),patch.object(self.shell,'sha',return_value='c'*64):
+                with tempfile.TemporaryDirectory() as temporary:
+                    directory=Path(temporary)/'must-not-exist'
+                    with self.assertRaises(ValueError):self.shell.unpack(args,directory)
+                    self.assertFalse(directory.exists())
+
+    def test_entry_refuses_missing_authenticated_manifest_before_effects(self):
+        args=argparse.Namespace(manifest_sha256=None)
+        with patch.object(self.shell,'read_record') as reader,patch.object(self.shell,'command') as executor:
+            with self.assertRaises(ValueError):self.shell.enter(args,{},Path('/nonexistent'))
+            reader.assert_not_called();executor.assert_not_called()
+
+    def test_producer_and_native_owner_have_fixed_recorded_environment_routes(self):
+        producer=(owner.ROOT/'.github/workflows/compiler-producer.yml').read_text()
+        self.assertIn('if [ "$COMPILER_MATERIAL" = compiler-b4 ]; then',producer)
+        self.assertIn('b4_shell.py export',producer)
+        self.assertIn('Check recorded-shell Nix version before producer realization',producer)
+        self.assertIn("nix (Nix) 2.34.4",producer)
+        self.assertIn('compiler-b4-shell-{0}-{1}-{2}-{3}-'+owner.B4_SHA,producer)
+        action=(owner.ROOT/'.github/actions/import-b4-shell/action.yml').read_text()
+        self.assertIn('b4_shell.py import',action)
+        for flag in ('--repository "$REPOSITORY"','--artifact-id "$ARTIFACT_ID"',
+                     '--producer-attempt "$PRODUCER_ATTEMPT"','--github-env "$GITHUB_ENV"'):
+            self.assertIn(flag,action)
+        self.assertNotIn('nix develop',action)
+        caller=(owner.ROOT/'.github/workflows/build-compiler.yml').read_text()
+        aggregate=caller.split('  complete:\n',1)[1]
+        # Original required conjunction must retain the historical owner.
+        self.assertIn('B4_COMPILER_TESTS_RESULT: ${{ needs.compiler-tests-b4.result }}',aggregate)
+        self.assertIn('test "$B4_COMPILER_TESTS_RESULT" = success',aggregate)
 
 
 if __name__ == '__main__':
