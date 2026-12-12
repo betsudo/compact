@@ -596,7 +596,7 @@ def main():
             require(text.count(old) == 1, "source mutation premise changed: " + role)
             folder = output / (role + "-producer-mutation")
             folder.mkdir()
-            source = folder / (role + ".compact")
+            source = folder / Path(spec["path"]).name
             source.write_text(text.replace(old, new))
             run(
                 role + "-mutant-generate",
