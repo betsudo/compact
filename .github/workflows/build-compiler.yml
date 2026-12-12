@@ -346,6 +346,11 @@ jobs:
 
       - name: Check workflow and compiler handoff controls before expensive builds
         run: python3 -B .github/scripts/test_compiler_closure.py
+      - name: Check fixed Scheme owner recipes before expensive builds
+        run: |
+          timeout --kill-after=5s 60s git fetch --no-tags --depth=1 origin b4fe21fade2818ea77798033e206a6d03ca5e631
+          python3 -B .github/scripts/scheme_ci.py check --root .
+          python3 -B .github/scripts/test_scheme_ci.py
       - name: Check fixed fixture lane staging controls
         run: python3 -B .github/scripts/test_fixture_lane_activation.py
       - name: Check authenticated payload and disk-budget controls
@@ -772,12 +777,17 @@ jobs:
           cp doc/compact-reference.mdx /tmp/compact-reference.before.mdx
           cp compiler/compact-reference-proto.mdx /tmp/compact-reference-proto.before.mdx
 
+      - name: Materialize reviewed current Scheme owner inputs
+        run: python3 -B .github/scripts/scheme_ci.py prepare --owner current --root . --out "$RUNNER_TEMP/scheme-current"
+
       - name: Run compiler tests
         run: |
-          if ! nix develop --command ./compiler/go; then
-            echo "::error::./compiler/go failed. Fix any warnings or errors produced by running './compiler/go' inside a nix shell ('nix develop .#compiler'), then commit the result."
-            exit 1
-          fi
+          set -o pipefail
+          # Exact ./compiler/go copy: only its load target selects the checked full harness.
+          timeout --kill-after=30s 30m nix develop --command "$RUNNER_TEMP/scheme-current/go" \
+            2>&1 | tee "$RUNNER_TEMP/scheme-current/go.log"
+          python3 -B .github/scripts/scheme_ci.py verify --owner current --root . \
+            --out "$RUNNER_TEMP/scheme-current" --log "$RUNNER_TEMP/scheme-current/go.log"
           nix develop --command ./srcMaps/test.sh
           nix develop --command scheme --compile-imported-libraries --program \
             compiler/test-rust-vector-indices.ss "$RUNNER_TEMP/vector-index-occurrences"
@@ -853,6 +863,97 @@ jobs:
         with:
           name: Coverage Report
           path: compiler-coverage.zip
+
+      - name: Retain profiled current Scheme diagnostics
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: scheme-current-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/scheme-current/
+            test-center/test.out
+            compiler/javascript-tests.ts
+            replacement-results.ss
+          if-no-files-found: warn
+          retention-days: 7
+
+  compiler-tests-b4:
+    name: Historical B4 Scheme original owners and both JS profiles
+    needs: [compiler-linux, compiler-linux-b4]
+    if: ${{ !cancelled() && needs.compiler-linux.result == 'success' && needs.compiler-linux-b4.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Checkout exact issuer controls
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Checkout literal B4 source for native library build
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: b4fe21fade2818ea77798033e206a6d03ca5e631
+          path: .compiler-source-b4
+          persist-credentials: false
+      - name: Setup Nix with cache
+        uses: ./.github/actions/setup-nix-cache
+        with:
+          skip_cache: 'true'
+      - name: Import compiler shell prerequisites
+        uses: ./.github/actions/import-compiler-shell
+        with:
+          artifact-id: ${{ needs.compiler-linux.outputs.shell-artifact-id }}
+          producer-attempt: ${{ needs.compiler-linux.outputs.producer-attempt }}
+      - name: Import authenticated same-run fixed B4 compiler closure
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ needs.compiler-linux-b4.outputs.artifact-id }}
+          PRODUCER_ATTEMPT: ${{ needs.compiler-linux-b4.outputs.producer-attempt }}
+        run: |
+          test -n "$ARTIFACT_ID" && test -n "$PRODUCER_ATTEMPT"
+          timeout --kill-after=10s 10m gh api "repos/${{ github.repository }}/actions/artifacts/$ARTIFACT_ID/zip" > "$RUNNER_TEMP/b4-compiler.zip"
+          python3 -B .github/scripts/compiler_closure.py import --material compiler-b4 \
+            --source-sha "$GITHUB_SHA" --system x86_64-linux \
+            --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" \
+            --producer-attempt "$PRODUCER_ATTEMPT" --repository "${{ github.repository }}" \
+            --artifact-id "$ARTIFACT_ID" --artifact-zip "$RUNNER_TEMP/b4-compiler.zip" \
+            --directory "$RUNNER_TEMP/imported-b4-compiler"
+      - name: Stage exact historical context and original selected owners
+        run: |
+          python3 -B .github/scripts/scheme_ci.py prepare --owner b4 \
+            --root "$RUNNER_TEMP/scheme-b4-context" --b4-root "$GITHUB_WORKSPACE/.compiler-source-b4" \
+            --out "$RUNNER_TEMP/scheme-b4"
+      - name: Build native profiled B4 libraries in their full source context
+        run: |
+          set -o pipefail
+          cd .compiler-source-b4
+          timeout --kill-after=30s 30m nix develop --offline --no-write-lock-file . \
+            --command "$RUNNER_TEMP/scheme-b4/go-build" 2>&1 | tee "$RUNNER_TEMP/scheme-b4/build.log"
+      - name: Run original B4 selected owners under both original profiles
+        run: |
+          set -o pipefail
+          ln -s "$GITHUB_WORKSPACE/.compiler-source-b4/obj" "$RUNNER_TEMP/scheme-b4-context/obj"
+          cd "$RUNNER_TEMP/scheme-b4-context"
+          timeout --kill-after=30s 30m nix develop --offline --no-write-lock-file "$GITHUB_WORKSPACE/.compiler-source-b4" \
+            --command "$RUNNER_TEMP/scheme-b4/go" 2>&1 | tee "$RUNNER_TEMP/scheme-b4/go.log"
+          python3 -B "$GITHUB_WORKSPACE/.github/scripts/scheme_ci.py" verify --owner b4 \
+            --root . --b4-root "$GITHUB_WORKSPACE/.compiler-source-b4" \
+            --out "$RUNNER_TEMP/scheme-b4" --log "$RUNNER_TEMP/scheme-b4/go.log"
+      - name: Retain original historical Scheme diagnostics
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: scheme-b4-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/scheme-b4/
+            ${{ runner.temp }}/scheme-b4-context/test-center/test.out
+            ${{ runner.temp }}/scheme-b4-context/compiler/javascript-tests.ts
+            ${{ runner.temp }}/scheme-b4-context/replacement-results.ss
+          if-no-files-found: warn
+          retention-days: 7
 
   package-outputs:
     name: Complete Nix package outputs
@@ -2605,7 +2706,7 @@ jobs:
 
   complete:
     name: Build and test compiler
-    needs: [license-check, source-preflight, workspace-rust, compiler-linux, compiler-linux-b4, fixture-freshness, compiler-tests, package-outputs, generated-api, product-proofs, component-vector-proof, outer-vector-proof, native-scenarios, native-backend, e2e-tests, build, constructor-vector, did-primitive-reducers]
+    needs: [license-check, source-preflight, workspace-rust, compiler-linux, compiler-linux-b4, fixture-freshness, compiler-tests, compiler-tests-b4, package-outputs, generated-api, product-proofs, component-vector-proof, outer-vector-proof, native-scenarios, native-backend, e2e-tests, build, constructor-vector, did-primitive-reducers]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -2620,6 +2721,7 @@ jobs:
           B4_PRODUCER_RESULT: ${{ needs.compiler-linux-b4.result }}
           FIXTURES_RESULT: ${{ needs.fixture-freshness.result }}
           COMPILER_TESTS_RESULT: ${{ needs.compiler-tests.result }}
+          B4_COMPILER_TESTS_RESULT: ${{ needs.compiler-tests-b4.result }}
           PACKAGES_RESULT: ${{ needs.package-outputs.result }}
           GENERATED_API_RESULT: ${{ needs.generated-api.result }}
           NATIVE_RESULT: ${{ needs.build.result }}
@@ -2640,6 +2742,7 @@ jobs:
           test "$B4_PRODUCER_RESULT" = success
           test "$FIXTURES_RESULT" = success
           test "$COMPILER_TESTS_RESULT" = success
+          test "$B4_COMPILER_TESTS_RESULT" = success
           test "$PACKAGES_RESULT" = success
           test "$GENERATED_API_RESULT" = success
           test "$NATIVE_RESULT" = success

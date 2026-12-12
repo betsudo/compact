@@ -1,0 +1,55 @@
+# This file is part of Compact.
+# Copyright (C) 2026 Midnight Foundation
+# SPDX-License-Identifier: Apache-2.0
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+"""Cheap fail-closed controls for fixed Scheme ownership wiring."""
+import importlib.util
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest import mock
+ROOT=Path(__file__).resolve().parents[2]
+s=importlib.util.spec_from_file_location('scheme_ci',ROOT/'.github/scripts/scheme_ci.py');m=importlib.util.module_from_spec(s);s.loader.exec_module(m)
+class SchemeOwnerControls(unittest.TestCase):
+    def test_exact_current_recipe_and_canonical_input_refusal(self):
+        raw=(ROOT/'compiler/test.ss').read_bytes();out=m.project(raw,'current')
+        self.assertEqual(m.digest(out),'188e33465c406e5aa848ecb8e154f5e6fd8ecfa11cb4b1c6adb0e424378d09fc')
+        with self.assertRaises(ValueError): m.project(raw+b' ','current')
+    def test_tampered_recipe_cannot_change_ownership(self):
+        with tempfile.TemporaryDirectory() as d:
+            Path(d,'current.json').write_text('{}')
+            with mock.patch.object(m,'DATA',Path(d)):
+                with self.assertRaises(ValueError):m.spec('current')
+    def test_census_missing_extra_or_failed_group_refuses(self):
+        rows=m.spec('b4')['orderedSummaries'];line=lambda r:f'//// Completed {r[0]} with {r[1]}/{r[2]} passing in 0.1s.\n';good=''.join(map(line,rows))
+        self.assertEqual(m.census(good,'b4'),rows)
+        for bad in [good+line(rows[0]),''.join(map(line,rows[:-1])),good.replace('143/143','142/143',1),good+'test 1 failed at bad\n']:
+            with self.assertRaises(ValueError):m.census(bad,'b4')
+    def test_go_adapter_has_exact_single_inverse(self):
+        raw=(ROOT/'compiler/go').read_bytes();out=m.adapter(raw,'.scheme-ci-current.ss')
+        self.assertEqual(out.replace(b'(load "compiler/.scheme-ci-current.ss")',b'(load "compiler/test.ss")'),raw)
+        with self.assertRaises(ValueError):m.adapter(raw+raw,'.scheme-ci-current.ss')
+    def test_historical_context_excludes_unselected_host_discovery(self):
+        s=m.spec('b4');self.assertEqual(len(s['sourceContext']),85)
+        self.assertFalse(any(r['path'].endswith('.test.ts') for r in s['sourceContext']))
+        self.assertEqual(s['summarizedCompilerOwners'],327);self.assertEqual(s['compilerMemberInvocations'],331)
+        self.assertEqual(sum(r[2] for r in s['orderedSummaries']),329)
+    def test_both_owners_remain_required_and_profiled(self):
+        w=(ROOT/'.github/workflows/build-compiler.yml').read_text();complete=w.split('  complete:\n',1)[1]
+        self.assertIn('compiler-tests-b4, package-outputs',complete)
+        self.assertIn('test "$B4_COMPILER_TESTS_RESULT" = success',complete)
+        self.assertIn('scheme_ci.py check --root .',w);self.assertIn('go-build',w)
+        self.assertIn('test -d coverage',w);self.assertIn('Check doc/compact-reference.mdx',w)
+        self.assertNotIn('continue-on-error',w)
+if __name__=='__main__':unittest.main()

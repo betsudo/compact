@@ -1,0 +1,10940 @@
+{
+  "schema": "scheme-fixed-owner-recipe/v1",
+  "owner": "current",
+  "sourceSHA256": "d84ba2028f0555fdfaad7183040c47af11c93070a76540de20e7029a0a9a7012",
+  "driverSHA256": "188e33465c406e5aa848ecb8e154f5e6fd8ecfa11cb4b1c6adb0e424378d09fc",
+  "goSHA256": "57576363db82f783f804a74ef8871ec4d0d19d64b24c146902d9a1018e6bbe3e",
+  "pieces": [
+    {
+      "copy": [
+        0,
+        2314965
+      ]
+    },
+    {
+      "text": "      \"  return Bar{ a: [Foo{ a: 0 as Field, b: false }, Foo{ a: 0 as Field, b: false }], b: '', c: 0, d: x };\"\n"
+    },
+    {
+      "copy": [
+        2314876,
+        2314886
+      ]
+    },
+    {
+      "copy": [
+        2315069,
+        2322403
+      ]
+    },
+    {
+      "text": "      \"  return ecAdd(ecAdd(ecAdd(ecMul(p1, transientHash<Vector<2, Field>>([jubjubPointX(p1), jubjubPointX(p2)]) as JubjubScalar), ecMulGenerator(17 as JubjubScalar)), hashToCurve<ContractAddress>(kernel.self())), hashToCurve<Vector<0, Field>>([]));\"\n"
+    },
+    {
+      "copy": [
+        2322623,
+        2323405
+      ]
+    },
+    {
+      "copy": [
+        2322272,
+        2322273
+      ]
+    },
+    {
+      "copy": [
+        2322272,
+        2322273
+      ]
+    },
+    {
+      "text": "        \"    { \\\"op\\\": \\\"jubjub_scalar_from_native\\\", \\\"output\\\": \\\"%t.7\\\", \\\"native\\\": \\\"%t.6\\\" },\"\n        \"    { \\\"op\\\": \\\"ec_mul\\\", \\\"output\\\": \\\"%t.8\\\", \\\"a\\\": \\\"%p1.0\\\", \\\"scalar\\\": \\\"%t.7\\\" },\"\n"
+    },
+    {
+      "copy": [
+        2322272,
+        2322273
+      ]
+    },
+    {
+      "copy": [
+        2322272,
+        2322273
+      ]
+    },
+    {
+      "text": "        \"    { \\\"op\\\": \\\"jubjub_scalar_from_native\\\", \\\"output\\\": \\\"%t.9\\\", \\\"native\\\": \\\"0x11\\\" },\"\n        \"    { \\\"op\\\": \\\"ec_mul_generator\\\", \\\"output\\\": \\\"%t.10\\\", \\\"scalar\\\": \\\"%t.9\\\" },\"\n        \"    { \\\"op\\\": \\\"add\\\", \\\"output\\\": \\\"%t.11\\\", \\\"a\\\": \\\"%t.8\\\", \\\"b\\\": \\\"%t.10\\\" },\"\n"
+    },
+    {
+      "copy": [
+        2324441,
+        2324637
+      ]
+    },
+    {
+      "copy": [
+        2627888,
+        2628122
+      ]
+    },
+    {
+      "text": "        \"    { \\\"op\\\": \\\"impact\\\", \\\"guard\\\": \\\"0x01\\\", \\\"inputs\\\": [\\\"0x0d\\\", \\\"0x01\\\", \\\"0x20\\\", \\\"%t.12\\\", \\\"%t.13\\\"] },\"\n        \"    { \\\"op\\\": \\\"hash_to_curve\\\", \\\"output\\\": \\\"%t.14\\\", \\\"inputs\\\": [\\\"%t.12\\\", \\\"%t.13\\\"] },\"\n        \"    { \\\"op\\\": \\\"add\\\", \\\"output\\\": \\\"%t.15\\\", \\\"a\\\": \\\"%t.11\\\", \\\"b\\\": \\\"%t.14\\\" },\"\n        \"    { \\\"op\\\": \\\"hash_to_curve\\\", \\\"output\\\": \\\"%t.16\\\", \\\"inputs\\\": [] },\"\n        \"    { \\\"op\\\": \\\"add\\\", \\\"output\\\": \\\"%t.17\\\", \\\"a\\\": \\\"%t.15\\\", \\\"b\\\": \\\"%t.16\\\" },\"\n"
+    },
+    {
+      "copy": [
+        2449230,
+        2449325
+      ]
+    },
+    {
+      "copy": [
+        2449324,
+        2449340
+      ]
+    },
+    {
+      "copy": [
+        2444214,
+        2444262
+      ]
+    },
+    {
+      "copy": [
+        2325530,
+        2335332
+      ]
+    },
+    {
+      "text": "      \"  const x = !(n == 1 as Field);\"\n      \"  return ((x) => x && n == 0 as Field)(!x);\"\n"
+    },
+    {
+      "copy": [
+        2335406,
+        2340222
+      ]
+    },
+    {
+      "text": "      \"  const x = !(n == 1 as Field);\"\n      \"  return ((x) => x && n == 0 as Field)(!x);\"\n"
+    },
+    {
+      "copy": [
+        2340296,
+        2342087
+      ]
+    },
+    {
+      "text": "      \"  const x = n == 0 as Field;\"\n"
+    },
+    {
+      "copy": [
+        2342115,
+        2374545
+      ]
+    },
+    {
+      "text": "      \"  return fold(foo, 17 as Field, nv, bv);\"\n"
+    },
+    {
+      "copy": [
+        2374585,
+        2383686
+      ]
+    },
+    {
+      "text": "      \"  const x = [[7 as Field], [11 as Field], [19 as Field]];\"\n"
+    },
+    {
+      "copy": [
+        2383725,
+        2384757
+      ]
+    },
+    {
+      "text": "      \"  const x = S{ x: 23 as Field, y: 31 as Field};\"\n"
+    },
+    {
+      "copy": [
+        2384796,
+        2389693
+      ]
+    },
+    {
+      "text": "      \"  assert(x == 17 as Field, 'oops');\"\n"
+    },
+    {
+      "copy": [
+        2389728,
+        2390734
+      ]
+    },
+    {
+      "text": "      \"  assert(x == 17 as Field, 'oops');\"\n"
+    },
+    {
+      "copy": [
+        2390769,
+        2390850
+      ]
+    },
+    {
+      "text": "      \"  return (foo(x), x + 5) as Field;\"\n"
+    },
+    {
+      "copy": [
+        2390884,
+        2392460
+      ]
+    },
+    {
+      "text": "      \"  assert(x == 17 as Field, 'oops');\"\n"
+    },
+    {
+      "copy": [
+        2392495,
+        2392576
+      ]
+    },
+    {
+      "text": "      \"  return (foo(x), x + 5) * 10 as Field;\"\n"
+    },
+    {
+      "copy": [
+        2392615,
+        2394318
+      ]
+    },
+    {
+      "text": "      \"    return foo() ? foo(n) : 17 as Field;\"\n"
+    },
+    {
+      "copy": [
+        2394358,
+        2395796
+      ]
+    },
+    {
+      "text": "      \"             [1 as Field, 2 as Field]);\"\n"
+    },
+    {
+      "copy": [
+        2395826,
+        2396923
+      ]
+    },
+    {
+      "text": "      \"  return (x == Names.kenny ? 1 : 0) + (y == z ? 2 : 0) as Field;\\n\"\n"
+    },
+    {
+      "copy": [
+        2396989,
+        2398581
+      ]
+    },
+    {
+      "text": "      \"  return x == y ? 17 as Field : 23 as Field;\"\n"
+    },
+    {
+      "copy": [
+        2398616,
+        2400301
+      ]
+    },
+    {
+      "text": "      \"  return foo(S{ x: ['abc', 'def'], y: T{ name: Names.katy, mt: [], eh: true, p: x }, z: 101 as Field, w: y as Uint<32> },\"\n      \"             S{ x: ['abc', 'def'], y: T{ name: Names.katy, mt: [], eh: true, p: x }, z: 101 as Field, w: y as Uint<32> });\"\n"
+    },
+    {
+      "copy": [
+        2400544,
+        2400640
+      ]
+    },
+    {
+      "text": "      \"  return foo(S{ x: ['abc', 'def'], y: T{ name: Names.katy, mt: [], eh: true, p: x }, z: 101 as Field, w: 73 },\"\n      \"             S{ x: ['abc', 'd3f'], y: T{ name: Names.katy, mt: [], eh: true, p: x }, z: 101 as Field, w: 73 });\"\n"
+    },
+    {
+      "copy": [
+        2400544,
+        2400554
+      ]
+    },
+    {
+      "copy": [
+        2400871,
+        2400957
+      ]
+    },
+    {
+      "text": "      \"  return foo(S{ x: ['abc', 'def'], y: T{ name: Names.katy, mt: [], eh: true, p: x }, z: 101 as Field, w: 73 },\"\n      \"             S{ x: ['abc', 'def'], y: T{ name: Names.kulta, mt: [], eh: true, p: x }, z: 101 as Field, w: 73 });\"\n"
+    },
+    {
+      "copy": [
+        2400861,
+        2400871
+      ]
+    },
+    {
+      "copy": [
+        2401189,
+        2401275
+      ]
+    },
+    {
+      "text": "      \"  return foo(S{ x: ['abc', 'def'], y: T{ name: Names.katy, mt: [], eh: true, p: x }, z: 101 as Field, w: 73 },\"\n      \"             S{ x: ['abc', 'def'], y: T{ name: Names.katy, mt: [], eh: false, p: x }, z: 101 as Field, w: 73 });\"\n"
+    },
+    {
+      "copy": [
+        2401179,
+        2401189
+      ]
+    },
+    {
+      "copy": [
+        2401507,
+        2405121
+      ]
+    },
+    {
+      "text": "      \"circuit foo(x: Vector<0, Field>) : Field { return x == [] ? 1 as Field : 2 as Field; }\"\n"
+    },
+    {
+      "copy": [
+        2405198,
+        2406266
+      ]
+    },
+    {
+      "text": "      \"  return x == fold(add, 1 as Field, []);\"\n"
+    },
+    {
+      "copy": [
+        2406306,
+        2406382
+      ]
+    },
+    {
+      "text": "      \"  return foo(1 as Field);\"\n"
+    },
+    {
+      "copy": [
+        2406407,
+        2407347
+      ]
+    },
+    {
+      "text": "      \"  if (!(x == 0 as Field)) assert(x == 1 as Field, 'oops');\"\n"
+    },
+    {
+      "copy": [
+        2407396,
+        2415470
+      ]
+    },
+    {
+      "text": "      \"  return 10 * ((x ? y : false) ? 3 + 4 as Field : y ? 5 + 6 as Field : 17 as Field);\"\n"
+    },
+    {
+      "copy": [
+        2415536,
+        2418624
+      ]
+    },
+    {
+      "text": "      \"  return x == 0 as Field || y == 0 as Field;\"\n"
+    },
+    {
+      "copy": [
+        2418659,
+        2420092
+      ]
+    },
+    {
+      "text": "      \"  return x == 0 as Field && y == 0 as Field;\"\n"
+    },
+    {
+      "copy": [
+        2420127,
+        2421560
+      ]
+    },
+    {
+      "text": "      \"  return !(x == 0 as Field && y == 0 as Field);\"\n"
+    },
+    {
+      "copy": [
+        2421598,
+        2423129
+      ]
+    },
+    {
+      "text": "      \"  return x + x * 3 - 4 == 20 as Field || x == 5 as Field && !(x * 3 + x == 8 as Field);\"\n"
+    },
+    {
+      "copy": [
+        2423198,
+        2432378
+      ]
+    },
+    {
+      "text": "      \"  return foo(x == 0 as Field);\"\n"
+    },
+    {
+      "copy": [
+        2432408,
+        2432418
+      ]
+    },
+    {
+      "text": "      \"circuit foo(x: Boolean) : Vector<1, Field> { return x ? [1 as Field] : [2 as Field]; }\"\n"
+    },
+    {
+      "copy": [
+        2432495,
+        2434745
+      ]
+    },
+    {
+      "text": "      \"circuit foo(x: Boolean) : Vector<1, Field> { return x ? [1 as Field] : [2 as Field]; }\"\n"
+    },
+    {
+      "copy": [
+        2434822,
+        2434905
+      ]
+    },
+    {
+      "text": "      \"  return foo(x == 0 as Field);\"\n"
+    },
+    {
+      "copy": [
+        2434935,
+        2436122
+      ]
+    },
+    {
+      "text": "      \"  return field1.read() as Field;\"\n"
+    },
+    {
+      "copy": [
+        2436154,
+        2437285
+      ]
+    },
+    {
+      "text": "      \"  return field1.read() as Field;\"\n"
+    },
+    {
+      "copy": [
+        2437317,
+        2497660
+      ]
+    },
+    {
+      "text": "      \"  return ecAdd(c, ecMul(c, 3 as JubjubScalar));\"\n"
+    },
+    {
+      "copy": [
+        2497700,
+        2498439
+      ]
+    },
+    {
+      "text": "        \"    { \\\"op\\\": \\\"jubjub_scalar_from_native\\\", \\\"output\\\": \\\"%t.1\\\", \\\"native\\\": \\\"0x03\\\" },\"\n        \"    { \\\"op\\\": \\\"ec_mul\\\", \\\"output\\\": \\\"%t.2\\\", \\\"a\\\": \\\"%c.0\\\", \\\"scalar\\\": \\\"%t.1\\\" },\"\n        \"    { \\\"op\\\": \\\"add\\\", \\\"output\\\": \\\"%t.3\\\", \\\"a\\\": \\\"%c.0\\\", \\\"b\\\": \\\"%t.2\\\" },\"\n"
+    },
+    {
+      "copy": [
+        2503334,
+        2503443
+      ]
+    },
+    {
+      "copy": [
+        2499111,
+        2499318
+      ]
+    },
+    {
+      "text": "      \"  return disclose(ecAdd(c, ecMul(c, 3 as JubjubScalar)));\"\n"
+    },
+    {
+      "copy": [
+        2499368,
+        2500154
+      ]
+    },
+    {
+      "text": "        \"    { \\\"op\\\": \\\"jubjub_scalar_from_native\\\", \\\"output\\\": \\\"%t.1\\\", \\\"native\\\": \\\"0x03\\\" },\"\n        \"    { \\\"op\\\": \\\"ec_mul\\\", \\\"output\\\": \\\"%t.2\\\", \\\"a\\\": \\\"%c.0\\\", \\\"scalar\\\": \\\"%t.1\\\" },\"\n        \"    { \\\"op\\\": \\\"add\\\", \\\"output\\\": \\\"%t.3\\\", \\\"a\\\": \\\"%c.0\\\", \\\"b\\\": \\\"%t.2\\\" },\"\n"
+    },
+    {
+      "copy": [
+        2503334,
+        2503854
+      ]
+    },
+    {
+      "copy": [
+        2503421,
+        2503427
+      ]
+    },
+    {
+      "copy": [
+        2503861,
+        2506093
+      ]
+    },
+    {
+      "copy": [
+        2503475,
+        2524864
+      ]
+    },
+    {
+      "text": "      \"export circuit finalize(): Field { return functions(some<Field>(3 as Field)); }\"\n"
+    },
+    {
+      "copy": [
+        2524943,
+        2528635
+      ]
+    },
+    {
+      "text": "      \"  return transientCommit<Uint<12>>(x, 0 as Field);\"\n"
+    },
+    {
+      "copy": [
+        2528685,
+        2532854
+      ]
+    },
+    {
+      "text": "      \"  foo = 42 as Field;\"\n      \"  bar.insert(23 as Field);\"\n      \"  baz.insert(71 as Field);\"\n"
+    },
+    {
+      "copy": [
+        2532926,
+        2535939
+      ]
+    },
+    {
+      "text": "      \"  return 3 as Field;\"\n"
+    },
+    {
+      "copy": [
+        2535959,
+        2537014
+      ]
+    },
+    {
+      "text": "      \"  return 3 as Field;\"\n"
+    },
+    {
+      "copy": [
+        2537034,
+        2541822
+      ]
+    },
+    {
+      "text": "      \"  bar.pushFront(42 as Field);\"\n"
+    },
+    {
+      "copy": [
+        2541851,
+        2541955
+      ]
+    },
+    {
+      "text": "      \"  return bar.length() as Field;\"\n"
+    },
+    {
+      "copy": [
+        2541986,
+        2544584
+      ]
+    },
+    {
+      "text": "      \"  field0.insert(1 as Field, 1 as Field);\"\n      \"  field0.insert(2 as Field, 3 as Field);\"\n      \"  field0.insert(3 as Field, 5 as Field);\"\n      \"  field0.insert(4 as Field, 7 as Field);\"\n      \"  field0.insert(5 as Field, 9 as Field);\"\n"
+    },
+    {
+      "copy": [
+        2544739,
+        2547873
+      ]
+    },
+    {
+      "text": "      \"  field0.pushFront(1 as Field);\"\n      \"  field0.pushFront(3 as Field);\"\n      \"  field0.pushFront(5 as Field);\"\n      \"  field0.pushFront(7 as Field);\"\n      \"  field0.pushFront(9 as Field);\"\n"
+    },
+    {
+      "copy": [
+        2548028,
+        2607903
+      ]
+    },
+    {
+      "text": "      \"  f17 = 101 as Field;\"\n"
+    },
+    {
+      "copy": [
+        2607924,
+        2608725
+      ]
+    },
+    {
+      "text": "      \"  c.insert(0 as Field, default<List<Field>>);\"\n"
+    },
+    {
+      "copy": [
+        2608770,
+        2608823
+      ]
+    },
+    {
+      "text": "      \"  assert(c.lookup(0 as Field).length() == 0, 'Key 0 should have value 1');\"\n"
+    },
+    {
+      "copy": [
+        2608897,
+        2608952
+      ]
+    },
+    {
+      "text": "      \"  c.insertDefault(1 as Field);\"\n"
+    },
+    {
+      "copy": [
+        2608982,
+        2609035
+      ]
+    },
+    {
+      "text": "      \"  assert(c.lookup(1 as Field).length() == 0, 'Key 1 should have value 0');\"\n      \"  assert(c.member(1 as Field) == true, 'Key 1 should be member');\"\n"
+    },
+    {
+      "copy": [
+        2608897,
+        2608916
+      ]
+    },
+    {
+      "copy": [
+        2609193,
+        2609229
+      ]
+    },
+    {
+      "text": "      \"  c.remove(0 as Field);\"\n"
+    },
+    {
+      "copy": [
+        2609252,
+        2609305
+      ]
+    },
+    {
+      "text": "      \"  assert(c.lookup(0 as Field).length() == 0, 'What should happen here');\"\n"
+    },
+    {
+      "copy": [
+        2609377,
+        2700357
+      ]
+    },
+    {
+      "text": "      \"  return m.lookup(1000 as Field).lookup(2000 as Field);\"\n"
+    },
+    {
+      "copy": [
+        2700403,
+        2700461
+      ]
+    },
+    {
+      "text": "      \"  return m.lookup(1000 as Field).lookup(disclose(x));\"\n"
+    },
+    {
+      "copy": [
+        2700514,
+        2700572
+      ]
+    },
+    {
+      "text": "      \"  return m.lookup(disclose(x)).lookup(1000 as Field);\"\n"
+    },
+    {
+      "copy": [
+        2700625,
+        2824685
+      ]
+    },
+    {
+      "copy": [
+        2926284,
+        2926308
+      ]
+    },
+    {
+      "text": "      (test-group ; test of stage-javascript's handling of multiple contracts\n"
+    },
+    {
+      "copy": [
+        2824759,
+        2824890
+      ]
+    },
+    {
+      "text": "         \"  return 3 as Field;\"\n"
+    },
+    {
+      "copy": [
+        2824913,
+        2825419
+      ]
+    },
+    {
+      "text": "         \"  return 7 as Field;\"\n"
+    },
+    {
+      "copy": [
+        2825442,
+        2826173
+      ]
+    },
+    {
+      "text": "      (test-group ; test of stage-javascript's handling of multiple contracts\n"
+    },
+    {
+      "copy": [
+        2824759,
+        2826167
+      ]
+    },
+    {
+      "copy": [
+        2742451,
+        2742459
+      ]
+    },
+    {
+      "copy": [
+        2742533,
+        2742548
+      ]
+    },
+    {
+      "copy": [
+        2826189,
+        2827282
+      ]
+    },
+    {
+      "copy": [
+        2926284,
+        2926308
+      ]
+    },
+    {
+      "text": "      (test-group\n"
+    },
+    {
+      "copy": [
+        2827296,
+        2827459
+      ]
+    },
+    {
+      "text": "         \"  for (const i of 0..100) square.insert(i as Field, (i*i) as Field);\"\n"
+    },
+    {
+      "copy": [
+        2827519,
+        2829152
+      ]
+    },
+    {
+      "text": "      (test-group\n"
+    },
+    {
+      "copy": [
+        2827296,
+        2829143
+      ]
+    },
+    {
+      "text": "      )))\n"
+    },
+    {
+      "copy": [
+        2829152,
+        2829153
+      ]
+    },
+    {
+      "copy": [
+        2926284,
+        2926308
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2926318,
+        2926325
+      ]
+    },
+    {
+      "copy": [
+        2852761,
+        2852802
+      ]
+    },
+    {
+      "text": "      \"  const x = !(n == 1 as Field);\"\n      \"  return ((x) => x && n == 0 as Field)(!x);\"\n"
+    },
+    {
+      "copy": [
+        2852876,
+        2852993
+      ]
+    },
+    {
+      "copy": [
+        2854297,
+        2854373
+      ]
+    },
+    {
+      "copy": [
+        2829476,
+        2832371
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2832380,
+        2832428
+      ]
+    },
+    {
+      "copy": [
+        2829209,
+        2832365
+      ]
+    },
+    {
+      "copy": [
+        2742451,
+        2742459
+      ]
+    },
+    {
+      "copy": [
+        2926284,
+        2926308
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2926318,
+        2926325
+      ]
+    },
+    {
+      "copy": [
+        2852761,
+        2852802
+      ]
+    },
+    {
+      "text": "      \"  const x = (n != 1 as Field);\"\n      \"  return ((x) => x && n == 0 as Field)(!x);\"\n"
+    },
+    {
+      "copy": [
+        2852876,
+        2852993
+      ]
+    },
+    {
+      "copy": [
+        2854297,
+        2854373
+      ]
+    },
+    {
+      "copy": [
+        2832694,
+        2835527
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2835536,
+        2835543
+      ]
+    },
+    {
+      "copy": [
+        2832387,
+        2835521
+      ]
+    },
+    {
+      "copy": [
+        2742451,
+        2742459
+      ]
+    },
+    {
+      "copy": [
+        2742533,
+        2742548
+      ]
+    },
+    {
+      "copy": [
+        2835543,
+        2852746
+      ]
+    },
+    {
+      "copy": [
+        2926284,
+        2926308
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2926318,
+        2926325
+      ]
+    },
+    {
+      "copy": [
+        2852761,
+        2852802
+      ]
+    },
+    {
+      "text": "      \"  const x = !(n == 1 as Field);\"\n      \"  return ((x) => x && n == 0 as Field)(!x);\"\n"
+    },
+    {
+      "copy": [
+        2852876,
+        2853220
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2853229,
+        2853236
+      ]
+    },
+    {
+      "copy": [
+        2852761,
+        2853214
+      ]
+    },
+    {
+      "copy": [
+        2742451,
+        2742459
+      ]
+    },
+    {
+      "copy": [
+        2926284,
+        2926308
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2926318,
+        2926325
+      ]
+    },
+    {
+      "copy": [
+        2853236,
+        2853275
+      ]
+    },
+    {
+      "text": "      \"  const x = n == 0 as Field;\"\n"
+    },
+    {
+      "copy": [
+        2853303,
+        2853711
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2853720,
+        2853727
+      ]
+    },
+    {
+      "copy": [
+        2853236,
+        2853705
+      ]
+    },
+    {
+      "copy": [
+        2742451,
+        2742459
+      ]
+    },
+    {
+      "copy": [
+        2742533,
+        2742548
+      ]
+    },
+    {
+      "copy": [
+        2853727,
+        2862842
+      ]
+    },
+    {
+      "copy": [
+        2926284,
+        2926308
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2926318,
+        2926325
+      ]
+    },
+    {
+      "copy": [
+        2862857,
+        2863052
+      ]
+    },
+    {
+      "text": "      \"  return fold(foo, 17 as Field, nv, bv);\"\n"
+    },
+    {
+      "copy": [
+        2863092,
+        2863409
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2863418,
+        2863425
+      ]
+    },
+    {
+      "copy": [
+        2862857,
+        2863403
+      ]
+    },
+    {
+      "copy": [
+        2742451,
+        2742459
+      ]
+    },
+    {
+      "copy": [
+        2742533,
+        2742548
+      ]
+    },
+    {
+      "copy": [
+        2863425,
+        2863803
+      ]
+    },
+    {
+      "copy": [
+        2926284,
+        2926308
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2926318,
+        2926325
+      ]
+    },
+    {
+      "copy": [
+        2863818,
+        2863878
+      ]
+    },
+    {
+      "text": "      \"  const x = [[7 as Field], [11 as Field], [19 as Field]];\"\n"
+    },
+    {
+      "copy": [
+        2863917,
+        2864204
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2864213,
+        2864220
+      ]
+    },
+    {
+      "copy": [
+        2863818,
+        2864198
+      ]
+    },
+    {
+      "copy": [
+        2742451,
+        2742459
+      ]
+    },
+    {
+      "copy": [
+        2926284,
+        2926308
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2926318,
+        2926325
+      ]
+    },
+    {
+      "copy": [
+        2865816,
+        2865857
+      ]
+    },
+    {
+      "copy": [
+        2864261,
+        2864295
+      ]
+    },
+    {
+      "text": "      \"  const x = S{ x: 23 as Field, y: 31 as Field };\"\n"
+    },
+    {
+      "copy": [
+        2864334,
+        2864611
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2864620,
+        2864668
+      ]
+    },
+    {
+      "copy": [
+        2864261,
+        2864605
+      ]
+    },
+    {
+      "copy": [
+        2742451,
+        2742459
+      ]
+    },
+    {
+      "copy": [
+        2742533,
+        2742548
+      ]
+    },
+    {
+      "copy": [
+        2864220,
+        2864261
+      ]
+    },
+    {
+      "copy": [
+        2864668,
+        2868539
+      ]
+    },
+    {
+      "copy": [
+        2926284,
+        2926308
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2926318,
+        2926325
+      ]
+    },
+    {
+      "copy": [
+        2868554,
+        2868597
+      ]
+    },
+    {
+      "text": "      \"  assert(x == 17 as Field, 'oops');\"\n"
+    },
+    {
+      "copy": [
+        2868632,
+        2869784
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2869793,
+        2869800
+      ]
+    },
+    {
+      "copy": [
+        2868554,
+        2869778
+      ]
+    },
+    {
+      "copy": [
+        2742451,
+        2742459
+      ]
+    },
+    {
+      "copy": [
+        2926284,
+        2926308
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2926318,
+        2926325
+      ]
+    },
+    {
+      "copy": [
+        2871130,
+        2871166
+      ]
+    },
+    {
+      "text": "      \"  assert(x == 17 as Field, 'oops');\"\n"
+    },
+    {
+      "copy": [
+        2871201,
+        2871257
+      ]
+    },
+    {
+      "copy": [
+        2869927,
+        2871114
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2871123,
+        2871257
+      ]
+    },
+    {
+      "copy": [
+        2869927,
+        2871108
+      ]
+    },
+    {
+      "copy": [
+        2742451,
+        2742459
+      ]
+    },
+    {
+      "copy": [
+        2926284,
+        2926308
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2926318,
+        2926325
+      ]
+    },
+    {
+      "copy": [
+        2871130,
+        2871166
+      ]
+    },
+    {
+      "text": "      \"  assert(x == 17 as Field, 'oops');\"\n"
+    },
+    {
+      "copy": [
+        2871201,
+        2872456
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2872465,
+        2872472
+      ]
+    },
+    {
+      "copy": [
+        2871130,
+        2872450
+      ]
+    },
+    {
+      "copy": [
+        2742451,
+        2742459
+      ]
+    },
+    {
+      "copy": [
+        2926284,
+        2926308
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2926318,
+        2926325
+      ]
+    },
+    {
+      "copy": [
+        2872472,
+        2872491
+      ]
+    },
+    {
+      "text": "      \"  export circuit bar(n: Field) : Field { return foo() ? foo(n) : 17 as Field; }\"\n"
+    },
+    {
+      "copy": [
+        2872570,
+        2873629
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2873638,
+        2873645
+      ]
+    },
+    {
+      "copy": [
+        2872472,
+        2873623
+      ]
+    },
+    {
+      "copy": [
+        2742451,
+        2742459
+      ]
+    },
+    {
+      "copy": [
+        2742533,
+        2742548
+      ]
+    },
+    {
+      "copy": [
+        2873645,
+        2874112
+      ]
+    },
+    {
+      "copy": [
+        2926284,
+        2926308
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2926318,
+        2926325
+      ]
+    },
+    {
+      "copy": [
+        2878201,
+        2878250
+      ]
+    },
+    {
+      "copy": [
+        2874176,
+        2874264
+      ]
+    },
+    {
+      "text": "      \"  return ((x == Names.kenny ? 1 : 0) + (y == z ? 2 : 0)) as Field;\\n\"\n"
+    },
+    {
+      "copy": [
+        2874330,
+        2877252
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2877261,
+        2877268
+      ]
+    },
+    {
+      "copy": [
+        2878201,
+        2878250
+      ]
+    },
+    {
+      "copy": [
+        2874176,
+        2877246
+      ]
+    },
+    {
+      "copy": [
+        2742451,
+        2742459
+      ]
+    },
+    {
+      "copy": [
+        2926284,
+        2926308
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2926318,
+        2926325
+      ]
+    },
+    {
+      "copy": [
+        2877268,
+        2877328
+      ]
+    },
+    {
+      "text": "      \"  return x == y ? 17 as Field : 23 as Field;\"\n"
+    },
+    {
+      "copy": [
+        2877363,
+        2878185
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2878194,
+        2878201
+      ]
+    },
+    {
+      "copy": [
+        2877268,
+        2878179
+      ]
+    },
+    {
+      "copy": [
+        2742451,
+        2742459
+      ]
+    },
+    {
+      "copy": [
+        2926284,
+        2926308
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2926318,
+        2926325
+      ]
+    },
+    {
+      "copy": [
+        2878201,
+        2878547
+      ]
+    },
+    {
+      "text": "      \"  return foo(S{ x: ['abc', 'def'], y: T{ name: Names.katy, mt: [], eh: true, p: x }, z: 101 as Field, w: y as Uint<32> },\"\n      \"             S{ x: ['abc', 'def'], y: T{ name: Names.katy, mt: [], eh: true, p: x }, z: 101 as Field, w: y as Uint<32> });\"\n"
+    },
+    {
+      "copy": [
+        2878790,
+        2878861
+      ]
+    },
+    {
+      "text": "      \"  return foo(S{ x: ['abc', 'def'], y: T{ name: Names.katy, mt: [], eh: true, p: x }, z: 101 as Field, w: 73 },\"\n      \"             S{ x: ['abc', 'd3f'], y: T{ name: Names.katy, mt: [], eh: true, p: x }, z: 101 as Field, w: 73 });\"\n"
+    },
+    {
+      "copy": [
+        2878790,
+        2878800
+      ]
+    },
+    {
+      "copy": [
+        2879092,
+        2879153
+      ]
+    },
+    {
+      "text": "      \"  return foo(S{ x: ['abc', 'def'], y: T{ name: Names.katy, mt: [], eh: true, p: x }, z: 101 as Field, w: 73 },\"\n      \"             S{ x: ['abc', 'def'], y: T{ name: Names.kulta, mt: [], eh: true, p: x }, z: 101 as Field, w: 73 });\"\n"
+    },
+    {
+      "copy": [
+        2879082,
+        2879092
+      ]
+    },
+    {
+      "copy": [
+        2879385,
+        2879446
+      ]
+    },
+    {
+      "text": "      \"  return foo(S{ x: ['abc', 'def'], y: T{ name: Names.katy, mt: [], eh: true, p: x }, z: 101 as Field, w: 73 },\"\n      \"             S{ x: ['abc', 'def'], y: T{ name: Names.katy, mt: [], eh: false, p: x }, z: 101 as Field, w: 73 });\"\n"
+    },
+    {
+      "copy": [
+        2879375,
+        2879385
+      ]
+    },
+    {
+      "copy": [
+        2879678,
+        2880522
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2880531,
+        2880538
+      ]
+    },
+    {
+      "copy": [
+        2878201,
+        2880516
+      ]
+    },
+    {
+      "copy": [
+        2742451,
+        2742459
+      ]
+    },
+    {
+      "copy": [
+        2926284,
+        2926308
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2926318,
+        2926325
+      ]
+    },
+    {
+      "text": "      \"circuit foo(x: Vector<0, Field>) : Field { return x == [] ? 1 as Field : 2 as Field; }\"\n"
+    },
+    {
+      "copy": [
+        2880615,
+        2880921
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2880930,
+        2880937
+      ]
+    },
+    {
+      "copy": [
+        2880538,
+        2880915
+      ]
+    },
+    {
+      "copy": [
+        2742451,
+        2742459
+      ]
+    },
+    {
+      "copy": [
+        2926284,
+        2926308
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2926318,
+        2926325
+      ]
+    },
+    {
+      "copy": [
+        2880937,
+        2881043
+      ]
+    },
+    {
+      "text": "      \"  return x == fold(add, 1 as Field, []);\"\n"
+    },
+    {
+      "copy": [
+        2881083,
+        2881134
+      ]
+    },
+    {
+      "text": "      \"  return foo(1 as Field);\"\n"
+    },
+    {
+      "copy": [
+        2881159,
+        2881402
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2881411,
+        2881418
+      ]
+    },
+    {
+      "copy": [
+        2880937,
+        2881396
+      ]
+    },
+    {
+      "copy": [
+        2742451,
+        2742459
+      ]
+    },
+    {
+      "copy": [
+        2926284,
+        2926308
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2926318,
+        2926325
+      ]
+    },
+    {
+      "copy": [
+        2881418,
+        2881461
+      ]
+    },
+    {
+      "text": "      \"  if (!(x == 0 as Field)) assert(x == 1 as Field, 'oops');\"\n"
+    },
+    {
+      "copy": [
+        2881510,
+        2882329
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2882338,
+        2882345
+      ]
+    },
+    {
+      "copy": [
+        2881418,
+        2882323
+      ]
+    },
+    {
+      "copy": [
+        2742451,
+        2742459
+      ]
+    },
+    {
+      "copy": [
+        2742533,
+        2742548
+      ]
+    },
+    {
+      "copy": [
+        2882345,
+        2886795
+      ]
+    },
+    {
+      "copy": [
+        2926284,
+        2926308
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2926318,
+        2926325
+      ]
+    },
+    {
+      "copy": [
+        2886810,
+        2886872
+      ]
+    },
+    {
+      "text": "      \"  return 10 * ((x ? y : false) ? 3 + 4 : y ? 5 + 6 : 17) as Field;\"\n"
+    },
+    {
+      "copy": [
+        2886938,
+        2887763
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2887772,
+        2887779
+      ]
+    },
+    {
+      "copy": [
+        2886810,
+        2887757
+      ]
+    },
+    {
+      "copy": [
+        2742451,
+        2742459
+      ]
+    },
+    {
+      "copy": [
+        2742533,
+        2742548
+      ]
+    },
+    {
+      "copy": [
+        2887779,
+        2888521
+      ]
+    },
+    {
+      "copy": [
+        2926284,
+        2926308
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2926318,
+        2926325
+      ]
+    },
+    {
+      "copy": [
+        2890426,
+        2890496
+      ]
+    },
+    {
+      "text": "      \"  return x == 0 as Field || y == 0 as Field;\"\n"
+    },
+    {
+      "copy": [
+        2890534,
+        2890683
+      ]
+    },
+    {
+      "copy": [
+        2889734,
+        2889924
+      ]
+    },
+    {
+      "copy": [
+        2888980,
+        2889464
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2889473,
+        2889550
+      ]
+    },
+    {
+      "copy": [
+        2888606,
+        2889458
+      ]
+    },
+    {
+      "copy": [
+        2742451,
+        2742459
+      ]
+    },
+    {
+      "copy": [
+        2926284,
+        2926308
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2926318,
+        2926325
+      ]
+    },
+    {
+      "copy": [
+        2890426,
+        2890496
+      ]
+    },
+    {
+      "text": "      \"  return x == 0 as Field && y == 0 as Field;\"\n"
+    },
+    {
+      "copy": [
+        2890534,
+        2890683
+      ]
+    },
+    {
+      "copy": [
+        2889734,
+        2890410
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2890419,
+        2890496
+      ]
+    },
+    {
+      "copy": [
+        2889550,
+        2890404
+      ]
+    },
+    {
+      "copy": [
+        2742451,
+        2742459
+      ]
+    },
+    {
+      "copy": [
+        2926284,
+        2926308
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2926318,
+        2926325
+      ]
+    },
+    {
+      "copy": [
+        2890426,
+        2890496
+      ]
+    },
+    {
+      "text": "      \"  return !(x == 0 as Field && y == 0 as Field);\"\n"
+    },
+    {
+      "copy": [
+        2890534,
+        2891357
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2891366,
+        2891373
+      ]
+    },
+    {
+      "copy": [
+        2890426,
+        2891351
+      ]
+    },
+    {
+      "copy": [
+        2742451,
+        2742459
+      ]
+    },
+    {
+      "copy": [
+        2926284,
+        2926308
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2926318,
+        2926325
+      ]
+    },
+    {
+      "copy": [
+        2891373,
+        2891423
+      ]
+    },
+    {
+      "text": "      \"  return x + x * 3 - 4 == 20 as Field || x == 5 as Field && !(x * 3 + x == 8 as Field);\"\n"
+    },
+    {
+      "copy": [
+        2891492,
+        2892284
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2892293,
+        2892300
+      ]
+    },
+    {
+      "copy": [
+        2891373,
+        2892278
+      ]
+    },
+    {
+      "copy": [
+        2742451,
+        2742459
+      ]
+    },
+    {
+      "copy": [
+        2742533,
+        2742548
+      ]
+    },
+    {
+      "copy": [
+        2892300,
+        2896291
+      ]
+    },
+    {
+      "copy": [
+        2926284,
+        2926308
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2926318,
+        2926325
+      ]
+    },
+    {
+      "text": "      \"export circuit foo(x: Field) : Vector<1, Field> { return foo(x == 0 as Field); }\"\n      \"circuit foo(x: Boolean) : Vector<1, Field> { return x ? [1 as Field] : [2 as Field]; }\"\n"
+    },
+    {
+      "copy": [
+        2924793,
+        2924866
+      ]
+    },
+    {
+      "copy": [
+        2923149,
+        2923215
+      ]
+    },
+    {
+      "copy": [
+        2898075,
+        2898358
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2898367,
+        2898374
+      ]
+    },
+    {
+      "copy": [
+        2897856,
+        2897936
+      ]
+    },
+    {
+      "copy": [
+        2897779,
+        2897856
+      ]
+    },
+    {
+      "copy": [
+        2897936,
+        2897966
+      ]
+    },
+    {
+      "copy": [
+        2896493,
+        2896879
+      ]
+    },
+    {
+      "copy": [
+        2742451,
+        2742459
+      ]
+    },
+    {
+      "copy": [
+        2742533,
+        2742548
+      ]
+    },
+    {
+      "copy": [
+        2896901,
+        2897764
+      ]
+    },
+    {
+      "copy": [
+        2926284,
+        2926308
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2926318,
+        2926325
+      ]
+    },
+    {
+      "text": "      \"circuit foo(x: Boolean) : Vector<1, Field> { return x ? [1 as Field] : [2 as Field]; }\"\n      \"export circuit foo(x: Field) : Vector<1, Field> { return foo(x == 0 as Field); }\"\n"
+    },
+    {
+      "copy": [
+        2924793,
+        2924823
+      ]
+    },
+    {
+      "copy": [
+        2923106,
+        2923215
+      ]
+    },
+    {
+      "copy": [
+        2898075,
+        2898358
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2898367,
+        2898374
+      ]
+    },
+    {
+      "copy": [
+        2897779,
+        2898352
+      ]
+    },
+    {
+      "copy": [
+        2742451,
+        2742459
+      ]
+    },
+    {
+      "copy": [
+        2926284,
+        2926308
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2926318,
+        2926364
+      ]
+    },
+    {
+      "copy": [
+        2910894,
+        2910926
+      ]
+    },
+    {
+      "copy": [
+        2910885,
+        2910894
+      ]
+    },
+    {
+      "copy": [
+        2906536,
+        2906574
+      ]
+    },
+    {
+      "text": "      \"  return field1.read() as Field;\"\n"
+    },
+    {
+      "copy": [
+        2906607,
+        2906625
+      ]
+    },
+    {
+      "copy": [
+        2903218,
+        2903353
+      ]
+    },
+    {
+      "copy": [
+        2898677,
+        2899788
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2899797,
+        2899843
+      ]
+    },
+    {
+      "copy": [
+        2898413,
+        2899782
+      ]
+    },
+    {
+      "copy": [
+        2742451,
+        2742459
+      ]
+    },
+    {
+      "copy": [
+        2926284,
+        2926308
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2926318,
+        2926364
+      ]
+    },
+    {
+      "copy": [
+        2901395,
+        2901460
+      ]
+    },
+    {
+      "copy": [
+        2899908,
+        2899956
+      ]
+    },
+    {
+      "text": "      \"  field1.insert(1 as Field, default<Map<Field, Boolean>>);\"\n      \"  field1.lookup(1 as Field).insert(2 as Field, disclose(b1));\"\n      \"  field1.lookup(1 as Field).insert(7 as Field, disclose(b2));\"\n"
+    },
+    {
+      "copy": [
+        2900118,
+        2901340
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2901349,
+        2901460
+      ]
+    },
+    {
+      "copy": [
+        2899908,
+        2901328
+      ]
+    },
+    {
+      "text": "        ))))\n"
+    },
+    {
+      "copy": [
+        2901340,
+        2901341
+      ]
+    },
+    {
+      "copy": [
+        2926284,
+        2926308
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2926318,
+        2926364
+      ]
+    },
+    {
+      "copy": [
+        2901395,
+        2901513
+      ]
+    },
+    {
+      "text": "      \"  field1.insert(1 as Field, default<Map<Field, Boolean>>);\"\n      \"  field1.lookup(1 as Field).insert(2 as Field, disclose(b1));\"\n      \"  field1.lookup(1 as Field).insert(7 as Field, disclose(b2));\"\n"
+    },
+    {
+      "copy": [
+        2901675,
+        2902903
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2902912,
+        2902958
+      ]
+    },
+    {
+      "copy": [
+        2901395,
+        2902891
+      ]
+    },
+    {
+      "text": "        ))))\n"
+    },
+    {
+      "copy": [
+        2902903,
+        2902904
+      ]
+    },
+    {
+      "copy": [
+        2926284,
+        2926308
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2926318,
+        2926364
+      ]
+    },
+    {
+      "copy": [
+        2910894,
+        2910926
+      ]
+    },
+    {
+      "copy": [
+        2902990,
+        2903168
+      ]
+    },
+    {
+      "text": "      \"  return field1.read() as Field;\"\n"
+    },
+    {
+      "copy": [
+        2903200,
+        2903294
+      ]
+    },
+    {
+      "text": "          (%descriptor.0 (tbytes 32))\n          (%descriptor.1 (tunsigned 18446744073709551615))\n"
+    },
+    {
+      "copy": [
+        2903391,
+        2904296
+      ]
+    },
+    {
+      "copy": [
+        2854802,
+        2854817
+      ]
+    },
+    {
+      "text": "            (public-ledger %kernel.9 () claimZswapNullifier %x.13)\n            (safe-cast (tfield)\n"
+    },
+    {
+      "copy": [
+        635194,
+        635250
+      ]
+    },
+    {
+      "copy": [
+        2904466,
+        2904888
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2904897,
+        2904943
+      ]
+    },
+    {
+      "copy": [
+        2902958,
+        2904882
+      ]
+    },
+    {
+      "copy": [
+        2742451,
+        2742459
+      ]
+    },
+    {
+      "copy": [
+        2742533,
+        2742548
+      ]
+    },
+    {
+      "copy": [
+        2744364,
+        2744403
+      ]
+    },
+    {
+      "copy": [
+        2722655,
+        2722664
+      ]
+    },
+    {
+      "copy": [
+        2904952,
+        2936573
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930886
+      ]
+    },
+    {
+      "copy": [
+        2936627,
+        2936658
+      ]
+    },
+    {
+      "text": "      \"  return 1 as Field;\"\n"
+    },
+    {
+      "copy": [
+        2936678,
+        2936944
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2936581,
+        2936928
+      ]
+    },
+    {
+      "text": "        \"})\"))))\n"
+    },
+    {
+      "copy": [
+        2936944,
+        2939273
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n    \"test-center/compact/strict-profile-successors/gas-cost.compact\"\n"
+    },
+    {
+      "copy": [
+        2939324,
+        2939377
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2939281,
+        2939324
+      ]
+    },
+    {
+      "text": "    (stage-javascript \"test-center/ts/gas-cost.ts\")))\n"
+    },
+    {
+      "copy": [
+        2939272,
+        2939281
+      ]
+    },
+    {
+      "copy": [
+        2939386,
+        2939713
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n    \"test-center/compact/strict-profile-successors/threading.compact\"\n"
+    },
+    {
+      "copy": [
+        2939765,
+        2939819
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2939828,
+        2939872
+      ]
+    },
+    {
+      "text": "    (stage-javascript \"test-center/ts/threading.ts\")))\n"
+    },
+    {
+      "copy": [
+        2939819,
+        2939820
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n    \"test-center/compact/strict-profile-successors/threading.compact\"\n"
+    },
+    {
+      "copy": [
+        2939872,
+        2939932
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2939828,
+        2939872
+      ]
+    },
+    {
+      "text": "    (stage-javascript \"test-center/ts/threading-hacky.ts\")))\n"
+    },
+    {
+      "copy": [
+        2939819,
+        2939828
+      ]
+    },
+    {
+      "copy": [
+        2939941,
+        2984483
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n   \"test-center/test-contracts/strict-profile-successors/coracle.compact\"\n"
+    },
+    {
+      "copy": [
+        2983205,
+        2983328
+      ]
+    },
+    {
+      "copy": [
+        2984662,
+        2985267
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2984491,
+        2985262
+      ]
+    },
+    {
+      "text": "   ))\n"
+    },
+    {
+      "copy": [
+        2985267,
+        2986578
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930886
+      ]
+    },
+    {
+      "copy": [
+        2986632,
+        2986690
+      ]
+    },
+    {
+      "text": "      \"  return ecAdd(c, ecMul(c, 3 as Field));\"\n"
+    },
+    {
+      "copy": [
+        2986730,
+        2987575
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2987584,
+        2987630
+      ]
+    },
+    {
+      "copy": [
+        2986632,
+        2987569
+      ]
+    },
+    {
+      "copy": [
+        2742451,
+        2742459
+      ]
+    },
+    {
+      "copy": [
+        2742533,
+        2742548
+      ]
+    },
+    {
+      "copy": [
+        2744364,
+        2744403
+      ]
+    },
+    {
+      "copy": [
+        2987630,
+        3008505
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930886
+      ]
+    },
+    {
+      "copy": [
+        2916543,
+        2916568
+      ]
+    },
+    {
+      "copy": [
+        3008584,
+        3009295
+      ]
+    },
+    {
+      "text": "      \"export circuit finalize(): Field { return functions(some<Field>(3 as Field)); }\"\n"
+    },
+    {
+      "copy": [
+        3009374,
+        3013832
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3013841,
+        3013887
+      ]
+    },
+    {
+      "copy": [
+        3008559,
+        3013826
+      ]
+    },
+    {
+      "copy": [
+        3238085,
+        3238093
+      ]
+    },
+    {
+      "copy": [
+        3238242,
+        3238250
+      ]
+    },
+    {
+      "copy": [
+        3236686,
+        3236693
+      ]
+    },
+    {
+      "copy": [
+        3228884,
+        3228923
+      ]
+    },
+    {
+      "copy": [
+        3013887,
+        3016342
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930886
+      ]
+    },
+    {
+      "copy": [
+        3016396,
+        3016445
+      ]
+    },
+    {
+      "text": "      \"  return transientCommit<Uint<12>>(x, 0 as Field);\"\n"
+    },
+    {
+      "copy": [
+        3016495,
+        3016972
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3016981,
+        3017027
+      ]
+    },
+    {
+      "copy": [
+        3016396,
+        3016966
+      ]
+    },
+    {
+      "copy": [
+        3238085,
+        3238093
+      ]
+    },
+    {
+      "copy": [
+        3238242,
+        3238250
+      ]
+    },
+    {
+      "copy": [
+        3236686,
+        3236693
+      ]
+    },
+    {
+      "copy": [
+        3228884,
+        3228923
+      ]
+    },
+    {
+      "copy": [
+        3017027,
+        3018228
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930895
+      ]
+    },
+    {
+      "copy": [
+        3018291,
+        3018457
+      ]
+    },
+    {
+      "text": "      \"  foo = 42 as Field;\"\n      \"  bar.insert(23 as Field);\"\n      \"  baz.insert(71 as Field);\"\n"
+    },
+    {
+      "copy": [
+        3018529,
+        3021469
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3021478,
+        3021485
+      ]
+    },
+    {
+      "copy": [
+        3021536,
+        3021584
+      ]
+    },
+    {
+      "copy": [
+        3018291,
+        3021463
+      ]
+    },
+    {
+      "copy": [
+        3238085,
+        3238093
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3021485,
+        3021622
+      ]
+    },
+    {
+      "text": "      \"  return 3 as Field;\"\n"
+    },
+    {
+      "copy": [
+        3021642,
+        3021890
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3021899,
+        3021906
+      ]
+    },
+    {
+      "copy": [
+        3021485,
+        3021884
+      ]
+    },
+    {
+      "copy": [
+        3238085,
+        3238093
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930895
+      ]
+    },
+    {
+      "copy": [
+        3021954,
+        3022109
+      ]
+    },
+    {
+      "text": "      \"  return 3 as Field;\"\n"
+    },
+    {
+      "copy": [
+        3022129,
+        3022377
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3022386,
+        3022441
+      ]
+    },
+    {
+      "copy": [
+        3021954,
+        3022371
+      ]
+    },
+    {
+      "copy": [
+        3238085,
+        3238093
+      ]
+    },
+    {
+      "copy": [
+        3238242,
+        3238250
+      ]
+    },
+    {
+      "copy": [
+        3236686,
+        3236693
+      ]
+    },
+    {
+      "copy": [
+        3228884,
+        3228932
+      ]
+    },
+    {
+      "copy": [
+        3022441,
+        3026905
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930895
+      ]
+    },
+    {
+      "copy": [
+        3026383,
+        3026436
+      ]
+    },
+    {
+      "copy": [
+        3027021,
+        3027164
+      ]
+    },
+    {
+      "text": "      \"  const x = foo(1 as Field);\"\n"
+    },
+    {
+      "copy": [
+        3027192,
+        3027522
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3027531,
+        3027538
+      ]
+    },
+    {
+      "copy": [
+        3027942,
+        3027981
+      ]
+    },
+    {
+      "copy": [
+        3027100,
+        3027109
+      ]
+    },
+    {
+      "copy": [
+        3026968,
+        3027516
+      ]
+    },
+    {
+      "copy": [
+        3238085,
+        3238093
+      ]
+    },
+    {
+      "copy": [
+        3238242,
+        3238250
+      ]
+    },
+    {
+      "copy": [
+        3236686,
+        3236693
+      ]
+    },
+    {
+      "copy": [
+        3027538,
+        3032014
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930895
+      ]
+    },
+    {
+      "copy": [
+        3032077,
+        3032134
+      ]
+    },
+    {
+      "text": "      \"  bar.pushFront(42 as Field);\"\n"
+    },
+    {
+      "copy": [
+        3032163,
+        3032267
+      ]
+    },
+    {
+      "text": "      \"  return bar.length() as Field;\"\n"
+    },
+    {
+      "copy": [
+        3032298,
+        3032541
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3032550,
+        3032605
+      ]
+    },
+    {
+      "copy": [
+        3032077,
+        3032535
+      ]
+    },
+    {
+      "copy": [
+        3238085,
+        3238093
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930895
+      ]
+    },
+    {
+      "copy": [
+        3032605,
+        3032698
+      ]
+    },
+    {
+      "text": "      \"  field0.insert(1 as Field, 1 as Field);\"\n      \"  field0.insert(2 as Field, 3 as Field);\"\n      \"  field0.insert(3 as Field, 5 as Field);\"\n      \"  field0.insert(4 as Field, 7 as Field);\"\n      \"  field0.insert(5 as Field, 9 as Field);\"\n"
+    },
+    {
+      "copy": [
+        3032853,
+        3033322
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3033331,
+        3033386
+      ]
+    },
+    {
+      "copy": [
+        3032605,
+        3033316
+      ]
+    },
+    {
+      "copy": [
+        3238085,
+        3238093
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930895
+      ]
+    },
+    {
+      "copy": [
+        3033386,
+        3033483
+      ]
+    },
+    {
+      "text": "      \"  field0.pushFront(1 as Field);\"\n      \"  field0.pushFront(3 as Field);\"\n      \"  field0.pushFront(5 as Field);\"\n      \"  field0.pushFront(7 as Field);\"\n      \"  field0.pushFront(9 as Field);\"\n"
+    },
+    {
+      "copy": [
+        3033638,
+        3034341
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3034350,
+        3034405
+      ]
+    },
+    {
+      "copy": [
+        3033386,
+        3034335
+      ]
+    },
+    {
+      "copy": [
+        3238085,
+        3238093
+      ]
+    },
+    {
+      "copy": [
+        3238242,
+        3238250
+      ]
+    },
+    {
+      "copy": [
+        3236686,
+        3236693
+      ]
+    },
+    {
+      "copy": [
+        3228884,
+        3228932
+      ]
+    },
+    {
+      "copy": [
+        3034405,
+        3077598
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930895
+      ]
+    },
+    {
+      "copy": [
+        3077661,
+        3077717
+      ]
+    },
+    {
+      "text": "      \"  const x = fold((a, n): Field => a + n, 0 as Field, [1, 2, 3, 4, 5]);\"\n"
+    },
+    {
+      "copy": [
+        3077787,
+        3077996
+      ]
+    },
+    {
+      "text": "      \"  return fold(bar, 17 as Field, nv, bv);\"\n"
+    },
+    {
+      "copy": [
+        3078036,
+        3078652
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3078661,
+        3078772
+      ]
+    },
+    {
+      "copy": [
+        3077717,
+        3078646
+      ]
+    },
+    {
+      "copy": [
+        3238085,
+        3238093
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930895
+      ]
+    },
+    {
+      "copy": [
+        3077661,
+        3077717
+      ]
+    },
+    {
+      "copy": [
+        3078772,
+        3078808
+      ]
+    },
+    {
+      "text": "      \"    foo.insert(i as Field);\"\n"
+    },
+    {
+      "copy": [
+        3078835,
+        3079273
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3079282,
+        3079393
+      ]
+    },
+    {
+      "copy": [
+        3078772,
+        3079267
+      ]
+    },
+    {
+      "copy": [
+        3238085,
+        3238093
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930895
+      ]
+    },
+    {
+      "copy": [
+        3077661,
+        3077717
+      ]
+    },
+    {
+      "copy": [
+        3079393,
+        3079429
+      ]
+    },
+    {
+      "text": "      \"    foo.insert(i as Field);\"\n"
+    },
+    {
+      "copy": [
+        3079456,
+        3079507
+      ]
+    },
+    {
+      "text": "      \"    foo.insert(i as Field);\"\n"
+    },
+    {
+      "copy": [
+        3079534,
+        3079972
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3079981,
+        3080036
+      ]
+    },
+    {
+      "copy": [
+        3079337,
+        3079966
+      ]
+    },
+    {
+      "copy": [
+        3238085,
+        3238093
+      ]
+    },
+    {
+      "copy": [
+        3238242,
+        3238250
+      ]
+    },
+    {
+      "copy": [
+        3236686,
+        3236693
+      ]
+    },
+    {
+      "copy": [
+        3228884,
+        3228932
+      ]
+    },
+    {
+      "copy": [
+        3080036,
+        3080448
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930886
+      ]
+    },
+    {
+      "copy": [
+        2996156,
+        2996176
+      ]
+    },
+    {
+      "copy": [
+        3080522,
+        3080623
+      ]
+    },
+    {
+      "text": "      \"    return Frob{ x: x + 1, y: x == 0 as Field };\"\n"
+    },
+    {
+      "copy": [
+        3080671,
+        3081182
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3081191,
+        3081237
+      ]
+    },
+    {
+      "copy": [
+        3080502,
+        3081176
+      ]
+    },
+    {
+      "copy": [
+        3238085,
+        3238093
+      ]
+    },
+    {
+      "copy": [
+        3238242,
+        3238250
+      ]
+    },
+    {
+      "copy": [
+        3236686,
+        3236693
+      ]
+    },
+    {
+      "copy": [
+        3228884,
+        3228923
+      ]
+    },
+    {
+      "copy": [
+        3137163,
+        3137182
+      ]
+    },
+    {
+      "copy": [
+        3081256,
+        3081545
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930886
+      ]
+    },
+    {
+      "copy": [
+        2872472,
+        2872491
+      ]
+    },
+    {
+      "copy": [
+        3081618,
+        3081752
+      ]
+    },
+    {
+      "text": "      \"constructor() { M$init(37 as Field); }\"\n"
+    },
+    {
+      "copy": [
+        3081790,
+        3082276
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3082285,
+        3082522
+      ]
+    },
+    {
+      "copy": [
+        3081790,
+        3082270
+      ]
+    },
+    {
+      "copy": [
+        3238085,
+        3238093
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930886
+      ]
+    },
+    {
+      "copy": [
+        2872472,
+        2872491
+      ]
+    },
+    {
+      "copy": [
+        3081618,
+        3081752
+      ]
+    },
+    {
+      "text": "      \"constructor() { M$init(37 as Field); }\"\n      \"export circuit foo(): Field { M$init(73 as Field); return M$q; }\"\n"
+    },
+    {
+      "copy": [
+        3081842,
+        3081873
+      ]
+    },
+    {
+      "copy": [
+        3081370,
+        3081407
+      ]
+    },
+    {
+      "copy": [
+        3082654,
+        3082880
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3082889,
+        3082935
+      ]
+    },
+    {
+      "copy": [
+        3082331,
+        3082874
+      ]
+    },
+    {
+      "copy": [
+        3238085,
+        3238093
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930886
+      ]
+    },
+    {
+      "copy": [
+        3082935,
+        3083340
+      ]
+    },
+    {
+      "text": "      \"constructor() { f1(17 as Field); }\"\n"
+    },
+    {
+      "copy": [
+        3083374,
+        3083875
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3083884,
+        3083969
+      ]
+    },
+    {
+      "copy": [
+        3082974,
+        3083869
+      ]
+    },
+    {
+      "copy": [
+        3238085,
+        3238093
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930886
+      ]
+    },
+    {
+      "copy": [
+        3082935,
+        3082974
+      ]
+    },
+    {
+      "copy": [
+        3083969,
+        3084328
+      ]
+    },
+    {
+      "text": "      \"constructor() { f1(17 as Field); }\"\n      \"export circuit foo(): Field { f3(71 as Field); return p + q; }\"\n"
+    },
+    {
+      "copy": [
+        3084424,
+        3085023
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3085032,
+        3085117
+      ]
+    },
+    {
+      "copy": [
+        3083969,
+        3085017
+      ]
+    },
+    {
+      "copy": [
+        3238085,
+        3238093
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930886
+      ]
+    },
+    {
+      "copy": [
+        3082935,
+        3083054
+      ]
+    },
+    {
+      "text": "      \"  export circuit f1(n: Field): [] { f2(n); if (n == 0 as Field) p = n + 1; }\"\n"
+    },
+    {
+      "copy": [
+        3083118,
+        3083254
+      ]
+    },
+    {
+      "text": "      \"  export circuit f4(n: Field): [] { if (n == 0 as Field) q = n + 2; }\"\n"
+    },
+    {
+      "copy": [
+        3083311,
+        3083321
+      ]
+    },
+    {
+      "text": "      \"circuit f5(n: Field): [] { p = 0 as Field; }\"\n"
+    },
+    {
+      "copy": [
+        3083321,
+        3083340
+      ]
+    },
+    {
+      "text": "      \"constructor() { f1(17 as Field); q = q + 35; f5(87 as Field); }\"\n      \"export circuit foo(): Field { f1(71 as Field); return p + q; }\"\n"
+    },
+    {
+      "copy": [
+        3083428,
+        3083436
+      ]
+    },
+    {
+      "copy": [
+        3082617,
+        3082654
+      ]
+    },
+    {
+      "text": "      irritants: '(\"testfile.compact line 16 char 1\" \"exported circuits cannot modify sealed ledger fields but ~a calls (directly or indirectly) ~a, which ~a at ~a\" (foo f4 \"modifies sealed field q\" \"line 11 char 58\")))\n"
+    },
+    {
+      "copy": [
+        3082874,
+        3082880
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3082889,
+        3083054
+      ]
+    },
+    {
+      "copy": [
+        3085197,
+        3085932
+      ]
+    },
+    {
+      "copy": [
+        3238085,
+        3238093
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930886
+      ]
+    },
+    {
+      "copy": [
+        2996156,
+        2996176
+      ]
+    },
+    {
+      "copy": [
+        3086013,
+        3086141
+      ]
+    },
+    {
+      "text": "      \"      return george as Field;\"\n"
+    },
+    {
+      "copy": [
+        3086170,
+        3086338
+      ]
+    },
+    {
+      "text": "      \"    return Frob { x : george.size() as Field, y : true };\"\n"
+    },
+    {
+      "copy": [
+        3086395,
+        3088126
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3088135,
+        3088181
+      ]
+    },
+    {
+      "copy": [
+        3085993,
+        3088120
+      ]
+    },
+    {
+      "copy": [
+        3238085,
+        3238093
+      ]
+    },
+    {
+      "copy": [
+        3238242,
+        3238250
+      ]
+    },
+    {
+      "copy": [
+        3236686,
+        3236693
+      ]
+    },
+    {
+      "copy": [
+        3228884,
+        3228923
+      ]
+    },
+    {
+      "copy": [
+        3088181,
+        3094761
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930886
+      ]
+    },
+    {
+      "text": "      \"export circuit foo(): Field { return (0 as Field) + (1, 2) + (3, 4, 5) + (6, 7, 8, 9); }\"\n"
+    },
+    {
+      "copy": [
+        2929055,
+        2929094
+      ]
+    },
+    {
+      "copy": [
+        2924832,
+        2924866
+      ]
+    },
+    {
+      "copy": [
+        2923149,
+        2923215
+      ]
+    },
+    {
+      "copy": [
+        3095042,
+        3095135
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3094769,
+        3095129
+      ]
+    },
+    {
+      "copy": [
+        3238085,
+        3238093
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2936953,
+        2936999
+      ]
+    },
+    {
+      "copy": [
+        3095190,
+        3095450
+      ]
+    },
+    {
+      "text": "      \"  return ctr as Field;\"\n"
+    },
+    {
+      "copy": [
+        3095472,
+        3095718
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3095144,
+        3095712
+      ]
+    },
+    {
+      "copy": [
+        3238085,
+        3238093
+      ]
+    },
+    {
+      "copy": [
+        3238242,
+        3238250
+      ]
+    },
+    {
+      "copy": [
+        3236686,
+        3236693
+      ]
+    },
+    {
+      "copy": [
+        3228884,
+        3228923
+      ]
+    },
+    {
+      "copy": [
+        3095773,
+        3109088
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3109103,
+        3109224
+      ]
+    },
+    {
+      "text": "      \"  return Commitment<Field>{ value: 10 as Field };\"\n"
+    },
+    {
+      "copy": [
+        3109273,
+        3111240
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3111248,
+        3111255
+      ]
+    },
+    {
+      "copy": [
+        3109103,
+        3111234
+      ]
+    },
+    {
+      "copy": [
+        3238085,
+        3238093
+      ]
+    },
+    {
+      "copy": [
+        3111645,
+        3111789
+      ]
+    },
+    {
+      "copy": [
+        3111385,
+        3114268
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3114283,
+        3114330
+      ]
+    },
+    {
+      "text": "      \"  return (() => assert(x != 0 as Field, 'oops'))(), x - 1;\"\n"
+    },
+    {
+      "copy": [
+        3114388,
+        3114808
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3114817,
+        3114871
+      ]
+    },
+    {
+      "copy": [
+        3114330,
+        3114802
+      ]
+    },
+    {
+      "copy": [
+        3238085,
+        3238093
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3114283,
+        3114330
+      ]
+    },
+    {
+      "text": "      \"  assert(x != 0 as Field, 'oops');\"\n"
+    },
+    {
+      "copy": [
+        3114905,
+        3115349
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3115358,
+        3115365
+      ]
+    },
+    {
+      "copy": [
+        3114824,
+        3115343
+      ]
+    },
+    {
+      "copy": [
+        3238085,
+        3238093
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3115365,
+        3115404
+      ]
+    },
+    {
+      "text": "      \"  assert(x != 2 as Field, 'oops');\"\n"
+    },
+    {
+      "copy": [
+        3115438,
+        3117276
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3117285,
+        3117331
+      ]
+    },
+    {
+      "copy": [
+        3115404,
+        3117270
+      ]
+    },
+    {
+      "copy": [
+        3238085,
+        3238093
+      ]
+    },
+    {
+      "copy": [
+        3238242,
+        3238250
+      ]
+    },
+    {
+      "copy": [
+        3236686,
+        3236693
+      ]
+    },
+    {
+      "copy": [
+        3123728,
+        3123767
+      ]
+    },
+    {
+      "copy": [
+        3123801,
+        3123831
+      ]
+    },
+    {
+      "copy": [
+        3117361,
+        3120032
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3120047,
+        3120083
+      ]
+    },
+    {
+      "text": "      \"  assert(x != 0 as Field, 'oops');\"\n"
+    },
+    {
+      "copy": [
+        3120117,
+        3120719
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3120728,
+        3120815
+      ]
+    },
+    {
+      "copy": [
+        3120127,
+        3120713
+      ]
+    },
+    {
+      "copy": [
+        3238085,
+        3238093
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3120047,
+        3120083
+      ]
+    },
+    {
+      "text": "      \"  assert(x != 0 as Field, 'oops');\"\n"
+    },
+    {
+      "copy": [
+        3120117,
+        3120127
+      ]
+    },
+    {
+      "copy": [
+        3120815,
+        3120863
+      ]
+    },
+    {
+      "text": "      \"  if (bar(x), bar(x - 1), bar(x - 2), x == 3 as Field)\"\n"
+    },
+    {
+      "copy": [
+        3120917,
+        3121565
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3121574,
+        3121789
+      ]
+    },
+    {
+      "copy": [
+        3120943,
+        3121559
+      ]
+    },
+    {
+      "copy": [
+        3238085,
+        3238093
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3120047,
+        3120083
+      ]
+    },
+    {
+      "text": "      \"  assert(x != 0 as Field, 'oops');\"\n"
+    },
+    {
+      "copy": [
+        3120117,
+        3120127
+      ]
+    },
+    {
+      "copy": [
+        3120815,
+        3120863
+      ]
+    },
+    {
+      "text": "      \"  if (bar(x), bar(x - 1), bar(x - 2), x == 3 as Field)\"\n"
+    },
+    {
+      "copy": [
+        3120917,
+        3120943
+      ]
+    },
+    {
+      "copy": [
+        3121789,
+        3122393
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3122402,
+        3122409
+      ]
+    },
+    {
+      "copy": [
+        3121581,
+        3122387
+      ]
+    },
+    {
+      "copy": [
+        3238085,
+        3238093
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3122409,
+        3122520
+      ]
+    },
+    {
+      "text": "      \"      assert(x != 2 as Field, 'oops');\"\n"
+    },
+    {
+      "copy": [
+        3122558,
+        3123712
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3123721,
+        3123728
+      ]
+    },
+    {
+      "copy": [
+        3123831,
+        3123921
+      ]
+    },
+    {
+      "copy": [
+        3122499,
+        3123706
+      ]
+    },
+    {
+      "copy": [
+        3238085,
+        3238093
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3115365,
+        3115404
+      ]
+    },
+    {
+      "text": "      \"  assert(x != 2 as Field, 'oops');\"\n"
+    },
+    {
+      "copy": [
+        3115438,
+        3115468
+      ]
+    },
+    {
+      "copy": [
+        3122409,
+        3122499
+      ]
+    },
+    {
+      "copy": [
+        3123921,
+        3125661
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3125670,
+        3125677
+      ]
+    },
+    {
+      "copy": [
+        3123728,
+        3125655
+      ]
+    },
+    {
+      "copy": [
+        3238085,
+        3238093
+      ]
+    },
+    {
+      "copy": [
+        3238242,
+        3238250
+      ]
+    },
+    {
+      "copy": [
+        3236686,
+        3236693
+      ]
+    },
+    {
+      "copy": [
+        3228884,
+        3228923
+      ]
+    },
+    {
+      "copy": [
+        3135569,
+        3135637
+      ]
+    },
+    {
+      "copy": [
+        3125784,
+        3136522
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930886
+      ]
+    },
+    {
+      "copy": [
+        3136576,
+        3136626
+      ]
+    },
+    {
+      "text": "      \"export circuit transientHash(x: Field) : Boolean { return disclose(x + transientHash(true) + transientHash<Field>(x) != 107 as Field); }\"\n"
+    },
+    {
+      "copy": [
+        3136762,
+        3137147
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3137156,
+        3137163
+      ]
+    },
+    {
+      "copy": [
+        3137592,
+        3137631
+      ]
+    },
+    {
+      "copy": [
+        3136576,
+        3137141
+      ]
+    },
+    {
+      "copy": [
+        3238085,
+        3238093
+      ]
+    },
+    {
+      "copy": [
+        3238242,
+        3238250
+      ]
+    },
+    {
+      "copy": [
+        3236686,
+        3236693
+      ]
+    },
+    {
+      "copy": [
+        3137163,
+        3137577
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930886
+      ]
+    },
+    {
+      "copy": [
+        3137631,
+        3137718
+      ]
+    },
+    {
+      "text": "      \"  F.lookup(7 as Field) = 3 as Field;\"\n"
+    },
+    {
+      "copy": [
+        3137745,
+        3137800
+      ]
+    },
+    {
+      "text": "      irritants: '(\"testfile.compact line 4 char 24\" \"expected left-hand side of = to have an ADT type, received ~a\" (\"Field\")))\n"
+    },
+    {
+      "copy": [
+        3137929,
+        3137935
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3137944,
+        3137990
+      ]
+    },
+    {
+      "copy": [
+        3137631,
+        3137929
+      ]
+    },
+    {
+      "copy": [
+        3238085,
+        3238093
+      ]
+    },
+    {
+      "copy": [
+        3238242,
+        3238250
+      ]
+    },
+    {
+      "copy": [
+        3236686,
+        3236693
+      ]
+    },
+    {
+      "copy": [
+        3228884,
+        3228923
+      ]
+    },
+    {
+      "copy": [
+        3137990,
+        3138463
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930886
+      ]
+    },
+    {
+      "copy": [
+        3138517,
+        3139027
+      ]
+    },
+    {
+      "text": "      \"  M4$fld = 71 as Field;\"\n"
+    },
+    {
+      "copy": [
+        3139050,
+        3139232
+      ]
+    },
+    {
+      "text": "      \"  return [M1$fld as Field, M2$fld as Field, M3$fld.size() as Field, M4$fld, M6$fld.lookup(3).lookup(4).head().value as Field];\"\n"
+    },
+    {
+      "copy": [
+        3139340,
+        3140573
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3140582,
+        3140589
+      ]
+    },
+    {
+      "copy": [
+        3138478,
+        3140567
+      ]
+    },
+    {
+      "copy": [
+        3238085,
+        3238093
+      ]
+    },
+    {
+      "copy": [
+        3238242,
+        3238250
+      ]
+    },
+    {
+      "copy": [
+        3236686,
+        3236693
+      ]
+    },
+    {
+      "copy": [
+        3140589,
+        3149252
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3149267,
+        3149372
+      ]
+    },
+    {
+      "text": "      \"  return 7 as Field;\"\n"
+    },
+    {
+      "copy": [
+        3149392,
+        3149462
+      ]
+    },
+    {
+      "text": "      \"  return bar((crash(), map((v) => v as Field, x)));\"\n"
+    },
+    {
+      "copy": [
+        3149498,
+        3149830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3149839,
+        3149846
+      ]
+    },
+    {
+      "copy": [
+        3149267,
+        3149824
+      ]
+    },
+    {
+      "copy": [
+        3238085,
+        3238093
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3149846,
+        3149932
+      ]
+    },
+    {
+      "text": "      \"  return map((b, n) => b ? n : 0 as Field, vb, vn);\"\n"
+    },
+    {
+      "copy": [
+        3149983,
+        3150063
+      ]
+    },
+    {
+      "text": "      \"  return bar(x, [1 as Field, 3 as Field, 5 as Field, 7 as Field, 9 as Field]);\"\n"
+    },
+    {
+      "copy": [
+        3150105,
+        3151085
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3151094,
+        3151101
+      ]
+    },
+    {
+      "copy": [
+        3149846,
+        3151079
+      ]
+    },
+    {
+      "copy": [
+        3238085,
+        3238093
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3151101,
+        3151316
+      ]
+    },
+    {
+      "text": "      \"  return bar(x, [1 as Field, 3 as Field, 5 as Field, 7 as Field, 9 as Field]);\"\n"
+    },
+    {
+      "copy": [
+        3151358,
+        3151733
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3151742,
+        3151749
+      ]
+    },
+    {
+      "copy": [
+        3151101,
+        3151727
+      ]
+    },
+    {
+      "copy": [
+        3238085,
+        3238093
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "text": "      \"export circuit foo(): [Field, Field, Field] { return map((n) => (n as Field) + 1, [1, 2, 3]); }\"\n"
+    },
+    {
+      "copy": [
+        2929055,
+        2929094
+      ]
+    },
+    {
+      "copy": [
+        2924832,
+        2924866
+      ]
+    },
+    {
+      "copy": [
+        2923149,
+        2923215
+      ]
+    },
+    {
+      "copy": [
+        3151981,
+        3152086
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3152095,
+        3152102
+      ]
+    },
+    {
+      "copy": [
+        3151749,
+        3152080
+      ]
+    },
+    {
+      "copy": [
+        3238085,
+        3238093
+      ]
+    },
+    {
+      "copy": [
+        3238242,
+        3238250
+      ]
+    },
+    {
+      "copy": [
+        3236686,
+        3236693
+      ]
+    },
+    {
+      "copy": [
+        3152102,
+        3152411
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "text": "      \"export circuit foo(): Field { return fold((a, n): Field => a + n, 0 as Field, [1, 2, 3, 4, 5]); }\"\n"
+    },
+    {
+      "copy": [
+        2929055,
+        2929094
+      ]
+    },
+    {
+      "copy": [
+        2924832,
+        2924866
+      ]
+    },
+    {
+      "copy": [
+        2923149,
+        2923215
+      ]
+    },
+    {
+      "copy": [
+        3152662,
+        3152758
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3152767,
+        3152774
+      ]
+    },
+    {
+      "copy": [
+        3152426,
+        3152752
+      ]
+    },
+    {
+      "copy": [
+        3238085,
+        3238093
+      ]
+    },
+    {
+      "copy": [
+        3238242,
+        3238250
+      ]
+    },
+    {
+      "copy": [
+        3236686,
+        3236693
+      ]
+    },
+    {
+      "copy": [
+        3152774,
+        3156029
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930886
+      ]
+    },
+    {
+      "copy": [
+        3156083,
+        3156214
+      ]
+    },
+    {
+      "text": "      \"  f1.insert(17 as Field, default<MerkleTree<10, [Field, Boolean]>>);\"\n      \"  f1.lookup(17 as Field).insert(disclose(a));\"\n      \"  return f1.lookup(17 as Field).isFull();\"\n"
+    },
+    {
+      "copy": [
+        3156368,
+        3157012
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3157021,
+        3157067
+      ]
+    },
+    {
+      "copy": [
+        3156083,
+        3157006
+      ]
+    },
+    {
+      "copy": [
+        3238085,
+        3238093
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930886
+      ]
+    },
+    {
+      "copy": [
+        3157067,
+        3158451
+      ]
+    },
+    {
+      "text": "      \"  f17 = 101 as Field;\"\n"
+    },
+    {
+      "copy": [
+        3158472,
+        3158805
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3158814,
+        3158860
+      ]
+    },
+    {
+      "copy": [
+        3157067,
+        3158799
+      ]
+    },
+    {
+      "copy": [
+        3238085,
+        3238093
+      ]
+    },
+    {
+      "copy": [
+        3238242,
+        3238250
+      ]
+    },
+    {
+      "copy": [
+        3236686,
+        3236693
+      ]
+    },
+    {
+      "copy": [
+        3228884,
+        3228923
+      ]
+    },
+    {
+      "copy": [
+        3159465,
+        3159620
+      ]
+    },
+    {
+      "copy": [
+        3159015,
+        3159411
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930886
+      ]
+    },
+    {
+      "copy": [
+        3158860,
+        3159015
+      ]
+    },
+    {
+      "copy": [
+        3159620,
+        3159655
+      ]
+    },
+    {
+      "text": "      \"  return (b ? 43 : 47) as Field;\"\n"
+    },
+    {
+      "copy": [
+        3159685,
+        3160012
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3160021,
+        3160067
+      ]
+    },
+    {
+      "copy": [
+        3159465,
+        3160006
+      ]
+    },
+    {
+      "copy": [
+        3238085,
+        3238093
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930886
+      ]
+    },
+    {
+      "copy": [
+        3160067,
+        3160269
+      ]
+    },
+    {
+      "text": "      \"  return (b ? 43 : 47) as Field;\"\n"
+    },
+    {
+      "copy": [
+        3160299,
+        3160626
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3160635,
+        3160681
+      ]
+    },
+    {
+      "copy": [
+        3160067,
+        3160620
+      ]
+    },
+    {
+      "copy": [
+        3238085,
+        3238093
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930886
+      ]
+    },
+    {
+      "copy": [
+        3160681,
+        3160855
+      ]
+    },
+    {
+      "text": "      \"  return (b ? 43 : 47) as Field;\"\n"
+    },
+    {
+      "copy": [
+        3160885,
+        3161202
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3161211,
+        3161257
+      ]
+    },
+    {
+      "copy": [
+        3160681,
+        3161196
+      ]
+    },
+    {
+      "copy": [
+        3238085,
+        3238093
+      ]
+    },
+    {
+      "copy": [
+        3238242,
+        3238250
+      ]
+    },
+    {
+      "copy": [
+        3236686,
+        3236693
+      ]
+    },
+    {
+      "copy": [
+        3228884,
+        3228923
+      ]
+    },
+    {
+      "copy": [
+        3164809,
+        3164995
+      ]
+    },
+    {
+      "copy": [
+        3161443,
+        3163713
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930886
+      ]
+    },
+    {
+      "copy": [
+        3161257,
+        3161443
+      ]
+    },
+    {
+      "text": "      \"  const { b } = bar(x, y);\"\n      \"  return (b ? 43 : 47) as Field;\"\n"
+    },
+    {
+      "copy": [
+        3161510,
+        3161528
+      ]
+    },
+    {
+      "copy": [
+        3160903,
+        3161032
+      ]
+    },
+    {
+      "copy": [
+        3160446,
+        3160626
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3160635,
+        3160681
+      ]
+    },
+    {
+      "copy": [
+        3161257,
+        3161443
+      ]
+    },
+    {
+      "copy": [
+        3163953,
+        3164338
+      ]
+    },
+    {
+      "copy": [
+        3238085,
+        3238093
+      ]
+    },
+    {
+      "copy": [
+        3238242,
+        3238250
+      ]
+    },
+    {
+      "copy": [
+        3236686,
+        3236693
+      ]
+    },
+    {
+      "copy": [
+        3228884,
+        3228923
+      ]
+    },
+    {
+      "copy": [
+        3164399,
+        3170335
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930895
+      ]
+    },
+    {
+      "copy": [
+        3170398,
+        3170662
+      ]
+    },
+    {
+      "text": "      \"  c.insert(0 as Field, default<List<Field>>);\"\n"
+    },
+    {
+      "copy": [
+        3170707,
+        3170760
+      ]
+    },
+    {
+      "text": "      \"  assert(c.lookup(0 as Field).length() == 0, 'Key 0 should have value 1');\"\n"
+    },
+    {
+      "copy": [
+        3170834,
+        3170889
+      ]
+    },
+    {
+      "text": "      \"  c.insertDefault(1 as Field);\"\n"
+    },
+    {
+      "copy": [
+        3170919,
+        3170972
+      ]
+    },
+    {
+      "text": "      \"  assert(c.lookup(1 as Field).length() == 0, 'Key 1 should have value 0');\"\n      \"  assert(c.member(1 as Field) == true, 'Key 1 should be member');\"\n"
+    },
+    {
+      "copy": [
+        3170834,
+        3170853
+      ]
+    },
+    {
+      "copy": [
+        3171130,
+        3171166
+      ]
+    },
+    {
+      "text": "      \"  c.remove(0 as Field);\"\n"
+    },
+    {
+      "copy": [
+        3171189,
+        3171242
+      ]
+    },
+    {
+      "text": "      \"  assert(c.lookup(0 as Field).length() == 0, 'What should happen here');\"\n"
+    },
+    {
+      "copy": [
+        3171314,
+        3172094
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3172167,
+        3172310
+      ]
+    },
+    {
+      "copy": [
+        3171452,
+        3171520
+      ]
+    },
+    {
+      "copy": [
+        3171399,
+        3171452
+      ]
+    },
+    {
+      "copy": [
+        3171520,
+        3171530
+      ]
+    },
+    {
+      "copy": [
+        3171324,
+        3171333
+      ]
+    },
+    {
+      "copy": [
+        3170626,
+        3172088
+      ]
+    },
+    {
+      "copy": [
+        3238085,
+        3238093
+      ]
+    },
+    {
+      "copy": [
+        3172095,
+        3172159
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930895
+      ]
+    },
+    {
+      "copy": [
+        3170398,
+        3170486
+      ]
+    },
+    {
+      "copy": [
+        3172310,
+        3172485
+      ]
+    },
+    {
+      "text": "      \"  c.insert(0 as Field, default<List<Field>>);\"\n"
+    },
+    {
+      "copy": [
+        3172530,
+        3172583
+      ]
+    },
+    {
+      "text": "      \"  assert(c.lookup(0 as Field).length() == 0, 'Key 0 should have value 1');\"\n"
+    },
+    {
+      "copy": [
+        3172657,
+        3172712
+      ]
+    },
+    {
+      "text": "      \"  c.insertDefault(1 as Field);\"\n"
+    },
+    {
+      "copy": [
+        3172742,
+        3172795
+      ]
+    },
+    {
+      "text": "      \"  assert(c.lookup(1 as Field).length() == 0, 'Key 1 should have value 0');\"\n      \"  assert(c.member(1 as Field) == true, 'Key 1 should be member');\"\n"
+    },
+    {
+      "copy": [
+        3172657,
+        3172676
+      ]
+    },
+    {
+      "copy": [
+        3172953,
+        3172989
+      ]
+    },
+    {
+      "text": "      \"  c.remove(0 as Field);\"\n"
+    },
+    {
+      "copy": [
+        3173012,
+        3173065
+      ]
+    },
+    {
+      "text": "      \"  assert(c.lookup(0 as Field).length() == 0, 'What should happen here');\"\n"
+    },
+    {
+      "copy": [
+        3173137,
+        3174024
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3174033,
+        3174079
+      ]
+    },
+    {
+      "copy": [
+        3173147,
+        3173156
+      ]
+    },
+    {
+      "copy": [
+        3172222,
+        3174018
+      ]
+    },
+    {
+      "copy": [
+        3238085,
+        3238093
+      ]
+    },
+    {
+      "copy": [
+        3238242,
+        3238250
+      ]
+    },
+    {
+      "copy": [
+        3236686,
+        3236693
+      ]
+    },
+    {
+      "copy": [
+        3228884,
+        3228923
+      ]
+    },
+    {
+      "copy": [
+        3174819,
+        3174947
+      ]
+    },
+    {
+      "copy": [
+        3174207,
+        3175670
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930886
+      ]
+    },
+    {
+      "copy": [
+        3175724,
+        3175901
+      ]
+    },
+    {
+      "text": "      \"  coins.insertCoin(0 as Field, disclose(dust), right<ZswapCoinPublicKey, ContractAddress>(kernel.self()));\"\n"
+    },
+    {
+      "copy": [
+        3176007,
+        3176414
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3176423,
+        3176603
+      ]
+    },
+    {
+      "copy": [
+        3175858,
+        3176408
+      ]
+    },
+    {
+      "copy": [
+        3238085,
+        3238093
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930886
+      ]
+    },
+    {
+      "copy": [
+        3175724,
+        3175858
+      ]
+    },
+    {
+      "text": "      \"  coins.insertCoin(0 as Field, disclose(dust), right<ZswapCoinPublicKey, ContractAddress>(kernel.self()));\"\n"
+    },
+    {
+      "copy": [
+        3176007,
+        3176056
+      ]
+    },
+    {
+      "copy": [
+        3176758,
+        3177324
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3177333,
+        3177379
+      ]
+    },
+    {
+      "copy": [
+        3176469,
+        3177318
+      ]
+    },
+    {
+      "copy": [
+        3238085,
+        3238093
+      ]
+    },
+    {
+      "copy": [
+        3238242,
+        3238250
+      ]
+    },
+    {
+      "copy": [
+        3236686,
+        3236693
+      ]
+    },
+    {
+      "copy": [
+        3228884,
+        3228923
+      ]
+    },
+    {
+      "copy": [
+        3178114,
+        3178241
+      ]
+    },
+    {
+      "copy": [
+        3177506,
+        3185409
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3185424,
+        3185481
+      ]
+    },
+    {
+      "text": "      \"  return fold((a: Field, n: Field): Field => a - n, 0 as Field, v);\"\n"
+    },
+    {
+      "copy": [
+        3185548,
+        3185912
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3185959,
+        3185966
+      ]
+    },
+    {
+      "copy": [
+        3186043,
+        3186177
+      ]
+    },
+    {
+      "copy": [
+        3186289,
+        3186362
+      ]
+    },
+    {
+      "copy": [
+        3186920,
+        3186987
+      ]
+    },
+    {
+      "copy": [
+        3185698,
+        3185906
+      ]
+    },
+    {
+      "copy": [
+        3238085,
+        3238093
+      ]
+    },
+    {
+      "copy": [
+        3185913,
+        3185951
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930886
+      ]
+    },
+    {
+      "copy": [
+        3186005,
+        3186100
+      ]
+    },
+    {
+      "text": "      \"  return fold((a: Field, n: Field): Field => a - n, 0 as Field, v);\"\n"
+    },
+    {
+      "copy": [
+        3186167,
+        3186201
+      ]
+    },
+    {
+      "text": "      \"  const b = foo([5 as Field, 6 as Field, 7 as Field]);\"\n"
+    },
+    {
+      "copy": [
+        3186237,
+        3186705
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3186750,
+        3186757
+      ]
+    },
+    {
+      "copy": [
+        3185966,
+        3186699
+      ]
+    },
+    {
+      "copy": [
+        3238085,
+        3238093
+      ]
+    },
+    {
+      "copy": [
+        3186706,
+        3201587
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3201602,
+        3201694
+      ]
+    },
+    {
+      "text": "      \"  return slice<1>([v[0], v[1] as Field, v[2] as Field], k);\"\n"
+    },
+    {
+      "copy": [
+        3201727,
+        3201986
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3201995,
+        3202002
+      ]
+    },
+    {
+      "copy": [
+        3201602,
+        3201980
+      ]
+    },
+    {
+      "copy": [
+        3238085,
+        3238093
+      ]
+    },
+    {
+      "copy": [
+        3238242,
+        3238250
+      ]
+    },
+    {
+      "copy": [
+        3236686,
+        3236693
+      ]
+    },
+    {
+      "copy": [
+        3202002,
+        3220469
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3220484,
+        3220622
+      ]
+    },
+    {
+      "text": "      \"  const v = disclose(map((v) => v as Field, iv));\"\n"
+    },
+    {
+      "copy": [
+        3220656,
+        3221138
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3221147,
+        3221191
+      ]
+    },
+    {
+      "copy": [
+        3220521,
+        3221132
+      ]
+    },
+    {
+      "copy": [
+        3238085,
+        3238093
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3220484,
+        3220521
+      ]
+    },
+    {
+      "copy": [
+        3221191,
+        3221263
+      ]
+    },
+    {
+      "text": "      \"  const v = disclose(map((v) => v as Field, iv));\"\n"
+    },
+    {
+      "copy": [
+        3221297,
+        3221779
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3221788,
+        3221795
+      ]
+    },
+    {
+      "copy": [
+        3221154,
+        3221773
+      ]
+    },
+    {
+      "copy": [
+        3238085,
+        3238093
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3206599,
+        3206635
+      ]
+    },
+    {
+      "copy": [
+        3221831,
+        3221923
+      ]
+    },
+    {
+      "text": "      \"  F = [...disclose(v), ...disclose(map((v) => v as Field, i))];\"\n"
+    },
+    {
+      "copy": [
+        3221971,
+        3222290
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3222299,
+        3222306
+      ]
+    },
+    {
+      "copy": [
+        3221795,
+        3222284
+      ]
+    },
+    {
+      "copy": [
+        3238085,
+        3238093
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3222306,
+        3222446
+      ]
+    },
+    {
+      "text": "      \"  F = disclose([...v, q as Field, ...map((v) => v as Field, i)]);\"\n"
+    },
+    {
+      "copy": [
+        3222487,
+        3222816
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3222825,
+        3222832
+      ]
+    },
+    {
+      "copy": [
+        3222306,
+        3222810
+      ]
+    },
+    {
+      "copy": [
+        3238085,
+        3238093
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930886
+      ]
+    },
+    {
+      "copy": [
+        2700259,
+        2700317
+      ]
+    },
+    {
+      "copy": [
+        3222929,
+        3222968
+      ]
+    },
+    {
+      "text": "      \"  m.insert(1000 as Field, default<Map<Field, Field>>);\"\n      \"  m.lookup(1000 as Field).insert(2000 as Field, 1 as Field);\"\n      \"  return m.lookup(1000 as Field).lookup(2000 as Field);\"\n"
+    },
+    {
+      "copy": [
+        3223110,
+        3223375
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3223384,
+        3223488
+      ]
+    },
+    {
+      "copy": [
+        3222929,
+        3223371
+      ]
+    },
+    {
+      "text": "  ))\n"
+    },
+    {
+      "copy": [
+        3223375,
+        3223376
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930886
+      ]
+    },
+    {
+      "copy": [
+        2700259,
+        2700317
+      ]
+    },
+    {
+      "copy": [
+        3223488,
+        3223535
+      ]
+    },
+    {
+      "text": "      \"  m.insert(1000 as Field, default<Map<Field, Field>>);\"\n      \"  m.lookup(1000 as Field).insert(disclose(x), 1 as Field);\"\n      \"  return m.lookup(1000 as Field).lookup(disclose(x));\"\n"
+    },
+    {
+      "copy": [
+        3223691,
+        3223960
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3223969,
+        3224120
+      ]
+    },
+    {
+      "copy": [
+        3223535,
+        3223956
+      ]
+    },
+    {
+      "text": "  ))\n"
+    },
+    {
+      "copy": [
+        3223960,
+        3223961
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930886
+      ]
+    },
+    {
+      "copy": [
+        2700259,
+        2700317
+      ]
+    },
+    {
+      "copy": [
+        3223488,
+        3223535
+      ]
+    },
+    {
+      "copy": [
+        3224120,
+        3224181
+      ]
+    },
+    {
+      "text": "      \"  m.lookup(disclose(x)).insert(1000 as Field, 1 as Field);\"\n      \"  return m.lookup(disclose(x)).lookup(1000 as Field);\"\n"
+    },
+    {
+      "copy": [
+        3224283,
+        3224552
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3224561,
+        3224665
+      ]
+    },
+    {
+      "copy": [
+        3224073,
+        3224548
+      ]
+    },
+    {
+      "text": "  ))\n"
+    },
+    {
+      "copy": [
+        3224552,
+        3224553
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930886
+      ]
+    },
+    {
+      "copy": [
+        2700259,
+        2700317
+      ]
+    },
+    {
+      "copy": [
+        3224665,
+        3224783
+      ]
+    },
+    {
+      "text": "      \"  m.lookup(disclose(x)).insert(disclose(y), 1 as Field);\"\n"
+    },
+    {
+      "copy": [
+        3224839,
+        3225172
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3225181,
+        3225227
+      ]
+    },
+    {
+      "copy": [
+        3224607,
+        3225168
+      ]
+    },
+    {
+      "text": "  ))\n"
+    },
+    {
+      "copy": [
+        3225172,
+        3271908
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3220484,
+        3220521
+      ]
+    },
+    {
+      "copy": [
+        3271960,
+        3272065
+      ]
+    },
+    {
+      "text": "      \"  F = map((x: Uint<9>, y: Uint<8>, z: Field) => x * 2 + y + 3 * z, disclose(bv1), disclose([...bv2, ...bv2]), disclose(map((v) => v as Field, bv3)));\"\n"
+    },
+    {
+      "copy": [
+        3272199,
+        3272663
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3272672,
+        3272716
+      ]
+    },
+    {
+      "copy": [
+        3273192,
+        3273297
+      ]
+    },
+    {
+      "copy": [
+        3272821,
+        3272992
+      ]
+    },
+    {
+      "copy": [
+        3272236,
+        3272657
+      ]
+    },
+    {
+      "copy": [
+        3241829,
+        3241845
+      ]
+    },
+    {
+      "copy": [
+        3236686,
+        3236693
+      ]
+    },
+    {
+      "copy": [
+        3221154,
+        3221191
+      ]
+    },
+    {
+      "copy": [
+        3272716,
+        3273780
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3273795,
+        3273935
+      ]
+    },
+    {
+      "text": "      \"  F = map((x: Uint<9>, y: Uint<8>, z: Field) => x * 2 + y + 3 * z, disclose(slice<0>(bv1, 0)), disclose(slice<0>([...bv2, ...bv2], 0)), disclose(map((v) => v as Field, slice<0>(bv3, 0))));\"\n"
+    },
+    {
+      "copy": [
+        3274108,
+        3274523
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3274532,
+        3274539
+      ]
+    },
+    {
+      "copy": [
+        3273795,
+        3274517
+      ]
+    },
+    {
+      "copy": [
+        3241829,
+        3241837
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3274539,
+        3274696
+      ]
+    },
+    {
+      "text": "      \"  F = map((x: Uint<9>, y: Uint<8>, z: Field) => x * 2 + y + 3 * z, disclose(bv1), disclose([...bv2, ...bv2]), disclose(map((v) => v as Field, bv3)));\"\n"
+    },
+    {
+      "copy": [
+        3274830,
+        3275216
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3275225,
+        3275232
+      ]
+    },
+    {
+      "copy": [
+        3274539,
+        3275210
+      ]
+    },
+    {
+      "copy": [
+        3241829,
+        3241837
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3220484,
+        3220521
+      ]
+    },
+    {
+      "copy": [
+        3275269,
+        3275488
+      ]
+    },
+    {
+      "text": "      \"  F = map((x: Uint<9>, y: Uint<8>, z: Field) => x * 2 + y + 3 * z, disclose(bv1), disclose([...bv2, ...bv2]), disclose(map((v) => v as Field, bv3)));\"\n"
+    },
+    {
+      "copy": [
+        3275622,
+        3275956
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3275965,
+        3276124
+      ]
+    },
+    {
+      "copy": [
+        3276714,
+        3276818
+      ]
+    },
+    {
+      "copy": [
+        3276225,
+        3276396
+      ]
+    },
+    {
+      "copy": [
+        3275659,
+        3275950
+      ]
+    },
+    {
+      "copy": [
+        3241829,
+        3241845
+      ]
+    },
+    {
+      "copy": [
+        3236686,
+        3236693
+      ]
+    },
+    {
+      "copy": [
+        3221154,
+        3221191
+      ]
+    },
+    {
+      "copy": [
+        3275269,
+        3275384
+      ]
+    },
+    {
+      "copy": [
+        3276124,
+        3277305
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3273795,
+        3273831
+      ]
+    },
+    {
+      "copy": [
+        3277356,
+        3277574
+      ]
+    },
+    {
+      "text": "      \"  F = map((x: Uint<9>, y: Uint<8>, z: Field) => x * 2 + y + 3 * z, disclose(slice<0>(bv1, 0)), disclose(slice<0>([...bv2, ...bv2], 0)), disclose(map((v) => v as Field, slice<0>(bv3, 0))));\"\n"
+    },
+    {
+      "copy": [
+        3277747,
+        3278032
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3278041,
+        3278048
+      ]
+    },
+    {
+      "copy": [
+        3277320,
+        3278026
+      ]
+    },
+    {
+      "copy": [
+        3310259,
+        3310267
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3226145,
+        3226170
+      ]
+    },
+    {
+      "copy": [
+        3247508,
+        3247559
+      ]
+    },
+    {
+      "text": "      \"  F = fold((q: Field, x) => q + x + 1, 7 as Field, disclose(bv));\"\n"
+    },
+    {
+      "copy": [
+        3247224,
+        3247262
+      ]
+    },
+    {
+      "copy": [
+        3248041,
+        3248170
+      ]
+    },
+    {
+      "copy": [
+        3251635,
+        3251733
+      ]
+    },
+    {
+      "copy": [
+        3278454,
+        3278531
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3278540,
+        3278623
+      ]
+    },
+    {
+      "copy": [
+        3278124,
+        3278525
+      ]
+    },
+    {
+      "copy": [
+        3310259,
+        3310267
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3226145,
+        3226170
+      ]
+    },
+    {
+      "copy": [
+        3247508,
+        3247559
+      ]
+    },
+    {
+      "text": "      \"  F = fold((q: Field, x: Uint<8>) => q + x + 1, 7 as Field, disclose(bv));\"\n"
+    },
+    {
+      "copy": [
+        3247224,
+        3247262
+      ]
+    },
+    {
+      "copy": [
+        3248041,
+        3248170
+      ]
+    },
+    {
+      "copy": [
+        3251635,
+        3251733
+      ]
+    },
+    {
+      "copy": [
+        3278454,
+        3278531
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3278540,
+        3279033
+      ]
+    },
+    {
+      "copy": [
+        3310259,
+        3310267
+      ]
+    },
+    {
+      "copy": [
+        3310308,
+        3310316
+      ]
+    },
+    {
+      "copy": [
+        3309168,
+        3309200
+      ]
+    },
+    {
+      "copy": [
+        3301795,
+        3301846
+      ]
+    },
+    {
+      "copy": [
+        3280098,
+        3280504
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3226145,
+        3226170
+      ]
+    },
+    {
+      "copy": [
+        3279577,
+        3279627
+      ]
+    },
+    {
+      "text": "      \"  F = fold((q: Field, x: Uint<8>) => q + x + 1, 7 as Field, disclose(bv));\"\n"
+    },
+    {
+      "copy": [
+        3279701,
+        3280007
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3280016,
+        3280098
+      ]
+    },
+    {
+      "copy": [
+        3279627,
+        3280001
+      ]
+    },
+    {
+      "copy": [
+        3310259,
+        3310267
+      ]
+    },
+    {
+      "copy": [
+        3310308,
+        3310316
+      ]
+    },
+    {
+      "copy": [
+        3309168,
+        3309200
+      ]
+    },
+    {
+      "copy": [
+        3303523,
+        3303573
+      ]
+    },
+    {
+      "copy": [
+        3280098,
+        3280504
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3226145,
+        3226208
+      ]
+    },
+    {
+      "copy": [
+        3254043,
+        3254107
+      ]
+    },
+    {
+      "text": "      \"  F = fold((q: Field, x) => q + x + 1, 7 as Field, bv);\"\n"
+    },
+    {
+      "copy": [
+        3249402,
+        3249440
+      ]
+    },
+    {
+      "copy": [
+        3248955,
+        3249084
+      ]
+    },
+    {
+      "copy": [
+        3254320,
+        3254364
+      ]
+    },
+    {
+      "copy": [
+        3278454,
+        3278531
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3278540,
+        3278572
+      ]
+    },
+    {
+      "copy": [
+        3280544,
+        3280983
+      ]
+    },
+    {
+      "copy": [
+        3310259,
+        3310267
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3226145,
+        3226208
+      ]
+    },
+    {
+      "copy": [
+        3254043,
+        3254107
+      ]
+    },
+    {
+      "text": "      \"  F = fold((q: Field, x: Uint<8>) => q + x + 1, 7 as Field, bv);\"\n"
+    },
+    {
+      "copy": [
+        3249402,
+        3249440
+      ]
+    },
+    {
+      "copy": [
+        3248955,
+        3249084
+      ]
+    },
+    {
+      "copy": [
+        3254320,
+        3254364
+      ]
+    },
+    {
+      "copy": [
+        3278454,
+        3278531
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3278540,
+        3278572
+      ]
+    },
+    {
+      "copy": [
+        3280544,
+        3280646
+      ]
+    },
+    {
+      "copy": [
+        3281132,
+        3281478
+      ]
+    },
+    {
+      "copy": [
+        3310259,
+        3310267
+      ]
+    },
+    {
+      "copy": [
+        3310308,
+        3310316
+      ]
+    },
+    {
+      "copy": [
+        3309168,
+        3309302
+      ]
+    },
+    {
+      "copy": [
+        3282590,
+        3282986
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3226145,
+        3226208
+      ]
+    },
+    {
+      "copy": [
+        3282101,
+        3282131
+      ]
+    },
+    {
+      "text": "      \"  F = fold((q: Field, x: Uint<8>) => q + x + 1, 7 as Field, bv);\"\n"
+    },
+    {
+      "copy": [
+        3282195,
+        3282481
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3282490,
+        3282590
+      ]
+    },
+    {
+      "copy": [
+        3282131,
+        3282475
+      ]
+    },
+    {
+      "copy": [
+        3310259,
+        3310267
+      ]
+    },
+    {
+      "copy": [
+        3310308,
+        3310316
+      ]
+    },
+    {
+      "copy": [
+        3309168,
+        3309238
+      ]
+    },
+    {
+      "copy": [
+        3304806,
+        3304836
+      ]
+    },
+    {
+      "copy": [
+        3282590,
+        3283369
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3226145,
+        3226170
+      ]
+    },
+    {
+      "copy": [
+        3283026,
+        3283093
+      ]
+    },
+    {
+      "text": "      \"  F = fold((q: Field, x, y) => q * 2 + x + y * 3, 7 as Field, disclose(bv1), disclose(Bytes[...bv2, ...bv2]));\"\n"
+    },
+    {
+      "copy": [
+        3283185,
+        3283223
+      ]
+    },
+    {
+      "copy": [
+        3283624,
+        3283964
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3283973,
+        3284072
+      ]
+    },
+    {
+      "copy": [
+        3283476,
+        3283958
+      ]
+    },
+    {
+      "copy": [
+        3310259,
+        3310267
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3226145,
+        3226170
+      ]
+    },
+    {
+      "copy": [
+        3283026,
+        3283093
+      ]
+    },
+    {
+      "text": "      \"  F = fold((q: Field, x: Uint<8>, y: Uint<8>) => q * 2 + x + y * 3, 7 as Field, disclose(bv1), disclose(Bytes[...bv2, ...bv2]));\"\n"
+    },
+    {
+      "copy": [
+        3283185,
+        3283223
+      ]
+    },
+    {
+      "copy": [
+        3283624,
+        3283964
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3283973,
+        3284572
+      ]
+    },
+    {
+      "copy": [
+        3310259,
+        3310267
+      ]
+    },
+    {
+      "copy": [
+        3310308,
+        3310316
+      ]
+    },
+    {
+      "copy": [
+        3309168,
+        3309200
+      ]
+    },
+    {
+      "copy": [
+        3286988,
+        3287055
+      ]
+    },
+    {
+      "copy": [
+        3288891,
+        3289094
+      ]
+    },
+    {
+      "copy": [
+        3286671,
+        3287055
+      ]
+    },
+    {
+      "copy": [
+        3285273,
+        3285753
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3226145,
+        3226170
+      ]
+    },
+    {
+      "copy": [
+        3283026,
+        3283093
+      ]
+    },
+    {
+      "text": "      \"  F = fold((q: Field, x: Uint<8>, y: Uint<8>) => q * 2 + x + y * 3, 7 as Field, disclose(slice<0>(bv1, 0)), disclose(Bytes[]));\"\n"
+    },
+    {
+      "copy": [
+        3283185,
+        3283223
+      ]
+    },
+    {
+      "copy": [
+        3283624,
+        3283885
+      ]
+    },
+    {
+      "copy": [
+        3282406,
+        3282481
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3282490,
+        3282522
+      ]
+    },
+    {
+      "copy": [
+        3283026,
+        3283093
+      ]
+    },
+    {
+      "copy": [
+        3285860,
+        3286355
+      ]
+    },
+    {
+      "copy": [
+        3310259,
+        3310267
+      ]
+    },
+    {
+      "copy": [
+        3310308,
+        3310316
+      ]
+    },
+    {
+      "copy": [
+        3309168,
+        3309200
+      ]
+    },
+    {
+      "copy": [
+        3286988,
+        3287055
+      ]
+    },
+    {
+      "copy": [
+        3286469,
+        3287534
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3226145,
+        3226170
+      ]
+    },
+    {
+      "copy": [
+        3287574,
+        3287690
+      ]
+    },
+    {
+      "text": "      \"  F = fold((q: Field, x, y) => q * 2 + x + y * 3, 7 as Field, disclose(bv1), disclose(Bytes[...bv2, ...bv2]));\"\n"
+    },
+    {
+      "copy": [
+        3287800,
+        3288124
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3288133,
+        3288165
+      ]
+    },
+    {
+      "copy": [
+        3287574,
+        3288118
+      ]
+    },
+    {
+      "copy": [
+        3310259,
+        3310267
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3226145,
+        3226170
+      ]
+    },
+    {
+      "copy": [
+        3288165,
+        3288262
+      ]
+    },
+    {
+      "text": "      \"  F = fold((q: Field, x: Uint<8>, y: Uint<8>) => q * 2 + x + y * 3, 7 as Field, disclose(bv1), disclose(Bytes[...bv2, ...bv2]));\"\n"
+    },
+    {
+      "copy": [
+        3288390,
+        3288734
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3288743,
+        3288775
+      ]
+    },
+    {
+      "copy": [
+        3288165,
+        3288728
+      ]
+    },
+    {
+      "copy": [
+        3310259,
+        3310267
+      ]
+    },
+    {
+      "copy": [
+        3310308,
+        3310316
+      ]
+    },
+    {
+      "copy": [
+        3309168,
+        3309200
+      ]
+    },
+    {
+      "copy": [
+        3288775,
+        3289988
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3226145,
+        3226170
+      ]
+    },
+    {
+      "copy": [
+        3290028,
+        3290141
+      ]
+    },
+    {
+      "text": "      \"  F = fold((q: Field, x: Uint<8>, y: Uint<8>, z: Uint<8>) => q * 2 + x + 2 * y - z, 7 as Field, disclose(bv1), Bytes[...bv2, ...bv2], disclose(bv3));\"\n"
+    },
+    {
+      "copy": [
+        3290290,
+        3290687
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3290696,
+        3290728
+      ]
+    },
+    {
+      "copy": [
+        3290028,
+        3290681
+      ]
+    },
+    {
+      "copy": [
+        3310259,
+        3310267
+      ]
+    },
+    {
+      "copy": [
+        3310308,
+        3310316
+      ]
+    },
+    {
+      "copy": [
+        3309168,
+        3309200
+      ]
+    },
+    {
+      "copy": [
+        3297547,
+        3297599
+      ]
+    },
+    {
+      "copy": [
+        3298850,
+        3298895
+      ]
+    },
+    {
+      "copy": [
+        3300226,
+        3300502
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3226145,
+        3226208
+      ]
+    },
+    {
+      "copy": [
+        3263849,
+        3263914
+      ]
+    },
+    {
+      "copy": [
+        3264491,
+        3264536
+      ]
+    },
+    {
+      "copy": [
+        3270599,
+        3270663
+      ]
+    },
+    {
+      "text": "      \"  F = fold((q: Field, x: Uint<8>, y: Uint<8>, z: Uint<8>) => q * 2 + x + 2 * y - z, 7 as Field, disclose(bv1), Bytes[...bv2, ...bv2], disclose(bv3));\"\n"
+    },
+    {
+      "copy": [
+        3278189,
+        3278356
+      ]
+    },
+    {
+      "copy": [
+        3277913,
+        3277957
+      ]
+    },
+    {
+      "copy": [
+        3290608,
+        3290687
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3290696,
+        3290728
+      ]
+    },
+    {
+      "copy": [
+        3291141,
+        3291786
+      ]
+    },
+    {
+      "copy": [
+        3310259,
+        3310267
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3226145,
+        3226170
+      ]
+    },
+    {
+      "copy": [
+        3288165,
+        3288217
+      ]
+    },
+    {
+      "copy": [
+        3291885,
+        3291916
+      ]
+    },
+    {
+      "text": "      \"  F = fold((q: Field, x, y) => q * 2 + x + y * 3, 7 as Field, disclose(slice<0>(bv1, 3)), disclose(bv2));\"\n"
+    },
+    {
+      "copy": [
+        3292021,
+        3292361
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3292370,
+        3292402
+      ]
+    },
+    {
+      "copy": [
+        3291833,
+        3292355
+      ]
+    },
+    {
+      "copy": [
+        3310259,
+        3310267
+      ]
+    },
+    {
+      "copy": [
+        3310308,
+        3310316
+      ]
+    },
+    {
+      "copy": [
+        3309168,
+        3309200
+      ]
+    },
+    {
+      "copy": [
+        3292402,
+        3292755
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3226145,
+        3226170
+      ]
+    },
+    {
+      "copy": [
+        3292795,
+        3292870
+      ]
+    },
+    {
+      "text": "      \"  F = fold((q: Field, x, y) => q * 2 + x + y * 3, 7 as Field, disclose(bv1), disclose([...bv2, ...bv2]));\"\n"
+    },
+    {
+      "copy": [
+        3292975,
+        3293342
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3293351,
+        3293383
+      ]
+    },
+    {
+      "copy": [
+        3292795,
+        3293336
+      ]
+    },
+    {
+      "copy": [
+        3310259,
+        3310267
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3226145,
+        3226170
+      ]
+    },
+    {
+      "copy": [
+        3293383,
+        3293460
+      ]
+    },
+    {
+      "text": "      \"  F = fold((q: Field, x: Uint<8>, y: Uint<8>) => q * 2 + x + y * 3, 7 as Field, disclose(bv1), disclose([...bv2, ...bv2]));\"\n"
+    },
+    {
+      "copy": [
+        3293583,
+        3293950
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3293959,
+        3294068
+      ]
+    },
+    {
+      "copy": [
+        3293460,
+        3293944
+      ]
+    },
+    {
+      "copy": [
+        3310259,
+        3310267
+      ]
+    },
+    {
+      "copy": [
+        3310308,
+        3310316
+      ]
+    },
+    {
+      "copy": [
+        3309168,
+        3309200
+      ]
+    },
+    {
+      "copy": [
+        3295175,
+        3295252
+      ]
+    },
+    {
+      "copy": [
+        3294068,
+        3295135
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3226145,
+        3226170
+      ]
+    },
+    {
+      "copy": [
+        3293383,
+        3293460
+      ]
+    },
+    {
+      "text": "      \"  F = fold((q: Field, x: Uint<8>, y: Uint<8>) => q * 2 + x + y * 3, 7 as Field, disclose(slice<0>(bv1, 0)), disclose([]));\"\n"
+    },
+    {
+      "copy": [
+        3293583,
+        3293871
+      ]
+    },
+    {
+      "copy": [
+        3292286,
+        3292361
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3292370,
+        3292402
+      ]
+    },
+    {
+      "copy": [
+        3293383,
+        3293460
+      ]
+    },
+    {
+      "copy": [
+        3295252,
+        3295731
+      ]
+    },
+    {
+      "copy": [
+        3310259,
+        3310267
+      ]
+    },
+    {
+      "copy": [
+        3310308,
+        3310316
+      ]
+    },
+    {
+      "copy": [
+        3309168,
+        3309200
+      ]
+    },
+    {
+      "copy": [
+        3296370,
+        3296447
+      ]
+    },
+    {
+      "copy": [
+        3295855,
+        3296922
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3226145,
+        3226170
+      ]
+    },
+    {
+      "copy": [
+        3296962,
+        3297088
+      ]
+    },
+    {
+      "text": "      \"  F = fold((q: Field, x, y) => q * 2 + x + y * 3, 7 as Field, disclose(bv1), disclose([...bv2, ...bv2]));\"\n"
+    },
+    {
+      "copy": [
+        3297193,
+        3297506
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3297515,
+        3297547
+      ]
+    },
+    {
+      "copy": [
+        3296962,
+        3297500
+      ]
+    },
+    {
+      "copy": [
+        3310259,
+        3310267
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3226145,
+        3226170
+      ]
+    },
+    {
+      "copy": [
+        3288165,
+        3288217
+      ]
+    },
+    {
+      "copy": [
+        3297599,
+        3297639
+      ]
+    },
+    {
+      "text": "      \"  F = fold((q: Field, x: Uint<8>, y: Uint<8>) => q * 2 + x + y * 3, 7 as Field, disclose(bv1), disclose([...bv2, ...bv2]));\"\n"
+    },
+    {
+      "copy": [
+        3297762,
+        3298106
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3298115,
+        3298147
+      ]
+    },
+    {
+      "copy": [
+        3297547,
+        3298100
+      ]
+    },
+    {
+      "copy": [
+        3310259,
+        3310267
+      ]
+    },
+    {
+      "copy": [
+        3310308,
+        3310316
+      ]
+    },
+    {
+      "copy": [
+        3309168,
+        3309200
+      ]
+    },
+    {
+      "copy": [
+        3298147,
+        3299375
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3226145,
+        3226170
+      ]
+    },
+    {
+      "copy": [
+        3299415,
+        3299538
+      ]
+    },
+    {
+      "text": "      \"  F = fold((q: Field, x: Uint<8>, y: Uint<8>, z: Uint<8>) => q * 2 + x + 2 * y - z, 7 as Field, disclose(bv1), Bytes[...bv2, ...bv2], disclose(bv3));\"\n"
+    },
+    {
+      "copy": [
+        3299687,
+        3300078
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3300087,
+        3300119
+      ]
+    },
+    {
+      "copy": [
+        3299415,
+        3300072
+      ]
+    },
+    {
+      "copy": [
+        3310259,
+        3310267
+      ]
+    },
+    {
+      "copy": [
+        3310308,
+        3310316
+      ]
+    },
+    {
+      "copy": [
+        3309168,
+        3309200
+      ]
+    },
+    {
+      "copy": [
+        3300119,
+        3300502
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3226145,
+        3226208
+      ]
+    },
+    {
+      "copy": [
+        3263849,
+        3263914
+      ]
+    },
+    {
+      "copy": [
+        3275384,
+        3275488
+      ]
+    },
+    {
+      "text": "      \"  F = fold((q: Field, x: Uint<8>, y: Uint<8>, z: Uint<8>) => q * 2 + x + 2 * y - z, 7 as Field, disclose(bv1), [...bv2, ...bv2], disclose(bv3));\"\n"
+    },
+    {
+      "copy": [
+        3278189,
+        3278356
+      ]
+    },
+    {
+      "copy": [
+        3277913,
+        3277957
+      ]
+    },
+    {
+      "copy": [
+        3290608,
+        3290687
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3290696,
+        3290728
+      ]
+    },
+    {
+      "copy": [
+        3291141,
+        3291244
+      ]
+    },
+    {
+      "copy": [
+        3297599,
+        3297639
+      ]
+    },
+    {
+      "copy": [
+        3300685,
+        3301177
+      ]
+    },
+    {
+      "copy": [
+        3310259,
+        3310267
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3226145,
+        3226170
+      ]
+    },
+    {
+      "copy": [
+        3301224,
+        3301315
+      ]
+    },
+    {
+      "text": "      \"  F = fold((q: Field, x, y) => q * 2 + x + y * 3, 7 as Field, disclose(slice<0>(bv1, 3)), disclose(bv2));\"\n"
+    },
+    {
+      "copy": [
+        3301420,
+        3301754
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3301763,
+        3301795
+      ]
+    },
+    {
+      "copy": [
+        3301224,
+        3301748
+      ]
+    },
+    {
+      "copy": [
+        3310259,
+        3310267
+      ]
+    },
+    {
+      "copy": [
+        3310308,
+        3310316
+      ]
+    },
+    {
+      "copy": [
+        3309168,
+        3309200
+      ]
+    },
+    {
+      "copy": [
+        3301795,
+        3309589
+      ]
+    },
+    {
+      "text": " (if (feature-zkir-v3)\n      (let ([size (+ (* (field-bytes) 2) 1)])\n"
+    },
+    {
+      "copy": [
+        3309630,
+        3309781
+      ]
+    },
+    {
+      "text": "      ,(format \"  F = bv[~d] as Field;\" (+ (field-bytes) 1))\n"
+    },
+    {
+      "copy": [
+        3309833,
+        3310266
+      ]
+    },
+    {
+      "text": "      (let ([size (+ (* (field-bytes) 2) 1)])\n"
+    },
+    {
+      "copy": [
+        3310308,
+        3310348
+      ]
+    },
+    {
+      "copy": [
+        3309670,
+        3310259
+      ]
+    },
+    {
+      "text": "    )))\n"
+    },
+    {
+      "copy": [
+        3310266,
+        3310267
+      ]
+    },
+    {
+      "text": " (if (feature-zkir-v3)\n      (let ([size (+ (* (field-bytes) 2) 1)])\n"
+    },
+    {
+      "copy": [
+        3310308,
+        3310451
+      ]
+    },
+    {
+      "text": "      ,(format \"  F = bv[~d] as Field;\" (+ (field-bytes) 1))\n"
+    },
+    {
+      "copy": [
+        3310503,
+        3310999
+      ]
+    },
+    {
+      "text": "      (let ([size (+ (* (field-bytes) 2) 1)])\n"
+    },
+    {
+      "copy": [
+        3311062,
+        3311077
+      ]
+    },
+    {
+      "copy": [
+        3310323,
+        3310992
+      ]
+    },
+    {
+      "text": "    )))\n"
+    },
+    {
+      "copy": [
+        3310999,
+        3337025
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3337040,
+        3337202
+      ]
+    },
+    {
+      "text": "      \"  if (x == 0 as Field) assert(F == E.fore, 'oops0');\"\n      \"  else if (x == 1 as Field) assert(F == E.the, 'oops1');\"\n      \"  else if (x == 2 as Field) assert(F == E.ring, 'oops2');\"\n      \"  else if (x == 3 as Field) assert(F == E.pinky, 'oops3');\"\n"
+    },
+    {
+      "copy": [
+        3337425,
+        3338146
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3338155,
+        3338225
+      ]
+    },
+    {
+      "copy": [
+        3337103,
+        3338140
+      ]
+    },
+    {
+      "copy": [
+        3317234,
+        3317257
+      ]
+    },
+    {
+      "copy": [
+        3337040,
+        3337103
+      ]
+    },
+    {
+      "copy": [
+        3338225,
+        3353699
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3353714,
+        3354056
+      ]
+    },
+    {
+      "text": "      \"    const transformed_row = transform_vector([row[0] as Field, row[1] as Field, (row[0] + row[1]) as Field]);\"\n"
+    },
+    {
+      "copy": [
+        3354145,
+        3354782
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3354791,
+        3354798
+      ]
+    },
+    {
+      "copy": [
+        3353714,
+        3354776
+      ]
+    },
+    {
+      "copy": [
+        3370773,
+        3370781
+      ]
+    },
+    {
+      "copy": [
+        3370814,
+        3370822
+      ]
+    },
+    {
+      "copy": [
+        3371747,
+        3371754
+      ]
+    },
+    {
+      "copy": [
+        3354798,
+        3358141
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3358149,
+        3358339
+      ]
+    },
+    {
+      "text": "      \"  Q = identity(10 as Field);\"\n"
+    },
+    {
+      "copy": [
+        3358367,
+        3358606
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3358615,
+        3358770
+      ]
+    },
+    {
+      "copy": [
+        3358304,
+        3358601
+      ]
+    },
+    {
+      "text": "   ))\n"
+    },
+    {
+      "copy": [
+        3358606,
+        3358607
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3358149,
+        3358304
+      ]
+    },
+    {
+      "copy": [
+        3358770,
+        3358808
+      ]
+    },
+    {
+      "text": "      \"  Q = identity(10 as Field);\"\n"
+    },
+    {
+      "copy": [
+        3358836,
+        3359096
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3359105,
+        3359298
+      ]
+    },
+    {
+      "copy": [
+        3358808,
+        3359091
+      ]
+    },
+    {
+      "text": "   ))\n"
+    },
+    {
+      "copy": [
+        3359096,
+        3359097
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3358149,
+        3358304
+      ]
+    },
+    {
+      "copy": [
+        3358770,
+        3358808
+      ]
+    },
+    {
+      "text": "      \"  const x = identity(10 as Field);\"\n"
+    },
+    {
+      "copy": [
+        3359332,
+        3359609
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3359105,
+        3359604
+      ]
+    },
+    {
+      "text": "   ))\n"
+    },
+    {
+      "copy": [
+        3359609,
+        3359610
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3358155,
+        3358304
+      ]
+    },
+    {
+      "copy": [
+        3359774,
+        3359823
+      ]
+    },
+    {
+      "text": "      \"  F = map(identity, [10 as Field, 20 as Field, 30 as Field, 40 as Field]);\"\n"
+    },
+    {
+      "copy": [
+        3359870,
+        3360149
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3360158,
+        3360363
+      ]
+    },
+    {
+      "copy": [
+        3359823,
+        3360143
+      ]
+    },
+    {
+      "copy": [
+        3370773,
+        3370781
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3358155,
+        3358304
+      ]
+    },
+    {
+      "copy": [
+        3359774,
+        3359823
+      ]
+    },
+    {
+      "text": "      \"  const x = map(identity, [10 as Field, 20 as Field, 30 as Field, 40 as Field]);\"\n"
+    },
+    {
+      "copy": [
+        3360416,
+        3360712
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3360721,
+        3360926
+      ]
+    },
+    {
+      "copy": [
+        3360363,
+        3360706
+      ]
+    },
+    {
+      "copy": [
+        3370773,
+        3370781
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3358155,
+        3358304
+      ]
+    },
+    {
+      "copy": [
+        3359774,
+        3359823
+      ]
+    },
+    {
+      "text": "      \"  F = map(((x) => x as Field), [10, 20, 30, 40]);\"\n"
+    },
+    {
+      "copy": [
+        3359870,
+        3360039
+      ]
+    },
+    {
+      "copy": [
+        3361144,
+        3361254
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3361263,
+        3361419
+      ]
+    },
+    {
+      "copy": [
+        3360877,
+        3361248
+      ]
+    },
+    {
+      "copy": [
+        3370773,
+        3370781
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3358155,
+        3358304
+      ]
+    },
+    {
+      "copy": [
+        3361419,
+        3361477
+      ]
+    },
+    {
+      "text": "      \"  F = map(((x) => { const fx = x as Field; Q = fx; return fx;}), [10, 20, 30, 40]);\"\n"
+    },
+    {
+      "copy": [
+        3361544,
+        3361835
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3361844,
+        3361926
+      ]
+    },
+    {
+      "copy": [
+        3361345,
+        3361829
+      ]
+    },
+    {
+      "copy": [
+        3370773,
+        3370781
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3358155,
+        3358230
+      ]
+    },
+    {
+      "copy": [
+        3361926,
+        3362047
+      ]
+    },
+    {
+      "text": "      \"  Q = fold(add, 0 as Field, [10 as Field, 20 as Field, 30 as Field, 40 as Field]);\"\n"
+    },
+    {
+      "copy": [
+        3362093,
+        3362356
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3362365,
+        3362568
+      ]
+    },
+    {
+      "copy": [
+        3362047,
+        3362350
+      ]
+    },
+    {
+      "copy": [
+        3370773,
+        3370781
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3358155,
+        3358230
+      ]
+    },
+    {
+      "copy": [
+        3361926,
+        3362047
+      ]
+    },
+    {
+      "text": "      \"  const x = fold(add, 0 as Field, [10 as Field, 20 as Field, 30 as Field, 40 as Field]);\"\n"
+    },
+    {
+      "copy": [
+        3362620,
+        3362900
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3362909,
+        3363112
+      ]
+    },
+    {
+      "copy": [
+        3362568,
+        3362894
+      ]
+    },
+    {
+      "copy": [
+        3370773,
+        3370781
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3358155,
+        3358230
+      ]
+    },
+    {
+      "copy": [
+        3361926,
+        3362047
+      ]
+    },
+    {
+      "text": "      \"  Q = fold(((x, y) : Field => x + y), 0 as Field, [10, 20, 30, 40]);\"\n"
+    },
+    {
+      "copy": [
+        3362093,
+        3362356
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3362365,
+        3362568
+      ]
+    },
+    {
+      "copy": [
+        3363112,
+        3363437
+      ]
+    },
+    {
+      "copy": [
+        3370773,
+        3370781
+      ]
+    },
+    {
+      "copy": [
+        3363444,
+        3363457
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930886
+      ]
+    },
+    {
+      "copy": [
+        3363511,
+        3363625
+      ]
+    },
+    {
+      "text": "      \"  F.insert(1 as Field, [1, 3, 5, 7, 9, 11, 13, 15]);\"\n      \"  return slice<1>(F.lookup(1 as Field), 0 + 1);\"\n"
+    },
+    {
+      "copy": [
+        3363724,
+        3363967
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3363976,
+        3363983
+      ]
+    },
+    {
+      "copy": [
+        3363472,
+        3363961
+      ]
+    },
+    {
+      "copy": [
+        3370773,
+        3370781
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3226145,
+        3226170
+      ]
+    },
+    {
+      "copy": [
+        3364008,
+        3364167
+      ]
+    },
+    {
+      "text": "      \"  const b1 = x == 0 as Field;\"\n      \"  const b2 = x == 0 as Field;\"\n"
+    },
+    {
+      "copy": [
+        3364225,
+        3364653
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3364662,
+        3364669
+      ]
+    },
+    {
+      "copy": [
+        3363983,
+        3364647
+      ]
+    },
+    {
+      "copy": [
+        3370773,
+        3370781
+      ]
+    },
+    {
+      "copy": [
+        3370814,
+        3370822
+      ]
+    },
+    {
+      "copy": [
+        3371747,
+        3371754
+      ]
+    },
+    {
+      "copy": [
+        3368220,
+        3368322
+      ]
+    },
+    {
+      "copy": [
+        3367157,
+        3367236
+      ]
+    },
+    {
+      "copy": [
+        3364850,
+        3368205
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        2872472,
+        2872491
+      ]
+    },
+    {
+      "copy": [
+        3364688,
+        3364771
+      ]
+    },
+    {
+      "copy": [
+        3368322,
+        3368706
+      ]
+    },
+    {
+      "text": "      \"  const fx = ix as Field;\"\n      \"  return [foo(fx), foo(fx, fx)];\"\n"
+    },
+    {
+      "copy": [
+        3368747,
+        3369001
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3369023,
+        3369030
+      ]
+    },
+    {
+      "copy": [
+        3368220,
+        3368995
+      ]
+    },
+    {
+      "copy": [
+        3370773,
+        3370781
+      ]
+    },
+    {
+      "copy": [
+        3369002,
+        3369880
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (let ([width (+ (unsigned-bits) 1)])\n"
+    },
+    {
+      "copy": [
+        2936573,
+        2936581
+      ]
+    },
+    {
+      "copy": [
+        2936953,
+        2936960
+      ]
+    },
+    {
+      "copy": [
+        3369934,
+        3370633
+      ]
+    },
+    {
+      "text": "      irritants: '(\"testfile.compact line 4 char 25\" \"Uint width ~d exceeds the maximum Uint width ~d\" (249 248)))\n"
+    },
+    {
+      "copy": [
+        3370773,
+        3370780
+      ]
+    },
+    {
+      "text": "      (let ([width (+ (unsigned-bits) 1)])\n"
+    },
+    {
+      "copy": [
+        3370814,
+        3371491
+      ]
+    },
+    {
+      "copy": [
+        3370596,
+        3370773
+      ]
+    },
+    {
+      "text": "    )))\n"
+    },
+    {
+      "copy": [
+        3370780,
+        3392598
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2936953,
+        2936960
+      ]
+    },
+    {
+      "copy": [
+        3392613,
+        3392789
+      ]
+    },
+    {
+      "text": "      \"    return (b ? 7 : 11) as Field;\"\n"
+    },
+    {
+      "copy": [
+        3392820,
+        3392839
+      ]
+    },
+    {
+      "text": "      \"    return (b ? 13 : 17) as Field;\"\n"
+    },
+    {
+      "copy": [
+        3392871,
+        3393362
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3393371,
+        3393378
+      ]
+    },
+    {
+      "copy": [
+        3392613,
+        3393356
+      ]
+    },
+    {
+      "copy": [
+        3371718,
+        3371726
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2936953,
+        2936960
+      ]
+    },
+    {
+      "copy": [
+        3393378,
+        3393558
+      ]
+    },
+    {
+      "text": "      \"    return (b ? 7 : 11) as Field;\"\n"
+    },
+    {
+      "copy": [
+        3393589,
+        3393608
+      ]
+    },
+    {
+      "text": "      \"    return (b ? 13 : 17) as Field;\"\n"
+    },
+    {
+      "copy": [
+        3393640,
+        3394131
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3394140,
+        3394147
+      ]
+    },
+    {
+      "copy": [
+        3393378,
+        3394125
+      ]
+    },
+    {
+      "copy": [
+        3371718,
+        3371726
+      ]
+    },
+    {
+      "copy": [
+        3371739,
+        3371747
+      ]
+    },
+    {
+      "copy": [
+        3370822,
+        3370829
+      ]
+    },
+    {
+      "copy": [
+        3394147,
+        3434073
+      ]
+    },
+    {
+      "copy": [
+        2930806,
+        2930830
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        2930840,
+        2930847
+      ]
+    },
+    {
+      "copy": [
+        3226145,
+        3226170
+      ]
+    },
+    {
+      "copy": [
+        3434113,
+        3434151
+      ]
+    },
+    {
+      "text": "      \"  F = 1 as Field;\"\n"
+    },
+    {
+      "copy": [
+        3434168,
+        3434585
+      ]
+    },
+    {
+      "text": "      (test\n"
+    },
+    {
+      "copy": [
+        3434594,
+        3434601
+      ]
+    },
+    {
+      "copy": [
+        3434088,
+        3434579
+      ]
+    },
+    {
+      "copy": [
+        3371718,
+        3371726
+      ]
+    },
+    {
+      "copy": [
+        3371739,
+        3371793
+      ]
+    },
+    {
+      "copy": [
+        3434640,
+        3465369
+      ]
+    }
+  ],
+  "source69": [
+    {
+      "bytes": 349995,
+      "mode": 420,
+      "path": "compiler/analysis-passes.ss",
+      "sha256": "18d35b36940b66e04e143452331e90c9f46ff42add3a8c9b0bd7a4ffaa79ce51"
+    },
+    {
+      "bytes": 216013,
+      "mode": 420,
+      "path": "compiler/circuit-passes.ss",
+      "sha256": "aeb9185485f26983ee1f5c00aab16a59c43e27d8661e0b2e49402bb6411e3111"
+    },
+    {
+      "bytes": 144733,
+      "mode": 420,
+      "path": "compiler/compact-reference-proto.mdx",
+      "sha256": "669ae629e6a67235b2cea66de75ac676be757ba7ccc8fd31c5538e1114023ff4"
+    },
+    {
+      "bytes": 7075,
+      "mode": 493,
+      "path": "compiler/compactc.ss",
+      "sha256": "1c16f819de96116cd7deb379cef4e8cf0c460b3c0cc2dc701227dc86d3c32cab"
+    },
+    {
+      "bytes": 1083,
+      "mode": 420,
+      "path": "compiler/compiler-version.ss",
+      "sha256": "776a68e4ae77bb5fcce2641d1a9df371600c90ffaef82a72c29d64a4ff0ba5c5"
+    },
+    {
+      "bytes": 2319,
+      "mode": 420,
+      "path": "compiler/config-params.ss",
+      "sha256": "270c43a67f38f47a8b60ea1559d5ee2bde796715784a128a1f5de8cc5666ce03"
+    },
+    {
+      "bytes": 2356,
+      "mode": 420,
+      "path": "compiler/contract-entry-point.ss",
+      "sha256": "2c73b4a2656106e9fa16594ad290d04099f92d1ebf8918b45ba1ab374d484899"
+    },
+    {
+      "bytes": 1911,
+      "mode": 493,
+      "path": "compiler/export-keywords.ss",
+      "sha256": "4341a4d7f84d357413848c98e82fbd95a9a5a7597f002fd58f5fa940992c744c"
+    },
+    {
+      "bytes": 983,
+      "mode": 420,
+      "path": "compiler/fake-src.ss",
+      "sha256": "fbc0f1a5abb1c615e31cdb104463073175dea0f897c8fd35506d699a3b3bf8b2"
+    },
+    {
+      "bytes": 1208,
+      "mode": 420,
+      "path": "compiler/field.ss",
+      "sha256": "73ad96c0bc1ac0d9c6127e3ac9e37713c24990c9ed046fc22d47ba330efa0a46"
+    },
+    {
+      "bytes": 5134,
+      "mode": 493,
+      "path": "compiler/fixup-compact.ss",
+      "sha256": "d745527921b05abf6ebc925ea17e6acf33aa262fb7cdda0a66f0e6693ee0f7a7"
+    },
+    {
+      "bytes": 1248,
+      "mode": 420,
+      "path": "compiler/fixup-test.ss",
+      "sha256": "e7eb1c4eef0acd001b3fee65d11eb779d0721af53466733ff0702b3110340ad0"
+    },
+    {
+      "bytes": 7197,
+      "mode": 420,
+      "path": "compiler/fixup.ss",
+      "sha256": "f434b1cd8b722b6e722189c4d5b7bde332c26dc9d7b7ac1b030a82025bbe0649"
+    },
+    {
+      "bytes": 3461,
+      "mode": 493,
+      "path": "compiler/format-compact.ss",
+      "sha256": "7e84a5cbc8de1fe54ed3a184d580fa021856576964635f7863106e4712ba8358"
+    },
+    {
+      "bytes": 4132,
+      "mode": 420,
+      "path": "compiler/formatter-test.ss",
+      "sha256": "c82fc101a1694ccf66d0d1ed8989fdb40bae636c53f4bcf026b409fee4721501"
+    },
+    {
+      "bytes": 63327,
+      "mode": 420,
+      "path": "compiler/formatter.ss",
+      "sha256": "5cebdf0c8f151f18856a4bef949c7712708ae648c7784ef23c8b91d88c6579bd"
+    },
+    {
+      "bytes": 21330,
+      "mode": 420,
+      "path": "compiler/frontend-passes.ss",
+      "sha256": "f89633ae3b7bb1ccb09f1c0166e657e57b21494d933ca4d20b3db4ecbdb97d14"
+    },
+    {
+      "bytes": 3431,
+      "mode": 493,
+      "path": "compiler/go",
+      "sha256": "57576363db82f783f804a74ef8871ec4d0d19d64b24c146902d9a1018e6bbe3e"
+    },
+    {
+      "bytes": 20046,
+      "mode": 420,
+      "path": "compiler/json.ss",
+      "sha256": "7edb9f52b3a2ac46f2792b9110ff9362b3ba080ccefd511bdc498c2a8f1b4544"
+    },
+    {
+      "bytes": 59802,
+      "mode": 420,
+      "path": "compiler/langs.ss",
+      "sha256": "c0d4baf2d21cf3a7682e48a50488f4458a8fb458190239a093e895b2a0ec3067"
+    },
+    {
+      "bytes": 1839,
+      "mode": 420,
+      "path": "compiler/language-version.ss",
+      "sha256": "efc7172d4ace675246f7f5a6b27e87c2ff4460b78df2d23156ec41c4382a87a5"
+    },
+    {
+      "bytes": 2623,
+      "mode": 420,
+      "path": "compiler/ledger-version.ss",
+      "sha256": "e07672ebdc24c52b6d08e1e90a44110d696027ed85bc2453f7ecac0b292eab71"
+    },
+    {
+      "bytes": 28844,
+      "mode": 420,
+      "path": "compiler/ledger.ss",
+      "sha256": "a194a543eff5e69c8bcb530bc99a85985eb6a32f50d1bf1d4ba92e2e3dc8a1ef"
+    },
+    {
+      "bytes": 16339,
+      "mode": 420,
+      "path": "compiler/lexer.ss",
+      "sha256": "3237b9f83beb461429f6952bb28153b0a3b4900775911bd8bcf89af5c155fa50"
+    },
+    {
+      "bytes": 16905,
+      "mode": 420,
+      "path": "compiler/lparser-to-lsrc.ss",
+      "sha256": "a765323121604b6bb4cdb3df4104aa980db3123e3b94c1f252abdb5ee60a7c31"
+    },
+    {
+      "bytes": 12324,
+      "mode": 420,
+      "path": "compiler/lparser.ss",
+      "sha256": "b05830764283b16eb44aa93f0edc1eb3a67800e87107ac21f2754c68c373b8b0"
+    },
+    {
+      "bytes": 3954,
+      "mode": 420,
+      "path": "compiler/manifest-passes.ss",
+      "sha256": "41c26ef609fab81b83102df667b5614dbcdcb3163d3ff043b6097660c62b3ff5"
+    },
+    {
+      "bytes": 64988,
+      "mode": 420,
+      "path": "compiler/midnight-ledger.ss",
+      "sha256": "b711672074e0e050f5be259af51ab09570613fbce1f10999a91f3c72140cf43c"
+    },
+    {
+      "bytes": 10077,
+      "mode": 420,
+      "path": "compiler/midnight-natives.ss",
+      "sha256": "c5e4cfbe1d3f4d7f6d9f2d7b1d01b54dc0ba4f23338aec935171215da0c771f4"
+    },
+    {
+      "bytes": 18900,
+      "mode": 420,
+      "path": "compiler/nanopass-extension.ss",
+      "sha256": "859ad64e24759185b908fb5ed8b3020ca484c721947402266017fbb322e5299a"
+    },
+    {
+      "bytes": 4496,
+      "mode": 420,
+      "path": "compiler/natives.ss",
+      "sha256": "29cee91f21b085392af16ffdb866d10a2a7d65370e031ed6430027570fae81bc"
+    },
+    {
+      "bytes": 52441,
+      "mode": 420,
+      "path": "compiler/parser.ss",
+      "sha256": "d0a181bef3d9ac0f374886a105f22a8116b36bfce4d8fbf4c37e13e70325dfd3"
+    },
+    {
+      "bytes": 3901,
+      "mode": 420,
+      "path": "compiler/pass-helpers.ss",
+      "sha256": "a834705b7d482278ee600c5004ea7544c2c80c16c12ae0495b7bc5e5a111f51d"
+    },
+    {
+      "bytes": 14307,
+      "mode": 420,
+      "path": "compiler/passes.ss",
+      "sha256": "07f8572e8011032a6d02642c4901fcbb67471fa4bfba4a5a6f81a1b7c2940886"
+    },
+    {
+      "bytes": 4867,
+      "mode": 420,
+      "path": "compiler/program-common.ss",
+      "sha256": "692f09be4a4be52fc8ef0a12147b5aec2b20ebd88bb9890f3bfd138473ad7370"
+    },
+    {
+      "bytes": 1188,
+      "mode": 420,
+      "path": "compiler/runtime-version.ss",
+      "sha256": "76cd1fa870b88ddabab5608815ab6b645a6cb797825c5f829ec8563c19db3acd"
+    },
+    {
+      "bytes": 292892,
+      "mode": 420,
+      "path": "compiler/rust-ir-passes.ss",
+      "sha256": "23463674c78e1ce569ea5a15de6620e85f95e28d5c7655efecf7be2edf0eb17b"
+    },
+    {
+      "bytes": 636,
+      "mode": 420,
+      "path": "compiler/rust-origin-budgets.ss",
+      "sha256": "8f734c2edc3c1c23e3d1691e1b40b8125f9fcd9962e5e3517a79cfddd7d8ea99"
+    },
+    {
+      "bytes": 18612,
+      "mode": 420,
+      "path": "compiler/rust-source-origins.ss",
+      "sha256": "6ecac3da0000fb31e21c9ef2970a1da606601bc3737705a0553703a512ef1f76"
+    },
+    {
+      "bytes": 15700,
+      "mode": 420,
+      "path": "compiler/rust-vector-indices.ss",
+      "sha256": "fbb3fc5261ead4d7201dd6f06eb7416f201f593c9e1f0dec7ec71befaa4c98e3"
+    },
+    {
+      "bytes": 10664,
+      "mode": 420,
+      "path": "compiler/save-contract-info-passes.ss",
+      "sha256": "cd986f361d23a0b64b293b73f52aed2d2d2189cdd22ee9d28981a6bfb826e04c"
+    },
+    {
+      "bytes": 10846,
+      "mode": 420,
+      "path": "compiler/snippet-helpers.ss",
+      "sha256": "d4c8f749758ae89014a7b9c6c854c2854b553b1c271ead3e018ad94b8dfe9a27"
+    },
+    {
+      "bytes": 20112,
+      "mode": 420,
+      "path": "compiler/sourcemaps.ss",
+      "sha256": "32150cb687e23583cee9589ff95ceb399249e865595d855927062fd069c07879"
+    },
+    {
+      "bytes": 3812,
+      "mode": 420,
+      "path": "compiler/standard-library-aliases.ss",
+      "sha256": "e84f7d856c5b5f0558f4b99e6556acacc878cfeae988418eb92e7dfd806df26e"
+    },
+    {
+      "bytes": 24473,
+      "mode": 420,
+      "path": "compiler/standard-library.compact",
+      "sha256": "4c7a298b2746cfac961156ad8b1ae8ab22a6a0550e3e1ee09f83288e2fdfdb6c"
+    },
+    {
+      "bytes": 32387,
+      "mode": 420,
+      "path": "compiler/test-rust-vector-indices.ss",
+      "sha256": "1256f0ea30ef2eb67d5c2af4eddf35c96aa93bd5e4eee1549743a222bcccfe2a"
+    },
+    {
+      "bytes": 3465369,
+      "mode": 420,
+      "path": "compiler/test.ss",
+      "sha256": "d84ba2028f0555fdfaad7183040c47af11c93070a76540de20e7029a0a9a7012"
+    },
+    {
+      "bytes": 205246,
+      "mode": 420,
+      "path": "compiler/typescript-passes.ss",
+      "sha256": "65216e96751a52ccd13d28b2e075ec5f825200ed6acbafe4e3b2cf16962f7a83"
+    },
+    {
+      "bytes": 1758,
+      "mode": 493,
+      "path": "compiler/update-test.ss",
+      "sha256": "943549358082496ed7d7e36cf5fe61d757b57ba5c3de4aef79428197cf12e9f3"
+    },
+    {
+      "bytes": 19905,
+      "mode": 420,
+      "path": "compiler/utils.ss",
+      "sha256": "d58abef15d8ac4c9b419599182d6e7448766a6135c96baa1494d9432de3e5cf8"
+    },
+    {
+      "bytes": 8223,
+      "mode": 420,
+      "path": "compiler/version.ss",
+      "sha256": "fce20cc6912face414ec59e48a2250232470a20e4c341f73571b02b12bfcc8cb"
+    },
+    {
+      "bytes": 9586,
+      "mode": 420,
+      "path": "compiler/vm.ss",
+      "sha256": "afbbf215e57eb3dfc4f49e2658fad986180e5df8470414d2efbcacc77576f8b6"
+    },
+    {
+      "bytes": 51676,
+      "mode": 420,
+      "path": "compiler/zkir-passes.ss",
+      "sha256": "331cf8e215bc71faec3e84199438eb1682ccbf2961eac59275b1c4b74672c8e4"
+    },
+    {
+      "bytes": 69020,
+      "mode": 420,
+      "path": "compiler/zkir-v3-passes.ss",
+      "sha256": "e71bb5fc8f478b80e528f368b526f7bab24bcfa6d15009553ee45e3d91d56083"
+    },
+    {
+      "bytes": 36092,
+      "mode": 420,
+      "path": "flake.nix",
+      "sha256": "ead1c1ffd2412d9dd6494cf28c8daec6b3711d56efdfcdbb1722474251772e88"
+    },
+    {
+      "bytes": 929,
+      "mode": 420,
+      "path": "runtime/extract-version.ss",
+      "sha256": "da8a43a2bc92a24b31e4f947ee2209e0e9858d5c4c3f1fa49bb93b964f2ba499"
+    },
+    {
+      "bytes": 1757,
+      "mode": 420,
+      "path": "runtime/package.json",
+      "sha256": "9724c2fb825cddae256dd5b89f941da4d0d603dae8f61a3b7da584c5f1416d07"
+    },
+    {
+      "bytes": 8217,
+      "mode": 493,
+      "path": "srcMaps/test-vlq.ss",
+      "sha256": "62647825005ddbe9e396aaf06f054212863640461707f3a4d9795fc7ff62e353"
+    },
+    {
+      "bytes": 1015,
+      "mode": 493,
+      "path": "srcMaps/test.sh",
+      "sha256": "debb1073f45b9dda50c0e479ab873330be29c2369d068221015657704a705573"
+    },
+    {
+      "bytes": 12249,
+      "mode": 420,
+      "path": "srcMaps/vlq.ss",
+      "sha256": "ef1ea7578d2b18f4a82b784214e83800927300d09832f8cf41133abed9e7b2b5"
+    },
+    {
+      "bytes": 430,
+      "mode": 420,
+      "path": "test-center/package.json",
+      "sha256": "92de0ecb401167555c42ec861a8c4cf8fc258000a7cf72b22ef33f2f80810c07"
+    },
+    {
+      "bytes": 30267,
+      "mode": 420,
+      "path": "third_party/compiler/command-line-parsing.ss",
+      "sha256": "d9f28ddfe7be38267c0884086b5c61d5185554346e8be58ec56cd42d7a8a5dcf"
+    },
+    {
+      "bytes": 1574,
+      "mode": 420,
+      "path": "third_party/compiler/datatype-aux.chezscheme.sls",
+      "sha256": "c8eb8e0a5075bc5eda7bf150335aaacb447d5448174de4fc18628e45a19e4690"
+    },
+    {
+      "bytes": 12912,
+      "mode": 420,
+      "path": "third_party/compiler/datatype.ss",
+      "sha256": "ab97045d09aa28e92db6248e86ecb4d4f9a632bc8fb1ddd48e430461379d5040"
+    },
+    {
+      "bytes": 58756,
+      "mode": 420,
+      "path": "third_party/compiler/ez-grammar.ss",
+      "sha256": "e8f50a8e6f1f787f2c5a6c1687cb546c7808fa967b23e33b24e5cece59181448"
+    },
+    {
+      "bytes": 10843,
+      "mode": 420,
+      "path": "third_party/compiler/html.ss",
+      "sha256": "accd27d9e27b5f202f86ffcfc6c27828e446fbd3d4a28361141bb9e9c0947356"
+    },
+    {
+      "bytes": 7597,
+      "mode": 420,
+      "path": "third_party/compiler/markdown.ss",
+      "sha256": "e1ba72ebd7d41f42203b4c20295c43a76a6cea23c957d25252ca0433ffea4133"
+    },
+    {
+      "bytes": 3599,
+      "mode": 420,
+      "path": "third_party/compiler/state-case.ss",
+      "sha256": "7e7009a9f7234f85f220b886f1162ed1d979bf166a63fdcc55c544188939e976"
+    },
+    {
+      "bytes": 2314,
+      "mode": 420,
+      "path": "third_party/compiler/streams.ss",
+      "sha256": "47a3a5f088296414818e2dfc56b2cfff08ecab353333c2fef50685f7bccb9bd6"
+    }
+  ],
+  "orderedSummaries": [
+    [
+      "parse-file/format/reparse",
+      131,
+      131
+    ],
+    [
+      "parse-file/format/reparse",
+      1,
+      1
+    ],
+    [
+      "parse-file/fixup/format/reparse",
+      1,
+      1
+    ],
+    [
+      "parse-file/fixup/format/reparse",
+      43,
+      43
+    ],
+    [
+      "parse-file/fixup/format/reparse",
+      4,
+      4
+    ],
+    [
+      "parse-file",
+      228,
+      228
+    ],
+    [
+      "resolve-includes",
+      23,
+      23
+    ],
+    [
+      "expand-const",
+      23,
+      23
+    ],
+    [
+      "expand-patterns",
+      6,
+      6
+    ],
+    [
+      "reject-for-return",
+      5,
+      5
+    ],
+    [
+      "report-unreachable",
+      17,
+      17
+    ],
+    [
+      "hoist-local-variables",
+      18,
+      18
+    ],
+    [
+      "reject-duplicate-bindings",
+      13,
+      13
+    ],
+    [
+      "eliminate-statements",
+      24,
+      24
+    ],
+    [
+      "eliminate-boolean-connectives",
+      13,
+      13
+    ],
+    [
+      "expand-modules-and-types",
+      261,
+      261
+    ],
+    [
+      "infer-types",
+      558,
+      558
+    ],
+    [
+      "expand-modules-and-types",
+      13,
+      13
+    ],
+    [
+      "infer-types",
+      47,
+      47
+    ],
+    [
+      "resolve-indices/simplify",
+      20,
+      20
+    ],
+    [
+      "combine-ledger-declarations",
+      39,
+      39
+    ],
+    [
+      "discard-unused-functions",
+      4,
+      4
+    ],
+    [
+      "reject-recursive-circuits",
+      99,
+      99
+    ],
+    [
+      "recognize-let",
+      8,
+      8
+    ],
+    [
+      "check-sealed-fields",
+      12,
+      12
+    ],
+    [
+      "identify-pure-circuits",
+      1,
+      1
+    ],
+    [
+      "propagate-ledger-paths",
+      3,
+      3
+    ],
+    [
+      "track-witness-data",
+      114,
+      114
+    ],
+    [
+      "remove-disclose",
+      38,
+      38
+    ],
+    [
+      "save-contract-info",
+      135,
+      135
+    ],
+    [
+      "drop-ledger-runtime",
+      4,
+      4
+    ],
+    [
+      "replace-enums",
+      4,
+      4
+    ],
+    [
+      "unroll-loops",
+      9,
+      9
+    ],
+    [
+      "inline-circuits",
+      17,
+      17
+    ],
+    [
+      "discard-useless-code",
+      21,
+      21
+    ],
+    [
+      "reduce-to-circuit",
+      23,
+      23
+    ],
+    [
+      "flatten-datatypes",
+      72,
+      72
+    ],
+    [
+      "optimize-circuit2",
+      165,
+      165
+    ],
+    [
+      "print-zkir",
+      3,
+      3
+    ],
+    [
+      "print-zkir",
+      163,
+      163
+    ],
+    [
+      "optimize-circuit2",
+      1,
+      1
+    ],
+    [
+      "print-zkir-v3",
+      169,
+      169
+    ],
+    [
+      "print-typescript",
+      78,
+      78
+    ],
+    [
+      "save-manifest",
+      702,
+      702
+    ],
+    [
+      "run-javascript",
+      1,
+      1
+    ],
+    [
+      "save-manifest",
+      704,
+      704
+    ],
+    [
+      "run-javascript",
+      1,
+      1
+    ],
+    [
+      "save-manifest",
+      1,
+      1
+    ],
+    [
+      "save-manifest",
+      1,
+      1
+    ],
+    [
+      "save-manifest",
+      1,
+      1
+    ],
+    [
+      "expand-modules-and-types",
+      1,
+      1
+    ],
+    [
+      "infer-types",
+      11,
+      11
+    ]
+  ],
+  "summarizedEvents": 4054,
+  "origin": "Full188e with canonical243/bf6 d84,184 reviewed owner counterparts + reviewed136 expected tree +370 one-line typed input. Existing complete source map and all originals retained in evidence; no new golden derived."
+}

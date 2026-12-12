@@ -459,6 +459,36 @@ class CompilerFanoutTests(unittest.TestCase):
         for name, body in jobs.items():
             with self.subTest(job=name):
                 action = 'uses: ./.github/actions/import-compiler-shell'
+                if name == 'compiler-tests-b4':
+                    # One additional fixed consumer uses the literal B4 flake,
+                    # while every original .#compiler consumer stays required.
+                    self.assertIn('needs: [compiler-linux, compiler-linux-b4]', body)
+                    self.assertEqual(body.count(action), 1)
+                    self.assertIn('artifact-id: ${{ needs.compiler-linux.outputs.shell-artifact-id }}', body)
+                    self.assertIn('producer-attempt: ${{ needs.compiler-linux.outputs.producer-attempt }}', body)
+                    self.assertIn('actions: read', body)
+                    self.assertIn('ref: b4fe21fade2818ea77798033e206a6d03ca5e631', body)
+                    b4_import = 'compiler_closure.py import --material compiler-b4'
+                    prepare = 'scheme_ci.py prepare --owner b4'
+                    native_build = 'nix develop --offline --no-write-lock-file . '
+                    native_selected = 'nix develop --offline --no-write-lock-file "$GITHUB_WORKSPACE/.compiler-source-b4" '
+                    native_alias = 'ln -s "$GITHUB_WORKSPACE/.compiler-source-b4/obj" "$RUNNER_TEMP/scheme-b4-context/obj"'
+                    self.assertEqual(body.count(native_build), 1)
+                    self.assertEqual(body.count(native_selected), 1)
+                    self.assertEqual(body.count('timeout --kill-after=30s 30m'), 2)
+                    ordered = [action, b4_import, prepare,
+                               'cd .compiler-source-b4', native_build,
+                               '--command "$RUNNER_TEMP/scheme-b4/go-build"',
+                               native_alias, 'cd "$RUNNER_TEMP/scheme-b4-context"',
+                               native_selected, '--command "$RUNNER_TEMP/scheme-b4/go"',
+                               'scheme_ci.py" verify --owner b4']
+                    positions = [body.index(text) for text in ordered]
+                    self.assertEqual(positions, sorted(positions))
+                    self.assertNotIn('nix develop .#compiler', body)
+                    self.assertNotIn('nix build', body)
+                    self.assertNotIn('npm install', body)
+                    self.assertNotIn('npm ci', body)
+                    continue
                 if name not in users:
                     self.assertNotIn(action, body)
                     continue
@@ -1127,6 +1157,7 @@ class RunnerResourceControls(unittest.TestCase):
                     'component-vector-proof', 'outer-vector-proof', 'native-scenarios', 'native-backend')}
         expected.update({name: ['compiler-linux'] for name in ('compiler-tests', 'package-outputs', 'e2e-tests')})
         expected['fixture-freshness'] = ['compiler-linux', 'compiler-linux-b4']
+        expected['compiler-tests-b4'] = ['compiler-linux', 'compiler-linux-b4']
         expected.update({'constructor-vector': ['license-check', 'source-preflight', 'compiler-linux'],
                          'workspace-rust': ['license-check', 'source-preflight']})
         for name, deps in expected.items():
