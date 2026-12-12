@@ -577,6 +577,14 @@ jobs:
           python3 -B .github/scripts/stage_current_emission_ci.py capture \
             --source-sha "$SOURCE_SHA" --compiler-import-context "$CURRENT_IMPORT_CONTEXT" \
             > "$RUNNER_TEMP/current-source-control.json"
+      - name: Check four stateful carrier compiler regressions with current same-run pair
+        env:
+          COMPACT_STATEFUL_CARRIER_COMPILER_CHECKS: '1'
+        run: |
+          COMPACTC="$CURRENT_COMPILER_PACKAGE/bin/compactc" \
+          COMPACTC_SCHEME="$CURRENT_COMPILER_PACKAGE/bin/compactc-scheme" \
+          python3 -X faulthandler -u tools/compact-rust-backend/compiler_check_stateful_aggregate_carrier_cast.py \
+            > "$RUNNER_TEMP/stateful-carrier.stdout.log" 2> "$RUNNER_TEMP/stateful-carrier.stderr.log"
       - name: Check modern213 original fixtures without fallback
         run: |
           python3 -B .github/scripts/check_original_fixture_routes.py --route modern --package "$CURRENT_COMPILER_PACKAGE" \
@@ -621,6 +629,7 @@ jobs:
             ${{ runner.temp }}/original-*.log
             ${{ runner.temp }}/current*.json
             ${{ runner.temp }}/current75.*.log
+            ${{ runner.temp }}/stateful-carrier.*.log
           if-no-files-found: warn
           retention-days: 7
 

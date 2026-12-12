@@ -15,17 +15,19 @@
 # limitations under the License.
 
 
-"""Opt-in genuine Scheme/Rust carrier regression; no Cargo, keys or proofs.
+"""Required genuine Scheme/Rust carrier checks owned by fixture-freshness.
 
-Root must supply COMPACTC_SCHEME (new Scheme source epoch) and COMPACTC,
-materialize the already reviewed typed fixture, then set
-COMPACT_STATEFUL_CARRIER_COMPILER_CHECKS=1. Source-only/default runs skip.
+The owner supplies its authenticated current same-run compiler pair and the
+unchanged pinned typed fixture. This module is outside public test_*.py
+discovery; direct invocation requires all four original cases with zero skips.
+No Cargo, keys, proofs or generated EntryPoint invocation is performed.
 """
 import hashlib
 import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -134,5 +136,30 @@ class StatefulAggregateCarrierCompilerTests(unittest.TestCase):
             "condition branches")
 
 
+ORIGINAL_MODULE = "test_stateful_aggregate_carrier_cast"
+EXPECTED_METHODS = ('test_exact_typed_nested_map_source_emits_both_carriers', 'test_incompatible_conditional_dimension_is_not_coerced', 'test_reversed_conditional_carriers_emit_without_a_common_type_waiver', 'test_variable_uint_to_field_stays_an_explicit_conversion')
+
+
+def main():
+    if os.environ.get("COMPACT_STATEFUL_CARRIER_COMPILER_CHECKS") != "1":
+        raise SystemExit("required compiler owner must explicitly enable all four carrier cases")
+    if not all(os.environ.get(name) for name in ("COMPACTC", "COMPACTC_SCHEME")):
+        raise SystemExit("required compiler owner must supply its authenticated current Scheme/Rust pair")
+    suite = unittest.defaultTestLoader.loadTestsFromTestCase(StatefulAggregateCarrierCompilerTests)
+    selected = tuple(test._testMethodName for test in suite)
+    if selected != EXPECTED_METHODS:
+        raise SystemExit("carrier owner must select exactly the four original methods")
+    result = unittest.TextTestRunner(verbosity=2).run(suite)
+    complete = result.testsRun == len(EXPECTED_METHODS) and not result.skipped
+    print(json.dumps(dict(owner="fixture-freshness", selected_methods=len(selected),
+        methods_run=result.testsRun, skip_events=len(result.skipped),
+        original_case_ids=[ORIGINAL_MODULE + ".StatefulAggregateCarrierCompilerTests." + name
+                           for name in selected],
+        failures=len(result.failures), errors=len(result.errors),
+        successful=result.wasSuccessful() and complete,
+        scope="genuine paired compiler emission/refusal only; no native Rust/SDK/proofs")))
+    return 0 if result.wasSuccessful() and complete else 1
+
+
 if __name__ == "__main__":
-    unittest.main()
+    sys.exit(main())
