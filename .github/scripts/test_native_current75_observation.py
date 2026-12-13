@@ -124,6 +124,51 @@ class NativeObservationControls(unittest.TestCase):
             bad=copy.deepcopy(cap);bad['schema_version']=4;target.write_text(json.dumps(bad))
             with self.assertRaises(ValueError):owner.check_pair(case,sdk,raw)
 
+    def test_genuine_case03_unique_name_comparison_preserves_all_refusal_laws_and_raw_order(self):
+        fixture=Path(__file__).parent/'test-data/native-current75-failed-case03-rust-capabilities.json'
+        genuine=fixture.read_bytes()
+        self.assertEqual(owner.digest(genuine),'db0dffd82838fe11818988cd4e2d300f4180f67b75ec5ee17b18417ef76da1eb')
+        cap=json.loads(genuine);case=json.loads((Path(__file__).parent/'native_current75_observation.json').read_bytes())['cases'][3]
+        actual_names=[row['name'] for row in cap['circuits']]
+        self.assertEqual(len(actual_names),16);self.assertEqual(len(set(actual_names)),16)
+        self.assertNotEqual(actual_names,[row['name'] for row in case['capabilities']])
+        self.assertEqual(sorted(actual_names),[row['name'] for row in case['capabilities']])
+        with tempfile.TemporaryDirectory()as d:
+            root=Path(d).resolve(strict=True);sdk=root/'sdk';raw=root/'raw'
+            # Unit scaffolding only: the genuine full SDK/raw pair stays in the failed replay evidence.
+            for path in [sdk,raw]:
+                (path/'contract').mkdir(parents=True)
+                for name in ['compact-rust-ir.json','compact-rust-origins.raw.json']:(path/'contract'/name).write_bytes(b'{"unit-pair":"unchanged ordering barrier"}')
+            for name in case['zkirNames']:(sdk/name).write_bytes(b'unit roster scaffold, not compiler output')
+            target=sdk/'contract/rust-capabilities.json';target.write_bytes(genuine)
+            before=copy.deepcopy(case)
+            checked=owner.check_pair(case,sdk,raw)
+            self.assertEqual(checked['capabilities'],cap['circuits']);self.assertEqual(target.read_bytes(),genuine);self.assertEqual(case,before)
+            reversed_cap=copy.deepcopy(cap);reversed_cap['circuits'].reverse();target.write_text(json.dumps(reversed_cap))
+            reversed_bytes=target.read_bytes();self.assertEqual(owner.check_pair(case,sdk,raw)['capabilities'],reversed_cap['circuits']);self.assertEqual(target.read_bytes(),reversed_bytes)
+            reversed_policy=copy.deepcopy(case);reversed_policy['capabilities'].reverse()
+            self.assertTrue(owner.check_pair(reversed_policy,sdk,raw)['wholeIRPair']);self.assertEqual(reversed_policy['capabilities'],list(reversed(case['capabilities'])))
+            for side in ['actual','policy']:
+                for mutation in ['duplicate','missing','extra','empty','nonstring']:
+                    bad=copy.deepcopy(cap);expected=copy.deepcopy(case)
+                    rows=bad['circuits'] if side=='actual' else expected['capabilities']
+                    if mutation=='duplicate':rows.append(copy.deepcopy(rows[0]))
+                    elif mutation=='missing':rows.pop()
+                    elif mutation=='extra':rows.append(dict(rows[0],name='unexpectedExport'))
+                    elif mutation=='empty':rows[0]['name']=''
+                    else:rows[0]['name']=1
+                    target.write_text(json.dumps(bad))
+                    with self.subTest(side=side,mutation=mutation),self.assertRaises(ValueError):owner.check_pair(expected,sdk,raw)
+            for side in ['actual','policy']:
+                for key in ['proof_required','recorded','observed_call','recording_status','recording_unavailable','observed_call_unavailable']:
+                    bad=copy.deepcopy(cap);expected=copy.deepcopy(case)
+                    rows=bad['circuits'] if side=='actual' else expected['capabilities']
+                    row=next(row for row in rows if row['name']==actual_names[0])
+                    row[key]=False if key in ['proof_required','recorded','observed_call'] else 'unavailable' if key=='recording_status' else {'code':'unexpected-gap','ir_node':'Expr::Unit','path':'return','detail':'must remain exact'}
+                    target.write_text(json.dumps(bad))
+                    with self.subTest(side=side,changed_law=key),self.assertRaises(ValueError):owner.check_pair(expected,sdk,raw)
+            target.write_bytes(genuine);self.assertEqual(owner.check_pair(case,sdk,raw)['capabilities'],cap['circuits']);self.assertEqual(target.read_bytes(),genuine)
+
     def test_retention_whitelist_keeps_indexed_hidden_files_and_excludes_duplicate_nar(self):
         workflow=(Path(__file__).resolve().parents[1]/'workflows/rust-backend-checks.yml').read_text()
         retain=workflow.split('      - name: Retain raw native observation receipts and any failure\n',1)[1]

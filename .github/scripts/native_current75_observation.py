@@ -139,13 +139,20 @@ def tree_rows(root, live=False):
     return rows
 
 
+def named_capability_rows(rows):
+    """Compare named capabilities without changing the report's declaration order."""
+    need(type(rows) is list and all(type(row) is dict and type(row.get('name')) is str and row['name'] for row in rows), 'nonempty capability names required')
+    need(len({row['name'] for row in rows}) == len(rows), 'duplicate capability names refused')
+    return sorted(rows, key=lambda row: row['name'])
+
+
 def check_pair(case, sdk, raw):
     for name in ('compact-rust-ir.json', 'compact-rust-origins.raw.json'):
         need(body(sdk, 'contract/'+name) == body(raw, 'contract/'+name), 'whole SDK/raw pair: '+name)
     cap = json.loads(body(sdk, 'contract/rust-capabilities.json'))
     required = ('name', 'proof_required', 'recorded', 'observed_call', 'recording_status')
     optional = ('recording_unavailable', 'observed_call_unavailable')
-    need(cap['schema_version'] == 3 and [{**{k:c[k] for k in required}, **{k:c.get(k) for k in optional}} for c in cap['circuits']] == case['capabilities'], 'original capability/refusal laws')
+    need(cap['schema_version'] == 3 and named_capability_rows([{**{k:c[k] for k in required}, **{k:c.get(k) for k in optional}} for c in cap['circuits']]) == named_capability_rows(case['capabilities']), 'original capability/refusal laws')
     programs = sorted(p.name for p in (sdk/'contract/checked-programs').glob('*.json'))
     need(programs == case['programNames'], 'complete Program membership')
     need(sorted(p.name for p in sdk.rglob('*.zkir')) == case['zkirNames'], 'complete original zkir roster')
