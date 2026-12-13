@@ -10475,10 +10475,10 @@
       "sha256": "76cd1fa870b88ddabab5608815ab6b645a6cb797825c5f829ec8563c19db3acd"
     },
     {
-      "bytes": 292892,
+      "bytes": 295168,
       "mode": 420,
       "path": "compiler/rust-ir-passes.ss",
-      "sha256": "23463674c78e1ce569ea5a15de6620e85f95e28d5c7655efecf7be2edf0eb17b"
+      "sha256": "f1e7658013732ff0a34cca7c7fbc309ffc30445370626fdd4abd438af5809d15"
     },
     {
       "bytes": 636,
