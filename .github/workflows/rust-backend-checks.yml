@@ -1,8 +1,9 @@
 # This file is part of Compact.
 # Copyright (C) 2026 Midnight Foundation
 # SPDX-License-Identifier: Apache-2.0
-# Bounded Rust feedback only. Compiler regeneration, adoption proofs, wallet
-# handoff and release qualification remain in their existing full gates.
+# Normal jobs provide bounded Rust feedback; adoption proofs, wallet handoff
+# and release qualification remain in their existing full gates. The explicit
+# manual native route imports compiler material only, with qualified:false.
 name: Rust Backend Checks
 
 on:
@@ -13,6 +14,16 @@ on:
         type: boolean
         required: false
         default: false
+      native_compiler_material_only:
+        description: 'Build/import one native x86 current compiler material; no Rust or proof qualification'
+        type: boolean
+        required: false
+        default: false
+      expected_sha:
+        description: 'For material-only mode, exact workflow SHA; must equal github.sha'
+        type: string
+        required: false
+        default: ''
   # No path filters: required checks must finish for documentation-only PRs too.
   push:
     branches: [codex/rust-backend-ast]
@@ -22,7 +33,7 @@ on:
 permissions: {}
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name == 'workflow_dispatch' && inputs.current75_inventory_only == true && 'metadata-inventory-' || '' }}${{ github.event.pull_request.number || github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'workflow_dispatch' && inputs.current75_inventory_only == true && 'metadata-inventory-' || github.event_name == 'workflow_dispatch' && inputs.native_compiler_material_only == true && 'compiler-material-' || '' }}${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 defaults:
@@ -39,8 +50,8 @@ env:
 
 jobs:
   checks:
-    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.current75_inventory_only == true) }}
-    name: ${{ github.event_name == 'workflow_dispatch' && inputs.current75_inventory_only == true && 'Inventory-only omitted / ' || '' }}Rust / ${{ matrix.lane }}
+    if: ${{ !(github.event_name == 'workflow_dispatch' && (inputs.current75_inventory_only == true || inputs.native_compiler_material_only == true)) }}
+    name: ${{ github.event_name == 'workflow_dispatch' && inputs.current75_inventory_only == true && 'Inventory-only omitted / ' || github.event_name == 'workflow_dispatch' && inputs.native_compiler_material_only == true && 'Material-only omitted / ' || '' }}Rust / ${{ matrix.lane }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
@@ -244,8 +255,8 @@ jobs:
           key: ${{ steps.build-cache.outputs.cache-primary-key }}
 
   public-python:
-    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.current75_inventory_only == true) }}
-    name: ${{ github.event_name == 'workflow_dispatch' && inputs.current75_inventory_only == true && 'Inventory-only omitted / ' || '' }}Rust / public Python controls
+    if: ${{ !(github.event_name == 'workflow_dispatch' && (inputs.current75_inventory_only == true || inputs.native_compiler_material_only == true)) }}
+    name: ${{ github.event_name == 'workflow_dispatch' && inputs.current75_inventory_only == true && 'Inventory-only omitted / ' || github.event_name == 'workflow_dispatch' && inputs.native_compiler_material_only == true && 'Material-only omitted / ' || '' }}Rust / public Python controls
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -282,8 +293,8 @@ jobs:
           retention-days: 14
 
   required:
-    name: ${{ github.event_name == 'workflow_dispatch' && inputs.current75_inventory_only == true && 'Inventory-only omitted / ' || '' }}Rust AST / required
-    if: ${{ always() && !(github.event_name == 'workflow_dispatch' && inputs.current75_inventory_only == true) }}
+    name: ${{ github.event_name == 'workflow_dispatch' && inputs.current75_inventory_only == true && 'Inventory-only omitted / ' || github.event_name == 'workflow_dispatch' && inputs.native_compiler_material_only == true && 'Material-only omitted / ' || '' }}Rust AST / required
+    if: ${{ always() && !(github.event_name == 'workflow_dispatch' && (inputs.current75_inventory_only == true || inputs.native_compiler_material_only == true)) }}
     needs: [checks, public-python]
     runs-on: ubuntu-latest
     permissions: {}
@@ -366,5 +377,78 @@ jobs:
         with:
           name: current75-native-platform-${{ github.run_id }}-attempt-${{ github.run_attempt }}
           path: ${{ runner.temp }}/current75-native-platform-metadata/
+          if-no-files-found: warn
+          retention-days: 7
+
+  native-compiler-material-authorization:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.native_compiler_material_only == true }}
+    name: Native compiler material only / authorization
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      contents: read
+    steps:
+      - name: Require explicit same-SHA material-only dispatch
+        env:
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+          SOURCE_SHA: ${{ github.sha }}
+          INVENTORY_ONLY: ${{ inputs.current75_inventory_only }}
+        run: |
+          set -euo pipefail
+          test "$INVENTORY_ONLY" = false
+          [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$EXPECTED_SHA" = "$SOURCE_SHA"
+      - name: Checkout exact material authorization source
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Check material-only route contracts
+        run: python3 -B .github/scripts/test_native_compiler_material_only.py
+
+  native-compiler-material-producer:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.native_compiler_material_only == true && inputs.current75_inventory_only != true }}
+    name: Native compiler material only / producer
+    needs: [native-compiler-material-authorization]
+    permissions:
+      contents: read
+    uses: ./.github/workflows/compiler-producer.yml
+    with:
+      system: x86_64-linux
+      compiler-material: compiler
+      export-shell: false
+
+  native-compiler-material-import:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.native_compiler_material_only == true && inputs.current75_inventory_only != true }}
+    name: Native compiler material only / authenticated import
+    needs: [native-compiler-material-authorization, native-compiler-material-producer]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Checkout exact material issuer
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Setup Nix for authenticated import
+        uses: ./.github/actions/setup-nix-cache
+        with:
+          skip_cache: 'true'
+      - name: Import fixed same-run native compiler material
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+          ARTIFACT_ID: ${{ needs.native-compiler-material-producer.outputs.artifact-id }}
+          COMPILER_PRODUCER_ATTEMPT: ${{ needs.native-compiler-material-producer.outputs.producer-attempt }}
+        run: python3 -B .github/scripts/native_compiler_material_only.py --output "$RUNNER_TEMP/native-compiler-material-only"
+      - name: Retain material-only import receipts and any failure
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: native-compiler-material-only-${{ github.run_id }}-attempt-${{ github.run_attempt }}-${{ github.sha }}
+          path: ${{ runner.temp }}/native-compiler-material-only/
           if-no-files-found: warn
           retention-days: 7
