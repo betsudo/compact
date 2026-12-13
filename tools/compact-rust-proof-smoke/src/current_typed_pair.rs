@@ -69,8 +69,56 @@ pub(super) fn ternary(root: &Path) -> Result<(), Box<dyn Error>> {
     )
 }
 
+#[cfg(any(
+    test,
+    all(
+        feature = "outer-vector-product-proofs",
+        compact_outer_vector_product_generated
+    ),
+    all(
+        feature = "component-product-vector-widening",
+        compact_component_product_vector_generated
+    )
+))]
+pub(super) fn strict_source_epoch(value: Option<&std::ffi::OsStr>) -> Result<bool, Box<dyn Error>> {
+    let Some(value) = value else {
+        return Ok(false);
+    };
+    let expected = "de38bac1095dc61627889a33b8204f4da01eeed9d5b9871832c2a87252b22d0b";
+    if value != std::ffi::OsStr::new(expected) {
+        return Err("unknown current strict API source epoch".into());
+    }
+    let source_table = include_bytes!(
+        "../../compact-rust-backend/tests/strict-field-successors/api-current/sources.json"
+    );
+    if hex::encode(midnight_base_crypto::hash::persistent_hash(source_table).0) != expected {
+        return Err("current strict API source table changed".into());
+    }
+    Ok(true)
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn strict_source_epoch_preserves_history_and_refuses_other_selections() {
+        use std::ffi::OsStr;
+        assert!(!super::strict_source_epoch(None).unwrap());
+        assert!(
+            super::strict_source_epoch(Some(OsStr::new(
+                "de38bac1095dc61627889a33b8204f4da01eeed9d5b9871832c2a87252b22d0b"
+            )))
+            .unwrap()
+        );
+        for value in ["", "historical", "unknown"] {
+            assert!(super::strict_source_epoch(Some(OsStr::new(value))).is_err());
+        }
+        #[cfg(unix)]
+        {
+            use std::os::unix::ffi::OsStrExt;
+            assert!(super::strict_source_epoch(Some(OsStr::from_bytes(b"\xff"))).is_err());
+        }
+    }
+
     #[test]
     fn current_ir_cannot_be_substituted_by_same_json_with_different_bytes() {
         let expected = include_str!(

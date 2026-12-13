@@ -19,6 +19,7 @@
 No keys, proofs or constructor cryptographic/integration acceptance.
 """
 from pathlib import Path
+from current_strict_sources import definitions as current_definitions
 import argparse, datetime, hashlib, json, os, shutil, subprocess, time, sys, tomllib
 if not __debug__ or sys.flags.optimize or os.environ.get('PYTHONOPTIMIZE'):
     raise RuntimeError('optimized Python invocation is not admitted')
@@ -67,6 +68,8 @@ def main(*, boundaries=False, tuple_guards=False):
         assert accepted.get('cohort') == ('implicit-tuple-guards' if tuple_guards else 'operand-boundaries'), 'boundary producer cohort differs'
     assert sha(roster_path) == accepted['inputs'][str(roster_path)]
     specs = json.loads(roster_path.read_text())
+    if tuple_guards:
+        specs = current_definitions(specs)
     assert len(specs)==source_count and {s['role'] for s in specs}==set(accepted['sources'])
     assert all(s['entries']==['read','advance','advance_other'] for s in specs)
     for spec in specs:
@@ -98,7 +101,9 @@ def main(*, boundaries=False, tuple_guards=False):
         tuple_scope_path = args.tuple_scope_receipt.resolve(strict=True)
         tuple_scope = json.loads(tuple_scope_path.read_bytes())
         assert tuple_scope['status']=='passed' and tuple_scope['head']==source and tuple_scope['tree']==git('rev-parse','HEAD^{tree}')
-        assert tuple_scope['complete_sources']==18 and len(tuple_scope['commands'])==54 and len(tuple_scope['HOST_controls'])==9
+        strict_commands = [row for row in tuple_scope['commands'] if row['label'] == 'uint-to-field-current-implicit-refusal']
+        assert len(strict_commands) == 1 and strict_commands[0]['exit'] == 255, 'current implicit Field tuple refusal missing'
+        assert tuple_scope['complete_sources']==18 and len(tuple_scope['commands'])-len(strict_commands)==54 and len(tuple_scope['HOST_controls'])==9
         assert tuple_scope['supported_rust_generations']==16 and tuple_scope['current_typed_refusals']==2 and not tuple_scope['sdk_execution'] and not tuple_scope['proof_execution']
         pins[str(tuple_scope_path)] = sha(tuple_scope_path)
         for path, digest in tuple_scope['inputs'].items():

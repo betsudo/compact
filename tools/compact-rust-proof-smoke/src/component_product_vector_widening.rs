@@ -137,11 +137,131 @@ const ORIGINAL_PROGRAMS: &[(&str, &[u8])] = &[(
         "../../compact-rust-backend/tests/component_product_vector_widening/ledger9-proof-goldens/original_nested/checked-programs/program-0.json"
     ),
 )];
-fn validate_bindings(pool: &Path) -> Result<(), Box<dyn Error>> {
-    for (source, ir, programs) in [
-        ("family", FAMILY_IR, FAMILY_PROGRAMS),
-        ("original_nested", ORIGINAL_IR, ORIGINAL_PROGRAMS),
-    ] {
+const CURRENT_FAMILY_IR: &[u8] = include_bytes!(
+    "../../compact-rust-backend/tests/strict-field-successors/api-current/goldens/component-vector/family/source-ir.json"
+);
+const CURRENT_FAMILY_PROGRAMS: &[(&str, &[u8])] = &[
+    (
+        "program-0.json",
+        include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-current/goldens/component-vector/family/checked-programs/program-0.json"
+        ),
+    ),
+    (
+        "program-1.json",
+        include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-current/goldens/component-vector/family/checked-programs/program-1.json"
+        ),
+    ),
+    (
+        "program-2.json",
+        include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-current/goldens/component-vector/family/checked-programs/program-2.json"
+        ),
+    ),
+    (
+        "program-3.json",
+        include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-current/goldens/component-vector/family/checked-programs/program-3.json"
+        ),
+    ),
+    (
+        "program-4.json",
+        include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-current/goldens/component-vector/family/checked-programs/program-4.json"
+        ),
+    ),
+    (
+        "program-5.json",
+        include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-current/goldens/component-vector/family/checked-programs/program-5.json"
+        ),
+    ),
+    (
+        "program-6.json",
+        include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-current/goldens/component-vector/family/checked-programs/program-6.json"
+        ),
+    ),
+    (
+        "program-7.json",
+        include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-current/goldens/component-vector/family/checked-programs/program-7.json"
+        ),
+    ),
+    (
+        "program-8.json",
+        include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-current/goldens/component-vector/family/checked-programs/program-8.json"
+        ),
+    ),
+    (
+        "program-9.json",
+        include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-current/goldens/component-vector/family/checked-programs/program-9.json"
+        ),
+    ),
+    (
+        "program-10.json",
+        include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-current/goldens/component-vector/family/checked-programs/program-10.json"
+        ),
+    ),
+    (
+        "program-11.json",
+        include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-current/goldens/component-vector/family/checked-programs/program-11.json"
+        ),
+    ),
+    (
+        "program-12.json",
+        include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-current/goldens/component-vector/family/checked-programs/program-12.json"
+        ),
+    ),
+    (
+        "program-13.json",
+        include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-current/goldens/component-vector/family/checked-programs/program-13.json"
+        ),
+    ),
+];
+const CURRENT_ORIGINAL_IR: &[u8] = include_bytes!(
+    "../../compact-rust-backend/tests/strict-field-successors/api-current/goldens/component-vector/original_nested/source-ir.json"
+);
+const CURRENT_ORIGINAL_PROGRAMS: &[(&str, &[u8])] = &[(
+    "program-0.json",
+    include_bytes!(
+        "../../compact-rust-backend/tests/strict-field-successors/api-current/goldens/component-vector/original_nested/checked-programs/program-0.json"
+    ),
+)];
+type SourceBindings = [(
+    &'static str,
+    &'static [u8],
+    &'static [(&'static str, &'static [u8])],
+); 2];
+
+fn source_bindings() -> Result<SourceBindings, Box<dyn Error>> {
+    let value = std::env::var_os("COMPACT_STRICT_API_SOURCE_EPOCH");
+    if crate::current_typed_pair::strict_source_epoch(value.as_deref())? {
+        Ok([
+            ("family", CURRENT_FAMILY_IR, CURRENT_FAMILY_PROGRAMS),
+            (
+                "original_nested",
+                CURRENT_ORIGINAL_IR,
+                CURRENT_ORIGINAL_PROGRAMS,
+            ),
+        ])
+    } else {
+        Ok([
+            ("family", FAMILY_IR, FAMILY_PROGRAMS),
+            ("original_nested", ORIGINAL_IR, ORIGINAL_PROGRAMS),
+        ])
+    }
+}
+
+fn validate_bindings(pool: &Path, bindings: SourceBindings) -> Result<(), Box<dyn Error>> {
+    for (source, ir, programs) in bindings {
         let root = pool.join(source).join("contract");
         if std::fs::read(root.join("compact-rust-ir.json"))? != ir {
             return Err(
@@ -175,8 +295,11 @@ fn validate_bindings(pool: &Path) -> Result<(), Box<dyn Error>> {
     }
     Ok(())
 }
-fn selected_models(pool: &Path) -> Result<Vec<serde_json::Value>, Box<dyn Error>> {
-    validate_bindings(pool)?;
+fn selected_models(
+    pool: &Path,
+    bindings: SourceBindings,
+) -> Result<Vec<serde_json::Value>, Box<dyn Error>> {
+    validate_bindings(pool, bindings)?;
     SELECTED
         .iter()
         .map(|(source, name, _, _)| {
@@ -201,7 +324,7 @@ fn tiny_bound(rows: &[serde_json::Value]) -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 pub(super) fn models(pool: &Path) -> Result<(), Box<dyn Error>> {
-    let rows = selected_models(pool)?;
+    let rows = selected_models(pool, source_bindings()?)?;
     println!(
         "{}",
         serde_json::json!({"format":"compact-component-product-vector-models/v2","circuits":rows,"proof_execution":false})
@@ -461,7 +584,8 @@ fn check_routes<T: PartialEq>(
 }
 
 pub(super) fn run(pool: &Path, ts: &Path) -> Result<(), Box<dyn Error>> {
-    let models = selected_models(pool)?;
+    let bindings = source_bindings()?;
+    let models = selected_models(pool, bindings)?;
     tiny_bound(&models)?;
     if pool
         .join("component-product-vector-proof-result.json")
@@ -730,11 +854,13 @@ pub(super) fn run(pool: &Path, ts: &Path) -> Result<(), Box<dyn Error>> {
             transaction_bytes,
         )?;
         let witnessed = matches!(name, "witness_before" | "witness_after");
-        let ir: serde_json::Value = serde_json::from_slice(if source == "family" {
-            FAMILY_IR
-        } else {
-            ORIGINAL_IR
-        })?;
+        let ir: serde_json::Value = serde_json::from_slice(
+            bindings
+                .iter()
+                .find(|row| row.0 == source)
+                .ok_or("source binding missing")?
+                .1,
+        )?;
         let result_type = ir["stateful_circuits"]
             .as_array()
             .ok_or("missing whole source circuits")?
@@ -989,7 +1115,7 @@ fn prove(
 }
 
 pub(super) fn verify(pool: &Path) -> Result<(), Box<dyn Error>> {
-    validate_bindings(pool)?;
+    validate_bindings(pool, source_bindings()?)?;
     for (index, &(source, name, _, _)) in SELECTED.iter().enumerate() {
         let root = pool.join(source);
         let stem = format!("component-product-vector-{index}");

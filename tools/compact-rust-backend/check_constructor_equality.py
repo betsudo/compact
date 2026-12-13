@@ -25,6 +25,7 @@ import os
 from pathlib import Path
 
 from consumer_cargo import with_pinned_patches
+from current_strict_sources import source as current_source, inputs as current_source_inputs
 import re
 import shutil
 import subprocess
@@ -88,8 +89,9 @@ def main(*, boundaries=False, tuple_guards=False):
     roles = TUPLE_ROLES if tuple_guards else BOUNDARY_ROLES if boundaries else ROLES
     negatives = TUPLE_NEGATIVES if tuple_guards else BOUNDARY_NEGATIVES if boundaries else NEGATIVES
     case_count = 105 if tuple_guards else 30 if boundaries else 16
-    def source_for(role):
-        return sources / ("supplemental" if tuple_guards and role in TUPLE_SUPPLEMENTAL else "") / (role + ".compact")
+    def source_for(role, *, retained=False):
+        original = sources / ("supplemental" if tuple_guards and role in TUPLE_SUPPLEMENTAL else "") / (role + ".compact")
+        return current_source(original) if tuple_guards and not retained else original
     require(__debug__, "qualification requires Python without optimization")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--compiler-receipt", type=Path, required=True)
@@ -107,8 +109,8 @@ def main(*, boundaries=False, tuple_guards=False):
     if tuple_guards:
         specs = json.loads((fixtures / "sources.json").read_bytes())
         require(tuple(row["role"] for row in specs) == roles and all(
-            row["path"] == str(source_for(row["role"]).relative_to(ROOT)) and
-            row["sha256"] == digest(source_for(row["role"])) and
+            row["path"] == str(source_for(row["role"], retained=True).relative_to(ROOT)) and
+            row["sha256"] == digest(source_for(row["role"], retained=True)) and
             row["entries"] == ["read", "advance", "advance_other"] for row in specs),
             "complete tuple source/export roster differs")
     compiler, scheme = [Path(recipe[k]["path"]).resolve(strict=True) for k in ("compactc", "compactc-scheme")]
@@ -138,6 +140,8 @@ def main(*, boundaries=False, tuple_guards=False):
     node = Path(shutil.which("node")).resolve(strict=True)
     paths = [Path(__file__), args.compiler_receipt, compiler, scheme, node, rustup, *rust.values(), ROOT / "Cargo.lock"]
     paths.extend(fixtures.rglob("*"))
+    if tuple_guards:
+        paths.extend(current_source_inputs())
     paths.extend(FIXTURES.rglob("*"))  # Historical frontend/native refusal sources.
     paths.extend(Path(__file__).parent.glob("*.py"))
     for directory in ("compiler", "runtime-rs", "runtime-rs-macros", "tools/compact-rust-backend/src"):

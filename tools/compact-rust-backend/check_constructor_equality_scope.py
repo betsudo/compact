@@ -27,6 +27,7 @@ import os
 from pathlib import Path
 import subprocess
 import time
+from current_strict_sources import source as current_source
 
 from check_passport_current_profile import bounded_command, COMMAND_TIMEOUT_SECONDS
 from check_stateful_product_vector_widening import digest, inventory, reject_compiler_overrides, require
@@ -176,7 +177,7 @@ def main(*, tuple_guards=False):
     require(__debug__ and not os.environ.get("PYTHONOPTIMIZE"), "optimized Python is not admitted")
     if tuple_guards:
         import constructor_tuple_scope as tuple_scope
-        tuple_expected = tuple_scope.expectations()
+        tuple_expected = tuple_scope.expectations(current=True)
         roles, fixtures = tuple_scope.ROLES, tuple_scope.FIXTURES
         raw_refusals, refusals = tuple_scope.RAW_REFUSALS, tuple_scope.RUST_REFUSALS
     else:
@@ -248,8 +249,14 @@ def main(*, tuple_guards=False):
 
     try:
         cases = {}
+        if tuple_guards:
+            from current_strict_sources import strict_refusal
+            refused = run("uint-to-field-current-implicit-refusal", [tools["compactc-scheme"], "--emit-rust-ir", "--feature-zkir-v3", "--skip-zk", "--skip-ts", strict_refusal(), out / "current-implicit-field-refusal"], expected=255)
+            require(refused.returncode == 255 and "incompatible types" in refused.stderr and "equality operator" in refused.stderr and "Field" in refused.stderr and "Uint" in refused.stderr, "unrelated current implicit Field tuple refusal")
         for role in roles:
             source = fixtures / (tuple_expected[role]["path"] if tuple_guards else role + ".compact")
+            if tuple_guards:
+                source = current_source(source)
             raw, ts, rust = [out / role / target for target in ("raw", "ts", "rust")]
             result = run(role + "-raw", [tools["compactc-scheme"], "--emit-rust-ir", "--feature-zkir-v3", "--skip-zk", "--skip-ts", source, raw],
                          expected=255 if role in raw_refusals else 0)

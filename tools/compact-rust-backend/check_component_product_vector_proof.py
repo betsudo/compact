@@ -32,6 +32,7 @@ import shlex
 import subprocess
 import sys
 import tomllib
+from current_strict_sources import current_environment, golden_inputs, definitions as current_definitions
 
 import check_component_product_vector_widening as main_gate
 import local_parity_gate as common
@@ -180,6 +181,7 @@ def run(args):
     require(not requested_output.exists() and not requested_output.is_symlink(), "proof output must be a new destination")
     output = requested_output.resolve(strict=False)
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
+    source_epoch = current_environment(env)
     inherited_sdk_selectors = sorted(key for key, value in env.items()
                                      if key.startswith("COMPACT_") and key.endswith("_GENERATED") and value)
     require(not inherited_sdk_selectors, "unset inherited generated-SDK selectors: " + ", ".join(inherited_sdk_selectors))
@@ -188,6 +190,7 @@ def run(args):
     output.mkdir(parents=True)
     report = {"format": "compact-component-product-vector-proof-gate/v2", "status": "incomplete", "commands": [],
               "cargo_configuration_sha256": configuration, "scope": __doc__, "proof_execution": False, "full_integration_acceptance": "OPEN"}
+    report["source_epoch"] = source_epoch
     try:
         # This maintained gate admits the exact clean HEAD/compiler/Rust tools,
         # source/golden/Program identities, consumer behavior and negative controls.
@@ -222,7 +225,7 @@ def run(args):
         report["generated_input_hashes"] = hashes([p for p in (output / "protocol/generated").rglob("*") if p.is_file()])
         report["bound_api_inputs"] = admitted["bound_build_files"]
         report["bound_api_inputs"][str(output / "protocol/ts-results.json")] = digest(output / "protocol/ts-results.json")
-        report["environment"] = {k: env.get(k) for k in ["RUSTUP_TOOLCHAIN", "RUSTC", "CARGO_INCREMENTAL", "CARGO_BUILD_JOBS", "CARGO_TARGET_DIR", "COMPACT_COMPONENT_PRODUCT_VECTOR_GENERATED", "MIDNIGHT_PP"]}
+        report["environment"] = {k: env.get(k) for k in ["RUSTUP_TOOLCHAIN", "RUSTC", "CARGO_INCREMENTAL", "CARGO_BUILD_JOBS", "CARGO_TARGET_DIR", "COMPACT_COMPONENT_PRODUCT_VECTOR_GENERATED", "MIDNIGHT_PP", "COMPACT_STRICT_API_SOURCE_EPOCH"]}
         # Carry every already-admitted compiler/source/API input through the
         # proof epoch, including original Compact examples, not just includes.
         for relative, sha in admitted["inputs"].items():
@@ -381,7 +384,7 @@ def run(args):
         report["missing_dependency_control"] = {"path": str(poisoned_path), "sha256": digest(poisoned_path),
                 "missing_path": str(missing), "before_keys_or_models": True}
         report["sdk_artifacts"] = {}
-        required = [main_gate.FIXTURES / "sources.json"]
+        required = [main_gate.FIXTURES / "sources.json", *golden_inputs(main_gate.FIXTURES)]
         for source in SELECTED_SOURCES:
             package_name, target_name, program_count = SDK_PACKAGES[source]
             matches = [r for r in artifacts if r.get("reason") == "compiler-artifact" and r["target"]["name"] == target_name]
@@ -460,7 +463,7 @@ def run(args):
         full_before = inventory(full_generated)
         execute("all-source-models", [runner, "--component-product-vector-inventory", full_generated], output / "all-source-models.json")
         full_models = json.loads((output / "all-source-models.json").read_text())
-        definitions = json.loads((main_gate.FIXTURES / "sources.json").read_text())
+        definitions = current_definitions(json.loads((main_gate.FIXTURES / "sources.json").read_text()))
         require(full_models["format"] == "compact-component-product-vector-model-inventory/v2"
                 and [(r["source"], r["circuit"]) for r in full_models["circuits"]]
                 == [(s["source"], entry) for s in definitions for entry in s["entries"]], "complete model roster differs")

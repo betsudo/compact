@@ -23,6 +23,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+from current_strict_sources import definitions as current_definitions
 
 import shutil
 import subprocess
@@ -233,6 +234,8 @@ def main(*, boundaries=False, tuple_guards=False):
         require(models["observed_k"] == [6, 7], "exact constructor parameter roster required")
         observed = check_model_geometry(models, model_count)
         specs = json.loads((fixture / "sources.json").read_text())
+        if tuple_guards:
+            specs = current_definitions(specs)
         check_model_membership(models, specs, producer, source_count, observed)
         report["producer_head"] = producer["head"]
         report["model_observer_head"] = models["qualifier_source"]
