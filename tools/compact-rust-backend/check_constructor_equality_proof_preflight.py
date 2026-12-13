@@ -233,9 +233,8 @@ def main(*, boundaries=False, tuple_guards=False):
                     boundaries=boundaries, tuple_guards=tuple_guards), "current v3 constructor model required")
         require(models["observed_k"] == [6, 7], "exact constructor parameter roster required")
         observed = check_model_geometry(models, model_count)
-        specs = json.loads((fixture / "sources.json").read_text())
-        if tuple_guards:
-            specs = current_definitions(specs)
+        original_specs = json.loads((fixture / "sources.json").read_text())
+        specs = current_definitions(original_specs) if tuple_guards else original_specs
         check_model_membership(models, specs, producer, source_count, observed)
         report["producer_head"] = producer["head"]
         report["model_observer_head"] = models["qualifier_source"]
