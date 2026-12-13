@@ -21,8 +21,9 @@ from pathlib import Path
 from current_strict_sources import ROOT, _file_stat, _checked
 
 TABLE = ROOT / "tools/compact-rust-backend/tests/strict-field-successors/api-followup/sources.json"
-TABLE_SHA256 = "52c8f84526bd012bbd1694c918a043f31f4422b4c85b812dc687a2a98fed4512"
-SOURCE_COUNT = 26
+TABLE_SHA256 = "76090933012682613be41f95026f4a9384499e3ccb438f3ec0583a815c51198c"
+SOURCE_COUNT = 68
+GOLDEN_COUNT = 20
 GUARD = {'path': 'tools/compact-rust-backend/current_strict_sources.py', 'bytes': 5879, 'sha256': '70d821599713c9f3e47455d0cabd60098d8ec35f5872aaf50a7aedac5f3686d1', 'mode': '100644'}
 
 
@@ -38,6 +39,17 @@ def _rows():
         raise ValueError("complete extended current source selection required")
     if len({r["original"]["path"] for r in rows}) != SOURCE_COUNT or len({r["current"]["path"] for r in rows}) != SOURCE_COUNT:
         raise ValueError("duplicate extended original or current source")
+    if len(data["goldens"]) != GOLDEN_COUNT:
+        raise ValueError("complete extended golden cohort required")
+    declarations = {r["original"]["path"]: r["current"]["path"] for r in rows}
+    if len({g["currentSource"]["path"] for g in data["goldens"]}) != GOLDEN_COUNT:
+        raise ValueError("duplicate extended current golden group")
+    for group in data["goldens"]:
+        if declarations.get(group["originalSource"]["path"]) != group["currentSource"]["path"]:
+            raise ValueError("extended golden source differs from finite source cohort")
+        if "rawRust" in group:
+            if _checked(group["rawRust"]).name != "lib.raw.rs":
+                raise ValueError("current-only raw Rust golden basename changed")
     return data
 
 
@@ -69,7 +81,7 @@ def definitions(rows):
 def inputs():
     rows = _rows()
     _file_stat(Path(__file__))
-    return list(dict.fromkeys([TABLE, Path(__file__), _checked(GUARD), *[_checked(r[k]) for r in rows["entries"] for k in ("original", "current")], *[_checked(pair[k]) for group in rows["goldens"] for pair in group["artifacts"] for k in ("original", "current")]]))
+    return list(dict.fromkeys([TABLE, Path(__file__), _checked(GUARD), *[_checked(r[k]) for r in rows["entries"] for k in ("original", "current")], *[_checked(pair[k]) for group in rows["goldens"] for pair in group["artifacts"] for k in ("original", "current")], *[_checked(group["rawRust"]) for group in rows["goldens"] if "rawRust" in group]]))
 
 
 def goldens(path):
@@ -88,3 +100,12 @@ def goldens(path):
     if {p.name for p in programs.iterdir()} != {p.name for p in selected if p.parent == programs}:
         raise ValueError("complete extended current Program golden membership changed")
     return ir.parent, programs
+
+
+def current_environment(environment):
+    _rows()
+    key = "COMPACT_EXTENDED_API_SOURCE_EPOCH"
+    if key in environment and environment[key] != TABLE_SHA256:
+        raise ValueError("conflicting inherited extended current source epoch")
+    environment[key] = TABLE_SHA256
+    return TABLE_SHA256

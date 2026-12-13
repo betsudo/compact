@@ -14,6 +14,7 @@
 // limitations under the License.
 
 //! Concrete generated public APIs for the finite selected Fold proof family.
+use super::sdk::*;
 use super::*;
 use std::{cell::RefCell, rc::Rc};
 #[derive(Clone, Default)]

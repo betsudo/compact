@@ -43,6 +43,7 @@ impl c::TryWitnesses<u64> for Witness {
 }
 
 pub(super) fn run(root: &Path) -> Result<(), Box<dyn Error>> {
+    current_extended::validate(root, EXTENDED_BINDING)?;
     if std::env::var_os("MIDNIGHT_PROOF_SERVER").is_some() {
         return Err(
             "Ledger 9 Vector proof requires local proving without MIDNIGHT_PROOF_SERVER".into(),

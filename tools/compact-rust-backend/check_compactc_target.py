@@ -28,7 +28,7 @@ import tempfile
 import time
 import tomllib
 
-from consumer_cargo import with_pinned_patches
+from consumer_cargo import with_pinned_patches, test_witness_consumer
 import proof_commands
 import source_consumer_gate
 from target_checks import native_pair_checks
@@ -886,7 +886,8 @@ macro_rules! compare { ($name:ident $(,$arg:expr)*) => {{
 #[test] fn unrelated_export_does_not_change_recorded_semantics() {
 '''+"\n".join(calls)+"\n}\n"
         (consumer / "src/lib.rs").write_text(rust)
-        run("cargo", "+1.99.0", "test", "--offline", "--manifest-path", str(consumer / "Cargo.toml"))
+        test_witness_consumer(output, original, consumer, workspace=ROOT,
+                              source_files=(source, composed_source, Path(__file__)), run=run)
         print(json.dumps({"composition": label, "source_sha256": hashlib.sha256(composed_source.read_bytes()).hexdigest(), "proof_apis": sum(c["proof_required"] for c in report["circuits"]), "retained_unrelated_witness": True}))
 
 

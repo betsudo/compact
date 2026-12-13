@@ -26,6 +26,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+from current_extended_sources import source as extended_source, inputs as extended_inputs
 
 from consumer_cargo import with_pinned_patches
 import re
@@ -95,6 +96,7 @@ def main():
                 Path(__file__).with_name("check_functional_effects.py"),
                 Path(__file__).with_name("check_compactc_target.py"), ROOT / "runtime-rs/Cargo.toml",
                 ROOT / "runtime-rs/compatibility.json", ROOT / "runtime-rs-macros/Cargo.toml"]
+    premises.extend(extended_inputs())
     for directory in [ROOT / "runtime-rs/src", ROOT / "runtime-rs-macros/src",
                       ROOT / "tools/compact-rust-backend/src", FIXTURES]:
         premises.extend(sorted(directory.rglob("*.rs")))
@@ -130,7 +132,7 @@ def main():
         report["generated"] = {}
         for definition in DEFINITIONS:
             name = definition["source"]
-            source = SOURCES / f"{name}.compact"
+            source = extended_source(SOURCES / f"{name}.compact")
             run(f"generate-{name}", [compiler, "--target", "rust", "--target", "ts",
                  "--rust-require-recording", "--rust-functional-ledger9", "--rust-runtime-root", ROOT,
                  "--skip-zk", source.relative_to(ROOT), generated / name])

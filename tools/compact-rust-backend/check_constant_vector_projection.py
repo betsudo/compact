@@ -26,6 +26,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+from current_extended_sources import source as extended_source, inputs as extended_inputs
 
 from consumer_cargo import with_pinned_patches
 import re
@@ -84,7 +85,10 @@ def main():
     parser.add_argument("--source", type=Path, default=SOURCE,
                         help="Complete source with the maintained projection consumer API (default: #674)")
     args = parser.parse_args()
-    source = args.source.resolve(strict=True)
+    requested_source = args.source.resolve(strict=True)
+    intended = {SOURCE.resolve(strict=True), (ROOT / "examples/rust_backend/constant_valued_vector_indices.compact").resolve(strict=True)}
+    using_extended_source = requested_source in intended
+    source = extended_source(requested_source) if using_extended_source else requested_source
     source.relative_to(ROOT)  # All admitted complete sources belong to this checkout.
     output, report_path = args.output.absolute(), args.report.absolute()
     for path in [output, report_path]:
@@ -97,6 +101,8 @@ def main():
     environment["COMPACTC_SCHEME"] = str(scheme)
     premises = [source, Path(__file__), ROOT / "Cargo.lock", ROOT / "runtime-rs/Cargo.toml",
                 ROOT / "runtime-rs/compatibility.json", ROOT / "runtime-rs-macros/Cargo.toml"]
+    if using_extended_source:
+        premises.extend(extended_inputs())
     for directory in [ROOT / "runtime-rs/src", ROOT / "runtime-rs-macros/src",
                       ROOT / "tools/compact-rust-backend/src", FIXTURES]:
         premises.extend(sorted(directory.rglob("*.rs")))

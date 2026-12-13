@@ -439,6 +439,7 @@ mod coracle_withdraw;
 mod coracle_withdraw_support;
 mod counter_less_than;
 mod counter_scenario;
+mod current_extended;
 mod current_typed_pair;
 mod effect_plan_counter;
 mod effect_plan_counter_only;
@@ -2010,6 +2011,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 }
 
 fn run() -> Result<(), Box<dyn Error>> {
+    current_extended::selection()?;
     let mut arguments = env::args_os().skip(1);
     let first = arguments.next();
     if let Some(result) = direct_dispatch::try_run(first.as_deref(), &mut arguments) {

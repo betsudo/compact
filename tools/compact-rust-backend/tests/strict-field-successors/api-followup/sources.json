@@ -416,8 +416,3192 @@
       },
       "kind": "scope",
       "cohort": "operand-boundary-scope"
+    },
+    {
+      "original": {
+        "path": "examples/rust_backend/vector_component_products/aliases.compact",
+        "bytes": 957,
+        "sha256": "04a54a062a054c5a5fab8397180b73da68ba908e253893c4f2d0c0bce050aca4",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/vector-component/aliases/aliases.compact",
+        "bytes": 966,
+        "sha256": "1fd4eaaf1253bfbde7f09f90f94550c91593943d3576bf5e4e51f9e3a2e0b0b6",
+        "mode": "100644"
+      },
+      "owners": [
+        "vector-component"
+      ],
+      "roles": [
+        "aliases"
+      ],
+      "changes": [
+        {
+          "kind": "explicit Field-ledger literal",
+          "occurrences": 1,
+          "originalLexemes": [
+            "seen=1;"
+          ]
+        }
+      ],
+      "currentRustDisposition": "unqualified counterpart; exact genuine compiler generation/IR/TS/runtime and proofs remain required"
+    },
+    {
+      "original": {
+        "path": "examples/rust_backend/vector_component_products/boolean.compact",
+        "bytes": 870,
+        "sha256": "d5ab53b8db497bf9471e535b8db56973038e7a599799e3d78ce11a857335c20f",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/vector-component/boolean/boolean.compact",
+        "bytes": 879,
+        "sha256": "557b1093a9a7f524052aeb3261634a38eaf6cce862b22e34a1bf921d9954c45a",
+        "mode": "100644"
+      },
+      "owners": [
+        "vector-component"
+      ],
+      "roles": [
+        "boolean"
+      ],
+      "changes": [
+        {
+          "kind": "explicit Field-ledger literal",
+          "occurrences": 1,
+          "originalLexemes": [
+            "seen=1;"
+          ]
+        }
+      ],
+      "currentRustDisposition": "unqualified counterpart; exact genuine compiler generation/IR/TS/runtime and proofs remain required"
+    },
+    {
+      "original": {
+        "path": "examples/rust_backend/vector_component_products/field.compact",
+        "bytes": 1007,
+        "sha256": "71416c08e1b010df2967237deeed5426d325dae971ef8f1ce08c6913c74ca3fe",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/vector-component/field/field.compact",
+        "bytes": 1469,
+        "sha256": "8fcacc96b68d5ea24a6ad94cf5285cd9807bb25b082447a9b8c70c57f2d6e537",
+        "mode": "100644"
+      },
+      "owners": [
+        "vector-component"
+      ],
+      "roles": [
+        "field"
+      ],
+      "changes": [
+        {
+          "kind": "explicit Field-ledger literal",
+          "occurrences": 1,
+          "originalLexemes": [
+            "seen=1;"
+          ]
+        },
+        {
+          "kind": "explicit Field leaves preserving one pure helper call",
+          "old": "seen=1 as Field;return keep(input);",
+          "new": "seen=1 as Field;const current_field_value = keep(input);return [[[[current_field_value[0][0][0][0] as Field, current_field_value[0][0][0][1] as Field], [current_field_value[0][0][1][0] as Field, current_field_value[0][0][1][1] as Field]], current_field_value[0][1] as Field], [[[current_field_value[1][0][0][0] as Field, current_field_value[1][0][0][1] as Field], [current_field_value[1][0][1][0] as Field, current_field_value[1][0][1][1] as Field]], current_field_value[1][1] as Field]];"
+        }
+      ],
+      "currentRustDisposition": "unqualified counterpart; exact genuine compiler generation/IR/TS/runtime and proofs remain required"
+    },
+    {
+      "original": {
+        "path": "examples/rust_backend/vector_component_products/helper.compact",
+        "bytes": 1016,
+        "sha256": "bfee3f705ff2bd4dd734ca41678e74ae29cb1ddf86115a5160f61263219de080",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/vector-component/helper/helper.compact",
+        "bytes": 1025,
+        "sha256": "161a76421e43fd790e9773cfa77f76fbf0acff856a4bcd244aa864d8a2c19ecd",
+        "mode": "100644"
+      },
+      "owners": [
+        "vector-component"
+      ],
+      "roles": [
+        "helper"
+      ],
+      "changes": [
+        {
+          "kind": "explicit Field-ledger literal",
+          "occurrences": 1,
+          "originalLexemes": [
+            "seen=1;"
+          ]
+        }
+      ],
+      "currentRustDisposition": "unqualified counterpart; exact genuine compiler generation/IR/TS/runtime and proofs remain required"
+    },
+    {
+      "original": {
+        "path": "examples/rust_backend/vector_component_products/identity_control.compact",
+        "bytes": 870,
+        "sha256": "9276ad8fcdd51dc95995831bc5cdbac2673b0af3f0d63163a805c6080022c2cf",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/vector-component/identity_control/identity_control.compact",
+        "bytes": 879,
+        "sha256": "0a0593c5c8bb4e4181293665a10dd8176895802cfd34414327cd616764fd9ee3",
+        "mode": "100644"
+      },
+      "owners": [
+        "vector-component"
+      ],
+      "roles": [
+        "identity_control"
+      ],
+      "changes": [
+        {
+          "kind": "explicit Field-ledger literal",
+          "occurrences": 1,
+          "originalLexemes": [
+            "seen=1;"
+          ]
+        }
+      ],
+      "currentRustDisposition": "unqualified counterpart; exact genuine compiler generation/IR/TS/runtime and proofs remain required"
+    },
+    {
+      "original": {
+        "path": "examples/rust_backend/vector_component_products/local.compact",
+        "bytes": 1085,
+        "sha256": "33226160dccfb3851c1e9e5624669b4ffe7325da2a4d278545b343ba5baec53c",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/vector-component/local/local.compact",
+        "bytes": 1094,
+        "sha256": "efe374570187dcaf6b16d1bfe193870b602bab939d47b198dc6c72ffc245047c",
+        "mode": "100644"
+      },
+      "owners": [
+        "vector-component"
+      ],
+      "roles": [
+        "local"
+      ],
+      "changes": [
+        {
+          "kind": "explicit Field-ledger literal",
+          "occurrences": 1,
+          "originalLexemes": [
+            "seen=1;"
+          ]
+        }
+      ],
+      "currentRustDisposition": "unqualified counterpart; exact genuine compiler generation/IR/TS/runtime and proofs remain required"
+    },
+    {
+      "original": {
+        "path": "examples/rust_backend/vector_component_products/nested_outer.compact",
+        "bytes": 892,
+        "sha256": "f9413adcd8841346613d5ec6c2b71f1e6f2bf276a6325af5835bf8f283fc44c8",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/vector-component/nested_outer/nested_outer.compact",
+        "bytes": 901,
+        "sha256": "b1686a0287507ae8622929b3cec6e0d2e435e141e60730e8318dcba3f62312cc",
+        "mode": "100644"
+      },
+      "owners": [
+        "vector-component"
+      ],
+      "roles": [
+        "nested_outer"
+      ],
+      "changes": [
+        {
+          "kind": "explicit Field-ledger literal",
+          "occurrences": 1,
+          "originalLexemes": [
+            "seen=1;"
+          ]
+        }
+      ],
+      "currentRustDisposition": "unqualified counterpart; exact genuine compiler generation/IR/TS/runtime and proofs remain required"
+    },
+    {
+      "original": {
+        "path": "examples/rust_backend/vector_component_products/parameter.compact",
+        "bytes": 872,
+        "sha256": "b73062a6f18ef3e7cb6f3365d91b552b03d5c17c1411bdd6be3d8da4720804fb",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/vector-component/parameter/parameter.compact",
+        "bytes": 881,
+        "sha256": "921bdaff35393f62493af71ab25a1b77929dd3be0b212dbca4d82cc1a44ea0d1",
+        "mode": "100644"
+      },
+      "owners": [
+        "vector-component"
+      ],
+      "roles": [
+        "parameter"
+      ],
+      "changes": [
+        {
+          "kind": "explicit Field-ledger literal",
+          "occurrences": 1,
+          "originalLexemes": [
+            "seen=1;"
+          ]
+        }
+      ],
+      "currentRustDisposition": "unqualified counterpart; exact genuine compiler generation/IR/TS/runtime and proofs remain required"
+    },
+    {
+      "original": {
+        "path": "examples/rust_backend/vector_component_products/prior_product_control.compact",
+        "bytes": 831,
+        "sha256": "e0038a737b2456dc33071957540bf16f54518352cf0813373eb5952a9b9c7969",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/vector-component/prior_product_control/prior_product_control.compact",
+        "bytes": 840,
+        "sha256": "7e09c801efc35dbe470b2a9efae1325eb16700ee8e50fcd87f23868c4687c3e5",
+        "mode": "100644"
+      },
+      "owners": [
+        "vector-component"
+      ],
+      "roles": [
+        "prior_product_control"
+      ],
+      "changes": [
+        {
+          "kind": "explicit Field-ledger literal",
+          "occurrences": 1,
+          "originalLexemes": [
+            "seen=1;"
+          ]
+        }
+      ],
+      "currentRustDisposition": "unqualified counterpart; exact genuine compiler generation/IR/TS/runtime and proofs remain required"
+    },
+    {
+      "original": {
+        "path": "examples/rust_backend/vector_component_products/proof_candidate.compact",
+        "bytes": 1424,
+        "sha256": "44727ea02f7876293e7cd62f40fd4af9709efce2c4776552d0248498a2ede6f4",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/vector-component/proof_candidate/proof_candidate.compact",
+        "bytes": 1915,
+        "sha256": "a5e2d9af225f214f001511afaab30a0c802a1496e9d54fe6418ed24b7529002b",
+        "mode": "100644"
+      },
+      "owners": [
+        "vector-component"
+      ],
+      "roles": [
+        "proof_candidate"
+      ],
+      "changes": [
+        {
+          "kind": "explicit Field-ledger literal",
+          "occurrences": 3,
+          "originalLexemes": [
+            "seen=1;",
+            "seen=3;",
+            "seen=2;"
+          ]
+        },
+        {
+          "kind": "run_field explicit Field leaves preserving one pure helper call and other run branch untouched",
+          "old": ">{seen=2 as Field;return keep(input);}",
+          "new": ">{seen=2 as Field;const current_field_value = keep(input);return [[[[current_field_value[0][0][0][0] as Field, current_field_value[0][0][0][1] as Field], [current_field_value[0][0][1][0] as Field, current_field_value[0][0][1][1] as Field]], current_field_value[0][1] as Field], [[[current_field_value[1][0][0][0] as Field, current_field_value[1][0][0][1] as Field], [current_field_value[1][0][1][0] as Field, current_field_value[1][0][1][1] as Field]], current_field_value[1][1] as Field]];}"
+        },
+        {
+          "kind": "explicit Field literal comparison; exact genuine compiler failure requires matching Field operand",
+          "old": "if(seen==0)",
+          "new": "if(seen==(0 as Field))"
+        }
+      ],
+      "currentRustDisposition": "unqualified counterpart; exact genuine compiler generation/IR/TS/runtime and proofs remain required"
+    },
+    {
+      "original": {
+        "path": "examples/rust_backend/vector_component_products/pure_control.compact",
+        "bytes": 815,
+        "sha256": "5f51a2ffd5eb7d6c57506fe16f789919bedf2ffb2c2b666b351883b4f125b9ca",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/vector-component/pure_control/pure_control.compact",
+        "bytes": 815,
+        "sha256": "5f51a2ffd5eb7d6c57506fe16f789919bedf2ffb2c2b666b351883b4f125b9ca",
+        "mode": "100644"
+      },
+      "owners": [
+        "vector-component"
+      ],
+      "roles": [
+        "pure_control"
+      ],
+      "changes": [],
+      "currentRustDisposition": "unqualified counterpart; exact genuine compiler generation/IR/TS/runtime and proofs remain required"
+    },
+    {
+      "original": {
+        "path": "examples/rust_backend/vector_component_products/witness_after.compact",
+        "bytes": 979,
+        "sha256": "426026618bdfc03d3db7270809ead27b8c519e60277e753183a701dcb991ca1c",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/vector-component/witness_after/witness_after.compact",
+        "bytes": 988,
+        "sha256": "47918db5bc322dd44eb95f47ddc2f3fc120af197f8efeac7d2a62e9fbe625c60",
+        "mode": "100644"
+      },
+      "owners": [
+        "vector-component"
+      ],
+      "roles": [
+        "witness_after"
+      ],
+      "changes": [
+        {
+          "kind": "explicit Field-ledger literal",
+          "occurrences": 1,
+          "originalLexemes": [
+            "seen=1;"
+          ]
+        }
+      ],
+      "currentRustDisposition": "unqualified counterpart; exact genuine compiler generation/IR/TS/runtime and proofs remain required"
+    },
+    {
+      "original": {
+        "path": "examples/rust_backend/vector_component_products/witness_before.compact",
+        "bytes": 979,
+        "sha256": "c2f00010473dd6ae1f7676a84a2ee04e71e0e0c67d55a1e30ee31e339685287a",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/vector-component/witness_before/witness_before.compact",
+        "bytes": 988,
+        "sha256": "711e0cebebd2a105914a516c23c5fbc972d726b5f7dcd24f31810a412022058e",
+        "mode": "100644"
+      },
+      "owners": [
+        "vector-component"
+      ],
+      "roles": [
+        "witness_before"
+      ],
+      "changes": [
+        {
+          "kind": "explicit Field-ledger literal",
+          "occurrences": 1,
+          "originalLexemes": [
+            "seen=1;"
+          ]
+        }
+      ],
+      "currentRustDisposition": "unqualified counterpart; exact genuine compiler generation/IR/TS/runtime and proofs remain required"
+    },
+    {
+      "original": {
+        "path": "examples/rust_backend/vector_component_products/component_2d.compact",
+        "bytes": 892,
+        "sha256": "417f27c70a865e7608bead778f3c6be8d9f730020e8cbec7ca75394eb0786e3c",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/vector-component/component_2d/component_2d.compact",
+        "bytes": 901,
+        "sha256": "dc0ac76b0128c51298037ce3955734dfa078075168baa51af68f9a0fc6efc353",
+        "mode": "100644"
+      },
+      "owners": [
+        "vector-component"
+      ],
+      "roles": [
+        "component_2d"
+      ],
+      "changes": [
+        {
+          "kind": "explicit Field-ledger literal",
+          "occurrences": 1,
+          "originalLexemes": [
+            "seen=1;"
+          ]
+        }
+      ],
+      "currentRustDisposition": "unqualified counterpart; exact genuine compiler generation/IR/TS/runtime and proofs remain required"
+    },
+    {
+      "original": {
+        "path": "examples/rust_backend/vector_component_products/component_alias.compact",
+        "bytes": 928,
+        "sha256": "ddfd49d91484c1e9b8149f79e484545aab7b458da0edf0e4c089a0b2f92c48ac",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/vector-component/component_alias/component_alias.compact",
+        "bytes": 937,
+        "sha256": "01404ea2b586001fe809bf997dc0374db09e21c723e862257ebc30e5bc528e89",
+        "mode": "100644"
+      },
+      "owners": [
+        "vector-component"
+      ],
+      "roles": [
+        "component_alias"
+      ],
+      "changes": [
+        {
+          "kind": "explicit Field-ledger literal",
+          "occurrences": 1,
+          "originalLexemes": [
+            "seen=1;"
+          ]
+        }
+      ],
+      "currentRustDisposition": "unqualified counterpart; exact genuine compiler generation/IR/TS/runtime and proofs remain required"
+    },
+    {
+      "original": {
+        "path": "examples/rust_backend/vector_component_products/component_boolean.compact",
+        "bytes": 869,
+        "sha256": "300c6b8b8597f7095c892b69e4fe676b81406b64b4f3fd88d240b9c29500dd6b",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/vector-component/component_boolean/component_boolean.compact",
+        "bytes": 878,
+        "sha256": "73303d7032c1d27359f50726cde550c7a5abae055e22111ef5576effe13da3b6",
+        "mode": "100644"
+      },
+      "owners": [
+        "vector-component"
+      ],
+      "roles": [
+        "component_boolean"
+      ],
+      "changes": [
+        {
+          "kind": "explicit Field-ledger literal",
+          "occurrences": 1,
+          "originalLexemes": [
+            "seen=1;"
+          ]
+        }
+      ],
+      "currentRustDisposition": "unqualified counterpart; exact genuine compiler generation/IR/TS/runtime and proofs remain required"
+    },
+    {
+      "original": {
+        "path": "examples/rust_backend/vector_component_products/component_field.compact",
+        "bytes": 861,
+        "sha256": "9b76de752745f1e924d4c978237a488e151403adad91e49b40cade9c588acb60",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/vector-component/component_field/component_field.compact",
+        "bytes": 870,
+        "sha256": "1bce539356c092530b22151ecae34590529fbdc36c3b463ed77463ce04569b88",
+        "mode": "100644"
+      },
+      "owners": [
+        "vector-component"
+      ],
+      "roles": [
+        "component_field"
+      ],
+      "changes": [
+        {
+          "kind": "explicit Field-ledger literal",
+          "occurrences": 1,
+          "originalLexemes": [
+            "seen=1;"
+          ]
+        }
+      ],
+      "currentRustDisposition": "unqualified counterpart; exact genuine compiler generation/IR/TS/runtime and proofs remain required"
+    },
+    {
+      "original": {
+        "path": "examples/rust_backend/vector_component_products/empty_component.compact",
+        "bytes": 872,
+        "sha256": "a6a848771d7a08b14d0e12621e18437df0d4d80ad283a28bd193f218cb776e05",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/vector-component/empty_component/empty_component.compact",
+        "bytes": 881,
+        "sha256": "25a3f3fdd3843d2412f3f08131da13b9fcbd240f87e5d274e4315ce1977cef75",
+        "mode": "100644"
+      },
+      "owners": [
+        "vector-component"
+      ],
+      "roles": [
+        "empty_component"
+      ],
+      "changes": [
+        {
+          "kind": "explicit Field-ledger literal",
+          "occurrences": 1,
+          "originalLexemes": [
+            "seen=1;"
+          ]
+        }
+      ],
+      "currentRustDisposition": "unqualified counterpart; exact genuine compiler generation/IR/TS/runtime and proofs remain required"
+    },
+    {
+      "original": {
+        "path": "examples/rust_backend/vector_component_products/checked_helper.compact",
+        "bytes": 1503,
+        "sha256": "761bc9e3c90f43b9edb6d3ad869633216ea27e1d1be2cab06fd911185deb9aab",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/vector-component/checked_helper/checked_helper.compact",
+        "bytes": 1512,
+        "sha256": "08b7499e24a7954f9481f4ebe5badf093f97b453026ec6c2c014403f6afa5bd8",
+        "mode": "100644"
+      },
+      "owners": [
+        "vector-component"
+      ],
+      "roles": [
+        "checked_helper"
+      ],
+      "changes": [
+        {
+          "kind": "explicit Field-ledger literal",
+          "occurrences": 1,
+          "originalLexemes": [
+            "seen = 1;"
+          ]
+        }
+      ],
+      "currentRustDisposition": "unqualified counterpart; exact genuine compiler generation/IR/TS/runtime and proofs remain required"
+    },
+    {
+      "original": {
+        "path": "examples/rust_backend/vector_component_products/original_regression.compact",
+        "bytes": 986,
+        "sha256": "8b701504c47243724748848099e3a25836ce10f7a9984b46490d94b168ae9f99",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/vector-component/original_regression/original_regression.compact",
+        "bytes": 995,
+        "sha256": "c737abcd4607e06b1a8d53a47cfdc63b137bcccc7b3db48598ef33158bd53adb",
+        "mode": "100644"
+      },
+      "owners": [
+        "vector-component"
+      ],
+      "roles": [
+        "original_regression"
+      ],
+      "changes": [
+        {
+          "kind": "explicit Field-ledger literal",
+          "occurrences": 1,
+          "originalLexemes": [
+            "seen=1;"
+          ]
+        }
+      ],
+      "currentRustDisposition": "unqualified counterpart; exact genuine compiler generation/IR/TS/runtime and proofs remain required"
+    },
+    {
+      "original": {
+        "path": "examples/rust_backend/vector_component_products/inner_tuple_alias.compact",
+        "bytes": 928,
+        "sha256": "0131b84575cf3444534d3f49d239d6f918dabed2efe5fe3b22ea7d6cb2da9af0",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/vector-component/inner_tuple_alias/inner_tuple_alias.compact",
+        "bytes": 937,
+        "sha256": "adf57d683a64f2ef55a7e1515a34e3890868cbebb7e8c3c14120721a54b7a10a",
+        "mode": "100644"
+      },
+      "owners": [
+        "vector-component"
+      ],
+      "roles": [
+        "inner_tuple_alias"
+      ],
+      "changes": [
+        {
+          "kind": "explicit Field-ledger literal",
+          "occurrences": 1,
+          "originalLexemes": [
+            "seen=1;"
+          ]
+        }
+      ],
+      "currentRustDisposition": "unqualified counterpart; exact genuine compiler generation/IR/TS/runtime and proofs remain required"
+    },
+    {
+      "original": {
+        "path": "examples/rust_backend/vector_component_products/inner_product_empty.compact",
+        "bytes": 839,
+        "sha256": "9188331d542d0f9b6e1353e8e8342b94d9335fd2bad7a7bfc6157c96678090d8",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/vector-component/inner_product_empty/inner_product_empty.compact",
+        "bytes": 848,
+        "sha256": "1f47d44c22a8901d9f1a96fbe067f8aef0322f1f2052b2280dabfcdbf2b346f8",
+        "mode": "100644"
+      },
+      "owners": [
+        "vector-component"
+      ],
+      "roles": [
+        "inner_product_empty"
+      ],
+      "changes": [
+        {
+          "kind": "explicit Field-ledger literal",
+          "occurrences": 1,
+          "originalLexemes": [
+            "seen=1;"
+          ]
+        }
+      ],
+      "currentRustDisposition": "unqualified counterpart; exact genuine compiler generation/IR/TS/runtime and proofs remain required"
+    },
+    {
+      "original": {
+        "path": "examples/rust_backend/vector_component_products/inner_product_single.compact",
+        "bytes": 854,
+        "sha256": "b04c7b88620a708a0fb94c24d0eb11917a5f73f370c8e4e900ad940790cee488",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/vector-component/inner_product_single/inner_product_single.compact",
+        "bytes": 863,
+        "sha256": "4c57c3277406a7cca10c709ef2e91e9209ba8352193da66b556bcc48808daa75",
+        "mode": "100644"
+      },
+      "owners": [
+        "vector-component"
+      ],
+      "roles": [
+        "inner_product_single"
+      ],
+      "changes": [
+        {
+          "kind": "explicit Field-ledger literal",
+          "occurrences": 1,
+          "originalLexemes": [
+            "seen=1;"
+          ]
+        }
+      ],
+      "currentRustDisposition": "unqualified counterpart; exact genuine compiler generation/IR/TS/runtime and proofs remain required"
+    },
+    {
+      "original": {
+        "path": "examples/rust_backend/vector_component_products/inner_product_three.compact",
+        "bytes": 885,
+        "sha256": "983a6fa010b1e8e6e2cc28188d02a6224c0a810a683f2c5bac73efb140ae4424",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/vector-component/inner_product_three/inner_product_three.compact",
+        "bytes": 1195,
+        "sha256": "76e2c1a43151e05e654075c9835138b397a71d203db11917c114120259c437da",
+        "mode": "100644"
+      },
+      "owners": [
+        "vector-component"
+      ],
+      "roles": [
+        "inner_product_three"
+      ],
+      "changes": [
+        {
+          "kind": "explicit Field-ledger literal",
+          "occurrences": 1,
+          "originalLexemes": [
+            "seen=1;"
+          ]
+        },
+        {
+          "kind": "explicit Field leaves; Boolean and Uint widening unchanged",
+          "old": "seen=1 as Field;return input;",
+          "new": "seen=1 as Field;return [[[[input[0][0][0][0], input[0][0][0][1], input[0][0][0][2] as Field], [input[0][0][1][0], input[0][0][1][1], input[0][0][1][2] as Field]], input[0][1]], [[[input[1][0][0][0], input[1][0][0][1], input[1][0][0][2] as Field], [input[1][0][1][0], input[1][0][1][1], input[1][0][1][2] as Field]], input[1][1]]];"
+        }
+      ],
+      "currentRustDisposition": "unqualified counterpart; exact genuine compiler generation/IR/TS/runtime and proofs remain required"
+    },
+    {
+      "original": {
+        "path": "tools/compact-rust-backend/tests/stateful_vector_product_elements/unsupported/nested_product_below_component.compact",
+        "bytes": 892,
+        "sha256": "33c091f6cc2907b05c08156a129a067be8ae15ad062c2c61473538e51a8177c7",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/nested-component/original/nested_product_below_component.compact",
+        "bytes": 901,
+        "sha256": "ee2f9733ee8ad48585ee202a933131356ebef759683f557af04463b73c21f848",
+        "mode": "100644"
+      },
+      "owners": [
+        "nested-component"
+      ],
+      "roles": [
+        "original"
+      ],
+      "changes": [
+        {
+          "kind": "explicit Field-ledger literal",
+          "occurrences": 1,
+          "originalLexemes": [
+            "seen=1;"
+          ]
+        }
+      ],
+      "currentRustDisposition": "unqualified counterpart; exact genuine compiler generation/IR/TS/runtime and proofs remain required"
+    },
+    {
+      "original": {
+        "path": "examples/rust_backend/nested_component_products/nested_component_products.compact",
+        "bytes": 3133,
+        "sha256": "e8779ca7bb388162d0f827cb9d70dcba2a86842f6ada74d68f0cdd2851505516",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/nested-component/family/nested_component_products.compact",
+        "bytes": 3356,
+        "sha256": "a80da7ca17b1ec7ba6764be76ead4985df1f78bbb7527ad6f24e6470c66d7933",
+        "mode": "100644"
+      },
+      "owners": [
+        "nested-component"
+      ],
+      "roles": [
+        "family"
+      ],
+      "changes": [
+        {
+          "kind": "explicit Field-ledger literal",
+          "occurrences": 14,
+          "originalLexemes": [
+            "seen = 1;",
+            "seen = 2;",
+            "seen = 3;",
+            "seen = 4;",
+            "seen = 5;",
+            "seen = 6;",
+            "seen = 7;",
+            "seen = 8;",
+            "seen = 9;",
+            "seen = 10;",
+            "seen = 11;",
+            "seen = 12;",
+            "seen = 13;",
+            "seen = 14;"
+          ]
+        },
+        {
+          "kind": "boolean_field explicit two Uint leaves to Field; other Boolean leaves unchanged",
+          "old": "Boolean]> { seen = 10 as Field; return input; }",
+          "new": "Boolean]> { seen = 10 as Field; return [[[[[input[0][0][0][0][0], input[0][0][0][0][1] as Field], input[0][0][0][1] as Field]], input[0][1]]]; }"
+        }
+      ],
+      "currentRustDisposition": "unqualified counterpart; exact genuine compiler generation/IR/TS/runtime and proofs remain required"
+    },
+    {
+      "original": {
+        "path": "examples/rust_backend/constant_vector_projection.compact",
+        "bytes": 2283,
+        "sha256": "bc6dd0694faeb5f88ed6baa2f170f77cdb147093ad061ccb6a22b06f76f3b082",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/examples/rust_backend/constant_vector_projection.compact",
+        "bytes": 2301,
+        "sha256": "081b591e2a95627115f82d97ae01ec34210767560ff0e785d57eeb3e8a83b20e",
+        "mode": "100644"
+      },
+      "cohort": "vector-projection",
+      "kind": "positive",
+      "provenanceCurrentProfile": {
+        "path": "examples/rust_backend/constant_vector_projection.ledger9.compact",
+        "bytes": 2301,
+        "sha256": "081b591e2a95627115f82d97ae01ec34210767560ff0e785d57eeb3e8a83b20e",
+        "mode": "100644"
+      }
+    },
+    {
+      "original": {
+        "path": "examples/rust_backend/constant_valued_vector_indices.compact",
+        "bytes": 2837,
+        "sha256": "299cc0462b10dc7f7a25f4586437fa3c4f6ada26bd136691cb2949e0044949e6",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/examples/rust_backend/constant_valued_vector_indices.compact",
+        "bytes": 2855,
+        "sha256": "2d1239a2c1a98a16766bb4aae0dbea3f03a234255995bd905d5bc4e791901f97",
+        "mode": "100644"
+      },
+      "cohort": "constant-indices",
+      "kind": "positive",
+      "provenanceCurrentProfile": {
+        "path": "examples/rust_backend/constant_valued_vector_indices.ledger9.compact",
+        "bytes": 2855,
+        "sha256": "2d1239a2c1a98a16766bb4aae0dbea3f03a234255995bd905d5bc4e791901f97",
+        "mode": "100644"
+      }
+    },
+    {
+      "original": {
+        "path": "examples/rust_backend/map_size_expression.compact",
+        "bytes": 1867,
+        "sha256": "4d37416240bda28b644bbed7471281e64dbf8e547bc4bb2736a2f1b7c82d796c",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/examples/rust_backend/map_size_expression.compact",
+        "bytes": 1894,
+        "sha256": "99067e48d7949a484fcc79b4f94bc99186ea421a8ebc0ae3bdae5c6b178f93c9",
+        "mode": "100644"
+      },
+      "cohort": "map-size",
+      "kind": "positive",
+      "provenanceCurrentProfile": {
+        "path": "examples/rust_backend/map_size_expression.ledger9.compact",
+        "bytes": 1894,
+        "sha256": "99067e48d7949a484fcc79b4f94bc99186ea421a8ebc0ae3bdae5c6b178f93c9",
+        "mode": "100644"
+      }
+    },
+    {
+      "original": {
+        "path": "examples/rust_backend/direct_fold/counter-local-capture.compact",
+        "bytes": 1269,
+        "sha256": "1b8823a803e501763cb7797de32c6d5dc3baef434f2e890a0143ca99baf5a993",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/examples/rust_backend/direct_fold/counter-local-capture.compact",
+        "bytes": 1278,
+        "sha256": "feb5335681655024ab94754ec69980b8840c14a85196b24973b223bd26ff36e2",
+        "mode": "100644"
+      },
+      "cohort": "direct-fold",
+      "kind": "positive",
+      "provenanceCurrentProfile": {
+        "path": "examples/rust_backend/direct_fold/counter-local-capture.ledger9.compact",
+        "bytes": 1278,
+        "sha256": "feb5335681655024ab94754ec69980b8840c14a85196b24973b223bd26ff36e2",
+        "mode": "100644"
+      }
+    },
+    {
+      "original": {
+        "path": "examples/rust_backend/direct_fold/counter-capture.compact",
+        "bytes": 1049,
+        "sha256": "2b19fe2985d47826a1c37129278118f3468d064b51700b4be5b675f7b7add7c9",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/examples/rust_backend/direct_fold/counter-capture.compact",
+        "bytes": 1058,
+        "sha256": "b02aa6b150ed978573ac97dff587f6d079637baa01a8a8dc3fba59c7de9c8435",
+        "mode": "100644"
+      },
+      "cohort": "direct-fold",
+      "kind": "positive",
+      "provenanceCurrentProfile": {
+        "path": "examples/rust_backend/direct_fold/counter-capture.ledger9.compact",
+        "bytes": 1058,
+        "sha256": "b02aa6b150ed978573ac97dff587f6d079637baa01a8a8dc3fba59c7de9c8435",
+        "mode": "100644"
+      }
+    },
+    {
+      "original": {
+        "path": "examples/rust_backend/direct_fold/single.compact",
+        "bytes": 988,
+        "sha256": "9762ad50a102b3033fd08ef57e1519613916b250148c0ce0675a7ce373414032",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/examples/rust_backend/direct_fold/single.compact",
+        "bytes": 997,
+        "sha256": "1304c62f88170f495f008bb1ae22949031f2d75f1cd1c99506b46f18d8cd59cb",
+        "mode": "100644"
+      },
+      "cohort": "direct-fold",
+      "kind": "positive",
+      "provenanceCurrentProfile": {
+        "path": "examples/rust_backend/direct_fold/single.ledger9.compact",
+        "bytes": 997,
+        "sha256": "1304c62f88170f495f008bb1ae22949031f2d75f1cd1c99506b46f18d8cd59cb",
+        "mode": "100644"
+      }
+    },
+    {
+      "original": {
+        "path": "examples/rust_backend/direct_fold/empty-ordered.compact",
+        "bytes": 992,
+        "sha256": "290e7618df9768e95a23bd03b9d85d7ac82548aabf17091f48fb4151c826475d",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/examples/rust_backend/direct_fold/empty-ordered.compact",
+        "bytes": 1001,
+        "sha256": "9dd71ae9748c064266a4b5b3a966a089c64d3a3aac59f12d3f56724bd6444736",
+        "mode": "100644"
+      },
+      "cohort": "direct-fold",
+      "kind": "positive",
+      "provenanceCurrentProfile": {
+        "path": "examples/rust_backend/direct_fold/empty-ordered.ledger9.compact",
+        "bytes": 1001,
+        "sha256": "9dd71ae9748c064266a4b5b3a966a089c64d3a3aac59f12d3f56724bd6444736",
+        "mode": "100644"
+      }
+    },
+    {
+      "original": {
+        "path": "examples/rust_backend/direct_fold/captured.compact",
+        "bytes": 988,
+        "sha256": "47ddf7111c9b66d37eccbd554fa3d40b8da192e782d3fed16ec4b63dbd14cb9d",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/examples/rust_backend/direct_fold/captured.compact",
+        "bytes": 997,
+        "sha256": "295e18661245ad0e0b6f2563e42ba68116c681742a107d32c343af71c17be82f",
+        "mode": "100644"
+      },
+      "cohort": "direct-fold",
+      "kind": "positive",
+      "provenanceCurrentProfile": {
+        "path": "examples/rust_backend/direct_fold/captured.ledger9.compact",
+        "bytes": 997,
+        "sha256": "295e18661245ad0e0b6f2563e42ba68116c681742a107d32c343af71c17be82f",
+        "mode": "100644"
+      }
+    },
+    {
+      "original": {
+        "path": "examples/rust_backend/direct_fold/multiple-inputs.compact",
+        "bytes": 1045,
+        "sha256": "195fcbb13cf1dcf1daed28b4fb8687591831c3abc53b433eb0fd02512ab430af",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/examples/rust_backend/direct_fold/multiple-inputs.compact",
+        "bytes": 1054,
+        "sha256": "3242e151f448547cbb7a7bade728870f602d47bb54af784ada22b82b4bf662da",
+        "mode": "100644"
+      },
+      "cohort": "direct-fold",
+      "kind": "positive",
+      "provenanceCurrentProfile": {
+        "path": "examples/rust_backend/direct_fold/multiple-inputs.ledger9.compact",
+        "bytes": 1054,
+        "sha256": "3242e151f448547cbb7a7bade728870f602d47bb54af784ada22b82b4bf662da",
+        "mode": "100644"
+      }
+    },
+    {
+      "original": {
+        "path": "examples/rust_backend/direct_fold/effectful-reducer.compact",
+        "bytes": 972,
+        "sha256": "5504a6e54503313985363aec763debab0766585745a576341f5986db18fcefe5",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/examples/rust_backend/direct_fold/effectful-reducer.compact",
+        "bytes": 981,
+        "sha256": "6b1e3e05725a4d63c870f4cd0cf5c73d2be09cb8bb33664b97d2d299304044c7",
+        "mode": "100644"
+      },
+      "cohort": "direct-fold",
+      "kind": "positive",
+      "provenanceCurrentProfile": {
+        "path": "examples/rust_backend/direct_fold/effectful-reducer.ledger9.compact",
+        "bytes": 981,
+        "sha256": "6b1e3e05725a4d63c870f4cd0cf5c73d2be09cb8bb33664b97d2d299304044c7",
+        "mode": "100644"
+      }
+    },
+    {
+      "original": {
+        "path": "examples/rust_backend/direct_fold/witness-reducer.compact",
+        "bytes": 968,
+        "sha256": "ef6b39b6eea505fe5a7b0b3288369c6187d9e5fbb984612f5d5347987b327f64",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/examples/rust_backend/direct_fold/witness-reducer.compact",
+        "bytes": 977,
+        "sha256": "a7e1c63b74279e0268fb861e848eedca4281b5526261958b9ff0c39cdf3559cc",
+        "mode": "100644"
+      },
+      "cohort": "direct-fold",
+      "kind": "positive",
+      "provenanceCurrentProfile": {
+        "path": "examples/rust_backend/direct_fold/witness-reducer.ledger9.compact",
+        "bytes": 977,
+        "sha256": "a7e1c63b74279e0268fb861e848eedca4281b5526261958b9ff0c39cdf3559cc",
+        "mode": "100644"
+      }
+    },
+    {
+      "original": {
+        "path": "examples/rust_backend/direct_fold/inline-effectful.compact",
+        "bytes": 975,
+        "sha256": "4dac98e48a79fadcbabf56dea3d137e595c0aec56f6b5d842c29649db9647d28",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/examples/rust_backend/direct_fold/inline-effectful.compact",
+        "bytes": 984,
+        "sha256": "515f5aa004ca1badf76606d030ef70dfe31d63f2587fe8d93dd4aba71c97b7bc",
+        "mode": "100644"
+      },
+      "cohort": "direct-fold",
+      "kind": "positive",
+      "provenanceCurrentProfile": {
+        "path": "examples/rust_backend/direct_fold/inline-effectful.ledger9.compact",
+        "bytes": 984,
+        "sha256": "515f5aa004ca1badf76606d030ef70dfe31d63f2587fe8d93dd4aba71c97b7bc",
+        "mode": "100644"
+      }
+    },
+    {
+      "original": {
+        "path": "examples/rust_backend/direct_fold/inline-branch.compact",
+        "bytes": 1248,
+        "sha256": "0b0b5123f5344706a337de95f2236c0dfeffa3569588860f3ee0d42c80ac2f5f",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/examples/rust_backend/direct_fold/inline-branch.compact",
+        "bytes": 1279,
+        "sha256": "eb6349b6897dd8bd5e24e819f27466065fe54266aad2c5576ed9eebbe4b20120",
+        "mode": "100644"
+      },
+      "cohort": "direct-fold",
+      "kind": "positive",
+      "provenanceCurrentProfile": {
+        "path": "examples/rust_backend/direct_fold/inline-branch.ledger9.compact",
+        "bytes": 1279,
+        "sha256": "eb6349b6897dd8bd5e24e819f27466065fe54266aad2c5576ed9eebbe4b20120",
+        "mode": "100644"
+      }
+    },
+    {
+      "original": {
+        "path": "examples/rust_backend/field_return_wrappers.compact",
+        "bytes": 2042,
+        "sha256": "73fcc511791bed375eea1d7354703bb47db9646ee08816e2f516d20ada64f1e1",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/examples/rust_backend/field_return_wrappers.compact",
+        "bytes": 2165,
+        "sha256": "0b286a9eeb63eed0ee8fe3c7534b3866552d6e69b06667ec0dc72874dd652b4d",
+        "mode": "100644"
+      },
+      "cohort": "field-wrappers",
+      "kind": "positive",
+      "provenanceCurrentProfile": {
+        "path": "examples/rust_backend/field_return_wrappers.ledger9.compact",
+        "bytes": 2165,
+        "sha256": "0b286a9eeb63eed0ee8fe3c7534b3866552d6e69b06667ec0dc72874dd652b4d",
+        "mode": "100644"
+      }
+    },
+    {
+      "original": {
+        "path": "examples/rust_backend/tuple_return_wrappers.compact",
+        "bytes": 2840,
+        "sha256": "79f63acf61479c9d3cf0a90839687aab4e3b976875753041071d341bd1e1ce98",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/examples/rust_backend/tuple_return_wrappers.compact",
+        "bytes": 3098,
+        "sha256": "355e3b97c6d6e23f01c39aebfb6df3202921735abc4d815d8d3261ec36b3863e",
+        "mode": "100644"
+      },
+      "cohort": "tuple-wrappers",
+      "kind": "positive",
+      "provenanceCurrentProfile": {
+        "path": "examples/rust_backend/tuple_return_wrappers.ledger9.compact",
+        "bytes": 3098,
+        "sha256": "355e3b97c6d6e23f01c39aebfb6df3202921735abc4d815d8d3261ec36b3863e",
+        "mode": "100644"
+      }
+    },
+    {
+      "original": {
+        "path": "examples/rust_backend/unit_mutation_initializers.compact",
+        "bytes": 5057,
+        "sha256": "9bdcb772a0234070d292434b1f548aaa7729785c2d14e42661f9daf9829d6caf",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/examples/rust_backend/unit_mutation_initializers.compact",
+        "bytes": 5372,
+        "sha256": "3f50c7ecbfb708b9d303f9517031efba06177f6cb5af7d3db2b9377010250b42",
+        "mode": "100644"
+      },
+      "cohort": "unit-initializers",
+      "kind": "positive",
+      "provenanceCurrentProfile": {
+        "path": "examples/rust_backend/unit_mutation_initializers.ledger9.compact",
+        "bytes": 5372,
+        "sha256": "3f50c7ecbfb708b9d303f9517031efba06177f6cb5af7d3db2b9377010250b42",
+        "mode": "100644"
+      }
     }
   ],
-  "goldens": [],
-  "scope": "SOURCE-only26constructor follow-up inputs (16positive,4retainedrefusal,6boundaryscope); no generation/model/proof qualification. Root must separately combine diagnosed cohorts, pin final exact table/count and issue current golden/model bindings. Primary50/de38 stays unchanged."
+  "goldens": [
+    {
+      "originalSource": {
+        "path": "examples/rust_backend/constant_vector_projection.compact",
+        "bytes": 2283,
+        "sha256": "bc6dd0694faeb5f88ed6baa2f170f77cdb147093ad061ccb6a22b06f76f3b082",
+        "mode": "100644"
+      },
+      "currentSource": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/examples/rust_backend/constant_vector_projection.compact",
+        "bytes": 2301,
+        "sha256": "081b591e2a95627115f82d97ae01ec34210767560ff0e785d57eeb3e8a83b20e",
+        "mode": "100644"
+      },
+      "artifacts": [
+        {
+          "original": {
+            "path": "tests-rust-backend/constant-vector-projection-source/original-ir.json",
+            "bytes": 17838,
+            "sha256": "a08cfdf5ca773e01fb4c796be600d8e2d58b3573eca23704b67d0bf0b0af8d3d",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/constant-vector-projection-source/source-ir.json",
+            "bytes": 17838,
+            "sha256": "a08cfdf5ca773e01fb4c796be600d8e2d58b3573eca23704b67d0bf0b0af8d3d",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/constant-vector-projection-source/lib.rs",
+            "bytes": 99752,
+            "sha256": "3b6a065ab7fa5bec3a8c1c8e1537b870b222625898457e6db604535f31e490dd",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/constant-vector-projection-source/lib.raw.rs",
+            "bytes": 104616,
+            "sha256": "2398312e16b98931dc274a5e63159ab542c7ec61372c88e974ab6c0ed9db31e6",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/constant-vector-projection-source/checked-programs/program-0.json",
+            "bytes": 3349,
+            "sha256": "68594be36e61be6dee81f75a895ada45190982991b3532f178f00e36fdd87fd3",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/constant-vector-projection-source/checked-programs/program-0.json",
+            "bytes": 3909,
+            "sha256": "1f4a37ca4b4ccc0bb2494b3a126d7ef5c122be6e29fe1f54d1db394468bd4425",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/constant-vector-projection-source/checked-programs/program-1.json",
+            "bytes": 3201,
+            "sha256": "271f721461bd5fbba59cf3025cf4bddd98f08b5b4ad29ab2b88742f9d4d26fec",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/constant-vector-projection-source/checked-programs/program-1.json",
+            "bytes": 3691,
+            "sha256": "15078364c3a3aa75a3548df9c0b456f9d6c181d9a44cac38b0ed40daa2196b44",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/constant-vector-projection-source/checked-programs/program-2.json",
+            "bytes": 3550,
+            "sha256": "98410f5c4b4324af62299f577c06733852f17ddd26ece81d5d37878ac6023f74",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/constant-vector-projection-source/checked-programs/program-2.json",
+            "bytes": 4110,
+            "sha256": "28c0acab41f3c2db5d0a25ee0a57a03308247b32f7f36f6890a018aedad227c4",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/constant-vector-projection-source/checked-programs/program-3.json",
+            "bytes": 2259,
+            "sha256": "04abec8fa60f22a1c06277f97e19b50dab928acc4f714f680ddce7576093366b",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/constant-vector-projection-source/checked-programs/program-3.json",
+            "bytes": 2609,
+            "sha256": "1b5bff8ad2c71c71ac03d80cb3b660a268e9fcad8860400419bc51f42d37e644",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/constant-vector-projection-source/checked-programs/program-4.json",
+            "bytes": 4566,
+            "sha256": "cc16d718c9fe5d12d12b8d671c6f070d3bf03ebb42940c772f7e6aeb127cf965",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/constant-vector-projection-source/checked-programs/program-4.json",
+            "bytes": 5336,
+            "sha256": "77f67f70edc19036368b6e645137901c97f07681a0c0e9962a3d484c2e250d37",
+            "mode": "100644"
+          }
+        }
+      ],
+      "capture": {
+        "command": "later-00-rust-ts-functional",
+        "compilerArtifact": 16649339462,
+        "sourceRoot": "/scratch/source",
+        "rustAndRawDefaultV3IRExact": true,
+        "programCount": 5,
+        "rawRust": "Exact generated bytes; not formatted golden"
+      }
+    },
+    {
+      "originalSource": {
+        "path": "examples/rust_backend/constant_valued_vector_indices.compact",
+        "bytes": 2837,
+        "sha256": "299cc0462b10dc7f7a25f4586437fa3c4f6ada26bd136691cb2949e0044949e6",
+        "mode": "100644"
+      },
+      "currentSource": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/examples/rust_backend/constant_valued_vector_indices.compact",
+        "bytes": 2855,
+        "sha256": "2d1239a2c1a98a16766bb4aae0dbea3f03a234255995bd905d5bc4e791901f97",
+        "mode": "100644"
+      },
+      "artifacts": [
+        {
+          "original": {
+            "path": "tests-rust-backend/constant-valued-vector-indices-source/original-ir.json",
+            "bytes": 34206,
+            "sha256": "84cf74e63838952a99f7190a8c4fd7ee04bf0b9d822f23e2c650367987381011",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/constant-valued-vector-indices-source/source-ir.json",
+            "bytes": 34206,
+            "sha256": "84cf74e63838952a99f7190a8c4fd7ee04bf0b9d822f23e2c650367987381011",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/constant-valued-vector-indices-source/lib.rs",
+            "bytes": 140607,
+            "sha256": "6f70efbceccc753b8b4f200261ee16a9babcaa3686e8c5c9978899b0901c2d9f",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/constant-valued-vector-indices-source/lib.raw.rs",
+            "bytes": 146347,
+            "sha256": "596741aef9da6ae8a7cf253149d2d5666ad598b2c0a0b066f509cd5230dbcef2",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/constant-valued-vector-indices-source/checked-programs/program-0.json",
+            "bytes": 5254,
+            "sha256": "87349698fca8b06516d965e007fc58a765859c55a31cf73782a3a8baaf7ea03a",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/constant-valued-vector-indices-source/checked-programs/program-0.json",
+            "bytes": 6094,
+            "sha256": "45ebbeb85552d43f937d32032840574f4b8dd82e42da3a5d746e5ff75b9078a4",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/constant-valued-vector-indices-source/checked-programs/program-1.json",
+            "bytes": 5538,
+            "sha256": "33cf2b8c686f7bafe38ecf6f71f378da5a5186fc13167af6ee0f15ab721fffff",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/constant-valued-vector-indices-source/checked-programs/program-1.json",
+            "bytes": 6378,
+            "sha256": "6243be13592d084cd0077a0284f4d071b48536e9334fe2976e27e89f99237c2f",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/constant-valued-vector-indices-source/checked-programs/program-2.json",
+            "bytes": 6441,
+            "sha256": "b982ec2f969cf7d6bcf7079171274cf4071495a9f3d4d0b61c71024968ad9b40",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/constant-valued-vector-indices-source/checked-programs/program-2.json",
+            "bytes": 7421,
+            "sha256": "904cf54628fbcf8ef94795c361b11afd2cdac9105e8c6c7e510baa890814fdc3",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/constant-valued-vector-indices-source/checked-programs/program-3.json",
+            "bytes": 2727,
+            "sha256": "b62f7a6c703acdbd73fb70d9438c999341c97c5dd580cf4f2b1b5840776fa628",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/constant-valued-vector-indices-source/checked-programs/program-3.json",
+            "bytes": 3147,
+            "sha256": "e07b3bdc18c851aa9d4159bd069f3b39ef7dc34658e33b906d764db99507b881",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/constant-valued-vector-indices-source/checked-programs/program-4.json",
+            "bytes": 5149,
+            "sha256": "c54c66ab702fb52f2c0d37f6649efc26bef1499aae53cbf5aeaf8e90bb8b288f",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/constant-valued-vector-indices-source/checked-programs/program-4.json",
+            "bytes": 5989,
+            "sha256": "79c8051c170e181901c5ceb14953ae073b326fafd2736626bd955f40bddecc2f",
+            "mode": "100644"
+          }
+        }
+      ],
+      "capture": {
+        "command": "later-01-rust-ts-functional",
+        "compilerArtifact": 16649339462,
+        "sourceRoot": "/scratch/source",
+        "rustAndRawDefaultV3IRExact": true,
+        "programCount": 5,
+        "rawRust": "Exact generated bytes; not formatted golden"
+      }
+    },
+    {
+      "originalSource": {
+        "path": "examples/rust_backend/map_size_expression.compact",
+        "bytes": 1867,
+        "sha256": "4d37416240bda28b644bbed7471281e64dbf8e547bc4bb2736a2f1b7c82d796c",
+        "mode": "100644"
+      },
+      "currentSource": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/examples/rust_backend/map_size_expression.compact",
+        "bytes": 1894,
+        "sha256": "99067e48d7949a484fcc79b4f94bc99186ea421a8ebc0ae3bdae5c6b178f93c9",
+        "mode": "100644"
+      },
+      "artifacts": [
+        {
+          "original": {
+            "path": "tests-rust-backend/map-size-expression-source/original-ir.json",
+            "bytes": 14457,
+            "sha256": "619d035e819751d266a31b6ea64baee1ebd3cfd6cbfaf54d021cbbc0493e3893",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/map-size-expression-source/source-ir.json",
+            "bytes": 14457,
+            "sha256": "619d035e819751d266a31b6ea64baee1ebd3cfd6cbfaf54d021cbbc0493e3893",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/map-size-expression-source/lib.rs",
+            "bytes": 149930,
+            "sha256": "60aecb872453b5f95667ca7d43be95516f1f18ad90b1d2f9475a54d5d7b807b1",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/map-size-expression-source/lib.raw.rs",
+            "bytes": 156176,
+            "sha256": "ff5a91fdda53f92c1a11c8d8fb4e786096a4a487a54b3bfcbb9ad60e962c1f32",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/map-size-expression-source/checked-programs/program-0.json",
+            "bytes": 1057,
+            "sha256": "a2eb85842d463551a94890c28ca6a9c3ac4087ecc64bb6311196f5f95c5204f6",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/map-size-expression-source/checked-programs/program-0.json",
+            "bytes": 1197,
+            "sha256": "ba68ed870d41b669766a5fae6e672b5fcc30b499969c2486d51be1bccad824d0",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/map-size-expression-source/checked-programs/program-1.json",
+            "bytes": 2496,
+            "sha256": "94a80025e1cce10dfd116929aa1d265b8fe5accd62477bcbf00fd85a70b53abd",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/map-size-expression-source/checked-programs/program-1.json",
+            "bytes": 2846,
+            "sha256": "f1ca971b5313c0849adcd491c526c3e1f04ee6d6bb8012c6d17b19355e4cccff",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/map-size-expression-source/checked-programs/program-2.json",
+            "bytes": 1834,
+            "sha256": "e5e101c4885d587db392c397187632391807dabc6f66b5f4162f763036876092",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/map-size-expression-source/checked-programs/program-2.json",
+            "bytes": 2114,
+            "sha256": "0f04eb1624519d327610486aaa115a8b1d7021cbe715c6e463494e1c223a13f1",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/map-size-expression-source/checked-programs/program-3.json",
+            "bytes": 2686,
+            "sha256": "85e515a1f0684edfd44df9172b250bf6621336651e850297d4a9743c89852ed4",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/map-size-expression-source/checked-programs/program-3.json",
+            "bytes": 3106,
+            "sha256": "a815333ea1e239012256c9424e4a495b3f807036f67e7874d5d133ef1788afa8",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/map-size-expression-source/checked-programs/program-4.json",
+            "bytes": 2295,
+            "sha256": "cb1a240d4b9e3bcf8704c856b02af3cbe0e45f6f2f40ccc2f76e363a23901c3f",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/map-size-expression-source/checked-programs/program-4.json",
+            "bytes": 2645,
+            "sha256": "44e113c5af5f3794e897786789ceac251c9239012dd49698a8dd881c183e6ef4",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/map-size-expression-source/checked-programs/program-5.json",
+            "bytes": 3485,
+            "sha256": "c674338282fd6987ca2ad648578ae3326b9d16dcc5dae5f60d47deccf39a42db",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/map-size-expression-source/checked-programs/program-5.json",
+            "bytes": 4045,
+            "sha256": "0303710d5583537100a5138a78f6f9b2671c7cf5de26ad70458a737d07db2181",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/map-size-expression-source/checked-programs/program-6.json",
+            "bytes": 3146,
+            "sha256": "a406b80c659cb07949a3c238fb6631ca1de699b17a0a9f75e5b5211a00158a80",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/map-size-expression-source/checked-programs/program-6.json",
+            "bytes": 3636,
+            "sha256": "9c9b6b5a2910ef714949fdff47258ac7188b30b05c1b9e974ac2fbe540a28ec8",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/map-size-expression-source/checked-programs/program-7.json",
+            "bytes": 4143,
+            "sha256": "1188bfedb63bf3a5152e75f919c83964227073b7adc7c1589d62c490690cc5ef",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/map-size-expression-source/checked-programs/program-7.json",
+            "bytes": 4843,
+            "sha256": "56d4c189b393542f1dcf5d96acd4cb0c49ffc26d43547aa8c07bccb5bb12ffb1",
+            "mode": "100644"
+          }
+        }
+      ],
+      "capture": {
+        "command": "later-02-rust-ts-functional",
+        "compilerArtifact": 16649339462,
+        "sourceRoot": "/scratch/source",
+        "rustAndRawDefaultV3IRExact": true,
+        "programCount": 8,
+        "rawRust": "Exact generated bytes; not formatted golden"
+      }
+    },
+    {
+      "originalSource": {
+        "path": "examples/rust_backend/direct_fold/counter-local-capture.compact",
+        "bytes": 1269,
+        "sha256": "1b8823a803e501763cb7797de32c6d5dc3baef434f2e890a0143ca99baf5a993",
+        "mode": "100644"
+      },
+      "currentSource": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/examples/rust_backend/direct_fold/counter-local-capture.compact",
+        "bytes": 1278,
+        "sha256": "feb5335681655024ab94754ec69980b8840c14a85196b24973b223bd26ff36e2",
+        "mode": "100644"
+      },
+      "artifacts": [
+        {
+          "original": {
+            "path": "tests-rust-backend/direct-fold-counter-local-capture-source/original-ir.json",
+            "bytes": 8006,
+            "sha256": "3d43de3aa5027e91b62795f2c597bafb7ef0f1506702ad81fe430d19e13cc157",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-counter-local-capture-source/source-ir.json",
+            "bytes": 8006,
+            "sha256": "3d43de3aa5027e91b62795f2c597bafb7ef0f1506702ad81fe430d19e13cc157",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/direct-fold-counter-local-capture-source/lib.rs",
+            "bytes": 36056,
+            "sha256": "a8e7db96fe658c868006c84b3cd757e0c7034e13452101945b5695725466fd44",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-counter-local-capture-source/lib.raw.rs",
+            "bytes": 37164,
+            "sha256": "0393c887863aace4916b4ecdda7eea85ea563a6ccaf5c2dc33394d9b0eecfdf7",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/direct-fold-counter-local-capture-source/checked-programs/program-0.json",
+            "bytes": 5957,
+            "sha256": "31f6aa1529c9fa0c41607a1c84efdfa2e03a4cbd645e1528f6002bce10622de1",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-counter-local-capture-source/checked-programs/program-0.json",
+            "bytes": 6937,
+            "sha256": "4865f080da160a2124095ad0e9782e73c73af79ae4175e81f1f04df5cbd2d5d2",
+            "mode": "100644"
+          }
+        }
+      ],
+      "capture": {
+        "command": "later-03-rust-ts-functional",
+        "compilerArtifact": 16649339462,
+        "sourceRoot": "/scratch/source",
+        "rustAndRawDefaultV3IRExact": true,
+        "programCount": 1,
+        "rawRust": "Exact generated bytes; not formatted golden"
+      }
+    },
+    {
+      "originalSource": {
+        "path": "examples/rust_backend/direct_fold/counter-capture.compact",
+        "bytes": 1049,
+        "sha256": "2b19fe2985d47826a1c37129278118f3468d064b51700b4be5b675f7b7add7c9",
+        "mode": "100644"
+      },
+      "currentSource": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/examples/rust_backend/direct_fold/counter-capture.compact",
+        "bytes": 1058,
+        "sha256": "b02aa6b150ed978573ac97dff587f6d079637baa01a8a8dc3fba59c7de9c8435",
+        "mode": "100644"
+      },
+      "artifacts": [
+        {
+          "original": {
+            "path": "tests-rust-backend/direct-fold-counter-capture-source/original-ir.json",
+            "bytes": 4244,
+            "sha256": "46a27c88da42eec2dbac5bee23a557b8f8c5797250b14b907ea227c7b9f56d19",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-counter-capture-source/source-ir.json",
+            "bytes": 4244,
+            "sha256": "46a27c88da42eec2dbac5bee23a557b8f8c5797250b14b907ea227c7b9f56d19",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/direct-fold-counter-capture-source/lib.rs",
+            "bytes": 24718,
+            "sha256": "8bf15745f920ff098addc5f788a6b90cb7cec53eb8bf1122b890b21d8a6ace16",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-counter-capture-source/lib.raw.rs",
+            "bytes": 25461,
+            "sha256": "a9bbde0b6c848b52ca264c15715a7b8f50fc36fbd8f55d99da32deb5db2ffa2b",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/direct-fold-counter-capture-source/checked-programs/program-0.json",
+            "bytes": 3743,
+            "sha256": "9d7850e82f9de5e95c34ec4f63f239e0ff5baa057b140200a97cb79e1e5a1369",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-counter-capture-source/checked-programs/program-0.json",
+            "bytes": 4373,
+            "sha256": "4d26142129eef9507ce985c250f4e544a41cd2fddbc781dd004dcee9f8234fd1",
+            "mode": "100644"
+          }
+        }
+      ],
+      "capture": {
+        "command": "later-04-rust-ts-functional",
+        "compilerArtifact": 16649339462,
+        "sourceRoot": "/scratch/source",
+        "rustAndRawDefaultV3IRExact": true,
+        "programCount": 1,
+        "rawRust": "Exact generated bytes; not formatted golden"
+      }
+    },
+    {
+      "originalSource": {
+        "path": "examples/rust_backend/direct_fold/single.compact",
+        "bytes": 988,
+        "sha256": "9762ad50a102b3033fd08ef57e1519613916b250148c0ce0675a7ce373414032",
+        "mode": "100644"
+      },
+      "currentSource": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/examples/rust_backend/direct_fold/single.compact",
+        "bytes": 997,
+        "sha256": "1304c62f88170f495f008bb1ae22949031f2d75f1cd1c99506b46f18d8cd59cb",
+        "mode": "100644"
+      },
+      "artifacts": [
+        {
+          "original": {
+            "path": "tests-rust-backend/direct-fold-single-source/original-ir.json",
+            "bytes": 3888,
+            "sha256": "6d1ad9b4958ac74e1f667ec26b14eae2bf167a5670466218abfac1d8076ed9b9",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-single-source/source-ir.json",
+            "bytes": 3888,
+            "sha256": "6d1ad9b4958ac74e1f667ec26b14eae2bf167a5670466218abfac1d8076ed9b9",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/direct-fold-single-source/lib.rs",
+            "bytes": 22632,
+            "sha256": "112c7deac74b4d0bec04477a946ec941044dd7a36aecd8bbb1dd3c51c81dd0c7",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-single-source/lib.raw.rs",
+            "bytes": 23346,
+            "sha256": "c521300cdf5400f8d3de63838f25c314220b140448bc39e4b4b3bcd8a42e14c9",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/direct-fold-single-source/checked-programs/program-0.json",
+            "bytes": 3583,
+            "sha256": "6fcc18196c237e66913705139738e373c31135ba7da27f7101b5106f49c7b8bc",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-single-source/checked-programs/program-0.json",
+            "bytes": 4213,
+            "sha256": "71e354e6030eba3e48e9dd5ec75c46aca25ee06d1a566c45a82fed4a22ad4e97",
+            "mode": "100644"
+          }
+        }
+      ],
+      "capture": {
+        "command": "later-05-rust-ts-functional",
+        "compilerArtifact": 16649339462,
+        "sourceRoot": "/scratch/source",
+        "rustAndRawDefaultV3IRExact": true,
+        "programCount": 1,
+        "rawRust": "Exact generated bytes; not formatted golden"
+      }
+    },
+    {
+      "originalSource": {
+        "path": "examples/rust_backend/direct_fold/empty-ordered.compact",
+        "bytes": 992,
+        "sha256": "290e7618df9768e95a23bd03b9d85d7ac82548aabf17091f48fb4151c826475d",
+        "mode": "100644"
+      },
+      "currentSource": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/examples/rust_backend/direct_fold/empty-ordered.compact",
+        "bytes": 1001,
+        "sha256": "9dd71ae9748c064266a4b5b3a966a089c64d3a3aac59f12d3f56724bd6444736",
+        "mode": "100644"
+      },
+      "artifacts": [
+        {
+          "original": {
+            "path": "tests-rust-backend/direct-fold-empty-ordered-source/original-ir.json",
+            "bytes": 4507,
+            "sha256": "fe43704eaaa214c91596bac507a9ce8179b3e106e2210b2dec7e7c394ec9aee1",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-empty-ordered-source/source-ir.json",
+            "bytes": 4507,
+            "sha256": "fe43704eaaa214c91596bac507a9ce8179b3e106e2210b2dec7e7c394ec9aee1",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/direct-fold-empty-ordered-source/lib.rs",
+            "bytes": 32867,
+            "sha256": "20a7ff2bab6e02322b157c7a5302abb01a7fba2383c55e13132184e40f8a8340",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-empty-ordered-source/lib.raw.rs",
+            "bytes": 35051,
+            "sha256": "4b9ba3761467aa2bbb14a35ff4cc40fe56d2446aabbe464c35f61690b025fff6",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/direct-fold-empty-ordered-source/checked-programs/program-0.json",
+            "bytes": 3237,
+            "sha256": "58a9e41ab7ef0da28786ca5c2d0a1c81b525f2191923b26e0816e5d82c051a36",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-empty-ordered-source/checked-programs/program-0.json",
+            "bytes": 3727,
+            "sha256": "45485d5cd0058c588c194565e9f4c1dbf1f177d0a03aab7b35320e8a36f4e2de",
+            "mode": "100644"
+          }
+        }
+      ],
+      "capture": {
+        "command": "later-06-rust-ts-functional",
+        "compilerArtifact": 16649339462,
+        "sourceRoot": "/scratch/source",
+        "rustAndRawDefaultV3IRExact": true,
+        "programCount": 1,
+        "rawRust": "Exact generated bytes; not formatted golden"
+      }
+    },
+    {
+      "originalSource": {
+        "path": "examples/rust_backend/direct_fold/captured.compact",
+        "bytes": 988,
+        "sha256": "47ddf7111c9b66d37eccbd554fa3d40b8da192e782d3fed16ec4b63dbd14cb9d",
+        "mode": "100644"
+      },
+      "currentSource": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/examples/rust_backend/direct_fold/captured.compact",
+        "bytes": 997,
+        "sha256": "295e18661245ad0e0b6f2563e42ba68116c681742a107d32c343af71c17be82f",
+        "mode": "100644"
+      },
+      "artifacts": [
+        {
+          "original": {
+            "path": "tests-rust-backend/direct-fold-captured-source/original-ir.json",
+            "bytes": 3894,
+            "sha256": "5b0e9a69e5294f8876a1f86bb6b4e16e8921ca7259c5783511fd9cb136ec4ae0",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-captured-source/source-ir.json",
+            "bytes": 3894,
+            "sha256": "5b0e9a69e5294f8876a1f86bb6b4e16e8921ca7259c5783511fd9cb136ec4ae0",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/direct-fold-captured-source/lib.rs",
+            "bytes": 22632,
+            "sha256": "3a6f85eef162737eed641d98d45194ab8dc74dc37fa31094e04fec2bba412bb4",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-captured-source/lib.raw.rs",
+            "bytes": 23346,
+            "sha256": "75a10e3f9d6166ab45f578cdfde2e49705cd6b84b4ce99171a69ce9fc5690c0d",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/direct-fold-captured-source/checked-programs/program-0.json",
+            "bytes": 3601,
+            "sha256": "d3eb5e1823123391cf1b5346db699fa067c0d6e19398e2375ea09c9864768174",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-captured-source/checked-programs/program-0.json",
+            "bytes": 4231,
+            "sha256": "fd5ab6b11acfa202ba5c9e8e24990b01b7dac6798368311993ccb1ca1f0002b9",
+            "mode": "100644"
+          }
+        }
+      ],
+      "capture": {
+        "command": "later-07-rust-ts-functional",
+        "compilerArtifact": 16649339462,
+        "sourceRoot": "/scratch/source",
+        "rustAndRawDefaultV3IRExact": true,
+        "programCount": 1,
+        "rawRust": "Exact generated bytes; not formatted golden"
+      }
+    },
+    {
+      "originalSource": {
+        "path": "examples/rust_backend/direct_fold/multiple-inputs.compact",
+        "bytes": 1045,
+        "sha256": "195fcbb13cf1dcf1daed28b4fb8687591831c3abc53b433eb0fd02512ab430af",
+        "mode": "100644"
+      },
+      "currentSource": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/examples/rust_backend/direct_fold/multiple-inputs.compact",
+        "bytes": 1054,
+        "sha256": "3242e151f448547cbb7a7bade728870f602d47bb54af784ada22b82b4bf662da",
+        "mode": "100644"
+      },
+      "artifacts": [
+        {
+          "original": {
+            "path": "tests-rust-backend/direct-fold-multiple-inputs-source/original-ir.json",
+            "bytes": 5324,
+            "sha256": "fb53b348dd1d6971e90053098310447482f02b806c2f03af8b4632b776ddc1b7",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-multiple-inputs-source/source-ir.json",
+            "bytes": 5324,
+            "sha256": "fb53b348dd1d6971e90053098310447482f02b806c2f03af8b4632b776ddc1b7",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/direct-fold-multiple-inputs-source/lib.rs",
+            "bytes": 22470,
+            "sha256": "cd76dcaff525adb5c8c40c092009b956635103caab7c43e30b838fef613aabe0",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-multiple-inputs-source/lib.raw.rs",
+            "bytes": 23353,
+            "sha256": "41eb399c21d804f88a34267dc1b7021055c7df9526d62e313561e698bf1bdf51",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/direct-fold-multiple-inputs-source/checked-programs/program-0.json",
+            "bytes": 3309,
+            "sha256": "44e0ba646645f16c397e870bac021613935271a15e401979c39e504923ac25ca",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-multiple-inputs-source/checked-programs/program-0.json",
+            "bytes": 3869,
+            "sha256": "e864340777d28e1162deab17be75bf19bb7c2df439a80aaea4b9129fa8528419",
+            "mode": "100644"
+          }
+        }
+      ],
+      "capture": {
+        "command": "later-08-rust-ts-functional",
+        "compilerArtifact": 16649339462,
+        "sourceRoot": "/scratch/source",
+        "rustAndRawDefaultV3IRExact": true,
+        "programCount": 1,
+        "rawRust": "Exact generated bytes; not formatted golden"
+      }
+    },
+    {
+      "originalSource": {
+        "path": "examples/rust_backend/direct_fold/effectful-reducer.compact",
+        "bytes": 972,
+        "sha256": "5504a6e54503313985363aec763debab0766585745a576341f5986db18fcefe5",
+        "mode": "100644"
+      },
+      "currentSource": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/examples/rust_backend/direct_fold/effectful-reducer.compact",
+        "bytes": 981,
+        "sha256": "6b1e3e05725a4d63c870f4cd0cf5c73d2be09cb8bb33664b97d2d299304044c7",
+        "mode": "100644"
+      },
+      "artifacts": [
+        {
+          "original": {
+            "path": "tests-rust-backend/direct-fold-effectful-reducer-source/original-ir.json",
+            "bytes": 4413,
+            "sha256": "f3be2247714669ef1ab8c08a6e94bc657fe3588819760674780bd6fe69528fb4",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-effectful-reducer-source/source-ir.json",
+            "bytes": 4413,
+            "sha256": "f3be2247714669ef1ab8c08a6e94bc657fe3588819760674780bd6fe69528fb4",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/direct-fold-effectful-reducer-source/lib.rs",
+            "bytes": 29260,
+            "sha256": "d926b24f8ab1f846348a3894f99ed8d1e7b7aa73ba0480be8226b2335d15ec0f",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-effectful-reducer-source/lib.raw.rs",
+            "bytes": 30179,
+            "sha256": "3389047922b126d3a7599ca05d2cc0bc0024c3dd2d2ec49bf5ac9ed147d41b39",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/direct-fold-effectful-reducer-source/checked-programs/program-0.json",
+            "bytes": 4357,
+            "sha256": "d9b18996628f6b224b5c0bac509a9ab17f0cd40b4331a78516249a95b2d12b52",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-effectful-reducer-source/checked-programs/program-0.json",
+            "bytes": 5057,
+            "sha256": "2aad1396fd6415702ee77b6a32d395b7dc913ab1af37f1ef39a45b5f23da145e",
+            "mode": "100644"
+          }
+        }
+      ],
+      "capture": {
+        "command": "later-09-rust-ts-functional",
+        "compilerArtifact": 16649339462,
+        "sourceRoot": "/scratch/source",
+        "rustAndRawDefaultV3IRExact": true,
+        "programCount": 1,
+        "rawRust": "Exact generated bytes; not formatted golden"
+      }
+    },
+    {
+      "originalSource": {
+        "path": "examples/rust_backend/direct_fold/witness-reducer.compact",
+        "bytes": 968,
+        "sha256": "ef6b39b6eea505fe5a7b0b3288369c6187d9e5fbb984612f5d5347987b327f64",
+        "mode": "100644"
+      },
+      "currentSource": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/examples/rust_backend/direct_fold/witness-reducer.compact",
+        "bytes": 977,
+        "sha256": "a7e1c63b74279e0268fb861e848eedca4281b5526261958b9ff0c39cdf3559cc",
+        "mode": "100644"
+      },
+      "artifacts": [
+        {
+          "original": {
+            "path": "tests-rust-backend/direct-fold-witness-reducer-source/original-ir.json",
+            "bytes": 4176,
+            "sha256": "244ae51d82b9ce6d96650b89e30059343469dba79ddc03a6f77ba13ba9ebe431",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-witness-reducer-source/source-ir.json",
+            "bytes": 4176,
+            "sha256": "244ae51d82b9ce6d96650b89e30059343469dba79ddc03a6f77ba13ba9ebe431",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/direct-fold-witness-reducer-source/lib.rs",
+            "bytes": 25047,
+            "sha256": "4f3ec68a559890c66f6778f7220b97e7bf6a72dedd67810f87dcaee6ee02b896",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-witness-reducer-source/lib.raw.rs",
+            "bytes": 26287,
+            "sha256": "14aa24f7379dac32ed229110ee12cc59af130bca14d154cd903edb0d53ac4d14",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/direct-fold-witness-reducer-source/checked-programs/program-0.json",
+            "bytes": 3011,
+            "sha256": "27dc2b50803c68e454af9c8e85f4565ea294434903d91f2a9eb22dc664f52463",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-witness-reducer-source/checked-programs/program-0.json",
+            "bytes": 3501,
+            "sha256": "6504936d78282cfd41b842a5ed769071a5d7aa734819c4ca2b4b7df5ee863251",
+            "mode": "100644"
+          }
+        }
+      ],
+      "capture": {
+        "command": "later-10-rust-ts-functional",
+        "compilerArtifact": 16649339462,
+        "sourceRoot": "/scratch/source",
+        "rustAndRawDefaultV3IRExact": true,
+        "programCount": 1,
+        "rawRust": "Exact generated bytes; not formatted golden"
+      }
+    },
+    {
+      "originalSource": {
+        "path": "examples/rust_backend/direct_fold/inline-effectful.compact",
+        "bytes": 975,
+        "sha256": "4dac98e48a79fadcbabf56dea3d137e595c0aec56f6b5d842c29649db9647d28",
+        "mode": "100644"
+      },
+      "currentSource": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/examples/rust_backend/direct_fold/inline-effectful.compact",
+        "bytes": 984,
+        "sha256": "515f5aa004ca1badf76606d030ef70dfe31d63f2587fe8d93dd4aba71c97b7bc",
+        "mode": "100644"
+      },
+      "artifacts": [
+        {
+          "original": {
+            "path": "tests-rust-backend/direct-fold-inline-effectful-source/original-ir.json",
+            "bytes": 3962,
+            "sha256": "41b43042e3441e4b1690aaf20b5666d421473510518046ce1f4e58d881fb7c7f",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-inline-effectful-source/source-ir.json",
+            "bytes": 3962,
+            "sha256": "41b43042e3441e4b1690aaf20b5666d421473510518046ce1f4e58d881fb7c7f",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/direct-fold-inline-effectful-source/lib.rs",
+            "bytes": 23758,
+            "sha256": "bb6766c016bcc56a264adc2da7ba3265aa767667176232e4a988a96d52fd24fb",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-inline-effectful-source/lib.raw.rs",
+            "bytes": 24486,
+            "sha256": "ab0f9f2260df0330c2b16435ed898470c2177bcf0c1acdee8a8c2bd5ccf821c3",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/direct-fold-inline-effectful-source/checked-programs/program-0.json",
+            "bytes": 3726,
+            "sha256": "adc3f26bdb27bd751b5a3208de3fe454f7379ab153db22f64d3ed02641ba3796",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-inline-effectful-source/checked-programs/program-0.json",
+            "bytes": 4356,
+            "sha256": "001b03e95f17c5d986e38449ba3813da773085b7f927f98f008e689ed1502428",
+            "mode": "100644"
+          }
+        }
+      ],
+      "capture": {
+        "command": "later-11-rust-ts-functional",
+        "compilerArtifact": 16649339462,
+        "sourceRoot": "/scratch/source",
+        "rustAndRawDefaultV3IRExact": true,
+        "programCount": 1,
+        "rawRust": "Exact generated bytes; not formatted golden"
+      }
+    },
+    {
+      "originalSource": {
+        "path": "examples/rust_backend/direct_fold/inline-branch.compact",
+        "bytes": 1248,
+        "sha256": "0b0b5123f5344706a337de95f2236c0dfeffa3569588860f3ee0d42c80ac2f5f",
+        "mode": "100644"
+      },
+      "currentSource": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/examples/rust_backend/direct_fold/inline-branch.compact",
+        "bytes": 1279,
+        "sha256": "eb6349b6897dd8bd5e24e819f27466065fe54266aad2c5576ed9eebbe4b20120",
+        "mode": "100644"
+      },
+      "artifacts": [
+        {
+          "original": {
+            "path": "tests-rust-backend/direct-fold-inline-branch-source/original-ir.json",
+            "bytes": 7811,
+            "sha256": "bbe2d2b004f70cc5d81e1a6cccaa560bd7306a6323c2c9ff57da0d10297fb5da",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-inline-branch-source/source-ir.json",
+            "bytes": 7811,
+            "sha256": "bbe2d2b004f70cc5d81e1a6cccaa560bd7306a6323c2c9ff57da0d10297fb5da",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/direct-fold-inline-branch-source/lib.rs",
+            "bytes": 68875,
+            "sha256": "872cc77d8bab4c17295e108e10ddf780e758fa2103b1b48da1bd2cf17639732a",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-inline-branch-source/lib.raw.rs",
+            "bytes": 70697,
+            "sha256": "103fd87a93d22b5f11b70ef3c59ed1052a472e98e98e5207099609c866320bad",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/direct-fold-inline-branch-source/checked-programs/program-0.json",
+            "bytes": 10881,
+            "sha256": "c45b2f538e3f20b556b871a927978c63f364657ed22f49056e29401c9ee51feb",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-inline-branch-source/checked-programs/program-0.json",
+            "bytes": 12701,
+            "sha256": "66fcfcc552294588bb5bde493aa162aa31c7863e21d2167fbe55b02bab2179b8",
+            "mode": "100644"
+          }
+        }
+      ],
+      "capture": {
+        "command": "later-12-rust-ts-functional",
+        "compilerArtifact": 16649339462,
+        "sourceRoot": "/scratch/source",
+        "rustAndRawDefaultV3IRExact": true,
+        "programCount": 1,
+        "rawRust": "Exact generated bytes; not formatted golden"
+      }
+    },
+    {
+      "originalSource": {
+        "path": "examples/rust_backend/field_return_wrappers.compact",
+        "bytes": 2042,
+        "sha256": "73fcc511791bed375eea1d7354703bb47db9646ee08816e2f516d20ada64f1e1",
+        "mode": "100644"
+      },
+      "currentSource": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/examples/rust_backend/field_return_wrappers.compact",
+        "bytes": 2165,
+        "sha256": "0b286a9eeb63eed0ee8fe3c7534b3866552d6e69b06667ec0dc72874dd652b4d",
+        "mode": "100644"
+      },
+      "artifacts": [
+        {
+          "original": {
+            "path": "tests-rust-backend/field-return-wrappers-source/original-ir.json",
+            "bytes": 16203,
+            "sha256": "9425b229be3afb4dd56ecb3f59a0f842adb6f1f71abaa8c130f2d77123217e83",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/field-return-wrappers-source/source-ir.json",
+            "bytes": 15523,
+            "sha256": "16ec599bfceaeb663a8bc8a8b32868054500223158d0e3f0b1c3099c3fd23319",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/field-return-wrappers-source/lib.rs",
+            "bytes": 158346,
+            "sha256": "2dc8e416ba1597b9080d57d1bdaae6c9cb676fe18872eadaf1d9704fd669844f",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/field-return-wrappers-source/lib.raw.rs",
+            "bytes": 153149,
+            "sha256": "8ca3b993780b0af85b95aa30dfea077a118c5b41f4bfcef5067ef764920cdfdc",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/field-return-wrappers-source/checked-programs/program-0.json",
+            "bytes": 4072,
+            "sha256": "956df29111c4f70f02dab317aac3cd93f8a276cc7fbe4561fa9348a77fef4ed5",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/field-return-wrappers-source/checked-programs/program-0.json",
+            "bytes": 4300,
+            "sha256": "cca4441d646dfd15b391607f3813cd11ceea6bcdb095d1439fa3f3219ee38386",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/field-return-wrappers-source/checked-programs/program-1.json",
+            "bytes": 3670,
+            "sha256": "7681c2bccef5bde85fa9d12a087631704f4e4b42d7520a3c05d56008df737f98",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/field-return-wrappers-source/checked-programs/program-1.json",
+            "bytes": 4300,
+            "sha256": "3e0c52f2410f2492e20043f82ce0c77ac15d9826f96e2ade776a7e63470008db",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/field-return-wrappers-source/checked-programs/program-2.json",
+            "bytes": 8212,
+            "sha256": "8cc3a596b53c9faddad4771e66439112e8b109fa802f3cac86e3a1266a8465a1",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/field-return-wrappers-source/checked-programs/program-2.json",
+            "bytes": 8140,
+            "sha256": "33f9a7d42623abb69e9bcbe83e0ce6e84d224edf73e3fdd676406898edc8bcf6",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/field-return-wrappers-source/checked-programs/program-3.json",
+            "bytes": 5771,
+            "sha256": "31132225503102b4f37182994cea9d4c1ad94e4fce927a0a0b5140aaaecb1569",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/field-return-wrappers-source/checked-programs/program-3.json",
+            "bytes": 6278,
+            "sha256": "b79b734f23cc3e64287464be2076c257d2875edb957d6747a5f724daa85fd348",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/field-return-wrappers-source/checked-programs/program-4.json",
+            "bytes": 5728,
+            "sha256": "e4ab521f0cb4cf0cc2ad8495086978e9e5113fd9e583e44423ca75d6c3851d75",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/field-return-wrappers-source/checked-programs/program-4.json",
+            "bytes": 6708,
+            "sha256": "486a1b34e7936cc583bcbdbc9389393e26f17fd6942b757de50b30582d312aef",
+            "mode": "100644"
+          }
+        }
+      ],
+      "capture": {
+        "command": "later-13-rust-ts-functional",
+        "compilerArtifact": 16649339462,
+        "sourceRoot": "/scratch/source",
+        "rustAndRawDefaultV3IRExact": true,
+        "programCount": 5,
+        "rawRust": "Exact generated bytes; not formatted golden"
+      }
+    },
+    {
+      "originalSource": {
+        "path": "examples/rust_backend/tuple_return_wrappers.compact",
+        "bytes": 2840,
+        "sha256": "79f63acf61479c9d3cf0a90839687aab4e3b976875753041071d341bd1e1ce98",
+        "mode": "100644"
+      },
+      "currentSource": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/examples/rust_backend/tuple_return_wrappers.compact",
+        "bytes": 3098,
+        "sha256": "355e3b97c6d6e23f01c39aebfb6df3202921735abc4d815d8d3261ec36b3863e",
+        "mode": "100644"
+      },
+      "artifacts": [
+        {
+          "original": {
+            "path": "tests-rust-backend/tuple-return-wrappers-source/original-ir.json",
+            "bytes": 37445,
+            "sha256": "c944ea990a4c6ae723713e1719b4bbc8d9a831400162fa87781f9ef0ada750b4",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/tuple-return-wrappers-source/source-ir.json",
+            "bytes": 28386,
+            "sha256": "738d49b7321f36d9e23d7f7d2563fc6b6834fef21602f1185687c4c25d3d343f",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/tuple-return-wrappers-source/lib.rs",
+            "bytes": 375384,
+            "sha256": "c6cb0d131bf70b5c1c7214e71bae0cae438cd775380fe50b616c513ead6e7e12",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/tuple-return-wrappers-source/lib.raw.rs",
+            "bytes": 318787,
+            "sha256": "f429bad2dd3a21dfa8d243ac08983ca68b1435125a13dd2effc2cdd24b7bc584",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/tuple-return-wrappers-source/checked-programs/program-0.json",
+            "bytes": 6044,
+            "sha256": "ccacb35a51bfb1986b463792adf4800a87baffe97ed91df8938f850a1f7e8a94",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/tuple-return-wrappers-source/checked-programs/program-0.json",
+            "bytes": 5347,
+            "sha256": "48dd3acda5bfd38cc48c695a9ea670b543b750944f8fd03bf55c4e52e4c16883",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/tuple-return-wrappers-source/checked-programs/program-1.json",
+            "bytes": 4577,
+            "sha256": "2a953e4b611f5a111c86f4633e955580537411bc001122357be68f61c4f4a18a",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/tuple-return-wrappers-source/checked-programs/program-1.json",
+            "bytes": 5347,
+            "sha256": "38e6c69bdd6839d8f08336b0ef29562407f9068a1e0f4359d13ef003140ed99c",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/tuple-return-wrappers-source/checked-programs/program-2.json",
+            "bytes": 10824,
+            "sha256": "22985a1ef9fdddc1bd405d9d20ba0430d108877f9ef0e55c9db84119414f5a4b",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/tuple-return-wrappers-source/checked-programs/program-2.json",
+            "bytes": 9293,
+            "sha256": "a2e453276d08a23344416aed24dece7a6f1c655d431125e5d51cb91149b7cff8",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/tuple-return-wrappers-source/checked-programs/program-3.json",
+            "bytes": 6210,
+            "sha256": "e5fc4ad995436862c4619f8073bde989236a75eb6445b40613824dc1468b76e6",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/tuple-return-wrappers-source/checked-programs/program-3.json",
+            "bytes": 6459,
+            "sha256": "1e971363a1f520884f1642a1b7542036dcf077b92742687f314d84950e259c45",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/tuple-return-wrappers-source/checked-programs/program-4.json",
+            "bytes": 6561,
+            "sha256": "6b84b347328185acfe95b2f547672dc16cf4131896e7d1df9707083be05343c9",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/tuple-return-wrappers-source/checked-programs/program-4.json",
+            "bytes": 7361,
+            "sha256": "bec119fa7322cf99d3273ee0358fdf083767bc6ee30de4ec18ff00b40e953e17",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/tuple-return-wrappers-source/checked-programs/program-5.json",
+            "bytes": 6562,
+            "sha256": "0b63f2612d76e3e6546e182b9cfba266a054452b31e497b6062cfc213eb77568",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/tuple-return-wrappers-source/checked-programs/program-5.json",
+            "bytes": 7362,
+            "sha256": "942ea4f8b519488fcb05d8499ebb56f1c9825ac0bc988ea44df8802a2a5c9677",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/tuple-return-wrappers-source/checked-programs/program-6.json",
+            "bytes": 6086,
+            "sha256": "64ff0d64367cb6f8e4b8919a7cc5e99a8327ba16db7852f8fd04ea074c4b54cf",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/tuple-return-wrappers-source/checked-programs/program-6.json",
+            "bytes": 7001,
+            "sha256": "72ae165e436d80125329437035411347da0024805831f043466892a8772788e8",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/tuple-return-wrappers-source/checked-programs/program-7.json",
+            "bytes": 8424,
+            "sha256": "f610d3e5747b2447dc5db65e9b8d0cd320a3824ae689095d160c3d3635a63698",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/tuple-return-wrappers-source/checked-programs/program-7.json",
+            "bytes": 8059,
+            "sha256": "4ab12fefd94433be94a05782c0e6651f1e391c8f1982ee451370ed3cc5067fca",
+            "mode": "100644"
+          }
+        }
+      ],
+      "capture": {
+        "command": "later-14-rust-ts-functional",
+        "compilerArtifact": 16649339462,
+        "sourceRoot": "/scratch/source",
+        "rustAndRawDefaultV3IRExact": true,
+        "programCount": 8,
+        "rawRust": "Exact generated bytes; not formatted golden"
+      }
+    },
+    {
+      "originalSource": {
+        "path": "examples/rust_backend/unit_mutation_initializers.compact",
+        "bytes": 5057,
+        "sha256": "9bdcb772a0234070d292434b1f548aaa7729785c2d14e42661f9daf9829d6caf",
+        "mode": "100644"
+      },
+      "currentSource": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/examples/rust_backend/unit_mutation_initializers.compact",
+        "bytes": 5372,
+        "sha256": "3f50c7ecbfb708b9d303f9517031efba06177f6cb5af7d3db2b9377010250b42",
+        "mode": "100644"
+      },
+      "artifacts": [
+        {
+          "original": {
+            "path": "tests-rust-backend/unit-mutation-initializers-source/original-ir.json",
+            "bytes": 68013,
+            "sha256": "a3d898385ba47a0880db14ec3194fbf620dcc0c96448aee73a96cd44053ec1f4",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/source-ir.json",
+            "bytes": 66566,
+            "sha256": "d3dce1d2bced9b85d74bf3090d59b440cec4dbcb72e3668c50fcad8feed9e419",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/unit-mutation-initializers-source/lib.rs",
+            "bytes": 590703,
+            "sha256": "909deb35ea6c30802d562d483d5b774af4e3adc4f06b4d3715a4efdcaf4af0c5",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/lib.raw.rs",
+            "bytes": 588150,
+            "sha256": "d8ed55c889e8f6e762f450815cbd259b1b40a3471d998b4d0ca480db660805e5",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/unit-mutation-initializers-source/checked-programs/program-0.json",
+            "bytes": 6667,
+            "sha256": "0f200ae7f6abbd4cb1610a61e57bd00b7418293ea55e3beb008963b2b320f6f7",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-0.json",
+            "bytes": 7295,
+            "sha256": "52e09f5d7ed50dc662c962968d542ef23c3252e9561271fb224b2d205cc472df",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/unit-mutation-initializers-source/checked-programs/program-1.json",
+            "bytes": 8323,
+            "sha256": "3c0c8217c337550d4d2d2b472c7dc7bebec86507a682ac7e5f867c8618dd3535",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-1.json",
+            "bytes": 9723,
+            "sha256": "f8e57df18ffe302c3a05b0cbbd6059ffdb5c13c16fdcbea94caab92666a582af",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/unit-mutation-initializers-source/checked-programs/program-10.json",
+            "bytes": 5083,
+            "sha256": "90eff23c309261266538b646c2d7f13ea0fef095bfe8050c9c975d2916856be5",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-10.json",
+            "bytes": 5923,
+            "sha256": "14948d744c3db6cfd2d85cf2f56761f7384bc81a4330e336c5c92fbe06c59b85",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/unit-mutation-initializers-source/checked-programs/program-11.json",
+            "bytes": 6657,
+            "sha256": "47eb1eaf0a3102c05340ecc3110047c5c807a70a4cea0a9493e9be8d6efa2df4",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-11.json",
+            "bytes": 7777,
+            "sha256": "0d7a58cec40cbb2b700621b712665cf3af55a5e0bec00dff699c678b0c8d383c",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/unit-mutation-initializers-source/checked-programs/program-12.json",
+            "bytes": 5014,
+            "sha256": "8cbb561cbae0123771ac744e1fa1c78e7c8dad7b28586fd3521e5e8701dbbbb3",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-12.json",
+            "bytes": 5854,
+            "sha256": "202b36a1100cb01f27042ad3bff050dd0ee7b3783647cdfb554259af11e32954",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/unit-mutation-initializers-source/checked-programs/program-13.json",
+            "bytes": 12571,
+            "sha256": "a6796cbbc349d0bef3e9409ebafc59ce2596001f71e91c139e79eae88c3b1c92",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-13.json",
+            "bytes": 14601,
+            "sha256": "feff1c712dfdd20fc5cbc6c7f8d5d2a736c46136ccdcfbef82f8c4af26188c4c",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/unit-mutation-initializers-source/checked-programs/program-14.json",
+            "bytes": 12479,
+            "sha256": "02156b3c6ac7c8b9d993f1d4af5c3d6531a21e4a3f5b44de69c6effc355ff215",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-14.json",
+            "bytes": 14509,
+            "sha256": "067ed9b57c64071992f8f5a4fed6e8ce8da867908e8318902c777f19e8caa66b",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/unit-mutation-initializers-source/checked-programs/program-2.json",
+            "bytes": 14830,
+            "sha256": "aa7ce7f53df2aca036f51cbd3264be1c0da85cf829ae83479c09a05fa5b796e5",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-2.json",
+            "bytes": 17280,
+            "sha256": "814e8c6a3134c7c0a9056cfc46e3aea7842d961c0517bb4d23e12ab580166e95",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/unit-mutation-initializers-source/checked-programs/program-3.json",
+            "bytes": 9160,
+            "sha256": "7e8cb6e630ebe97f70950b5d6ae8a10e75998c52ca081bc853749a7e67611bbb",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-3.json",
+            "bytes": 9208,
+            "sha256": "fe8d212326876ed56d2460683470477759bfb0475775f22901587e0feebfc4e3",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/unit-mutation-initializers-source/checked-programs/program-4.json",
+            "bytes": 3315,
+            "sha256": "d6fd5f73e4cedfc34cffba485b8cef49df04c6024d7e5b982cfdac8f5573c420",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-4.json",
+            "bytes": 3875,
+            "sha256": "632792ca1e9c15b9db2404835ec7d8676dcd6d6d158b3392783a93da10dfb98e",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/unit-mutation-initializers-source/checked-programs/program-5.json",
+            "bytes": 4531,
+            "sha256": "5821c65b16601d7006dcfe5a9b1a004f0430ef381c3e137ec62e6edd71fa1341",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-5.json",
+            "bytes": 5301,
+            "sha256": "0dcdff1a320d232d26b5829f8cc32e337d05347d34543f2e21f5741fbfbac000",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/unit-mutation-initializers-source/checked-programs/program-6.json",
+            "bytes": 3171,
+            "sha256": "e7d82fde22b8a596153560e1ecf11063160b316606634071b2fde66751d21726",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-6.json",
+            "bytes": 3731,
+            "sha256": "3ebd00ec2471e7250fb0f352bbf3e7555b6b5decc10103eec92176e4e4453932",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/unit-mutation-initializers-source/checked-programs/program-7.json",
+            "bytes": 3171,
+            "sha256": "44ed4f292c34d08157e9d6e7712460309af0334108abb8ef24c0a71d2cc7092d",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-7.json",
+            "bytes": 3731,
+            "sha256": "7e29adea63f87dad2971fe5b0abdf69f5738818555f5095114272843b7dba495",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/unit-mutation-initializers-source/checked-programs/program-8.json",
+            "bytes": 12278,
+            "sha256": "2f3f362daf0026affaef2e4cff8eba96150f67ea5ac3e0eb03982bfc9deb4f92",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-8.json",
+            "bytes": 12293,
+            "sha256": "7d79082d6c5a49ef4ae98417f083790774a402d2bc57534971b6b499cd4e3969",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/unit-mutation-initializers-source/checked-programs/program-9.json",
+            "bytes": 5472,
+            "sha256": "19257d57afabd675b1de722ff0bd2a937c2c5e84adfdd6a87969e0b748e9a219",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-9.json",
+            "bytes": 6382,
+            "sha256": "d28c6fcae2196dfcbb58cb731e3f4c7b21d318e02763441d6811f9952b3568bb",
+            "mode": "100644"
+          }
+        }
+      ],
+      "capture": {
+        "command": "later-15-rust-ts-functional",
+        "compilerArtifact": 16649339462,
+        "sourceRoot": "/scratch/source",
+        "rustAndRawDefaultV3IRExact": true,
+        "programCount": 15,
+        "rawRust": "Exact generated bytes; not formatted golden"
+      }
+    },
+    {
+      "originalSource": {
+        "path": "examples/rust_backend/vector_component_products/witness_after.compact",
+        "bytes": 979,
+        "sha256": "426026618bdfc03d3db7270809ead27b8c519e60277e753183a701dcb991ca1c",
+        "mode": "100644"
+      },
+      "currentSource": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/vector-component/witness_after/witness_after.compact",
+        "bytes": 988,
+        "sha256": "47918db5bc322dd44eb95f47ddc2f3fc120af197f8efeac7d2a62e9fbe625c60",
+        "mode": "100644"
+      },
+      "artifacts": [
+        {
+          "original": {
+            "path": "tools/compact-rust-backend/tests/vector_component_products/proof-goldens/witness_after/source-ir.json",
+            "bytes": 5718,
+            "sha256": "f01322868ed45ead09f3e5d0adc0c64284c3fe503bd6552a6bb705ceba04b615",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/vector_component_products/witness_after/source-ir.json",
+            "bytes": 5718,
+            "sha256": "f01322868ed45ead09f3e5d0adc0c64284c3fe503bd6552a6bb705ceba04b615",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tools/compact-rust-backend/tests/vector_component_products/ledger9-proof-goldens/witness_after/checked-programs/program-0.json",
+            "bytes": 2789,
+            "sha256": "289a5096c437f1c4b5f2db3b8042438c6760462e4b60666802ecb08dd8bab995",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/vector_component_products/witness_after/checked-programs/program-0.json",
+            "bytes": 3054,
+            "sha256": "41c31a150e87b0d1f2e95acbb675696919b12d1b810ee57e0eb717fa24c07689",
+            "mode": "100644"
+          }
+        }
+      ],
+      "rawRust": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/vector_component_products/witness_after/lib.raw.rs",
+        "bytes": 44769,
+        "sha256": "5c5a158334d45972b9999f29c7f4f865a9719c1d59deb1c24369254c295dd5de",
+        "mode": "100644"
+      },
+      "capture": {
+        "command": "nested-11-rust-ts-functional",
+        "compilerArtifact": 16649339462,
+        "sourceRoot": "/scratch/source",
+        "programCount": 1,
+        "rawRust": "Exact generated bytes; no tracked original Rust body; current-only pin",
+        "archiveSHA256": "fc6f336a40b12dd9b8603b584a64f4a2d1b06a6b559db2bdad296b8bb04027ad",
+        "rustAndRawDefaultIRExact": true
+      }
+    },
+    {
+      "originalSource": {
+        "path": "examples/rust_backend/vector_component_products/witness_before.compact",
+        "bytes": 979,
+        "sha256": "c2f00010473dd6ae1f7676a84a2ee04e71e0e0c67d55a1e30ee31e339685287a",
+        "mode": "100644"
+      },
+      "currentSource": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/vector-component/witness_before/witness_before.compact",
+        "bytes": 988,
+        "sha256": "711e0cebebd2a105914a516c23c5fbc972d726b5f7dcd24f31810a412022058e",
+        "mode": "100644"
+      },
+      "artifacts": [
+        {
+          "original": {
+            "path": "tools/compact-rust-backend/tests/vector_component_products/proof-goldens/witness_before/source-ir.json",
+            "bytes": 5625,
+            "sha256": "54ae3defc2b459f0d1a5d6fb62c4ddcc4538a3be3d9f4bad43aad0e699d3ff33",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/vector_component_products/witness_before/source-ir.json",
+            "bytes": 5625,
+            "sha256": "54ae3defc2b459f0d1a5d6fb62c4ddcc4538a3be3d9f4bad43aad0e699d3ff33",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tools/compact-rust-backend/tests/vector_component_products/ledger9-proof-goldens/witness_before/checked-programs/program-0.json",
+            "bytes": 2794,
+            "sha256": "386dbe2fed99e8e23b61a588a7cf2184e81a48a55f2f77dcdb2f88623a6e5743",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/vector_component_products/witness_before/checked-programs/program-0.json",
+            "bytes": 3064,
+            "sha256": "e29cb5cbe3ec6f3a3879371db098930bed40678cad0a2428c2b47c2d743f547a",
+            "mode": "100644"
+          }
+        }
+      ],
+      "rawRust": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/vector_component_products/witness_before/lib.raw.rs",
+        "bytes": 43369,
+        "sha256": "64b39d8219fd0e7ec6a2f9992bdb610f601c1d2c5eeb34979937108ec5cea567",
+        "mode": "100644"
+      },
+      "capture": {
+        "command": "nested-12-rust-ts-functional",
+        "compilerArtifact": 16649339462,
+        "sourceRoot": "/scratch/source",
+        "programCount": 1,
+        "rawRust": "Exact generated bytes; no tracked original Rust body; current-only pin",
+        "archiveSHA256": "fc6f336a40b12dd9b8603b584a64f4a2d1b06a6b559db2bdad296b8bb04027ad",
+        "rustAndRawDefaultIRExact": true
+      }
+    },
+    {
+      "originalSource": {
+        "path": "examples/rust_backend/vector_component_products/inner_product_single.compact",
+        "bytes": 854,
+        "sha256": "b04c7b88620a708a0fb94c24d0eb11917a5f73f370c8e4e900ad940790cee488",
+        "mode": "100644"
+      },
+      "currentSource": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/vector-component/inner_product_single/inner_product_single.compact",
+        "bytes": 863,
+        "sha256": "4c57c3277406a7cca10c709ef2e91e9209ba8352193da66b556bcc48808daa75",
+        "mode": "100644"
+      },
+      "artifacts": [
+        {
+          "original": {
+            "path": "tools/compact-rust-backend/tests/vector_component_products/proof-goldens/inner_product_single/source-ir.json",
+            "bytes": 3808,
+            "sha256": "59b4052f6f9cc8f5e70518e13f241d2a54674b430279c5904374f511ea1caac3",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/vector_component_products/inner_product_single/source-ir.json",
+            "bytes": 3808,
+            "sha256": "59b4052f6f9cc8f5e70518e13f241d2a54674b430279c5904374f511ea1caac3",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tools/compact-rust-backend/tests/vector_component_products/ledger9-proof-goldens/inner_product_single/checked-programs/program-0.json",
+            "bytes": 2592,
+            "sha256": "1c269537d1f631e96704b835515d19530b3860c9333bda3ec87d01e7e22d0a1d",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/vector_component_products/inner_product_single/checked-programs/program-0.json",
+            "bytes": 2892,
+            "sha256": "5f4d243bf059e3f9fb87bba4772490b1bda9bf953383c9b9050afd4b93a665b6",
+            "mode": "100644"
+          }
+        }
+      ],
+      "rawRust": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/vector_component_products/inner_product_single/lib.raw.rs",
+        "bytes": 33727,
+        "sha256": "c10698244681c16d25ab9843adb3c654e38f60305a14ffb19dfd85324dc1f96f",
+        "mode": "100644"
+      },
+      "capture": {
+        "command": "nested-22-rust-ts-functional",
+        "compilerArtifact": 16649339462,
+        "sourceRoot": "/scratch/source",
+        "programCount": 1,
+        "rawRust": "Exact generated bytes; no tracked original Rust body; current-only pin",
+        "archiveSHA256": "fc6f336a40b12dd9b8603b584a64f4a2d1b06a6b559db2bdad296b8bb04027ad",
+        "rustAndRawDefaultIRExact": true
+      }
+    },
+    {
+      "originalSource": {
+        "path": "examples/rust_backend/nested_component_products/nested_component_products.compact",
+        "bytes": 3133,
+        "sha256": "e8779ca7bb388162d0f827cb9d70dcba2a86842f6ada74d68f0cdd2851505516",
+        "mode": "100644"
+      },
+      "currentSource": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/nested-component/family/nested_component_products.compact",
+        "bytes": 3356,
+        "sha256": "a80da7ca17b1ec7ba6764be76ead4985df1f78bbb7527ad6f24e6470c66d7933",
+        "mode": "100644"
+      },
+      "artifacts": [
+        {
+          "original": {
+            "path": "tools/compact-rust-backend/tests/nested_component_products/proof-goldens/family/source-ir.json",
+            "bytes": 93559,
+            "sha256": "4be2d3fcdd5a69f6d72082de3c9a898ef3867da29222c2529046b1f330b22be3",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/source-ir.json",
+            "bytes": 98646,
+            "sha256": "5f2391b34fd7395f061f0b24345e4fb99dc0e83743bf88a7153e1f4024c6c28d",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tools/compact-rust-backend/tests/nested_component_products/ledger9-proof-goldens/family/checked-programs/program-0.json",
+            "bytes": 2829,
+            "sha256": "fc24389121f0623e3165e97fe43b78e191851125a4c98bf15aaa596cf82f9cc5",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/checked-programs/program-0.json",
+            "bytes": 3059,
+            "sha256": "f0ec73ad3c0afb35c4aed873cbc12882394e2d69fa620ac4b86fefa60a6be2dd",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tools/compact-rust-backend/tests/nested_component_products/ledger9-proof-goldens/family/checked-programs/program-1.json",
+            "bytes": 3519,
+            "sha256": "2fc67726a32fcade8e369efdf39808fb45750b2b598239eae7df8597054f35ee",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/checked-programs/program-1.json",
+            "bytes": 3795,
+            "sha256": "bab14c3e30338dd19bcc3d25eac4a9125997cc2df48bc8c89b5802ec78951833",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tools/compact-rust-backend/tests/nested_component_products/ledger9-proof-goldens/family/checked-programs/program-2.json",
+            "bytes": 3542,
+            "sha256": "be40139cde23c490c1d7be2e0cde6ad015cf7125f96667a81285feea7969f97a",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/checked-programs/program-2.json",
+            "bytes": 3818,
+            "sha256": "7fcfd5bd532a190ee73e1e90cf39294a8b1859a0f93f365ee7147927345015ef",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tools/compact-rust-backend/tests/nested_component_products/ledger9-proof-goldens/family/checked-programs/program-3.json",
+            "bytes": 3868,
+            "sha256": "ea9d9df615f9111ad42206874132e619602d2a5815f166c9ff38c6930a49be17",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/checked-programs/program-3.json",
+            "bytes": 4190,
+            "sha256": "41e56dde8fcac33c64fa680e8b27a6f7db26da39df7bc22fba41c9de1d40f3b7",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tools/compact-rust-backend/tests/nested_component_products/ledger9-proof-goldens/family/checked-programs/program-4.json",
+            "bytes": 2993,
+            "sha256": "ad66f3b083896f428e210a774622af9a84d694a6385fc22fac6819c858242044",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/checked-programs/program-4.json",
+            "bytes": 3223,
+            "sha256": "93bcf12febeb1ba0c47e24fd36fa300f10b6b6848cc5854b74848b818866933d",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tools/compact-rust-backend/tests/nested_component_products/ledger9-proof-goldens/family/checked-programs/program-5.json",
+            "bytes": 2992,
+            "sha256": "b1ceb68b1381c65a0baeb7074ecb507f6c03fa4635dffdeb023e688b51a594fe",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/checked-programs/program-5.json",
+            "bytes": 3222,
+            "sha256": "4043e945f9ed500c10b97ae415682ed3cd4a1a49b8e838b1c53b3585b650954b",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tools/compact-rust-backend/tests/nested_component_products/ledger9-proof-goldens/family/checked-programs/program-6.json",
+            "bytes": 7540,
+            "sha256": "1b57d7faedd9e3e28e3899a4438ee21b6c799b2f7b1e1dad1fa9a4f7de482ca5",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/checked-programs/program-6.json",
+            "bytes": 8138,
+            "sha256": "6002cb9943e57e38b39c0897b87cffb906faf0fab877937c65d169e4f0041fcc",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tools/compact-rust-backend/tests/nested_component_products/ledger9-proof-goldens/family/checked-programs/program-7.json",
+            "bytes": 2950,
+            "sha256": "c6c6ce0a715b6dd364ab111b42c33ce9894351b56cc834debe86273eaa91af3a",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/checked-programs/program-7.json",
+            "bytes": 3180,
+            "sha256": "6f37b5bb0767acf2dff67000edbf677f961d29df2e7525530fe00ad953a49119",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tools/compact-rust-backend/tests/nested_component_products/ledger9-proof-goldens/family/checked-programs/program-8.json",
+            "bytes": 2729,
+            "sha256": "7fdc4ccd1ef41fcaf4403049424e3aa3e4d1aa742bb08c4a43ebfb72ebb21f74",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/checked-programs/program-8.json",
+            "bytes": 16514,
+            "sha256": "974a30a7ffc0b8f0c40c374377fdb3a77a10624745c6cf49577db6a3249573e5",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tools/compact-rust-backend/tests/nested_component_products/ledger9-proof-goldens/family/checked-programs/program-9.json",
+            "bytes": 2825,
+            "sha256": "c8db23bd3161cbbf36bc66cbd64fcb59ac66fa87f3fa486de2d7bef97988f68a",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/checked-programs/program-9.json",
+            "bytes": 3055,
+            "sha256": "bc7ade89f7b907f6c55266fabf51be983cf28a69f7eec354f21e9d38f638d58a",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tools/compact-rust-backend/tests/nested_component_products/ledger9-proof-goldens/family/checked-programs/program-10.json",
+            "bytes": 2664,
+            "sha256": "dfbdc4f5613ec3744fdadee6d6422fcd41c0f0ca4d5e850896b3a767afffe692",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/checked-programs/program-10.json",
+            "bytes": 2894,
+            "sha256": "1c6d643d6af9c9a1fc700a1cc495f7175610002ec747133c715b167ab3fba269",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tools/compact-rust-backend/tests/nested_component_products/ledger9-proof-goldens/family/checked-programs/program-11.json",
+            "bytes": 2892,
+            "sha256": "0111e01769301bbba6bb7bdd42b824bbf8ff9afed35818318e4e956de5e5b3d5",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/checked-programs/program-11.json",
+            "bytes": 3122,
+            "sha256": "3bce3a3508383c79157fa73c0da87a569148178093a13a1fb19377d5b1cc57b6",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tools/compact-rust-backend/tests/nested_component_products/ledger9-proof-goldens/family/checked-programs/program-12.json",
+            "bytes": 2795,
+            "sha256": "9f6c47c4b6f3fb4ab30d654397ab8b87108d389671a6e6b7d60a8cf94abe907b",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/checked-programs/program-12.json",
+            "bytes": 3025,
+            "sha256": "4c7ed4fc3aab4f79aa110bb48827528e3e024a871646df4d3d94c1c8c68a8c78",
+            "mode": "100644"
+          }
+        }
+      ],
+      "rawRust": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/lib.raw.rs",
+        "bytes": 690940,
+        "sha256": "8b40690d3f328e2f35456d949e2d18928572a0ba2f7285f174c5f57f252fdcbc",
+        "mode": "100644"
+      },
+      "capture": {
+        "command": "nested-25-rust-ts-functional",
+        "compilerArtifact": 16649339462,
+        "sourceRoot": "/scratch/source",
+        "programCount": 13,
+        "rawRust": "Exact generated bytes; no tracked original Rust body; current-only pin",
+        "archiveSHA256": "fc6f336a40b12dd9b8603b584a64f4a2d1b06a6b559db2bdad296b8bb04027ad",
+        "rustAndRawDefaultIRExact": true
+      }
+    }
+  ]
 }

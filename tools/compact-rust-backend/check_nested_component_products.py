@@ -23,6 +23,7 @@ import argparse
 from pathlib import Path
 
 from consumer_cargo import with_pinned_patches
+from current_extended_sources import definitions as extended_definitions, inputs as extended_source_inputs
 import os, json, subprocess, time, hashlib, shutil, tomllib, datetime
 from check_stateful_product_vector_widening import reject_compiler_overrides, source_manifest_snapshot
 from check_passport_current_profile import bounded_command, cargo_target
@@ -95,6 +96,8 @@ def main():
         p.relative_to(W)
         pins[str(p)] = sha(p)
     require(pins[str((W / definitions[0]['path']).resolve())] == '33c091f6cc2907b05c08156a129a067be8ae15ad062c2c61473538e51a8177c7', 'complete original regression changed')
+    definitions = extended_definitions(definitions)
+    pins.update({str(p): sha(p) for p in extended_source_inputs()})
     O.mkdir(parents=True)
     j = dict(status='running', head=H, inputs=pins, tools={str(p): sha(p) for p in [C, S, NODE, *rust.values()]}, commands=[], sources={}, cargo_configuration_sha256=config, scope='Complete two-source /14export native API cohort with strict roots and24freshTS/four-routeRust cases. Source/artifact/configuration identity pins are not complete physical/transitive build attestation; static/ingress/model/proof/review remain separate.')
     report = O / 'receipt.json'

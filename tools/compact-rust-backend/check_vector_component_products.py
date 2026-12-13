@@ -21,6 +21,8 @@ an absent evidence directory. Never edits a generated SDK or normalizes its IR.
 """
 import argparse
 import historical_source_licenses
+from current_strict_sources import source as current_source
+from current_extended_sources import source as extended_source, inputs as extended_source_inputs
 import copy
 import json
 import os
@@ -233,6 +235,7 @@ def main():
         paths.extend(p for p in directory.rglob("*") if p.suffix in {".ss", ".rs", ".toml", ".json", ".mjs", ".compact"})
     paths.extend(Path(__file__).parent.glob("*.py"))
     paths.extend(historical_source_licenses.inputs())
+    paths.extend(extended_source_inputs())
     pins = {str(p.relative_to(ROOT)): digest(p) for p in paths}
     tools = {str(p): digest(p) for p in [compiler, scheme, args.compiler_receipt.resolve(), Path(shutil.which("node")).resolve()]}
     for key, path in [("compactc", compiler), ("compactc-scheme", scheme)]:
@@ -331,7 +334,7 @@ def main():
         for spec in definitions:
             name = spec["source"]
             target = generated / name
-            source = (SOURCES / (name + ".compact")).relative_to(ROOT)
+            source = extended_source(SOURCES / (name + ".compact")).relative_to(ROOT)
             run("generate-" + name, [compiler, "--target", "rust", "--target", "ts", "--skip-zk", "--rust-runtime-root", ROOT,
                 *(["--rust-functional-ledger9", "--rust-require-recording"] if spec["stateful"] else []), source, target])
             run("independent-" + name, [scheme, "--emit-rust-ir", "--skip-ts", "--skip-zk", source, output / "independent" / name])
@@ -439,11 +442,11 @@ def main():
                 "scope": "native untrusted JSON ingress, with a separate valid private-IR twin; not proof acceptance"}
         report["producer_mutations"] = {}
         target_type = "Vector<2,[Vector<2,[Uint<16>,Uint<16>]>,Uint<32>]>"
-        before = f"const wide:{target_type} = disclose(vector_value());seen=1;"
-        after = f"seen=1;const wide:{target_type} = disclose(vector_value());"
+        before = f"const wide:{target_type} = disclose(vector_value());seen=1 as Field;"
+        after = f"seen=1 as Field;const wide:{target_type} = disclose(vector_value());"
         for name, old, new in [("helper", "return input;", "return [input[1],input[0]];"),
                                ("witness_before", before, after), ("witness_after", after, before)]:
-            original = SOURCES / (name + ".compact")
+            original = extended_source(SOURCES / (name + ".compact"))
             text = original.read_text()
             require(text.count(old) == 1, "complete producer mutation premise differs: " + name)
             folder = output / "producer-mutations" / name
@@ -501,6 +504,9 @@ def main():
             expected = scope_table[name]
             source = historical / "unsupported" / (name + ".compact")
             historical_source_licenses.verify_source(source, expected["source_sha256"])
+            original_source = source
+            source = (extended_source(source) if name == "nested_product_below_component"
+                      else current_source(source))
             for lane, outcome in expected["lanes"].items():
                 command = ([scheme, "--emit-rust-ir", "--skip-ts", "--skip-zk"] if lane == "ir"
                            else [compiler, "--target", lane, "--skip-zk"])
@@ -513,7 +519,8 @@ def main():
                 if outcome["exit"]:
                     require(rejected.stdout == outcome["stdout"] and rejected.stderr == outcome["stderr"],
                             "complete scope refusal changed")
-            report["scope_refusals"][name] = expected
+            report["scope_refusals"][name] = dict(expected, original_source_path=str(original_source),
+                source_path=str(source), current_source_sha256=digest(source))
         for name, before in snapshots.items():
             require(inventory(generated / name) == before, "generated artifact changed: " + name)
         for path, sha in pins.items():

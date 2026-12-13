@@ -16,6 +16,7 @@
 // Default/all-features checks need no generated SDK. The explicit gate selects
 // an absolute current bundle; Cargo tracks this env and every actual include.
 fn main() {
+    configure_current_extended_epoch();
     println!("cargo::rustc-check-cfg=cfg(compact_unshielded_original_generated)");
     println!("cargo::rerun-if-env-changed=COMPACT_UNSHIELDED_ORIGINAL_GENERATED");
     if std::env::var_os("CARGO_FEATURE_UNSHIELDED_ORIGINAL_PROOF").is_some()
@@ -719,4 +720,310 @@ fn main() {
         }
         println!("cargo::rustc-cfg=compact_nested_component_products_generated");
     }
+}
+
+fn configure_current_extended_epoch() {
+    use sha2::{Digest, Sha256};
+    use std::{
+        collections::BTreeMap,
+        fmt::Write as _,
+        path::{Component, Path, PathBuf},
+    };
+    fn digest(bytes: &[u8]) -> String {
+        format!("{:x}", Sha256::digest(bytes))
+    }
+    fn bind(root: &Path, pin: &serde_json::Value, inputs: &mut BTreeMap<String, PathBuf>) {
+        let name = pin["path"].as_str().expect("extended input path");
+        let parts = Path::new(name).components().collect::<Vec<_>>();
+        assert!(!parts.is_empty(), "empty extended input path");
+        let mut path = root.to_path_buf();
+        for (index, part) in parts.iter().enumerate() {
+            match part {
+                Component::Normal(value) => path.push(value),
+                _ => panic!("extended input escaped source"),
+            }
+            let kind = std::fs::symlink_metadata(&path)
+                .expect("physical extended input")
+                .file_type();
+            assert!(
+                if index + 1 == parts.len() {
+                    kind.is_file()
+                } else {
+                    kind.is_dir()
+                },
+                "aliased or special extended input"
+            );
+        }
+        let bytes = std::fs::read(&path).expect("extended input bytes");
+        assert_eq!(
+            bytes.len() as u64,
+            pin["bytes"].as_u64().expect("extended input size")
+        );
+        assert_eq!(
+            digest(&bytes),
+            pin["sha256"].as_str().expect("extended input SHA256")
+        );
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            if let Some(mode) = pin["mode"].as_str() {
+                assert_eq!(
+                    std::fs::symlink_metadata(&path)
+                        .unwrap()
+                        .permissions()
+                        .mode()
+                        & 0o111,
+                    u32::from_str_radix(mode, 8).expect("extended input mode") & 0o111
+                );
+            }
+        }
+        println!("cargo::rerun-if-changed={}", path.display());
+        inputs.insert(name.to_owned(), path);
+    }
+    println!("cargo::rustc-check-cfg=cfg(compact_extended_current_api)");
+    println!("cargo::rerun-if-env-changed=COMPACT_EXTENDED_API_SOURCE_EPOCH");
+    println!("cargo::rustc-env=COMPACT_EXTENDED_COMPILED_EPOCH=");
+    let out = PathBuf::from(std::env::var_os("OUT_DIR").expect("Cargo OUT_DIR"));
+    let output = out.join("current_extended_inputs.rs");
+    std::fs::write(
+        &output,
+        "const EXTENDED_TABLE: &[u8] = &[];\nconst EXTENDED_INPUTS: &[(&str, &[u8])] = &[];\n",
+    )
+    .unwrap();
+    let Some(marker) = std::env::var_os("COMPACT_EXTENDED_API_SOURCE_EPOCH") else {
+        return;
+    };
+    assert!(
+        std::env::var_os("CARGO_FEATURE_EXTENDED_CURRENT_API").is_some(),
+        "extended epoch requires explicit extended-current-api SDK feature"
+    );
+    let root = PathBuf::from(std::env::var_os("CARGO_MANIFEST_DIR").unwrap())
+        .join("../..")
+        .canonicalize()
+        .unwrap();
+    let table_parts = Path::new(
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/sources.json",
+    )
+    .components()
+    .collect::<Vec<_>>();
+    let mut table = root.clone();
+    for (index, part) in table_parts.iter().enumerate() {
+        match part {
+            Component::Normal(value) => table.push(value),
+            _ => panic!("extended table escaped source"),
+        }
+        let kind = std::fs::symlink_metadata(&table)
+            .expect("physical extended table")
+            .file_type();
+        assert!(
+            if index + 1 == table_parts.len() {
+                kind.is_file()
+            } else {
+                kind.is_dir()
+            },
+            "aliased or special extended table"
+        );
+    }
+    println!("cargo::rerun-if-changed={}", table.display());
+    let bytes = std::fs::read(&table).expect("final68 extended input table required");
+    let expected = digest(&bytes);
+    assert_eq!(
+        marker.as_os_str(),
+        std::ffi::OsStr::new(&expected),
+        "unknown/empty/nonUnicode extended source epoch"
+    );
+    let value: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+    assert_eq!(value["schema"], "finite-current-extended-api-sources/v1");
+    let entries = value["entries"].as_array().expect("extended entries");
+    let groups = value["goldens"].as_array().expect("extended golden groups");
+    assert_eq!(entries.len(), 68, "final complete68 source cohort required");
+    assert_eq!(
+        groups.len(),
+        20,
+        "final16later+4nested golden groups required"
+    );
+    let mut inputs = BTreeMap::new();
+    let mut declarations = BTreeMap::new();
+    let mut current_names = std::collections::BTreeSet::new();
+    for row in entries {
+        bind(&root, &row["original"], &mut inputs);
+        bind(&root, &row["current"], &mut inputs);
+        let original = row["original"]["path"].as_str().unwrap();
+        let current = row["current"]["path"].as_str().unwrap();
+        assert_eq!(
+            Path::new(original).file_name(),
+            Path::new(current).file_name(),
+            "extended canonical basename changed"
+        );
+        assert!(
+            declarations.insert(original, current).is_none() && current_names.insert(current),
+            "duplicate extended source"
+        );
+    }
+    let mut golden_names = std::collections::BTreeSet::new();
+    for group in groups {
+        let original = group["originalSource"]["path"].as_str().unwrap();
+        let current = group["currentSource"]["path"].as_str().unwrap();
+        assert_eq!(
+            declarations.get(original).copied(),
+            Some(current),
+            "golden/source cohort differs"
+        );
+        assert!(
+            golden_names.insert(current),
+            "duplicate current golden group"
+        );
+        bind(&root, &group["originalSource"], &mut inputs);
+        bind(&root, &group["currentSource"], &mut inputs);
+        if let Some(raw) = group.get("rawRust") {
+            assert_eq!(
+                Path::new(raw["path"].as_str().expect("current raw Rust path")).file_name(),
+                Some(std::ffi::OsStr::new("lib.raw.rs"))
+            );
+            bind(&root, raw, &mut inputs);
+        }
+        for pair in group["artifacts"]
+            .as_array()
+            .expect("complete golden assets")
+        {
+            bind(&root, &pair["original"], &mut inputs);
+            bind(&root, &pair["current"], &mut inputs);
+        }
+    }
+    // Every fixed executable SDK/IR/Program include must be authenticated by the final table.
+    for name in [
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/constant-valued-vector-indices-source/checked-programs/program-0.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/constant-valued-vector-indices-source/checked-programs/program-1.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/constant-valued-vector-indices-source/checked-programs/program-2.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/constant-valued-vector-indices-source/checked-programs/program-3.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/constant-valued-vector-indices-source/checked-programs/program-4.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/constant-valued-vector-indices-source/lib.raw.rs",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/constant-valued-vector-indices-source/source-ir.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/constant-vector-projection-source/checked-programs/program-0.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/constant-vector-projection-source/checked-programs/program-1.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/constant-vector-projection-source/checked-programs/program-2.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/constant-vector-projection-source/checked-programs/program-3.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/constant-vector-projection-source/checked-programs/program-4.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/constant-vector-projection-source/lib.raw.rs",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/constant-vector-projection-source/source-ir.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-captured-source/checked-programs/program-0.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-captured-source/lib.raw.rs",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-captured-source/source-ir.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-counter-capture-source/checked-programs/program-0.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-counter-capture-source/lib.raw.rs",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-counter-capture-source/source-ir.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-counter-local-capture-source/checked-programs/program-0.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-counter-local-capture-source/lib.raw.rs",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-counter-local-capture-source/source-ir.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-effectful-reducer-source/checked-programs/program-0.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-effectful-reducer-source/lib.raw.rs",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-effectful-reducer-source/source-ir.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-empty-ordered-source/checked-programs/program-0.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-empty-ordered-source/lib.raw.rs",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-empty-ordered-source/source-ir.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-inline-branch-source/checked-programs/program-0.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-inline-branch-source/lib.raw.rs",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-inline-branch-source/source-ir.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-inline-effectful-source/checked-programs/program-0.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-inline-effectful-source/lib.raw.rs",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-inline-effectful-source/source-ir.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-multiple-inputs-source/checked-programs/program-0.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-multiple-inputs-source/lib.raw.rs",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-multiple-inputs-source/source-ir.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-single-source/checked-programs/program-0.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-single-source/lib.raw.rs",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-single-source/source-ir.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-witness-reducer-source/checked-programs/program-0.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-witness-reducer-source/lib.raw.rs",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-witness-reducer-source/source-ir.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/field-return-wrappers-source/checked-programs/program-0.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/field-return-wrappers-source/checked-programs/program-1.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/field-return-wrappers-source/checked-programs/program-2.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/field-return-wrappers-source/checked-programs/program-3.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/field-return-wrappers-source/checked-programs/program-4.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/field-return-wrappers-source/lib.raw.rs",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/field-return-wrappers-source/source-ir.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/map-size-expression-source/checked-programs/program-0.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/map-size-expression-source/checked-programs/program-1.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/map-size-expression-source/checked-programs/program-2.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/map-size-expression-source/checked-programs/program-3.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/map-size-expression-source/checked-programs/program-4.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/map-size-expression-source/checked-programs/program-5.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/map-size-expression-source/checked-programs/program-6.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/map-size-expression-source/checked-programs/program-7.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/map-size-expression-source/lib.raw.rs",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/map-size-expression-source/source-ir.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/tuple-return-wrappers-source/checked-programs/program-0.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/tuple-return-wrappers-source/checked-programs/program-1.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/tuple-return-wrappers-source/checked-programs/program-2.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/tuple-return-wrappers-source/checked-programs/program-3.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/tuple-return-wrappers-source/checked-programs/program-4.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/tuple-return-wrappers-source/checked-programs/program-5.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/tuple-return-wrappers-source/checked-programs/program-6.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/tuple-return-wrappers-source/checked-programs/program-7.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/tuple-return-wrappers-source/lib.raw.rs",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/tuple-return-wrappers-source/source-ir.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-0.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-1.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-10.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-11.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-12.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-13.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-14.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-2.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-3.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-4.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-5.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-6.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-7.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-8.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-9.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/lib.raw.rs",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/source-ir.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/checked-programs/program-0.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/checked-programs/program-1.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/checked-programs/program-10.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/checked-programs/program-11.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/checked-programs/program-12.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/checked-programs/program-2.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/checked-programs/program-3.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/checked-programs/program-4.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/checked-programs/program-5.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/checked-programs/program-6.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/checked-programs/program-7.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/checked-programs/program-8.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/checked-programs/program-9.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/lib.raw.rs",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/source-ir.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/vector_component_products/inner_product_single/checked-programs/program-0.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/vector_component_products/inner_product_single/lib.raw.rs",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/vector_component_products/inner_product_single/source-ir.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/vector_component_products/witness_after/checked-programs/program-0.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/vector_component_products/witness_after/lib.raw.rs",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/vector_component_products/witness_after/source-ir.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/vector_component_products/witness_before/checked-programs/program-0.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/vector_component_products/witness_before/lib.raw.rs",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/vector_component_products/witness_before/source-ir.json",
+    ] {
+        assert!(
+            inputs.contains_key(name),
+            "fixed extended asset absent from table: {name}"
+        );
+    }
+    let mut code = format!(
+        "const EXTENDED_TABLE: &[u8] = include_bytes!({:?});\nconst EXTENDED_INPUTS: &[(&str, &[u8])] = &[\n",
+        table
+    );
+    for (name, path) in &inputs {
+        writeln!(&mut code, "    ({:?}, include_bytes!({:?})),", name, path).unwrap();
+    }
+    code.push_str("];\n");
+    std::fs::write(&output, code).unwrap();
+    std::fs::write(
+        out.join("current-extended-dependency-inputs.json"),
+        serde_json::to_vec_pretty(&inputs.keys().collect::<Vec<_>>()).unwrap(),
+    )
+    .unwrap();
+    println!("cargo::rustc-env=COMPACT_EXTENDED_COMPILED_EPOCH={expected}");
+    println!("cargo::rustc-cfg=compact_extended_current_api");
 }
