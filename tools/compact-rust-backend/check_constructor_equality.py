@@ -26,6 +26,7 @@ from pathlib import Path
 
 from consumer_cargo import with_pinned_patches
 from current_strict_sources import source as current_source, inputs as current_source_inputs
+from current_extended_sources import source as extended_source, inputs as extended_source_inputs
 import re
 import shutil
 import subprocess
@@ -91,7 +92,9 @@ def main(*, boundaries=False, tuple_guards=False):
     case_count = 105 if tuple_guards else 30 if boundaries else 16
     def source_for(role, *, retained=False):
         original = sources / ("supplemental" if tuple_guards and role in TUPLE_SUPPLEMENTAL else "") / (role + ".compact")
-        return current_source(original) if tuple_guards and not retained else original
+        if retained:
+            return original
+        return current_source(original) if tuple_guards else extended_source(original)
     require(__debug__, "qualification requires Python without optimization")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--compiler-receipt", type=Path, required=True)
@@ -113,6 +116,13 @@ def main(*, boundaries=False, tuple_guards=False):
             row["sha256"] == digest(source_for(row["role"], retained=True)) and
             row["entries"] == ["read", "advance", "advance_other"] for row in specs),
             "complete tuple source/export roster differs")
+    else:
+        specs = json.loads((fixtures / "sources.json").read_bytes())
+        require(tuple(row["role"] for row in specs) == roles and all(
+            row["path"] == str(source_for(row["role"], retained=True).relative_to(ROOT)) and
+            row["sha256"] == digest(source_for(row["role"], retained=True)) and
+            row["entries"] == ["read", "advance", "advance_other"] for row in specs),
+            "complete original source/export roster differs")
     compiler, scheme = [Path(recipe[k]["path"]).resolve(strict=True) for k in ("compactc", "compactc-scheme")]
     require(compiler.parent == scheme.parent, "one original compiler package required")
     require(all(digest(p) == recipe[k]["sha256"] for k, p in (("compactc", compiler), ("compactc-scheme", scheme))),
@@ -142,6 +152,7 @@ def main(*, boundaries=False, tuple_guards=False):
     paths.extend(fixtures.rglob("*"))
     if tuple_guards:
         paths.extend(current_source_inputs())
+    paths.extend(extended_source_inputs())
     paths.extend(FIXTURES.rglob("*"))  # Historical frontend/native refusal sources.
     paths.extend(Path(__file__).parent.glob("*.py"))
     for directory in ("compiler", "runtime-rs", "runtime-rs-macros", "tools/compact-rust-backend/src"):
@@ -216,7 +227,7 @@ def main(*, boundaries=False, tuple_guards=False):
                               ("undisclosed_field_eq", "potential witness-value disclosure"),
                               ("mismatched_equality", "incompatible types Field and Boolean")):
             result = run(role + "-refusal", [compiler, "--target", "rust", "--skip-zk",
-                "--rust-functional-ledger9", "--rust-require-recording", FIXTURES / (role + ".compact"),
+                "--rust-functional-ledger9", "--rust-require-recording", extended_source(FIXTURES / (role + ".compact")),
                 out / "refused" / role], success=False)
             require(result.returncode != 0 and message in result.stderr, "wrong refusal: " + role)
             report["refusals"][role] = message

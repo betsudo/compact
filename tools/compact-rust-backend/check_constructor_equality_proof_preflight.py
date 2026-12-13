@@ -24,6 +24,7 @@ import json
 import os
 from pathlib import Path
 from current_strict_sources import definitions as current_definitions
+from current_extended_sources import definitions as extended_definitions
 
 import shutil
 import subprocess
@@ -234,7 +235,7 @@ def main(*, boundaries=False, tuple_guards=False):
         require(models["observed_k"] == [6, 7], "exact constructor parameter roster required")
         observed = check_model_geometry(models, model_count)
         original_specs = json.loads((fixture / "sources.json").read_text())
-        specs = current_definitions(original_specs) if tuple_guards else original_specs
+        specs = current_definitions(original_specs) if tuple_guards else extended_definitions(original_specs)
         check_model_membership(models, specs, producer, source_count, observed)
         report["producer_head"] = producer["head"]
         report["model_observer_head"] = models["qualifier_source"]
@@ -271,7 +272,9 @@ def main(*, boundaries=False, tuple_guards=False):
                 tuple_scope_path=Path(models["tuple_scope_receipt"]).resolve(strict=True)
                 tuple_scope=json.loads(tuple_scope_path.read_bytes())
                 require(tuple_scope['status']=='passed' and tuple_scope['head']==report['qualifier_head'] and tuple_scope['tree']==report['qualifier_tree'], 'current tuple scope receipt required')
-                require(tuple_scope['complete_sources']==18 and len(tuple_scope['commands'])==54 and len(tuple_scope['HOST_controls'])==9 and tuple_scope['supported_rust_generations']==16 and tuple_scope['current_typed_refusals']==2 and not tuple_scope['sdk_execution'] and not tuple_scope['proof_execution'], 'complete tuple scope required')
+                strict_commands = [row for row in tuple_scope['commands'] if row['label'] == 'uint-to-field-current-implicit-refusal']
+                require(len(strict_commands) == 1 and strict_commands[0]['exit'] == 255, 'current implicit Field tuple refusal missing')
+                require(tuple_scope['complete_sources']==18 and len(tuple_scope['commands'])-len(strict_commands)==54 and len(tuple_scope['HOST_controls'])==9 and tuple_scope['supported_rust_generations']==16 and tuple_scope['current_typed_refusals']==2 and not tuple_scope['sdk_execution'] and not tuple_scope['proof_execution'], 'complete tuple scope required')
                 paths.append(tuple_scope_path)
                 report['tuple_scope_receipt']=dict(path=str(tuple_scope_path),sha256=sdk.digest(tuple_scope_path))
             for name, digest in models["inputs"].items():

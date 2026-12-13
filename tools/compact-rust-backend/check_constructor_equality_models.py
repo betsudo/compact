@@ -20,6 +20,7 @@ No keys, proofs or constructor cryptographic/integration acceptance.
 """
 from pathlib import Path
 from current_strict_sources import definitions as current_definitions
+from current_extended_sources import definitions as extended_definitions
 import argparse, datetime, hashlib, json, os, shutil, subprocess, time, sys, tomllib
 if not __debug__ or sys.flags.optimize or os.environ.get('PYTHONOPTIMIZE'):
     raise RuntimeError('optimized Python invocation is not admitted')
@@ -68,8 +69,7 @@ def main(*, boundaries=False, tuple_guards=False):
         assert accepted.get('cohort') == ('implicit-tuple-guards' if tuple_guards else 'operand-boundaries'), 'boundary producer cohort differs'
     assert sha(roster_path) == accepted['inputs'][str(roster_path)]
     specs = json.loads(roster_path.read_text())
-    if tuple_guards:
-        specs = current_definitions(specs)
+    specs = current_definitions(specs) if tuple_guards else extended_definitions(specs)
     assert len(specs)==source_count and {s['role'] for s in specs}==set(accepted['sources'])
     assert all(s['entries']==['read','advance','advance_other'] for s in specs)
     for spec in specs:

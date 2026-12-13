@@ -28,6 +28,7 @@ from pathlib import Path
 import subprocess
 import time
 from current_strict_sources import source as current_source
+from current_extended_sources import source as extended_source, inputs as extended_source_inputs
 
 from check_passport_current_profile import bounded_command, COMMAND_TIMEOUT_SECONDS
 from check_stateful_product_vector_widening import digest, inventory, reject_compiler_overrides, require
@@ -204,6 +205,8 @@ def main(*, tuple_guards=False):
         require({p.stem for p in fixtures.glob("*.compact")} == set(roles), "complete scope source roster differs")
     pins = {str(ROOT / p): digest(ROOT / p) for p in git("ls-files").splitlines() if (ROOT / p).is_file()}
     pins.update({str(p): digest(p) for p in [args.compiler_receipt.resolve(), *tools.values()]})
+    if not tuple_guards:
+        pins.update({str(p): digest(p) for p in extended_source_inputs()})
     out.mkdir(parents=True)
     report = dict(status="running", head=head, tree=tree, inputs=pins, commands=[], sources={},
                   scope=__doc__, sdk_execution=False, proof_execution=False)
@@ -255,8 +258,7 @@ def main(*, tuple_guards=False):
             require(refused.returncode == 255 and "incompatible types" in refused.stderr and "equality operator" in refused.stderr and "Field" in refused.stderr and "Uint" in refused.stderr, "unrelated current implicit Field tuple refusal")
         for role in roles:
             source = fixtures / (tuple_expected[role]["path"] if tuple_guards else role + ".compact")
-            if tuple_guards:
-                source = current_source(source)
+            source = current_source(source) if tuple_guards else extended_source(source)
             raw, ts, rust = [out / role / target for target in ("raw", "ts", "rust")]
             result = run(role + "-raw", [tools["compactc-scheme"], "--emit-rust-ir", "--feature-zkir-v3", "--skip-zk", "--skip-ts", source, raw],
                          expected=255 if role in raw_refusals else 0)

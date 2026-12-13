@@ -1,0 +1,423 @@
+{
+  "schema": "finite-current-extended-api-sources/v1",
+  "entries": [
+    {
+      "original": {
+        "path": "tools/compact-rust-backend/tests/constructor_equality/bool_pair_eq.compact",
+        "bytes": 1204,
+        "sha256": "a9bc991f9f53d30e9663bb4b1b2c62231d69462285ec4b36aae1fe9a7b8a7b77",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/constructor-current/constructor_equality/bool_pair_eq.compact",
+        "bytes": 1242,
+        "sha256": "b190761c3adddf6550e66dfe35a4b804b5dca8bdd5c02261f62b1e6bed9dcc00",
+        "mode": "100644"
+      },
+      "kind": "positive",
+      "cohort": "historical-equality"
+    },
+    {
+      "original": {
+        "path": "tools/compact-rust-backend/tests/constructor_equality/boolean_parameter.compact",
+        "bytes": 1192,
+        "sha256": "639d9943ede48ead465e119a795b9766d410801a097b4edf76669a470f3df9c5",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/constructor-current/constructor_equality/boolean_parameter.compact",
+        "bytes": 1230,
+        "sha256": "77324f1fd01065a220c49bcf2abd2bdbb55351c8d05cf09170327e5ec1a2f3b8",
+        "mode": "100644"
+      },
+      "kind": "positive",
+      "cohort": "historical-equality"
+    },
+    {
+      "original": {
+        "path": "tools/compact-rust-backend/tests/constructor_equality/bytes_pair_eq.compact",
+        "bytes": 1206,
+        "sha256": "97d19792c4ead70a2bcbbf2927bc0270729b6386c5ab6cdbc828599fca6f40fd",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/constructor-current/constructor_equality/bytes_pair_eq.compact",
+        "bytes": 1244,
+        "sha256": "0a47e557a0d6cdb67daf4319094e213dea4dcec2b464af08a4da3742a5fb0165",
+        "mode": "100644"
+      },
+      "kind": "positive",
+      "cohort": "historical-equality"
+    },
+    {
+      "original": {
+        "path": "tools/compact-rust-backend/tests/constructor_equality/field_arithmetic_condition.compact",
+        "bytes": 1204,
+        "sha256": "4c495254f5d5e322a47cdac22cf366a6211158b348fa4fa6da403ec48cdf0ce1",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/constructor-current/constructor_equality/field_arithmetic_condition.compact",
+        "bytes": 1253,
+        "sha256": "f5e31f7e0f62f82c05efa60fbdf1a08fef23a56ef5bccd5b024ba484ee62a1dd",
+        "mode": "100644"
+      },
+      "kind": "refusal",
+      "cohort": "historical-equality"
+    },
+    {
+      "original": {
+        "path": "tools/compact-rust-backend/tests/constructor_equality/field_literal_eq.compact",
+        "bytes": 1182,
+        "sha256": "0af782845fbf243dd1beab4426e311131025987f1118f45c706eb46241b0f7c1",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/constructor-current/constructor_equality/field_literal_eq.compact",
+        "bytes": 1231,
+        "sha256": "1b3419412b579929e0420e5585a44eac4c4cad784abd899bc49206f2a5bdd7d4",
+        "mode": "100644"
+      },
+      "kind": "positive",
+      "cohort": "historical-equality"
+    },
+    {
+      "original": {
+        "path": "tools/compact-rust-backend/tests/constructor_equality/field_pair_eq.compact",
+        "bytes": 1200,
+        "sha256": "5714b732a6e17807c902c2750c09a24e3ea9f1c0a1c037075db15051dbc0f9ca",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/constructor-current/constructor_equality/field_pair_eq.compact",
+        "bytes": 1238,
+        "sha256": "3f6ba1fca84502c53b868ff8e6d050a05734bd6b9899680de1b4b536c763fbef",
+        "mode": "100644"
+      },
+      "kind": "positive",
+      "cohort": "historical-equality"
+    },
+    {
+      "original": {
+        "path": "tools/compact-rust-backend/tests/constructor_equality/field_pair_ne.compact",
+        "bytes": 1200,
+        "sha256": "25057e67d18b3c85addd937f6652d0733bc7154c4b21472c7c6becc4542df8c3",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/constructor-current/constructor_equality/field_pair_ne.compact",
+        "bytes": 1238,
+        "sha256": "541096a4662c28d41292fdc8a3d04211ab8de106c42eb476250b53b98c74bba0",
+        "mode": "100644"
+      },
+      "kind": "positive",
+      "cohort": "historical-equality"
+    },
+    {
+      "original": {
+        "path": "tools/compact-rust-backend/tests/constructor_equality/mismatched_equality.compact",
+        "bytes": 1202,
+        "sha256": "3f04c9f0cc1dee879ff81d690f9ffa6cee333266667716b0385f1dcdd0e427bc",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/constructor-current/constructor_equality/mismatched_equality.compact",
+        "bytes": 1240,
+        "sha256": "760ec812885f1ab2f86c2c225b476d370d301524b550afd4c7ac5597e997cf74",
+        "mode": "100644"
+      },
+      "kind": "refusal",
+      "cohort": "historical-equality"
+    },
+    {
+      "original": {
+        "path": "tools/compact-rust-backend/tests/constructor_equality/nested_eq.compact",
+        "bytes": 1226,
+        "sha256": "977dba14f54904999bc69c275b4c03d6dd1b8c21efe8a5b4a2401ecf34a7d94b",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/constructor-current/constructor_equality/nested_eq.compact",
+        "bytes": 1264,
+        "sha256": "fbbbd792e40df7ab831cb44cea8a424d1a0be79b6809ea524ecdfc044cd0f32e",
+        "mode": "100644"
+      },
+      "kind": "positive",
+      "cohort": "historical-equality"
+    },
+    {
+      "original": {
+        "path": "tools/compact-rust-backend/tests/constructor_equality/uint_pair_eq.compact",
+        "bytes": 1204,
+        "sha256": "a7a61f6e43f23da7aa08c9917fc02f56a72dd40ab4a02f218939489185af4d98",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/constructor-current/constructor_equality/uint_pair_eq.compact",
+        "bytes": 1242,
+        "sha256": "0bdfe7358b4032c1c9b8966ac83c2fb456b233dd6ebb6dfb30572ac10791e37e",
+        "mode": "100644"
+      },
+      "kind": "positive",
+      "cohort": "historical-equality"
+    },
+    {
+      "original": {
+        "path": "tools/compact-rust-backend/tests/constructor_equality/undisclosed_field_eq.compact",
+        "bytes": 1172,
+        "sha256": "c16e64f00e516755bf193348340193e55d7a38031c537bc1279f23dc9903d3e5",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/constructor-current/constructor_equality/undisclosed_field_eq.compact",
+        "bytes": 1221,
+        "sha256": "a5f30691f7f3591ceae5feb6f6fb811a548971ca8caa8a914ed87714177d8966",
+        "mode": "100644"
+      },
+      "kind": "refusal",
+      "cohort": "historical-equality"
+    },
+    {
+      "original": {
+        "path": "tools/compact-rust-backend/tests/constructor_equality/witness_condition.compact",
+        "bytes": 1204,
+        "sha256": "d3e422841cee4e13c960223ecf0d42d509f2cba559dc96f58e56ad108fe5ec3d",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/constructor-current/constructor_equality/witness_condition.compact",
+        "bytes": 1242,
+        "sha256": "eae15bb191186411a11ee90d83f8a42d463822072115a35d5baeb93e3efc89af",
+        "mode": "100644"
+      },
+      "kind": "refusal",
+      "cohort": "historical-equality"
+    },
+    {
+      "original": {
+        "path": "tools/compact-rust-backend/tests/constructor_equality_boundaries/sources/mixed_uint_eq.compact",
+        "bytes": 1205,
+        "sha256": "6dea1e26a1c9aa9b9b8f006e7be9b357cf18e0a844f19f8dae41db44122114d2",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/constructor-current/constructor_equality_boundaries/sources/mixed_uint_eq.compact",
+        "bytes": 1243,
+        "sha256": "b72b47b8e9d2c47e98208a1abe7ff5ade73be5f4a45f3e0fde545001ecd77802",
+        "mode": "100644"
+      },
+      "kind": "positive",
+      "cohort": "operand-boundaries"
+    },
+    {
+      "original": {
+        "path": "tools/compact-rust-backend/tests/constructor_equality_boundaries/sources/mixed_uint_ne.compact",
+        "bytes": 1205,
+        "sha256": "1b8aca929922ce719d908eedafcb19e7a537d59aac51e301f6b0a36711f4c1bf",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/constructor-current/constructor_equality_boundaries/sources/mixed_uint_ne.compact",
+        "bytes": 1243,
+        "sha256": "1304fb255da064b07b2a73cf4fada101b6f4f97703f08ba9ef9c8dfcbefd3cc6",
+        "mode": "100644"
+      },
+      "kind": "positive",
+      "cohort": "operand-boundaries"
+    },
+    {
+      "original": {
+        "path": "tools/compact-rust-backend/tests/constructor_equality_boundaries/sources/struct_eq.compact",
+        "bytes": 1250,
+        "sha256": "126e770ff75899b20da346bd2f5d66b8152a447db4090735911d0414f696e209",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/constructor-current/constructor_equality_boundaries/sources/struct_eq.compact",
+        "bytes": 1288,
+        "sha256": "2e2517fa4376ea46b232cb5c97b225459f6fa2c32fc9b38be720ee82e3f7c48a",
+        "mode": "100644"
+      },
+      "kind": "positive",
+      "cohort": "operand-boundaries"
+    },
+    {
+      "original": {
+        "path": "tools/compact-rust-backend/tests/constructor_equality_boundaries/sources/struct_ne.compact",
+        "bytes": 1250,
+        "sha256": "4541ffd2dc38b8e59da44ac506eca062962be897843c47a7a2c28436398b6960",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/constructor-current/constructor_equality_boundaries/sources/struct_ne.compact",
+        "bytes": 1288,
+        "sha256": "8393ba231e9174d605798ea2328daa7c91bb29f8325729427a8b8b8a2476f570",
+        "mode": "100644"
+      },
+      "kind": "positive",
+      "cohort": "operand-boundaries"
+    },
+    {
+      "original": {
+        "path": "tools/compact-rust-backend/tests/constructor_equality_boundaries/sources/tuple_eq.compact",
+        "bytes": 1224,
+        "sha256": "cdd305e98be8cb39e3bbafc329e5bcddffcf788c5aff5ea3fd907d4b8137b333",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/constructor-current/constructor_equality_boundaries/sources/tuple_eq.compact",
+        "bytes": 1262,
+        "sha256": "4e13cd1bef7cb7094d61e6ea177ab1007f139ee319df84fc2369a6e23160ff11",
+        "mode": "100644"
+      },
+      "kind": "positive",
+      "cohort": "operand-boundaries"
+    },
+    {
+      "original": {
+        "path": "tools/compact-rust-backend/tests/constructor_equality_boundaries/sources/tuple_ne.compact",
+        "bytes": 1224,
+        "sha256": "df202252edfe92e8b1c8fc8fcd1bc994798205def9c49154fe39d39e5d862fb1",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/constructor-current/constructor_equality_boundaries/sources/tuple_ne.compact",
+        "bytes": 1262,
+        "sha256": "bfba7af99f31a2c8719c53731e33f3496ee371564a442d28e4e0a286e300b803",
+        "mode": "100644"
+      },
+      "kind": "positive",
+      "cohort": "operand-boundaries"
+    },
+    {
+      "original": {
+        "path": "tools/compact-rust-backend/tests/constructor_equality_boundaries/sources/vector_eq.compact",
+        "bytes": 1222,
+        "sha256": "4f400906e37568f84b431f6d2d8f4c03f90467065a8fe77a686f671f79a4741e",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/constructor-current/constructor_equality_boundaries/sources/vector_eq.compact",
+        "bytes": 1260,
+        "sha256": "28fc3e6ce77155770e29fa587a7362d34594b8f17a4386d98e689ef812ae4cf7",
+        "mode": "100644"
+      },
+      "kind": "positive",
+      "cohort": "operand-boundaries"
+    },
+    {
+      "original": {
+        "path": "tools/compact-rust-backend/tests/constructor_equality_boundaries/sources/vector_ne.compact",
+        "bytes": 1222,
+        "sha256": "cbc00573b4f0510091fb3792134250bc2fe2a2e05925ce02c67c081d0ff8a15f",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/constructor-current/constructor_equality_boundaries/sources/vector_ne.compact",
+        "bytes": 1260,
+        "sha256": "3dc3939435f9c2e1aa8c8f00adf6089f045120cad2c9a2e4deab61b3262c582c",
+        "mode": "100644"
+      },
+      "kind": "positive",
+      "cohort": "operand-boundaries"
+    },
+    {
+      "original": {
+        "path": "tools/compact-rust-backend/tests/constructor_equality_boundaries/scope/initializer_after_condition.compact",
+        "bytes": 1291,
+        "sha256": "1f011bbbec7967d70dfba2bb233173ff76034d32f85450f1785260ed939579d2",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/constructor-current/constructor_equality_boundaries/scope/initializer_after_condition.compact",
+        "bytes": 1329,
+        "sha256": "fd2499a360a88af38181624934cb78953a276aa972f0ba37741d45ece04babe6",
+        "mode": "100644"
+      },
+      "kind": "scope",
+      "cohort": "operand-boundary-scope"
+    },
+    {
+      "original": {
+        "path": "tools/compact-rust-backend/tests/constructor_equality_boundaries/scope/literal_condition.compact",
+        "bytes": 1201,
+        "sha256": "6927731dc7b46ffd3e673d94b0d1288fa7d91eee22cfeac9ea51804e2708e9e7",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/constructor-current/constructor_equality_boundaries/scope/literal_condition.compact",
+        "bytes": 1239,
+        "sha256": "7be937c1c7aebc4d1cdf2bb3cb9efcd091e4a462b5649a105c7a1f0ab632215c",
+        "mode": "100644"
+      },
+      "kind": "scope",
+      "cohort": "operand-boundary-scope"
+    },
+    {
+      "original": {
+        "path": "tools/compact-rust-backend/tests/constructor_equality_boundaries/scope/narrowing_condition.compact",
+        "bytes": 1218,
+        "sha256": "f88a93cb85f128f422e87bbc7eb88b759e6e20527d5827bd0a75a2345fb34cfb",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/constructor-current/constructor_equality_boundaries/scope/narrowing_condition.compact",
+        "bytes": 1256,
+        "sha256": "c46c2d886b23f345c465fb3eac40ff77c03851c127f9240fa8cab5c0b52bcc23",
+        "mode": "100644"
+      },
+      "kind": "scope",
+      "cohort": "operand-boundary-scope"
+    },
+    {
+      "original": {
+        "path": "tools/compact-rust-backend/tests/constructor_equality_boundaries/scope/nested_explicit_tuple_condition.compact",
+        "bytes": 1249,
+        "sha256": "078c838431ab6b842341e454a2f6ce2218dd017a3a92b3ccbd5d30c2e958efe5",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/constructor-current/constructor_equality_boundaries/scope/nested_explicit_tuple_condition.compact",
+        "bytes": 1287,
+        "sha256": "3a72ca844c0de6ea735ac64c40ba4f22e73e2872f6400eee80724d3590bfc7ca",
+        "mode": "100644"
+      },
+      "kind": "scope",
+      "cohort": "operand-boundary-scope"
+    },
+    {
+      "original": {
+        "path": "tools/compact-rust-backend/tests/constructor_equality_boundaries/scope/nested_tuple_condition.compact",
+        "bytes": 1225,
+        "sha256": "48d99345f426359ca9f91703a2980bbb284310bb5ac203e6b94ff7fafd3b22da",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/constructor-current/constructor_equality_boundaries/scope/nested_tuple_condition.compact",
+        "bytes": 1263,
+        "sha256": "7df9d6dbfe784ff7081b52327198e8def0df56268c39acb5c1383287f8ea283e",
+        "mode": "100644"
+      },
+      "kind": "scope",
+      "cohort": "operand-boundary-scope"
+    },
+    {
+      "original": {
+        "path": "tools/compact-rust-backend/tests/constructor_equality_boundaries/scope/ordinary_after_condition.compact",
+        "bytes": 1283,
+        "sha256": "59c0e2acd0c57a914068cfc8e9b556d5db4bc235b89cd4cc90e342b1892b5f66",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/strict-field-successors/constructor-current/constructor_equality_boundaries/scope/ordinary_after_condition.compact",
+        "bytes": 1321,
+        "sha256": "655a877c1bb96d8a992c00f183116cfe7b1f3da37ed563f1934017ae96cd749e",
+        "mode": "100644"
+      },
+      "kind": "scope",
+      "cohort": "operand-boundary-scope"
+    }
+  ],
+  "goldens": [],
+  "scope": "SOURCE-only26constructor follow-up inputs (16positive,4retainedrefusal,6boundaryscope); no generation/model/proof qualification. Root must separately combine diagnosed cohorts, pin final exact table/count and issue current golden/model bindings. Primary50/de38 stays unchanged."
+}
