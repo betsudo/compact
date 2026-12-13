@@ -27,6 +27,7 @@ import json
 import os
 from pathlib import Path
 from current_extended_sources import source as extended_source, inputs as extended_inputs
+from current_api_auxiliary_sources import source as auxiliary_source, inputs as auxiliary_inputs
 
 from consumer_cargo import with_pinned_patches
 import re
@@ -111,6 +112,7 @@ def main():
     # and its own entry point remain separately pinned below.
     premises.extend(sorted((ROOT / "compiler").rglob("*.ss")))
     premises.extend(sorted((ROOT / "compiler").rglob("*.sls")))
+    premises.extend(auxiliary_inputs())
     pins = {str(path.relative_to(ROOT)): digest(path) for path in premises}
     tool_pins = {str(path): digest(path) for path in [compiler, scheme]}
     output.mkdir(parents=True)
@@ -193,6 +195,8 @@ def main():
         for name in ("statement_block", "unit_trailing_conditional"):
             # Retained source boundaries formerly refused by compiler 0.31.139.
             source = FIXTURES / f"{name}_admission.compact"
+            if name == "statement_block":
+                source = auxiliary_source(source)
             admitted = {}
             for target in ("ts", "rust"):
                 destination = output / f"{name}-{target}-source"
@@ -302,6 +306,7 @@ def main():
             report["compile_fail"][name] = errors
         if generated_manifest_snapshot(generated) != report["generated"]:
             raise ValueError("generated assets changed during consumer execution")
+        auxiliary_inputs()  # Repeat physical auxiliary/table/source admission at the final barrier.
         for relative, expected in pins.items():
             if digest(ROOT / relative) != expected:
                 raise ValueError(f"source/runtime premise changed: {relative}")

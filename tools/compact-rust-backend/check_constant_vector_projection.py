@@ -27,6 +27,7 @@ import json
 import os
 from pathlib import Path
 from current_extended_sources import source as extended_source, inputs as extended_inputs
+from current_api_auxiliary_sources import source as auxiliary_source, inputs as auxiliary_inputs
 
 from consumer_cargo import with_pinned_patches
 import re
@@ -109,6 +110,7 @@ def main():
     premises.extend(sorted(FIXTURES.glob("*.compact")))
     premises.extend(sorted(FIXTURES.glob("*.mjs")))
     premises.append(ROOT / "runtime/package.json")
+    premises.extend(auxiliary_inputs())
     pins = {str(path.relative_to(ROOT)): digest(path) for path in premises}
     tool_pins = {str(path): digest(path) for path in [compiler, scheme]}
     output.mkdir(parents=True)
@@ -227,7 +229,7 @@ def main():
             run(name + "-generate", [compiler, "--target", "rust",
                 *(["--target", "ts"] if args.ts_runtime else []),
                 "--rust-functional-ledger9", "--rust-runtime-root", ROOT,
-                "--skip-zk", FIXTURES / source_name, target])
+                "--skip-zk", auxiliary_source(FIXTURES / source_name) if name == "guard_fixture" else FIXTURES / source_name, target])
             check_manifest(target)
             guard_generated[name] = target
             guard_snapshots[name] = generated_manifest_snapshot(target)
@@ -332,6 +334,7 @@ def main():
                 raise ValueError("guard generated assets changed during consumer execution: " + name)
         if args.ts_runtime and digest(guard_capture) != report["guard_lowering"]["typescript_capture_sha256"]:
             raise ValueError("guard TS reference changed during Rust execution")
+        auxiliary_inputs()  # Repeat physical auxiliary/table/source admission at the final barrier.
         for relative, expected in pins.items():
             if digest(ROOT / relative) != expected:
                 raise ValueError(f"source/runtime premise changed: {relative}")

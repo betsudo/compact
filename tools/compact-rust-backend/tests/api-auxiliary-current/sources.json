@@ -1,0 +1,35 @@
+{
+  "schema": "finite-current-api-auxiliary-sources/v1",
+  "entries": [
+    {
+      "role": "guard-lowering",
+      "original": {
+        "path": "tools/compact-rust-backend/tests/vector_projection/guard_lowering.compact",
+        "bytes": 1197,
+        "sha256": "f22ce84a342982def335d9f74287eb3389e73586cfeee31cf0f83624487ca92e",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/api-auxiliary-current/vector_projection/guard_lowering.compact",
+        "bytes": 1219,
+        "sha256": "a222d093cf2103cce40f4e6d761a49c8932995b268f97bd87e6bcf1130326010",
+        "mode": "100644"
+      }
+    },
+    {
+      "role": "statement-block-admission",
+      "original": {
+        "path": "tools/compact-rust-backend/tests/unit_mutation_initializers/statement_block_admission.compact",
+        "bytes": 877,
+        "sha256": "b22f4302e1c685c55c8691c73790d5d2a56c8695cb5b73243c20fdc1962ebe1c",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/api-auxiliary-current/unit_mutation_initializers/statement_block_admission.compact",
+        "bytes": 888,
+        "sha256": "7513278adf3e95b2e7b1c0668c72ad9a445a3f3501b8c9980c6f49cdd6fcf636",
+        "mode": "100644"
+      }
+    }
+  ]
+}
