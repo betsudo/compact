@@ -1,0 +1,36 @@
+{
+  "schema": "exact-owned-fresh-fold-donor-b-o-cleanup/v1",
+  "status": "COMPLETE",
+  "cid": "2d53edf9bd55f11463302d5949d9f55ccc52ef39e661fb584e41f433bb3f5bfd",
+  "owner": "ledger9-fresh4992-fold-diagnostic-donor-qualification-20261213-v1",
+  "image": "sha256:7e1a02c5b96fa8d5cc94e7bae6a6d1bc078b4724ade9b09a59f6702d3c8e60c0",
+  "acceptedDataReviewSHA256": "be888f06e1bb3b261f684c92408cc17fa5dd5bb4111ddec4f3e92a719aa0c2f8",
+  "acceptedDataReviewPath": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-fresh4992-fold-diagnostic-donor-qualification-independent-data-review-20261213-v1/review.json",
+  "targetDeleted": true,
+  "targetsDeleted": [
+    "/scratch/build",
+    "/scratch/outputs"
+  ],
+  "exactCIDAbsent": true,
+  "ledgerAfter": [],
+  "noHostBindsOrVolumes": true,
+  "removedWithoutVolumes": true,
+  "retainedEvidenceUnchanged": true,
+  "targetInventory": [
+    {
+      "path": "/scratch/build",
+      "regularFiles": 148,
+      "logicalBytes": 28795860
+    },
+    {
+      "path": "/scratch/outputs",
+      "regularFiles": 30,
+      "logicalBytes": 222198
+    }
+  ],
+  "freshIdleFDAndCwdChecksPassed": true,
+  "freeBeforeBytes": 58474831872,
+  "freeAfterBytes": 58503585792,
+  "physicalRecoveryClaim": false,
+  "scope": "Only exact audited owned B/O and stoppedCID; no CargoT, hostvolume/cache/source/proof cleanup, no selected-proof-runner/modelissuance/proof/native/current52 grant."
+}

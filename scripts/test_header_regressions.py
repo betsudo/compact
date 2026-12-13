@@ -16,6 +16,7 @@
 """PR license scope controls; the original full-header validator remains strict."""
 from pathlib import Path
 import hashlib
+import json
 import subprocess
 import tempfile
 import unittest
@@ -265,6 +266,112 @@ class RustHeaderPlacementTests(unittest.TestCase):
         result = json.loads(report.read_text())
         self.assertEqual(len(result['new_or_modified_violations']), 1)
         self.assertEqual(result['rust_placement_violations'], ['bad.rs'])
+
+
+class CapturedSnapshotHeaderTests(unittest.TestCase):
+    def setUp(self):
+        HeaderRegressionTests.setUp(self)
+        registry_source = gate.ROOT / gate.CAPTURED_SDK_HEADER_REGISTRY
+        self.registry = self.root / gate.CAPTURED_SDK_HEADER_REGISTRY
+        self.registry.parent.mkdir(parents=True, exist_ok=True)
+        self.registry.write_bytes(registry_source.read_bytes())
+        self.registry_data = json.loads(self.registry.read_bytes())
+        self.manifest = self.root / self.registry_data['captureManifest']['path']
+        self.manifest.parent.mkdir(parents=True, exist_ok=True)
+        self.manifest.write_bytes((gate.ROOT / self.registry_data['captureManifest']['path']).read_bytes())
+        self.snapshots = []
+        for row in self.registry_data['entries']:
+            path = self.root / row['path']
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes((gate.ROOT / row['path']).read_bytes())
+            path.chmod(0o644)
+            self.snapshots.append(path)
+
+    def test_exact_capture_is_separate_from_full_header_compliance(self):
+        result = gate.classify(self.root, self.base, self.snapshots)
+        self.assertTrue(result['passed'])
+        self.assertEqual(len(result['retained_captured_snapshots']), 168)
+        self.assertEqual(result['retained_source_copies'], [])
+        self.assertEqual(result['inherited_unchanged'], [])
+        self.assertEqual(result['missing_full_headers'], 168)
+        manager = gate.HeaderManager(str(gate.ROOT / 'header_config.json'), str(self.root))
+        cargo = next(p for p in self.snapshots if p.name == 'Cargo.toml')
+        self.assertFalse(manager._scan_for_header('#', cargo.read_text()))
+
+    def test_body_and_executable_mode_tampering_refuse(self):
+        target = self.snapshots[0]
+        raw = target.read_bytes()
+        target.write_bytes(raw + b' ')
+        with self.assertRaises(ValueError):
+            gate.classify(self.root, self.base, [target])
+        target.write_bytes(raw)
+        target.chmod(0o755)
+        with self.assertRaises(ValueError):
+            gate.captured_snapshot_authorities(self.root)
+
+    def test_identical_unlisted_copy_is_not_exempt(self):
+        target = self.root / 'unlisted.js'
+        target.write_bytes(self.snapshots[0].read_bytes())
+        result = gate.classify(self.root, self.base, [target])
+        self.assertFalse(result['passed'])
+        self.assertEqual(result['retained_captured_snapshots'], [])
+
+    def test_registry_and_capture_manifest_pin_tampering_refuse(self):
+        for target in [self.registry, self.manifest]:
+            raw = target.read_bytes()
+            target.write_bytes(raw + b' ')
+            with self.assertRaises(ValueError):
+                gate.captured_snapshot_authorities(self.root)
+            target.write_bytes(raw)
+
+    def test_duplicate_count_path_and_member_authority_refuse(self):
+        original = self.registry.read_bytes()
+        variants = []
+        value = json.loads(original)
+        value['entries'].pop()
+        variants.append(value)
+        value = json.loads(original)
+        value['entries'][0] = dict(value['entries'][1])
+        variants.append(value)
+        value = json.loads(original)
+        value['entries'][0]['path'] = '../escaped/Cargo.toml'
+        variants.append(value)
+        value = json.loads(original)
+        value['entries'][0]['captureMember'] = 'outputs/unissued/contract/Cargo.toml'
+        variants.append(value)
+        for value in variants:
+            raw = json.dumps(value).encode()
+            self.registry.write_bytes(raw)
+            # Reach structural guards without weakening the production code pin.
+            with patch.object(gate, 'CAPTURED_SDK_HEADER_REGISTRY_SHA256', hashlib.sha256(raw).hexdigest()):
+                with self.assertRaises(ValueError):
+                    gate.captured_snapshot_authorities(self.root)
+        self.registry.write_bytes(original)
+
+    def test_leaf_and_ancestor_symlink_refuse(self):
+        target = self.snapshots[0]
+        raw = target.read_bytes()
+        other = self.root / 'aliased-body'
+        other.write_bytes(raw)
+        target.unlink()
+        target.symlink_to(other)
+        with self.assertRaises(ValueError):
+            gate.captured_snapshot_authorities(self.root)
+        target.unlink()
+        target.write_bytes(raw)
+        contract = target.parent
+        actual = contract.with_name('actual-contract')
+        contract.rename(actual)
+        contract.symlink_to(actual, target_is_directory=True)
+        with self.assertRaises(ValueError):
+            gate.captured_snapshot_authorities(self.root)
+
+    def test_authored_short_spdx_remains_a_violation(self):
+        target = self.root / 'new-authored.py'
+        target.write_text('# SPDX-License-Identifier: Apache-2.0\nprint(1)\n')
+        result = gate.classify(self.root, self.base, [target])
+        self.assertFalse(result['passed'])
+        self.assertEqual(result['retained_captured_snapshots'], [])
 
 
 if __name__ == '__main__':

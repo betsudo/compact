@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/scratch/source/",
+  "sources": ["tools/compact-rust-backend/tests/vector-family-current/stateful_product_vector_widening/multiple_local.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAGA;;;;;;;;;;MAEA,AAAA,GAA8S;;;;;cAA3R,OAAkC;;;;;;;;;;;;;;;;;;yCAAlC,OAAkC;;;;;;;gEAAlC,OAAkC;;;OAAyP;;;;GAgB7S;EAlBD;;;;;;;;;;;;;;;;;;;;;;;;;;IACA;;;;;;;;;yEAAyB;;;;;;;GAiBxB;EAhBD,AAAA,MAA8S,4BAA3R,OAAkC;UAAgC,MAAyC,GAAL,OAAK;UAAC,KAAI;IAAJ;;;;;;;2HAAA,KAAI;;yEAAA;UAAoB,QAAqH,KAAnF,MAAI,QAAgB,MAAI,UAAkB,MAAI,QAAgB,MAAI;UAAkB,KAAI;IAAJ;;;;;;;2HAAA,KAAI;;yEAAA;WAAqB,QAAM;GAAE;;;;;;;;;;;;;;;;IAD9S;qCAAA;;;;;;;;;;;0GAAyB;KAAA;;;;;;;;;;;;;;;;;"
+}

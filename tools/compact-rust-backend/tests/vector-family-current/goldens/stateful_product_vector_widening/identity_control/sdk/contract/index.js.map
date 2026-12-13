@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/scratch/source/",
+  "sources": ["tools/compact-rust-backend/tests/vector-family-current/stateful_product_vector_widening/identity_control.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAGA;;;;;;;;;;MAEA,AAAA,GAAoH;;;;;cAAjG,OAAkC;;;;;;;;;;;;;;;;;;yCAAlC,OAAkC;;;;;;;gEAAlC,OAAkC;;;OAA+D;;;;GAgBnH;EAlBD;;;;;;;;;;;;;;;;;;;;;;;;;;IACA;;;;;;;;;yEAAyB;;;;;;;GAiBxB;EAhBD,AAAA,MAAoH,4BAAjG,OAAkC;UAA+B,KAAI;IAAJ;;;;;;;2HAAA,KAAI;;yEAAA;WAAqB,OAAK;GAAE;;;;;;;;;;;;;;;;IADpH;qCAAA;;;;;;;;;;;0GAAyB;KAAA;;;;;;;;;;;;;;;;;"
+}

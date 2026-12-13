@@ -441,6 +441,7 @@ mod counter_less_than;
 mod counter_scenario;
 mod current_extended;
 mod current_typed_pair;
+mod current_vector_family;
 mod effect_plan_counter;
 mod effect_plan_counter_only;
 mod effect_plan_jubjub;
@@ -2012,6 +2013,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 
 fn run() -> Result<(), Box<dyn Error>> {
     current_extended::selection()?;
+    current_vector_family::selection()?;
     let mut arguments = env::args_os().skip(1);
     let first = arguments.next();
     if let Some(result) = direct_dispatch::try_run(first.as_deref(), &mut arguments) {
