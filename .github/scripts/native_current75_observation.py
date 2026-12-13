@@ -195,37 +195,7 @@ def formatter_path(raw):
     return p
 
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('mode', choices=('authorize', 'observe'))
-    ap.add_argument('--output', type=Path)
-    a = ap.parse_args()
-    ctx = context(os.environ); native()
-    need(git('rev-parse', 'HEAD').decode().strip() == ctx['source_sha'] and not git('status', '--porcelain', '--untracked-files=no'), 'exact clean issuer before overlays')
-    policy_raw=body(ROOT, POLICY); need(digest(policy_raw)==POLICY_SHA256, 'Source-pinned full policy body')
-    cases = policy_rows(json.loads(policy_raw))
-    before = input_snapshot(cases, committed=True)
-    need(shutil.disk_usage(ROOT).free >= 50*1024**3, 'native startup50GiB floor before costly work')
-    if a.mode == 'authorize':
-        need(a.output is None, 'authorization creates no resources')
-        print(json.dumps(dict(schema='native-current75-observation-authorization/v1', context=ctx, source69=SOURCE69, cases=75, qualified=False, source69Issued=False)))
-        return
-    need(a.output is not None and a.output == Path(os.environ['RUNNER_TEMP'])/'native-current75-observation/observations' and not a.output.exists(), 'exclusive fixed receipt root')
-    material = a.output.parent/'material/result.json'
-    m = json.loads(material.read_bytes())
-    need(m['schema'] == 'native-compiler-material-only/v1' and m['status'] == 'NATIVE_COMPILER_MATERIAL_IMPORTED_NOT_QUALIFIED' and m['qualified'] is False, 'actual same-run material required')
-    mc = m['context']
-    for mk, ck in [('repository','repository'),('sourceSHA','source_sha'),('runID','run_id'),('runAttempt','run_attempt'),('system','system')]:
-        need(mc[mk] == ctx[ck], 'material context mismatch')
-    need(mc['artifactID'] == os.environ.get('ARTIFACT_ID') and mc['producerAttempt'] == os.environ.get('COMPILER_PRODUCER_ATTEMPT'), 'independent producer fields')
-    ctx.update(producer_attempt=mc['producerAttempt'], artifact_id=mc['artifactID'])
-    out = a.output; out.mkdir(); start = time.monotonic(); deadline = start+GLOBAL_SECONDS; steps=[]; observed=[]; error=None; status='FAILED'; tools=[]; captured_source=None
-    env = {k:v for k,v in os.environ.items() if k not in ('GH_TOKEN','GITHUB_TOKEN','ACTIONS_RUNTIME_TOKEN','COMPACTC','COMPACTC_SCHEME','COMPACT_RUST_RUNTIME_DIR','COMPACT_PATH','CHEZSCHEMELIBDIRS') and not k.startswith('COMPACT_')}
-    env.update(PYTHONDONTWRITEBYTECODE='1', GIT_OPTIONAL_LOCKS='0', COMPACT_PATH='')
-    forwarder = ROOT/'tools/compact-rust-backend/tests/current-emission-native/compiler/compactc'
-    imported = json.loads((forwarder.parents[1]/'import.json').read_bytes())
-    need(imported['context'] == ctx and imported['qualified'] is False, 'actual imported forwarder context')
-    package = imported['nix']['output']; scheme=package+'/bin/compactc-scheme'
+def consumer_io(out,env,deadline,steps):
     def save(name, value):
         raw=(json.dumps(value, indent=2)+'\n').encode(); p=out/name; old=p.stat().st_size if p.exists() else 0
         need(sum(r['bytes'] for r in tree_rows(out))+len(raw)-old <= MAX_OUTPUT, 'receipt512MiB cap')
@@ -272,6 +242,61 @@ def main():
         save('commands.json', steps)
         need(reason is None and child is not None and child.returncode == 0 and elapsed < limit, 'bounded command failed: '+label)
         limits();phase_finished(phase_end,label);return stdout
+    return save,limits,run
+
+
+def observe_current75(cases,out,forwarder,scheme,run,save,deadline,observed,steps):
+    phase_end=min(deadline,time.monotonic()+600)
+    for c in cases:
+        i=c['ordinal'];sdk=out/f'sdk/fixture-{i:02}';raw=out/f'raw/fixture-{i:02}';sdk.parent.mkdir(exist_ok=True);raw.parent.mkdir(exist_ok=True)
+        run(f'sdk-{i:02}', [str(forwarder),'--target','rust','--skip-zk','--feature-zkir-v3',*c['frontendFlags'],c['current'],str(sdk)],120,phase_end)
+        run(f'raw-{i:02}', [scheme,'--emit-rust-ir','--feature-zkir-v3','--skip-zk','--skip-ts',c['current'],str(raw)],120,phase_end)
+        observed.append(dict(ordinal=i, source=c['current'], checks=check_pair(c,sdk,raw)));save('current75.json',observed)
+    need(len(observed)==75 and len([s for s in steps if s['label'].startswith(('sdk-','raw-'))])==150, 'complete150 observations')
+    phase_finished(phase_end,'observations600')
+
+
+def check_modern213(out,env,package,scheme,run,deadline):
+    (out/'modern-tmp').mkdir()
+    env.update(TMPDIR=str(out/'modern-tmp'), COMPACTC=package+'/bin/compactc', COMPACTC_SCHEME=scheme, COMPACT_RUST_RUNTIME_DIR=package+'/share/compactc')
+    modern_end=min(deadline,time.monotonic()+600)
+    modern=run('modern213', [sys.executable,'-B','.github/scripts/check_original_fixture_routes.py','--route','modern','--package',package],600,modern_end)
+    need(modern.read_bytes().splitlines()[-1:]==[b'Checked 213 fixtures; 0 stale; 0 failed'], 'whole modern213 owner accounting')
+    phase_finished(modern_end,'modern213600')
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('mode', choices=('authorize', 'observe'))
+    ap.add_argument('--output', type=Path)
+    a = ap.parse_args()
+    ctx = context(os.environ); native()
+    need(git('rev-parse', 'HEAD').decode().strip() == ctx['source_sha'] and not git('status', '--porcelain', '--untracked-files=no'), 'exact clean issuer before overlays')
+    policy_raw=body(ROOT, POLICY); need(digest(policy_raw)==POLICY_SHA256, 'Source-pinned full policy body')
+    cases = policy_rows(json.loads(policy_raw))
+    before = input_snapshot(cases, committed=True)
+    need(shutil.disk_usage(ROOT).free >= 50*1024**3, 'native startup50GiB floor before costly work')
+    if a.mode == 'authorize':
+        need(a.output is None, 'authorization creates no resources')
+        print(json.dumps(dict(schema='native-current75-observation-authorization/v1', context=ctx, source69=SOURCE69, cases=75, qualified=False, source69Issued=False)))
+        return
+    need(a.output is not None and a.output == Path(os.environ['RUNNER_TEMP'])/'native-current75-observation/observations' and not a.output.exists(), 'exclusive fixed receipt root')
+    material = a.output.parent/'material/result.json'
+    m = json.loads(material.read_bytes())
+    need(m['schema'] == 'native-compiler-material-only/v1' and m['status'] == 'NATIVE_COMPILER_MATERIAL_IMPORTED_NOT_QUALIFIED' and m['qualified'] is False, 'actual same-run material required')
+    mc = m['context']
+    for mk, ck in [('repository','repository'),('sourceSHA','source_sha'),('runID','run_id'),('runAttempt','run_attempt'),('system','system')]:
+        need(mc[mk] == ctx[ck], 'material context mismatch')
+    need(mc['artifactID'] == os.environ.get('ARTIFACT_ID') and mc['producerAttempt'] == os.environ.get('COMPILER_PRODUCER_ATTEMPT'), 'independent producer fields')
+    ctx.update(producer_attempt=mc['producerAttempt'], artifact_id=mc['artifactID'])
+    out = a.output; out.mkdir(); start = time.monotonic(); deadline = start+GLOBAL_SECONDS; steps=[]; observed=[]; error=None; status='FAILED'; tools=[]; captured_source=None
+    env = {k:v for k,v in os.environ.items() if k not in ('GH_TOKEN','GITHUB_TOKEN','ACTIONS_RUNTIME_TOKEN','COMPACTC','COMPACTC_SCHEME','COMPACT_RUST_RUNTIME_DIR','COMPACT_PATH','CHEZSCHEMELIBDIRS') and not k.startswith('COMPACT_')}
+    env.update(PYTHONDONTWRITEBYTECODE='1', GIT_OPTIONAL_LOCKS='0', COMPACT_PATH='')
+    forwarder = ROOT/'tools/compact-rust-backend/tests/current-emission-native/compiler/compactc'
+    imported = json.loads((forwarder.parents[1]/'import.json').read_bytes())
+    need(imported['context'] == ctx and imported['qualified'] is False, 'actual imported forwarder context')
+    package = imported['nix']['output']; scheme=package+'/bin/compactc-scheme'
+    save,limits,run=consumer_io(out,env,deadline,steps)
     try:
         save('inputs-before.json', before); save('context.json', ctx); save('owned-resources.json', dict(owner='native-current75-observation', output=str(out), status='RETAINED_FOR_DATA_AUDIT'))
         bootstrap=min(deadline, start+120)
@@ -302,20 +327,8 @@ def main():
         for row in before:
             p=out/'source-inputs'/row['path'];p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(body(ROOT,row['path']))
         phase_finished(bootstrap,'bootstrap120')
-        phase_end=min(deadline,time.monotonic()+600)
-        for c in cases:
-            i=c['ordinal'];sdk=out/f'sdk/fixture-{i:02}';raw=out/f'raw/fixture-{i:02}';sdk.parent.mkdir(exist_ok=True);raw.parent.mkdir(exist_ok=True)
-            run(f'sdk-{i:02}', [str(forwarder),'--target','rust','--skip-zk','--feature-zkir-v3',*c['frontendFlags'],c['current'],str(sdk)],120,phase_end)
-            run(f'raw-{i:02}', [scheme,'--emit-rust-ir','--feature-zkir-v3','--skip-zk','--skip-ts',c['current'],str(raw)],120,phase_end)
-            observed.append(dict(ordinal=i, source=c['current'], checks=check_pair(c,sdk,raw)));save('current75.json',observed)
-        need(len(observed)==75 and len([s for s in steps if s['label'].startswith(('sdk-','raw-'))])==150, 'complete150 observations')
-        phase_finished(phase_end,'observations600')
-        (out/'modern-tmp').mkdir()
-        env.update(TMPDIR=str(out/'modern-tmp'), COMPACTC=package+'/bin/compactc', COMPACTC_SCHEME=scheme, COMPACT_RUST_RUNTIME_DIR=package+'/share/compactc')
-        modern_end=min(deadline,time.monotonic()+600)
-        modern=run('modern213', [sys.executable,'-B','.github/scripts/check_original_fixture_routes.py','--route','modern','--package',package],600,modern_end)
-        need(modern.read_bytes().splitlines()[-1:]==[b'Checked 213 fixtures; 0 stale; 0 failed'], 'whole modern213 owner accounting')
-        phase_finished(modern_end,'modern213600')
+        observe_current75(cases,out,forwarder,scheme,run,save,deadline,observed,steps)
+        check_modern213(out,env,package,scheme,run,deadline)
         status='NATIVE_CURRENT75_OBSERVATIONS_AND_MODERN213_PASSED_NOT_ADMITTED'
     except BaseException as ex:
         error=repr(ex);(out/'failure-traceback.txt').write_text(traceback.format_exc())

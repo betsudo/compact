@@ -139,6 +139,38 @@ class NativeObservationControls(unittest.TestCase):
             selected={prefix+'/'+r['path']:r['bytes'] for prefix in ['material','observations']for r in owner.tree_rows(root/prefix)}
             self.assertIn(files[0],selected);self.assertIn(files[1],selected);self.assertEqual(selected[files[2]],0);self.assertNotIn(files[3],selected)
 
+    def test_shared_observations_keep_reached_prefix_on_pair_failure(self):
+        cases=[dict(ordinal=i,current='case-%d.compact'%i,frontendFlags=[])for i in range(2)]
+        observed=[];calls=[];saved=[]
+        def run(label,argv,seconds,end):calls.append((label,argv))
+        def save(name,value):saved.append((name,list(value)))
+        with tempfile.TemporaryDirectory()as d,patch.object(owner,'check_pair',side_effect=[{'wholeIRPair':True},ValueError('pair1 refusal')]):
+            with self.assertRaisesRegex(ValueError,'pair1 refusal'):
+                owner.observe_current75(cases,Path(d),Path('/fixed/compactc'),'/fixed/scheme',run,save,10**20,observed,[])
+        self.assertEqual([x['ordinal']for x in observed],[0]);self.assertEqual(len(calls),4)
+        self.assertEqual(saved[0][0],'current75.json');self.assertEqual(saved[0][1],observed)
+        self.assertEqual(calls[0][1][1:5],['--target','rust','--skip-zk','--feature-zkir-v3'])
+    def test_shared_complete75_uses_explicit_same_mutable_steps(self):
+        cases=[dict(ordinal=i,current='case-%d.compact'%i,frontendFlags=[])for i in range(75)]
+        observed=[];steps=[]
+        def run(label,argv,seconds,end):steps.append(dict(label=label))
+        with tempfile.TemporaryDirectory()as d,patch.object(owner,'check_pair',return_value={'wholeIRPair':True}):
+            owner.observe_current75(cases,Path(d),Path('/fixed/compactc'),'/fixed/scheme',run,lambda *a:None,10**20,observed,steps)
+        self.assertEqual([x['ordinal']for x in observed],list(range(75)));self.assertEqual(len(steps),150)
+        self.assertEqual([s['label']for s in steps[:2]],['sdk-00','raw-00'])
+
+    def test_shared_modern_scope_uses_original_owner_and_exact_accounting(self):
+        with tempfile.TemporaryDirectory()as d:
+            out=Path(d);stdout=out/'owner.stdout';stdout.write_bytes(b'Checked 213 fixtures; 0 stale; 0 failed\n');env={};calls=[]
+            def run(label,argv,seconds,end):calls.append((label,argv,seconds));return stdout
+            owner.check_modern213(out,env,'/fixed/package','/fixed/package/bin/compactc-scheme',run,10**20)
+            self.assertEqual(calls[0][0],'modern213');self.assertEqual(calls[0][1][-4:],['--route','modern','--package','/fixed/package']);self.assertEqual(calls[0][2],600)
+            self.assertEqual(env['COMPACTC'],'/fixed/package/bin/compactc')
+            stdout.write_bytes(b'Checked 212 fixtures; 0 stale; 0 failed\n')
+            # New independent output directory: the original exclusive tmp mkdir stays strict.
+            (out/'modern-tmp').rmdir()
+            with self.assertRaises(ValueError):owner.check_modern213(out,env,'/fixed/package','/fixed/package/bin/compactc-scheme',run,10**20)
+
     def test_registered_workflow_fixed_producer_cheap_controls_and_old_names(self):
         workflow=(Path(__file__).resolve().parents[1]/'workflows/rust-backend-checks.yml').read_text()
         auth=workflow.split('  native-current75-observation-authorization:\n',1)[1].split('  native-current75-observation-producer:\n',1)[0]
