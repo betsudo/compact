@@ -33,6 +33,7 @@ import subprocess
 import sys
 import tomllib
 from current_strict_sources import current_environment, golden_inputs, definitions as current_definitions
+from current_extended_sources import source as extended_source
 
 import check_outer_vector_product_semantics as main_gate
 import local_parity_gate as common
@@ -518,7 +519,7 @@ def run(args):
         # with the same admitted compiler and keep it outside the proof corpus.
         compiler = Path(json.loads(args.compiler_receipt.read_text())["compactc"]["path"]).resolve(strict=True)
         require(report["compiler_tools"][str(compiler)] == digest(compiler), "over-cap donor compiler differs")
-        donor_source = Path("examples/rust_backend/vector_component_products/helper.compact")
+        donor_source = extended_source(ROOT / "examples/rust_backend/vector_component_products/helper.compact").relative_to(ROOT)
         donor_root = output / "over-cap-donor"
         execute("generate-over-cap-donor", [compiler, "--target", "rust", "--skip-zk", "--rust-runtime-root", ROOT,
                 "--rust-functional-ledger9", "--rust-require-recording", donor_source, donor_root])

@@ -236,7 +236,8 @@ def main(*, boundaries=False, tuple_guards=False):
             for role, message in RUST_REFUSALS.items():
                 result = run(role + "-known-alias-refusal", [compiler, "--target", "rust", "--skip-zk",
                     "--rust-functional-ledger9", "--rust-require-recording", "--rust-runtime-root", ROOT,
-                    fixtures / "supplemental" / (role + ".compact"), out / "refused" / role], success=False)
+                    current_source(fixtures / "supplemental" / (role + ".compact")) if role == "aliased_tuple_variable" else fixtures / "supplemental" / (role + ".compact"),
+                    out / "refused" / role], success=False)
                 require(result.returncode == (255 if role == "aliased_tuple_variable" else 1) and message in result.stderr,
                         "wrong known alias transport refusal: " + role)
                 report["refusals"][role] = message
