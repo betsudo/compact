@@ -14,9 +14,7 @@
 // limitations under the License.
 
 //! Zero iterations still evaluate both typed operands, preserving zero-width output.
-use super::sdk::compact_rust_direct_fold_empty_ordered_source_fixture::{
-    ledger_contract as c, ledger_slots as slots,
-};
+use super::sdk::empty_ordered::{ledger_contract as c, ledger_slots as slots};
 use super::*;
 use std::{cell::RefCell, rc::Rc};
 #[derive(Clone, Default)]

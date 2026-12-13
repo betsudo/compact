@@ -20,6 +20,7 @@ use std::{
     path::Path,
     sync::OnceLock,
 };
+#[cfg(compact_extended_current_api)]
 include!(concat!(env!("OUT_DIR"), "/current_extended_inputs.rs"));
 static SELECTED: OnceLock<(Option<OsString>, Result<bool, String>)> = OnceLock::new();
 fn decide(compiled: &str, marker: Option<&OsStr>) -> Result<bool, String> {
@@ -37,6 +38,7 @@ pub(super) fn selection() -> Result<bool, Box<dyn Error>> {
                 if current != cfg!(compact_extended_current_api) {
                     return Err("extended SDK cfg differs".into());
                 }
+                #[cfg(compact_extended_current_api)]
                 if current
                     && (hex::encode(midnight_base_crypto::hash::persistent_hash(EXTENDED_TABLE).0)
                         != env!("COMPACT_EXTENDED_COMPILED_EPOCH")
