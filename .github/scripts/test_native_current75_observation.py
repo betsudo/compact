@@ -100,6 +100,45 @@ class NativeObservationControls(unittest.TestCase):
                 self.assertEqual(owner.seal_result(out,base,0,clock=lambda:1,free=lambda:51*1024**3),'FAILED')
             self.assertEqual((out/'regular').read_bytes(),b'kept')
 
+    def test_genuine_failed_case00_optional_omission_preserves_required_and_gap_refusals(self):
+        fixture=Path(__file__).parent/'test-data/native-current75-failed-case00-rust-capabilities.json'
+        genuine=fixture.read_bytes()
+        self.assertEqual(owner.digest(genuine),'5c0a658974e1ab51c57564f76bed09f6faa70198cc61b8808a64bdc358760a98')
+        cap=json.loads(genuine);case=json.loads((Path(__file__).parent/'native_current75_observation.json').read_bytes())['cases'][0]
+        self.assertEqual(case['ordinal'],0)
+        self.assertNotIn('recording_unavailable',cap['circuits'][0]);self.assertNotIn('observed_call_unavailable',cap['circuits'][0])
+        with tempfile.TemporaryDirectory()as d:
+            root=Path(d).resolve(strict=True);sdk=root/'sdk';raw=root/'raw'
+            for path in [sdk,raw]:
+                (path/'contract').mkdir(parents=True)
+                for name in ['compact-rust-ir.json','compact-rust-origins.raw.json']:(path/'contract'/name).write_bytes(b'{"unit-pair":"unrelated whole-byte barrier"}')
+            (sdk/'test.zkir').write_text('unit fixture, not a compiler result')
+            target=sdk/'contract/rust-capabilities.json';target.write_bytes(genuine)
+            self.assertTrue(owner.check_pair(case,sdk,raw)['wholeIRPair'])
+            for key in ['name','proof_required','recorded','observed_call','recording_status']:
+                bad=copy.deepcopy(cap);del bad['circuits'][0][key];target.write_text(json.dumps(bad))
+                with self.subTest(missing_required=key),self.assertRaises(KeyError):owner.check_pair(case,sdk,raw)
+            for key in ['recording_unavailable','observed_call_unavailable']:
+                bad=copy.deepcopy(cap);bad['circuits'][0][key]={'code':'unexpected real gap','ir_node':'Expr::Unit','path':'return','detail':'must not be discarded'};target.write_text(json.dumps(bad))
+                with self.subTest(injected_gap=key),self.assertRaises(ValueError):owner.check_pair(case,sdk,raw)
+            bad=copy.deepcopy(cap);bad['schema_version']=4;target.write_text(json.dumps(bad))
+            with self.assertRaises(ValueError):owner.check_pair(case,sdk,raw)
+
+    def test_retention_whitelist_keeps_indexed_hidden_files_and_excludes_duplicate_nar(self):
+        workflow=(Path(__file__).resolve().parents[1]/'workflows/rust-backend-checks.yml').read_text()
+        retain=workflow.split('      - name: Retain raw native observation receipts and any failure\n',1)[1]
+        self.assertIn('include-hidden-files: true',retain)
+        self.assertIn('path: |\n            ${{ runner.temp }}/native-current75-observation/material/\n            ${{ runner.temp }}/native-current75-observation/observations/\n',retain)
+        self.assertNotIn('path: ${{ runner.temp }}/native-current75-observation/\n',retain)
+        self.assertNotIn('material-nix-import',retain);self.assertNotIn('github.workspace',retain)
+        with tempfile.TemporaryDirectory()as d:
+            root=Path(d)
+            files=['material/artifact-zip.stdout','observations/source-inputs/.github/scripts/native_current75_observation.py','observations/sdk/.fixture-00.compactc.lock','material-nix-import/closure.nar-export']
+            for name in files:
+                p=root/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(b'' if name.endswith('.lock')else b'kept')
+            selected={prefix+'/'+r['path']:r['bytes'] for prefix in ['material','observations']for r in owner.tree_rows(root/prefix)}
+            self.assertIn(files[0],selected);self.assertIn(files[1],selected);self.assertEqual(selected[files[2]],0);self.assertNotIn(files[3],selected)
+
     def test_registered_workflow_fixed_producer_cheap_controls_and_old_names(self):
         workflow=(Path(__file__).resolve().parents[1]/'workflows/rust-backend-checks.yml').read_text()
         auth=workflow.split('  native-current75-observation-authorization:\n',1)[1].split('  native-current75-observation-producer:\n',1)[0]

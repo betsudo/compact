@@ -538,6 +538,9 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
           name: native-current75-observation-${{ github.run_id }}-attempt-${{ github.run_attempt }}-${{ github.sha }}
-          path: ${{ runner.temp }}/native-current75-observation/
+          path: |
+            ${{ runner.temp }}/native-current75-observation/material/
+            ${{ runner.temp }}/native-current75-observation/observations/
+          include-hidden-files: true
           if-no-files-found: warn
           retention-days: 7

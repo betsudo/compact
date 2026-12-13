@@ -143,8 +143,9 @@ def check_pair(case, sdk, raw):
     for name in ('compact-rust-ir.json', 'compact-rust-origins.raw.json'):
         need(body(sdk, 'contract/'+name) == body(raw, 'contract/'+name), 'whole SDK/raw pair: '+name)
     cap = json.loads(body(sdk, 'contract/rust-capabilities.json'))
-    keys = ('name', 'proof_required', 'recorded', 'observed_call', 'recording_status', 'recording_unavailable', 'observed_call_unavailable')
-    need(cap['schema_version'] == 3 and [{k:c[k] for k in keys} for c in cap['circuits']] == case['capabilities'], 'original capability/refusal laws')
+    required = ('name', 'proof_required', 'recorded', 'observed_call', 'recording_status')
+    optional = ('recording_unavailable', 'observed_call_unavailable')
+    need(cap['schema_version'] == 3 and [{**{k:c[k] for k in required}, **{k:c.get(k) for k in optional}} for c in cap['circuits']] == case['capabilities'], 'original capability/refusal laws')
     programs = sorted(p.name for p in (sdk/'contract/checked-programs').glob('*.json'))
     need(programs == case['programNames'], 'complete Program membership')
     need(sorted(p.name for p in sdk.rglob('*.zkir')) == case['zkirNames'], 'complete original zkir roster')
