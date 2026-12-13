@@ -284,6 +284,7 @@ def main():
     def check_bound_inputs():
         for path, sha in report["build_inputs_before_use"].items():
             require(digest(path) == sha, "bound build input changed before Cargo use: " + path)
+    report["consumer_test_stack_scope"] = "The original whole35-test generated API consumer uses an explicit8MiB Rust test-thread stack. This qualifies bounded debug tests only; default-stack and production API stack behavior remain separate."
     start = time.monotonic()
 
     def run(label, command, *, success=True, stdin=None):
@@ -291,8 +292,15 @@ def main():
         if command[0] == "cargo":
             check_bound_inputs()
         began = time.monotonic()
+        command_env = env
+        test_thread_stack_bytes = None
+        if label == "consumer":
+            require(command == ["cargo", "test", "--locked", "--offline", "--manifest-path", str(manifest), "--lib"],
+                    "bounded test stack is restricted to the original whole consumer test")
+            command_env = dict(env, RUST_MIN_STACK=str(8 * 1024 * 1024))
+            test_thread_stack_bytes = 8 * 1024 * 1024
         try:
-            p = subprocess.run(command, cwd=ROOT, env=env, input=stdin, capture_output=True, text=True, timeout=300)
+            p = subprocess.run(command, cwd=ROOT, env=command_env, input=stdin, capture_output=True, text=True, timeout=300)
         except subprocess.TimeoutExpired as error:
             for suffix, value in [("stdout", error.stdout), ("stderr", error.stderr)]:
                 (output / f"{label}.{suffix}").write_bytes(
@@ -301,7 +309,8 @@ def main():
             raise
         for suffix in ["stdout", "stderr"]:
             (output / f"{label}.{suffix}").write_text(getattr(p, suffix))
-        report["commands"].append(dict(label=label, command=command, exit=p.returncode, seconds=time.monotonic() - began))
+        report["commands"].append(dict(label=label, command=command, exit=p.returncode, seconds=time.monotonic() - began,
+                                       test_thread_stack_bytes=test_thread_stack_bytes))
         require(not success or p.returncode == 0, label + " failed: retained diagnostics")
         return p
 
