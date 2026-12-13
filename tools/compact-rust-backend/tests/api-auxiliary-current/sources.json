@@ -30,6 +30,36 @@
         "sha256": "7513278adf3e95b2e7b1c0668c72ad9a445a3f3501b8c9980c6f49cdd6fcf636",
         "mode": "100644"
       }
+    },
+    {
+      "role": "pure-effect-refusal",
+      "original": {
+        "path": "tools/compact-rust-backend/tests/unit_mutation_initializers/pure_effect.compact",
+        "bytes": 899,
+        "sha256": "daf228b7935d5999f431d5769e32bd95714e9a90b9be84f60a96a46ce1196d72",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/api-auxiliary-current/unit_mutation_initializers/pure_effect.compact",
+        "bytes": 921,
+        "sha256": "158f14f04cec64be190ddf52edaabbf6a5b33ca24d46b9e0542af1c6e0698517",
+        "mode": "100644"
+      }
+    },
+    {
+      "role": "missing-disclose-refusal",
+      "original": {
+        "path": "tools/compact-rust-backend/tests/unit_mutation_initializers/missing_disclose.compact",
+        "bytes": 884,
+        "sha256": "375b53d01a6b1d1ce242b205cc24fc5a991b4835819a9d4717630e867de0fbca",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/api-auxiliary-current/unit_mutation_initializers/missing_disclose.compact",
+        "bytes": 906,
+        "sha256": "0815fef6acd08863af2bab571658fb0141dd9a109836d0dcf4e860ad636ef0f4",
+        "mode": "100644"
+      }
     }
   ]
 }

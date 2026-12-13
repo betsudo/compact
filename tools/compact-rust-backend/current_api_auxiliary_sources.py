@@ -21,8 +21,8 @@ from pathlib import Path
 from current_strict_sources import ROOT, _file_stat, _checked
 
 TABLE = ROOT / "tools/compact-rust-backend/tests/api-auxiliary-current/sources.json"
-TABLE_SHA256 = 'beb2f7f319296785a40f333c8df6428c5c6fe403c7b92de5d83c4726d4183ab7'
-SOURCE_COUNT = 2
+TABLE_SHA256 = '42fe5becf354bfbe9ec027c33259dd135d4befbeb5b1e0604fbdc63b1bdf2897'
+SOURCE_COUNT = 4
 GUARD = {'path': 'tools/compact-rust-backend/current_strict_sources.py', 'bytes': 5879, 'sha256': '70d821599713c9f3e47455d0cabd60098d8ec35f5872aaf50a7aedac5f3686d1', 'mode': '100644'}
 
 
@@ -34,7 +34,7 @@ def _rows():
         raise ValueError("API auxiliary source table changed")
     data = json.loads(body)
     if set(data) != {"schema", "entries"} or data["schema"] != "finite-current-api-auxiliary-sources/v1" or len(data["entries"]) != SOURCE_COUNT:
-        raise ValueError("exact two API auxiliary sources required")
+        raise ValueError("exact four API auxiliary sources required")
     rows = data["entries"]
     if len({r["original"]["path"] for r in rows}) != SOURCE_COUNT or len({r["current"]["path"] for r in rows}) != SOURCE_COUNT:
         raise ValueError("duplicate API auxiliary source")

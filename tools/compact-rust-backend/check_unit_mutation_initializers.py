@@ -187,7 +187,7 @@ def main():
             for target in ("rust", "ts"):
                 refused = output / f"refused-{name}-{target}"
                 process = run(f"{name}-{target}", [compiler, "--target", target, "--skip-zk",
-                              FIXTURES / f"{name}.compact", refused], success=False)
+                              auxiliary_source(FIXTURES / f"{name}.compact"), refused], success=False)
                 if not process.returncode or not all(m in process.stderr for m in messages) or refused.exists():
                     raise ValueError(f"source {name} did not refuse at its source type/effect boundary")
                 report["source_refusals"][f"{name}-{target}"] = messages
