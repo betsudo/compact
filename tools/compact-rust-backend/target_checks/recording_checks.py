@@ -26,6 +26,7 @@ import json
 from pathlib import Path
 from subprocess import CompletedProcess
 
+import consumer_cargo
 import source_consumer_gate
 
 
@@ -81,7 +82,7 @@ def check_stateful_assert(
     assert len(report["circuits"]) == 7
     assert all(c["proof_required"] for c in report["circuits"])
     assert {c["name"] for c in report["circuits"] if c["recorded"]} == {"advance", "vote_reveal", "dao_voting_token", "set_topic", "buy_in", "cash_out", "vote_commit"}
-    run("cargo", "+1.99.0", "check", "--offline", "--manifest-path", str(original / "contract/Cargo.toml"))
+    consumer_cargo.check_generated_crate(original, base / (original.name + "-consumer"), workspace=root, run=run)
     print("nested stateful assertions admitted; original micro-dao native crate checks, all seven proof-required APIs recorded; advance, vote_reveal, dao_voting_token, set_topic, buy_in, cash_out and vote_commit recorded")
 
 
@@ -102,7 +103,7 @@ def check_terminal_lexical_return(
     assert {c["name"] for c in info["circuits"] if c["proof"]} == names
     assert {c["name"] for c in report["circuits"]} == names
     assert all(c["proof_required"] and c["recorded"] and c["observed_call"] for c in report["circuits"])
-    run("cargo", "+1.99.0", "check", "--offline", "--manifest-path", str(output / "contract/Cargo.toml"))
+    consumer_cargo.check_generated_crate(output, base / (output.name + "-consumer"), workspace=root, run=run)
     if proof_requested:
         (output / "keys").mkdir(exist_ok=True)
         for name in ["two", "three", "nested", "observed"]:
