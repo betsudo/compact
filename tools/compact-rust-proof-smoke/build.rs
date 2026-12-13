@@ -722,6 +722,26 @@ fn main() {
     }
 }
 
+#[cfg(not(feature = "extended-current-api"))]
+fn configure_current_extended_epoch() {
+    println!("cargo::rustc-check-cfg=cfg(compact_extended_current_api)");
+    println!("cargo::rerun-if-env-changed=COMPACT_EXTENDED_API_SOURCE_EPOCH");
+    println!("cargo::rustc-env=COMPACT_EXTENDED_COMPILED_EPOCH=");
+    assert!(
+        std::env::var_os("COMPACT_EXTENDED_API_SOURCE_EPOCH").is_none(),
+        "extended epoch requires compile-time extended-current-api SDK feature"
+    );
+    // Cargo needs the disabled includes; standalone std-only admission has no OUT_DIR.
+    if let Some(out) = std::env::var_os("OUT_DIR") {
+        std::fs::write(
+            std::path::PathBuf::from(out).join("current_extended_inputs.rs"),
+            "const EXTENDED_TABLE: &[u8] = &[];\nconst EXTENDED_INPUTS: &[(&str, &[u8])] = &[];\n",
+        )
+        .unwrap();
+    }
+}
+
+#[cfg(feature = "extended-current-api")]
 fn configure_current_extended_epoch() {
     use sha2::{Digest, Sha256};
     use std::{
