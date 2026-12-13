@@ -39,6 +39,7 @@ import source_consumer_gate
 import current_emission_gate
 import current_emission_derived_gate
 import current_emission_corpus_epoch_gate
+import current_emission_source430_gate
 
 # Compatibility alias for existing evidence scripts. The mapping is owned once.
 EXTRA_SOURCES = fixture_inventory.extra_sources(ROOT)
@@ -55,7 +56,7 @@ def main() -> int:
                         help="check a source basename or exact repository-relative source path (repeatable)")
     parser.add_argument("--current-emission-admission", help="explicit repository-relative current-golden admission")
     parser.add_argument("--current-emission-admission-sha256", help="independently authenticated admission SHA256")
-    parser.add_argument("--current-emission-schema", choices=("legacy-v1", "derived-audit-v2", "corpus-epoch-v1"), default="legacy-v1")
+    parser.add_argument("--current-emission-schema", choices=("legacy-v1", "derived-audit-v2", "corpus-epoch-v1", "corpus-source430-v1"), default="legacy-v1")
     parser.add_argument("--current-emission-reproduction-admission")
     parser.add_argument("--current-emission-reproduction-admission-sha256")
     parser.add_argument("--current-emission-compiler-import-context", help="independent same-run native import context JSON; never inferred from an admission")
@@ -66,8 +67,9 @@ def main() -> int:
     if current_requested != (args.current_emission_admission_sha256 is not None):
         parser.error("current admission path and independent SHA256 are required together")
 
-    epoch_requested = args.current_emission_schema == "corpus-epoch-v1"
-    derived_requested = args.current_emission_schema in ("derived-audit-v2", "corpus-epoch-v1")
+    source430_requested = args.current_emission_schema == "corpus-source430-v1"
+    epoch_requested = args.current_emission_schema in ("corpus-epoch-v1", "corpus-source430-v1")
+    derived_requested = args.current_emission_schema in ("derived-audit-v2", "corpus-epoch-v1", "corpus-source430-v1")
     compiler_import_context = None
     if args.current_emission_compiler_import_context is not None:
         if not derived_requested or args.fixture_source != "current" or args.update:
@@ -89,7 +91,8 @@ def main() -> int:
         parser.error("original fixture lane cannot use current-golden admissions")
     if args.fixture_source == "current" and not current_requested:
         parser.error("current fixture lane requires explicit admission")
-    current_reader = (current_emission_corpus_epoch_gate if epoch_requested else
+    current_reader = (current_emission_source430_gate if source430_requested else
+                      current_emission_corpus_epoch_gate if epoch_requested else
                       current_emission_derived_gate if derived_requested else current_emission_gate)
 
     compiler = os.environ.get("COMPACTC")
