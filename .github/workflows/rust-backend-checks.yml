@@ -5,6 +5,7 @@
 # and release qualification remain in their existing full gates. The explicit
 # manual native route imports compiler material only, with qualified:false.
 name: Rust Backend Checks
+run-name: ${{ github.event_name == 'workflow_dispatch' && inputs.native_current75_observation_only == true && format('Native current75 observations + modern213 | {0} | attempt {1}', github.ref_name, github.run_attempt) || '' }}
 
 on:
   workflow_dispatch:

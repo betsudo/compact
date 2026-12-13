@@ -122,7 +122,10 @@ class MaterialOnlyTests(unittest.TestCase):
         # normal PR/default/push behavior, old steps/actions and unchanged required names.
         # Remove only the new observation domain first; retain the exact prior
         # material workflow hash, then run its unchanged inventory-graph inverse.
-        prefix=text.split('\n  native-current75-observation-authorization:',1)[0]
+        run_name_line="run-name: ${{ github.event_name == 'workflow_dispatch' && inputs.native_current75_observation_only == true && format('Native current75 observations + modern213 | {0} | attempt {1}', github.ref_name, github.run_attempt) || '' }}\n"
+        self.assertEqual(text.count(run_name_line),1)
+        self.assertIn('name: Rust Backend Checks\n'+run_name_line,text)
+        prefix=text.replace(run_name_line,'',1).split('\n  native-current75-observation-authorization:',1)[0]
         added=prefix[prefix.index('      native_current75_observation_only:'):prefix.index('      expected_sha:')]
         prefix=prefix.replace(added,'',1)
         prefix=prefix.replace("'For explicit material or observation mode, exact workflow SHA; must equal github.sha'", "'For material-only mode, exact workflow SHA; must equal github.sha'",1)
