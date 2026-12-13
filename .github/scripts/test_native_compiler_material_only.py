@@ -103,8 +103,13 @@ class MaterialOnlyTests(unittest.TestCase):
     def test_fixed_workflow_graph_and_required_names(self):
         text=(ROOT/'.github/workflows/rust-backend-checks.yml').read_text()
         self.assertIn("inputs.native_compiler_material_only == true && 'Material-only omitted / '",text)
-        self.assertEqual(text.count("!(github.event_name == 'workflow_dispatch' && (inputs.current75_inventory_only == true || inputs.native_compiler_material_only == true))"),3)
+        self.assertEqual(text.count("!(github.event_name == 'workflow_dispatch' && (inputs.current75_inventory_only == true || inputs.native_compiler_material_only == true || inputs.native_current75_observation_only == true))"),3)
         self.assertIn('needs: [checks, public-python]',text)
+        self.assertIn('Rust AST / required',text)
+        self.assertIn('Native compiler material only / authorization',text)
+        self.assertIn('Public native x86 Python and tool inventory',text)
+        self.assertEqual(text.count('inputs.current75_inventory_only != true && inputs.native_current75_observation_only != true }}'),2)
+        self.assertIn("inputs.native_compiler_material_only == true && inputs.native_current75_observation_only != true }}",text)
         self.assertIn('uses: ./.github/workflows/compiler-producer.yml\n    with:\n      system: x86_64-linux\n      compiler-material: compiler\n      export-shell: false',text)
         self.assertIn('timeout-minutes: 15',text)
         self.assertLess(text.index('Check material-only route contracts'),text.index('  native-compiler-material-producer:'))
@@ -115,7 +120,21 @@ class MaterialOnlyTests(unittest.TestCase):
         self.assertIn('timeout-minutes: 180',producer)
         # Reconstruct the exact preexisting graph to protect inventory authorization,
         # normal PR/default/push behavior, old steps/actions and unchanged required names.
-        prefix=text.split('\n  native-compiler-material-authorization:',1)[0]
+        # Remove only the new observation domain first; retain the exact prior
+        # material workflow hash, then run its unchanged inventory-graph inverse.
+        prefix=text.split('\n  native-current75-observation-authorization:',1)[0]
+        added=prefix[prefix.index('      native_current75_observation_only:'):prefix.index('      expected_sha:')]
+        prefix=prefix.replace(added,'',1)
+        prefix=prefix.replace("'For explicit material or observation mode, exact workflow SHA; must equal github.sha'", "'For material-only mode, exact workflow SHA; must equal github.sha'",1)
+        prefix=prefix.replace("${{ github.workflow }}-${{ github.event_name == 'workflow_dispatch' && inputs.native_current75_observation_only == true && 'native-observation-' || '' }}", "${{ github.workflow }}-",1)
+        prefix=prefix.replace('(inputs.current75_inventory_only == true || inputs.native_compiler_material_only == true || inputs.native_current75_observation_only == true)', '(inputs.current75_inventory_only == true || inputs.native_compiler_material_only == true)')
+        prefix=prefix.replace(" || github.event_name == 'workflow_dispatch' && inputs.native_current75_observation_only == true && 'Observation-only omitted / '",'')
+        prefix=prefix.replace('inputs.current75_inventory_only == true && inputs.native_current75_observation_only != true }}', 'inputs.current75_inventory_only == true }}')
+        prefix=prefix.replace('inputs.native_compiler_material_only == true && inputs.native_current75_observation_only != true }}', 'inputs.native_compiler_material_only == true }}')
+        prefix=prefix.replace('inputs.current75_inventory_only != true && inputs.native_current75_observation_only != true }}', 'inputs.current75_inventory_only != true }}')
+        import hashlib
+        self.assertEqual(hashlib.sha256(prefix.encode()).hexdigest(),'99ed5b33308fa95ba9ac81798da2ec3b153a88d3082c819c96b235d3a66f18a2')
+        prefix=prefix.split('\n  native-compiler-material-authorization:',1)[0]
         prefix=prefix.replace('# Normal jobs provide bounded Rust feedback; adoption proofs, wallet handoff\n# and release qualification remain in their existing full gates. The explicit\n# manual native route imports compiler material only, with qualified:false.','# Bounded Rust feedback only. Compiler regeneration, adoption proofs, wallet\n# handoff and release qualification remain in their existing full gates.')
         added=prefix[prefix.index('      native_compiler_material_only:'):prefix.index('  # No path filters:')]
         prefix=prefix.replace(added,'')
