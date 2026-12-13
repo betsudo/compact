@@ -60,6 +60,261 @@
         "sha256": "0815fef6acd08863af2bab571658fb0141dd9a109836d0dcf4e860ad636ef0f4",
         "mode": "100644"
       }
+    },
+    {
+      "role": "direct-fold-direct-positive",
+      "original": {
+        "path": "examples/rust_backend/direct_fold/direct.compact",
+        "bytes": 1000,
+        "sha256": "432658fb120e16e04e0549f056aefcdc77f35b6bc09cec3bd9cafc66f4aa1d00",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/api-auxiliary-current/direct_fold/direct.compact",
+        "bytes": 1022,
+        "sha256": "1847f7b8a32783296fb1f9181d2bb8456a7b35de64dae5a5392e0c14f2cf0565",
+        "mode": "100644"
+      }
+    },
+    {
+      "role": "direct-fold-empty-positive",
+      "original": {
+        "path": "examples/rust_backend/direct_fold/empty.compact",
+        "bytes": 1000,
+        "sha256": "bbce8adeb80d3439dd76257af0362117709762e24eebf89ee52bed24d98972c4",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/api-auxiliary-current/direct_fold/empty.compact",
+        "bytes": 1022,
+        "sha256": "c35bcd316366b0c96ade1411d0f59044df0d06b765ab2522488052d5bf75ac24",
+        "mode": "100644"
+      }
+    },
+    {
+      "role": "direct-fold-helper-positive",
+      "original": {
+        "path": "examples/rust_backend/direct_fold/helper.compact",
+        "bytes": 1073,
+        "sha256": "7a566d0169bc793dbe9ac494cb68643809ecb659594ffd02b460e30aae104f44",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/api-auxiliary-current/direct_fold/helper.compact",
+        "bytes": 1095,
+        "sha256": "1f38ee34aa1600480706976936c8a6735f37b76a06fcec1491f405c782c00625",
+        "mode": "100644"
+      }
+    },
+    {
+      "role": "direct-fold-guarded-positive",
+      "original": {
+        "path": "examples/rust_backend/direct_fold/guarded.compact",
+        "bytes": 1041,
+        "sha256": "589665da17900a7d6f05a3d421ee253a4cfd78ea67a8663e5e2297404af486a3",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/api-auxiliary-current/direct_fold/guarded.compact",
+        "bytes": 1074,
+        "sha256": "c7784c0e674c6bec738c2beb01c8ac54fa93f5194372439448d6249e1b815e69",
+        "mode": "100644"
+      }
+    },
+    {
+      "role": "direct-fold-ordered-positive",
+      "original": {
+        "path": "examples/rust_backend/direct_fold/ordered.compact",
+        "bytes": 1024,
+        "sha256": "ee9694a39da07fb2b212833c9cf1fc70ccbe8b05f0f4b7c427caf41f1d71d96d",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/api-auxiliary-current/direct_fold/ordered.compact",
+        "bytes": 1046,
+        "sha256": "ba957527cd5da3668c3097d5220828e5d74e981505497b8514e5c2428315f348",
+        "mode": "100644"
+      }
+    },
+    {
+      "role": "direct-fold-owned-positive",
+      "original": {
+        "path": "examples/rust_backend/direct_fold/owned.compact",
+        "bytes": 978,
+        "sha256": "26a6cc4f5d707b674573d9092b4b00ab34c6d9923b9c6810817b9ccd055fe4eb",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/api-auxiliary-current/direct_fold/owned.compact",
+        "bytes": 1000,
+        "sha256": "349d5001a5b3f5ce9f395e2923dc432c437c42be1c7da1dbdc34039ebe33821f",
+        "mode": "100644"
+      }
+    },
+    {
+      "role": "direct-fold-unit-positive",
+      "original": {
+        "path": "examples/rust_backend/direct_fold/unit.compact",
+        "bytes": 918,
+        "sha256": "47b758104300c438167f94360e91752b53658411dc9ed6871d5b30c0cddf6fd4",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/api-auxiliary-current/direct_fold/unit.compact",
+        "bytes": 940,
+        "sha256": "5f3371b0dab5f6d797a621bbe89297d6999e32272854521777b187ca40bf3f13",
+        "mode": "100644"
+      }
+    },
+    {
+      "role": "direct-fold-multi-ordered-positive",
+      "original": {
+        "path": "examples/rust_backend/direct_fold/multi-ordered.compact",
+        "bytes": 1088,
+        "sha256": "2433ab33744728a7084abf2aafc8de1752743a06b33ab1518536e3048d585043",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/api-auxiliary-current/direct_fold/multi-ordered.compact",
+        "bytes": 1110,
+        "sha256": "c0f2899ec324e3497e3aa7b7ba35ef1d053c024cbbe3000e6266cccfdd774162",
+        "mode": "100644"
+      }
+    },
+    {
+      "role": "direct-fold-owned-capture-positive",
+      "original": {
+        "path": "examples/rust_backend/direct_fold/owned-capture.compact",
+        "bytes": 1045,
+        "sha256": "f764b82240597b4b71f5f2a0d90f1fd9042fd1053e3edf48bd03b5d1b03f9c72",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/api-auxiliary-current/direct_fold/owned-capture.compact",
+        "bytes": 1067,
+        "sha256": "7e38cf392f24ed600fab8b7d8638c97920eeb9af59b1e968b26544f5fb48b1e5",
+        "mode": "100644"
+      }
+    },
+    {
+      "role": "direct-fold-shadow-positive",
+      "original": {
+        "path": "examples/rust_backend/direct_fold/shadow.compact",
+        "bytes": 1066,
+        "sha256": "a76ea01f72f050d87201b174aed7b5935c830f17f807b540a3ecce424d561b91",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/api-auxiliary-current/direct_fold/shadow.compact",
+        "bytes": 1088,
+        "sha256": "42b69feb0d5d9225b173c94c8a40a3083d1b25f1e39d8671c7d40118123709af",
+        "mode": "100644"
+      }
+    },
+    {
+      "role": "direct-fold-shadow-effectful-positive",
+      "original": {
+        "path": "examples/rust_backend/direct_fold/shadow-effectful.compact",
+        "bytes": 1125,
+        "sha256": "d7c78b06bf00678175b1e49ba0b0bcacd2e9eae0a80896ac02587492a0eaca5f",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/api-auxiliary-current/direct_fold/shadow-effectful.compact",
+        "bytes": 1147,
+        "sha256": "9e91b90b8f405f2dfc9aaed738773d92423b9c72b14961a6be837d00c6b7040b",
+        "mode": "100644"
+      }
+    },
+    {
+      "role": "direct-fold-pure_effect-refusal",
+      "original": {
+        "path": "tools/compact-rust-backend/tests/direct_fold/pure_effect.compact",
+        "bytes": 921,
+        "sha256": "3593583b1602a72d6336ea66590d23838ec454b242fd9c6fff5a8ffe009b42eb",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/api-auxiliary-current/direct_fold/pure_effect.compact",
+        "bytes": 932,
+        "sha256": "9536f60987994749d8c49e7984307e51bbc033689e1fc95e3d28c69ba1a05b5b",
+        "mode": "100644"
+      }
+    },
+    {
+      "role": "direct-fold-missing_disclose-refusal",
+      "original": {
+        "path": "tools/compact-rust-backend/tests/direct_fold/missing_disclose.compact",
+        "bytes": 1228,
+        "sha256": "a54b571ff4528912951fd93049dfb7e2ffa80b7b12b891578f2b9243fa37034f",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/api-auxiliary-current/direct_fold/missing_disclose.compact",
+        "bytes": 1283,
+        "sha256": "5b7c6aad10fcb9814290b30c0ea51e58851d9f88779787c84f36554be33a3493",
+        "mode": "100644"
+      }
+    },
+    {
+      "role": "field-return-wrappers-pure_effect-refusal",
+      "original": {
+        "path": "tools/compact-rust-backend/tests/field_return_wrappers/pure_effect.compact",
+        "bytes": 899,
+        "sha256": "daf228b7935d5999f431d5769e32bd95714e9a90b9be84f60a96a46ce1196d72",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/api-auxiliary-current/field_return_wrappers/pure_effect.compact",
+        "bytes": 921,
+        "sha256": "158f14f04cec64be190ddf52edaabbf6a5b33ca24d46b9e0542af1c6e0698517",
+        "mode": "100644"
+      }
+    },
+    {
+      "role": "field-return-wrappers-missing_disclose-refusal",
+      "original": {
+        "path": "tools/compact-rust-backend/tests/field_return_wrappers/missing_disclose.compact",
+        "bytes": 884,
+        "sha256": "375b53d01a6b1d1ce242b205cc24fc5a991b4835819a9d4717630e867de0fbca",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/api-auxiliary-current/field_return_wrappers/missing_disclose.compact",
+        "bytes": 906,
+        "sha256": "0815fef6acd08863af2bab571658fb0141dd9a109836d0dcf4e860ad636ef0f4",
+        "mode": "100644"
+      }
+    },
+    {
+      "role": "tuple-return-wrappers-pure_effect-refusal",
+      "original": {
+        "path": "tools/compact-rust-backend/tests/tuple_return_wrappers/pure_effect.compact",
+        "bytes": 918,
+        "sha256": "b73aa1188d6f8a4996d1c42d8ac918caeae0fa01773719523c13aae1f59222d8",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/api-auxiliary-current/tuple_return_wrappers/pure_effect.compact",
+        "bytes": 962,
+        "sha256": "1f99a6d1da53deae1c5daaaadc2ed1fbeaf737b08030b3f2f15e67f5921225e4",
+        "mode": "100644"
+      }
+    },
+    {
+      "role": "tuple-return-wrappers-missing_disclose-refusal",
+      "original": {
+        "path": "tools/compact-rust-backend/tests/tuple_return_wrappers/missing_disclose.compact",
+        "bytes": 903,
+        "sha256": "a37264064b49ba1ecad6c3549372e4f44f7cf01d43d6c965306cec91e385c9e8",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/api-auxiliary-current/tuple_return_wrappers/missing_disclose.compact",
+        "bytes": 947,
+        "sha256": "27fb5914010e02580e767f3e04e015a263d66de565ebce6ff81ce266d6ba8248",
+        "mode": "100644"
+      }
     }
   ]
 }

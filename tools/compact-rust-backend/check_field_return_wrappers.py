@@ -27,6 +27,7 @@ import json
 import os
 from pathlib import Path
 from current_extended_sources import source as extended_source, inputs as extended_inputs
+from current_api_auxiliary_sources import source as auxiliary_source, inputs as auxiliary_inputs
 
 from consumer_cargo import with_pinned_patches
 import re
@@ -67,6 +68,7 @@ def main():
     premises = [selected_source, Path(__file__), ROOT / "Cargo.lock", ROOT / "runtime-rs/Cargo.toml",
                 ROOT / "runtime-rs/compatibility.json", ROOT / "runtime-rs-macros/Cargo.toml"]
     premises.extend(extended_inputs())
+    premises.extend(auxiliary_inputs())
     for directory in [ROOT / "runtime-rs/src", ROOT / "runtime-rs-macros/src",
                       ROOT / "tools/compact-rust-backend/src", FIXTURES]:
         premises.extend(sorted(directory.rglob("*.rs")))
@@ -151,7 +153,8 @@ def main():
             for target in ("rust", "ts"):
                 refused = output / f"refused-{name}-{target}"
                 process = run(f"{name}-{target}", [compiler, "--target", target, "--skip-zk",
-                              FIXTURES / f"{name}.compact", refused], success=False)
+                              (auxiliary_source(FIXTURES / f"{name}.compact") if target == "rust" and name in {"pure_effect", "missing_disclose"}
+                               else FIXTURES / f"{name}.compact"), refused], success=False)
                 if not process.returncode or not all(m in process.stderr for m in messages) or refused.exists():
                     raise ValueError(f"source {name} did not refuse at its source type/effect boundary")
                 report["source_refusals"][f"{name}-{target}"] = messages
@@ -235,6 +238,7 @@ def main():
             report["compile_fail"][name] = errors
         if generated_manifest_snapshot(generated) != report["generated"]:
             raise ValueError("generated assets changed during consumer execution")
+        auxiliary_inputs()
         for relative, expected in pins.items():
             if digest(ROOT / relative) != expected:
                 raise ValueError(f"source/runtime premise changed: {relative}")

@@ -27,6 +27,7 @@ import json
 import os
 from pathlib import Path
 from current_extended_sources import source as extended_source, inputs as extended_inputs
+from current_api_auxiliary_sources import source as auxiliary_source, inputs as auxiliary_inputs
 
 from consumer_cargo import with_pinned_patches
 import re
@@ -41,6 +42,19 @@ ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = Path(__file__).with_name("tests") / "direct_fold"
 SOURCES = ROOT / "examples/rust_backend/direct_fold"
 DEFINITIONS = json.loads((FIXTURES / "sources.json").read_text())
+AUXILIARY_SOURCE_NAMES = frozenset({
+    "direct", "empty", "helper", "guarded", "ordered", "owned", "unit",
+    "multi-ordered", "owned-capture", "shadow", "shadow-effectful",
+})
+
+
+def selected_source(name):
+    original = SOURCES / f"{name}.compact"
+    if name in AUXILIARY_SOURCE_NAMES:
+        return auxiliary_source(original)
+    return extended_source(original)
+
+
 NEGATIVES = {"wrong_counter_capture": "E0308", "wrong_capture": "E0308", "wrong_second_length": "E0308",
              "wrong_unit_item": "E0308", "bare_string": "E0308",
              "owned_reuse": "E0382", "program_reuse": "E0382", "wrong_callback": "E0053", "wrong_empty_witness": "E0053"}
@@ -97,6 +111,7 @@ def main():
                 Path(__file__).with_name("check_compactc_target.py"), ROOT / "runtime-rs/Cargo.toml",
                 ROOT / "runtime-rs/compatibility.json", ROOT / "runtime-rs-macros/Cargo.toml"]
     premises.extend(extended_inputs())
+    premises.extend(auxiliary_inputs())
     for directory in [ROOT / "runtime-rs/src", ROOT / "runtime-rs-macros/src",
                       ROOT / "tools/compact-rust-backend/src", FIXTURES]:
         premises.extend(sorted(directory.rglob("*.rs")))
@@ -132,7 +147,7 @@ def main():
         report["generated"] = {}
         for definition in DEFINITIONS:
             name = definition["source"]
-            source = extended_source(SOURCES / f"{name}.compact")
+            source = selected_source(name)
             run(f"generate-{name}", [compiler, "--target", "rust", "--target", "ts",
                  "--rust-require-recording", "--rust-functional-ledger9", "--rust-runtime-root", ROOT,
                  "--skip-zk", source.relative_to(ROOT), generated / name])
@@ -193,7 +208,8 @@ def main():
             for target in ("rust", "ts"):
                 refused = output / f"refused-{name}-{target}"
                 process = run(f"{name}-{target}", [compiler, "--target", target, "--skip-zk",
-                              FIXTURES / f"{name}.compact", refused], success=False)
+                              (auxiliary_source(FIXTURES / f"{name}.compact") if target == "rust" and name in {"pure_effect", "missing_disclose"}
+                               else FIXTURES / f"{name}.compact"), refused], success=False)
                 if not process.returncode or not all(m in process.stderr for m in messages) or refused.exists():
                     raise ValueError(f"source {name} did not refuse at its source type/effect boundary")
                 report["source_refusals"][f"{name}-{target}"] = messages
@@ -327,6 +343,9 @@ def main():
         for path, expected in legacy_inputs.items():
             if digest(path) != expected:
                 raise ValueError(f"legacy input/output changed during consumer execution: {path}")
+        auxiliary_inputs()
+        for definition in DEFINITIONS:
+            selected_source(definition["source"])
         for relative, expected in pins.items():
             if digest(ROOT / relative) != expected:
                 raise ValueError(f"source/runtime premise changed: {relative}")
