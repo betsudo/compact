@@ -1272,7 +1272,7 @@ fn configure_vector_family_epoch() {
         (52, 4, 56, 6)
     );
     let mut inputs = BTreeMap::new();
-    collect(&root, &data, &mut inputs);
+    collect(&root, data, &mut inputs);
     let refusal_path = bind(&root, &activation["currentRefusalTable"], &mut inputs);
     assert_eq!(
         refusal_path,
