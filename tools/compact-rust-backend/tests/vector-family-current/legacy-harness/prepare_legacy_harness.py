@@ -21,7 +21,7 @@ import json
 from pathlib import Path
 import subprocess
 
-DATA_SHA256 = "4c8a0d060290ef90abe38b0972bb30d99aff2501d44c60b48e3b2c470275192a"
+DATA_SHA256 = "9276837adb79451a81174135faafc5bea589f64e43cc609be6c8f22dd7282014"
 sha = lambda b: hashlib.sha256(b).hexdigest()
 
 

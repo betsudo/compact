@@ -48,6 +48,31 @@ def guard():
     exec(compile(ast.Module(body=[functions[0]],type_ignores=[]),str(DATA),"exec"),namespace)
     return namespace["separated_sources"]
 
+def materialized_guards(root):
+    data=json.loads(DATA.read_bytes())
+    generator=DATA.with_name("prepare_legacy_harness.py")
+    tree=ast.parse(generator.read_bytes())
+    derive=next(node for node in tree.body if isinstance(node,ast.FunctionDef)and node.name=="derive")
+    space={"sha":sha};exec(compile(ast.Module(body=[derive],type_ignores=[]),str(generator),"exec"),space)
+    main=next(node for node in tree.body if isinstance(node,ast.FunctionDef)and node.name=="main")
+    loop=next(node for node in main.body if isinstance(node,ast.For)and isinstance(node.target,ast.Name)and node.target.id=="spec")
+    start=next(i for i,node in enumerate(loop.body)if isinstance(node,ast.Assign)and any(isinstance(t,ast.Name)and t.id=="text"for t in node.targets))
+    materialization=compile(ast.Module(body=loop.body[start:start+4],type_ignores=[]),str(generator),"exec")
+    functions=[]
+    for spec in data["specs"][1:]:
+        source=(BASE.parents[1]/spec["source"]).read_text()
+        for edit in reversed(data["currentRoutingInverse"][spec["source"]]["edits"]):
+            assert source[edit["start"]:edit["end"]]==edit["old"]
+            source=source[:edit["start"]]+edit["new"]+source[edit["end"]:]
+        namespace={"template":space["derive"](source.encode(),spec),"root":root,"spec":spec,"ast":ast}
+        exec(materialization,namespace)
+        assert "@@"not in namespace["text"]
+        function=next(node for node in ast.walk(ast.parse(namespace["text"]))if isinstance(node,ast.FunctionDef)and node.name=="separated_sources")
+        scope={"Path":Path,"json":json,"hashlib":hashlib,"os":os,"require":require}
+        exec(compile(ast.Module(body=[function],type_ignores=[]),str(generator),"exec"),scope)
+        functions.append(scope["separated_sources"])
+    return functions
+
 class SeparatedSourceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -185,5 +210,20 @@ class SeparatedSourceTests(unittest.TestCase):
             (root/"tools/compact-rust-backend/src/late-ignored.rs").write_text("// late ignored source member\n")
             with self.assertRaisesRegex(ValueError,"complete actual consumer source-row namespace"):
                 exec(code,scope)  # A cached1838 rows would miss this actual1839th member.
+
+    def test_actual_materialized_owner_guards_accept_and_refuse_marker_drift(self):
+        functions=materialized_guards(self.root)
+        self.assertEqual(len(functions),2)
+        path=self.harness/"bridge/main.rs";before=path.read_bytes();old_sha=self.consumer[str(path)]
+        for fn in functions:
+            with self.subTest(owner=fn.__code__.co_filename),patch.object(platform,"system",return_value="Linux"),patch.object(platform,"machine",return_value="aarch64"):
+                ctx,admission=self.inputs()
+                fn(ctx,self.binding,self.consumer,self.root,self.harness,self.output,"1"*40,"2"*40,self.owner,admission,"6"*64)
+                path.write_bytes(before+b"// changed actual materialized bridge\n");self.consumer[str(path)]=sha(path.read_bytes())
+                try:
+                    ctx,admission=self.inputs()
+                    with self.assertRaisesRegex(ValueError,"compile-time module Root substitutions"):
+                        fn(ctx,self.binding,self.consumer,self.root,self.harness,self.output,"1"*40,"2"*40,self.owner,admission,"6"*64)
+                finally:path.write_bytes(before);self.consumer[str(path)]=old_sha
 
 if __name__=="__main__":unittest.main()

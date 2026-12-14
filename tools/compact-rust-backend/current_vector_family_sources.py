@@ -26,7 +26,7 @@ import current_vector_refusals
 from current_strict_sources import ROOT, _file_stat, _checked
 
 TABLE = ROOT / "tools/compact-rust-backend/tests/vector-family-current/sources.json"
-TABLE_SHA256 = "98cf56a515e4ea6a88f3624e8fd494150b2fc0aea40a60ea9e519758f6c90fb9"
+TABLE_SHA256 = "f1aeb725a7424bf0debd60be72657a59842fc06dfe7450669ef280ef26b179fb"
 
 
 def _rows():
