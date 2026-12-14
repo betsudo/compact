@@ -52,6 +52,62 @@ def request(role):
 
 
 class QualificationTests(unittest.TestCase):
+    def test_native_service_run_events_keep_exact_execution_head(self):
+        path = ".github/workflows/build-compiler.yml"
+        original = dict(id=CONTEXT["run_id"], run_attempt=CONTEXT["run_attempt"],
+                        head_sha=CONTEXT["source_sha"], path=path,
+                        event="workflow_dispatch", status="in_progress")
+        for event in ("schedule", "workflow_dispatch"):
+            run = dict(original, event=event)
+            q.workflow_run_identity(run, CONTEXT, path, root=q.ROOT)
+            q.workflow_run_identity(dict(run, status="completed", conclusion="success"), CONTEXT, path, root=q.ROOT)
+        for update in (dict(event="push"), dict(event="pull_request_target"),
+                       dict(head_sha="0" * 40), dict(run_attempt="0"),
+                       dict(path="another-workflow.yml"), dict(status="queued"),
+                       dict(status="completed", conclusion="failure"),
+                       dict(status="completed", conclusion="skipped")):
+            with self.assertRaises(ValueError):
+                q.workflow_run_identity(dict(original, **update), CONTEXT, path, root=q.ROOT)
+        head, base = "1" * 40, "2" * 40
+        run = dict(original, event="pull_request", head_sha=head,
+                   pull_requests=[dict(head=dict(sha=head), base=dict(sha=base))])
+        def commit(parents):
+            return ("tree " + "0" * 40 + "\n" + "".join("parent " + p + "\n" for p in parents)
+                    + "\nUnit message\nparent " + head + "\n").encode()
+        with patch.object(q.subprocess, "run", return_value=type("Parents", (), {"stdout":commit([base, head])})()):
+            self.assertEqual(q.workflow_run_identity(run, CONTEXT, path, root=q.ROOT), head)
+            for update in (dict(head_sha=base), dict(pull_requests=[]),
+                           dict(pull_requests=run["pull_requests"] * 2)):
+                with self.assertRaises(ValueError):
+                    q.workflow_run_identity(dict(run, **update), CONTEXT, path, root=q.ROOT)
+        for parents in ([head], [head, base], [base, "3" * 40], [base, head, "3" * 40]):
+            with patch.object(q.subprocess, "run", return_value=type("Parents", (), {"stdout":commit(parents)})()), \
+                 self.assertRaisesRegex(ValueError, "execution merge parents"):
+                q.workflow_run_identity(run, CONTEXT, path, root=q.ROOT)
+
+    def test_native_service_pr_binding_reads_real_shallow_commit_headers(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            environment = dict(q.os.environ, GIT_AUTHOR_NAME="Unit", GIT_AUTHOR_EMAIL="unit@example.invalid",
+                               GIT_COMMITTER_NAME="Unit", GIT_COMMITTER_EMAIL="unit@example.invalid")
+            def git(*args, body=b""):
+                return subprocess.run(["git", "-c", "commit.gpgsign=false", *args], cwd=root,
+                    env=environment, input=body, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE).stdout
+            git("init", "-q")
+            tree = git("mktree").decode().strip()
+            base = git("commit-tree", tree, body=b"Unit base\n").decode().strip()
+            head = git("commit-tree", tree, "-p", base, body=b"Unit head\n").decode().strip()
+            merge = git("commit-tree", tree, "-p", base, "-p", head, body=b"Unit merge\n").decode().strip()
+            git("update-ref", "refs/heads/unit", merge)
+            (root/".git/shallow").write_text(merge + "\n")
+            self.assertEqual(git("show", "-s", "--format=%P", merge).strip(), b"")
+            context = dict(CONTEXT, source_sha=merge)
+            path = ".github/workflows/build-compiler.yml"
+            run = dict(id=context["run_id"], run_attempt=context["run_attempt"], head_sha=head,
+                       path=path, event="pull_request", status="in_progress",
+                       pull_requests=[dict(head=dict(sha=head), base=dict(sha=base))])
+            self.assertEqual(q.workflow_run_identity(run, context, path, root=root), head)
+
     def test_real_private_arm_binding_is_never_a_qualification_record(self):
         value = json.loads((q.ROOT / q.PREFIX / "legacy-harness/fresh-owner-binding.json").read_bytes())
         self.assertEqual(value["toolSource"]["source69"], EPOCH)

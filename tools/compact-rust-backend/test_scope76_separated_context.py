@@ -48,7 +48,7 @@ def guard():
     exec(compile(ast.Module(body=[functions[0]],type_ignores=[]),str(DATA),"exec"),namespace)
     return namespace["separated_sources"]
 
-def materialized_guards(root):
+def materialized_guards(root,return_texts=False):
     data=json.loads(DATA.read_bytes())
     generator=DATA.with_name("prepare_legacy_harness.py")
     tree=ast.parse(generator.read_bytes())
@@ -58,7 +58,7 @@ def materialized_guards(root):
     loop=next(node for node in main.body if isinstance(node,ast.For)and isinstance(node.target,ast.Name)and node.target.id=="spec")
     start=next(i for i,node in enumerate(loop.body)if isinstance(node,ast.Assign)and any(isinstance(t,ast.Name)and t.id=="text"for t in node.targets))
     materialization=compile(ast.Module(body=loop.body[start:start+4],type_ignores=[]),str(generator),"exec")
-    functions=[]
+    functions=[];texts=[]
     for spec in data["specs"][1:]:
         source=(BASE.parents[1]/spec["source"]).read_text()
         for edit in reversed(data["currentRoutingInverse"][spec["source"]]["edits"]):
@@ -67,11 +67,12 @@ def materialized_guards(root):
         namespace={"template":space["derive"](source.encode(),spec),"root":root,"spec":spec,"ast":ast}
         exec(materialization,namespace)
         assert "@@"not in namespace["text"]
+        texts.append(namespace["text"])
         function=next(node for node in ast.walk(ast.parse(namespace["text"]))if isinstance(node,ast.FunctionDef)and node.name=="separated_sources")
         scope={"Path":Path,"json":json,"hashlib":hashlib,"os":os,"require":require}
         exec(compile(ast.Module(body=[function],type_ignores=[]),str(generator),"exec"),scope)
         functions.append(scope["separated_sources"])
-    return functions
+    return texts if return_texts else functions
 
 class SeparatedSourceTests(unittest.TestCase):
     @classmethod
@@ -204,7 +205,7 @@ class SeparatedSourceTests(unittest.TestCase):
         binding=copy.deepcopy(self.binding);binding["toolBuild"]["sourceRowsSHA256"]=canon(oldrows)
         context["consumer_context"].update(root=str(root),harnessRoot=str(harness),sourceRowsSHA256=canon(consumer),sourceRecipeJSONSHA256=consumer[str(root/".github/scheme-ci/current.json")],bridgeSourceSHA256=consumer[str(harness/"bridge/main.rs")])
         admission["consumerContextSHA256"]=canon(context["consumer_context"])
-        scope={"separated":True,"ROOT":root,"bridge_source":harness/"bridge","source69":[],"digest":lambda p:sha(p.read_bytes()),"legacy_tools":context,"owner_binding":binding,"harness_root":harness,"output":self.output,"head":"1"*40,"tree":"2"*40,"Path":Path,"__file__":str(self.owner),"admission":admission,"peer_pin":{"sha256":"6"*64},"separated_sources":self.fn}
+        scope={"fresh_binding":None,"separated":True,"ROOT":root,"bridge_source":harness/"bridge","source69":[],"digest":lambda p:sha(p.read_bytes()),"legacy_tools":context,"owner_binding":binding,"harness_root":harness,"output":self.output,"head":"1"*40,"tree":"2"*40,"Path":Path,"__file__":str(self.owner),"admission":admission,"peer_pin":{"sha256":"6"*64},"separated_sources":self.fn}
         with patch.object(platform,"system",return_value="Linux"),patch.object(platform,"machine",return_value="aarch64"):
             exec(code,scope)  # Actual production final enumeration + guard passes its full initial domain.
             (root/"tools/compact-rust-backend/src/late-ignored.rs").write_text("// late ignored source member\n")
@@ -225,5 +226,84 @@ class SeparatedSourceTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError,"compile-time module Root substitutions"):
                         fn(ctx,self.binding,self.consumer,self.root,self.harness,self.output,"1"*40,"2"*40,self.owner,admission,"6"*64)
                 finally:path.write_bytes(before);self.consumer[str(path)]=old_sha
+
+
+class CurrentSourceV3Tests(unittest.TestCase):
+    """UNIT-only actual materialized guard: mock external platform/recipe/GO trust,
+    never execute a compiler/tool or claim genuine native/runtime qualification.
+    """
+    def setUp(self):
+        import scope76_current_context as current
+        import current_vector_family_sources as family
+        self.current=current;self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup)
+        self.base=Path(self.tmp.name).resolve();self.root=self.base/"source";self.harness=self.base/"harness"
+        self.root.mkdir();self.harness.mkdir();self.output=self.base/"outputs"/"product"
+        def write(path,body,mode=0o644):
+            path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(body);path.chmod(mode);return path
+        self.write=write
+        self.patches=[patch.object(current,"actual_platform",return_value=dict(system="Linux",machine="aarch64")),
+                      patch.object(current,"identity",return_value=("1"*40,"2"*40)),patch.object(family,"ROOT",self.root),
+                      patch.object(family,"_recipe",return_value={})]
+        for p in self.patches:p.start();self.addCleanup(p.stop)
+        roster=[]
+        for n in range(69):
+            name="compiler/unit"+str(n)+".ss";write(self.root/name,b"UNIT frontend source\n");roster.append(dict(path=name))
+        write(self.root/".github/scheme-ci/current.json",json.dumps(dict(source69=roster)).encode())
+        for name in ("Cargo.lock","tools/compact-rust-backend/Cargo.lock","tools/compact-rust-backend/Cargo.toml","tools/compact-rust-backend/src/main.rs","runtime-rs/lib.rs","runtime-rs-macros/lib.rs"):
+            write(self.root/name,b"UNIT current source\n")
+        write(self.root/current.PREFIX/"derivation.json",DATA.read_bytes())
+        write(self.root/current.PREFIX/"prepare_legacy_harness.py",DATA.with_name("prepare_legacy_harness.py").read_bytes())
+        write(self.harness/"bridge/main.rs",b"// UNIT bridge\n")
+        data=json.loads(DATA.read_bytes());write(self.harness/"bridge/scope.json",data["materializedScopeBytes"].encode())
+        for role,text in zip(("product","literal"),materialized_guards(self.root,True)):
+            write(self.harness/"owners"/(role+".py"),text.encode())
+        write(self.harness/"build/Cargo.toml",b"# UNIT Cargo recipe\n");write(self.harness/"build/Cargo.lock",b"# UNIT lock\n")
+        files={str(p.relative_to(self.harness)):{"bytes":p.stat().st_size,"sha256":sha(p.read_bytes())}for p in self.harness.rglob("*")if p.is_file()}
+        generated=dict(sourceHead="1"*40,sourceTree="2"*40,sourceRoot=str(self.root),harnessRoot=str(self.harness),derivationSHA256=sha(DATA.read_bytes()),files=files)
+        write(self.harness/"derivation-receipt.json",json.dumps(generated).encode())
+        self.scheme=write(self.base/"package/bin/compactc-scheme",b"UNIT public Scheme\n",0o755)
+        compiler=write(self.base/"package/bin/compactc",b"UNIT public compiler\n",0o755)
+        recipe=dict(status="passed",head="1"*40,tree="2"*40,compactc=dict(path=str(compiler),sha256=sha(compiler.read_bytes())),**{"compactc-scheme":dict(path=str(self.scheme),sha256=sha(self.scheme.read_bytes()))})
+        self.recipe=write(self.base/"public-recipe.json",json.dumps(recipe).encode())
+        metadata={};artifacts={};commands=[]
+        for role,key,label,manifest,src,target in (("bridge","bridge","build-bridge",self.harness/"build/Cargo.toml",self.harness/"bridge/main.rs","compact-vector-legacy-ast-sdk-qualifier"),
+              ("stdinEmitter","backend","build-stdin",self.root/"tools/compact-rust-backend/Cargo.toml",self.root/"tools/compact-rust-backend/src/main.rs","compact-rust-backend")):
+            header=bytearray(20);header[:6]=b"\x7fELF\x02\x01";header[18:20]=b"\xb7\x00"
+            artifacts[role]=write(self.base/"tools"/target,header,0o755)
+            item=dict(id=key,manifest_path=str(manifest),targets=[dict(name=target,src_path=str(src))])
+            metadata[key]=write(self.base/(key+"-metadata.json"),json.dumps(dict(packages=[item])).encode())
+            event=dict(reason="compiler-artifact",package_id=key,target=item["targets"][0],executable=str(artifacts[role]))
+            stdout=write(self.base/(label+".stdout"),(json.dumps(event)+"\n").encode());stderr=write(self.base/(label+".stderr"),b"")
+            commands.append(dict(label=label,command=["cargo","build","--locked","--offline","--message-format=json","--manifest-path",str(manifest)],cwd=self.root,exit=0,stdout=stdout,stderr=stderr))
+        self.receipt=self.base/"build-receipt.json"
+        current.build_receipt(self.root,self.harness,"1"*40,"2"*40,self.recipe,self.scheme,commands,metadata,artifacts,self.receipt)
+        self.peer=write(self.base/"peer.json",json.dumps(dict(verdict=current.ACTOR_VERDICT,inputPlanSHA256="5"*64)).encode())
+        self.admission=write(self.base/"go.json",json.dumps(dict(rootGO=True,sourceHead="1"*40,sourceTree="2"*40,planSHA256="5"*64,actorSourceAcceptedSHA256=sha(self.peer.read_bytes()))).encode())
+        self.runtime=self.base/"runtime";self.runtime.mkdir()
+        self.context=current.fresh_context(self.root,self.harness,self.output,"1"*40,"2"*40,self.receipt,self.recipe,self.scheme,self.runtime,self.admission,self.peer,"5"*64,public_recipe=self.recipe)
+    def bind(self,role="product"):
+        return self.current.OwnerBinding(self.context,self.root,self.harness,self.output,"1"*40,"2"*40,self.harness/"owners"/(role+".py"),self.recipe,self.runtime)
+    def test_v3_current_recipe_without95_and_actual_materialized_both_guards(self):
+        import types
+        for role in ("product","literal"):
+            owner=self.harness/"owners"/(role+".py");tree=ast.parse(owner.read_bytes());main=next(n for n in tree.body if isinstance(n,ast.FunctionDef)and n.name=="main")
+            start=next(i for i,n in enumerate(main.body)if isinstance(n,ast.Assign)and any(isinstance(t,ast.Name)and t.id=="legacy_tools"for t in n.targets))
+            context_path=self.write(self.base/"context.json",json.dumps(self.context).encode())
+            scope=dict(Path=Path,json=json,ROOT=self.root,output=self.output,head="1"*40,tree="2"*40,__file__=str(owner),compiler=self.scheme,scheme=self.scheme,
+                       args=types.SimpleNamespace(legacy_tools=context_path,original_compiler_receipt=self.recipe,ts_runtime=self.runtime))
+            exec(compile(ast.Module(body=main.body[start:start+3],type_ignores=[]),str(owner),"exec"),scope)
+            self.assertEqual(scope["compiler"],Path(json.loads(self.receipt.read_bytes())["artifacts"]["bridge"]["path"]))
+            scope["fresh_binding"].final();self.assertFalse(self.output.exists());self.assertIs(self.context["nativeQualification"],False)
+            self.assertEqual(self.context["original_recipe"],self.context["public_recipe"])
+    def test_v3_source_namespace_and_role_drift_refuse_before_output(self):
+        binding=self.bind();late=self.write(self.root/"tools/compact-rust-backend/src/late.rs",b"// late\n")
+        with self.assertRaisesRegex(ValueError,"namespace/body/mode"):binding.final()
+        late.unlink();bad=copy.deepcopy(self.context);bad["platform"]["machine"]="x86_64"
+        with self.assertRaisesRegex(ValueError,"same-source owner context"):
+            self.current.OwnerBinding(bad,self.root,self.harness,self.output,"1"*40,"2"*40,self.harness/"owners/product.py",self.recipe,self.runtime)
+    def test_v3_actual_elf_and_external_actor_admission_refuse_drift(self):
+        value=json.loads(self.receipt.read_bytes());path=Path(value["artifacts"]["bridge"]["path"]);path.write_bytes(b"not the pinned ELF")
+        with self.assertRaisesRegex(ValueError,"pin/body/mode"):self.bind()
+        self.assertFalse(self.output.exists())
 
 if __name__=="__main__":unittest.main()

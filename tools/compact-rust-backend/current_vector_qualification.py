@@ -461,6 +461,42 @@ def owner_live(root, receipt_pin, value, role):
     return final
 
 
+def workflow_run_identity(run, expected_context, workflow_path, *, root):
+    """Admit only events actually declared by the compiler workflow.
+
+    For pull requests the execution head is the checked-out merge commit, as in
+    the compiler producer; a PR branch head cannot substitute for that commit.
+    The caller still authenticates this service response independently.
+    """
+    require(str(run.get("id")) == expected_context["run_id"]
+            and str(run.get("run_attempt")) == expected_context["run_attempt"]
+            and run.get("path") == workflow_path
+            and run.get("event") in ("pull_request", "schedule", "workflow_dispatch")
+            and run.get("status") in ("in_progress", "completed")
+            and (run["status"] != "completed" or run.get("conclusion") == "success"),
+            "actual native workflow run/source/attempt/outcome differs")
+    service_head = run.get("head_sha")
+    if run["event"] == "pull_request":
+        # GitHub's run/jobs API reports the PR branch head, whereas github.sha
+        # and this workflow's compiler checkout use the test merge commit.
+        prs = run.get("pull_requests")
+        require(isinstance(prs, list) and len(prs) == 1, "one service PR source binding required")
+        head, base = (prs[0].get(role, {}).get("sha") for role in ("head", "base"))
+        require(all(isinstance(value, str) and re.fullmatch("[0-9a-f]{40}", value)
+                    for value in (head, base)) and service_head == head,
+                "service PR head/base binding differs")
+        commit = subprocess.run(["git", "cat-file", "commit", expected_context["source_sha"]],
+            cwd=root, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=15).stdout
+        # Read the object headers: revision traversal hides parents at a shallow
+        # checkout boundary, including the default actions/checkout depth.
+        parents = [line[7:].decode() for line in commit.split(b"\n\n", 1)[0].splitlines()
+                   if line.startswith(b"parent ")]
+        require(parents == [base, head], "actual execution merge parents differ from service PR base/head")
+    else:
+        require(service_head == expected_context["source_sha"], "actual execution head differs from service run")
+    return service_head
+
+
 def native_workflow(evidence, workflow, expected_context, owners, source69, recipe_pin, *, admission=None):
     """Finite required-job/DAG and same-run snapshot contract, under Root input trust.
 
@@ -503,14 +539,7 @@ def native_workflow(evidence, workflow, expected_context, owners, source69, reci
             and admission["workflow"] == {k:workflow[k] for k in ("run", "jobs", "inputs")},
             "native workflow evidence differs from external Root invocation pins")
     run, jobs, inputs = (evidence.obj(workflow[k]) for k in ("run", "jobs", "inputs"))
-    require(str(run.get("id")) == expected_context["run_id"]
-            and str(run.get("run_attempt")) == expected_context["run_attempt"]
-            and run.get("head_sha") == expected_context["source_sha"]
-            and run.get("path") == workflow["source"]["path"]
-            and run.get("event") in ("push", "workflow_dispatch")
-            and run.get("status") in ("in_progress", "completed")
-            and (run["status"] != "completed" or run.get("conclusion") == "success"),
-            "actual native workflow run/source/attempt/outcome differs")
+    service_head = workflow_run_identity(run, expected_context, workflow["source"]["path"], root=evidence.root)
     rows = jobs.get("jobs")
     require(isinstance(rows, list) and jobs.get("total_count") == len(rows) and 0 < len(rows) <= 128,
             "whole finite same-attempt job snapshot required")
@@ -520,7 +549,7 @@ def native_workflow(evidence, workflow, expected_context, owners, source69, reci
     require(row.get("status") == "completed" and row.get("conclusion") == "success"
             and str(row.get("run_id")) == expected_context["run_id"]
             and str(row.get("run_attempt")) == expected_context["run_attempt"]
-            and row.get("head_sha") == expected_context["source_sha"]
+            and row.get("head_sha") == service_head
             and row.get("runner_id", 0) > 0 and "ubuntu-latest" in row.get("labels", []),
             "actual native original-owner job was not successful on the admitted runner")
     require(set(inputs) == {"schema", "context", "source69SHA256", "recipe", "owners", "workflowSHA256", "jobID"}

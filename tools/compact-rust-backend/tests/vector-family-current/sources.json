@@ -11572,17 +11572,23 @@
     },
     "legacyDerivation": {
       "path": "tools/compact-rust-backend/tests/vector-family-current/legacy-harness/derivation.json",
-      "bytes": 204414,
-      "sha256": "9276837adb79451a81174135faafc5bea589f64e43cc609be6c8f22dd7282014",
+      "bytes": 207878,
+      "sha256": "7cbd29f7fae2067d45665ca84b81071f76cceac43738c1b13e5d8e01b5254128",
       "mode": "100644"
     },
     "legacyGenerator": {
       "path": "tools/compact-rust-backend/tests/vector-family-current/legacy-harness/prepare_legacy_harness.py",
-      "bytes": 9557,
-      "sha256": "70e4d3d1f171e9db245f17fb367d0b00fecb07a16fbdad75379f1c9e7c6257cc",
+      "bytes": 10065,
+      "sha256": "ff8d7cf27446740abefc2e52992668158c762e4671223f487505f6b467f5be7c",
       "mode": "100644"
     },
-    "privateContextQualification": "Accepted actual4992/430 Scope76 BUILDONLY133c and cleanup9dd are distinct tool provenance. External actual owner identity/actor Sourcepeer/GO remains unbound; no owner/runtime/current-head transfer."
+    "privateContextQualification": "Accepted actual4992/430 Scope76 BUILDONLY133c and cleanup9dd are distinct tool provenance. External actual owner identity/actor Sourcepeer/GO remains unbound; no owner/runtime/current-head transfer.",
+    "legacyCurrentContextAdapter": {
+      "path": "tools/compact-rust-backend/scope76_current_context.py",
+      "bytes": 17598,
+      "sha256": "26b1ddb7578e138b207e624ef38648b4028d08ebd3dbb36c53b615984d53d56c",
+      "mode": "100644"
+    }
   },
   "genuineCaptureEvidence": {
     "evidencePath": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-fresh4992-132-compiler-capture-scoped-independent-data-join-20261213-v1/review.json",

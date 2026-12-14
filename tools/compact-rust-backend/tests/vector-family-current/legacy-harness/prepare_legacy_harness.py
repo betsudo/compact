@@ -21,7 +21,7 @@ import json
 from pathlib import Path
 import subprocess
 
-DATA_SHA256 = "9276837adb79451a81174135faafc5bea589f64e43cc609be6c8f22dd7282014"
+DATA_SHA256 = "7cbd29f7fae2067d45665ca84b81071f76cceac43738c1b13e5d8e01b5254128"
 sha = lambda b: hashlib.sha256(b).hexdigest()
 
 
@@ -84,13 +84,19 @@ def main():
     ap.add_argument("--expected-head", required=True)
     ap.add_argument("--expected-tree", required=True)
     ap.add_argument("--output", required=True, type=Path)
+    ap.add_argument("--current-tool-context-v3", action="store_true")
     args = ap.parse_args()
     root = args.source_root.absolute()
     output = args.output.absolute()
     if root.resolve(strict=True) != root or output.exists() or output.is_symlink() or output.parent.resolve(strict=True) != output.parent:
         raise ValueError("physical source and new exclusive private output required")
     if output.is_relative_to(root):
-        raise ValueError("private harness must not write product source")
+        prefix = root / "target/current-vector-qualification"
+        relative = output.relative_to(prefix) if output.is_relative_to(prefix) else None
+        if (not args.current_tool_context_v3 or relative is None or len(relative.parts) != 2
+                or relative.parts[-1] != "harness"
+                or subprocess.run(["git", "-C", str(root), "check-ignore", "-q", str(output)]).returncode != 0):
+            raise ValueError("only explicit v3 ignored target invocation/harness may be inside source")
     git = lambda *a: subprocess.check_output(["git", "--no-optional-locks", "-C", str(root), *a], text=True).strip()
     if git("rev-parse", "HEAD") != args.expected_head or git("rev-parse", "HEAD^{tree}") != args.expected_tree or git("status", "--porcelain"):
         raise ValueError("actual bound clean source HEAD/tree required")

@@ -26,7 +26,7 @@ import current_vector_refusals
 from current_strict_sources import ROOT, _file_stat, _checked
 
 TABLE = ROOT / "tools/compact-rust-backend/tests/vector-family-current/sources.json"
-TABLE_SHA256 = "f1aeb725a7424bf0debd60be72657a59842fc06dfe7450669ef280ef26b179fb"
+TABLE_SHA256 = "3350143263db86d293a36fb1df18b54a14e720e376dd06c781bf2313b152cc76"
 
 
 def _rows():
@@ -78,7 +78,7 @@ def _active(environment=None):
     if data["armState"] != "BOUND_FRESH_PRODUCER_CAPTURES_RUST_AND_NATIVE_LEGACY_BINDINGS":
         raise ValueError("current vector-family captures and Rust/proof bindings are unbound")
     activation = data["activation"]
-    for key in ["freshProducerDescriptor", "nativeLegacyWorkflowBinding", "currentRefusalTable", "diagnosticDonorTable", "privateLegacyOwnerBinding", "legacyDerivation", "legacyGenerator"]:
+    for key in ["freshProducerDescriptor", "nativeLegacyWorkflowBinding", "currentRefusalTable", "diagnosticDonorTable", "privateLegacyOwnerBinding", "legacyDerivation", "legacyGenerator", "legacyCurrentContextAdapter"]:
         _checked(activation[key])
     epoch = activation["freshSource69Epoch"]
     if not isinstance(epoch, str) or len(epoch) != 64 or any(c not in "0123456789abcdef" for c in epoch):
@@ -189,7 +189,7 @@ def _reference_inputs(data):
         if group["currentArtifacts"] is not None:
             paths.append(_checked(group["currentArtifacts"]))
     paths.extend(_checked(data["activation"][key]) for key in
-                 ["currentRefusalTable", "diagnosticDonorTable", "privateLegacyOwnerBinding", "legacyDerivation", "legacyGenerator"])
+                 ["currentRefusalTable", "diagnosticDonorTable", "privateLegacyOwnerBinding", "legacyDerivation", "legacyGenerator", "legacyCurrentContextAdapter"])
     return list(dict.fromkeys(paths))
 
 
