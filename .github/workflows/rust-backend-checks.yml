@@ -67,7 +67,7 @@ env:
 jobs:
   checks:
     if: ${{ !(github.event_name == 'workflow_dispatch' && (inputs.current75_inventory_only == true || inputs.native_compiler_material_only == true || inputs.native_current75_observation_only == true || inputs.native_captured_consumers_only == true || inputs.source430_inputs_only == true)) }}
-    name: ${{ github.event_name == 'workflow_dispatch' && inputs.source430_inputs_only == true && 'Source430-inputs omitted / ' || github.event_name == 'workflow_dispatch' && inputs.native_captured_consumers_only == true && 'Captured-consumers omitted / ' || github.event_name == 'workflow_dispatch' && inputs.current75_inventory_only == true && 'Inventory-only omitted / ' || github.event_name == 'workflow_dispatch' && inputs.native_compiler_material_only == true && 'Material-only omitted / ' || github.event_name == 'workflow_dispatch' && inputs.native_current75_observation_only == true && 'Observation-only omitted / ' || '' }}Rust / ${{ matrix.lane }}
+    name: Rust / ${{ matrix.lane }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
@@ -272,7 +272,7 @@ jobs:
 
   public-python:
     if: ${{ !(github.event_name == 'workflow_dispatch' && (inputs.current75_inventory_only == true || inputs.native_compiler_material_only == true || inputs.native_current75_observation_only == true || inputs.native_captured_consumers_only == true || inputs.source430_inputs_only == true)) }}
-    name: ${{ github.event_name == 'workflow_dispatch' && inputs.source430_inputs_only == true && 'Source430-inputs omitted / ' || github.event_name == 'workflow_dispatch' && inputs.native_captured_consumers_only == true && 'Captured-consumers omitted / ' || github.event_name == 'workflow_dispatch' && inputs.current75_inventory_only == true && 'Inventory-only omitted / ' || github.event_name == 'workflow_dispatch' && inputs.native_compiler_material_only == true && 'Material-only omitted / ' || github.event_name == 'workflow_dispatch' && inputs.native_current75_observation_only == true && 'Observation-only omitted / ' || '' }}Rust / public Python controls
+    name: Rust / public Python controls
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -309,7 +309,7 @@ jobs:
           retention-days: 14
 
   required:
-    name: ${{ github.event_name == 'workflow_dispatch' && inputs.source430_inputs_only == true && 'Source430-inputs omitted / ' || github.event_name == 'workflow_dispatch' && inputs.native_captured_consumers_only == true && 'Captured-consumers omitted / ' || github.event_name == 'workflow_dispatch' && inputs.current75_inventory_only == true && 'Inventory-only omitted / ' || github.event_name == 'workflow_dispatch' && inputs.native_compiler_material_only == true && 'Material-only omitted / ' || github.event_name == 'workflow_dispatch' && inputs.native_current75_observation_only == true && 'Observation-only omitted / ' || '' }}Rust AST / required
+    name: Rust AST / required
     if: ${{ always() && !(github.event_name == 'workflow_dispatch' && (inputs.current75_inventory_only == true || inputs.native_compiler_material_only == true || inputs.native_current75_observation_only == true || inputs.native_captured_consumers_only == true || inputs.source430_inputs_only == true)) }}
     needs: [checks, public-python]
     runs-on: ubuntu-latest

@@ -32,8 +32,19 @@ import native_current75_observation as owner
 
 
 
+def previous_standard_job_names(text):
+    """Restore only the three former names for exact historical graph inverses."""
+    prefix="${{ github.event_name == 'workflow_dispatch' && inputs.source430_inputs_only == true && 'Source430-inputs omitted / ' || github.event_name == 'workflow_dispatch' && inputs.native_captured_consumers_only == true && 'Captured-consumers omitted / ' || github.event_name == 'workflow_dispatch' && inputs.current75_inventory_only == true && 'Inventory-only omitted / ' || github.event_name == 'workflow_dispatch' && inputs.native_compiler_material_only == true && 'Material-only omitted / ' || github.event_name == 'workflow_dispatch' && inputs.native_current75_observation_only == true && 'Observation-only omitted / ' || '' }}"
+    for name in ('Rust / ${{ matrix.lane }}','Rust / public Python controls','Rust AST / required'):
+        line='    name: '+name+'\n'
+        if text.count(line)!=1:raise ValueError('exact three standard job labels required')
+        text=text.replace(line,'    name: '+prefix+name+'\n',1)
+    return text
+
+
 def previous_source430_workflow(text):
     """Finite Source430 handoff inverse for unchanged historical graph assertions."""
+    if '    name: Rust / public Python controls\n'in text:text=previous_standard_job_names(text)
     if '      source430_inputs_only:\n' not in text:return text
     added="      source430_inputs_only:\n        description: 'Modifier for observation-only: fixed Source430 inputs and separate delegated byte-oracle check; no activation'\n        type: boolean\n        required: false\n        default: false\n"
     text=text.replace(added,'',1)
@@ -255,7 +266,9 @@ class NativeObservationControls(unittest.TestCase):
         self.assertIn('needs: [native-current75-observation-authorization]',producer)
         for fixed in ['system: x86_64-linux','compiler-material: compiler','export-shell: false']:self.assertIn(fixed,producer)
         self.assertNotIn('inputs.system',producer);self.assertNotIn('inputs.command',workflow)
-        self.assertIn('Observation-only omitted / ',workflow);self.assertIn("'native-observation-'",workflow)
+        for name in ('Rust / ${{ matrix.lane }}','Rust / public Python controls','Rust AST / required'):self.assertIn('    name: '+name+'\n',workflow)
+        self.assertNotIn('omitted / ', '\n'.join(line for line in workflow.splitlines()if line.startswith('    name: ')))
+        self.assertIn("'native-observation-'",workflow)
         self.assertIn('Rust AST / required',workflow);self.assertIn('Native compiler material only / authorization',workflow)
         self.assertIn('needs.native-current75-observation-producer.outputs.producer-attempt',workflow)
         self.assertNotIn('gh workflow run',workflow)
@@ -400,6 +413,14 @@ class NativeObservationControls(unittest.TestCase):
         auth=workflow.split('  native-current75-observation-authorization:\n',1)[1].split('\n  native-current75-observation-producer:',1)[0]
         self.assertLess(auth.index('PY_SOURCE430_MODE'),auth.index('Fetch fixed draft'))
         self.assertIn('timeout-minutes: 2',auth)
+
+    def test_three_standard_names_have_an_exact_whole_workflow_inverse(self):
+        workflow=self.source430_workflow()
+        restored=previous_standard_job_names(workflow)
+        self.assertEqual(hashlib.sha256(restored.encode()).hexdigest(),'e3b6c8beff6270c66b08921127e1464d0cc4265023bc25df945661c64bd0e77b')
+        for name in ('Rust / ${{ matrix.lane }}','Rust / public Python controls','Rust AST / required'):
+            with self.subTest(name=name),self.assertRaises(ValueError):
+                previous_standard_job_names(workflow.replace('    name: '+name+'\n','    name: changed\n',1))
 
     def test_source430_whole_inverse_preserves_all_prior_workflow_bytes(self):
         previous=previous_source430_workflow(self.source430_workflow())
