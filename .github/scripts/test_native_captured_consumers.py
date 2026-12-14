@@ -231,4 +231,22 @@ class CapturedConsumerControls(unittest.TestCase):
             workflow=(route.ROOT/'.github/workflows/rust-backend-checks.yml').read_text();small=workflow.split('      - name: Retain small captured-consumer diagnostics separately\n',1)[1]
             self.assertIn('native-captured-consumers/diagnostics/',small);self.assertNotIn('/material/',small);self.assertNotIn('/cache/',small)
 
+
+    def test_nested_original7_worker_failure_is_visible_and_in_small_diagnostics(self):
+        with tempfile.TemporaryDirectory()as d:
+            root=Path(d).resolve();(root/'receipts').mkdir();original=root/'original7';(original/'results').mkdir(parents=True)
+            (original/'host-result.json').write_text(json.dumps(dict(status='FAILED',error="AssertionError('original7')")));(original/'host-steps.json').write_text('[]')
+            (original/'results/result.json').write_text(json.dumps(dict(status='FAILED',error='worker permission denied')))
+            (original/'results/steps.json').write_text(json.dumps([dict(label='tests',exit=1,reason='test failed')]))
+            (original/'original7.stderr').write_text("PermissionError: [Errno 13] Permission denied: '/results/target-add.stdout'\n")
+            summary=json.loads(route.failure_summary(dict(status='FAILED',error='outer original7 failed'),[],root).split(': ',1)[1])
+            self.assertEqual(summary['original7']['host']['status'],'FAILED');self.assertEqual(summary['original7']['workerPhase']['label'],'tests')
+            self.assertIn('target-add.stdout',summary['original7']['original7.stderrTail'])
+            route.write_diagnostics(root,dict(status='FAILED',error='outer original7 failed'),[])
+            self.assertTrue((root/'diagnostics/original7/results/result.json').exists());self.assertTrue((root/'diagnostics/original7/host-steps.json').exists())
+            (original/'results/result.json').unlink();(original/'results/steps.json').unlink()
+            (original/'host-steps.json').write_text(json.dumps([dict(label='stage',exit=0,reason=None),dict(label='original7',exit=1,reason=None)]))
+            summary=json.loads(route.failure_summary(dict(status='FAILED',error='outer original7 failed'),[],root).split(': ',1)[1])
+            self.assertTrue(summary['original7']['workerResultAbsent']);self.assertEqual(summary['original7']['workerPhase']['source'],'host worker exec');self.assertEqual(summary['original7']['workerPhase']['exit'],1)
+
 if __name__=='__main__':unittest.main()

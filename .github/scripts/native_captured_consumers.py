@@ -221,9 +221,9 @@ def failed_phase(steps):
     def failed(step):
         # New rows declare their allowed administrative exits. Historical absence
         # rows remain benign; neither can hide a nonzero workload exit.
-        if 'failed'in step:return step['failed']is True or bool(step.get('error'))
+        if 'failed'in step:return step['failed']is True or bool(step.get('error')or step.get('reason'))
         allowed=step.get('allowedExits',[0,1]if step.get('label','').endswith('-absence')else[0])
-        return bool(step.get('error'))or step.get('exit')not in allowed
+        return bool(step.get('error')or step.get('reason'))or step.get('exit')not in allowed
     return next((step for step in reversed(steps)if failed(step)),None)
 
 
@@ -242,6 +242,40 @@ def diagnostic_summary(result,steps,output=None):
                 nested=json.loads(path.read_bytes());value['formatter']=diagnostic_value({k:nested.get(k)for k in ('status','error','checked')})
                 if isinstance(value['formatter']['error'],str):value['formatter']['error']=value['formatter']['error'][:1024]
             except (OSError,ValueError)as ex:value['formatterReadError']=type(ex).__name__
+        host=output/'original7/host-result.json';worker=output/'original7/results/result.json';worker_steps=output/'original7/results/steps.json'
+        if host.exists()or worker.exists():
+            value['original7']={}
+            for label,path in [('host',host),('worker',worker)]:
+                if path.exists():
+                    try:
+                        need(path.stat().st_size<=1024**2 and not path.is_symlink(),'bounded ordinary Original7 diagnostics')
+                        nested=json.loads(path.read_bytes());value['original7'][label]=diagnostic_value({k:nested.get(k)for k in ('status','error')})
+                    except (OSError,ValueError)as ex:value['original7'][label]={'readError':type(ex).__name__}
+            host_steps=output/'original7/host-steps.json'
+            if host_steps.exists():
+                try:
+                    need(host_steps.stat().st_size<=1024**2 and not host_steps.is_symlink(),'bounded Original7 host steps')
+                    row=failed_phase(json.loads(host_steps.read_bytes()))
+                    if row:
+                        value['original7']['hostPhase']=diagnostic_value({k:row.get(k)for k in ('label','exit','error','reason')})
+                        if row['label']=='original7':value['original7']['workerPhase']=dict(value['original7']['hostPhase'],source='host worker exec')
+                except (OSError,ValueError)as ex:value['original7']['hostStepsReadError']=type(ex).__name__
+            value['original7']['workerResultAbsent']=not worker.exists()
+            if worker_steps.exists():
+                try:
+                    need(worker_steps.stat().st_size<=1024**2 and not worker_steps.is_symlink(),'bounded Original7 steps')
+                    row=failed_phase(json.loads(worker_steps.read_bytes()))
+                    if row:
+                        value['original7']['workerPhase']=diagnostic_value({k:row.get(k)for k in ('label','exit','error','reason')})
+                        if re.fullmatch('[a-z0-9_-]+',row['label']):
+                            path=output/'original7/results'/(row['label']+'.stderr')
+                            if path.exists():value['original7']['workerStderrTail']=diagnostic_tail(path)
+                except (OSError,ValueError)as ex:value['original7']['workerStepsReadError']=type(ex).__name__
+            for name in ('original7.stderr','worker.stderr'):
+                path=output/'original7'/name
+                if path.exists():
+                    try:value['original7'][name+'Tail']=diagnostic_tail(path)
+                    except (OSError,ValueError)as ex:value['original7'][name+'ReadError']=type(ex).__name__
     return value
 
 
@@ -269,6 +303,9 @@ def write_diagnostics(output,result,steps):
     emit('summary.json',(json.dumps(diagnostic_summary(result,steps,output),indent=2)+'\n').encode())
     selected=[(p,'receipts/'+p.name)for p in sorted((output/'receipts').iterdir())if p.suffix in ('.json','.stdout','.stderr')]
     selected += [(output/'format-root/output'/name,'formatter/'+name)for name in ('result.json','cases.json')]
+    selected += [(output/'original7'/name,'original7/'+name)for name in ('host-result.json','host-steps.json','original7.stderr','worker.stderr','results/result.json','results/steps.json')]
+    worker_phase=diagnostic_summary(result,steps,output).get('original7',{}).get('workerPhase',{}).get('label')
+    if worker_phase and re.fullmatch('[a-z0-9_-]+',worker_phase):selected.append((output/'original7/results'/(worker_phase+'.stderr'),'original7/results/'+worker_phase+'.stderr'))
     for source,name in selected:
         if not source.exists():continue
         need(stat.S_ISREG(source.lstat().st_mode)and not source.is_symlink(),'ordinary diagnostic source only')

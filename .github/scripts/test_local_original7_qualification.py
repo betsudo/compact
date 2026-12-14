@@ -13,12 +13,15 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Cheap local Original7 contracts; no Docker, Cargo or formatter execution."""
+"""Cheap default contracts; explicit Docker control tests Linux results permissions only."""
 import ast
 import copy
 import hashlib
 import importlib.util
 import json
+import re
+import stat
+import uuid
 from pathlib import Path
 import sys
 import tempfile
@@ -35,6 +38,48 @@ import host
 import cleanup_host
 import runtime
 import custody
+
+
+def results_ownership_function():
+    source=(MODULES/'stage.py').read_text();node=next(n for n in ast.parse(source).body if isinstance(n,ast.FunctionDef)and n.name=='prepare_results_directory')
+    return ast.get_source_segment(source,node)
+
+
+def docker_results_ownership_control(image):
+    """Explicit Linux DAC control only; no SDK, Cargo, compiler, host mounts or pulls."""
+    assert re.fullmatch('sha256:[a-f0-9]{64}',image);started=time.monotonic();steps=[];cid=None
+    def call(label,argv,allowed=(0,),closure=False):
+        remaining=60-(time.monotonic()-started);assert closure or remaining>0
+        q=subprocess.run(argv,capture_output=True,timeout=10 if closure else min(10,remaining))
+        assert len(q.stdout)+len(q.stderr)<=64*1024
+        steps.append(dict(label=label,argv=argv,exit=q.returncode,stdout=q.stdout.decode(errors='replace'),stderr=q.stderr.decode(errors='replace')))
+        assert q.returncode in allowed,label;return q
+    inspected=json.loads(call('image',['docker','image','inspect',image]).stdout)[0]
+    assert inspected['Id']==image and inspected['Os']=='linux' and inspected['Architecture']in ('arm64','amd64')
+    owner='compact-original7-results-test-'+uuid.uuid4().hex[:16]
+    call('fresh',['docker','inspect',owner],(1,))
+    try:
+        cid=call('create',['docker','create','--name',owner,'--label','org.compact.owner='+owner,'--network','none','--cpus','1','--memory','128m','--memory-swap','128m','--pids-limit','64',image,'sleep','90']).stdout.decode().strip()
+        assert re.fullmatch('[a-f0-9]{64}',cid);call('start',['docker','start',cid])
+        setup="import os;from pathlib import Path;p=Path('/results');p.mkdir();os.chown(p,1001,1001);p.chmod(0o755);[(Path('/'+n).mkdir(),os.chown('/'+n,1001,1001))for n in ('source-canary','cache-canary','host-evidence')]"
+        call('setup',['docker','exec',cid,'python3','-B','-c',setup])
+        negative=call('negative501',['docker','exec','--user','501:20',cid,'python3','-B','-c',"from pathlib import Path;Path('/results/worker.txt').write_text('worker')"],(1,))
+        assert 'PermissionError'in negative.stderr.decode()
+        prefix="import os,stat;from pathlib import Path\n"+results_ownership_function()+"\nprint(prepare_results_directory())"
+        call('production-prefix',['docker','exec',cid,'python3','-B','-c',prefix])
+        call('positive501',['docker','exec','--user','501:20',cid,'python3','-B','-c',"from pathlib import Path;Path('/results/worker.txt').write_text('worker')"])
+        host="from pathlib import Path;assert Path('/results/worker.txt').read_text()=='worker';p=Path('/results/host-cleanup');p.mkdir();(p/'receipt').write_text('host')"
+        call('host1001',['docker','exec','--user','1001:1001',cid,'python3','-B','-c',host])
+        verify="import os,stat;from pathlib import Path;s=Path('/results').stat();assert(s.st_uid,s.st_gid,stat.S_IMODE(s.st_mode))==(501,1001,0o770);assert all((Path('/'+n).stat().st_uid,Path('/'+n).stat().st_gid)==(1001,1001)for n in ('source-canary','cache-canary','host-evidence'));print('exact results ownership and both writes PASS')"
+        call('verify',['docker','exec',cid,'python3','-B','-c',verify])
+    finally:
+        if cid:
+            call('stop',['docker','stop','--time','2',cid],closure=True)
+            actual=json.loads(call('stopped',['docker','inspect',cid],closure=True).stdout)[0]
+            assert actual['Id']==cid and actual['Image']==image and actual['Config']['Labels']['org.compact.owner']==owner and actual['State']['Pid']==0 and actual['State']['Running']is False and actual['State']['OOMKilled']is False
+            call('remove',['docker','rm',cid],closure=True);absence=call('absence',['docker','inspect',cid],(1,),True)
+            assert 'no such object'in absence.stderr.decode().casefold()or'no such container'in absence.stderr.decode().casefold()
+    return dict(status='LINUX_RESULTS_OWNERSHIP_CONTROL_PASSED',seconds=time.monotonic()-started,cid=cid,removed=True,steps=steps,noSDK=True,noCompiler=True,noCargo=True,nativeQualification=False)
 
 class LocalOriginal7Contracts(unittest.TestCase):
     def setUp(self):self.profile=common.profile(MODULES/'profile-v1.json')
@@ -223,4 +268,23 @@ class LocalOriginal7Contracts(unittest.TestCase):
                 if mutation=='changed-lock':Path(next(iter(locks))).write_bytes(b'tampered')
                 with self.assertRaises((AssertionError,FileNotFoundError)):custody.retain_ephemeral_inputs(*args,common.sha)
 
-if __name__=='__main__':unittest.main()
+
+    def test_exact_results_ownership_preserves_host_group_and_no_recursive_change(self):
+        source=results_ownership_function();self.assertNotIn('rglob',source);self.assertNotIn('walk',source)
+        class Result:
+            def __init__(self,gid):self.uid=1001;self.gid=gid;self.mode=stat.S_IFDIR|0o755
+            def __eq__(self,other):return other is self or str(other)=='/results'
+            def resolve(self,strict=True):return self
+            def is_symlink(self):return False
+            def lstat(self):return SimpleNamespace(st_uid=self.uid,st_gid=self.gid,st_mode=self.mode,st_dev=1,st_ino=2)
+        for gid in (20,1001):
+            path=Result(gid);calls=[]
+            def chown(p,uid,group):self.assertIs(p,path);calls.append(('owner',uid,group));p.uid=uid;p.gid=group
+            def chmod(p,mode):self.assertIs(p,path);calls.append(('mode',mode));p.mode=stat.S_IFDIR|mode
+            space=dict(Path=Path,stat=stat,os=SimpleNamespace(geteuid=lambda:0,chown=chown,chmod=chmod))
+            exec(source,space);value=space['prepare_results_directory'](path)
+            self.assertEqual(value,dict(workerUID=501,hostGroup=gid,mode=0o770));self.assertEqual(calls,[('owner',501,gid),('mode',0o770)])
+
+if __name__=='__main__':
+    if len(sys.argv)==3 and sys.argv[1]=='--docker-results-ownership-control':print(json.dumps(docker_results_ownership_control(sys.argv[2]),indent=2))
+    else:unittest.main()

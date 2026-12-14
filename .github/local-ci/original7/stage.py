@@ -17,9 +17,19 @@
 if not __debug__:raise RuntimeError('Assertions required')
 import hashlib,io,json,os,stat,tarfile,zipfile
 from pathlib import Path,PurePosixPath
+
+def prepare_results_directory(path=Path('/results')):
+    """Share only the ordinary results root with worker501 and the original host group."""
+    assert os.geteuid()==0 and path==Path('/results')and path.resolve(strict=True)==path
+    before=path.lstat();assert stat.S_ISDIR(before.st_mode)and not path.is_symlink()
+    os.chown(path,501,before.st_gid);os.chmod(path,0o770)
+    after=path.lstat();assert after.st_uid==501 and after.st_gid==before.st_gid and stat.S_IMODE(after.st_mode)==0o770
+    assert (after.st_dev,after.st_ino)==(before.st_dev,before.st_ino)
+    return dict(workerUID=after.st_uid,hostGroup=after.st_gid,mode=stat.S_IMODE(after.st_mode))
+
 C=Path('/control');S=Path('/scratch/source');O=Path('/scratch/outputs');R=Path('/results');plan=json.loads((C/'plan.json').read_bytes());binding=plan['formatterBinding'];assert plan['armed']is True and binding is not None
 sha=lambda p:hashlib.file_digest(p.open('rb'),'sha256').hexdigest()
-assert os.geteuid()==0 and not S.exists()and not O.exists();S.mkdir();O.mkdir();os.chown(O,501,20)
+assert os.geteuid()==0 and not S.exists()and not O.exists();prepare_results_directory();S.mkdir();O.mkdir();os.chown(O,501,20)
 expected={r['path']:r for r in json.loads((C/'source-rows.json').read_bytes())};assert len(expected)==plan['source']['files']
 with tarfile.open('/input/source.tar')as t:
  members=t.getmembers();assert len({m.name for m in members})==len(members)and sum(m.size for m in members)<256*2**20
