@@ -103,11 +103,11 @@ class FixtureLaneActivationTests(unittest.TestCase):
             'Check four stateful carrier compiler regressions with current same-run pair','Check modern213 original fixtures without fallback',
             'Check B4 original76 fixtures without fallback','Import reviewed public current75 data from trusted checkout',
             'Bind fresh Linux staging identity with unchanged historical audit',
-            'Import and externally authorize the reviewed current75 corpus','Check full75 current fixtures with independent native import context']
+            'Hydrate separately delegated Source430 fixture inputs','Check full75 current fixtures with independent native import context']
         positions=[job.index(label) for label in labels];self.assertEqual(positions,sorted(positions))
         self.assertIn('needs: [compiler-linux, compiler-linux-b4]',job)
         self.assertIn('--emit-current-emission-material',job);self.assertIn('--material compiler-b4',job)
-        self.assertIn('--current-emission-compiler-import-context "$CURRENT_IMPORT_CONTEXT"',job)
+        self.assertIn("'--current-emission-compiler-import-context',os.environ['CURRENT_IMPORT_CONTEXT']",job)
         self.assertIn('--route modern',job);self.assertIn('--route b4',job)
         self.assertNotIn('--update',job);self.assertNotIn('continue-on-error',workflow)
         complete=workflow.split('  complete:\n',1)[1]
@@ -118,30 +118,84 @@ class FixtureLaneActivationTests(unittest.TestCase):
     def test_native75_activation_uses_separate_closed_entries_and_explicit_final_lane(self):
         workflow=(stage.ROOT/'.github/workflows/build-compiler.yml').read_text()
         job=workflow.split('  fixture-freshness:\n',1)[1].split('  compiler-tests:\n',1)[0]
-        activation=job.split('      - name: Import and externally authorize the reviewed current75 corpus\n',1)[1].split('      - name:',1)[0]
+        activation=job.split('      - name: Hydrate separately delegated Source430 fixture inputs\n',1)[1].split('      - name:',1)[0]
         final=job.split('      - name: Check full75 current fixtures with independent native import context\n',1)[1].split('      - name:',1)[0]
-        self.assertIn("CURRENT75_NATIVE_PYTHON: '/usr/bin/python3.14'",activation)
-        self.assertIn('set -euo pipefail',activation)
-        self.assertIn(': "${CURRENT75_NATIVE_PYTHON:?',activation)
-        self.assertIn('"$CURRENT75_NATIVE_PYTHON" -I -S -B "$entry" authorize',activation)
-        self.assertIn('"$CURRENT75_NATIVE_PYTHON" -I -S -B "$entry" hydrate',activation)
-        self.assertLess(activation.index('current_emission_corpus_transport.py" unpack'),activation.index('"$entry" authorize'))
-        self.assertLess(activation.index('"$entry" authorize'),activation.index('"$entry" hydrate'))
-        self.assertIn('--policy .github/current75-corpus/delegation.json',activation)
-        self.assertIn('--policy-signature .github/current75-corpus/delegation.json.asc',activation)
-        self.assertIn('--launch-policy .github/current75-corpus/delegation.json',activation)
-        self.assertIn('--launch-policy-signature .github/current75-corpus/delegation.json.asc',activation)
-        self.assertIn('["authorization"]["sha256"]',activation)
-        self.assertIn('--authorization "$RUNNER_TEMP/current75-corpus-authority/authorization.json"',activation)
-        self.assertIn('--authorization-sha256 "$auth_sha"',activation)
-        self.assertNotIn('--preview',activation);self.assertNotIn('continue-on-error',job)
-        self.assertIn('--current-emission-schema corpus-epoch-v1',final)
-        self.assertIn('--current-emission-admission tools/compact-rust-backend/tests/current-emission-corpus-8a75/admission.json',final)
-        self.assertIn('--current-emission-reproduction-admission tools/compact-rust-backend/tests/current-emission-corpus-8a75/reproduction.json',final)
-        self.assertEqual(final.count('current-corpus-hydrate.json'),2)
-        self.assertIn('--current-emission-compiler-import-context "$CURRENT_IMPORT_CONTEXT"',final)
+        self.assertIn('/usr/bin/python3.14 -I -S -B .github/scripts/source430_native_entry.py hydrate',activation)
+        self.assertIn('--policy .github/source430-fixture/delegation.json',activation)
+        self.assertIn('--policy-signature .github/source430-fixture/delegation.json.asc',activation)
+        self.assertIn('--context "$CURRENT_IMPORT_CONTEXT"',activation)
+        self.assertNotIn('current75_native_entry.py',activation)
+        self.assertNotIn('current-emission-corpus-8a75',job)
+        self.assertIn("'--current-emission-schema','corpus-source430-v2'",final)
+        self.assertIn("'--current-emission-v2-map'",final)
+        self.assertIn("receipt['context']==json.loads(os.environ['CURRENT_IMPORT_CONTEXT'])",final)
+        self.assertIn("b'Checked 75 fixtures; 0 stale; 0 failed'",final)
         self.assertEqual(job.count('check_fixture_outputs.py'),1)
         self.assertNotIn('--only',final);self.assertNotIn('--update',final)
+        self.assertIn('      contents: read\n      actions: read',job)
+        self.assertNotIn('contents: write',job);self.assertNotIn('continue-on-error',job)
+
+    def test_fixture_source430_subject_is_separate_and_whole_pinned(self):
+        root=stage.ROOT
+        current=json.loads((root/'.github/source430-fixture/delegation.json').read_bytes())
+        prior=json.loads((root/'.github/source430/delegation.json').read_bytes())
+        for field in set(prior)-{'workflow','events','inputs'}:self.assertEqual(current[field],prior[field])
+        self.assertEqual(current['events'],['pull_request','schedule','workflow_dispatch'])
+        self.assertEqual(current['workflow']['job'],'fixture-freshness')
+        self.assertEqual(current['workflow']['path'],'.github/workflows/build-compiler.yml')
+        for pin in [current['workflow'],current['inputs']['expectedRoles'],current['bootstrap'],current['caller'],*current['code'].values()]:
+            raw=(root/pin['path']).read_bytes();self.assertEqual(len(raw),pin['bytes']);self.assertEqual(hashlib.sha256(raw).hexdigest(),pin['sha256'])
+        for role in set(prior['inputs'])-{'expectedRoles'}:self.assertEqual(current['inputs'][role],prior['inputs'][role])
+        roles=json.loads((root/current['inputs']['expectedRoles']['path']).read_bytes())
+        oldroles=json.loads((root/prior['inputs']['expectedRoles']['path']).read_bytes())
+        expected=dict(oldroles)
+        for name in ('delegation.json','delegation.json.asc','expected-roles.json'):
+            expected['.github/source430-fixture/'+name]=expected.pop('.github/source430/'+name)
+        self.assertEqual(roles,expected);self.assertEqual(len(roles),130)
+        self.assertEqual(current['qualifiedFor'],['CURRENT75_BYTE_EQUALITY_INPUTS'])
+        self.assertEqual(current['notQualifiedFor'],['PROOF','SDK_MATRIX','NATIVE_LINUX_RESULT','CI_RESULT','MERGE','FULL_DEFAULT_NIX_SUITE'])
+
+    def test_published_input_fetch_refuses_draft_and_preserves_partial_failure(self):
+        workflow=(stage.ROOT/'.github/workflows/build-compiler.yml').read_text()
+        job=workflow.split('  fixture-freshness:\n',1)[1].split('  compiler-tests:\n',1)[0]
+        fetch=job.split('      - name: Fetch published Source430 byte inputs\n',1)[1].split('      - name:',1)[0]
+        self.assertLess(job.index('Fetch published Source430 byte inputs'),job.index('Import current same-run compiler'))
+        self.assertIn("release['draft'] is False",fetch)
+        self.assertIn("release['id']==481338911",fetch)
+        self.assertIn("row['digest']=='sha256:'+sha",fetch)
+        self.assertIn("hashlib.file_digest(f,'sha256').hexdigest()==sha",fetch)
+        self.assertIn("status='FAILED_NOT_A_HANDOFF'",fetch)
+        self.assertIn('partialSHA256=partial_sha',fetch)
+        self.assertIn('timeout=min(80,remaining)',fetch)
+        self.assertIn('GODEBUG: http2client=0',fetch)
+        self.assertNotIn('--retry',fetch)
+        self.assertIn('if: always()',job)
+        self.assertIn('current-source430-fetch-diagnostics/',job)
+
+    def test_actual_fetch_draft_shortbody_and_timeout_refusals(self):
+        workflow=(stage.ROOT/'.github/workflows/build-compiler.yml').read_text()
+        code=workflow.split("          python3 - <<'PY_SOURCE430_FIXTURE_FETCH'\n",1)[1].split('          PY_SOURCE430_FIXTURE_FETCH',1)[0]
+        code=textwrap.dedent(code)
+        tree=ast.parse(code)
+        files=ast.literal_eval(next(n.value for n in tree.body if isinstance(n,ast.Assign)and any(isinstance(t,ast.Name)and t.id=='files'for t in n.targets)))
+        public=dict(id=481338911,tag_name='ledger9-source430-ci-inputs-20261214',draft=False,
+            assets=[dict(id=v[0],name=v[1],size=v[2],digest='sha256:'+v[3],state='uploaded')for v in files.values()])
+        for kind in ('draft','shortbody','timeout'):
+            with self.subTest(kind=kind),tempfile.TemporaryDirectory()as d:
+                value=copy.deepcopy(public);value['draft']=kind=='draft'
+                def fetch(argv,**kwargs):
+                    if kind=='timeout':raise __import__('subprocess').TimeoutExpired(argv,1,stderr=b'observed timeout')
+                    kwargs['stdout'].write(b'x');return __import__('subprocess').CompletedProcess(argv,0,stderr=b'')
+                with mock.patch.dict(os.environ,dict(RUNNER_TEMP=d,GITHUB_REPOSITORY='betsudo/compact')), \
+                    mock.patch('subprocess.check_output',return_value=json.dumps(value).encode()), \
+                    mock.patch('subprocess.run',side_effect=fetch)as calls:
+                    with self.assertRaises((AssertionError,__import__('subprocess').TimeoutExpired)):exec(compile(tree,'exact-workflow-fetch','exec'),{})
+                diagnostic=json.loads((Path(d)/'current-source430-fetch-diagnostics/failure.json').read_bytes())
+                self.assertEqual(diagnostic['status'],'FAILED_NOT_A_HANDOFF')
+                self.assertEqual(calls.call_count,0 if kind=='draft' else 1)
+                self.assertEqual(diagnostic['partialBytes'],1 if kind=='shortbody' else 0)
+                if kind=='shortbody':self.assertEqual(diagnostic['partialSHA256'],hashlib.sha256(b'x').hexdigest())
+                if kind=='timeout':self.assertEqual((Path(d)/'current-source430-fetch-diagnostics/fetch.stderr').read_bytes(),b'observed timeout')
 
     def test_final_native75_policy_joins_exact_source_python_and_archive_inputs(self):
         root=stage.ROOT
@@ -161,7 +215,8 @@ class FixtureLaneActivationTests(unittest.TestCase):
             self.assertEqual(len(raw),pin['bytes']);self.assertEqual(hashlib.sha256(raw).hexdigest(),pin['sha256'])
         pinned(policy['caller']);pinned(policy['bootstrap'])
         workflow=policy['workflow'];self.assertEqual(workflow['path'],'.github/workflows/build-compiler.yml');self.assertEqual(workflow['job'],'fixture-freshness')
-        pinned({key:workflow[key] for key in ('path','bytes','sha256')})
+        # Frozen f70/8a delegation remains historical, not authority for this new workflow.
+        self.assertEqual({key:workflow[key] for key in ('path','bytes','sha256')}, {'path': '.github/workflows/build-compiler.yml', 'bytes': 184151, 'sha256': '940a9fd27488eb8cdc049cd5a3f67c8df94319cef4abf780a20bfc93075b5d55'})
         tree=ast.parse((root/'.github/scripts/authorize_current_emission_corpus.py').read_bytes())
         declaration=next(node for node in tree.body if isinstance(node,ast.Assign) and any(isinstance(target,ast.Name) and target.id=='CODE_PINS' for target in node.targets))
         self.assertEqual(policy['code'],ast.literal_eval(declaration.value));self.assertEqual(len(policy['code']),10)

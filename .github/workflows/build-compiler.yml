@@ -559,6 +559,54 @@ jobs:
         with:
           python-version: 3.13
 
+      - name: Fetch published Source430 byte inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GODEBUG: http2client=0
+        run: |
+          python3 - <<'PY_SOURCE430_FIXTURE_FETCH'
+          if not __debug__: raise RuntimeError('optimized validation refused')
+          import hashlib, json, os, pathlib, resource, stat, subprocess, time
+          started=time.monotonic()
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])/'fixture-source430-inputs';root.mkdir(mode=0o700)
+          files={
+              'source430-static.tar.gz':(878737873,'source430-static.tar.gz',84456454,'b6dd3cf95c691910324331682bd0640cc4c0446a70c491edb1d244d365bb6b14'),
+              'source430-static-index.json':(878737861,'source430-static-index.json',28725,'67289fbe394acf1c1a3fbba7c648ae794bb1511cd76eab00ed0d001cddf07773'),
+              'controls/source430-admission-template.UNARMED.json':(878737866,'source430-admission-template.UNARMED.json',3128,'6040b255d3f689cb72034deb126492bdf8f18f2a396728f37d158133b38848d9')}
+          stderr=b'';returncode=None;asset=None;p=None
+          try:
+              release=json.loads(subprocess.check_output(['gh','api',f'repos/{os.environ["GITHUB_REPOSITORY"]}/releases/481338911'],timeout=20))
+              assert release['id']==481338911 and release['tag_name']=='ledger9-source430-ci-inputs-20261214' and release['draft'] is False
+              metadata={row['id']:row for row in release['assets']}
+              for name,(asset,asset_name,size,sha) in files.items():
+                  row=metadata[asset]
+                  assert row['name']==asset_name and row['size']==size and row['digest']=='sha256:'+sha and row['state']=='uploaded'
+                  p=root/name;p.parent.mkdir(parents=True,exist_ok=True)
+                  remaining=100-(time.monotonic()-started);assert remaining>0
+                  with p.open('xb') as f:
+                      q=subprocess.run(['gh','api',f'repos/{os.environ["GITHUB_REPOSITORY"]}/releases/assets/{asset}','-H','Accept: application/octet-stream'],stdout=f,stderr=subprocess.PIPE,timeout=min(80,remaining),preexec_fn=lambda:resource.setrlimit(resource.RLIMIT_FSIZE,(size,size)))
+                  stderr=q.stderr;returncode=q.returncode;assert q.returncode==0 and p.stat().st_size==size
+                  with p.open('rb') as f:assert hashlib.file_digest(f,'sha256').hexdigest()==sha
+                  p.chmod(0o444)
+              name='.github/source430-fixture/expected-roles.json';p=root/name;p.parent.mkdir(parents=True)
+              source=pathlib.Path(name);s=source.lstat()
+              assert source.resolve()==source.absolute() and stat.S_ISREG(s.st_mode) and s.st_nlink==1
+              with source.open('rb') as src,p.open('xb') as dst:dst.write(src.read())
+              assert p.read_bytes()==source.read_bytes();p.chmod(0o444)
+              assert {p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file()}==set(files)|{name}
+              assert time.monotonic()-started<100
+          except BaseException as error:
+              if isinstance(error,subprocess.TimeoutExpired):stderr=error.stderr or b''
+              diagnostic=pathlib.Path(os.environ['RUNNER_TEMP'])/'current-source430-fetch-diagnostics';diagnostic.mkdir(mode=0o700)
+              count=p.stat().st_size if p is not None and p.exists() else 0
+              partial_sha=None
+              if count:
+                  with p.open('rb') as f:partial_sha=hashlib.file_digest(f,'sha256').hexdigest()
+              (diagnostic/'failure.json').write_text(json.dumps(dict(status='FAILED_NOT_A_HANDOFF',assetID=asset,error=type(error).__name__,returncode=returncode,partialBytes=count,partialSHA256=partial_sha,stderrBytes=len(stderr),stderrSHA256=hashlib.sha256(stderr).hexdigest(),stderrTruncated=len(stderr)>65536,seconds=time.monotonic()-started),sort_keys=True)+'\n')
+              (diagnostic/'fetch.stderr').write_bytes(stderr[:65536])
+              raise
+          PY_SOURCE430_FIXTURE_FETCH
+
       - name: Import current same-run compiler before payload overlay
         env:
           GH_TOKEN: ${{ github.token }}
@@ -639,70 +687,41 @@ jobs:
           python3 -B .github/scripts/stage_current_emission_ci.py stage \
             --source-sha "$SOURCE_SHA" --compiler-import-context "$CURRENT_IMPORT_CONTEXT" --source-capture-sha256 "$capture_sha" \
             > "$RUNNER_TEMP/current-stage-control.json"
-      - name: Import and externally authorize the reviewed current75 corpus
+      - name: Hydrate separately delegated Source430 fixture inputs
         env:
           SOURCE_SHA: ${{ github.sha }}
-          # Canonical isolated Python is bound by the Root-signed input policy.
-          CURRENT75_NATIVE_PYTHON: '/usr/bin/python3.14'
         run: |
           set -euo pipefail
-          : "${CURRENT75_NATIVE_PYTHON:?current75 Python/Root policy binding required}"
-          controls="$GITHUB_WORKSPACE/.github/current75-corpus"
-          corpus="$GITHUB_WORKSPACE/tools/compact-rust-backend/tests/current-emission-corpus-8a75"
-          entry="$GITHUB_WORKSPACE/.github/scripts/current75_native_entry.py"
-          key="$GITHUB_WORKSPACE/.github/keys/ledger9-vector-source-signing.asc"
-          umask 077
-          for name in unpack-gpg authority launch hydrate-gpg; do
-            test ! -e "$RUNNER_TEMP/current75-corpus-$name"
-            mkdir -m 700 "$RUNNER_TEMP/current75-corpus-$name"
-          done
-          # Public data import is not delegated authorization; no authority is read
-          # from its stdout. The shared entry independently checks every input.
-          PATH=/usr/bin:/bin "$CURRENT75_NATIVE_PYTHON" -B \
-            "$GITHUB_WORKSPACE/.github/scripts/current_emission_corpus_transport.py" unpack \
-            --root "$GITHUB_WORKSPACE" \
-            --archive "$GITHUB_WORKSPACE/tools/compact-rust-backend/tests/current75-corpus.tar.gz" \
-            --archive-sha256 36ed617b0037b8d9e08a96a0ad6774a9ec5e345adf6f927ce71f60997cbcac61 \
-            --channel "$controls/channel.json" --recipe "$controls/recipe.json" \
-            --key "$key" --gpg-home "$RUNNER_TEMP/current75-corpus-unpack-gpg" \
-            > "$RUNNER_TEMP/current-corpus-unpack.json"
-          "$CURRENT75_NATIVE_PYTHON" -I -S -B "$entry" authorize \
-            --policy .github/current75-corpus/delegation.json \
-            --policy-signature .github/current75-corpus/delegation.json.asc \
+          evidence="$RUNNER_TEMP/current-source430-authority"
+          mkdir -m 700 "$evidence"
+          /usr/bin/python3.14 -I -S -B .github/scripts/source430_native_entry.py hydrate \
+            --policy .github/source430-fixture/delegation.json \
+            --policy-signature .github/source430-fixture/delegation.json.asc \
+            --inputs-root "$RUNNER_TEMP/fixture-source430-inputs" \
             --source-sha "$SOURCE_SHA" --context "$CURRENT_IMPORT_CONTEXT" \
-            --evidence-root "$RUNNER_TEMP/current75-corpus-authority" \
-            > "$RUNNER_TEMP/current-corpus-authorize.json"
-          auth_sha=$("$CURRENT75_NATIVE_PYTHON" -I -S -B -c \
-            'import json,sys; print(json.load(open(sys.argv[1]))["authorization"]["sha256"])' \
-            "$RUNNER_TEMP/current-corpus-authorize.json")
-          "$CURRENT75_NATIVE_PYTHON" -I -S -B "$entry" hydrate \
-            --launch-policy .github/current75-corpus/delegation.json \
-            --launch-policy-signature .github/current75-corpus/delegation.json.asc \
-            --launch-evidence "$RUNNER_TEMP/current75-corpus-launch" -- \
-            --root "$GITHUB_WORKSPACE" --source-sha "$SOURCE_SHA" --context "$CURRENT_IMPORT_CONTEXT" \
-            --template "$controls/admission-template.json" --recipe "$controls/recipe.json" \
-            --qualification "$corpus/qualification.json" \
-            --qualification-sha256 b86120d084752af9fb482cb8806c6e2ac2df985db0399e69b01ce08e8fc96f9d \
-            --signature "$corpus/qualification.json.asc" \
-            --signature-sha256 dc74e1cf5a7e0552562051739b8bd3f653e0fcb18e5398f7e208888f88bcf6d4 \
-            --sidecar "$controls/fixtures.candidate.json" --channel "$controls/channel.json" \
-            --key "$key" --gpg-home "$RUNNER_TEMP/current75-corpus-hydrate-gpg" \
-            --authorization "$RUNNER_TEMP/current75-corpus-authority/authorization.json" \
-            --authorization-sha256 "$auth_sha" \
-            > "$RUNNER_TEMP/current-corpus-hydrate.json"
+            --evidence-root "$evidence" > "$RUNNER_TEMP/current-source430-hydrate.json"
       - name: Check full75 current fixtures with independent native import context
         run: |
-          staging_sha=$(python3 -c 'import json,os;print(json.load(open(os.environ["RUNNER_TEMP"]+"/current-corpus-hydrate.json"))["admission"]["sha256"])')
-          reproduction_sha=$(python3 -c 'import json,os;print(json.load(open(os.environ["RUNNER_TEMP"]+"/current-corpus-hydrate.json"))["reproduction"]["sha256"])')
           COMPACTC="$GITHUB_WORKSPACE/tools/compact-rust-backend/tests/current-emission-native/compiler/compactc" \
-          python3 -X faulthandler -u tools/compact-rust-backend/check_fixture_outputs.py \
-            --fixture-source current --current-emission-schema corpus-epoch-v1 \
-            --current-emission-admission tools/compact-rust-backend/tests/current-emission-corpus-8a75/admission.json \
-            --current-emission-admission-sha256 "$staging_sha" \
-            --current-emission-reproduction-admission tools/compact-rust-backend/tests/current-emission-corpus-8a75/reproduction.json \
-            --current-emission-reproduction-admission-sha256 "$reproduction_sha" \
-            --current-emission-compiler-import-context "$CURRENT_IMPORT_CONTEXT" \
-            > "$RUNNER_TEMP/current75.stdout.log" 2> "$RUNNER_TEMP/current75.stderr.log"
+          python3 - <<'PY_SOURCE430_FIXTURE_CHECK' > "$RUNNER_TEMP/current75.stdout.log" 2> "$RUNNER_TEMP/current75.stderr.log"
+          import hashlib, json, os, pathlib, subprocess, sys
+          root=pathlib.Path(os.environ['GITHUB_WORKSPACE'])
+          receipt=json.loads((pathlib.Path(os.environ['RUNNER_TEMP'])/'current-source430-authority/caller-receipt.json').read_bytes())
+          assert receipt['schema']=='root-delegated-source430-hydration-caller-receipt/v1' and receipt['scope']=='BYTE_INPUT_CONSISTENCY_ONLY'
+          assert receipt['context']==json.loads(os.environ['CURRENT_IMPORT_CONTEXT']) and receipt['qualified'] is False and receipt['source69Issued'] is False
+          prefix='tools/compact-rust-backend/tests/current-emission-corpus-source430/'
+          outputs=receipt['outputs'];args=[]
+          for name,flag in [('admission.json','--current-emission-admission'),('reproduction.json','--current-emission-reproduction-admission'),('authority/qualification-map.json','--current-emission-v2-map')]:
+              pin=outputs[prefix+name];assert pin['path']==prefix+name
+              raw=(root/pin['path']).read_bytes();assert len(raw)==pin['bytes'] and hashlib.sha256(raw).hexdigest()==pin['sha256']
+              args += [flag,pin['path'],flag+'-sha256',pin['sha256']]
+          result=subprocess.run([sys.executable,'-X','faulthandler','-u','tools/compact-rust-backend/check_fixture_outputs.py',
+              '--fixture-source','current','--current-emission-schema','corpus-source430-v2',*args,
+              '--current-emission-compiler-import-context',os.environ['CURRENT_IMPORT_CONTEXT']],stdout=subprocess.PIPE)
+          sys.stdout.buffer.write(result.stdout);sys.stdout.buffer.flush()
+          if result.returncode:raise SystemExit(result.returncode)
+          assert result.stdout.splitlines()[-1:]==[b'Checked 75 fixtures; 0 stale; 0 failed']
+          PY_SOURCE430_FIXTURE_CHECK
       - name: Retain fixture lane diagnostics
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -713,13 +732,13 @@ jobs:
             ${{ runner.temp }}/current*.json
             ${{ runner.temp }}/current75.*.log
             ${{ runner.temp }}/stateful-carrier.*.log
-            ${{ runner.temp }}/current75-corpus-authority/
-            ${{ runner.temp }}/current75-corpus-launch/
-            ${{ runner.temp }}/current75-corpus-unpack-gpg/
-            ${{ runner.temp }}/current75-corpus-hydrate-gpg/
+            ${{ runner.temp }}/current-source430-authority/
+            ${{ runner.temp }}/current-source430-fetch-diagnostics/
+            .github/source430-fixture/
             tools/compact-rust-backend/tests/current-emission-native/*.json
-            tools/compact-rust-backend/tests/current-emission-corpus-8a75/admission.json
-            tools/compact-rust-backend/tests/current-emission-corpus-8a75/reproduction.json
+            tools/compact-rust-backend/tests/current-emission-corpus-source430/admission.json
+            tools/compact-rust-backend/tests/current-emission-corpus-source430/reproduction.json
+            tools/compact-rust-backend/tests/current-emission-corpus-source430/authority/
           if-no-files-found: warn
           retention-days: 7
 
