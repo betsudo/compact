@@ -306,4 +306,33 @@ class CurrentSourceV3Tests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"pin/body/mode"):self.bind()
         self.assertFalse(self.output.exists())
 
+
+class CargoMetadataBudgetTests(unittest.TestCase):
+    def test_only_cargo_roles_admit_full_large_metadata(self):
+        import scope76_current_context as current
+        with tempfile.TemporaryDirectory() as name:
+            path=Path(name).resolve()/"metadata.json"
+            value=dict(packages=[dict(id="UNIT metadata only",manifest_path="/unit/Cargo.toml")],padding="x"*current.JSON_LIMIT)
+            path.write_text(json.dumps(value));pin=current.Snapshot().file(path)
+            with patch.object(current.os,"open",side_effect=AssertionError("ordinary metadata must refuse before open/allocation")):
+                with self.assertRaisesRegex(ValueError,"current-tool metadata"):
+                    current.Snapshot().obj(pin)
+            for role in ("bridge","backend"):
+                hold=current.Snapshot();actual=hold.cargo_metadata(pin,role=role)
+                self.assertEqual(actual,value);self.assertEqual(len(actual["padding"]),current.JSON_LIMIT);hold.final()
+            with self.assertRaisesRegex(ValueError,"only two actual"):
+                current.Snapshot().cargo_metadata(pin,role="publicRecipe")
+    def test_cargo_oversize_refuses_before_read_or_allocation(self):
+        import scope76_current_context as current
+        with tempfile.TemporaryDirectory() as name:
+            path=Path(name).resolve()/"metadata.json"
+            with path.open("wb") as stream:stream.truncate(current.CARGO_METADATA_LIMIT+1)
+            pin=dict(path=str(path),bytes=path.stat().st_size,sha256="0"*64,mode=0o644)
+            with patch.object(current.os,"open",side_effect=AssertionError("oversized metadata must refuse before open/allocation")):
+                with self.assertRaisesRegex(ValueError,"Cargo metadata"):
+                    current.Snapshot().cargo_metadata(pin,role="backend")
+            path.write_bytes(b"{}")
+            with patch.object(current.os,"read",return_value=b"{}x"),self.assertRaisesRegex(ValueError,"grew during read"):
+                current.Snapshot().obj(path)
+
 if __name__=="__main__":unittest.main()

@@ -32,6 +32,8 @@ PREFIX = "tools/compact-rust-backend/tests/vector-family-current/legacy-harness/
 SCHEMA = "fresh-scheme-private-scope76-runtime-context/v3"
 BUILD_SCHEMA = "actual-same-source-scope76-tools-build/v1"
 ACTOR_VERDICT = "ACCEPT_FRESH_SAME_SOURCE_SCOPE76_ACTOR_SOURCE_ONLY"
+JSON_LIMIT = 4 * 1024**2
+CARGO_METADATA_LIMIT = 8 * 1024**2
 
 
 def require(value, message):
@@ -47,21 +49,24 @@ class Snapshot:
     def __init__(self):
         self.states = {}
 
-    def file(self, path, expected=None, *, body=False):
+    def file(self, path, expected=None, *, body=False, _cargo_metadata=False):
         path = Path(path)
         require(path.is_absolute() and path.resolve(strict=True) == path, "canonical current-tool file required")
         before = path.lstat()
         require(stat.S_ISREG(before.st_mode) and before.st_size <= 64 * 1024**2,
                 "bounded ordinary current-tool file required")
+        require(not body or before.st_size <= (CARGO_METADATA_LIMIT if _cargo_metadata else JSON_LIMIT),
+                "bounded Cargo metadata required" if _cargo_metadata else "bounded current-tool metadata required")
         stamp = lambda s:(s.st_dev,s.st_ino,s.st_mode,s.st_nlink,s.st_size,s.st_mtime_ns,s.st_ctime_ns)
-        sha, chunks = hashlib.sha256(), []
+        sha, chunks, count = hashlib.sha256(), [], 0
         fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
         try:
             require(stamp(os.fstat(fd)) == stamp(before), "current-tool file rebound")
             while raw := os.read(fd, 1024**2):
+                count += len(raw)
+                require(count <= before.st_size, "current-tool file grew during read")
                 sha.update(raw)
                 if body:
-                    require(before.st_size <= 4 * 1024**2, "bounded current-tool metadata required")
                     chunks.append(raw)
             require(stamp(os.fstat(fd)) == stamp(before) == stamp(path.lstat()), "current-tool file changed during read")
         finally:
@@ -77,6 +82,14 @@ class Snapshot:
         pin, raw = self.file(path, value if isinstance(value, dict) else None, body=True)
         result = json.loads(raw)
         require(isinstance(result, dict), "current-tool metadata object required")
+        return result
+
+    def cargo_metadata(self, pin, *, role):
+        require(role in ("bridge", "backend"), "only two actual Cargo metadata roles admit8MiB")
+        require(isinstance(pin, dict) and set(pin)=={"path","bytes","sha256","mode"}, "whole Cargo metadata role pin required")
+        _, raw = self.file(pin["path"], pin, body=True, _cargo_metadata=True)
+        result = json.loads(raw)
+        require(isinstance(result, dict), "Cargo metadata object required")
         return result
 
     def final(self):
@@ -175,7 +188,7 @@ def _build_inputs(root, harness, receipt, hold):
         require(Path(row["cwd"]).resolve(strict=True)==Path(row["cwd"])
                 and all(flag in argv for flag in ("--locked","--offline","--message-format=json"))
                 and argv[argv.index("--manifest-path")+1] == str(manifest), "exact locked/offline fresh build recipe required")
-        metadata=hold.obj(receipt["metadata"][meta_role]);packages=[p for p in metadata["packages"] if p["manifest_path"] == str(manifest)]
+        metadata=hold.cargo_metadata(receipt["metadata"][meta_role],role=meta_role);packages=[p for p in metadata["packages"] if p["manifest_path"] == str(manifest)]
         require(len(packages)==1 and any(t["name"] == target and t["src_path"] == str(src) for t in packages[0]["targets"]), "actual Cargo metadata source role differs")
         for stream in ("stdout","stderr"):hold.file(row[stream]["path"],row[stream])
         raw=hold.file(row["stdout"]["path"],row["stdout"],body=True)[1]

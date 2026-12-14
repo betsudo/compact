@@ -11585,8 +11585,8 @@
     "privateContextQualification": "Accepted actual4992/430 Scope76 BUILDONLY133c and cleanup9dd are distinct tool provenance. External actual owner identity/actor Sourcepeer/GO remains unbound; no owner/runtime/current-head transfer.",
     "legacyCurrentContextAdapter": {
       "path": "tools/compact-rust-backend/scope76_current_context.py",
-      "bytes": 17598,
-      "sha256": "26b1ddb7578e138b207e624ef38648b4028d08ebd3dbb36c53b615984d53d56c",
+      "bytes": 18437,
+      "sha256": "d4824da00e1a705d31f9cdec4025221ac436340164684dbb1559e2f16c46decc",
       "mode": "100644"
     }
   },
