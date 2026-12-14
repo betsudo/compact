@@ -347,6 +347,11 @@ jobs:
         run: |
           set -euo pipefail
           umask 077
+          # Preserve the selected public tool environment separately from secure
+          # Python selection. No tool is installed or executed by this route.
+          tool_cargo_home="${CARGO_HOME:-$HOME/.cargo}"
+          tool_rustup_home="${RUSTUP_HOME:-$HOME/.rustup}"
+          tool_path="$tool_rustup_home/toolchains/1.99.0-x86_64-unknown-linux-gnu/bin:$tool_cargo_home/bin:/nix/var/nix/profiles/default/bin:$PATH"
           export PATH=/usr/bin:/bin
           test "$RUNNER_OS" = Linux
           test "$RUNNER_ARCH" = X64
@@ -366,7 +371,8 @@ jobs:
           mkdir -m 700 "$out"
           set -o noclobber
           set +e
-          CURRENT75_NATIVE_INVENTORY_PYTHON="$python" \
+          PATH="$tool_path" CARGO_HOME="$tool_cargo_home" RUSTUP_HOME="$tool_rustup_home" \
+            CURRENT75_NATIVE_INVENTORY_PYTHON="$python" \
             /usr/bin/timeout --signal=TERM --kill-after=5s 120s \
             "$python" -I -S -B "$GITHUB_WORKSPACE/.github/scripts/inventory_current75_native_python.py" \
             </dev/null >"$out/inventory.json" 2>"$out/inventory.stderr"

@@ -17,7 +17,7 @@
 import sys
 f=sys.flags
 assert f.isolated==1 and f.no_site==1 and f.ignore_environment==1 and f.no_user_site==1 and f.safe_path and f.dont_write_bytecode==1 and f.optimize==0
-import os,stat,hashlib,json,sysconfig,time
+import os,stat,hashlib,json,sysconfig,time,shutil
 assert sys.platform=='linux' and os.uname().machine=='x86_64' and os.getuid()!=0
 START=time.monotonic()
 
@@ -43,6 +43,56 @@ def bodypin(path):
   z=os.fstat(fd);need(stamp(a)==stamp(z)==stamp(os.lstat(path)) and size==z.st_size,'inventory file changed')
   return dict(path=path,bytes=size,sha256=h.hexdigest(),seal9=stamp(z))
  finally:os.close(fd)
+
+def selected_tool_pin(path):
+ real=os.path.realpath(path);before=os.lstat(real)
+ need(stat.S_ISREG(before.st_mode),'selected tool must resolve to an ordinary file')
+ pin=bodypin(real)
+ need(stamp(before)==pin['seal9'],'selected tool rebound before body read')
+ fd=os.open(real,os.O_RDONLY|os.O_NOFOLLOW)
+ try:
+  need(stamp(os.fstat(fd))==pin['seal9'],'selected tool rebound before ELF read')
+  header=os.read(fd,64)
+  need(stamp(os.fstat(fd))==pin['seal9']==stamp(os.lstat(real)),'selected tool changed during ELF read')
+ finally:os.close(fd)
+ elf=header.startswith(b'\x7fELF') and len(header)>=20
+ pin.update(mode=stat.S_IMODE(before.st_mode),uid=before.st_uid,gid=before.st_gid,
+  header64Hex=header.hex(),elfClass=header[4] if elf else None,
+  elfEndian=header[5] if elf else None,elfMachine=int.from_bytes(header[18:20],'little') if elf and header[5]==1 else None)
+ return pin
+
+def selected_tool_inventory(environment):
+ # Only these three public values are collected, never a full environment.
+ public={name:environment.get(name) for name in ('PATH','CARGO_HOME','RUSTUP_HOME')}
+ for value in public.values():need(value is None or isinstance(value,str) and len(value)<=16384,'bounded public tool environment')
+ need(public['PATH'] is not None and len(public['PATH'].split(os.pathsep))<=128,'bounded explicit tool PATH required')
+ roles={};total=0
+ for name in ('rustc','cargo','node','nix','git'):
+  invoked=shutil.which(name,path=public['PATH'])
+  if invoked is None:
+   roles[name]=dict(status='MISSING',reason='not installed or executable on selected PATH');continue
+  need(os.path.isabs(invoked),'absolute selected tool lookup required')
+  literal=metadata(invoked);pin=selected_tool_pin(invoked);total+=pin['bytes']
+  need(total<=1024**3,'selected tool aggregate1GiB cap')
+  roles[name]=dict(status='OBSERVED',invoked=invoked,literal=literal,physical=pin,
+   nativeX64ELFShape=(pin['elfClass']==2 and pin['elfEndian']==1 and pin['elfMachine']==62),
+   rustupProxy=(name in ('rustc','cargo') and os.path.basename(pin['path'])=='rustup'))
+ home=public['RUSTUP_HOME']
+ expected=os.path.join(home,'toolchains/1.99.0-x86_64-unknown-linux-gnu/bin') if home else None
+ return dict(scope='SELECTED_PUBLIC_TOOL_METADATA_ONLY',qualified=False,environment=public,roles=roles,
+  rust199DirectPathsSelected=bool(expected and all(roles[n]['status']=='OBSERVED' and
+   roles[n]['physical']['path']==os.path.join(expected,n) for n in ('rustc','cargo'))),
+  limits=dict(maxPerFileBytes=256*1024**2,maxAggregateBytes=1024**3,maxEnvironmentChars=16384),
+  limitations=['No tool is executed; ELF header is not a version or native service attestation.',
+   'Missing roles and rustup proxies are observations, not Rust1.99/Nix eligibility waivers.',
+   'No library/toolchain closure is inferred from executable-only pins; Root authenticates a later complete software roster.'])
+
+def selected_tools_final(value):
+ for name,row in value['roles'].items():
+  invoked=shutil.which(name,path=value['environment']['PATH'])
+  if row['status']=='MISSING':need(invoked is None,'missing selected tool appeared');continue
+  need(invoked==row['invoked'] and metadata(invoked)==row['literal'],'selected tool resolution changed')
+  need(selected_tool_pin(invoked)==row['physical'],'selected tool body/state changed')
 
 def ancestors(path):
  out=[];current='/'
@@ -120,6 +170,7 @@ for name in ('git','gpg','gpgv'):
  path='/usr/bin/'+name;literal=metadata(path);real=os.path.realpath(path);pin=bodypin(real);s=pin['seal9']
  tools[name]=dict(literal=literal,canonical=pin,ancestors=ancestors(real),
   callerRoleShape=(real==path and stat.S_ISREG(s[4]) and s[2]==0 and s[5]==1 and not s[4]&0o022 and 0<s[6]<=16*1024**2))
+selected_tools=selected_tool_inventory(os.environ)
 need(metadata('/usr/bin/python3')==literal_python and bodypin(exe)==executable,'Python target/body changed during inventory')
 context_names=('GITHUB_ACTIONS','GITHUB_REPOSITORY','GITHUB_SHA','GITHUB_RUN_ID','GITHUB_RUN_ATTEMPT','GITHUB_JOB','GITHUB_EVENT_NAME','GITHUB_WORKFLOW_REF','GITHUB_REF','RUNNER_OS','RUNNER_ARCH','ImageOS','ImageVersion')
 context={name:os.environ.get(name) for name in context_names}
@@ -131,7 +182,7 @@ report=dict(schema='hosted-x86-public-python-tool-inventory/v1',scope='PUBLIC_ME
  canonicalExecutable=executable,basePrefix=sys.base_prefix,prefix=sys.prefix,execPrefix=sys.exec_prefix,paths=paths,
  flags=dict(isolated=f.isolated,noSite=f.no_site,ignoreEnvironment=f.ignore_environment,noUserSite=f.no_user_site,safePath=f.safe_path,bytecodeOff=f.dont_write_bytecode,optimize=f.optimize),
  initialSearch=initial,stdlibTrees=tree_summaries,extensionFiles=extensions,mappedPublicLibraries=mapped,configuration=configuration,configurationFiles=config_files,
- tools=tools,collectorSource=bodypin(os.path.realpath(__file__)),elapsedSeconds=time.monotonic()-START,
+ tools=tools,selectedToolInventory=selected_tools,collectorSource=bodypin(os.path.realpath(__file__)),elapsedSeconds=time.monotonic()-START,
  platformBasis='Root must authenticate hosted run/attempt/issuer/runner image and inspect these physical facts. Root filesystem may be writable by privileged administrator; no immutable-image or no-sudo assertion.',
  mounts=mounts,limits=dict(maxFiles=50000,maxBodyBytes=512*1024**2,maxDirectories=20000,cooperativeSeconds=120),
  limitations=['Metadata only; no production Python policy, delegation or native current75 result.',
@@ -140,4 +191,7 @@ report=dict(schema='hosted-x86-public-python-tool-inventory/v1',scope='PUBLIC_ME
  'Portable body/config values may inform a later policy. Device/inode/time values are observations, not cross-run identities.',
  'A future run must match exact admitted Python version/body/config/search flags and actual platform; hosted image updates can require a new Root signature.'])
 need(time.monotonic()-START<=120,'inventory120s cooperative deadline')
+selected_tools_final(selected_tools)
 raw=data(report);need(len(raw)<=900000,'inventory stdout cap');sys.stdout.buffer.write(raw);sys.stdout.buffer.flush()
+selected_tools_final(selected_tools)
+need(time.monotonic()-START<=120,'inventory120s final stdout deadline')

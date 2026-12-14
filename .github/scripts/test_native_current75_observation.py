@@ -32,6 +32,16 @@ import native_current75_observation as owner
 
 
 
+def previous_selected_tool_inventory(text):
+    """Invert only the two metadata-step hunks for historical whole-file laws."""
+    selection='          # Preserve the selected public tool environment separately from secure\n          # Python selection. No tool is installed or executed by this route.\n          tool_cargo_home="${CARGO_HOME:-$HOME/.cargo}"\n          tool_rustup_home="${RUSTUP_HOME:-$HOME/.rustup}"\n          tool_path="$tool_rustup_home/toolchains/1.99.0-x86_64-unknown-linux-gnu/bin:$tool_cargo_home/bin:/nix/var/nix/profiles/default/bin:$PATH"\n'
+    invocation='          PATH="$tool_path" CARGO_HOME="$tool_cargo_home" RUSTUP_HOME="$tool_rustup_home" \\\n            CURRENT75_NATIVE_INVENTORY_PYTHON="$python" \\\n'
+    original='          CURRENT75_NATIVE_INVENTORY_PYTHON="$python" \\\n'
+    if text.count(selection)!=1 or text.count(invocation)!=1:
+        raise ValueError('exact selected-tool inventory hunks required')
+    return text.replace(selection,'',1).replace(invocation,original,1)
+
+
 def previous_standard_job_names(text):
     """Restore only the three former names for exact historical graph inverses."""
     prefix="${{ github.event_name == 'workflow_dispatch' && inputs.source430_inputs_only == true && 'Source430-inputs omitted / ' || github.event_name == 'workflow_dispatch' && inputs.native_captured_consumers_only == true && 'Captured-consumers omitted / ' || github.event_name == 'workflow_dispatch' && inputs.current75_inventory_only == true && 'Inventory-only omitted / ' || github.event_name == 'workflow_dispatch' && inputs.native_compiler_material_only == true && 'Material-only omitted / ' || github.event_name == 'workflow_dispatch' && inputs.native_current75_observation_only == true && 'Observation-only omitted / ' || '' }}"
@@ -44,6 +54,7 @@ def previous_standard_job_names(text):
 
 def previous_source430_workflow(text):
     """Finite Source430 handoff inverse for unchanged historical graph assertions."""
+    if 'tool_cargo_home' in text:text=previous_selected_tool_inventory(text)
     if '    name: Rust / public Python controls\n'in text:text=previous_standard_job_names(text)
     if '      source430_inputs_only:\n' not in text:return text
     added="      source430_inputs_only:\n        description: 'Modifier for observation-only: fixed Source430 inputs and separate delegated byte-oracle check; no activation'\n        type: boolean\n        required: false\n        default: false\n"
@@ -415,7 +426,7 @@ class NativeObservationControls(unittest.TestCase):
         self.assertIn('timeout-minutes: 2',auth)
 
     def test_three_standard_names_have_an_exact_whole_workflow_inverse(self):
-        workflow=self.source430_workflow()
+        workflow=previous_selected_tool_inventory(self.source430_workflow())
         restored=previous_standard_job_names(workflow)
         self.assertEqual(hashlib.sha256(restored.encode()).hexdigest(),'e3b6c8beff6270c66b08921127e1464d0cc4265023bc25df945661c64bd0e77b')
         for name in ('Rust / ${{ matrix.lane }}','Rust / public Python controls','Rust AST / required'):
@@ -423,7 +434,7 @@ class NativeObservationControls(unittest.TestCase):
                 previous_standard_job_names(workflow.replace('    name: '+name+'\n','    name: changed\n',1))
 
     def test_source430_whole_inverse_preserves_all_prior_workflow_bytes(self):
-        previous=previous_source430_workflow(self.source430_workflow())
+        previous=previous_source430_workflow(previous_selected_tool_inventory(self.source430_workflow()))
         self.assertEqual(hashlib.sha256(previous.encode()).hexdigest(),'e58f66cdbf7a484ef37eb38be02efc10fea84b78a842ddbf312f61112c0b46b2')
 
     def test_source430_permission_fixed_asset_and_cli_handoff(self):
