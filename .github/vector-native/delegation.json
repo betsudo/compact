@@ -214,8 +214,8 @@
     "gpgv": "/usr/bin/gpgv"
   },
   "workflow": {
-    "bytes": 186216,
+    "bytes": 186296,
     "path": ".github/workflows/build-compiler.yml",
-    "sha256": "9fad5efee6dd625673242460fd6b0962fed13299fca24715237afaa3e6b83b8d"
+    "sha256": "12c1edf64e96facf77133ffa3df45a4cfe715c1baca1ddd16686924b2f1e1a52"
   }
 }

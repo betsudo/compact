@@ -2176,6 +2176,7 @@ jobs:
       - name: Run check_stateful_product_vector_widening and check_direct_stateful_vector_literal_returns through delegated native entry
         env:
           GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
           export PATH="$VECTOR_TOOL_PATH"
@@ -2401,6 +2402,7 @@ jobs:
       - name: Authenticate completed native Vector service and whole artifact
         env:
           GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ github.sha }}
           NATIVE_ARTIFACT_ID: ${{ needs.current-vector-native-legacy.outputs.artifact-id }}
         run: |
           set -euo pipefail

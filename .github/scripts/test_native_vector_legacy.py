@@ -52,6 +52,29 @@ class DriverTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             driver.execution_context('native-linux-x64','1'*40,env,'Linux','x86_64',0)
 
+    def test_delegated_entry_steps_supply_the_explicit_execution_sha(self):
+        # UNIT environment contract only: no service, platform or issuer admission.
+        workflow=(Path(__file__).absolute().parents[2]/'.github/workflows/build-compiler.yml').read_text()
+        labels=('Run check_stateful_product_vector_widening and check_direct_stateful_vector_literal_returns through delegated native entry',
+                'Authenticate completed native Vector service and whole artifact')
+        head='1'*40
+        base=dict(RUNNER_OS='Linux',RUNNER_ARCH='X64',GITHUB_EVENT_NAME='workflow_dispatch',GITHUB_SHA=head,
+                  GITHUB_RUN_ID='1',GITHUB_RUN_ATTEMPT='1',GITHUB_REPOSITORY='unit/repo')
+        for label in labels:
+            with self.subTest(step=label):
+                step=workflow.split('      - name: '+label+'\n',1)[1].split('      - name:',1)[0]
+                declared=step.split('        env:\n',1)[1].split('        run:',1)[0]
+                self.assertEqual(declared.count('          SOURCE_SHA:'),1)
+                self.assertIn('          SOURCE_SHA: ${{ github.sha }}\n',declared)
+                # SOURCE_SHA is step-scoped, so a preceding preparation env is insufficient.
+                with self.assertRaisesRegex(ValueError,'explicit current checkout/producer execution SHA required'):
+                    driver.execution_context('native-linux-x64',head,base,'Linux','x86_64',501)
+                with self.assertRaisesRegex(ValueError,'explicit current checkout/producer execution SHA required'):
+                    driver.execution_context('native-linux-x64',head,dict(base,SOURCE_SHA='2'*40),'Linux','x86_64',501)
+                result=driver.execution_context('native-linux-x64',head,dict(base,SOURCE_SHA=base['GITHUB_SHA']),'Linux','x86_64',501)
+                self.assertEqual(result['sourceHead'],head);self.assertEqual(result['eventSHA'],head)
+                self.assertFalse(result['qualified']);self.assertTrue(result['nativeIssuerAdmissionRequired'])
+
     def test_build_events_require_actual_pr_merge_parents(self):
         env=dict(RUNNER_OS='Linux',RUNNER_ARCH='X64',GITHUB_EVENT_NAME='pull_request',GITHUB_SHA='2'*40,SOURCE_SHA='2'*40,GITHUB_RUN_ID='1',GITHUB_RUN_ATTEMPT='1',GITHUB_REPOSITORY='unit/repo')
         event=dict(pull_request=dict(head=dict(sha='1'*40),base=dict(sha='3'*40)))
