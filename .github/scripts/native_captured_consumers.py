@@ -159,6 +159,42 @@ def close_original7(evidence,receipts,ctx,image,capture,failed):
     return recovered
 
 
+def accounted_size(root,*,private_cache=False,live=False):
+    """Count lstat bytes without following links; only confined cache aliases are valid."""
+    root=Path(root)
+    need(root.resolve(strict=True)==root and stat.S_ISDIR(root.lstat().st_mode),'canonical accounting root required')
+    total=0
+    def scan_error(error):
+        if live and isinstance(error,FileNotFoundError):return
+        raise error
+    for folder,directories,files in os.walk(root,followlinks=False,onerror=scan_error):
+        for name in directories+files:
+            path=Path(folder)/name
+            try:
+                info=path.lstat()
+                if stat.S_ISLNK(info.st_mode):
+                    need(private_cache,'output alias refused: '+str(path))
+                    link=os.readlink(path)
+                    lexical=Path(os.path.normpath(link if os.path.isabs(link)else str(path.parent/link)))
+                    need(lexical.is_relative_to(root),'cache alias escapes private cache: '+str(path))
+                    # Missing checkout targets are legitimate while fetch populates them.
+                    # Resolve existing aliases too, so an indirect escape cannot hide inside cache.
+                    need(path.resolve(strict=False).is_relative_to(root),'cache alias resolves outside private cache: '+str(path))
+                    total+=info.st_size
+                elif stat.S_ISREG(info.st_mode):total+=info.st_size
+                else:need(stat.S_ISDIR(info.st_mode),'special accounting node refused: '+str(path))
+            except FileNotFoundError:
+                if not live:raise
+    return total
+
+
+def failure_summary(result,steps):
+    failed=next((step for step in reversed(steps)if step.get('error')),None)
+    return 'native captured consumers: '+json.dumps(dict(status=result['status'],phase=failed.get('label')if failed else None,
+        phaseExit=failed.get('exit')if failed else None,phaseError=str(failed.get('error'))[:2048]if failed else None,
+        error=str(result.get('error'))[:2048]),ensure_ascii=True)
+
+
 def main(argv=None):
     need(__debug__,'optimized execution refused')
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--output',type=Path,required=True);args=parser.parse_args(argv)
@@ -170,19 +206,13 @@ def main(argv=None):
     receipts=output/'receipts';receipts.mkdir();material=output/'material';material.mkdir();cache=output/'cache';cache.mkdir()
     protected={str(p.relative_to(ROOT)):common.sha(p)for p in ROOT.rglob('*')if p.is_file()and '.git'not in p.parts}
     before_free=shutil.disk_usage(output).free
-    def size(root):
-        total=0
-        for path in root.rglob('*'):
-            info=path.lstat();need(not stat.S_ISLNK(info.st_mode),'output alias refused')
-            if stat.S_ISREG(info.st_mode):total+=info.st_size
-        return total
-    def limits(administrative=False,retaining=False):
+    def limits(administrative=False,retaining=False,live=False):
         if administrative and not retaining:
             need(time.monotonic()<deadline+120,'bounded failure-only administrative closure120');return
         need(shutil.disk_usage(output).free>=30*2**30,'user live30GiB floor')
         need(before_free-shutil.disk_usage(output).free<=12*2**30,'preparation and qualification12GiB finite disk delta')
-        need(sum(size(area)for area in [receipts,material,output/'format-root',output/'original7']if area.exists())<=768*2**20,'aggregate retained receipt cap768MiB')
-        need(size(cache)<=2*2**30,'private fetched cache2GiB cap')
+        need(sum(accounted_size(area,live=live)for area in [receipts,material,output/'format-root',output/'original7']if area.exists())<=768*2**20,'aggregate retained receipt cap768MiB')
+        need(accounted_size(cache,private_cache=True,live=live)<=2*2**30,'private fetched cache2GiB cap')
         need(time.monotonic()<deadline+(120 if administrative else 0),'whole fixed consumer3000 deadline (failure-only administrative reserve120)')
     def save(name,value):
         (receipts/name).write_text(json.dumps(value,indent=2)+'\n')
@@ -197,7 +227,7 @@ def main(argv=None):
                 child=subprocess.Popen(argv,cwd=ROOT,env=env,stdout=subprocess.PIPE,stderr=subprocess.PIPE,start_new_session=True)
                 for stream,file in [(child.stdout,o),(child.stderr,e)]:selector.register(stream,selectors.EVENT_READ,file)
                 while selector.get_map()or child.poll()is None:
-                    if time.monotonic()>=next_scan:limits(administrative,administrative and argv[1]=='cp');next_scan=time.monotonic()+2
+                    if time.monotonic()>=next_scan:limits(administrative,administrative and argv[1]=='cp',live=True);next_scan=time.monotonic()+2
                     need(time.monotonic()<end,'fixed phase deadline: '+label)
                     for key,_ in selector.select(.1):
                         body=os.read(key.fileobj.fileno(),65536)
@@ -215,7 +245,7 @@ def main(argv=None):
                 except ProcessLookupError:pass
                 child.stdout.close();child.stderr.close()
         steps.append(dict(label=label,argv=argv,exit=child.returncode if child else None,error=reason,seconds=time.monotonic()-began));save('commands.json',steps)
-        need(reason is None and child is not None and child.returncode in allowed and time.monotonic()<end,'bounded phase failed: '+label)
+        need(reason is None and child is not None and child.returncode in allowed and time.monotonic()<end,'bounded phase failed: '+label+'; exit='+str(child.returncode if child else None)+'; cause='+str(reason))
         limits(administrative,administrative and argv[1]=='cp');return target
     def administrative(label,argv,seconds=10,cap=64*1024,dest=None):
         path=run(label,argv,seconds,cap,dest,administrative=True,allowed=(0,1))
@@ -292,6 +322,7 @@ def main(argv=None):
             save('result.json',result);limits();need(time.monotonic()<deadline,'final3000 after receipt serialization')
         except BaseException as ex:
             result.update(status='FAILED',error=error or repr(ex),seconds=time.monotonic()-start);save('result.json',result)
+    if result['status']=='FAILED':print(failure_summary(result,steps),file=sys.stderr,flush=True)
     return 0 if result['status']=='FIXED_CAPTURED_FORMAT75_AND_ORIGINAL7_PASSED_NOT_ADMITTED'else 1
 
 

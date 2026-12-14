@@ -17,6 +17,7 @@
 import copy
 import hashlib
 import json
+import os
 from pathlib import Path
 import tempfile
 import itertools
@@ -171,5 +172,42 @@ class CapturedConsumerControls(unittest.TestCase):
         source=Path(route.__file__).read_text();self.assertIn("ARTIFACT+'/zip'],300,ZIP_BYTES",source);self.assertEqual(route.GLOBAL,3000)
         self.assertIn("administrative closure cannot replay work",source);self.assertIn("deadline+(120 if administrative else 0)",source)
         self.assertIn("save('result.json',result);limits();need(time.monotonic()<deadline",source)
+
+
+    def test_private_git_checkout_symlinks_count_metadata_without_following_or_escape(self):
+        # Real midnight-ledger checkout shape seen under Cargo's git/checkouts.
+        with tempfile.TemporaryDirectory()as d:
+            root=Path(d).resolve();cache=root/'cache';cache.mkdir()
+            revision=cache/'git/checkouts/midnight-ledger-e03b48c10126183d/7eb766d'
+            link=revision/'wasm-proving-demos/webpage/public/midnight/dust/spend.zkir.sha256';link.parent.mkdir(parents=True)
+            text='../../../../../ledger/static/dust/spend.zkir.sha256';link.symlink_to(text)
+            # The target can be absent while the checkout is being populated.
+            self.assertEqual(route.accounted_size(cache,private_cache=True),link.lstat().st_size)
+            target=revision/'ledger/static/dust/spend.zkir.sha256';target.parent.mkdir(parents=True);target.write_bytes(b'fixture checksum body')
+            directory_link=cache/'checkout-directory';directory_link.symlink_to('git/checkouts',target_is_directory=True)
+            expected=len(b'fixture checksum body')+link.lstat().st_size+directory_link.lstat().st_size
+            self.assertEqual(route.accounted_size(cache,private_cache=True,live=True),expected)
+            self.assertEqual(route.accounted_size(cache,private_cache=True),expected)
+            # Ordinary receipt/output roots continue to refuse any alias.
+            with self.assertRaisesRegex(ValueError,'output alias refused'):route.accounted_size(cache)
+            directory_link.unlink();link.unlink()
+            for target_name in ('../absent-outside',str(root/'outside')):
+                escaping=cache/'escape';escaping.symlink_to(target_name)
+                with self.subTest(target=target_name),self.assertRaisesRegex(ValueError,'escapes private cache'):route.accounted_size(cache,private_cache=True,live=True)
+                escaping.unlink()
+            outside=root/'outside';outside.mkdir();indirect=cache/'indirect';indirect.symlink_to(outside,target_is_directory=True)
+            alias=cache/'alias';alias.symlink_to('indirect/absent')
+            with self.assertRaises(ValueError):route.accounted_size(cache,private_cache=True)
+            alias.unlink();indirect.unlink()
+            fifo=cache/'pipe';os.mkfifo(fifo)
+            with self.assertRaisesRegex(ValueError,'special accounting node'):route.accounted_size(cache,private_cache=True)
+
+    def test_failure_console_summary_preserves_actual_phase_cause_on_one_line(self):
+        steps=[dict(label='locked-cache-fetch',exit=0,error="ValueError('output alias refused')"),dict(label='locked-cache-fetch-absence',exit=1,error=None)]
+        summary=route.failure_summary(dict(status='FAILED',error="ValueError('bounded phase failed: locked-cache-fetch')"),steps)
+        self.assertIn('locked-cache-fetch',summary);self.assertIn('output alias refused',summary);self.assertIn('"phaseExit": 0',summary)
+        self.assertNotIn('\n',summary)
+        summary=route.failure_summary(dict(status='FAILED',error='line1\nline2'),[])
+        self.assertNotIn('\n',summary);self.assertIn('line1\\nline2',summary)
 
 if __name__=='__main__':unittest.main()
