@@ -5,18 +5,18 @@
   "bootstrap": {
     "bytes": 13424,
     "path": ".github/scripts/current75_native_entry.py",
-    "sha256": "f8201dd4845284efa07a6e15152b803f5219ec8ba3d998586cb029a321a101e9"
+    "sha256": "694c1f7d7624b01d1c4b503c1b4d9ab0545c06ae1b8dc86cd1725f88072913e2"
   },
   "caller": {
     "bytes": 20940,
     "path": ".github/scripts/authorize_current_emission_corpus.py",
-    "sha256": "bd2d06774fee7716c48d0e9edece254c2846ef28757d38f6bc3eb27cb0b94849"
+    "sha256": "27e2ec3b112843dbd995fdfc9cf017ddea1a0e1603f438c41e2db73d281e97af"
   },
   "code": {
     ".github/scripts/current_emission_corpus_transport.py": {
       "bytes": 20717,
       "path": ".github/scripts/current_emission_corpus_transport.py",
-      "sha256": "ba457319515975a5f9853a99d04985ea9a8cc78eb04843b94c0e2f537302d279"
+      "sha256": "6d8642b0f2f42cb6080a259391b5e4e9205b2e242a0826b187b6bfce9ae02e8f"
     },
     ".github/scripts/current_emission_payload.py": {
       "bytes": 15722,

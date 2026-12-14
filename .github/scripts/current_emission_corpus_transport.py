@@ -39,7 +39,7 @@ HERE = Path(__file__).parent
 def digest(body): return hashlib.sha256(body).hexdigest()
 for name, expected in (
     ('current_emission_payload.py', '3fb8414523835c85c4d398c4f2a26bbe125667123d8bfc9dcb11498a558dcf63'),
-    ('stage_current_emission_ci.py', 'f14dbc6b80cd0225c23093358bf529ab780cd1bb2ce7555aa31c702c991ae1b5')):
+    ('stage_current_emission_ci.py', '256a736a2d05accf38c24769fe4907e48e465d287fc58efd0a5cddca9c9cb64e')):
     if digest((HERE/name).read_bytes()) != expected: raise ValueError('reviewed dependency differs')
 import current_emission_payload as payload
 import stage_current_emission_ci as native

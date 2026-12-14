@@ -180,6 +180,41 @@ class FixtureLaneActivationTests(unittest.TestCase):
         master=(root/'tools/compact-rust-backend/current_emission_corpus_epoch_fixtures.json').read_bytes()
         self.assertEqual(len(master),85);self.assertEqual(json.loads(master)['entries'],[])
 
+    def test_old_f70_8a_codepins_close_inner_transport_and_outer_entry_without_430_authority(self):
+        root=stage.ROOT
+        def literal(path,name):
+            tree=ast.parse((root/path).read_bytes())
+            row=next(n for n in tree.body if isinstance(n,ast.Assign)and any(isinstance(t,ast.Name)and t.id==name for t in n.targets))
+            return ast.literal_eval(row.value)
+        caller='.github/scripts/authorize_current_emission_corpus.py'
+        transport_path='.github/scripts/current_emission_corpus_transport.py'
+        code=literal(caller,'CODE_PINS');entry=literal('.github/scripts/current75_native_entry.py','PINS')
+        policy=json.loads((root/'.github/current75-corpus/delegation.json').read_bytes())
+        self.assertEqual(entry,{**code,caller:policy['caller']});self.assertEqual(policy['code'],code)
+        tree=ast.parse((root/transport_path).read_bytes())
+        guard=next(n for n in tree.body if isinstance(n,ast.For)and isinstance(n.target,ast.Tuple)
+            and [t.id for t in n.target.elts]==['name','expected'])
+        guards=dict(ast.literal_eval(guard.iter))
+        self.assertEqual(set(guards),{'current_emission_payload.py','stage_current_emission_ci.py'})
+        for name,expected in guards.items():
+            path='.github/scripts/'+name;body=(root/path).read_bytes()
+            self.assertEqual(hashlib.sha256(body).hexdigest(),expected)
+            self.assertEqual(code[path],dict(path=path,bytes=len(body),sha256=expected))
+        # Import executes the real inner guards, which an outer-table-only test missed.
+        actual=load('current_emission_corpus_transport')
+        self.assertEqual(actual.epoch.SOURCE69,policy['source69SHA256'])
+        self.assertEqual(actual.PREFIX,'tools/compact-rust-backend/tests/current-emission-corpus-8a75/')
+        self.assertNotIn('tools/compact-rust-backend/current_emission_source430_gate.py',entry)
+        self.assertNotIn('tools/compact-rust-backend/source430_v2_evidence.py',entry)
+        local={Path(p).stem for p in entry}
+        # All module-level imports of the supported old lane stay inside its11-code closure.
+        for path in entry:
+            for node in ast.parse((root/path).read_bytes()).body:
+                imports=[n.name.split('.')[0]for n in node.names]if isinstance(node,ast.Import)else [node.module.split('.')[0]]if isinstance(node,ast.ImportFrom)and node.module else []
+                for name in imports:
+                    candidates=[root/'.github/scripts'/(name+'.py'),root/'tools/compact-rust-backend'/(name+'.py')]
+                    if any(p.is_file()for p in candidates):self.assertIn(name,local)
+
     def test_actual_payload_shell_passes_an_absolute_archive_to_reader_boundary(self):
         workflow=(stage.ROOT/'.github/workflows/build-compiler.yml').read_text()
         step=workflow.split('      - name: Import reviewed public current75 data from trusted checkout\n',1)[1].split('      - name:',1)[0]
