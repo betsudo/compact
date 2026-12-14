@@ -229,5 +229,99 @@ class NativeObservationControls(unittest.TestCase):
         self.assertIn('needs.native-current75-observation-producer.outputs.producer-attempt',workflow)
         self.assertNotIn('gh workflow run',workflow)
 
+    def test_source430_options_are_explicit_complete_and_observe_only(self):
+        from types import SimpleNamespace
+        from itertools import product
+        fields=('source430_policy','source430_policy_signature','source430_inputs_root')
+        values=('.github/source430/delegation.json','.github/source430/delegation.json.asc',Path('/fixed/input'))
+        for present in product((False,True),repeat=3):
+            args=SimpleNamespace(mode='observe',**{k:v if yes else None for k,v,yes in zip(fields,values,present)})
+            if not any(present):self.assertFalse(owner.source430_options(args))
+            elif all(present):self.assertTrue(owner.source430_options(args))
+            else:
+                with self.assertRaises(ValueError):owner.source430_options(args)
+        for change in (dict(mode='authorize'),dict(source430_policy='../escape'),dict(source430_policy_signature='different.asc'),dict(source430_inputs_root=Path('relative'))):
+            args=SimpleNamespace(mode='observe',**dict(zip(fields,values)));vars(args).update(change)
+            with self.assertRaises(ValueError):owner.source430_options(args)
+
+    def source430_fixture(self,base):
+        from types import SimpleNamespace
+        root=base/'source';root.mkdir();out=base/'out';out.mkdir();inputs=base/'inputs';inputs.mkdir()
+        def put(name,raw):
+            p=root/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(raw)
+            return dict(path=name,bytes=len(raw),sha256=owner.digest(raw))
+        def raw(value):return (json.dumps(value,sort_keys=True,indent=2)+'\n').encode()
+        context=dict(repository='betsudo/compact',source_sha='a'*40,system='x86_64-linux',run_id='22',run_attempt='1',producer_attempt='1',artifact_id='42')
+        sources=[]
+        for name,role in [('unit/consumer.py','consumer'),('unit/verifier.py','verifier')]:sources.append(dict(put(name,b'unit, not production Source'),mode=0o644,role=role))
+        current=dict(schema='original7-current-source/v1',executionCommit=context['source_sha'],trackedSourceClean=True,rows=sources)
+        outputs={p:put(p,raw(current)if p.endswith('authority/current-source.json')else b'{}')for p in owner.SOURCE430_FILES}
+        static=[put(owner.SOURCE430_PREFIX+'unit-static/file-%03d'%i,b'unit static, no authority')for i in range(108)]
+        static.append(put('tools/compact-rust-backend/current_emission_source430_fixtures.json',b'{}'))
+        index_raw=raw(dict(staticFiles=static,controlFiles=[]));(inputs/'index.json').write_bytes(index_raw)
+        index_pin=dict(path='index.json',bytes=len(index_raw),sha256=owner.digest(index_raw));subject=raw(dict(inputs=dict(staticIndex=index_pin)))
+        s=root.lstat();receipt=dict(schema='root-delegated-source430-hydration-caller-receipt/v1',scope='BYTE_INPUT_CONSISTENCY_ONLY',context=context,
+            qualified=False,source69Issued=False,signaturePurpose='ROOT_DELEGATION',delegation=dict(verificationMethod='GPGV_EXACT_PINNED_PUBLIC_KEYRING',fingerprint=owner.SOURCE430_SIGNER,policySHA256=owner.digest(subject)),
+            rootIdentity=[s.st_dev,s.st_ino,s.st_uid,s.st_mode],outputs=outputs,currentSources=outputs[owner.SOURCE430_PREFIX+'authority/current-source.json'])
+        args=SimpleNamespace(mode='observe',source430_policy='.github/source430/delegation.json',source430_policy_signature='.github/source430/delegation.json.asc',source430_inputs_root=inputs)
+        return root,out,args,context,outputs,static,subject,receipt
+
+    def test_source430_production_commands_actual_receipt_pins_retention_and_barriers(self):
+        with tempfile.TemporaryDirectory()as d:
+            root,out,args,ctx,outputs,static,subject,receipt=self.source430_fixture(Path(d).resolve(strict=True))
+            calls=[];saved={};states=[];limits=[];checker_env=[]
+            def run(label,argv,seconds,end):
+                calls.append((label,argv,seconds,end));p=out/(label+'.stdout')
+                if label=='source430-hydrate':
+                    e=out/'source430-authority';(e/'delegation-gpg').mkdir();(e/'delegation-gpg/policy.json').write_bytes(subject);(e/'caller-receipt.json').write_text(json.dumps(receipt))
+                    p.write_text(json.dumps(dict(status='SOURCE430_DELEGATED_INPUTS_HYDRATED_NOT_QUALIFIED',qualified=False,receipt=str(e/'caller-receipt.json'))))
+                else:checker_env.append(dict(env));p.write_bytes(b'Checked 75 fixtures; 0 stale; 0 failed\n')
+                return p
+            def save(name,value):saved[name]=copy.deepcopy(value)
+            began=owner.time.monotonic()
+            with patch.object(owner,'ROOT',root),patch.object(owner.time,'monotonic',return_value=began):
+                env={};owner.check_source430(args,out,ctx,Path('/fixed/forwarder'),'/fixed/scheme','/fixed/package',env,run,save,lambda:limits.append(True),began+900,states)
+                self.assertEqual(len(states),118);owner.source430_final(states)
+                (root/static[0]['path']).write_bytes(b'changed after validated owner')
+                with self.assertRaises(ValueError):owner.source430_final(states)
+            self.assertEqual([x[0]for x in calls],['source430-hydrate','source430-current75']);self.assertTrue(limits)
+            self.assertEqual(calls[0][1][:7],['/usr/bin/python3.14','-I','-S','-B','.github/scripts/source430_native_entry.py','hydrate','--policy'])
+            self.assertEqual(calls[0][1][-2:],['--evidence-root',str(out/'source430-authority')]);self.assertEqual((out/'source430-authority').stat().st_mode&0o777,0o700)
+            argv=calls[1][1];self.assertIn('corpus-source430-v2',argv);self.assertEqual(argv[argv.index('--fixture-source')+1],'current')
+            self.assertNotIn('--update',argv);self.assertNotIn('--only',argv)
+            for pathflag,hashflag,name in [('--current-emission-admission','--current-emission-admission-sha256','admission.json'),('--current-emission-reproduction-admission','--current-emission-reproduction-admission-sha256','reproduction.json'),('--current-emission-v2-map','--current-emission-v2-map-sha256','authority/qualification-map.json')]:
+                self.assertEqual(argv[argv.index(pathflag)+1],outputs[owner.SOURCE430_PREFIX+name]['path']);self.assertEqual(argv[argv.index(hashflag)+1],outputs[owner.SOURCE430_PREFIX+name]['sha256'])
+            self.assertEqual(checker_env[0]['COMPACTC'],'/fixed/forwarder');self.assertEqual(env,{});self.assertEqual(calls[0][2:],(600,began+600));self.assertEqual(calls[1][2:],(600,began+600))
+            self.assertEqual((out/'source430-static-index.json').read_bytes(),(args.source430_inputs_root/'index.json').read_bytes());self.assertEqual(saved['source430-check.json']['checked'],75);self.assertFalse(saved['source430-check.json']['qualified'])
+            self.assertEqual(len(list((out/'source430-installed').rglob('*.json'))),6);self.assertTrue((out/'source430-installed'/next(p for p in outputs if p.endswith('.asc'))).exists())
+
+    def test_source430_rejects_missing_actual_authority_drift_and_partial_owner(self):
+        for failure in ('unsigned','missing-output','changed-output','static-alias','hardlink','post-owner-drift','checked74','late'):
+            with self.subTest(failure=failure),tempfile.TemporaryDirectory()as d:
+                root,out,args,ctx,outputs,static,subject,receipt=self.source430_fixture(Path(d).resolve(strict=True));calls=[]
+                if failure=='unsigned':receipt['delegation']['verificationMethod']='CALLER_DIGEST_ONLY'
+                if failure=='missing-output':receipt['outputs'].pop(next(iter(receipt['outputs'])))
+                if failure=='changed-output':(root/next(iter(outputs))).write_bytes(b'changed')
+                if failure in ('static-alias','hardlink'):
+                    target=root/static[0]['path'];target.unlink()
+                    if failure=='static-alias':target.symlink_to(root/static[1]['path'])
+                    else:__import__('os').link(root/static[1]['path'],target)
+                def run(label,argv,seconds,end):
+                    calls.append(label);p=out/(label+'.stdout')
+                    if label=='source430-hydrate':
+                        e=out/'source430-authority';(e/'delegation-gpg').mkdir();(e/'delegation-gpg/policy.json').write_bytes(subject);(e/'caller-receipt.json').write_text(json.dumps(receipt))
+                        p.write_text(json.dumps(dict(status='SOURCE430_DELEGATED_INPUTS_HYDRATED_NOT_QUALIFIED',qualified=False,receipt=str(e/'caller-receipt.json'))))
+                    else:
+                        p.write_bytes(b'Checked 74 fixtures; 0 stale; 0 failed\n'if failure=='checked74'else b'Checked 75 fixtures; 0 stale; 0 failed\n')
+                        if failure=='post-owner-drift':(root/static[0]['path']).write_bytes(b'post-owner drift')
+                    return p
+                with patch.object(owner,'ROOT',root),patch.object(owner.time,'monotonic',return_value=100):
+                    if failure=='late':
+                        with patch.object(owner,'phase_finished',side_effect=ValueError('strict Source430600 late')),self.assertRaises(ValueError):owner.check_source430(args,out,ctx,Path('/fixed/forwarder'),'/fixed/scheme','/fixed/package',{},run,lambda *a:None,lambda:None,1000,[])
+                    else:
+                        with self.assertRaises(ValueError):owner.check_source430(args,out,ctx,Path('/fixed/forwarder'),'/fixed/scheme','/fixed/package',{},run,lambda *a:None,lambda:None,1000,[])
+                if failure in ('unsigned','missing-output','changed-output','static-alias','hardlink'):self.assertEqual(calls,['source430-hydrate'])
+                self.assertTrue((out/'source430-hydrate.stdout').exists())
+
 
 if __name__=='__main__':unittest.main()

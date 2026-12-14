@@ -272,11 +272,120 @@ def check_modern213(out,env,package,scheme,run,deadline):
     phase_finished(modern_end,'modern213600')
 
 
+SOURCE430_PREFIX='tools/compact-rust-backend/tests/current-emission-corpus-source430/'
+SOURCE430_FILES={SOURCE430_PREFIX+p for p in ('admission.json','reproduction.json','authority/root-policy.json','authority/issuance.json','authority/issuance.json.asc','authority/current-source.json','authority/qualification-map.json')}
+SOURCE430_SIGNER='F8851C118C66BF98DB9B1B5DB75A9FB8C6327844'
+
+
+def source430_options(args):
+    values=[getattr(args,'source430_'+name,None)for name in ('policy','policy_signature','inputs_root')]
+    need(not any(v is not None for v in values)or all(v is not None for v in values),'Source430 policy/signature/inputs-root are all-or-none')
+    if values[0]is None:return False
+    need(args.mode=='observe','Source430 hydration requires explicit observe mode')
+    policy,signature,inputs=values
+    need(type(policy)is str and policy.startswith('.github/')and signature==policy+'.asc'
+        and '\\'not in policy and all(p not in ('','.','..')for p in policy.split('/')),'separate canonical delegation/signature paths required')
+    need(isinstance(inputs,Path)and inputs.is_absolute(),'explicit absolute Source430 inputs-root required')
+    return True
+
+
+def source430_stamp(path):
+    value=path.lstat()
+    need(stat.S_ISREG(value.st_mode)and value.st_nlink==1 and not path.is_symlink(),'ordinary single-link Source430 role required')
+    return [value.st_dev,value.st_ino,value.st_uid,value.st_gid,value.st_mode,value.st_size,value.st_mtime_ns,value.st_ctime_ns,value.st_nlink]
+
+
+def source430_pin(root,pin,read=True):
+    need(type(pin)is dict and set(pin)=={'path','bytes','sha256'}and type(pin['path'])is str
+        and type(pin['bytes'])is int and 0<=pin['bytes']<=69945406 and type(pin['sha256'])is str
+        and re.fullmatch('[a-f0-9]{64}',pin['sha256']),'whole bounded Source430 role pin required')
+    name=pin['path'];need(not name.startswith('/')and '\\'not in name and all(p not in ('','.','..')for p in name.split('/')),'relative Source430 role')
+    path=root
+    for part in name.split('/'):
+        path=path/part;need(not path.is_symlink(),'Source430 role ancestor alias')
+    state=source430_stamp(path);need(state[5]==pin['bytes'],'Source430 physical role size differs')
+    raw=None
+    if read:
+        need(pin['bytes']<=4*1024**2,'Source430 retained metadata4MiB bound')
+        raw=body(root,name);need(len(raw)==pin['bytes']and digest(raw)==pin['sha256'],'Source430 physical body differs')
+    need(source430_stamp(path)==state,'Source430 role changed while reading')
+    return raw,state
+
+
+def source430_final(states):
+    for row in states:
+        _,state=source430_pin(ROOT,row['pin'],read=False)
+        need(state==row['state'],'Source430 post-observation physical role changed')
+
+
+def check_source430(args,out,ctx,forwarder,scheme,package,env,run,save,limits,deadline,states):
+    """Explicit signature-authenticated optional phase, within the original1320s."""
+    phase_end=min(deadline,time.monotonic()+600);limits()
+    evidence=out/'source430-authority';evidence.mkdir(mode=0o700)
+    need(stat.S_IMODE(evidence.lstat().st_mode)==0o700,'fresh Source430 evidence700 required')
+    cjson=json.dumps(ctx,separators=(',',':'))
+    stdout=run('source430-hydrate',['/usr/bin/python3.14','-I','-S','-B','.github/scripts/source430_native_entry.py','hydrate',
+        '--policy',args.source430_policy,'--policy-signature',args.source430_policy_signature,
+        '--inputs-root',str(args.source430_inputs_root),'--source-sha',ctx['source_sha'],'--context',cjson,'--evidence-root',str(evidence)],600,phase_end)
+    summary=json.loads(stdout.read_bytes())
+    need(summary==dict(status='SOURCE430_DELEGATED_INPUTS_HYDRATED_NOT_QUALIFIED',qualified=False,receipt=str(evidence/'caller-receipt.json')),'actual isolated caller completion required')
+    receipt_raw=body(evidence,'caller-receipt.json');need(len(receipt_raw)<=1024**2,'caller receipt1MiB bound');receipt=json.loads(receipt_raw)
+    need(receipt['schema']=='root-delegated-source430-hydration-caller-receipt/v1'and receipt['scope']=='BYTE_INPUT_CONSISTENCY_ONLY'
+        and receipt['context']==ctx and receipt['qualified']is False and receipt['source69Issued']is False
+        and receipt['signaturePurpose']=='ROOT_DELEGATION'and receipt['delegation']['verificationMethod']=='GPGV_EXACT_PINNED_PUBLIC_KEYRING'
+        and receipt['delegation']['fingerprint']==SOURCE430_SIGNER,'actual separate Root-delegation receipt required')
+    root_state=ROOT.lstat();need(receipt['rootIdentity']==[root_state.st_dev,root_state.st_ino,root_state.st_uid,root_state.st_mode],'caller Root identity differs')
+    outputs=receipt['outputs'];need(type(outputs)is dict and set(outputs)==SOURCE430_FILES,'complete seven actual hydrated roles required')
+    need(receipt['currentSources']==outputs[SOURCE430_PREFIX+'authority/current-source.json'],'caller current manifest/output pin differs')
+    for name,pin in outputs.items():
+        need(pin['path']==name,'caller output role differs');raw,_=source430_pin(ROOT,pin)
+        target=out/'source430-installed'/name;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(raw);limits()
+    admission=outputs[SOURCE430_PREFIX+'admission.json'];reproduction=outputs[SOURCE430_PREFIX+'reproduction.json'];authority=outputs[SOURCE430_PREFIX+'authority/qualification-map.json']
+    # Hold the precise states BEFORE the checker hashes every static/current
+    # role; repeat them afterward and through the original150/213. Retain all
+    # per-run bytes/context and the signed static-index reference.
+    current,_=source430_pin(ROOT,receipt['currentSources']);current=json.loads(current)
+    need(current['schema']=='original7-current-source/v1'and current['executionCommit']==ctx['source_sha']and current['trackedSourceClean']is True
+        and type(current['rows'])is list and 0<len(current['rows'])<=130 and len({r['path']for r in current['rows']})==len(current['rows']),'actual current manifest required')
+    subject_raw=body(evidence,'delegation-gpg/policy.json');need(digest(subject_raw)==receipt['delegation']['policySHA256'],'verified delegation body differs')
+    subject=json.loads(subject_raw);index_pin=subject['inputs']['staticIndex']
+    index_raw,_=source430_pin(args.source430_inputs_root,index_pin);index=json.loads(index_raw)
+    need(type(index)is dict and set(index)=={'staticFiles','controlFiles'}and len(index['staticFiles'])==109,'actual authenticated static109 index required')
+    (out/'source430-static-index.json').write_bytes(index_raw);limits()
+    pins={p['path']:p for p in index['staticFiles']};pins.update(outputs)
+    for row in current['rows']:
+        pin={k:row[k]for k in ('path','bytes','sha256')};raw,state=source430_pin(ROOT,pin)
+        need(state[4]&0o777==row['mode'],'current Source physical mode differs')
+        target=out/'source430-source-inputs'/row['path'];target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(raw);pins[row['path']]=pin;limits()
+    need(len(pins)<=256,'unchanged Source430 snapshot pin budget')
+    for pin in pins.values():
+        _,state=source430_pin(ROOT,pin,read=False);states.append(dict(pin=pin,state=state))
+    save('source430-final-states.json',states)
+    tmp=out/'source430-tmp';tmp.mkdir();before_env=dict(env);env.update(TMPDIR=str(tmp),COMPACTC=str(forwarder),COMPACTC_SCHEME=scheme,COMPACT_RUST_RUNTIME_DIR=package+'/share/compactc')
+    try:
+        checked=run('source430-current75',[sys.executable,'-B','tools/compact-rust-backend/check_fixture_outputs.py','--fixture-source','current',
+            '--current-emission-schema','corpus-source430-v2','--current-emission-admission',admission['path'],'--current-emission-admission-sha256',admission['sha256'],
+            '--current-emission-reproduction-admission',reproduction['path'],'--current-emission-reproduction-admission-sha256',reproduction['sha256'],
+            '--current-emission-v2-map',authority['path'],'--current-emission-v2-map-sha256',authority['sha256'],
+            '--current-emission-compiler-import-context',cjson],600,phase_end)
+        need(checked.read_bytes().splitlines()[-1:]==[b'Checked 75 fixtures; 0 stale; 0 failed'],'whole Source430 checker75 accounting')
+    finally:
+        env.clear();env.update(before_env)
+    source430_final(states)
+    save('source430-check.json',dict(schema='native-source430-delegated-current75-check/v1',checked=75,currentContext=ctx,
+        callerReceipt=dict(path='source430-authority/caller-receipt.json',bytes=len(receipt_raw),sha256=digest(receipt_raw)),outputs=outputs,
+        qualified=False,source69Issued=False,compilerAndFormatterOutputsTransient=True,scope='Separate Root-delegated75 whole Rust/Program owner comparison; no proofs/fullCI/arming'))
+    limits();phase_finished(phase_end,'Source430600')
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('mode', choices=('authorize', 'observe'))
     ap.add_argument('--output', type=Path)
-    a = ap.parse_args()
+    ap.add_argument('--source430-policy')
+    ap.add_argument('--source430-policy-signature')
+    ap.add_argument('--source430-inputs-root',type=Path)
+    a = ap.parse_args();source430_requested=source430_options(a)
     ctx = context(os.environ); native()
     need(git('rev-parse', 'HEAD').decode().strip() == ctx['source_sha'] and not git('status', '--porcelain', '--untracked-files=no'), 'exact clean issuer before overlays')
     policy_raw=body(ROOT, POLICY); need(digest(policy_raw)==POLICY_SHA256, 'Source-pinned full policy body')
@@ -296,7 +405,7 @@ def main():
         need(mc[mk] == ctx[ck], 'material context mismatch')
     need(mc['artifactID'] == os.environ.get('ARTIFACT_ID') and mc['producerAttempt'] == os.environ.get('COMPILER_PRODUCER_ATTEMPT'), 'independent producer fields')
     ctx.update(producer_attempt=mc['producerAttempt'], artifact_id=mc['artifactID'])
-    out = a.output; out.mkdir(); start = time.monotonic(); deadline = start+GLOBAL_SECONDS; steps=[]; observed=[]; error=None; status='FAILED'; tools=[]; captured_source=None
+    out = a.output; out.mkdir(); start = time.monotonic(); deadline = start+GLOBAL_SECONDS; steps=[]; observed=[]; error=None; status='FAILED'; tools=[]; captured_source=None;source430_states=[];source430_checked=False
     env = {k:v for k,v in os.environ.items() if k not in ('GH_TOKEN','GITHUB_TOKEN','ACTIONS_RUNTIME_TOKEN','COMPACTC','COMPACTC_SCHEME','COMPACT_RUST_RUNTIME_DIR','COMPACT_PATH','CHEZSCHEMELIBDIRS') and not k.startswith('COMPACT_')}
     env.update(PYTHONDONTWRITEBYTECODE='1', GIT_OPTIONAL_LOCKS='0', COMPACT_PATH='')
     forwarder = ROOT/'tools/compact-rust-backend/tests/current-emission-native/compiler/compactc'
@@ -334,6 +443,8 @@ def main():
         for row in before:
             p=out/'source-inputs'/row['path'];p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(body(ROOT,row['path']))
         phase_finished(bootstrap,'bootstrap120')
+        if source430_requested:
+            check_source430(a,out,ctx,forwarder,scheme,package,env,run,save,limits,deadline,source430_states);source430_checked=True
         observe_current75(cases,out,forwarder,scheme,run,save,deadline,observed,steps)
         check_modern213(out,env,package,scheme,run,deadline)
         status='NATIVE_CURRENT75_OBSERVATIONS_AND_MODERN213_PASSED_NOT_ADMITTED'
@@ -353,10 +464,13 @@ def main():
                     for path,state in captured_source['states'].items():held.read(path,tuple(state))
                 finally:held.close()
                 save('source-v2-final-barrier.json',dict(allCapturedStatesUnchanged=True,rootIdentity=captured_source['rootIdentity']))
+            if source430_requested:
+                source430_final(source430_states);save('source430-post-observation-barrier.json',dict(allReachedStatesUnchanged=True,states=len(source430_states)))
             limits()
         except BaseException as ex:error=error or repr(ex)
         if error is not None:status='FAILED'
         result=dict(schema='native-current75-observation/v1',status=status,error=error,context=ctx,source69=SOURCE69,source69Issued=False,qualified=False,observedCases=len(observed),compilerCommands=sum(s['label'].startswith(('sdk-','raw-')) for s in steps),modern213Reached=any(s['label']=='modern213' for s in steps),seconds=time.monotonic()-start,scope='Native150 compiler observations and separately original modern213 only; no corpus/default75/full289/privateScope76/nativecompiled7/frameworkarming/semantic/keys/proofs/fullCI/merge admission')
+        if source430_requested:result.update(source430Requested=True,source430Passed=source430_checked,source430Checked=75 if source430_checked else None,source430HydrationReached=any(s['label']=='source430-hydrate'for s in steps),source430CheckerReached=any(s['label']=='source430-current75'for s in steps),compilerCommandsScope='Original sdk-/raw- observations only; nested Source430 checker is separate',source430Scope='Separate Root-delegated byte-oracle comparison only; per-run signature is Root delegation, not new issuance/qualification')
         status=seal_result(out,result,start)
     raise SystemExit(0 if status!='FAILED' else 1)
 
