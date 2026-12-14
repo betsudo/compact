@@ -1,0 +1,217 @@
+#!/usr/bin/env python3
+# This file is part of Compact.
+# Copyright (C) 2026 Midnight Foundation
+# SPDX-License-Identifier: Apache-2.0
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#  	http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+"""Finite proof admission controls. No fake qualified/native-positive fixture."""
+import ast
+import copy
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import current_vector_qualification as q
+import current_vector_family_sources as family
+
+
+CONTEXT = dict(repository="betsudo/compact", source_sha="1" * 40, system="x86_64-linux",
+               run_id="1", run_attempt="1", producer_attempt="1", artifact_id="1")
+EPOCH = "430ddb7bc3113f3a028e2099c531ac75e222bb16e588743306b8e6bae7ed15e8"
+
+
+def pin(root, path):
+    body = path.read_bytes()
+    return dict(path=path.relative_to(root).as_posix(), bytes=len(body), sha256=q.digest(body),
+                mode="100" + format(path.stat().st_mode & 0o777, "03o"))
+
+
+def request(role):
+    value = dict(context=dict(CONTEXT), source69SHA256=EPOCH)
+    if role == "producer":
+        value["materials"] = dict.fromkeys(q.MATERIALS)
+    else:
+        value.update(producer=None, owners=dict.fromkeys(("product", "literal")),
+                     workflow=dict.fromkeys(("source", "run", "jobs", "inputs")))
+    return value
+
+
+class QualificationTests(unittest.TestCase):
+    def test_real_private_arm_binding_is_never_a_qualification_record(self):
+        value = json.loads((q.ROOT / q.PREFIX / "legacy-harness/fresh-owner-binding.json").read_bytes())
+        self.assertEqual(value["toolSource"]["source69"], EPOCH)
+        self.assertEqual(value["separatedContext"]["retainedToolPlatform"]["machine"], "aarch64")
+        for role in q.SCHEMAS:
+            with self.assertRaisesRegex(ValueError, "record contract"):
+                q.record_shape(value, role, CONTEXT)
+
+    def test_concrete_observation_writer_is_unqualified_exclusive_and_live(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            body = root / "actual-binding.json"
+            body.write_bytes((q.ROOT / q.PREFIX / "legacy-harness/fresh-owner-binding.json").read_bytes())
+            value = request("producer"); value["materials"]["recipe"] = pin(root, body)
+            output = root / "observed.json"
+            observed = q.write_observation(value, "producer", output, root=root, expected_context=CONTEXT)
+            self.assertIs(observed["qualified"], False)
+            with self.assertRaisesRegex(ValueError, "qualification state"):
+                q.record_shape(observed, "producer", CONTEXT, qualified=True)
+            self.assertEqual(output.stat().st_mode & 0o777, 0o444)
+            self.assertEqual(json.loads(output.read_bytes()), observed)
+            with self.assertRaises(FileExistsError):
+                q.write_observation(value, "producer", output, root=root, expected_context=CONTEXT)
+            body.write_bytes(b"changed")
+            with self.assertRaisesRegex(ValueError, "body differs"):
+                q.write_observation(value, "producer", root/"refused.json", root=root, expected_context=CONTEXT)
+            self.assertFalse((root/"refused.json").exists())
+
+    def test_record_contracts_reject_wrong_roles_epoch_and_run(self):
+        for role in q.SCHEMAS:
+            value = dict(request(role), schema=q.SCHEMAS[role], qualified=False, scope=q.SCOPES[role])
+            q.record_shape(value, role, CONTEXT)  # Shape only, never eligibility.
+            mutations = [lambda d:d.update(schema="other"), lambda d:d.update(qualified=True),
+                         lambda d:d.update(source69SHA256="f70b2ce4652196a824c1e552147b02a7e99ba84631dd85d5a38323c5b00c3c7c"),
+                         lambda d:d["context"].update(run_id="2"), lambda d:d.update(extra=True)]
+            for mutate in mutations:
+                bad = copy.deepcopy(value); mutate(bad)
+                with self.assertRaises(ValueError):
+                    q.record_shape(bad, role, CONTEXT)
+
+    def test_live_pin_alias_mode_body_and_final_barriers(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve(); path = root/"raw.json"; path.write_bytes(b"{}")
+            evidence = q.Evidence(root); original = pin(root,path); evidence.obj(original)
+            path.write_bytes(b"[]")
+            with self.assertRaisesRegex(ValueError, "body differs"):
+                evidence.final()
+            path.write_bytes(b"{}"); path.chmod(0o600)
+            with self.assertRaisesRegex(ValueError, "exact-mode"):
+                q.Evidence(root).read(original)
+            path.chmod(0o644); alias = root/"alias"; alias.symlink_to(path)
+            with self.assertRaisesRegex(ValueError, "ordinary"):
+                q.Evidence(root).read(dict(original,path="alias"))
+            with self.assertRaisesRegex(ValueError, "canonical"):
+                q.Evidence(root).read(dict(original,path="../raw.json"))
+            with self.assertRaisesRegex(ValueError, "duplicate"):
+                q.decode(b'{"schema":1,"schema":2}')
+
+    def test_actual_workflow_has_no_native_legacy_qualification_job(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve(); path=root/".github/workflows/build-compiler.yml"
+            path.parent.mkdir(parents=True); path.write_bytes((q.ROOT/path.relative_to(root)).read_bytes())
+            rolepin = pin(root,path)
+            with patch.object(q.subprocess,"run",return_value=type("GitBody",(),{"stdout":path.read_bytes()})()), \
+                 self.assertRaisesRegex(ValueError, "workflow job missing"):
+                q.native_workflow(q.Evidence(root),dict.fromkeys(("source","run","jobs","inputs"),rolepin),
+                                  CONTEXT, {}, EPOCH, rolepin)
+
+    def test_issuer_missing_native_data_refuses_without_output(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory).resolve(); producer=root/"producer.json"; legacy=root/"legacy.json"
+            pv=dict(request("producer"),schema=q.SCHEMAS["producer"],qualified=False,scope=q.SCOPES["producer"])
+            producer.write_text(json.dumps(pv))
+            lv=dict(request("native-legacy"),schema=q.SCHEMAS["native-legacy"],qualified=False,scope=q.SCOPES["native-legacy"])
+            lv["producer"]=pin(root,producer);legacy.write_text(json.dumps(lv))
+            output=root/"issued"
+            with self.assertRaisesRegex(ValueError,"both genuine original"):
+                q.issue_pair(dict(producer=pin(root,producer),nativeLegacy=pin(root,legacy)),output,
+                             root=root,expected_context=CONTEXT)
+            self.assertFalse(output.exists())
+
+    def test_external_admission_and_dirty_workflow_are_refusals(self):
+        for value in ({}, {"context":CONTEXT,"workflow":{}},
+                      {"context":dict(CONTEXT,run_attempt="0"),"workflow":{}}):
+            with self.assertRaises(ValueError):
+                q.admission_shape(value)
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory).resolve(); path=root/".github/workflows/build-compiler.yml"
+            path.parent.mkdir(parents=True);path.write_bytes(b"dirty workflow\n")
+            rolepin=pin(root,path)
+            with patch.object(q.subprocess,"run",return_value=type("GitBody",(),{"stdout":b"committed workflow\n"})()), \
+                 self.assertRaisesRegex(ValueError,"execution-head Git body"):
+                q.native_workflow(q.Evidence(root),dict.fromkeys(("source","run","jobs","inputs"),rolepin),
+                                  CONTEXT,{},EPOCH,rolepin)
+
+    def test_no_self_authentication_and_default_nulls_stay_closed(self):
+        self.assertEqual([family._rows()["activation"][k] for k in
+            ("freshProducerDescriptor","freshSource69Epoch","nativeLegacyWorkflowBinding")],[None]*3)
+        with self.assertRaisesRegex(ValueError,"unbound"):
+            family._armed()
+        with self.assertRaisesRegex(ValueError,"pinned native qualification context"):
+            q.invocation_context(environment={})
+        process=subprocess.run([sys.executable,"-B",str(Path(q.__file__)),"issue"],capture_output=True,text=True)
+        self.assertEqual(process.returncode,2)
+        self.assertIn("pinned invocation context",process.stderr)
+        self.assertEqual(process.stdout,"")
+
+    def test_runtime_view_has_no_input_hash_cycle_and_refuses_unqualified(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory).resolve(); base=family._rows()
+            table=root/q.TABLE;table.parent.mkdir(parents=True);table.write_bytes(family.TABLE.read_bytes())
+            original_base=table.read_bytes();original_helper=Path(family.__file__).read_bytes()
+            body=root/"service.json";body.write_bytes(b"{}")
+            admission=dict(context=CONTEXT,workflow=dict.fromkeys(("run","jobs","inputs"),pin(root,body)))
+            authority=root/"invocation.json";authority.write_text(json.dumps(admission))
+            producer=root/"producer.json"
+            q.write_observation(request("producer"),"producer",producer,root=root,expected_context=CONTEXT)
+            lv=request("native-legacy");lv["producer"]=pin(root,producer)
+            legacy=root/"native-legacy.json";q.write_observation(lv,"native-legacy",legacy,root=root,expected_context=CONTEXT)
+            view=dict(schema=q.VIEW_SCHEMA,baseTableSHA256=family.TABLE_SHA256,
+                invocationAdmissionSHA256=q.digest(authority.read_bytes()),slots=dict(freshProducerDescriptor=pin(root,producer),
+                freshSource69Epoch=EPOCH,nativeLegacyWorkflowBinding=pin(root,legacy)))
+            path=root/"activation-view.json";path.write_text(json.dumps(view))
+            env=dict(COMPACT_VECTOR_QUALIFICATION_VIEW=str(path),COMPACT_VECTOR_QUALIFICATION_VIEW_SHA256=q.digest(path.read_bytes()),
+                COMPACT_VECTOR_QUALIFICATION_CONTEXT=str(authority),COMPACT_VECTOR_QUALIFICATION_CONTEXT_SHA256=q.digest(authority.read_bytes()))
+            data,epoch,dependencies=q.effective_selection(base,root=root,environment=env,qualify=False)
+            self.assertEqual(data["armState"],q.BOUND)
+            expected=copy.deepcopy(base);expected["armState"]=q.BOUND;expected["activation"].update(view["slots"])
+            self.assertEqual(data,expected);self.assertEqual(epoch,q.digest(json.dumps(expected,sort_keys=True,separators=(",",":")).encode()))
+            self.assertIn(path,dependencies);self.assertIn(authority,dependencies)
+            self.assertEqual(table.read_bytes(),original_base);self.assertEqual(Path(family.__file__).read_bytes(),original_helper)
+            self.assertEqual([base["activation"][name] for name in q.SLOTS],[None]*3)
+            with self.assertRaisesRegex(ValueError,"qualification state"):
+                q.effective_selection(base,root=root,environment=env)
+            view["invocationAdmissionSHA256"]="0"*64;path.write_text(json.dumps(view));env["COMPACT_VECTOR_QUALIFICATION_VIEW_SHA256"]=q.digest(path.read_bytes())
+            with self.assertRaisesRegex(ValueError,"independent parent"):
+                q.effective_selection(base,root=root,environment=env,qualify=False)
+            self.assertNotIn("activation-view.json",(q.ROOT/"tools/compact-rust-backend/check_stateful_product_vector_widening.py").read_text())
+
+    def test_fixed_historical_authority_and_independent_control_domains(self):
+        rows=[dict(path=name,bytes=0,sha256="0"*64) for name in sorted(__import__("current_artifact_gate").COMPILER_PATHS)]
+        with self.assertRaisesRegex(ValueError,"fixed d9a Git authority"):
+            q.historical_rows(dict(commit=__import__("current_emission_derived_gate").RUST,rows=rows))
+        for role,expected in (("product",(10,4,7,9)),("literal",(6,2,7,7))):
+            _,_,_,failures,mutants,refusals,ir=q.owner_laws(q.ROOT,role)
+            self.assertEqual(tuple(map(len,(failures,mutants,refusals,ir))),expected)
+            invalid=dict(compile_fail={"not_an_original_control":[]},source_mutations=mutants,
+                         source_refusals=refusals,malformed_ir_refusals=ir)
+            with self.assertRaisesRegex(ValueError,"exact original compile_fail"):
+                q.owner_commands(invalid,role,q.ROOT)
+
+    def test_rust_default_and_no_epoch_paths_precede_shared_validator(self):
+        text=(q.ROOT/"tools/compact-rust-proof-smoke/build.rs").read_text()
+        before,feature=text.split('#[cfg(feature = "vector-family-current-api")]\nfn configure_vector_family_epoch()',1)
+        default=before.rsplit('#[cfg(not(feature = "vector-family-current-api"))]',1)[1]
+        self.assertNotIn("Command::",default);self.assertNotIn("python",default)
+        self.assertLess(feature.index("return;"),feature.index('Command::new("python3")'))
+        self.assertIn("current_vector_qualification.py",feature)
+        self.assertIn("independent pinned native qualification context",feature)
+
+
+if __name__ == "__main__":
+    unittest.main()

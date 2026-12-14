@@ -1173,19 +1173,79 @@ fn configure_vector_family_epoch() {
     );
     println!("cargo::rerun-if-changed={}", table.display());
     let bytes = std::fs::read(&table).unwrap();
-    let epoch = sha(&bytes);
+    let base_epoch = sha(&bytes);
+    // One finite Python contract validates producer/native-legacy semantics for
+    // both consumers. Default and feature-without-epoch paths return above.
+    let validator = physical(
+        &root,
+        "tools/compact-rust-backend/current_vector_qualification.py",
+        true,
+    );
+    println!("cargo::rerun-if-changed={}", validator.display());
+    for key in [
+        "COMPACT_VECTOR_QUALIFICATION_CONTEXT",
+        "COMPACT_VECTOR_QUALIFICATION_CONTEXT_SHA256",
+        "COMPACT_VECTOR_QUALIFICATION_VIEW",
+        "COMPACT_VECTOR_QUALIFICATION_VIEW_SHA256",
+    ] {
+        println!("cargo::rerun-if-env-changed={key}");
+    }
+    let context = std::env::var_os("COMPACT_VECTOR_QUALIFICATION_CONTEXT")
+        .expect("independent pinned native qualification context required");
+    let context_sha = std::env::var_os("COMPACT_VECTOR_QUALIFICATION_CONTEXT_SHA256")
+        .expect("independent native context digest required");
+    let view = std::env::var_os("COMPACT_VECTOR_QUALIFICATION_VIEW")
+        .expect("explicit pinned activation view required");
+    let view_sha = std::env::var_os("COMPACT_VECTOR_QUALIFICATION_VIEW_SHA256")
+        .expect("activation view digest required");
+    let result = std::process::Command::new("python3")
+        .args(["-E", "-s", "-B"])
+        .arg(&validator)
+        .arg("check")
+        .arg("--context")
+        .arg(context)
+        .arg("--context-sha256")
+        .arg(context_sha)
+        .arg("--table-sha256")
+        .arg(&base_epoch)
+        .arg("--view")
+        .arg(view)
+        .arg("--view-sha256")
+        .arg(view_sha)
+        .current_dir(&root)
+        .output()
+        .expect("finite vector qualification validator must execute");
+    assert!(
+        result.status.success(),
+        "native vector producer/legacy qualification refused: {}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    let effective: serde_json::Value =
+        serde_json::from_slice(&result.stdout).expect("finite vector qualification effective view");
+    let epoch = effective["epoch"]
+        .as_str()
+        .expect("effective epoch")
+        .to_owned();
     assert_eq!(
         marker.as_os_str(),
         std::ffi::OsStr::new(&epoch),
         "unknown/empty/nonUnicode vector-family epoch"
     );
-    let data: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+    let data = &effective["data"];
     assert_eq!(data["schema"], "finite-current-vector-family-sources/v2");
     assert_eq!(
-        data["armState"], "BOUND_FRESH_PRODUCER_CAPTURES_RUST_AND_NATIVE_LEGACY_BINDINGS",
-        "UNARMED vector-family capture/framework"
+        data["armState"],
+        "BOUND_FRESH_PRODUCER_CAPTURES_RUST_AND_NATIVE_LEGACY_BINDINGS"
     );
     let activation = &data["activation"];
+    let dependencies: Vec<String> = serde_json::from_value(effective["dependencies"].clone())
+        .expect("finite vector qualification dependency paths");
+    assert!(!dependencies.is_empty() && dependencies.len() <= 20000);
+    for name in dependencies {
+        let path = PathBuf::from(&name);
+        assert!(path.is_absolute() && !name.contains('\n') && !name.contains('\r'));
+        println!("cargo::rerun-if-changed={}", path.display());
+    }
     assert_ne!(
         activation["freshSource69Epoch"],
         "f70b2ce4652196a824c1e552147b02a7e99ba84631dd85d5a38323c5b00c3c7c"

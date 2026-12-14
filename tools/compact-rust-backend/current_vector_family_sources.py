@@ -71,8 +71,10 @@ def _group(path):
     return next(g for g in _rows()["goldens"] if (g["family"], g["name"]) == (row["family"], row["name"]))
 
 
-def _armed():
-    data = _rows()
+def _active(environment=None):
+    import current_vector_qualification
+    data, selected_epoch, dependencies = current_vector_qualification.effective_selection(
+        _rows(), root=ROOT, environment=environment)
     if data["armState"] != "BOUND_FRESH_PRODUCER_CAPTURES_RUST_AND_NATIVE_LEGACY_BINDINGS":
         raise ValueError("current vector-family captures and Rust/proof bindings are unbound")
     activation = data["activation"]
@@ -91,7 +93,11 @@ def _armed():
         raise ValueError("current family/refusal compiler source epochs differ")
     current_vector_refusals.inputs()  # Also enforces all14 fresh purpose/diagnostic contracts.
     # No inherited environment flag or generic path fallback can arm this packet.
-    return data
+    return data, selected_epoch, dependencies
+
+
+def _armed():
+    return _active()[0]
 
 
 def goldens(path):
@@ -147,8 +153,8 @@ def _origin_count(path):
 
 
 def inputs():
-    data = _armed()  # Proof/default entry remains closed until all activation roles bind.
-    paths = _reference_inputs(data)
+    data, _, dependencies = _active()  # Proof/default remains closed until all roles bind.
+    paths = [*_reference_inputs(data), *dependencies]
     paths.extend(_checked(data["activation"][key]) for key in
                  ["freshProducerDescriptor", "nativeLegacyWorkflowBinding"])
     return list(dict.fromkeys(paths))
@@ -207,12 +213,16 @@ def original_current_refusals(directory):
 
 
 def epoch(environment=None):
+    import current_vector_qualification
     environment = os.environ if environment is None else environment
+    _, selected, _ = current_vector_qualification.effective_selection(
+        _rows(), root=ROOT, environment=environment, qualify=False)
     key = "COMPACT_VECTOR_FAMILY_SOURCE_EPOCH"
-    if key in environment and environment[key] != TABLE_SHA256:
+    if key in environment and environment[key] != selected:
         raise ValueError("inherited vector-family epoch differs from the fixed current selection")
-    inputs()  # All physical data/absence guards before selecting an epoch.
-    return TABLE_SHA256
+    data, selected, _ = _active(environment)
+    _reference_inputs(data)  # Complete physical/absence guards before selecting an epoch.
+    return selected
 
 
 def artifacts(path):
