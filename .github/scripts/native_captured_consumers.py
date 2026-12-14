@@ -80,6 +80,7 @@ def preparation_commands(source,context_dir,cache,output,image,owner):
     return dict(build=['docker','build','--platform','linux/amd64','--force-rm','--cpu-period','100000','--cpu-quota','200000','--memory','2g','--memory-swap','2g','--build-arg','RUST_BASE='+AMD64,'--label','org.compact.owner='+owner,'--iidfile',str(output/'image-id'),'--file',str(context_dir/'Dockerfile'),str(context_dir)],
         probe=['docker','create','--platform','linux/amd64','--name',owner+'-probe','--label','org.compact.owner='+owner,'--network','none','--cpus','1','--memory','256m','--pids-limit','128','--read-only','--mount',mount(MODULES/'probe_tools.py','/probe.py',True),image,'python3','-B','/probe.py',image],
         fetch=['docker','create','--platform','linux/amd64','--name',owner+'-fetch','--label','org.compact.owner='+owner,'--init','--network','bridge','--cpus','2','--memory','2g','--memory-swap','2g','--pids-limit','256','--read-only','--tmpfs','/tmp:rw,size=64m','--mount',mount(source,'/source',True),'--mount',mount(cache,'/cache',False),'--env','CARGO_HOME=/cache',image,'cargo','fetch','--locked','--manifest-path','/source/Cargo.toml'],
+        cache_access=['docker','create','--platform','linux/amd64','--name',owner+'-cache-access','--label','org.compact.owner='+owner,'--init','--network','none','--cpus','2','--memory','2g','--memory-swap','2g','--pids-limit','256','--read-only','--mount',mount(MODULES/'public_cache_access.py','/public_cache_access.py',True),'--mount',mount(cache,'/cache',False),image,'python3','-B','/public_cache_access.py','/cache'],
         formatter=['docker','create','--platform','linux/amd64','--name',owner+'-format','--label','org.compact.owner='+owner,'--init','--network','none','--cpus','2','--memory','3g','--memory-swap','3g','--pids-limit','256','--read-only','--tmpfs','/tmp:rw,size=32m','--mount',mount(source,'/source',True),'--mount',mount(output/'material','/input',True),'--mount',mount(output/'format-root','/format-root',False),image,'python3','-B','/source/.github/scripts/check_captured_current75.py','--receipt-zip','/input/capture.zip','--native-data','/source/.github/local-ci/original7/references/native611-data.json','--rustfmt',TOOLCHAIN+'/bin/rustfmt','--rustfmt-sha256',FMT_SHA,'--output','/format-root/output','--require-linux-x64'])
 
 
@@ -421,6 +422,8 @@ def main(argv=None):
         readiness=receipts/'tool-readiness.json';readiness.write_text(json.dumps(probe,indent=2)+'\n');common.validated_tools(probe,common.profile(MODULES/'profile-v1.json'))
         for relative in common.profile(MODULES/'profile-v1.json')['cacheMounts']:(cache/relative).mkdir(parents=True,exist_ok=True)
         container('locked-cache-fetch',commands['fetch'],300,16*2**20)
+        access=json.loads(container('public-cache-access',commands['cache_access'],300,4*2**20).read_bytes())
+        need(access['status']=='PRIVATE_PUBLIC_CACHE_SOURCES_READABLE' and access['workerUID']==501 and access['workerGID']==20,'actual worker public-source readability required')
         common.cache_policy(ROOT,cache,common.profile(MODULES/'profile-v1.json'))
         (output/'format-root').mkdir();container('format75',commands['formatter'],650,4*2**20)
         formatted=output/'format-root/output';format_result=json.loads((formatted/'result.json').read_bytes())

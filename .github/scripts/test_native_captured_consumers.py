@@ -25,6 +25,12 @@ import re
 import unittest
 from unittest.mock import patch
 import native_captured_consumers as route
+import public_cache_access as access
+import subprocess
+import sys
+import uuid
+import stat
+import time
 
 OLD_RUN="run-name: ${{ github.event_name == 'workflow_dispatch' && inputs.native_current75_observation_only == true && format('Native current75 observations + modern213 | {0} | attempt {1}', github.ref_name, github.run_attempt) || '' }}\n"
 NEW_RUN="run-name: ${{ github.event_name == 'workflow_dispatch' && inputs.native_captured_consumers_only == true && format('Captured current75 format + original7 | {0} | attempt {1}', github.ref_name, github.run_attempt) || github.event_name == 'workflow_dispatch' && inputs.native_current75_observation_only == true && format('Native current75 observations + modern213 | {0} | attempt {1}', github.ref_name, github.run_attempt) || '' }}\n"
@@ -41,6 +47,38 @@ def previous_workflow(text):
     text=text.replace("github.event_name == 'workflow_dispatch' && inputs.native_captured_consumers_only == true && 'Captured-consumers omitted / ' || ",'')
     text=text.replace(' && inputs.native_captured_consumers_only != true }}',' }}')
     return text
+
+
+def docker_public_cache_access_control(image):
+    """Explicit Linux DAC test, production normalizer; no SDK/Cargo/pull/host cache."""
+    assert re.fullmatch('sha256:[a-f0-9]{64}',image);started=time.monotonic();steps=[];cid=None
+    def call(label,argv,allowed=(0,),closure=False):
+        remaining=90-(time.monotonic()-started);assert closure or remaining>0
+        q=subprocess.run(argv,capture_output=True,timeout=10 if closure else min(30,remaining));assert len(q.stdout)+len(q.stderr)<=128*1024
+        steps.append(dict(label=label,argv=argv,exit=q.returncode,stdout=q.stdout.decode(errors='replace'),stderr=q.stderr.decode(errors='replace')))
+        assert q.returncode in allowed,label;return q
+    inspected=json.loads(call('image',['docker','image','inspect',image]).stdout)[0]
+    assert inspected['Id']==image and inspected['Os']=='linux' and inspected['Architecture']in ('arm64','amd64')
+    owner='compact-public-cache-test-'+uuid.uuid4().hex[:16];call('fresh',['docker','inspect',owner],(1,))
+    try:
+        cid=call('create',['docker','create','--name',owner,'--label','org.compact.owner='+owner,'--network','none','--cpus','1','--memory','128m','--memory-swap','128m','--pids-limit','64',image,'sleep','120']).stdout.decode().strip()
+        assert re.fullmatch('[a-f0-9]{64}',cid);call('start',['docker','start',cid])
+        setup="from pathlib import Path;import os;p=Path('/cache/registry/src/reg/fnv-1.0.7');p.mkdir(parents=True);f=p/'lib.rs';f.write_bytes(b'fnv published body');os.chown(f,0,0);f.chmod(0o640);g=Path('/cache/git/checkouts/rev');g.mkdir(parents=True);x=g/'build.sh';x.write_bytes(b'original executable');x.chmod(0o750);(g/'source-link').symlink_to('../../missing');a=Path('/cache/registry/cache');a.mkdir();(a/'archive.crate').write_bytes(b'archive canary');(a/'archive.crate').chmod(0o640);Path('/outside-canary').write_bytes(b'outside')"
+        call('setup',['docker','exec',cid,'python3','-B','-c',setup])
+        negative=call('negative501',['docker','exec','--user','501:20',cid,'python3','-B','-c',"from pathlib import Path;Path('/cache/registry/src/reg/fnv-1.0.7/lib.rs').read_bytes()"],(1,));assert 'PermissionError'in negative.stderr.decode()
+        call('copy-production-helper',['docker','cp',str(route.MODULES/'public_cache_access.py'),cid+':/normalizer.py'])
+        call('production-normalizer',['docker','exec',cid,'python3','-B','/normalizer.py','/cache'])
+        positive="from pathlib import Path;import os,stat;assert os.geteuid()==501 and os.getegid()==20;f=Path('/cache/registry/src/reg/fnv-1.0.7/lib.rs');assert f.read_bytes()==b'fnv published body'and stat.S_IMODE(f.stat().st_mode)==0o644;assert Path('/cache/git/checkouts/rev/build.sh').read_bytes()==b'original executable';assert stat.S_IMODE(Path('/cache/git/checkouts/rev/build.sh').stat().st_mode)==0o755"
+        call('positive501',['docker','exec','--user','501:20',cid,'python3','-B','-c',positive])
+        canaries="from pathlib import Path;import stat;p=Path('/cache/registry/cache/archive.crate');assert p.read_bytes()==b'archive canary'and stat.S_IMODE(p.stat().st_mode)==0o640;assert Path('/outside-canary').read_bytes()==b'outside';assert Path('/cache/git/checkouts/rev/source-link').is_symlink()"
+        call('canaries',['docker','exec',cid,'python3','-B','-c',canaries])
+    finally:
+        if cid:
+            call('stop',['docker','stop','--time','2',cid],closure=True)
+            actual=json.loads(call('stopped',['docker','inspect',cid],closure=True).stdout)[0];route.stopped_owned(actual,cid,owner,image)
+            call('remove',['docker','rm',cid],closure=True);absence=call('absence',['docker','inspect',cid],(1,),True)
+            assert any(s in absence.stderr.decode().casefold()for s in ('no such object','no such container'))
+    return dict(status='LINUX_PUBLIC_CACHE_SOURCE_READABILITY_CONTROL_PASSED',seconds=time.monotonic()-started,cid=cid,removed=True,steps=steps,noSDK=True,noCargo=True,nativeQualification=False)
 
 
 class CapturedConsumerControls(unittest.TestCase):
@@ -62,7 +100,7 @@ class CapturedConsumerControls(unittest.TestCase):
     def test_complete_commands_fixed_image_network_and_roles(self):
         commands=route.preparation_commands(Path('/source'),Path('/context'),Path('/cache'),Path('/out'),'sha256:'+'1'*64,'unit-owner')
         self.assertIn('RUST_BASE='+route.AMD64,commands['build']);self.assertIn('--memory',commands['build'])
-        for key in ('probe','fetch','formatter'):
+        for key in ('probe','fetch','cache_access','formatter'):
             argv=commands[key];self.assertEqual(argv[argv.index('--platform')+1],'linux/amd64');self.assertIn('--read-only',argv)
             self.assertEqual(argv[argv.index('--network')+1],'bridge'if key=='fetch'else'none')
         self.assertIn('--locked',commands['fetch']);self.assertNotIn('--offline',commands['fetch'])
@@ -71,6 +109,31 @@ class CapturedConsumerControls(unittest.TestCase):
         with tempfile.TemporaryDirectory()as d:
             file=Path(d)/'manifest.json';file.write_bytes(b'{}');argv=route.qualification_command(file,'a'*40,Path('/cache'),Path('/evidence'))
         self.assertEqual(argv[-2:],['--backend','docker-amd64']);self.assertIn('run',argv);self.assertIn('--expect-source-head',argv);self.assertNotIn('cargo',argv)
+
+    def test_public_cache_source_readability_scope_bodies_exec_and_refusals(self):
+        optimized=subprocess.run([sys.executable,"-O",str(route.MODULES/"public_cache_access.py")],capture_output=True)
+        self.assertNotEqual(optimized.returncode,0);self.assertIn(b"Assertions required",optimized.stderr)
+        with tempfile.TemporaryDirectory()as d:
+            root=Path(d).resolve();cache=root/'cache';src=cache/'registry/src/reg/fnv-1.0.7';src.mkdir(parents=True)
+            git=cache/'git/checkouts/revision';git.mkdir(parents=True)
+            file=src/'lib.rs';file.write_bytes(b'published fnv source');file.chmod(0o640)
+            executable=git/'build.sh';executable.write_bytes(b'executable body');executable.chmod(0o750)
+            canary=cache/'registry/cache/fnv.crate';canary.parent.mkdir();canary.write_bytes(b'immutable archive');canary.chmod(0o640)
+            link=git/'source-link';link.symlink_to('../../missing-within-cache')
+            with self.assertRaises(AssertionError):access.public_sources(cache)
+            before={p:(p.read_bytes(),stat.S_IMODE(p.stat().st_mode))for p in (file,executable,canary)}
+            census,changed=access.public_sources(cache,normalize=True)
+            self.assertGreater(changed,0);self.assertEqual(census,access.public_sources(cache)[0]);self.assertEqual(census['files'],2)
+            self.assertEqual(file.stat().st_mode&0o777,0o644);self.assertEqual(executable.stat().st_mode&0o777,0o755)
+            for p,(body,mode)in before.items():self.assertEqual(p.read_bytes(),body);self.assertEqual(bool(p.stat().st_mode&0o111),bool(mode&0o111))
+            self.assertEqual(canary.stat().st_mode&0o777,0o640);self.assertTrue(link.is_symlink())
+            link.unlink();link.symlink_to('../../../../escape')
+            with self.assertRaisesRegex(AssertionError,'escapes'):access.public_sources(cache,normalize=True)
+            link.unlink();os.mkfifo(git/'special')
+            with self.assertRaisesRegex(AssertionError,'special'):access.public_sources(cache,normalize=True)
+        source=Path(route.__file__).read_text()
+        self.assertLess(source.index("container('locked-cache-fetch'"),source.index("container('public-cache-access'"))
+        self.assertLess(source.index("container('public-cache-access'"),source.index("container('format75'"))
 
     def test_exact_data_references_and_real_original7_manifest_reuse(self):
         refs=route.MODULES/'references';self.assertEqual(route.common.sha(refs/'native611-data.json'),route.DATA_SHA);self.assertEqual(route.common.sha(refs/'formatted75-data.json'),route.FORMAT_SHA)
@@ -251,4 +314,6 @@ class CapturedConsumerControls(unittest.TestCase):
             (original/'host-steps.json').write_text(json.dumps([dict(label='results-worker-probe',exit=1,reason=None)]));(original/'results-worker-probe.stderr').write_text('worker501 write denied')
             summary=json.loads(route.failure_summary(dict(status='FAILED',error='results probe failed'),[],root).split(': ',1)[1]);self.assertIn('worker501 write denied',summary['original7']['hostStderrTail'])
 
-if __name__=='__main__':unittest.main()
+if __name__=='__main__':
+    if len(sys.argv)==3 and sys.argv[1]=='--docker-public-cache-access-control':print(json.dumps(docker_public_cache_access_control(sys.argv[2]),indent=2))
+    else:unittest.main()
