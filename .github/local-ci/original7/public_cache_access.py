@@ -39,15 +39,15 @@ def public_sources(cache,normalize=False):
                     links+=1;continue
                 assert stat.S_ISDIR(before.st_mode) or stat.S_ISREG(before.st_mode),'special public cache source'
                 directory=stat.S_ISDIR(before.st_mode)
-                assert directory or before.st_nlink==1,'hard-linked public cache source'
+                wanted=mode|0o444|(0o111 if directory or mode&0o111 else 0)
+                assert directory or before.st_nlink==1 or wanted==mode,'hard-linked public cache source needs mode change'
                 fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW|(os.O_DIRECTORY if directory else 0))
                 try:
                     opened=os.fstat(fd)
-                    assert (opened.st_dev,opened.st_ino)==(before.st_dev,before.st_ino)
-                    wanted=mode|0o444|(0o111 if directory or mode&0o111 else 0)
+                    assert (opened.st_dev,opened.st_ino,opened.st_nlink,opened.st_mode)==(before.st_dev,before.st_ino,before.st_nlink,before.st_mode)
                     if not directory:
                         with os.fdopen(fd,'rb',closefd=False)as file:body=hashlib.file_digest(file,'sha256').hexdigest()
-                    if normalize:os.fchmod(fd,wanted)
+                    if normalize and wanted!=mode:os.fchmod(fd,wanted)
                     after=os.fstat(fd)
                     assert (after.st_dev,after.st_ino,after.st_size,after.st_uid,after.st_gid)==(before.st_dev,before.st_ino,before.st_size,before.st_uid,before.st_gid)
                     assert stat.S_IMODE(after.st_mode)==(wanted if normalize else mode)

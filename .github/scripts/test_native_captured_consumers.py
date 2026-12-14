@@ -63,15 +63,20 @@ def docker_public_cache_access_control(image):
     try:
         cid=call('create',['docker','create','--name',owner,'--label','org.compact.owner='+owner,'--network','none','--cpus','1','--memory','128m','--memory-swap','128m','--pids-limit','64',image,'sleep','120']).stdout.decode().strip()
         assert re.fullmatch('[a-f0-9]{64}',cid);call('start',['docker','start',cid])
-        setup="from pathlib import Path;import os;p=Path('/cache/registry/src/reg/fnv-1.0.7');p.mkdir(parents=True);f=p/'lib.rs';f.write_bytes(b'fnv published body');os.chown(f,0,0);f.chmod(0o640);g=Path('/cache/git/checkouts/rev');g.mkdir(parents=True);x=g/'build.sh';x.write_bytes(b'original executable');x.chmod(0o750);(g/'source-link').symlink_to('../../missing');a=Path('/cache/registry/cache');a.mkdir();(a/'archive.crate').write_bytes(b'archive canary');(a/'archive.crate').chmod(0o640);Path('/outside-canary').write_bytes(b'outside')"
+        setup="from pathlib import Path;import os;p=Path('/cache/registry/src/reg/fnv-1.0.7');p.mkdir(parents=True);f=p/'lib.rs';f.write_bytes(b'fnv published body');os.chown(f,0,0);f.chmod(0o640);g=Path('/cache/git/checkouts/rev');g.mkdir(parents=True);x=g/'build.sh';x.write_bytes(b'original executable');x.chmod(0o750);(g/'source-link').symlink_to('../../missing');a=Path('/cache/registry/cache');a.mkdir();(a/'archive.crate').write_bytes(b'archive canary');(a/'archive.crate').chmod(0o640);Path('/outside-canary').write_bytes(b'outside');db=Path('/cache/git/db/objects/pack');db.mkdir(parents=True);h=db/'fixture.pack';h.write_bytes(b'readonly shared Git pack');h.chmod(0o444);os.link(h,g/'fixture.pack');s=h.stat();Path('/hardlink-before').write_text(repr((s.st_dev,s.st_ino,s.st_uid,s.st_gid,s.st_mode,s.st_nlink,s.st_size,s.st_mtime_ns,s.st_ctime_ns)))"
         call('setup',['docker','exec',cid,'python3','-B','-c',setup])
         negative=call('negative501',['docker','exec','--user','501:20',cid,'python3','-B','-c',"from pathlib import Path;Path('/cache/registry/src/reg/fnv-1.0.7/lib.rs').read_bytes()"],(1,));assert 'PermissionError'in negative.stderr.decode()
         call('copy-production-helper',['docker','cp',str(route.MODULES/'public_cache_access.py'),cid+':/normalizer.py'])
         call('production-normalizer',['docker','exec',cid,'python3','-B','/normalizer.py','/cache'])
         positive="from pathlib import Path;import os,stat;assert os.geteuid()==501 and os.getegid()==20;f=Path('/cache/registry/src/reg/fnv-1.0.7/lib.rs');assert f.read_bytes()==b'fnv published body'and stat.S_IMODE(f.stat().st_mode)==0o644;assert Path('/cache/git/checkouts/rev/build.sh').read_bytes()==b'original executable';assert stat.S_IMODE(Path('/cache/git/checkouts/rev/build.sh').stat().st_mode)==0o755"
         call('positive501',['docker','exec','--user','501:20',cid,'python3','-B','-c',positive])
-        canaries="from pathlib import Path;import stat;p=Path('/cache/registry/cache/archive.crate');assert p.read_bytes()==b'archive canary'and stat.S_IMODE(p.stat().st_mode)==0o640;assert Path('/outside-canary').read_bytes()==b'outside';assert Path('/cache/git/checkouts/rev/source-link').is_symlink()"
+        canaries="from pathlib import Path;import stat;p=Path('/cache/registry/cache/archive.crate');assert p.read_bytes()==b'archive canary'and stat.S_IMODE(p.stat().st_mode)==0o640;assert Path('/outside-canary').read_bytes()==b'outside';assert Path('/cache/git/checkouts/rev/source-link').is_symlink();h=Path('/cache/git/db/objects/pack/fixture.pack');s=h.stat();assert repr((s.st_dev,s.st_ino,s.st_uid,s.st_gid,s.st_mode,s.st_nlink,s.st_size,s.st_mtime_ns,s.st_ctime_ns))==Path('/hardlink-before').read_text();assert h.read_bytes()==b'readonly shared Git pack'"
         call('canaries',['docker','exec',cid,'python3','-B','-c',canaries])
+        unreadable="from pathlib import Path;import os;p=Path('/cache/git/db/objects/pack/private.pack');p.write_bytes(b'refuse permission change');p.chmod(0o640);os.link(p,'/cache/git/checkouts/rev/private.pack');s=p.stat();Path('/private-before').write_text(repr((s.st_ino,s.st_mode,s.st_nlink,s.st_ctime_ns)))"
+        call('unreadable-hardlink-setup',['docker','exec',cid,'python3','-B','-c',unreadable])
+        refused=call('unreadable-hardlink-refusal',['docker','exec',cid,'python3','-B','/normalizer.py','/cache'],(1,));assert b'hard-linked public cache source needs mode change'in refused.stderr
+        verify="from pathlib import Path;p=Path('/cache/git/db/objects/pack/private.pack');s=p.stat();assert repr((s.st_ino,s.st_mode,s.st_nlink,s.st_ctime_ns))==Path('/private-before').read_text();assert p.read_bytes()==b'refuse permission change'"
+        call('unreadable-hardlink-unchanged',['docker','exec',cid,'python3','-B','-c',verify])
     finally:
         if cid:
             call('stop',['docker','stop','--time','2',cid],closure=True)
@@ -134,6 +139,26 @@ class CapturedConsumerControls(unittest.TestCase):
         source=Path(route.__file__).read_text()
         self.assertLess(source.index("container('locked-cache-fetch'"),source.index("container('public-cache-access'"))
         self.assertLess(source.index("container('public-cache-access'"),source.index("container('format75'"))
+
+    def test_public_readable_hardlinks_are_noops_and_unreadable_hardlinks_refuse(self):
+        def identity(p):
+            s=p.stat();return (s.st_dev,s.st_ino,s.st_uid,s.st_gid,s.st_mode,s.st_nlink,s.st_size,s.st_mtime_ns,s.st_ctime_ns,p.read_bytes())
+        for mode in (0o444,0o640):
+            with self.subTest(mode=oct(mode)),tempfile.TemporaryDirectory()as d:
+                root=Path(d).resolve();cache=root/'cache';(cache/'registry/src').mkdir(parents=True)
+                checkout=cache/'git/checkouts/rev/.git/objects/pack';checkout.mkdir(parents=True)
+                database=cache/'git/db/objects/pack';database.mkdir(parents=True)
+                original=database/'fixture.pack';original.write_bytes(b'actual Git shared pack shape');original.chmod(mode)
+                link=checkout/'fixture.pack';os.link(original,link);before=identity(original)
+                with patch.object(access.os,'fchmod',wraps=os.fchmod)as chmod:
+                    if mode==0o444:
+                        census,changed=access.public_sources(cache,normalize=True)
+                        self.assertEqual(changed,0);self.assertEqual(census['files'],1);chmod.assert_not_called()
+                        self.assertEqual(census,access.public_sources(cache)[0])
+                    else:
+                        with self.assertRaisesRegex(AssertionError,'hard-linked.*needs mode change'):access.public_sources(cache,normalize=True)
+                        chmod.assert_not_called()
+                self.assertEqual(identity(original),before);self.assertEqual(identity(link),before)
 
     def test_exact_data_references_and_real_original7_manifest_reuse(self):
         refs=route.MODULES/'references';self.assertEqual(route.common.sha(refs/'native611-data.json'),route.DATA_SHA);self.assertEqual(route.common.sha(refs/'formatted75-data.json'),route.FORMAT_SHA)
