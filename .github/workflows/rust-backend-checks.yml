@@ -5,7 +5,7 @@
 # and release qualification remain in their existing full gates. The explicit
 # manual native route imports compiler material only, with qualified:false.
 name: Rust Backend Checks
-run-name: ${{ github.event_name == 'workflow_dispatch' && inputs.native_captured_consumers_only == true && format('Captured current75 format + original7 | {0} | attempt {1}', github.ref_name, github.run_attempt) || github.event_name == 'workflow_dispatch' && inputs.native_current75_observation_only == true && format('Native current75 observations + modern213 | {0} | attempt {1}', github.ref_name, github.run_attempt) || '' }}
+run-name: ${{ github.event_name == 'workflow_dispatch' && inputs.source430_inputs_only == true && format('Source430 delegated inputs + native observations | {0} | attempt {1}', github.ref_name, github.run_attempt) || github.event_name == 'workflow_dispatch' && inputs.native_captured_consumers_only == true && format('Captured current75 format + original7 | {0} | attempt {1}', github.ref_name, github.run_attempt) || github.event_name == 'workflow_dispatch' && inputs.native_current75_observation_only == true && format('Native current75 observations + modern213 | {0} | attempt {1}', github.ref_name, github.run_attempt) || '' }}
 
 on:
   workflow_dispatch:
@@ -30,6 +30,11 @@ on:
         type: boolean
         required: false
         default: false
+      source430_inputs_only:
+        description: 'Modifier for observation-only: fixed Source430 inputs and separate delegated byte-oracle check; no activation'
+        type: boolean
+        required: false
+        default: false
       expected_sha:
         description: 'For explicit material or observation mode, exact workflow SHA; must equal github.sha'
         type: string
@@ -44,7 +49,7 @@ on:
 permissions: {}
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name == 'workflow_dispatch' && inputs.native_captured_consumers_only == true && 'captured-consumers-' || '' }}${{ github.event_name == 'workflow_dispatch' && inputs.native_current75_observation_only == true && 'native-observation-' || '' }}${{ github.event_name == 'workflow_dispatch' && inputs.current75_inventory_only == true && 'metadata-inventory-' || github.event_name == 'workflow_dispatch' && inputs.native_compiler_material_only == true && 'compiler-material-' || '' }}${{ github.event.pull_request.number || github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'workflow_dispatch' && inputs.source430_inputs_only == true && 'source430-inputs-' || '' }}${{ github.event_name == 'workflow_dispatch' && inputs.native_captured_consumers_only == true && 'captured-consumers-' || '' }}${{ github.event_name == 'workflow_dispatch' && inputs.native_current75_observation_only == true && 'native-observation-' || '' }}${{ github.event_name == 'workflow_dispatch' && inputs.current75_inventory_only == true && 'metadata-inventory-' || github.event_name == 'workflow_dispatch' && inputs.native_compiler_material_only == true && 'compiler-material-' || '' }}${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 defaults:
@@ -61,8 +66,8 @@ env:
 
 jobs:
   checks:
-    if: ${{ !(github.event_name == 'workflow_dispatch' && (inputs.current75_inventory_only == true || inputs.native_compiler_material_only == true || inputs.native_current75_observation_only == true || inputs.native_captured_consumers_only == true)) }}
-    name: ${{ github.event_name == 'workflow_dispatch' && inputs.native_captured_consumers_only == true && 'Captured-consumers omitted / ' || github.event_name == 'workflow_dispatch' && inputs.current75_inventory_only == true && 'Inventory-only omitted / ' || github.event_name == 'workflow_dispatch' && inputs.native_compiler_material_only == true && 'Material-only omitted / ' || github.event_name == 'workflow_dispatch' && inputs.native_current75_observation_only == true && 'Observation-only omitted / ' || '' }}Rust / ${{ matrix.lane }}
+    if: ${{ !(github.event_name == 'workflow_dispatch' && (inputs.current75_inventory_only == true || inputs.native_compiler_material_only == true || inputs.native_current75_observation_only == true || inputs.native_captured_consumers_only == true || inputs.source430_inputs_only == true)) }}
+    name: ${{ github.event_name == 'workflow_dispatch' && inputs.source430_inputs_only == true && 'Source430-inputs omitted / ' || github.event_name == 'workflow_dispatch' && inputs.native_captured_consumers_only == true && 'Captured-consumers omitted / ' || github.event_name == 'workflow_dispatch' && inputs.current75_inventory_only == true && 'Inventory-only omitted / ' || github.event_name == 'workflow_dispatch' && inputs.native_compiler_material_only == true && 'Material-only omitted / ' || github.event_name == 'workflow_dispatch' && inputs.native_current75_observation_only == true && 'Observation-only omitted / ' || '' }}Rust / ${{ matrix.lane }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
@@ -266,8 +271,8 @@ jobs:
           key: ${{ steps.build-cache.outputs.cache-primary-key }}
 
   public-python:
-    if: ${{ !(github.event_name == 'workflow_dispatch' && (inputs.current75_inventory_only == true || inputs.native_compiler_material_only == true || inputs.native_current75_observation_only == true || inputs.native_captured_consumers_only == true)) }}
-    name: ${{ github.event_name == 'workflow_dispatch' && inputs.native_captured_consumers_only == true && 'Captured-consumers omitted / ' || github.event_name == 'workflow_dispatch' && inputs.current75_inventory_only == true && 'Inventory-only omitted / ' || github.event_name == 'workflow_dispatch' && inputs.native_compiler_material_only == true && 'Material-only omitted / ' || github.event_name == 'workflow_dispatch' && inputs.native_current75_observation_only == true && 'Observation-only omitted / ' || '' }}Rust / public Python controls
+    if: ${{ !(github.event_name == 'workflow_dispatch' && (inputs.current75_inventory_only == true || inputs.native_compiler_material_only == true || inputs.native_current75_observation_only == true || inputs.native_captured_consumers_only == true || inputs.source430_inputs_only == true)) }}
+    name: ${{ github.event_name == 'workflow_dispatch' && inputs.source430_inputs_only == true && 'Source430-inputs omitted / ' || github.event_name == 'workflow_dispatch' && inputs.native_captured_consumers_only == true && 'Captured-consumers omitted / ' || github.event_name == 'workflow_dispatch' && inputs.current75_inventory_only == true && 'Inventory-only omitted / ' || github.event_name == 'workflow_dispatch' && inputs.native_compiler_material_only == true && 'Material-only omitted / ' || github.event_name == 'workflow_dispatch' && inputs.native_current75_observation_only == true && 'Observation-only omitted / ' || '' }}Rust / public Python controls
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -304,8 +309,8 @@ jobs:
           retention-days: 14
 
   required:
-    name: ${{ github.event_name == 'workflow_dispatch' && inputs.native_captured_consumers_only == true && 'Captured-consumers omitted / ' || github.event_name == 'workflow_dispatch' && inputs.current75_inventory_only == true && 'Inventory-only omitted / ' || github.event_name == 'workflow_dispatch' && inputs.native_compiler_material_only == true && 'Material-only omitted / ' || github.event_name == 'workflow_dispatch' && inputs.native_current75_observation_only == true && 'Observation-only omitted / ' || '' }}Rust AST / required
-    if: ${{ always() && !(github.event_name == 'workflow_dispatch' && (inputs.current75_inventory_only == true || inputs.native_compiler_material_only == true || inputs.native_current75_observation_only == true || inputs.native_captured_consumers_only == true)) }}
+    name: ${{ github.event_name == 'workflow_dispatch' && inputs.source430_inputs_only == true && 'Source430-inputs omitted / ' || github.event_name == 'workflow_dispatch' && inputs.native_captured_consumers_only == true && 'Captured-consumers omitted / ' || github.event_name == 'workflow_dispatch' && inputs.current75_inventory_only == true && 'Inventory-only omitted / ' || github.event_name == 'workflow_dispatch' && inputs.native_compiler_material_only == true && 'Material-only omitted / ' || github.event_name == 'workflow_dispatch' && inputs.native_current75_observation_only == true && 'Observation-only omitted / ' || '' }}Rust AST / required
+    if: ${{ always() && !(github.event_name == 'workflow_dispatch' && (inputs.current75_inventory_only == true || inputs.native_compiler_material_only == true || inputs.native_current75_observation_only == true || inputs.native_captured_consumers_only == true || inputs.source430_inputs_only == true)) }}
     needs: [checks, public-python]
     runs-on: ubuntu-latest
     permissions: {}
@@ -325,7 +330,7 @@ jobs:
           PYTHON
 
   native-platform-inventory:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.current75_inventory_only == true && inputs.native_current75_observation_only != true && inputs.native_captured_consumers_only != true }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.current75_inventory_only == true && inputs.native_current75_observation_only != true && inputs.native_captured_consumers_only != true && inputs.source430_inputs_only != true }}
     permissions:
       contents: read
     name: Public native x86 Python and tool inventory
@@ -392,7 +397,7 @@ jobs:
           retention-days: 7
 
   native-compiler-material-authorization:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.native_compiler_material_only == true && inputs.native_current75_observation_only != true && inputs.native_captured_consumers_only != true }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.native_compiler_material_only == true && inputs.native_current75_observation_only != true && inputs.native_captured_consumers_only != true && inputs.source430_inputs_only != true }}
     name: Native compiler material only / authorization
     runs-on: ubuntu-latest
     timeout-minutes: 2
@@ -418,7 +423,7 @@ jobs:
         run: python3 -B .github/scripts/test_native_compiler_material_only.py
 
   native-compiler-material-producer:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.native_compiler_material_only == true && inputs.current75_inventory_only != true && inputs.native_current75_observation_only != true && inputs.native_captured_consumers_only != true }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.native_compiler_material_only == true && inputs.current75_inventory_only != true && inputs.native_current75_observation_only != true && inputs.native_captured_consumers_only != true && inputs.source430_inputs_only != true }}
     name: Native compiler material only / producer
     needs: [native-compiler-material-authorization]
     permissions:
@@ -430,7 +435,7 @@ jobs:
       export-shell: false
 
   native-compiler-material-import:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.native_compiler_material_only == true && inputs.current75_inventory_only != true && inputs.native_current75_observation_only != true && inputs.native_captured_consumers_only != true }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.native_compiler_material_only == true && inputs.current75_inventory_only != true && inputs.native_current75_observation_only != true && inputs.native_captured_consumers_only != true && inputs.source430_inputs_only != true }}
     name: Native compiler material only / authenticated import
     needs: [native-compiler-material-authorization, native-compiler-material-producer]
     runs-on: ubuntu-latest
@@ -465,12 +470,14 @@ jobs:
           retention-days: 7
 
   native-current75-observation-authorization:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.native_current75_observation_only == true }}
+    if: ${{ github.event_name == 'workflow_dispatch' && (inputs.native_current75_observation_only == true || inputs.source430_inputs_only == true) }}
     name: Native current75 observation only / authorization
     runs-on: ubuntu-latest
     timeout-minutes: 2
     permissions:
-      contents: read
+      contents: write
+    outputs:
+      source430-artifact-id: ${{ steps.source430-upload.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
@@ -484,7 +491,84 @@ jobs:
           NATIVE_CURRENT75_OBSERVATION_ONLY: ${{ inputs.native_current75_observation_only }}
           NATIVE_COMPILER_MATERIAL_ONLY: ${{ inputs.native_compiler_material_only }}
           CURRENT75_INVENTORY_ONLY: ${{ inputs.current75_inventory_only }}
-        run: python3 -B .github/scripts/native_current75_observation.py authorize
+          SOURCE430_INPUTS_ONLY: ${{ inputs.source430_inputs_only }}
+          NATIVE_CAPTURED_CONSUMERS_ONLY: ${{ inputs.native_captured_consumers_only }}
+        run: |
+          python3 - <<'PY_SOURCE430_MODE'
+          if not __debug__: raise RuntimeError('optimized validation refused')
+          import os
+          if os.environ['SOURCE430_INPUTS_ONLY'] == 'true':
+              assert os.environ['NATIVE_CURRENT75_OBSERVATION_ONLY'] == 'true'
+              assert all(os.environ[k] == 'false' for k in ('NATIVE_CAPTURED_CONSUMERS_ONLY','NATIVE_COMPILER_MATERIAL_ONLY','CURRENT75_INVENTORY_ONLY'))
+          PY_SOURCE430_MODE
+          python3 -B .github/scripts/native_current75_observation.py authorize
+
+      - name: Fetch fixed draft Source430 inputs before producer
+        if: inputs.source430_inputs_only == true
+        id: source430-fetch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GODEBUG: http2client=0
+        run: |
+          python3 - <<'PY_SOURCE430_FETCH'
+          if not __debug__: raise RuntimeError('optimized validation refused')
+          import hashlib, json, os, pathlib, resource, stat, subprocess, tempfile, time
+          started=time.monotonic()
+          root=pathlib.Path(tempfile.mkdtemp(prefix='source430-inputs-',dir=os.environ['RUNNER_TEMP']))
+          assert stat.S_IMODE(root.stat().st_mode)==0o700
+          files={
+              'source430-static.tar.gz':(878737873,84456454,'b6dd3cf95c691910324331682bd0640cc4c0446a70c491edb1d244d365bb6b14'),
+              'source430-static-index.json':(878737861,28725,'67289fbe394acf1c1a3fbba7c648ae794bb1511cd76eab00ed0d001cddf07773'),
+              'controls/source430-admission-template.UNARMED.json':(878737866,3128,'6040b255d3f689cb72034deb126492bdf8f18f2a396728f37d158133b38848d9'),
+              '.github/source430/expected-roles.json':(None,7448,'391c36d46ea28de54370cebd1e1f385753c597311d620c5bde8dd8caeb1b4033')}
+          stderr=b'';returncode=None;p=None;asset=None
+          try:
+              for name,(asset,size,sha) in files.items():
+                  p=root/name;p.parent.mkdir(parents=True,exist_ok=True)
+                  with p.open('xb') as f:
+                      if asset:
+                          remaining=100-(time.monotonic()-started);assert remaining>0
+                          q=subprocess.run(['gh','api',f'repos/{os.environ["GITHUB_REPOSITORY"]}/releases/assets/{asset}','-H','Accept: application/octet-stream'],stdout=f,stderr=subprocess.PIPE,timeout=min(80,remaining),preexec_fn=lambda:resource.setrlimit(resource.RLIMIT_FSIZE,(size,size)))
+                          stderr=q.stderr;returncode=q.returncode;assert q.returncode==0
+                      else:
+                          source=pathlib.Path(name);assert source.resolve()==source.absolute() and source.is_file() and source.stat().st_nlink==1
+                          f.write(source.read_bytes())
+                  assert p.stat().st_size==size
+                  with p.open('rb') as f: assert hashlib.file_digest(f,'sha256').hexdigest()==sha
+                  p.chmod(0o444)
+              assert {p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file()}==set(files)
+              assert time.monotonic()-started<100
+          except BaseException as error:
+              if isinstance(error,subprocess.TimeoutExpired):stderr=error.stderr or b''
+              diagnostic=pathlib.Path(os.environ['RUNNER_TEMP'])/'source430-fetch-diagnostics';diagnostic.mkdir(mode=0o700)
+              partial_bytes=p.stat().st_size if p is not None and p.exists() else 0
+              partial_sha=None
+              if partial_bytes:
+                  with p.open('rb') as f:partial_sha=hashlib.file_digest(f,'sha256').hexdigest()
+              (diagnostic/'failure.json').write_text(json.dumps(dict(status='FAILED_NOT_A_HANDOFF',assetID=asset,error=type(error).__name__,returncode=returncode,partialBytes=partial_bytes,partialSHA256=partial_sha,stderrBytes=len(stderr),stderrSHA256=hashlib.sha256(stderr).hexdigest(),stderrTruncated=len(stderr)>65536,seconds=time.monotonic()-started),sort_keys=True)+'\n')
+              (diagnostic/'fetch.stderr').write_bytes(stderr[:65536])
+              raise
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:f.write(f'root={root}\n')
+          PY_SOURCE430_FETCH
+      - name: Retain compact Source430 fetch failure before producer
+        if: ${{ always() && inputs.source430_inputs_only == true && steps.source430-fetch.outcome == 'failure' }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: source430-input-fetch-failure-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/source430-fetch-diagnostics/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Hand fixed Source430 inputs to same-run consumer
+        if: inputs.source430_inputs_only == true
+        id: source430-upload
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: source430-inputs-${{ github.run_id }}-attempt-${{ github.run_attempt }}-${{ github.sha }}
+          path: ${{ steps.source430-fetch.outputs.root }}/
+          compression-level: 0
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
 
   native-current75-observation-producer:
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.native_current75_observation_only == true && inputs.native_captured_consumers_only != true }}
@@ -522,6 +606,52 @@ jobs:
       - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
         with:
           python-version: '3.13'
+      - name: Verify same-run Source430 handoff
+        if: inputs.source430_inputs_only == true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE430_ARTIFACT_ID: ${{ needs.native-current75-observation-authorization.outputs.source430-artifact-id }}
+        run: |
+          python3 - <<'PY_SOURCE430_INSTALL'
+          if not __debug__: raise RuntimeError('optimized validation refused')
+          import hashlib, json, os, pathlib, re, resource, stat, subprocess, tempfile, zipfile
+          FILES={
+              'source430-static.tar.gz':(84456454,'b6dd3cf95c691910324331682bd0640cc4c0446a70c491edb1d244d365bb6b14'),
+              'source430-static-index.json':(28725,'67289fbe394acf1c1a3fbba7c648ae794bb1511cd76eab00ed0d001cddf07773'),
+              'controls/source430-admission-template.UNARMED.json':(3128,'6040b255d3f689cb72034deb126492bdf8f18f2a396728f37d158133b38848d9'),
+              '.github/source430/expected-roles.json':(7448,'391c36d46ea28de54370cebd1e1f385753c597311d620c5bde8dd8caeb1b4033')}
+          def validate_source430_artifact(meta, artifact, run, attempt, head):
+              assert meta['id']==int(artifact) and meta['expired'] is False
+              assert meta['name']==f'source430-inputs-{run}-attempt-{attempt}-{head}'
+              assert meta['workflow_run']['id']==int(run) and meta['workflow_run']['head_sha']==head
+              assert 0<meta['size_in_bytes']<=96*1024**2
+              assert re.fullmatch('sha256:[0-9a-f]{64}',meta['digest'])
+          def install_source430(archive, root):
+              with zipfile.ZipFile(archive) as z:
+                  assert len(z.infolist())==4 and {i.filename for i in z.infolist()}==set(FILES)
+                  for i in z.infolist():
+                      size,sha=FILES[i.filename];kind=stat.S_IFMT(i.external_attr>>16)
+                      assert not i.is_dir() and kind in (0,stat.S_IFREG) and not i.flag_bits&1
+                      assert i.file_size==size
+                      p=root/i.filename;p.parent.mkdir(parents=True,exist_ok=True)
+                      h=hashlib.sha256();count=0
+                      with z.open(i) as src,p.open('xb') as dst:
+                          while body:=src.read(1024**2):
+                              count+=len(body);assert count<=size;h.update(body);dst.write(body)
+                      assert count==size and h.hexdigest()==sha
+                      p.chmod(0o444)
+          artifact=os.environ['SOURCE430_ARTIFACT_ID'];assert re.fullmatch('[1-9][0-9]*',artifact)
+          endpoint=f'repos/{os.environ["GITHUB_REPOSITORY"]}/actions/artifacts/{artifact}'
+          meta=json.loads(subprocess.check_output(['gh','api',endpoint],timeout=20))
+          validate_source430_artifact(meta,artifact,os.environ['GITHUB_RUN_ID'],os.environ['GITHUB_RUN_ATTEMPT'],os.environ['GITHUB_SHA'])
+          with tempfile.TemporaryDirectory(prefix='source430-zip-',dir=os.environ['RUNNER_TEMP']) as tmp:
+              archive=pathlib.Path(tmp)/'inputs.zip'
+              with archive.open('xb') as f:subprocess.run(['gh','api',endpoint+'/zip'],stdout=f,check=True,timeout=180,preexec_fn=lambda:resource.setrlimit(resource.RLIMIT_FSIZE,(meta['size_in_bytes'],meta['size_in_bytes'])))
+              assert archive.stat().st_size==meta['size_in_bytes']
+              with archive.open('rb') as f:assert hashlib.file_digest(f,'sha256').hexdigest()==meta['digest'][7:]
+              root=pathlib.Path(os.environ['RUNNER_TEMP'])/'source430-inputs';root.mkdir(mode=0o700)
+              install_source430(archive,root)
+          PY_SOURCE430_INSTALL
       - name: Import exactly the successful same-run current producer material
         env:
           GH_TOKEN: ${{ github.token }}
@@ -537,7 +667,13 @@ jobs:
           CURRENT75_INVENTORY_ONLY: ${{ inputs.current75_inventory_only }}
           ARTIFACT_ID: ${{ needs.native-current75-observation-producer.outputs.artifact-id }}
           COMPILER_PRODUCER_ATTEMPT: ${{ needs.native-current75-observation-producer.outputs.producer-attempt }}
-        run: python3 -B .github/scripts/native_current75_observation.py observe --output "$RUNNER_TEMP/native-current75-observation/observations"
+          SOURCE430_INPUTS_ONLY: ${{ inputs.source430_inputs_only }}
+        run: |
+          args=()
+          if [[ "$SOURCE430_INPUTS_ONLY" == true ]]; then
+            args=(--source430-policy .github/source430/delegation.json --source430-policy-signature .github/source430/delegation.json.asc --source430-inputs-root "$RUNNER_TEMP/source430-inputs")
+          fi
+          python3 -B .github/scripts/native_current75_observation.py observe --output "$RUNNER_TEMP/native-current75-observation/observations" "${args[@]}"
       - name: Retain raw native observation receipts and any failure
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
@@ -551,7 +687,7 @@ jobs:
           retention-days: 7
 
   native-captured-consumers:
-    if: ${{ always() && github.event_name == 'workflow_dispatch' && inputs.native_captured_consumers_only == true }}
+    if: ${{ always() && github.event_name == 'workflow_dispatch' && inputs.native_captured_consumers_only == true && inputs.source430_inputs_only != true }}
     name: Fixed captured current75 / native format75 and original7
     needs: [native-current75-observation-authorization]
     runs-on: ubuntu-latest

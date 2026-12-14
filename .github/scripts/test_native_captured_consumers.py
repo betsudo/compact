@@ -41,6 +41,8 @@ OLD_WORKFLOW_SHA='8f301ad7334421bbfad4a5862688fae83961eb197c9830037472d90f5ffd05
 
 def previous_workflow(text):
     """Finite observation modifier inverse; unchanged old controls keep both old graph hashes."""
+    from test_native_current75_observation import previous_source430_workflow
+    text=previous_source430_workflow(text)
     text=text.split('\n  native-captured-consumers:\n',1)[0]
     text=text.replace(NEW_RUN,OLD_RUN,1).replace(ADDED_INPUT,'',1).replace(NEW_CONCURRENCY,OLD_CONCURRENCY,1)
     text=text.replace(' || inputs.native_captured_consumers_only == true)',')')
@@ -168,7 +170,8 @@ class CapturedConsumerControls(unittest.TestCase):
         self.assertEqual(native['actualProducerAndMaterial']['actualNewScheme']['sha256'],'fc8c1bb86086be1f2aa63200f3b7eb9ad4745540743d8122aa6965b6979f8c6e')
 
     def test_workflow_whole_inverse_and_unchanged_authorization(self):
-        text=(route.ROOT/'.github/workflows/rust-backend-checks.yml').read_text();old=previous_workflow(text)
+        from test_native_current75_observation import previous_source430_workflow
+        text=previous_source430_workflow((route.ROOT/'.github/workflows/rust-backend-checks.yml').read_text());old=previous_workflow(text)
         self.assertEqual(hashlib.sha256(old.encode()).hexdigest(),OLD_WORKFLOW_SHA)
         auth=lambda t:t.split('  native-current75-observation-authorization:\n',1)[1].split('  native-current75-observation-producer:\n',1)[0]
         self.assertEqual(auth(text),auth(old))
@@ -182,7 +185,8 @@ class CapturedConsumerControls(unittest.TestCase):
 
 
     def test_complete_modifier_truth_table_uses_production_job_conditions(self):
-        text=(route.ROOT/'.github/workflows/rust-backend-checks.yml').read_text()
+        from test_native_current75_observation import previous_source430_workflow
+        text=previous_source430_workflow((route.ROOT/'.github/workflows/rust-backend-checks.yml').read_text())
         keys=['current75_inventory_only','native_compiler_material_only','native_current75_observation_only','native_captured_consumers_only']
         jobs={}
         for name in ['checks','public-python','required','native-platform-inventory','native-compiler-material-authorization','native-compiler-material-producer','native-compiler-material-import','native-current75-observation-authorization','native-current75-observation-producer','native-current75-observation-consumer','native-captured-consumers']:

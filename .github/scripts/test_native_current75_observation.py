@@ -14,7 +14,15 @@
 # limitations under the License.
 
 """Cheap fixed native-route controls; no compiler/Nix/service/dispatch work."""
+import ast
 import copy
+import hashlib
+import itertools
+import os
+import re
+import stat
+import textwrap
+import zipfile
 import json
 from pathlib import Path
 import tempfile
@@ -22,6 +30,29 @@ import unittest
 from unittest.mock import patch
 import native_current75_observation as owner
 
+
+
+def previous_source430_workflow(text):
+    """Finite Source430 handoff inverse for unchanged historical graph assertions."""
+    if '      source430_inputs_only:\n' not in text:return text
+    added="      source430_inputs_only:\n        description: 'Modifier for observation-only: fixed Source430 inputs and separate delegated byte-oracle check; no activation'\n        type: boolean\n        required: false\n        default: false\n"
+    text=text.replace(added,'',1)
+    text=text.replace("github.event_name == 'workflow_dispatch' && inputs.source430_inputs_only == true && format('Source430 delegated inputs + native observations | {0} | attempt {1}', github.ref_name, github.run_attempt) || ",'',1)
+    text=text.replace("${{ github.event_name == 'workflow_dispatch' && inputs.source430_inputs_only == true && 'source430-inputs-' || '' }}",'',1)
+    text=text.replace("github.event_name == 'workflow_dispatch' && inputs.source430_inputs_only == true && 'Source430-inputs omitted / ' || ",'')
+    text=text.replace(' || inputs.source430_inputs_only == true))','))')
+    text=text.replace(' && inputs.source430_inputs_only != true }}',' }}')
+    text=text.replace('(inputs.native_current75_observation_only == true || inputs.source430_inputs_only == true)','inputs.native_current75_observation_only == true',1)
+    begin=text.index('  native-current75-observation-authorization:');end=text.index('  native-current75-observation-producer:')
+    auth=text[begin:end].replace('      contents: write','      contents: read',1)
+    auth=auth.replace('    outputs:\n      source430-artifact-id: ${{ steps.source430-upload.outputs.artifact-id }}\n','',1)
+    first=auth.index('          SOURCE430_INPUTS_ONLY:');auth=auth[:first]+'        run: python3 -B .github/scripts/native_current75_observation.py authorize\n\n'
+    text=text[:begin]+auth+text[end:]
+    first=text.index('      - name: Verify same-run Source430 handoff');end=text.index('      - name: Import exactly the successful same-run current producer material',first)
+    text=text[:first]+text[end:]
+    first=text.index('          SOURCE430_INPUTS_ONLY:');end=text.index('      - name: Retain raw native observation receipts and any failure',first)
+    text=text[:first]+'        run: python3 -B .github/scripts/native_current75_observation.py observe --output "$RUNNER_TEMP/native-current75-observation/observations"\n'+text[end:]
+    return text
 
 class NativeObservationControls(unittest.TestCase):
     def test_explicit_mode_exact_sha_and_same_run_identity(self):
@@ -322,6 +353,142 @@ class NativeObservationControls(unittest.TestCase):
                         with self.assertRaises(ValueError):owner.check_source430(args,out,ctx,Path('/fixed/forwarder'),'/fixed/scheme','/fixed/package',{},run,lambda *a:None,lambda:None,1000,[])
                 if failure in ('unsigned','missing-output','changed-output','static-alias','hardlink'):self.assertEqual(calls,['source430-hydrate'])
                 self.assertTrue((out/'source430-hydrate.stdout').exists())
+
+
+
+    def source430_workflow(self):
+        return (Path(owner.ROOT)/'.github/workflows/rust-backend-checks.yml').read_text()
+
+    def source430_inline(self, tag):
+        source=self.source430_workflow().split("<<'"+tag+"'\n",1)[1].split('\n          '+tag,1)[0]
+        return textwrap.dedent(source)
+
+    def test_source430_modifier_routes_fail_before_any_heavy_job(self):
+        workflow=self.source430_workflow()
+        jobs=dict(re.findall(r'^  ([a-z0-9-]+):\n(.*?)(?=^  [a-z0-9-]+:|\Z)',workflow,re.M|re.S))
+        conditions={k:re.search(r'^    if: (.+)$',v,re.M).group(1) for k,v in jobs.items() if re.search(r'^    if: ',v,re.M)}
+        flags=('source430_inputs_only','native_current75_observation_only','native_captured_consumers_only','native_compiler_material_only','current75_inventory_only')
+        names=('SOURCE430_INPUTS_ONLY','NATIVE_CURRENT75_OBSERVATION_ONLY','NATIVE_CAPTURED_CONSUMERS_ONLY','NATIVE_COMPILER_MATERIAL_ONLY','CURRENT75_INVENTORY_ONLY')
+        mode=compile(self.source430_inline('PY_SOURCE430_MODE'),'<workflow modifier>','exec')
+        def enabled(job,values,event='workflow_dispatch'):
+            expr=conditions[job].removeprefix('${{ ').removesuffix(' }}').replace('always()','True')
+            expr=expr.replace('github.event_name',repr(event))
+            for k,v in values.items():expr=expr.replace('inputs.'+k,str(v))
+            expr=expr.replace('true','True').replace('false','False').replace('&&',' and ').replace('||',' or ')
+            expr=re.sub(r'!(?!=)',' not ',expr)
+            return eval(expr,{'__builtins__':{}},{})
+        others=('checks','public-python','required','native-platform-inventory','native-compiler-material-authorization','native-compiler-material-producer','native-compiler-material-import','native-captured-consumers')
+        for bits in itertools.product((False,True),repeat=5):
+            values=dict(zip(flags,bits));env={k:str(v).lower() for k,v in zip(names,bits)}
+            if not bits[0]:continue
+            self.assertTrue(enabled('native-current75-observation-authorization',values))
+            for job in others:self.assertFalse(enabled(job,values),job)
+            valid=bits==(True,True,False,False,False)
+            with patch.dict(os.environ,env,clear=True):
+                if valid:exec(mode,{})
+                else:
+                    with self.assertRaises(AssertionError):exec(mode,{})
+            # Both heavy observation jobs depend on authorization success (no always override).
+            for job in ('native-current75-observation-producer','native-current75-observation-consumer'):
+                block=jobs[job]
+                self.assertIn('native-current75-observation-authorization',block)
+                self.assertNotIn('always()',conditions[job])
+                self.assertEqual(enabled(job,values),bits[1] and not bits[2])
+        zeros=dict.fromkeys(flags,False)
+        for event in ('pull_request','push'):
+            for job in ('checks','public-python','required'):self.assertTrue(enabled(job,zeros,event))
+        auth=workflow.split('  native-current75-observation-authorization:\n',1)[1].split('\n  native-current75-observation-producer:',1)[0]
+        self.assertLess(auth.index('PY_SOURCE430_MODE'),auth.index('Fetch fixed draft'))
+        self.assertIn('timeout-minutes: 2',auth)
+
+    def test_source430_whole_inverse_preserves_all_prior_workflow_bytes(self):
+        previous=previous_source430_workflow(self.source430_workflow())
+        self.assertEqual(hashlib.sha256(previous.encode()).hexdigest(),'e58f66cdbf7a484ef37eb38be02efc10fea84b78a842ddbf312f61112c0b46b2')
+
+    def test_source430_permission_fixed_asset_and_cli_handoff(self):
+        workflow=self.source430_workflow()
+        jobs=dict(re.findall(r'^  ([a-z0-9-]+):\n(.*?)(?=^  [a-z0-9-]+:|\Z)',workflow,re.M|re.S))
+        self.assertEqual([k for k,v in jobs.items() if 'contents: write' in v],['native-current75-observation-authorization'])
+        auth=jobs['native-current75-observation-authorization'];consumer=jobs['native-current75-observation-consumer']
+        self.assertIn('contents: read\n      actions: read',consumer)
+        self.assertIn('compression-level: 0',auth);self.assertIn('include-hidden-files: true',auth)
+        self.assertIn('source430-artifact-id: ${{ steps.source430-upload.outputs.artifact-id }}',auth)
+        self.assertIn('needs.native-current75-observation-authorization.outputs.source430-artifact-id',consumer)
+        self.assertIn('source430-fetch.outputs.root',auth)
+        self.assertIn('GODEBUG: http2client=0',auth)
+        self.assertNotIn('GODEBUG:',consumer)
+        self.assertIn('remaining=100-(time.monotonic()-started)',self.source430_inline('PY_SOURCE430_FETCH'))
+        self.assertNotIn('Range:',self.source430_inline('PY_SOURCE430_FETCH'))
+        for flag in ('--source430-policy .github/source430/delegation.json','--source430-policy-signature .github/source430/delegation.json.asc','--source430-inputs-root "$RUNNER_TEMP/source430-inputs"'):self.assertIn(flag,consumer)
+        fetch=ast.parse(self.source430_inline('PY_SOURCE430_FETCH'))
+        install=ast.parse(self.source430_inline('PY_SOURCE430_INSTALL'))
+        def assignment(tree,name):
+            return ast.literal_eval(next(n.value for n in tree.body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id==name for t in n.targets)))
+        files=assignment(fetch,'files');pins=assignment(install,'FILES')
+        self.assertEqual({k:v[1:] for k,v in files.items()},pins)
+        self.assertEqual([v[0] for v in files.values()],[878737873,878737861,878737866,None])
+        self.assertEqual(sum(v[0] for v in pins.values()),84495755)
+        self.assertNotIn('releases/assets',consumer)
+        self.assertIn('resource.RLIMIT_FSIZE',self.source430_inline('PY_SOURCE430_FETCH'))
+        self.assertIn('resource.RLIMIT_FSIZE',self.source430_inline('PY_SOURCE430_INSTALL'))
+
+    def test_source430_artifact_metadata_and_closed_extraction_refusals(self):
+        tree=ast.parse(self.source430_inline('PY_SOURCE430_INSTALL'))
+        funcs=ast.Module(body=[n for n in tree.body if isinstance(n,ast.FunctionDef)],type_ignores=[])
+        pins={'a':(3,hashlib.sha256(b'abc').hexdigest()),'.hidden/b':(1,hashlib.sha256(b'b').hexdigest()),'c':(1,hashlib.sha256(b'c').hexdigest()),'d':(1,hashlib.sha256(b'd').hexdigest())}
+        ns=dict(FILES=pins,zipfile=zipfile,stat=stat,hashlib=hashlib,re=re)
+        exec(compile(funcs,'<workflow artifact helpers>','exec'),ns)
+        meta=dict(id=9,expired=False,name='source430-inputs-12-attempt-2-'+('a'*40),workflow_run=dict(id=12,head_sha='a'*40),size_in_bytes=100,digest='sha256:'+'b'*64)
+        check=ns['validate_source430_artifact'];check(meta,'9','12','2','a'*40)
+        for changes in (dict(id=8),dict(expired=True),dict(name='other'),dict(workflow_run=dict(id=13,head_sha='a'*40)),dict(workflow_run=dict(id=12,head_sha='c'*40)),dict(size_in_bytes=96*1024**2+1),dict(digest=None)):
+            with self.assertRaises((AssertionError,TypeError)):check(dict(meta,**changes),'9','12','2','a'*40)
+        rows=[('a',b'abc',stat.S_IFREG|0o644),('.hidden/b',b'b',stat.S_IFREG|0o644),('c',b'c',0),('d',b'd',0)]
+        for failure in (None,'traversal','extra','duplicate','alias','wrong-body','wrong-size'):
+            with tempfile.TemporaryDirectory() as tmp:
+                root=Path(tmp)/'out';root.mkdir(mode=0o700);archive=Path(tmp)/'in.zip';entries=list(rows)
+                if failure=='traversal':entries[0]=('../a',b'abc',0)
+                elif failure=='extra':entries.append(('extra',b'',0))
+                elif failure=='duplicate':entries[-1]=entries[0]
+                elif failure=='alias':entries[0]=('a',b'abc',stat.S_IFLNK|0o777)
+                elif failure=='wrong-body':entries[0]=('a',b'ABC',0)
+                elif failure=='wrong-size':entries[0]=('a',b'abcd',0)
+                with zipfile.ZipFile(archive,'w') as z:
+                    for name,body,mode in entries:
+                        i=zipfile.ZipInfo(name);i.create_system=3;i.external_attr=mode<<16;z.writestr(i,body)
+                if failure:
+                    with self.assertRaises(AssertionError):ns['install_source430'](archive,root)
+                else:
+                    ns['install_source430'](archive,root)
+                    self.assertEqual({p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file()},set(pins))
+                    for p in root.rglob('*'):
+                        if p.is_file():self.assertEqual(stat.S_IMODE(p.stat().st_mode),0o444)
+
+
+
+    def test_source430_fetch_failure_retains_compact_facts_not_partial_handoff(self):
+        import subprocess
+        fetch=compile(self.source430_inline('PY_SOURCE430_FETCH'),'<workflow fetch failure>','exec')
+        def failed(argv,*,stdout,**kwargs):
+            stdout.write(b'partial asset');stdout.flush()
+            self.assertLessEqual(kwargs['timeout'],80)
+            self.assertEqual(os.environ['GODEBUG'],'http2client=0')
+            return subprocess.CompletedProcess(argv,1,stderr=b'HTTP transport failure')
+        with tempfile.TemporaryDirectory() as tmp:
+            env=dict(RUNNER_TEMP=tmp,GITHUB_REPOSITORY='betsudo/compact',GITHUB_OUTPUT=str(Path(tmp)/'step-output'),GODEBUG='http2client=0')
+            with patch.dict(os.environ,env,clear=True),patch.object(subprocess,'run',side_effect=failed):
+                with self.assertRaises(AssertionError):exec(fetch,{})
+            diagnostic=Path(tmp)/'source430-fetch-diagnostics'
+            value=json.loads((diagnostic/'failure.json').read_text())
+            self.assertEqual(value['status'],'FAILED_NOT_A_HANDOFF');self.assertEqual(value['assetID'],878737873)
+            self.assertEqual(value['returncode'],1);self.assertEqual(value['partialBytes'],13)
+            self.assertEqual(value['partialSHA256'],hashlib.sha256(b'partial asset').hexdigest())
+            self.assertEqual((diagnostic/'fetch.stderr').read_bytes(),b'HTTP transport failure')
+            self.assertFalse((Path(tmp)/'step-output').exists())
+        workflow=self.source430_workflow()
+        failure=workflow.split('      - name: Retain compact Source430 fetch failure before producer',1)[1].split('      - name: Hand fixed Source430 inputs',1)[0]
+        self.assertIn("always() && inputs.source430_inputs_only == true && steps.source430-fetch.outcome == 'failure'",failure)
+        self.assertIn('source430-fetch-diagnostics/',failure)
+        self.assertNotIn('source430-fetch.outputs.root',failure)
 
 
 if __name__=='__main__':unittest.main()
