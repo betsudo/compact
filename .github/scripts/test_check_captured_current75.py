@@ -17,6 +17,10 @@
 import copy
 import io
 import json
+import os
+import shutil
+import sys
+import time
 from pathlib import Path
 import stat
 import tempfile
@@ -110,6 +114,34 @@ class CapturedCurrent75Controls(unittest.TestCase):
             def guard():raise ValueError('input final body drift')
             self.assertEqual(gate.final_result(out,copy.deepcopy(base),lambda:None,guard),'FAILED')
             self.assertEqual(raw.read_bytes(),b'retained original')
+
+    def test_authorized30_floor_exact_boundaries_and_no_request_floor_override(self):
+        self.assertEqual(gate.FREE_FLOOR,30*1024**3)
+        self.assertEqual(gate.STARTUP_RESERVE,gate.FREE_FLOOR+512*1024**2)
+        for startup,bound in [(False,gate.FREE_FLOOR),(True,gate.STARTUP_RESERVE)]:
+            with self.subTest(startup=startup):
+                with self.assertRaises(ValueError):gate.require_free(bound-1,startup=startup)
+                gate.require_free(bound,startup=startup)
+                gate.require_free(50*1024**3-1,startup=startup)
+        for bad in [True,30.0,'30']:
+            with self.subTest(bad=bad),self.assertRaises(ValueError):gate.require_free(bad)
+
+    def test_formatter_io_real_owned_child_and_timeout_close_without_faking_disk_free(self):
+        with tempfile.TemporaryDirectory()as d:
+            out=Path(d).resolve(strict=True);steps=[];deadline=time.monotonic()+15
+            # Real measured free space; no disk_usage monkeypatch or captured-helper edits.
+            measured=shutil.disk_usage(out).free;gate.require_free(measured)
+            save,limits,run=gate.formatter_io(out,dict(os.environ),deadline,steps)
+            run('real-child',[sys.executable,'-c',"import sys;sys.stdout.write('owned child done\\n')"],3,deadline)
+            self.assertEqual((out/'real-child.stdout').read_bytes(),b'owned child done\n')
+            self.assertEqual(steps[0]['exit'],0);self.assertIsNone(steps[0]['reason']);self.assertEqual(steps[0]['cwd'],str(gate.ROOT))
+            with self.assertRaises(ValueError):
+                run('real-timeout',[sys.executable,'-c','import time;time.sleep(10)'],0.2,deadline)
+            self.assertEqual(len(steps),2);self.assertIsNotNone(steps[1]['reason']);self.assertIsNotNone(steps[1]['exit'])
+            self.assertNotEqual(steps[1]['exit'],0);self.assertLess(steps[1]['seconds'],10)
+            self.assertEqual(json.loads((out/'commands.json').read_bytes()),steps)
+            self.assertEqual((out/'real-child.stdout').read_bytes(),b'owned child done\n')
+
 
 
 if __name__=='__main__':unittest.main()

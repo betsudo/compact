@@ -31,6 +31,8 @@ from pathlib import Path, PurePosixPath
 import platform
 import re
 import shutil
+import signal
+import subprocess
 import stat
 import sys
 import tarfile
@@ -67,8 +69,13 @@ CONFIG_SHA = 'f32d2f03b3f4b1e295c79ed49d543f1205c7dac7c3dc74f05a5a27af4fea0584'
 FORMATTER_VERSION = b'rustfmt 1.10.0-stable (b940084d7e 2026-09-28)\n'
 MAX_OUTPUT = 512*1024**2
 SECONDS = 600
+FREE_FLOOR = 30*1024**3
+STARTUP_RESERVE = FREE_FLOOR + MAX_OUTPUT
 need = owner.need
 sha = owner.digest
+digest = owner.digest
+tree_rows = owner.tree_rows
+phase_finished = owner.phase_finished
 
 
 def relative(name):
@@ -183,6 +190,63 @@ def final_result(out, result, tick, guards):
     return result['status']
 
 
+def require_free(actual_free, *, startup=False):
+    """The user-authorized floor, measured by disk_usage at every call site."""
+    need(type(actual_free) is int and type(startup) is bool, 'measured integer free bytes required')
+    need(actual_free >= (STARTUP_RESERVE if startup else FREE_FLOOR),
+         'startup30.5GiB reserve' if startup else 'live30GiB floor')
+
+
+def formatter_io(out,env,deadline,steps):
+    def save(name, value):
+        raw=(json.dumps(value, indent=2)+'\n').encode(); p=out/name; old=p.stat().st_size if p.exists() else 0
+        need(sum(r['bytes'] for r in tree_rows(out))+len(raw)-old <= MAX_OUTPUT, 'receipt512MiB cap')
+        p.parent.mkdir(parents=True, exist_ok=True); p.write_bytes(raw)
+    def limits():
+        need(sum(r['bytes'] for r in tree_rows(out)) <= MAX_OUTPUT, 'complete output512MiB cap')
+        require_free(shutil.disk_usage(out).free)
+        need(time.monotonic() < deadline, 'strict formatter600 deadline')
+    def run(label, argv, seconds, phase_end):
+        stdout=out/(label+'.stdout'); stderr=out/(label+'.stderr'); began=time.monotonic(); limit=min(seconds, phase_end-began, deadline-began); child=None; reason=None; next_scan=began
+        need(limit > 0, 'phase deadline before command')
+        try:
+            with stdout.open('xb') as o, stderr.open('xb') as e:
+                child=subprocess.Popen(argv, cwd=ROOT, env=env, stdout=o, stderr=e, start_new_session=True)
+                while child.poll() is None:
+                    if time.monotonic()-began >= limit: reason='command/phase/global deadline'
+                    if stdout.stat().st_size+stderr.stat().st_size > 64*1024**2: reason='stdio64MiB cap'
+                    if time.monotonic() >= next_scan:
+                        if sum(r['bytes'] for r in tree_rows(out, True)) > MAX_OUTPUT: reason='output512MiB cap'
+                        next_scan=time.monotonic()+5
+                    if shutil.disk_usage(out).free < FREE_FLOOR: reason='live30GiB floor'
+                    if reason: break
+                    time.sleep(.1)
+        except BaseException as ex:
+            reason=reason or repr(ex)
+        finally:
+            if child is not None:
+                try: os.killpg(child.pid, signal.SIGTERM)
+                except ProcessLookupError: pass
+                try: child.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    os.killpg(child.pid, signal.SIGKILL); child.wait(timeout=5)
+                try: os.killpg(child.pid, signal.SIGKILL)
+                except ProcessLookupError: pass
+                until=time.monotonic()+5
+                while True:
+                    try: os.killpg(child.pid,0)
+                    except ProcessLookupError: break
+                    if time.monotonic()>=until:
+                        reason=reason or 'owned process group not absent';break
+                    time.sleep(.05)
+        elapsed=time.monotonic()-began
+        steps.append(dict(label=label, argv=[str(v) for v in argv], cwd=str(ROOT), exit=child.returncode if child is not None else None, seconds=elapsed, reason=reason, stdoutSHA256=digest(stdout.read_bytes()), stderrSHA256=digest(stderr.read_bytes())))
+        save('commands.json', steps)
+        need(reason is None and child is not None and child.returncode == 0 and elapsed < limit, 'bounded command failed: '+label)
+        limits();phase_finished(phase_end,label);return stdout
+    return save,limits,run
+
+
 def main():
     need(__debug__, 'optimized execution refused')
     parser=argparse.ArgumentParser(description=__doc__)
@@ -203,10 +267,10 @@ def main():
     out=args.output
     def tick():
         need(sum(row['bytes'] for row in owner.tree_rows(out)) <= MAX_OUTPUT,'output512MiB cap')
-        need(shutil.disk_usage(out).free >= 50*1024**3,'live50GiB floor')
+        require_free(shutil.disk_usage(out).free)
         need(time.monotonic() < deadline,'strict600 deadline after all interpretation/retention')
     need(out.is_absolute() and out.parent.resolve(strict=True) == out.parent and not out.exists() and not out.is_symlink() and ROOT != out and ROOT not in out.parents,'fresh physical output outside Source')
-    need(shutil.disk_usage(out.parent).free >= 50.5*1024**3,'startup50.5GiB reserve for512MiB evidence')
+    require_free(shutil.disk_usage(out.parent).free,startup=True)
     need(re.fullmatch('[0-9a-f]{64}',args.rustfmt_sha256) is not None,'formatter SHA256 required')
     watch(args.receipt_zip,ZIP_SHA);watch(args.native_data,DATA_SHA)
     for name,pin in [(BASE,BASE_SHA),(CORPUS,CORPUS_SHA),(owner.POLICY,POLICY_SHA)]:watch(ROOT/name,pin)
@@ -216,10 +280,10 @@ def main():
     tool=watch(args.rustfmt,args.rustfmt_sha256);need(tool['state'][4]&0o111,'executable actual formatter')
     native_tool=next(t for t in data['sourceSoftwareGuards']['actualSixTools'] if t['physical'].endswith('/bin/rustfmt'))
     scope=formatter_scope(args.require_linux_x64,tool['sha256'],native_tool['sha256'])
-    out.mkdir();result=dict(schema='captured-current75-format-oracle-observation/v1',status='FAILED',error=None,qualified=False,source69Issued=False,sourceHead=SOURCE_HEAD,source69=owner.SOURCE69,captureRunID='49183513763',captureScheme=data['actualProducerAndMaterial']['actualNewScheme'],platform=scope,formatter=tool,configSHA256=CONFIG_SHA,checked=0,cases=[],commands=[],noCompilerInvocation=True,noAdmissionOrGoldenWrites=True,nativeSevenExecuted=False)
+    out.mkdir();result=dict(schema='captured-current75-format-oracle-observation/v1',status='FAILED',error=None,qualified=False,source69Issued=False,sourceHead=SOURCE_HEAD,source69=owner.SOURCE69,captureRunID='49183513763',captureScheme=data['actualProducerAndMaterial']['actualNewScheme'],platform=scope,formatter=tool,configSHA256=CONFIG_SHA,checked=0,cases=[],commands=[],noCompilerInvocation=True,noAdmissionOrGoldenWrites=True,nativeSevenExecuted=False,liveFreeFloorBytes=FREE_FLOOR,startupReserveBytes=STARTUP_RESERVE,userAuthorized30GiBOverride=True)
     try:
         env=dict(os.environ);env.update(RUSTUP_TOOLCHAIN='1.99.0')
-        save,limits,run=owner.consumer_io(out,env,deadline,result['commands'])
+        save,limits,run=formatter_io(out,env,deadline,result['commands'])
         need(sha(CONFIG) == CONFIG_SHA,'fixed edition2024 config')
         config=out/'rustfmt.toml';config.write_bytes(CONFIG);watch(config,CONFIG_SHA)
         run('formatter-version',[str(args.rustfmt),'--version'],10,deadline)
