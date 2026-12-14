@@ -161,15 +161,21 @@ def stage(root,context,capture_sha):
 def validate_corpus_epoch(root,context,args):
     # Readiness validation only: no metadata hydration, signature or audit facts.
     # Old capture/payload/stage must precede the separately admitted new overlay.
-    if getattr(args,'mode','validate-corpus-epoch')=='validate-corpus-source430':
+    mode=getattr(args,'mode','validate-corpus-epoch')
+    if mode in ('validate-corpus-source430','validate-corpus-source430-v2'):
         import current_emission_source430_gate as epoch
     else:
         import current_emission_corpus_epoch_gate as epoch
     require(git('rev-parse','HEAD').decode().strip()==context['source_sha'],'current issuer checkout differs')
     root.check()
-    bindings=epoch.load_bindings(ROOT,args.epoch_admission,args.epoch_admission_sha256,
-        str(ROOT/gate.NIX_FORWARDER),reproduction_path=args.epoch_reproduction,
+    kwargs=dict(reproduction_path=args.epoch_reproduction,
         reproduction_sha256=args.epoch_reproduction_sha256,compiler_import_context=context)
+    if mode=='validate-corpus-source430-v2':
+        kwargs.update(authority_map_path=getattr(args,'current_emission_v2_map',None),
+            authority_map_sha256=getattr(args,'current_emission_v2_map_sha256',None))
+        loader=epoch.load_bindings_v2_map
+    else:loader=epoch.load_bindings
+    bindings=loader(ROOT,args.epoch_admission,args.epoch_admission_sha256,str(ROOT/gate.NIX_FORWARDER),**kwargs)
     try:
         require(len(bindings)==75,'new corpus75 readiness incomplete')
         return dict(corpusBindings=75,compilerExecuted=False,qualified=False,
@@ -178,14 +184,19 @@ def validate_corpus_epoch(root,context,args):
 
 
 def main():
-    ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('mode',choices=('capture','stage','validate-corpus-epoch','validate-corpus-source430'))
+    ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('mode',choices=('capture','stage','validate-corpus-epoch','validate-corpus-source430','validate-corpus-source430-v2'))
     ap.add_argument('--source-sha',required=True);ap.add_argument('--compiler-import-context',required=True);ap.add_argument('--source-capture-sha256')
     ap.add_argument('--epoch-admission');ap.add_argument('--epoch-admission-sha256')
     ap.add_argument('--epoch-reproduction');ap.add_argument('--epoch-reproduction-sha256')
-    args=ap.parse_args();require(sys.platform=='linux' and platform.machine()=='x86_64','native Linux CI staging only')
+    ap.add_argument('--current-emission-v2-map');ap.add_argument('--current-emission-v2-map-sha256')
+    args=ap.parse_args()
+    present=args.current_emission_v2_map is not None
+    if present!=(args.current_emission_v2_map_sha256 is not None)or (args.mode=='validate-corpus-source430-v2')!=present:
+        ap.error('explicit Source430 v2 requires its independent map path/SHA256 pair; other routes forbid it')
+    require(sys.platform=='linux' and platform.machine()=='x86_64','native Linux CI staging only')
     context=context_value(args.compiler_import_context,args.source_sha);root=payload.Root(ROOT)
     try:
-        if args.mode in ('validate-corpus-epoch','validate-corpus-source430'):
+        if args.mode in ('validate-corpus-epoch','validate-corpus-source430','validate-corpus-source430-v2'):
             require(args.source_capture_sha256 is None,'readiness does not mint Source capture authority')
             value=validate_corpus_epoch(root,context,args)
         elif args.mode=='capture':require(args.source_capture_sha256 is None,'no fabricated capture authority');value=capture_source(root,context)

@@ -5,12 +5,12 @@
   "bootstrap": {
     "bytes": 13424,
     "path": ".github/scripts/current75_native_entry.py",
-    "sha256": "1aece13c6c526c04980ee49416bba406e0a3d5796deca16603b338b80cd3bf1b"
+    "sha256": "f8201dd4845284efa07a6e15152b803f5219ec8ba3d998586cb029a321a101e9"
   },
   "caller": {
     "bytes": 20940,
     "path": ".github/scripts/authorize_current_emission_corpus.py",
-    "sha256": "8ccc021a238bc8ce16f7d2ac7eef4bc9379baa6c38914121c08e3211f6d1b9eb"
+    "sha256": "bd2d06774fee7716c48d0e9edece254c2846ef28757d38f6bc3eb27cb0b94849"
   },
   "code": {
     ".github/scripts/current_emission_corpus_transport.py": {
@@ -24,9 +24,9 @@
       "sha256": "3fb8414523835c85c4d398c4f2a26bbe125667123d8bfc9dcb11498a558dcf63"
     },
     ".github/scripts/stage_current_emission_ci.py": {
-      "bytes": 12607,
+      "bytes": 13622,
       "path": ".github/scripts/stage_current_emission_ci.py",
-      "sha256": "f14dbc6b80cd0225c23093358bf529ab780cd1bb2ce7555aa31c702c991ae1b5"
+      "sha256": "256a736a2d05accf38c24769fe4907e48e465d287fc58efd0a5cddca9c9cb64e"
     },
     "tools/compact-rust-backend/current_artifact_gate.py": {
       "bytes": 33315,

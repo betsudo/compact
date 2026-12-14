@@ -249,6 +249,8 @@ def load_bindings(root,admission_path,admission_sha256,compiler,*,reproduction_p
     def external(path,digest):
         raw=safe.read(root,path);return obj(dict(path=path,bytes=len(raw),sha256=digest))
     try:
+        if is_v2 and _v2_inputs.get('authority_map')is not None:
+            capture(_v2_inputs['authority_map']) # Held map participates in exact namespace and final barriers.
         admission=external(admission_path,admission_sha256)
         require(set(admission)=={'schema','rootIdentity','historyAdmission','captureIndex','captureAudit','comparisonAudit',
             'source69','overrides','formatterAudit','formatterRows','sidecar','qualification'}and admission['schema']==SCHEMA,
@@ -375,7 +377,7 @@ def load_bindings(root,admission_path,admission_sha256,compiler,*,reproduction_p
 
 def load_bindings_v2(root,admission_path,admission_sha256,compiler,*,reproduction_path,
                      reproduction_sha256,compiler_import_context,current_sources,
-                     expected_roles,archived_capture,qualification_pins):
+                     expected_roles,archived_capture,qualification_pins,_authority_map=None):
     """Explicit adapter only; callers independently authenticate every authority role.
 
     No default route or template can infer the complete current roster. Root's
@@ -390,5 +392,44 @@ def load_bindings_v2(root,admission_path,admission_sha256,compiler,*,reproductio
         require(type(pin)is dict and set(pin)=={'path','bytes','sha256'},'explicit v2 Source authority pins required')
     v2.current_context(compiler_import_context,compiler_import_context.get('source_sha')if type(compiler_import_context)is dict else None)
     v2_inputs=dict(current_sources=current_sources,expected_roles=expected_roles,archived_capture=archived_capture,qualification_pins=qualification_pins)
+    if _authority_map is not None:v2_inputs['authority_map']=_authority_map
     return load_bindings(root,admission_path,admission_sha256,compiler,reproduction_path=reproduction_path,
         reproduction_sha256=reproduction_sha256,compiler_import_context=compiler_import_context,_v2_inputs=v2_inputs)
+
+
+def load_bindings_v2_map(root,admission_path,admission_sha256,compiler,*,reproduction_path,
+                        reproduction_sha256,compiler_import_context,authority_map_path,authority_map_sha256):
+    """Consume an externally authenticated map; no signature or authority is inferred.
+
+    Root's caller supplies the independent digest. The map is kept in the corpus
+    namespace/snapshot without adding its hash to a policy which it itself pins.
+    """
+    require(type(authority_map_path)is str and authority_map_path.startswith(PREFIX)
+        and type(authority_map_sha256)is str and re.fullmatch('[a-f0-9]{64}',authority_map_sha256),
+        'explicit Source430 v2 map path and independent SHA256 required')
+    name=str(history.legacy.relative(authority_map_path));root=Path(root)
+    path=safe.ordinary(root,name);size=path.lstat().st_size
+    require(0<size<=1024**2,'Source430 v2 map1MiB bound')
+    pin=dict(path=name,bytes=size,sha256=authority_map_sha256);before=history.file_state(root,pin);values=[]
+    def unique(pairs):
+        value={}
+        for key,item in pairs:
+            require(key not in value,'duplicate Source430 v2 map key');value[key]=item
+        return value
+    def parse(stream):
+        raw=stream.read(1024**2+1);require(len(raw)==size,'Source430 v2 map size changed')
+        values.append(json.loads(raw,object_pairs_hook=unique))
+    try:
+        bulk_pin(root,pin,limit=1024**2,reader=parse)
+        value=values[0]
+        require(type(value)is dict and set(value)=={'schema','current_sources','expected_roles','archived_capture','qualification_pins'}
+            and value['schema']=='source430-explicit-v2-input-map/v1','complete explicit Source430 v2 map required')
+        return load_bindings_v2(root,admission_path,admission_sha256,compiler,
+            reproduction_path=reproduction_path,reproduction_sha256=reproduction_sha256,
+            compiler_import_context=compiler_import_context,current_sources=value['current_sources'],
+            expected_roles=value['expected_roles'],archived_capture=value['archived_capture'],
+            qualification_pins=value['qualification_pins'],_authority_map=pin)
+    finally:
+        require(history.file_state(root,pin)==before,'Source430 v2 map changed during loading')
+        bulk_pin(root,pin,limit=1024**2)
+        require(history.file_state(root,pin)==before,'Source430 v2 map changed during final hash')

@@ -56,7 +56,9 @@ def main() -> int:
                         help="check a source basename or exact repository-relative source path (repeatable)")
     parser.add_argument("--current-emission-admission", help="explicit repository-relative current-golden admission")
     parser.add_argument("--current-emission-admission-sha256", help="independently authenticated admission SHA256")
-    parser.add_argument("--current-emission-schema", choices=("legacy-v1", "derived-audit-v2", "corpus-epoch-v1", "corpus-source430-v1"), default="legacy-v1")
+    parser.add_argument("--current-emission-schema", choices=("legacy-v1", "derived-audit-v2", "corpus-epoch-v1", "corpus-source430-v1", "corpus-source430-v2"), default="legacy-v1")
+    parser.add_argument("--current-emission-v2-map", help="explicit repository-relative Root-authenticated v2 input map")
+    parser.add_argument("--current-emission-v2-map-sha256", help="independently authenticated whole v2 map SHA256")
     parser.add_argument("--current-emission-reproduction-admission")
     parser.add_argument("--current-emission-reproduction-admission-sha256")
     parser.add_argument("--current-emission-compiler-import-context", help="independent same-run native import context JSON; never inferred from an admission")
@@ -67,9 +69,13 @@ def main() -> int:
     if current_requested != (args.current_emission_admission_sha256 is not None):
         parser.error("current admission path and independent SHA256 are required together")
 
-    source430_requested = args.current_emission_schema == "corpus-source430-v1"
-    epoch_requested = args.current_emission_schema in ("corpus-epoch-v1", "corpus-source430-v1")
-    derived_requested = args.current_emission_schema in ("derived-audit-v2", "corpus-epoch-v1", "corpus-source430-v1")
+    source430_v2 = args.current_emission_schema == "corpus-source430-v2"
+    v2_map_present = args.current_emission_v2_map is not None
+    if v2_map_present != (args.current_emission_v2_map_sha256 is not None) or source430_v2 != v2_map_present:
+        parser.error("explicit Source430 v2 requires its independent map path/SHA256 pair; other routes forbid it")
+    source430_requested = args.current_emission_schema in ("corpus-source430-v1", "corpus-source430-v2")
+    epoch_requested = args.current_emission_schema in ("corpus-epoch-v1", "corpus-source430-v1", "corpus-source430-v2")
+    derived_requested = args.current_emission_schema in ("derived-audit-v2", "corpus-epoch-v1", "corpus-source430-v1", "corpus-source430-v2")
     compiler_import_context = None
     if args.current_emission_compiler_import_context is not None:
         if not derived_requested or args.fixture_source != "current" or args.update:
@@ -124,10 +130,18 @@ def main() -> int:
         if missing:
             raise SystemExit(f"unknown fixture source selector(s): {sorted(missing)}")
     current_bindings = {}
-    if current_requested and not args.update and any(registrations[source].current_source is not None
-                                                      for source, _ in source_fixtures):
+    if current_requested and not args.update and (source430_v2 or any(registrations[source].current_source is not None
+                                                      for source, _ in source_fixtures)):
         try:
-            if derived_requested:
+            if source430_v2:
+                current_bindings = current_reader.load_bindings_v2_map(
+                    ROOT, args.current_emission_admission, args.current_emission_admission_sha256, compiler,
+                    reproduction_path=args.current_emission_reproduction_admission,
+                    reproduction_sha256=args.current_emission_reproduction_admission_sha256,
+                    compiler_import_context=compiler_import_context,
+                    authority_map_path=args.current_emission_v2_map,
+                    authority_map_sha256=args.current_emission_v2_map_sha256)
+            elif derived_requested:
                 if compiler_import_context is None:
                     current_bindings = current_reader.load_bindings(
                         ROOT, args.current_emission_admission, args.current_emission_admission_sha256, compiler,
