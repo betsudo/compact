@@ -27,6 +27,7 @@ import os
 from pathlib import Path
 
 from consumer_cargo import with_pinned_patches
+import current_vector_widening_sources as current_widening
 import shutil
 import subprocess
 import time
@@ -148,6 +149,7 @@ def main():
                       ROOT / "tools/compact-rust-backend/src", FIXTURES, SOURCES]:
         paths.extend(p for p in directory.rglob("*") if p.suffix in {".ss", ".rs", ".toml", ".json", ".mjs", ".compact"})
     paths.extend(Path(__file__).parent.glob("*.py"))
+    paths.extend(current_widening.inputs())
     paths.extend(historical_source_licenses.inputs())
     pins = {str(p.relative_to(ROOT)): digest(p) for p in paths}
     tools = {str(p): digest(p) for p in [compiler, scheme, args.compiler_receipt.resolve(), Path(shutil.which("node")).resolve()]}
@@ -237,24 +239,20 @@ def main():
         for spec in definitions:
             name = spec["source"]
             target = generated / name
-            source = (SOURCES / (name + ".compact")).relative_to(ROOT)
+            original_source = SOURCES / (name + ".compact")
+            source = current_widening.source(original_source).relative_to(ROOT)
+            current_ir, current_programs = current_widening.goldens(original_source)
             run("generate-" + name, [compiler, "--target", "rust", "--target", "ts", "--skip-zk", "--feature-zkir-v3", "--rust-runtime-root", ROOT,
                 *(["--rust-functional-ledger9", "--rust-require-recording"] if spec["stateful"] else []), source, target])
-            run("independent-" + name, [scheme, "--emit-rust-ir", "--skip-ts", "--skip-zk", source, output / "independent" / name])
+            run("independent-" + name, [scheme, "--emit-rust-ir", "--skip-ts", "--skip-zk", "--feature-zkir-v3", source, output / "independent" / name])
             require((target / "contract/compact-rust-ir.json").read_bytes() ==
                     (output / "independent" / name / "contract/compact-rust-ir.json").read_bytes(), "independent IR differs: " + name)
             irs[name] = json.loads((target / "contract/compact-rust-ir.json").read_text())
             programs = inventory(target / "contract/checked-programs")
-            require(programs == inventory(FIXTURES / "ledger9-goldens" / name / "checked-programs"),
+            require(programs == inventory(current_programs),
                     "complete Ledger 9 Program bytes differ: " + name)
-            historical = FIXTURES / "goldens" / name / "source-ir.json"
-            if historical.is_file():
-                require((target / "contract/compact-rust-ir.json").read_bytes() == historical.read_bytes(),
-                        "complete historical IR differs: " + name)
-            if name == "checked_helper":
-                pinned_ir = FIXTURES / "ledger9-goldens" / name / "source-ir.json"
-                require((target / "contract/compact-rust-ir.json").read_bytes() == pinned_ir.read_bytes(),
-                        "complete checked-helper IR differs from the Ledger 9 pin")
+            require((target / "contract/compact-rust-ir.json").read_bytes() == current_ir.read_bytes(),
+                    "complete current IR differs: " + name)
             require(len(programs) == (len(spec["entries"]) if spec["stateful"] else 0), "Program count differs")
             caps = json.loads((target / "contract/rust-capabilities.json").read_text())["circuits"]
             if spec["stateful"]:
@@ -364,7 +362,7 @@ def main():
             folder = output / "producer-mutations" / name
             folder.mkdir(parents=True)
             changed_source = folder / (name + ".compact")
-            changed_source.write_text(text.replace(old, new))
+            changed_source.write_text(current_widening.mutate(original, old, new))
             changed = folder / "generated"
             run(name + "-mutant-generate", [compiler, "--target", "rust", "--skip-zk", "--feature-zkir-v3", "--rust-runtime-root", ROOT,
                 "--rust-functional-ledger9", "--rust-require-recording", changed_source, changed])
@@ -411,11 +409,12 @@ def main():
         for name, expected in refusals.items():
             source = SOURCES / (name + ".compact")
             historical_source_licenses.verify_source(source, expected["source_sha256"])
+            current_expected = current_widening.expected(source)
             rejected = run("refused-" + name, [compiler, "--target", "rust", "--skip-zk", "--rust-runtime-root", ROOT,
-                           source.relative_to(ROOT), output / ("refused-" + name)], success=False)
-            require(rejected.returncode == expected["exit"] != 0 and rejected.stdout == expected["stdout"]
-                    and rejected.stderr == expected["stderr"], "exact frontend refusal changed")
-            report["frontend_refusals"][name] = expected
+                           current_widening.source(source).relative_to(ROOT), output / ("refused-" + name)], success=False)
+            require(rejected.returncode == current_expected["exit"] != 0 and rejected.stdout == current_expected["stdout"]
+                    and rejected.stderr == current_expected["stderr"], "exact current frontend refusal changed")
+            report["frontend_refusals"][name] = {"historical": expected, "current": current_expected}
         report["scope_controls"] = {}
         require(digest(FIXTURES / "scope-controls-compiler184.json") == "c495f390d053c4a1e6d8709da3d08a05de5b81b534dfbd2707205a892abb46fc",
                 "literal compiler184 scope authority changed")
@@ -425,19 +424,20 @@ def main():
         for name, expected in scope_controls.items():
             source = FIXTURES / "unsupported" / (name + ".compact")
             historical_source_licenses.verify_source(source, expected["source_sha256"])
+            current_scope_source = current_widening.source(source)
             for lane, outcome in expected["lanes"].items():
                 command = ([scheme, "--emit-rust-ir", "--skip-ts", "--skip-zk"] if lane == "ir"
                            else [compiler, "--target", lane, "--skip-zk"])
                 if lane == "rust":
                     command += ["--feature-zkir-v3", "--rust-runtime-root", ROOT, "--rust-functional-ledger9", "--rust-require-recording"]
                 rejected = run("scope-" + name + "-" + lane,
-                               command + [source.relative_to(ROOT), output / ("scope-" + name + "-" + lane)],
+                               command + [current_scope_source.relative_to(ROOT), output / ("scope-" + name + "-" + lane)],
                                success=outcome["exit"] == 0)
                 require(rejected.returncode == outcome["exit"], "scope control outcome changed")
                 if outcome["exit"]:
                     require(rejected.stdout == outcome["stdout"] and rejected.stderr == outcome["stderr"],
                             "complete scope refusal changed")
-            report["scope_controls"][name] = expected
+            report["scope_controls"][name] = {"historical": expected, "current_source": str(current_scope_source.relative_to(ROOT)), "current_source_sha256": digest(current_scope_source)}
         for name, before in snapshots.items():
             require(inventory(generated / name) == before, "generated artifact changed: " + name)
         for path, sha in pins.items():

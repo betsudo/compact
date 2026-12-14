@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/project/",
+  "sources": ["tools/compact-rust-backend/tests/strict-field-successors/vector-widening-current/stateful_vector_product_elements/component_field.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAGA;;;;;;;;;;MAEA,AAAA,GAAmI;;;;;cAAhH,OAAyC;;;;;;;;;;;;;;;;;;yCAAzC,OAAyC;;;;;;;gEAAzC,OAAyC;;;OAAuE;;;;GAgBlI;EAlBD;;;;;;;;;;;;;;;;;;;;;;;;;;IACA;;;;;;;;;yEAAyB;;;;;;;GAiBxB;EAhBD,AAAA,MAAmI,4BAAhH,OAAyC;QAAuC,KAAI;;YAAJ;;;;;;;mIAAA,KAAI;;iFAAA;WAAqB,OAAK;GAAE;;;;;;;;;;;;;;;;IADnI;qCAAA;;;;;;;;;;;0GAAyB;KAAA;;;;;;;;;;;;;;;;;"
+}

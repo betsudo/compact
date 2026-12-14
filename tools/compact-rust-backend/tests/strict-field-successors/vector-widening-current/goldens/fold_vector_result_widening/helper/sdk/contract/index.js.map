@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/project/",
+  "sources": ["tools/compact-rust-backend/tests/strict-field-successors/vector-widening-current/fold_vector_result_widening/helper.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAeA;;;;;;;;;;MAIA,AAAA,GAAkI;;;;;cAA/G,OAAuB;cAAC,MAAsB;;;;;;;;;;;;;;;;;;;;;;;;;yCAA9C,OAAuB,+BAAC,MAAsB;;;;;;;gEAA9C,OAAuB,EAAC,MAAsB;;;OAAiE;MAGlI,AAAA,WAA4I;;;;;cAAjH,OAAuB;cAAC,MAAsB;;;;;;;;;;;;;;;;;;;;;;;;;yCAA9C,OAAuB,+BAAC,MAAsB;;;;;;;;;6CAA9C,OAAuB;6CAAC,MAAsB;;;OAAmE;;;;;;;;;;GAC3I;EARD;;;;;;;;;;;;;;;;;;;;;;;;;;;IACA;;;;;;;;;yEAAyB;;;;;;;GAOxB;EAND,AAAA,OAA8F,CAA5E,KAAqB,EAAC,MAAY,YAA4B,MAAI,EAAC,KAAG,OAAM;EAC9F,AAAA,QAAoH,CAAjG,OAAuB,EAAC,MAAsB;;0BAAsC,MAAI;0BAAC,OAAK;GAAG;EACpH,AAAA,MAAkI,4BAA/G,OAAuB,EAAC,MAAsB;UAAqB,KAAI;IAAJ;;;;;;;2HAAA,KAAI;;yEAAA;yBAA2B,OAAK,EAAC,MAAI;GAAG;EAClI,AAAA,MAAiH,CAAhG,KAAqB,EAAC,MAAY;;;;;;eAA6B,KAAG,MAAI,MAAI;YAAa,KAAG;GAAM;EACjH,AAAA,UAAqH,CAAhG,OAAuB,EAAC,MAAsB;iEAAqC,MAAI,EAAC,OAAK;GAAG;EACrH,AAAA,cAA4I,4BAAjH,OAAuB,EAAC,MAAsB;UAAqB,KAAI;IAAJ;;;;;;;2HAAA,KAAI;;yEAAA;2BAA6B,OAAK,EAAC,MAAI;GAAG;;;;;;;;;;;;;;;;;;;;;;;;IAN5I;qCAAA;;;;;;;;;;;0GAAyB;KAAA;;;;;;;;;;;;;;;;;;"
+}

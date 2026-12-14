@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/project/",
+  "sources": ["tools/compact-rust-backend/tests/strict-field-successors/vector-widening-current/stateful_vector_value_widening/pure_parameter_control.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAGA;;;;;;;;;;MACA,AAAA,KAAoF;;OAAA;;;;GAgBnF;EAjBD;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;GAiBC;EAhBD,AAAA,QAAoF,CAA1D,OAAuB,WAA4B,OAAK,GAAE;;;;;;;;;;;;;;;;;;;;;;;EAApF,AAAA,KAAoF;;;;UAA1D,OAAuB;;;;;;;;mCAAvB,OAAuB;GAAmC;;;;;;;;;;;"
+}

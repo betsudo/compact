@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/project/",
+  "sources": ["tools/compact-rust-backend/tests/strict-field-successors/vector-widening-current/stateful_local_vector_widening/struct_projection.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAGA;;;;;;;;;;MAGA,AAAA,GAA8H;;;;;cAA3G,OAAW;;;;;;;;;;;;;;;;;;yCAAX,OAAW;;;;;;;gEAAX,OAAW;;;OAAgG;;;;GAgB7H;EAnBD;;;;;;;;;;;;;;;;;;;;;;;;;;IACA;;;;;;;;;yEAAyB;;;;;;;GAkBxB;EAhBD,AAAA,MAA8H,4BAA3G,OAAW;UAAqB,KAAI;IAAJ;;;;;;;2HAAA,KAAI;;yEAAA;UAAoB,MAAqC,GAAX,OAAK,eAAc,MAAI;GAAE;;;;;;;;;;;;;;;;IAF9H;qCAAA;;;;;;;;;;;0GAAyB;KAAA;;;;;;;;;;;;;;;;;"
+}

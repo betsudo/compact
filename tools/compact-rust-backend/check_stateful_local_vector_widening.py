@@ -16,6 +16,7 @@ import os
 from pathlib import Path
 
 from consumer_cargo import with_pinned_patches
+import current_vector_widening_sources as current_widening
 import re
 import shutil
 import subprocess
@@ -160,6 +161,7 @@ def main():
                       ROOT / "tools/compact-rust-backend/src", FIXTURES, SOURCES]:
         paths.extend(p for p in directory.rglob("*") if p.suffix in {".ss", ".rs", ".toml", ".json", ".mjs", ".compact"})
     paths.extend(Path(__file__).parent.glob("*.py"))
+    paths.extend(current_widening.inputs())
     pins = {str(p.relative_to(ROOT)): digest(p) for p in paths}
     tools = {str(p): digest(p) for p in [compiler, scheme, args.compiler_receipt.resolve(), Path(shutil.which("node")).resolve()]}
     rust_tools = {}
@@ -210,18 +212,23 @@ def main():
         for spec in definitions:
             name = spec["source"]
             target = generated / name
+            original_source = SOURCES / (name + ".compact")
+            current_source = current_widening.source(original_source)
+            current_ir, current_programs = current_widening.goldens(original_source)
             run("generate-" + name, [compiler, "--target", "rust", "--target", "ts", "--skip-zk", "--feature-zkir-v3", "--rust-runtime-root", ROOT,
                     *(["--rust-functional-ledger9", "--rust-require-recording"] if spec["stateful"] else []),
-                    (SOURCES / (name + ".compact")).relative_to(ROOT), target])
-            run("independent-" + name, [scheme, "--emit-rust-ir", "--skip-ts", "--skip-zk",
-                    (SOURCES / (name + ".compact")).relative_to(ROOT), output / "independent" / name])
+                    current_source.relative_to(ROOT), target])
+            run("independent-" + name, [scheme, "--emit-rust-ir", "--skip-ts", "--skip-zk", "--feature-zkir-v3",
+                    current_source.relative_to(ROOT), output / "independent" / name])
             ir_path = target / "contract/compact-rust-ir.json"
             require(ir_path.read_bytes() == (output / "independent" / name / "contract/compact-rust-ir.json").read_bytes()
-                    == (FIXTURES / "goldens" / name / "source-ir.json").read_bytes(), "complete independent/golden IR differs: " + name)
+                    == current_ir.read_bytes(), "complete independent/golden IR differs: " + name)
             irs[name] = json.loads(ir_path.read_text())
             raw = json.loads((target / "contract/compact-rust-origins.raw.json").read_text())
             origin_count = check_local_origins(irs[name], raw)
-            require(origin_count == spec["local_conversions"], "local conversion origin roster differs: " + name)
+            require(spec["local_conversions"] == current_widening.selection(original_source)["originalOriginCount"],
+                    "historical local conversion origin roster differs: " + name)
+            require(origin_count == current_widening.origin_count(original_source), "current local conversion origin roster differs: " + name)
             if name == "unsigned_after":
                 require(origin_count == 1, "local conversion source origin missing")
                 forged = copy.deepcopy(raw)
@@ -235,7 +242,7 @@ def main():
                 else:
                     raise ValueError("local conversion relabeled as supplied")
             programs = inventory(target / "contract/checked-programs")
-            require(programs == inventory(FIXTURES / "ledger9-goldens" / name / "checked-programs"),
+            require(programs == inventory(current_programs),
                     "complete Ledger 9 Program roster differs: " + name)
             require(len(programs) == (len(spec["entries"]) if spec["stateful"] else 0), "complete checked Program count differs: " + name)
             caps = json.loads((target / "contract/rust-capabilities.json").read_text())["circuits"]
@@ -247,7 +254,8 @@ def main():
                                 for c in caps), "stateful Vector APIs unavailable")
             else:
                 require(not caps, "pure-only source unexpectedly acquired ledger proof APIs")
-            report["sources"][name] = {"source_sha256": digest(SOURCES / (name + ".compact")),
+            report["sources"][name] = {"source_sha256": digest(original_source),
+                    "current_source": str(current_source.relative_to(ROOT)), "current_source_sha256": digest(current_source),
                     "manifest": source_manifest_snapshot(target, spec["proof_required"]), "programs": programs, "local_conversion_origins": origin_count}
             snapshots[name] = inventory(target)
         modules = output / "node_modules/@midnight-ntwrk"
@@ -307,7 +315,7 @@ def main():
         for name, message in [("wrong_length", "mismatch between actual type"), ("wrong_element", "mismatch between actual type"),
                 ("implicit_narrow", "mismatch between actual type"), ("missing_field", "structure Input has no field named absent"), ("nominal_implicit", "mismatch between actual type"), ("private_condition", "potential witness-value disclosure"), ("explicit_narrow", "cannot cast")]:
             rejected = run("refused-" + name, [compiler, "--target", "rust", "--skip-zk", "--rust-runtime-root", ROOT,
-                FIXTURES / (name + ".compact"), output / ("refused-" + name)], success=False)
+                current_widening.source(FIXTURES / (name + ".compact")), output / ("refused-" + name)], success=False)
             require(rejected.returncode and message.lower() in rejected.stderr.lower(), "source refusal changed: " + name)
             report["source_refusals"][name] = message
         wrong = copy.deepcopy(reference)
@@ -333,7 +341,7 @@ def main():
             mutant = output / (name + "-producer-mutant")
             mutant.mkdir()
             source = mutant / (name + ".compact")
-            source.write_text(text.replace(old, new))
+            source.write_text(current_widening.mutate(SOURCES / (name + ".compact"), old, new))
             run(name + "-mutant-generate", [compiler, "--target", "rust", "--skip-zk", "--feature-zkir-v3", "--rust-runtime-root", ROOT, "--rust-functional-ledger9", "--rust-require-recording", source, mutant / "generated"])
             changed_manifest = manifest.read_text().replace(str(generated / name / "contract"), str(mutant / "generated/contract"))
             mutant_consumer = mutant / "consumer"

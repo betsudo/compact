@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/project/",
+  "sources": ["tools/compact-rust-backend/tests/strict-field-successors/vector-widening-current/fold_vector_result_widening/field.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAeA;;;;;;;;;;MAEA,AAAA,KAAsN;;OAAA;;;;GACrN;EAHD;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;GAGC;EAFD,AAAA,OAA8F,CAA5E,KAAqB,EAAC,MAAY,YAA4B,MAAI,EAAC,KAAG,OAAM;EAC9F,AAAA,QAAsN,CAA5L,OAAuB,EAAC,MAAsB;UAAwB,qBAA2C;;iDAAX,MAAI;iDAAC,OAAK;YAAU,qBAAmB,KAAa,qBAAmB;GAAe;;;;;;;;;;;;;;;;;;;;;;;;;;;EAAtN,AAAA,KAAsN;;;;UAA5L,OAAuB;UAAC,MAAsB;;;;;;;;;;;;;;;mCAA9C,OAAuB,EAAC,MAAsB;GAA8I;;;;;;;;;;;"
+}

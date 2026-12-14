@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/project/",
+  "sources": ["examples/rust_backend/aggregate_literal_projection_widening/explicit_control.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;EAGA;;;;;;;;;;MAAA,AAAA,KAA0H;;OAAA;;;;GAgBzH;EAhBD;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;GAgBC;EAhBD,AAAA,QAA0H,CAAhG,OAAuB,YAA6B,OAAK,KAAgB,OAAK,OAAkB;;;;;;;;;;;;;;;;;;;;;;;EAA1H,AAAA,KAA0H;;;;UAAhG,OAAuB;;;;;;;;mCAAvB,OAAuB;GAAyE;;;;;;;;;;;"
+}

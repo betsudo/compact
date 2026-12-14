@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/project/",
+  "sources": ["tools/compact-rust-backend/tests/strict-field-successors/vector-widening-current/stateful_local_vector_widening/scalar_alias.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAGA;;;;;;;;;;MAGA,AAAA,GAA4H;;;;;cAAzG,OAAqB;;;;;;;;;;;;;;;;;;yCAArB,OAAqB;;;;;;;gEAArB,OAAqB;;;OAAoF;;;;GAgB3H;EAnBD;;;;;;;;;;;;;;;;;;;;;;;;;;IACA;;;;;;;;;yEAAyB;;;;;;;GAkBxB;EAhBD,AAAA,MAA4H,4BAAzG,OAAqB;UAAkB,KAAI;IAAJ;;;;;;;2HAAA,KAAI;;yEAAA;UAAoB,MAA4B,GAAL,OAAK,SAAQ,MAAI;GAAE;;;;;;;;;;;;;;;;IAF5H;qCAAA;;;;;;;;;;;0GAAyB;KAAA;;;;;;;;;;;;;;;;;"
+}

@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/project/",
+  "sources": ["tools/compact-rust-backend/tests/strict-field-successors/vector-widening-current/stateful_vector_value_widening/conditional_helpers.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAOA;;;;;;;;;;MACA,AAAA,GAAwK;;;;;cAArJ,OAAuB;;;;;;;;;;;;;;;;;;yCAAvB,OAAuB;;;;;;;gEAAvB,OAAuB;;;OAA8H;;;;GAD7G;EAA3D;;;;;UAAY,aAAiB;;;;;;;;;;;;;;;;;;;;;;;;;;;;;IAH7B;;;;;;;;;yEAAyB;IAGM;;;;;;;2HAAc,aAAW;;yEAArB;;;;;;;GAAwB;EAF3D,AAAA,OAA2E,CAAzD,OAAuB,WAA2B,OAAK,GAAE;EAC3E,AAAA,OAAyF,CAAvE,OAAuB,YAA4B,OAAK,KAAI,OAAK,OAAM;EAEzF,AAAA,MAAwK,4BAArJ,OAAuB;QAA4C,KAAI,EAAuC,KAAI;mCAAnE;;;;;;;;;;;wGAAI;;;;;aAAgB;;;;;;;oIAAA,KAAI;;kFAAA;yBAA0B,OAAK;;;aAAQ;;;;;;;oIAAA,KAAI;;kFAAA;yBAA0B,OAAK;GAAI;;;;;;;;;;;;;;;;IAJxK;qCAAA;;;;;;;;;;;0GAAyB;KAAA;;;;;;;;;;;;;;;;;"
+}

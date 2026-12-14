@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/project/",
+  "sources": ["tools/compact-rust-backend/tests/strict-field-successors/vector-widening-current/stateful_vector_value_widening/nested_helper.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAGA;;;;;;;;;;MAGA,AAAA,GAAyH;;;;;cAAtG,OAAiC;;;;;;;;;;;;;;;;;;yCAAjC,OAAiC;;;;;;;gEAAjC,OAAiC;;;OAAqE;;;;GAgBxH;EAnBD;;;;;;;;;;;;;;;;;;;;;;;;;;IACA;;;;;;;;;yEAAyB;;;;;;;GAkBxB;EAjBD,AAAA,OAA+F,CAA7E,OAAiC,WAAqC,OAAK,GAAE;EAC/F,AAAA,MAAyH,4BAAtG,OAAiC;QAA+B,KAAI;;YAAJ;;;;;;;mIAAA,KAAI;;iFAAA;wBAA0B,OAAK;GAAG;;;;;;;;;;;;;;;;IAFzH;qCAAA;;;;;;;;;;;0GAAyB;KAAA;;;;;;;;;;;;;;;;;"
+}

@@ -1,0 +1,30 @@
+{
+  "version": { "major": 3, "minor": 0 },
+  "do_communications_commitment": true,
+  "inputs": [
+    { "name": "%input.0", "type": "Scalar<BLS12-381>" },
+    { "name": "%input.1", "type": "Scalar<BLS12-381>" },
+    { "name": "%seed.2", "type": "Scalar<BLS12-381>" },
+    { "name": "%seed.3", "type": "Scalar<BLS12-381>" }
+  ],
+  "outputs": [
+    "Scalar<BLS12-381>",
+    "Scalar<BLS12-381>"
+  ],
+  "instructions": [
+    { "op": "constrain_bits", "val": "%input.0", "bits": 8 },
+    { "op": "constrain_bits", "val": "%input.1", "bits": 8 },
+    { "op": "constrain_bits", "val": "%seed.2", "bits": 8 },
+    { "op": "constrain_bits", "val": "%seed.3", "bits": 8 },
+    { "op": "impact", "guard": "0x01", "inputs": ["0x10", "0x01", "0x01", "0x01", "0x00"] },
+    { "op": "impact", "guard": "0x01", "inputs": ["0x11", "0x01", "0x01", "-0x02", "0x02"] },
+    { "op": "impact", "guard": "0x01", "inputs": ["0x91"] },
+    { "op": "add", "output": "%t.4", "a": "%seed.2", "b": "%input.0" },
+    { "op": "constrain_bits", "val": "%t.4", "bits": 8 },
+    { "op": "copy", "output": "%t.5", "val": "%t.4" },
+    { "op": "add", "output": "%t.6", "a": "%t.5", "b": "%input.1" },
+    { "op": "constrain_bits", "val": "%t.6", "bits": 8 },
+    { "op": "copy", "output": "%t.7", "val": "%t.6" },
+    { "op": "output", "vals": ["%t.7", "%t.5"] }
+  ]
+}

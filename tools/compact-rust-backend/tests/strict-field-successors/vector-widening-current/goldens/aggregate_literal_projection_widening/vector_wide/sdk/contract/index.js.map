@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/project/",
+  "sources": ["examples/rust_backend/aggregate_literal_projection_widening/vector_wide.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;EAGA;;;;;;;;;;MAAA,AAAA,KAAqG;;OAAA;;;;GAgBpG;EAhBD;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;GAgBC;EAhBD,AAAA,QAAqG,CAA3E,OAAyB,YAA8B,OAAK,KAAI,OAAK,OAAM;;;;;;;;;;;;;;;;;;;;;;;EAArG,AAAA,KAAqG;;;;UAA3E,OAAyB;;;;;;;;mCAAzB,OAAyB;GAAkD;;;;;;;;;;;"
+}

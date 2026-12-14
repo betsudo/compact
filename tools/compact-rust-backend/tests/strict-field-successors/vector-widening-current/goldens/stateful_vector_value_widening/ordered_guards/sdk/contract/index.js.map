@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/project/",
+  "sources": ["tools/compact-rust-backend/tests/strict-field-successors/vector-widening-current/stateful_vector_value_widening/ordered_guards.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAGA;;;;;;;;;;MAGA,AAAA,GAA4K;;;;;cAAzJ,GAAS;cAAC,GAAS;cAAC,OAAuB;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;yCAA3C,GAAS,+BAAC,GAAS,+BAAC,OAAuB;;;;;;;;;qCAA3C,GAAS;qCAAC,GAAS;qCAAC,OAAuB;;;OAA8G;;;;GAgB3K;EAnBD;;;;;;;;;;;;;;;;;;;;;;;;;;IACA;;;;;;;;;yEAAyB;;;;;;;GAkBxB;EAjBD,AAAA,OAA2E,CAAzD,OAAuB,WAA2B,OAAK,GAAE;EAC3E,AAAA,MAA4K,4BAAzJ,GAAS,EAAC,GAAS,EAAC,OAAuB;QAA8C,KAAI;mCAAtB,GAAC;;YAAiB;;;;;;;mIAAA,KAAI;;iFAAA;mCAAqB,GAAC;wBAA8B,OAAK;GAAG;;;;;;;;;;;;;;;;IAF5K;qCAAA;;;;;;;;;;;0GAAyB;KAAA;;;;;;;;;;;;;;;;;"
+}
