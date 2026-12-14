@@ -226,33 +226,82 @@ class Phases:
         path.write_bytes(raw)
 
     @staticmethod
-    def drain(child):
-        try:
-            os.killpg(child.pid, signal.SIGTERM)
-        except ProcessLookupError:
-            pass
+    def group_members(pgid):
+        if platform.system() != 'Linux':
+            # Preserve strict killpg(0) behavior on hosts without Linux procfs.
+            try:
+                os.killpg(pgid, 0)
+            except ProcessLookupError:
+                return []
+            return [dict(pid=pgid, pgid=pgid, state='unknown')]
+        members = []
+        for path in Path('/proc').iterdir():
+            if not path.name.isdigit():
+                continue
+            try:
+                raw = (path/'stat').read_text()
+            except (FileNotFoundError, ProcessLookupError):
+                continue  # A process disappearing during enumeration is ordinary.
+            end = raw.rfind(')')
+            tail = raw[end+2:].split()
+            need(end >= 0 and len(tail) >= 20 and raw.split(' ', 1)[0] == path.name,
+                 'invalid procfs process identity')
+            group = int(tail[2])
+            if group == pgid:
+                need(len(tail[0]) == 1, 'invalid procfs process state')
+                members.append(dict(pid=int(path.name), ppid=int(tail[1]), pgid=group,
+                                    state=tail[0], startTicks=int(tail[19])))
+        return sorted(members, key=lambda row: row['pid'])
+
+    @staticmethod
+    def drain(child, evidence=None):
+        evidence = evidence if evidence is not None else {}
+        evidence.update(pgid=child.pid, snapshots=[], errors=[])
+
+        def snapshot(stage, record=True):
+            try:
+                members = Phases.group_members(child.pid)
+            except Exception as error:
+                evidence['errors'].append(dict(stage=stage, error=repr(error)))
+                members = None
+            if record:
+                evidence['snapshots'].append(dict(stage=stage, members=members))
+            return members
+
+        def signal_group(value):
+            try:
+                os.killpg(child.pid, value)
+            except ProcessLookupError:
+                pass
+            except Exception as error:
+                evidence['errors'].append(dict(signal=int(value), error=repr(error)))
+
+        snapshot('before-TERM')
+        signal_group(signal.SIGTERM)
         try:
             child.wait(timeout=3)
         except subprocess.TimeoutExpired:
             pass
+        snapshot('after-wait')
+        signal_group(signal.SIGKILL)
         try:
-            os.killpg(child.pid, signal.SIGKILL)
-        except ProcessLookupError:
-            pass
-        child.wait(timeout=5)
+            child.wait(timeout=5)
+        except subprocess.TimeoutExpired as error:
+            evidence['errors'].append(dict(stage='wait-after-KILL', error=repr(error)))
+        current = snapshot('after-KILL')
         until = time.monotonic()+3
-        while True:
-            try:
-                os.killpg(child.pid, 0)
-            except ProcessLookupError:
-                return
-            need(time.monotonic() < until, 'owned process group remains active')
+        while current is not None and any(row['state'] != 'Z' for row in current) and time.monotonic() < until:
             time.sleep(.05)
+            current = snapshot('drain-poll', record=False)
+        final = snapshot('final')
+        need(not evidence['errors'] and final is not None, 'owned process group enumeration/drain failed')
+        need(child.returncode is not None and not any(row['state'] != 'Z' for row in final),
+             'owned process group remains active')
 
     def run(self, label, argv, seconds):
         self.guard(); self.limits()
         began = time.monotonic(); limit = min(seconds, self.deadline-began)
-        child = None; reason = None
+        child = None; reason = None; process_group = {}
         stdout, stderr = self.output/(label+'.stdout'), self.output/(label+'.stderr')
         try:
             with stdout.open('xb') as out, stderr.open('xb') as err:
@@ -270,11 +319,11 @@ class Phases:
         finally:
             if child is not None:
                 try:
-                    self.drain(child)
+                    self.drain(child, process_group)
                 except BaseException as ex:
                     reason = reason or repr(ex)
         row = dict(label=label, argv=[str(v) for v in argv], exit=None if child is None else child.returncode,
-                   seconds=time.monotonic()-began, reason=reason, stdout=pin(stdout), stderr=pin(stderr))
+                   seconds=time.monotonic()-began, reason=reason, processGroup=process_group, stdout=pin(stdout), stderr=pin(stderr))
         self.steps.append(row); self.save('commands.json', self.steps)
         need(reason is None and child is not None and child.returncode == 0 and row['seconds'] < limit, 'bounded phase failed: '+label)
         self.guard(); self.limits()

@@ -16,6 +16,11 @@
 """UNIT-only driver refusals and process policy; no Cargo or owner execution."""
 import ast
 import copy
+import ctypes
+import os
+import signal
+import subprocess
+import time
 import importlib.util
 import json
 from pathlib import Path
@@ -133,6 +138,96 @@ class DriverTests(unittest.TestCase):
         self.assertIsNotNone(phases.steps[0]['reason'])
         self.assertIsNotNone(phases.steps[0]['exit'])
         self.assertTrue((phases.output/'commands.json').is_file())
+
+    def test_procfs_group_state_parser_and_read_errors(self):
+        proc = self.root/'proc'; proc.mkdir()
+        for pid, state in enumerate(('Z', 'R', 'S', 'D', 'T', 'I', 'X'), 100):
+            path = proc/str(pid); path.mkdir()
+            # Embedded ')' in comm must not shift the ppid/pgrp/state fields.
+            tail = [state, '42', '77']+['0']*16+['999']
+            (path/'stat').write_text(str(pid)+' (unit ) process) '+' '.join(tail))
+        with patch.object(driver.platform, 'system', return_value='Linux'), patch.object(driver, 'Path', return_value=proc):
+            rows = driver.Phases.group_members(77)
+            self.assertEqual([row['state'] for row in rows], ['Z', 'R', 'S', 'D', 'T', 'I', 'X'])
+            self.assertEqual([row['state'] for row in rows if row['state'] != 'Z'], ['R', 'S', 'D', 'T', 'I', 'X'])
+            self.assertTrue(all(row['ppid']==42 and row['startTicks']==999 for row in rows))
+            (proc/'100/stat').write_text('malformed')
+            with self.assertRaises(ValueError):driver.Phases.group_members(77)
+            with patch.object(Path, 'read_text', side_effect=PermissionError('UNIT unreadable procfs')):
+                with self.assertRaises(PermissionError):driver.Phases.group_members(77)
+
+    def test_drain_enumeration_error_and_live_member_still_refuse(self):
+        child = type('Child', (), dict(pid=77, returncode=0, wait=lambda self, **kw: 0))()
+        for failed in ('unreadable', 'live-D'):
+            evidence = {}
+            with self.subTest(failed=failed), patch.object(driver.os, 'killpg'), patch.object(driver.time, 'sleep'), patch.object(driver.time, 'monotonic', side_effect=[0, 4]):
+                values = PermissionError('UNIT unreadable') if failed=='unreadable' else None
+                with patch.object(driver.Phases, 'group_members', side_effect=values, return_value=[dict(pid=78, pgid=77, state='D')]):
+                    with self.assertRaises(ValueError):driver.Phases.drain(child, evidence)
+            self.assertEqual([row['stage'] for row in evidence['snapshots']], ['before-TERM', 'after-wait', 'after-KILL', 'final'])
+            self.assertEqual(bool(evidence['errors']), failed=='unreadable')
+
+    def test_real_linux_zombie_normal_and_resistant_descendant(self):
+        if sys.platform != 'linux':
+            # Parser/error controls above remain portable; real procfs runs on Linux.
+            return
+        self.assertNotEqual(os.getpid(),1,'fixture must never alter PID1 subreaper policy')
+        libc = ctypes.CDLL(None, use_errno=True)
+        previous = ctypes.c_int()
+        self.assertEqual(libc.prctl(37, ctypes.byref(previous), 0, 0, 0), 0)  # GET_CHILD_SUBREAPER
+        self.assertEqual(libc.prctl(36, 1, 0, 0, 0), 0)  # Only this test process; never PID1.
+        owned = []; reports = []
+        try:
+            normal = subprocess.Popen([sys.executable, '-c', 'pass'], start_new_session=True)
+            owned.append(normal);normal.wait(timeout=5); evidence={};driver.Phases.drain(normal,evidence)
+            self.assertEqual(evidence['snapshots'][-1]['members'], []);reports.append(dict(case='normal', evidence=evidence))
+            zombie = subprocess.Popen([sys.executable, '-c',
+                'import os,time; p=os.fork(); (os._exit(0) if p==0 else None); time.sleep(.1)'], start_new_session=True)
+            owned.append(zombie);zombie.wait(timeout=5)
+            before=driver.Phases.group_members(zombie.pid)
+            self.assertTrue(before and all(row['state']=='Z' for row in before))
+            os.killpg(zombie.pid,0)  # Old existence check genuinely succeeds on zombies.
+            evidence={};driver.Phases.drain(zombie,evidence)
+            self.assertTrue(evidence['snapshots'][-1]['members'])
+            self.assertTrue(all(row['state']=='Z' for row in evidence['snapshots'][-1]['members']))
+            reports.append(dict(case='zombie-only', killpgZeroSucceeded=True, evidence=evidence))
+            phases=self.controller()
+            command='import os,signal,time; signal.signal(signal.SIGTERM,signal.SIG_IGN); os.fork(); time.sleep(30)'
+            original_popen=subprocess.Popen
+            def own_popen(*args,**kwargs):
+                child=original_popen(*args,**kwargs);owned.append(child);return child
+            with patch.object(phases,'limits',return_value=None),patch.object(driver.subprocess,'Popen',side_effect=own_popen):
+                with self.assertRaises(ValueError):phases.run('resistant-timeout',[sys.executable,'-c',command],.3)
+            row=phases.steps[0];self.assertIn('command/whole deadline',row['reason']);self.assertNotEqual(row['exit'],0)
+            group=row['processGroup'];self.assertGreaterEqual(len(group['snapshots'][0]['members']),2)
+            self.assertTrue(any(member['state']!='Z' for member in group['snapshots'][0]['members']))
+            self.assertTrue(all(member['state']=='Z' for member in group['snapshots'][-1]['members']))
+            reports.append(dict(case='timeout-resistant-descendant', phase=row))
+            # Reap only adopted fixture descendants after their complete state evidence is retained.
+            reaped=[]
+            for report in reports:
+                group=report.get('evidence',report.get('phase',{}).get('processGroup'))
+                for member in group['snapshots'][-1]['members']:
+                    pid,status=os.waitpid(member['pid'],0);reaped.append(pid)
+                    self.assertEqual(pid,member['pid'])
+                self.assertEqual(driver.Phases.group_members(group['pgid']),[])
+            print('LINUX_PROCESS_GROUP_CONTROLS '+json.dumps(dict(cases=reports,reaped=reaped),sort_keys=True),flush=True)
+        finally:
+            try:
+                for child in owned:
+                    try:os.killpg(child.pid,signal.SIGKILL)
+                    except ProcessLookupError:pass
+                    child.wait(timeout=5)
+                    for member in driver.Phases.group_members(child.pid):
+                        try:os.waitpid(member['pid'],0)
+                        except ChildProcessError:pass
+            finally:
+                self.assertEqual(libc.prctl(36,previous.value,0,0,0),0)
+                restored=ctypes.c_int();self.assertEqual(libc.prctl(37,ctypes.byref(restored),0,0,0),0)
+                self.assertEqual(restored.value,previous.value)
+            groups_empty=all(not driver.Phases.group_members(child.pid)for child in owned)
+            self.assertTrue(groups_empty)
+            print('LINUX_FIXTURE_CLEANUP '+json.dumps(dict(pid=os.getpid(),subreaperRestored=restored.value,previousSubreaper=previous.value,ownedGroupsEmpty=groups_empty)),flush=True)
 
     def test_actual_main_final_tail_refuses_late_serialization_or_stdout(self):
         # Execute the real main tail, without any build/owner preparation.
