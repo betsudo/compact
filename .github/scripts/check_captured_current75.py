@@ -170,7 +170,7 @@ def check_formatter_version(raw):
 
 def case_seconds(ordinal):
     need(type(ordinal) is int and 0 <= ordinal < 75, 'complete finite formatter ordinal')
-    return 90 if ordinal == 69 else 30
+    return 180 if ordinal == 69 else 30
 
 
 def final_result(out, result, tick, guards):

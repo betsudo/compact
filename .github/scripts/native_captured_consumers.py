@@ -32,6 +32,7 @@ import stat
 import subprocess
 import sys
 import time
+from urllib.parse import urlsplit,urlunsplit
 
 ROOT=Path(__file__).resolve().parents[2]
 MODULES=ROOT/'.github/local-ci/original7'
@@ -188,11 +189,96 @@ def accounted_size(root,*,private_cache=False,live=False):
     return total
 
 
-def failure_summary(result,steps):
-    failed=next((step for step in reversed(steps)if step.get('error')),None)
-    return 'native captured consumers: '+json.dumps(dict(status=result['status'],phase=failed.get('label')if failed else None,
-        phaseExit=failed.get('exit')if failed else None,phaseError=str(failed.get('error'))[:2048]if failed else None,
-        error=str(result.get('error'))[:2048]),ensure_ascii=True)
+def safe_diagnostic_text(value):
+    text=str(value)
+    for key in ('GH_TOKEN','GITHUB_TOKEN'):
+        secret=os.environ.get(key)
+        if secret:text=text.replace(secret,'[redacted]')
+    text=re.sub(r'(?i)(authorization\s*[:=]\s*)[^\r\n]*',r'\1[redacted]',text)
+    text=re.sub(r'(?:gh[pousr]_[A-Za-z0-9_]+|github_pat_[A-Za-z0-9_]+)','[redacted]',text)
+    def url(match):
+        try:
+            value=urlsplit(match.group(0));return urlunsplit((value.scheme,value.netloc.rsplit('@',1)[-1],value.path,'',''))+('[query redacted]'if value.query else '')
+        except ValueError:return '[redacted URL]'
+    return re.sub(r'https?://[^\s<>"\']+',url,text)
+
+
+def diagnostic_value(value):
+    if isinstance(value,str):return safe_diagnostic_text(value)
+    if isinstance(value,list):return [diagnostic_value(x)for x in value]
+    if isinstance(value,dict):return {k:('[redacted]'if k.casefold()in ('authorization','gh_token','github_token','access_token','password')else diagnostic_value(v))for k,v in value.items()}
+    return value
+
+
+def diagnostic_tail(path,limit=2048):
+    need(stat.S_ISREG(path.lstat().st_mode)and not path.is_symlink(),'ordinary diagnostic stdio required')
+    with path.open('rb')as stream:
+        stream.seek(0,2);size=stream.tell();stream.seek(max(0,size-limit));raw=stream.read(limit)
+    return safe_diagnostic_text(raw.decode('utf-8',errors='replace'))
+
+
+def failed_phase(steps):
+    def failed(step):
+        # New rows declare their allowed administrative exits. Historical absence
+        # rows remain benign; neither can hide a nonzero workload exit.
+        if 'failed'in step:return step['failed']is True or bool(step.get('error'))
+        allowed=step.get('allowedExits',[0,1]if step.get('label','').endswith('-absence')else[0])
+        return bool(step.get('error'))or step.get('exit')not in allowed
+    return next((step for step in reversed(steps)if failed(step)),None)
+
+
+def diagnostic_summary(result,steps,output=None):
+    failed=failed_phase(steps)
+    value=dict(status=result['status'],phase=failed.get('label')if failed else None,phaseExit=failed.get('exit')if failed else None,
+        phaseError=safe_diagnostic_text(failed.get('error'))[:512]if failed and failed.get('error')else None,error=safe_diagnostic_text(result.get('error'))[:512])
+    if output is not None:
+        if failed and re.fullmatch('[a-z0-9-]+',failed['label']):
+            try:value['stderrTail']=diagnostic_tail(output/'receipts'/(failed['label']+'.stderr'))
+            except (OSError,ValueError)as ex:value['stderrReadError']=type(ex).__name__
+        path=output/'format-root/output/result.json'
+        if path.exists():
+            try:
+                need(path.stat().st_size<=1024**2 and not path.is_symlink(),'bounded ordinary formatter diagnostics')
+                nested=json.loads(path.read_bytes());value['formatter']=diagnostic_value({k:nested.get(k)for k in ('status','error','checked')})
+                if isinstance(value['formatter']['error'],str):value['formatter']['error']=value['formatter']['error'][:1024]
+            except (OSError,ValueError)as ex:value['formatterReadError']=type(ex).__name__
+    return value
+
+
+def failure_summary(result,steps,output=None):
+    value=diagnostic_summary(result,steps,output)
+    text=json.dumps(value,ensure_ascii=True)
+    # This is a bounded diagnostic, never the authoritative full receipt.
+    while len(text.encode())>16*1024:
+        def trim(x):
+            if isinstance(x,str):return x[:max(1,len(x)//2)]
+            if isinstance(x,dict):return {k:trim(v)for k,v in x.items()}
+            return x
+        value=trim(value);text=json.dumps(value,ensure_ascii=True)
+    return 'native captured consumers: '+text
+
+
+def write_diagnostics(output,result,steps):
+    """Small sanitized metadata/tails only; the full binding artifact stays unchanged."""
+    destination=output/'diagnostics';destination.mkdir();total=0;index=[]
+    def emit(name,body,origin=None,truncated=False):
+        nonlocal total
+        need(total+len(body)<=8*1024**2,'diagnostics8MiB cap')
+        target=destination/name;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(body);total+=len(body)
+        index.append(dict(path=name,bytes=len(body),origin=origin,sanitized=True,truncated=truncated))
+    emit('summary.json',(json.dumps(diagnostic_summary(result,steps,output),indent=2)+'\n').encode())
+    selected=[(p,'receipts/'+p.name)for p in sorted((output/'receipts').iterdir())if p.suffix in ('.json','.stdout','.stderr')]
+    selected += [(output/'format-root/output'/name,'formatter/'+name)for name in ('result.json','cases.json')]
+    for source,name in selected:
+        if not source.exists():continue
+        need(stat.S_ISREG(source.lstat().st_mode)and not source.is_symlink(),'ordinary diagnostic source only')
+        if source.suffix=='.json':
+            if source.stat().st_size>1024**2:index.append(dict(path=name,origin=str(source),skipped='metadata over1MiB'));continue
+            body=(json.dumps(diagnostic_value(json.loads(source.read_bytes())),indent=2)+'\n').encode();truncated=False
+        else:body=diagnostic_tail(source,8192).encode();truncated=source.stat().st_size>8192
+        emit(name,body,str(source),truncated)
+    emit('index.json',(json.dumps(index,indent=2)+'\n').encode())
+    return dict(path=str(destination),bytes=total,scope='SANITIZED_DIAGNOSTICS_ONLY_NOT_BINDING_EVIDENCE')
 
 
 def main(argv=None):
@@ -211,7 +297,7 @@ def main(argv=None):
             need(time.monotonic()<deadline+120,'bounded failure-only administrative closure120');return
         need(shutil.disk_usage(output).free>=30*2**30,'user live30GiB floor')
         need(before_free-shutil.disk_usage(output).free<=12*2**30,'preparation and qualification12GiB finite disk delta')
-        need(sum(accounted_size(area,live=live)for area in [receipts,material,output/'format-root',output/'original7']if area.exists())<=768*2**20,'aggregate retained receipt cap768MiB')
+        need(sum(accounted_size(area,live=live)for area in [receipts,material,output/'format-root',output/'original7',output/'diagnostics']if area.exists())<=768*2**20,'aggregate retained receipt cap768MiB')
         need(accounted_size(cache,private_cache=True,live=live)<=2*2**30,'private fetched cache2GiB cap')
         need(time.monotonic()<deadline+(120 if administrative else 0),'whole fixed consumer3000 deadline (failure-only administrative reserve120)')
     def save(name,value):
@@ -244,8 +330,9 @@ def main(argv=None):
                 try:os.killpg(child.pid,signal.SIGKILL)
                 except ProcessLookupError:pass
                 child.stdout.close();child.stderr.close()
-        steps.append(dict(label=label,argv=argv,exit=child.returncode if child else None,error=reason,seconds=time.monotonic()-began));save('commands.json',steps)
-        need(reason is None and child is not None and child.returncode in allowed and time.monotonic()<end,'bounded phase failed: '+label+'; exit='+str(child.returncode if child else None)+'; cause='+str(reason))
+        phase_failed=reason is not None or child is None or child.returncode not in allowed or time.monotonic()>=end
+        steps.append(dict(label=label,argv=argv,exit=child.returncode if child else None,error=reason,failed=phase_failed,allowedExits=list(allowed),administrative=administrative,seconds=time.monotonic()-began));save('commands.json',steps)
+        need(not phase_failed,'bounded phase failed: '+label+'; exit='+str(child.returncode if child else None)+'; cause='+str(reason))
         limits(administrative,administrative and argv[1]=='cp');return target
     def administrative(label,argv,seconds=10,cap=64*1024,dest=None):
         path=run(label,argv,seconds,cap,dest,administrative=True,allowed=(0,1))
@@ -319,10 +406,19 @@ def main(argv=None):
             # forge independent Data to call its admitted cleanup. Hosted runner
             # teardown is not reported as an audited owned cleanup or qualification.
             result['retainedIndex']=[dict(path=str(p.relative_to(output)),bytes=p.stat().st_size,sha256=common.sha(p))for area in [receipts,material,output/'format-root',output/'original7']if area.exists()for p in sorted(area.rglob('*'))if p.is_file()and p!=receipts/'result.json']
+            result['diagnostics']=write_diagnostics(output,result,steps)
             save('result.json',result);limits();need(time.monotonic()<deadline,'final3000 after receipt serialization')
         except BaseException as ex:
             result.update(status='FAILED',error=error or repr(ex),seconds=time.monotonic()-start);save('result.json',result)
-    if result['status']=='FAILED':print(failure_summary(result,steps),file=sys.stderr,flush=True)
+            # Failure-only refresh prevents a small diagnostic snapshot from retaining a provisional PASS.
+            try:
+                if (output/'diagnostics').is_dir():
+                    body=(json.dumps(diagnostic_summary(result,steps,output),indent=2)+'\n').encode();need(len(body)<=64*1024,'bounded failed diagnostic summary')
+                    (output/'diagnostics/summary.json').write_bytes(body)
+                    body=(json.dumps(diagnostic_value(result),indent=2)+'\n').encode()
+                    if len(body)<=1024**2:(output/'diagnostics/receipts/result.json').write_bytes(body)
+            except (OSError,ValueError):pass
+    if result['status']=='FAILED':print(failure_summary(result,steps,output),file=sys.stderr,flush=True)
     return 0 if result['status']=='FIXED_CAPTURED_FORMAT75_AND_ORIGINAL7_PASSED_NOT_ADMITTED'else 1
 
 

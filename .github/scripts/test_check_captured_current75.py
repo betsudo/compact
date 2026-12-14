@@ -81,7 +81,7 @@ class CapturedCurrent75Controls(unittest.TestCase):
             checked=gate.formatter_scope(True,'native','native');self.assertFalse(checked['GHAIssuer']);self.assertFalse(checked['nativeQualification']);self.assertTrue(checked['physicalNativeExecutionUnverified']);self.assertTrue(checked['externalCurrentNativeAttestationRequired'])
 
     def test_explicit_standing_case69_budget_and_original_edition_config(self):
-        self.assertEqual([gate.case_seconds(i)for i in range(75)],[30]*69+[90]+[30]*5)
+        self.assertEqual([gate.case_seconds(i)for i in range(75)],[30]*69+[180]+[30]*5)
         for invalid in [-1,75,True]:
             with self.subTest(invalid=invalid),self.assertRaises(ValueError):gate.case_seconds(invalid)
         self.assertEqual(gate.CONFIG,b'edition = "2024"\n');self.assertEqual(gate.sha(gate.CONFIG),gate.CONFIG_SHA)

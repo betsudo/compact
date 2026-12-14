@@ -210,4 +210,25 @@ class CapturedConsumerControls(unittest.TestCase):
         summary=route.failure_summary(dict(status='FAILED',error='line1\nline2'),[])
         self.assertNotIn('\n',summary);self.assertIn('line1\\nline2',summary)
 
+
+    def test_nonzero_work_exit_keeps_phase_stderr_nested_result_and_small_artifact_safe(self):
+        with tempfile.TemporaryDirectory()as d:
+            root=Path(d).resolve();receipts=root/'receipts';receipts.mkdir();formatted=root/'format-root/output';formatted.mkdir(parents=True)
+            (receipts/'format75.stderr').write_text('x'*4000+'\nformatter actual failure\nAuthorization: Bearer secret\nhttps://host/path?sig=private\nghp_1234567890abc\n')
+            (receipts/'commands.json').write_text('{}');(root/'cache').mkdir();(root/'cache/private-body').write_bytes(b'excluded')
+            (root/'material').mkdir();(root/'material/capture.zip').write_bytes(b'excluded binary')
+            nested=dict(status='FAILED',error='format-69 deadline',checked=69);(formatted/'result.json').write_text(json.dumps(nested));(formatted/'cases.json').write_text('[]')
+            steps=[dict(label='format75',exit=1,error=None,failed=True,allowedExits=[0],administrative=False),dict(label='format75-absence',exit=1,error=None,failed=False,allowedExits=[0,1],administrative=True)]
+            result=dict(status='FAILED',error='bounded phase failed: format75; exit=1; cause=None')
+            summary=json.loads(route.failure_summary(result,steps,root).split(': ',1)[1])
+            self.assertEqual(summary['phase'],'format75');self.assertEqual(summary['phaseExit'],1);self.assertEqual(summary['formatter'],nested)
+            self.assertIn('formatter actual failure',summary['stderrTail']);self.assertNotIn('secret',summary['stderrTail']);self.assertNotIn('sig=private',summary['stderrTail']);self.assertNotIn('ghp_',summary['stderrTail'])
+            meta=route.write_diagnostics(root,result,steps);self.assertLess(meta['bytes'],8*1024**2)
+            files={str(p.relative_to(root/'diagnostics'))for p in (root/'diagnostics').rglob('*')if p.is_file()}
+            self.assertIn('summary.json',files);self.assertIn('formatter/result.json',files);self.assertIn('formatter/cases.json',files)
+            self.assertFalse(any('capture.zip'in n or 'cache/'in n or 'binary'in n for n in files))
+            text=''.join(p.read_text()for p in (root/'diagnostics').rglob('*')if p.is_file());self.assertNotIn('sig=private',text);self.assertNotIn('ghp_',text)
+            workflow=(route.ROOT/'.github/workflows/rust-backend-checks.yml').read_text();small=workflow.split('      - name: Retain small captured-consumer diagnostics separately\n',1)[1]
+            self.assertIn('native-captured-consumers/diagnostics/',small);self.assertNotIn('/material/',small);self.assertNotIn('/cache/',small)
+
 if __name__=='__main__':unittest.main()
