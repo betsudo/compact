@@ -2119,181 +2119,553 @@
   "privateContext": "Distinct fresh-scheme-private-scope76-runtime-context/v1. Tracked tool binding has accepted4992/430 provenance; future owner head/tree/Source admission are external to avoid Git/self-hash cycles. Actual1838 consumed source rows must remain exact; no head/path transfer is inferred.",
   "currentRoutingInverse": {
     "tools/compact-rust-backend/check_stateful_product_vector_widening.py": {
-      "currentSHA256": "4b1b4919351b72b207b009f067fd3b9b466cfa846377f66df74b33433b0adbd5",
+      "currentSHA256": "b8a3a1499e150c9d94f9e1777901631a6bafeee0de054f7fef4906277b565adb",
       "canonicalSHA256": "378f2654f257ddacb618af6a31fcbbeb530f93a711413fb82098cb74e9f7cb8d",
       "edits": [
         {
-          "start": 462,
-          "end": 493,
-          "old": "import current_vector_refusals\n",
+          "start": 469,
+          "end": 500,
+          "old": "current_vector_refusals\nimport ",
           "new": ""
         },
         {
-          "start": 881,
-          "end": 1192,
-          "old": "\nfrom current_vector_family_sources import (source as vector_current_source, inputs as vector_current_inputs,\n    goldens as vector_current_goldens, origin_count as vector_current_origin_count,\n    current_mutant as vector_current_mutant, original_current_refusals, validate_sdk as vector_current_validate_sdk)\n",
+          "start": 880,
+          "end": 1042,
+          "old": "\n\nfrom current_vector_family_sources import (source as vector_current_source, api_binding,\n    current_mutant as vector_current_mutant, original_current_refusals)",
           "new": ""
         },
         {
-          "start": 7877,
-          "end": 8062,
-          "old": "    paths.extend(current_vector_refusals.inputs())  # Fresh diagnostics before any owner output.\n    paths.extend(vector_current_inputs())  # Hard unbound guard before output creation.\n",
+          "start": 7166,
+          "end": 7257,
+          "old": "family_api = api_binding(args.compiler_receipt, head=head, tree=tree, environment=env)\n    ",
           "new": ""
         },
         {
-          "start": 11255,
-          "end": 12112,
-          "old": "        report[\"retained_current_profile_refusals\"] = {}\n        for control in original_current_refusals(SOURCES):\n            name = control[\"name\"]\n            destination = output / \"retained-refused\" / name\n            refused = run(\"retained-current-refusal-\" + name, [compiler, \"--target\", \"rust\", \"--target\", \"ts\", \"--skip-zk\", \"--feature-zkir-v3\", \"--rust-runtime-root\", ROOT,\n                    \"--rust-functional-ledger9\", \"--rust-require-recording\", control[\"source\"].relative_to(ROOT), destination], success=False)\n            require(refused.returncode == control[\"exit\"] and refused.stderr == control[\"stderr\"] and not destination.exists(),\n                    \"retained aggregate current-profile refusal differs: \" + name)\n            report[\"retained_current_profile_refusals\"][name] = dict(exit=refused.returncode, stderr=refused.stderr)\n",
+          "start": 7824,
+          "end": 8029,
+          "old": "aths.extend(current_vector_refusals.inputs())  # Fresh diagnostics before any owner output.\n    paths.extend(family_api.inputs())  # API-only physical reference guards; proof admission stays unbound.\n    p",
           "new": ""
         },
         {
-          "start": 12217,
-          "end": 12814,
-          "old": "            original_source = SOURCES / (name + \".compact\")\n            retained = output / \"retained-original-ir\" / name\n            run(\"retained-original-\" + name, [scheme, \"--emit-rust-ir\", \"--skip-ts\", \"--skip-zk\", original_source.relative_to(ROOT), retained])\n            legacy_ir = retained / \"contract/compact-rust-ir.json\"\n            require(legacy_ir.read_bytes() == (FIXTURES / \"goldens\" / name / \"source-ir.json\").read_bytes(),\n                    \"complete retained original IR differs: \" + name)\n            selected_ir, selected_programs = vector_current_goldens(original_source)\n",
+          "start": 8218,
+          "end": 8308,
+          "old": "\n    tools.update(family_api.recipe_inputs())  # Includes immutable raw recorder evidence.",
           "new": ""
         },
         {
-          "start": 13072,
-          "end": 13410,
-          "old": "                    vector_current_source(SOURCES / (name + \".compact\")).relative_to(ROOT), target])\n            run(\"independent-\" + name, [scheme, \"--emit-rust-ir\", \"--feature-zkir-v3\", \"--skip-ts\", \"--skip-zk\",\n                    vector_current_source(SOURCES / (name + \".compact\")).relative_to(ROOT), output / \"independent\" / name])\n",
-          "new": "                    (SOURCES / (name + \".compact\")).relative_to(ROOT), target])\n            run(\"independent-\" + name, [scheme, \"--emit-rust-ir\", \"--skip-ts\", \"--skip-zk\",\n                    (SOURCES / (name + \".compact\")).relative_to(ROOT), output / \"independent\" / name])\n"
-        },
-        {
-          "start": 13596,
-          "end": 14214,
-          "old": "                    == selected_ir.read_bytes(), \"complete independent/golden IR differs: \" + name)\n            irs[name] = json.loads(legacy_ir.read_text())\n            raw = json.loads((retained / \"contract/compact-rust-origins.raw.json\").read_text())\n            current_ir = json.loads(ir_path.read_text())\n            current_raw = json.loads((target / \"contract/compact-rust-origins.raw.json\").read_text())\n            require(check_local_origins(current_ir, current_raw) == vector_current_origin_count(original_source),\n                    \"genuinely captured current local conversion roster differs: \" + name)\n",
-          "new": "                    == (FIXTURES / \"goldens\" / name / \"source-ir.json\").read_bytes(), \"complete independent/golden IR differs: \" + name)\n            irs[name] = json.loads(ir_path.read_text())\n            raw = json.loads((target / \"contract/compact-rust-origins.raw.json\").read_text())\n"
-        },
-        {
-          "start": 15051,
-          "end": 15116,
-          "old": "            vector_current_validate_sdk(original_source, target)\n",
+          "start": 11315,
+          "end": 12172,
+          "old": "report[\"retained_current_profile_refusals\"] = {}\n        for control in original_current_refusals(SOURCES):\n            name = control[\"name\"]\n            destination = output / \"retained-refused\" / name\n            refused = run(\"retained-current-refusal-\" + name, [compiler, \"--target\", \"rust\", \"--target\", \"ts\", \"--skip-zk\", \"--feature-zkir-v3\", \"--rust-runtime-root\", ROOT,\n                    \"--rust-functional-ledger9\", \"--rust-require-recording\", control[\"source\"].relative_to(ROOT), destination], success=False)\n            require(refused.returncode == control[\"exit\"] and refused.stderr == control[\"stderr\"] and not destination.exists(),\n                    \"retained aggregate current-profile refusal differs: \" + name)\n            report[\"retained_current_profile_refusals\"][name] = dict(exit=refused.returncode, stderr=refused.stderr)\n        ",
           "new": ""
         },
         {
-          "start": 15187,
-          "end": 15249,
-          "old": "            require(programs == inventory(selected_programs),\n",
-          "new": "            require(programs == inventory(FIXTURES / \"ledger9-goldens\" / name / \"checked-programs\"),\n"
+          "start": 12268,
+          "end": 12861,
+          "old": "\n            original_source = SOURCES / (name + \".compact\")\n            retained = output / \"retained-original-ir\" / name\n            run(\"retained-original-\" + name, [scheme, \"--emit-rust-ir\", \"--skip-ts\", \"--skip-zk\", original_source.relative_to(ROOT), retained])\n            legacy_ir = retained / \"contract/compact-rust-ir.json\"\n            require(legacy_ir.read_bytes() == (FIXTURES / \"goldens\" / name / \"source-ir.json\").read_bytes(),\n                    \"complete retained original IR differs: \" + name)\n            selected_ir, selected_programs = family_api.goldens(original_source)",
+          "new": ""
         },
         {
-          "start": 16154,
-          "end": 16423,
-          "old": "            report[\"sources\"][name] = {\"source_sha256\": digest(vector_current_source(original_source)), \"retained_original_sha256\": digest(original_source),\n                    \"retained_original_ir_sha256\": digest(legacy_ir), \"current_ir_sha256\": digest(selected_ir),\n",
-          "new": "            report[\"sources\"][name] = {\"source_sha256\": digest(SOURCES / (name + \".compact\")),\n"
+          "start": 13140,
+          "end": 13161,
+          "old": "vector_current_source",
+          "new": ""
         },
         {
-          "start": 21933,
-          "end": 22254,
-          "old": "            original_source = FIXTURES / \"negative\" / (name + \".compact\")\n            historical_source_licenses.verify_source(original_source, expected[\"source_sha256\"])\n            source = current_vector_refusals.source(original_source)\n            current_expected = current_vector_refusals.expected(original_source)\n",
-          "new": "            source = FIXTURES / \"negative\" / (name + \".compact\")\n            historical_source_licenses.verify_source(source, expected[\"source_sha256\"])\n"
+          "start": 13290,
+          "end": 13311,
+          "old": "feature-zkir-v3\", \"--",
+          "new": ""
         },
         {
-          "start": 22443,
-          "end": 22811,
-          "old": "            require(rejected.returncode == current_expected[\"exit\"] != 0 and rejected.stderr == current_expected[\"stderr\"]\n                    and rejected.stdout == current_expected[\"stdout\"], \"complete current frontend refusal diagnostic differs: \" + name)\n            report[\"source_refusals\"][name] = {\"legacy_original_law\": expected, \"current\": current_expected}\n",
-          "new": "            require(rejected.returncode == expected[\"exit\"] != 0 and rejected.stderr == expected[\"stderr\"]\n                    and rejected.stdout == expected[\"stdout\"], \"complete frontend refusal diagnostic differs: \" + name)\n            report[\"source_refusals\"][name] = expected\n"
+          "start": 13354,
+          "end": 13375,
+          "old": "vector_current_source",
+          "new": ""
         },
         {
-          "start": 24799,
-          "end": 24907,
-          "old": "            source.write_bytes(vector_current_mutant(SOURCES / (name + \".compact\"), old, new).read_bytes())\n",
-          "new": "            source.write_text(text.replace(old, new))\n"
+          "start": 13667,
+          "end": 13667,
+          "old": "",
+          "new": "(FIXTURES / \"golden"
         },
         {
-          "start": 29892,
-          "end": 30019,
-          "old": "        vector_current_inputs()  # Repeat physical/source/golden membership barriers.\n        current_vector_refusals.inputs()\n",
+          "start": 13668,
+          "end": 13668,
+          "old": "",
+          "new": "\" / nam"
+        },
+        {
+          "start": 13669,
+          "end": 13670,
+          "old": "l",
+          "new": " / \"sourc"
+        },
+        {
+          "start": 13671,
+          "end": 13676,
+          "old": "cted_",
+          "new": "-"
+        },
+        {
+          "start": 13678,
+          "end": 13678,
+          "old": "",
+          "new": ".json\")"
+        },
+        {
+          "start": 13779,
+          "end": 13934,
+          "old": "legacy_ir.read_text())\n            raw = json.loads((retained / \"contract/compact-rust-origins.raw.json\").read_text())\n            current_ir = json.loads(",
+          "new": ""
+        },
+        {
+          "start": 13967,
+          "end": 13975,
+          "old": "current_",
+          "new": ""
+        },
+        {
+          "start": 14055,
+          "end": 14256,
+          "old": ")\n            require(check_local_origins(current_ir, current_raw) == family_api.origin_count(original_source),\n                    \"genuinely captured current local conversion roster differs: \" + name",
+          "new": ""
+        },
+        {
+          "start": 15107,
+          "end": 15168,
+          "old": "family_api.validate_sdk(original_source, target)\n            ",
+          "new": ""
+        },
+        {
+          "start": 15269,
+          "end": 15271,
+          "old": "se",
+          "new": "FIXTURES / \""
+        },
+        {
+          "start": 15273,
+          "end": 15273,
+          "old": "",
+          "new": "dger9-goldens\" / name / \""
+        },
+        {
+          "start": 15274,
+          "end": 15275,
+          "old": "t",
+          "new": "heck"
+        },
+        {
+          "start": 15277,
+          "end": 15278,
+          "old": "_",
+          "new": "-"
+        },
+        {
+          "start": 15286,
+          "end": 15286,
+          "old": "",
+          "new": "\""
+        },
+        {
+          "start": 16257,
+          "end": 16258,
+          "old": "v",
+          "new": "SOURCES / (nam"
+        },
+        {
+          "start": 16259,
+          "end": 16259,
+          "old": "",
+          "new": " + \".compa"
+        },
+        {
+          "start": 16261,
+          "end": 16294,
+          "old": "or_current_source(original_source",
+          "new": "\""
+        },
+        {
+          "start": 16295,
+          "end": 16460,
+          "old": "), \"retained_original_sha256\": digest(original_source),\n                    \"retained_original_ir_sha256\": digest(legacy_ir), \"current_ir_sha256\": digest(selected_ir",
+          "new": ""
+        },
+        {
+          "start": 21985,
+          "end": 21994,
+          "old": "original_",
+          "new": ""
+        },
+        {
+          "start": 22100,
+          "end": 22109,
+          "old": "original_",
+          "new": ""
+        },
+        {
+          "start": 22142,
+          "end": 22292,
+          "old": ")\n            source = current_vector_refusals.source(original_source)\n            current_expected = current_vector_refusals.expected(original_source",
+          "new": ""
+        },
+        {
+          "start": 22526,
+          "end": 22534,
+          "old": "current_",
+          "new": ""
+        },
+        {
+          "start": 22579,
+          "end": 22587,
+          "old": "current_",
+          "new": ""
+        },
+        {
+          "start": 22649,
+          "end": 22657,
+          "old": "current_",
+          "new": ""
+        },
+        {
+          "start": 22686,
+          "end": 22694,
+          "old": " current",
+          "new": ""
+        },
+        {
+          "start": 22788,
+          "end": 22812,
+          "old": "{\"legacy_original_law\": ",
+          "new": ""
+        },
+        {
+          "start": 22820,
+          "end": 22850,
+          "old": ", \"current\": current_expected}",
+          "new": ""
+        },
+        {
+          "start": 24864,
+          "end": 24866,
+          "old": "by",
+          "new": ""
+        },
+        {
+          "start": 24868,
+          "end": 24869,
+          "old": "s",
+          "new": "xt"
+        },
+        {
+          "start": 24870,
+          "end": 24871,
+          "old": "v",
+          "new": "t"
+        },
+        {
+          "start": 24872,
+          "end": 24873,
+          "old": "c",
+          "new": "x"
+        },
+        {
+          "start": 24874,
+          "end": 24880,
+          "old": "or_cur",
+          "new": "."
+        },
+        {
+          "start": 24882,
+          "end": 24915,
+          "old": "nt_mutant(SOURCES / (name + \".com",
+          "new": ""
+        },
+        {
+          "start": 24916,
+          "end": 24916,
+          "old": "",
+          "new": "l"
+        },
+        {
+          "start": 24918,
+          "end": 24923,
+          "old": "t\"), ",
+          "new": "e("
+        },
+        {
+          "start": 24931,
+          "end": 24944,
+          "old": ").read_bytes(",
+          "new": ""
+        },
+        {
+          "start": 29941,
+          "end": 30064,
+          "old": "amily_api.inputs()  # Repeat physical/source/golden membership barriers.\n        current_vector_refusals.inputs()\n        f",
           "new": ""
         }
       ]
     },
     "tools/compact-rust-backend/check_direct_stateful_vector_literal_returns.py": {
-      "currentSHA256": "887b9bf725901d8fcaea3e36861bac738cd7ad6dabd2baa6d81002531da5bbee",
+      "currentSHA256": "315c1ed4e71ac2af9771f6df4df8309464e6a10f49fba5b70c53452409bc44ad",
       "canonicalSHA256": "119c68205427f082492fd2a3ebfe2c316e9c3f9dbca0d0689e06eac643556986",
       "edits": [
         {
-          "start": 434,
-          "end": 465,
-          "old": "import current_vector_refusals\n",
+          "start": 441,
+          "end": 472,
+          "old": "current_vector_refusals\nimport ",
           "new": ""
         },
         {
-          "start": 853,
-          "end": 1164,
-          "old": "\nfrom current_vector_family_sources import (source as vector_current_source, inputs as vector_current_inputs,\n    goldens as vector_current_goldens, origin_count as vector_current_origin_count,\n    current_mutant as vector_current_mutant, original_current_refusals, validate_sdk as vector_current_validate_sdk)\n",
+          "start": 852,
+          "end": 1014,
+          "old": "\n\nfrom current_vector_family_sources import (source as vector_current_source, api_binding,\n    current_mutant as vector_current_mutant, original_current_refusals)",
           "new": ""
         },
         {
-          "start": 7047,
-          "end": 7232,
-          "old": "    paths.extend(vector_current_inputs())  # Hard unbound guard before output creation.\n    paths.extend(current_vector_refusals.inputs())  # Fresh diagnostics before any owner output.\n",
+          "start": 6390,
+          "end": 6481,
+          "old": "family_api = api_binding(args.compiler_receipt, head=head, tree=tree, environment=env)\n    ",
           "new": ""
         },
         {
-          "start": 10425,
-          "end": 11282,
-          "old": "        report[\"retained_current_profile_refusals\"] = {}\n        for control in original_current_refusals(SOURCES):\n            name = control[\"name\"]\n            destination = output / \"retained-refused\" / name\n            refused = run(\"retained-current-refusal-\" + name, [compiler, \"--target\", \"rust\", \"--target\", \"ts\", \"--skip-zk\", \"--feature-zkir-v3\", \"--rust-runtime-root\", ROOT,\n                    \"--rust-functional-ledger9\", \"--rust-require-recording\", control[\"source\"].relative_to(ROOT), destination], success=False)\n            require(refused.returncode == control[\"exit\"] and refused.stderr == control[\"stderr\"] and not destination.exists(),\n                    \"retained aggregate current-profile refusal differs: \" + name)\n            report[\"retained_current_profile_refusals\"][name] = dict(exit=refused.returncode, stderr=refused.stderr)\n",
+          "start": 6994,
+          "end": 7199,
+          "old": "aths.extend(family_api.inputs())  # API-only physical reference guards; proof admission stays unbound.\n    paths.extend(current_vector_refusals.inputs())  # Fresh diagnostics before any owner output.\n    p",
           "new": ""
         },
         {
-          "start": 11387,
-          "end": 11984,
-          "old": "            original_source = SOURCES / (name + \".compact\")\n            retained = output / \"retained-original-ir\" / name\n            run(\"retained-original-\" + name, [scheme, \"--emit-rust-ir\", \"--skip-ts\", \"--skip-zk\", original_source.relative_to(ROOT), retained])\n            legacy_ir = retained / \"contract/compact-rust-ir.json\"\n            require(legacy_ir.read_bytes() == (FIXTURES / \"goldens\" / name / \"source-ir.json\").read_bytes(),\n                    \"complete retained original IR differs: \" + name)\n            selected_ir, selected_programs = vector_current_goldens(original_source)\n",
+          "start": 7388,
+          "end": 7478,
+          "old": "\n    tools.update(family_api.recipe_inputs())  # Includes immutable raw recorder evidence.",
           "new": ""
         },
         {
-          "start": 12242,
-          "end": 12580,
-          "old": "                    vector_current_source(SOURCES / (name + \".compact\")).relative_to(ROOT), target])\n            run(\"independent-\" + name, [scheme, \"--emit-rust-ir\", \"--feature-zkir-v3\", \"--skip-ts\", \"--skip-zk\",\n                    vector_current_source(SOURCES / (name + \".compact\")).relative_to(ROOT), output / \"independent\" / name])\n",
-          "new": "                    (SOURCES / (name + \".compact\")).relative_to(ROOT), target])\n            run(\"independent-\" + name, [scheme, \"--emit-rust-ir\", \"--skip-ts\", \"--skip-zk\",\n                    (SOURCES / (name + \".compact\")).relative_to(ROOT), output / \"independent\" / name])\n"
-        },
-        {
-          "start": 12766,
-          "end": 13385,
-          "old": "                    == selected_ir.read_bytes(), \"complete independent/golden IR differs: \" + name)\n            irs[name] = json.loads(legacy_ir.read_text())\n            raw = json.loads((retained / \"contract/compact-rust-origins.raw.json\").read_text())\n            current_ir = json.loads(ir_path.read_text())\n            current_raw = json.loads((target / \"contract/compact-rust-origins.raw.json\").read_text())\n            require(check_return_origins(current_ir, current_raw) == vector_current_origin_count(original_source),\n                    \"genuinely captured current local conversion roster differs: \" + name)\n",
-          "new": "                    == (FIXTURES / \"goldens\" / name / \"source-ir.json\").read_bytes(), \"complete independent/golden IR differs: \" + name)\n            irs[name] = json.loads(ir_path.read_text())\n            raw = json.loads((target / \"contract/compact-rust-origins.raw.json\").read_text())\n"
-        },
-        {
-          "start": 14117,
-          "end": 14182,
-          "old": "            vector_current_validate_sdk(original_source, target)\n",
+          "start": 10485,
+          "end": 11342,
+          "old": "report[\"retained_current_profile_refusals\"] = {}\n        for control in original_current_refusals(SOURCES):\n            name = control[\"name\"]\n            destination = output / \"retained-refused\" / name\n            refused = run(\"retained-current-refusal-\" + name, [compiler, \"--target\", \"rust\", \"--target\", \"ts\", \"--skip-zk\", \"--feature-zkir-v3\", \"--rust-runtime-root\", ROOT,\n                    \"--rust-functional-ledger9\", \"--rust-require-recording\", control[\"source\"].relative_to(ROOT), destination], success=False)\n            require(refused.returncode == control[\"exit\"] and refused.stderr == control[\"stderr\"] and not destination.exists(),\n                    \"retained aggregate current-profile refusal differs: \" + name)\n            report[\"retained_current_profile_refusals\"][name] = dict(exit=refused.returncode, stderr=refused.stderr)\n        ",
           "new": ""
         },
         {
-          "start": 14253,
-          "end": 14315,
-          "old": "            require(programs == inventory(selected_programs),\n",
-          "new": "            require(programs == inventory(FIXTURES / \"ledger9-goldens\" / name / \"checked-programs\"),\n"
-        },
-        {
-          "start": 15191,
-          "end": 15460,
-          "old": "            report[\"sources\"][name] = {\"source_sha256\": digest(vector_current_source(original_source)), \"retained_original_sha256\": digest(original_source),\n                    \"retained_original_ir_sha256\": digest(legacy_ir), \"current_ir_sha256\": digest(selected_ir),\n",
-          "new": "            report[\"sources\"][name] = {\"source_sha256\": digest(SOURCES / (name + \".compact\")),\n"
-        },
-        {
-          "start": 19994,
-          "end": 20213,
-          "old": "            original_source = FIXTURES / (name + \".compact\")\n            current_source = current_vector_refusals.source(original_source)\n            current_expected = current_vector_refusals.expected(original_source)\n",
+          "start": 11438,
+          "end": 12031,
+          "old": "\n            original_source = SOURCES / (name + \".compact\")\n            retained = output / \"retained-original-ir\" / name\n            run(\"retained-original-\" + name, [scheme, \"--emit-rust-ir\", \"--skip-ts\", \"--skip-zk\", original_source.relative_to(ROOT), retained])\n            legacy_ir = retained / \"contract/compact-rust-ir.json\"\n            require(legacy_ir.read_bytes() == (FIXTURES / \"goldens\" / name / \"source-ir.json\").read_bytes(),\n                    \"complete retained original IR differs: \" + name)\n            selected_ir, selected_programs = family_api.goldens(original_source)",
           "new": ""
         },
         {
-          "start": 20332,
-          "end": 20669,
-          "old": "                current_source, output / (\"refused-\" + name)], success=False)\n            require(rejected.returncode == current_expected[\"exit\"] != 0 and rejected.stderr == current_expected[\"stderr\"]\n                    and rejected.stdout == current_expected[\"stdout\"], \"complete current frontend refusal diagnostic differs: \" + name)\n",
-          "new": "                FIXTURES / (name + \".compact\"), output / (\"refused-\" + name)], success=False)\n"
+          "start": 12310,
+          "end": 12331,
+          "old": "vector_current_source",
+          "new": ""
         },
         {
-          "start": 22449,
-          "end": 22557,
-          "old": "            source.write_bytes(vector_current_mutant(SOURCES / (name + \".compact\"), old, new).read_bytes())\n",
-          "new": "            source.write_text(text.replace(old, new))\n"
+          "start": 12460,
+          "end": 12481,
+          "old": "feature-zkir-v3\", \"--",
+          "new": ""
         },
         {
-          "start": 26627,
-          "end": 26754,
-          "old": "        vector_current_inputs()  # Repeat physical/source/golden membership barriers.\n        current_vector_refusals.inputs()\n",
+          "start": 12524,
+          "end": 12545,
+          "old": "vector_current_source",
+          "new": ""
+        },
+        {
+          "start": 12837,
+          "end": 12837,
+          "old": "",
+          "new": "(FIXTURES / \"golden"
+        },
+        {
+          "start": 12838,
+          "end": 12838,
+          "old": "",
+          "new": "\" / nam"
+        },
+        {
+          "start": 12839,
+          "end": 12840,
+          "old": "l",
+          "new": " / \"sourc"
+        },
+        {
+          "start": 12841,
+          "end": 12846,
+          "old": "cted_",
+          "new": "-"
+        },
+        {
+          "start": 12848,
+          "end": 12848,
+          "old": "",
+          "new": ".json\")"
+        },
+        {
+          "start": 12949,
+          "end": 13104,
+          "old": "legacy_ir.read_text())\n            raw = json.loads((retained / \"contract/compact-rust-origins.raw.json\").read_text())\n            current_ir = json.loads(",
+          "new": ""
+        },
+        {
+          "start": 13137,
+          "end": 13145,
+          "old": "current_",
+          "new": ""
+        },
+        {
+          "start": 13225,
+          "end": 13427,
+          "old": ")\n            require(check_return_origins(current_ir, current_raw) == family_api.origin_count(original_source),\n                    \"genuinely captured current local conversion roster differs: \" + name",
+          "new": ""
+        },
+        {
+          "start": 14173,
+          "end": 14234,
+          "old": "family_api.validate_sdk(original_source, target)\n            ",
+          "new": ""
+        },
+        {
+          "start": 14335,
+          "end": 14337,
+          "old": "se",
+          "new": "FIXTURES / \""
+        },
+        {
+          "start": 14339,
+          "end": 14339,
+          "old": "",
+          "new": "dger9-goldens\" / name / \""
+        },
+        {
+          "start": 14340,
+          "end": 14341,
+          "old": "t",
+          "new": "heck"
+        },
+        {
+          "start": 14343,
+          "end": 14344,
+          "old": "_",
+          "new": "-"
+        },
+        {
+          "start": 14352,
+          "end": 14352,
+          "old": "",
+          "new": "\""
+        },
+        {
+          "start": 15294,
+          "end": 15295,
+          "old": "v",
+          "new": "SOURCES / (nam"
+        },
+        {
+          "start": 15296,
+          "end": 15296,
+          "old": "",
+          "new": " + \".compa"
+        },
+        {
+          "start": 15298,
+          "end": 15331,
+          "old": "or_current_source(original_source",
+          "new": "\""
+        },
+        {
+          "start": 15332,
+          "end": 15497,
+          "old": "), \"retained_original_sha256\": digest(original_source),\n                    \"retained_original_ir_sha256\": digest(legacy_ir), \"current_ir_sha256\": digest(selected_ir",
+          "new": ""
+        },
+        {
+          "start": 20046,
+          "end": 20265,
+          "old": "original_source = FIXTURES / (name + \".compact\")\n            current_source = current_vector_refusals.source(original_source)\n            current_expected = current_vector_refusals.expected(original_source)\n            ",
+          "new": ""
+        },
+        {
+          "start": 20388,
+          "end": 20388,
+          "old": "",
+          "new": "FIXTURES / (name + \"."
+        },
+        {
+          "start": 20389,
+          "end": 20394,
+          "old": "urren",
+          "new": "ompac"
+        },
+        {
+          "start": 20395,
+          "end": 20402,
+          "old": "_source",
+          "new": "\")"
+        },
+        {
+          "start": 20447,
+          "end": 20706,
+          "old": "e)\n            require(rejected.returncode == current_expected[\"exit\"] != 0 and rejected.stderr == current_expected[\"stderr\"]\n                    and rejected.stdout == current_expected[\"stdout\"], \"complete current frontend refusal diagnostic differs: \" + nam",
+          "new": ""
+        },
+        {
+          "start": 22514,
+          "end": 22516,
+          "old": "by",
+          "new": ""
+        },
+        {
+          "start": 22518,
+          "end": 22519,
+          "old": "s",
+          "new": "xt"
+        },
+        {
+          "start": 22520,
+          "end": 22521,
+          "old": "v",
+          "new": "t"
+        },
+        {
+          "start": 22522,
+          "end": 22523,
+          "old": "c",
+          "new": "x"
+        },
+        {
+          "start": 22524,
+          "end": 22530,
+          "old": "or_cur",
+          "new": "."
+        },
+        {
+          "start": 22532,
+          "end": 22565,
+          "old": "nt_mutant(SOURCES / (name + \".com",
+          "new": ""
+        },
+        {
+          "start": 22566,
+          "end": 22566,
+          "old": "",
+          "new": "l"
+        },
+        {
+          "start": 22568,
+          "end": 22573,
+          "old": "t\"), ",
+          "new": "e("
+        },
+        {
+          "start": 22581,
+          "end": 22594,
+          "old": ").read_bytes(",
+          "new": ""
+        },
+        {
+          "start": 26676,
+          "end": 26799,
+          "old": "amily_api.inputs()  # Repeat physical/source/golden membership barriers.\n        current_vector_refusals.inputs()\n        f",
           "new": ""
         }
       ]

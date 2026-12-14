@@ -18,6 +18,7 @@ import hashlib
 import json
 import os
 import stat
+import shutil
 import tomllib
 from pathlib import Path
 import current_strict_sources as strict_guards
@@ -25,7 +26,7 @@ import current_vector_refusals
 from current_strict_sources import ROOT, _file_stat, _checked
 
 TABLE = ROOT / "tools/compact-rust-backend/tests/vector-family-current/sources.json"
-TABLE_SHA256 = "98e5f5ccea21b8ce7fbaab043120bc43ab0bb39ff091d96f772917f9c1a9f411"
+TABLE_SHA256 = "c7d47b87a16769ec007fc6d5c7719ccca1be0e7d36b9020c3a08048512da286d"
 
 
 def _rows():
@@ -95,6 +96,10 @@ def _armed():
 
 def goldens(path):
     _armed()
+    return _goldens(path)
+
+
+def _goldens(path):
     group = _group(path)
     ir = _checked(group["currentIR"])
     programs = [_checked(pin) for pin in group["currentPrograms"]]
@@ -131,6 +136,10 @@ def goldens(path):
 
 def origin_count(path):
     _armed()
+    return _origin_count(path)
+
+
+def _origin_count(path):
     value = _group(path)["currentOriginCount"]
     if type(value) is not int or value < 0:
         raise ValueError("genuinely observed current local-conversion census required")
@@ -138,7 +147,14 @@ def origin_count(path):
 
 
 def inputs():
-    data = _armed()  # Called before output creation in both whole owners.
+    data = _armed()  # Proof/default entry remains closed until all activation roles bind.
+    paths = _reference_inputs(data)
+    paths.extend(_checked(data["activation"][key]) for key in
+                 ["freshProducerDescriptor", "nativeLegacyWorkflowBinding"])
+    return list(dict.fromkeys(paths))
+
+
+def _reference_inputs(data):
     paths = [TABLE, Path(__file__), Path(strict_guards.__file__), *current_vector_refusals.inputs()]
     for row in data["entries"]:
         paths.extend((_checked(row["original"]), _checked(row["current"])))
@@ -149,7 +165,7 @@ def inputs():
         original = next((r["original"] for r in data["entries"] if (r["family"], r["name"]) == (group["family"], group["name"])), None)
         if original is None:
             original = next(r["source"] for r in data["retained"] if (r["family"], r["name"]) == (group["family"], group["name"]))
-        ir, directory = goldens(ROOT / original["path"])
+        ir, directory = _goldens(ROOT / original["path"])
         paths.extend((ir, *sorted(directory.glob("*.json")), _checked(group["currentGeneratedRust"])))
         sdk = group["currentSdkFiles"]
         if not isinstance(sdk, list) or not sdk:
@@ -166,8 +182,8 @@ def inputs():
         paths.extend(_checked(row["pin"]) for row in roots)
         if group["currentArtifacts"] is not None:
             paths.append(_checked(group["currentArtifacts"]))
-    paths.extend(_checked(_armed()["activation"][key]) for key in
-                 ["freshProducerDescriptor", "nativeLegacyWorkflowBinding", "currentRefusalTable", "diagnosticDonorTable", "privateLegacyOwnerBinding", "legacyDerivation", "legacyGenerator"])
+    paths.extend(_checked(data["activation"][key]) for key in
+                 ["currentRefusalTable", "diagnosticDonorTable", "privateLegacyOwnerBinding", "legacyDerivation", "legacyGenerator"])
     return list(dict.fromkeys(paths))
 
 
@@ -207,8 +223,12 @@ def artifacts(path):
 def validate_sdk(path, generated):
     """Bind every captured SDK member and complete immutable contract namespace."""
     _armed()
+    return _validate_sdk(path, generated)
+
+
+def _validate_sdk(path, generated):
     group = _group(path)
-    goldens(path)
+    _goldens(path)
     generated = Path(generated)
     if not generated.is_absolute() or generated.resolve(strict=True) != generated or not stat.S_ISDIR(generated.lstat().st_mode):
         raise ValueError("canonical physical generated SDK root required")
@@ -267,3 +287,135 @@ def validate_sdk(path, generated):
             raise ValueError("genuinely absent generated Program directory changed")
     elif not stat.S_ISDIR(program.lstat().st_mode):
         raise ValueError("physical generated Program directory required")
+
+
+# This view admits only the two complete-source/API/refusal owners. It neither
+# selects a proof epoch nor supplies a producer/native-legacy descriptor.
+_RECIPE_NAMES = ("flake.nix", "flake.lock", "Cargo.lock",
+                 "tools/compact-rust-backend/Cargo.lock", "compiler/compiler-version.ss")
+_RECIPE_ARGUMENTS = ["build", "--offline", "--no-link", "--print-out-paths",
+                     "--max-jobs", "0", "--builders", "", "--option", "substitute", "false", ".#compactc"]
+
+
+def _physical(path, *, body=False):
+    path = Path(path).absolute()
+    if path.resolve(strict=True) != path:
+        raise ValueError("canonical physical recipe input required")
+    before = path.lstat()
+    if not stat.S_ISREG(before.st_mode):
+        raise ValueError("regular recipe input required")
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+    try:
+        opened = os.fstat(fd)
+        state = lambda value: (value.st_dev, value.st_ino, value.st_mode,
+                               value.st_size, value.st_mtime_ns, value.st_ctime_ns)
+        if state(opened) != state(before) or (body and before.st_size > 1024 * 1024):
+            raise ValueError("recipe input rebound or oversized metadata")
+        sha, chunks = hashlib.sha256(), []
+        while chunk := os.read(fd, 1024 * 1024):
+            sha.update(chunk)
+            if body:
+                chunks.append(chunk)
+        if state(os.fstat(fd)) != state(before) or state(path.lstat()) != state(before):
+            raise ValueError("recipe input changed during read")
+    finally:
+        os.close(fd)
+    return (sha.hexdigest(), state(before)), b"".join(chunks)
+
+
+def _recipe(receipt_path, head, tree):
+    """Check the existing recorder's complete same-head evidence, without rerunning Nix.
+
+    This is receipt consistency, not a signature/authentication or native claim.
+    The recorder must first perform its real no-build/no-download realization.
+    """
+    states = {}
+
+    def read(path, metadata=False):
+        path = Path(path).absolute()
+        value, raw = _physical(path, body=metadata)
+        states[str(path)] = value
+        return raw if metadata else value[0]
+
+    receipt_path = Path(receipt_path).absolute()
+    receipt = json.loads(read(receipt_path, True))
+    if (receipt.get("format") != "compact-original-existing-compiler-recipe/v1"
+            or receipt.get("status") != "passed" or receipt.get("head") != head or receipt.get("tree") != tree):
+        raise ValueError("passed original recipe for the exact clean owner HEAD/tree required")
+    git, nix = (Path(shutil.which(name) or "").resolve(strict=True) for name in ("git", "nix"))
+    compiler = Path(receipt["compactc"]["path"])
+    scheme = Path(receipt["compactc-scheme"]["path"])
+    package = compiler.parent.parent
+    if (compiler != package / "bin/compactc" or scheme != package / "bin/compactc-scheme"
+            or receipt.get("store") != str(package) or not compiler.is_absolute()
+            or not os.access(compiler, os.X_OK) or not os.access(scheme, os.X_OK)):
+        raise ValueError("one real compiler package and Scheme sibling required")
+    recorder = ROOT / "tools/compact-rust-backend/record_compiler_recipe.py"
+    expected = [git, nix, compiler, scheme, recorder, *(ROOT / name for name in _RECIPE_NAMES)]
+    pins = receipt["inputs_before_use"]
+    if set(pins) != {str(p) for p in expected}:
+        raise ValueError("exact original recorder tool/source input domain required")
+    for path in expected:
+        if read(path) != pins[str(path)]:
+            raise ValueError("original recipe input changed: " + str(path))
+    for key in ("compactc", "compactc-scheme"):
+        if receipt[key]["sha256"] != pins[receipt[key]["path"]]:
+            raise ValueError("compiler body disagrees with original recipe")
+    command = [str(nix), *_RECIPE_ARGUMENTS]
+    commands = receipt["commands"]
+    if receipt.get("command") != command or len(commands) != 2:
+        raise ValueError("exact offline no-build original realization required")
+    raw_outputs = []
+    for row, label, argv in zip(commands, ("existing-recipe", "compiler-version"),
+                                (command, [str(compiler), "--version"])):
+        if row.get("label") != label or row.get("command") != argv or row.get("exit") != 0:
+            raise ValueError("complete successful original recorder commands required")
+        outputs = []
+        for stream in ("stdout", "stderr"):
+            path = receipt_path.parent / (label + "." + stream)
+            if row[stream] != str(path):
+                raise ValueError("raw recorder output outside its exact receipt directory")
+            raw = read(path, True)
+            if hashlib.sha256(raw).hexdigest() != row[stream + "_sha256"]:
+                raise ValueError("raw original recipe output changed")
+            outputs.append(raw)
+        raw_outputs.append(outputs[0].decode().strip())
+    if raw_outputs[0] != str(package) or raw_outputs[1] != receipt.get("version") or not raw_outputs[1] or "\n" in raw_outputs[1]:
+        raise ValueError("recorded package/version output differs from supplied compiler")
+    return states
+
+
+class _ApiSources:
+    def __init__(self, receipt, head, tree):
+        self._receipt, self._head, self._tree = receipt, head, tree
+        self._states = _recipe(receipt, head, tree)
+
+    def _unchanged(self):
+        if _recipe(self._receipt, self._head, self._tree) != self._states:
+            raise ValueError("original compiler recipe evidence changed during API qualification")
+
+    def inputs(self):
+        self._unchanged()
+        return _reference_inputs(_rows())
+
+    def recipe_inputs(self):
+        self._unchanged()
+        return {path: value[0] for path, value in self._states.items()}
+
+    def goldens(self, path):
+        return _goldens(path)
+
+    def origin_count(self, path):
+        return _origin_count(path)
+
+    def validate_sdk(self, path, generated):
+        return _validate_sdk(path, generated)
+
+
+def api_binding(compiler_receipt, *, head, tree, environment=None):
+    environment = os.environ if environment is None else environment
+    if "COMPACT_VECTOR_FAMILY_SOURCE_EPOCH" in environment:
+        epoch(environment)  # Existing proof callers must still pass the original armed gate.
+    view = _ApiSources(compiler_receipt, head, tree)
+    view.inputs()  # Complete 56-source/SDK/Program/diagnostic physical guards before output.
+    return view

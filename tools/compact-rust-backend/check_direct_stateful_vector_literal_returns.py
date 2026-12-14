@@ -28,9 +28,8 @@ from check_functional_effects import generated_manifest_snapshot
 from check_compactc_target import check_manifest
 from check_functional_source_sdk import cargo_configuration
 
-from current_vector_family_sources import (source as vector_current_source, inputs as vector_current_inputs,
-    goldens as vector_current_goldens, origin_count as vector_current_origin_count,
-    current_mutant as vector_current_mutant, original_current_refusals, validate_sdk as vector_current_validate_sdk)
+from current_vector_family_sources import (source as vector_current_source, api_binding,
+    current_mutant as vector_current_mutant, original_current_refusals)
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = Path(__file__).with_name("tests") / "direct_stateful_vector_literal_returns"
@@ -138,16 +137,18 @@ def main():
     require(compiler.parent == scheme.parent, "use one default native compiler package")
     for key, path in [("compactc", compiler), ("compactc-scheme", scheme)]:
         require(digest(path) == build[key]["sha256"], "original compiler identity changed")
+    family_api = api_binding(args.compiler_receipt, head=head, tree=tree, environment=env)
     runtime = args.ts_runtime.resolve(strict=True)
     paths = [ Path(__file__), ROOT / "Cargo.toml", ROOT / "Cargo.lock", ROOT / "flake.nix", ROOT / "flake.lock"]
     for directory in [ROOT / "compiler", ROOT / "runtime-rs", ROOT / "runtime-rs-macros",
                       ROOT / "tools/compact-rust-backend/src", FIXTURES, SOURCES]:
         paths.extend(p for p in directory.rglob("*") if p.suffix in {".ss", ".rs", ".toml", ".json", ".mjs", ".compact"})
     paths.extend(Path(__file__).parent.glob("*.py"))
-    paths.extend(vector_current_inputs())  # Hard unbound guard before output creation.
+    paths.extend(family_api.inputs())  # API-only physical reference guards; proof admission stays unbound.
     paths.extend(current_vector_refusals.inputs())  # Fresh diagnostics before any owner output.
     pins = {str(p.relative_to(ROOT)): digest(p) for p in paths}
     tools = {str(p): digest(p) for p in [compiler, scheme, args.compiler_receipt.resolve(), Path(shutil.which("node")).resolve()]}
+    tools.update(family_api.recipe_inputs())  # Includes immutable raw recorder evidence.
     rust_tools = {}
     rustup = Path(shutil.which("rustup")).resolve(strict=True)
     for name in ["cargo", "rustc", "rustfmt", "clippy-driver", "cargo-clippy"]:
@@ -211,7 +212,7 @@ def main():
             legacy_ir = retained / "contract/compact-rust-ir.json"
             require(legacy_ir.read_bytes() == (FIXTURES / "goldens" / name / "source-ir.json").read_bytes(),
                     "complete retained original IR differs: " + name)
-            selected_ir, selected_programs = vector_current_goldens(original_source)
+            selected_ir, selected_programs = family_api.goldens(original_source)
             run("generate-" + name, [compiler, "--target", "rust", "--target", "ts", "--skip-zk", "--feature-zkir-v3", "--rust-runtime-root", ROOT,
                     *(["--rust-functional-ledger9", "--rust-require-recording"] if spec["stateful"] else []),
                     vector_current_source(SOURCES / (name + ".compact")).relative_to(ROOT), target])
@@ -224,7 +225,7 @@ def main():
             raw = json.loads((retained / "contract/compact-rust-origins.raw.json").read_text())
             current_ir = json.loads(ir_path.read_text())
             current_raw = json.loads((target / "contract/compact-rust-origins.raw.json").read_text())
-            require(check_return_origins(current_ir, current_raw) == vector_current_origin_count(original_source),
+            require(check_return_origins(current_ir, current_raw) == family_api.origin_count(original_source),
                     "genuinely captured current local conversion roster differs: " + name)
             origin_count = check_return_origins(irs[name], raw)
             if name == "vector_unsigned":
@@ -239,7 +240,7 @@ def main():
                     require("origin label/category differs" in str(e), "origin mutation hit unrelated guard")
                 else:
                     raise ValueError("return conversion relabeled as supplied")
-            vector_current_validate_sdk(original_source, target)
+            family_api.validate_sdk(original_source, target)
             programs = inventory(target / "contract/checked-programs")
             require(programs == inventory(selected_programs),
                     "complete Ledger 9 Program roster differs: " + name)
@@ -386,7 +387,7 @@ def main():
             report["malformed_ir_refusals"][name] = rejected.stderr
         for name, before in snapshots.items():
             require(inventory(generated / name) == before, "generated artifact changed: " + name)
-        vector_current_inputs()  # Repeat physical/source/golden membership barriers.
+        family_api.inputs()  # Repeat physical/source/golden membership barriers.
         current_vector_refusals.inputs()
         for path, sha in pins.items():
             require(digest(ROOT / path) == sha, "source changed: " + path)
