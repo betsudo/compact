@@ -18,7 +18,7 @@ import sys
 import time
 import types
 
-VALIDATOR_SHA256 = 'e091dc4c69923670483f033fcdf16e10c6a1ac3a48c806d8c6d047d3fbce3d67'
+VALIDATOR_SHA256 = 'd4b268841df2df220ce9c580eb7bdc6efa656531ac76511edee8eeb4f1284c89'
 
 
 def load_validator(root):
@@ -27,14 +27,14 @@ def load_validator(root):
     path = root / 'tools/compact-rust-backend/current_vector_qualification.py'
     before = path.lstat()
     stamp = lambda s: (s.st_dev, s.st_ino, s.st_mode, s.st_nlink, s.st_size, s.st_mtime_ns, s.st_ctime_ns)
-    if not stat.S_ISREG(before.st_mode) or before.st_nlink != 1 or before.st_size != 51261:
+    if not stat.S_ISREG(before.st_mode) or before.st_nlink != 1 or before.st_size != 51280:
         raise ValueError('fixed ordinary qualification validator required')
     fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
     try:
         if stamp(os.fstat(fd)) != stamp(before):
             raise ValueError('validator rebound')
         with os.fdopen(fd, 'rb', closefd=False) as stream:
-            raw = stream.read(51262)
+            raw = stream.read(51281)
         if stamp(os.fstat(fd)) != stamp(before) or stamp(path.lstat()) != stamp(before):
             raise ValueError('validator changed')
     finally:

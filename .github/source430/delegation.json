@@ -201,9 +201,9 @@
     "gpgv": "/usr/bin/gpgv"
   },
   "workflow": {
-    "bytes": 40346,
+    "bytes": 40862,
     "job": "native-current75-observation-consumer",
     "path": ".github/workflows/rust-backend-checks.yml",
-    "sha256": "27c70bf1f297af2c805a0272a288df717f74b41a0f5ff737126a31e4250260ba"
+    "sha256": "8b1be70fb75c0b0970b1c013df76a66e0b47dfd0fbf328071ecc3e8e0e8f69d8"
   }
 }

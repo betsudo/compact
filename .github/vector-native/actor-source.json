@@ -1,0 +1,9 @@
+{
+  "findings": [],
+  "inputPlanSHA256": "97f775cb7e10618edeaba062e082db71312402f9c88b5b77bea7fbdeb8afc930",
+  "nativeQualification": false,
+  "qualified": false,
+  "schema": "independent-native-vector-head-free-actor-source-review/v1",
+  "status": "STATIC_SOURCE_ACCEPTED_NOT_RUNTIME_QUALIFIED",
+  "verdict": "ACCEPT_FRESH_SAME_SOURCE_SCOPE76_ACTOR_SOURCE_ONLY"
+}

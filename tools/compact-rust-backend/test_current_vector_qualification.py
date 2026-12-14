@@ -166,15 +166,24 @@ class QualificationTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "duplicate"):
                 q.decode(b'{"schema":1,"schema":2}')
 
-    def test_actual_workflow_has_no_native_legacy_qualification_job(self):
+    def test_actual_workflow_requires_native_legacy_and_external_admission(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory).resolve(); path=root/".github/workflows/build-compiler.yml"
             path.parent.mkdir(parents=True); path.write_bytes((q.ROOT/path.relative_to(root)).read_bytes())
             rolepin = pin(root,path)
             with patch.object(q.subprocess,"run",return_value=type("GitBody",(),{"stdout":path.read_bytes()})()), \
-                 self.assertRaisesRegex(ValueError, "workflow job missing"):
+                 self.assertRaisesRegex(ValueError, "externally authenticated run/jobs/input pins required"):
                 q.native_workflow(q.Evidence(root),dict.fromkeys(("source","run","jobs","inputs"),rolepin),
                                   CONTEXT, {}, EPOCH, rolepin)
+
+    def test_native_step_always_is_allowed_but_job_conditional_refuses(self):
+        workflow=(q.ROOT/'.github/workflows/build-compiler.yml').read_bytes()
+        self.assertIn(b'        if: always()',workflow.split(b'  current-vector-native-legacy:\n',1)[1].split(b'  component-vector-proof:\n',1)[0])
+        conditional=workflow.replace(b'  current-vector-native-legacy:\n',b'  current-vector-native-legacy:\n    if: ${{ success() }}\n',1)
+        with tempfile.TemporaryDirectory()as directory:
+            root=Path(directory).resolve();path=root/'.github/workflows/build-compiler.yml';path.parent.mkdir(parents=True);path.write_bytes(conditional);rolepin=pin(root,path)
+            with patch.object(q.subprocess,'run',return_value=type('GitBody',(),dict(stdout=conditional))()),self.assertRaisesRegex(ValueError,'native job must require'):
+                q.native_workflow(q.Evidence(root),dict.fromkeys(('source','run','jobs','inputs'),rolepin),CONTEXT,{},EPOCH,rolepin)
 
     def test_issuer_missing_native_data_refuses_without_output(self):
         with tempfile.TemporaryDirectory() as directory:

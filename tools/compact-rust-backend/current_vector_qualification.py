@@ -525,7 +525,7 @@ def native_workflow(evidence, workflow, expected_context, owners, source69, reci
             "proof job must issue and consume the native prerequisite records")
     match = re.search(r"(?m)^    needs: \[([^\]\n]+)\]$", job)
     require(match is not None and {"license-check", "source-preflight", "compiler-linux", "fixture-freshness"}
-            <= {part.strip() for part in match[1].split(",")} and "    if:" not in job,
+            <= {part.strip() for part in match[1].split(",")} and re.search(r"(?m)^    if:", job) is None,
             "native job must require successful original producer/preflight/fixture inputs")
     for key in ("component-vector-proof", "complete"):
         match = re.search(r"(?m)^    needs: \[([^\]\n]+)\]$", block(key))
