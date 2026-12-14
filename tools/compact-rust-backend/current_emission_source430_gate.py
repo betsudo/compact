@@ -29,6 +29,7 @@ from pathlib import Path
 import re
 
 import current_emission_derived_gate as history
+import source430_v2_evidence as v2
 
 safe=history.safe
 require=history.require
@@ -73,6 +74,30 @@ def activation_required():
                 for pin in ACTIVATION.values()),'UNARMED Source430 qualification roles are NULL')
 
 
+def v2_qualification_pins(pins):
+    """External Root-authenticated invocation data, never inferred from admission.
+
+    The caller authenticates these pins under the same trust boundary as the
+    admission digest. Keeping per-run policy hashes out of current Code avoids
+    policy -> manifest -> gate -> policy self-reference; no signature is verified here.
+    """
+    require(type(pins)is dict and set(pins)==set(ACTIVATION),'four independent v2 qualification roles required')
+    for pin in pins.values():
+        require(type(pin)is dict and set(pin)=={'path','bytes','sha256'}
+            and type(pin['path'])is str and type(pin['bytes'])is int and 0<pin['bytes']<=4*1024**2
+            and type(pin['sha256'])is str and re.fullmatch('[a-f0-9]{64}',pin['sha256']),
+            'whole bounded independent v2 qualification pins required')
+        history.legacy.relative(pin['path'])
+    require(len({p['path']for p in pins.values()})==4,'distinct v2 qualification role paths required')
+    return json.loads(canonical(pins))
+
+
+def admission_qualification(admitted,expected):
+    require(type(admitted)is dict and set(admitted)==set(ACTIVATION)and admitted==expected,
+            'Source430 actual qualification pins differ from independent invocation authority')
+    return admitted
+
+
 def merge_raw(old,overrides,new_hashes):
     require(len(old)==10086 and set(old)==set(new_hashes),'complete Source430 raw namespace differs')
     require(set(overrides)==set(OVERRIDES),'only exact four case42 raw overrides are permitted')
@@ -100,14 +125,14 @@ def capture_index(value):
         'exact local Source430 observations, never native qualification, required')
 
 
-def bulk_pin(root,pin):
-    """Hash bulk artifacts with the same nofollow/single-link64MiB input law.
+def bulk_pin(root,pin,*,limit=64*1024**2,reader=None):
+    """Hash bounded bulk artifacts with nofollow/single-link identity checks.
 
     No body enters the metadata cache; only a1MiB chunk and its immutable
     pin/state survive each read. This does not grant execution qualification.
     """
     require(isinstance(pin,dict)and set(pin)=={'path','bytes','sha256'}
-        and type(pin['bytes'])is int and 0<=pin['bytes']<=64*1024**2
+        and type(pin['bytes'])is int and 0<=pin['bytes']<=limit
         and isinstance(pin['sha256'],str)and re.fullmatch('[0-9a-f]{64}',pin['sha256']),
         'bounded whole bulk artifact pin required')
     path=safe.ordinary(root,pin['path']);physical=history.file_state(root,pin)
@@ -129,6 +154,10 @@ def bulk_pin(root,pin):
             count+=len(body);require(count<=pin['bytes'],'bulk artifact exceeded bound');digest.update(body)
         require(state(os.fstat(fd))==state(before)and history.file_state(root,pin)==physical
             and count==pin['bytes']and digest.hexdigest()==pin['sha256'],'bulk artifact body/state changed')
+        if reader is not None:
+            os.lseek(fd,0,os.SEEK_SET)
+            with os.fdopen(os.dup(fd),'rb')as stream:reader(stream)
+            require(state(os.fstat(fd))==state(before)and history.file_state(root,pin)==physical,'bulk archive changed during interpretation')
     finally:os.close(fd)
 
 
@@ -139,6 +168,7 @@ class Snapshot:
     namespace: bytes
     old: object
     bulk_paths: bytes=b'[]'
+    bulk_limit: int=64*1024**2
 
 @dataclass(frozen=True)
 class Binding:
@@ -177,7 +207,8 @@ def finish_batch(bindings):
     history.finish_batch(snap.old);root=values[0].root;states=json.loads(snap.states);pins=json.loads(snap.pins)
     for pin in pins:
         require(history.file_state(root,pin)==states[pin['path']],'Source430 final identity changed')
-        (bulk_pin if pin['path']in json.loads(snap.bulk_paths)else safe.pin)(root,pin)
+        if pin['path']in json.loads(snap.bulk_paths):bulk_pin(root,pin,limit=snap.bulk_limit)
+        else:safe.pin(root,pin)
         require(history.file_state(root,pin)==states[pin['path']],'Source430 changed during final hash')
     require(history.legacy.directory_files(root,PREFIX.rstrip('/'))==set(json.loads(snap.namespace)),
             'Source430 final namespace changed')
@@ -185,24 +216,29 @@ def finish_batch(bindings):
 
 
 def load_bindings(root,admission_path,admission_sha256,compiler,*,reproduction_path,
-                  reproduction_sha256,compiler_import_context=None):
+                  reproduction_sha256,compiler_import_context=None,_v2_inputs=None):
     require(admission_path==ADMISSION and reproduction_path==REPRODUCTION,'explicit Source430 roles required')
     require(all(isinstance(x,str)and re.fullmatch('[0-9a-f]{64}',x)for x in [admission_sha256,reproduction_sha256]),
             'two independent external Root digests required')
-    activation_required() # Before historical loading; no NULL/fallback/native-context substitution.
+    if _v2_inputs is None:activation_required() # Unchanged v1 NULL/fallback law.
+    else:v2_qualification_pins(_v2_inputs['qualification_pins'])
     root=Path(root);pins={};states={};cache={};cached=0;bulk_paths=set();bulk_bytes=0;old_bindings=None;successful=False
+    is_v2=_v2_inputs is not None
+    bulk_limit=v2.V2_BULK_FILE_BYTES if is_v2 else 64*1024**2
+    bulk_budget=v2.V2_BULK_BYTES if is_v2 else 64*1024**2
+    live_roles=set(_v2_inputs['expected_roles'])|safe.COMPILER_PATHS if is_v2 else set()
     def capture(pin,*,bulk=False):
         nonlocal cached,bulk_bytes
         require(isinstance(pin,dict)and set(pin)=={'path','bytes','sha256'},'whole finite Source430 pin required')
-        path=history.legacy.relative(pin['path']);require(path.startswith(PREFIX)or path==SIDECAR,'Source430 pin outside domain')
+        path=history.legacy.relative(pin['path']);require(path.startswith(PREFIX)or path==SIDECAR or path in live_roles,'Source430 pin outside domain')
         before=history.file_state(root,pin)
         if path in pins:
             require(pins[path]==pin and states[path]==before and (path in bulk_paths)==bulk,'conflicting Source430 pin/role')
             return None if bulk else cache[path]
         if bulk:
             require(type(pin['bytes'])is int and pin['bytes']>=0 and len(bulk_paths)<16
-                and bulk_bytes+pin['bytes']<=64*1024**2,'finite uncached bulk artifact bound exceeded')
-            bulk_pin(root,pin);body=None;bulk_paths.add(path);bulk_bytes+=pin['bytes']
+                and bulk_bytes+pin['bytes']<=bulk_budget,'finite uncached bulk artifact bound exceeded')
+            bulk_pin(root,pin,limit=bulk_limit);body=None;bulk_paths.add(path);bulk_bytes+=pin['bytes']
         else:
             body=safe.pin(root,pin);cache[path]=body;cached+=len(body)
         require(history.file_state(root,pin)==before,'Source430 rebound during read')
@@ -222,8 +258,9 @@ def load_bindings(root,admission_path,admission_sha256,compiler,*,reproduction_p
         require(set(reproduction)=={'schema','admissionSHA256','historyReproduction','context'}and reproduction['schema']==REPRO_SCHEMA
             and reproduction['admissionSHA256']==admission_sha256 and compiler_import_context is not None
             and reproduction['context']==compiler_import_context,'Source430 independent same-run context required')
-        q=admission['qualification'];require(set(q)==set(ACTIVATION)and q==ACTIVATION,'Source430 actual qualification pins differ')
-        native=reproduction['historyReproduction'];require(native==ACTIVATION['nativeSourceV2'],
+        expected_q=_v2_inputs['qualification_pins']if is_v2 else ACTIVATION
+        q=admission_qualification(admission['qualification'],expected_q)
+        native=reproduction['historyReproduction'];require(native==expected_q['nativeSourceV2'],
             'Source430 native Source-v2 must be the externally admitted actual role')
         old_admission=admission['historyAdmission']
         require(old_admission['path']==TOOLS+'tests/current-emission-native/ci-staging-admission.json'
@@ -277,20 +314,42 @@ def load_bindings(root,admission_path,admission_sha256,compiler,*,reproduction_p
             new_rust[ordinal]=entry['rust'];selected[ordinal]=(row,base,entry)
         # These future roles stay NULL until real Original7/Root issuance plus a semantic Source peer exist.
         runtime=obj(q['originalSeven']);policy=obj(q['rootPolicy']);issuance=obj(q['issuance'])
-        require(runtime['schema']=='compact-source430-seven-consumer-audit/v1'and runtime['tests']==TEST_NAMES
-            and runtime['independentDataVerdict']==ORIGINAL_SEVEN_DATA_VERDICT and runtime['sourceHead']==SOURCE_HEAD
-            and runtime['source69']==SOURCE69 and runtime['dependencyCustodyVerified']is True,'complete actual original7 authority required')
+        if not is_v2:
+            require(runtime['schema']=='compact-source430-seven-consumer-audit/v1'and runtime['tests']==TEST_NAMES
+                and runtime['independentDataVerdict']==ORIGINAL_SEVEN_DATA_VERDICT and runtime['sourceHead']==SOURCE_HEAD
+                and runtime['source69']==SOURCE69 and runtime['dependencyCustodyVerified']is True,'complete actual original7 authority required')
+        else:
+            v2.wrapper_contract(runtime)
         for family,ordinal in [('owned_calls',40),('owned_values',42)]:
             require(runtime['compiledRust'][family]==new_rust[ordinal]['sha256']
                 and runtime['ir'][family]==raw['outputs/fixture-%02d/contract/compact-rust-ir.json'%ordinal]['sha256'],
                 'original7 must use exact formatted Rust/fresh IR')
-        require(runtime['normalArtifacts']and runtime['testArtifacts']and runtime['sourceInputs'],
-                'actual normal/test ELF/Source custody is absent')
-        for pin in runtime['normalArtifacts']+runtime['testArtifacts']:capture(pin,bulk=True)
-        for pin in runtime['sourceInputs']+[runtime['independentData'],runtime['cleanup']]:capture(pin)
+        if not is_v2:
+            require(runtime['normalArtifacts']and runtime['testArtifacts']and runtime['sourceInputs'],
+                    'actual normal/test ELF/Source custody is absent')
+            for pin in runtime['normalArtifacts']+runtime['testArtifacts']:capture(pin,bulk=True)
+            for pin in runtime['sourceInputs']+[runtime['independentData'],runtime['cleanup']]:capture(pin)
+        else:
+            bulk={p['path']for p in v2.bulk_roles(runtime,_v2_inputs['archived_capture'])}
+            for pin in v2.wrapper_contract(runtime):capture(pin,bulk=pin['path']in bulk)
+            def streamed(pin,reader):
+                capture(pin,bulk=True);bulk_pin(root,pin,limit=bulk_limit,reader=reader)
+            v2.runtime_contract(runtime,lambda pin:json.loads(capture(pin)),streamed)
+            manifest=obj(_v2_inputs['current_sources'])
+            rows,_=v2.source_boundary(_v2_inputs['archived_capture'],streamed,source['rows'],manifest,
+                compiler_import_context['source_sha'],_v2_inputs['expected_roles'])
+            v2.authenticate_current(root,manifest,compiler_import_context['source_sha'],history_overlay=True)
+            require(compiler_import_context['run_id']!=v2.ARCHIVED_RUN,'archived capture cannot become current invocation')
+            for row in rows:
+                capture({k:row[k]for k in ('path','bytes','sha256')})
+                require(history.file_state(root,row)[4]&0o777==row['mode'],'current Source mode differs')
         expected_policy={'schema':'root-source430-current75-input-policy/v1','source69':SOURCE69,'sourceHead':SOURCE_HEAD,
             'qualifiedFor':['CURRENT75_BYTE_EQUALITY_INPUTS'],'notQualifiedFor':['PROOF','SDK_MATRIX','NATIVE_LINUX_RESULT','CI_RESULT','MERGE','FULL_DEFAULT_NIX_SUITE'],
             'captureIndexSHA256':CAPTURE_INDEX,'formatterAuditSHA256':FORMAT_AUDIT,'originalSevenAuditSHA256':q['originalSeven']['sha256']}
+        if is_v2:
+            expected_policy.update(archivedEvidenceRoles=runtime['roles'],currentInvocationContext=compiler_import_context,
+                archivedCapture=_v2_inputs['archived_capture'],currentConsumerSources=_v2_inputs['current_sources'],
+                currentConsumerRolesSHA256=hashlib.sha256(canonical(_v2_inputs['expected_roles'])).hexdigest())
         require(policy==expected_policy,'Source430 external Root policy absent/broader/different')
         require(issuance['schema']=='root-source430-current75-input-issuance/v1'and issuance['policySHA256']==q['rootPolicy']['sha256']
             and issuance['source69']==SOURCE69 and issuance['sourceHead']==SOURCE_HEAD
@@ -299,7 +358,7 @@ def load_bindings(root,admission_path,admission_sha256,compiler,*,reproduction_p
         capture(issuance['signature']) # Signature authentication remains external Root authority, as in old reader.
         namespace=set(history.legacy.directory_files(root,PREFIX.rstrip('/')))
         require(namespace=={p for p in pins if p.startswith(PREFIX)},'Source430 namespace has missing/extra evidence')
-        snap=Snapshot(canonical(list(pins.values())),canonical(states),canonical(sorted(namespace)),old_bindings,canonical(sorted(bulk_paths)));bindings={}
+        snap=Snapshot(canonical(list(pins.values())),canonical(states),canonical(sorted(namespace)),old_bindings,canonical(sorted(bulk_paths)),bulk_limit);bindings={}
         for ordinal,(row,base,entry)in selected.items():
             case=[p for p in admission['overrides'].values()if '/fixture-%02d/'%ordinal in p['path']]
             if ordinal==42:case.append(entry['rust'])
@@ -310,4 +369,26 @@ def load_bindings(root,admission_path,admission_sha256,compiler,*,reproduction_p
             history.finish_batch(old_bindings)
             for pin in pins.values():
                 require(history.file_state(root,pin)==states[pin['path']],'failed Source430 load changed a pin')
-                (bulk_pin if pin['path']in bulk_paths else safe.pin)(root,pin)
+                if pin['path']in bulk_paths:bulk_pin(root,pin,limit=bulk_limit)
+                else:safe.pin(root,pin)
+
+
+def load_bindings_v2(root,admission_path,admission_sha256,compiler,*,reproduction_path,
+                     reproduction_sha256,compiler_import_context,current_sources,
+                     expected_roles,archived_capture,qualification_pins):
+    """Explicit adapter only; callers independently authenticate every authority role.
+
+    No default route or template can infer the complete current roster. Root's
+    externally authenticated policy must bind this exact manifest/roster/context
+    and genuine archived239 pin. The independent four-pin map is mandatory
+    invocation data; it is never populated from admission or embedded in Code.
+    """
+    qualification_pins=v2_qualification_pins(qualification_pins)
+    require(type(expected_roles)is dict and expected_roles and set(expected_roles.values())=={'consumer','verifier'},
+            'independent complete current consumer/verifier roster required')
+    for pin in (current_sources,archived_capture):
+        require(type(pin)is dict and set(pin)=={'path','bytes','sha256'},'explicit v2 Source authority pins required')
+    v2.current_context(compiler_import_context,compiler_import_context.get('source_sha')if type(compiler_import_context)is dict else None)
+    v2_inputs=dict(current_sources=current_sources,expected_roles=expected_roles,archived_capture=archived_capture,qualification_pins=qualification_pins)
+    return load_bindings(root,admission_path,admission_sha256,compiler,reproduction_path=reproduction_path,
+        reproduction_sha256=reproduction_sha256,compiler_import_context=compiler_import_context,_v2_inputs=v2_inputs)

@@ -247,6 +247,39 @@ def formatter_io(out,env,deadline,steps):
     return save,limits,run
 
 
+def current_source_boundary(args,watch):
+    """Explicit v2 data-only boundary; all independent inputs must be supplied."""
+    names=('current_source_manifest','current_source_roles','compiler_source69')
+    present=[getattr(args,n,None)is not None for n in names]
+    if not any(present)and getattr(args,'current_source_head',None)is None:
+        need(not any(getattr(args,n+'_sha256',None)is not None for n in names),'v2 Source digest without role');return None
+    need(all(present)and all(re.fullmatch('[a-f0-9]{64}',getattr(args,n+'_sha256',None)or '')for n in names)
+        and re.fullmatch('[a-f0-9]{40}',getattr(args,'current_source_head',None)or ''),'complete independently authenticated v2 Source inputs required')
+    sys.path.insert(0,str(ROOT/'tools/compact-rust-backend'))
+    import source430_v2_evidence as roles
+    from current_emission_source430_gate import bulk_pin
+    def obj(name):
+        pin=watch(getattr(args,name),getattr(args,name+'_sha256'))
+        need(pin['bytes']<=4*1024**2 and pin['state'][5]==1,'bounded single-link Source metadata')
+        return json.loads(Path(pin['path']).read_bytes())
+    current=obj('current_source_manifest');expected=obj('current_source_roles');compiler=obj('compiler_source69')
+    need(type(compiler)is dict and set(compiler)=={'schema','source69','rows'}and compiler['schema']=='original7-compiler-source69/v1'
+        and compiler['source69']==roles.SOURCE69,'independently bound physical compiler69 required')
+    receipt=watch(args.receipt_zip,ZIP_SHA)
+    def streamed(pin,reader):
+        need(pin['path']==receipt['path']and pin['bytes']==receipt['bytes']and pin['sha256']==receipt['sha256'],'exact archived receipt role')
+        path=Path(pin['path']);bulk_pin(path.parent,dict(pin,path=path.name),limit=roles.V2_BULK_FILE_BYTES,reader=reader)
+    rows,archived=roles.source_boundary({k:receipt[k]for k in ('path','bytes','sha256')},streamed,
+        compiler['rows'],current,args.current_source_head,expected)
+    roles.authenticate_current(ROOT,current,args.current_source_head)
+    for row in rows+compiler['rows']:
+        pin=watch(ROOT/row['path'],row['sha256'])
+        need(pin['bytes']==row['bytes']and pin['state'][5]==1
+            and pin['state'][4]&0o777==row.get('mode',0o644),'actual current Source body/mode differs')
+    return dict(archived=archived,executionCommit=args.current_source_head,manifestSHA256=args.current_source_manifest_sha256,
+        rolesSHA256=args.current_source_roles_sha256,archivedProducer=SOURCE_HEAD,qualified=False)
+
+
 def main():
     need(__debug__, 'optimized execution refused')
     parser=argparse.ArgumentParser(description=__doc__)
@@ -256,6 +289,9 @@ def main():
     parser.add_argument('--rustfmt-sha256',required=True)
     parser.add_argument('--output',type=Path,required=True,help='Fresh absolute evidence directory outside source tree')
     parser.add_argument('--require-linux-x64',action='store_true',help='Check reported LinuxX64 and captured formatter body only; independent physical-native attestation remains required')
+    for name in ('current-source-manifest','current-source-roles','compiler-source69'):
+        parser.add_argument('--'+name,type=Path);parser.add_argument('--'+name+'-sha256')
+    parser.add_argument('--current-source-head',help='Explicit independently authenticated current consumer/verifier commit; never archived producer')
     args=parser.parse_args();start=time.monotonic();deadline=start+SECONDS;watched={}
     def watch(path,expected=None):
         pin=file_pin(path)
@@ -280,7 +316,9 @@ def main():
     tool=watch(args.rustfmt,args.rustfmt_sha256);need(tool['state'][4]&0o111,'executable actual formatter')
     native_tool=next(t for t in data['sourceSoftwareGuards']['actualSixTools'] if t['physical'].endswith('/bin/rustfmt'))
     scope=formatter_scope(args.require_linux_x64,tool['sha256'],native_tool['sha256'])
+    source_boundary=current_source_boundary(args,watch)
     out.mkdir();result=dict(schema='captured-current75-format-oracle-observation/v1',status='FAILED',error=None,qualified=False,source69Issued=False,sourceHead=SOURCE_HEAD,source69=owner.SOURCE69,captureRunID='49183513763',captureScheme=data['actualProducerAndMaterial']['actualNewScheme'],platform=scope,formatter=tool,configSHA256=CONFIG_SHA,checked=0,cases=[],commands=[],noCompilerInvocation=True,noAdmissionOrGoldenWrites=True,nativeSevenExecuted=False,liveFreeFloorBytes=FREE_FLOOR,startupReserveBytes=STARTUP_RESERVE,userAuthorized30GiBOverride=True)
+    if source_boundary is not None:result['sourceRolesV2']={k:v for k,v in source_boundary.items()if k!='archived'}
     try:
         env=dict(os.environ);env.update(RUSTUP_TOOLCHAIN='1.99.0')
         save,limits,run=formatter_io(out,env,deadline,result['commands'])
@@ -298,8 +336,10 @@ def main():
                     with z.open(info) as f:
                         while f.read(1024**2):tick()
             source=json.loads(z.read('observations/inputs-before.json'));need(len(source) == 239 and len({r['path'] for r in source}) == 239,'complete captured Source inputs')
-            for row in source:
-                relative(row['path']);raw=z.read('observations/source-inputs/'+row['path']);pin=watch(ROOT/row['path'],row['sha256']);need(pin['bytes'] == row['bytes'] == len(raw) and sha(raw) == pin['sha256'] and bool(pin['state'][4]&0o111) == bool(row['state'][4]&0o111),'actual captured Source/body/executable class')
+            if source_boundary is None:
+                for row in source:
+                    relative(row['path']);raw=z.read('observations/source-inputs/'+row['path']);pin=watch(ROOT/row['path'],row['sha256']);need(pin['bytes'] == row['bytes'] == len(raw) and sha(raw) == pin['sha256'] and bool(pin['state'][4]&0o111) == bool(row['state'][4]&0o111),'actual captured Source/body/executable class')
+            else:need(source==source_boundary['archived'],'exact archived239 Source boundary differs')
             recipe=json.loads((ROOT/'.github/scheme-ci/current.json').read_bytes());rows=[dict(path=r['path'],bytes=watch(ROOT/r['path'])['bytes'],sha256=watch(ROOT/r['path'])['sha256']) for r in recipe['source69']]
             need(len(rows) == 69 and sha(json.dumps(sorted(rows,key=lambda r:r['path']),sort_keys=True,separators=(',',':')).encode()) == owner.SOURCE69,'physical Source430 exact')
             (out/'copies').mkdir()

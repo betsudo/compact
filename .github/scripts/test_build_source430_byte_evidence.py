@@ -17,12 +17,14 @@
 import copy
 import ast
 import inspect
+import hashlib,io,json,tarfile
 from pathlib import Path
 import tempfile
 from types import SimpleNamespace
 import unittest
 from unittest import mock
 import build_source430_byte_evidence as builder
+import source430_v2_evidence as v2
 
 
 def fixtures():
@@ -64,6 +66,7 @@ def typed_wrapper():
         sourceInputs=[pin('source/'+str(i))for i in range(72)],privateLocks=[pin('locks/'+str(i))for i in range(2)],
         rootLock=pin('root-lock'),privateLockCensus=pin('lock-census'),artifactCensus=pin('artifact-census'),
         wholeOutputsArchive=pin('whole-outputs'),dependencyCustody=pin('dependency-custody'),dependencyCustodyVerified=True,
+        compiledRust={k:'a'*64 for k in builder.TEST_NAMES},ir={k:'b'*64 for k in builder.TEST_NAMES},
         archivedNativeProvenance={k:pin('archived/'+k)for k in ('sourceSnapshot','reproduction','stagingAdmission')})
     return value
 
@@ -169,6 +172,68 @@ class ByteEvidenceControls(unittest.TestCase):
     def test_current_repository_alias_refuses(self):
         context=dict(repository='../x',source_sha='a'*40,system='x86_64-linux',run_id='999',run_attempt='1',producer_attempt='1',artifact_id='999')
         with self.assertRaises(ValueError):builder.current_context(context,'a'*40)
+    def test_exact_ten_v2_bulk_roles_sum_count_and_individual_bounds(self):
+        value=typed_wrapper();value['wholeOutputsArchive']['bytes']=49609728
+        for pin in value['normalArtifacts']+value['testArtifacts']:pin['bytes']=5524805
+        archive=dict(path=builder.PREFIX+'evidence/archived239.zip',bytes=v2.ARCHIVE239_BYTES,sha256=v2.ARCHIVE239_SHA)
+        pins=v2.bulk_roles(value,archive)
+        self.assertEqual(len(pins),10);self.assertEqual(sum(p['bytes']for p in pins),163753574)
+        for mutate in ('sdk-size','artifact-sum','extra-artifact','missing-artifact','duplicate-archive','wrong-archive'):
+            w=copy.deepcopy(value);a=dict(archive)
+            if mutate=='sdk-size':w['wholeOutputsArchive']['bytes']+=1
+            elif mutate=='artifact-sum':w['normalArtifacts'][0]['bytes']+=1
+            elif mutate=='extra-artifact':w['testArtifacts'].append(w['testArtifacts'][0])
+            elif mutate=='missing-artifact':w['normalArtifacts'].pop()
+            elif mutate=='duplicate-archive':a['path']=w['wholeOutputsArchive']['path']
+            else:a['sha256']='f'*64
+            with self.subTest(mutate=mutate),self.assertRaises(ValueError):v2.bulk_roles(w,a)
+
+    def test_shared_runtime_join_accepts_full_custody_and_refuses_each_independent_gap(self):
+        # Typed synthetic metadata; no file/Root authentication or execution is substituted.
+        w=typed_wrapper();reviews=list(fixtures());objects={}
+        local={'/scratch/source/'+str(i):dict(bytes=1,sha256='a'*64)for i in range(72)}
+        inv=dict(rawDepfiles=337,fingerprintFiles=734,physicalPrerequisites={**local,
+            **{'/cache/'+str(i):dict(bytes=1,sha256='c'*64)for i in range(4580)}})
+        w['sourceInputs']=[dict(path=builder.PREFIX+'evidence/source-inputs/'+str(i),bytes=1,sha256='a'*64)for i in range(72)]
+        invbody=json.dumps(inv).encode();w['dependencyCustody'].update(bytes=len(invbody),sha256=builder.digest(invbody))
+        census=[];bodies={}
+        for i,pin in enumerate(w['normalArtifacts']+w['testArtifacts']):
+            body=('artifact '+str(i)).encode();pin.update(bytes=len(body),sha256=builder.digest(body))
+            member='outputs/'+pin['path'].removeprefix(builder.PREFIX+'evidence/');bodies[member]=body
+            census.append(dict(retained='/scratch/'+member,bytes=len(body),sha256=builder.digest(body),kind=('rlib'if i<2 else 'rmeta'if i<4 else 'ELF')))
+        reviews[0]['wholeOutputs']=dict(w['wholeOutputsArchive']);reviews[0]['artifactCensus']=dict(w['artifactCensus'])
+        reviews[0]['privateReconciledLockWholeBodiesRetained']=dict(w['privateLockCensus'])
+        selected={k:dict(dockerRust=dict(sha256=w['compiledRust'][k]),nativeIR=dict(sha256=w['ir'][k]))for k in builder.TEST_NAMES}
+        reviews[0]['freshFormattedSourceAndIRBinding']=dict(selectedOriginal7=selected)
+        reviews[4]['nativeSourceV2']={k:dict(pin)for k,pin in w['archivedNativeProvenance'].items()}
+        objects.update({w['inputReviews'][k]['path']:obj for k,obj in zip(builder.HASHES,reviews)})
+        objects.update({w['artifactCensus']['path']:census,w['dependencyCustody']['path']:inv,
+            w['privateLockCensus']['path']:[dict(pin)for pin in w['privateLocks']]})
+        def archive(pin,reader):
+            raw=io.BytesIO()
+            with tarfile.open(fileobj=raw,mode='w')as t:
+                for name,body in {'outputs/dependency-custody/inventory.json':invbody,**bodies}.items():
+                    info=tarfile.TarInfo(name);info.size=len(body);t.addfile(info,io.BytesIO(body))
+            raw.seek(0);reader(raw)
+        obj=lambda pin:objects[pin['path']]
+        v2.runtime_contract(w,obj,archive)
+        for mutate in ('census','source','lock','archived-native','compiled-ir','dependency-count','archive-body'):
+            value=copy.deepcopy(w);data=copy.deepcopy(objects)
+            if mutate=='census':data[w['artifactCensus']['path']].pop()
+            elif mutate=='source':value['sourceInputs'][0]['sha256']='b'*64
+            elif mutate=='lock':value['privateLocks'][0]['sha256']='b'*64
+            elif mutate=='archived-native':value['archivedNativeProvenance']['sourceSnapshot']['sha256']='b'*64
+            elif mutate=='compiled-ir':value['ir']['owned_calls']='f'*64
+            elif mutate=='dependency-count':data[w['dependencyCustody']['path']]['rawDepfiles']-=1
+            else:value['dependencyCustody']['sha256']='b'*64
+            with self.subTest(mutate=mutate),self.assertRaises(ValueError):v2.runtime_contract(value,lambda pin:data[pin['path']],archive)
+
+    def test_shared_contract_refuses_extra_shadow_roles_and_duplicate_custody(self):
+        value=typed_wrapper();value['sourceHead']=builder.REFERENCE_HEAD
+        with self.assertRaises(ValueError):builder.wrapper_contract(value)
+        value=typed_wrapper();value['rootLock']=value['privateLocks'][0]
+        with self.assertRaises(ValueError):builder.wrapper_contract(value)
+
     def test_nil_wrapper_cannot_become_invocation_admission(self):
         with self.assertRaises((ValueError,KeyError)):builder.wrapper_contract(dict(schema=builder.WRAPPER_SCHEMA,armed=False))
     def test_physical_pin_refuses_symlink_hardlink_and_changed_body(self):

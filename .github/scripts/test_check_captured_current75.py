@@ -22,12 +22,16 @@ import shutil
 import sys
 import time
 from pathlib import Path
+from types import SimpleNamespace
 import stat
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
 import zipfile
 import check_captured_current75 as gate
+sys.path.insert(0,str(gate.ROOT/'tools/compact-rust-backend'))
+import source430_v2_evidence as roles
 
 
 class CapturedCurrent75Controls(unittest.TestCase):
@@ -47,6 +51,47 @@ class CapturedCurrent75Controls(unittest.TestCase):
             self.assertTrue(all(value is None for value in source430.ACTIVATION.values()))
             with self.assertRaises(ValueError):source430.activation_required()
         finally:sys.path.pop(0)
+
+    def test_v1_default_and_missing_v2_independent_source_authority(self):
+        self.assertIsNone(gate.current_source_boundary(SimpleNamespace(),lambda *_:self.fail('v1 must not read v2')))
+        for kwargs in (dict(current_source_manifest=Path('/unused')),
+                       dict(current_source_manifest_sha256='a'*64),dict(current_source_head='a'*40)):
+            with self.subTest(kwargs=kwargs),self.assertRaises(ValueError):
+                gate.current_source_boundary(SimpleNamespace(**kwargs),lambda *_:self.fail('missing independent authority must refuse before reads'))
+
+    def test_explicit_v2_checker_authenticates_separate_archive_current_manifest_and_physical69(self):
+        with tempfile.TemporaryDirectory()as d:
+            root=Path(d).resolve();compiler=[];source=[]
+            hs=gate.sha(b'x')
+            for i in range(239):
+                path='compiler/%02d'%i if i<69 else 'old/%03d'%i
+                source.append(dict(path=path,bytes=1,sha256=hs,state=[0,0,0,0,stat.S_IFREG|0o644,1,1,0,0]))
+                if i<69:
+                    p=root/path;p.parent.mkdir(exist_ok=True);p.write_bytes(b'x');compiler.append(dict(path=path,bytes=1,sha256=hs,mode=0o644))
+            expected={'consumer.py':'consumer','verifier.py':'verifier'}
+            for path in expected:(root/path).write_bytes(b'current')
+            def git(*args):return subprocess.check_output(['git','-C',str(root),*args],stderr=subprocess.DEVNULL).decode().strip()
+            git('init','-q');git('add','.')
+            git('-c','user.name=Control','-c','user.email=control@example.invalid','-c','commit.gpgsign=false','commit','-qm','synthetic checker control')
+            head=git('rev-parse','HEAD');source69=gate.sha(json.dumps([{k:r[k]for k in ('path','bytes','sha256')}for r in compiler],sort_keys=True,separators=(',',':')).encode())
+            current=dict(schema='original7-current-source/v1',executionCommit=head,trackedSourceClean=True,
+                rows=[dict(path=p,bytes=7,sha256=gate.sha(b'current'),mode=0o644,role=r)for p,r in expected.items()])
+            archive=root/'archive.zip'
+            with zipfile.ZipFile(archive,'w')as z:
+                for name,body in [('observations/inputs-before.json',json.dumps(source).encode()),('observations/inputs-after.json',json.dumps(source).encode()),
+                    *[('observations/source-inputs/'+r['path'],b'x')for r in source]]:
+                    info=zipfile.ZipInfo(name);info.external_attr=(stat.S_IFREG|0o644)<<16;z.writestr(info,body)
+            args=SimpleNamespace(receipt_zip=archive,current_source_head=head)
+            for name,obj in [('current_source_manifest',current),('current_source_roles',expected),('compiler_source69',dict(schema='original7-compiler-source69/v1',source69=source69,rows=compiler))]:
+                p=root/(name+'.json');p.write_bytes(json.dumps(obj).encode());setattr(args,name,p);setattr(args,name+'_sha256',gate.sha(p.read_bytes()))
+            def watch(path,expected=None):
+                pin=gate.file_pin(path)
+                if expected is not None:self.assertEqual(pin['sha256'],expected)
+                return pin
+            with patch.object(gate,'ROOT',root),patch.object(gate,'ZIP_SHA',gate.sha(archive.read_bytes())),patch.multiple(roles,ARCHIVE239_SHA=gate.sha(archive.read_bytes()),ARCHIVE239_BYTES=archive.stat().st_size,SOURCE69=source69):
+                result=gate.current_source_boundary(args,watch);self.assertEqual(len(result['archived']),239);self.assertEqual(result['executionCommit'],head)
+                self.assertFalse(result['qualified']);(root/'consumer.py').write_bytes(b'changed')
+                with self.assertRaises(ValueError):gate.current_source_boundary(args,watch)
 
     def test_whole_rust_and_complete_program_body_laws_refuse_change_missing_extra(self):
         expected=dict(rust=b'pub fn original() {}\n',programs={'program-0.json':b'{"whole":"unchanged"}\n'})

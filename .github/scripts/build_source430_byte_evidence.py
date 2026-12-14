@@ -35,6 +35,8 @@ import time
 import zipfile
 
 ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'tools/compact-rust-backend'))
+from source430_v2_evidence import evidence_contract, wrapper_contract, runtime_contract, current_context
 TOOLS='tools/compact-rust-backend/'
 PREFIX=TOOLS+'tests/current-emission-corpus-source430/'
 REFERENCE_HEAD='59c73b6b357ba9cfdd2b3682491e1762be00449b'
@@ -108,36 +110,6 @@ def read_pin(pin,body=True):
     path,fd=physical_open(pin['path'])
     with os.fdopen(fd,'rb')as f:raw=f.read(32*1024**2+1)
     need(len(raw)==pin['bytes']and digest(raw)==pin['sha256']and file_ref(path)==pin,'input changed while reading');return raw
-
-def evidence_contract(seven,cleanup,readback,formatter,native):
-    need(seven['schema']==SEVEN_SCHEMA and seven['verdict']==SEVEN_VERDICT and seven['findings']==[],'actual original7 Data scope')
-    need(seven['sourceHead']==EXECUTION_HEAD and seven['captureProducerHead']==CAPTURE_HEAD
-        and seven['nativeCaptureScheme']==SCHEME,'execution and capture heads must stay separate')
-    need(seven['source69']==SOURCE69 and seven['source69Issued']is False,'Source430 input domain, not issuance')
-    need(all(seven[k]is False for k in ('qualified','nativeCapture','current52Activated','compactCompilerInvoked','keysOrProofs')),'local7 cannot grant native/proof/arming')
-    need((seven['testsPassed'],seven['testsFailed'],seven['testsIgnored'],seven['testsFiltered'])==(7,0,0,0)
-        and sorted(seven['actualTestNames'])==sorted(sum(TEST_NAMES.values(),[])),'all seven original tests without skips required')
-    need((seven['normalBuildCrates'],seven['normalRlibsRetained'],seven['normalRmetaRetained'],seven['testELFsRetained'])==(2,2,2,4)
-        and seven['sourceGuardPrerequisites72']is True and all(seven[k]is True for k in ('twoActualMetadataDomains',
-        'rootLockExternalIdentitiesChecksumsExact','sourceAndSoftwareBeforeAfterExact','unchangedOriginalTestsFixturesSupportAndManifests')),'complete normal/test/Source/dependency custody required')
-    need(cleanup['schema']==CLEANUP_SCHEMA and cleanup['status']=='COMPLETE'
-        and cleanup['acceptedDataReviewSHA256']==HASHES['seven'] and cleanup['cid']==seven['cid']and cleanup['owner']==seven['owner']
-        and all(cleanup[k]is True for k in ('exactCIDAbsent','targetDeleted','outputsDeleted','originalEvidencePreserved'))
-        and cleanup['ledgerAfter']==[],'direct cleanup must accept earlier seven Data, no hash cycle')
-    need(readback['schema']==READBACK_SCHEMA and readback['verdict']==READBACK_VERDICT
-        and readback['cleanupReceipt']['sha256']==HASHES['cleanup']and readback['acceptedDataReview']['sha256']==HASHES['seven']
-        and readback['cid']==seven['cid']and readback['owner']==seven['owner']
-        and readback['exactCIDAbsent']is True and readback['linkedLedgerAfter']==[],'independent cleanup readback required')
-    need(formatter['schema']==FORMAT_SCHEMA and formatter['verdict']==FORMAT_VERDICT and formatter['verifierHead']==VERIFIER_HEAD
-        and formatter['source69']==SOURCE69 and formatter['source69Issued']is False and formatter['qualified']is False,'actual formatter verifier role required')
-    need(set(formatter['executions'])=={'host','docker'}and all(x['wholeRustMatches']==75 and x['wholeCurrentProgramMatches']==67
-        and x['completeOrdinals']==list(range(75))for x in formatter['executions'].values()),'whole75/67 formatting prerequisites')
-    need(native['schema']==NATIVE_SCHEMA and native['verdict']==NATIVE_VERDICT and native['sourceHead']==CAPTURE_HEAD
-        and native['source69']==SOURCE69 and native['source69Issued']is False and native['qualified']is False
-        and native['runID']==ARCHIVED_RUN and native['runAttempt']==1
-        and native['actualProducerAndMaterial']['actualNewScheme']['sha256']==SCHEME,'genuine archived nativefc8 capture role required')
-    return dict(referenceCaptureHead=REFERENCE_HEAD,captureProducerHead=CAPTURE_HEAD,captureSchemeSHA256=SCHEME,
-                consumerExecutionHead=EXECUTION_HEAD,formatterVerifierHead=VERIFIER_HEAD)
 
 def portable_pin(path,body):return dict(path=PREFIX+'evidence/'+relative(path),bytes=len(body),sha256=digest(body))
 def policy_descriptor(runtime_pin):
@@ -251,15 +223,6 @@ def build_evidence(args):
     tick()
     return dict(status='UNARMED_BYTE_INPUT_EVIDENCE_BUILT_NOT_ISSUED',runtimeWrapper=runtime,files=len(index),bytes=total,qualified=False,source69Issued=False)
 
-def current_context(context,expected_head):
-    keys={'repository','source_sha','system','run_id','run_attempt','producer_attempt','artifact_id'}
-    need(type(context)is dict and set(context)==keys and all(type(v)is str for v in context.values()),'independent seven-field current context')
-    need(context['run_id']!=ARCHIVED_RUN,'archived capture cannot become current invocation')
-    need(context['repository']=='betsudo/compact'
-        and context['source_sha']==expected_head and re.fullmatch('[0-9a-f]{40}',expected_head)is not None
-        and context['system']=='x86_64-linux'and all(re.fullmatch('[1-9][0-9]*',context[k])for k in ('run_id','run_attempt','producer_attempt','artifact_id'))
-        and int(context['producer_attempt'])<=int(context['run_attempt']),'current issuer/source/system/attempt differs')
-
 def current_invocation_contract(context,source,reproduction,imported,expected_head):
     current_context(context,expected_head)
     need(all(type(v)is dict for v in (source,reproduction,imported)),'all fresh current source/v2/import roles required')
@@ -283,28 +246,6 @@ def check_live_invocation(root,context,reproduction):
     finally:
         if bindings is not None:history.finish_batch(bindings)
 
-def wrapper_contract(wrapper):
-    need(type(wrapper)is dict and wrapper['schema']==WRAPPER_SCHEMA and wrapper['armed']is False
-        and wrapper['qualified']is False and wrapper['source69Issued']is False and wrapper['source69']==SOURCE69
-        and wrapper['scope']=='CURRENT75_BYTE_EQUALITY_INPUTS_ONLY'and wrapper['tests']==TEST_NAMES
-        and wrapper['archivedNativeContextIsNotCurrentInvocation']is True
-        and wrapper['productionReaderAdapterAndRootIssuanceRequired']is True,'complete unarmed typed wrapper required')
-    need(wrapper['roles']==dict(referenceCaptureHead=REFERENCE_HEAD,captureProducerHead=CAPTURE_HEAD,captureSchemeSHA256=SCHEME,
-        consumerExecutionHead=EXECUTION_HEAD,formatterVerifierHead=VERIFIER_HEAD),'explicit evidence role heads required')
-    need(set(wrapper['inputReviews'])==set(HASHES)and all(wrapper['inputReviews'][k]['sha256']==v for k,v in HASHES.items()),'actual five input reviews required')
-    need(len(wrapper['normalArtifacts'])==4 and len(wrapper['testArtifacts'])==4 and len(wrapper['sourceInputs'])==72
-        and len(wrapper['privateLocks'])==2 and wrapper['dependencyCustodyVerified']is True,'complete artifact/Source/lock custody required')
-    need(type(wrapper['archivedNativeProvenance'])is dict and set(wrapper['archivedNativeProvenance'])=={'sourceSnapshot','reproduction','stagingAdmission'},'complete exact archived native roles required')
-    pins=[*wrapper['normalArtifacts'],*wrapper['testArtifacts'],*wrapper['sourceInputs'],*wrapper['privateLocks'],
-        wrapper['rootLock'],wrapper['privateLockCensus'],wrapper['artifactCensus'],wrapper['wholeOutputsArchive'],wrapper['dependencyCustody'],
-        *wrapper['inputReviews'].values(),*wrapper['archivedNativeProvenance'].values()]
-    need(len({p['path']for p in pins})==len(pins),'duplicate evidence role paths')
-    for pin in pins:
-        need(type(pin)is dict and set(pin)=={'path','bytes','sha256'}and relative(pin['path']).startswith(PREFIX+'evidence/')
-            and type(pin['bytes'])is int and 0<pin['bytes']<=64*1024**2
-            and re.fullmatch('[0-9a-f]{64}',pin['sha256'])is not None,'non-null bounded physical evidence role')
-    return pins
-
 def invocation_template(args):
     start=time.monotonic();root=args.root.resolve(strict=True);prefix=TOOLS+'tests/current-emission-native/'
     watched=[]
@@ -323,30 +264,12 @@ def invocation_template(args):
     need(bundle/PREFIX/'evidence/runtime-wrapper.UNARMED.json'==Path(wrapper_pin['path']),'wrapper physical role path')
     def retained(pin,body=True):return fetch(dict(pin,path=str(bundle/pin['path'])),body)
     for pin in pins:retained(pin,False)
-    reviews={k:json.loads(retained(pin))for k,pin in wrapper['inputReviews'].items()}
-    evidence_contract(*(reviews[k]for k in ('seven','cleanup','readback','formatter','native')))
-    archive=wrapper['wholeOutputsArchive'];need((archive['bytes'],archive['sha256'])==tuple(reviews['seven']['wholeOutputs'][k]for k in ('bytes','sha256')),'actual whole output archive authority')
-    with tarfile.open(bundle/archive['path'])as t:
-        members=tar_members(t);body=t.extractfile(members['outputs/dependency-custody/inventory.json']).read()
-        need(digest(body)==wrapper['dependencyCustody']['sha256'],'exact archived dependency inventory')
-    census=json.loads(retained(wrapper['artifactCensus']))
-    authority=reviews['seven']['artifactCensus']
-    need((wrapper['artifactCensus']['bytes'],wrapper['artifactCensus']['sha256'])==(authority['bytes'],authority['sha256']),'independent artifact census authority')
-    expected={PREFIX+'evidence/'+row['retained'].removeprefix('/scratch/outputs/'):(row['bytes'],row['sha256'],row['kind'])for row in census}
-    actual={p['path']:(p['bytes'],p['sha256'],'ELF'if p in wrapper['testArtifacts']else expected.get(p['path'],(None,None,None))[2])for p in wrapper['normalArtifacts']+wrapper['testArtifacts']}
-    need(actual==expected and len(actual)==8,'exact normal/test bodies and roles from independent census')
-    inv=json.loads(retained(wrapper['dependencyCustody']))
-    expected_sources={PREFIX+'evidence/source-inputs/'+p.removeprefix('/scratch/source/'):(v['bytes'],v['sha256'])for p,v in inv['physicalPrerequisites'].items()if p.startswith('/scratch/source/')}
-    need({p['path']:(p['bytes'],p['sha256'])for p in wrapper['sourceInputs']}==expected_sources and len(expected_sources)==72,'actual compiled72 Source bodies')
-    private=json.loads(retained(wrapper['privateLockCensus']));authority=reviews['seven']['privateReconciledLockWholeBodiesRetained']
-    need((wrapper['privateLockCensus']['bytes'],wrapper['privateLockCensus']['sha256'])==(authority['bytes'],authority['sha256'])
-        and {(p['bytes'],p['sha256'])for p in wrapper['privateLocks']}=={(p['bytes'],p['sha256'])for p in private},'actual reconciled private lock bodies')
-    selected=reviews['seven']['freshFormattedSourceAndIRBinding']['selectedOriginal7']
-    need(wrapper['compiledRust']=={k:selected[k]['dockerRust']['sha256']for k in TEST_NAMES}
-        and wrapper['ir']=={k:selected[k]['nativeIR']['sha256']for k in TEST_NAMES},'actual compiled current Rust/IR role pins')
-    for key,pin in wrapper['archivedNativeProvenance'].items():
-        authority=reviews['native']['nativeSourceV2'][key]
-        need((pin['bytes'],pin['sha256'])==(authority['bytes'],authority['sha256']),'archived native provenance body differs')
+    def streamed(pin,reader):
+        path,fd=physical_open(bundle/pin['path'])
+        with os.fdopen(fd,'rb')as f:
+            before=os.fstat(f.fileno());reader(f)
+            need(os.fstat(f.fileno())==before==path.lstat(),'archive state changed during interpretation')
+    runtime_contract(wrapper,lambda p:json.loads(retained(p)),streamed)
     check_live_invocation(root,context,current['reproduction']) # Unchanged full native/old-domain checker; no offline fallback.
     for pin in watched:read_pin(pin,False)
     out=args.output.absolute();need(not out.exists()and out.parent.resolve(strict=True)==out.parent,'fresh invocation template destination')
