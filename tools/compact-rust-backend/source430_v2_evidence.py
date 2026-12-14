@@ -50,6 +50,7 @@ TEST_NAMES={
  'pure_and_witness_failure_preserve_observed_prefix_write']}
 EXCLUDED=['PROOF','SDK_MATRIX','NATIVE_LINUX_RESULT','CI_RESULT','MERGE','FULL_DEFAULT_NIX_SUITE']
 MAX_OUTPUT=128*1024**2
+MAX_CURRENT_ROLES=130
 
 ARCHIVE239_SHA='edfd32ea95d8bd93b7b72321e6d2b6b28a85fa14ad1aa72f10325d0f3e1257fd'
 ARCHIVE239_BYTES=69945406
@@ -202,7 +203,7 @@ def source_boundary(archive_pin,archive,compiler_rows,current,execution_commit,e
     need(type(current)is dict and set(current)=={'schema','executionCommit','trackedSourceClean','rows'}
         and current['schema']=='original7-current-source/v1'and current['executionCommit']==execution_commit
         and current['trackedSourceClean']is True,'authenticated current clean execution manifest required')
-    rows=current['rows'];need(type(rows)is list and 0<len(rows)<=128,'bounded current role rows required')
+    rows=current['rows'];need(type(rows)is list and 0<len(rows)<=MAX_CURRENT_ROLES,'bounded current role rows required')
     for r in rows:
         need(type(r)is dict and set(r)=={'path','bytes','sha256','mode','role'}and type(r['bytes'])is int and 0<=r['bytes']<=4*1024**2
             and type(r['sha256'])is str and re.fullmatch('[a-f0-9]{64}',r['sha256'])and type(r['mode'])is int and r['mode']in (0o644,0o755),'whole current Source row required');relative(r['path'])

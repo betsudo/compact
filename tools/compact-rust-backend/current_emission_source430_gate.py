@@ -30,6 +30,7 @@ import re
 
 import current_emission_derived_gate as history
 import source430_v2_evidence as v2
+import source430_hydration as hydration
 
 safe=history.safe
 require=history.require
@@ -353,11 +354,23 @@ def load_bindings(root,admission_path,admission_sha256,compiler,*,reproduction_p
                 archivedCapture=_v2_inputs['archived_capture'],currentConsumerSources=_v2_inputs['current_sources'],
                 currentConsumerRolesSHA256=hashlib.sha256(canonical(_v2_inputs['expected_roles'])).hexdigest())
         require(policy==expected_policy,'Source430 external Root policy absent/broader/different')
-        require(issuance['schema']=='root-source430-current75-input-issuance/v1'and issuance['policySHA256']==q['rootPolicy']['sha256']
-            and issuance['source69']==SOURCE69 and issuance['sourceHead']==SOURCE_HEAD
-            and issuance['admittedRawRosterSHA256']==hashlib.sha256(canonical(index['freshFiles'])).hexdigest()
-            and issuance['expectedRust75SHA256']==hashlib.sha256(canonical(new_rust)).hexdigest(),'Root Source430 issuance differs')
-        capture(issuance['signature']) # Signature authentication remains external Root authority, as in old reader.
+        if is_v2:
+            provenance={p['path']:capture(p)for p in hydration.provenance_pins(issuance)}
+            subject=hydration.delegation_subject(provenance[issuance['signedSubject']['path']],_v2_inputs['expected_roles'])
+            roster=subject['inputs']['expectedRoles'];provenance[roster['path']]=capture(roster)
+            checked=hydration.check_delegated_issuance(issuance,policy_sha=q['rootPolicy']['sha256'],
+                raw_roster_sha=hashlib.sha256(canonical(index['freshFiles'])).hexdigest(),
+                rust75_sha=hashlib.sha256(canonical(new_rust)).hexdigest(),expected_roles=_v2_inputs['expected_roles'],bodies=provenance)
+            for role,pin in [('captureIndex',admission['captureIndex']),('runtimeWrapper',q['originalSeven']),
+                             ('sidecar',admission['sidecar']),('archivedCapture',_v2_inputs['archived_capture'])]:
+                require(checked['subject']['inputs'][role]==pin,'signed delegation static input differs')
+            # GPGV/delegated invocation authority remains the explicit external Root caller's responsibility.
+        else:
+            require(issuance['schema']=='root-source430-current75-input-issuance/v1'and issuance['policySHA256']==q['rootPolicy']['sha256']
+                and issuance['source69']==SOURCE69 and issuance['sourceHead']==SOURCE_HEAD
+                and issuance['admittedRawRosterSHA256']==hashlib.sha256(canonical(index['freshFiles'])).hexdigest()
+                and issuance['expectedRust75SHA256']==hashlib.sha256(canonical(new_rust)).hexdigest(),'Root Source430 issuance differs')
+            capture(issuance['signature']) # V1 signature law is unchanged.
         namespace=set(history.legacy.directory_files(root,PREFIX.rstrip('/')))
         require(namespace=={p for p in pins if p.startswith(PREFIX)},'Source430 namespace has missing/extra evidence')
         snap=Snapshot(canonical(list(pins.values())),canonical(states),canonical(sorted(namespace)),old_bindings,canonical(sorted(bulk_paths)),bulk_limit);bindings={}
