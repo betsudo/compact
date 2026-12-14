@@ -258,6 +258,9 @@ def diagnostic_summary(result,steps,output=None):
                     row=failed_phase(json.loads(host_steps.read_bytes()))
                     if row:
                         value['original7']['hostPhase']=diagnostic_value({k:row.get(k)for k in ('label','exit','error','reason')})
+                        if re.fullmatch('[a-z0-9_-]+',row['label']):
+                            path=output/'original7'/(row['label']+'.stderr')
+                            if path.exists():value['original7']['hostStderrTail']=diagnostic_tail(path)
                         if row['label']=='original7':value['original7']['workerPhase']=dict(value['original7']['hostPhase'],source='host worker exec')
                 except (OSError,ValueError)as ex:value['original7']['hostStepsReadError']=type(ex).__name__
             value['original7']['workerResultAbsent']=not worker.exists()
@@ -304,6 +307,8 @@ def write_diagnostics(output,result,steps):
     selected=[(p,'receipts/'+p.name)for p in sorted((output/'receipts').iterdir())if p.suffix in ('.json','.stdout','.stderr')]
     selected += [(output/'format-root/output'/name,'formatter/'+name)for name in ('result.json','cases.json')]
     selected += [(output/'original7'/name,'original7/'+name)for name in ('host-result.json','host-steps.json','original7.stderr','worker.stderr','results/result.json','results/steps.json')]
+    host_phase=diagnostic_summary(result,steps,output).get('original7',{}).get('hostPhase',{}).get('label')
+    if host_phase and host_phase not in ('original7','worker')and re.fullmatch('[a-z0-9_-]+',host_phase):selected.append((output/'original7'/(host_phase+'.stderr'),'original7/'+host_phase+'.stderr'))
     worker_phase=diagnostic_summary(result,steps,output).get('original7',{}).get('workerPhase',{}).get('label')
     if worker_phase and re.fullmatch('[a-z0-9_-]+',worker_phase):selected.append((output/'original7/results'/(worker_phase+'.stderr'),'original7/results/'+worker_phase+'.stderr'))
     for source,name in selected:

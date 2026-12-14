@@ -205,6 +205,7 @@ class LocalOriginal7Contracts(unittest.TestCase):
                 if argv[1]=='create':body=(cid+'\n').encode()
                 elif argv[1]=='inspect':body=json.dumps([state]).encode()
                 elif argv[1]=='cp':body=b'mock retained output; no consumer outcome'
+                elif argv[1]=='exec'and argv[-2]=='-c':body=json.dumps(dict(effectiveUID=501,effectiveGID=20,reportedDirectoryUID=501,reportedDirectoryGID=1001,writeReadRemoveVerified=True)).encode()
                 elif argv[1]=='exec'and argv[-1]=='/control/worker.py':(e/'results/result.json').write_text(json.dumps(dict(status='ORIGINAL_SEVEN_CONSUMER_TESTS_PASSED_NOT_ADMITTED')))
                 return actual_popen([sys.executable,'-c','import sys;sys.stdout.buffer.write('+repr(body)+')'],**kwargs)
             with patch.object(runtime.subprocess,'run',return_value=SimpleNamespace(returncode=1,stdout=b'',stderr=b'Error: No such object')),patch.object(runtime.subprocess,'Popen',side_effect=fake_popen):
@@ -213,7 +214,10 @@ class LocalOriginal7Contracts(unittest.TestCase):
             for row in materials:self.assertIn('type=bind,src='+row['path']+',dst='+row['containerPath']+',readonly',create)
             self.assertIn('type=bind,src='+str(c)+',dst=/control,readonly',create)
             self.assertIn('type=bind,src='+str(e/'results')+',dst=/results',create)
-            self.assertEqual([a[1]for a in calls],['create','inspect','start','exec','exec','exec','stop','inspect','cp'])
+            self.assertEqual([a[1]for a in calls],['create','inspect','start','exec','exec','exec','exec','exec','stop','inspect','cp'])
+            prepare=next(i for i,a in enumerate(calls)if a[-1]=='--prepare-results');probe=next(i for i,a in enumerate(calls)if a[1]=='exec'and a[-2]=='-c');stage=next(i for i,a in enumerate(calls)if a[-1]=='/control/stage.py');worker=next(i for i,a in enumerate(calls)if a[-1]=='/control/worker.py')
+            self.assertLess(prepare,probe);self.assertLess(probe,stage);self.assertLess(stage,worker);self.assertEqual(calls[probe][calls[probe].index('--user')+1],'501:20')
+            self.assertTrue(json.loads((e/'host-results-permissions.json').read_bytes())['writeReadRemoveVerified']);self.assertFalse((e/'results/.host-write-probe').exists())
             wrong=dict(plan);wrong.pop('materials')
             with patch.object(runtime.subprocess,'run')as run,patch.object(runtime.subprocess,'Popen')as popen:
                 with self.assertRaisesRegex(AssertionError,'bound plan materials'):runtime.execute(wrong,c,e,cache,'6'*64,time.monotonic(),lambda:None)
@@ -272,18 +276,23 @@ class LocalOriginal7Contracts(unittest.TestCase):
     def test_exact_results_ownership_preserves_host_group_and_no_recursive_change(self):
         source=results_ownership_function();self.assertNotIn('rglob',source);self.assertNotIn('walk',source)
         class Result:
-            def __init__(self,gid):self.uid=1001;self.gid=gid;self.mode=stat.S_IFDIR|0o755
+            def __init__(self,gid,mapped=False):self.uid=0 if mapped else 1001;self.gid=gid;self.mode=stat.S_IFDIR|0o755;self.mapped=mapped
             def __eq__(self,other):return other is self or str(other)=='/results'
             def resolve(self,strict=True):return self
             def is_symlink(self):return False
             def lstat(self):return SimpleNamespace(st_uid=self.uid,st_gid=self.gid,st_mode=self.mode,st_dev=1,st_ino=2)
-        for gid in (20,1001):
-            path=Result(gid);calls=[]
-            def chown(p,uid,group):self.assertIs(p,path);calls.append(('owner',uid,group));p.uid=uid;p.gid=group
+        for gid,mapped in ((20,False),(1001,False),(0,True)):
+            path=Result(gid,mapped);calls=[]
+            def chown(p,uid,group):self.assertIs(p,path);calls.append(('owner',uid,group));p.uid=0 if p.mapped else uid;p.gid=group
             def chmod(p,mode):self.assertIs(p,path);calls.append(('mode',mode));p.mode=stat.S_IFDIR|mode
             space=dict(Path=Path,stat=stat,os=SimpleNamespace(geteuid=lambda:0,chown=chown,chmod=chmod))
             exec(source,space);value=space['prepare_results_directory'](path)
-            self.assertEqual(value,dict(workerUID=501,hostGroup=gid,mode=0o770));self.assertEqual(calls,[('owner',501,gid),('mode',0o770)])
+            self.assertEqual(value,dict(requestedWorkerUID=501,reportedDirectoryUID=0 if mapped else 501,reportedDirectoryGID=gid,retainedInitialGID=gid,mode=0o770,reportedUIDView='root-caller-mapped'if mapped else'direct'));self.assertEqual(calls,[('owner',501,gid),('mode',0o770)])
+        for uid,gid in ((1001,1001),(0,20)):
+            path=Result(gid);path.uid=uid
+            space=dict(Path=Path,stat=stat,os=SimpleNamespace(geteuid=lambda:0,chown=lambda *args:None,chmod=lambda p,mode:setattr(p,'mode',stat.S_IFDIR|mode)))
+            exec(source,space)
+            with self.assertRaises(AssertionError):space['prepare_results_directory'](path)
 
 if __name__=='__main__':
     if len(sys.argv)==3 and sys.argv[1]=='--docker-results-ownership-control':print(json.dumps(docker_results_ownership_control(sys.argv[2]),indent=2))

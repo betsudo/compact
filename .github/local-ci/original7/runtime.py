@@ -17,6 +17,16 @@
 import hashlib,json,os,re,selectors,shutil,stat,subprocess,time
 from pathlib import Path
 
+def host_results_probe(root):
+ path=root/'.host-write-probe';fd=None
+ try:
+  fd=os.open(path,os.O_RDWR|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600);os.write(fd,b'original7 host permissions');os.lseek(fd,0,os.SEEK_SET)
+  assert os.read(fd,64)==b'original7 host permissions'
+ finally:
+  if fd is not None:os.close(fd);path.unlink()
+ info=root.lstat();return dict(effectiveUID=os.geteuid(),effectiveGID=os.getegid(),reportedDirectoryUID=info.st_uid,reportedDirectoryGID=info.st_gid,writeReadRemoveVerified=True)
+
+
 def execute(plan,control,evidence,cache_root,manifest_sha,started,guard):
  C=control;B=evidence.parent;sha=lambda p:hashlib.file_digest(p.open('rb'),'sha256').hexdigest()
  material_rows=plan.get('materials')
@@ -79,7 +89,12 @@ def execute(plan,control,evidence,cache_root,manifest_sha,started,guard):
   argv=['docker','create','--platform','linux/'+plan['tools']['architecture'],'--name',OWNER,'--label','org.compact.owner='+OWNER,'--label','org.compact.purpose=original-seven-consumers-only','--init','--network','none','--cpus','2','--memory','3g','--memory-swap','3g','--pids-limit','512','--security-opt','no-new-privileges'];mounts=[(str(C),'/control',True),(str(E/'results'),'/results',False)]+[(str(cache_root/r),'/cache/'+r,True)for r in plan['cacheMounts']]+[(r['path'],r['containerPath'],True)for r in material_rows]
   for src,dst,ro in mounts:argv+=['--mount','type=bind,src='+src+',dst='+dst+(',readonly'if ro else '')]
   argv+=[IMAGE,'sleep','1320'];call('create',argv);cid=(E/'create.stdout').read_text().strip();assert re.fullmatch('[a-f0-9]{64}',cid);save('ownership.json',dict(cid=cid,owner=OWNER,image=IMAGE,targets=['/scratch/target','/scratch/outputs'],hostTargets=False));call('inspect-created',['docker','inspect',cid]);d=json.loads((E/'inspect-created.stdout').read_bytes())[0];hc=d['HostConfig'];assert d['Id']==cid and d['Image']==IMAGE and d['Config']['Labels']['org.compact.owner']==OWNER and hc['NetworkMode']=='none'and hc['Memory']==hc['MemorySwap']==3*2**30 and hc['NanoCpus']==2*10**9 and hc['PidsLimit']==512 and hc['Init']and len(d['Mounts'])==len(mounts)and all(not m['RW']for m in d['Mounts']if m['Destination']!='/results')
-  call('start',['docker','start',cid]);call('setup',['docker','exec',cid,'sh','-ec','mkdir /scratch; chmod 1777 /scratch; mkdir /scratch/home /scratch/tmp /scratch/cargo-home; chown 501:20 /scratch/home /scratch/tmp /scratch/cargo-home']);call('stage',['docker','exec',cid,'python3','-B','/control/stage.py'],120);call('original7',['docker','exec','--user','501:20',cid,'python3','-B','/control/worker.py'],900);assert json.loads((E/'results/result.json').read_bytes())['status']=='ORIGINAL_SEVEN_CONSUMER_TESTS_PASSED_NOT_ADMITTED'
+  call('start',['docker','start',cid]);call('setup',['docker','exec',cid,'sh','-ec','mkdir /scratch; chmod 1777 /scratch; mkdir /scratch/home /scratch/tmp /scratch/cargo-home; chown 501:20 /scratch/home /scratch/tmp /scratch/cargo-home']);call('prepare-results',['docker','exec',cid,'python3','-B','/control/stage.py','--prepare-results'],20)
+  probe="import os,json\nassert os.geteuid()==501 and os.getegid()==20\np='/results/.worker-write-probe';f=None\ntry:\n f=os.open(p,os.O_RDWR|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600);os.write(f,b'worker');os.lseek(f,0,os.SEEK_SET);assert os.read(f,32)==b'worker'\nfinally:\n if f is not None:os.close(f);os.unlink(p)\ns=os.stat('/results');print(json.dumps(dict(effectiveUID=os.geteuid(),effectiveGID=os.getegid(),reportedDirectoryUID=s.st_uid,reportedDirectoryGID=s.st_gid,writeReadRemoveVerified=True)))"
+  call('results-worker-probe',['docker','exec','--user','501:20',cid,'python3','-B','-c',probe],20)
+  verified=json.loads((E/'results-worker-probe.stdout').read_bytes());assert verified['effectiveUID']==501 and verified['effectiveGID']==20 and verified['writeReadRemoveVerified']is True
+  save('worker-results-permissions.json',verified)
+  call('stage',['docker','exec',cid,'python3','-B','/control/stage.py'],120);save('host-results-permissions.json',host_results_probe(E/'results'));call('original7',['docker','exec','--user','501:20',cid,'python3','-B','/control/worker.py'],900);assert json.loads((E/'results/result.json').read_bytes())['status']=='ORIGINAL_SEVEN_CONSUMER_TESTS_PASSED_NOT_ADMITTED'
  except BaseException as ex:error=repr(ex)
  finally:
   if cid is None:

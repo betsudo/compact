@@ -15,7 +15,7 @@
 
 """Private source plus four genuine include copies, no compiler or oracle edit."""
 if not __debug__:raise RuntimeError('Assertions required')
-import hashlib,io,json,os,stat,tarfile,zipfile
+import hashlib,io,json,os,stat,sys,tarfile,zipfile
 from pathlib import Path,PurePosixPath
 
 def prepare_results_directory(path=Path('/results')):
@@ -23,12 +23,16 @@ def prepare_results_directory(path=Path('/results')):
     assert os.geteuid()==0 and path==Path('/results')and path.resolve(strict=True)==path
     before=path.lstat();assert stat.S_ISDIR(before.st_mode)and not path.is_symlink()
     os.chown(path,501,before.st_gid);os.chmod(path,0o770)
-    after=path.lstat();assert after.st_uid==501 and after.st_gid==before.st_gid and stat.S_IMODE(after.st_mode)==0o770
+    after=path.lstat();direct=after.st_uid==501;mapped=before.st_uid==after.st_uid==0 and before.st_gid==after.st_gid==0
+    assert (direct or mapped)and after.st_gid==before.st_gid and stat.S_IMODE(after.st_mode)==0o770
     assert (after.st_dev,after.st_ino)==(before.st_dev,before.st_ino)
-    return dict(workerUID=after.st_uid,hostGroup=after.st_gid,mode=stat.S_IMODE(after.st_mode))
+    return dict(requestedWorkerUID=501,reportedDirectoryUID=after.st_uid,reportedDirectoryGID=after.st_gid,retainedInitialGID=before.st_gid,mode=stat.S_IMODE(after.st_mode),reportedUIDView='direct'if direct else'root-caller-mapped')
 
 C=Path('/control');S=Path('/scratch/source');O=Path('/scratch/outputs');R=Path('/results');plan=json.loads((C/'plan.json').read_bytes());binding=plan['formatterBinding'];assert plan['armed']is True and binding is not None
 sha=lambda p:hashlib.file_digest(p.open('rb'),'sha256').hexdigest()
+if sys.argv[1:]:
+ assert sys.argv[1:]==['--prepare-results'];permissions=prepare_results_directory()
+ (R/'results-permissions.json').write_text(json.dumps(permissions,indent=2)+'\n');print(json.dumps(permissions));raise SystemExit(0)
 assert os.geteuid()==0 and not S.exists()and not O.exists();prepare_results_directory();S.mkdir();O.mkdir();os.chown(O,501,20)
 expected={r['path']:r for r in json.loads((C/'source-rows.json').read_bytes())};assert len(expected)==plan['source']['files']
 with tarfile.open('/input/source.tar')as t:

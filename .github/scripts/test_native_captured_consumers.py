@@ -248,5 +248,7 @@ class CapturedConsumerControls(unittest.TestCase):
             (original/'host-steps.json').write_text(json.dumps([dict(label='stage',exit=0,reason=None),dict(label='original7',exit=1,reason=None)]))
             summary=json.loads(route.failure_summary(dict(status='FAILED',error='outer original7 failed'),[],root).split(': ',1)[1])
             self.assertTrue(summary['original7']['workerResultAbsent']);self.assertEqual(summary['original7']['workerPhase']['source'],'host worker exec');self.assertEqual(summary['original7']['workerPhase']['exit'],1)
+            (original/'host-steps.json').write_text(json.dumps([dict(label='results-worker-probe',exit=1,reason=None)]));(original/'results-worker-probe.stderr').write_text('worker501 write denied')
+            summary=json.loads(route.failure_summary(dict(status='FAILED',error='results probe failed'),[],root).split(': ',1)[1]);self.assertIn('worker501 write denied',summary['original7']['hostStderrTail'])
 
 if __name__=='__main__':unittest.main()
