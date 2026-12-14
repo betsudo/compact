@@ -377,7 +377,8 @@ class ProofCommands(unittest.TestCase):
         self.assertIn("== 21", job)
         self.assertIn("compact-did-primitive-reducer-proof/", job)
         complete = workflow.split("  complete:\n", 1)[1]
-        self.assertIn("did-primitive-reducers]", complete)
+        required_owners = [owner.strip() for owner in complete.split("    needs: [", 1)[1].split("]", 1)[0].split(",")]
+        self.assertIn("did-primitive-reducers", required_owners)
         self.assertIn('test "$DID_REDUCERS_RESULT" = success', complete)
         self.assertIn('test "$DID_REDUCERS_RESULT" = skipped', complete)
 
