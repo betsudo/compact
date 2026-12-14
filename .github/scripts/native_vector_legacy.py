@@ -454,7 +454,15 @@ def main(argv=None):
             staging.close();phases.limits()
         except BaseException as ex:
             result.update(status='FAILED_RETAINED',error=result['error'] or repr(ex));phases.save('result.json',result)
-    print(json.dumps(result,indent=2))
+    try:
+        text=json.dumps(result,indent=2)
+        phases.limits()
+        print(text,flush=True)
+        phases.limits()
+    except BaseException as ex:
+        result.update(status='FAILED_RETAINED',error=result['error'] or repr(ex))
+        phases.save('result.json',result)
+        return 1
     return 0 if result['status']=='BOTH_ORIGINAL_SCOPE76_OWNERS_PASSED_NOT_ADMITTED' else 1
 
 

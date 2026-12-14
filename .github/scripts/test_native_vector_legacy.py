@@ -14,6 +14,8 @@
 # limitations under the License.
 
 """UNIT-only driver refusals and process policy; no Cargo or owner execution."""
+import ast
+import copy
 import importlib.util
 import json
 from pathlib import Path
@@ -131,6 +133,38 @@ class DriverTests(unittest.TestCase):
         self.assertIsNotNone(phases.steps[0]['reason'])
         self.assertIsNotNone(phases.steps[0]['exit'])
         self.assertTrue((phases.output/'commands.json').is_file())
+
+    def test_actual_main_final_tail_refuses_late_serialization_or_stdout(self):
+        # Execute the real main tail, without any build/owner preparation.
+        module=ast.parse(Path(driver.__file__).read_bytes())
+        main=next(n for n in module.body if isinstance(n,ast.FunctionDef) and n.name=='main')
+        function=ast.parse('def final_tail(result,phases):\n    pass\n').body[0]
+        function.body=copy.deepcopy(main.body[-2:])
+        for delay_at in ('serialization','stdout','none'):
+            with self.subTest(delay_at=delay_at),tempfile.TemporaryDirectory(prefix='scope76-final-unit-') as name:
+                root=Path(name)
+                for child in ('output','target','cargo-home'):(root/child).mkdir()
+                phases=driver.Phases(root,root/'output',root/'target',root/'cargo-home',{},lambda:None)
+                clock=[.99]; phases.deadline=1.0; emitted=[]
+                original_json=driver.json.dumps
+                def serialize(*args,**kwargs):
+                    body=original_json(*args,**kwargs)
+                    if delay_at=='serialization':clock[0]+=.02
+                    return body
+                def emit(body,*,flush):
+                    self.assertTrue(flush);emitted.append(body)
+                    if delay_at=='stdout':clock[0]+=.02
+                namespace=dict(json=driver.json,print=emit)
+                exec(compile(ast.fix_missing_locations(ast.Module(body=[function],type_ignores=[])),str(driver.__file__),'exec'),namespace)
+                result=dict(status='BOTH_ORIGINAL_SCOPE76_OWNERS_PASSED_NOT_ADMITTED',error=None)
+                phases.save('result.json',result)
+                with patch.object(driver.time,'monotonic',side_effect=lambda:clock[0]),patch.object(driver.json,'dumps',side_effect=serialize),patch.object(driver.shutil,'disk_usage',return_value=type('Space',(),dict(free=2**40))()):
+                    exit_code=namespace['final_tail'](result,phases)
+                if delay_at=='none':self.assertEqual(exit_code,0)
+                else:
+                    self.assertEqual(exit_code,1)
+                    self.assertEqual(json.loads((phases.output/'result.json').read_bytes())['status'],'FAILED_RETAINED')
+                self.assertEqual(len(emitted),0 if delay_at=='serialization' else 1)
 
     def test_late_cap_classification_refuses(self):
         phases=self.controller(); (phases.target/'unit').write_bytes(b'12')
