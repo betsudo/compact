@@ -102,6 +102,8 @@ class MaterialOnlyTests(unittest.TestCase):
 
     def test_fixed_workflow_graph_and_required_names(self):
         text=(ROOT/'.github/workflows/rust-backend-checks.yml').read_text()
+        from test_native_captured_consumers import previous_workflow
+        text=previous_workflow(text)
         self.assertIn("inputs.native_compiler_material_only == true && 'Material-only omitted / '",text)
         self.assertEqual(text.count("!(github.event_name == 'workflow_dispatch' && (inputs.current75_inventory_only == true || inputs.native_compiler_material_only == true || inputs.native_current75_observation_only == true))"),3)
         self.assertIn('needs: [checks, public-python]',text)

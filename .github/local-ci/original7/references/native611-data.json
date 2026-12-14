@@ -1,0 +1,389 @@
+{
+  "actualError": null,
+  "actualProducerAndMaterial": {
+    "actualNewScheme": {
+      "bytes": 3195758,
+      "path": "/nix/store/sq3bn8sw74bm5xsssqjv7gsnmdfb89jx-compactc/bin/compactc-scheme",
+      "sha256": "fc8c1bb86086be1f2aa63200f3b7eb9ad4745540743d8122aa6965b6979f8c6e"
+    },
+    "all6MaterialCommandsExit0": true,
+    "closure": {
+      "/nix/store/4h7ak3pg4y1bynhmdrxndx70ljxxgqyy-lz4-1.10.0-lib": "sha256-rnG9F5oVU4MYjunOsJ9wjex99BG0lywf9h/9lVlQt14=",
+      "/nix/store/ckcqgs4ika240pkarfsfj2agyg9b5sz0-source": "sha256-NsY+V0r/lgycSIVTeHcNjJ398YwEijLlaGySNdTopxw=",
+      "/nix/store/d0d9wqmw5saaynfvmszsda3dmh5q82z8-libidn2-2.3.8": "sha256-UDiTBz/jn0uYXukKTUuU5W4PbEZXDPAPsU1dosvTZKw=",
+      "/nix/store/kbijm6lc9va8xann3cfyam0vczzmwkxj-xgcc-15.2.0-libgcc": "sha256-pTj3Rcj6ImKefRZyR7yPIH88KFspqpI66LluALzFdC8=",
+      "/nix/store/pkphs076yz5ajnqczzj0588n6miph269-libunistring-1.4.1": "sha256-rRDf8oCaDNJzSpV03d2N+XgKGiptundp8e6157Jgwe8=",
+      "/nix/store/ri9paa3mri4kqakljak8ldvbcp7lpmif-zlib-1.3.1": "sha256-vgJKITyGObOFq6Lmwz8mgsnfsYxAkj8XHBOwzeLrntY=",
+      "/nix/store/rywrricz37vgsi2pxjl53jf8z7j8i7rh-chez-scheme-10.3.0": "sha256-xmuPL29ByjFerK7aiGlKi2IrsaL0XKqkOP2AJ/PGIYw=",
+      "/nix/store/s644cyhhkg9zjgk924ap5wwr96jn71d3-libffi-3.5.2": "sha256-5hPB1U1owwZmFKS1zCSQA+BAW6MTHHI/ZcEPpcpASM0=",
+      "/nix/store/sq3bn8sw74bm5xsssqjv7gsnmdfb89jx-compactc": "sha256-DOLXBYo0VxJpsAgfovySzNwpnGuSJ1WWJawtUBqjEtc=",
+      "/nix/store/wb6rhpznjfczwlwx23zmdrrw74bayxw4-glibc-2.42-47": "sha256-E3h3DpXyS7n5xxuB6AUYliW78Z6qzrZrrkIN26GN2eQ=",
+      "/nix/store/z2903hglhpxv4hyczli0ncdf09wmma92-ncurses-6.6": "sha256-ZwDlYGMdUWSnXwD2ba7QEva/CT84Uka493F7OBcdVOc="
+    },
+    "compilerVersion": "0.31.225",
+    "completeClosureEntries": 11,
+    "derivation": "/nix/store/brxwmypr1y05icsz15186qif73ljcvz7-compactc.drv",
+    "identityWarning": "Same store output/derivation names do not prove equal bodies. Newfc8 is distinct from priornative1d5/14311/private0d8, and rawNAR/SRI differ; no interchange or old-binary transfer.",
+    "importStatus": "NATIVE_COMPILER_MATERIAL_IMPORTED_NOT_QUALIFIED",
+    "materialSeconds": 28.405728216,
+    "nativeSystem": "x86_64-linux, uname and authenticated importer platform checks retained",
+    "nixTrust": "IMPORTED_IMMUTABLE_STORE_SERVICE_BOUNDARY_NOT_CONSUMED_IMAGE_PROOF",
+    "output": "/nix/store/sq3bn8sw74bm5xsssqjv7gsnmdfb89jx-compactc",
+    "packageFiles": [
+      {
+        "bytes": 12669016,
+        "path": "/nix/store/sq3bn8sw74bm5xsssqjv7gsnmdfb89jx-compactc/bin/compactc",
+        "sha256": "58680b7c164f3f11def6303c65b0d0a1be7b642e2e89291dbca5bfdfa7171a01"
+      },
+      {
+        "bytes": 3195758,
+        "path": "/nix/store/sq3bn8sw74bm5xsssqjv7gsnmdfb89jx-compactc/bin/compactc-scheme",
+        "sha256": "fc8c1bb86086be1f2aa63200f3b7eb9ad4745540743d8122aa6965b6979f8c6e"
+      },
+      {
+        "bytes": 4128,
+        "path": "/nix/store/sq3bn8sw74bm5xsssqjv7gsnmdfb89jx-compactc/share/compactc/runtime-rs/Cargo.toml",
+        "sha256": "8379871eb16d6d20fb94ce0d04d5b3d4807b8c29153d07973a9ec17d2fc909e9"
+      },
+      {
+        "bytes": 1164,
+        "path": "/nix/store/sq3bn8sw74bm5xsssqjv7gsnmdfb89jx-compactc/share/compactc/runtime-rs-macros/Cargo.toml",
+        "sha256": "31f209e9339c2486ef8dbca9a5f917adbf063da357dcdd9aec786fb96658833f"
+      }
+    ],
+    "producerIdentity": {
+      "flake_sha256": "ead1c1ffd2412d9dd6494cf28c8daec6b3711d56efdfcdbb1722474251772e88",
+      "lock_sha256": "f7292ed54052c73f19c5aec4da2772582ca5d9d70dc134fb3d8d94822b8cef66",
+      "run_attempt": "1",
+      "run_id": "49183513763",
+      "source_sha": "611e3b68e615210e40a28baf75c5b1b23a6eda2d",
+      "system": "x86_64-linux"
+    },
+    "reviewerBoundary": "Raw whole NAR digest/CRC and all11 manifest/importer SRI edges verified; native authenticated import performs store verification. No independent reviewer Nix import, per-path canonical NAR reconstruction or loaded-image attestation claimed."
+  },
+  "actualStatus": "NATIVE_CURRENT75_OBSERVATIONS_AND_MODERN213_PASSED_NOT_ADMITTED",
+  "allOriginalRetentionBodiesUnchanged": true,
+  "artifactCustody": {
+    "all11394MemberCRCsReadAndSafe": true,
+    "exactProducerBytesRecoveredFromEmbeddedZIP": true,
+    "networkProducerDownload": false,
+    "noLocalNARCompilerImportOrExecution": true,
+    "producerMembers": 2,
+    "producerRepacked": false,
+    "producerZIP": {
+      "bytes": 90320579,
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-native-current75-run49183513763-611-retention-20261214-v1/16705930120.zip",
+      "sha256": "0e41e1a477b2404087f5800e5846117680b043fb51a42a5070f43e43364b602b"
+    },
+    "rawNAR": {
+      "bytes": 90318384,
+      "compressedBytes": 90318384,
+      "crc32": 2891174477,
+      "externalMode": 33188,
+      "path": "closure.nar-export",
+      "sha256": "a7c5a055f7625e65d77872f578a9ff0e5f6f32c9be3691d27db1f1eda3efff81"
+    },
+    "receiptExpandedBytes": 209904762,
+    "receiptMembers": 11392,
+    "receiptZIP": {
+      "bytes": 69945406,
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-native-current75-run49183513763-611-retention-20261214-v1/16705412599.zip",
+      "sha256": "edfd32ea95d8bd93b7b72321e6d2b6b28a85fa14ad1aa72f10325d0f3e1257fd"
+    },
+    "retentionBugfixes": {
+      "custodyGaps": [],
+      "hiddenEmptySDKLocksComplete": 75,
+      "hiddenSourceBodiesComplete": 239,
+      "indexedBodies": 11371,
+      "indexedBodiesPresent": 11371,
+      "postIndexFiles": [
+        "full-output-index.json",
+        "result.json"
+      ],
+      "separateDuplicatedRawNARTreeAbsent": true
+    },
+    "wholeBodyLocation": "Every SDK/raw/Program/Source body stays complete and unmodified inside the service-digest-verified receipt ZIP; metadata pins use exact member paths. No bulk body extraction/repack by reviewer."
+  },
+  "bounds": {
+    "allReasonsNull": true,
+    "bootstrapSecondsLimit": 120,
+    "hostedNumericFreeBytesNotRecorded": null,
+    "hostedWorkerFinal50GiBFloorGuardExecuted": true,
+    "longestCompilerSeconds": 0.7941680480000173,
+    "modern213PhaseSecondsLimit": 600,
+    "nativeWorkerSeconds": 150.61351251399998,
+    "noHostedCPUOrMemoryQuotaInvented": true,
+    "observationsPhaseSecondsLimit": 600,
+    "outputCapBytes": 536870912,
+    "perCompilerSecondsLimit": 120,
+    "recordedCompilerSecondsSum": 40.19891131600002,
+    "retainedObservationsLogicalBytes": 119534548,
+    "stdioCapBytes": 67108864,
+    "workerGlobalSeconds": 1320
+  },
+  "branch": "codex/ledger9-native-current75-observation-20261213",
+  "current75": {
+    "ProgramBodies": 67,
+    "ProgramBodyInventory": {
+      "bytes": 16356,
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-611-native-current75-artifact-independent-data-review-20261214-v1/program-body-inventory.json",
+      "sha256": "229c7af450ce588e65e37d1c99e414ad1eaaa0e0973125d7713320a36738f54d"
+    },
+    "ProgramNamesExact": true,
+    "ProgramScope": "All67 full JSON bodies retained/inventoried, complete policy membership checked; no new whole-Program golden comparison or compiled SDK test grant.",
+    "RawNamespaceFiles": 494,
+    "SDKInnerFiles": 10011,
+    "SDKRootEmptyLocks": 75,
+    "all7PolicyFieldsExactByName": true,
+    "allCompilerExits0": true,
+    "capabilitySchema": 3,
+    "commandRefusalCases": 0,
+    "compilerCommands": 150,
+    "currentRustScope": "Raw compiler-generated Rust retained. No current75 formatter run or historicalformatted75 equivalence in this invocation.",
+    "exactOrderArgvCwdSourcesAndStdios": true,
+    "noOtherNegativeControlExecutionInferred": true,
+    "nonNullGapReasons": 0,
+    "observedCases": 75,
+    "profiles": {
+      "functional": 27,
+      "ordinary": 48
+    },
+    "proofNotApplicable": 3,
+    "proofRequired": 194,
+    "recordedAndObservedTrue": 197,
+    "uniqueNamedCapabilityRows": 197,
+    "wholeContractManifestsVerified": 150,
+    "wholeSDKRawIRPairsEqual": 75,
+    "wholeSDKRawOriginsPairsEqual": 75,
+    "zkirNamesComplete": true
+  },
+  "details": {
+    "actual-observations.json": {
+      "bytes": 137980,
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-611-native-current75-artifact-independent-data-review-20261214-v1/actual-observations.json",
+      "sha256": "1bbbce66adc99ee88cd0364a765789d0d3bc394bdbb26198689dfca94f15159e"
+    },
+    "audit.py": {
+      "bytes": 17315,
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-611-native-current75-artifact-independent-data-review-20261214-v1/audit.py",
+      "sha256": "56ac0e0d468ebc079d1f17a0cd2e9d8cf844d14aa6dd4d4fb192ce15c12f1bc6"
+    },
+    "producer-zip-members.json": {
+      "bytes": 454,
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-611-native-current75-artifact-independent-data-review-20261214-v1/producer-zip-members.json",
+      "sha256": "e80afc63bcaf1cf9de1dad0a44932a5c091332d2a7bf905604facb8bddcf06fc"
+    },
+    "receipt-zip-members.json": {
+      "bytes": 3118140,
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-611-native-current75-artifact-independent-data-review-20261214-v1/receipt-zip-members.json",
+      "sha256": "a671c0f974a08166f35a3381ca7205fc000a7d23aef7f314977811e17f27ff4d"
+    },
+    "retained-input-manifest.json": {
+      "bytes": 5053,
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-611-native-current75-artifact-independent-data-review-20261214-v1/retained-input-manifest.json",
+      "sha256": "de0ddb6528450e7f0e43ea087b278f64884dd078caba4495a3dd49fa399aa8c4"
+    },
+    "software-and-closure.json": {
+      "bytes": 4889,
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-611-native-current75-artifact-independent-data-review-20261214-v1/software-and-closure.json",
+      "sha256": "35a7631b1e1723a44be5caefa592b9c0d1d5dc53eaa38fbaf7b0d5bdd4c98488"
+    },
+    "source-custody.json": {
+      "bytes": 116621,
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-611-native-current75-artifact-independent-data-review-20261214-v1/source-custody.json",
+      "sha256": "03c1b288b7ee8c02ff522a744c65da5654e965ccc917eab681ac3d07441e05b0"
+    },
+    "zip-custody-gaps.json": {
+      "bytes": 175,
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-611-native-current75-artifact-independent-data-review-20261214-v1/zip-custody-gaps.json",
+      "sha256": "d555f2be745abee96685eaa0bea2025afa3f4e02e77882524f1a3c3aaf1dccc8"
+    }
+  },
+  "hostRetentionAdmission": {
+    "actualDownloadSeconds": 202.5340773749631,
+    "actualFreeAfterPreparationBytes": 52711366656,
+    "actualFreeBeforeBytes": 53368434688,
+    "admission": {
+      "bytes": 599,
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-native-current75-run49183513763-611-retention-20261214-v1/bounded-retention-admission.json",
+      "sha256": "d668e694ed9ab2b52561e916d858c39de0922c4e9f7f9ee304be6d4e9cab47b7"
+    },
+    "aggregateRetentionCapBytes": 268435456,
+    "below50GiB": true,
+    "boundary": "Separate bounded read-only evidence retention after owned cleanup/reporting of pressure, not a50GiB build/qualification floor pass and not a change to any hosted or local actor floor. Earlier planned restoration was superseded by this explicit admission.",
+    "custodyPreparation": {
+      "bytes": 675,
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-native-current75-run49183513763-611-retention-20261214-v1/full-artifact-custody-preparation.json",
+      "sha256": "fcd671ecd9dadc1c84fd622c8bded6ae9254abc99b81e6cfe42cd22a1d786978"
+    },
+    "downloadResult": {
+      "bytes": 457,
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-native-current75-run49183513763-611-retention-20261214-v1/receipt-download-result.json",
+      "sha256": "7e8f8a4aa31e297471ab3914edb36dd0cc0d5eaf48f6d4986793bb1309c4c61e"
+    },
+    "largeBuildFloorUnchangedBytes": 53687091200,
+    "noAutomaticRetryOrCIRerun": true,
+    "noBuildOrProofBatch": true,
+    "pressureReported": true,
+    "retentionDirectoryBytes": 162522391,
+    "separateTransportLimitSeconds": 300
+  },
+  "nativeSourceV2": {
+    "actualInputSourceRows": 239,
+    "all239ZIPBodiesExactGit611": true,
+    "bootstrapCapturePayloadStageAllExit0": true,
+    "canonicalSource69Digest": "430ddb7bc3113f3a028e2099c531ac75e222bb16e588743306b8e6bae7ed15e8",
+    "commitObjectByteEqualsSignedGit611": true,
+    "compilerSourceRows": 69,
+    "physicalModeBodyAndGitJoins": true,
+    "reproduction": {
+      "bytes": 12545,
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-611-native-current75-artifact-independent-data-review-20261214-v1/selected-retained-bodies/observations/source-v2/ci-reproduction.json",
+      "sha256": "8dd9c3d49dd3834facba090b52a68936f4c9d1ecec92218bdef6a5cb10a027d7"
+    },
+    "scope": "Genuine current service Source-v2 provenance; no formal430 epoch issuance or unarmed reader activation.",
+    "sourceDelta": [
+      {
+        "currentBytes": 295168,
+        "currentSHA256": "f1e7658013732ff0a34cca7c7fbc309ffc30445370626fdd4abd438af5809d15",
+        "historicalBytes": 291392,
+        "historicalSHA256": "1f8b03c41715b288e21c2065080805315614be4713143e2c01fc5315fbc9adce",
+        "path": "compiler/rust-ir-passes.ss"
+      }
+    ],
+    "sourceSnapshot": {
+      "bytes": 27282,
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-611-native-current75-artifact-independent-data-review-20261214-v1/selected-retained-bodies/observations/source-v2/ci-source.json",
+      "sha256": "214841bbec668cb892c9bd9caa1fd5966886fe57a793588fe08c919d72ba93d3"
+    },
+    "stagingAdmission": {
+      "bytes": 26301,
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-611-native-current75-artifact-independent-data-review-20261214-v1/selected-retained-bodies/observations/source-v2/ci-staging-admission.json",
+      "sha256": "80148dd8a53a61a935258453ab976866fa61c49bb17a255cf2d6260d5f9f0583"
+    },
+    "trackedSourceClean": true
+  },
+  "notGranted": [
+    "No formal430 Source69 issuance/defaultNix wholeoutputs/descriptor semantic arming",
+    "No current75formatted75/historicalProgramgolden update or nativecompiledOriginal7",
+    "No nativelegacy/privateScope76/current52 activation, model/proof/application/fullCI/PR822 readiness or merge grant",
+    "No consumed-image attestation or modern213 transientSDK custody"
+  ],
+  "originalModern213": {
+    "B4Original76Unrun": true,
+    "actualCommand": [
+      "/opt/hostedtoolcache/Python/3.13.18/x64/bin/python3",
+      "-B",
+      ".github/scripts/check_original_fixture_routes.py",
+      "--route",
+      "modern",
+      "--package",
+      "/nix/store/sq3bn8sw74bm5xsssqjv7gsnmdfb89jx-compactc"
+    ],
+    "actualUnchangedAssertions": "213 original fixtures checked, schema/applicability/gap invariants, fingerprint guards, actualrustfmtedition2024 whole-source equality and original16 functional Program oracle equality per unchanged owner.",
+    "exactSummary": "Checked 213 fixtures; 0 stale; 0 failed\n",
+    "exit": 0,
+    "noCompiledRustTestClaim": true,
+    "originalSourceLaneNoFallbackNoUpdate": true,
+    "ownerSourceExactGit611": true,
+    "seconds": 41.324213111000006,
+    "stderrBytes": 0,
+    "stdout": {
+      "bytes": 40,
+      "member": "observations/modern213.stdout",
+      "sha256": "f55b61d3853ad4193e575fbcce4d7608750c38fc20d5b461184eee41c9703c93"
+    },
+    "transientSuccessfulSDKBodyCustody": false
+  },
+  "priorFailuresPermanent": true,
+  "qualified": false,
+  "repository": "betsudo/compact",
+  "reviewerActions": "Own static parsers/CRC/SHA/Git reads only; no new API/download/compiler/NAR execution, job, container, cleanup, source/ref/worktree/CI mutation.",
+  "runAttempt": 1,
+  "runID": "49183513763",
+  "schema": "independent-native-current75-artifact-data-review/v1",
+  "serviceAndLogs": {
+    "bytes": 6796,
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-611-native-run49183513763-terminal-service-independent-review-20261214-v1/review.json",
+    "sha256": "4f4c9bd832b2009fe969cc0a6abec1b90626d4efa9f42cf2d09d1c10c4e6b749"
+  },
+  "source69": "430ddb7bc3113f3a028e2099c531ac75e222bb16e588743306b8e6bae7ed15e8",
+  "source69Issued": false,
+  "sourceHead": "611e3b68e615210e40a28baf75c5b1b23a6eda2d",
+  "sourceSoftwareGuards": {
+    "actual4PackageFiles": [
+      {
+        "bytes": 12669016,
+        "path": "/nix/store/sq3bn8sw74bm5xsssqjv7gsnmdfb89jx-compactc/bin/compactc",
+        "sha256": "58680b7c164f3f11def6303c65b0d0a1be7b642e2e89291dbca5bfdfa7171a01"
+      },
+      {
+        "bytes": 3195758,
+        "path": "/nix/store/sq3bn8sw74bm5xsssqjv7gsnmdfb89jx-compactc/bin/compactc-scheme",
+        "sha256": "fc8c1bb86086be1f2aa63200f3b7eb9ad4745540743d8122aa6965b6979f8c6e"
+      },
+      {
+        "bytes": 4128,
+        "path": "/nix/store/sq3bn8sw74bm5xsssqjv7gsnmdfb89jx-compactc/share/compactc/runtime-rs/Cargo.toml",
+        "sha256": "8379871eb16d6d20fb94ce0d04d5b3d4807b8c29153d07973a9ec17d2fc909e9"
+      },
+      {
+        "bytes": 1164,
+        "path": "/nix/store/sq3bn8sw74bm5xsssqjv7gsnmdfb89jx-compactc/share/compactc/runtime-rs-macros/Cargo.toml",
+        "sha256": "31f209e9339c2486ef8dbca9a5f917adbf063da357dcdd9aec786fb96658833f"
+      }
+    ],
+    "actualSixTools": [
+      {
+        "bytes": 21347088,
+        "invoked": "/home/runner/.cargo/bin/rustup",
+        "mode": 33261,
+        "physical": "/home/runner/.cargo/bin/rustup",
+        "sha256": "b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55"
+      },
+      {
+        "bytes": 17856,
+        "invoked": "/opt/hostedtoolcache/Python/3.13.18/x64/bin/python3",
+        "mode": 33279,
+        "physical": "/opt/hostedtoolcache/Python/3.13.18/x64/bin/python3.13",
+        "sha256": "a320e4e17ce92f6f9615eb922344155f74fbfa6855ea0aca40266dbecba7a52d"
+      },
+      {
+        "bytes": 5255360,
+        "invoked": "/home/runner/.rustup/toolchains/1.99.0-x86_64-unknown-linux-gnu/bin/rustfmt",
+        "mode": 33261,
+        "physical": "/home/runner/.rustup/toolchains/1.99.0-x86_64-unknown-linux-gnu/bin/rustfmt",
+        "sha256": "a3ab6c445b26eda8d7bcfd5cc3f4b068dd7136af96822fd21378fc6fe8c2f2a3"
+      },
+      {
+        "bytes": 3874584,
+        "invoked": "/nix/var/nix/profiles/default/bin/nix",
+        "mode": 33133,
+        "physical": "/nix/store/6hydpa1w2g6s2a3iqskzm0jwn2mmbms6-nix-2.34.4/bin/nix",
+        "sha256": "8313da22dc997405bcb53ff06535d739b7775813000b959c94c75f0d96c80ece"
+      },
+      {
+        "bytes": 303,
+        "invoked": "/home/runner/work/compact/compact/tools/compact-rust-backend/tests/current-emission-native/compiler/compactc",
+        "mode": 33133,
+        "physical": "/home/runner/work/compact/compact/tools/compact-rust-backend/tests/current-emission-native/compiler/compactc",
+        "sha256": "aad4d1fdd8ffc94df35638ec9aa60de63a20c773999ab4b4f5187c1b78623dbd"
+      },
+      {
+        "bytes": 3195758,
+        "invoked": "/nix/store/sq3bn8sw74bm5xsssqjv7gsnmdfb89jx-compactc/bin/compactc-scheme",
+        "mode": 33133,
+        "physical": "/nix/store/sq3bn8sw74bm5xsssqjv7gsnmdfb89jx-compactc/bin/compactc-scheme",
+        "sha256": "fc8c1bb86086be1f2aa63200f3b7eb9ad4745540743d8122aa6965b6979f8c6e"
+      }
+    ],
+    "finalCapturedStatesUnchanged": true,
+    "inputsWholeBeforeAfterExact": true,
+    "materialWholeBeforeAfterExact": true,
+    "sourceReconstructionNeeded": false,
+    "sourceSnapshotRows": 239,
+    "toolBeforeAfterExact": true
+  },
+  "sourceTree": "68be9a94b87a5a9b59a1a4e2cfdd3ebfe8d69a53",
+  "verdict": "ACCEPT_NATIVE_CURRENT75_150_AND_ORIGINAL_MODERN213_DATA_ONLY"
+}

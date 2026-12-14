@@ -155,6 +155,10 @@ finally:
     packages[p['id']]=p
   metadata={'packages':list(packages.values())}if metadata_domains else None
   sys.path.insert(0,str(C));import custody;save('dependency-custody.json',custody.collect(T,O,S,R,metadata,deadline,sha))
+  if metadata is not None:
+   inventory_path=O/'dependency-custody/inventory.json';assert inventory_path.stat().st_size<=64*2**20
+   physical=json.loads(inventory_path.read_bytes())['physicalPrerequisites']
+   save('ephemeral-inputs.json',custody.retain_ephemeral_inputs(T,S,O/'dependency-custody',physical,frozen_locks,owners,sha))
  except BaseException as ex:error=error or repr(ex);(R/'custody-exception.txt').write_text(traceback.format_exc())
  try:guards();assert linked_sources()==linked_before;save('protected-after.json',protected_before);save('software-after.json',software_before);save('private-registry-src-after.json',private_src_inventory());save('final-resources.json',limits())
  except BaseException as ex:error=error or repr(ex)

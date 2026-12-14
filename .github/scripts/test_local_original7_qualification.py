@@ -34,6 +34,7 @@ import common
 import host
 import cleanup_host
 import runtime
+import custody
 
 class LocalOriginal7Contracts(unittest.TestCase):
     def setUp(self):self.profile=common.profile(MODULES/'profile-v1.json')
@@ -59,8 +60,10 @@ class LocalOriginal7Contracts(unittest.TestCase):
 
     def test_proven_cargo_and_custody_blocks_unchanged(self):
         worker=(MODULES/'worker.py').read_text();tail=worker[worker.index('metadata_domains=[]'):]
+        appended="\n  if metadata is not None:\n   inventory_path=O/'dependency-custody/inventory.json';assert inventory_path.stat().st_size<=64*2**20\n   physical=json.loads(inventory_path.read_bytes())['physicalPrerequisites']\n   save('ephemeral-inputs.json',custody.retain_ephemeral_inputs(T,S,O/'dependency-custody',physical,frozen_locks,owners,sha))"
+        self.assertEqual(tail.count(appended),1);tail=tail.replace(appended,'',1)
         self.assertEqual(common.digest(tail.encode()),'c9b5397ed913a43cd069d7e74d60e27a1f759e59e32e7f0b3a6eddff896e2d9f')
-        body=(MODULES/'custody.py').read_text();body=body[body.index('"""One parity manifest domain;'):]
+        body=(MODULES/'custody.py').read_text();body=body[body.index('"""One parity manifest domain;'):].split('\n\ndef retain_ephemeral_inputs',1)[0]
         self.assertEqual(common.digest(body.encode()),'91d1c2405742387a3711c0c6d70d14e8046fdee33d63eb3ea0bd1a7277f027d5')
         self.assertIn("toolchain=Path(plan['tools']['toolchainRoot'])",worker)
         self.assertIn("filter='data'",(MODULES/'stage.py').read_text())
@@ -194,5 +197,30 @@ class LocalOriginal7Contracts(unittest.TestCase):
             value=json.loads(receipt.read_bytes());self.assertEqual(value['status'],'FAILED');self.assertEqual(value['error'],'final cleanup120 deadline')
             self.assertTrue(value['exactCIDAbsent']);self.assertTrue(value['originalEvidenceUnmodified']);self.assertEqual(sum(a[1]=='rm'for a in calls),1)
             self.assertEqual(common.ref(e/'host-result.json'),data['hostResult'])
+
+
+    def test_complete_generated_and_private_lock_custody_and_refusals(self):
+        def fixture(base):
+            target=base/'target';source=base/'source';output=base/'custody';target.mkdir();source.mkdir();output.mkdir()
+            owners=[dict(directory='calls'),dict(directory='values')];locks={};physical={}
+            for i,owner in enumerate(owners):
+                lock=source/owner['directory']/'Cargo.lock';lock.parent.mkdir();lock.write_bytes(('real private lock '+str(i)).encode());locks[str(lock)]=common.sha(lock)
+                generated=target/str(i)/'out/private.rs';generated.parent.mkdir(parents=True);generated.write_bytes(('generated '+str(i)).encode());physical[str(generated)]=dict(bytes=generated.stat().st_size,sha256=common.sha(generated))
+            return target,source,output,physical,locks,owners
+        with tempfile.TemporaryDirectory()as d:
+            base=Path(d).resolve();args=fixture(base)
+            rows=custody.retain_ephemeral_inputs(*args,common.sha)
+            self.assertEqual(len(rows['generated']),2);self.assertEqual(len(rows['privateLocks']),2)
+            self.assertEqual(json.loads((args[2]/'ephemeral-inputs.json').read_bytes()),rows)
+            for row in rows['generated']+rows['privateLocks']:
+                self.assertEqual(Path(row['original']).read_bytes(),Path(row['retained']).read_bytes());self.assertEqual(common.sha(row['retained']),row['sha256'])
+        for mutation in ('missing-generated','changed-generated','missing-lock','changed-lock'):
+            with self.subTest(mutation=mutation),tempfile.TemporaryDirectory()as d:
+                args=fixture(Path(d).resolve());physical=args[3];locks=args[4]
+                if mutation=='missing-generated':physical.pop(next(iter(physical)))
+                if mutation=='changed-generated':Path(next(iter(physical))).write_bytes(b'tampered')
+                if mutation=='missing-lock':locks.pop(next(iter(locks)))
+                if mutation=='changed-lock':Path(next(iter(locks))).write_bytes(b'tampered')
+                with self.assertRaises((AssertionError,FileNotFoundError)):custody.retain_ephemeral_inputs(*args,common.sha)
 
 if __name__=='__main__':unittest.main()

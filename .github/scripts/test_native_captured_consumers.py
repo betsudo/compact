@@ -1,0 +1,175 @@
+# This file is part of Compact.
+# Copyright (C) 2026 Midnight Foundation
+# SPDX-License-Identifier: Apache-2.0
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+"""Cheap fixed captured-consumer controls; no Docker, compiler or network."""
+import copy
+import hashlib
+import json
+from pathlib import Path
+import tempfile
+import itertools
+import re
+import unittest
+from unittest.mock import patch
+import native_captured_consumers as route
+
+OLD_RUN="run-name: ${{ github.event_name == 'workflow_dispatch' && inputs.native_current75_observation_only == true && format('Native current75 observations + modern213 | {0} | attempt {1}', github.ref_name, github.run_attempt) || '' }}\n"
+NEW_RUN="run-name: ${{ github.event_name == 'workflow_dispatch' && inputs.native_captured_consumers_only == true && format('Captured current75 format + original7 | {0} | attempt {1}', github.ref_name, github.run_attempt) || github.event_name == 'workflow_dispatch' && inputs.native_current75_observation_only == true && format('Native current75 observations + modern213 | {0} | attempt {1}', github.ref_name, github.run_attempt) || '' }}\n"
+ADDED_INPUT="      native_captured_consumers_only:\n        description: 'Modifier for observation-only: fixed archived fc8 capture, current native format75 and original7; no producer'\n        type: boolean\n        required: false\n        default: false\n"
+OLD_CONCURRENCY="  group: ${{ github.workflow }}-${{ github.event_name == 'workflow_dispatch' && inputs.native_current75_observation_only == true && 'native-observation-' || '' }}${{ github.event_name == 'workflow_dispatch' && inputs.current75_inventory_only == true && 'metadata-inventory-' || github.event_name == 'workflow_dispatch' && inputs.native_compiler_material_only == true && 'compiler-material-' || '' }}${{ github.event.pull_request.number || github.ref }}\n"
+NEW_CONCURRENCY="  group: ${{ github.workflow }}-${{ github.event_name == 'workflow_dispatch' && inputs.native_captured_consumers_only == true && 'captured-consumers-' || '' }}${{ github.event_name == 'workflow_dispatch' && inputs.native_current75_observation_only == true && 'native-observation-' || '' }}${{ github.event_name == 'workflow_dispatch' && inputs.current75_inventory_only == true && 'metadata-inventory-' || github.event_name == 'workflow_dispatch' && inputs.native_compiler_material_only == true && 'compiler-material-' || '' }}${{ github.event.pull_request.number || github.ref }}\n"
+OLD_WORKFLOW_SHA='8f301ad7334421bbfad4a5862688fae83961eb197c9830037472d90f5ffd05f5'
+
+def previous_workflow(text):
+    """Finite observation modifier inverse; unchanged old controls keep both old graph hashes."""
+    text=text.split('\n  native-captured-consumers:\n',1)[0]
+    text=text.replace(NEW_RUN,OLD_RUN,1).replace(ADDED_INPUT,'',1).replace(NEW_CONCURRENCY,OLD_CONCURRENCY,1)
+    text=text.replace(' || inputs.native_captured_consumers_only == true)',')')
+    text=text.replace("github.event_name == 'workflow_dispatch' && inputs.native_captured_consumers_only == true && 'Captured-consumers omitted / ' || ",'')
+    text=text.replace(' && inputs.native_captured_consumers_only != true }}',' }}')
+    return text
+
+
+class CapturedConsumerControls(unittest.TestCase):
+    def env(self):
+        return dict(GITHUB_EVENT_NAME='workflow_dispatch',GITHUB_REPOSITORY='betsudo/compact',GITHUB_SHA='a'*40,EXPECTED_SHA='a'*40,GITHUB_RUN_ID='123',GITHUB_RUN_ATTEMPT='1',NATIVE_CAPTURED_CONSUMERS_ONLY='true',NATIVE_CURRENT75_OBSERVATION_ONLY='true',CURRENT75_INVENTORY_ONLY='false',NATIVE_COMPILER_MATERIAL_ONLY='false',AUTHORIZATION_RESULT='success',RUNNER_OS='Linux',RUNNER_ARCH='X64')
+
+    def test_exact_manual_modifier_contract_and_old_mode_refusals(self):
+        self.assertEqual(route.context(self.env())['producerHead'],route.PRODUCER)
+        for change in [dict(GITHUB_EVENT_NAME='push'),dict(GITHUB_REPOSITORY='../x'),dict(EXPECTED_SHA='b'*40),dict(NATIVE_CAPTURED_CONSUMERS_ONLY='false'),dict(NATIVE_CURRENT75_OBSERVATION_ONLY='false'),dict(CURRENT75_INVENTORY_ONLY='true'),dict(NATIVE_COMPILER_MATERIAL_ONLY='true'),dict(AUTHORIZATION_RESULT='skipped'),dict(RUNNER_ARCH='ARM64'),dict(GITHUB_RUN_ID=route.RUN)]:
+            with self.subTest(change=change),self.assertRaises(ValueError):route.context(dict(self.env(),**change))
+
+    def test_archived_fixed_service_contract_never_uses_current_importer(self):
+        value=dict(id=int(route.ARTIFACT),name='native-current75-observation-'+route.RUN+'-attempt-1-'+route.PRODUCER,expired=False,size_in_bytes=route.ZIP_BYTES,digest='sha256:'+route.ZIP_SHA,workflow_run=dict(id=int(route.RUN),head_sha=route.PRODUCER,repository_id=1249321094,head_repository_id=1249321094))
+        route.validate_service(value)
+        for change in [dict(id=1),dict(expired=True),dict(size_in_bytes=route.ZIP_BYTES+1),dict(digest='sha256:'+'0'*64),dict(workflow_run=dict(id=123,head_sha='a'*40)),dict(name='arbitrary'),dict(workflow_run=dict(id=int(route.RUN),head_sha=route.PRODUCER,repository_id=1,head_repository_id=1))]:
+            with self.subTest(change=change),self.assertRaises(ValueError):route.validate_service(dict(value,**change))
+        source=Path(route.__file__).read_text();self.assertNotIn('native_compiler_material_only.py',source);self.assertNotIn('stage_current_emission_ci.py',source)
+
+    def test_complete_commands_fixed_image_network_and_roles(self):
+        commands=route.preparation_commands(Path('/source'),Path('/context'),Path('/cache'),Path('/out'),'sha256:'+'1'*64,'unit-owner')
+        self.assertIn('RUST_BASE='+route.AMD64,commands['build']);self.assertIn('--memory',commands['build'])
+        for key in ('probe','fetch','formatter'):
+            argv=commands[key];self.assertEqual(argv[argv.index('--platform')+1],'linux/amd64');self.assertIn('--read-only',argv)
+            self.assertEqual(argv[argv.index('--network')+1],'bridge'if key=='fetch'else'none')
+        self.assertIn('--locked',commands['fetch']);self.assertNotIn('--offline',commands['fetch'])
+        fmt=commands['formatter'];self.assertIn('/source/.github/scripts/check_captured_current75.py',fmt);self.assertIn(route.FMT_SHA,fmt)
+        self.assertIn('type=bind,src=/source,dst=/source,readonly',fmt);self.assertIn('type=bind,src=/out/material,dst=/input,readonly',fmt)
+        with tempfile.TemporaryDirectory()as d:
+            file=Path(d)/'manifest.json';file.write_bytes(b'{}');argv=route.qualification_command(file,'a'*40,Path('/cache'),Path('/evidence'))
+        self.assertEqual(argv[-2:],['--backend','docker-amd64']);self.assertIn('run',argv);self.assertIn('--expect-source-head',argv);self.assertNotIn('cargo',argv)
+
+    def test_exact_data_references_and_real_original7_manifest_reuse(self):
+        refs=route.MODULES/'references';self.assertEqual(route.common.sha(refs/'native611-data.json'),route.DATA_SHA);self.assertEqual(route.common.sha(refs/'formatted75-data.json'),route.FORMAT_SHA)
+        for file in refs.glob('*.json'):
+            raw=file.read_text();self.assertNotIn('https://',raw);self.assertNotIn('ghp_',raw);self.assertNotIn('github_pat_',raw);self.assertNotIn('X-Amz-',raw)
+        native=json.loads((refs/'native611-data.json').read_bytes());self.assertEqual(native['sourceHead'],route.PRODUCER);self.assertFalse(native['qualified']);self.assertFalse(native['source69Issued'])
+        self.assertEqual(native['actualProducerAndMaterial']['actualNewScheme']['sha256'],'fc8c1bb86086be1f2aa63200f3b7eb9ad4745540743d8122aa6965b6979f8c6e')
+
+    def test_workflow_whole_inverse_and_unchanged_authorization(self):
+        text=(route.ROOT/'.github/workflows/rust-backend-checks.yml').read_text();old=previous_workflow(text)
+        self.assertEqual(hashlib.sha256(old.encode()).hexdigest(),OLD_WORKFLOW_SHA)
+        auth=lambda t:t.split('  native-current75-observation-authorization:\n',1)[1].split('  native-current75-observation-producer:\n',1)[0]
+        self.assertEqual(auth(text),auth(old))
+        for name in ('native-current75-observation-producer','native-current75-observation-consumer'):
+            line=text.split('  '+name+':\n',1)[1].split('\n',1)[0];self.assertIn('inputs.native_captured_consumers_only != true',line)
+        job=text.split('\n  native-captured-consumers:\n',1)[1];self.assertIn('needs: [native-current75-observation-authorization]',job);self.assertNotIn('compiler-producer.yml',job)
+        self.assertLess(job.index('test_native_captured_consumers.py'),job.index('native_captured_consumers.py --output'))
+        self.assertIn('include-hidden-files: true',job);self.assertNotIn('/cache/',job);self.assertNotIn('native-compiler-material-only',job)
+        self.assertEqual(text.count(' || inputs.native_captured_consumers_only == true))'),3)
+
+
+
+    def test_complete_modifier_truth_table_uses_production_job_conditions(self):
+        text=(route.ROOT/'.github/workflows/rust-backend-checks.yml').read_text()
+        keys=['current75_inventory_only','native_compiler_material_only','native_current75_observation_only','native_captured_consumers_only']
+        jobs={}
+        for name in ['checks','public-python','required','native-platform-inventory','native-compiler-material-authorization','native-compiler-material-producer','native-compiler-material-import','native-current75-observation-authorization','native-current75-observation-producer','native-current75-observation-consumer','native-captured-consumers']:
+            body=re.split(r'\n  [a-z][a-z0-9-]*:\n',text.split('  '+name+':\n',1)[1],maxsplit=1)[0]
+            jobs[name]=next(line.strip()[4:]for line in body.splitlines()if line.strip().startswith('if: '))
+        def selected(name,event,flags):
+            value=jobs[name].removeprefix('${{ ').removesuffix(' }}').replace('github.event_name',repr(event))
+            for key,flag in zip(keys,flags):value=value.replace('inputs.'+key,str(flag))
+            value=value.replace('true','True').replace('false','False').replace('&&',' and ').replace('||',' or ')
+            value=re.sub(r'!(?!=)',' not ',value)
+            return eval(value,{'__builtins__':{},'always':lambda:True})
+        for flags in itertools.product([False,True],repeat=4):
+            with self.subTest(flags=flags):
+                for name in ('checks','public-python','required'):self.assertEqual(selected(name,'pull_request',flags),True)
+                if flags[3]:
+                    for name in ('checks','public-python','required','native-platform-inventory','native-compiler-material-authorization','native-compiler-material-producer','native-compiler-material-import','native-current75-observation-producer','native-current75-observation-consumer'):
+                        self.assertFalse(selected(name,'workflow_dispatch',flags),name)
+                    self.assertTrue(selected('native-captured-consumers','workflow_dispatch',flags))
+                    self.assertEqual(selected('native-current75-observation-authorization','workflow_dispatch',flags),flags[2])
+                else:self.assertFalse(selected('native-captured-consumers','workflow_dispatch',flags))
+        for name in ('checks','public-python','required'):self.assertTrue(selected(name,'workflow_dispatch',[False]*4))
+        for name in ('native-current75-observation-producer','native-current75-observation-consumer'):self.assertTrue(selected(name,'workflow_dispatch',[False,False,True,False]))
+
+
+    def test_interrupted_nested_original7_exact_recovery_stops_keeps_and_retains(self):
+        def fixture(root):
+            receipts=root/'receipts';receipts.mkdir();evidence=root/'original7';(evidence/'control').mkdir(parents=True);(evidence/'results').mkdir()
+            manifest=receipts/'original7-inputs.json';manifest.write_bytes(b'{}');head='a'*40;image='sha256:'+'1'*64;cid='2'*64
+            owner='compact-original7-'+hashlib.sha256((str(evidence)+route.common.sha(manifest)+head).encode()).hexdigest()[:16]
+            plan=dict(schema='portable-local-original7-run/v1',armed=True,source=dict(head=head),image=image,tools=dict(architecture='amd64'),source69Issued=False,owner=owner)
+            planfile=evidence/'control/plan.json';planfile.write_text(json.dumps(plan))
+            (evidence/'results/bound-inputs.json').write_text(json.dumps(dict(planSHA256=route.common.sha(planfile),manifestSHA256=route.common.sha(manifest),sourceHead=head,owner=owner)))
+            (evidence/'ownership.json').write_text(json.dumps(dict(cid=cid,owner=owner,image=image)))
+            return receipts,evidence,head,image,cid,owner
+        for recorded in (True,False):
+            with self.subTest(recorded=recorded),tempfile.TemporaryDirectory()as d:
+                receipts,evidence,head,image,cid,owner=fixture(Path(d).resolve());calls=[]
+                if not recorded:(evidence/'ownership.json').unlink()
+                def capture(label,argv,seconds=10,cap=65536,dest=None):
+                    calls.append(argv);stdout=dest or receipts/(label+'.stdout');stderr=receipts/(label+'.stderr');stderr.write_bytes(b'')
+                    if argv[1]=='inspect':
+                        state=dict(Id=cid,Image=image,Config=dict(Labels={'org.compact.owner':owner,'org.compact.purpose':'original-seven-consumers-only'}),State=dict(Running=label.endswith('inspect'),Pid=123 if label.endswith('inspect')else 0,OOMKilled=False))
+                        stdout.write_text(json.dumps([state]))
+                    else:stdout.write_bytes(b'mock partial output custody'if argv[1]=='cp'else cid.encode())
+                    return dict(exit=0,stdout=str(stdout),stderr=str(stderr))
+                result=route.close_original7(evidence,receipts,dict(head=head),image,capture,True)
+                self.assertEqual(result['status'],'STOPPED_KEPT_FOR_INDEPENDENT_DATA');self.assertEqual(result['pid'],0);self.assertFalse(result['removed']);self.assertFalse(result['independentDataCreated']);self.assertTrue(result['outputArchiveComplete'])
+                self.assertEqual([a[1]for a in calls],['inspect','stop','inspect','cp']);self.assertFalse(any(a[1]in ('rm','start','exec')for a in calls))
+                self.assertEqual(calls[0][-1],cid if recorded else owner)
+                self.assertTrue((evidence/'failure-outputs.tar').exists());self.assertTrue((receipts/'original7-closure.json').exists())
+                with self.assertRaises(ValueError):route.close_original7(evidence,receipts,dict(head='b'*40),image,capture,True)
+                with self.assertRaises(ValueError):route.close_original7(evidence,receipts,dict(head=head),'sha256:'+'3'*64,capture,True)
+
+    def test_preparation_raw_closure_pid0_oom_and_ownership_refusals(self):
+        with tempfile.TemporaryDirectory()as d:
+            root=Path(d).resolve();cid='1'*64;image='sha256:'+'2'*64;owner='unit';calls=[]
+            state=dict(Id=cid,Image=image,Config=dict(Labels={'org.compact.owner':owner}),State=dict(Running=False,Pid=0,OOMKilled=False))
+            def capture(label,argv,seconds=10,cap=65536,dest=None):
+                calls.append(argv);out=root/(label+'.stdout');err=root/(label+'.stderr');exit=0;err.write_bytes(b'')
+                if label.endswith('-stopped-inspect'):out.write_text(json.dumps([state]))
+                elif label.endswith('-absence'):exit=1;out.write_bytes(b'');err.write_bytes(b'error: no such object')
+                else:out.write_bytes(cid.encode())
+                return dict(exit=exit,stdout=str(out),stderr=str(err))
+            result=route.close_preparation('unit',cid,owner,image,capture)
+            self.assertEqual(result['status'],'REMOVED');self.assertEqual([a[1]for a in calls],['stop','inspect','rm','inspect'])
+            for key,mutant in [('Pid',123),('OOMKilled',True),('Running',True)]:
+                state['State'][key]=mutant;calls.clear()
+                with self.subTest(key=key),self.assertRaises(ValueError):route.close_preparation('unit',cid,owner,image,capture)
+                self.assertNotIn('rm',[a[1]for a in calls]);state['State'].update(Pid=0,OOMKilled=False,Running=False)
+            calls.clear();state['Image']='sha256:'+'3'*64
+            with self.assertRaises(ValueError):route.close_preparation('unit',cid,owner,image,capture)
+            self.assertNotIn('rm',[a[1]for a in calls])
+
+    def test_download300_and_failure_only_admin_are_finite_not_work_retry(self):
+        source=Path(route.__file__).read_text();self.assertIn("ARTIFACT+'/zip'],300,ZIP_BYTES",source);self.assertEqual(route.GLOBAL,3000)
+        self.assertIn("administrative closure cannot replay work",source);self.assertIn("deadline+(120 if administrative else 0)",source)
+        self.assertIn("save('result.json',result);limits();need(time.monotonic()<deadline",source)
+
+if __name__=='__main__':unittest.main()

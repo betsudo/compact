@@ -5,7 +5,7 @@
 # and release qualification remain in their existing full gates. The explicit
 # manual native route imports compiler material only, with qualified:false.
 name: Rust Backend Checks
-run-name: ${{ github.event_name == 'workflow_dispatch' && inputs.native_current75_observation_only == true && format('Native current75 observations + modern213 | {0} | attempt {1}', github.ref_name, github.run_attempt) || '' }}
+run-name: ${{ github.event_name == 'workflow_dispatch' && inputs.native_captured_consumers_only == true && format('Captured current75 format + original7 | {0} | attempt {1}', github.ref_name, github.run_attempt) || github.event_name == 'workflow_dispatch' && inputs.native_current75_observation_only == true && format('Native current75 observations + modern213 | {0} | attempt {1}', github.ref_name, github.run_attempt) || '' }}
 
 on:
   workflow_dispatch:
@@ -25,6 +25,11 @@ on:
         type: boolean
         required: false
         default: false
+      native_captured_consumers_only:
+        description: 'Modifier for observation-only: fixed archived fc8 capture, current native format75 and original7; no producer'
+        type: boolean
+        required: false
+        default: false
       expected_sha:
         description: 'For explicit material or observation mode, exact workflow SHA; must equal github.sha'
         type: string
@@ -39,7 +44,7 @@ on:
 permissions: {}
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name == 'workflow_dispatch' && inputs.native_current75_observation_only == true && 'native-observation-' || '' }}${{ github.event_name == 'workflow_dispatch' && inputs.current75_inventory_only == true && 'metadata-inventory-' || github.event_name == 'workflow_dispatch' && inputs.native_compiler_material_only == true && 'compiler-material-' || '' }}${{ github.event.pull_request.number || github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'workflow_dispatch' && inputs.native_captured_consumers_only == true && 'captured-consumers-' || '' }}${{ github.event_name == 'workflow_dispatch' && inputs.native_current75_observation_only == true && 'native-observation-' || '' }}${{ github.event_name == 'workflow_dispatch' && inputs.current75_inventory_only == true && 'metadata-inventory-' || github.event_name == 'workflow_dispatch' && inputs.native_compiler_material_only == true && 'compiler-material-' || '' }}${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 defaults:
@@ -56,8 +61,8 @@ env:
 
 jobs:
   checks:
-    if: ${{ !(github.event_name == 'workflow_dispatch' && (inputs.current75_inventory_only == true || inputs.native_compiler_material_only == true || inputs.native_current75_observation_only == true)) }}
-    name: ${{ github.event_name == 'workflow_dispatch' && inputs.current75_inventory_only == true && 'Inventory-only omitted / ' || github.event_name == 'workflow_dispatch' && inputs.native_compiler_material_only == true && 'Material-only omitted / ' || github.event_name == 'workflow_dispatch' && inputs.native_current75_observation_only == true && 'Observation-only omitted / ' || '' }}Rust / ${{ matrix.lane }}
+    if: ${{ !(github.event_name == 'workflow_dispatch' && (inputs.current75_inventory_only == true || inputs.native_compiler_material_only == true || inputs.native_current75_observation_only == true || inputs.native_captured_consumers_only == true)) }}
+    name: ${{ github.event_name == 'workflow_dispatch' && inputs.native_captured_consumers_only == true && 'Captured-consumers omitted / ' || github.event_name == 'workflow_dispatch' && inputs.current75_inventory_only == true && 'Inventory-only omitted / ' || github.event_name == 'workflow_dispatch' && inputs.native_compiler_material_only == true && 'Material-only omitted / ' || github.event_name == 'workflow_dispatch' && inputs.native_current75_observation_only == true && 'Observation-only omitted / ' || '' }}Rust / ${{ matrix.lane }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
@@ -261,8 +266,8 @@ jobs:
           key: ${{ steps.build-cache.outputs.cache-primary-key }}
 
   public-python:
-    if: ${{ !(github.event_name == 'workflow_dispatch' && (inputs.current75_inventory_only == true || inputs.native_compiler_material_only == true || inputs.native_current75_observation_only == true)) }}
-    name: ${{ github.event_name == 'workflow_dispatch' && inputs.current75_inventory_only == true && 'Inventory-only omitted / ' || github.event_name == 'workflow_dispatch' && inputs.native_compiler_material_only == true && 'Material-only omitted / ' || github.event_name == 'workflow_dispatch' && inputs.native_current75_observation_only == true && 'Observation-only omitted / ' || '' }}Rust / public Python controls
+    if: ${{ !(github.event_name == 'workflow_dispatch' && (inputs.current75_inventory_only == true || inputs.native_compiler_material_only == true || inputs.native_current75_observation_only == true || inputs.native_captured_consumers_only == true)) }}
+    name: ${{ github.event_name == 'workflow_dispatch' && inputs.native_captured_consumers_only == true && 'Captured-consumers omitted / ' || github.event_name == 'workflow_dispatch' && inputs.current75_inventory_only == true && 'Inventory-only omitted / ' || github.event_name == 'workflow_dispatch' && inputs.native_compiler_material_only == true && 'Material-only omitted / ' || github.event_name == 'workflow_dispatch' && inputs.native_current75_observation_only == true && 'Observation-only omitted / ' || '' }}Rust / public Python controls
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -299,8 +304,8 @@ jobs:
           retention-days: 14
 
   required:
-    name: ${{ github.event_name == 'workflow_dispatch' && inputs.current75_inventory_only == true && 'Inventory-only omitted / ' || github.event_name == 'workflow_dispatch' && inputs.native_compiler_material_only == true && 'Material-only omitted / ' || github.event_name == 'workflow_dispatch' && inputs.native_current75_observation_only == true && 'Observation-only omitted / ' || '' }}Rust AST / required
-    if: ${{ always() && !(github.event_name == 'workflow_dispatch' && (inputs.current75_inventory_only == true || inputs.native_compiler_material_only == true || inputs.native_current75_observation_only == true)) }}
+    name: ${{ github.event_name == 'workflow_dispatch' && inputs.native_captured_consumers_only == true && 'Captured-consumers omitted / ' || github.event_name == 'workflow_dispatch' && inputs.current75_inventory_only == true && 'Inventory-only omitted / ' || github.event_name == 'workflow_dispatch' && inputs.native_compiler_material_only == true && 'Material-only omitted / ' || github.event_name == 'workflow_dispatch' && inputs.native_current75_observation_only == true && 'Observation-only omitted / ' || '' }}Rust AST / required
+    if: ${{ always() && !(github.event_name == 'workflow_dispatch' && (inputs.current75_inventory_only == true || inputs.native_compiler_material_only == true || inputs.native_current75_observation_only == true || inputs.native_captured_consumers_only == true)) }}
     needs: [checks, public-python]
     runs-on: ubuntu-latest
     permissions: {}
@@ -320,7 +325,7 @@ jobs:
           PYTHON
 
   native-platform-inventory:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.current75_inventory_only == true && inputs.native_current75_observation_only != true }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.current75_inventory_only == true && inputs.native_current75_observation_only != true && inputs.native_captured_consumers_only != true }}
     permissions:
       contents: read
     name: Public native x86 Python and tool inventory
@@ -387,7 +392,7 @@ jobs:
           retention-days: 7
 
   native-compiler-material-authorization:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.native_compiler_material_only == true && inputs.native_current75_observation_only != true }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.native_compiler_material_only == true && inputs.native_current75_observation_only != true && inputs.native_captured_consumers_only != true }}
     name: Native compiler material only / authorization
     runs-on: ubuntu-latest
     timeout-minutes: 2
@@ -413,7 +418,7 @@ jobs:
         run: python3 -B .github/scripts/test_native_compiler_material_only.py
 
   native-compiler-material-producer:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.native_compiler_material_only == true && inputs.current75_inventory_only != true && inputs.native_current75_observation_only != true }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.native_compiler_material_only == true && inputs.current75_inventory_only != true && inputs.native_current75_observation_only != true && inputs.native_captured_consumers_only != true }}
     name: Native compiler material only / producer
     needs: [native-compiler-material-authorization]
     permissions:
@@ -425,7 +430,7 @@ jobs:
       export-shell: false
 
   native-compiler-material-import:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.native_compiler_material_only == true && inputs.current75_inventory_only != true && inputs.native_current75_observation_only != true }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.native_compiler_material_only == true && inputs.current75_inventory_only != true && inputs.native_current75_observation_only != true && inputs.native_captured_consumers_only != true }}
     name: Native compiler material only / authenticated import
     needs: [native-compiler-material-authorization, native-compiler-material-producer]
     runs-on: ubuntu-latest
@@ -482,7 +487,7 @@ jobs:
         run: python3 -B .github/scripts/native_current75_observation.py authorize
 
   native-current75-observation-producer:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.native_current75_observation_only == true }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.native_current75_observation_only == true && inputs.native_captured_consumers_only != true }}
     name: Native current75 observation only / producer
     needs: [native-current75-observation-authorization]
     permissions:
@@ -494,7 +499,7 @@ jobs:
       export-shell: false
 
   native-current75-observation-consumer:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.native_current75_observation_only == true }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.native_current75_observation_only == true && inputs.native_captured_consumers_only != true }}
     name: Native current75 observation only / same-run current75 and modern213
     needs: [native-current75-observation-authorization, native-current75-observation-producer]
     runs-on: ubuntu-latest
@@ -541,6 +546,49 @@ jobs:
           path: |
             ${{ runner.temp }}/native-current75-observation/material/
             ${{ runner.temp }}/native-current75-observation/observations/
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 7
+
+  native-captured-consumers:
+    if: ${{ always() && github.event_name == 'workflow_dispatch' && inputs.native_captured_consumers_only == true }}
+    name: Fixed captured current75 / native format75 and original7
+    needs: [native-current75-observation-authorization]
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: '3.13'
+      - name: Check fixed captured-consumer routing and commands before setup
+        run: python3 -B .github/scripts/test_native_captured_consumers.py
+      - name: Format fixed captured75 and run unchanged original7 with offline consumers
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+          NATIVE_CAPTURED_CONSUMERS_ONLY: ${{ inputs.native_captured_consumers_only }}
+          NATIVE_CURRENT75_OBSERVATION_ONLY: ${{ inputs.native_current75_observation_only }}
+          NATIVE_COMPILER_MATERIAL_ONLY: ${{ inputs.native_compiler_material_only }}
+          CURRENT75_INVENTORY_ONLY: ${{ inputs.current75_inventory_only }}
+          AUTHORIZATION_RESULT: ${{ needs.native-current75-observation-authorization.result }}
+        run: python3 -B .github/scripts/native_captured_consumers.py --output "$RUNNER_TEMP/native-captured-consumers"
+      - name: Retain fixed captured-consumer raw outcomes and any failure
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: native-captured-consumers-${{ github.run_id }}-attempt-${{ github.run_attempt }}-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/native-captured-consumers/receipts/
+            ${{ runner.temp }}/native-captured-consumers/material/
+            ${{ runner.temp }}/native-captured-consumers/format-root/
+            ${{ runner.temp }}/native-captured-consumers/original7/
           include-hidden-files: true
           if-no-files-found: warn
           retention-days: 7

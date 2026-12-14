@@ -1,0 +1,449 @@
+{
+  "schema": "independent-captured-current75-host-docker-format-oracle-data-review/v1",
+  "verdict": "ACCEPT_LOCAL_CAPTURED_NATIVE_FC8_CURRENT75_FORMAT_ORACLE_HOST_AND_DOCKER_DATA_ONLY",
+  "verifierHead": "34ba2c7023dcd7d7b70c91668c4f0e0dfa20e5e9",
+  "verifierTree": "e2ac0deaacda5c6afe5e8fc47e630978c3d6a5df",
+  "captureProducerHead": "611e3b68e615210e40a28baf75c5b1b23a6eda2d",
+  "source69": "430ddb7bc3113f3a028e2099c531ac75e222bb16e588743306b8e6bae7ed15e8",
+  "source69Issued": false,
+  "qualified": false,
+  "executions": {
+    "host": {
+      "result": {
+        "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-cc65-captured-current75-format-oracle-local-actual-20261214-v2/result.json",
+        "bytes": 278091,
+        "sha256": "79e5e718917bd701924bd03dab64445304142fc643b224bf44823539fca14dfa"
+      },
+      "commands": {
+        "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-cc65-captured-current75-format-oracle-local-actual-20261214-v2/commands.json",
+        "bytes": 62200,
+        "sha256": "ae05b8072c6691f9c234f9021533bd5cb38b9fab7c15f9b3a8bc24ce56973080"
+      },
+      "cases": {
+        "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-cc65-captured-current75-format-oracle-local-actual-20261214-v2/cases.json",
+        "bytes": 100253,
+        "sha256": "8c1c1eb0a8b4be7400d28dc4f13830486b82fb7e7471acc45131bc5c1e88b339"
+      },
+      "outputIndex": {
+        "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-cc65-captured-current75-format-oracle-local-actual-20261214-v2/output-index.json",
+        "bytes": 32355,
+        "sha256": "dcf1e92f79879cc6e58fd0344829f2bd127fddc5e25048444d22205315d8a8c0"
+      },
+      "root": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-cc65-captured-current75-format-oracle-local-actual-20261214-v2",
+      "files": 232,
+      "outputBytes": 4059691,
+      "formatter": {
+        "path": "/Users/ysh/.rustup/toolchains/1.99.0-aarch64-apple-darwin/bin/rustfmt",
+        "bytes": 4473176,
+        "sha256": "5f552ee4d89172baa898b816c56dd5448f4060436d979ba8690d6007833996dd",
+        "state": [
+          16777229,
+          320049959,
+          501,
+          20,
+          33261,
+          1,
+          4473176,
+          1791107959710714705,
+          1791107959813119590
+        ]
+      },
+      "platform": {
+        "system": "darwin",
+        "machine": "arm64",
+        "scope": "LOCAL_FORMATTER_COMPARISON_ONLY",
+        "GHAIssuer": false,
+        "nativeQualification": false,
+        "physicalNativeExecutionUnverified": true,
+        "externalCurrentNativeAttestationRequired": true
+      },
+      "wholeRustMatches": 75,
+      "wholeCurrentProgramMatches": 67,
+      "completeOrdinals": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74
+      ],
+      "formatterCommands": 75,
+      "versionCommands": 1,
+      "all76ExitZero": true,
+      "allReasonsNull": true,
+      "case69Seconds": 44.12686029198812,
+      "case69LimitSeconds": 90,
+      "allOtherFormatterSecondsBelow30": true,
+      "versionStdoutSHA256": "32ae47248d3c1c88781660ad9acdfd0496c040eda7e0759c5f1fec8122c97a0a",
+      "configSHA256": "f32d2f03b3f4b1e295c79ed49d543f1205c7dac7c3dc74f05a5a27af4fea0584",
+      "inputPins245WholeBodiesMatched": true,
+      "actualSeconds": 69.27623462502379,
+      "actorSeconds": 69.07058654201683,
+      "nativeQualification": false,
+      "source69Issued": false
+    },
+    "docker": {
+      "result": {
+        "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-34ba-captured-current75-format-oracle-docker-actual-20261214-v2/output/result.json",
+        "bytes": 233664,
+        "sha256": "72646f79dbf8638ba194b23e704a2078598c3ece7dfc19f5381d616dce037303"
+      },
+      "commands": {
+        "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-34ba-captured-current75-format-oracle-docker-actual-20261214-v2/output/commands.json",
+        "bytes": 35163,
+        "sha256": "4ebafb408b7a34183fdc86b6d36dd0fd19ef235fbbb4f8b0d16b00ef110dc6dd"
+      },
+      "cases": {
+        "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-34ba-captured-current75-format-oracle-docker-actual-20261214-v2/output/cases.json",
+        "bytes": 100253,
+        "sha256": "8c1c1eb0a8b4be7400d28dc4f13830486b82fb7e7471acc45131bc5c1e88b339"
+      },
+      "outputIndex": {
+        "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-34ba-captured-current75-format-oracle-docker-actual-20261214-v2/output/output-index.json",
+        "bytes": 32355,
+        "sha256": "a31605d4832d82cb9f6b3d4b0a69a5bd85ce577073845dfba86291aeba023ac8"
+      },
+      "root": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-34ba-captured-current75-format-oracle-docker-actual-20261214-v2/output",
+      "files": 232,
+      "outputBytes": 3988227,
+      "formatter": {
+        "path": "/opt/rustfmt/bin/rustfmt",
+        "bytes": 5057384,
+        "sha256": "a5e97b054b5c2b92e832eafabaeb280f132f3afa6e3745e98e968cda57a4e3de",
+        "state": [
+          62,
+          67139771,
+          0,
+          0,
+          33261,
+          1,
+          5057384,
+          1790619855000000000,
+          1797203664594672467
+        ]
+      },
+      "platform": {
+        "system": "linux",
+        "machine": "aarch64",
+        "scope": "LOCAL_FORMATTER_COMPARISON_ONLY",
+        "GHAIssuer": false,
+        "nativeQualification": false,
+        "physicalNativeExecutionUnverified": true,
+        "externalCurrentNativeAttestationRequired": true
+      },
+      "wholeRustMatches": 75,
+      "wholeCurrentProgramMatches": 67,
+      "completeOrdinals": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74
+      ],
+      "formatterCommands": 75,
+      "versionCommands": 1,
+      "all76ExitZero": true,
+      "allReasonsNull": true,
+      "case69Seconds": 47.13825368799735,
+      "case69LimitSeconds": 90,
+      "allOtherFormatterSecondsBelow30": true,
+      "versionStdoutSHA256": "32ae47248d3c1c88781660ad9acdfd0496c040eda7e0759c5f1fec8122c97a0a",
+      "configSHA256": "f32d2f03b3f4b1e295c79ed49d543f1205c7dac7c3dc74f05a5a27af4fea0584",
+      "inputPins245WholeBodiesMatched": true,
+      "actualSeconds": 72.36830616701627,
+      "actorSeconds": 70.72218724101549,
+      "nativeQualification": false,
+      "source69Issued": false
+    }
+  },
+  "selectedOriginal7": {
+    "owned_calls": {
+      "hostRust": {
+        "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-cc65-captured-current75-format-oracle-local-actual-20261214-v2/copies/fixture-40.rs",
+        "bytes": 56147,
+        "sha256": "81c38297a9d2b705b405cda87b55452bdba8dd715d73bc758bd1d7f67c2a18da"
+      },
+      "nativeIR": {
+        "archive": {
+          "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-native-current75-run49183513763-611-retention-20261214-v1/16705412599.zip",
+          "bytes": 69945406,
+          "sha256": "edfd32ea95d8bd93b7b72321e6d2b6b28a85fa14ad1aa72f10325d0f3e1257fd"
+        },
+        "member": "observations/sdk/fixture-40/contract/compact-rust-ir.json",
+        "bytes": 61158,
+        "sha256": "f7ae1b75f9d7bfc16c015fe874f95e88087805124c4102e4c16f40f66b184357"
+      },
+      "ordinal": 40,
+      "dockerRust": {
+        "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-34ba-captured-current75-format-oracle-docker-actual-20261214-v2/output/copies/fixture-40.rs",
+        "bytes": 56147,
+        "sha256": "81c38297a9d2b705b405cda87b55452bdba8dd715d73bc758bd1d7f67c2a18da"
+      }
+    },
+    "owned_values": {
+      "hostRust": {
+        "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-cc65-captured-current75-format-oracle-local-actual-20261214-v2/copies/fixture-42.rs",
+        "bytes": 38284,
+        "sha256": "22b1d958bc1e19a142e64e75e1f5ec506962571809a9c026a5db533ec30358be"
+      },
+      "nativeIR": {
+        "archive": {
+          "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-native-current75-run49183513763-611-retention-20261214-v1/16705412599.zip",
+          "bytes": 69945406,
+          "sha256": "edfd32ea95d8bd93b7b72321e6d2b6b28a85fa14ad1aa72f10325d0f3e1257fd"
+        },
+        "member": "observations/sdk/fixture-42/contract/compact-rust-ir.json",
+        "bytes": 123604,
+        "sha256": "91bdb049a6c32d229ecad5555dfae0f4a41ee596092522312b980b2d6534c0a9"
+      },
+      "ordinal": 42,
+      "dockerRust": {
+        "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-34ba-captured-current75-format-oracle-docker-actual-20261214-v2/output/copies/fixture-42.rs",
+        "bytes": 38284,
+        "sha256": "22b1d958bc1e19a142e64e75e1f5ec506962571809a9c026a5db533ec30358be"
+      }
+    }
+  },
+  "formattedInventory": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-34ba-captured-current75-host-docker-format-oracle-independent-data-review-20261214-v1/formatted-rust-150-inventory.json",
+    "bytes": 50379,
+    "sha256": "02d13dcf82ac30605907bf58c9e2d61248887b8ae5f598c64b36b0dca805db55"
+  },
+  "selectedOriginal7File": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-34ba-captured-current75-host-docker-format-oracle-independent-data-review-20261214-v1/selected-original7-inputs.json",
+    "bytes": 2381,
+    "sha256": "9c98cc0db9f0d6fe5f0f70a32d871e4c424214a0700642620d3626eb951be2e9"
+  },
+  "referenceAuthority": {
+    "baseArchive": {
+      "path": "/Users/ysh/.codex/worktrees/ledger9-pr822-ci-alignment-20261210/compact/tools/compact-rust-backend/tests/current-emission-payload.tar.gz",
+      "bytes": 15789022,
+      "sha256": "c4b5dd7c8d3326e4dbaa734eae22a766abc0885d2c0b6d2d144b797a227ec740"
+    },
+    "corpusArchive": {
+      "path": "/Users/ysh/.codex/worktrees/ledger9-pr822-ci-alignment-20261210/compact/tools/compact-rust-backend/tests/current75-corpus.tar.gz",
+      "bytes": 1087491,
+      "sha256": "36ed617b0037b8d9e08a96a0ad6774a9ec5e345adf6f927ce71f60997cbcac61"
+    },
+    "onlyFormatted42Override": true,
+    "all67CurrentProgramPinsUnchanged": true,
+    "noOriginalSourceProgramFallback": true,
+    "noNormalizationNoUpdate": true
+  },
+  "captureAuthority": {
+    "receiptZIP": {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-native-current75-run49183513763-611-retention-20261214-v1/16705412599.zip",
+      "bytes": 69945406,
+      "sha256": "edfd32ea95d8bd93b7b72321e6d2b6b28a85fa14ad1aa72f10325d0f3e1257fd"
+    },
+    "independentNativeData": {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-611-native-current75-artifact-independent-data-review-20261214-v1/review.json",
+      "bytes": 20012,
+      "sha256": "de51d5a874ce1f261261ab40ca9978dbbc17c278cf6105037dcada7a8bf48edb"
+    },
+    "unchangedAllRawCapsIRProgramManifests": true,
+    "physicalCapturedSource239Unchanged": true,
+    "capturedOwnerUnchanged": {
+      "path": "/Users/ysh/.codex/worktrees/ledger9-pr822-ci-alignment-20261210/compact/.github/scripts/native_current75_observation.py",
+      "bytes": 23951,
+      "sha256": "d4361bd3e5d2d20d599db81d96fe818da3683f68f8ee9a37a7b453076e5ddac2"
+    }
+  },
+  "hostSupervision": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-34ba-captured-current75-format-oracle-host-supervision-20261214-v2/receipt.json",
+    "bytes": 1248,
+    "sha256": "ed406296b3b57fe7cfe7e3e72708ede3505a7f6bab66b688d20d371ae90ce8ff"
+  },
+  "dockerSupervision": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-34ba-captured-current75-format-oracle-docker-actual-20261214-v2/receipt.json",
+    "bytes": 499,
+    "sha256": "1c86ae4e681367281d03d57d872e2a82722860599e605b25e12d656b253a6e30"
+  },
+  "toolsReadinessData": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-local-current75-tools-readiness-independent-data-review-20261214-v1/review.json",
+    "bytes": 4996,
+    "sha256": "1355beb562fa5a7f48b594ed05853f6da63f6db62f143801fe57c06eeb8eeb09"
+  },
+  "adoptionData": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-34ba-current75-authorized30-adoption-independent-data-review-20261214-v2/review.json",
+    "bytes": 8414,
+    "sha256": "2c123c998ff52ddbc0ff003ff92a9a7ebcbc3a2ae600025acaef593c405d6b81"
+  },
+  "dockerClosure": {
+    "cid": "4c5ec2751dc5e1e4990f96283873d3527bcad9f36221ec7baa374b8bfb249caf",
+    "PID": 0,
+    "exit": 0,
+    "OOMKilled": false,
+    "removed": true,
+    "freshExactCIDAbsent": true,
+    "inspect": {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-34ba-captured-current75-format-oracle-docker-actual-20261214-v2/inspect-terminal.stdout",
+      "bytes": 11151,
+      "sha256": "0194b420a742bf94b95458c681b59436a73dd682e136052e0e284ae0fce93674"
+    },
+    "outputRetained": true
+  },
+  "resourcePolicy": {
+    "userAuthorizedOverride": true,
+    "liveFloorBytes": 32212254720,
+    "startupBytes": 32749125632,
+    "globalSeconds": 600,
+    "ordinal69Seconds": 90,
+    "otherCaseSeconds": 30,
+    "outputBytesPerExecution": 536870912,
+    "noRetryOrCapRaise": true
+  },
+  "claims": [
+    "Two distinct local executions formatted each of75 actual nativefc8 captured rawRust copies with real pinned rustfmt1.99/config; every whole formatted body equals protected CURRENT reference.",
+    "All67 complete Program bodies/memberships in the unchanged native receipt equal protected current dictionaries; these were comparisons, not new compiler/proof execution.",
+    "Both local formatted case40/42 inputs and fresh nativeIR pins are exposed for a separately admitted unchanged Original7 build/test; no native7 or compiled Rust execution here.",
+    "Input ZIP/fullraw/capabilities/IR/origins/Programs/manifests and239Source/69Source430/protected archives remain unchanged. Output bodies/indexes and all76 commands perplatform verified.",
+    "ResultsourceHead611 denotes capture producer; actual maintained verifier execution is signed34ba, never relabelled as611."
+  ],
+  "disclosure": "Reviewer authored the verifier Source; its independent Source acceptance4a5a and signed adoption/host controls are reused. This new finite Data audit independently parses whole actual bytes/logs/archives without importing/running candidate code.",
+  "reviewerActions": "Own bounded parsers/hash/readonly Git and exact removedCID inspect only. No formatter/compiler/test/Cargo/import/containerexec/build/network/CI/W/ref changes.",
+  "notGranted": [
+    "No physical-native formatter attestation: hostDarwinARM64 and DockerLinuxaarch64 are local; suppliernative Source-v2 does not transfer execution platform.",
+    "No Source430issuance/current75admission/current52arming/nativeOriginal7/model/key/proof/fundedapplication/replay/fullCI/PR822merge/baseline1.0.1/EntryPoint2contract/broadgoal qualification."
+  ],
+  "retention": "Both full75 formatted-copy sets and allstdout/stderr/config/cases/commands/index/result are needed for nextOriginal7 and preserved; no owned buildtarget created, exact Dockercontainer removed."
+}

@@ -72,3 +72,29 @@ def collect(T,O,S,R,metadata,deadline,sha):
  for p,b in fingerprints.items():assert sha(p)==hashlib.sha256(b).hexdigest()
  result={'schema':'original7-consumer-dependency-custody/v1','status':'FINAL_PARITY_DEPENDENCY_CUSTODY_ONLY','bindings':bindings,'physicalPrerequisites':physical,'rawDepfiles':len(raw),'rawBytes':total,'fingerprintFiles':len(fpindex),'fingerprintBytes':fptotal,'scope':'Two recorded original consumer graphs, final postcommand deps only; no historical base map, no precompile/every-command/loaded-image attestation.'}
  (D/'inventory.json').write_text(json.dumps(result,indent=2)+'\n');check();return {'status':result['status'],'inventorySHA256':sha(D/'inventory.json'),'depfiles':len(raw),'physicalPrerequisites':len(physical)}
+
+
+def retain_ephemeral_inputs(T,S,D,physical,locks,owners,sha):
+ """Retain the actual generated prerequisites and reconciled locks before VM expiry.
+
+ This records bytes only, never an independent verdict or cleanup admission.
+ """
+ import shutil
+ expected={str(S/o['directory']/'Cargo.lock')for o in owners}
+ assert len(owners)==len(expected)==2 and set(locks)==expected,'two actual reconciled owner locks required'
+ generated={name:pin for name,pin in physical.items()if Path(name).is_relative_to(T)}
+ assert len(generated)==2,'complete two generated target prerequisites required'
+ directory=D/'ephemeral-inputs';directory.mkdir();rows={'generated':[],'privateLocks':[]};total=0
+ def retain(name,expected_sha,expected_bytes,kind):
+  nonlocal total
+  p=Path(name);before=p.lstat();assert p.resolve(strict=True)==p and stat.S_ISREG(before.st_mode)and before.st_nlink==1
+  assert before.st_size==expected_bytes and sha(p)==expected_sha,'ephemeral input changed before retention'
+  total+=before.st_size;assert total<=2*2**20,'finite generated/lock body custody2MiB within existing output cap'
+  dest=directory/(kind+'-'+str(len(rows[kind]))+'.body');shutil.copyfile(p,dest)
+  assert dest.stat().st_size==before.st_size and sha(dest)==expected_sha and sha(p)==expected_sha,'ephemeral copy differs'
+  after=p.lstat();assert (before.st_dev,before.st_ino,before.st_mode,before.st_nlink,before.st_size,before.st_mtime_ns,before.st_ctime_ns)==(after.st_dev,after.st_ino,after.st_mode,after.st_nlink,after.st_size,after.st_mtime_ns,after.st_ctime_ns),'ephemeral input state changed'
+  rows[kind].append(dict(original=name,retained=str(dest),bytes=before.st_size,sha256=expected_sha))
+ for name,pin in sorted(generated.items()):retain(name,pin['sha256'],pin['bytes'],'generated')
+ for name,digest in sorted(locks.items()):retain(name,digest,Path(name).stat().st_size,'privateLocks')
+ assert len(rows['generated'])==len(rows['privateLocks'])==2
+ (D/'ephemeral-inputs.json').write_text(json.dumps(rows,indent=2)+'\n');return rows
