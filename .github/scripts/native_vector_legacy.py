@@ -20,6 +20,7 @@ entrypoint does not issue Source69, arm a proof epoch, or authorize a workflow.
 Whole target/output bytes are deferred for independent Data and owned cleanup.
 """
 import argparse
+import ctypes
 import hashlib
 import importlib.util
 import json
@@ -254,7 +255,7 @@ class Phases:
         return sorted(members, key=lambda row: row['pid'])
 
     @staticmethod
-    def drain(child, evidence=None):
+    def drain(child, evidence=None, reap_adopted=False):
         evidence = evidence if evidence is not None else {}
         evidence.update(pgid=child.pid, snapshots=[], errors=[])
 
@@ -290,21 +291,47 @@ class Phases:
             evidence['errors'].append(dict(stage='wait-after-KILL', error=repr(error)))
         current = snapshot('after-KILL')
         until = time.monotonic()+3
-        while current is not None and any(row['state'] != 'Z' for row in current) and time.monotonic() < until:
+        evidence['reapedAdoptedChildren'] = []
+        while True:
+            if reap_adopted and child.returncode is not None:
+                # Negative PGID selects only this phase's adopted direct children.
+                while time.monotonic() < until:
+                    try:
+                        pid, status = os.waitpid(-child.pid, os.WNOHANG)
+                    except ChildProcessError:
+                        break
+                    except Exception as error:
+                        evidence['errors'].append(dict(stage='reap-owned-PGID', error=repr(error)))
+                        break
+                    if pid == 0:
+                        break
+                    evidence['reapedAdoptedChildren'].append(dict(pid=pid, waitStatus=status))
+                current = snapshot('after-reap', record=False)
+            if current is None or not any(reap_adopted or row['state'] != 'Z' for row in current) or time.monotonic() >= until:
+                break
             time.sleep(.05)
             current = snapshot('drain-poll', record=False)
         final = snapshot('final')
         need(not evidence['errors'] and final is not None, 'owned process group enumeration/drain failed')
         need(child.returncode is not None and not any(row['state'] != 'Z' for row in final),
              'owned process group remains active')
+        need(not reap_adopted or not final, 'owned owner group retains unreaped children')
 
     def run(self, label, argv, seconds):
         self.guard(); self.limits()
         began = time.monotonic(); limit = min(seconds, self.deadline-began)
-        child = None; reason = None; process_group = {}
+        child = None; reason = None; process_group = {}; subreaper = None; libc = None
         stdout, stderr = self.output/(label+'.stdout'), self.output/(label+'.stderr')
         try:
             with stdout.open('xb') as out, stderr.open('xb') as err:
+                if platform.system() == 'Linux' and label in ('product-owner', 'literal-owner'):
+                    need(os.getpid() != 1, 'owner subreaper must never alter PID1')
+                    libc = ctypes.CDLL(None, use_errno=True)
+                    previous = ctypes.c_int()
+                    need(libc.prctl(37, ctypes.byref(previous), 0, 0, 0) == 0, 'cannot read owner subreaper state')
+                    subreaper = previous.value
+                    process_group['subreaper'] = dict(previous=subreaper, restored=None)
+                    need(libc.prctl(36, 1, 0, 0, 0) == 0, 'cannot enable owner child subreaper')
                 child = subprocess.Popen([str(v) for v in argv], cwd=self.root, env=self.env,
                                          stdout=out, stderr=err, start_new_session=True)
                 next_scan = began
@@ -317,11 +344,23 @@ class Phases:
         except BaseException as ex:
             reason = repr(ex)
         finally:
-            if child is not None:
-                try:
-                    self.drain(child, process_group)
-                except BaseException as ex:
-                    reason = reason or repr(ex)
+            try:
+                if child is not None:
+                    try:
+                        self.drain(child, process_group, reap_adopted=subreaper is not None)
+                    except BaseException as ex:
+                        reason = reason or repr(ex)
+            finally:
+                if subreaper is not None:
+                    try:
+                        need(libc.prctl(36, subreaper, 0, 0, 0) == 0, 'cannot restore owner subreaper state')
+                        restored = ctypes.c_int()
+                        need(libc.prctl(37, ctypes.byref(restored), 0, 0, 0) == 0 and restored.value == subreaper,
+                             'owner subreaper restoration differs')
+                        process_group['subreaper']['restored'] = restored.value
+                    except BaseException as ex:
+                        process_group['subreaper']['restoreError'] = repr(ex)
+                        reason = reason or repr(ex)
         row = dict(label=label, argv=[str(v) for v in argv], exit=None if child is None else child.returncode,
                    seconds=time.monotonic()-began, reason=reason, processGroup=process_group, stdout=pin(stdout), stderr=pin(stderr))
         self.steps.append(row); self.save('commands.json', self.steps)

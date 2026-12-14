@@ -229,6 +229,87 @@ class DriverTests(unittest.TestCase):
             self.assertTrue(groups_empty)
             print('LINUX_FIXTURE_CLEANUP '+json.dumps(dict(pid=os.getpid(),subreaperRestored=restored.value,previousSubreaper=previous.value,ownedGroupsEmpty=groups_empty)),flush=True)
 
+    def test_real_linux_sequential_owner_orphans_reaped_and_policy_restored(self):
+        if sys.platform != 'linux':
+            return
+        self.assertNotEqual(os.getpid(),1)
+        libc=ctypes.CDLL(None,use_errno=True);previous=ctypes.c_int()
+        self.assertEqual(libc.prctl(37,ctypes.byref(previous),0,0,0),0)
+        phases=self.controller();reports=[];owned=[];original_popen=subprocess.Popen
+        def own_popen(*args,**kwargs):
+            child=original_popen(*args,**kwargs);owned.append(child);return child
+        def restored(expected=previous.value):
+            current=ctypes.c_int();self.assertEqual(libc.prctl(37,ctypes.byref(current),0,0,0),0)
+            self.assertEqual(current.value,expected)
+        # No SDK/owner assertion fixture: these are actual process lifecycle probes.
+        orphan_code='import os,time\nfor i in range(24):\n p=os.fork()\n if p==0:os._exit(0)\ntime.sleep(.1)\n'
+        unrelated=subprocess.Popen([sys.executable,'-c','pass'],start_new_session=True)
+        try:
+            until=time.monotonic()+5
+            while not any(row['state']=='Z'for row in driver.Phases.group_members(unrelated.pid)):
+                self.assertLess(time.monotonic(),until);time.sleep(.01)
+            with patch.object(phases,'limits',return_value=None),patch.object(driver.subprocess,'Popen',side_effect=own_popen):
+                for index in range(3):
+                    # Each run gets distinct raw evidence paths, with the exact production owner label.
+                    if index:
+                        for suffix in ('stdout','stderr'):(phases.output/('product-owner.'+suffix)).rename(phases.output/('product-owner-'+str(index-1)+'.'+suffix))
+                    phases.run('product-owner',[sys.executable,'-c',orphan_code],10)
+                    row=phases.steps[-1];group=row['processGroup'];self.assertEqual(len(group['reapedAdoptedChildren']),24)
+                    self.assertEqual(group['snapshots'][-1]['members'],[]);self.assertEqual(group['errors'],[])
+                    self.assertEqual(group['subreaper'],dict(previous=previous.value,restored=previous.value))
+                    self.assertEqual(driver.Phases.group_members(group['pgid']),[]);restored();reports.append(row)
+                code='import os,signal,time; signal.signal(signal.SIGTERM,signal.SIG_IGN); os.fork(); time.sleep(30)'
+                with self.assertRaises(ValueError):phases.run('literal-owner',[sys.executable,'-c',code],.3)
+                row=phases.steps[-1];self.assertIn('command/whole deadline',row['reason']);self.assertNotEqual(row['exit'],0)
+                self.assertEqual(row['processGroup']['snapshots'][-1]['members'],[])
+                self.assertEqual(len(row['processGroup']['reapedAdoptedChildren']),1);restored();reports.append(row)
+                # Fail-closed procfs inspection still restores this process's policy.
+                for suffix in ('stdout','stderr'):(phases.output/('literal-owner.'+suffix)).rename(phases.output/('resistant-owner.'+suffix))
+                with patch.object(driver.Phases,'group_members',side_effect=PermissionError('UNIT unreadable procfs')):
+                    with self.assertRaises(ValueError):phases.run('literal-owner',[sys.executable,'-c','pass'],5)
+                row=phases.steps[-1];self.assertIn('enumeration/drain failed',row['reason']);restored();reports.append(row)
+            self.assertEqual(libc.prctl(36,1,0,0,0),0)
+            with patch.object(phases,'limits',return_value=None),patch.object(driver.subprocess,'Popen',side_effect=own_popen):
+                for suffix in ('stdout','stderr'):(phases.output/('product-owner.'+suffix)).rename(phases.output/('previous-product-owner.'+suffix))
+                phases.run('product-owner',[sys.executable,'-c',orphan_code],10)
+                row=phases.steps[-1];self.assertEqual(row['processGroup']['subreaper'],dict(previous=1,restored=1))
+                self.assertEqual(len(row['processGroup']['reapedAdoptedChildren']),24);restored(1);reports.append(row)
+                for suffix in ('stdout','stderr'):(phases.output/('literal-owner.'+suffix)).rename(phases.output/('previous-unreadable-owner.'+suffix))
+                with patch.object(driver.Phases,'group_members',side_effect=PermissionError('UNIT unreadable preenabled')):
+                    with self.assertRaises(ValueError):phases.run('literal-owner',[sys.executable,'-c','pass'],5)
+                row=phases.steps[-1];self.assertEqual(row['processGroup']['subreaper'],dict(previous=1,restored=1));restored(1);reports.append(row)
+            unrelated_pid,unrelated_status=os.waitpid(unrelated.pid,os.WNOHANG)
+            self.assertEqual(unrelated_pid,unrelated.pid);unrelated.returncode=os.waitstatus_to_exitcode(unrelated_status)
+            self.assertTrue(all(not driver.Phases.group_members(child.pid)for child in owned))
+            print('LINUX_UNRELATED_CHILD_PRESERVED '+json.dumps(dict(pid=unrelated_pid,waitStatus=unrelated_status)),flush=True)
+            print('LINUX_OWNER_SUBREAPER_CONTROLS '+json.dumps(dict(phases=reports,previousSubreaper=previous.value,restored=True,ownedGroupsEmpty=True),sort_keys=True),flush=True)
+        finally:
+            try:
+                for child in owned:
+                    try:os.killpg(child.pid,signal.SIGKILL)
+                    except ProcessLookupError:pass
+                    child.wait(timeout=5)
+                    while True:
+                        try:pid,status=os.waitpid(-child.pid,os.WNOHANG)
+                        except ChildProcessError:break
+                        if pid==0:break
+            finally:
+                self.assertEqual(libc.prctl(36,previous.value,0,0,0),0);restored()
+                print('LINUX_OWNER_SUBREAPER_RESTORED '+json.dumps(dict(original=previous.value,restored=previous.value)),flush=True)
+                if unrelated.returncode is None:
+                    try:os.killpg(unrelated.pid,signal.SIGKILL)
+                    except ProcessLookupError:pass
+                    unrelated.wait(timeout=5)
+
+    def test_owner_subreaper_setup_refusal_keeps_diagnostic_and_raw(self):
+        phases=self.controller()
+        failed=type('Libc',(),dict(prctl=lambda *args:-1))()
+        with patch.object(phases,'limits',return_value=None),patch.object(driver.platform,'system',return_value='Linux'),patch.object(driver.ctypes,'CDLL',return_value=failed),patch.object(driver.subprocess,'Popen',side_effect=AssertionError('must refuse before launch')):
+            with self.assertRaises(ValueError):phases.run('product-owner',[sys.executable,'-c','pass'],5)
+        row=phases.steps[-1];self.assertIn('cannot read owner subreaper state',row['reason']);self.assertIsNone(row['exit'])
+        self.assertEqual((phases.output/'product-owner.stdout').read_bytes(),b'')
+        self.assertEqual((phases.output/'product-owner.stderr').read_bytes(),b'')
+
     def test_actual_main_final_tail_refuses_late_serialization_or_stdout(self):
         # Execute the real main tail, without any build/owner preparation.
         module=ast.parse(Path(driver.__file__).read_bytes())
