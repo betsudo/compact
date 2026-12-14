@@ -11566,20 +11566,20 @@
     },
     "privateLegacyOwnerBinding": {
       "path": "tools/compact-rust-backend/tests/vector-family-current/legacy-harness/fresh-owner-binding.json",
-      "bytes": 6114,
-      "sha256": "b10725ed61add4f2f33693d015bdacd5f621d7f8bfe809076e3bbe2bae37d427",
+      "bytes": 7043,
+      "sha256": "daf70347612b4e8b860912baa5ac2cc3fa4fabac17fbfbabbe061ad09acbad12",
       "mode": "100644"
     },
     "legacyDerivation": {
       "path": "tools/compact-rust-backend/tests/vector-family-current/legacy-harness/derivation.json",
-      "bytes": 179217,
-      "sha256": "39a6a23445fae0e0d1d311ccb994591ead561539bc453b7f0f93d2153e3e7811",
+      "bytes": 204286,
+      "sha256": "4c8a0d060290ef90abe38b0972bb30d99aff2501d44c60b48e3b2c470275192a",
       "mode": "100644"
     },
     "legacyGenerator": {
       "path": "tools/compact-rust-backend/tests/vector-family-current/legacy-harness/prepare_legacy_harness.py",
       "bytes": 9557,
-      "sha256": "8668ad463de7a4e52e1a917d7a4582588b8097ea547f634c000b37d6fbb72892",
+      "sha256": "4187ae0361e6e8ffd425febf40458442b1afeabfefeba085a19c39bc841f11a5",
       "mode": "100644"
     },
     "privateContextQualification": "Accepted actual4992/430 Scope76 BUILDONLY133c and cleanup9dd are distinct tool provenance. External actual owner identity/actor Sourcepeer/GO remains unbound; no owner/runtime/current-head transfer."

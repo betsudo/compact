@@ -117,5 +117,18 @@
     "cid": "0439f2569bf771648580209e9db262355a6cae8d609950a11a80455a06902b7f"
   },
   "authority": "Canonical Source-only context component. Actual tool build/Data/bundle/cleanup pins are bound; distinct future owner execution identity, actor Source admission and framework integration remain unbound. No public recipe/Nix/native/current75/SDK/proof authority.",
-  "ownerExecutionGate": "Separate external hash-bound Root actor Source acceptance/admission must bind actual owner Git head/tree after adoption. No current head/tree/peer hash in this tracked file: avoids self-referential Git/Source hash cycles."
+  "ownerExecutionGate": "Separate external hash-bound Root actor Source acceptance/admission must bind actual owner Git head/tree after adoption. No current head/tree/peer hash in this tracked file: avoids self-referential Git/Source hash cycles.",
+  "separatedContext": {
+    "contextSchema": "fresh-scheme-private-scope76-runtime-context/v2",
+    "sourceRows": 1838,
+    "retainedToolPlatform": {
+      "system": "Linux",
+      "machine": "aarch64"
+    },
+    "retainedRecipeJSONSHA256": "fb88d6393f50f1ee55bf76f60153adb896a078b3173a374310226ad064f3de85",
+    "consumerRecipeJSONSHA256": "9b1eb127e71f8fc2aceae1974b4e110673034e4cda0e774f3b60ba0861254a40",
+    "retainedBridgeSHA256": "b31eb2baa3b9e371a60cb7d5311828e95789d9276ca0c28ff731ea39cae6ef55",
+    "bridgeTemplateSHA256": "3d0154c13d0bd591b3dd63d9d7c4dbe1c47fa9f6685bba21af5d535473309083",
+    "authority": "Explicit retained1838 original source staging and separately measured current owner context; external actor Source/Root admission remains mandatory. Old ARM binaries are not new builds/nativeX64 qualification. V1 context retains exact f126 equality. No future owner/runtime outcomes or proof activation."
+  }
 }
