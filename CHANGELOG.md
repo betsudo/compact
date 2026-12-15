@@ -5,6 +5,31 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Toolchain 0.31.226, language 0.23.105, runtime 0.18.0]
+
+Unreleased Ledger 9 runtime and generated JavaScript compatibility (#824).
+
+### Fixed
+
+- Reject out-of-range unsigned and enum inputs and preserve byte descriptor
+  ownership. Retain the named Bytes-to-Uint diagnostics and legacy cast callers.
+- Preserve one query-context wrapper per VM query and emit typed Ledger 9 proof
+  completion and checked scalar ledger reads while retaining legacy rendering.
+
+### Added
+
+- Retain four complete pinned upstream runtime test modules behind an opt-in
+  harness, preserving all original fixtures, assertions and refusals.
+- Validate archived DID captures against their retained historical runtime
+  sources while keeping live runtime admission strict.
+
+### Qualification scope
+
+- This version change creates a new compiler source epoch. Earlier diagnostics
+  and qualifications remain bound to their original inputs; fresh compiler and
+  refusal qualification is required before admission of this epoch. Native Linux,
+  remaining upstream failures and held EntryPoint/two-contract gates stay open.
+
 ## [Toolchain 0.31.225, language 0.23.105, runtime 0.18.0]
 
 Unreleased v3 frontend and generated Rust compatibility (#822).

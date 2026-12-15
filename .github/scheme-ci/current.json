@@ -10286,7 +10286,7 @@
       "bytes": 1083,
       "mode": 420,
       "path": "compiler/compiler-version.ss",
-      "sha256": "776a68e4ae77bb5fcce2641d1a9df371600c90ffaef82a72c29d64a4ff0ba5c5"
+      "sha256": "e23252e7e7f739d8237ce202935a803072d5b4bd37c828bab8d7dc7af80c156f"
     },
     {
       "bytes": 2319,
@@ -10586,7 +10586,7 @@
       "bytes": 36092,
       "mode": 420,
       "path": "flake.nix",
-      "sha256": "ead1c1ffd2412d9dd6494cf28c8daec6b3711d56efdfcdbb1722474251772e88"
+      "sha256": "fa8523b4c23551720fc8a5e0e940125a4712dbfa4f307e927a63a270f7ee02a5"
     },
     {
       "bytes": 929,

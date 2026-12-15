@@ -42,15 +42,21 @@ RETAINED_SOURCE_COPIES = {
         '6fb741f1171b87312d8e9e0815c148e7d2f010cfcecfefd135f819a5d26df07c'),
 }
 
-# This host-only release script is the exact pinned upstream source. Its
-# upstream copyright holder differs from this repository's header template;
-# changing those bytes would break the original-source identity assertion.
-# The exception is confined to this path and digest, not to shell scripts or
-# copyright names in general.
+# These originals retain exact pinned upstream bytes. The release script's
+# copyright holder differs from this repository's header template; the compiler
+# aggregate is a complete source fragment. Adding headers would break their
+# original-source identities. Exceptions are confined to each path and digest,
+# not to file types or copyright names in general.
 RETAINED_PINNED_ORIGINALS = {
     'scripts/read-version.sh': (
         '672bd0f226f47a7d036c5c074ce71fbe1af1925e',
         '31eac9e602ec4b28c3ac28cd9519a190cf1ef6157844eadc93dca4375ff3e874'),
+    # Exact complete aggregate from the pinned compiler test suite. Its source
+    # bytes and assertions stay untouched; the third member names its locator.
+    'tools/compact-rust-backend/fixtures/bytes-to-uint-diagnostic-original/original-aggregate.ss': (
+        '672bd0f226f47a7d036c5c074ce71fbe1af1925e',
+        '976f2ae40e0a215bd53b3534d54a8c97ce60cc0f8f1938456d9ef4df600d1654',
+        'compiler/test.ss[bytes=2891189:2892440]'),
 }
 
 # These compiler-emitted snapshots are test inputs, not authored source. Their
@@ -332,9 +338,16 @@ def classify(root, base, missing):
                 continue
         pinned = RETAINED_PINNED_ORIGINALS.get(name)
         if pinned is not None and not path.is_symlink() and row['sha256'] == pinned[1]:
-            retained.append(dict(row, authority=f'{pinned[0]}:{name}',
-                                 reason='pinned exact upstream host script'))
-            continue
+            try:
+                physical, _ = physical_snapshot_bytes(root, name, len(current))
+            except (OSError, ValueError):
+                physical = None
+            if physical == current:
+                locator = pinned[2] if len(pinned) == 3 else name
+                retained.append(dict(row, authority=f'{pinned[0]}:{locator}',
+                                     reason=('pinned exact upstream original fragment' if len(pinned) == 3
+                                             else 'pinned exact upstream host script')))
+                continue
         violations.append(row)
     return dict(scope='PR header regressions; not full-tree license compliance', base_commit=base,
                 missing_full_headers=len(missing), inherited_unchanged=inherited, retained_source_copies=retained,
