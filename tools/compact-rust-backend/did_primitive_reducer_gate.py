@@ -57,6 +57,21 @@ FROZEN_RUNTIME018_GENERATED = {
         ROOT / 'tools/compact-rust-backend/reviewed-ledger9-runtime018-generated/did-point-map-reducer-lib.rs',
         '1b5c1c0fecb896e42396a3b6448242adc96b12e509c8d7fc3760b1d3ca61b1c6'),
 }
+# Retained runtime0.18 capture provenance belongs to its recorded source epoch,
+# not to the evolving current runtime. This domain is historical validation only;
+# validate_current_capture below must continue to require live source identity.
+FROZEN_RUNTIME018_SOURCE_COMMIT = '7685037c40127e8b9df42503a0c3504fba4379ff'
+FROZEN_RUNTIME018_SOURCE_HASH = '1708969060e889380a8b19f5254e7a83d1edf1474474bd79c7b89b50cf3f0a27'
+FROZEN_RUNTIME018_SOURCE_MANIFEST = ROOT / 'tools/compact-rust-backend/reviewed-ledger9-runtime018-source-7685037/source-manifest.json'
+FROZEN_RUNTIME018_SOURCE_MANIFEST_SHA256 = 'd1056639f54c103874781929cdaceed62a88fa0e60cd2fd25753cb087542ecd7'
+FROZEN_RUNTIME018_CAPTURE_SOURCE = {
+    'runtime/src/built-ins.ts': (
+        ROOT / 'tools/compact-rust-backend/reviewed-ledger9-runtime018-source-7685037/built-ins.ts',
+        '889dc85176da18a351eb41fbe7f7e0fee28368627c39cc41e19d9d6c2febb808'),
+    'runtime/src/compact-types.ts': (
+        ROOT / 'tools/compact-rust-backend/reviewed-ledger9-runtime018-source-7685037/compact-types.ts',
+        'e5573644425dfd8783bea2736971cc4eaf8eb3f455398f0b822aadfd00dd4fb3'),
+}
 GEOMETRY = {
     "point-digest": {"point_write_only": (7, 77), "pure_projection_only": (7, 95),
                      "scalar_control": (6, 49), "update": (7, 97)},
@@ -237,6 +252,38 @@ def validate_historical_capture(fixture):
         require(common.sha256(source) == row["sha256"], f"reducer capture source changed: {source}")
     return hashes([binding_path, retained, historical, old_binding,
                    *(source for source, _ in FROZEN_LEDGER9_RUNTIME.values())])
+
+
+def validate_retained_runtime018_capture_sources():
+    """Check historical source custody; never substitute it for live capture input."""
+    manifest_path = FROZEN_RUNTIME018_SOURCE_MANIFEST
+    require(common.sha256(manifest_path) == FROZEN_RUNTIME018_SOURCE_MANIFEST_SHA256,
+            'historical runtime0.18 source manifest changed')
+    manifest = read_json(manifest_path)
+    require(manifest.get('format') == 'compact-reviewed-runtime018-capture-source/v1'
+            and manifest.get('source_commit') == FROZEN_RUNTIME018_SOURCE_COMMIT
+            and manifest.get('runtime_source_sha256') == FROZEN_RUNTIME018_SOURCE_HASH,
+            'historical runtime0.18 source epoch differs')
+    rows = manifest['source_files']
+    names = [row['path'] for row in rows]
+    require(len(rows) == 25 and names == sorted(set(names)),
+            'historical runtime0.18 source roster differs')
+    epoch = hashlib.sha256()
+    for row in rows:
+        epoch.update(row['path'].encode() + b'\0'
+                     + bytes.fromhex(row['sha256']) + b'\n')
+    require(epoch.hexdigest() == FROZEN_RUNTIME018_SOURCE_HASH,
+            'historical runtime0.18 source epoch differs')
+    require(manifest['physical_source_files'] == sorted(FROZEN_RUNTIME018_CAPTURE_SOURCE),
+            'historical runtime0.18 physical source domain differs')
+    pins = {row['path']: row for row in rows}
+    for relative, (source, expected) in FROZEN_RUNTIME018_CAPTURE_SOURCE.items():
+        require(pins[relative]['sha256'] == expected
+                and source.stat().st_size == pins[relative]['bytes']
+                and common.sha256(source) == expected,
+                f'historical runtime0.18 capture source changed: {relative}')
+    return hashes([manifest_path,
+                   *(source for source, _ in FROZEN_RUNTIME018_CAPTURE_SOURCE.values())])
 
 
 def validate_current_capture_record(binding, fields, capture, old_capture):
