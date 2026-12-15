@@ -118,11 +118,9 @@ def run(args):
         env["COMPACT_DIRECT_STATEFUL_VECTOR_GENERATED"] = str(generated)
         report["generated_sdk"] = str(generated)
         report["generated_before"] = before = main_gate.inventory(generated)
-        source_paths = [ROOT / "Cargo.toml", ROOT / "Cargo.lock", Path(__file__),
-                        Path(main_gate.__file__), Path(common.__file__), Path(ledger_static.__file__),
-                        ROOT / "tools/compact-rust-backend/did_proof_gate.py"]
-        for directory in ["tools/compact-rust-proof-smoke", "tests-rust-backend", "runtime-rs", "runtime-rs-macros"]:
-            source_paths += [p for p in (ROOT / directory).rglob("*") if p.suffix in {".rs", ".toml", ".json"}]
+        tracked_sources = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT).split(b"\0")
+        source_paths = [ROOT / os.fsdecode(path) for path in tracked_sources if path]
+        require(all(path.is_file() for path in source_paths), "tracked source file is absent")
         report["source_hashes"] = hashes([*source_paths, *vector_inputs, *diagnostic_inputs])
         # Carry every already-admitted compiler/source/API input through the
         # proof epoch, including original Compact examples, not just includes.
