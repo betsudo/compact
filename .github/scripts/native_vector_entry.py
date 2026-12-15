@@ -174,9 +174,9 @@ PINS={
     "sha256": "7279b4e115bf277eb39ee2e1c11e856bbcf2089dff58d33bce95ab8e4c811afa"
   },
   "tools/compact-rust-backend/current_vector_qualification.py": {
-    "bytes": 51280,
+    "bytes": 51596,
     "path": "tools/compact-rust-backend/current_vector_qualification.py",
-    "sha256": "d4b268841df2df220ce9c580eb7bdc6efa656531ac76511edee8eeb4f1284c89"
+    "sha256": "aade67897cda0a6ce84245bb3fdb56a8f64053775c6b6ae92f87eb9cd099101d"
   },
   "tools/compact-rust-backend/current_vector_refusals.py": {
     "bytes": 7840,

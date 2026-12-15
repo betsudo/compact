@@ -236,6 +236,10 @@ def producer_material(evidence, value, expected_context, *, qualified=False):
     repro = objects["sourceReproduction"]
     def capture(pin, keep=True):
         full = dict(pin, mode="100444" if pin["path"] in (gate.NIX_SOURCE, gate.NIX_IMPORT) else "100644")
+        if pin["path"] in ("compiler/compactc.ss", "compiler/export-keywords.ss", "compiler/fixup-compact.ss",
+                           "compiler/format-compact.ss", "compiler/go", "compiler/update-test.ss",
+                           "srcMaps/test-vlq.ss", "srcMaps/test.sh"):
+            full["mode"] = "100755"
         if pin["path"] == gate.NIX_FORWARDER:
             full["mode"] = "100555"
         return evidence.read(full, archive=not keep)

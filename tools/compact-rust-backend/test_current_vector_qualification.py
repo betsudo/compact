@@ -52,6 +52,51 @@ def request(role):
 
 
 class QualificationTests(unittest.TestCase):
+    def test_producer_capture_preserves_all_source69_git_modes(self):
+        import current_emission_derived_gate as gate
+        producer = next(node for node in ast.parse(Path(q.__file__).read_bytes()).body
+                        if isinstance(node, ast.FunctionDef) and node.name == "producer_material")
+        capture = next(node for node in producer.body
+                       if isinstance(node, ast.FunctionDef) and node.name == "capture")
+        paths = sorted(gate.safe.COMPILER_PATHS)
+        modes = {}
+        for row in subprocess.run(["git", "ls-tree", "HEAD", "--", *paths], cwd=q.ROOT,
+                                  check=True, stdout=subprocess.PIPE).stdout.decode().splitlines():
+            metadata, name = row.split("\t", 1)
+            modes[name] = metadata.split()[0]
+        self.assertEqual(set(modes), set(paths))
+        self.assertEqual({name for name, mode in modes.items() if mode == "100755"},
+                         {"compiler/compactc.ss", "compiler/export-keywords.ss", "compiler/fixup-compact.ss",
+                          "compiler/format-compact.ss", "compiler/go", "compiler/update-test.ss",
+                          "srcMaps/test-vlq.ss", "srcMaps/test.sh"})
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            for name in paths:
+                target = root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes((q.ROOT / name).read_bytes())
+                target.chmod(int(modes[name], 8) & 0o777)
+            evidence = q.Evidence(root)
+            namespace = dict(evidence=evidence, gate=gate, decode=q.decode)
+            exec(compile(ast.Module(body=[capture], type_ignores=[]), str(q.__file__), "exec"), namespace)
+            def source_pin(name):
+                return {key: value for key, value in pin(root, root / name).items() if key != "mode"}
+            pins = {name: source_pin(name) for name in paths}
+            for name in paths:
+                self.assertEqual(namespace["capture"](pins[name], keep=False), b"")
+            self.assertEqual(set(evidence.pins), set(paths))
+            self.assertEqual({name: row["mode"] for name, row in evidence.pins.items()}, modes)
+            evidence.final()
+            wrong_modes = [(name, 0o644) for name, mode in modes.items() if mode == "100755"]
+            wrong_modes.append(("compiler/analysis-passes.ss", 0o755))
+            for name, wrong_mode in wrong_modes:
+                with self.subTest(path=name, wrong_mode=wrong_mode):
+                    (root / name).chmod(wrong_mode)
+                    namespace["evidence"] = q.Evidence(root)
+                    with self.assertRaisesRegex(ValueError, "ordinary single-link exact-mode"):
+                        namespace["capture"](pins[name], keep=False)
+                    (root / name).chmod(int(modes[name], 8) & 0o777)
+
     def test_native_service_run_events_keep_exact_execution_head(self):
         path = ".github/workflows/build-compiler.yml"
         original = dict(id=CONTEXT["run_id"], run_attempt=CONTEXT["run_attempt"],
