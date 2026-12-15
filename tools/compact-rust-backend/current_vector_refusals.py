@@ -21,7 +21,7 @@ import re
 
 ROOT = Path(__file__).resolve().parents[2]
 TABLE = "tools/compact-rust-backend/tests/vector-family-current/refusals/refusals.json"
-TABLE_SHA256 = "a59d8927b9d6efec0ae9652abb58d21dcdee2834ca370898fde52054f02e5d6a"
+TABLE_SHA256 = "fdac33137c2fed4ac2c6250740278e4295f44d09b7e8d770edff4e7fe4942f8f"
 PROFILE_FLAGS = ["--target", "rust", "--skip-zk", "--rust-runtime-root", "SOURCE_ROOT"]
 
 def _sha(body):
