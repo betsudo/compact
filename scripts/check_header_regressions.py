@@ -60,6 +60,8 @@ RETAINED_PINNED_ORIGINALS = {
 CAPTURED_SDK_HEADER_REGISTRY = 'scripts/retained_captured_sdk_headers.json'
 CAPTURED_SDK_HEADER_REGISTRY_SHA256 = '9bec2559659471b7853104a563d3837195adc5c5995696b8db48e434b98404d4'
 CAPTURED_SDK_MANIFEST = 'tools/compact-rust-backend/tests/vector-family-current/captured-sdk-header-manifest.json'
+WIDENING_CAPTURE_TABLE = 'tools/compact-rust-backend/tests/strict-field-successors/vector-widening-current/sources.json'
+WIDENING_CAPTURE_TABLE_SHA256 = '7bb16bde6b73fef19ca44a076e59093526eb1f5d48c191e6039da6a7bf134f13'
 
 
 def physical_snapshot_bytes(root, relative, limit):
@@ -133,6 +135,62 @@ def captured_snapshot_authorities(root):
     if (len(groups) != 56 or any(names != {'Cargo.toml', 'index.js', 'index.d.ts'}
                                   for names in groups.values())):
         raise ValueError('exact three snapshots from each captured group required')
+    return accepted
+
+
+def widening_captured_snapshot_authorities(root):
+    # Reuse the separately reviewed capture table without rewriting emitted
+    # snapshots to satisfy an authored-source template. This finite addition
+    # grants only PR debt classification, never full-header compliance.
+    try:
+        (Path(root) / WIDENING_CAPTURE_TABLE).lstat()
+    except FileNotFoundError:
+        return {}
+    raw, _ = physical_snapshot_bytes(root, WIDENING_CAPTURE_TABLE, 2 * 1024 * 1024)
+    if hashlib.sha256(raw).hexdigest() != WIDENING_CAPTURE_TABLE_SHA256:
+        raise ValueError('fixed widening capture table changed')
+    table = json.loads(raw)
+    if (table['schema'] != 'finite-current-vector-widening-sources/v1'
+            or len(table['entries']) != 143 or len(table['refusals']) != 34
+            or len(table['controls']) != 3):
+        raise ValueError('complete widening capture table required')
+    families = {'stateful_local_vector_widening': 24,
+                'stateful_vector_value_widening': 23,
+                'fold_vector_result_widening': 18,
+                'vector_alias_source_widening': 20,
+                'stateful_vector_product_elements': 19,
+                'aggregate_literal_projection_widening': 21,
+                'struct_member_literal_widening': 18}
+    prefix = WIDENING_CAPTURE_TABLE.removesuffix('sources.json') + 'goldens/'
+    names = {'Cargo.toml', 'index.js', 'index.d.ts'}
+    groups, counts, accepted = set(), dict.fromkeys(families, 0), {}
+    for index, group in enumerate(table['entries']):
+        family, name = group['family'], group['name']
+        if (family not in families or not re.fullmatch(r'[a-z][a-z0-9_]*', name)
+                or (family, name) in groups):
+            raise ValueError('unique fixed widening capture group required')
+        groups.add((family, name))
+        counts[family] += 1
+        contract = prefix + family + '/' + name + '/sdk/contract/'
+        members = {row['path']: (member, row)
+                   for member, row in enumerate(group['capturedSDK'])}
+        if len(members) != len(group['capturedSDK']):
+            raise ValueError('duplicate widening captured SDK member')
+        for leaf in sorted(names):
+            path = contract + leaf
+            if path not in members:
+                raise ValueError('complete widening contract header capture required')
+            member, row = members[path]
+            actual, entry = physical_snapshot_bytes(root, path, 1024 * 1024)
+            if (row['mode'] != '100644' or len(actual) != row['bytes']
+                    or hashlib.sha256(actual).hexdigest() != row['sha256']
+                    or entry.st_mode & 0o111):
+                raise ValueError('widening captured body or executable mode changed: ' + path)
+            accepted[path] = dict(row, authority=WIDENING_CAPTURE_TABLE,
+                                 captureMember=f'/entries/{index}/capturedSDK/{member}',
+                                 capture_manifest_sha256=WIDENING_CAPTURE_TABLE_SHA256)
+    if counts != families or len(groups) != 143 or len(accepted) != 429:
+        raise ValueError('exact 143-group/429-member widening captures required')
     return accepted
 
 
@@ -239,7 +297,8 @@ def rust_header_placement_violations(root, base, manager):
 
 
 def classify(root, base, missing):
-    snapshots = captured_snapshot_authorities(root)
+    snapshots = {**captured_snapshot_authorities(root),
+                 **widening_captured_snapshot_authorities(root)}
     names = [Path(path).relative_to(root).as_posix() for path in missing]
     authorities = [RETAINED_SOURCE_COPIES[name][0] for name in names if name in RETAINED_SOURCE_COPIES]
     originals = base_contents(root, base, names + authorities)
