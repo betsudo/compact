@@ -122,7 +122,6 @@ def run(args):
             source = extended_source(SOURCES / f"{name}.compact")
             golden_root, golden_programs = extended_goldens(source)
             destination = generated / name
-            fixture = ROOT / f"tests-rust-backend/direct-fold-{name}-source"
             execute([components["compactc"]["snapshot"], "--target", "rust", "--rust-functional-ledger9",
                      "--rust-require-recording", "--rust-runtime-root", ROOT, "--skip-zk",
                      source.relative_to(ROOT), destination], f"generate-{name}")
@@ -133,7 +132,7 @@ def run(args):
             require((destination / "contract/lib.rs").read_bytes() == (golden_root / "lib.raw.rs").read_bytes(), f"{name} linked full Rust differs")
             require((destination / "contract/compact-rust-ir.json").read_bytes() == (golden_root / "source-ir.json").read_bytes(), f"{name} complete linked IR differs")
             for asset in ("compact-rust-origins.raw.json", "rust-capabilities.json"):
-                require((destination / "contract" / asset).read_bytes() == (fixture / asset).read_bytes(), f"{name} linked {asset} differs")
+                require((destination / "contract" / asset).read_bytes() == (golden_root / asset).read_bytes(), f"{name} linked {asset} differs")
             fresh = {p.name: p.read_bytes() for p in (destination / "contract/checked-programs").glob("*.json")}
             retained = {p.name: p.read_bytes() for p in golden_programs.glob("*.json")}
             require(len(fresh) == 1 and fresh == retained, f"{name} complete linked programs differ")

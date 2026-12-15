@@ -21,7 +21,7 @@ from pathlib import Path
 from current_strict_sources import ROOT, _file_stat, _checked
 
 TABLE = ROOT / "tools/compact-rust-backend/tests/strict-field-successors/api-followup/sources.json"
-TABLE_SHA256 = "76090933012682613be41f95026f4a9384499e3ccb438f3ec0583a815c51198c"
+TABLE_SHA256 = "50e486a07fbd0a05a361fddbf7212cda1e352b2046824ec36b65cdda64fd30e4"
 SOURCE_COUNT = 68
 GOLDEN_COUNT = 20
 GUARD = {'path': 'tools/compact-rust-backend/current_strict_sources.py', 'bytes': 5879, 'sha256': '70d821599713c9f3e47455d0cabd60098d8ec35f5872aaf50a7aedac5f3686d1', 'mode': '100644'}

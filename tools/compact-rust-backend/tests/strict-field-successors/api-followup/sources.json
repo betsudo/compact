@@ -2046,6 +2046,34 @@
             "sha256": "4865f080da160a2124095ad0e9782e73c73af79ae4175e81f1f04df5cbd2d5d2",
             "mode": "100644"
           }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/direct-fold-counter-local-capture-source/compact-rust-origins.raw.json",
+            "bytes": 13550,
+            "sha256": "6d9678c71488c8252be46dd15c66d65fcc93ca105190052d77194ed63608adc6",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-counter-local-capture-source/compact-rust-origins.raw.json",
+            "bytes": 13672,
+            "sha256": "30cf68c9c2c4bbf7c88306b772823a39a489daf5f0e18e4bef81e73d1fd9734a",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/direct-fold-counter-local-capture-source/rust-capabilities.json",
+            "bytes": 316,
+            "sha256": "0c0ad49c9af2aa4c79047ad479f66c00005b5d760f7e3d4f168b4361ce6b8396",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-counter-local-capture-source/rust-capabilities.json",
+            "bytes": 316,
+            "sha256": "0c0ad49c9af2aa4c79047ad479f66c00005b5d760f7e3d4f168b4361ce6b8396",
+            "mode": "100644"
+          }
         }
       ],
       "capture": {
@@ -2110,6 +2138,34 @@
             "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-counter-capture-source/checked-programs/program-0.json",
             "bytes": 4373,
             "sha256": "4d26142129eef9507ce985c250f4e544a41cd2fddbc781dd004dcee9f8234fd1",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/direct-fold-counter-capture-source/compact-rust-origins.raw.json",
+            "bytes": 8595,
+            "sha256": "0455d3958bb9d87f0a53d8456080b713d4fcabeccfbc7c56f4e0898f34cd8048",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-counter-capture-source/compact-rust-origins.raw.json",
+            "bytes": 8720,
+            "sha256": "977e9782780bb45fe1a46db0ee7b71c78babbe70f402a9c442731869a6408c68",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/direct-fold-counter-capture-source/rust-capabilities.json",
+            "bytes": 310,
+            "sha256": "733a8e25b8a17be62d52e02242c1bd02864407b8b178ae97d1652ed4c48cd9f3",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-counter-capture-source/rust-capabilities.json",
+            "bytes": 310,
+            "sha256": "733a8e25b8a17be62d52e02242c1bd02864407b8b178ae97d1652ed4c48cd9f3",
             "mode": "100644"
           }
         }
@@ -2178,6 +2234,34 @@
             "sha256": "71e354e6030eba3e48e9dd5ec75c46aca25ee06d1a566c45a82fed4a22ad4e97",
             "mode": "100644"
           }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/direct-fold-single-source/compact-rust-origins.raw.json",
+            "bytes": 7870,
+            "sha256": "0d7bdbc78213da290fe2ad2a06bbd9b174d430526ed7c3578ce4bb6cec7c6de0",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-single-source/compact-rust-origins.raw.json",
+            "bytes": 7991,
+            "sha256": "a6f070a7956aa2844c8cd3b70b72b065c74c83c2fb28219604e58ef56b51e178",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/direct-fold-single-source/rust-capabilities.json",
+            "bytes": 301,
+            "sha256": "f44903d1322ff37e8d2867c9b0a7f4e4d5ed0713fb7dfc95f88ccc5bbff66a07",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-single-source/rust-capabilities.json",
+            "bytes": 301,
+            "sha256": "f44903d1322ff37e8d2867c9b0a7f4e4d5ed0713fb7dfc95f88ccc5bbff66a07",
+            "mode": "100644"
+          }
         }
       ],
       "capture": {
@@ -2242,6 +2326,34 @@
             "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-empty-ordered-source/checked-programs/program-0.json",
             "bytes": 3727,
             "sha256": "45485d5cd0058c588c194565e9f4c1dbf1f177d0a03aab7b35320e8a36f4e2de",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/direct-fold-empty-ordered-source/compact-rust-origins.raw.json",
+            "bytes": 7954,
+            "sha256": "1b690a93bf5a5f2d2e6612f1f8b425ba5c0e43bf7943f27381d05acb0117c236",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-empty-ordered-source/compact-rust-origins.raw.json",
+            "bytes": 8077,
+            "sha256": "116d23b921b7c304d36da06e1c051ce91226cd8dec7e34487adf40c0df82cf97",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/direct-fold-empty-ordered-source/rust-capabilities.json",
+            "bytes": 308,
+            "sha256": "026eb6dbf0540573a73d55ccafbe31a17dc98b1fe23b87a18206c80fc041f056",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-empty-ordered-source/rust-capabilities.json",
+            "bytes": 308,
+            "sha256": "026eb6dbf0540573a73d55ccafbe31a17dc98b1fe23b87a18206c80fc041f056",
             "mode": "100644"
           }
         }
@@ -2310,6 +2422,34 @@
             "sha256": "fd5ab6b11acfa202ba5c9e8e24990b01b7dac6798368311993ccb1ca1f0002b9",
             "mode": "100644"
           }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/direct-fold-captured-source/compact-rust-origins.raw.json",
+            "bytes": 7872,
+            "sha256": "b320e7eb90da7c487df30a33662b414322be107bebf355cf095812e2f48202bc",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-captured-source/compact-rust-origins.raw.json",
+            "bytes": 7993,
+            "sha256": "4e2224061709be82e306a536a8021d3269803873aa25f85fa7bd0291ce2828d7",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/direct-fold-captured-source/rust-capabilities.json",
+            "bytes": 303,
+            "sha256": "4e59f8d8d3b3013edee5e5f59a9dd47eaf6e14fe359ff93bd89c0773378aedfb",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-captured-source/rust-capabilities.json",
+            "bytes": 303,
+            "sha256": "4e59f8d8d3b3013edee5e5f59a9dd47eaf6e14fe359ff93bd89c0773378aedfb",
+            "mode": "100644"
+          }
         }
       ],
       "capture": {
@@ -2374,6 +2514,34 @@
             "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-multiple-inputs-source/checked-programs/program-0.json",
             "bytes": 3869,
             "sha256": "e864340777d28e1162deab17be75bf19bb7c2df439a80aaea4b9129fa8528419",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/direct-fold-multiple-inputs-source/compact-rust-origins.raw.json",
+            "bytes": 9821,
+            "sha256": "e4f12771b029ebe7a8a58417d5170b1a03bdcaec5b4eaa5eb214fbb38ba1be41",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-multiple-inputs-source/compact-rust-origins.raw.json",
+            "bytes": 9944,
+            "sha256": "26c5d95acec43faba599602f9d466b4593d48496e638668baaa04999205e4090",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/direct-fold-multiple-inputs-source/rust-capabilities.json",
+            "bytes": 310,
+            "sha256": "6ce09673916eea17154ac3f749a6a2a2ab47054775e0aa1a7bb5c458974b89d1",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-multiple-inputs-source/rust-capabilities.json",
+            "bytes": 310,
+            "sha256": "6ce09673916eea17154ac3f749a6a2a2ab47054775e0aa1a7bb5c458974b89d1",
             "mode": "100644"
           }
         }
@@ -2442,6 +2610,34 @@
             "sha256": "2aad1396fd6415702ee77b6a32d395b7dc913ab1af37f1ef39a45b5f23da145e",
             "mode": "100644"
           }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/direct-fold-effectful-reducer-source/compact-rust-origins.raw.json",
+            "bytes": 8427,
+            "sha256": "f8450120e564b82c54f2e3bb445df54404fe48d8445b8fca874b530152dee3f6",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-effectful-reducer-source/compact-rust-origins.raw.json",
+            "bytes": 8548,
+            "sha256": "ff4b0d9e7db7a215c697bf9644c755a0b77151adb5092d878af4e2efe0e0f7d8",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/direct-fold-effectful-reducer-source/rust-capabilities.json",
+            "bytes": 312,
+            "sha256": "98878298760d4f007014b5d9da3f2f807d129667f849d6675d429e499385cd47",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-effectful-reducer-source/rust-capabilities.json",
+            "bytes": 312,
+            "sha256": "98878298760d4f007014b5d9da3f2f807d129667f849d6675d429e499385cd47",
+            "mode": "100644"
+          }
         }
       ],
       "capture": {
@@ -2506,6 +2702,34 @@
             "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-witness-reducer-source/checked-programs/program-0.json",
             "bytes": 3501,
             "sha256": "6504936d78282cfd41b842a5ed769071a5d7aa734819c4ca2b4b7df5ee863251",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/direct-fold-witness-reducer-source/compact-rust-origins.raw.json",
+            "bytes": 7535,
+            "sha256": "fb3dfde736b8c4f80820fc1e0d1883ce930ac5c57fb32e9146cce6617cd3e8ce",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-witness-reducer-source/compact-rust-origins.raw.json",
+            "bytes": 7656,
+            "sha256": "1801bf94983a610c6107e75a0749cabcd696e49e4a655fa264b4398fc8cc8cea",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/direct-fold-witness-reducer-source/rust-capabilities.json",
+            "bytes": 310,
+            "sha256": "870273ccde2431f76eb5267a0901edb700a0286652e13f10d3d92ebe475e7256",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-witness-reducer-source/rust-capabilities.json",
+            "bytes": 310,
+            "sha256": "870273ccde2431f76eb5267a0901edb700a0286652e13f10d3d92ebe475e7256",
             "mode": "100644"
           }
         }
@@ -2574,6 +2798,34 @@
             "sha256": "001b03e95f17c5d986e38449ba3813da773085b7f927f98f008e689ed1502428",
             "mode": "100644"
           }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/direct-fold-inline-effectful-source/compact-rust-origins.raw.json",
+            "bytes": 7955,
+            "sha256": "685fe148426679f80e599adc32ed9f7a8175c8a7feb9e19446f1ea6dd044c211",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-inline-effectful-source/compact-rust-origins.raw.json",
+            "bytes": 8076,
+            "sha256": "153ce14bf8079a15b3a704e195721c69dc61ea1b940b8a07a482ff49a85b528d",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/direct-fold-inline-effectful-source/rust-capabilities.json",
+            "bytes": 311,
+            "sha256": "a7f109baafa513e91faba646f77ec05c2c80c194e4daec1f8209170d9c3e9d8e",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-inline-effectful-source/rust-capabilities.json",
+            "bytes": 311,
+            "sha256": "a7f109baafa513e91faba646f77ec05c2c80c194e4daec1f8209170d9c3e9d8e",
+            "mode": "100644"
+          }
         }
       ],
       "capture": {
@@ -2638,6 +2890,34 @@
             "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-inline-branch-source/checked-programs/program-0.json",
             "bytes": 12701,
             "sha256": "66fcfcc552294588bb5bde493aa162aa31c7863e21d2167fbe55b02bab2179b8",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/direct-fold-inline-branch-source/compact-rust-origins.raw.json",
+            "bytes": 13194,
+            "sha256": "4fdaf6ea00808433c121c3162f633e1a0660cb7368b0ea2197c02b8083cfd0bc",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-inline-branch-source/compact-rust-origins.raw.json",
+            "bytes": 13551,
+            "sha256": "2b2e97b85d8e1028f0258278890091fbb3f46b9c9b4928195e42317fd48f2fc6",
+            "mode": "100644"
+          }
+        },
+        {
+          "original": {
+            "path": "tests-rust-backend/direct-fold-inline-branch-source/rust-capabilities.json",
+            "bytes": 308,
+            "sha256": "f11e80d97ee9d97c6e61d652c83bb491257a2f76e166b9c4ec4d28ff06756469",
+            "mode": "100644"
+          },
+          "current": {
+            "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-inline-branch-source/rust-capabilities.json",
+            "bytes": 308,
+            "sha256": "f11e80d97ee9d97c6e61d652c83bb491257a2f76e166b9c4ec4d28ff06756469",
             "mode": "100644"
           }
         }
