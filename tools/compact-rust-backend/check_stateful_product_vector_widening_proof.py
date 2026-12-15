@@ -145,7 +145,11 @@ def run(args):
                           "dependency_source_hashes", "generated_build_inputs_before_compile"):
                 if field in report:
                     unchanged(report[field])
-            common.run(argv, label, output, report, env=env, stdout_path=stdout)
+            runner_inputs.unchanged_directories(report, digest)
+            try:
+                common.run(argv, label, output, report, env=env, stdout_path=stdout)
+            finally:
+                runner_inputs.unchanged_directories(report, digest)
 
         # No SDK path is needed by the default build. The opt-in build follows it.
         plain = dict(env)
@@ -157,7 +161,7 @@ def run(args):
                     "-p", "compact-rust-proof-smoke", "--all-targets", "--all-features", "--", "-D", "warnings"],
                    "all-features-runner-clippy-without-sdk", output, report, env=plain)
         runner_inputs.prepare_generated_inputs(ROOT, output, report, execute,
-                                               "stateful-product-vector-widening,vector-family-current-api", digest)
+                                               "stateful-product-vector-widening,vector-family-current-api", digest, prepare_directories=True)
         execute("build-runner", ["cargo", "build", "--profile", "proof-checks", "--locked", "--offline", "-p",
                                 "compact-rust-proof-smoke", "--features", "stateful-product-vector-widening,vector-family-current-api", "--message-format=json"], output / "build.jsonl")
         artifacts = [json.loads(line) for line in (output / "build.jsonl").read_text().splitlines() if line.startswith("{")]
@@ -168,11 +172,16 @@ def run(args):
         components["runner"] = common.stable_copy(built, output / "bin/proof-runner")
         runner = components["runner"]["snapshot"]
         depfile = built.with_suffix(".d")
-        dependencies = depfile.read_text()
+        retained_depfile = output / "runner.d"
+        shutil.copyfile(depfile, retained_depfile)
+        report["runner_depfile"] = {"path": str(retained_depfile), "build_path": str(depfile),
+                "sha256": digest(retained_depfile), "parsed": False}
+        dependencies = retained_depfile.read_text()
         # Cargo preserves lexical ../ components for relative include_bytes!, and
         # escapes spaces in Make paths. Resolve parsed paths to physical files;
         # retain the raw depfile bytes/hash and exact include membership checks.
-        tracked = runner_inputs.depfile_prerequisites(dependencies, ROOT)
+        tracked = runner_inputs.depfile_prerequisites(dependencies, ROOT,
+                prepared_directories=report["prepared_directory_inputs"], digest=digest)
         for path in [*vector_inputs, *diagnostic_inputs, main_gate.FIXTURES / "sources.json", generated / "contract/lib.rs",
                      *sorted((generated / "contract/checked-programs").glob("*.json")),
                      main_gate.FIXTURES / "goldens/proofs/source-ir.json",
@@ -185,13 +194,11 @@ def run(args):
         physical_inputs, origins = runner_inputs.qualify_dependency_inputs(tracked, input_maps, digest)
         worktree_inputs = {path: physical_inputs[path] for path in physical_inputs
                            if Path(path).is_relative_to(ROOT)}
-        retained_depfile = output / "runner.d"
-        shutil.copyfile(depfile, retained_depfile)
-        report["runner_depfile"] = {"path": str(retained_depfile), "build_path": str(depfile),
+        report["runner_depfile"].update({"path": str(retained_depfile), "build_path": str(depfile),
                 "sha256": digest(retained_depfile), "all_generated_includes": True,
                 "worktree_inputs_pinned_before_build": worktree_inputs,
                 "physical_inputs_before_build": physical_inputs,
-                "physical_input_origins": origins}
+                "physical_input_origins": origins, "parsed": True})
         execute("runner-clippy", ["cargo", "clippy", "--profile", "proof-checks", "--locked", "--offline", "-p",
                                   "compact-rust-proof-smoke", "--features", "stateful-product-vector-widening,vector-family-current-api", "--bin", "compact-rust-proof-smoke", "--", "-D", "warnings"])
         for label, message in [("changed-ir", "stateful-product-vector complete IR bytes differ"),
@@ -217,8 +224,12 @@ def run(args):
             else:
                 path = negative / "zkir/run.zkir"
                 path.write_bytes(path.read_bytes() + b" ")
-            result = subprocess.run([runner, "--stateful-product-vector-widening", str(negative)], cwd=ROOT, env=env,
-                                    capture_output=True, text=True, timeout=30)
+            runner_inputs.unchanged_directories(report, digest)
+            try:
+                result = subprocess.run([runner, "--stateful-product-vector-widening", str(negative)], cwd=ROOT, env=env,
+                                        capture_output=True, text=True, timeout=30)
+            finally:
+                runner_inputs.unchanged_directories(report, digest)
             (negative / "stdout").write_text(result.stdout)
             (negative / "stderr").write_text(result.stderr)
             require(result.returncode != 0 and message in result.stderr, label + " failed outside its binding guard")
@@ -270,8 +281,12 @@ def run(args):
         excessive = output / "selected-model-over-cap"
         shutil.copytree(generated, excessive)
         shutil.copyfile(diagnostic / "generated/zkir/run_field.zkir", excessive / "zkir/run_field.zkir")
-        refused = subprocess.run([runner, "--stateful-product-vector-widening-models", str(excessive)],
-                                 cwd=ROOT, env=env, capture_output=True, text=True, timeout=30)
+        runner_inputs.unchanged_directories(report, digest)
+        try:
+            refused = subprocess.run([runner, "--stateful-product-vector-widening-models", str(excessive)],
+                                     cwd=ROOT, env=env, capture_output=True, text=True, timeout=30)
+        finally:
+            runner_inputs.unchanged_directories(report, digest)
         (excessive / "stdout").write_text(refused.stdout)
         (excessive / "stderr").write_text(refused.stderr)
         require(refused.returncode and "model exceeds tiny automatic k<=8" in refused.stderr,
@@ -337,7 +352,14 @@ def run(args):
         report["error"] = repr(error)
         raise
     finally:
-        (output / "receipt.json").write_text(json.dumps(report, indent=2) + "\n")
+        try:
+            runner_inputs.unchanged_directories(report, digest)
+        except Exception as error:
+            report["status"] = "failed"
+            report["directory_error"] = repr(error)
+            raise
+        finally:
+            (output / "receipt.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps({"status": report["status"], "receipt": str(output / "receipt.json")}))
 
 
