@@ -1232,6 +1232,21 @@ fn configure_vector_family_epoch() {
         "unknown/empty/nonUnicode vector-family epoch"
     );
     let data = &effective["data"];
+    // The activated selection, rather than the unarmed source table, owns this
+    // epoch. Prove agreement with the validator's exact byte domain before
+    // embedding it; serialization differences must fail at compile time.
+    let mut epoch_data = data.clone();
+    epoch_data.sort_all_objects();
+    let epoch_bytes =
+        serde_json::to_vec(&epoch_data).expect("serialize effective vector-family table");
+    assert_eq!(
+        sha(&epoch_bytes),
+        epoch,
+        "effective vector-family table bytes differ from validated epoch"
+    );
+    let epoch_table = PathBuf::from(std::env::var_os("OUT_DIR").unwrap())
+        .join("current_vector_family_epoch.json");
+    std::fs::write(&epoch_table, epoch_bytes).unwrap();
     assert_eq!(data["schema"], "finite-current-vector-family-sources/v2");
     assert_eq!(
         data["armState"],
@@ -1487,7 +1502,7 @@ fn configure_vector_family_epoch() {
     writeln!(
         generated,
         "const FAMILY_TABLE: &[u8] = {};",
-        include(&table)
+        include(&epoch_table)
     )
     .unwrap();
     writeln!(generated, "const FAMILY_INPUTS: &[(&str, &[u8])] = &[").unwrap();
