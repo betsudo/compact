@@ -1,0 +1,75 @@
+# This file is part of Compact.
+# Copyright (C) 2026 Midnight Foundation
+# SPDX-License-Identifier: Apache-2.0
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+name: Import fixed B4 recorded shell
+description: Authenticate fixed B4 recorded environment and its explicit Bash
+inputs:
+  artifact-id:
+    description: Immutable artifact ID from the compiler producer
+    required: true
+  producer-attempt:
+    description: Actual successful compiler producer attempt
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Import authenticated fixed B4 recorded shell
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        REPOSITORY: ${{ github.repository }}
+        SOURCE_SHA: ${{ github.sha }}
+        ARTIFACT_ID: ${{ inputs.artifact-id }}
+        PRODUCER_ATTEMPT: ${{ inputs.producer-attempt }}
+      run: |
+        set -euo pipefail
+        test -n "$ARTIFACT_ID"
+        test -n "$PRODUCER_ATTEMPT"
+        archive="$RUNNER_TEMP/b4-shell-material.zip"
+        partial="$archive.partial"
+        trap 'rm -f -- "$partial"' EXIT
+        # A stalled transfer must not consume the proof owner's whole budget.
+        # Retry only transport; the importer still authenticates the service
+        # digest, same-run B4 producer, recorded environment and complete NAR roster.
+        downloaded=false
+        for attempt in 1 2 3; do
+          rm -f -- "$partial"
+          started=$SECONDS
+          echo "Compiler shell download attempt $attempt started"
+          if timeout --kill-after=10s 10m gh api \
+            "repos/$REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > "$partial"; then
+            mv -- "$partial" "$archive"
+            echo "Compiler shell download completed in $((SECONDS - started))s"
+            downloaded=true
+            break
+          else
+            status=$?
+            echo "Compiler shell download attempt $attempt failed (status $status) after $((SECONDS - started))s" >&2
+          fi
+          if [ "$attempt" -lt 3 ]; then sleep 5; fi
+        done
+        if [ "$downloaded" != true ]; then
+          echo '::error::Compiler shell download exhausted three bounded attempts' >&2
+          exit 1
+        fi
+        started=$SECONDS
+        echo 'B4 shell authentication and recorded-environment import started'
+        python3 -B .github/scripts/b4_shell.py import \
+          --source-sha "$SOURCE_SHA" --system x86_64-linux \
+          --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" \
+          --producer-attempt "$PRODUCER_ATTEMPT" \
+          --repository "$REPOSITORY" --artifact-id "$ARTIFACT_ID" \
+          --artifact-zip "$RUNNER_TEMP/b4-shell-material.zip" \
+          --directory "$RUNNER_TEMP/imported-b4-shell" --github-env "$GITHUB_ENV"
+        echo "B4 shell authentication and recorded-environment import completed in $((SECONDS - started))s"

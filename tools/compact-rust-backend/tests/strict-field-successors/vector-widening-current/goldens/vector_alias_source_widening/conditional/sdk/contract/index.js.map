@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/project/",
+  "sources": ["examples/rust_backend/vector_alias_source_widening/conditional.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;EAGA;;;;;;;;;;MAAqC,AAAA,KAA4G;;OAAA;;;;GAgBhJ;EAhBD;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;GAgBC;EAhBoC,AAAA,QAA4G,CAAlF,MAAY,EAAC,OAAW,EAAC,OAAW,WAA4B,MAAI,GAAC,OAAK,GAAC,OAAK,GAAE;;;;;;;;;;;;;;;;;;;;;;;EAA5G,AAAA,KAA4G;;;;UAAlF,MAAY;UAAC,OAAW;UAAC,OAAW;;;;;;;;;;;;;;;;;;;;;;mCAApC,MAAY,EAAC,OAAW,EAAC,OAAW;GAA8C;;;;;;;;;;;"
+}

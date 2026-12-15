@@ -220,7 +220,9 @@ impl ArchiveFixture {
         }
         let caches = [
             child.path().join("cache/compactc/github_cache.json"),
-            child.path().join("home/Library/Caches/compactc/github_cache.json"),
+            child
+                .path()
+                .join("home/Library/Caches/compactc/github_cache.json"),
         ];
         for path in &caches {
             fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -237,7 +239,11 @@ impl ArchiveFixture {
             .unwrap();
         self.assert_no_external_requests();
         for path in &caches {
-            assert_eq!(fs::read(path).unwrap(), self.cache_bytes, "child changed pinned catalogue");
+            assert_eq!(
+                fs::read(path).unwrap(),
+                self.cache_bytes,
+                "child changed pinned catalogue"
+            );
         }
         assert!(
             !child.path().join("unused-default/versions").exists(),

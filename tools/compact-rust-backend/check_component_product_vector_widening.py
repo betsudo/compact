@@ -25,6 +25,7 @@ import argparse
 from pathlib import Path
 
 from consumer_cargo import with_pinned_patches
+from current_strict_sources import goldens as current_goldens, definitions as current_definitions, inputs as current_source_inputs
 import os, json, subprocess, time, hashlib, shutil, tomllib, datetime
 from check_stateful_product_vector_widening import reject_compiler_overrides, source_manifest_snapshot
 from check_passport_current_profile import bounded_command, cargo_target
@@ -101,6 +102,8 @@ def main():
     require(pins[str((W / definitions[0]['path']).resolve())] == 'c3cd039fe59cddf0d45ac3d73b0efbf5e086ae961259dc3f0fe711e100c6fde7', 'complete direct original changed')
     require(definitions[1]['source'] == 'original_nested' and definitions[1]['path'] == 'tools/compact-rust-backend/tests/nested_component_products/unsupported/vector_inside_nested_product.compact', 'nested original path changed')
     require(pins[str((W / definitions[1]['path']).resolve())] == '9aac8007cd3d66711fe262f5d2b094eb2422b63fa0f94dc23ec301834bc436d3', 'complete nested original changed')
+    definitions = current_definitions(definitions)
+    pins.update({str(p): sha(p) for p in current_source_inputs()})
     O.mkdir(parents=True)
     j = dict(status='running', head=H, inputs=pins, tools={str(p): sha(p) for p in [C, S, NODE, *rust.values()]}, commands=[], sources={}, cargo_configuration_sha256=config, scope='Complete three-source /16export native API stage with strict roots and26freshTS/four-routeRust cases. Source/artifact/configuration identity pins are not complete physical/transitive build attestation; marked static, whole private native IR and producer/source controls execute here; independent recorded-plan forgery/resources execute here; raw proof identity, models/proofs/review remain required.')
     report = O / 'receipt.json'
@@ -166,10 +169,9 @@ def main():
             require(len(list((root / 'contract/checked-programs').glob('*.json'))) == len(spec['entries']), 'qualification invariant failed')
             require({x['entry'] for x in cases if x['source'] == name} == set(spec['entries']), 'qualification invariant failed')
             if name in {'family', 'original_nested'}:
-                golden = F / 'proof-goldens' / name
+                golden, expected_programs = current_goldens(W / spec['path'])
                 require((root / 'contract/compact-rust-ir.json').read_bytes() == (golden / 'source-ir.json').read_bytes(), 'whole raw selected-source IR differs from the independently checked fixture')
                 actual_programs = root / 'contract/checked-programs'
-                expected_programs = F / 'ledger9-proof-goldens' / name / 'checked-programs'
                 require({p.name for p in actual_programs.iterdir()} == {p.name for p in expected_programs.iterdir()}, 'whole Program membership differs')
                 require(all(p.read_bytes() == (expected_programs / p.name).read_bytes() for p in actual_programs.iterdir()), 'whole raw Program bytes differ')
             raw[name] = {str(p.relative_to(root)): sha(p) for p in root.rglob('*') if p.is_file()}

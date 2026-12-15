@@ -1,0 +1,62 @@
+{
+  "compiler": {
+    "contract-info.json": {
+      "hash": "da1a578cd1aed103b7172fc233fa536a95b8cd7f079355c6f16e5d4424155119",
+      "size": 1366,
+      "type": "file"
+    },
+    "rust-compatibility.json": {
+      "hash": "d59fb220d99b87747d8ff364a2ab3b5b63c056c0ade90daa55fe6b2c65b447a6",
+      "size": 17574,
+      "type": "file"
+    },
+    "type": "directory"
+  },
+  "compiler-version": "0.31.225",
+  "contract": {
+    "Cargo.toml": {
+      "hash": "0459d96fbf69acbca7a5f2c6955b432675a4d3835648cf2d49ea430f4034534e",
+      "size": 2724,
+      "type": "file"
+    },
+    "compact-rust-ir.json": {
+      "hash": "c843d12dc2f7286031b7a98e95c0c6aa50231dea418896e1ada31bc00b45a546",
+      "size": 5622,
+      "type": "file"
+    },
+    "compact-rust-origins.raw.json": {
+      "hash": "b397ad646056a15c56a0ef52f0c0abf024ca0211bedf4e1e6d36bf6146595551",
+      "size": 9858,
+      "type": "file"
+    },
+    "index.d.ts": {
+      "hash": "83e588faef228ba0168171f09b7c942db06452e931954dc2f95e83ca92803c9d",
+      "size": 1381,
+      "type": "file"
+    },
+    "index.js": {
+      "hash": "8f10b68518d6b7d05c7f55713391a7be6fd6030d0d21e0eb3218d06eea99b26c",
+      "size": 8203,
+      "type": "file"
+    },
+    "index.js.map": {
+      "hash": "3cffb7b893ebae658e7a6f08f4f48e453d48dcca0445d507275678b395132a94",
+      "size": 630,
+      "type": "file"
+    },
+    "lib.rs": {
+      "hash": "306e96b75d6526385273a1adcc24628d7c3b4aae96396885a52664b003000f34",
+      "size": 3372,
+      "type": "file"
+    },
+    "rust-capabilities.json": {
+      "hash": "0291f136572c7e0dbc082e14d665527d694891b3f49f1fd3cc358d25f531a524",
+      "size": 43,
+      "type": "file"
+    },
+    "type": "directory"
+  },
+  "language-version": "0.28.0",
+  "manifest-version": "1",
+  "runtime-version": "0.18.0"
+}

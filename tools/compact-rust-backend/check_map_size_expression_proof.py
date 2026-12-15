@@ -24,6 +24,8 @@ import argparse
 import json
 import os
 from pathlib import Path
+from current_extended_sources import source as extended_source, inputs as extended_inputs
+from current_extended_sources import goldens as extended_goldens, current_environment as extended_environment
 import re
 import shutil
 import subprocess
@@ -52,6 +54,9 @@ def run(args):
                "scope": "two source-bound functional-derived call proofs and default-strict funded local transactions",
                "constructor_execution_proved": False, "full_integration_acceptance": "OPEN"}
     env = dict(os.environ, RUSTUP_TOOLCHAIN="1.99.0", CARGO_INCREMENTAL="0", PYTHONDONTWRITEBYTECODE="1")
+    extended_environment(env)
+    selected_source = extended_source(SOURCE)
+    golden_root, golden_programs = extended_goldens(selected_source)
     try:
         require("MIDNIGHT_PROOF_SERVER" not in env, "Ledger 9 Map proof requires local proving")
         receipt["source_head"] = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
@@ -59,12 +64,13 @@ def run(args):
         target = args.target_dir.absolute()
         env["CARGO_TARGET_DIR"] = str(target)
         require(bool(env.get("MIDNIGHT_PP")) and Path(env["MIDNIGHT_PP"]).is_absolute(), "MIDNIGHT_PP required")
-        paths = [SOURCE, ROOT / "Cargo.toml", ROOT / "Cargo.lock", Path(__file__),
+        paths = [selected_source, ROOT / "Cargo.toml", ROOT / "Cargo.lock", Path(__file__),
                  ROOT / "tools/compact-rust-backend/check_map_size_expression.py",
                  ROOT / "tools/compact-rust-backend/check_functional_effects.py",
                  Path(common.__file__), Path(ledger_static.__file__),
                  ROOT / "tools/compact-rust-backend/did_proof_gate.py",
                  ROOT / "tools/compact-rust-backend/Cargo.toml"]
+        paths.extend(extended_inputs())
         for directory in ["runtime-rs", "runtime-rs-macros", "tools/compact-rust-backend/src",
                           "tools/compact-rust-proof-smoke", "tests-rust-backend"]:
             paths += [p for p in (ROOT / directory).rglob("*") if p.suffix in {".rs", ".toml", ".json"}]
@@ -90,21 +96,21 @@ def run(args):
         env["MIDNIGHT_LEDGER_TEST_STATIC_DIR"] = str(static)
         receipt["ledger_static"] = ledger
         receipt["dust_fixture_hashes"] = dust_fixture_inventory(static)
-        execute(["cargo", "build", "--profile", "proof-checks", "--locked", "--offline", "-p", "compact-rust-proof-smoke"], "build-runner")
+        execute(["cargo", "build", "--profile", "proof-checks", "--locked", "--offline", "-p", "compact-rust-proof-smoke", "--features", "extended-current-api"], "build-runner")
         components["runner"] = common.stable_copy(target / "proof-checks/compact-rust-proof-smoke", output / "bin/proof-runner")
         runner = components["runner"]["snapshot"]
         generated = output / "generated"
         execute([components["compactc"]["snapshot"], "--target", "rust", "--rust-functional-ledger9",
-                 "--rust-runtime-root", ROOT, "--skip-zk", SOURCE.relative_to(ROOT), generated], "generate")
+                 "--rust-runtime-root", ROOT, "--skip-zk", selected_source.relative_to(ROOT), generated], "generate")
         receipt["generated"] = generated_manifest_snapshot(generated)
         formatted = output / "formatted-lib.rs"
         shutil.copyfile(generated / "contract/lib.rs", formatted)
         execute(["rustfmt", "--edition", "2024", formatted], "format-generated")
         # Formatting is the only transformation; full IR and program bytes are exact.
-        require(formatted.read_bytes() == (FIXTURE / "lib.rs").read_bytes(), "linked Rust fixture differs")
-        require((generated / "contract/compact-rust-ir.json").read_bytes() == (FIXTURE / "original-ir.json").read_bytes(), "complete linked IR differs")
+        require((generated / "contract/lib.rs").read_bytes() == (golden_root / "lib.raw.rs").read_bytes(), "linked Rust fixture differs")
+        require((generated / "contract/compact-rust-ir.json").read_bytes() == (golden_root / "source-ir.json").read_bytes(), "complete linked IR differs")
         fresh = {p.name: p.read_bytes() for p in (generated / "contract/checked-programs").glob("*.json")}
-        retained = {p.name: p.read_bytes() for p in (FIXTURE / "checked-programs").glob("*.json")}
+        retained = {p.name: p.read_bytes() for p in golden_programs.glob("*.json")}
         require(len(fresh) == 8 and fresh == retained, "complete linked functional programs differ")
         receipt["formatted_rust_sha256"] = digest(formatted)
         receipt["generated_hashes"] = hashes([generated / path for path in receipt["generated"]["assets"]] +

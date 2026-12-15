@@ -1,0 +1,37 @@
+// This file is part of Compact.
+// Copyright (C) 2026 Midnight Foundation
+// SPDX-License-Identifier: Apache-2.0
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//  	http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+import CompactStandardLibrary;
+export ledger difference: Uint<8>;
+export ledger product: Uint<16>;
+export ledger narrowed: Uint<8>;
+export struct Receipt { difference: Uint<8>; product: Uint<16>; }
+export struct NarrowReceipt { value: Uint<8>; }
+witness operand(tag: Field, value: Uint<8>): Uint<8>;
+constructor() { difference = 0; product = 0; narrowed = 0; }
+circuit multiply(left: Uint<8>, right: Uint<8>, tag: Field): Uint<16> {
+  return operand(tag, left) * operand(tag + 1, right);
+}
+export circuit run(left: Uint<8>, right: Uint<8>, selected: Boolean): Receipt {
+  const result = operand(1 as Field, left) - operand(2 as Field, right);
+  difference = disclose(result);
+  const multiplied: Uint<16> = selected ? multiply(left, right, 3 as Field) : 0;
+  product = disclose(multiplied);
+  return Receipt { difference: difference, product: product };
+}
+export circuit narrow(left: Uint<8>, right: Uint<8>, selected: Boolean): NarrowReceipt {
+  const result: Uint<8> = selected ? multiply(left, right, 5 as Field) as Uint<8> : 0;
+  narrowed = disclose(result);
+  return NarrowReceipt { value: narrowed };
+}

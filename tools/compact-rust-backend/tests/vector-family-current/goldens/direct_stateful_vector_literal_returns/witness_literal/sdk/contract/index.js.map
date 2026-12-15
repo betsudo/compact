@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/scratch/source/",
+  "sources": ["examples/rust_backend/direct_stateful_vector_literal_returns/witness_literal.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAGA;;;;;;;;;;;;;MAGA,AAAA,GAAoF;;;;;;;;;;;;;;;;;;;;;;OAAA;;;;GAgBnF;EAnBD;;;;;;;;;;;;;;;;;;;;;;;;;;;;IACA;;;;;;;;;yEAAyB;;;;;;;GAkBxB;EAjBD,AAAA,OAAuB;;0DAAvB,IAAuB;;;;;;;;;;;;;;GAAA;EACvB,AAAA,MAAoF;;;GAAA;;;;;;;;;;;;;;;;IAFpF;qCAAA;;;;;;;;;;;0GAAyB;KAAA;;;;;;;;;;;;;;;;;"
+}

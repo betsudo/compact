@@ -1,0 +1,207 @@
+{
+  "format": "compact-sized-uint-zero-original-fixture/v1",
+  "purpose": "Repo-owned exact original frontend matcher fixture; no default-suite or generic execution wiring",
+  "upstream": {
+    "commit": "672bd0f226f47a7d036c5c074ce71fbe1af1925e",
+    "path": "compiler/test.ss",
+    "wholeSourceSHA256": "46d627e168311a5a0d7d4397fab8c1d177a36dd5cfd75ea91b3e5a62d5d83b5a"
+  },
+  "files": {
+    "focused-sized-uint-zero.ss": {
+      "bytes": 44897,
+      "sha256": "d17252c1624e7ac21324757426c4f37f2e9864225aaeb1ec4ef9dc2de194fcda"
+    },
+    "original-12-blocks.json": {
+      "bytes": 6749,
+      "sha256": "50ce42b73385524224d04d847a795245a6196ce2b7c74168bebc00eaffb0b7c1",
+      "historicalSourceSnapshotExecutedField": false
+    }
+  },
+  "framework": {
+    "sourceCommit": "b3d3178729d41de598ea50a637d8fe733aa5dd8d",
+    "sourcePath": "compiler/test.ss",
+    "prefixLines": 885,
+    "prefixSHA256": "9e54db3700020a14e3278d570878aa53a8cc0129c6a44910436869faab818c43",
+    "sameAsQualifiedPredecessor": "34a53df2c7ebb26614b98ddd289c86bddbe103e1",
+    "failedBootstrapSource": "compiler/go lines77-81",
+    "failedBootstrapSHA256": "08170caf42f03443823ea730c286a334a25a77714f775bf1a2db6f175d7feabe",
+    "matcher": "Existing structural returns/oops/succeeds and bijective gensym/id test-equal?, no IR projection"
+  },
+  "originalCases": [
+    {
+      "id": "main-L13193-L13208",
+      "startLine": 13193,
+      "endLine": 13208,
+      "sha256": "7b54a74914b581ed6d31befdbc1152d51f3b340b6a4d2e68582ec8245878f1dd",
+      "assertion": "returns",
+      "pass": "expand-modules-and-types"
+    },
+    {
+      "id": "main-L17990-L18003",
+      "startLine": 17990,
+      "endLine": 18003,
+      "sha256": "014a154cc4f5e2c9377122f749b95c53ade4abcbdaa0e589914ed92a6eca8810",
+      "assertion": "returns",
+      "pass": "infer-types"
+    },
+    {
+      "id": "main-L18020-L18029",
+      "startLine": 18020,
+      "endLine": 18029,
+      "sha256": "9669897684e17bb9835942dbf17b9fd9db20db23c919796a75badacd3a2be1d1",
+      "assertion": "oops",
+      "pass": "infer-types"
+    },
+    {
+      "id": "main-L18031-L18040",
+      "startLine": 18031,
+      "endLine": 18040,
+      "sha256": "6898b2c920ff5ba593fbd5e5a9114ebd5960409914c0bf2fc0daa2ab74a0aa20",
+      "assertion": "returns",
+      "pass": "infer-types"
+    },
+    {
+      "id": "main-L18042-L18051",
+      "startLine": 18042,
+      "endLine": 18051,
+      "sha256": "bffb267015e15b46100181b408e0b06151438c73c97860c8dd0c2a6d5e9a184c",
+      "assertion": "oops",
+      "pass": "infer-types"
+    },
+    {
+      "id": "main-L18053-L18060",
+      "startLine": 18053,
+      "endLine": 18060,
+      "sha256": "19f29601231f600dc60775f549abcc934322bfa04f975c720d8f49d7d7fdeec4",
+      "assertion": "succeeds",
+      "pass": "infer-types"
+    },
+    {
+      "id": "main-L18062-L18069",
+      "startLine": 18062,
+      "endLine": 18069,
+      "sha256": "bf3c8de52a59ea3cd32e3025c70b3555f0fc14df1702794c6b277b7c86a604d4",
+      "assertion": "succeeds",
+      "pass": "infer-types"
+    },
+    {
+      "id": "main-L18071-L18078",
+      "startLine": 18071,
+      "endLine": 18078,
+      "sha256": "7524d5a56c6819d7072590403af62275b0d16e66a1249bdac5ff1cda4bf515ba",
+      "assertion": "succeeds",
+      "pass": "infer-types"
+    },
+    {
+      "id": "main-L18082-L18089",
+      "startLine": 18082,
+      "endLine": 18089,
+      "sha256": "178b2a8862cbded4c9393a8ddc04233f1106751459c873a02f2ddc0ce2a15358",
+      "assertion": "succeeds",
+      "pass": "infer-types"
+    },
+    {
+      "id": "main-L18092-L18101",
+      "startLine": 18092,
+      "endLine": 18101,
+      "sha256": "22ab074a1efc39f1775cbd077e259b264367e1a29fc19b320fc60e9c747cdbe7",
+      "assertion": "oops",
+      "pass": "infer-types"
+    },
+    {
+      "id": "main-L18103-L18110",
+      "startLine": 18103,
+      "endLine": 18110,
+      "sha256": "280fb1515d62b1efbc5d356c4127dc2efa92c489aae569e510ca47f688aee0f3",
+      "assertion": "succeeds",
+      "pass": "infer-types"
+    },
+    {
+      "id": "main-L18112-L18119",
+      "startLine": 18112,
+      "endLine": 18119,
+      "sha256": "8a46e61c05f097ac5d3ad217ea120c6029a90e15204affde7fa5744db5ee2524",
+      "assertion": "succeeds",
+      "pass": "infer-types"
+    }
+  ],
+  "sourceProfile": {
+    "feature-zkir-v3": true,
+    "skip-zk": true,
+    "emit-rust-ir": false,
+    "compile-imported-libraries": false
+  },
+  "expectedActualChecks": {
+    "listUniqueOriginalIDs": 12,
+    "groups": {
+      "expand-modules-and-types": {
+        "passed": 1,
+        "total": 1
+      },
+      "infer-types": {
+        "passed": 11,
+        "total": 11
+      }
+    },
+    "individualSuccessRecords": 12,
+    "end": "FOCUSED-SIZED-ZERO-END profile=zkir-v3 originals=12 failed=#f",
+    "exit": 0,
+    "listOrCompilationAloneIsQualification": false
+  },
+  "recordedLocalQualification": {
+    "sourceCommit": "f10037417bfa578809fe6fb974f4944409fc787c",
+    "productionAnalysisSHA256": "7f2aa5cf27ddd07a7f8d230135e05e22aef8ab94e0095692139abed582718136",
+    "currentStdlibPath": "compiler/standard-library.compact",
+    "currentStdlibSHA256": "2bcb4d9a5fee0d4c41670db3a90bea56fbf6fb79235e02e2db74d414e040dd83",
+    "retainedCompilerSHA256": "31b131b424a8734633de5c34a3db9727aa94d1677c7ec110626d4b682fe82490",
+    "independentActualAuditSHA256": "b1e3d2e03db3a6eb98464bd0a434c684ad9b234d7face53e064296152406120f",
+    "signedRootQualificationSHA256": "7e372dcbd177a3f3a0d9c393fbbe56e385952c82678ae372175f4bc6976af960",
+    "originalFrontendCasesPassed": 12,
+    "platform": "Native Darwin arm64",
+    "toolchain": "Chez Scheme10.3.0/tarm64osx with matching Nanopass/RoughDraft libraries",
+    "scope": "Frontend1+11 original matcher gate only; owner-retained local evidence, not CI or current fresh reproduction",
+    "fixturePortRerunsOrAddsNewUniqueCredit": false
+  },
+  "reproductionStatus": {
+    "repoOwnedFullQualificationRunnerIncluded": false,
+    "manualInvocationFromRepositoryPermitted": false,
+    "freshOwnedBuildMirrorAndScratchCWDRequiredEvenList": true,
+    "requiredCompilerInputCount": 69,
+    "compiledImportClosureMustMatchSameSourceAndPlatform": true,
+    "thirdPartyLibraries": [
+      "Nanopass",
+      "RoughDraft"
+    ],
+    "requiredLibraryImports": [
+      "chezscheme",
+      "nanopass",
+      "langs",
+      "parser",
+      "passes",
+      "sourcemaps",
+      "config-params",
+      "utils",
+      "field",
+      "json",
+      "runtime-version",
+      "language-version",
+      "compiler-version",
+      "go"
+    ],
+    "futureRunnerMustBind": [
+      "all69compiler inputs plus build-helper/toolchain Source and actual compiled-library dependency closure",
+      "matching Chez ABI/platform/library search paths, Nanopass/RoughDraft and currentstandardlibrary",
+      "exact staged fixture hashes before/after, dedicated owned working/output paths and cleanup ownership",
+      "Source-bound actual list,1/1+11/11 group/12individual successes/failedflag/exit and process reaping"
+    ],
+    "sideEffects": "Inherited framework can recreate compiler/testdir and touch replacement-results.ss while loading, including --list"
+  },
+  "scopeExclusions": [
+    "default-v2 original/refusal qualification",
+    "whole aggregate compile/validJS and adjacentnegative suites",
+    "generatedRust/TypeScript execution or physicalencoding parity",
+    "SDK/proof/funded/replay/backend/Linux/fullmatrix/CI qualification",
+    "global schema21/ABI55 or heldEntryPoint/real2contract policy"
+  ],
+  "fixturePortSourceOnly": true
+}

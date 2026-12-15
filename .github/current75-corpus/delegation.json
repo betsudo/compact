@@ -1,0 +1,162 @@
+{
+  "authorizedActions": [
+    "AUTHORIZE_EXACT_INPUT_CONSISTENCY_DIGESTS"
+  ],
+  "bootstrap": {
+    "bytes": 13424,
+    "path": ".github/scripts/current75_native_entry.py",
+    "sha256": "694c1f7d7624b01d1c4b503c1b4d9ab0545c06ae1b8dc86cd1725f88072913e2"
+  },
+  "caller": {
+    "bytes": 20940,
+    "path": ".github/scripts/authorize_current_emission_corpus.py",
+    "sha256": "27e2ec3b112843dbd995fdfc9cf017ddea1a0e1603f438c41e2db73d281e97af"
+  },
+  "code": {
+    ".github/scripts/current_emission_corpus_transport.py": {
+      "bytes": 20717,
+      "path": ".github/scripts/current_emission_corpus_transport.py",
+      "sha256": "6d8642b0f2f42cb6080a259391b5e4e9205b2e242a0826b187b6bfce9ae02e8f"
+    },
+    ".github/scripts/current_emission_payload.py": {
+      "bytes": 15722,
+      "path": ".github/scripts/current_emission_payload.py",
+      "sha256": "3fb8414523835c85c4d398c4f2a26bbe125667123d8bfc9dcb11498a558dcf63"
+    },
+    ".github/scripts/stage_current_emission_ci.py": {
+      "bytes": 13622,
+      "path": ".github/scripts/stage_current_emission_ci.py",
+      "sha256": "256a736a2d05accf38c24769fe4907e48e465d287fc58efd0a5cddca9c9cb64e"
+    },
+    "tools/compact-rust-backend/current_artifact_gate.py": {
+      "bytes": 33315,
+      "path": "tools/compact-rust-backend/current_artifact_gate.py",
+      "sha256": "4aa783f6eb1ab3243f5558959080859a27055ae6f4b1ca06d6384d97a9304480"
+    },
+    "tools/compact-rust-backend/current_emission_corpus_epoch_gate.py": {
+      "bytes": 23835,
+      "path": "tools/compact-rust-backend/current_emission_corpus_epoch_gate.py",
+      "sha256": "550a8d4743bfc8b1e392363745cba119d57e7eb65548059f75b90852f07a60d4"
+    },
+    "tools/compact-rust-backend/current_emission_derived_gate.py": {
+      "bytes": 49674,
+      "path": "tools/compact-rust-backend/current_emission_derived_gate.py",
+      "sha256": "36225a1d3798ce187dd51df961920d7f82ca4c1a35efb23a3f111e7d18a2531c"
+    },
+    "tools/compact-rust-backend/current_emission_gate.py": {
+      "bytes": 14397,
+      "path": "tools/compact-rust-backend/current_emission_gate.py",
+      "sha256": "9668370689e570c6e5e518bae954ab8ebd27eb471357ae8a5ce0c3a3db6b57d0"
+    },
+    "tools/compact-rust-backend/fixture_inventory.py": {
+      "bytes": 27064,
+      "path": "tools/compact-rust-backend/fixture_inventory.py",
+      "sha256": "eb9eefaa24d70f371b6da678d5d0d8a37f9e30acc26bfc77ec4afb16050ab055"
+    },
+    "tools/compact-rust-backend/normal_unit_identity.py": {
+      "bytes": 9157,
+      "path": "tools/compact-rust-backend/normal_unit_identity.py",
+      "sha256": "354dea171bebd9bd920d938313b21460f5d6c648f9c397dc0ab9d471e59fb15e"
+    },
+    "tools/compact-rust-backend/source_consumer_gate.py": {
+      "bytes": 8948,
+      "path": "tools/compact-rust-backend/source_consumer_gate.py",
+      "sha256": "e6f28cb3f8cf336a63ed9184cef003b0d088d488d2c1721bd3ddfa6613924a77"
+    }
+  },
+  "events": [
+    "pull_request",
+    "schedule",
+    "workflow_dispatch"
+  ],
+  "inputs": {
+    "channel": {
+      "bytes": 561,
+      "path": ".github/current75-corpus/channel.json",
+      "sha256": "b9c4100028b3a7fc384ac9fd42ebf056be90abbb90139b67868d85cf5cc94321"
+    },
+    "index": {
+      "bytes": 11386,
+      "path": ".github/current75-corpus/index49.json",
+      "sha256": "eb8b9ea78f5006d07bf32ea56a75a595452e85075d9bdd2a9d63bfe722e8c441"
+    },
+    "qualification": {
+      "bytes": 1109,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/qualification.json",
+      "sha256": "b86120d084752af9fb482cb8806c6e2ac2df985db0399e69b01ce08e8fc96f9d"
+    },
+    "recipe": {
+      "bytes": 23253,
+      "path": ".github/current75-corpus/recipe.json",
+      "sha256": "bc64aa15ba3629e6c35271f3938198da4efb7daa63d20876cd89b245696fd515"
+    },
+    "sidecar": {
+      "bytes": 54884,
+      "path": ".github/current75-corpus/fixtures.candidate.json",
+      "sha256": "09e618dc8ce1648d2ce600b4cf150d6811361d270f5c208eb67cd721c8100f03"
+    },
+    "signature": {
+      "bytes": 833,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/qualification.json.asc",
+      "sha256": "dc74e1cf5a7e0552562051739b8bd3f653e0fcb18e5398f7e208888f88bcf6d4"
+    },
+    "template": {
+      "bytes": 5776,
+      "path": ".github/current75-corpus/admission-template.json",
+      "sha256": "118e8022c06b547cf62b681982ea435531df0899224f1cb0352c18cc4e1bbde1"
+    }
+  },
+  "key": {
+    "bytes": 1704,
+    "fingerprint": "F8851C118C66BF98DB9B1B5DB75A9FB8C6327844",
+    "path": ".github/keys/ledger9-vector-source-signing.asc",
+    "sha256": "b0805d6781792f7cc9d49a864315af1511c5a246975c8415073182061f59cf62"
+  },
+  "notQualifiedFor": [
+    "PROOF",
+    "SDK_MATRIX",
+    "NATIVE_LINUX_RESULT",
+    "CI_RESULT",
+    "MERGE"
+  ],
+  "purpose": "CURRENT75_BYTE_EQUALITY_INPUTS_HYDRATION_ONLY",
+  "python": {
+    "basePrefix": "/usr",
+    "executable": {
+      "bytes": 7468968,
+      "path": "/usr/bin/python3.14",
+      "sha256": "be9a2a5eada8c89c1c399fdfb8397179e877c20d8db0739c802f726d4d0e69fd"
+    },
+    "flags": {
+      "bytecodeOff": true,
+      "ignoreEnvironment": 1,
+      "isolated": 1,
+      "noSite": 1,
+      "noUserSite": 1,
+      "optimize": 0,
+      "safePath": true
+    },
+    "implementation": "cpython",
+    "initialSearchPath": [
+      "/usr/lib/python314.zip",
+      "/usr/lib/python3.14",
+      "/usr/lib/python3.14/lib-dynload"
+    ],
+    "platformTrust": "ROOT_ADMITTED_NON_JOB_WRITABLE_ISOLATED_PYTHON_STDLIB_BOUNDARY",
+    "version": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]"
+  },
+  "repository": "betsudo/compact",
+  "schema": "root-delegated-current75-hydration-policy/v1",
+  "source69SHA256": "f70b2ce4652196a824c1e552147b02a7e99ba84631dd85d5a38323c5b00c3c7c",
+  "systemTools": {
+    "git": "/usr/bin/git",
+    "gpg": "/usr/bin/gpg",
+    "gpgv": "/usr/bin/gpgv"
+  },
+  "workflow": {
+    "bytes": 184151,
+    "job": "fixture-freshness",
+    "path": ".github/workflows/build-compiler.yml",
+    "sha256": "940a9fd27488eb8cdc049cd5a3f67c8df94319cef4abf780a20bfc93075b5d55"
+  }
+}

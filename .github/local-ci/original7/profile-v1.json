@@ -1,0 +1,132 @@
+{
+  "cacheMounts": [
+    "registry/src",
+    "registry/cache",
+    "registry/index",
+    "git/db",
+    "git/checkouts"
+  ],
+  "diskEstimate": {
+    "actualExpandedSourceBytes": 157691532,
+    "budgetArithmetic": "2.75 target+.5 output+.125 privatecache+.2 expandedsource+.2 otherlayer+.5 hostreceipts=4.275GiB;34.5-4.275=30.225GiB before competing allocations. User30GiB floor replaces old50. Root source archive and existing reusable image already retained; no additional copies on host outside512MiB run receipts.",
+    "hostEvidenceCapGiB": 0.5,
+    "hostEvidenceClosureReserveIncludedGiB": 0.001953125,
+    "liveFloorGiB": 30,
+    "minimumRemainderGiB": 30.225,
+    "otherLayerAllowanceGiB": 0.2,
+    "outputCapGiB": 0.5,
+    "privateCacheCapGiB": 0.125,
+    "scope": "Measured old footprints justify attempt only; stop/retain on any actual cap or free-floor failure, never raise/retry silently. No new Compact compiler/NAR/tool build in qualification.",
+    "sourceAllowanceGiB": 0.2,
+    "startFreeRequiredGiB": 34.5,
+    "targetCapGiB": 2.75,
+    "totalIncrementalCapGiB": 4.275
+  },
+  "limits": {
+    "CPUs": 2,
+    "commandSeconds": 300,
+    "hostEvidenceBytes": 536870912,
+    "hostOperationalEvidenceBytes": 534773760,
+    "hostSeconds": 1200,
+    "memoryGiB": 3,
+    "network": "none",
+    "outputsBytes": 536870912,
+    "privateCargoHomeBytes": 134217728,
+    "privateLayerBytes": 5368709120,
+    "retry": false,
+    "stdioPerCommandBytes": 67108864,
+    "targetBytes": 2952790016,
+    "workerSeconds": 900
+  },
+  "mode": "docker",
+  "name": "original7-rust199-docker-v1",
+  "nativeHostX64Implemented": false,
+  "owners": [
+    {
+      "directory": "tools/compact-rust-backend/current-consumers/owned-calls",
+      "exactTests": [
+        "every_callback_failure_preserves_source_prefix_and_branch_skipping",
+        "owned_helper_assertion_runs_after_its_callback_and_is_skipped_with_branch",
+        "owned_internal_interfaces_preserve_nested_argument_order_and_alias_reuse"
+      ],
+      "integrationTest": "calls",
+      "key": "owned_calls",
+      "ordinal": 40
+    },
+    {
+      "directory": "tools/compact-rust-backend/current-consumers/owned-values",
+      "exactTests": [
+        "tests::generated_pure_owned_interfaces_roundtrip_nonempty_payloads",
+        "owned_locals_defaults_branches_and_reuse_preserve_public_and_witness_order",
+        "pure_aggregate_coercions_and_repeated_vector_arguments_match_reference",
+        "pure_and_witness_failure_preserve_observed_prefix_write"
+      ],
+      "integrationTest": "owned_values",
+      "key": "owned_values",
+      "ordinal": 42
+    }
+  ],
+  "registrySource": "registry+https://github.com/rust-lang/crates.io-index",
+  "schema": "local-original7-cache-profile/v1",
+  "source69": "430ddb7bc3113f3a028e2099c531ac75e222bb16e588743306b8e6bae7ed15e8",
+  "sourcePins": [
+    {
+      "bytes": 17567,
+      "repositoryPath": "tools/compact-rust-backend/check_fixture_outputs.py",
+      "sha256": "8c959dde73b7bc2f8fe2acfc599d809455b3b29ba68c983f1814dcca485f837b"
+    },
+    {
+      "bytes": 23835,
+      "repositoryPath": "tools/compact-rust-backend/current_emission_corpus_epoch_gate.py",
+      "sha256": "550a8d4743bfc8b1e392363745cba119d57e7eb65548059f75b90852f07a60d4"
+    },
+    {
+      "bytes": 1139,
+      "repositoryPath": "tools/compact-rust-backend/current-consumers/owned-calls/Cargo.toml",
+      "sha256": "61d17ee72a086e841c37db131965c8176efad7aba16aebeed12bb79b53b41331"
+    },
+    {
+      "bytes": 887,
+      "repositoryPath": "tools/compact-rust-backend/current-consumers/owned-calls/current_fixture.rs",
+      "sha256": "d821cdc8599518dba69d9be7289df038d41ac7dc116f85cdd7df1a1d78bdb953"
+    },
+    {
+      "bytes": 7425,
+      "repositoryPath": "tools/compact-rust-backend/current-consumers/owned-calls/tests/calls.rs",
+      "sha256": "158fecbd063cf08ed0a724a3b35731f07f52ca88d736ea5bf0bc3fc5a83fd0c0"
+    },
+    {
+      "bytes": 1140,
+      "repositoryPath": "tools/compact-rust-backend/current-consumers/owned-values/Cargo.toml",
+      "sha256": "f35ba6b564e9b291a2431141f4dbfa74e1f588eabd3a5339fe5196879247da14"
+    },
+    {
+      "bytes": 2040,
+      "repositoryPath": "tools/compact-rust-backend/current-consumers/owned-values/current_fixture.rs",
+      "sha256": "749b4be76df5619b062ea2634cc0d169b4f336ee78c6889d8a4782975a4ca48b"
+    },
+    {
+      "bytes": 6544,
+      "repositoryPath": "tools/compact-rust-backend/current-consumers/owned-values/tests/owned_values.rs",
+      "sha256": "1ddc2b143d1d37078fc3a953d80704542745a3ed86d36ea5ad36d5f49e72a3e0"
+    },
+    {
+      "bytes": 4299,
+      "repositoryPath": "tests-rust-backend/effect-plan-owned-calls-source/support.rs",
+      "sha256": "b208ef3cdc65e1c0411f06efe59a71db648874ba2c324764ce55be1238277b83"
+    },
+    {
+      "bytes": 2893,
+      "repositoryPath": "tests-rust-backend/effect-plan-owned-values-source/support.rs",
+      "sha256": "95d984ef719ba9599bbf043b4934f76de4d6a9ab7478c0619d9bd49b2e84870e"
+    }
+  ],
+  "supportedModes": [
+    "docker-arm64",
+    "docker-amd64"
+  ],
+  "toolchainRoots": {
+    "amd64": "/usr/local/rustup/toolchains/1.99.0-x86_64-unknown-linux-gnu",
+    "arm64": "/usr/local/rustup/toolchains/1.99.0-aarch64-unknown-linux-gnu"
+  }
+}

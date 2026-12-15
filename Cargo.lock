@@ -923,6 +923,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "compact-rust-call-arg-declared-type-current-typed-fixture"
+version = "0.1.0"
+dependencies = [
+ "midnight-compact-runtime",
+]
+
+[[package]]
 name = "compact-rust-call-arg-declared-type-fixture"
 version = "0.1.0"
 dependencies = [
@@ -2300,6 +2307,118 @@ dependencies = [
 ]
 
 [[package]]
+name = "compact-rust-extended-constant-valued-vector-indices-sdk"
+version = "0.1.0"
+dependencies = [
+ "midnight-compact-runtime",
+]
+
+[[package]]
+name = "compact-rust-extended-constant-vector-projection-sdk"
+version = "0.1.0"
+dependencies = [
+ "midnight-compact-runtime",
+]
+
+[[package]]
+name = "compact-rust-extended-direct-fold-captured-sdk"
+version = "0.1.0"
+dependencies = [
+ "midnight-compact-runtime",
+]
+
+[[package]]
+name = "compact-rust-extended-direct-fold-counter-capture-sdk"
+version = "0.1.0"
+dependencies = [
+ "midnight-compact-runtime",
+]
+
+[[package]]
+name = "compact-rust-extended-direct-fold-counter-local-capture-sdk"
+version = "0.1.0"
+dependencies = [
+ "midnight-compact-runtime",
+]
+
+[[package]]
+name = "compact-rust-extended-direct-fold-effectful-reducer-sdk"
+version = "0.1.0"
+dependencies = [
+ "midnight-compact-runtime",
+]
+
+[[package]]
+name = "compact-rust-extended-direct-fold-empty-ordered-sdk"
+version = "0.1.0"
+dependencies = [
+ "midnight-compact-runtime",
+]
+
+[[package]]
+name = "compact-rust-extended-direct-fold-inline-branch-sdk"
+version = "0.1.0"
+dependencies = [
+ "midnight-compact-runtime",
+]
+
+[[package]]
+name = "compact-rust-extended-direct-fold-inline-effectful-sdk"
+version = "0.1.0"
+dependencies = [
+ "midnight-compact-runtime",
+]
+
+[[package]]
+name = "compact-rust-extended-direct-fold-multiple-inputs-sdk"
+version = "0.1.0"
+dependencies = [
+ "midnight-compact-runtime",
+]
+
+[[package]]
+name = "compact-rust-extended-direct-fold-single-sdk"
+version = "0.1.0"
+dependencies = [
+ "midnight-compact-runtime",
+]
+
+[[package]]
+name = "compact-rust-extended-direct-fold-witness-reducer-sdk"
+version = "0.1.0"
+dependencies = [
+ "midnight-compact-runtime",
+]
+
+[[package]]
+name = "compact-rust-extended-field-return-wrappers-sdk"
+version = "0.1.0"
+dependencies = [
+ "midnight-compact-runtime",
+]
+
+[[package]]
+name = "compact-rust-extended-map-size-expression-sdk"
+version = "0.1.0"
+dependencies = [
+ "midnight-compact-runtime",
+]
+
+[[package]]
+name = "compact-rust-extended-tuple-return-wrappers-sdk"
+version = "0.1.0"
+dependencies = [
+ "midnight-compact-runtime",
+]
+
+[[package]]
+name = "compact-rust-extended-unit-mutation-initializers-sdk"
+version = "0.1.0"
+dependencies = [
+ "midnight-compact-runtime",
+]
+
+[[package]]
 name = "compact-rust-field-add-fixture"
 version = "0.1.0"
 dependencies = [
@@ -2488,6 +2607,13 @@ dependencies = [
  "midnight-serialize",
  "midnight-storage",
  "serde_json",
+]
+
+[[package]]
+name = "compact-rust-inline-type-scope-oracle-current-typed-fixture"
+version = "0.1.0"
+dependencies = [
+ "midnight-compact-runtime",
 ]
 
 [[package]]
@@ -3135,6 +3261,7 @@ dependencies = [
  "compact-rust-assert-parity-oracle-fixture",
  "compact-rust-assert-witness-fixture",
  "compact-rust-asset-registry-oracle-fixture",
+ "compact-rust-call-arg-declared-type-current-typed-fixture",
  "compact-rust-call-arg-declared-type-fixture",
  "compact-rust-canonical-output-order-oracle-fixture",
  "compact-rust-cell-boolean-fixture",
@@ -3205,6 +3332,22 @@ dependencies = [
  "compact-rust-effect-plan-witness-inputs-source-fixture",
  "compact-rust-effectful-return-oracle-fixture",
  "compact-rust-election-oracle-fixture",
+ "compact-rust-extended-constant-valued-vector-indices-sdk",
+ "compact-rust-extended-constant-vector-projection-sdk",
+ "compact-rust-extended-direct-fold-captured-sdk",
+ "compact-rust-extended-direct-fold-counter-capture-sdk",
+ "compact-rust-extended-direct-fold-counter-local-capture-sdk",
+ "compact-rust-extended-direct-fold-effectful-reducer-sdk",
+ "compact-rust-extended-direct-fold-empty-ordered-sdk",
+ "compact-rust-extended-direct-fold-inline-branch-sdk",
+ "compact-rust-extended-direct-fold-inline-effectful-sdk",
+ "compact-rust-extended-direct-fold-multiple-inputs-sdk",
+ "compact-rust-extended-direct-fold-single-sdk",
+ "compact-rust-extended-direct-fold-witness-reducer-sdk",
+ "compact-rust-extended-field-return-wrappers-sdk",
+ "compact-rust-extended-map-size-expression-sdk",
+ "compact-rust-extended-tuple-return-wrappers-sdk",
+ "compact-rust-extended-unit-mutation-initializers-sdk",
  "compact-rust-field-cast-uint128-fixture",
  "compact-rust-field-observation-oracle-fixture",
  "compact-rust-field-return-wrappers-source-fixture",
@@ -3214,6 +3357,7 @@ dependencies = [
  "compact-rust-guarded-point-read-source-fixture",
  "compact-rust-hmt-default-oracle-fixture",
  "compact-rust-hmt-insert-oracle-fixture",
+ "compact-rust-inline-type-scope-oracle-current-typed-fixture",
  "compact-rust-inline-type-scope-oracle-fixture",
  "compact-rust-internal-pure-call-fixture",
  "compact-rust-jubjub-scalar-cell-fixture",
@@ -3262,6 +3406,7 @@ dependencies = [
  "compact-rust-stateful-struct-oracle-fixture",
  "compact-rust-struct-collision-oracle-fixture",
  "compact-rust-terminal-lexical-return-oracle-fixture",
+ "compact-rust-ternary-cond-oracle-current-typed-fixture",
  "compact-rust-ternary-cond-oracle-fixture",
  "compact-rust-test-center-bboard-fixture",
  "compact-rust-test-center-coracle-fixture",
@@ -3311,6 +3456,7 @@ dependencies = [
  "rand_chacha 0.3.1",
  "serde",
  "serde_json",
+ "sha2 0.10.9",
  "tokio",
 ]
 
@@ -3652,6 +3798,13 @@ dependencies = [
  "midnight-serialize",
  "midnight-storage",
  "serde_json",
+]
+
+[[package]]
+name = "compact-rust-ternary-cond-oracle-current-typed-fixture"
+version = "0.1.0"
+dependencies = [
+ "midnight-compact-runtime",
 ]
 
 [[package]]

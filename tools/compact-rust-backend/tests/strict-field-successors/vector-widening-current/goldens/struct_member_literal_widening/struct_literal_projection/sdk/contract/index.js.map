@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/project/",
+  "sources": ["examples/rust_backend/struct_member_literal_widening/struct_literal_projection.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAGA;;;;;;;;;;MACA,AAAA,KAAuG;;OAAA;;;;GAgBtG;EAjBD;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;GAiBC;EAhBD,AAAA,QAAuG,CAA7E,OAAuB,mBAA4B,OAAK,YAAU,OAAK,QAAM;;;;;;;;;;;;;;;;;;;;;;;EAAvG,AAAA,KAAuG;;;;UAA7E,OAAuB;;;;;;;;mCAAvB,OAAuB;GAAsD;;;;;;;;;;;"
+}

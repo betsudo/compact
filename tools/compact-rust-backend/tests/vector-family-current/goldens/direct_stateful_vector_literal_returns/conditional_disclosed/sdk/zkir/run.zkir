@@ -1,0 +1,28 @@
+{
+  "version": { "major": 3, "minor": 0 },
+  "do_communications_commitment": true,
+  "inputs": [
+    { "name": "%ok.0", "type": "Scalar<BLS12-381>" },
+    { "name": "%input.1", "type": "Scalar<BLS12-381>" },
+    { "name": "%input.2", "type": "Scalar<BLS12-381>" }
+  ],
+  "outputs": [
+    "Scalar<BLS12-381>",
+    "Scalar<BLS12-381>"
+  ],
+  "instructions": [
+    { "op": "constrain_to_boolean", "val": "%ok.0" },
+    { "op": "constrain_bits", "val": "%input.1", "bits": 8 },
+    { "op": "constrain_bits", "val": "%input.2", "bits": 8 },
+    { "op": "cond_select", "output": "%t.3", "bit": "%ok.0", "a": "0x00", "b": "0x01" },
+    { "op": "impact", "guard": "%ok.0", "inputs": ["0x10", "0x01", "0x01", "0x01", "0x00"] },
+    { "op": "impact", "guard": "%ok.0", "inputs": ["0x11", "0x01", "0x01", "-0x02", "0x01"] },
+    { "op": "impact", "guard": "%ok.0", "inputs": ["0x91"] },
+    { "op": "impact", "guard": "%t.3", "inputs": ["0x10", "0x01", "0x01", "0x01", "0x00"] },
+    { "op": "impact", "guard": "%t.3", "inputs": ["0x11", "0x01", "0x01", "-0x02", "0x02"] },
+    { "op": "impact", "guard": "%t.3", "inputs": ["0x91"] },
+    { "op": "cond_select", "output": "%t.4", "bit": "%ok.0", "a": "%input.2", "b": "%input.1" },
+    { "op": "cond_select", "output": "%t.5", "bit": "%ok.0", "a": "%input.1", "b": "%input.2" },
+    { "op": "output", "vals": ["%t.4", "%t.5"] }
+  ]
+}

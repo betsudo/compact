@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/project/",
+  "sources": ["examples/rust_backend/struct_member_literal_widening/guarded.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAGA;;;;;;;;;;MACA,AAAA,KAA0H;;OAAA;;;;GAgBzH;EAjBD;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;GAiBC;EAhBD,AAAA,QAA0H,CAAhG,IAAU,EAAC,OAAW;mCAA4B,IAAE;YAAmB,OAAK,QAAO,OAAK;GAAQ;;;;;;;;;;;;;;;;;;;;;;;EAA1H,AAAA,KAA0H;;;;UAAhG,IAAU;UAAC,OAAW;;;;;;;;;;;;;;;mCAAtB,IAAU,EAAC,OAAW;GAA0E;;;;;;;;;;;"
+}

@@ -1,0 +1,78 @@
+{
+  "compiler": {
+    "contract-info.json": {
+      "hash": "a234c6df7919ec0e43351f28cd8ec03b6fa5ced05bfbea840a217cdccebd67c6",
+      "size": 1512,
+      "type": "file"
+    },
+    "rust-compatibility.json": {
+      "hash": "d59fb220d99b87747d8ff364a2ab3b5b63c056c0ade90daa55fe6b2c65b447a6",
+      "size": 17574,
+      "type": "file"
+    },
+    "type": "directory"
+  },
+  "compiler-version": "0.31.225",
+  "contract": {
+    "Cargo.toml": {
+      "hash": "495d4a5485dfcdb6cbc8451abe07f759bece633da8e1de962b583fcbfe79591e",
+      "size": 2781,
+      "type": "file"
+    },
+    "checked-programs": {
+      "program-0.json": {
+        "hash": "4d675c0ceb4b1d5ab54b900de0728f9ec8ad656e217e767e4ca875a4f2385164",
+        "size": 2839,
+        "type": "file"
+      },
+      "type": "directory"
+    },
+    "compact-rust-ir.json": {
+      "hash": "5387bd526514a554c7fd100011e492b79f0f4beb1ee1ee4405580b5411fd9253",
+      "size": 3361,
+      "type": "file"
+    },
+    "compact-rust-origins.raw.json": {
+      "hash": "aa3ea41e174e03bef84a18bda452ec75c27453b56d8e03504d00ac9dcabf93c7",
+      "size": 5689,
+      "type": "file"
+    },
+    "index.d.ts": {
+      "hash": "b15f81c344e9f745c165ad744d91c5fa3df6d34fd9add46ffb3d88886e04e9ed",
+      "size": 1753,
+      "type": "file"
+    },
+    "index.js": {
+      "hash": "003f85271925c1d2e86aecb18f88064e59a7003f9f280a32ea3e77c50df37374",
+      "size": 12150,
+      "type": "file"
+    },
+    "index.js.map": {
+      "hash": "718c6f653184dfc18e076285e9c5d859c8ed4a90adccebd781c56a31342267cf",
+      "size": 685,
+      "type": "file"
+    },
+    "lib.rs": {
+      "hash": "be64438dd3871847e99160d1061dfb28c6421da815af218aa72ac2529cf18e81",
+      "size": 32223,
+      "type": "file"
+    },
+    "rust-capabilities.json": {
+      "hash": "6a2c416c7e060da83bd8edc1145de1abfb7a477d169f4b74e9ac2b793fff6dbf",
+      "size": 309,
+      "type": "file"
+    },
+    "type": "directory"
+  },
+  "language-version": "0.28.0",
+  "manifest-version": "1",
+  "runtime-version": "0.18.0",
+  "zkir": {
+    "run.zkir": {
+      "hash": "6d58d52906a2fa6ba66914ac62c1c87fc9b7369f6e6fea89b0cb431ccbd079a8",
+      "size": 1365,
+      "type": "file"
+    },
+    "type": "directory"
+  }
+}

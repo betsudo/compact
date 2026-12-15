@@ -62,6 +62,9 @@ fn field_result(values: [(u128, u128); 2]) -> FixedVector<(Field, Field), 2> {
     FixedVector::new(values.map(|(left, right)| (Field::from(left), Field::from(right))))
 }
 fn validate_bindings(root: &Path) -> Result<(), Box<dyn Error>> {
+    if super::current_vector_family::validate(root, "stateful_product_vector_widening", "proofs")? {
+        return Ok(());
+    }
     if std::fs::read(root.join("contract/compact-rust-ir.json"))? != IR {
         return Err("stateful-product-vector complete IR bytes differ".into());
     }
@@ -95,6 +98,11 @@ pub(super) fn inventory(root: &Path) -> Result<(), Box<dyn Error>> {
     let mut rows = Vec::new();
     for source in definitions.as_array().ok_or("invalid source roster")? {
         let name = source["source"].as_str().ok_or("missing source name")?;
+        super::current_vector_family::validate(
+            &root.join(name),
+            "stateful_product_vector_widening",
+            name,
+        )?;
         let entries = source["entries"].as_array().ok_or("missing exports")?;
         let proof_required = source["proof_required"]
             .as_bool()
@@ -175,7 +183,12 @@ pub(super) fn models(root: &Path) -> Result<(), Box<dyn Error>> {
 
 pub(super) fn run(root: &Path) -> Result<(), Box<dyn Error>> {
     validate_bindings(root)?;
-    v3::validate_pinned_artifacts(root, ARTIFACTS)?;
+    let artifacts = if super::current_vector_family::selection()? {
+        super::current_vector_family::artifacts("stateful_product_vector_widening", "proofs")?
+    } else {
+        ARTIFACTS
+    };
+    v3::validate_pinned_artifacts(root, artifacts)?;
     if root
         .join("stateful-product-vector-proof-result.json")
         .exists()

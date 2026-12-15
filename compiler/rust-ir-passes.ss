@@ -3732,6 +3732,18 @@
                     (object (cons "kind" "unsigned_cast")
                             (cons "max" (number->string nat))
                             (cons "value" (stateful-typed-expression-ir expr type^ src witness-ids)))))]
+             [(tvector ,src^ ,len ,type1)
+              ;; A checked aggregate cast can change nested Tuple/Vector
+              ;; carriers even when it is not a Vector-to-Vector widening.
+              ;; Preserve the frontend source carrier before the target Coerce;
+              ;; typed conditional arms and their effects keep their owners.
+              (object (cons "kind" "coerce")
+                      (cons "value" (stateful-typed-expression-ir expr type^ src witness-ids))
+                      (cons "ty" (type-ir type src)))]
+             [(ttuple ,src^ ,type* ...)
+              (object (cons "kind" "coerce")
+                      (cons "value" (stateful-typed-expression-ir expr type^ src witness-ids))
+                      (cons "ty" (type-ir type src)))]
              [else (stateful-expression-ir value-expr owner-src witness-ids)]))]
           [else (stateful-expression-ir value-expr owner-src witness-ids)]))
 
@@ -4126,10 +4138,31 @@
                        (cons "right" (stateful-expression-ir expr2 src witness-ids))))]
           [else (expression-ir value-expr owner-src)]))
 
-      (define (stateful-return-ir return-expr expected-type owner-src witness-ids)
-        (call-with-rust-origin "return_plan" (expression-origin return-expr)
-          (expression-origin-preserve? return-expr)
-          (lambda () (stateful-return-ir-value return-expr expected-type owner-src witness-ids)) (expression-operation-origin return-expr)))
+      ;; This representation-only identity check deliberately excludes aliases,
+      ;; named/opaque carriers, and unknown types. Their existing checked Coerce
+      ;; remains the owner even when the emitted Rust carrier happens to match.
+      (define (stateful-return-identity-type? type)
+        (nanopass-case (Lnodisclose Type) type
+          [(tboolean ,src) #t]
+          [(tfield ,src) #t]
+          [(tunsigned ,src ,nat) #t]
+          [(tbytes ,src ,len) #t]
+          [(ttuple ,src ,type* ...)
+           (for-all stateful-return-identity-type? type*)]
+          [(tvector ,src ,len ,type^)
+           (stateful-return-identity-type? type^)]
+          [else #f]))
+
+      (define stateful-return-ir
+        (case-lambda
+          [(return-expr expected-type owner-src witness-ids)
+           (stateful-return-ir return-expr expected-type owner-src witness-ids #f)]
+          [(return-expr expected-type owner-src witness-ids argument-types)
+           (call-with-rust-origin "return_plan" (expression-origin return-expr)
+             (expression-origin-preserve? return-expr)
+             (lambda ()
+               (stateful-return-ir-value return-expr expected-type owner-src witness-ids argument-types))
+             (expression-operation-origin return-expr))]))
 
       ;; Preserve the analyzed zero singleton through return wrappers. Other
       ;; result annotations retain their historical untyped expression owner.
@@ -4141,7 +4174,7 @@
                (stateful-expression-ir expr src witness-ids))]
           [else (stateful-expression-ir expr src witness-ids)]))
 
-      (define (stateful-return-ir-value return-expr expected-type owner-src witness-ids)
+      (define (stateful-return-ir-value return-expr expected-type owner-src witness-ids argument-types)
         (nanopass-case (Lnodisclose Expression) return-expr
           [(emit-log ,src ,nat ,len ,expr)
            (object (cons "kind" "expression")
@@ -4153,17 +4186,39 @@
           [(fold ,src ,len ,fun (,expr0 ,type0) ,map-arg ,map-arg* ...)
            (object (cons "kind" "expression")
                    (cons "value" (stateful-expression-ir return-expr src witness-ids)))]
-          [(return ,src ,expr) (stateful-return-ir expr expected-type src witness-ids)]
-          [(seq ,src ,expr* ... ,expr) (stateful-return-ir expr expected-type src witness-ids)]
+          [(return ,src ,expr) (stateful-return-ir expr expected-type src witness-ids argument-types)]
+          [(seq ,src ,expr* ... ,expr) (stateful-return-ir expr expected-type src witness-ids argument-types)]
           [(let* ,src ([,local* ,expr*] ...) ,expr)
            (if (and (let-scope-needs-action? local* expr)
                     (stateful-body-has-actions? expr))
-               (stateful-return-ir expr expected-type src witness-ids)
+               (stateful-return-ir expr expected-type src witness-ids argument-types)
                (object (cons "kind" "expression")
                        (cons "value" (stateful-return-expression-ir return-expr expected-type src witness-ids))))]
           [(var-ref ,src ,var-name)
            (object (cons "kind" "expression")
-                   (cons "value" (expression-ir return-expr src)))]
+                   (cons "value"
+                         ;; Frontend sametype? deliberately equates recursive
+                         ;; Tuple/Vector carriers, so this boundary may have no
+                         ;; safe-cast node. Preserve the declared Vector result;
+                         ;; checked Coerce still validates the actual carrier.
+                         (nanopass-case (Lnodisclose Type) (vector-carrier-type expected-type)
+                           [(tvector ,src^ ,len ,type)
+                            (let* ([argument (and argument-types (assq var-name argument-types))]
+                                   [actual-type (and argument (cdr argument))])
+                              ;; Only the current callable's hygienic formal IDs
+                              ;; are known here. Local/unknown bindings keep Coerce.
+                              ;; Do not use frontend sametype?: it also equates
+                              ;; Tuple/Vector carriers that still need conversion.
+                              (if (and actual-type
+                                       (stateful-return-identity-type? actual-type)
+                                       (stateful-return-identity-type? expected-type)
+                                       (equal? (type-ir actual-type src)
+                                               (type-ir expected-type src)))
+                                  (expression-ir return-expr src)
+                                  (object (cons "kind" "coerce")
+                                          (cons "value" (expression-ir return-expr src))
+                                          (cons "ty" (type-ir expected-type src)))))]
+                           [else (expression-ir return-expr src)])))]
           [(new ,src ,type ,expr* ...)
            (object (cons "kind" "expression")
                    (cons "value" (stateful-expression-ir return-expr src witness-ids)))]
@@ -4407,7 +4462,11 @@
                                                                               (object (cons "kind" "parameter")
                                                                                       (cons "name" (rust-var-name var-name))))]))
                                                                    arg*) witness-ids)))
-                                              (stateful-return-ir expr type src witness-ids)))
+                                              (stateful-return-ir expr type src witness-ids
+                                                (map (lambda (arg)
+                                                       (nanopass-case (Lnodisclose Argument) arg
+                                                         [(,var-name ,type)
+                                                          (cons var-name type)])) arg*))))
                                     (cons "actions"
                                           (if effectful-return?
                                               (vector)

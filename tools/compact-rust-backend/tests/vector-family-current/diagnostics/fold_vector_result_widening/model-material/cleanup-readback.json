@@ -1,0 +1,17 @@
+{
+  "schema": "independent-fold-donor-owned-cleanup-readback/v1",
+  "verdict": "ACCEPT_EXACT_DONOR_B_O_AND_CID_CLEANUP",
+  "findings": [],
+  "cleanupReceiptSHA256": "8b299eb38b776e259c3615563efc69227f981cba32dbc8a79db12abd6d7faadd",
+  "acceptedDataReviewSHA256": "be888f06e1bb3b261f684c92408cc17fa5dd5bb4111ddec4f3e92a719aa0c2f8",
+  "cid": "2d53edf9bd55f11463302d5949d9f55ccc52ef39e661fb584e41f433bb3f5bfd",
+  "exactCIDAbsent": true,
+  "targetsDeleted": [
+    "/scratch/build",
+    "/scratch/outputs"
+  ],
+  "ledgerAfter": [],
+  "retainedEvidenceHashesMatch": true,
+  "noHostMountOrVolumeDeletion": true,
+  "scope": "Read-only exact owned cleanup/evidence readback. Donor original/current compiler observations and static k7/118+k9/356 models remain their accepted scopes; no actual selected-proof-runner refusal, keys/proofs, native/Nix/current52/Source69/modeldata issuance or milestone grant."
+}

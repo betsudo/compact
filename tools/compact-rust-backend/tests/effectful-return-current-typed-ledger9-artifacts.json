@@ -1,0 +1,10 @@
+{
+  "schema": "compact-current-typed-effectful-return-artifacts/v1",
+  "currentSourceSHA256": "f88058580098f6b5c02476b96c8d96ae47e6b16ed4a1ed8ff7e19db889d602ec",
+  "artifacts": {
+    "contract/compact-rust-ir.json": "750d65a6cc9d58fe88eba896f085f1907416fa32ee74bac7521f165ea22cf7ae",
+    "contract/lib.rs": "ffb02ef8b5f79b26522d78aa01ad845ef5d6165f238d944929b5a16f46c6d6ab",
+    "zkir/choose.zkir": "30f28d7d3d5380d5f81fa499f8e02add0f24fabcf7d6de04e3c474e5f7e37a6d"
+  },
+  "formattedRustSHA256": "1b2b721eb2d6d8a931cb67ccbc4e5e34dda2ffb9f382f71884325f41db33b8d5"
+}

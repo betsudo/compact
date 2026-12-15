@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/scratch/source/",
+  "sources": ["tools/compact-rust-backend/tests/vector-family-current/direct_stateful_vector_literal_returns/struct_identity.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAGA;;;;;;;;;;MAGA,AAAA,GAAqG;;;;;cAAlF,OAAW;;;;;;;;;;;;;;;;;;yCAAX,OAAW;;;;;;;gEAAX,OAAW;;;OAAuE;;;;GAgBpG;EAnBD;;;;;;;;;;;;;;;;;;;;;;;;;;IACA;;;;;;;;;yEAAyB;;;;;;;GAkBxB;EAhBD,AAAA,MAAqG,4BAAlF,OAAW;UAAoB,KAAI;IAAJ;;;;;;;2HAAA,KAAI;;yEAAA;YAAsB,OAAK,QAAO,OAAK;GAAQ;;;;;;;;;;;;;;;;IAFrG;qCAAA;;;;;;;;;;;0GAAyB;KAAA;;;;;;;;;;;;;;;;;"
+}

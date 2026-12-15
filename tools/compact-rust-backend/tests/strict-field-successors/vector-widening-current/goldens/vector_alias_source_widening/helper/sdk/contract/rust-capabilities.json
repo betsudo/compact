@@ -1,0 +1,29 @@
+{
+  "schema_version": 3,
+  "circuits": [
+    {
+      "name": "run",
+      "source": {
+        "file": "helper.compact",
+        "line": 4,
+        "column": 267
+      },
+      "recorded": true,
+      "observed_call": true,
+      "proof_required": true,
+      "recording_status": "available"
+    },
+    {
+      "name": "run_reverse",
+      "source": {
+        "file": "helper.compact",
+        "line": 4,
+        "column": 358
+      },
+      "recorded": true,
+      "observed_call": true,
+      "proof_required": true,
+      "recording_status": "available"
+    }
+  ]
+}

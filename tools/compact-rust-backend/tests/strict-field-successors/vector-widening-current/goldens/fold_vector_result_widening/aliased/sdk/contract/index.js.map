@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/project/",
+  "sources": ["examples/rust_backend/fold_vector_result_widening/aliased.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAeA;;;;;;;;;;MAGA,AAAA,KAAiG;;OAAA;;;;GAChG;EAJD;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;GAIC;EAFD,AAAA,OAAoE,CAAlD,KAAS,EAAC,MAAU,YAAgB,MAAI,EAAC,KAAG,OAAM;EACpE,AAAA,QAAiG,CAAvE,OAAqB,EAAC,MAAU;;0BAA0B,MAAI;0BAAC,OAAK;GAAG;;;;;;;;;;;;;;;;;;;;;;;;;;;EAAjG,AAAA,KAAiG;;;;UAAvE,OAAqB;UAAC,MAAU;;;;;;;;;;;;;;;mCAAhC,OAAqB,EAAC,MAAU;GAAuC;;;;;;;;;;;"
+}

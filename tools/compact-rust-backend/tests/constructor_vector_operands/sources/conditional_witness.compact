@@ -18,10 +18,10 @@ export ledger stored: Field;
 witness first(): Vector<2, Field>;
 witness second(): Vector<2, Field>;
 constructor(flag: Boolean) {
- stored = 1;
+ stored = 1 as Field;
  for (const item of flag ? first() : second()) { stored = disclose(item); }
 }
 
 export circuit read(): Field { return stored.read(); }
 export circuit advance(delta: Field): Field { stored = disclose(stored.read() + delta); return stored.read(); }
-export circuit advance_other(delta: Field): Field { stored = disclose(stored.read() + delta + 1); return stored.read(); }
+export circuit advance_other(delta: Field): Field { stored = disclose(stored.read() + delta + (1 as Field)); return stored.read(); }

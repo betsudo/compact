@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/scratch/source/",
+  "sources": ["tools/compact-rust-backend/tests/vector-family-current/direct_stateful_vector_literal_returns/wide_vector.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAGA;;;;;;;;;;MAEA,AAAA,GAAgH;;;;;cAA7F,OAAyB;;;;;;;;;;;;;;;;;;yCAAzB,OAAyB;;;;;;;gEAAzB,OAAyB;;;OAAoE;;;;GAgB/G;EAlBD;;;;;;;;;;;;;;;;;;;;;;;;;;IACA;;;;;;;;;yEAAyB;;;;;;;GAiBxB;EAhBD,AAAA,MAAgH,4BAA7F,OAAyB;QAAsB,KAAI;;YAAJ;;;;;;;mIAAA,KAAI;;iFAAA;YAAsB,OAAK,KAAI,OAAK;GAAM;;;;;;;;;;;;;;;;IADhH;qCAAA;;;;;;;;;;;0GAAyB;KAAA;;;;;;;;;;;;;;;;;"
+}

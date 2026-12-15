@@ -72,6 +72,13 @@ import did_digest_reducer_gate, did_primitive_reducer_gate, acc_jubjub_gate
         self.assertIn("check_fixture_outputs.py", fixture_job)
         self.assertEqual(workflow.count("check_fixture_outputs.py"), 1)
         self.assertNotIn("check_fixture_outputs.py", gate)
+        # Keep the legacy checks above and bind the actual owner narrowly too.
+        exact_fixture_job = workflow.split("  fixture-freshness:\n", 1)[1].split("  compiler-tests:\n", 1)[0]
+        self.assertIn("needs: [compiler-linux, compiler-linux-b4]", exact_fixture_job)
+        self.assertIn("needs.compiler-linux.result == 'success'", exact_fixture_job)
+        self.assertIn("needs.compiler-linux-b4.result == 'success'", exact_fixture_job)
+        self.assertIn("'--current-emission-schema','corpus-source430-v2'", exact_fixture_job)
+        self.assertIn("'--current-emission-compiler-import-context',os.environ['CURRENT_IMPORT_CONTEXT']", exact_fixture_job)
         preflight_job = workflow.split("  source-preflight:\n", 1)[1].split("  fixture-freshness:\n", 1)[0]
         self.assertNotIn("needs:", preflight_job)
         self.assertIn("check_oracle_acceptance.py", preflight_job)

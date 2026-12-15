@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/scratch/source/",
+  "sources": ["tools/compact-rust-backend/tests/vector-family-current/direct_stateful_vector_literal_returns/mixed_parameter.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAGA;;;;;;;;;;MAEA,AAAA,GAAwM;;;;;cAArL,IAAU;cAAC,OAAwB;cAAC,OAAuB;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;yCAA3D,IAAU,+BAAC,OAAwB,+BAAC,OAAuB;;;;;;;;;qCAA3D,IAAU;qCAAC,OAAwB;qCAAC,OAAuB;;;OAA0H;;;;GAgBvM;EAlBD;;;;;;;;;;;;;;;;;;;;;;;;;;IACA;;;;;;;;;yEAAyB;;;;;;;GAiBxB;EAhBD,AAAA,MAAwM,4BAArL,IAAU,EAAC,OAAwB,EAAC,OAAuB;QAAiC,IAAE;UAAG,KAAI;;cAAJ;;;;;;;qIAAA,KAAI;;mFAAA;cAAsB,OAAK,KAAI,OAAK;;YAAW,KAAI;MAAJ;;;;;;;6HAAA,KAAI;;2EAAA;aAAqB,OAAK;;GAAG;;;;;;;;;;;;;;;;IADxM;qCAAA;;;;;;;;;;;0GAAyB;KAAA;;;;;;;;;;;;;;;;;"
+}

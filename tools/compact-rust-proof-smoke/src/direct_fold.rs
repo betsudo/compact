@@ -21,9 +21,13 @@ use midnight_transient_crypto::proofs::{Proof, ProverKey, Zkir};
 use midnight_zkir_v3::IrSource as IrSourceV3;
 mod cases;
 mod empty_ordered;
+mod sdk;
 const NAME: &str = "run";
 
 fn validate_source(case: &str, root: &Path) -> Result<(), Box<dyn Error>> {
+    if current_extended::selection()? {
+        return current_extended::validate(root, &format!("direct-fold-{case}-source"));
+    }
     let ir = match case {
         "single" => {
             include_str!("../../../tests-rust-backend/direct-fold-single-source/original-ir.json")

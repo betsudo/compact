@@ -1,0 +1,197 @@
+{
+  "schema_version": 3,
+  "circuits": [
+    {
+      "name": "commitSmall",
+      "source": {
+        "file": "call_arg_declared_type.ledger9.compact",
+        "line": 65,
+        "column": 1
+      },
+      "recorded": true,
+      "observed_call": true,
+      "proof_required": true,
+      "recording_status": "available"
+    },
+    {
+      "name": "commitU128",
+      "source": {
+        "file": "call_arg_declared_type.ledger9.compact",
+        "line": 69,
+        "column": 1
+      },
+      "recorded": true,
+      "observed_call": true,
+      "proof_required": true,
+      "recording_status": "available"
+    },
+    {
+      "name": "commitFieldOnly",
+      "source": {
+        "file": "call_arg_declared_type.ledger9.compact",
+        "line": 73,
+        "column": 1
+      },
+      "recorded": true,
+      "observed_call": true,
+      "proof_required": true,
+      "recording_status": "available"
+    },
+    {
+      "name": "pureBodyVec",
+      "source": {
+        "file": "call_arg_declared_type.ledger9.compact",
+        "line": 99,
+        "column": 1
+      },
+      "recorded": true,
+      "observed_call": true,
+      "proof_required": true,
+      "recording_status": "available"
+    },
+    {
+      "name": "pureBodyFieldOnly",
+      "source": {
+        "file": "call_arg_declared_type.ledger9.compact",
+        "line": 103,
+        "column": 1
+      },
+      "recorded": true,
+      "observed_call": true,
+      "proof_required": true,
+      "recording_status": "available"
+    },
+    {
+      "name": "bridgeTupleIntoVec",
+      "source": {
+        "file": "call_arg_declared_type.ledger9.compact",
+        "line": 107,
+        "column": 1
+      },
+      "recorded": true,
+      "observed_call": true,
+      "proof_required": true,
+      "recording_status": "available"
+    },
+    {
+      "name": "bridgeVecIntoTuple",
+      "source": {
+        "file": "call_arg_declared_type.ledger9.compact",
+        "line": 111,
+        "column": 1
+      },
+      "recorded": true,
+      "observed_call": true,
+      "proof_required": true,
+      "recording_status": "available"
+    },
+    {
+      "name": "witnessConst",
+      "source": {
+        "file": "call_arg_declared_type.ledger9.compact",
+        "line": 131,
+        "column": 1
+      },
+      "recorded": true,
+      "observed_call": true,
+      "proof_required": true,
+      "recording_status": "available"
+    },
+    {
+      "name": "witnessBare",
+      "source": {
+        "file": "call_arg_declared_type.ledger9.compact",
+        "line": 136,
+        "column": 1
+      },
+      "recorded": true,
+      "observed_call": true,
+      "proof_required": true,
+      "recording_status": "available"
+    },
+    {
+      "name": "pureFromImpure",
+      "source": {
+        "file": "call_arg_declared_type.ledger9.compact",
+        "line": 142,
+        "column": 1
+      },
+      "recorded": true,
+      "observed_call": true,
+      "proof_required": true,
+      "recording_status": "available"
+    },
+    {
+      "name": "impureConst",
+      "source": {
+        "file": "call_arg_declared_type.ledger9.compact",
+        "line": 148,
+        "column": 1
+      },
+      "recorded": true,
+      "observed_call": true,
+      "proof_required": true,
+      "recording_status": "available"
+    },
+    {
+      "name": "impureBare",
+      "source": {
+        "file": "call_arg_declared_type.ledger9.compact",
+        "line": 153,
+        "column": 1
+      },
+      "recorded": true,
+      "observed_call": true,
+      "proof_required": true,
+      "recording_status": "available"
+    },
+    {
+      "name": "impureInIfArm",
+      "source": {
+        "file": "call_arg_declared_type.ledger9.compact",
+        "line": 157,
+        "column": 1
+      },
+      "recorded": true,
+      "observed_call": true,
+      "proof_required": true,
+      "recording_status": "available"
+    },
+    {
+      "name": "inlinedAssert",
+      "source": {
+        "file": "call_arg_declared_type.ledger9.compact",
+        "line": 166,
+        "column": 1
+      },
+      "recorded": true,
+      "observed_call": true,
+      "proof_required": true,
+      "recording_status": "available"
+    },
+    {
+      "name": "hashPersistentVec",
+      "source": {
+        "file": "call_arg_declared_type.ledger9.compact",
+        "line": 172,
+        "column": 1
+      },
+      "recorded": true,
+      "observed_call": true,
+      "proof_required": true,
+      "recording_status": "available"
+    },
+    {
+      "name": "hashTransientVec",
+      "source": {
+        "file": "call_arg_declared_type.ledger9.compact",
+        "line": 176,
+        "column": 1
+      },
+      "recorded": true,
+      "observed_call": true,
+      "proof_required": true,
+      "recording_status": "available"
+    }
+  ]
+}

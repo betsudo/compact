@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/project/",
+  "sources": ["tools/compact-rust-backend/tests/strict-field-successors/vector-widening-current/vector_alias_source_widening/field.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;EAGA;;;;;;;;;;MAAqC,AAAA,KAAqG;;OAAA;;;;GAgBzI;EAhBD;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;GAgBC;EAhBoC,AAAA,QAAqG,CAA3E,OAAW,YAA0B,OAAK,KAAa,OAAK,OAAe;;;;;;;;;;;;;;;;;;;;;;;EAArG,AAAA,KAAqG;;;;UAA3E,OAAW;;;;;;;;mCAAX,OAAW;GAAgE;;;;;;;;;;;"
+}

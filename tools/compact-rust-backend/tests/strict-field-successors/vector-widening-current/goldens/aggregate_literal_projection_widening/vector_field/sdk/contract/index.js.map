@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/project/",
+  "sources": ["tools/compact-rust-backend/tests/strict-field-successors/vector-widening-current/aggregate_literal_projection_widening/vector_field.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;EAGA;;;;;;;;;;MAAA,AAAA,KAAiH;;OAAA;;;;GAgBhH;EAhBD;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;GAgBC;EAhBD,AAAA,QAAiH,CAAvF,OAAuB,YAA0B,OAAK,KAAa,OAAK,OAAe;;;;;;;;;;;;;;;;;;;;;;;EAAjH,AAAA,KAAiH;;;;UAAvF,OAAuB;;;;;;;;mCAAvB,OAAuB;GAAgE;;;;;;;;;;;"
+}

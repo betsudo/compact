@@ -16,7 +16,10 @@
 //! Binary operation temporaries stay off recursive dispatch for unrelated families.
 use super::super::validate;
 use super::*;
-use crate::pure_semantics::arithmetic::{Secp256k1Unary, check_field_arithmetic_pair};
+use crate::pure_semantics::{
+    arithmetic::{Secp256k1Unary, check_field_arithmetic_pair},
+    coercion::exact_tuple_vector_carrier,
+};
 
 impl Lowerer<'_> {
     pub(super) fn secp256k1_unary(
@@ -54,8 +57,21 @@ impl Lowerer<'_> {
             | Expr::UnsignedMultiply { left, right, .. } => (left, right),
             _ => return Err(self.unsupported_expression(expression, path)),
         };
-        let a = self.expression(left, scope, bindings, &format!("{path}.left"))?;
-        let b = self.expression(right, scope, bindings, &format!("{path}.right"))?;
+        let mut a = self.expression(left, scope, bindings, &format!("{path}.left"))?;
+        let mut b = self.expression(right, scope, bindings, &format!("{path}.right"))?;
+        if matches!(expression, Expr::Equal { .. } | Expr::NotEqual { .. }) && a.ty != b.ty {
+            // Keep the plan's equality operands exact. Normalize only the
+            // tuple carrier, after both children, through the checked converter.
+            if exact_tuple_vector_carrier(&a.ty, &b.ty)
+                .map_err(|error| invalid(path, error.to_string()))?
+            {
+                a = self.coerce(a, &b.ty, bindings, &format!("{path}.left"))?;
+            } else if exact_tuple_vector_carrier(&b.ty, &a.ty)
+                .map_err(|error| invalid(path, error.to_string()))?
+            {
+                b = self.coerce(b, &a.ty, bindings, &format!("{path}.right"))?;
+            }
+        }
         Ok(match expression {
             Expr::Add { .. } | Expr::Subtract { .. } | Expr::Multiply { .. } => {
                 check_field_arithmetic_pair(&a.ty, &b.ty)

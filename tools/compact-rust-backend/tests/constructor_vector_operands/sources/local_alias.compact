@@ -15,7 +15,7 @@
 
 import CompactStandardLibrary;
 export ledger stored: Field;
-constructor(input: Vector<2, Field>) { stored = 99; const items = input; for (const item of items) { stored = disclose(item); } }
+constructor(input: Vector<2, Field>) { stored = 99 as Field; const items = input; for (const item of items) { stored = disclose(item); } }
 export circuit read(): Field { return stored.read(); }
 
 export circuit advance(delta: Field): Field {
@@ -24,6 +24,6 @@ export circuit advance(delta: Field): Field {
 }
 
 export circuit advance_other(delta: Field): Field {
-  stored = disclose(stored.read() + delta + 1);
+  stored = disclose(stored.read() + delta + (1 as Field));
   return stored.read();
 }

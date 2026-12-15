@@ -24,6 +24,7 @@ import json
 import logging
 from pathlib import Path
 import re
+import stat
 import subprocess
 import sys
 
@@ -51,6 +52,146 @@ RETAINED_PINNED_ORIGINALS = {
         '672bd0f226f47a7d036c5c074ce71fbe1af1925e',
         '31eac9e602ec4b28c3ac28cd9519a190cf1ef6157844eadc93dca4375ff3e874'),
 }
+
+# These compiler-emitted snapshots are test inputs, not authored source. Their
+# exact capture authority is frozen by this code pin; changing a byte, path or
+# executable bit requires a separately reviewed authority change. This affects
+# only PR classification, never HeaderManager's full-template validator/writer.
+CAPTURED_SDK_HEADER_REGISTRY = 'scripts/retained_captured_sdk_headers.json'
+CAPTURED_SDK_HEADER_REGISTRY_SHA256 = '9bec2559659471b7853104a563d3837195adc5c5995696b8db48e434b98404d4'
+CAPTURED_SDK_MANIFEST = 'tools/compact-rust-backend/tests/vector-family-current/captured-sdk-header-manifest.json'
+WIDENING_CAPTURE_TABLE = 'tools/compact-rust-backend/tests/strict-field-successors/vector-widening-current/sources.json'
+WIDENING_CAPTURE_TABLE_SHA256 = '7bb16bde6b73fef19ca44a076e59093526eb1f5d48c191e6039da6a7bf134f13'
+
+
+def physical_snapshot_bytes(root, relative, limit):
+    literal = str(relative)
+    relative = Path(literal)
+    if relative.is_absolute() or '..' in relative.parts or relative.as_posix() != literal:
+        raise ValueError('canonical captured-snapshot path required')
+    parent = Path(root).resolve(strict=True)
+    for part in relative.parts[:-1]:
+        parent = parent / part
+        if not stat.S_ISDIR(parent.lstat().st_mode):
+            raise ValueError('physical captured-snapshot parent required')
+    path = parent / relative.name
+    entry = path.lstat()
+    if not stat.S_ISREG(entry.st_mode) or entry.st_size > limit:
+        raise ValueError('bounded physical captured-snapshot file required')
+    body = path.read_bytes()
+    if len(body) != entry.st_size:
+        raise ValueError('captured-snapshot file changed while reading')
+    return body, entry
+
+
+def captured_snapshot_authorities(root):
+    registry_path = Path(root) / CAPTURED_SDK_HEADER_REGISTRY
+    try:
+        registry_path.lstat()
+    except FileNotFoundError:
+        return {}  # No registry grants no exceptions in older trees/fixtures.
+    body, _ = physical_snapshot_bytes(root, CAPTURED_SDK_HEADER_REGISTRY, 256 * 1024)
+    if hashlib.sha256(body).hexdigest() != CAPTURED_SDK_HEADER_REGISTRY_SHA256:
+        raise ValueError('fixed captured-snapshot registry changed')
+    registry = json.loads(body)
+    if registry['schema'] != 'finite-captured-sdk-header-exceptions/v1':
+        raise ValueError('unsupported captured-snapshot registry')
+    pin = registry['captureManifest']
+    if pin['path'] != CAPTURED_SDK_MANIFEST:
+        raise ValueError('fixed capture authority path required')
+    raw, _ = physical_snapshot_bytes(root, pin['path'], 2 * 1024 * 1024)
+    if len(raw) != pin['bytes'] or hashlib.sha256(raw).hexdigest() != pin['sha256']:
+        raise ValueError('fixed complete capture authority changed')
+    manifest = json.loads(raw)
+    if (manifest['schema'] != 'exact-captured-current-sdk-header-authority/v1'
+            or manifest['groups'] != 56 or manifest['memberCount'] != 733
+            or len(manifest['members']) != 733):
+        raise ValueError('complete 56-group/733-member capture authority required')
+    members = {row['path']: row for row in manifest['members']}
+    if len(members) != 733 or len({row['captureMember'] for row in members.values()}) != 733:
+        raise ValueError('duplicate captured member authority')
+    rows = registry['entries']
+    if len(rows) != 168 or len({row['path'] for row in rows}) != 168:
+        raise ValueError('exact 168 captured-snapshot exceptions required')
+    groups, accepted = {}, {}
+    prefix = 'tools/compact-rust-backend/tests/vector-family-current/goldens/'
+    for row in rows:
+        name = row['path']
+        if name not in members or row != members[name] or not name.startswith(prefix):
+            raise ValueError('snapshot not in fixed complete capture authority')
+        parts = name[len(prefix):].split('/')
+        if (len(parts) != 5 or parts[0] not in {
+                'stateful_product_vector_widening', 'direct_stateful_vector_literal_returns'}
+                or parts[2:4] != ['sdk', 'contract']
+                or parts[4] not in {'Cargo.toml', 'index.js', 'index.d.ts'}
+                or row['mode'] != '100644'):
+            raise ValueError('snapshot outside finite captured contract-header domain')
+        groups.setdefault(tuple(parts[:2]), set()).add(parts[4])
+        actual, entry = physical_snapshot_bytes(root, name, 1024 * 1024)
+        if (len(actual) != row['bytes'] or hashlib.sha256(actual).hexdigest() != row['sha256']
+                or entry.st_mode & 0o111 != int(row['mode'], 8) & 0o111):
+            raise ValueError('captured snapshot body or executable mode changed: ' + name)
+        accepted[name] = dict(row, authority=pin['path'], capture_manifest_sha256=pin['sha256'])
+    if (len(groups) != 56 or any(names != {'Cargo.toml', 'index.js', 'index.d.ts'}
+                                  for names in groups.values())):
+        raise ValueError('exact three snapshots from each captured group required')
+    return accepted
+
+
+def widening_captured_snapshot_authorities(root):
+    # Reuse the separately reviewed capture table without rewriting emitted
+    # snapshots to satisfy an authored-source template. This finite addition
+    # grants only PR debt classification, never full-header compliance.
+    try:
+        (Path(root) / WIDENING_CAPTURE_TABLE).lstat()
+    except FileNotFoundError:
+        return {}
+    raw, _ = physical_snapshot_bytes(root, WIDENING_CAPTURE_TABLE, 2 * 1024 * 1024)
+    if hashlib.sha256(raw).hexdigest() != WIDENING_CAPTURE_TABLE_SHA256:
+        raise ValueError('fixed widening capture table changed')
+    table = json.loads(raw)
+    if (table['schema'] != 'finite-current-vector-widening-sources/v1'
+            or len(table['entries']) != 143 or len(table['refusals']) != 34
+            or len(table['controls']) != 3):
+        raise ValueError('complete widening capture table required')
+    families = {'stateful_local_vector_widening': 24,
+                'stateful_vector_value_widening': 23,
+                'fold_vector_result_widening': 18,
+                'vector_alias_source_widening': 20,
+                'stateful_vector_product_elements': 19,
+                'aggregate_literal_projection_widening': 21,
+                'struct_member_literal_widening': 18}
+    prefix = WIDENING_CAPTURE_TABLE.removesuffix('sources.json') + 'goldens/'
+    names = {'Cargo.toml', 'index.js', 'index.d.ts'}
+    groups, counts, accepted = set(), dict.fromkeys(families, 0), {}
+    for index, group in enumerate(table['entries']):
+        family, name = group['family'], group['name']
+        if (family not in families or not re.fullmatch(r'[a-z][a-z0-9_]*', name)
+                or (family, name) in groups):
+            raise ValueError('unique fixed widening capture group required')
+        groups.add((family, name))
+        counts[family] += 1
+        contract = prefix + family + '/' + name + '/sdk/contract/'
+        members = {row['path']: (member, row)
+                   for member, row in enumerate(group['capturedSDK'])}
+        if len(members) != len(group['capturedSDK']):
+            raise ValueError('duplicate widening captured SDK member')
+        for leaf in sorted(names):
+            path = contract + leaf
+            if path not in members:
+                raise ValueError('complete widening contract header capture required')
+            member, row = members[path]
+            actual, entry = physical_snapshot_bytes(root, path, 1024 * 1024)
+            if (row['mode'] != '100644' or len(actual) != row['bytes']
+                    or hashlib.sha256(actual).hexdigest() != row['sha256']
+                    or entry.st_mode & 0o111):
+                raise ValueError('widening captured body or executable mode changed: ' + path)
+            accepted[path] = dict(row, authority=WIDENING_CAPTURE_TABLE,
+                                 captureMember=f'/entries/{index}/capturedSDK/{member}',
+                                 capture_manifest_sha256=WIDENING_CAPTURE_TABLE_SHA256)
+    if counts != families or len(groups) != 143 or len(accepted) != 429:
+        raise ValueError('exact 143-group/429-member widening captures required')
+    return accepted
 
 
 def base_contents(root, base, names):
@@ -156,10 +297,12 @@ def rust_header_placement_violations(root, base, manager):
 
 
 def classify(root, base, missing):
+    snapshots = {**captured_snapshot_authorities(root),
+                 **widening_captured_snapshot_authorities(root)}
     names = [Path(path).relative_to(root).as_posix() for path in missing]
     authorities = [RETAINED_SOURCE_COPIES[name][0] for name in names if name in RETAINED_SOURCE_COPIES]
     originals = base_contents(root, base, names + authorities)
-    inherited, retained, violations = [], [], []
+    inherited, retained, captured, violations = [], [], [], []
     for path in sorted(missing):
         path = Path(path)
         name = path.relative_to(root).as_posix()
@@ -168,6 +311,15 @@ def classify(root, base, missing):
         row = dict(path=name, sha256=hashlib.sha256(current).hexdigest())
         if original is not None and original == current:
             inherited.append(row)
+            continue
+        snapshot = snapshots.get(name)
+        if snapshot is not None:
+            if row['sha256'] != snapshot['sha256'] or len(current) != snapshot['bytes']:
+                raise ValueError('captured snapshot changed after authority check')
+            captured.append(dict(row, authority=snapshot['authority'],
+                                 capture_member=snapshot['captureMember'],
+                                 capture_manifest_sha256=snapshot['capture_manifest_sha256'],
+                                 reason='pinned exact genuine compiler capture; PR scope only'))
             continue
         authority = RETAINED_SOURCE_COPIES.get(name)
         if authority is not None:
@@ -186,7 +338,7 @@ def classify(root, base, missing):
         violations.append(row)
     return dict(scope='PR header regressions; not full-tree license compliance', base_commit=base,
                 missing_full_headers=len(missing), inherited_unchanged=inherited, retained_source_copies=retained,
-                new_or_modified_violations=violations, passed=not violations)
+                retained_captured_snapshots=captured, new_or_modified_violations=violations, passed=not violations)
 
 
 def main(argv=None):
@@ -212,6 +364,7 @@ def main(argv=None):
         output.write('\n')
     print(json.dumps(dict(scope=report['scope'], missing_full_headers=report['missing_full_headers'],
                          inherited_count=len(report['inherited_unchanged']), retained_source_copies=report['retained_source_copies'],
+                         retained_captured_snapshots=report['retained_captured_snapshots'],
                          violations=report['new_or_modified_violations'], passed=report['passed']), indent=2))
     return 0 if report['passed'] else 1
 

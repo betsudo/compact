@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/project/",
+  "sources": ["examples/rust_backend/fold_vector_result_widening/source_checked_control.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAeA;;;;;;;;;;MAIA,AAAA,KAA2M;;OAAA;;;;GAC1M;EALD;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;GAKC;EAJD,AAAA,UAAgH,CAA3F,IAAU,EAAC,MAAsB;4BAA2B,IAAE,yBAAuB,MAAI;GAAE;EAChH,AAAA,QAAiH,CAA9F,IAAU,EAAC,OAAuB;4BAA2B,IAAE,0BAAwB,OAAK;GAAE;EACjH,AAAA,OAA4H,CAA1G,KAAqB,EAAC,MAAY;2CAA2B,MAAI;YAA2B,MAAI,EAAC,KAAG;GAAM;EAC5H,AAAA,QAA2M,CAAjL,SAAe,EAAC,UAAgB,EAAC,OAAuB,EAAC,MAAsB;QAA2B,KAA0D;;kDAApC,SAAO,EAAC,MAAI;gDAAQ,UAAQ,EAAC,OAAK;WAAU,KAAG;GAAE;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAA3M,AAAA,KAA2M;;;;UAAjL,SAAe;UAAC,UAAgB;UAAC,OAAuB;UAAC,MAAsB;;;;;;;;;;;;;;;;;;;;;;;;;;;;;mCAA/E,SAAe,EAAC,UAAgB,EAAC,OAAuB,EAAC,MAAsB;GAAkG;;;;;;;;;;;"
+}

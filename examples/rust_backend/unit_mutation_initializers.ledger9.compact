@@ -1,0 +1,133 @@
+// This file is part of Compact.
+// Copyright (C) 2026 Midnight Foundation
+// SPDX-License-Identifier: Apache-2.0
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+import CompactStandardLibrary;
+
+export ledger values: Set<Field>;
+witness point(label: Field, value: Field): Field;
+witness gate(label: Field, accepted: Boolean): Boolean;
+witness unitGuard(label: Field, accepted: Boolean): [];
+
+export circuit conditional(selected: Boolean, value: Field): Field {
+  const inserted = disclose(selected) ? values.insert(disclose(value)) : [];
+  return inserted == [] ? 1 as Field : 0 as Field;
+}
+
+export circuit observed(selected: Boolean, value: Field): Field {
+  const inserted = disclose(gate(1 as Field, selected)) ? values.insert(disclose(point(2 as Field, value))) : [];
+  return inserted == [] ? disclose(point(3 as Field, 11 as Field)) : 0 as Field;
+}
+
+export circuit sequential(first: Boolean, second: Boolean, value: Field): Field {
+  const inserted = disclose(gate(10 as Field, first)) ? values.insert(disclose(point(11 as Field, value))) : [];
+  const next = disclose(inserted == [] ? gate(12 as Field, second) : false)
+    ? values.insert(disclose(point(13 as Field, value + 1))) : [];
+  return inserted == next ? disclose(point(14 as Field, 2 as Field)) : 0 as Field;
+}
+
+export circuit nested(outer: Boolean, inner: Boolean, value: Field): Field {
+  if (disclose(outer)) {
+    const inserted = disclose(inner) ? values.insert(disclose(value)) : [];
+    return inserted == [] ? 1 as Field : 0 as Field;
+  } else { return 2 as Field; }
+}
+
+export circuit unit_result(selected: Boolean, value: Field): [] {
+  const inserted = disclose(selected) ? values.insert(disclose(value)) : [];
+  return inserted;
+}
+
+export circuit unused(selected: Boolean, value: Field): Field {
+  const inserted = disclose(selected) ? values.insert(disclose(value)) : [];
+  return disclose(point(31 as Field, 4 as Field));
+}
+
+export circuit unit_witness_comparison(left: Boolean, right: Boolean): Boolean {
+  return unitGuard(21 as Field, left) == unitGuard(22 as Field, right);
+}
+
+export circuit unit_witness_inequality(left: Boolean, right: Boolean): Boolean {
+  return unitGuard(21 as Field, left) != unitGuard(22 as Field, right);
+}
+
+export circuit shadowed(selected: Boolean, inner: Boolean, value: Field): Field {
+  const inserted = disclose(selected) ? values.insert(disclose(value)) : [];
+  if (disclose(inner)) {
+    const inserted = [];
+    return inserted == [] ? 2 as Field : 0 as Field;
+  } else { return inserted == [] ? 3 as Field : 0 as Field; }
+}
+
+pure circuit requireLeft(accepted: Boolean): [] {
+  assert(accepted, "left guard");
+  return [];
+}
+pure circuit requireRight(accepted: Boolean): [] {
+  assert(accepted, "right guard");
+  return [];
+}
+export pure circuit unitEq(left: Boolean, right: Boolean): Boolean {
+  return requireLeft(left) == requireRight(right);
+}
+export pure circuit unitNe(left: Boolean, right: Boolean): Boolean {
+  return requireLeft(left) != requireRight(right);
+}
+export pure circuit unitCondition(left: Boolean, right: Boolean): Field {
+  if (requireLeft(left) != requireRight(right)) { return 1 as Field; }
+  else { return 2 as Field; }
+}
+
+// These scopes lower to statement actions, including an implicit trailing Unit.
+export circuit statement_field(selected: Boolean, value: Field): Field {
+  if (disclose(selected)) {
+    const inserted = disclose(selected) ? values.insert(disclose(value)) : [];
+  }
+  return 1 as Field;
+}
+
+export circuit statement_unit(selected: Boolean, value: Field): [] {
+  if (disclose(selected)) {
+    const inserted = disclose(selected) ? values.insert(disclose(value)) : [];
+  }
+}
+
+export circuit trailing_conditional(first: Boolean, second: Boolean, value: Field): [] {
+  const inserted = disclose(first) ? values.insert(disclose(value)) : [];
+  if (disclose(second)) { values.insert(disclose(value + 1)); }
+}
+
+export circuit trailing_unconditional(selected: Boolean, value: Field): [] {
+  const inserted = disclose(selected) ? values.insert(disclose(value)) : [];
+  values.insert(disclose(value + 1));
+}
+
+export circuit statement_observed(selected: Boolean, value: Field): Field {
+  if (disclose(gate(1 as Field, selected))) {
+    const first = disclose(point(2 as Field, value));
+    const inserted = disclose(selected) ? values.insert(first) : [];
+    const following = disclose(point(3 as Field, value + 1));
+    const next = inserted == [] ? values.insert(following) : [];
+  }
+  return disclose(point(10 as Field, 4 as Field));
+}
+
+export circuit statement_shadowed(outer: Boolean, inner: Boolean, value: Field): Field {
+  const inserted = disclose(outer) ? values.insert(disclose(value)) : [];
+  if (disclose(inner)) {
+    const inserted = disclose(inner) ? values.insert(disclose(value + 1)) : [];
+    if (inserted == []) { values.insert(disclose(value + 2)); }
+  }
+  return values.size() as Field;
+}

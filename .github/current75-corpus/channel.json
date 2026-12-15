@@ -1,0 +1,9 @@
+{
+  "archiveSHA256": "36ed617b0037b8d9e08a96a0ad6774a9ec5e345adf6f927ce71f60997cbcac61",
+  "fingerprint": "F8851C118C66BF98DB9B1B5DB75A9FB8C6327844",
+  "indexSHA256": "eb8b9ea78f5006d07bf32ea56a75a595452e85075d9bdd2a9d63bfe722e8c441",
+  "keySHA256": "b0805d6781792f7cc9d49a864315af1511c5a246975c8415073182061f59cf62",
+  "qualificationSHA256": "b86120d084752af9fb482cb8806c6e2ac2df985db0399e69b01ce08e8fc96f9d",
+  "schema": "compact-current75-corpus-portable-channel/v1",
+  "signatureSHA256": "dc74e1cf5a7e0552562051739b8bd3f653e0fcb18e5398f7e208888f88bcf6d4"
+}

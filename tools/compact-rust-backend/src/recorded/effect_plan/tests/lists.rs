@@ -1,6 +1,17 @@
 // This file is part of Compact.
 // Copyright (C) 2026 Midnight Foundation
 // SPDX-License-Identifier: Apache-2.0
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//  	http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
 //! Typed List operations: source normalization, immutable authority and ordered SSA.
 use super::super::type_environment::TypeEnvironment;
 use super::*;
@@ -203,4 +214,77 @@ fn all_six_signatures_and_both_query_forms_reuse_existing_runtime_methods() {
         checked(&probe).unwrap();
     }
     crate::render_with_capabilities(&c).unwrap();
+}
+
+#[test]
+fn list_recording_converts_equivalent_tuple_before_declared_vector_push() {
+    let vector = Type::Vector {
+        element: Box::new(Type::Field),
+        length: 4,
+    };
+    let mut c = contract(vector.clone(), 0, false);
+    c.stateful_circuits[0].parameters[0].ty = Type::Tuple {
+        elements: vec![Type::Field; 4],
+    };
+    let checked = checked(&c).unwrap();
+    assert!(has_public_program(&checked));
+    let plan = checked.plan();
+    let position = index(plan);
+    let Operation::List {
+        operation: ListOperation::PushFront(value),
+        ..
+    } = &plan.body.bindings[position].operation
+    else {
+        panic!("expected a List push");
+    };
+    assert_eq!(value.ty, vector);
+    assert!(
+        plan.body.bindings[..position]
+            .iter()
+            .any(|binding| matches!(
+                binding.operation,
+                Operation::Convert {
+                    kind: Conversion::Coerce,
+                    ..
+                }
+            ) && binding.value.id == value.id)
+    );
+    assert!(
+        methods(&checked)
+            .iter()
+            .any(|method| method == "record_push_front")
+    );
+    crate::render_with_capabilities(&c).unwrap();
+}
+
+#[test]
+fn list_recording_does_not_widen_leaf_types_or_accept_wrong_tuple_width() {
+    let vector = Type::Vector {
+        element: Box::new(Type::Field),
+        length: 4,
+    };
+    for source in [
+        Type::Tuple {
+            elements: vec![Type::Field; 3],
+        },
+        Type::Tuple {
+            elements: vec![Type::Boolean; 4],
+        },
+        Type::Tuple {
+            elements: vec![Type::Unsigned { max: "255".into() }; 4],
+        },
+    ] {
+        let mut c = contract(vector.clone(), 0, false);
+        c.stateful_circuits[0].parameters[0].ty = source;
+        assert!(checked(&c).is_err());
+    }
+    let unchanged = checked(&contract(vector, 0, false)).unwrap();
+    assert!(
+        !unchanged
+            .plan()
+            .body
+            .bindings
+            .iter()
+            .any(|binding| matches!(binding.operation, Operation::Convert { .. }))
+    );
 }

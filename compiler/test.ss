@@ -60363,7 +60363,7 @@ groups than for single tests.
     '(
       "import CompactStandardLibrary;"
       ""
-      "ledger forceField: Field; circuit forceProof(): [] { forceField = 7; }"
+      "ledger forceField: Field; circuit forceProof(): [] { forceField = 7 as Field; }"
       ""
       "module M {"
       "  export circuit foo(a : Uint<0..1>): Boolean { forceProof(); return a == 0; }"
@@ -60381,7 +60381,7 @@ groups than for single tests.
     '(
       "import CompactStandardLibrary;"
       ""
-      "ledger forceField: Field; circuit forceProof(): [] { forceField = 7; }"
+      "ledger forceField: Field; circuit forceProof(): [] { forceField = 7 as Field; }"
       ""
       "export circuit foo(a : Uint<0..1>): Boolean { forceProof(); return a == 0; }"
       )
@@ -60411,7 +60411,7 @@ groups than for single tests.
     '(
       "import CompactStandardLibrary;"
       ""
-      "ledger forceField: Field; circuit forceProof(): [] { forceField = 7; }"
+      "ledger forceField: Field; circuit forceProof(): [] { forceField = 7 as Field; }"
       ""
       "export circuit foo(a : Uint<0..1>): Boolean { forceProof(); return a != 0; }"
       )
@@ -60442,7 +60442,7 @@ groups than for single tests.
     '(
       "import CompactStandardLibrary;"
       ""
-      "ledger forceField: Field; circuit forceProof(): [] { forceField = 7; }"
+      "ledger forceField: Field; circuit forceProof(): [] { forceField = 7 as Field; }"
       ""
       "export circuit foo(a : Uint<16>): Boolean { forceProof(); return a < 5; }"
       )
@@ -60472,7 +60472,7 @@ groups than for single tests.
     '(
       "import CompactStandardLibrary;"
       ""
-      "ledger forceField: Field; circuit forceProof(): [] { forceField = 7; }"
+      "ledger forceField: Field; circuit forceProof(): [] { forceField = 7 as Field; }"
       ""
       "export circuit foo(a : Uint<16>): Boolean { forceProof(); return a < a + 5; }"
       )
@@ -60503,7 +60503,7 @@ groups than for single tests.
     '(
       "import CompactStandardLibrary;"
       ""
-      "ledger forceField: Field; circuit forceProof(): [] { forceField = 7; }"
+      "ledger forceField: Field; circuit forceProof(): [] { forceField = 7 as Field; }"
       ""
       "export circuit foo(a : Uint<0..1>): Boolean { forceProof(); return a <= 0; }"
       )
@@ -60550,7 +60550,7 @@ groups than for single tests.
     '(
       "import CompactStandardLibrary;"
       ""
-      "ledger forceField: Field; circuit forceProof(): [] { forceField = 7; }"
+      "ledger forceField: Field; circuit forceProof(): [] { forceField = 7 as Field; }"
       ""
       "export circuit foo(a : Boolean): Boolean {"
       "  forceProof();"
@@ -60605,7 +60605,7 @@ groups than for single tests.
     '(
       "import CompactStandardLibrary;"
       ""
-      "ledger forceField: Field; circuit forceProof(): [] { forceField = 7; }"
+      "ledger forceField: Field; circuit forceProof(): [] { forceField = 7 as Field; }"
       ""
       "export circuit foo(a : Boolean): Boolean {"
       "  return a;"
@@ -60641,7 +60641,7 @@ groups than for single tests.
   (test
     '(
       "import CompactStandardLibrary;"
-      "ledger forceField: Field; circuit forceProof(): [] { forceField = 7; }"
+      "ledger forceField: Field; circuit forceProof(): [] { forceField = 7 as Field; }"
       ""
       "struct Foo {"
       "  a: Field;"
@@ -60712,7 +60712,7 @@ groups than for single tests.
   (test
     '(
       "import CompactStandardLibrary;"
-      "ledger forceField: Field; circuit forceProof(): [] { forceField = 7; }"
+      "ledger forceField: Field; circuit forceProof(): [] { forceField = 7 as Field; }"
       ""
       "export circuit bar(x: Bytes<32>, y: Uint<32>, z: Uint<16>): Field {"
       "  forceProof();"
@@ -60761,7 +60761,7 @@ groups than for single tests.
   (test
     '(
       "import CompactStandardLibrary;"
-      "ledger forceField: Field; circuit forceProof(): [] { forceField = 7; }"
+      "ledger forceField: Field; circuit forceProof(): [] { forceField = 7 as Field; }"
       "export circuit foo(x: Field): Uint<16> {"
       "  forceProof();"
       "  return x as Uint<16>;"
@@ -61696,7 +61696,7 @@ groups than for single tests.
 
   (test
     '(
-      "ledger forceField: Field; circuit forceProof(): [] { forceField = 7; }"
+      "ledger forceField: Field; circuit forceProof(): [] { forceField = 7 as Field; }"
       "witness spam(): Bytes<32>;"
       "export circuit foo(): Field {"
       "  forceProof();"
@@ -61926,7 +61926,7 @@ groups than for single tests.
 
   (test
     '(
-      "ledger forceField: Field; circuit forceProof(): [] { forceField = 7; }"
+      "ledger forceField: Field; circuit forceProof(): [] { forceField = 7 as Field; }"
       "struct S { x: Field; y: Field; }"
       "witness W(x: S): S;"
       "export circuit foo(x : S): S {"
@@ -61960,7 +61960,7 @@ groups than for single tests.
 
   (test
     '(
-      "ledger forceField: Field; circuit forceProof(): [] { forceField = 7; }"
+      "ledger forceField: Field; circuit forceProof(): [] { forceField = 7 as Field; }"
       "struct S { x: Field; y: Field; }"
       "witness state(x: S): S;"
       "export circuit foo(x : S): S {"
@@ -66103,7 +66103,7 @@ groups than for single tests.
 
   (test
     '(
-      "ledger forceField: Field; circuit forceProof(): [] { forceField = 7; }"
+      "ledger forceField: Field; circuit forceProof(): [] { forceField = 7 as Field; }"
       "module M1 {"
       "  import CompactStandardLibrary;"
       "  export { QualifiedShieldedCoinInfo, ShieldedCoinInfo, ZswapCoinPublicKey, ContractAddress };"
@@ -66176,7 +66176,7 @@ groups than for single tests.
 
   (test
     '(
-      "ledger forceField: Field; circuit forceProof(): [] { forceField = 7; }"
+      "ledger forceField: Field; circuit forceProof(): [] { forceField = 7 as Field; }"
       "witness W(): Field;"
       "module A<#n, t> {"
       "  export circuit foo(v : Vector<n, t>, b : Bytes<n>): Field {"
@@ -66224,7 +66224,7 @@ groups than for single tests.
   (test
     '(
       "import CompactStandardLibrary;"
-      "ledger forceField: Field; circuit forceProof(): [] { forceField = 7; }"
+      "ledger forceField: Field; circuit forceProof(): [] { forceField = 7 as Field; }"
       "export circuit foo(qcoin: QualifiedShieldedCoinInfo, coin: ShieldedCoinInfo): [] {"
       "  forceProof();"
       "  createZswapInput(qcoin);"
@@ -66462,7 +66462,7 @@ groups than for single tests.
   ;; constrained to be Uint with a size that wasn't a power of two.
   (test
     '(
-      "ledger forceField: Field; circuit forceProof(): [] { forceField = 7; }"
+      "ledger forceField: Field; circuit forceProof(): [] { forceField = 7 as Field; }"
       "export circuit test(x: Uint<0..5>): [] {"
       "  forceProof();"
       "  assert(x == 0, \"failed\");"
@@ -66492,7 +66492,7 @@ groups than for single tests.
 
   (test
     '(
-      "ledger forceField: Field; circuit forceProof(): [] { forceField = 7; }"
+      "ledger forceField: Field; circuit forceProof(): [] { forceField = 7 as Field; }"
       "export circuit test(x: Uint<0..5>, y: Uint<0..6>): [] {"
       "  forceProof();"
       "  assert(x == y, \"failed\");"
@@ -66525,7 +66525,7 @@ groups than for single tests.
 
   (test
     '(
-      "ledger forceField: Field; circuit forceProof(): [] { forceField = 7; }"
+      "ledger forceField: Field; circuit forceProof(): [] { forceField = 7 as Field; }"
       "export circuit test(x: Uint<0..5>, y: Uint<0..6>, z: Uint<0..7>): [] {"
       "  forceProof();"
       "  assert(x + y == z, \"failed\");"
@@ -66563,7 +66563,7 @@ groups than for single tests.
   ;; Mix powers of two with non-powers of two.
   (test
     '(
-      "ledger forceField: Field; circuit forceProof(): [] { forceField = 7; }"
+      "ledger forceField: Field; circuit forceProof(): [] { forceField = 7 as Field; }"
       "export circuit test(x: Uint<0..5>, y: Uint<4>): [] {"
       "  forceProof();"
       "  assert(x == y, \"failed\");"
@@ -66595,7 +66595,7 @@ groups than for single tests.
 
   (test
     '(
-      "ledger forceField: Field; circuit forceProof(): [] { forceField = 7; }"
+      "ledger forceField: Field; circuit forceProof(): [] { forceField = 7 as Field; }"
       "export circuit test(x: Uint<4>, y: Uint<0..5>): [] {"
       "  forceProof();"
       "  assert(x == y, \"failed\");"
@@ -66627,7 +66627,7 @@ groups than for single tests.
 
   (test
     '(
-      "ledger forceField: Field; circuit forceProof(): [] { forceField = 7; }"
+      "ledger forceField: Field; circuit forceProof(): [] { forceField = 7 as Field; }"
       "export circuit test(x: Uint<4>, y: Uint<4>): [] {"
       "  forceProof();"
       "  assert(x == y, \"failed\");"
@@ -87849,6 +87849,133 @@ groups than for single tests.
                        (equal? (get body "result")
                          '(("kind" . "value") ("value" . (("kind" . "unit"))))))))
               '("reset_to_default" "pop_front" "push_front") '("list_reset" "list_pop_front" "list_push_front"))))))
+    )
+)
+)
+
+;; Retain the pinned upstream sized-zero originals in the standard Scheme suite.
+;; This repeats existing focused coverage; no additional unique-original credit.
+(parameterize ([feature-zkir-v3 #t])
+(run-tests expand-modules-and-types
+  (test
+    '(
+      "circuit foo<#n>(x: Uint<n>): Uint<n> {"
+      "  return x;"
+      "}"
+      "export circuit bar(): Uint<0> {"
+      "  return foo<0>(0);"
+      "}"
+      )
+    (returns
+      (program ((bar %bar.0))
+        (circuit %foo.1 ([%x.2 (tunsigned 0)])
+             (tunsigned 0)
+          %x.2)
+        (circuit %bar.0 () (tunsigned 0) (call (fref ((%foo.1))) 0))))
+    )
+)
+(run-tests infer-types
+  (test
+    '(
+      "export circuit foo(b: Boolean): Uint<10> {"
+      "  return b as Uint<0>;"
+      "}"
+      )
+    (returns
+      (program
+        (circuit %foo.0 ([%b.1 (tboolean)])
+             (tunsigned 1023)
+          (safe-cast (tunsigned 1023)
+                     (tunsigned 0)
+            (if %b.1 (downcast-unsigned 1 0 1) 0)))))
+    )
+  (test
+    `(
+      "export circuit foo(b: Boolean): Field {"
+      "  return b as Uint<0>;"
+      "}"
+      )
+    (oops
+      message: "~a:\n  ~?"
+      irritants: '("testfile.compact line 2 char 3" "mismatch between actual return type ~a and declared return type ~a of ~a" ("Uint<0..1>" "Field" "circuit foo")))
+    )
+  (test
+    '(
+      "export circuit foo(): Uint<0> {"
+      "  return default<Uint<0>>;"
+      "}"
+      )
+    (returns
+      (program
+        (circuit %foo.0 () (tunsigned 0) (default (tunsigned 0)))))
+    )
+  (test
+    '(
+      "export circuit foo(): [] {"
+      "  const x: Uint<0> = 1;"
+      "}"
+      )
+    (oops
+      message: "~a:\n  ~?"
+      irritants: '("testfile.compact line 2 char 9" "mismatch between actual type ~a and declared type ~a of const binding" ("Uint<1>" "Uint<0..1>")))
+    )
+  (test
+    '(
+      "export circuit foo(v: Vector<3, Uint<0>>): Uint<0> {"
+      "  return v[0];"
+      "}"
+      )
+    (succeeds)
+    )
+  (test
+    '(
+      "export circuit foo(x: Uint<0>): Uint<8> {"
+      "  return x;"
+      "}"
+      )
+    (succeeds)
+    )
+  (test
+    '(
+      "export circuit foo(x: Uint<0>): Field {"
+      "  return x as Field;"
+      "}"
+      )
+    (succeeds)
+    )
+  (test
+    '(
+      "export circuit foo(x: Uint<0>, y: Uint<0>): Uint<0> {"
+      "  return x + y;"
+      "}"
+      )
+    (succeeds)
+    )
+  (test
+    '(
+      "export circuit foo(x: Uint<0>, y: Uint<0>): Uint<0> {"
+      "  return x + y + 1;"
+      "}"
+      )
+    (oops
+      message: "~a:\n  ~?"
+      irritants: '("testfile.compact line 2 char 3" "mismatch between actual return type ~a and declared return type ~a of ~a" ("Uint<1>" "Uint<0..1>" "circuit foo")))
+    )
+  (test
+    '(
+      "export circuit foo(x: Uint<0>, y: Uint<0>): Uint<0> {"
+      "  return x - y;"
+      "}"
+      )
+    (succeeds)
+    )
+  (test
+    '(
+      "export circuit foo(x: Uint<0>, y: Uint<0>): Uint<0> {"
+      "  return x * y;"
+      "}"
+      )
+    (succeeds)
     )
 )
 )

@@ -1,0 +1,70 @@
+{
+  "compiler": {
+    "contract-info.json": {
+      "hash": "e3764606159e4fd20c7e0e7eb749b4c0370e8ec79ce7458394cfb379698c80e7",
+      "size": 758,
+      "type": "file"
+    },
+    "rust-compatibility.json": {
+      "hash": "d59fb220d99b87747d8ff364a2ab3b5b63c056c0ade90daa55fe6b2c65b447a6",
+      "size": 17574,
+      "type": "file"
+    },
+    "type": "directory"
+  },
+  "compiler-version": "0.31.225",
+  "contract": {
+    "Cargo.toml": {
+      "hash": "a3a93e741d8129a2b3b029117939ffb3e3ed5328a99a188a89a160e8611f05ad",
+      "size": 2788,
+      "type": "file"
+    },
+    "checked-programs": {
+      "program-0.json": {
+        "hash": "e9652201d2f52a3bfa161d8042131155991ac7b9343f4b1c86de8c4c67c2611e",
+        "size": 2506,
+        "type": "file"
+      },
+      "type": "directory"
+    },
+    "compact-rust-ir.json": {
+      "hash": "a1b097e4125b67dd16e298e5dd1445007f876d0302ffa64dbde917524c143e28",
+      "size": 1998,
+      "type": "file"
+    },
+    "compact-rust-origins.raw.json": {
+      "hash": "711515582e57b38864e37c58ecef3cb6758423117d4c238cf2f04c6013bc3ca5",
+      "size": 3702,
+      "type": "file"
+    },
+    "index.d.ts": {
+      "hash": "36372cb1e93ac54805c93192a1e875761152c992e9e588911742048d2abaadd9",
+      "size": 1357,
+      "type": "file"
+    },
+    "index.js": {
+      "hash": "83d6cab498d0949f986c4be82305ac8d8a75bef65ced5cce4914bc6bebe2c853",
+      "size": 10268,
+      "type": "file"
+    },
+    "index.js.map": {
+      "hash": "edb36f4e6326e70e788bb12445d829d1787395cc66ab51343ad2d298bbb31ced",
+      "size": 541,
+      "type": "file"
+    },
+    "lib.rs": {
+      "hash": "19a159168d8ef047a27336066f287748bff9a68dbf14378d63b1daa3929d6c00",
+      "size": 26492,
+      "type": "file"
+    },
+    "rust-capabilities.json": {
+      "hash": "33cfc0929b8e2087a443c803243d7acba1e10721ebd2726ee4a78ed7bf2429f1",
+      "size": 315,
+      "type": "file"
+    },
+    "type": "directory"
+  },
+  "language-version": "0.28.0",
+  "manifest-version": "1",
+  "runtime-version": "0.18.0"
+}

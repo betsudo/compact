@@ -1,0 +1,54 @@
+{
+  "schema": "ledger9-publication-frontend-originals-and-controls-qualification/v1",
+  "utc": "2026-12-09T09:02:23.836548+00:00",
+  "qualified": true,
+  "scope": "Fresh published-base compiler frontend only, native Darwin arm64",
+  "sourceCommit": "a228ea145e7781435db20d57fd7ae55ddc4f4442",
+  "productionCommit": "79c4c2384c6e3ec2b4b61145ef9d2905b3c6afa8",
+  "publicationBase": "b3815a175a9688f6073da8cebb3f3755c7731f90",
+  "productionAnalysisSHA256": "18d35b36940b66e04e143452331e90c9f46ff42add3a8c9b0bd7a4ffaa79ce51",
+  "compilerSHA256": "e6101caf3d1ac7ff414bed392e648e430833642db4b580526b234298887578e5",
+  "compilerLinkSHA256": "027886250c24346967ba02c1af5d98803b4d9de5f0489c0d5699289343abeedf",
+  "compilerObjectCount": 128,
+  "raw12QualificationSHA256": "0cedb376213c321e741cef4698eb3a2c83f518c90dac9fbd03272b754bf54bab",
+  "raw12ActualAuditSHA256": "78f1c5d0ea00e6877735be9f2c4ff919ef37833f42eab1ec0a05228a5502f2bd",
+  "controlsAndAggregateActualAuditSHA256": "daa170bebd0b9314b88d08de7eddbe3ee1344eec106c42e9b18a108014c4e9a7",
+  "schemeOriginalAssertions": 12,
+  "wholeOriginalTSSuites": 2,
+  "originalTSCases": 13,
+  "positiveAggregateContracts": 2,
+  "exactOriginalRefusals": 11,
+  "separateSupplementalControls": 4,
+  "globalDeduplicatedOriginalCountIncrement": 0,
+  "raw12RootSeconds": 44.09668320801575,
+  "controlsRootSeconds": 2.594151957979193,
+  "aggregatesRootSeconds": 8.794264541997109,
+  "allNineOuterCommandsExit0Reaped": true,
+  "aggregateOuterStderrBytesEach": 475,
+  "aggregateWarningsPreserved": true,
+  "positiveCompilerStdioEmpty": true,
+  "priorQualificationTransferred": false,
+  "actualLinks": {
+    "controls": {
+      "receipt.json": "10408dbdc5a50d84c77749e04dee289e38e27c1c441b3d4ac68c0759c1992224",
+      "original-assertion-link.json": "d56ae6d5d470b9fe3d8b56718f99ac89292ca647a128322350e8c6135e4200de",
+      "root-launch-result.json": "3dea9397e4c95eef7142549779cab574f9406e871b81fb2c7c816b50a9f9ea0c",
+      "root-plan-v1.json": "828fb843f9a0e852ca944467b9479e87a3f4b3984346dca63503086bee73cb4a"
+    },
+    "aggregates": {
+      "receipt.json": "163e6f338f247e92f100326f53673b2173206ecc7a1c4d53b15333145b29961a",
+      "original-assertion-link.json": "da429744a73ef2773f543edd68e80319aca431d860dc91c4958c3a54de1d8ae4",
+      "root-launch-result.json": "152d063e8a12d5a00c57045788f2369b11a46d25dad981d2011762f6a77570ce",
+      "root-plan-v1.json": "a21cd849b3c9694edd8e9099f31735863127b4d77d152760f638db3ca77e9cd5"
+    }
+  },
+  "limitations": [
+    "Frontend compiler/assertion qualification only; generated JS parsed by original Acorn assertions, not executed as a contract.",
+    "Separate current b3d helper10 and exact tool/runtime Code inventories used; no OS/dyld or every-future-import hermeticity, measured peak RSS or benchmark claim.",
+    "Later fixture/docs/test-registration commits require explicit source composition; no unchanged69-input claim for a modified test.ss.",
+    "Public physical zero width vs pinned minimum1, generated Rust/TS behavior, SDK/proofs/funding/replay/native Linux/fullsuite remain open.",
+    "Internal contract-entry-point compiler library import is not held public EntryPoint invocation or real secure two-contract joint finalization."
+  ],
+  "runtimeAuthority": false,
+  "broadGoalComplete": false
+}

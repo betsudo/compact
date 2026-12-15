@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/scratch/source/",
+  "sources": ["tools/compact-rust-backend/tests/vector-family-current/stateful_product_vector_widening/witness_nested_after.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAGA;;;;;;;;;;;;;MAGA,AAAA,GAA0K;;;;;;;;;;;;;;;;;;;;;;OAAA;;;;GAgBzK;EAnBD;;;;;;;;;;;;;;;;;;;;;;;;;;;;;IACA;;;;;;;;;yEAAyB;;;;;;;GAkBxB;EAjBD,AAAA,eAA8D;;0DAA9D,YAA8D;;;;;;;;;;;;;;GAAA;EAC9D,AAAA,MAA0K;UAA7G,KAAI;IAAJ;;;;;;;2HAAA,KAAI;;yEAAA;UAAoB,MAAuE;WAAQ,MAAI;GAAE;;;;;;;;;;;;;;;;IAF1K;qCAAA;;;;;;;;;;;0GAAyB;KAAA;;;;;;;;;;;;;;;;;"
+}

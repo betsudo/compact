@@ -119,6 +119,7 @@ pub(super) fn inventory(root: &Path) -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
+#[cfg(not(compact_extended_current_api))]
 const BINDINGS: &[(&str, &[u8], &[u8])] = &[
     (
         "witness_before",
@@ -148,6 +149,36 @@ const BINDINGS: &[(&str, &[u8], &[u8])] = &[
         ),
     ),
 ];
+#[cfg(compact_extended_current_api)]
+const BINDINGS: &[(&str, &[u8], &[u8])] = &[
+    (
+        "witness_before",
+        include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/vector_component_products/witness_before/source-ir.json"
+        ),
+        include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/vector_component_products/witness_before/checked-programs/program-0.json"
+        ),
+    ),
+    (
+        "witness_after",
+        include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/vector_component_products/witness_after/source-ir.json"
+        ),
+        include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/vector_component_products/witness_after/checked-programs/program-0.json"
+        ),
+    ),
+    (
+        "inner_product_single",
+        include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/vector_component_products/inner_product_single/source-ir.json"
+        ),
+        include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/vector_component_products/inner_product_single/checked-programs/program-0.json"
+        ),
+    ),
+];
 fn validate_bindings(pool: &Path) -> Result<(), Box<dyn Error>> {
     for (source, ir, program) in BINDINGS {
         let root = pool.join(source).join("contract");
@@ -171,6 +202,18 @@ fn validate_bindings(pool: &Path) -> Result<(), Box<dyn Error>> {
                 "vector-component-products {source} complete Program bytes differ"
             )
             .into());
+        }
+    }
+    if current_extended::selection()? {
+        for (role, binding) in [
+            ("witness_before", "vector-component-products-witness-before"),
+            ("witness_after", "vector-component-products-witness-after"),
+            (
+                "inner_product_single",
+                "vector-component-products-inner-product-single",
+            ),
+        ] {
+            current_extended::validate(&pool.join(role), binding)?;
         }
     }
     Ok(())

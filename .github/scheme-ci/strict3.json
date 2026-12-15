@@ -1,0 +1,20 @@
+[
+  {
+    "source": "strict-overlay-gas-cost.compact",
+    "target": "test-center/compact/strict-profile-successors/gas-cost.compact",
+    "bytes": 889,
+    "sha256": "b522460df248ccbabc93b691eb95fffb41cd22d631a6740dc4e2117093bc59a2"
+  },
+  {
+    "source": "strict-overlay-threading.compact",
+    "target": "test-center/compact/strict-profile-successors/threading.compact",
+    "bytes": 2103,
+    "sha256": "f2166c131e3fe11a8c1f110c69a4033c76d5db0f3f855c10f37d23d3dbb432b2"
+  },
+  {
+    "source": "strict-overlay-coracle.compact",
+    "target": "test-center/test-contracts/strict-profile-successors/coracle.compact",
+    "bytes": 11039,
+    "sha256": "759b710789ddded803efa578c78352db53b4a59146e08a8016be1e50811f9413"
+  }
+]

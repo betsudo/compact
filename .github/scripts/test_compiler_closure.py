@@ -15,6 +15,7 @@
 # limitations under the License.
 """Mock-boundary tests; never export/import the host Nix store."""
 import copy
+from contextlib import contextmanager
 import argparse
 import base64
 import json
@@ -458,6 +459,42 @@ class CompilerFanoutTests(unittest.TestCase):
         for name, body in jobs.items():
             with self.subTest(job=name):
                 action = 'uses: ./.github/actions/import-compiler-shell'
+                if name == 'compiler-tests-b4':
+                    # The fixed B4 default environment comes from its own
+                    # producer. Every old .#compiler shell owner stays intact.
+                    b4_action = 'uses: ./.github/actions/import-b4-shell'
+                    self.assertIn('needs: [compiler-linux, compiler-linux-b4]', body)
+                    self.assertNotIn(action, body)
+                    self.assertEqual(body.count(b4_action), 1)
+                    self.assertIn('artifact-id: ${{ needs.compiler-linux-b4.outputs.shell-artifact-id }}', body)
+                    self.assertIn('producer-attempt: ${{ needs.compiler-linux-b4.outputs.producer-attempt }}', body)
+                    self.assertIn('actions: read', body)
+                    self.assertIn('ref: b4fe21fade2818ea77798033e206a6d03ca5e631', body)
+                    b4_import = 'compiler_closure.py import --material compiler-b4'
+                    prepare = 'scheme_ci.py prepare --owner b4'
+                    entry = 'python3 -B "$GITHUB_WORKSPACE/.github/scripts/b4_shell.py" enter '
+                    native_alias = 'ln -s "$GITHUB_WORKSPACE/.compiler-source-b4/obj" "$RUNNER_TEMP/scheme-b4-context/obj"'
+                    self.assertEqual(body.count(entry), 2)
+                    self.assertEqual(body.count('--manifest-sha256 "$B4_SHELL_MANIFEST_SHA256"'), 2)
+                    self.assertEqual(body.count('--directory "$B4_SHELL_DIRECTORY"'), 2)
+                    self.assertEqual(body.count('timeout --kill-after=30s 30m'), 2)
+                    ordered = [b4_action, b4_import, prepare, 'cd .compiler-source-b4',
+                               '--phase build --cwd "$GITHUB_WORKSPACE/.compiler-source-b4"',
+                               '-- "$RUNNER_TEMP/scheme-b4/go-build"', native_alias,
+                               'cd "$RUNNER_TEMP/scheme-b4-context"',
+                               '--phase selected --cwd "$RUNNER_TEMP/scheme-b4-context"',
+                               '-- "$RUNNER_TEMP/scheme-b4/go"', 'scheme_ci.py" verify --owner b4']
+                    positions = [body.index(text) for text in ordered]
+                    self.assertEqual(positions, sorted(positions))
+                    for forbidden in ('nix develop', 'nix build', 'npm install', 'npm ci'):
+                        self.assertNotIn(forbidden, body)
+                    continue
+                if name=='current-vector-native-legacy':
+                    self.assertEqual(body.count(action),1)
+                    self.assertLess(body.index(action),body.index('nix build --no-link --print-out-paths .#runtime.package'))
+                    self.assertIn('artifact-id: ${{ needs.compiler-linux.outputs.shell-artifact-id }}',body)
+                    self.assertIn('producer-attempt: ${{ needs.compiler-linux.outputs.producer-attempt }}',body)
+                    continue
                 if name not in users:
                     self.assertNotIn(action, body)
                     continue
@@ -468,6 +505,7 @@ class CompilerFanoutTests(unittest.TestCase):
                 self.assertIn('producer-attempt: ${{ needs.compiler-linux.outputs.producer-attempt }}', body)
                 self.assertIn('actions: read', body)
         self.assertIn('export-shell: true', jobs['compiler-linux'])
+        self.assertIn('export-shell: true', jobs['compiler-linux-b4'])
         self.assertNotIn('export-shell: true', jobs['compiler-darwin'])
 
     def test_shell_bundle_service_output_and_import_are_fail_closed(self):
@@ -504,7 +542,9 @@ class CompilerFanoutTests(unittest.TestCase):
 
     def test_consumers_keep_exact_platform_producers_and_complete_gates(self):
         caller = (owner.ROOT/'.github/workflows/build-compiler.yml').read_text()
-        self.assertEqual(caller.count('uses: ./.github/workflows/compiler-producer.yml'), 2)
+        self.assertEqual(caller.count('uses: ./.github/workflows/compiler-producer.yml'), 3)
+        self.assertIn('  compiler-linux-b4:', caller)
+        self.assertIn('      compiler-material: compiler-b4', caller)
         self.assertIn('    needs: compiler-darwin', caller)
         self.assertIn('    needs: [license-check, source-preflight, compiler-linux, fixture-freshness]', caller)
         for required in ('check_native_ci.sh', 'check_archive_consumer.py', 'check_rejections.py',
@@ -529,7 +569,7 @@ class NestedProductWiringTests(unittest.TestCase):
         self.assertIn('--ts-runtime "$TS_RUNTIME" --zkir "$ZKIR"', step)
         self.assertIn('ZKIR="$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir"', step)
         self.assertNotIn('shutil.which("zkir")', step)
-        self.assertLess(before.index('Import authenticated same-run compiler closure'), before.index('Prepare verified built-in proof material'))
+        self.assertLess(before.index('Import current component compiler and clean recipe'), before.index('Prepare verified built-in proof material'))
         for weakened in ('--prepare-only', 'continue-on-error', 'if:', '/lib/zkir'):
             self.assertNotIn(weakened, step)
         self.assertIn("steps.component_product_vector.outcome == 'failure'", linux)
@@ -578,7 +618,7 @@ class NestedProductWiringTests(unittest.TestCase):
         self.assertNotIn('steps.runtime-packages', upload)
         self.assertNotIn('Qualify isolated witnessed functional SDK', linux)
         self.assertIn('Qualify isolated witnessed functional SDK', main)
-        self.assertIn('product-proofs, component-vector-proof, outer-vector-proof, native-scenarios, native-backend, e2e-tests, build, constructor-vector, did-primitive-reducers]', workflow)
+        self.assertIn('product-proofs, component-vector-proof, outer-vector-proof, native-scenarios, native-backend, e2e-tests, build, constructor-vector, did-primitive-reducers, current-vector-native-legacy]', workflow)
         for role in ('recipe', 'proof'):
             self.assertEqual(linux.splitlines().count('            ${{ runner.temp }}/compact-outer-vector-product-' + role + '/'), 1)
         self.assertNotIn('Qualify component-product Vector APIs and fifteen selected proofs', main)
@@ -838,7 +878,7 @@ if stage == 'zkir': print('/mock/zkir-v3-package')
         required = workflow.split('  complete:\n', 1)[1]
         self.assertIn('name: Build and test compiler', required)
         self.assertEqual(workflow.count('name: Build and test compiler\n'), 1)
-        self.assertIn('constructor-vector, did-primitive-reducers]', required)
+        self.assertIn('constructor-vector, did-primitive-reducers, current-vector-native-legacy]', required)
         self.assertIn('CONSTRUCTOR_RESULT: ${{ needs.constructor-vector.result }}', required)
         self.assertIn('DID_REDUCERS_RESULT: ${{ needs.did-primitive-reducers.result }}', required)
         self.assertIn("DID_REDUCERS_REQUESTED: ${{ github.event_name == 'workflow_dispatch' && inputs.run_did_primitive_reducers }}", required)
@@ -878,9 +918,9 @@ if stage == 'zkir': print('/mock/zkir-v3-package')
         workflow = (owner.ROOT / '.github/workflows/build-compiler.yml').read_text()
         jobs = {
             'product-proofs': ('compact-nested-component-products-recipe', (
-                'stateful_product_vector_widening', 'stateful_local_vector_widening', 'stateful_vector_value_widening')),
+                'stateful_local_vector_widening', 'stateful_vector_value_widening')),
             'component-vector-proof': ('compact-component-product-vector-recipe', (
-                'direct_stateful_vector_literal_returns', 'fold_vector_result_widening', 'vector_alias_source_widening')),
+                'stateful_product_vector_widening', 'direct_stateful_vector_literal_returns', 'fold_vector_result_widening', 'vector_alias_source_widening')),
             'outer-vector-proof': ('compact-outer-vector-product-recipe', (
                 'vector_product_elements', 'aggregate_literal_projection_widening', 'struct_member_literal_widening')),
         }
@@ -896,7 +936,11 @@ if stage == 'zkir': print('/mock/zkir-v3-package')
                 )[1].split('      - name:', 1)[0])
                 owner.subprocess.run(['bash', '-n'], input=shell, text=True, check=True)
                 self.assertIn(f'for gate in {" ".join(gates)}; do', shell)
-                self.assertIn(f'--compiler-receipt "$RUNNER_TEMP/{recipe}/receipt.json"', shell)
+                if job=='component-vector-proof':
+                    self.assertIn(f'receipt="$RUNNER_TEMP/{recipe}/receipt.json"',shell)
+                    self.assertIn('if [ "$gate" = stateful_product_vector_widening ]; then receipt="$RUNNER_TEMP/compact-nested-component-products-recipe/receipt.json"; fi',shell)
+                    self.assertIn('--compiler-receipt "$receipt"',shell)
+                else:self.assertIn(f'--compiler-receipt "$RUNNER_TEMP/{recipe}/receipt.json"',shell)
                 self.assertIn('check_${gate}_proof.py', shell)
                 self.assertIn('--ts-runtime "$TS_RUNTIME" --zkir "$ZKIR"', shell)
                 self.assertNotIn('--prepare-only', shell)
@@ -1122,7 +1166,10 @@ class RunnerResourceControls(unittest.TestCase):
         full = ['license-check', 'source-preflight', 'compiler-linux', 'fixture-freshness']
         expected = {name: full for name in ('generated-api', 'build', 'product-proofs',
                     'component-vector-proof', 'outer-vector-proof', 'native-scenarios', 'native-backend')}
-        expected.update({name: ['compiler-linux'] for name in ('fixture-freshness', 'compiler-tests', 'package-outputs', 'e2e-tests')})
+        expected['component-vector-proof'] = full + ['current-vector-native-legacy']
+        expected.update({name: ['compiler-linux'] for name in ('compiler-tests', 'package-outputs', 'e2e-tests')})
+        expected['fixture-freshness'] = ['compiler-linux', 'compiler-linux-b4']
+        expected['compiler-tests-b4'] = ['compiler-linux', 'compiler-linux-b4']
         expected.update({'constructor-vector': ['license-check', 'source-preflight', 'compiler-linux'],
                          'workspace-rust': ['license-check', 'source-preflight']})
         for name, deps in expected.items():
@@ -1167,12 +1214,156 @@ class RunnerResourceControls(unittest.TestCase):
         required = re.search(r'^    needs: \[(.+)\]$', complete, re.M).group(1)
         self.assertEqual({x.strip() for x in required.split(',')},
                          set(expected) | {'license-check', 'source-preflight',
-                                          'compiler-linux', 'did-primitive-reducers'})
+                                          'compiler-linux', 'compiler-linux-b4', 'did-primitive-reducers', 'current-vector-native-legacy'})
         self.assertNotIn('continue-on-error', complete)
 
+    def test_native_vector_actual_dag_owner_move_and_authority_order(self):
+        import re
+        jobs=self.jobs();native=jobs['current-vector-native-legacy'];component=jobs['component-vector-proof'];product=jobs['product-proofs']
+        header=native.split('    steps:',1)[0]
+        self.assertIn('name: Current original Vector owners',header)
+        self.assertIn('runs-on: ubuntu-latest',header)
+        self.assertIn('needs: [license-check, source-preflight, compiler-linux, fixture-freshness]',header)
+        self.assertNotIn('    if:',header);self.assertNotIn('continue-on-error',native);self.assertNotIn('HOLD',native)
+        for name in ('test_native_vector_authority.py','test_native_vector_qualification_inputs.py','test_native_vector_legacy.py'):
+            self.assertIn('python3 -B .github/scripts/'+name,jobs['source-preflight'])
+        self.assertLess(component.index('native_vector_entry.py completed'),component.index('PYRESTORE'))
+        self.assertLess(component.index('current_vector_qualification.py issue'),component.index('Prepare verified built-in proof material'))
+        self.assertIn('staging.prepare(root,boot,required=True)',component)
+        self.assertIn("recipe=native/'recipe/receipt.json'",component)
+        self.assertIn('Qualify component-product Vector APIs and fifteen selected proofs',component)
+        product_loop=re.search(r'for gate in (.*?); do',product).group(1).split()
+        family_loop=re.search(r'for gate in (.*?); do',component).group(1).split()
+        self.assertEqual(product_loop,['stateful_local_vector_widening','stateful_vector_value_widening'])
+        self.assertEqual(family_loop,['stateful_product_vector_widening','direct_stateful_vector_literal_returns','fold_vector_result_widening','vector_alias_source_widening'])
+        self.assertEqual(sum(loop.count('stateful_product_vector_widening')for loop in(product_loop,family_loop)),1)
+        self.assertIn('receipt="$RUNNER_TEMP/compact-nested-component-products-recipe/receipt.json"',component)
+        for name in ('CONTEXT','CONTEXT_SHA256','VIEW','VIEW_SHA256'):
+            self.assertEqual(component.count('COMPACT_VECTOR_QUALIFICATION_'+name+'='),1)
+        self.assertIn('test "$CURRENT_VECTOR_NATIVE_RESULT" = success',jobs['complete'])
+    def test_actual_native_custody_pack_restore_preserves_two_source_shaped_aliases(self):
+        import hashlib,re,shutil,stat,zipfile
+        workflow=(owner.ROOT/'.github/workflows/build-compiler.yml').read_text()
+        def code(tag):return textwrap.dedent(re.search(r"<<'"+tag+r"'\n(.*?)^\s*"+tag+r"$",workflow,re.M|re.S).group(1))
+        pack,restore=code('PYCUSTODY'),code('PYRESTORE')
+        with tempfile.TemporaryDirectory(prefix='vector-custody-source-alias-unit-')as directory:
+            root=Path(directory).resolve();base=root/'target/current-vector-qualification';suffix='99-1';boot=base/('component-bootstrap-'+suffix);boot.mkdir(parents=True)
+            native=base/('native-bootstrap-'+suffix);runtime=native/'runtime';runtime.mkdir(parents=True);(runtime/'package.json').write_text('{"UNIT_ONLY":true}');(runtime/'package.json').chmod(0o444)
+            (native/'authority').mkdir();(native/'authority/native-job-inputs.json').write_text('{"UNIT_ONLY_NOT_NATIVE_AUTHORITY":true}')
+            outputs=base/('native-owners-'+suffix)
+            for family in ('product','literal'):
+                where=outputs/'owners'/family/'node_modules/@midnight-ntwrk';where.mkdir(parents=True);alias=where/'compact-runtime';alias.symlink_to(runtime,target_is_directory=True)
+                if stat.S_IMODE(alias.lstat().st_mode)!=0o777:os.lchmod(alias,0o777)
+                self.assertEqual(stat.S_IMODE(alias.lstat().st_mode),0o777)
+            executable=outputs/'target/debug/UNIT-elf';executable.parent.mkdir(parents=True);executable.write_bytes(b'UNIT NOT AN ELF');executable.chmod(0o755)
+            source=root/'tools/compact-rust-backend/tests/current-emission-native/ci-source.json';source.parent.mkdir(parents=True);source.write_bytes(b'COMPONENT OWN SOURCE-V2')
+            env=dict(GITHUB_WORKSPACE=str(root),GITHUB_RUN_ID='99',GITHUB_RUN_ATTEMPT='1',VECTOR_BOOTSTRAP=str(boot))
+            try:
+                with patch.dict(os.environ,env):exec(compile(pack,'actual-YAML-native-pack','exec'),{})
+                transport=base/('native-transport-'+suffix);bundle=boot/'native.zip'
+                with zipfile.ZipFile(bundle,'w')as z:
+                    for path in sorted(transport.rglob('*')):
+                        if path.is_file():z.write(path,path.relative_to(transport).as_posix())
+                digest=hashlib.sha256(bundle.read_bytes()).hexdigest()
+                (boot/'completed-entry.json').write_text(json.dumps(dict(status='COMPLETED_NATIVE_SERVICE_PINS_ADMITTED_NOT_QUALIFIED',archive=dict(sha256=digest))))
+                shutil.rmtree(native);shutil.rmtree(outputs)
+                with patch.dict(os.environ,env):exec(compile(restore,'actual-YAML-selective-restore','exec'),{})
+                self.assertEqual(source.read_bytes(),b'COMPONENT OWN SOURCE-V2')
+                self.assertEqual(stat.S_IMODE(executable.stat().st_mode),0o755)
+                self.assertEqual(stat.S_IMODE((runtime/'package.json').stat().st_mode),0o444)
+                for family in('product','literal'):
+                    alias=outputs/'owners'/family/'node_modules/@midnight-ntwrk/compact-runtime'
+                    self.assertTrue(alias.is_symlink());self.assertEqual(os.readlink(alias),str(runtime))
+                shutil.rmtree(native);shutil.rmtree(outputs)
+                # Digest-matched ZIP cannot add a component Source-v2 overwrite member.
+                with zipfile.ZipFile(bundle,'a')as z:z.writestr('tools/compact-rust-backend/tests/current-emission-native/ci-source.json',b'FORGED')
+                digest=hashlib.sha256(bundle.read_bytes()).hexdigest();(boot/'completed-entry.json').write_text(json.dumps(dict(status='COMPLETED_NATIVE_SERVICE_PINS_ADMITTED_NOT_QUALIFIED',archive=dict(sha256=digest))))
+                (boot/'native-custody.tar.gz').unlink()
+                with patch.dict(os.environ,env),self.assertRaises(AssertionError):exec(compile(restore,'actual-YAML-selective-restore','exec'),{})
+                self.assertEqual(source.read_bytes(),b'COMPONENT OWN SOURCE-V2')
+            finally:
+                for path in root.rglob('*'):
+                    if path.is_dir()and not path.is_symlink():path.chmod(0o755)
+    def test_actual_native_runtime_copy_applies_portable_manifest_modes(self):
+        import hashlib,re,stat
+        workflow=(owner.ROOT/'.github/workflows/build-compiler.yml').read_text();code=textwrap.dedent(re.search(r"<<'PYRUNTIME'\n(.*?)^\s*PYRUNTIME$",workflow,re.M|re.S).group(1))
+        with tempfile.TemporaryDirectory(prefix='vector-runtime-mode-unit-')as directory:
+            root=Path(directory).resolve();source=root/'source';source.mkdir();target=root/'target';manifest=root/'.github/vector-native/runtime.json';manifest.parent.mkdir(parents=True)
+            rows=[]
+            for i in range(418):
+                path=source/('UNIT-'+str(i));path.write_bytes(b'UNIT_ONLY_NOT_NATIVE_RUNTIME');path.chmod(0o644);rows.append(dict(path=path.name,bytes=path.stat().st_size,sha256=hashlib.sha256(path.read_bytes()).hexdigest(),mode=0o444))
+            # A real Nix package also carries unadmitted development files.
+            # The provider must project the signed runtime, not copy its parent.
+            (source/'node_modules/dev-only').mkdir(parents=True)
+            (source/'node_modules/dev-only/index.js').write_bytes(b'UNADMITTED DEVELOPMENT DEPENDENCY')
+            (source/'.gitignore').write_bytes(b'UNADMITTED DOTFILE')
+            manifest.write_text(json.dumps(dict(version='0.18.0',rows=rows)))
+            with patch.dict(os.environ,dict(GITHUB_WORKSPACE=str(root))),patch('sys.argv',['unit',str(source),str(target)]):exec(compile(code,'actual-YAML-runtime-copy','exec'),{})
+            self.assertEqual(len(list(target.iterdir())),418)
+            self.assertEqual({p.name for p in target.iterdir()},{r['path']for r in rows})
+            self.assertTrue((source/'node_modules/dev-only/index.js').is_file())
+            for path in target.iterdir():self.assertEqual(stat.S_IMODE(path.stat().st_mode),0o444);self.assertEqual(path.read_bytes(),b'UNIT_ONLY_NOT_NATIVE_RUNTIME')
+    def test_actual_native_runtime_projection_refuses_bad_sources_before_output(self):
+        import hashlib,re
+        workflow=(owner.ROOT/'.github/workflows/build-compiler.yml').read_text();code=textwrap.dedent(re.search(r"<<'PYRUNTIME'\n(.*?)^\s*PYRUNTIME$",workflow,re.M|re.S).group(1))
+        for change in('body','missing','leaf-alias','ancestor-alias','duplicate','escape'):
+            with self.subTest(change=change),tempfile.TemporaryDirectory(prefix='vector-runtime-refusal-unit-')as directory:
+                root=Path(directory).resolve();source=root/'source';source.mkdir();target=root/'target';manifest=root/'.github/vector-native/runtime.json';manifest.parent.mkdir(parents=True)
+                rows=[]
+                for i in range(418):
+                    path=source/'files'/('UNIT-'+str(i));path.parent.mkdir(exist_ok=True);path.write_bytes(b'UNIT_ONLY_NOT_NATIVE_RUNTIME');rows.append(dict(path=path.relative_to(source).as_posix(),bytes=path.stat().st_size,sha256=hashlib.sha256(path.read_bytes()).hexdigest(),mode=0o444))
+                first=source/rows[0]['path']
+                if change=='body':first.write_bytes(b'CHANGED')
+                elif change=='missing':first.unlink()
+                elif change=='leaf-alias':first.rename(source/'aliased-body');(source/'aliased-body').write_bytes(b'CHANGED');first.symlink_to(source/'aliased-body')
+                elif change=='ancestor-alias':(source/'files').rename(source/'physical-files');(source/'physical-files'/first.name).write_bytes(b'CHANGED');(source/'files').symlink_to(source/'physical-files',target_is_directory=True)
+                elif change=='duplicate':rows[-1]=dict(rows[0])
+                else:rows[0]['path']='../escaped'
+                manifest.write_text(json.dumps(dict(version='0.18.0',rows=rows)))
+                with patch.dict(os.environ,dict(GITHUB_WORKSPACE=str(root))),patch('sys.argv',['unit',str(source),str(target)]),self.assertRaises((AssertionError,FileNotFoundError)):
+                    exec(compile(code,'actual-YAML-runtime-projection-refusal','exec'),{})
+                self.assertFalse(target.exists())
+    def test_actual_native_runtime_projection_resolves_nix_dependency_provider(self):
+        import hashlib,re,stat
+        workflow=(owner.ROOT/'.github/workflows/build-compiler.yml').read_text();code=textwrap.dedent(re.search(r"<<'PYRUNTIME'\n(.*?)^\s*PYRUNTIME$",workflow,re.M|re.S).group(1))
+        with tempfile.TemporaryDirectory(prefix='vector-nix-runtime-provider-unit-')as directory:
+            root=Path(directory).resolve();source=root/'source';source.mkdir();dependencies=root/'nix-node-modules';dependencies.mkdir();(source/'node_modules').symlink_to(dependencies,target_is_directory=True)
+            target=root/'target';manifest=root/'.github/vector-native/runtime.json';manifest.parent.mkdir(parents=True);rows=[]
+            for i in range(418):
+                name=('node_modules/dep/'if i<272 else'')+('UNIT-'+str(i));path=source/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(b'UNIT_ONLY_NOT_NATIVE_RUNTIME');rows.append(dict(path=name,bytes=path.stat().st_size,sha256=hashlib.sha256(path.read_bytes()).hexdigest(),mode=0o444))
+            manifest.write_text(json.dumps(dict(version='0.18.0',rows=rows)))
+            with patch.dict(os.environ,dict(GITHUB_WORKSPACE=str(root))),patch('sys.argv',['unit',str(source),str(target)]):exec(compile(code,'actual-YAML-nix-runtime-projection','exec'),{})
+            files={p.relative_to(target).as_posix():p for p in target.rglob('*')if p.is_file()}
+            self.assertEqual(set(files),{r['path']for r in rows})
+            self.assertTrue((source/'node_modules').is_symlink())
+            self.assertFalse((target/'node_modules').is_symlink())
+            for row in rows:
+                path=files[row['path']];self.assertFalse(path.is_symlink());self.assertEqual(stat.S_IMODE(path.stat().st_mode),0o444);self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(),row['sha256'])
+    def test_actual_native_failure_pack_keeps_partial_raw_without_success_input(self):
+        import gzip,hashlib,re,tarfile
+        workflow=(owner.ROOT/'.github/workflows/build-compiler.yml').read_text()
+        code=textwrap.dedent(re.search(r"<<'PYFAILURE'\n(.*?)^\s*PYFAILURE$",workflow,re.M|re.S).group(1))
+        jobs=self.jobs();native=jobs['current-vector-native-legacy']
+        self.assertIn('name: Retain partial native failure bodies without success admission\n        if: failure()',native)
+        self.assertIn('name: vector-native-legacy-failure-',native)
+        with tempfile.TemporaryDirectory(prefix='vector-partial-native-failure-unit-')as directory:
+            root=Path(directory).resolve();base=root/'target/current-vector-qualification';boot=base/'native-bootstrap-99-1';boot.mkdir(parents=True)
+            (boot/'driver.stderr').write_bytes(b'ACTUAL UNIT FAILURE RAW')
+            (boot/'authority').mkdir();(boot/'authority/native-job-inputs.json').write_bytes(b'EXCLUDE SUCCESS ROLE')
+            raw=base/'native-owners-99-1/owners/product/raw/command.stderr';raw.parent.mkdir(parents=True);raw.write_bytes(b'PARTIAL ORIGINAL OWNER STDERR')
+            env=dict(GITHUB_WORKSPACE=str(root),GITHUB_RUN_ID='99',GITHUB_RUN_ATTEMPT='1')
+            with patch.dict(os.environ,env):exec(compile(code,'actual-YAML-failure-pack','exec'),{})
+            transport=base/'native-failure-99-1';index=json.loads((transport/'failure.json').read_bytes());archive=transport/'partial-custody.tar.gz'
+            self.assertEqual(index['status'],'FAILED_NATIVE_RAW_CUSTODY_NOT_AUTHORITY');self.assertEqual(index['sha256'],hashlib.sha256(archive.read_bytes()).hexdigest())
+            with tarfile.open(archive,'r:gz')as tar:
+                rows={m.name:m for m in tar};self.assertNotIn(index['excludedSuccessMember'],rows)
+                self.assertEqual(tar.extractfile('native-bootstrap-99-1/driver.stderr').read(),b'ACTUAL UNIT FAILURE RAW')
+                self.assertEqual(tar.extractfile(raw.relative_to(base).as_posix()).read(),b'PARTIAL ORIGINAL OWNER STDERR')
+            with gzip.open(archive,'rb')as body:
+                while body.read(65536):pass
     def test_cheap_controls_precede_producer_and_workspace_allocations(self):
         jobs = self.jobs()
-        for producer in ('compiler-linux', 'compiler-darwin'):
+        for producer in ('compiler-linux', 'compiler-linux-b4', 'compiler-darwin'):
             self.assertIn('needs: [license-check, source-preflight]', jobs[producer])
         self.assertIn('run: python3 -B .github/scripts/test_compiler_closure.py', jobs['source-preflight'])
         for name, cap in [('license-check', 10), ('source-preflight', 10), ('complete', 5)]:
@@ -1181,6 +1372,28 @@ class RunnerResourceControls(unittest.TestCase):
         for name in ('build', 'constructor-vector'):
             self.assertIn('timeout-minutes: 180', jobs[name])
         self.assertIn('check_constructor_tuple_equality_proof.py', jobs['build'])
+
+    def test_native75_entry_startup_is_required_early_bounded_and_authority_free(self):
+        job=self.jobs()['source-preflight']
+        label='      - name: Check native current75 isolated entry startup before expensive builds\n'
+        self.assertLess(job.index('      - name: Checkout exact source'),job.index(label))
+        self.assertLess(job.index(label),job.index('      - name: Setup Python'))
+        step=job.split(label,1)[1].split('      - name:',1)[0]
+        self.assertIn('be9a2a5eada8c89c1c399fdfb8397179e877c20d8db0739c802f726d4d0e69fd  /usr/bin/python3.14',step)
+        self.assertIn('/usr/bin/sha256sum --check --strict',step)
+        self.assertIn('/usr/bin/timeout --signal=TERM --kill-after=5s 60s',step)
+        self.assertIn('/usr/bin/python3.14 -I -S -B .github/scripts/current75_native_entry.py authorize --help',step)
+        self.assertLess(step.index('/usr/bin/sha256sum'),step.index('/usr/bin/timeout'))
+        for token in ('--policy ', '--policy-signature ', '--context ', ' hydrate', 'nix ', 'compactc ', 'continue-on-error', 'if:'):
+            self.assertNotIn(token,step)
+        retained=job.split('      - name: Retain native current75 entry startup diagnostics\n',1)[1].split('      - name:',1)[0]
+        self.assertIn('if: always()',retained)
+        self.assertIn('current75-entry-python.sha256.log',retained)
+        self.assertIn('current75-entry-help.stdout.log',retained)
+        self.assertIn('current75-entry-help.stderr.log',retained)
+        self.assertIn('timeout-minutes: 10',job)
+        for producer in ('compiler-linux','compiler-linux-b4'):
+            self.assertIn('needs: [license-check, source-preflight]',self.jobs()[producer])
 
     def test_pr_and_manual_scopes_preserve_distinct_tested_trees(self):
         import re
@@ -1202,6 +1415,253 @@ class RunnerResourceControls(unittest.TestCase):
             self.assertEqual(render(manual), render(dict(manual)))
             self.assertNotEqual(render(manual), render(manual | {'github.ref': 'refs/heads/codex/other-branch'}))
 
+
+
+
+
+class B4MaterialTests(unittest.TestCase):
+    """Real temporary Git/file refusals plus explicit service/NAR boundary controls."""
+    @staticmethod
+    def _commit(root):
+        root.mkdir(parents=True, exist_ok=True)
+        (root/'flake.nix').write_text('fixture issuer, never a build input')
+        (root/'flake.lock').write_text('{}')
+        for argv in (['git','init','-q',str(root)],
+                     ['git','-C',str(root),'add','flake.nix','flake.lock'],
+                     ['git','-C',str(root),'-c','commit.gpgsign=false','-c','core.hooksPath=/dev/null',
+                      '-c','user.name=Control','-c','user.email=control@example.invalid','commit','-qm','owned context']):
+            owner.subprocess.run(argv,check=True,capture_output=True)
+
+    @contextmanager
+    def _issuer(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory).resolve();template=root/'empty-git-template';template.mkdir()
+            config=dict(GIT_CONFIG_GLOBAL=os.devnull,GIT_CONFIG_SYSTEM=os.devnull,GIT_CONFIG_NOSYSTEM='1',
+                GIT_TEMPLATE_DIR=str(template),GIT_TERMINAL_PROMPT='0',GIT_AUTHOR_DATE='2000-01-01T00:00:00Z',
+                GIT_COMMITTER_DATE='2000-01-01T00:00:00Z')
+            with patch.dict(os.environ,config),patch.object(owner,'ROOT',root):
+                self._commit(root);yield root
+
+    def test_b4_literal_is_not_current_issuer_authority(self):
+        with self._issuer():
+            args=argparse.Namespace(source_sha='b4fe21fade2818ea77798033e206a6d03ca5e631',
+                system='x86_64-linux',run_id='1',run_attempt='1',material='compiler-b4')
+            # Genuine HEAD mismatch refuses before any Nix invocation.
+            with self.assertRaisesRegex(ValueError,'checkout SHA mismatch'):
+                owner.identity(args)
+
+    def test_b4_secondary_directory_cannot_inherit_the_issuer_git_root(self):
+        with self._issuer() as root:
+            (root/'.compiler-source-b4').mkdir()
+            with self.assertRaisesRegex(ValueError,'own Git root'):
+                owner.legacy_source_identity()
+
+    def test_b4_secondary_git_root_refuses_a_different_real_commit(self):
+        with self._issuer() as root:
+            self._commit(root/'.compiler-source-b4')
+            with self.assertRaisesRegex(ValueError,'B4 checkout SHA mismatch'):
+                owner.legacy_source_identity()
+
+    def test_b4_secondary_checkout_alias_is_refused_before_git_use(self):
+        with self._issuer() as root, tempfile.TemporaryDirectory() as outside:
+            (root/'.compiler-source-b4').symlink_to(Path(outside).resolve(),target_is_directory=True)
+            with self.assertRaisesRegex(ValueError,'fixed B4 checkout required'):
+                owner.legacy_source_identity()
+
+    def test_b4_material_cannot_evaluate_on_a_different_host_platform(self):
+        for host,system in [('darwin','x86_64-linux'),('linux','aarch64-darwin')]:
+            with self.subTest(host=host,system=system), patch.object(owner.sys,'platform',host):
+                with self.assertRaisesRegex(ValueError,'native x86_64 Linux'):
+                    owner.installable(argparse.Namespace(material='compiler-b4',system=system))
+
+    def test_b4_receipt_cannot_swap_issuer_compiler_or_schema(self):
+        expected=dict(material='compiler-b4',system='x86_64-linux',run_id='10',run_attempt='2',
+            issuer=dict(source_sha='b'*40,flake_sha256='c'*64,lock_sha256='d'*64),
+            compiler=dict(source_sha='b4fe21fade2818ea77798033e206a6d03ca5e631',
+                flake_sha256=owner.B4_FLAKE_SHA256,lock_sha256=owner.B4_LOCK_SHA256))
+        with tempfile.TemporaryDirectory() as directory:
+            archive=Path(directory)/'archive';archive.write_bytes(b'boundary placeholder, not a Nix export')
+            output='/nix/store/'+'a'*32+'-compactc'
+            value=dict(schema=2,identity=expected,derivation=output+'.drv',output=output,
+                closure={output:'sha256-'+base64.b64encode(bytes(32)).decode()},archive_sha256=owner.sha(archive))
+            owner.validate_receipt(value,expected,archive)
+            for change in ('schema','issuer','compiler','material'):
+                altered=copy.deepcopy(value)
+                if change=='schema':altered['schema']=1
+                elif change=='issuer':altered['identity']['issuer']['source_sha']=owner.B4_SHA
+                elif change=='compiler':altered['identity']['compiler']['source_sha']='b'*40
+                else:altered['identity']['material']='compiler'
+                with self.subTest(change=change), self.assertRaisesRegex(ValueError,'identity mismatch'):
+                    owner.validate_receipt(altered,expected,archive)
+
+    def test_b4_service_zip_requires_both_revisions_before_writing(self):
+        with tempfile.TemporaryDirectory() as directory:
+            directory=Path(directory);archive=directory/'artifact.zip'
+            with owner.zipfile.ZipFile(archive,'w') as bundle:
+                bundle.writestr('manifest.json',b'{}');bundle.writestr('closure.nar-export',b'placeholder')
+            args=argparse.Namespace(material='compiler-b4',artifact_id='42',run_id='10',
+                run_attempt='3',producer_attempt='2',system='x86_64-linux',source_sha='b'*40,artifact_zip=archive)
+            name='compiler-b4-10-2-x86_64-linux-'+'b'*40+'-b4fe21fade2818ea77798033e206a6d03ca5e631'
+            service=dict(id=42,expired=False,workflow_run={'id':10},name=name,digest='sha256:'+owner.sha(archive))
+            names=[name.replace('compiler-b4-','compiler-',1),name.replace('b'*40,'c'*40),
+                   name.replace('b4fe21fade2818ea77798033e206a6d03ca5e631','d'*40),name.replace('-10-2-','-11-2-')]
+            for index,bad in enumerate(names):
+                target=directory/f'refused-{index}'
+                with self.subTest(name=bad),patch.object(owner,'service_artifact',return_value=dict(service,name=bad)):
+                    with self.assertRaises(ValueError):owner.unpack_artifact(args,target)
+                    self.assertFalse(target.exists())
+            with patch.object(owner,'service_artifact',return_value=service):
+                target=directory/'accepted-boundary';owner.unpack_artifact(args,target)
+                self.assertEqual((target/'closure.nar-export').read_bytes(),b'placeholder')
+
+    def test_b4_cannot_emit_current_native_material(self):
+        args=argparse.Namespace(material='compiler-b4',system='x86_64-linux')
+        with patch.object(owner,'write_new_current_material') as writer,patch.object(owner,'run') as command:
+            with self.assertRaisesRegex(ValueError,'native Linux compiler import only'):
+                owner.emit_current_emission_material(args,{}, {}, {})
+            writer.assert_not_called();command.assert_not_called()
+
+    def test_b4_reusable_workflow_executes_fixed_input_refusals(self):
+        producer=(owner.ROOT/'.github/workflows/compiler-producer.yml').read_text()
+        step=producer.split('      - name: Validate fixed platform input\n',1)[1].split('      - uses:',1)[0]
+        shell=textwrap.dedent(step.split('        run: |\n',1)[1])
+        cases=[('compiler','x86_64-linux','true',True),('compiler','aarch64-darwin','false',True),
+               ('compiler-b4','x86_64-linux','false',True),('compiler-b4','x86_64-linux','true',True),
+               ('compiler-b4','aarch64-darwin','false',False),('.#other','x86_64-linux','false',False)]
+        for material,system,export_shell,success in cases:
+            with self.subTest(material=material,system=system,export_shell=export_shell):
+                env=dict(os.environ,COMPILER_MATERIAL=material,NIX_SYSTEM=system,EXPORT_SHELL=export_shell)
+                result=owner.subprocess.run(['bash','-e','-o','pipefail','-c',shell],env=env,capture_output=True,timeout=10)
+                self.assertEqual(result.returncode==0,success)
+
+
+class B4RecordedShellTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import sys
+        spec = importlib.util.spec_from_file_location('b4_recorded_shell',
+                Path(__file__).with_name('b4_shell.py'))
+        cls.shell = importlib.util.module_from_spec(spec)
+        with patch.dict(sys.modules, {'compiler_closure': owner}):
+            spec.loader.exec_module(cls.shell)
+
+    def manifest(self, archive):
+        p = '/nix/store/' + 'a'*32
+        record, bash, drv = p+'-shell-env', p+'-bash', p+'-shell.drv'
+        expected = dict(material='compiler-b4-shell', system='x86_64-linux')
+        value = dict(schema=self.shell.SCHEMA, identity=expected,
+            source_shell=dict(attribute='devShells.x86_64-linux.default', derivation=drv, output=p+'-shell'),
+            recorded=dict(output=record, deriver=drv, sha256='b'*64),
+            bash=dict(path=bash+'/bin/bash', root=bash, sha256='c'*64),
+            roots=sorted([record,bash]), closure={record:'sha256-'+'A'*43+'=', bash:'sha256-'+'A'*43+'='},
+            archive_sha256=owner.sha(archive))
+        return expected, value
+
+    def test_receipt_refuses_other_role_architecture_roots_bash_and_archive(self):
+        with tempfile.TemporaryDirectory() as name:
+            archive=Path(name)/'closure.nar-export'; archive.write_bytes(b'fixed material')
+            expected,value=self.manifest(archive)
+            self.shell.validate(value,expected,archive)
+            bad=[]
+            for key,replacement in [('schema','other'),('identity',dict(expected,system='aarch64-linux')),
+                                    ('archive_sha256','0'*64),('roots',[]),('closure',{})]:
+                item=copy.deepcopy(value);item[key]=replacement;bad.append(item)
+            for section,key,replacement in [('bash','path','/bin/bash'),('bash','sha256','no'),
+                    ('recorded','output','/tmp/env'),('source_shell','attribute','devShells.x86_64-linux.compiler')]:
+                item=copy.deepcopy(value);item[section][key]=replacement;bad.append(item)
+            for item in bad:
+                with self.subTest(item=item):
+                    with self.assertRaises(ValueError):self.shell.validate(item,expected,archive)
+            with self.assertRaises(ValueError):self.shell.load('{"identity":1,"identity":2}')
+
+    def test_nix_recognized_variants_preserve_values_and_drop_only_raw_unknowns(self):
+        data=dict(variables=dict(
+            plain=dict(type='var',value='literal'), exported=dict(type='exported',value='line\nvalue'),
+            sequence=dict(type='array',value=['a','b']),
+            mapping=dict(type='associative',value={'key':'value'}),
+            anyCapturedUnknownName=dict(type='unknown')),bashFunctions={'f':'echo literal'})
+        expected=copy.deepcopy(data);del expected['variables']['anyCapturedUnknownName']
+        self.assertEqual(self.shell.recognized_environment(data,raw=True),expected)
+        self.assertEqual(self.shell.recognized_environment(expected,raw=False),expected)
+        self.assertIn('anyCapturedUnknownName',data['variables'])
+        with self.assertRaises(ValueError):self.shell.recognized_environment(data,raw=False)
+
+    def test_environment_normalization_refuses_unsupported_shapes_and_types(self):
+        original=dict(variables={'x':dict(type='var',value='literal')},bashFunctions={})
+        bad=[]
+        for descriptor in [dict(type='unknown',value='discard-me'),dict(type='future'),
+                dict(type='var',value=1),dict(type='var',value='literal',extra=True),
+                dict(type='array',value=['a',1]),dict(type='associative',value={'x':1}),
+                dict(type='associative',value=[]),dict(type='exported')]:
+            item=copy.deepcopy(original);item['variables']['x']=descriptor;bad.append(item)
+        item=copy.deepcopy(original);item['structuredAttrs']={};bad.append(item)
+        item=copy.deepcopy(original);item['bashFunctions']['f']=1;bad.append(item)
+        for item in bad:
+            with self.subTest(item=item):
+                with self.assertRaises(ValueError):self.shell.recognized_environment(item,raw=True)
+
+    def test_captured_bash_must_be_explicit_store_binary(self):
+        root='/nix/store/'+'a'*32+'-bash'
+        data=dict(variables=dict(BASH=dict(type='var',value=root+'/bin/bash')),bashFunctions={})
+        self.assertEqual(self.shell.environment(data),(root+'/bin/bash',root))
+        for path in ('/usr/bin/bash','/bin/bash',root+'/bin/sh',root+'/bin/bash/other'):
+            with self.subTest(path=path):
+                data['variables']['BASH']['value']=path
+                with self.assertRaises(ValueError):self.shell.environment(data)
+
+    def test_recorded_reader_never_selects_flake_or_develop(self):
+        record=Path('/nix/store/'+'a'*32+'-shell-env')
+        for json_mode in (False,True):
+            argv=self.shell.nix_record(record,json_mode=json_mode)
+            self.assertEqual(argv[:2],['nix','print-dev-env'])
+            self.assertIn('--offline',argv)
+            self.assertEqual(argv[argv.index('substitute')+1],'false')
+            self.assertEqual(argv[argv.index('--max-jobs')+1],'0')
+            self.assertEqual(argv[-1],str(record))
+            self.assertEqual('--json' in argv,json_mode)
+            self.assertNotIn('--profile',argv)
+            self.assertNotIn('develop',argv)
+
+    def test_same_run_role_and_full_b4_identity_are_separate(self):
+        args=argparse.Namespace(run_id='10',run_attempt='3',producer_attempt='2',system='x86_64-linux',
+                                source_sha='b'*40,artifact_id='42',artifact_zip=Path('unused'))
+        name=self.shell.artifact_name(args,'2')
+        self.assertEqual(name,'compiler-b4-shell-10-2-x86_64-linux-'+'b'*40+'-'+owner.B4_SHA)
+        valid=dict(id=42,expired=False,workflow_run=dict(id=10),name=name,digest='sha256:'+'c'*64)
+        bad=[dict(valid,name=name.replace('compiler-b4-shell-','compiler-shell-')),
+             dict(valid,name=name.replace(owner.B4_SHA,'d'*40)),dict(valid,workflow_run=dict(id=11)),
+             dict(valid,digest='sha256:'+'d'*64),dict(valid,expired=True)]
+        for metadata in bad:
+            with patch.object(owner,'service_artifact',return_value=metadata),patch.object(self.shell,'sha',return_value='c'*64):
+                with tempfile.TemporaryDirectory() as temporary:
+                    directory=Path(temporary)/'must-not-exist'
+                    with self.assertRaises(ValueError):self.shell.unpack(args,directory)
+                    self.assertFalse(directory.exists())
+
+    def test_entry_refuses_missing_authenticated_manifest_before_effects(self):
+        args=argparse.Namespace(manifest_sha256=None)
+        with patch.object(self.shell,'read_record') as reader,patch.object(self.shell,'command') as executor:
+            with self.assertRaises(ValueError):self.shell.enter(args,{},Path('/nonexistent'))
+            reader.assert_not_called();executor.assert_not_called()
+
+    def test_producer_and_native_owner_have_fixed_recorded_environment_routes(self):
+        producer=(owner.ROOT/'.github/workflows/compiler-producer.yml').read_text()
+        self.assertIn('if [ "$COMPILER_MATERIAL" = compiler-b4 ]; then',producer)
+        self.assertIn('b4_shell.py export',producer)
+        self.assertIn('Check recorded-shell Nix version before producer realization',producer)
+        self.assertIn("nix (Nix) 2.34.4",producer)
+        self.assertIn('compiler-b4-shell-{0}-{1}-{2}-{3}-'+owner.B4_SHA,producer)
+        action=(owner.ROOT/'.github/actions/import-b4-shell/action.yml').read_text()
+        self.assertIn('b4_shell.py import',action)
+        for flag in ('--repository "$REPOSITORY"','--artifact-id "$ARTIFACT_ID"',
+                     '--producer-attempt "$PRODUCER_ATTEMPT"','--github-env "$GITHUB_ENV"'):
+            self.assertIn(flag,action)
+        self.assertNotIn('nix develop',action)
+        caller=(owner.ROOT/'.github/workflows/build-compiler.yml').read_text()
+        aggregate=caller.split('  complete:\n',1)[1]
+        # Original required conjunction must retain the historical owner.
+        self.assertIn('B4_COMPILER_TESTS_RESULT: ${{ needs.compiler-tests-b4.result }}',aggregate)
+        self.assertIn('test "$B4_COMPILER_TESTS_RESULT" = success',aggregate)
 
 
 if __name__ == '__main__':

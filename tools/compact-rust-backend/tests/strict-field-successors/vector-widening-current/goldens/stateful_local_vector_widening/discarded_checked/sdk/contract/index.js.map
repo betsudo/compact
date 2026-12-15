@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/project/",
+  "sources": ["tools/compact-rust-backend/tests/strict-field-successors/vector-widening-current/stateful_local_vector_widening/discarded_checked.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAGA;;;;;;;;;;MAGA,AAAA,GAAsL;;;;;cAAnK,IAAU;cAAC,OAAwB;;;;;;;;;;;;;;;;;;;;;;;;;yCAAnC,IAAU,+BAAC,OAAwB;;;;;;;gEAAnC,IAAU,EAAC,OAAwB;;;OAAgI;;;;GAgBrL;EAnBD;;;;;;;;;;;;;;;;;;;;;;;;;;IACA;;;;;;;;;yEAAyB;;;;;;;GAkBxB;EAjBD,AAAA,UAAyJ,CAApI,IAAU,EAAC,OAAwB;4BAA2B,IAAE;;;;;;eAA0B,OAAK;;;;;;eAAe,OAAK;GAAiB;EACzJ,AAAA,MAAsL,4BAAnK,IAAU,EAAC,OAAwB;QAAqB,KAAI,EAAoB,WAAgD,EAAC,KAAI;;YAA7E;;;;;;;mIAAA,KAAI;;iFAAA;0CAA2D,IAAE,EAAC,OAAK;;cAAE;;;;;;;qIAAA,KAAI;;mFAAA;;GAA8B;;;;;;;;;;;;;;;;IAFtL;qCAAA;;;;;;;;;;;0GAAyB;KAAA;;;;;;;;;;;;;;;;;"
+}
