@@ -30,6 +30,7 @@ from current_extended_sources import source as extended_source, inputs as extend
 from current_api_auxiliary_sources import source as auxiliary_source, inputs as auxiliary_inputs
 
 from consumer_cargo import with_pinned_patches
+from retained_subprocess import run_retained
 import re
 import shutil
 import subprocess
@@ -108,6 +109,7 @@ def main():
     environment["COMPACTC_SCHEME"] = str(scheme)
     premises = [Path(__file__), ROOT / "Cargo.toml", ROOT / "Cargo.lock",
                 Path(__file__).with_name("check_functional_effects.py"),
+                Path(__file__).with_name("retained_subprocess.py"),
                 Path(__file__).with_name("check_compactc_target.py"), ROOT / "runtime-rs/Cargo.toml",
                 ROOT / "runtime-rs/compatibility.json", ROOT / "runtime-rs-macros/Cargo.toml"]
     premises.extend(extended_inputs())
@@ -130,17 +132,9 @@ def main():
     started = time.monotonic()
 
     def run(label, command, *, success=True, env=None, stdin=None):
-        command = list(map(str, command))
-        began = time.monotonic()
-        process = subprocess.run(command, cwd=ROOT, env=environment if env is None else env,
-                                 capture_output=True, text=True, timeout=300, input=stdin)
-        (output / f"{label}.stdout").write_text(process.stdout)
-        (output / f"{label}.stderr").write_text(process.stderr)
-        report["commands"].append({"label": label, "command": command, "exit_code": process.returncode,
-                                   "seconds": time.monotonic() - began})
-        if success and process.returncode:
-            raise RuntimeError(f"{label} failed; retained stdout/stderr in {output}")
-        return process
+        return run_retained(label, command, cwd=ROOT, output=output,
+                            commands=report["commands"], success=success,
+                            env=environment if env is None else env, stdin=stdin)
 
     try:
         generated = output / "generated"
