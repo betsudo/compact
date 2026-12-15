@@ -13,7 +13,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-//! Prove both selected branches of the original effectful return source.
+//! Prove both selected branches of the declared current typed effectful return companion.
+//! Original source/IR and all branch/state/private/transcript assertions stay separate.
 use super::effectful_scenario::ChooseScenario;
 use super::*;
 use compact_rust_effectful_return_oracle_fixture::ledger_contract as contract;
@@ -58,11 +59,23 @@ impl ChooseScenario for Scenario {
 }
 
 pub(super) fn run(root: &Path, verify: bool) -> Result<(), Box<dyn Error>> {
-    let retained_ir =
-        include_str!("../../compact-rust-backend/tests/effectful-return-schema20-ir.json");
+    let retained_ir = include_str!(
+        "../../compact-rust-backend/tests/current-typed-scenarios/effectful-return/compact-rust-ir.json"
+    );
     counter_scenario::validate_ir(
         &std::fs::read(root.join("contract/compact-rust-ir.json"))?,
         retained_ir,
     )?;
+    let descriptor: serde_json::Value = serde_json::from_str(include_str!(
+        "../../compact-rust-backend/tests/effectful-return-current-typed-ledger9-artifacts.json"
+    ))?;
+    let artifacts: std::collections::BTreeMap<String, String> =
+        serde_json::from_value(descriptor["artifacts"].clone())?;
+    for (path, expected) in artifacts {
+        let bytes = std::fs::read(root.join(&path))?;
+        if hex::encode(midnight_base_crypto::hash::persistent_hash(&bytes).0) != expected {
+            return Err(format!("effectful current source artifact differs: {path}").into());
+        }
+    }
     effectful_scenario::run::<Scenario>(root, verify)
 }

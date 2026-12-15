@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/project/",
+  "sources": ["examples/rust_backend/stateful_vector_product_elements/pure_control.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAGA;;;;;;;;;;MAAA,AAAA,KAA8H;;OAAA;;;;GAgB7H;EAhBD;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;GAgBC;EAhBD,AAAA,QAA8H,CAApG,OAA4C,WAAiD,OAAK,GAAE;;;;;;;;;;;;;;;;;;;;;;;EAA9H,AAAA,KAA8H;;;;UAApG,OAA4C;;;;;;;;mCAA5C,OAA4C;GAAwD;;;;;;;;;;;"
+}

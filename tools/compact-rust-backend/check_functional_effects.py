@@ -28,6 +28,7 @@ import os
 from pathlib import Path
 
 from consumer_cargo import with_pinned_patches
+from current_strict_sources import source as current_source, inputs as current_source_inputs
 import re
 import shutil
 import subprocess
@@ -37,7 +38,7 @@ import tomllib
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = Path(__file__).with_name("tests") / "functional_effects"
-SOURCES = {
+ORIGINAL_SOURCES = {
     "let_fixture": ROOT / "examples/rust_backend/let_return_oracle.compact",
     "assert_fixture": ROOT / "examples/rust_backend/assert_witness.compact",
     "counter_fixture": FIXTURES / "counter.compact",
@@ -62,6 +63,7 @@ SOURCES = {
     "qualified_cell_fixture": ROOT / "examples/rust_backend/effect_plan_qualified_coin_source.compact",
     "qualified_set_fixture": ROOT / "examples/rust_backend/effect_plan_qualified_set_source.compact",
 }
+SOURCES = {role: current_source(path) for role, path in ORIGINAL_SOURCES.items()}
 EXPECTED_TESTS = 56
 EXPECTED_SCENARIOS = 160  # 135 + 25 intent/qualified scenarios; 4 adapter tests are separate.
 
@@ -158,6 +160,7 @@ def main():
         "scheme_compiler": str(scheme), "scheme_compiler_sha256": digest(scheme),
         "repository_lock_sha256": digest(ROOT / "Cargo.lock"),
         "sources": {str(path.relative_to(ROOT)): digest(path) for path in SOURCES.values()},
+        "source_bindings": {str(path.relative_to(ROOT)): digest(path) for path in current_source_inputs()},
         "runtime_sources": {str(path.relative_to(ROOT)): digest(path) for path in runtime_premises},
         "consumer_sha256": digest(FIXTURES / "consumer.rs"),
         "composition_consumer_sha256": digest(FIXTURES / "consumer_pure_composition.rs"),
@@ -394,7 +397,7 @@ def main():
                 raise ValueError("generated library changed during execution: " + alias)
             if digest(output / (alias + "-default") / "contract/lib.rs") != report["generated"][alias]["default_library_sha256"]:
                 raise ValueError("default generated library changed during execution: " + alias)
-        for source, expected in report["sources"].items():
+        for source, expected in {**report["sources"], **report["source_bindings"]}.items():
             if digest(ROOT / source) != expected:
                 raise ValueError("source changed during qualification: " + source)
         for source, expected in report["runtime_sources"].items():

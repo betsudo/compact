@@ -19,6 +19,8 @@ import copy
 import json
 import shutil
 
+from current_strict_sources import source as current_source
+
 from check_stateful_product_vector_widening import first_local_binding, source_manifest_snapshot
 
 
@@ -121,7 +123,7 @@ def malformed_ir_controls(original):
             expected += ["Boolean"]
         elif name in {"canonical_bound", "resource_bound"}:
             fields(expr["ty"])[0]["max"] = "00" if name == "canonical_bound" else "9" * 262145
-            expected = ["canonical decimal"] if name == "canonical_bound" else ["compiler resource string_bytes exceeds 262144 (observed 263859)"]
+            expected = ["canonical decimal"] if name == "canonical_bound" else ["compiler resource string_bytes exceeds 262144 (observed 263869)"]
         else:
             c["return_value"] = {"kind": "expression", "value": {"kind": "cell_write",
                 "field": "seen", "index": 0, "value": {"kind": "field_literal", "value": "1"}}}
@@ -164,15 +166,15 @@ def qualify(output, root, compiler, env, run, lock, bind, digest, require):
     require(len(result["native_ingress"]) == 19, "private IR control roster differs")
 
     consumer = output / "consumer"
-    source = root / "examples/rust_backend/outer_vector_product_widening/outer_vector_product_widening.compact"
+    source = current_source(root / "examples/rust_backend/outer_vector_product_widening/outer_vector_product_widening.compact")
     original_text = source.read_text()
     mutations = {
         "helper": ("pure circuit keep(input: Narrow): Narrow { return input; }",
                    "pure circuit keep(input: Narrow): Narrow { return [[[0], input[0][1]], [input[1][0], input[1][1]]]; }"),
-        "witness_before": ("const wide: Wide = disclose(product_value()); seen = 5; return wide;",
-                           "seen = 5; const wide: Wide = disclose(product_value()); return wide;"),
-        "witness_after": ("seen = 6; const wide: Wide = disclose(product_value()); return wide;",
-                          "const wide: Wide = disclose(product_value()); seen = 6; return wide;"),
+        "witness_before": ("const wide: Wide = disclose(product_value()); seen = 5 as Field; return wide;",
+                           "seen = 5 as Field; const wide: Wide = disclose(product_value()); return wide;"),
+        "witness_after": ("seen = 6 as Field; const wide: Wide = disclose(product_value()); return wide;",
+                          "const wide: Wide = disclose(product_value()); seen = 6 as Field; return wide;"),
     }
     for name, (before, after) in mutations.items():
         require(original_text.count(before) == 1, "changed producer site differs")

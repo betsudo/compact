@@ -26,6 +26,8 @@ import hashlib
 import json
 import os
 from pathlib import Path
+from current_extended_sources import source as extended_source, inputs as extended_inputs
+from current_api_auxiliary_sources import source as auxiliary_source, inputs as auxiliary_inputs
 
 from consumer_cargo import with_pinned_patches
 import re
@@ -84,7 +86,10 @@ def main():
     parser.add_argument("--source", type=Path, default=SOURCE,
                         help="Complete source with the maintained projection consumer API (default: #674)")
     args = parser.parse_args()
-    source = args.source.resolve(strict=True)
+    requested_source = args.source.resolve(strict=True)
+    intended = {SOURCE.resolve(strict=True), (ROOT / "examples/rust_backend/constant_valued_vector_indices.compact").resolve(strict=True)}
+    using_extended_source = requested_source in intended
+    source = extended_source(requested_source) if using_extended_source else requested_source
     source.relative_to(ROOT)  # All admitted complete sources belong to this checkout.
     output, report_path = args.output.absolute(), args.report.absolute()
     for path in [output, report_path]:
@@ -97,12 +102,15 @@ def main():
     environment["COMPACTC_SCHEME"] = str(scheme)
     premises = [source, Path(__file__), ROOT / "Cargo.lock", ROOT / "runtime-rs/Cargo.toml",
                 ROOT / "runtime-rs/compatibility.json", ROOT / "runtime-rs-macros/Cargo.toml"]
+    if using_extended_source:
+        premises.extend(extended_inputs())
     for directory in [ROOT / "runtime-rs/src", ROOT / "runtime-rs-macros/src",
                       ROOT / "tools/compact-rust-backend/src", FIXTURES]:
         premises.extend(sorted(directory.rglob("*.rs")))
     premises.extend(sorted(FIXTURES.glob("*.compact")))
     premises.extend(sorted(FIXTURES.glob("*.mjs")))
     premises.append(ROOT / "runtime/package.json")
+    premises.extend(auxiliary_inputs())
     pins = {str(path.relative_to(ROOT)): digest(path) for path in premises}
     tool_pins = {str(path): digest(path) for path in [compiler, scheme]}
     output.mkdir(parents=True)
@@ -221,7 +229,7 @@ def main():
             run(name + "-generate", [compiler, "--target", "rust",
                 *(["--target", "ts"] if args.ts_runtime else []),
                 "--rust-functional-ledger9", "--rust-runtime-root", ROOT,
-                "--skip-zk", FIXTURES / source_name, target])
+                "--skip-zk", auxiliary_source(FIXTURES / source_name) if name == "guard_fixture" else FIXTURES / source_name, target])
             check_manifest(target)
             guard_generated[name] = target
             guard_snapshots[name] = generated_manifest_snapshot(target)
@@ -326,6 +334,7 @@ def main():
                 raise ValueError("guard generated assets changed during consumer execution: " + name)
         if args.ts_runtime and digest(guard_capture) != report["guard_lowering"]["typescript_capture_sha256"]:
             raise ValueError("guard TS reference changed during Rust execution")
+        auxiliary_inputs()  # Repeat physical auxiliary/table/source admission at the final barrier.
         for relative, expected in pins.items():
             if digest(ROOT / relative) != expected:
                 raise ValueError(f"source/runtime premise changed: {relative}")

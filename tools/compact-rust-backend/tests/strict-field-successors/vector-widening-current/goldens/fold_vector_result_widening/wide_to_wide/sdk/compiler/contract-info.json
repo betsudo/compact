@@ -1,0 +1,50 @@
+{
+  "compiler-version": "0.31.225",
+  "language-version": "0.28.0",
+  "runtime-version": "0.18.0",
+  "circuits": [
+    {
+      "name": "value",
+      "pure": true,
+      "proof": false,
+      "arguments": [
+        {
+          "name": "input",
+          "type": {
+            "type-name": "Vector",
+            "length": 2,
+            "type": {
+              "type-name": "Uint",
+              "maxval": 680564733841876926926749214863536422911
+            }
+          }
+        },
+        {
+          "name": "seed",
+          "type": {
+            "type-name": "Vector",
+            "length": 2,
+            "type": {
+              "type-name": "Uint",
+              "maxval": 680564733841876926926749214863536422911
+            }
+          }
+        }
+      ],
+      "result-type": {
+        "type-name": "Vector",
+        "length": 2,
+        "type": {
+          "type-name": "Uint",
+          "maxval": 452312848583266388373324160190187140051835877600158453279131187530910662655
+        }
+      }
+    }
+  ],
+  "witnesses": [
+  ],
+  "contracts": [
+  ],
+  "ledger": [
+  ]
+}

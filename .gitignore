@@ -48,3 +48,14 @@ tests-e2e/failed-contracts/
 # Python derived bytecode
 __pycache__/
 *.py[cod]
+
+# Finite current Vector owner staging; current_vector_owner_staging guards
+# exact authenticated payload membership and the five native generated files.
+/tools/compact-rust-backend/tests/current-emission-capture/
+/tools/compact-rust-backend/tests/current-emission-metadata/
+/tools/compact-rust-backend/tests/current-emission/
+/tools/compact-rust-backend/tests/current-emission-native/compiler/compactc
+/tools/compact-rust-backend/tests/current-emission-native/import.json
+/tools/compact-rust-backend/tests/current-emission-native/ci-source.json
+/tools/compact-rust-backend/tests/current-emission-native/ci-staging-admission.json
+/tools/compact-rust-backend/tests/current-emission-native/ci-reproduction.json

@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/scratch/source/",
+  "sources": ["tools/compact-rust-backend/tests/vector-family-current/stateful_product_vector_widening/triple_product.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAGA;;;;;;;;;;MAEA,AAAA,GAA4N;;;;;cAAzM,OAA0C;;;;;;;;;;;;;;;;;;yCAA1C,OAA0C;;;;;;;gEAA1C,OAA0C;;;OAA+J;;;;GAgB3N;EAlBD;;;;;;;;;;;;;;;;;;;;;;;;;;IACA;;;;;;;;;yEAAyB;;;;;;;GAiBxB;EAhBD,AAAA,MAA4N,4BAAzM,OAA0C;QAAqC,KAAI;;YAAJ;;;;;;;mIAAA,KAAI;;iFAAA;aAAuB,OAAK,QAAO,OAAK,QAAO,OAAK;aAAkB,OAAK,QAAO,OAAK,QAAO,OAAK;GAAmB;;;;;;;;;;;;;;;;IAD5N;qCAAA;;;;;;;;;;;0GAAyB;KAAA;;;;;;;;;;;;;;;;;"
+}

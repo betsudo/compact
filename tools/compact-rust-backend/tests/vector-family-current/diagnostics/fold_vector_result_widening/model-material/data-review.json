@@ -1,0 +1,128 @@
+{
+  "schema": "independent-fresh4992-fold-diagnostic-donor-observation-data-review/v1",
+  "verdict": "ACCEPT_FRESH_DONOR_COMPILER_AND_STATIC_MODEL_OBSERVATIONS_DATA_ONLY",
+  "findings": [],
+  "sourceHead": "4992f6180acea16c01a288f8d69eda9f3ad9e5f4",
+  "sourceTree": "2a0eab6f13764831f3c0673d6c98d72950781f66",
+  "source69": "430ddb7bc3113f3a028e2099c531ac75e222bb16e588743306b8e6bae7ed15e8",
+  "source69Issued": false,
+  "cid": "2d53edf9bd55f11463302d5949d9f55ccc52ef39e661fb584e41f433bb3f5bfd",
+  "owner": "ledger9-fresh4992-fold-diagnostic-donor-qualification-20261213-v1",
+  "image": "sha256:7e1a02c5b96fa8d5cc94e7bae6a6d1bc078b4724ade9b09a59f6702d3c8e60c0",
+  "inputPlanSHA256": "3e969eae3837fae4ebada73b968634bae9e3104862d18a5dc8da8b78e301b729",
+  "custody": {
+    "hostResult": {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-fresh4992-fold-diagnostic-donor-qualification-actual-v2/result.json",
+      "bytes": 953,
+      "sha256": "469a76ce1c2808ed3b668d20038abf245c93c162b3cc7e2d9f5b2fb680002fb6"
+    },
+    "wholeResultsTar": {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-fresh4992-fold-diagnostic-donor-qualification-actual-v2/container-results.tar",
+      "bytes": 4044800,
+      "sha256": "bbb2a49241ccb032e7024b0f1c70f82fa9f5e1f14562b901e750610a87f1c21b"
+    },
+    "fullSDKArchive": {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-fresh4992-fold-diagnostic-donor-qualification-independent-data-review-20261213-v1/retained/generated-outputs.tar.gz",
+      "bytes": 39699,
+      "sha256": "405a1a025b0a91b3009085037a9bd724d023d6a19d7509d2f08342bd14cafb88"
+    },
+    "workerResult": {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-fresh4992-fold-diagnostic-donor-qualification-independent-data-review-20261213-v1/retained/result.json",
+      "bytes": 12058,
+      "sha256": "d454ff39d0d40402d545f41a7f25bc1750896de63befb7a3829c14f1856af925"
+    },
+    "models": {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-fresh4992-fold-diagnostic-donor-qualification-independent-data-review-20261213-v1/retained/model-observations.json",
+      "bytes": 823,
+      "sha256": "d22e7d6813e5e45152af3aa2908620a56a1dc65b595ce011663102bb6001cf2d"
+    }
+  },
+  "observations": {
+    "status": "OFFLINE_DONOR_OBSERVATIONS_PASSED_PHYSICAL_READBACK_PENDING",
+    "sourceFiles": 10584,
+    "freshBuildFiles": 148,
+    "softwareFiles": 13,
+    "compilerExits": [
+      255,
+      255,
+      0,
+      0
+    ],
+    "modelObservations": [
+      {
+        "sourceId": "typed",
+        "sourceSHA256": "36889636c19f2174b827fce5e9f744ef978bbf588ee21ac51cd759708051f5f1",
+        "circuit": "run_checked",
+        "k": 7,
+        "rows": 118,
+        "inputZkirSHA256": "13b4f27787c9a40b8ace9ed6e262b59d1a999bec9ba0f4455306245df7cf71a8",
+        "newBzkirSHA256": "efe36f375d54c75143d316bd48fff8b21a369ad502b4582d896eb3d6b722b666",
+        "fullSDKFilesBefore": 12,
+        "declaredAssets": 11
+      },
+      {
+        "sourceId": "typed-mutant",
+        "sourceSHA256": "75b10efbeb9031c60c52b9223f727e58cf06d2ea97039d92887c8f72804eecb6",
+        "circuit": "run_field",
+        "k": 9,
+        "rows": 356,
+        "inputZkirSHA256": "83fc7d55cd43f66d39d80edb372c52dd5cc875a8271b8e74f794bc4870e0dab2",
+        "newBzkirSHA256": "d22fd297a4ce960fe60c7765eb62d6ecb91937a7178e105375bd6264b56d498b",
+        "fullSDKFilesBefore": 12,
+        "declaredAssets": 11
+      }
+    ],
+    "outputFiles": 30,
+    "outputBytes": 222198,
+    "noKeysOrProofs": true,
+    "noSelectedProofRunnerRefusal": true,
+    "noGeometryRebase": true
+  },
+  "physicalChecks": {
+    "status": "PHYSICAL_DONOR_CUSTODY_PASSED",
+    "counts": {
+      "source": 10584,
+      "build": 148,
+      "outputs": 30
+    },
+    "softwareFiles": 13,
+    "actualSource69": "430ddb7bc3113f3a028e2099c531ac75e222bb16e588743306b8e6bae7ed15e8",
+    "processes": [
+      {
+        "pid": 1,
+        "argv": [
+          "/sbin/docker-init",
+          "--",
+          "sleep",
+          "infinity"
+        ]
+      },
+      {
+        "pid": 7,
+        "argv": [
+          "sleep",
+          "infinity"
+        ]
+      }
+    ],
+    "openTargetFDsAndCwds": [],
+    "zkirBodyMatches": true,
+    "noCargoTarget": true
+  },
+  "selectedProofRunnerRefusalExecuted": false,
+  "keysOrProofs": false,
+  "freshModelObservationIssued": false,
+  "cleanup": {
+    "status": "PENDING_ROOT_EXACT_B_O_AND_CID_CLEANUP",
+    "targets": [
+      "/scratch/build",
+      "/scratch/outputs"
+    ],
+    "cid": "2d53edf9bd55f11463302d5949d9f55ccc52ef39e661fb584e41f433bb3f5bfd"
+  },
+  "limits": [
+    "Compiler four-source results and two genuine static mock models only: run_checked k7/118, length16run_field k9/356. No reuse of historical288 or inferred whole-proof-wrapper policy refusal.",
+    "Only each declared newbzkir was added; all prior SDK/source/fresh148/Chez13 bodies remained exact. No keys/proofs generated.",
+    "Local Linuxarm64 Docker with retainedx86 Scheme and static4d80Zkir9bad under emulation, old95RustCLI software supply retained truthfully. No current52/native/Nix/Source69-issued/model-data issuance/SDK baseline1.0.1/proof/application/replay/fullCI/merge/migration completion grant."
+  ]
+}

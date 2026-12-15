@@ -26,6 +26,7 @@ import shutil
 import subprocess
 
 from check_constant_vector_projection import compile_failure
+from current_strict_sources import source as current_source
 from check_stateful_product_vector_widening import first_local_binding, source_manifest_snapshot
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -166,6 +167,8 @@ def qualify(output, fixtures, compiler, environment, run, lock, bind, digest, re
     controls.append(("vector_inside_component_product", historical / "unsupported/vector_inside_component_product.compact", legacy))
     for name, source, spec in controls:
         require(digest(source) == spec["source_sha256"], "complete refused source identity differs")
+        original_source = source
+        source = current_source(original_source)
         for lane in ["ts", "rust", "ir"]:
             folder = output / "source-refusals" / (name + "-" + lane)
             command = ([compiler.with_name("compactc-scheme"), "--emit-rust-ir", "--skip-ts", "--skip-zk"]
@@ -181,18 +184,19 @@ def qualify(output, fixtures, compiler, environment, run, lock, bind, digest, re
                 else:
                     artifact = "lib.rs" if lane == "rust" else "compact-rust-ir.json"
                     require((folder / "contract" / artifact).is_file(), "accepted original omitted artifact: " + label)
-        result["source_refusals"][name] = dict(source_sha256=digest(source), lanes=spec["lanes"],
+        result["source_refusals"][name] = dict(source_sha256=digest(source), source_path=str(source),
+            original_source_sha256=digest(original_source), original_source_path=str(original_source), lanes=spec["lanes"],
             scope="complete current source lane checks, exact diagnostics on refusals; accepted original API is independently exercised in the native cohort; not proof execution")
 
-    family_source = ROOT / "examples/rust_backend/component_product_vector_widening/component_product_vector_widening.compact"
+    family_source = current_source(ROOT / "examples/rust_backend/component_product_vector_widening/component_product_vector_widening.compact")
     source_text = family_source.read_text()
     mutations = {
         "helper": ("pure circuit keep(input: Narrow): Narrow { return input; }",
                    "pure circuit keep(input: Narrow): Narrow { return [[[[[0, input[0][0][0][0][1]], input[0][0][0][1]]], input[0][1]]]; }"),
-        "witness_before": ("const wide: Wide = disclose(vector_value()); seen = 5; return wide;",
-                           "seen = 5; const wide: Wide = disclose(vector_value()); return wide;"),
-        "witness_after": ("seen = 6; const wide: Wide = disclose(vector_value()); return wide;",
-                          "const wide: Wide = disclose(vector_value()); seen = 6; return wide;"),
+        "witness_before": ("const wide: Wide = disclose(vector_value()); seen = 5 as Field; return wide;",
+                           "seen = 5 as Field; const wide: Wide = disclose(vector_value()); return wide;"),
+        "witness_after": ("seen = 6 as Field; const wide: Wide = disclose(vector_value()); return wide;",
+                          "const wide: Wide = disclose(vector_value()); seen = 6 as Field; return wide;"),
     }
     result["producer_mutations"] = {}
     for name, (before, after) in mutations.items():

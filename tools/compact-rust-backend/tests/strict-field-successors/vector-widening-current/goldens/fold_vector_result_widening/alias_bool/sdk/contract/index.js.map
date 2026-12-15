@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/project/",
+  "sources": ["examples/rust_backend/fold_vector_result_widening/alias_bool.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAeA;;;;;;;;;;MAGA,AAAA,KAAkG;;OAAA;;;;GACjG;EAJD;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;GAIC;EAFD,AAAA,OAAsE,CAApD,KAAS,EAAC,MAAY,YAAgB,MAAI,EAAC,KAAG,OAAM;EACtE,AAAA,QAAkG,CAAxE,OAAuB,EAAC,MAAU;;0BAAyB,MAAI;0BAAC,OAAK;GAAG;;;;;;;;;;;;;;;;;;;;;;;;;;;EAAlG,AAAA,KAAkG;;;;UAAxE,OAAuB;UAAC,MAAU;;;;;;;;;;;;;;;mCAAlC,OAAuB,EAAC,MAAU;GAAsC;;;;;;;;;;;"
+}

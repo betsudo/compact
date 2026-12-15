@@ -32,6 +32,8 @@ import shlex
 import subprocess
 import sys
 import tomllib
+from current_strict_sources import current_environment, golden_inputs, definitions as current_definitions
+from current_extended_sources import source as extended_source
 
 import check_outer_vector_product_semantics as main_gate
 import local_parity_gate as common
@@ -197,6 +199,7 @@ def run(args):
     require(not requested_output.exists() and not requested_output.is_symlink(), "proof output must be a new destination")
     output = requested_output.resolve(strict=False)
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
+    source_epoch = current_environment(env)
     inherited_sdk_selectors = sorted(key for key, value in env.items()
                                      if key.startswith("COMPACT_") and key.endswith("_GENERATED") and value)
     require(not inherited_sdk_selectors, "unset inherited generated-SDK selectors: " + ", ".join(inherited_sdk_selectors))
@@ -205,6 +208,7 @@ def run(args):
     output.mkdir(parents=True)
     report = {"format": "compact-outer-vector-product-proof-gate/v2", "status": "incomplete", "commands": [],
               "cargo_configuration_sha256": configuration, "scope": __doc__, "proof_execution": False, "full_integration_acceptance": "OPEN", "output": str(output)}
+    report["source_epoch"] = source_epoch
     try:
         # This maintained gate admits the exact clean HEAD/compiler/Rust tools,
         # source/golden/Program identities, consumer behavior and negative controls.
@@ -239,7 +243,7 @@ def run(args):
         report["generated_input_hashes"] = hashes([p for p in (output / "protocol/generated").rglob("*") if p.is_file()])
         report["bound_api_inputs"] = admitted["bound_build_inputs"]
         report["bound_api_inputs"][str(output / "protocol/ts-results.json")] = digest(output / "protocol/ts-results.json")
-        report["environment"] = {k: env.get(k) for k in ["RUSTUP_TOOLCHAIN", "RUSTC", "CARGO_INCREMENTAL", "CARGO_BUILD_JOBS", "CARGO_TARGET_DIR", "COMPACT_OUTER_VECTOR_PRODUCT_GENERATED", "MIDNIGHT_PP"]}
+        report["environment"] = {k: env.get(k) for k in ["RUSTUP_TOOLCHAIN", "RUSTC", "CARGO_INCREMENTAL", "CARGO_BUILD_JOBS", "CARGO_TARGET_DIR", "COMPACT_OUTER_VECTOR_PRODUCT_GENERATED", "MIDNIGHT_PP", "COMPACT_STRICT_API_SOURCE_EPOCH"]}
         # Carry every already-admitted compiler/source/API input through the
         # proof epoch, including original Compact examples, not just includes.
         for relative, sha in admitted["inputs"].items():
@@ -398,7 +402,7 @@ def run(args):
         report["missing_dependency_control"] = {"path": str(poisoned_path), "sha256": digest(poisoned_path),
                 "missing_path": str(missing), "before_keys_or_models": True}
         report["sdk_artifacts"] = {}
-        required = [main_gate.FIXTURES / "sources.json"]
+        required = [main_gate.FIXTURES / "sources.json", *golden_inputs(main_gate.FIXTURES)]
         for source in SELECTED_SOURCES:
             package_name, target_name, program_count = SDK_PACKAGES[source]
             matches = [r for r in artifacts if r.get("reason") == "compiler-artifact" and r["target"]["name"] == target_name]
@@ -477,7 +481,7 @@ def run(args):
         full_before = inventory(full_generated)
         execute("all-source-models", [runner, "--outer-vector-product-inventory", full_generated], output / "all-source-models.json")
         full_models = json.loads((output / "all-source-models.json").read_text())
-        definitions = json.loads((main_gate.FIXTURES / "sources.json").read_text())
+        definitions = current_definitions(json.loads((main_gate.FIXTURES / "sources.json").read_text()))
         require(full_models["format"] == "compact-outer-vector-product-model-inventory/v2"
                 and [(r["source"], r["circuit"]) for r in full_models["circuits"]]
                 == [(s["role"], entry) for s in definitions for entry in s["entries"]], "complete model roster differs")
@@ -515,7 +519,7 @@ def run(args):
         # with the same admitted compiler and keep it outside the proof corpus.
         compiler = Path(json.loads(args.compiler_receipt.read_text())["compactc"]["path"]).resolve(strict=True)
         require(report["compiler_tools"][str(compiler)] == digest(compiler), "over-cap donor compiler differs")
-        donor_source = Path("examples/rust_backend/vector_component_products/helper.compact")
+        donor_source = extended_source(ROOT / "examples/rust_backend/vector_component_products/helper.compact").relative_to(ROOT)
         donor_root = output / "over-cap-donor"
         execute("generate-over-cap-donor", [compiler, "--target", "rust", "--skip-zk", "--rust-runtime-root", ROOT,
                 "--rust-functional-ledger9", "--rust-require-recording", donor_source, donor_root])

@@ -1,0 +1,28 @@
+{
+  "schema": "compact-current-typed-native-pair-artifacts/v1",
+  "family": "inline-type-scope",
+  "originalSource": "examples/rust_backend/inline_type_scope_oracle.compact",
+  "originalSourceSHA256": "fbfc0cd344194a444e79d408f139f46a2b33e70ec35b1f8e9b5bf0d2126aa915",
+  "currentSource": "examples/rust_backend/inline_type_scope_oracle.ledger9.compact",
+  "currentSourceSHA256": "79b938198088904a806005ae4d343c4637ed8526874c6a025e17b21e1eb9c63b",
+  "artifacts": {
+    "contract/compact-rust-ir.json": "18b74bdffb623c7255e261c1007cc0694e1079fb3fd78be139b59000d0ac74c4",
+    "contract/lib.rs": "89ffc2b8e2a5781d899422ffeac5a40ec3917597a185d673aa78175d62cc9c3a",
+    "zkir/checkAggScope.zkir": "11a5f43070c214d9917d817ecdb92ba262c6565a9154e2e899828712c15ea24c",
+    "zkir/checkNoCollisionScope.zkir": "631ae1265e8d693ba35a687766c4580e42f16b38e45b8beb2bc57773b61af7c7",
+    "zkir/checkScalarScope.zkir": "e5eda595beb3f99ef3779c0f1012150f73172f3191d798980277c5e7c12ee4d0",
+    "zkir/setHash.zkir": "693df3ea9cb37ccbba7a68929673d1b2782409e8cc16bc68ff9a8ae4be384671"
+  },
+  "compiledLibrary": {
+    "path": "tests-rust-backend/inline-type-scope-oracle-current-typed/contract.rs",
+    "bytes": 25103,
+    "sha256": "452b63848895de278deaf88e7ecf84fc5880c1b2ae5b53b22f3af6dde6dcdd9c"
+  },
+  "rawEpoch": {
+    "rust": "d9a08e13ab5aa1ab838a860534ec4602105379d3",
+    "scheme": "94760a5162319a6c1cb563d9dc70a1528665f0ee",
+    "input": "f1e05e0867ded198b47f8c478e2c6c7cf3ae0107",
+    "ordinal": 55
+  },
+  "qualification": "Historical typed expected data only. Fresh current compiler generation, exact formatted-source binding, Cargo/runtime/SDK proofs/ledger application not yet performed; no key/VK hashes inherited."
+}

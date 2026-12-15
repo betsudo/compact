@@ -16,6 +16,11 @@
 //! Source-bound Unit-initializer selected Set mutation through the ordinary prover.
 use super::local_v3_application::{self as v3, write_new};
 use super::*;
+#[cfg(compact_extended_current_api)]
+use compact_rust_extended_unit_mutation_initializers_sdk::{
+    ledger_contract as c, ledger_slots as slots,
+};
+#[cfg(not(compact_extended_current_api))]
 use compact_rust_unit_mutation_initializers_source_fixture::{
     ledger_contract as c, ledger_slots as slots,
 };
@@ -23,8 +28,13 @@ use midnight_compact_runtime::{self as r, Field};
 use midnight_transient_crypto::proofs::{Proof, ProverKey, Zkir};
 use midnight_zkir_v3::IrSource as IrSourceV3;
 
+#[cfg(not(compact_extended_current_api))]
 const IR: &str =
     include_str!("../../../tests-rust-backend/unit-mutation-initializers-source/original-ir.json");
+#[cfg(compact_extended_current_api)]
+const IR: &str = include_str!(
+    "../../compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/source-ir.json"
+);
 const PROOF_RESULT_FORMAT: &str = "compact-unit-mutation-initializers-proof/v3";
 struct UnusedWitness;
 impl c::TryWitnesses<u64> for UnusedWitness {
@@ -59,6 +69,7 @@ impl c::TryWitnesses<u64> for UnusedWitness {
         ))
     }
 }
+#[cfg(not(compact_extended_current_api))]
 const PROGRAMS: &[(&str, &[u8])] = &[
     (
         "program-0.json",
@@ -151,6 +162,99 @@ const PROGRAMS: &[(&str, &[u8])] = &[
         ),
     ),
 ];
+#[cfg(compact_extended_current_api)]
+const PROGRAMS: &[(&str, &[u8])] = &[
+    (
+        "program-0.json",
+        include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-0.json"
+        ),
+    ),
+    (
+        "program-1.json",
+        include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-1.json"
+        ),
+    ),
+    (
+        "program-2.json",
+        include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-2.json"
+        ),
+    ),
+    (
+        "program-3.json",
+        include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-3.json"
+        ),
+    ),
+    (
+        "program-4.json",
+        include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-4.json"
+        ),
+    ),
+    (
+        "program-5.json",
+        include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-5.json"
+        ),
+    ),
+    (
+        "program-6.json",
+        include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-6.json"
+        ),
+    ),
+    (
+        "program-7.json",
+        include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-7.json"
+        ),
+    ),
+    (
+        "program-8.json",
+        include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-8.json"
+        ),
+    ),
+    (
+        "program-9.json",
+        include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-9.json"
+        ),
+    ),
+    (
+        "program-10.json",
+        include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-10.json"
+        ),
+    ),
+    (
+        "program-11.json",
+        include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-11.json"
+        ),
+    ),
+    (
+        "program-12.json",
+        include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-12.json"
+        ),
+    ),
+    (
+        "program-13.json",
+        include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-13.json"
+        ),
+    ),
+    (
+        "program-14.json",
+        include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-14.json"
+        ),
+    ),
+];
 fn validate_programs(root: &Path) -> Result<(), Box<dyn Error>> {
     let directory = root.join("contract/checked-programs");
     let mut names = std::fs::read_dir(&directory)?
@@ -173,6 +277,7 @@ fn validate_programs(root: &Path) -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 fn validate_source(root: &Path) -> Result<(), Box<dyn Error>> {
+    current_extended::validate(root, "unit-mutation-initializers-source")?;
     counter_scenario::validate_ir(
         &std::fs::read(root.join("contract/compact-rust-ir.json"))?,
         IR,

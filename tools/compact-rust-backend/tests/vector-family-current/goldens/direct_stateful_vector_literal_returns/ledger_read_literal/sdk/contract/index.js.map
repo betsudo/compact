@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/scratch/source/",
+  "sources": ["examples/rust_backend/direct_stateful_vector_literal_returns/ledger_read_literal.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAKA;;;;;;;;;;MACA,AAAA,GAAyD;;;;;;;;;;;;;;;;;;;;;;OAAA;;;;GADE;EAA3D;;;;;UAAY,aAAiB;;;;;;;;;;;;;;;;;;;;;;;;;;;;;IAD7B;;;;;;;;;yEAAyB;IACM;;;;;;;2HAAc,aAAW;;yEAArB;;;;;;;GAAwB;EAC3D,AAAA,MAAyD;oCAAZ;;;;;;;;;;;yGAAI;oCAAC;;;;;;;;;;;yGAAI;GAAG;;;;;;;;;;;;;;;;IAFzD;qCAAA;;;;;;;;;;;0GAAyB;KAAA;;;;;;;;;;;;;;;;;"
+}

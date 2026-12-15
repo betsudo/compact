@@ -1,0 +1,132 @@
+{
+  "format": "compact-real-compiler-fixtures/v1",
+  "repository": "midnightntwrk/compact",
+  "install_versions": [
+    "0.36.0"
+  ],
+  "platforms": [
+    "aarch64-darwin",
+    "x86_64-apple-darwin",
+    "x86_64-unknown-linux-musl",
+    "aarch64-unknown-linux-musl"
+  ],
+  "catalogue": [
+    {
+      "version": "0.36.0",
+      "release_id": 433387715,
+      "platforms": {
+        "aarch64-darwin": {
+          "url": "https://api.github.com/repos/midnightntwrk/compact/releases/assets/707695636",
+          "browser_download_url": "https://github.com/midnightntwrk/compact/releases/download/compactc-v0.36.0/compactc_v0.36.0_aarch64-darwin.zip",
+          "id": 707695636,
+          "node_id": "RA_kwDOOargys4qLpQU",
+          "name": "compactc_v0.36.0_aarch64-darwin.zip",
+          "label": "",
+          "state": "uploaded",
+          "content_type": "application/zip",
+          "size": 25289695,
+          "download_count": 175,
+          "created_at": "2026-11-04T00:53:07Z",
+          "updated_at": "2026-11-04T00:53:10Z",
+          "uploader": null
+        },
+        "aarch64-unknown-linux-musl": {
+          "url": "https://api.github.com/repos/midnightntwrk/compact/releases/assets/707695639",
+          "browser_download_url": "https://github.com/midnightntwrk/compact/releases/download/compactc-v0.36.0/compactc_v0.36.0_aarch64-unknown-linux-musl.zip",
+          "id": 707695639,
+          "node_id": "RA_kwDOOargys4qLpQX",
+          "name": "compactc_v0.36.0_aarch64-unknown-linux-musl.zip",
+          "label": "",
+          "state": "uploaded",
+          "content_type": "application/zip",
+          "size": 26902238,
+          "download_count": 49,
+          "created_at": "2026-11-04T00:53:07Z",
+          "updated_at": "2026-11-04T00:53:10Z",
+          "uploader": null
+        },
+        "x86_64-apple-darwin": {
+          "url": "https://api.github.com/repos/midnightntwrk/compact/releases/assets/707695638",
+          "browser_download_url": "https://github.com/midnightntwrk/compact/releases/download/compactc-v0.36.0/compactc_v0.36.0_x86_64-darwin.zip",
+          "id": 707695638,
+          "node_id": "RA_kwDOOargys4qLpQW",
+          "name": "compactc_v0.36.0_x86_64-darwin.zip",
+          "label": "",
+          "state": "uploaded",
+          "content_type": "application/zip",
+          "size": 25982947,
+          "download_count": 7,
+          "created_at": "2026-11-04T00:53:07Z",
+          "updated_at": "2026-11-04T00:53:09Z",
+          "uploader": null
+        },
+        "x86_64-unknown-linux-musl": {
+          "url": "https://api.github.com/repos/midnightntwrk/compact/releases/assets/707695633",
+          "browser_download_url": "https://github.com/midnightntwrk/compact/releases/download/compactc-v0.36.0/compactc_v0.36.0_x86_64-unknown-linux-musl.zip",
+          "id": 707695633,
+          "node_id": "RA_kwDOOargys4qLpQR",
+          "name": "compactc_v0.36.0_x86_64-unknown-linux-musl.zip",
+          "label": "",
+          "state": "uploaded",
+          "content_type": "application/zip",
+          "size": 27416077,
+          "download_count": 5202,
+          "created_at": "2026-11-04T00:53:07Z",
+          "updated_at": "2026-11-04T00:53:09Z",
+          "uploader": null
+        }
+      }
+    }
+  ],
+  "archives": [
+    {
+      "version": "0.36.0",
+      "platform": "aarch64-darwin",
+      "release_id": 433387715,
+      "asset_id": 707695636,
+      "name": "compactc_v0.36.0_aarch64-darwin.zip",
+      "url": "https://github.com/midnightntwrk/compact/releases/download/compactc-v0.36.0/compactc_v0.36.0_aarch64-darwin.zip",
+      "size": 25289695,
+      "sha256": "a8126b2cc06230ed2c6558059a8945119e370ff222930e6a52f90870e8cc3c5d",
+      "reported_digest": "sha256:a8126b2cc06230ed2c6558059a8945119e370ff222930e6a52f90870e8cc3c5d",
+      "hash_provenance": "github-reported-sha256"
+    },
+    {
+      "version": "0.36.0",
+      "platform": "aarch64-unknown-linux-musl",
+      "release_id": 433387715,
+      "asset_id": 707695639,
+      "name": "compactc_v0.36.0_aarch64-unknown-linux-musl.zip",
+      "url": "https://github.com/midnightntwrk/compact/releases/download/compactc-v0.36.0/compactc_v0.36.0_aarch64-unknown-linux-musl.zip",
+      "size": 26902238,
+      "sha256": "87740ca24c7f99fc2200fd398c57ddfaa55eb60f6bdcf971869b0b543a7722ad",
+      "reported_digest": "sha256:87740ca24c7f99fc2200fd398c57ddfaa55eb60f6bdcf971869b0b543a7722ad",
+      "hash_provenance": "github-reported-sha256"
+    },
+    {
+      "version": "0.36.0",
+      "platform": "x86_64-apple-darwin",
+      "release_id": 433387715,
+      "asset_id": 707695638,
+      "name": "compactc_v0.36.0_x86_64-darwin.zip",
+      "url": "https://github.com/midnightntwrk/compact/releases/download/compactc-v0.36.0/compactc_v0.36.0_x86_64-darwin.zip",
+      "size": 25982947,
+      "sha256": "2c671aed1d65b27945f3f32bad109971ce1f26f50ee238538d269050e4043bff",
+      "reported_digest": "sha256:2c671aed1d65b27945f3f32bad109971ce1f26f50ee238538d269050e4043bff",
+      "hash_provenance": "github-reported-sha256"
+    },
+    {
+      "version": "0.36.0",
+      "platform": "x86_64-unknown-linux-musl",
+      "release_id": 433387715,
+      "asset_id": 707695633,
+      "name": "compactc_v0.36.0_x86_64-unknown-linux-musl.zip",
+      "url": "https://github.com/midnightntwrk/compact/releases/download/compactc-v0.36.0/compactc_v0.36.0_x86_64-unknown-linux-musl.zip",
+      "size": 27416077,
+      "sha256": "7017b6121ebb9d53a562984bca616d143ef84fc7ee18b4da6c3a0a6615cb5e97",
+      "reported_digest": "sha256:7017b6121ebb9d53a562984bca616d143ef84fc7ee18b4da6c3a0a6615cb5e97",
+      "hash_provenance": "github-reported-sha256"
+    }
+  ],
+  "trust": "Official Compact0.36.0 release433387715 asset IDs and publisher-reported SHA256 digests. Actual archive bytes must be acquired and match exact size/hash before qualification. No signature claim; shared0.31 fixtures unchanged."
+}

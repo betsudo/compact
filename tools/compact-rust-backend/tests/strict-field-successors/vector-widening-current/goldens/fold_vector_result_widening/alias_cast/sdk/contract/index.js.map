@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/project/",
+  "sources": ["examples/rust_backend/fold_vector_result_widening/alias_cast.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAeA;;;;;;;;;;MAEA,AAAA,KAAwE;;OAAA;;;;GACvE;EAHD;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;GAGC;EADD,AAAA,QAAwE,CAA9C,OAAuB,WAAgB,OAAK,GAAE;;;;;;;;;;;;;;;;;;;;;;;EAAxE,AAAA,KAAwE;;;;UAA9C,OAAuB;;;;;;;;mCAAvB,OAAuB;GAAuB;;;;;;;;;;;"
+}

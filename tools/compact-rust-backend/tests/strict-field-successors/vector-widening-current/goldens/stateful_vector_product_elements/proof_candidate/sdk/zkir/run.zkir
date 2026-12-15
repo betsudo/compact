@@ -1,0 +1,47 @@
+{
+  "version": { "major": 3, "minor": 0 },
+  "do_communications_commitment": true,
+  "inputs": [
+    { "name": "%input.0", "type": "Scalar<BLS12-381>" },
+    { "name": "%input.1", "type": "Scalar<BLS12-381>" },
+    { "name": "%input.2", "type": "Scalar<BLS12-381>" },
+    { "name": "%input.3", "type": "Scalar<BLS12-381>" },
+    { "name": "%input.4", "type": "Scalar<BLS12-381>" },
+    { "name": "%input.5", "type": "Scalar<BLS12-381>" }
+  ],
+  "outputs": [
+    "Scalar<BLS12-381>",
+    "Scalar<BLS12-381>",
+    "Scalar<BLS12-381>",
+    "Scalar<BLS12-381>",
+    "Scalar<BLS12-381>",
+    "Scalar<BLS12-381>"
+  ],
+  "instructions": [
+    { "op": "constrain_bits", "val": "%input.0", "bits": 8 },
+    { "op": "constrain_bits", "val": "%input.1", "bits": 8 },
+    { "op": "constrain_bits", "val": "%input.2", "bits": 16 },
+    { "op": "constrain_bits", "val": "%input.3", "bits": 8 },
+    { "op": "constrain_bits", "val": "%input.4", "bits": 8 },
+    { "op": "constrain_bits", "val": "%input.5", "bits": 16 },
+    { "op": "impact", "guard": "0x01", "inputs": ["0x30"] },
+    { "op": "impact", "guard": "0x01", "inputs": ["0x50", "0x01", "0x01", "0x00"] },
+    { "op": "public_input", "type": "Scalar<BLS12-381>", "output": "%t.6", "guard": null },
+    { "op": "impact", "guard": "0x01", "inputs": ["0x0c", "0x01", "-0x02", "%t.6"] },
+    { "op": "test_eq", "output": "%t.7", "a": "%t.6", "b": "0x00" },
+    { "op": "cond_select", "output": "%t.8", "bit": "%t.7", "a": "0x00", "b": "0x01" },
+    { "op": "impact", "guard": "%t.7", "inputs": ["0x10", "0x01", "0x01", "0x01", "0x00"] },
+    { "op": "impact", "guard": "%t.7", "inputs": ["0x11", "0x01", "0x01", "-0x02", "0x01"] },
+    { "op": "impact", "guard": "%t.7", "inputs": ["0x91"] },
+    { "op": "impact", "guard": "%t.8", "inputs": ["0x10", "0x01", "0x01", "0x01", "0x00"] },
+    { "op": "impact", "guard": "%t.8", "inputs": ["0x11", "0x01", "0x01", "-0x02", "0x03"] },
+    { "op": "impact", "guard": "%t.8", "inputs": ["0x91"] },
+    { "op": "cond_select", "output": "%t.9", "bit": "%t.7", "a": "%input.0", "b": "%input.3" },
+    { "op": "cond_select", "output": "%t.10", "bit": "%t.7", "a": "%input.1", "b": "%input.4" },
+    { "op": "cond_select", "output": "%t.11", "bit": "%t.7", "a": "%input.2", "b": "%input.5" },
+    { "op": "cond_select", "output": "%t.12", "bit": "%t.7", "a": "%input.3", "b": "%input.0" },
+    { "op": "cond_select", "output": "%t.13", "bit": "%t.7", "a": "%input.4", "b": "%input.1" },
+    { "op": "cond_select", "output": "%t.14", "bit": "%t.7", "a": "%input.5", "b": "%input.2" },
+    { "op": "output", "vals": ["%t.9", "%t.10", "%t.11", "%t.12", "%t.13", "%t.14"] }
+  ]
+}

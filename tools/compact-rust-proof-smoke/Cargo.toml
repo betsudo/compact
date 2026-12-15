@@ -22,7 +22,9 @@ publish = false
 description = "Ledger-8 proof compatibility gate for Rust Compact output"
 
 [features]
+vector-family-current-api = ["ledger-transaction"]
 default = []
+extended-current-api = ["ledger-transaction", "dep:compact-rust-extended-constant-vector-projection-sdk", "dep:compact-rust-extended-constant-valued-vector-indices-sdk", "dep:compact-rust-extended-map-size-expression-sdk", "dep:compact-rust-extended-direct-fold-counter-local-capture-sdk", "dep:compact-rust-extended-direct-fold-counter-capture-sdk", "dep:compact-rust-extended-direct-fold-single-sdk", "dep:compact-rust-extended-direct-fold-empty-ordered-sdk", "dep:compact-rust-extended-direct-fold-captured-sdk", "dep:compact-rust-extended-direct-fold-multiple-inputs-sdk", "dep:compact-rust-extended-direct-fold-effectful-reducer-sdk", "dep:compact-rust-extended-direct-fold-witness-reducer-sdk", "dep:compact-rust-extended-direct-fold-inline-effectful-sdk", "dep:compact-rust-extended-direct-fold-inline-branch-sdk", "dep:compact-rust-extended-field-return-wrappers-sdk", "dep:compact-rust-extended-tuple-return-wrappers-sdk", "dep:compact-rust-extended-unit-mutation-initializers-sdk"]
 constructor-vector-models = ["ledger-transaction"]
 outer-vector-product-models = ["ledger-transaction"]
 outer-vector-product-proofs = ["outer-vector-product-models", "midnight-compact-runtime/experimental-functional", "dep:compact-rust-outer-vector-product-family-sdk", "dep:compact-rust-outer-vector-product-original-sdk", "compact-rust-outer-vector-product-family-sdk/generated-sdk", "compact-rust-outer-vector-product-original-sdk/generated-sdk"]
@@ -61,6 +63,22 @@ unshielded-original-proof = ["ledger-transaction"]
 experimental-recording-plan = ["dep:compact-rust-recording-effect-plan-prototype-fixture"]
 
 [dependencies]
+compact-rust-extended-constant-vector-projection-sdk = { path = "current-extended-sdk/constant-vector-projection-source", optional = true, features = ["ledger-transaction"] }
+compact-rust-extended-constant-valued-vector-indices-sdk = { path = "current-extended-sdk/constant-valued-vector-indices-source", optional = true, features = ["ledger-transaction"] }
+compact-rust-extended-map-size-expression-sdk = { path = "current-extended-sdk/map-size-expression-source", optional = true, features = ["ledger-transaction"] }
+compact-rust-extended-direct-fold-counter-local-capture-sdk = { path = "current-extended-sdk/direct-fold-counter-local-capture-source", optional = true, features = ["ledger-transaction"] }
+compact-rust-extended-direct-fold-counter-capture-sdk = { path = "current-extended-sdk/direct-fold-counter-capture-source", optional = true, features = ["ledger-transaction"] }
+compact-rust-extended-direct-fold-single-sdk = { path = "current-extended-sdk/direct-fold-single-source", optional = true, features = ["ledger-transaction"] }
+compact-rust-extended-direct-fold-empty-ordered-sdk = { path = "current-extended-sdk/direct-fold-empty-ordered-source", optional = true, features = ["ledger-transaction"] }
+compact-rust-extended-direct-fold-captured-sdk = { path = "current-extended-sdk/direct-fold-captured-source", optional = true, features = ["ledger-transaction"] }
+compact-rust-extended-direct-fold-multiple-inputs-sdk = { path = "current-extended-sdk/direct-fold-multiple-inputs-source", optional = true, features = ["ledger-transaction"] }
+compact-rust-extended-direct-fold-effectful-reducer-sdk = { path = "current-extended-sdk/direct-fold-effectful-reducer-source", optional = true, features = ["ledger-transaction"] }
+compact-rust-extended-direct-fold-witness-reducer-sdk = { path = "current-extended-sdk/direct-fold-witness-reducer-source", optional = true, features = ["ledger-transaction"] }
+compact-rust-extended-direct-fold-inline-effectful-sdk = { path = "current-extended-sdk/direct-fold-inline-effectful-source", optional = true, features = ["ledger-transaction"] }
+compact-rust-extended-direct-fold-inline-branch-sdk = { path = "current-extended-sdk/direct-fold-inline-branch-source", optional = true, features = ["ledger-transaction"] }
+compact-rust-extended-field-return-wrappers-sdk = { path = "current-extended-sdk/field-return-wrappers-source", optional = true, features = ["ledger-transaction"] }
+compact-rust-extended-tuple-return-wrappers-sdk = { path = "current-extended-sdk/tuple-return-wrappers-source", optional = true, features = ["ledger-transaction"] }
+compact-rust-extended-unit-mutation-initializers-sdk = { path = "current-extended-sdk/unit-mutation-initializers-source", optional = true, features = ["ledger-transaction"] }
 compact-rust-outer-vector-product-family-sdk = { path = "outer-vector-product-family-sdk", optional = true }
 compact-rust-outer-vector-product-original-sdk = { path = "outer-vector-product-original-sdk", optional = true }
 compact-rust-component-product-vector-family-sdk = { path = "component-product-vector-family-sdk", optional = true }
@@ -131,6 +149,7 @@ compact-rust-test-center-counter-fixture = { path = "../../tests-rust-backend/te
 compact-rust-test-center-welcome-fixture = { path = "../../tests-rust-backend/test-center-welcome", features = ["ledger-transaction"] }
 compact-rust-opaque-string-set-oracle-fixture = { path = "../../tests-rust-backend/opaque-string-set-oracle", features = ["ledger-transaction"] }
 compact-rust-opaque-string-map-query-oracle-fixture = { path = "../../tests-rust-backend/opaque-string-map-query-oracle", features = ["ledger-transaction"] }
+compact-rust-call-arg-declared-type-current-typed-fixture = { path = "../../tests-rust-backend/call-arg-declared-type-current-typed", features = ["ledger-transaction"] }
 compact-rust-call-arg-declared-type-fixture = { path = "../../tests-rust-backend/call-arg-declared-type", features = ["ledger-transaction"] }
 compact-rust-let-return-oracle-fixture = { path = "../../tests-rust-backend/let-return-oracle", features = ["ledger-transaction"] }
 compact-rust-field-to-bytes32-oracle-fixture = { path = "../../tests-rust-backend/field-to-bytes32-oracle", features = ["ledger-transaction"] }
@@ -176,6 +195,7 @@ compact-rust-tiny-oracle-fixture = { path = "../../tests-rust-backend/tiny-oracl
 compact-rust-merkle-tree-oracle-fixture = { path = "../../tests-rust-backend/merkle-tree-oracle", features = ["ledger-transaction"] }
 compact-rust-merkle-path-verify-fixture = { path = "../../tests-rust-backend/merkle-path-verify", features = ["ledger-transaction"] }
 compact-rust-hmt-insert-oracle-fixture = { path = "../../tests-rust-backend/hmt-insert-oracle", features = ["ledger-transaction"] }
+compact-rust-inline-type-scope-oracle-current-typed-fixture = { path = "../../tests-rust-backend/inline-type-scope-oracle-current-typed", features = ["ledger-transaction"] }
 compact-rust-inline-type-scope-oracle-fixture = { path = "../../tests-rust-backend/inline-type-scope-oracle", features = ["ledger-transaction"] }
 compact-rust-hmt-default-oracle-fixture = { path = "../../tests-rust-backend/hmt-default-oracle", features = ["ledger-transaction"] }
 compact-rust-vector-key-adt-fixture = { path = "../../tests-rust-backend/vector-key-adt" }
@@ -187,6 +207,7 @@ compact-rust-chunked-cell-fixture = { path = "../../tests-rust-backend/chunked-c
 compact-rust-recorded-enum-cell-fixture = { path = "../../tests-rust-backend/recorded-enum-cell" }
 compact-rust-witness-cell-write-fixture = { path = "../../tests-rust-backend/witness-cell-write", features = ["ledger-transaction"] }
 compact-rust-stateful-circuit-call-fixture = { path = "../../tests-rust-backend/stateful-circuit-call", features = ["ledger-transaction"] }
+compact-rust-ternary-cond-oracle-current-typed-fixture = { path = "../../tests-rust-backend/ternary-cond-oracle-current-typed", features = ["ledger-transaction"] }
 compact-rust-ternary-cond-oracle-fixture = { path = "../../tests-rust-backend/ternary-cond-oracle", features = ["ledger-transaction"] }
 compact-rust-cross-circuit-oracle-fixture = { path = "../../tests-rust-backend/cross-circuit-oracle", features = ["ledger-transaction"] }
 compact-rust-pure-call-action-fixture = { path = "../../tests-rust-backend/pure-call-action", features = ["ledger-transaction"] }
@@ -261,3 +282,7 @@ compact-rust-did-enum-map-reducer-fixture = { path = "../../tests-rust-backend/d
 
 compact-rust-jubjub-scalar-cell-fixture = { path = "../../tests-rust-backend/jubjub-scalar-cell", features = ["ledger-transaction"] }
 compact-rust-wide-zero-multiplication-source-fixture = { path = "../../tests-rust-backend/wide-zero-multiplication-source", features = ["ledger-transaction"] }
+
+[build-dependencies]
+sha2 = "=0.10.9"
+serde_json = "1"

@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/scratch/source/",
+  "sources": ["tools/compact-rust-backend/tests/vector-family-current/stateful_product_vector_widening/aliases.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAGA;;;;;;;;;;MAMA,AAAA,GAA8F;;;;;cAA3E,OAAW;;;;;;;;;;;;;;;;;;yCAAX,OAAW;;;;;;;gEAAX,OAAW;;;OAAgE;;;;GAgB7F;EAtBD;;;;;;;;;;;;;;;;;;;;;;;;;;IACA;;;;;;;;;yEAAyB;;;;;;;GAqBxB;EAhBD,AAAA,MAA8F,4BAA3E,OAAW;UAAS,KAAI;IAAJ;;;;;;;2HAAA,KAAI;;yEAAA;UAAoB,MAAiB,GAAL,OAAK,SAAQ,MAAI;GAAE;;;;;;;;;;;;;;;;IAL9F;qCAAA;;;;;;;;;;;0GAAyB;KAAA;;;;;;;;;;;;;;;;;"
+}

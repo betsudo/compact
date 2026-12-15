@@ -13,6 +13,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 //! Original Coracle moves from explicit prior states, not funded game starts.
+// Current CI consumes the declared typed companion. Historical fixture IR and
+// original application assertions remain separate; this is a new source epoch.
 use super::coracle_guess_support as support;
 use super::local_v3_application as v3;
 use super::positional_transaction::{check_generated_trace, check_transaction, make_deploy};
@@ -20,6 +22,7 @@ use super::*;
 use compact_rust_test_center_coracle_fixture::{
     ledger_contract as c, ledger_slots as slots, types,
 };
+#[cfg(test)]
 fn validate_ir(bytes: &[u8]) -> Result<(), Box<dyn Error>> {
     let expected: serde_json::Value =
         serde_json::from_str(compact_rust_test_center_coracle_fixture::RETAINED_IR)?;
@@ -30,11 +33,22 @@ fn validate_ir(bytes: &[u8]) -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
+fn validate_current_ir(bytes: &[u8]) -> Result<(), Box<dyn Error>> {
+    counter_scenario::validate_ir(
+        bytes,
+        include_str!(
+            "../../compact-rust-backend/tests/current-typed-scenarios/coracle/compact-rust-ir.json"
+        ),
+    )
+}
+
 pub(super) fn run(root: &Path) -> Result<(), Box<dyn Error>> {
-    validate_ir(&std::fs::read(root.join("contract/compact-rust-ir.json"))?)?;
+    validate_current_ir(&std::fs::read(root.join("contract/compact-rust-ir.json"))?)?;
     v3::validate_pinned_artifacts(
         root,
-        include_str!("../../compact-rust-backend/tests/coracle-guess-ledger9-artifacts.json"),
+        include_str!(
+            "../../compact-rust-backend/tests/coracle-guess-current-typed-ledger9-artifacts.json"
+        ),
     )?;
     for (i, red) in [true, false].into_iter().enumerate() {
         let settings = support::Settings {
@@ -157,5 +171,24 @@ mod source_pairing_tests {
             ))
             .is_err()
         );
+    }
+}
+
+#[cfg(test)]
+mod current_source_pairing_tests {
+    use super::*;
+    #[test]
+    fn current_pair_accepts_only_complete_current_ir() {
+        let current = include_bytes!(
+            "../../compact-rust-backend/tests/current-typed-scenarios/coracle/compact-rust-ir.json"
+        );
+        validate_current_ir(current).unwrap();
+        assert!(
+            validate_current_ir(compact_rust_test_center_coracle_fixture::RETAINED_IR.as_bytes())
+                .is_err()
+        );
+        let mut changed: serde_json::Value = serde_json::from_slice(current).unwrap();
+        changed["stateful_circuits"][0]["name"] = "changed-current".into();
+        assert!(validate_current_ir(&serde_json::to_vec(&changed).unwrap()).is_err());
     }
 }

@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/project/",
+  "sources": ["examples/rust_backend/fold_vector_result_widening/selected_control.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAeA;;;;;;;;;;MAEA,AAAA,KAAsJ;;OAAA;;;;GACrJ;EAHD;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;GAGC;EAFD,AAAA,OAA8F,CAA5E,KAAqB,EAAC,MAAY,YAA4B,MAAI,EAAC,KAAG,OAAM;EAC9F,AAAA,QAAsJ,CAA5H,MAAY,EAAC,OAAuB,EAAC,MAAsB;WAA4B,MAAI;;0BAAa,MAAI;0BAAC,OAAK;;WAAI,MAAI;GAAE;;;;;;;;;;;;;;;;;;;;;;;;;;;EAAtJ,AAAA,KAAsJ;;;;UAA5H,MAAY;UAAC,OAAuB;UAAC,MAAsB;;;;;;;;;;;;;;;;;;;;;;mCAA3D,MAAY,EAAC,OAAuB,EAAC,MAAsB;GAAiE;;;;;;;;;;;"
+}

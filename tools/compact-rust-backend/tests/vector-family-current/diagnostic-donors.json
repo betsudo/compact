@@ -1,0 +1,64 @@
+{
+  "schema": "finite-fold-vector-diagnostic-donor/v1",
+  "entries": [
+    {
+      "role": "fold-length16-over-cap-diagnostic-only",
+      "original": {
+        "path": "examples/rust_backend/fold_vector_result_widening/helper.compact",
+        "bytes": 1419,
+        "sha256": "cc14d543344358eed0b18b1f84f6e88e49936b025f36380c646dacc691acbb3e",
+        "mode": "100644"
+      },
+      "current": {
+        "path": "tools/compact-rust-backend/tests/vector-family-current/diagnostics/fold_vector_result_widening/helper.compact",
+        "bytes": 1441,
+        "sha256": "36889636c19f2174b827fce5e9f744ef978bbf588ee21ac51cd759708051f5f1",
+        "mode": "100644"
+      },
+      "exactCasts": [
+        {
+          "old": "seen=1;",
+          "new": "seen=(1 as Field);"
+        },
+        {
+          "old": "seen=2;",
+          "new": "seen=(2 as Field);"
+        }
+      ],
+      "mutation": {
+        "exactReplacements": [
+          {
+            "old": "input:Vector<2,Uint<8>>",
+            "new": "input:Vector<16,Uint<8>>",
+            "count": 4
+          },
+          {
+            "old": "run_checked",
+            "new": "run_field",
+            "count": 1
+          }
+        ],
+        "originalMutantSHA256": "652ea9cce48946f6290b16808743a4c1e30d5130bd3787e6fe76c0f3eab9bc68",
+        "currentMutantSHA256": "75b10efbeb9031c60c52b9223f727e58cf06d2ea97039d92887c8f72804eecb6"
+      },
+      "profileFlags": [
+        "--target",
+        "rust",
+        "--rust-functional-ledger9",
+        "--rust-require-recording",
+        "--skip-zk",
+        "--feature-zkir-v3",
+        "--rust-runtime-root",
+        "SOURCE_ROOT"
+      ],
+      "freshModelObservation": {
+        "path": "tools/compact-rust-backend/tests/vector-family-current/diagnostics/fold_vector_result_widening/model-observation.json",
+        "bytes": 12566,
+        "sha256": "66a308abc4d8a812843cf7568271fea2ac23ac224e1c90cc5a967e735d7a80c1",
+        "mode": "100644"
+      },
+      "scope": "Only a diagnostic donor; never a57th positive case or proof admission. No observedk/rows/model/artifact pins until genuine current generation/mock-model Data."
+    }
+  ],
+  "qualification": "BOUND_STATIC_COMPILER_MODEL_DATA_ONLY_NO_WHOLE_OWNER_OR_PROOF_GRANT"
+}

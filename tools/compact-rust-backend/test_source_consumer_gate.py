@@ -2,6 +2,17 @@
 # This file is part of Compact.
 # Copyright (C) 2026 Midnight Foundation
 # SPDX-License-Identifier: Apache-2.0
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#  	http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
 
 import json
 from pathlib import Path
@@ -51,7 +62,11 @@ class ConsumerBindingTests(unittest.TestCase):
             expected.write_bytes(consumers.place_in_host(generated.read_bytes(), "nested"))
             original.write_bytes(expected.read_bytes())
             formatted.write_bytes(expected.read_bytes())
-            row = SimpleNamespace(source=root / "contract.compact", package="consumer",
+            source = root / "contract.compact"
+            source.write_text("export pure circuit x(): Boolean { return true; }\n")
+            row = SimpleNamespace(source=source, source_sha256=consumers.sha256(source),
+                                  compile_source=source, compile_source_sha256=consumers.sha256(source),
+                                  current_source=None, package="consumer",
                                   consumer=root / "fixture.rs", namespace="nested")
             receipt = consumers.compare_consumer_artifact(row, generated, formatted, original, expected)
             self.assertEqual(receipt["artifact_sha256"], consumers.sha256(original))
@@ -65,9 +80,9 @@ class ConsumerBindingTests(unittest.TestCase):
             path = Path(temporary) / "build.rs"
             path.write_text("before")
             pin = consumers.sha256(path)
-            row = SimpleNamespace(input_fingerprints=((path, pin),))
+            row = SimpleNamespace(input_fingerprints=((path, pin),), current_source=None)
             self.assertEqual(consumers.check_input_fingerprints([row]), [{"path": str(path), "sha256": pin}])
-            other = SimpleNamespace(input_fingerprints=((path, "0" * 64),))
+            other = SimpleNamespace(input_fingerprints=((path, "0" * 64),), current_source=None)
             with self.assertRaisesRegex(ValueError, "conflicting"):
                 consumers.check_input_fingerprints([row, other])
             path.write_text("after")

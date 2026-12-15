@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/project/",
+  "sources": ["examples/rust_backend/struct_member_literal_widening/nested.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAGA;;;;;;;;;;MAEA,AAAA,KAA0G;;OAAA;;;;GAgBzG;EAlBD;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;GAkBC;EAhBD,AAAA,QAA0G,CAAhF,OAAc,YAA6B,OAAK,cAAa,OAAK,eAAc;;;;;;;;;;;;;;;;;;;;;;;EAA1G,AAAA,KAA0G;;;;UAAhF,OAAc;;;;;;;;mCAAd,OAAc;GAAkE;;;;;;;;;;;"
+}

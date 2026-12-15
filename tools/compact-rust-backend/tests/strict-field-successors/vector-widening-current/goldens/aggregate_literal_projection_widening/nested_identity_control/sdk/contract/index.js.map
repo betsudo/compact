@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/project/",
+  "sources": ["examples/rust_backend/aggregate_literal_projection_widening/nested_identity_control.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;EAGA;;;;;;;;;;MAAA,AAAA,KAAuJ;;OAAA;;;;GAgBtJ;EAhBD;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;GAgBC;EAhBD,AAAA,QAAuJ,CAA7H,OAAiC;aAAuC,OAAK,QAAO,OAAK,UAAS,OAAK,QAAO,OAAK;GAAU;;;;;;;;;;;;;;;;;;;;;;;EAAvJ,AAAA,KAAuJ;;;;UAA7H,OAAiC;;;;;;;;mCAAjC,OAAiC;GAA4F;;;;;;;;;;;"
+}

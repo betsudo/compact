@@ -117,9 +117,11 @@ pub(super) fn inventory(root: &Path) -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
+#[cfg(not(compact_extended_current_api))]
 const IR: &[u8] = include_bytes!(
     "../../compact-rust-backend/tests/nested_component_products/proof-goldens/family/source-ir.json"
 );
+#[cfg(not(compact_extended_current_api))]
 const PROGRAMS: &[(&str, &[u8])] = &[
     (
         "program-0.json",
@@ -200,6 +202,91 @@ const PROGRAMS: &[(&str, &[u8])] = &[
         ),
     ),
 ];
+#[cfg(compact_extended_current_api)]
+const IR: &[u8] = include_bytes!(
+    "../../compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/source-ir.json"
+);
+#[cfg(compact_extended_current_api)]
+const PROGRAMS: &[(&str, &[u8])] = &[
+    (
+        "program-0.json",
+        include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/checked-programs/program-0.json"
+        ),
+    ),
+    (
+        "program-1.json",
+        include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/checked-programs/program-1.json"
+        ),
+    ),
+    (
+        "program-2.json",
+        include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/checked-programs/program-2.json"
+        ),
+    ),
+    (
+        "program-3.json",
+        include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/checked-programs/program-3.json"
+        ),
+    ),
+    (
+        "program-4.json",
+        include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/checked-programs/program-4.json"
+        ),
+    ),
+    (
+        "program-5.json",
+        include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/checked-programs/program-5.json"
+        ),
+    ),
+    (
+        "program-6.json",
+        include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/checked-programs/program-6.json"
+        ),
+    ),
+    (
+        "program-7.json",
+        include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/checked-programs/program-7.json"
+        ),
+    ),
+    (
+        "program-8.json",
+        include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/checked-programs/program-8.json"
+        ),
+    ),
+    (
+        "program-9.json",
+        include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/checked-programs/program-9.json"
+        ),
+    ),
+    (
+        "program-10.json",
+        include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/checked-programs/program-10.json"
+        ),
+    ),
+    (
+        "program-11.json",
+        include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/checked-programs/program-11.json"
+        ),
+    ),
+    (
+        "program-12.json",
+        include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/checked-programs/program-12.json"
+        ),
+    ),
+];
 fn validate_bindings(pool: &Path) -> Result<(), Box<dyn Error>> {
     let root = pool.join("family/contract");
     if std::fs::read(root.join("compact-rust-ir.json"))? != IR {
@@ -223,6 +310,7 @@ fn validate_bindings(pool: &Path) -> Result<(), Box<dyn Error>> {
             return Err("nested-component-products family complete Program bytes differ".into());
         }
     }
+    current_extended::validate(&pool.join("family"), "nested-component-products-family")?;
     Ok(())
 }
 fn selected_models(pool: &Path) -> Result<Vec<serde_json::Value>, Box<dyn Error>> {

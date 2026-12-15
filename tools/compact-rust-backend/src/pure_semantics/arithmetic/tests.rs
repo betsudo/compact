@@ -1,26 +1,40 @@
 // This file is part of Compact.
 // Copyright (C) 2026 Midnight Foundation
 // SPDX-License-Identifier: Apache-2.0
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//  	http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
 
 //! Real syntax-free leaf children, explicit ordering and checked strategy facts.
 //! This visitor is a leaf-only test protocol, not a complete body checker.
 use super::*;
 use crate::pure_semantics::{
     carrier::CheckSink,
+    conversion::ConversionFacts,
     leaf::{LeafSource, fold_leaf},
-    sink::{CheckedLeaf, LeafSink},
+    sink::{CheckedLeaf, ConversionSink, LeafSink},
 };
 use std::collections::HashMap;
 
 struct Consumer {
     carrier: CheckSink,
     facts: Vec<ArithmeticFacts>,
+    conversions: Vec<ConversionFacts>,
 }
 impl Default for Consumer {
     fn default() -> Self {
         Self {
             carrier: CheckSink,
             facts: vec![],
+            conversions: vec![],
         }
     }
 }
@@ -32,6 +46,11 @@ impl LeafSink for Consumer {
         &mut self.carrier
     }
     fn leaf(&mut self, _: CheckedLeaf<'_, (), ()>) {}
+}
+impl ConversionSink for Consumer {
+    fn conversion(&mut self, facts: ConversionFacts, _: ()) {
+        self.conversions.push(facts);
+    }
 }
 impl ArithmeticSink for Consumer {
     fn arithmetic(&mut self, facts: ArithmeticFacts, _: (), _: ()) {
@@ -66,3 +85,5 @@ const WIDE: &str = "340282366920938463463374607431768211456";
 mod ordering;
 mod strategies;
 mod successes;
+
+mod equality_carriers;

@@ -1,0 +1,250 @@
+{
+  "rows": [
+    {
+      "bytes": 54884,
+      "path": "tools/compact-rust-backend/current_emission_corpus_epoch_fixtures.json",
+      "sha256": "09e618dc8ce1648d2ce600b4cf150d6811361d270f5c208eb67cd721c8100f03"
+    },
+    {
+      "bytes": 13118,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/capture/actor.py",
+      "sha256": "ccdddb0b0d7d3c0c8dd9caa8148a1d6784083e31da215d34e297280b0d4c6cc7"
+    },
+    {
+      "bytes": 13696,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/capture/actual-review.json",
+      "sha256": "7a6235f120268103edd67de597754e39de1ace00f604fe828b2e98138a82eb9c"
+    },
+    {
+      "bytes": 421,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/capture/authority-verification.stdout",
+      "sha256": "98c0ba034a65dacbdeeb4ca910c51221bdf236ec5358b8b86cb351af78e81167"
+    },
+    {
+      "bytes": 912,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/capture/authority.json",
+      "sha256": "a0434dc91a2dbb8a090fad90887593df19a8dcfd25c4777a3b8dac4a90edcdf2"
+    },
+    {
+      "bytes": 833,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/capture/authority.json.asc",
+      "sha256": "b665c00cee12a45b501eea2d0155e677f52a716950fcd4cf6987f12d394881be"
+    },
+    {
+      "bytes": 103696,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/capture/material.json",
+      "sha256": "0aa72919d655a0519fa0b79d3290a2c5c5e9fd040e45217539c55be3fb99ffe6"
+    },
+    {
+      "bytes": 290544,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/capture/plan.json",
+      "sha256": "b849bc0f70e4f2da077363158527480c41893828cef7d63d7f1617353fad8cae"
+    },
+    {
+      "bytes": 2018739,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/capture/result.json",
+      "sha256": "7efbb7201dc145013f857dca49338f10f0e4e1a151b5436476f1c989a76563a2"
+    },
+    {
+      "bytes": 485770,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/capture/roster75.json",
+      "sha256": "01a2253cf404008a5677a2f146d32386a9f62128b53d0322ca2488f942e1121b"
+    },
+    {
+      "bytes": 5255,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/capture/source-review.json",
+      "sha256": "7542f320999e7e904de5cef6abd4eb1f5f0f57241a939174e126922fee656559"
+    },
+    {
+      "bytes": 2368,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/delta-audit.json",
+      "sha256": "2d355687650af2a7cf27d1b5276d0eee00256ea2417e3224025a056f65b79a94"
+    },
+    {
+      "bytes": 258621,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/format/actual-result.json",
+      "sha256": "9ba6f12cdf6034fe7eb0c7031dcf9e6bf3bdedbe35a6da7401a73cc3d3738972"
+    },
+    {
+      "bytes": 759,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/format/derived-audit.json",
+      "sha256": "76f7ebf10a98a757059fc0f5340205c3f8d4793cdef5cdc645e8b7eb26270d64"
+    },
+    {
+      "bytes": 38918,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/format/formatter.json",
+      "sha256": "f9632a6e85f44b71ad0be263342bcf417938459d54ec26644a923d8929df2df2"
+    },
+    {
+      "bytes": 78420,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/format/job.json",
+      "sha256": "c019c416472bb21eeefcc79a79f97ff4a506a41095868f1a55edb3787824dacd"
+    },
+    {
+      "bytes": 4473,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/format/subsequent-review.json",
+      "sha256": "e3416747c53439718610d966fe17ce37d03b53ec27c52f79617002bfb8b2a71b"
+    },
+    {
+      "bytes": 38284,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/golden/fixture-42/lib.rs",
+      "sha256": "22b1d958bc1e19a142e64e75e1f5ec506962571809a9c026a5db533ec30358be"
+    },
+    {
+      "bytes": 666,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/native-seven/actual-terminal.json",
+      "sha256": "9f992abaa0071f7ab645a3815141b1eb9224a48c3592cd7ee53fff9a4a30a731"
+    },
+    {
+      "bytes": 251862,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/native-seven/execution.json",
+      "sha256": "940409d8640c5d8b740d027c86e9f9e7981fbd5721d32fa49290d6e6cd7b826a"
+    },
+    {
+      "bytes": 2042478,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/native-seven/owned_calls-metadata.stdout",
+      "sha256": "70ea190aa4510d16b570ba2ba8283831d8564892f2b039150ff9b6bbedd4ed7a"
+    },
+    {
+      "bytes": 5448,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/native-seven/owned_calls-normal-binding.json",
+      "sha256": "1b549445c991f981990793762ee1bbb68c25e32122a2ba9aa758f2c3376b5b26"
+    },
+    {
+      "bytes": 314193,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/native-seven/owned_calls-normal.stdout",
+      "sha256": "d7c4add572d855802e0a39f3d05d69e1bbbe4e4eccc55e28daad045faa9c0b0d"
+    },
+    {
+      "bytes": 2756,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/native-seven/owned_calls-reconcile.json",
+      "sha256": "ad3f58c0441340d2c09577259a5d98427b0519977062a9fb4ba24850bb1b98ea"
+    },
+    {
+      "bytes": 318886,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/native-seven/owned_calls-reconciled-source.json",
+      "sha256": "c9edb5bd96cc6d1f07fd8e580e170e32a57e4d11a995e99d7a1c7efee1ec3d3f"
+    },
+    {
+      "bytes": 494,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/native-seven/owned_calls-test-binding.json",
+      "sha256": "07fdd482418117331edd4050f99fbc1922cbe2841265ea3807f0ea4c6fa5e68a"
+    },
+    {
+      "bytes": 476,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/native-seven/owned_calls-tests.stdout",
+      "sha256": "f5ee1a953371dd6004520343f8ccaa4ba86bbea78841a88cc3b63163896d0a73"
+    },
+    {
+      "bytes": 2042508,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/native-seven/owned_values-metadata.stdout",
+      "sha256": "54539f3a4101d86f13ed6f38b2c2413554c5172c479a9bbc400f6d6ce01a5ab8"
+    },
+    {
+      "bytes": 5462,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/native-seven/owned_values-normal-binding.json",
+      "sha256": "6dedd35be28117b49ae05642ed3f50e20519d8b3521abb233656c2e7a2d54832"
+    },
+    {
+      "bytes": 313869,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/native-seven/owned_values-normal.stdout",
+      "sha256": "49d4fb05ebc186b82582d0e0b99ab13138e762b7eadb38faa06e1c795ef7058f"
+    },
+    {
+      "bytes": 2760,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/native-seven/owned_values-reconcile.json",
+      "sha256": "25bd2fb572769271180081395295fd02250f0f8efad630b7a09989e747c50766"
+    },
+    {
+      "bytes": 318886,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/native-seven/owned_values-reconciled-source.json",
+      "sha256": "09594ac56dce47a574e4daa03f50ad1156bb00d6d2eaafcd54af81f48f9f2bc9"
+    },
+    {
+      "bytes": 556,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/native-seven/owned_values-test-binding.json",
+      "sha256": "bc691197fc1a1537445156079557d5c60611554d8e4dcd3eb4345787121f09da"
+    },
+    {
+      "bytes": 542,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/native-seven/owned_values-tests.stdout",
+      "sha256": "f897523dc090f76e8483219ac1dfdd951ec3e8dd181c2f45d3e7f19830129d73"
+    },
+    {
+      "bytes": 6283,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/native-seven/runtime-audit.json",
+      "sha256": "20634ee8854b7115c2752cf3083e77de4c467ec880123a32d40bfbf76c6010f9"
+    },
+    {
+      "bytes": 318886,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/native-seven/source-after.json",
+      "sha256": "09594ac56dce47a574e4daa03f50ad1156bb00d6d2eaafcd54af81f48f9f2bc9"
+    },
+    {
+      "bytes": 318886,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/native-seven/source-before.json",
+      "sha256": "4c07086bd2d0ecf0557bddf6423a94ad098892fcc4878b340f9269f07dd30ef8"
+    },
+    {
+      "bytes": 318886,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/native-seven/source-frozen.json",
+      "sha256": "09594ac56dce47a574e4daa03f50ad1156bb00d6d2eaafcd54af81f48f9f2bc9"
+    },
+    {
+      "bytes": 4510,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/native-seven/subsequent-review.json",
+      "sha256": "e032f9a534d73119b8ec762c766e07b71ecb5748b3f884dd80ceda13fdb60bf2"
+    },
+    {
+      "bytes": 1109,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/qualification.json",
+      "sha256": "b86120d084752af9fb482cb8806c6e2ac2df985db0399e69b01ce08e8fc96f9d"
+    },
+    {
+      "bytes": 833,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/qualification.json.asc",
+      "sha256": "dc74e1cf5a7e0552562051739b8bd3f653e0fcb18e5398f7e208888f88bcf6d4"
+    },
+    {
+      "bytes": 24524,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/raw/outputs/fixture-40/compiler/contract-manifest.json",
+      "sha256": "7254e99870f903a2538b2db19fd4a1d322c4c3812d87c4c608b64c0456b7cd42"
+    },
+    {
+      "bytes": 61378,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/raw/outputs/fixture-40/contract/compact-rust-ir.json",
+      "sha256": "15e40cafe9a0ed7204804e43e9648cde227922e0687ac704acd4021b54c6a309"
+    },
+    {
+      "bytes": 70288,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/raw/outputs/fixture-40/contract/compact-rust-origins.raw.json",
+      "sha256": "d9e87ca44602c9067c13479270bd12c178793661f73830a8c72f53d3d4d0f357"
+    },
+    {
+      "bytes": 24680,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/raw/outputs/fixture-42/compiler/contract-manifest.json",
+      "sha256": "7a25a02a5cf5b201badbaa95d8878935339de2ac588213f16eb78fdb124a8b69"
+    },
+    {
+      "bytes": 123604,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/raw/outputs/fixture-42/contract/compact-rust-ir.json",
+      "sha256": "91bdb049a6c32d229ecad5555dfae0f4a41ee596092522312b980b2d6534c0a9"
+    },
+    {
+      "bytes": 86396,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/raw/outputs/fixture-42/contract/compact-rust-origins.raw.json",
+      "sha256": "b07586045320c28b7d5f0bf16d0a16bf59a1b608a4c8af816b5bfa50e42ad183"
+    },
+    {
+      "bytes": 40879,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/raw/outputs/fixture-42/contract/lib.rs",
+      "sha256": "e9ae25f93a2df4328136aab4e4fb02fc67522989f6ed5a402b6a5d9759af9001"
+    },
+    {
+      "bytes": 11160,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/source69.json",
+      "sha256": "7a9f181e8c06310bcdd86d4968b758123e29faf40fde9bd9c81a5aabc15849cf"
+    }
+  ],
+  "schema": "compact-current75-corpus-portable-index/v1"
+}

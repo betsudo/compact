@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/project/",
+  "sources": ["examples/rust_backend/vector_alias_source_widening/product.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAGA;;;;;;;;;;MAAgD,AAAA,KAAmF;;OAAA;;;;GAgBlI;EAhBD;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;GAgBC;EAhB+C,AAAA,QAAmF,CAAzD,OAAW,WAAuC,OAAK,GAAE;;;;;;;;;;;;;;;;;;;;;;;EAAnF,AAAA,KAAmF;;;;UAAzD,OAAW;;;;;;;;mCAAX,OAAW;GAA8C;;;;;;;;;;;"
+}

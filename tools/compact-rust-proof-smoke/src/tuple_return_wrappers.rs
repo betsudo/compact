@@ -16,6 +16,11 @@
 //! Source-bound Tuple-wrapped selected Set mutation through the ordinary prover.
 use super::local_v3_application::{self as v3, write_new};
 use super::*;
+#[cfg(compact_extended_current_api)]
+use compact_rust_extended_tuple_return_wrappers_sdk::{
+    ledger_contract as c, ledger_slots as slots,
+};
+#[cfg(not(compact_extended_current_api))]
 use compact_rust_tuple_return_wrappers_source_fixture::{
     ledger_contract as c, ledger_slots as slots,
 };
@@ -23,8 +28,13 @@ use midnight_compact_runtime::{self as r, Field};
 use midnight_transient_crypto::proofs::{Proof, ProverKey, Zkir};
 use midnight_zkir_v3::IrSource as IrSourceV3;
 
+#[cfg(not(compact_extended_current_api))]
 const IR: &str =
     include_str!("../../../tests-rust-backend/tuple-return-wrappers-source/original-ir.json");
+#[cfg(compact_extended_current_api)]
+const IR: &str = include_str!(
+    "../../compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/tuple-return-wrappers-source/source-ir.json"
+);
 const FOLD_INPUT: [u64; 2] = [1, 0];
 const PROOF_RESULT_FORMAT: &str = "compact-tuple-return-wrappers-proof/v3";
 struct UnusedWitness;
@@ -55,6 +65,7 @@ impl c::TryWitnesses<u64> for UnusedWitness {
     }
 }
 fn validate_source(root: &Path) -> Result<(), Box<dyn Error>> {
+    current_extended::validate(root, "tuple-return-wrappers-source")?;
     counter_scenario::validate_ir(
         &std::fs::read(root.join("contract/compact-rust-ir.json"))?,
         IR,

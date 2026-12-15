@@ -439,6 +439,9 @@ mod coracle_withdraw;
 mod coracle_withdraw_support;
 mod counter_less_than;
 mod counter_scenario;
+mod current_extended;
+mod current_typed_pair;
+mod current_vector_family;
 mod effect_plan_counter;
 mod effect_plan_counter_only;
 mod effect_plan_jubjub;
@@ -642,7 +645,7 @@ use compact_rust_nested_stateful_ternary_fixture::ledger_contract as nested_stat
 use compact_rust_nested_witness_call_oracle_fixture::ledger_contract as expression_contract;
 use compact_rust_set_boolean_fixture::ledger_contract as set_contract;
 use compact_rust_set_size_oracle_fixture::ledger_contract as set_size_contract;
-use compact_rust_ternary_cond_oracle_fixture::ledger_contract as conditional_counter_contract;
+use compact_rust_ternary_cond_oracle_current_typed_fixture::ledger_contract as conditional_counter_contract;
 use compact_rust_tiny_oracle_fixture::ledger_contract as tiny_contract;
 use compact_rust_wide_uint_oracle_fixture::ledger_contract as wide_contract;
 use compact_rust_witness_cell_write_fixture::ledger_contract as witness_contract;
@@ -1152,6 +1155,7 @@ fn check_boolean_observation_proof(root: &Path) -> Result<(), Box<dyn Error>> {
 }
 
 fn check_conditional_counter_proof(root: &Path) -> Result<(), Box<dyn Error>> {
+    current_typed_pair::ternary(root)?;
     use positional_transaction::{check_generated_trace, check_transaction, make_deploy};
 
     let mut rng = StdRng::seed_from_u64(0x434f_4e44_434e_5452);
@@ -1278,6 +1282,7 @@ fn check_unsigned_sequential_proof(root: &Path) -> Result<(), Box<dyn Error>> {
 }
 
 fn check_conditional_field_proof(root: &Path) -> Result<(), Box<dyn Error>> {
+    current_typed_pair::ternary(root)?;
     use positional_transaction::{check_generated_trace, check_transaction, make_deploy};
 
     let mut rng = StdRng::seed_from_u64(0x434f_4e44_4649_454c);
@@ -1337,6 +1342,7 @@ fn check_conditional_field_proof(root: &Path) -> Result<(), Box<dyn Error>> {
 }
 
 fn check_conditional_assert_eq_proof(root: &Path) -> Result<(), Box<dyn Error>> {
+    current_typed_pair::ternary(root)?;
     use positional_transaction::{check_generated_trace, check_transaction, make_deploy};
 
     let circuit = "streamAssertEq";
@@ -1397,6 +1403,7 @@ fn check_conditional_assert_eq_proof(root: &Path) -> Result<(), Box<dyn Error>> 
 }
 
 fn check_closed_unsigned_ternary_comparison_proof(root: &Path) -> Result<(), Box<dyn Error>> {
+    current_typed_pair::ternary(root)?;
     let mut rng = StdRng::seed_from_u64(0x0113_434f_4d50_4152);
     for (circuit, condition, expected_field) in [
         ("walkerCompareEq", Some(true), 1_u64),
@@ -1527,6 +1534,7 @@ fn check_nested_uint64_cell_counter_proof(root: &Path) -> Result<(), Box<dyn Err
 }
 
 fn check_nested_uint4_proof(root: &Path) -> Result<(), Box<dyn Error>> {
+    current_typed_pair::ternary(root)?;
     use positional_transaction::{check_generated_trace, check_transaction, make_deploy};
 
     let mut rng = StdRng::seed_from_u64(0x0121_4e45_5354_4544);
@@ -1618,6 +1626,7 @@ fn check_nested_uint4_proof(root: &Path) -> Result<(), Box<dyn Error>> {
 }
 
 fn check_conditional_field_vector_proof(root: &Path) -> Result<(), Box<dyn Error>> {
+    current_typed_pair::ternary(root)?;
     use positional_transaction::{check_generated_trace, check_transaction, make_deploy};
 
     let mut rng = StdRng::seed_from_u64(0x0131_5645_4354_4f52);
@@ -1689,6 +1698,7 @@ fn check_conditional_field_vector_proof(root: &Path) -> Result<(), Box<dyn Error
 }
 
 fn check_annotated_uint8_proof(root: &Path) -> Result<(), Box<dyn Error>> {
+    current_typed_pair::ternary(root)?;
     use positional_transaction::{check_generated_trace, check_transaction, make_deploy};
 
     let mut rng = StdRng::seed_from_u64(0x0127_5549_4e54_3038);
@@ -1753,6 +1763,7 @@ fn check_annotated_uint8_proof(root: &Path) -> Result<(), Box<dyn Error>> {
 }
 
 fn check_closed_curve_argument_proof(root: &Path) -> Result<(), Box<dyn Error>> {
+    current_typed_pair::ternary(root)?;
     use positional_transaction::{check_generated_trace, check_transaction, make_deploy};
 
     let mut rng = StdRng::seed_from_u64(0x0126_4355_5256_4541);
@@ -1848,6 +1859,7 @@ fn check_closed_curve_argument_proof(root: &Path) -> Result<(), Box<dyn Error>> 
 }
 
 fn check_closed_ternary_struct_member_proof(root: &Path) -> Result<(), Box<dyn Error>> {
+    current_typed_pair::ternary(root)?;
     let mut rng = StdRng::seed_from_u64(0x0115_5354_5255_4354);
     for (circuit, condition, expected_field) in [
         ("walkerStructMember", Some(true), 1_u64),
@@ -2000,6 +2012,8 @@ fn main() -> Result<(), Box<dyn Error>> {
 }
 
 fn run() -> Result<(), Box<dyn Error>> {
+    current_extended::selection()?;
+    current_vector_family::selection()?;
     let mut arguments = env::args_os().skip(1);
     let first = arguments.next();
     if let Some(result) = direct_dispatch::try_run(first.as_deref(), &mut arguments) {
