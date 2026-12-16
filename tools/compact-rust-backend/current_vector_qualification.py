@@ -58,6 +58,9 @@ VIEW_SCHEMA = "finite-current-vector-activation-view/v1"
 SLOTS = {"freshProducerDescriptor", "freshSource69Epoch", "nativeLegacyWorkflowBinding"}
 BOUND = "BOUND_FRESH_PRODUCER_CAPTURES_RUST_AND_NATIVE_LEGACY_BINDINGS"
 HISTORICAL69 = "b29c879565d9a9df4531767737de8880551afe80d0797d7c07da599f0878cad1"
+# Fixed archived Scope76 tool-build provenance, separate from fresh activation
+# and from HISTORICAL69, which authenticates the d9a sorted Source-v2 rows.
+PRIVATE_TOOL_SOURCE69 = "430ddb7bc3113f3a028e2099c531ac75e222bb16e588743306b8e6bae7ed15e8"
 MAX_METADATA = 4 * 1024**2
 MAX_ARCHIVE = 128 * 1024**2
 VALIDATOR_CODE = [".github/scripts/compiler_closure.py", *["tools/compact-rust-backend/" + name + ".py"
@@ -610,7 +613,7 @@ def validate_activation(data, *, root=ROOT, admission):
     private = evidence.obj(activation["privateLegacyOwnerBinding"])
     require(private.get("schema") == "finite-fresh-scheme-private-scope76-owner-binding/v1"
             and private.get("status") == "BOUND_ACCEPTED_TOOL_DATA_AND_CLEANUP"
-            and private["toolSource"]["source69"] == activation["freshSource69Epoch"]
+            and private["toolSource"]["source69"] == PRIVATE_TOOL_SOURCE69
             and private["toolSource"]["source69Issued"] is False,
             "historical private tool component must retain its separate unissued source role")
     for name in VALIDATOR_CODE:
