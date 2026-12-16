@@ -103,7 +103,7 @@ class FixtureLaneActivationTests(unittest.TestCase):
             'Check four stateful carrier compiler regressions with current same-run pair','Check modern213 original fixtures without fallback',
             'Check B4 original76 fixtures without fallback','Import reviewed public current75 data from trusted checkout',
             'Bind fresh Linux staging identity with unchanged historical audit',
-            'Hydrate separately delegated Source430 fixture inputs','Check full75 current fixtures with independent native import context']
+            'Prepare current Rust and Program fixture inputs','Check full75 current fixtures with independent native import context']
         positions=[job.index(label) for label in labels];self.assertEqual(positions,sorted(positions))
         self.assertIn('needs: [compiler-linux, compiler-linux-b4]',job)
         self.assertIn('--emit-current-emission-material',job);self.assertIn('--material compiler-b4',job)
@@ -118,15 +118,16 @@ class FixtureLaneActivationTests(unittest.TestCase):
     def test_native75_activation_uses_separate_closed_entries_and_explicit_final_lane(self):
         workflow=(stage.ROOT/'.github/workflows/build-compiler.yml').read_text()
         job=workflow.split('  fixture-freshness:\n',1)[1].split('  compiler-tests:\n',1)[0]
-        activation=job.split('      - name: Hydrate separately delegated Source430 fixture inputs\n',1)[1].split('      - name:',1)[0]
+        activation=job.split('      - name: Prepare current Rust and Program fixture inputs\n',1)[1].split('      - name:',1)[0]
         final=job.split('      - name: Check full75 current fixtures with independent native import context\n',1)[1].split('      - name:',1)[0]
         self.assertIn('/usr/bin/python3.14 -I -S -B .github/scripts/source430_native_entry.py hydrate',activation)
-        self.assertIn('--policy .github/source430-fixture/delegation.json',activation)
-        self.assertIn('--policy-signature .github/source430-fixture/delegation.json.asc',activation)
+        self.assertIn('--fixed-profile e08',activation)
+        self.assertIn('--policy .github/e08-fixture/delegation.json',activation)
+        self.assertIn('--policy-signature .github/e08-fixture/delegation.json.asc',activation)
         self.assertIn('--context "$CURRENT_IMPORT_CONTEXT"',activation)
         self.assertNotIn('current75_native_entry.py',activation)
         self.assertNotIn('current-emission-corpus-8a75',job)
-        self.assertIn("'--current-emission-schema','corpus-source430-v2'",final)
+        self.assertIn("'--current-emission-schema','corpus-e08-v2'",final)
         self.assertIn("'--current-emission-v2-map'",final)
         self.assertIn("receipt['context']==json.loads(os.environ['CURRENT_IMPORT_CONTEXT'])",final)
         self.assertIn("b'Checked 75 fixtures; 0 stale; 0 failed'",final)
@@ -135,7 +136,7 @@ class FixtureLaneActivationTests(unittest.TestCase):
         self.assertIn('      contents: read\n      actions: read',job)
         self.assertNotIn('contents: write',job);self.assertNotIn('continue-on-error',job)
 
-    def test_fixture_source430_subject_is_separate_and_whole_pinned(self):
+    def test_historical_source430_and_current_e08_subjects_are_separate_and_whole_pinned(self):
         root=stage.ROOT
         current=json.loads((root/'.github/source430-fixture/delegation.json').read_bytes())
         prior=json.loads((root/'.github/source430/delegation.json').read_bytes())
@@ -143,8 +144,11 @@ class FixtureLaneActivationTests(unittest.TestCase):
         self.assertEqual(current['events'],['pull_request','schedule','workflow_dispatch'])
         self.assertEqual(current['workflow']['job'],'fixture-freshness')
         self.assertEqual(current['workflow']['path'],'.github/workflows/build-compiler.yml')
-        for pin in [current['workflow'],current['inputs']['expectedRoles'],current['bootstrap'],current['caller'],*current['code'].values()]:
-            raw=(root/pin['path']).read_bytes();self.assertEqual(len(raw),pin['bytes']);self.assertEqual(hashlib.sha256(raw).hexdigest(),pin['sha256'])
+        # Source430 is now an immutable historical oracle; its Code/workflow
+        # identities must not be relabelled as the current e08 invocation.
+        historical_raw=(root/'.github/source430-fixture/delegation.json').read_bytes()
+        self.assertEqual(len(historical_raw),8374)
+        self.assertEqual(hashlib.sha256(historical_raw).hexdigest(),'14015b93e9941eb9c5e29d91a3dc4a482d98e2d9c20740a33db2edc3ed5e27a8')
         for role in set(prior['inputs'])-{'expectedRoles'}:self.assertEqual(current['inputs'][role],prior['inputs'][role])
         roles=json.loads((root/current['inputs']['expectedRoles']['path']).read_bytes())
         oldroles=json.loads((root/prior['inputs']['expectedRoles']['path']).read_bytes())
@@ -154,6 +158,24 @@ class FixtureLaneActivationTests(unittest.TestCase):
         self.assertEqual(roles,expected);self.assertEqual(len(roles),130)
         self.assertEqual(current['qualifiedFor'],['CURRENT75_BYTE_EQUALITY_INPUTS'])
         self.assertEqual(current['notQualifiedFor'],['PROOF','SDK_MATRIX','NATIVE_LINUX_RESULT','CI_RESULT','MERGE','FULL_DEFAULT_NIX_SUITE'])
+        live=json.loads((root/'.github/e08-fixture/delegation.json').read_bytes())
+        self.assertEqual(live['schema'],'root-delegated-e08-rust-programs-hydration-policy/v1')
+        self.assertEqual(live['historicalSignedSubject'],dict(path='.github/source430-fixture/delegation.json',bytes=len(historical_raw),sha256=hashlib.sha256(historical_raw).hexdigest()))
+        for field in ('events','purpose','qualifiedFor','notQualifiedFor','source69SHA256','key','authorizedActions','python','systemTools'):
+            self.assertEqual(live[field],current[field])
+        self.assertEqual((live['workflow']['path'],live['workflow']['job']),('.github/workflows/build-compiler.yml','fixture-freshness'))
+        for pin in [live['workflow'],live['inputs']['expectedRoles'],live['bootstrap'],live['caller'],*live['code'].values()]:
+            raw=(root/pin['path']).read_bytes();self.assertEqual(len(raw),pin['bytes']);self.assertEqual(hashlib.sha256(raw).hexdigest(),pin['sha256'])
+        for role in set(current['inputs'])-{'expectedRoles'}:self.assertEqual(live['inputs'][role],current['inputs'][role])
+        live_roles=json.loads((root/live['inputs']['expectedRoles']['path']).read_bytes())
+        expected=dict(roles)
+        for name in ('delegation.json','delegation.json.asc','expected-roles.json'):
+            expected['.github/e08-fixture/'+name]=expected.pop('.github/source430-fixture/'+name)
+        self.assertEqual(live_roles,expected);self.assertEqual(len(live_roles),130)
+        self.assertEqual(live['semanticBridge']['profile'],'e08')
+        self.assertEqual(live['semanticBridge']['purpose'],'RUST_PROGRAMS_BYTE_EQUALITY_ONLY')
+        self.assertEqual(live['semanticBridge']['historicalOracleSource69'],current['source69SHA256'])
+        self.assertEqual(live['semanticBridge']['currentCompilerSource69'],'e08eca55e8c772d47b15fb8e074dbcd69ed2039bb2178c53ebaa579a2b79a24a')
 
     def test_published_input_fetch_refuses_draft_and_preserves_partial_failure(self):
         workflow=(stage.ROOT/'.github/workflows/build-compiler.yml').read_text()
