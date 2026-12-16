@@ -1,6 +1,17 @@
 # This file is part of Compact.
 # Copyright (C) 2026 Midnight Foundation
 # SPDX-License-Identifier: Apache-2.0
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
 """Structural/custody UNIT refusals only; no eligible native-positive fixture."""
 import ast,copy,hashlib,importlib.util,json,os,stat,struct,sys,tempfile,unittest,urllib.request,zipfile
 from pathlib import Path
@@ -50,6 +61,42 @@ class AuthorityTests(unittest.TestCase):
             for n in names or [name]:z.writestr(n,b'{"UNIT_ONLY_NOT_NATIVE_AUTHORITY":true}')
         raw=path.read_bytes();meta=dict(name='vector-native-legacy-2-1-'+'1'*40,expired=False,workflow_run={'id':2},size_in_bytes=len(raw),digest='sha256:'+hashlib.sha256(raw).hexdigest())
         return path,meta
+    def test_workflow_native_entry_checksum_literals_match_actual_entry_at_both_calls(self):
+        import re
+        workflow=(ROOT/'.github/workflows/build-compiler.yml').read_text()
+        entry=CALLER.with_name('native_vector_entry.py')
+        expected=hashlib.sha256(entry.read_bytes()).hexdigest()
+        commands=re.findall(r"(?m)^[ \t]*printf '%s\\n' '([0-9a-f]{64})  \.github/scripts/native_vector_entry\.py' \| /usr/bin/sha256sum --check --strict$",workflow)
+        self.assertEqual(len(commands),2,'both strict before-invocation checksum commands must remain literal')
+        self.assertEqual(commands,[expected,expected],'both native run/completed pins must match the whole entry body')
+        self.assertNotIn('3d53e42a72b0050029e52561e964d85f40bf1fe4617306c56373c2d307f679b3  .github/scripts/native_vector_entry.py',workflow)
+
+    def test_runtime435_and_actor435_keep_exact_signed_count_and_namespace(self):
+        # Structural UNIT-only helper invocation: software resolution/ELF input
+        # boundaries are explicit mocks. This is not a native-positive fixture.
+        tool=self.root/'UNIT-not-executed';header=bytearray(20);header[:6]=b'\x7fELF\x02\x01';header[18:20]=(62).to_bytes(2,'little');tool.write_bytes(header)
+        tool_pin=driver.pin(tool)
+        software=dict(rows=[tool_pin],executables={name:tool_pin for name in('rustc','cargo','node','nix','git')},toolPath=str(self.root),cargoHome='UNIT',rustupHome='UNIT')
+        runtime_root=self.root/'runtime'
+        rows=[dict(path='UNIT-%03d.js'%i,bytes=1,sha256='a'*64,mode=0o444)for i in range(435)]
+        runtime=dict(version='0.18.0',rows=rows)
+        actual={str(runtime_root/r['path']):{k:r[k]for k in('bytes','sha256','mode')}for r in rows}
+        with patch.object(NAMESPACE['shutil'],'which',return_value=str(tool)),patch.object(driver,'tree',return_value=actual):
+            NAMESPACE['software_contract'](software,runtime,runtime_root)
+            for count in(418,434,436):
+                changed=copy.deepcopy(runtime);changed['rows']=(rows+[{**rows[-1],'path':'extra.js'}])[:count]
+                with self.subTest(count=count),self.assertRaises(ValueError):NAMESPACE['software_contract'](software,changed,runtime_root)
+            changed=copy.deepcopy(runtime);changed['rows'][-1]=dict(changed['rows'][0])
+            with self.assertRaises(ValueError):NAMESPACE['software_contract'](software,changed,runtime_root)
+            with patch.object(driver,'tree',return_value=dict(actual,EXTRA={})),self.assertRaises(ValueError):NAMESPACE['software_contract'](software,runtime,runtime_root)
+        boot=NAMESPACE['_boot'];plan=dict(driver=boot.code_pins()['.github/scripts/native_vector_legacy.py'],code=boot.code_pins(),bootstrap=boot.entry_pin,
+            mode='native-linux-x64',sourceSystem='x86_64-linux',runtimeCount=435,rustVersion='1.99.0',
+            limits=dict(seconds=1800,targetBytes=4*1024**3,outputBytes=512*1024**2,cargoHomeBytes=1024**3,liveGiB=30))
+        peer=dict(verdict=scope.ACTOR_VERDICT,inputPlanSHA256='a'*64,findings=[]);pins=dict(actorPlan=dict(sha256='a'*64))
+        NAMESPACE['actor_contract'](plan,peer,pins)
+        for count in(418,434,436):
+            with self.subTest(count=count),self.assertRaises(ValueError):NAMESPACE['actor_contract'](dict(plan,runtimeCount=count),peer,pins)
+
     def test_isolated_entry_refuses_ordinary_interpreter(self):
         import subprocess
         result=subprocess.run([sys.executable,'-B',str(CALLER.with_name('native_vector_entry.py')),'run'],capture_output=True,timeout=10)

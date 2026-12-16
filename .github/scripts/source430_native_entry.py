@@ -100,7 +100,7 @@ SELF='.github/scripts/source430_native_entry.py'
 PINS={
     '.github/scripts/assemble_source430_byte_inputs.py': {'path': '.github/scripts/assemble_source430_byte_inputs.py', 'bytes': 15852, 'sha256': 'e1412db45438e4835b22d91e8732dbcde779abdf8fb599e4653e448296362043'},
     '.github/scripts/authorize_current_emission_corpus.py': {'path': '.github/scripts/authorize_current_emission_corpus.py', 'bytes': 20940, 'sha256': '27e2ec3b112843dbd995fdfc9cf017ddea1a0e1603f438c41e2db73d281e97af'},
-    '.github/scripts/authorize_source430_inputs.py': {'path': '.github/scripts/authorize_source430_inputs.py', 'bytes': 18287, 'sha256': 'a8e98fb6f26aef7195a25714679c0420e0d299d059a91b640fe4edf0e670c343'},
+    '.github/scripts/authorize_source430_inputs.py': {'path': '.github/scripts/authorize_source430_inputs.py', 'bytes': 19890, 'sha256': 'b4f2f6cf0b6ffe9260b10ef7bbc8c7b52e809941e2a20e1dbe3c796db34905d3'},
     '.github/scripts/build_source430_byte_evidence.py': {'path': '.github/scripts/build_source430_byte_evidence.py', 'bytes': 21663, 'sha256': 'a25dd4ddd42ead0dc5d768c89875cea1e7b09ab00d1558645444c1688761f157'},
     '.github/scripts/current_emission_payload.py': {'bytes': 15722, 'path': '.github/scripts/current_emission_payload.py', 'sha256': '3fb8414523835c85c4d398c4f2a26bbe125667123d8bfc9dcb11498a558dcf63'},
     '.github/scripts/source430_static_transport.py': {'path': '.github/scripts/source430_static_transport.py', 'bytes': 16324, 'sha256': 'ef8ba6ac0c578ddbd41a80424d2b179e4e3ff78f1bbc983b1b1c8362b5e36c54'},
@@ -110,11 +110,11 @@ PINS={
     'tools/compact-rust-backend/current_emission_corpus_epoch_gate.py': {'bytes': 23835, 'path': 'tools/compact-rust-backend/current_emission_corpus_epoch_gate.py', 'sha256': '550a8d4743bfc8b1e392363745cba119d57e7eb65548059f75b90852f07a60d4'},
     'tools/compact-rust-backend/current_emission_derived_gate.py': {'path': 'tools/compact-rust-backend/current_emission_derived_gate.py', 'bytes': 49674, 'sha256': '36225a1d3798ce187dd51df961920d7f82ca4c1a35efb23a3f111e7d18a2531c'},
     'tools/compact-rust-backend/current_emission_gate.py': {'bytes': 14397, 'path': 'tools/compact-rust-backend/current_emission_gate.py', 'sha256': '9668370689e570c6e5e518bae954ab8ebd27eb471357ae8a5ce0c3a3db6b57d0'},
-    'tools/compact-rust-backend/current_emission_source430_gate.py': {'path': 'tools/compact-rust-backend/current_emission_source430_gate.py', 'bytes': 31372, 'sha256': '6aafeab23f3bbe073768570960eb16cdda7fcad2e555070c1791099f515a78f2'},
+    'tools/compact-rust-backend/current_emission_source430_gate.py': {'path': 'tools/compact-rust-backend/current_emission_source430_gate.py', 'bytes': 32686, 'sha256': '3b5780deecef9669df8c7308f58e953aeb0f69291db6f9d9b4310968aaccfdd2'},
     'tools/compact-rust-backend/fixture_inventory.py': {'bytes': 27064, 'path': 'tools/compact-rust-backend/fixture_inventory.py', 'sha256': 'eb9eefaa24d70f371b6da678d5d0d8a37f9e30acc26bfc77ec4afb16050ab055'},
     'tools/compact-rust-backend/normal_unit_identity.py': {'bytes': 9157, 'path': 'tools/compact-rust-backend/normal_unit_identity.py', 'sha256': '354dea171bebd9bd920d938313b21460f5d6c648f9c397dc0ab9d471e59fb15e'},
     'tools/compact-rust-backend/parity_inventory.py': {'path': 'tools/compact-rust-backend/parity_inventory.py', 'bytes': 34308, 'sha256': 'ffdea6f796420951b579fc393646bd9baf46b7ffb17d69eaa40b90a95cfb100b'},
-    'tools/compact-rust-backend/source430_hydration.py': {'path': 'tools/compact-rust-backend/source430_hydration.py', 'bytes': 15037, 'sha256': '46ed02b324642a2305cfdc5dc2803b768c8bb370b19f57cf757d0e395f94fb84'},
+    'tools/compact-rust-backend/source430_hydration.py': {'path': 'tools/compact-rust-backend/source430_hydration.py', 'bytes': 24728, 'sha256': 'f4cdd213ce59e0c9a07e6d6007d6aee47313abb1ae571bb0307454090c845f25'},
     'tools/compact-rust-backend/source430_v2_evidence.py': {'path': 'tools/compact-rust-backend/source430_v2_evidence.py', 'bytes': 20600, 'sha256': '1e26fa47f97b4d7ff5929dd34f864737d97daf761820ffbe372937ef568620cf'},
     'tools/compact-rust-backend/source_consumer_gate.py': {'bytes': 8948, 'path': 'tools/compact-rust-backend/source_consumer_gate.py', 'sha256': 'e6f28cb3f8cf336a63ed9184cef003b0d088d488d2c1721bd3ddfa6613924a77'},
 }

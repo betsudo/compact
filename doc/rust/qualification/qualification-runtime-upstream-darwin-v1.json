@@ -1,0 +1,516 @@
+{
+  "schema": "compact-runtime-upstream-scoped-qualification/v1",
+  "status": "SCOPED_REPAIRS_PASS_WHOLE_UPSTREAM_REMAINS_RED",
+  "upstreamCommit": "672bd0f226f47a7d036c5c074ce71fbe1af1925e",
+  "qualifiedImplementationCommit": "9be5c77d94ef4e2e6c2edccc03a53779f7e7e6cf",
+  "runtimeSourceVersion": "0.18.0",
+  "baseline": "Released Compact0.36.0 and Ledger9.1.0.1 SDK matrix; broader compatibility incomplete",
+  "platform": "native Darwin arm64",
+  "dependencies": {
+    "pureOnchainRuntime": "4.0.1",
+    "typescript": "6.0.3",
+    "vitest": "4.1.4"
+  },
+  "packageLockSHA256": "cbc860aca48a4334da978569dc5ddaef8318e00bbc753b8eed1db3ce87a02b0f",
+  "packageCodeOriginCommit": "e4fc3b186b6b10b2e26c3526dbc182d9a1928ab1",
+  "installedCodeInventorySHA256": "3851b10af292076f34f12b83556ccd17d5942c4ffa21c3936224703d32922cbd",
+  "binding": {
+    "sourceInputsSHA256": "61e8b698f1c48ff37a110b6ffa416eea6689e54b0452cd4711f52c44540069ac",
+    "testInputsSHA256": "41f14b6caf9938e02b9654c9271f95c6225df9e4350e777dda06888df16277ed",
+    "maintainedConfigSHA256": "8f9a8a342d2865aebe226f411e4f1d099f7cb0bcb9b998af2e831e1c37e20bca",
+    "sourceBuiltJSLinkSHA256": "1e4b439f0fcc825775a4bc0ac3d9bb2df4f314b821be687378addf3812b64dc8",
+    "emittedCodeRetentionSHA256": "25c43be9a20df3eed7381ddcc146cb0d3adae3b73945e3f48ddb74ffee790f78",
+    "actualAuditSHA256": "9a57ec682573bd4db1e1e59115b9faba9040ece34f43458e3c9696fb38bf0840",
+    "signedFullLocalQualificationSHA256": "cc25cf654d8835fe939079a1918511f302916b87cfb60aa88b7dbe64b7b0268b"
+  },
+  "build": {
+    "authenticGeneratedVersion": "0.18.0",
+    "strictRuntimeSourceModules": 26,
+    "strictCurrentTestFiles": 6,
+    "emittedJSDeclarationsAndMaps": 81
+  },
+  "gates": {
+    "original-four": {
+      "status": "RED_NOT_QUALIFIED",
+      "actualCases": 924,
+      "statusCounts": {
+        "failed": 15,
+        "passed": 909
+      },
+      "accountingSHA256": "b8b45f8a1e1f8fd8995507c8b324e04d6925ef2ceec4bcfa5a4489b6219903f7"
+    },
+    "current-four": {
+      "status": "GREEN_REQUIRES_INDEPENDENT_AUDIT",
+      "actualCases": 151,
+      "statusCounts": {
+        "passed": 151
+      },
+      "accountingSHA256": "fc2b2fcc10d15e41a1b8e080ab450026104a6f1ca173a35b9dbd3e5308781815"
+    },
+    "bounds-three": {
+      "status": "GREEN_REQUIRES_INDEPENDENT_AUDIT",
+      "actualCases": 3,
+      "statusCounts": {
+        "passed": 3
+      },
+      "accountingSHA256": "a5765626e8f957e7800ac810edfc2432b7fd67d397f69bcf7bfb20b1fa699088"
+    },
+    "descriptor-nine": {
+      "status": "GREEN_REQUIRES_INDEPENDENT_AUDIT",
+      "actualCases": 9,
+      "statusCounts": {
+        "passed": 9
+      },
+      "accountingSHA256": "ddad7c407ec2df84b5e8ea6a83558a8123509f9757970ca4cc4f9b0b8decd165"
+    }
+  },
+  "originalIdentityAccounting": {
+    "actualCases": 924,
+    "distinctHierarchicalIdentities": 863,
+    "retainedDuplicateOccurrences": 61,
+    "listReportCountersEqual": true,
+    "pending": 0,
+    "todo": 0
+  },
+  "remainingFailures": {
+    "descriptorExportCoverage": 3,
+    "JubjubScalarCanonicalSamples": 6,
+    "Curve25519Samples": 6
+  },
+  "defaultDiscovery": {
+    "stagedLayoutFiles": 12,
+    "knownCurrentFilesPresent": 6,
+    "maintainedOriginalFixturesExcluded": 4,
+    "fileDiscoveryOnly": true,
+    "testCaseCredit": 0
+  },
+  "execution": {
+    "boundedCommands": 12,
+    "originalRunExit": 1,
+    "controllerAndRootExit": 1,
+    "postcheckError": null,
+    "allProcessesReaped": true,
+    "laterGatesRanAfterOriginalRed": true,
+    "sixMirroredCurrentStderrBytesEach": 4502,
+    "warningsRetained": true,
+    "npmWrapperDispatchExecuted": false,
+    "transport": "Authentic bounded build then direct pinned Node/Vitest with exact committed compiled-dist config"
+  },
+  "ordinaryEmittedArtifactHashes": [
+    {
+      "file": "built-ins.d.ts",
+      "bytes": 16876,
+      "sha256": "7599ae3cc681fa710d54186be7183bed23b0f2247c2d25a6ac86ea9857a1b457"
+    },
+    {
+      "file": "built-ins.js",
+      "bytes": 27635,
+      "sha256": "7e7116bb4129f485cd990bdfbf9246cef81b6dfc3dc1726006e7f202918439ab"
+    },
+    {
+      "file": "built-ins.js.map",
+      "bytes": 16952,
+      "sha256": "9d73e8cf9dbf20a4f191aaeff075dcdb1af19625b1a1b5b3d00fe23b49190607"
+    },
+    {
+      "file": "casts.d.ts",
+      "bytes": 1316,
+      "sha256": "979519cd47ee883d9bca615f20d018782056cc76c7ade82c30f73ac1c24b139e"
+    },
+    {
+      "file": "casts.js",
+      "bytes": 4230,
+      "sha256": "124d51ffebd63195c6e02df33f367303eb585029e8b61fe6862c08a1f88304d2"
+    },
+    {
+      "file": "casts.js.map",
+      "bytes": 3654,
+      "sha256": "55a167e2c4df62789df55a53fba634d44456b5a82cbd9adec5707e5a6958f2c9"
+    },
+    {
+      "file": "circuit-context.d.ts",
+      "bytes": 9247,
+      "sha256": "2f3005baea431e4da3373153ef1520aff1545850fe72cc98f79cf5441833bb42"
+    },
+    {
+      "file": "circuit-context.js",
+      "bytes": 26881,
+      "sha256": "01d09a4feb6cffe7aaab50033cd08e4d0429cdd22c2b6ba7aafdf7fef8de1884"
+    },
+    {
+      "file": "circuit-context.js.map",
+      "bytes": 21889,
+      "sha256": "b4555d70c34f09103eb9d66ba517f1f6940af418cc444957bd0f283d17806c44"
+    },
+    {
+      "file": "compact-types.d.ts",
+      "bytes": 8484,
+      "sha256": "21b95962ffab5e71d820c15455bf3e1ca8d812ee24c0b3c8b85c26d610a4dfa1"
+    },
+    {
+      "file": "compact-types.js",
+      "bytes": 19190,
+      "sha256": "c966b53acda27c7e393389345686700ccc061d7771e80da1a67a9418eb29a1b5"
+    },
+    {
+      "file": "compact-types.js.map",
+      "bytes": 18394,
+      "sha256": "21788900aeeb7bcad9c48ca99bb26f08695f4f0e79bea6c8e95c64b0b61af817"
+    },
+    {
+      "file": "conformance.d.ts",
+      "bytes": 3146,
+      "sha256": "465dee84872d38dd0e4c7ba8574f423bb9727da13e39fa0317c099762d2c946f"
+    },
+    {
+      "file": "conformance.js",
+      "bytes": 41366,
+      "sha256": "7c8611367a580b7120e0ff706396afda35051926154787e3e7d27ac405b1ba4a"
+    },
+    {
+      "file": "conformance.js.map",
+      "bytes": 33836,
+      "sha256": "c4774fe8bdfa01356a8bfe80ae700b388668609225c95bbadabd417014a6fcae"
+    },
+    {
+      "file": "constants.d.ts",
+      "bytes": 1909,
+      "sha256": "ae0df6fe392da678b57e793b9211fc8311e54ea5a731ab670a4cda16fcd7fc3d"
+    },
+    {
+      "file": "constants.js",
+      "bytes": 3051,
+      "sha256": "5f3173263f96aefd64533cf41a37fab78d64df97bd584891ce433c87fc20fc4e"
+    },
+    {
+      "file": "constants.js.map",
+      "bytes": 1481,
+      "sha256": "54a6ee647e9c919dfa77efcc0d04577ad3f55301716876c5dae8fc57e8647b5c"
+    },
+    {
+      "file": "constructor-context.d.ts",
+      "bytes": 1632,
+      "sha256": "b15bfe9f5fd25e1b7e8b44ae02757d92117173f5fb725ae596e3721d4a9d4fed"
+    },
+    {
+      "file": "constructor-context.js",
+      "bytes": 1245,
+      "sha256": "61908ad347c97a2517b62e4813647062a79c23743aa591075772d823c810d004"
+    },
+    {
+      "file": "constructor-context.js.map",
+      "bytes": 511,
+      "sha256": "2cd3c1e6fb6e5be0962a71ca5c11b3243e8ec10091bd9a7985aadcec601751eb"
+    },
+    {
+      "file": "contract-dependencies.d.ts",
+      "bytes": 8372,
+      "sha256": "74d0d5ff80a9db6135e1761b04efb3c090ded920d333cae46d3e3317f54ab011"
+    },
+    {
+      "file": "contract-dependencies.js",
+      "bytes": 14218,
+      "sha256": "8f2bbaf375c7606149dabb4ff1ff624b6e0c93a205f292b598911542932b7858"
+    },
+    {
+      "file": "contract-dependencies.js.map",
+      "bytes": 6175,
+      "sha256": "4a2dfc3a6e3aecbf05a591a467c1e03d3e0c34c00ef1d29e79c91f4f32cc95ca"
+    },
+    {
+      "file": "cross-contract-call-state.d.ts",
+      "bytes": 4439,
+      "sha256": "76b0c78f6ebe5d5fc9799bf3c82d8f9fbb29e7d45aa2d900133e0a7a5046f611"
+    },
+    {
+      "file": "cross-contract-call-state.js",
+      "bytes": 23402,
+      "sha256": "fe78566da58bf77c6c0b247c9a2bca1fb86508bdf6f565fd5a1a8a7ca148e080"
+    },
+    {
+      "file": "cross-contract-call-state.js.map",
+      "bytes": 18845,
+      "sha256": "9a5acd348a0b81ff923bf89b093897883fdea2e91f9b91d50efb240262b47343"
+    },
+    {
+      "file": "cross-contract-preflight.d.ts",
+      "bytes": 1731,
+      "sha256": "20c9fe06b05d89912b62165304723b3319b8c471f905ee1ecb34a37cd912ca0b"
+    },
+    {
+      "file": "cross-contract-preflight.js",
+      "bytes": 7478,
+      "sha256": "03091870f2d798c7a0daf2a66258d0a3fbdd8bf72a0f7746953251a6d4903d04"
+    },
+    {
+      "file": "cross-contract-preflight.js.map",
+      "bytes": 5884,
+      "sha256": "8090b916d0add4bb455e923d913a03daba398a580efe7f2c6e3509c06e36853e"
+    },
+    {
+      "file": "cross-contract-proof-binding.d.ts",
+      "bytes": 2864,
+      "sha256": "98c09a0a0ce5a3647ba2e9de7ee3654c98e701b6221c82091050ff30fcd9ab5a"
+    },
+    {
+      "file": "cross-contract-proof-binding.js",
+      "bytes": 10115,
+      "sha256": "012d7a8ff110c070a75fa85b7371e7d50387fae8d93c1b08f368b1e08c0bdf55"
+    },
+    {
+      "file": "cross-contract-proof-binding.js.map",
+      "bytes": 8656,
+      "sha256": "6f90764b587b6327fc00add7a81d468de0a84e9e99306e2c4eace5217d646549"
+    },
+    {
+      "file": "error.d.ts",
+      "bytes": 801,
+      "sha256": "fe391ff8dbcecad00eb35825b8a689f47f34cb4ff3db940a099851a5fa4dac44"
+    },
+    {
+      "file": "error.js",
+      "bytes": 1826,
+      "sha256": "514ac1915da23b64ffc96c2d9ece711768fb76073bbcd5ae22d6bb9bd8583a86"
+    },
+    {
+      "file": "error.js.map",
+      "bytes": 1057,
+      "sha256": "363aff69d1c9a32edcf4454e7740dc5bb9df52a86a3bc8f95189ee429a5c4a08"
+    },
+    {
+      "file": "index.d.ts",
+      "bytes": 3014,
+      "sha256": "d486d6bd113e44cc539963a8e9f923926c4c5b65eb25d1e1a94ccb4ff45728c9"
+    },
+    {
+      "file": "index.js",
+      "bytes": 2810,
+      "sha256": "8db89f66702061f961b90125bfd20b675f1e71fa47c837fd0bff5942a6a1f333"
+    },
+    {
+      "file": "index.js.map",
+      "bytes": 1591,
+      "sha256": "fe19bb8c851cd6148ac9311a8c4bfb22732817e0a1564b05b66e47a0638e2093"
+    },
+    {
+      "file": "interface-descriptor.d.ts",
+      "bytes": 3254,
+      "sha256": "7294dbc7c9531116b5e7f9008a486caf63c24468dfb84a955a9b7a70cb9297e5"
+    },
+    {
+      "file": "interface-descriptor.js",
+      "bytes": 725,
+      "sha256": "6bd89f587f8464da4c6dab0ea3500ce34754df4b6701852da0e0544ab603420b"
+    },
+    {
+      "file": "interface-descriptor.js.map",
+      "bytes": 306,
+      "sha256": "13d68f312099975a9376f0d02129b5d95e8b8dc854aa9591076c412932389b1e"
+    },
+    {
+      "file": "internal-call-trace-context.d.ts",
+      "bytes": 4429,
+      "sha256": "40e0b05eed00a0ade1dd34d73c68459a3d5ae9b36cd15e544d3ec2b71e4d331b"
+    },
+    {
+      "file": "internal-call-trace-context.js",
+      "bytes": 10378,
+      "sha256": "915bc69ad53225dcada9131bad59524834ac88fa8db9ebc1696e78ffb5db2dc5"
+    },
+    {
+      "file": "internal-call-trace-context.js.map",
+      "bytes": 8478,
+      "sha256": "93c32825f2d337f448e2165661b933cf921ea017510d52057408955414e58662"
+    },
+    {
+      "file": "internal-call-zswap.d.ts",
+      "bytes": 907,
+      "sha256": "e801b1cb094d66dda47af42f3f82f98d015b686624d5d611dffa438fad14ec7a"
+    },
+    {
+      "file": "internal-call-zswap.js",
+      "bytes": 5234,
+      "sha256": "67546f79f993a9f092ba0692f804587a831339ccfb5455989099bcbdeda6ec2d"
+    },
+    {
+      "file": "internal-call-zswap.js.map",
+      "bytes": 4705,
+      "sha256": "a2081e73f234901185b817ce7372d52bad08d8a7dd9d20498e98e8fe11866d4e"
+    },
+    {
+      "file": "internal-coin-commitment.d.ts",
+      "bytes": 419,
+      "sha256": "beec665dfe9a18d2764ebb2ac260eb1538e3e821f3c4b7a5d8af772887e4295c"
+    },
+    {
+      "file": "internal-coin-commitment.js",
+      "bytes": 1362,
+      "sha256": "206156f39b4bae667f7347848bca6bf378a3e9c8bcf00785017aca7a77ac41e9"
+    },
+    {
+      "file": "internal-coin-commitment.js.map",
+      "bytes": 727,
+      "sha256": "66bd6a453255be52668c6580b3c7edfb1ef0e0fbbf7873c10f3cfa8d4123af8d"
+    },
+    {
+      "file": "internal-generated-context-transaction.d.ts",
+      "bytes": 1058,
+      "sha256": "7634514bf15b1ec9d33ffb838908c45a598801e034c9de9ad5b6bb5f4f7f2152"
+    },
+    {
+      "file": "internal-generated-context-transaction.js",
+      "bytes": 9762,
+      "sha256": "965019092523ece372410f7365a198bc382c4f36facb111e39ef9030f6355cf2"
+    },
+    {
+      "file": "internal-generated-context-transaction.js.map",
+      "bytes": 8370,
+      "sha256": "b213392ed439917537e22b9cd86329521f8efe2b52bee99d0b794a2f019e4cd6"
+    },
+    {
+      "file": "module-resolution.d.ts",
+      "bytes": 3649,
+      "sha256": "1a5d296e6cf1d27921647422a71249190daa654757d1e59a5db9bcf833b9f7bb"
+    },
+    {
+      "file": "module-resolution.js",
+      "bytes": 4792,
+      "sha256": "b552eb5a879ccf5b9dcc0e81544dfeba3567d22d6579e22869086fee80293330"
+    },
+    {
+      "file": "module-resolution.js.map",
+      "bytes": 2626,
+      "sha256": "0059291cb3fe2f2226a7cf634e93e742aba6def01ba58e1cc20444c628b71a56"
+    },
+    {
+      "file": "module.d.ts",
+      "bytes": 1781,
+      "sha256": "3a2c1b7da9912d98759b1cf25aa4d6a42e5fe97934e04fa5dde086da6d684d34"
+    },
+    {
+      "file": "module.js",
+      "bytes": 711,
+      "sha256": "f00a2448d5090b12224910e4d4ad4de132632e188a7d4ff3a3473a9d713ddc71"
+    },
+    {
+      "file": "module.js.map",
+      "bytes": 278,
+      "sha256": "53bc634451e82ea0a6dea93cc7baea377bd55c1fbdd4ec5c09a656761e4b3c7a"
+    },
+    {
+      "file": "proof-data.d.ts",
+      "bytes": 717,
+      "sha256": "a95ab74741877d67bde75e51e879bcc31f9ea1570fd6cc12d3fe2cd83c177c47"
+    },
+    {
+      "file": "proof-data.js",
+      "bytes": 715,
+      "sha256": "0ebb8586d5144654b35b30d191dffd2308dc31d4ddd6d05277ef3d06015d2d29"
+    },
+    {
+      "file": "proof-data.js.map",
+      "bytes": 286,
+      "sha256": "dd40c6c8b1d62f35d707171f8be8f73b39f0bc450f9022bde46221ca955919a3"
+    },
+    {
+      "file": "providers.d.ts",
+      "bytes": 1385,
+      "sha256": "a2ebebe9e7df7892c042b323944e5d6ed9bec67510ea23e5b79500a8aba0d3e5"
+    },
+    {
+      "file": "providers.js",
+      "bytes": 715,
+      "sha256": "59d78395c3c8c1ae006ba69221b59fd3986e77df3fa923eb19ee5ef3cfe2a93f"
+    },
+    {
+      "file": "providers.js.map",
+      "bytes": 284,
+      "sha256": "87c59126433f561789b786b318c8d1f297a00c59410253a8438b408f383c8391"
+    },
+    {
+      "file": "utils.d.ts",
+      "bytes": 4002,
+      "sha256": "34d1125d28c64b6935dda8a19b58160eb48ef2f99fa382fa30c1380054d07aeb"
+    },
+    {
+      "file": "utils.js",
+      "bytes": 7692,
+      "sha256": "1184d1aa3ddaf6a6806654ef118f81096dd305d1ea32e555f2549d2e5fc096d9"
+    },
+    {
+      "file": "utils.js.map",
+      "bytes": 6131,
+      "sha256": "f5eb58750fda53aa23188286f0f97fde0bd517482d4db27bdb5ad724d586e60b"
+    },
+    {
+      "file": "verifier-key-hash.d.ts",
+      "bytes": 1097,
+      "sha256": "1c21082bdb956ef9c1d092cfbce0afb2790551f534cf3e43364a2e8aca487eb4"
+    },
+    {
+      "file": "verifier-key-hash.js",
+      "bytes": 1904,
+      "sha256": "bef580a5f31f962c3f34fce5799b577cc9b51492f75cf6276b3e5a6c64c6bf54"
+    },
+    {
+      "file": "verifier-key-hash.js.map",
+      "bytes": 1002,
+      "sha256": "f40aece78ca65fa1d596de34bc160f0576224d3225746415ffdd0c1fd745f0af"
+    },
+    {
+      "file": "version.d.ts",
+      "bytes": 134,
+      "sha256": "4d0a01cef17be4ba1c5293173073c7c2afecde1e5af2964d79597a2e3d806a93"
+    },
+    {
+      "file": "version.js",
+      "bytes": 1203,
+      "sha256": "2537b0f7298df2c2ec81bb92d55ca8c40af3e92ae2180ec23fd448ce943e65c4"
+    },
+    {
+      "file": "version.js.map",
+      "bytes": 1125,
+      "sha256": "6a1adf37e612666a5e9a391f222387082063e60b95d314fbdd5fad13d2ca3863"
+    },
+    {
+      "file": "witness.d.ts",
+      "bytes": 796,
+      "sha256": "b14e3bc25cef87485bdab3d5ecbf46b6bf4d1b7c77f182a59426ebbdd63c6a43"
+    },
+    {
+      "file": "witness.js",
+      "bytes": 937,
+      "sha256": "41ee3eef3faea8f4dbe6aa92e614ba531d2525bd19685d5956421e00fa4ac3bb"
+    },
+    {
+      "file": "witness.js.map",
+      "bytes": 412,
+      "sha256": "bc7647301ee18e1dcc367aff0f13f1ffb394baab6355328f008767fde3371203"
+    },
+    {
+      "file": "zswap.d.ts",
+      "bytes": 6359,
+      "sha256": "746e731072159bbb56d11d86ee0be0caf18f2fee7fb8283d9ccfaf26de6aa801"
+    },
+    {
+      "file": "zswap.js",
+      "bytes": 10179,
+      "sha256": "721e806233e69ca9c66dfdffc51e613cb5561ffde18f240d8901e0639eda3f66"
+    },
+    {
+      "file": "zswap.js.map",
+      "bytes": 8087,
+      "sha256": "4e9208af35311ff1f2e2ea3818fb2472ca4da8398ff7f5ffc8414a29229ff9a0"
+    }
+  ],
+  "limits": [
+    "Four original modules are unchanged, including fixtures, assertions and refusals;15 failures remain red and are not waived.",
+    "Selected current4, bounds3 and focused original9 overlap upstream coverage and add no summed global unique credit.",
+    "Files-only isolation applies to the prepared six-file/mirror layout; full repository default tests were not executed.",
+    "No automatic qualification transfer to changed functional source inputs.",
+    "No full upstream compatibility, physical-width profile repair, generated Rust parity, Ledgerproof/funding/replay, nativeLinux/CI, public EntryPoint or real2contract qualification."
+  ],
+  "upstreamRuntimeCompatibilityQualified": false,
+  "ledgerProofOrKeyArtifactsIncluded": false,
+  "broadGoalComplete": false
+}

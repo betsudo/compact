@@ -161,6 +161,103 @@ class QualificationTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "record contract"):
                 q.record_shape(value, role, CONTEXT)
 
+    def _metadata_activation_with_real_private_binding(self):
+        # Incomplete shape-only records must always refuse native qualification.
+        # The real archived binding and protected current refusal epoch exercise
+        # their production metadata boundary before the missing owner evidence.
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        root = Path(directory.name).resolve()
+        data = family._rows()
+        private = root / data["activation"]["privateLegacyOwnerBinding"]["path"]
+        private.parent.mkdir(parents=True)
+        private.write_bytes((q.ROOT / private.relative_to(root)).read_bytes())
+        private.chmod(0o644)
+        refusal = json.loads((q.ROOT / data["activation"]["currentRefusalTable"]["path"]).read_bytes())
+        fresh = refusal["qualification"]["source69SHA256"]
+        self.assertNotEqual(fresh, EPOCH)
+        for name in q.VALIDATOR_CODE:
+            path = root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes((q.ROOT / name).read_bytes())
+            path.chmod(0o644)
+        producer = root / "producer.json"
+        pv = dict(request("producer"), schema=q.SCHEMAS["producer"], qualified=True,
+                  scope=q.SCOPES["producer"], source69SHA256=fresh)
+        producer.write_text(json.dumps(pv)); producer.chmod(0o644)
+        legacy = root / "native-legacy.json"
+        lv = dict(request("native-legacy"), schema=q.SCHEMAS["native-legacy"], qualified=True,
+                  scope=q.SCOPES["native-legacy"], source69SHA256=fresh, producer=pin(root, producer))
+        legacy.write_text(json.dumps(lv)); legacy.chmod(0o644)
+        data["activation"].update(freshProducerDescriptor=pin(root, producer),
+            freshSource69Epoch=fresh, nativeLegacyWorkflowBinding=pin(root, legacy))
+        service = root / "unqualified-service.json"
+        service.write_text("{}"); service.chmod(0o644)
+        admission = dict(context=CONTEXT, workflow=dict.fromkeys(("run", "jobs", "inputs"), pin(root, service)))
+        return root, data, admission, producer, legacy, private, fresh
+
+    def test_real_private_tool_epoch_and_current_activation_reach_native_data_refusal(self):
+        root, data, admission, _, _, private, fresh = self._metadata_activation_with_real_private_binding()
+        raw = private.read_bytes()
+        self.assertEqual(len(raw), 7043)
+        self.assertEqual(q.digest(raw), "daf70347612b4e8b860912baa5ac2cc3fa4fabac17fbfbabbe061ad09acbad12")
+        self.assertEqual(json.loads(raw)["toolSource"]["source69"], EPOCH)
+        self.assertIs(json.loads(raw)["toolSource"]["source69Issued"], False)
+        self.assertEqual(data["activation"]["freshSource69Epoch"], fresh)
+        with self.assertRaisesRegex(ValueError, "both genuine original owner receipts required"):
+            q.validate_activation(data, root=root, admission=admission)
+
+    def test_private_tool_retag_and_issuance_refuse_at_production_boundary(self):
+        for change in ("current-epoch", "wrong-epoch", "issued", "schema", "status"):
+            with self.subTest(change=change):
+                root, data, admission, _, _, private, fresh = self._metadata_activation_with_real_private_binding()
+                value = json.loads(private.read_bytes())
+                if change == "current-epoch": value["toolSource"]["source69"] = fresh
+                elif change == "wrong-epoch": value["toolSource"]["source69"] = "0" * 64
+                elif change == "issued": value["toolSource"]["source69Issued"] = True
+                elif change == "schema": value["schema"] = "another-binding"
+                else: value["status"] = "qualified"
+                private.write_text(json.dumps(value))
+                # Direct-validator negative control: even a matching declared
+                # body pin cannot turn a retagged archive into a historical role.
+                data["activation"]["privateLegacyOwnerBinding"] = pin(root, private)
+                with self.assertRaisesRegex(ValueError, "historical private tool component"):
+                    q.validate_activation(data, root=root, admission=admission)
+
+    def test_fixed_private_whole_body_and_pin_still_refuse_drift(self):
+        for change in ("body", "pin"):
+            with self.subTest(change=change):
+                root, data, admission, _, _, private, _ = self._metadata_activation_with_real_private_binding()
+                if change == "body": private.write_bytes(private.read_bytes() + b"\n")
+                else: data["activation"]["privateLegacyOwnerBinding"]["sha256"] = "0" * 64
+                with self.assertRaisesRegex(ValueError, "qualification body"):
+                    q.validate_activation(data, root=root, admission=admission)
+
+    def test_fresh_activation_and_legacy_epoch_guards_remain_independent(self):
+        for change in ("activation", "legacy", "producer-context", "unqualified"):
+            with self.subTest(change=change):
+                root, data, admission, producer, legacy, _, _ = self._metadata_activation_with_real_private_binding()
+                if change == "activation":
+                    data["activation"]["freshSource69Epoch"] = "0" * 64
+                    message = "activation/producer source69 differs"
+                elif change == "legacy":
+                    value = json.loads(legacy.read_bytes()); value["source69SHA256"] = "0" * 64
+                    legacy.write_text(json.dumps(value))
+                    data["activation"]["nativeLegacyWorkflowBinding"] = pin(root, legacy)
+                    message = "producer/legacy source roles differ"
+                else:
+                    value = json.loads(producer.read_bytes())
+                    if change == "producer-context":
+                        value["context"]["source_sha"] = "0" * 40
+                        message = "independent record/run context differs"
+                    else:
+                        value["qualified"] = False
+                        message = "record qualification state"
+                    producer.write_text(json.dumps(value))
+                    data["activation"]["freshProducerDescriptor"] = pin(root, producer)
+                with self.assertRaisesRegex(ValueError, message):
+                    q.validate_activation(data, root=root, admission=admission)
+
     def test_concrete_observation_writer_is_unqualified_exclusive_and_live(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory).resolve()

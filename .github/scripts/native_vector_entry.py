@@ -109,9 +109,9 @@ PINS={
     "sha256": "27e2ec3b112843dbd995fdfc9cf017ddea1a0e1603f438c41e2db73d281e97af"
   },
   ".github/scripts/authorize_native_vector.py": {
-    "bytes": 29424,
+    "bytes": 29968,
     "path": ".github/scripts/authorize_native_vector.py",
-    "sha256": "f4503ddd6fd954e0c324a47c3564c62ce48971ba27e6a285cf677f48f11b2830"
+    "sha256": '910dc4f9a55ff02f7a22a3cb999cd0b806403ed335ed96e006fea1d67de2cbff'
   },
   ".github/scripts/compiler_closure.py": {
     "bytes": 25236,
@@ -129,9 +129,9 @@ PINS={
     "sha256": "ee11d2fdb68d15fb14f69bca816f48f9eb2f68a7314bea39a9376882c12a2297"
   },
   ".github/scripts/native_vector_legacy.py": {
-    "bytes": 32808,
+    "bytes": 32809,
     "path": ".github/scripts/native_vector_legacy.py",
-    "sha256": "c16a5bcfb45deaaf0f75a8410214d753a0f30bfec1109d8a86ea4ee117469c67"
+    "sha256": '864c1ed45b9ecafaf26cb3d0494c2bed33684acff7028092040bedd7b42e7916'
   },
   ".github/scripts/stage_current_emission_ci.py": {
     "bytes": 13622,
@@ -169,19 +169,19 @@ PINS={
     "sha256": "70d821599713c9f3e47455d0cabd60098d8ec35f5872aaf50a7aedac5f3686d1"
   },
   "tools/compact-rust-backend/current_vector_family_sources.py": {
-    "bytes": 21499,
+    "bytes": 23459,
     "path": "tools/compact-rust-backend/current_vector_family_sources.py",
-    "sha256": "7279b4e115bf277eb39ee2e1c11e856bbcf2089dff58d33bce95ab8e4c811afa"
+    "sha256": '05d4e12960944fd3866d55388514c6f69a4d017f540792d6e522acecb00f17ac'
   },
   "tools/compact-rust-backend/current_vector_qualification.py": {
-    "bytes": 51596,
+    "bytes": 51831,
     "path": "tools/compact-rust-backend/current_vector_qualification.py",
-    "sha256": "aade67897cda0a6ce84245bb3fdb56a8f64053775c6b6ae92f87eb9cd099101d"
+    "sha256": "b7dce5fac9426612ba562785b3ac84a7b3e3b0660ce5f383cf20cb64d2e8170b"
   },
   "tools/compact-rust-backend/current_vector_refusals.py": {
     "bytes": 7840,
     "path": "tools/compact-rust-backend/current_vector_refusals.py",
-    "sha256": "6b02e317f67e71cd156bf0ce4a48a85428f4485b6604722ad0b385a1b00a7bd0"
+    "sha256": 'd64ac4b56c1819f92215c4ba624ce6624b81364ae6418b91d4e4608df379d480'
   },
   "tools/compact-rust-backend/fixture_inventory.py": {
     "bytes": 27064,

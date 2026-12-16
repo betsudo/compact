@@ -26,7 +26,34 @@ import current_vector_refusals
 from current_strict_sources import ROOT, _file_stat, _checked
 
 TABLE = ROOT / "tools/compact-rust-backend/tests/vector-family-current/sources.json"
-TABLE_SHA256 = "6352fb05c10caa5d5fb5f9781bf0a836cb45e521854849c751affde2f1194176"
+TABLE_SHA256 = "5cac1713ddd1368e0f86494e1885904e10af3c527f0a581b43a334ae468309c0"
+
+# The immutable 430 capture retains compiler 0.31.225. Current metadata must
+# name the exact current compiler source; all remaining captured bytes stay fixed.
+_CURRENT_METADATA_VERSION = "0.31.226"
+_CURRENT_METADATA_SOURCE = {
+    "path": "compiler/compiler-version.ss", "bytes": 1083,
+    "sha256": "e23252e7e7f739d8237ce202935a803072d5b4bd37c828bab8d7dc7af80c156f",
+    "mode": "100644",
+}
+
+
+def _metadata_compiler_version():
+    _checked(_CURRENT_METADATA_SOURCE)
+    return _CURRENT_METADATA_VERSION
+
+
+def _metadata_expected_body(relative, captured, version):
+    fields = {
+        "compiler/contract-info.json": b'"compiler-version": "0.31.225"',
+        "compiler/rust-compatibility.json": b'"compact": "0.31.225"',
+    }
+    if relative not in fields:
+        return captured
+    old = fields[relative]
+    if version != _metadata_compiler_version() or captured.count(old) != 1:
+        raise ValueError("exact captured/current compiler metadata source required")
+    return captured.replace(old, old.replace(b"0.31.225", version.encode()), 1)
 
 
 def _rows():
@@ -233,10 +260,12 @@ def artifacts(path):
 def validate_sdk(path, generated):
     """Bind every captured SDK member and complete immutable contract namespace."""
     _armed()
-    return _validate_sdk(path, generated)
+    return _validate_sdk(path, generated, compiler_version=_metadata_compiler_version())
 
 
-def _validate_sdk(path, generated):
+def _validate_sdk(path, generated, *, compiler_version=None):
+    if compiler_version is not None and compiler_version != _metadata_compiler_version():
+        raise ValueError("current compiler metadata version differs from fixed source")
     group = _group(path)
     _goldens(path)
     generated = Path(generated)
@@ -253,7 +282,10 @@ def _validate_sdk(path, generated):
             parent /= part
             if not stat.S_ISDIR(parent.lstat().st_mode):
                 raise ValueError("physical generated SDK ancestors required")
-        if not stat.S_ISREG(actual.lstat().st_mode) or actual.read_bytes() != _checked(row["pin"]).read_bytes():
+        captured = _checked(row["pin"]).read_bytes()
+        expected_body = (captured if compiler_version is None else
+                         _metadata_expected_body(relative, captured, compiler_version))
+        if not stat.S_ISREG(actual.lstat().st_mode) or actual.read_bytes() != expected_body:
             raise ValueError("complete captured SDK member differs: " + relative)
         expected[relative] = actual
     contract = Path(generated) / "contract"
@@ -419,7 +451,14 @@ class _ApiSources:
         return _origin_count(path)
 
     def validate_sdk(self, path, generated):
-        return _validate_sdk(path, generated)
+        self._unchanged()
+        state, raw = _physical(self._receipt, body=True)
+        if state != self._states[str(Path(self._receipt).absolute())]:
+            raise ValueError("original compiler recipe changed before SDK metadata use")
+        version = json.loads(raw)["version"]
+        if version != _metadata_compiler_version():
+            raise ValueError("recorded compiler version differs from fixed current metadata source")
+        return _validate_sdk(path, generated, compiler_version=version)
 
 
 def api_binding(compiler_receipt, *, head, tree, environment=None):

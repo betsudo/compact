@@ -78,6 +78,7 @@ def run(args):
         require(bool(env.get("MIDNIGHT_PP")) and Path(env["MIDNIGHT_PP"]).is_absolute(), "MIDNIGHT_PP required")
         paths = [*(SOURCES / f"{name}.compact" for name in CASES), ROOT / "Cargo.toml", ROOT / "Cargo.lock", Path(__file__),
                  ROOT / "tools/compact-rust-backend/check_direct_fold.py",
+                 ROOT / "tools/compact-rust-backend/retained_subprocess.py",
                  ROOT / "tools/compact-rust-backend/check_functional_effects.py",
                  Path(common.__file__), Path(ledger_static.__file__),
                  ROOT / "tools/compact-rust-backend/did_proof_gate.py",

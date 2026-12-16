@@ -103,6 +103,68 @@ class HeaderRegressionTests(unittest.TestCase):
         self.assertFalse(gate.classify(self.root, self.base, [copy])['passed'])
 
 
+class PinnedOriginalAggregateTests(unittest.TestCase):
+    def setUp(self):
+        HeaderRegressionTests.setUp(self)
+        self.name = ('tools/compact-rust-backend/fixtures/'
+                     'bytes-to-uint-diagnostic-original/original-aggregate.ss')
+        self.commit, self.expected, self.locator = gate.RETAINED_PINNED_ORIGINALS[self.name]
+        self.original = (gate.ROOT / self.name).read_bytes()
+        self.copy = self.root / self.name
+        self.copy.parent.mkdir(parents=True)
+        self.copy.write_bytes(self.original)
+
+    def test_pinned_aggregate_bytes_and_provenance_are_retained_debt_not_header_compliance(self):
+        # The actual upstream Git slice is independently authenticated in the
+        # capture evidence. Hosted checkouts need only this tracked fixture and
+        # provenance, not an unrelated upstream Git object or network fetch.
+        provenance = json.loads((gate.ROOT / self.name).with_name('provenance.json').read_text())
+        self.assertEqual({key: provenance[key] for key in (
+            'upstreamCommit', 'originalPath', 'byteOffset', 'bytes', 'sha256',
+            'upstreamWholeFileSHA256', 'wholeOriginalAggregate', 'sourceAssertionsOrVectorsEdited')}, {
+                'upstreamCommit': '672bd0f226f47a7d036c5c074ce71fbe1af1925e',
+                'originalPath': 'compiler/test.ss',
+                'byteOffset': 2891189,
+                'bytes': 1251,
+                'sha256': '976f2ae40e0a215bd53b3534d54a8c97ce60cc0f8f1938456d9ef4df600d1654',
+                'upstreamWholeFileSHA256': '46d627e168311a5a0d7d4397fab8c1d177a36dd5cfd75ea91b3e5a62d5d83b5a',
+                'wholeOriginalAggregate': True,
+                'sourceAssertionsOrVectorsEdited': False,
+            })
+        self.assertEqual(self.commit, provenance['upstreamCommit'])
+        self.assertEqual(self.expected, provenance['sha256'])
+        self.assertEqual(self.locator, 'compiler/test.ss[bytes=2891189:2892440]')
+        self.assertEqual(len(self.original), 1251)
+        self.assertEqual(hashlib.sha256(self.original).hexdigest(), self.expected)
+        result = gate.classify(self.root, self.base, [self.copy])
+        self.assertTrue(result['passed'])
+        self.assertEqual(result['missing_full_headers'], 1)
+        self.assertEqual(result['inherited_unchanged'], [])
+        self.assertEqual(result['retained_source_copies'][0]['authority'],
+                         self.commit + ':' + self.locator)
+        manager = gate.HeaderManager(str(gate.ROOT / 'header_config.json'), str(self.root))
+        self.assertFalse(manager._scan_for_header(';;;', self.original.decode()))
+        self.assertIn(self.copy, manager.validate_headers())
+
+    def test_changed_byte_or_identical_unlisted_path_has_no_exception(self):
+        self.copy.write_bytes(self.original[:-1] + bytes([self.original[-1] ^ 1]))
+        result = gate.classify(self.root, self.base, [self.copy])
+        self.assertFalse(result['passed'])
+        self.assertEqual(result['retained_source_copies'], [])
+        other = self.copy.with_name('identical-unlisted.ss')
+        other.write_bytes(self.original)
+        self.assertFalse(gate.classify(self.root, self.base, [other])['passed'])
+
+    def test_exact_bytes_through_leaf_or_ancestor_symlink_have_no_exception(self):
+        self.copy.unlink()
+        self.copy.symlink_to(gate.ROOT / self.name)
+        self.assertFalse(gate.classify(self.root, self.base, [self.copy])['passed'])
+        self.copy.unlink()
+        self.copy.parent.rmdir()
+        self.copy.parent.symlink_to((gate.ROOT / self.name).parent, target_is_directory=True)
+        self.assertFalse(gate.classify(self.root, self.base, [self.copy])['passed'])
+
+
 class PinnedHistoricalCopyTests(unittest.TestCase):
     def setUp(self):
         HeaderRegressionTests.setUp(self)

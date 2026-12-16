@@ -77,11 +77,15 @@ import did_digest_reducer_gate, did_primitive_reducer_gate, acc_jubjub_gate
         self.assertIn("needs: [compiler-linux, compiler-linux-b4]", exact_fixture_job)
         self.assertIn("needs.compiler-linux.result == 'success'", exact_fixture_job)
         self.assertIn("needs.compiler-linux-b4.result == 'success'", exact_fixture_job)
-        self.assertIn("'--current-emission-schema','corpus-source430-v2'", exact_fixture_job)
+        self.assertIn("'--current-emission-schema','corpus-e08-v2'", exact_fixture_job)
+        self.assertIn("--fixed-profile e08", exact_fixture_job)
+        self.assertIn("--policy .github/e08-fixture/delegation.json", exact_fixture_job)
+        self.assertNotIn("'--current-emission-schema','corpus-source430-v2'", exact_fixture_job)
         self.assertIn("'--current-emission-compiler-import-context',os.environ['CURRENT_IMPORT_CONTEXT']", exact_fixture_job)
         preflight_job = workflow.split("  source-preflight:\n", 1)[1].split("  fixture-freshness:\n", 1)[0]
         self.assertNotIn("needs:", preflight_job)
         self.assertIn("check_oracle_acceptance.py", preflight_job)
+        self.assertIn("python3 -B tools/compact-rust-backend/test_backend_isolation.py", preflight_job)
         self.assertIn("Check CHANGELOG.md top entry matches version files", preflight_job)
         build_job = workflow.split("  build:\n", 1)[1]
         self.assertIn("needs.source-preflight.result", build_job)

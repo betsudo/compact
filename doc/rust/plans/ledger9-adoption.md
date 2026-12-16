@@ -1,5 +1,59 @@
 # Ledger 9 adoption on the Rust AST line
 
+## Delivery policy — 16 December 2026
+
+Keep one PR in progress at a time. Complete its local qualification, independent
+review and stabilization before starting the next PR; keep queued work in the
+backlog. Stacked PR delivery is no longer the process for this repository.
+Use local checks and Docker to reproduce failures before spending hosted CI
+cycles, and preserve the architecture and source scope of every result.
+
+## Cold constructor model build supervision — 16 December 2026
+
+Head `4f4b4bf` passed the real native prerequisite check, fifteen selected
+component cases and all four migrated Vector proof gates, including the current
+product and literal SDK paths. Its main Rust owner separately timed out during
+the cold constructor model Cargo build at 600 seconds. The unchanged historical
+`2355895` build finished in 564 seconds; both streams contain the same 589 cold
+dependency artifacts, with only the final proof-smoke binary missing at timeout.
+These observations do not establish a runner or product cause.
+
+The shared equality-model owner now gives only its exact Cargo build 900
+seconds. Other command defaults remain 600 seconds, the base inventory remains
+120 seconds, and all profile, dependency, feature, job, proof and overall CI
+budgets stay intact. The maintained process-group supervisor retains partial
+streams and a timeout command record before returning failure. Six focused
+controls cover effective deadlines, invalid overrides, descendant closure,
+escaped pipe drainage, durable records and unchanged command geometry; all 46
+focused controls pass. Real cold Linux ARM64 compilation, exact-candidate local
+ALL and fresh native CI remain qualification steps, with their actual outcomes
+recorded separately. No proof coverage is removed and the separate seventeen
+constructor-vector owner is unchanged.
+
+## Captured Vector SDK metadata and the current compiler
+
+The immutable private Source430 SDK capture names compiler 0.31.225. Current
+compiler source and its recorded recipe name 0.31.226. The Vector SDK gate keeps
+that archived capture intact and checks complete expected current metadata only
+after the existing recipe or native admission and the fixed compiler-version
+source pin pass. Exactly the compiler-version fields in `contract-info.json`
+and `rust-compatibility.json` change; all other captured bytes, ABI fingerprints,
+Programs, namespace, physical-file and root-context checks remain required.
+
+Fresh native PR824 head `2355895` passed its real prerequisite check and fifteen
+selected component proof cases, then failed the migrated Vector source/API gate
+on this metadata version boundary. The bounded repair passes eleven local
+Darwin/Linux ARM64 controls and the actual thirteen-member SDK plus original
+manifest checker. Those local results do not complete the original source/API
+owner or migrated proof target. Exact candidate local ALL and fresh native
+component, proof and aggregate gates remain required before readiness.
+
+This is the Ledger 9.1.0.2 trial, distinct from the released Compact 0.36.0 /
+Ledger 9.1.0.1 baseline. Keep PR824 as the sole active PR; #828/#829 remain
+backlog. The broad goal, public EntryPoint and secure two-contract finalization
+remain incomplete or held; no merge, ready transition or feature work follows
+from these local metadata controls.
+
 ## Released SDK1 original List qualification fixture
 
 The isolated fixture and its [staging instructions](../../../tools/compact-rust-backend/fixtures/list-original-sdk1-funded/README.md)
@@ -2221,3 +2275,108 @@ suite accounting (#727), generated Rust/TypeScript behavior, SDK/proofs, native
 Linux qualification and held public EntryPoint/real secure two-contract joint
 finalization remain incomplete. Ledger 8, Forge archives, canonical compiler
 WIPs and existing qualification evidence are preserved.
+
+### Runtime descriptor repairs: scoped qualification, upstream still red
+
+At `9be5c77d`, strict full-runtime emission and six-file test typechecking passed.
+The selected current tests (151), unsigned-bounds controls (3), and focused original
+descriptor/BOM cases (9) all passed. Four byte-exact upstream modules ran through
+the maintained config against newly emitted `dist` JavaScript: **924 cases,
+909 passed and 15 failed**, with zero pending/todo. Duplicate case multiplicities
+remain intact. The failures are three export-coverage checks, six JubjubScalar
+canonical samples and six Curve25519 samples; no waiver or full-compatibility
+claim follows. The genuine red exit 1 remains preserved.
+
+The exact direct Node/Vitest config transport is audited; the npm wrapper was not
+executed. Files-only discovery excluded the four opt-in originals from the staged
+default selection, but ran no tests and adds no credit. Scoped qualification
+`cc25cf65` and audit `9a57ec68` cover native Darwin only. There is no new global
+unique coverage, CI/Linux, proof/funding/replay, Rust physical parity, or held
+EntryPoint/two-contract qualification. Bytes-to-Uint v2 remains queued/unqualified.
+
+### 2026-12-09 — Query-wrapper repair and original byte-cast checker qualify narrowly
+
+The confined original attempt against runtime `147923ed` failed on its second
+ledger query, `return F` (audit `4adf2562`). The real SDK getter creates a fresh
+JavaScript `QueryContext` wrapper on every access; separate reads broke live
+frame/map/top-cell identity that stable mocked values did not exercise. The
+`7abce8f4` fix snapshots once without relaxing provenance or legacy/synthetic
+checks (Source `74934c03`, review `fb6be8ed`).
+
+Fresh emission of all 26 runtime modules plus generated version, strict checking
+of six whole test modules, and their list/run passed: **69 domain cases passed**,
+including the unmocked two-read SDK regression and stale-map refusal. All five
+commands exited 0 and reaped. Signed scoped qualification `9f155698` and audit
+`01eea44d` cover this fresh runtime result; retained emitted Code binds the epoch.
+
+The first split replay then remained RED at the mandatory checker's `proverKey`
+property refusal, not the live-cell check (audit `b5750fd7`). Pinned upstream
+`672bd0f` key-provider lines 72–78 supplies zero-length PK/VK slots with genuine
+IR for checking. Source review `c0ad5aab` accepted that exact canonical helper
+representation, with unknown-circuit/parameter lookups still refused and no
+key/network fallback. Those slots are not key credentials or a generated proof.
+
+A subsequent fresh restricted replay **passed the complete original generated
+JavaScript callback**: strict helper checking, exact one-case collection and
+execution all exited 0 and reaped; one case passed with zero failed/pending/todo.
+The retained positive and both overflow assertions and mandatory awaited genuine
+IR-check flush completed under Source-bound execution. Generator/helper-base
+`147923ed`, canonical checker overlay `383d81c9` and runtime `7abce8f4` remain
+explicitly separate. Independent actual audit `14a30ff8` and signed public
+qualification `34e07baf` cover this result. The run took 6.083 seconds with no
+limit/postcheck error; list/run retain source-map warnings. No checker-internal
+call counter or performance improvement is claimed.
+
+Earlier config-loader, stale-wrapper and throwing-getter failures remain intact.
+The retained local controller is not a repository-owned portable generated-caller
+runner or a full raw Scheme aggregate harness. Global unique-original inventory
+credit remains unchanged. The nine whole-generated-JavaScript diagnostics and
+fifteen upstream runtime failures remain separate and unwaived. Full compatibility,
+Rust/TS physical parity, native Linux/CI, proof/application/replay and held public
+EntryPoint/secure two-contract joint finalization remain open. Native Darwin
+single-contract IR checking does not qualify those gates.
+
+### 2026-12-09 — Modern generated JavaScript typing qualifies locally
+
+Signed local `4ca33eb3` repairs five typing diagnostics in this named-v3 fixture.
+The emitter uses the existing modern-runtime predicate, truthful JSDoc, a checked
+scalar-result expression and same-object proof-data completion. It adds no
+runtime API. Legacy rendering remains on its original branch.
+
+A fresh Darwin arm64 native build and two-profile generation passed. All three
+legacy JS/declaration/source-map files are byte-identical to their retained
+`147923ed` counterparts. Audit `3382ad3b` and signed scoped qualification
+`be6635ee` bind the new compiler and twelve retained Code/text-IR outputs.
+
+Modern whole-generated-JS checking now exits 0. Actual type inspection verifies
+non-any query/result/output bindings against runtime `7abce8f4` and onchain
+runtime 4.0.1 declarations; the actual four-/five-argument cast bindings and
+strict declaration client also pass. Audit `92edb8fa` and signed qualification
+`f5dafea0` cover this fixture scope. The original whole-JS policy still has
+`noImplicitAny: false`; this is not full no-implicit-any qualification.
+**Four legacy diagnostics remain unwaived:** its child exits 2 and the typing actor
+aggregate Root exits 1. Neither the combined whole-JS gate nor full compatibility is green.
+
+The new `4ca33eb3` original callback passes strict helper typing, exact one-case
+collection/execution and its mandatory awaited genuine IR-check flush. All three
+commands exit 0 and reap; audit `990bc7c2` and signed qualification `49d9ce03`
+cover this scoped rerun. The earlier successful one-JS result with generator/
+helper base `147923ed` and runtime `7abce8f4` remains separate.
+
+Both default tiny-rendering iterations pass the unchanged whole JS/declaration/
+source-map goldens and staging checks (audit `d38f0a2e`, signed qualification
+`afe83467`). They represent one unique current tiny preservation case.
+Seven TinyTS semantic cases were staged, not executed; global unique-original
+credit remains unchanged. No proof generation or funded application follows.
+A repository-owned opt-in original-caller runner is still an open coverage item;
+these local actors are not that maintained gate.
+
+This qualification was performed locally on Darwin; publication and CI status
+are separate. The slice is tracked by #825 and grouped for review in PR #824.
+Consult the current PR head/verdict for publication status.
+
+Native Linux/CI, Rust/TypeScript parity,
+broader proof/funded qualification, held public EntryPoint and real secure
+two-contract finalization, and fifteen original runtime failures remain open.
+Ledger 8, Forge archives and all earlier qualification/failure evidence remain
+preserved. The broad migration milestone is incomplete.

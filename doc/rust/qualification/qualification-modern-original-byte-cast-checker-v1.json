@@ -1,0 +1,64 @@
+{
+  "schema": "ledger9-scoped-qualification/v1",
+  "scope": "Intact original Bytes-to-Uint JavaScript case and mandatory genuine IR checker using fresh modern compiler output",
+  "platform": "Darwin arm64",
+  "generatorSourceCommit": "4ca33eb3fcb270b95f3d6bd4dad842da548487c1",
+  "typedHelperBaseSourceCommit": "147923edc7e7ca80ef93d66c633bcacdad0cfe05",
+  "runtimeSourceCommit": "7abce8f4bd2a396870b5e4a5e8232fef3c7ed482",
+  "scopedQualified": true,
+  "overallCompatibilityQualified": false,
+  "rootResult": {
+    "name": "root-launch-result.json",
+    "bytes": 158,
+    "sha256": "58358cb44d629d16462c67aa77965433e4ee967c8ee681afbaeed40a28ba76f4"
+  },
+  "actualReceipt": {
+    "name": "original-runtime-result.json",
+    "bytes": 45156,
+    "sha256": "b4befc0ba5fdd95944ee428381107ac2c93a77a8edc2745956d81dd8492c20ff"
+  },
+  "codeRetention": {
+    "name": "runtime-code-retention.json",
+    "bytes": 73868,
+    "sha256": "d5f9c4df811420f42393ca68bf9febebd497cce12e2154b3c33bec04e75c18bc"
+  },
+  "independentAudit": {
+    "name": "review.json",
+    "bytes": 6982,
+    "sha256": "990bc7c263f8ba2f90d6367385f7309ef6ebaa519e26a82fcb2dcd78a792ef31"
+  },
+  "generationLinkSHA256": "d9df99c9c866b1bec977a5fdcbc2eed9afb1970aa965d4cc1121a0a4258bd33e",
+  "freshPublicTextIRSHA256": "ebd711c687be7add1fb87087fad203073c3cda44179d0a8d5f08e70eedf34fa6",
+  "freshPublicIRLiteralModuleSHA256": "b5fea0afa8fe203b66353865abd29d2fb69318a94c613e08fcbd8fc422a415a0",
+  "originalAggregateSHA256": "976f2ae40e0a215bd53b3534d54a8c97ce60cc0f8f1938456d9ef4df600d1654",
+  "originalCallbackSHA256": "b9d37317cd0840186e300769dbb2047dd75909393887a601de25bcee20e9d6c4",
+  "commands": [
+    0,
+    0,
+    0
+  ],
+  "strictHelperTypecheck": true,
+  "requiredHelperRuntimeSDKFiles": 7,
+  "listed": 1,
+  "passed": 1,
+  "failed": 0,
+  "pending": 0,
+  "todo": 0,
+  "originalPositiveAndBothOverflowAssertionsRetained": true,
+  "mandatoryAwaitedGenuineCheckerPassed": true,
+  "checkerConvention": "Pinned upstream IR-only provider: zero-length check-only PK/VK slots, real public compiler IR. No credentials or proof claim.",
+  "measuredCheckerCounterClaim": false,
+  "wholeRawSchemeAggregateExecuted": false,
+  "retainedCodeRows": 96,
+  "retainedCodeBytes": 547655,
+  "sourceMapWarningsBytesPerListAndRun": 4420,
+  "runtimeVersion": "0.18.0",
+  "sdkOnchainRuntimeVersion": "4.0.1",
+  "checkerSoftwareVersion": "3.2.0",
+  "tinyWholeGoldenQualified": false,
+  "legacyWholeJSDiagnosticsUnwaived": 4,
+  "proofsGenerated": false,
+  "fundedApplicationOrReplayQualified": false,
+  "heldRoutesInvoked": false,
+  "nativeLinuxQualified": false
+}

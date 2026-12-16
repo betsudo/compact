@@ -3,10 +3,10 @@
   "qualification": {
     "status": "BOUND",
     "profile": "public-rust-forced-zkir-v3",
-    "source69SHA256": "430ddb7bc3113f3a028e2099c531ac75e222bb16e588743306b8e6bae7ed15e8",
+    "source69SHA256": "e08eca55e8c772d47b15fb8e074dbcd69ed2039bb2178c53ebaa579a2b79a24a",
     "publicCLISHA256": "98ecbb8ba2e13d5d630aa5a525c77439c14a1b2464432b9da02f9611df180d42",
-    "captureDataSHA256": "2322406cf14e25e22b0c25f432bbc4f8c3a4487b4d2b757f0412b9d11cb608d2",
-    "independentReviewSHA256": "c5bca693171b475e49bdb2f92e6f0d16e3f426b48585f4de4cbe67ff7b6efd67"
+    "captureDataSHA256": "b48b2686259aff535c405461d0beed89baf8d5e58195750e37a29b09a957f08e",
+    "independentReviewSHA256": "1b2e5c7a8f936c05b6e2275b3b9c61d463008bbd8582c118bfe46c01e2f42a16"
   },
   "rows": [
     {

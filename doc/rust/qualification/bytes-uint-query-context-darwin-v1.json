@@ -1,0 +1,87 @@
+{
+  "schema": "ledger9-public-scoped-qualification/v1",
+  "scope": "Named Bytes-to-Uint original generated JavaScript and query-context wrapper identity repair",
+  "platform": "Darwin arm64",
+  "scopedQualified": true,
+  "overallCompatibilityQualified": false,
+  "upstreamCommit": "672bd0f226f47a7d036c5c074ce71fbe1af1925e",
+  "generatorSourceCommit": "147923edc7e7ca80ef93d66c633bcacdad0cfe05",
+  "runtimeSourceCommit": "7abce8f4bd2a396870b5e4a5e8232fef3c7ed482",
+  "runtimeVersion": "0.18.0",
+  "sdkOnchainRuntimeVersion": "4.0.1",
+  "checkerSoftwareVersion": "3.2.0",
+  "sourceReview": "59a43129aaf619882e199fd102bd775b2ccd145d46de876470a94e30eed3895a",
+  "originalAggregateSHA256": "976f2ae40e0a215bd53b3534d54a8c97ce60cc0f8f1938456d9ef4df600d1654",
+  "originalCallbackSHA256": "b9d37317cd0840186e300769dbb2047dd75909393887a601de25bcee20e9d6c4",
+  "originalExecution": {
+    "commandsPassed": 3,
+    "strictHelperTypecheck": true,
+    "listed": 1,
+    "passed": 1,
+    "failed": 0,
+    "pending": 0,
+    "todo": 0,
+    "originalPositiveAndBothOverflowAssertionsRetained": true,
+    "mandatoryAwaitedGenuineChecker": true,
+    "measuredCheckerCounterClaim": false,
+    "rootSeconds": 6.083258625003509,
+    "peakSampledTreeRSSBytes": 617955328,
+    "limitError": null,
+    "postcheckError": null,
+    "rootResult": {
+      "name": "root-launch-result.json",
+      "bytes": 158,
+      "sha256": "5119738347c7104428bee489aee6a541e30dc51d2a143630835361e8387ffa8b"
+    },
+    "actualResult": {
+      "name": "original-runtime-result.json",
+      "bytes": 44908,
+      "sha256": "fd991c68649769dbb411ac2a702748cdba94046c8c131c8337f860098739b799"
+    },
+    "independentAudit": {
+      "name": "review.json",
+      "bytes": 7211,
+      "sha256": "14a30ff8f794d35e09483aa7be88be5d3037022d8debaf47b9dc4a1f027ff3b1"
+    },
+    "retainedCode": {
+      "name": "runtime-code-retention.json",
+      "bytes": 74002,
+      "sha256": "12d55a22cebd39d030013d8d976e19410a10151878b8b738f99efef9d931e91d"
+    },
+    "retainedCodeFiles": 96,
+    "requiredHelperRuntimeAndSDKFiles": 7
+  },
+  "queryWrapperDomain": {
+    "runtimeModulesEmitted": 26,
+    "wholeTestModulesStrictChecked": 6,
+    "commandsPassed": 5,
+    "passed": 69,
+    "failed": 0,
+    "pending": 0,
+    "unmockedSDKRegressionIncluded": true,
+    "qualificationSHA256": "9f1556983152627a1fa9adfe48d809852ed5ca0f7bfdb0f9118d6d941cc0f57b",
+    "independentAuditSHA256": "01eea44dd3d5426a7b9e6303e24c24b1109a5610b5dd8e8a54ca0fe2bbe4b56e",
+    "emittedRetentionSHA256": "0bfc411037c68c27353c0d34720945495b7741c18810ca9544673cd9dd1efda8"
+  },
+  "checkerConvention": "Exact pinned upstream IR-only checker provider: zero-length PK/VK slots plus genuine public compiler IR. No key credentials or proof claim.",
+  "confinement": "Restricted reads and denied network before every Node helper-types/list/run command; no existing private material lookup or key/proof generation.",
+  "warnings": "Both original list/run stderr retain 4442 bytes of source-map warnings.",
+  "limits": {
+    "globalUniqueOriginalInventoryCreditAdded": 0,
+    "repositoryOwnedGeneratedCallerRunner": false,
+    "wholeGeneratedJavaScriptQualified": false,
+    "wholeGeneratedJavaScriptDiagnosticsRemaining": 9,
+    "upstreamRuntimeFailuresRemaining": 15,
+    "proofGenerated": false,
+    "fundedApplicationOrReplayQualified": false,
+    "heldPublicEntryPointInvoked": false,
+    "realSecureTwoContractQualified": false,
+    "nativeLinuxQualified": false,
+    "performanceBenchmarkClaim": false
+  },
+  "historicalFailuresPreserved": [
+    "config-loader readonly Code EPERM",
+    "147 runtime stale query wrapper identity",
+    "7ab original checker throwing proverKey getter"
+  ]
+}
