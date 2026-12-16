@@ -1,8 +1,8 @@
 {
   "bootstrap": {
-    "bytes": 17818,
     "path": ".github/scripts/native_vector_entry.py",
-    "sha256": "a117aac3cc878757ce9a9405fc2d57253fd7062f922a49a754a0516105a87e42"
+    "bytes": 17818,
+    "sha256": "bb8c87a210f7821047dc20f48339e07a07448cadc4ae5d1d07041a97fdaf4607"
   },
   "code": {
     ".github/local-ci/original7/resource_ledger.py": {
@@ -76,9 +76,9 @@
       "sha256": "70d821599713c9f3e47455d0cabd60098d8ec35f5872aaf50a7aedac5f3686d1"
     },
     "tools/compact-rust-backend/current_vector_family_sources.py": {
-      "bytes": 21499,
       "path": "tools/compact-rust-backend/current_vector_family_sources.py",
-      "sha256": "8aa19c816cf310031f6cacbda114c0c5374980cec203a88529ba0bd1e8517245"
+      "bytes": 23459,
+      "sha256": "05d4e12960944fd3866d55388514c6f69a4d017f540792d6e522acecb00f17ac"
     },
     "tools/compact-rust-backend/current_vector_qualification.py": {
       "bytes": 51831,

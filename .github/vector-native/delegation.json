@@ -4,9 +4,9 @@
     "ADMIT_COMPLETED_NATIVE_VECTOR_SERVICE_PINS"
   ],
   "bootstrap": {
-    "bytes": 17818,
     "path": ".github/scripts/native_vector_entry.py",
-    "sha256": "a117aac3cc878757ce9a9405fc2d57253fd7062f922a49a754a0516105a87e42"
+    "bytes": 17818,
+    "sha256": "bb8c87a210f7821047dc20f48339e07a07448cadc4ae5d1d07041a97fdaf4607"
   },
   "caller": {
     "bytes": 29968,
@@ -80,9 +80,9 @@
       "sha256": "70d821599713c9f3e47455d0cabd60098d8ec35f5872aaf50a7aedac5f3686d1"
     },
     "tools/compact-rust-backend/current_vector_family_sources.py": {
-      "bytes": 21499,
       "path": "tools/compact-rust-backend/current_vector_family_sources.py",
-      "sha256": "8aa19c816cf310031f6cacbda114c0c5374980cec203a88529ba0bd1e8517245"
+      "bytes": 23459,
+      "sha256": "05d4e12960944fd3866d55388514c6f69a4d017f540792d6e522acecb00f17ac"
     },
     "tools/compact-rust-backend/current_vector_qualification.py": {
       "bytes": 51831,
@@ -147,14 +147,14 @@
   ],
   "inputs": {
     "actorPeer": {
-      "bytes": 365,
       "path": ".github/vector-native/actor-source.json",
-      "sha256": "559378b9b9c64da17d1fe1e8800b2f7ff3fbad90cecce881c4e105ed208f32e1"
+      "bytes": 365,
+      "sha256": "c1baf38de510753429b74fb8997c42241b7b90cdcdce2f781df15fb39213a560"
     },
     "actorPlan": {
-      "bytes": 7130,
       "path": ".github/vector-native/actor-plan.json",
-      "sha256": "4d56b712e62a4421dab7579c0a37e246e613f65a69f160d6f4dd3fae4ae2f32d"
+      "bytes": 7130,
+      "sha256": "8abe69f76a3c81d2455daf53dcc934e7deb88909c8c43844d7a9dce01bcb1243"
     },
     "runtime": {
       "bytes": 84163,
@@ -216,6 +216,6 @@
   "workflow": {
     "bytes": 187948,
     "path": ".github/workflows/build-compiler.yml",
-    "sha256": "e3cbbf2aae01d6889b556abcdc234dce42bf2cd1f607b3a8672e730a2518e882"
+    "sha256": "852fae12c2be9e345f74ea46182f802065d0b9a59457c49963505c57e190f4ac"
   }
 }

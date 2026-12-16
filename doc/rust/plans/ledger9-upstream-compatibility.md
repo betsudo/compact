@@ -8,6 +8,30 @@ backlog. Stacked PR delivery is no longer the process for this repository.
 Use local checks and Docker to reproduce failures before spending hosted CI
 cycles, and preserve the architecture and source scope of every result.
 
+## Captured Vector SDK metadata and the current compiler
+
+The immutable private Source430 SDK capture names compiler 0.31.225. Current
+compiler source and its recorded recipe name 0.31.226. The Vector SDK gate keeps
+that archived capture intact and checks complete expected current metadata only
+after the existing recipe or native admission and the fixed compiler-version
+source pin pass. Exactly the compiler-version fields in `contract-info.json`
+and `rust-compatibility.json` change; all other captured bytes, ABI fingerprints,
+Programs, namespace, physical-file and root-context checks remain required.
+
+Fresh native PR824 head `2355895` passed its real prerequisite check and fifteen
+selected component proof cases, then failed the migrated Vector source/API gate
+on this metadata version boundary. The bounded repair passes eleven local
+Darwin/Linux ARM64 controls and the actual thirteen-member SDK plus original
+manifest checker. Those local results do not complete the original source/API
+owner or migrated proof target. Exact candidate local ALL and fresh native
+component, proof and aggregate gates remain required before readiness.
+
+This is the Ledger 9.1.0.2 trial, distinct from the released Compact 0.36.0 /
+Ledger 9.1.0.1 baseline. Keep PR824 as the sole active PR; #828/#829 remain
+backlog. The broad goal, public EntryPoint and secure two-contract finalization
+remain incomplete or held; no merge, ready transition or feature work follows
+from these local metadata controls.
+
 ## Released SDK1 original List qualification fixture
 
 The isolated fixture and its [staging instructions](../../../tools/compact-rust-backend/fixtures/list-original-sdk1-funded/README.md)

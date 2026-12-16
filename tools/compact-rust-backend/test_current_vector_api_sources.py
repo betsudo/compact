@@ -171,5 +171,137 @@ class ApiSourcesTests(unittest.TestCase):
                     family._goldens(root/"source.compact")
 
 
+class SdkMetadataTests(unittest.TestCase):
+    """Real current metadata, complete SDK and strict source/recipe refusals."""
+    def sdk(self, directory, *, current=True):
+        import shutil
+        import tomllib
+        source = family.ROOT / "examples/rust_backend/stateful_product_vector_widening/aliases.compact"
+        group = family._group(source)
+        captured = family.ROOT / group["currentSdkFiles"][0]["pin"]["path"]
+        target = Path(directory).resolve() / "sdk"
+        shutil.copytree(captured.parent.parent, target)
+        if current:
+            fixture = Path(__file__).resolve().parent / "tests/vector-family-current/sdk-metadata-226"
+            pins = {'contract-info.json': '14df8d17266555258666ac196fba60657b9d0bef33a1ec634e2f5e4683bd8089', 'rust-compatibility.json': 'c21df42d3faa9dbaa8f4fb992f9cf8c898952696b249870ecb6b3c18a7e68152', 'contract-manifest.json': '98be44889e9a0bcef2a01495c95a4e9aecaa91a64c52afcc4bad58de0379e2dd'}
+            for name, expected in pins.items():
+                body = (fixture / name).read_bytes()
+                self.assertEqual(sha(body), expected)
+                (target / "compiler" / name).write_bytes(body)
+        cargo = target / "contract/Cargo.toml"
+        text = cargo.read_text()
+        old = tomllib.loads(text)["dependencies"]["midnight-compact-runtime"]["path"]
+        self.assertEqual(text.count(old), 1)
+        cargo.write_text(text.replace(old, str(family.ROOT / "runtime-rs")))
+        path = target / "contract/index.js.map"
+        value = json.loads(path.read_bytes()); value["sourceRoot"] = str(family.ROOT) + "/"
+        path.write_text(json.dumps(value, indent=2) + "\n")
+        manifest = target / "compiler/contract-manifest.json"
+        value = json.loads(manifest.read_bytes())
+        for name in ("Cargo.toml", "index.js.map"):
+            body = (target / "contract" / name).read_bytes()
+            value["contract"][name].update(hash=sha(body), size=len(body))
+        manifest.write_text(json.dumps(value, indent=2) + "\n")
+        return source, target
+
+    def test_genuine_current_metadata_whole_sdk_and_historical_capture(self):
+        from check_compactc_target import check_manifest
+        original = family._rows()
+        with tempfile.TemporaryDirectory() as directory:
+            source, sdk = self.sdk(directory, current=False)
+            family._validate_sdk(source, sdk)
+            check_manifest(sdk)
+        with tempfile.TemporaryDirectory() as directory:
+            source, sdk = self.sdk(directory)
+            with self.assertRaisesRegex(ValueError, "complete captured SDK member differs"):
+                family._validate_sdk(source, sdk)
+            family._validate_sdk(source, sdk, compiler_version=family._metadata_compiler_version())
+            check_manifest(sdk)
+        self.assertEqual(family._rows(), original)
+        self.assertEqual(sha(family._checked(family._group(source)["currentSdkFiles"][0]["pin"]).read_bytes()),
+                         "0cf43aa660cfa565635d415cf34e7a2bf55a263b0667da10e977221404e4f6a1")
+
+    def test_current_metadata_preserves_semantics_abi_and_exact_body_refusals(self):
+        import re
+        changes = [("contract-info.json", b'"proof": true', b'"proof": false'),
+                   ("contract-info.json", b'"maxval": 255', b'"maxval": 254'),
+                   ("contract-info.json", b'"maxval": 4294967295', b'"maxval": 4294967294'),
+                   ("contract-info.json", b'"name": "seen"', b'"name": "renamed"'),
+                   ("contract-info.json", b'"runtime-version": "0.18.0"', b'"runtime-version": "0.18.1"'),
+                   ("contract-info.json", b'"compiler-version": "0.31.226"', b'"compiler-version": "0.31.225"'),
+                   ("rust-compatibility.json", b'"compact": "0.31.226"', b'"compact": "0.31.227"')]
+        for name, old, new in changes:
+            with self.subTest(name=name, old=old), tempfile.TemporaryDirectory() as directory:
+                source, sdk = self.sdk(directory); path = sdk / "compiler" / name
+                body = path.read_bytes(); self.assertEqual(body.count(old), 1); path.write_bytes(body.replace(old, new, 1))
+                with self.assertRaisesRegex(ValueError, "complete captured SDK member differs"):
+                    family._validate_sdk(source, sdk, compiler_version="0.31.226")
+        for action in ("abi-fingerprint", "body-bytes", "wrong-version"):
+            with self.subTest(action=action), tempfile.TemporaryDirectory() as directory:
+                source, sdk = self.sdk(directory)
+                path = sdk / "compiler/rust-compatibility.json"; body = path.read_bytes()
+                if action == "abi-fingerprint":
+                    fingerprint = re.search(rb'[0-9a-f]{64}', body).group()
+                    path.write_bytes(body.replace(fingerprint, b"0" * 64, 1))
+                elif action == "body-bytes":
+                    path.write_bytes(body + b"\n")
+                with self.assertRaisesRegex(ValueError, "metadata version|complete captured SDK member differs"):
+                    family._validate_sdk(source, sdk, compiler_version="0.31.227" if action == "wrong-version" else "0.31.226")
+
+    def test_current_whole_sdk_namespace_physical_program_root_and_manifest_refusals(self):
+        from check_compactc_target import check_manifest
+        for action in ("missing", "symlink", "extra", "program", "source-root", "runtime-root", "manifest"):
+            with self.subTest(action=action), tempfile.TemporaryDirectory() as directory:
+                source, sdk = self.sdk(directory)
+                path = sdk / "contract/lib.rs"
+                if action == "missing": path.unlink()
+                elif action == "symlink":
+                    real = sdk / "real.rs"; path.rename(real); path.symlink_to(real)
+                elif action == "extra": (sdk / "contract/extra.rs").write_text("// extra\n")
+                elif action == "program": (sdk / "contract/checked-programs/program-0.json").write_text("{}\n")
+                elif action == "source-root":
+                    path = sdk / "contract/index.js.map"; value = json.loads(path.read_bytes()); value["sourceRoot"] = "/wrong/"; path.write_text(json.dumps(value))
+                elif action == "runtime-root":
+                    path = sdk / "contract/Cargo.toml"; path.write_text(path.read_text().replace(str(family.ROOT / "runtime-rs"), "/wrong/runtime-rs"))
+                else:
+                    path = sdk / "compiler/contract-manifest.json"; value = json.loads(path.read_bytes()); value["compiler"]["contract-info.json"]["hash"] = "0" * 64; path.write_text(json.dumps(value))
+                if action == "manifest":
+                    with self.assertRaises(AssertionError): check_manifest(sdk)
+                else:
+                    with self.assertRaises((ValueError, FileNotFoundError)):
+                        family._validate_sdk(source, sdk, compiler_version="0.31.226")
+
+    def test_api_receipt_current_source_and_armed_route_stay_required(self):
+        version_source = family._checked(family._CURRENT_METADATA_SOURCE).read_bytes()
+        with tempfile.TemporaryDirectory() as directory:
+            f = RecipeFixture(Path(directory).resolve())
+            source = f.root / "compiler/compiler-version.ss"; source.write_bytes(version_source); source.chmod(0o644)
+            f.receipt["inputs_before_use"][str(source)] = sha(version_source)
+            def version(value):
+                f.receipt["version"] = value
+                path = f.output / "compiler-version.stdout"; path.write_text(value + "\n")
+                f.receipt["commands"][1]["stdout_sha256"] = sha(path.read_bytes()); f.save()
+            version("0.31.226")
+            with patch.object(family, "ROOT", f.root), patch.object(family.strict_guards, "ROOT", f.root), \
+                    patch.object(family.shutil, "which", f.which):
+                view = family._ApiSources(f.path, f.head, f.tree)
+                with patch.object(family, "_validate_sdk", return_value="checked") as check:
+                    self.assertEqual(view.validate_sdk("source", "generated"), "checked")
+                    check.assert_called_once_with("source", "generated", compiler_version="0.31.226")
+                version("0.31.225"); view = family._ApiSources(f.path, f.head, f.tree)
+                with self.assertRaisesRegex(ValueError, "recorded compiler version differs"):
+                    view.validate_sdk("source", "generated")
+                version("0.31.226"); source.write_bytes(version_source + b"changed")
+                f.receipt["inputs_before_use"][str(source)] = sha(source.read_bytes()); f.save()
+                view = family._ApiSources(f.path, f.head, f.tree)
+                with self.assertRaises(ValueError): view.validate_sdk("source", "generated")
+        with patch.object(family, "_armed", side_effect=ValueError("original admission still required")):
+            with self.assertRaisesRegex(ValueError, "original admission still required"):
+                family.validate_sdk("source", "generated")
+        with patch.object(family, "_armed", return_value={}), patch.object(family, "_validate_sdk", return_value="checked") as check:
+            self.assertEqual(family.validate_sdk("source", "generated"), "checked")
+            check.assert_called_once_with("source", "generated", compiler_version="0.31.226")
+
+
 if __name__ == "__main__":
     unittest.main()
