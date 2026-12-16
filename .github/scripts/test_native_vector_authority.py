@@ -61,6 +61,16 @@ class AuthorityTests(unittest.TestCase):
             for n in names or [name]:z.writestr(n,b'{"UNIT_ONLY_NOT_NATIVE_AUTHORITY":true}')
         raw=path.read_bytes();meta=dict(name='vector-native-legacy-2-1-'+'1'*40,expired=False,workflow_run={'id':2},size_in_bytes=len(raw),digest='sha256:'+hashlib.sha256(raw).hexdigest())
         return path,meta
+    def test_workflow_native_entry_checksum_literals_match_actual_entry_at_both_calls(self):
+        import re
+        workflow=(ROOT/'.github/workflows/build-compiler.yml').read_text()
+        entry=CALLER.with_name('native_vector_entry.py')
+        expected=hashlib.sha256(entry.read_bytes()).hexdigest()
+        commands=re.findall(r"(?m)^[ \t]*printf '%s\\n' '([0-9a-f]{64})  \.github/scripts/native_vector_entry\.py' \| /usr/bin/sha256sum --check --strict$",workflow)
+        self.assertEqual(len(commands),2,'both strict before-invocation checksum commands must remain literal')
+        self.assertEqual(commands,[expected,expected],'both native run/completed pins must match the whole entry body')
+        self.assertNotIn('3d53e42a72b0050029e52561e964d85f40bf1fe4617306c56373c2d307f679b3  .github/scripts/native_vector_entry.py',workflow)
+
     def test_runtime435_and_actor435_keep_exact_signed_count_and_namespace(self):
         # Structural UNIT-only helper invocation: software resolution/ELF input
         # boundaries are explicit mocks. This is not a native-positive fixture.
