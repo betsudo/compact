@@ -39,6 +39,46 @@ class DriverTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name).resolve()
 
+    def test_fixed_e08_source69_keeps_membership_body_mode_and_alias_refusals(self):
+        self.assertEqual(driver.SOURCE69, 'e08eca55e8c772d47b15fb8e074dbcd69ed2039bb2178c53ebaa579a2b79a24a')
+        # UNIT-only synthetic rows exercise the unchanged physical guard. The
+        # runtime fixed epoch is never derived from an invocation-supplied digest.
+        rows=[]
+        for i in range(69):
+            name='compiler/UNIT-%02d.ss'%i;path=self.root/name;path.parent.mkdir(exist_ok=True)
+            path.write_bytes(('UNIT SOURCE '+str(i)).encode());path.chmod(0o644)
+            rows.append(dict(path=name,bytes=path.stat().st_size,sha256=driver.sha(path),mode=0o644))
+        recipe=self.root/'.github/scheme-ci/current.json';recipe.parent.mkdir(parents=True)
+        def save(value):recipe.write_text(json.dumps(dict(source69=value)))
+        save(rows)
+        digest=driver.canonical([{k:r[k]for k in('path','bytes','sha256')}for r in rows])
+        with patch.object(driver,'SOURCE69',digest):
+            self.assertEqual(len(driver.source69(self.root)),69)
+            path=self.root/rows[0]['path'];original=path.read_bytes()
+            path.write_bytes(b'changed')
+            with self.assertRaises(ValueError):driver.source69(self.root)
+            path.write_bytes(original);path.chmod(0o444)
+            with self.assertRaises(ValueError):driver.source69(self.root)
+            path.chmod(0o644);save(rows[:-1])
+            with self.assertRaises(ValueError):driver.source69(self.root)
+            save(rows[:-1]+[rows[0]])
+            with self.assertRaises(ValueError):driver.source69(self.root)
+            bad=copy.deepcopy(rows);bad[0]['path']='../escape';save(bad)
+            with self.assertRaises(ValueError):driver.source69(self.root)
+            save(rows);physical=self.root/'held-source';path.rename(physical);path.symlink_to(physical)
+            with self.assertRaises(ValueError):driver.source69(self.root)
+
+    def test_runtime_count_requires435_not_old_or_neighbor_counts(self):
+        node=next(n for n in ast.walk(ast.parse(Path(driver.__file__).read_text()))
+                  if isinstance(n,ast.Expr)and isinstance(n.value,ast.Call)
+                  and isinstance(n.value.func,ast.Name)and n.value.func.id=='need'
+                  and any(isinstance(v,ast.Name)and v.id=='before_runtime'for v in ast.walk(n)))
+        code=compile(ast.Module(body=[node],type_ignores=[]),'actual-runtime-count-guard','exec')
+        exec(code,dict(need=driver.need,before_runtime={str(i):{}for i in range(435)}))
+        for count in(418,434,436):
+            with self.subTest(count=count),self.assertRaises(ValueError):
+                exec(code,dict(need=driver.need,before_runtime={str(i):{}for i in range(count)}))
+
     def test_native_requires_actual_platform_and_current_run(self):
         env = dict(RUNNER_OS='Linux', RUNNER_ARCH='X64', GITHUB_EVENT_NAME='workflow_dispatch',
                    GITHUB_SHA='1'*40, SOURCE_SHA='1'*40, GITHUB_RUN_ID='1', GITHUB_RUN_ATTEMPT='1', GITHUB_REPOSITORY='unit/repo')

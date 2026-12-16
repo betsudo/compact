@@ -1,6 +1,17 @@
 # This file is part of Compact.
 # Copyright (C) 2026 Midnight Foundation
 # SPDX-License-Identifier: Apache-2.0
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
 """Finite Vector delegation: execute original owners or admit completed service pins.
 
 The Root-signed policy and separately reviewed static actor plan/peer authorize
@@ -62,7 +73,7 @@ def policy_contract(p,key,env,read):
 
 def actor_contract(plan,peer,pins):
     need(set(plan)=={'driver','code','bootstrap','mode','sourceSystem','runtimeCount','rustVersion','limits'}
-        and plan['mode']=='native-linux-x64'and plan['sourceSystem']=='x86_64-linux'and plan['runtimeCount']==418
+        and plan['mode']=='native-linux-x64'and plan['sourceSystem']=='x86_64-linux'and plan['runtimeCount']==435
         and plan['code']==_boot.code_pins()and plan['bootstrap']==_boot.entry_pin
         and plan['rustVersion']=='1.99.0'and plan['driver']==_boot.code_pins()['.github/scripts/native_vector_legacy.py']
         and plan['limits']==dict(seconds=1800,targetBytes=4*1024**3,outputBytes=512*1024**2,cargoHomeBytes=1024**3,liveGiB=30),
@@ -208,10 +219,10 @@ def software_contract(value,runtime,runtime_root):
         resolved=shutil.which(name,path=value['toolPath']);need(resolved is not None and Path(resolved).resolve(strict=True)==Path(p['path']),'actual tool PATH differs from signed executable role')
         with driver.physical(p['path']).open('rb')as f:header=f.read(20)
         need(header[:6]==b'\x7fELF\x02\x01'and int.from_bytes(header[18:20],'little')==62,'physical nativeX64 tool required')
-    need(type(runtime)is dict and set(runtime)=={'version','rows'}and runtime['version']=='0.18.0'and len(runtime['rows'])==418,'signed complete TS0.18 runtime required')
+    need(type(runtime)is dict and set(runtime)=={'version','rows'}and runtime['version']=='0.18.0'and len(runtime['rows'])==435,'signed complete TS0.18 runtime required')
     actual=driver.tree(runtime_root)
     expected={str(runtime_root/rel(r['path'])):dict(bytes=r['bytes'],sha256=r['sha256'],mode=r['mode'])for r in runtime['rows']}
-    need(len(expected)==418 and actual==expected,'actual418-file runtime differs')
+    need(len(expected)==435 and actual==expected,'actual435-file runtime differs')
 
 
 def compiler_archive(session,name,ctx,materials,metadata):

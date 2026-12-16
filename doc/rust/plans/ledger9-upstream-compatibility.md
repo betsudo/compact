@@ -1,5 +1,13 @@
 # Ledger 9 upstream compatibility
 
+## Delivery policy — 16 December 2026
+
+Keep one PR in progress at a time. Complete its local qualification, independent
+review and stabilization before starting the next PR; keep queued work in the
+backlog. Stacked PR delivery is no longer the process for this repository.
+Use local checks and Docker to reproduce failures before spending hosted CI
+cycles, and preserve the architecture and source scope of every result.
+
 ## Released SDK1 original List qualification fixture
 
 The isolated fixture and its [staging instructions](../../../tools/compact-rust-backend/fixtures/list-original-sdk1-funded/README.md)
