@@ -373,7 +373,9 @@ jobs:
           python3 -B .github/scripts/scheme_ci.py check --root .
           python3 -B .github/scripts/test_scheme_ci.py
       - name: Check fixed fixture lane staging controls
-        run: python3 -B .github/scripts/test_fixture_lane_activation.py
+        run: |
+          python3 -B .github/scripts/test_fixture_lane_activation.py
+          python3 -B tools/compact-rust-backend/test_backend_isolation.py
       - name: Check authenticated payload and disk-budget controls
         run: python3 -B .github/scripts/test_current_emission_payload.py
 
