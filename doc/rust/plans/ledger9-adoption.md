@@ -8,6 +8,28 @@ backlog. Stacked PR delivery is no longer the process for this repository.
 Use local checks and Docker to reproduce failures before spending hosted CI
 cycles, and preserve the architecture and source scope of every result.
 
+## Cold constructor model build supervision — 16 December 2026
+
+Head `4f4b4bf` passed the real native prerequisite check, fifteen selected
+component cases and all four migrated Vector proof gates, including the current
+product and literal SDK paths. Its main Rust owner separately timed out during
+the cold constructor model Cargo build at 600 seconds. The unchanged historical
+`2355895` build finished in 564 seconds; both streams contain the same 589 cold
+dependency artifacts, with only the final proof-smoke binary missing at timeout.
+These observations do not establish a runner or product cause.
+
+The shared equality-model owner now gives only its exact Cargo build 900
+seconds. Other command defaults remain 600 seconds, the base inventory remains
+120 seconds, and all profile, dependency, feature, job, proof and overall CI
+budgets stay intact. The maintained process-group supervisor retains partial
+streams and a timeout command record before returning failure. Six focused
+controls cover effective deadlines, invalid overrides, descendant closure,
+escaped pipe drainage, durable records and unchanged command geometry; all 46
+focused controls pass. Real cold Linux ARM64 compilation, exact-candidate local
+ALL and fresh native CI remain qualification steps, with their actual outcomes
+recorded separately. No proof coverage is removed and the separate seventeen
+constructor-vector owner is unchanged.
+
 ## Captured Vector SDK metadata and the current compiler
 
 The immutable private Source430 SDK capture names compiler 0.31.225. Current
