@@ -5,6 +5,79 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Toolchain 0.31.227, language 0.23.105, runtime 0.18.0]
+
+Unreleased opt-in root lifecycle and original-call qualification (#829).
+
+### Added
+
+- Add the internal, default-off `fork-root-v1` generated-module protocol and
+  runtime leases for sequential same-contract root calls. Preserve completed
+  contexts and refuse overlapping calls and runtime protocol mismatches.
+- Retain the pinned ShieldedSpend compiler case and seven Tiny async originals,
+  with runtime event and lifecycle controls and scoped historical qualifications.
+
+### Qualification scope
+
+- Reconcile the migration increment with merged #822/#824 repairs. Historical
+  qualifications retain their original source and platform identities; this
+  compiler/runtime epoch requires fresh validation. Public EntryPoint invocation,
+  secure two-contract joint finalization and the full released matrix stay open.
+
+## [Toolchain 0.31.226, language 0.23.105, runtime 0.18.0]
+
+Unreleased Ledger 9 runtime and generated JavaScript compatibility (#824).
+
+### Fixed
+
+- Reject out-of-range unsigned and enum inputs and preserve byte descriptor
+  ownership. Retain the named Bytes-to-Uint diagnostics and legacy cast callers.
+- Preserve one query-context wrapper per VM query and emit typed Ledger 9 proof
+  completion and checked scalar ledger reads while retaining legacy rendering.
+
+### Added
+
+- Retain four complete pinned upstream runtime test modules behind an opt-in
+  harness, preserving all original fixtures, assertions and refusals.
+- Validate archived DID captures against their retained historical runtime
+  sources while keeping live runtime admission strict.
+
+### Qualification scope
+
+- This version change creates a new compiler source epoch. Earlier diagnostics
+  and qualifications remain bound to their original inputs; fresh compiler and
+  refusal qualification is required before admission of this epoch. Native Linux,
+  remaining upstream failures and held EntryPoint/two-contract gates stay open.
+
+## [Toolchain 0.31.225, language 0.23.105, runtime 0.18.0]
+
+Unreleased v3 frontend and generated Rust compatibility (#822).
+
+### Fixed
+
+- Accept the pinned Ledger 9 v3 zero-width Uint boundaries while preserving
+  the default profile's width refusals and original frontend assertions.
+- Format the inherited installer transport code and complete its license headers
+  without changing either retained upstream test body.
+- Preserve equivalent, nonempty tuple/vector carriers in native and recorded
+  List operands and comparisons, with exact leaf types and widths.
+
+### Added
+
+- Select separately pinned current Ledger 9 inputs while preserving all 291
+  original Compact source identities, bytes and hashes.
+- Retain the original sized-zero frontend suites and adjacent refusal fixtures.
+  Record header-only amendments to the three local controls separately from the
+  unchanged historical source manifest and qualifications.
+
+### Qualification scope
+
+- Earlier local frontend results remain bound to their recorded source and input
+  closures. This release metadata changes compiler identity, version pragmas and
+  generated manifest/info metadata; it does not requalify the new source epoch.
+  The current header-amended controls are unexecuted. Exact-head CI, native Linux,
+  remaining interoperability and held cross-contract gates remain separate.
+
 ## [Toolchain 0.31.224, language 0.23.105, runtime 0.18.0]
 
 Unreleased Ledger 9 proving-source alignment.

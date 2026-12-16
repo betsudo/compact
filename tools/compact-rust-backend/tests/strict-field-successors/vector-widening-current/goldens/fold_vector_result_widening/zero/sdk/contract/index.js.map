@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/project/",
+  "sources": ["examples/rust_backend/fold_vector_result_widening/zero.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAeA;;;;;;;;;;MAEA,AAAA,KAA2H;;OAAA;;;;GAC1H;EAHD;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;GAGC;EAFD,AAAA,OAA8F,CAA5E,KAAqB,EAAC,MAAY,YAA4B,MAAI,EAAC,KAAG,OAAM;EAC9F,AAAA,QAA2H,CAAjG,OAAuB,EAAC,MAAsB;;0BAAsC,MAAI;0BAAC,OAAK;GAAG;;;;;;;;;;;;;;;;;;;;;;;;;;;EAA3H,AAAA,KAA2H;;;;UAAjG,OAAuB;UAAC,MAAsB;;;;;;;;;;;;;;;mCAA9C,OAAuB,EAAC,MAAsB;GAAmD;;;;;;;;;;;"
+}

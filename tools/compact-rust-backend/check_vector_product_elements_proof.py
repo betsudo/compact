@@ -21,6 +21,7 @@ import sys
 import tomllib
 
 import check_vector_product_elements as main_gate
+import current_vector_widening_sources as current_widening
 import local_parity_gate as common
 import resolve_ledger_test_static as ledger_static
 from did_proof_gate import dust_fixture_inventory, hashes, unchanged
@@ -150,7 +151,7 @@ def run(args):
         generated = output / "protocol/generated"
         for source in SOURCES:
             common.validate_pinned_zkir_artifacts(
-                generated / source, main_gate.FIXTURES / "ledger9-goldens" / source / "artifacts.json")
+                generated / source, current_widening.artifacts(main_gate.SOURCES / (source + ".compact")))
         env["COMPACT_VECTOR_PRODUCT_ELEMENTS_GENERATED"] = str(generated / "proof_candidate")
         env["COMPACT_VECTOR_PRODUCT_ELEMENTS_HELPER_GENERATED"] = str(generated / "helper")
         env["COMPACT_VECTOR_PRODUCT_ELEMENTS_CHECKED_GENERATED"] = str(generated / "checked_helper")
@@ -350,11 +351,11 @@ def run(args):
             tracked.update(prerequisites)
         required = [main_gate.FIXTURES / "sources.json"]
         for source in SOURCES:
-            goldens = main_gate.FIXTURES / "ledger9-goldens" / source
-            ir = goldens / "source-ir.json" if source == "checked_helper" else main_gate.FIXTURES / f"goldens/{source}/source-ir.json"
+            original_source = main_gate.SOURCES / (source + ".compact")
+            ir, programs = current_widening.goldens(original_source)
             required.extend([generated / source / "contract/lib.rs",
                              *sorted((generated / source / "contract/checked-programs").glob("*.json")),
-                             ir, goldens / "artifacts.json", *sorted((goldens / "checked-programs").glob("*.json"))])
+                             ir, current_widening.artifacts(original_source), *sorted(programs.glob("*.json"))])
         require(all(str(path.resolve(strict=True)) in tracked for path in required), "runner omitted actual SDK/Program dependency")
         worktree_inputs, worktree_origins = qualify_worktree_inputs(
             tracked, ROOT, report["source_hashes"], report["generated_build_inputs_before_compile"])
@@ -448,9 +449,11 @@ def run(args):
         # It never replaces the admitted complete component-Vector IR/Programs or proof inputs.
         diagnostic = output / "over-cap-producer"
         diagnostic.mkdir()
-        diagnostic_input = ROOT / "examples/rust_backend/fold_vector_result_widening/helper.compact"
+        diagnostic_original = ROOT / "examples/rust_backend/fold_vector_result_widening/helper.compact"
+        diagnostic_input = current_widening.source(diagnostic_original)
         text = diagnostic_input.read_text()
-        report["over_cap_input_source"] = {"path": str(diagnostic_input), "sha256": digest(diagnostic_input)}
+        report["over_cap_input_source"] = {"path": str(diagnostic_input), "sha256": digest(diagnostic_input),
+                "historical_path": str(diagnostic_original), "historical_sha256": digest(diagnostic_original)}
         require(text.count("input:Vector<2,Uint<8>>") == 4 and text.count("run_checked") == 1,
                 "retained diagnostic source premise changed")
         source = diagnostic / "helper.compact"

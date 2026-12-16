@@ -1,3 +1,18 @@
+# This file is part of Compact.
+# Copyright (C) 2026 Midnight Foundation
+# SPDX-License-Identifier: Apache-2.0
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 # NB: if this name changes, it must also be changed in notify-failed-scheduled
 name: Compiler Build
 
@@ -38,6 +53,16 @@ jobs:
       contents: read
     with:
       system: x86_64-linux
+      export-shell: true
+
+  compiler-linux-b4:
+    needs: [license-check, source-preflight]
+    uses: ./.github/workflows/compiler-producer.yml
+    permissions:
+      contents: read
+    with:
+      system: x86_64-linux
+      compiler-material: compiler-b4
       export-shell: true
 
   compiler-darwin:
@@ -309,6 +334,27 @@ jobs:
           ref: ${{ github.sha }}
           persist-credentials: false
 
+      - name: Check native current75 isolated entry startup before expensive builds
+        run: |
+          printf '%s\n' 'be9a2a5eada8c89c1c399fdfb8397179e877c20d8db0739c802f726d4d0e69fd  /usr/bin/python3.14' | \
+            /usr/bin/sha256sum --check --strict > "$RUNNER_TEMP/current75-entry-python.sha256.log" 2>&1
+          /usr/bin/timeout --signal=TERM --kill-after=5s 60s \
+            /usr/bin/python3.14 -I -S -B .github/scripts/current75_native_entry.py authorize --help \
+            > "$RUNNER_TEMP/current75-entry-help.stdout.log" 2> "$RUNNER_TEMP/current75-entry-help.stderr.log"
+          grep -Fq -- '--policy-signature' "$RUNNER_TEMP/current75-entry-help.stdout.log"
+
+      - name: Retain native current75 entry startup diagnostics
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: current75-entry-startup-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/current75-entry-python.sha256.log
+            ${{ runner.temp }}/current75-entry-help.stdout.log
+            ${{ runner.temp }}/current75-entry-help.stderr.log
+          if-no-files-found: warn
+          retention-days: 7
+
       - name: Setup Python
         uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
         with:
@@ -316,6 +362,22 @@ jobs:
 
       - name: Check workflow and compiler handoff controls before expensive builds
         run: python3 -B .github/scripts/test_compiler_closure.py
+      - name: Check native Vector authority metadata and process controls before producers
+        run: |
+          python3 -B .github/scripts/test_native_vector_authority.py
+          python3 -B .github/scripts/test_native_vector_qualification_inputs.py
+          python3 -B .github/scripts/test_native_vector_legacy.py
+      - name: Check fixed Scheme owner recipes before expensive builds
+        run: |
+          timeout --kill-after=5s 60s git fetch --no-tags --depth=1 origin b4fe21fade2818ea77798033e206a6d03ca5e631
+          python3 -B .github/scripts/scheme_ci.py check --root .
+          python3 -B .github/scripts/test_scheme_ci.py
+      - name: Check fixed fixture lane staging controls
+        run: |
+          python3 -B .github/scripts/test_fixture_lane_activation.py
+          python3 -B tools/compact-rust-backend/test_backend_isolation.py
+      - name: Check authenticated payload and disk-budget controls
+        run: python3 -B .github/scripts/test_current_emission_payload.py
 
       - name: Check pinned oracle inventory before expensive builds
         run: python3 tools/compact-rust-backend/check_oracle_acceptance.py
@@ -466,37 +528,103 @@ jobs:
           fi
 
   fixture-freshness:
-    name: Generated Rust fixtures are fresh
-    needs: compiler-linux
-    if: ${{ !cancelled() && needs.compiler-linux.result == 'success' }}
+    name: Original289 routes and current75 emission
+    needs: [compiler-linux, compiler-linux-b4]
+    if: ${{ !cancelled() && needs.compiler-linux.result == 'success' && needs.compiler-linux-b4.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
       actions: read
     timeout-minutes: 30
     steps:
-      - name: Require successful compiler producer
+      - name: Require both successful compiler producers
         env:
-          PRODUCER_RESULT: ${{ needs.compiler-linux.result }}
-          PRODUCER_ARTIFACT: ${{ needs.compiler-linux.outputs.artifact-id }}
-          PRODUCER_ATTEMPT: ${{ needs.compiler-linux.outputs.producer-attempt }}
+          CURRENT_RESULT: ${{ needs.compiler-linux.result }}
+          B4_RESULT: ${{ needs.compiler-linux-b4.result }}
+          CURRENT_ARTIFACT: ${{ needs.compiler-linux.outputs.artifact-id }}
+          B4_ARTIFACT: ${{ needs.compiler-linux-b4.outputs.artifact-id }}
+          CURRENT_ATTEMPT: ${{ needs.compiler-linux.outputs.producer-attempt }}
+          B4_ATTEMPT: ${{ needs.compiler-linux-b4.outputs.producer-attempt }}
         run: |
-          test "$PRODUCER_RESULT" = success
-          test -n "$PRODUCER_ARTIFACT"
-          test -n "$PRODUCER_ATTEMPT"
+          test "$CURRENT_RESULT" = success
+          test "$B4_RESULT" = success
+          test -n "$CURRENT_ARTIFACT" && test -n "$B4_ARTIFACT"
+          test -n "$CURRENT_ATTEMPT" && test -n "$B4_ATTEMPT"
 
-      - name: Checkout exact source
+      - name: Checkout exact issuer source
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-
+      - name: Checkout literal B4 for independent import evaluation
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: b4fe21fade2818ea77798033e206a6d03ca5e631
+          path: .compiler-source-b4
+          persist-credentials: false
       - name: Setup Nix with cache
         uses: ./.github/actions/setup-nix-cache
         with:
           skip_cache: 'true'
+      - name: Setup Rust formatter
+        uses: dtolnay/rust-toolchain@631a55b12751854ce901bb631d5902ceb48146f7 # stable (branch)
+        with:
+          toolchain: 1.99.0
+          components: rustfmt
+      - name: Setup Python
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: 3.13
 
-      - name: Import authenticated same-run compiler closure
+      - name: Fetch published Source430 byte inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GODEBUG: http2client=0
+        run: |
+          python3 - <<'PY_SOURCE430_FIXTURE_FETCH'
+          if not __debug__: raise RuntimeError('optimized validation refused')
+          import hashlib, json, os, pathlib, resource, stat, subprocess, time
+          started=time.monotonic()
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])/'fixture-source430-inputs';root.mkdir(mode=0o700)
+          files={
+              'source430-static.tar.gz':(878737873,'source430-static.tar.gz',84456454,'b6dd3cf95c691910324331682bd0640cc4c0446a70c491edb1d244d365bb6b14'),
+              'source430-static-index.json':(878737861,'source430-static-index.json',28725,'67289fbe394acf1c1a3fbba7c648ae794bb1511cd76eab00ed0d001cddf07773'),
+              'controls/source430-admission-template.UNARMED.json':(878737866,'source430-admission-template.UNARMED.json',3128,'6040b255d3f689cb72034deb126492bdf8f18f2a396728f37d158133b38848d9')}
+          stderr=b'';returncode=None;asset=None;p=None
+          try:
+              release=json.loads(subprocess.check_output(['gh','api',f'repos/{os.environ["GITHUB_REPOSITORY"]}/releases/481338911'],timeout=20))
+              assert release['id']==481338911 and release['tag_name']=='ledger9-source430-ci-inputs-20261214' and release['draft'] is False
+              metadata={row['id']:row for row in release['assets']}
+              for name,(asset,asset_name,size,sha) in files.items():
+                  row=metadata[asset]
+                  assert row['name']==asset_name and row['size']==size and row['digest']=='sha256:'+sha and row['state']=='uploaded'
+                  p=root/name;p.parent.mkdir(parents=True,exist_ok=True)
+                  remaining=100-(time.monotonic()-started);assert remaining>0
+                  with p.open('xb') as f:
+                      q=subprocess.run(['gh','api',f'repos/{os.environ["GITHUB_REPOSITORY"]}/releases/assets/{asset}','-H','Accept: application/octet-stream'],stdout=f,stderr=subprocess.PIPE,timeout=min(80,remaining),preexec_fn=lambda:resource.setrlimit(resource.RLIMIT_FSIZE,(size,size)))
+                  stderr=q.stderr;returncode=q.returncode;assert q.returncode==0 and p.stat().st_size==size
+                  with p.open('rb') as f:assert hashlib.file_digest(f,'sha256').hexdigest()==sha
+                  p.chmod(0o444)
+              name='.github/e08-fixture/expected-roles.json';p=root/name;p.parent.mkdir(parents=True)
+              source=pathlib.Path(name);s=source.lstat()
+              assert source.resolve()==source.absolute() and stat.S_ISREG(s.st_mode) and s.st_nlink==1
+              with source.open('rb') as src,p.open('xb') as dst:dst.write(src.read())
+              assert p.read_bytes()==source.read_bytes();p.chmod(0o444)
+              assert {p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file()}==set(files)|{name}
+              assert time.monotonic()-started<100
+          except BaseException as error:
+              if isinstance(error,subprocess.TimeoutExpired):stderr=error.stderr or b''
+              diagnostic=pathlib.Path(os.environ['RUNNER_TEMP'])/'current-source430-fetch-diagnostics';diagnostic.mkdir(mode=0o700)
+              count=p.stat().st_size if p is not None and p.exists() else 0
+              partial_sha=None
+              if count:
+                  with p.open('rb') as f:partial_sha=hashlib.file_digest(f,'sha256').hexdigest()
+              (diagnostic/'failure.json').write_text(json.dumps(dict(status='FAILED_NOT_A_HANDOFF',assetID=asset,error=type(error).__name__,returncode=returncode,partialBytes=count,partialSHA256=partial_sha,stderrBytes=len(stderr),stderrSHA256=hashlib.sha256(stderr).hexdigest(),stderrTruncated=len(stderr)>65536,seconds=time.monotonic()-started),sort_keys=True)+'\n')
+              (diagnostic/'fetch.stderr').write_bytes(stderr[:65536])
+              raise
+          PY_SOURCE430_FIXTURE_FETCH
+
+      - name: Import current same-run compiler before payload overlay
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
@@ -505,29 +633,135 @@ jobs:
           COMPILER_PRODUCER_ATTEMPT: ${{ needs.compiler-linux.outputs.producer-attempt }}
         run: |
           gh api "repos/$REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > "$RUNNER_TEMP/compiler-material.zip"
-          compiler=$(python3 .github/scripts/compiler_closure.py import \
+          compiler=$(python3 .github/scripts/compiler_closure.py import --emit-current-emission-material \
             --source-sha "$SOURCE_SHA" --system x86_64-linux \
             --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" \
             --producer-attempt "$COMPILER_PRODUCER_ATTEMPT" \
             --repository "$REPOSITORY" --artifact-id "$ARTIFACT_ID" \
             --artifact-zip "$RUNNER_TEMP/compiler-material.zip" \
             --directory "$RUNNER_TEMP/imported-compiler")
-          echo "COMPACTC=$compiler/bin/compactc" >> "$GITHUB_ENV"
+          echo "CURRENT_COMPILER_PACKAGE=$compiler" >> "$GITHUB_ENV"
+          python3 - <<'PYCONTEXT' >> "$GITHUB_ENV"
+          import json, os
+          context = dict(repository=os.environ['REPOSITORY'], source_sha=os.environ['SOURCE_SHA'], system='x86_64-linux',
+                         run_id=os.environ['GITHUB_RUN_ID'], run_attempt=os.environ['GITHUB_RUN_ATTEMPT'],
+                         producer_attempt=os.environ['COMPILER_PRODUCER_ATTEMPT'], artifact_id=os.environ['ARTIFACT_ID'])
+          print('CURRENT_IMPORT_CONTEXT='+json.dumps(context,separators=(',',':')))
+          PYCONTEXT
 
-      - name: Setup Rust formatter
-        uses: dtolnay/rust-toolchain@631a55b12751854ce901bb631d5902ceb48146f7 # stable (branch)
-        with:
-          toolchain: 1.99.0
-          components: rustfmt
-
-      - name: Setup Python
-        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
-        with:
-          python-version: 3.13
-
-      - name: Check all generated Rust fixtures
+      - name: Import B4 same-run compiler before payload overlay
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SOURCE_SHA: ${{ github.sha }}
+          ARTIFACT_ID: ${{ needs.compiler-linux-b4.outputs.artifact-id }}
+          COMPILER_PRODUCER_ATTEMPT: ${{ needs.compiler-linux-b4.outputs.producer-attempt }}
         run: |
-          python3 -X faulthandler -u tools/compact-rust-backend/check_fixture_outputs.py
+          gh api "repos/$REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > "$RUNNER_TEMP/compiler-b4-material.zip"
+          compiler=$(python3 .github/scripts/compiler_closure.py import --material compiler-b4 \
+            --source-sha "$SOURCE_SHA" --system x86_64-linux \
+            --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" \
+            --producer-attempt "$COMPILER_PRODUCER_ATTEMPT" \
+            --repository "$REPOSITORY" --artifact-id "$ARTIFACT_ID" \
+            --artifact-zip "$RUNNER_TEMP/compiler-b4-material.zip" \
+            --directory "$RUNNER_TEMP/imported-compiler-b4")
+          echo "B4_COMPILER_PACKAGE=$compiler" >> "$GITHUB_ENV"
+
+      - name: Capture clean actual compiler Source69 and independent context
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          python3 -B .github/scripts/stage_current_emission_ci.py capture \
+            --source-sha "$SOURCE_SHA" --compiler-import-context "$CURRENT_IMPORT_CONTEXT" \
+            > "$RUNNER_TEMP/current-source-control.json"
+      - name: Check four stateful carrier compiler regressions with current same-run pair
+        env:
+          COMPACT_STATEFUL_CARRIER_COMPILER_CHECKS: '1'
+        run: |
+          COMPACTC="$CURRENT_COMPILER_PACKAGE/bin/compactc" \
+          COMPACTC_SCHEME="$CURRENT_COMPILER_PACKAGE/bin/compactc-scheme" \
+          python3 -X faulthandler -u tools/compact-rust-backend/compiler_check_stateful_aggregate_carrier_cast.py \
+            > "$RUNNER_TEMP/stateful-carrier.stdout.log" 2> "$RUNNER_TEMP/stateful-carrier.stderr.log"
+      - name: Check modern213 original fixtures without fallback
+        run: |
+          python3 -B .github/scripts/check_original_fixture_routes.py --route modern --package "$CURRENT_COMPILER_PACKAGE" \
+            > "$RUNNER_TEMP/original-modern.stdout.log" 2> "$RUNNER_TEMP/original-modern.stderr.log"
+      - name: Check B4 original76 fixtures without fallback
+        run: |
+          python3 -B .github/scripts/check_original_fixture_routes.py --route b4 --package "$B4_COMPILER_PACKAGE" \
+            > "$RUNNER_TEMP/original-b4.stdout.log" 2> "$RUNNER_TEMP/original-b4.stderr.log"
+      - name: Import reviewed public current75 data from trusted checkout
+        run: |
+          archive_sha=$(python3 -c 'import json,os;print(json.load(open(os.environ["RUNNER_TEMP"]+"/current-source-control.json"))["archiveSHA256"])')
+          python3 -B .github/scripts/current_emission_payload.py --root "$GITHUB_WORKSPACE" \
+            --archive "$GITHUB_WORKSPACE/tools/compact-rust-backend/tests/current-emission-payload.tar.gz" --archive-sha256 "$archive_sha" \
+            > "$RUNNER_TEMP/current-payload-import.json"
+      - name: Bind fresh Linux staging identity with unchanged historical audit
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          capture_sha=$(python3 -c 'import json,os;print(json.load(open(os.environ["RUNNER_TEMP"]+"/current-source-control.json"))["capture"]["sha256"])')
+          python3 -B .github/scripts/stage_current_emission_ci.py stage \
+            --source-sha "$SOURCE_SHA" --compiler-import-context "$CURRENT_IMPORT_CONTEXT" --source-capture-sha256 "$capture_sha" \
+            > "$RUNNER_TEMP/current-stage-control.json"
+      - name: Prepare current Rust and Program fixture inputs
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/current-source430-authority"
+          mkdir -m 700 "$evidence"
+          /usr/bin/python3.14 -I -S -B .github/scripts/source430_native_entry.py hydrate --fixed-profile e08 \
+            --policy .github/e08-fixture/delegation.json \
+            --policy-signature .github/e08-fixture/delegation.json.asc \
+            --inputs-root "$RUNNER_TEMP/fixture-source430-inputs" \
+            --source-sha "$SOURCE_SHA" --context "$CURRENT_IMPORT_CONTEXT" \
+            --evidence-root "$evidence" > "$RUNNER_TEMP/current-source430-hydrate.json"
+      - name: Check full75 current fixtures with independent native import context
+        run: |
+          COMPACTC="$GITHUB_WORKSPACE/tools/compact-rust-backend/tests/current-emission-native/compiler/compactc" \
+          python3 - <<'PY_SOURCE430_FIXTURE_CHECK' > "$RUNNER_TEMP/current75.stdout.log" 2> "$RUNNER_TEMP/current75.stderr.log"
+          import hashlib, json, os, pathlib, subprocess, sys
+          root=pathlib.Path(os.environ['GITHUB_WORKSPACE'])
+          receipt=json.loads((pathlib.Path(os.environ['RUNNER_TEMP'])/'current-source430-authority/caller-receipt.json').read_bytes())
+          assert receipt['schema']=='root-delegated-e08-hydration-caller-receipt/v1' and receipt['scope']=='BYTE_INPUT_CONSISTENCY_ONLY'
+          assert receipt['fixedProfile']=='e08' and receipt['oraclePurpose']=='RUST_PROGRAMS_BYTE_EQUALITY_ONLY'
+          assert receipt['historicalOracleSource69']=='430ddb7bc3113f3a028e2099c531ac75e222bb16e588743306b8e6bae7ed15e8'
+          assert receipt['currentCompilerSource69']=='e08eca55e8c772d47b15fb8e074dbcd69ed2039bb2178c53ebaa579a2b79a24a'
+          assert receipt['context']==json.loads(os.environ['CURRENT_IMPORT_CONTEXT']) and receipt['qualified'] is False and receipt['source69Issued'] is False
+          prefix='tools/compact-rust-backend/tests/current-emission-corpus-source430/'
+          outputs=receipt['outputs'];args=[]
+          for name,flag in [('admission.json','--current-emission-admission'),('reproduction.json','--current-emission-reproduction-admission'),('authority/qualification-map.json','--current-emission-v2-map')]:
+              pin=outputs[prefix+name];assert pin['path']==prefix+name
+              raw=(root/pin['path']).read_bytes();assert len(raw)==pin['bytes'] and hashlib.sha256(raw).hexdigest()==pin['sha256']
+              args += [flag,pin['path'],flag+'-sha256',pin['sha256']]
+          result=subprocess.run([sys.executable,'-X','faulthandler','-u','tools/compact-rust-backend/check_fixture_outputs.py',
+              '--fixture-source','current','--current-emission-schema','corpus-e08-v2',*args,
+              '--current-emission-compiler-import-context',os.environ['CURRENT_IMPORT_CONTEXT']],stdout=subprocess.PIPE)
+          sys.stdout.buffer.write(result.stdout);sys.stdout.buffer.flush()
+          if result.returncode:raise SystemExit(result.returncode)
+          assert result.stdout.splitlines()[-1:]==[b'Checked 75 fixtures; 0 stale; 0 failed']
+          PY_SOURCE430_FIXTURE_CHECK
+      - name: Retain fixture lane diagnostics
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: fixture-lanes-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/original-*.log
+            ${{ runner.temp }}/current*.json
+            ${{ runner.temp }}/current75.*.log
+            ${{ runner.temp }}/stateful-carrier.*.log
+            ${{ runner.temp }}/current-source430-authority/
+            ${{ runner.temp }}/current-source430-fetch-diagnostics/
+            .github/source430-fixture/
+            .github/e08-fixture/
+            tools/compact-rust-backend/tests/current-emission-native/*.json
+            tools/compact-rust-backend/tests/current-emission-corpus-source430/admission.json
+            tools/compact-rust-backend/tests/current-emission-corpus-source430/reproduction.json
+            tools/compact-rust-backend/tests/current-emission-corpus-source430/authority/
+          if-no-files-found: warn
+          retention-days: 7
 
   compiler-tests:
     name: Scheme compiler, source maps and coverage
@@ -589,12 +823,17 @@ jobs:
           cp doc/compact-reference.mdx /tmp/compact-reference.before.mdx
           cp compiler/compact-reference-proto.mdx /tmp/compact-reference-proto.before.mdx
 
+      - name: Materialize reviewed current Scheme owner inputs
+        run: python3 -B .github/scripts/scheme_ci.py prepare --owner current --root . --out "$RUNNER_TEMP/scheme-current"
+
       - name: Run compiler tests
         run: |
-          if ! nix develop --command ./compiler/go; then
-            echo "::error::./compiler/go failed. Fix any warnings or errors produced by running './compiler/go' inside a nix shell ('nix develop .#compiler'), then commit the result."
-            exit 1
-          fi
+          set -o pipefail
+          # Exact ./compiler/go copy: only its load target selects the checked full harness.
+          timeout --kill-after=30s 30m nix develop --command "$RUNNER_TEMP/scheme-current/go" \
+            2>&1 | tee "$RUNNER_TEMP/scheme-current/go.log"
+          python3 -B .github/scripts/scheme_ci.py verify --owner current --root . \
+            --out "$RUNNER_TEMP/scheme-current" --log "$RUNNER_TEMP/scheme-current/go.log"
           nix develop --command ./srcMaps/test.sh
           nix develop --command scheme --compile-imported-libraries --program \
             compiler/test-rust-vector-indices.ss "$RUNNER_TEMP/vector-index-occurrences"
@@ -670,6 +909,111 @@ jobs:
         with:
           name: Coverage Report
           path: compiler-coverage.zip
+
+      - name: Retain profiled current Scheme diagnostics
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: scheme-current-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/scheme-current/
+            test-center/test.out
+            compiler/javascript-tests.ts
+            replacement-results.ss
+          if-no-files-found: warn
+          retention-days: 7
+
+  compiler-tests-b4:
+    name: Historical B4 Scheme original owners and both JS profiles
+    needs: [compiler-linux, compiler-linux-b4]
+    if: ${{ !cancelled() && needs.compiler-linux.result == 'success' && needs.compiler-linux-b4.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Checkout exact issuer controls
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Checkout literal B4 source for native library build
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: b4fe21fade2818ea77798033e206a6d03ca5e631
+          path: .compiler-source-b4
+          persist-credentials: false
+      - name: Setup Nix with cache
+        uses: ./.github/actions/setup-nix-cache
+        with:
+          skip_cache: 'true'
+      - name: Import fixed B4 recorded shell material
+        uses: ./.github/actions/import-b4-shell
+        with:
+          artifact-id: ${{ needs.compiler-linux-b4.outputs.shell-artifact-id }}
+          producer-attempt: ${{ needs.compiler-linux-b4.outputs.producer-attempt }}
+      - name: Import authenticated same-run fixed B4 compiler closure
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ needs.compiler-linux-b4.outputs.artifact-id }}
+          PRODUCER_ATTEMPT: ${{ needs.compiler-linux-b4.outputs.producer-attempt }}
+        run: |
+          test -n "$ARTIFACT_ID" && test -n "$PRODUCER_ATTEMPT"
+          timeout --kill-after=10s 10m gh api "repos/${{ github.repository }}/actions/artifacts/$ARTIFACT_ID/zip" > "$RUNNER_TEMP/b4-compiler.zip"
+          python3 -B .github/scripts/compiler_closure.py import --material compiler-b4 \
+            --source-sha "$GITHUB_SHA" --system x86_64-linux \
+            --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" \
+            --producer-attempt "$PRODUCER_ATTEMPT" --repository "${{ github.repository }}" \
+            --artifact-id "$ARTIFACT_ID" --artifact-zip "$RUNNER_TEMP/b4-compiler.zip" \
+            --directory "$RUNNER_TEMP/imported-b4-compiler"
+      - name: Stage exact historical context and original selected owners
+        run: |
+          python3 -B .github/scripts/scheme_ci.py prepare --owner b4 \
+            --root "$RUNNER_TEMP/scheme-b4-context" --b4-root "$GITHUB_WORKSPACE/.compiler-source-b4" \
+            --out "$RUNNER_TEMP/scheme-b4"
+      - name: Build native profiled B4 libraries in their full source context
+        run: |
+          set -o pipefail
+          cd .compiler-source-b4
+          timeout --kill-after=30s 30m python3 -B "$GITHUB_WORKSPACE/.github/scripts/b4_shell.py" enter \
+            --source-sha "$GITHUB_SHA" --system x86_64-linux \
+            --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" \
+            --producer-attempt "${{ needs.compiler-linux-b4.outputs.producer-attempt }}" \
+            --directory "$B4_SHELL_DIRECTORY" --manifest-sha256 "$B4_SHELL_MANIFEST_SHA256" \
+            --phase build --cwd "$GITHUB_WORKSPACE/.compiler-source-b4" \
+            -- "$RUNNER_TEMP/scheme-b4/go-build" 2>&1 | tee "$RUNNER_TEMP/scheme-b4/build.log"
+      - name: Run original B4 selected owners under both original profiles
+        run: |
+          set -o pipefail
+          ln -s "$GITHUB_WORKSPACE/.compiler-source-b4/obj" "$RUNNER_TEMP/scheme-b4-context/obj"
+          cd "$RUNNER_TEMP/scheme-b4-context"
+          timeout --kill-after=30s 30m python3 -B "$GITHUB_WORKSPACE/.github/scripts/b4_shell.py" enter \
+            --source-sha "$GITHUB_SHA" --system x86_64-linux \
+            --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" \
+            --producer-attempt "${{ needs.compiler-linux-b4.outputs.producer-attempt }}" \
+            --directory "$B4_SHELL_DIRECTORY" --manifest-sha256 "$B4_SHELL_MANIFEST_SHA256" \
+            --phase selected --cwd "$RUNNER_TEMP/scheme-b4-context" \
+            -- "$RUNNER_TEMP/scheme-b4/go" 2>&1 | tee "$RUNNER_TEMP/scheme-b4/go.log"
+          python3 -B "$GITHUB_WORKSPACE/.github/scripts/scheme_ci.py" verify --owner b4 \
+            --root . --b4-root "$GITHUB_WORKSPACE/.compiler-source-b4" \
+            --out "$RUNNER_TEMP/scheme-b4" --log "$RUNNER_TEMP/scheme-b4/go.log"
+      - name: Retain original historical Scheme diagnostics
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: scheme-b4-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/scheme-b4/
+            ${{ runner.temp }}/imported-b4-shell/manifest.json
+            ${{ runner.temp }}/imported-b4-shell/import.json
+            ${{ runner.temp }}/imported-b4-shell/entry-*.json
+            ${{ runner.temp }}/imported-b4-shell/entry-*.sh
+            ${{ runner.temp }}/scheme-b4-context/test-center/test.out
+            ${{ runner.temp }}/scheme-b4-context/compiler/javascript-tests.ts
+            ${{ runner.temp }}/scheme-b4-context/replacement-results.ss
+          if-no-files-found: warn
+          retention-days: 7
 
   package-outputs:
     name: Complete Nix package outputs
@@ -1712,7 +2056,7 @@ jobs:
         run: |
           ZKIR="$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir"
           TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
-          for gate in stateful_product_vector_widening stateful_local_vector_widening stateful_vector_value_widening; do
+          for gate in stateful_local_vector_widening stateful_vector_value_widening; do
             env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u "tools/compact-rust-backend/check_${gate}_proof.py" \
               --compiler-receipt "$RUNNER_TEMP/compact-nested-component-products-recipe/receipt.json" --ts-runtime "$TS_RUNTIME" --zkir "$ZKIR" \
               --output "$RUNNER_TEMP/compact-ledger9-vector-proofs/$gate"
@@ -1740,6 +2084,216 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+  current-vector-native-legacy:
+    name: Current original Vector owners
+    runs-on: ubuntu-latest
+    needs: [license-check, source-preflight, compiler-linux, fixture-freshness]
+    permissions:
+      contents: read
+      actions: read
+    timeout-minutes: 55
+    outputs:
+      artifact-id: ${{ steps.native-vector-custody.outputs.artifact-id }}
+    steps:
+      - name: Checkout actual execution source
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Setup Nix with cache
+        uses: ./.github/actions/setup-nix-cache
+        with:
+          skip_cache: 'true'
+          free_disk: 'true'
+      - name: Import compiler shell prerequisites
+        uses: ./.github/actions/import-compiler-shell
+        with:
+          artifact-id: ${{ needs.compiler-linux.outputs.shell-artifact-id }}
+          producer-attempt: ${{ needs.compiler-linux.outputs.producer-attempt }}
+      - name: Setup Rust toolchain for native backend
+        uses: dtolnay/rust-toolchain@631a55b12751854ce901bb631d5902ceb48146f7
+        with:
+          toolchain: 1.99.0
+          components: rustfmt, clippy
+      - name: Restore Cargo registry and git downloads
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae
+        with:
+          path: |
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+          key: ${{ runner.os }}-${{ runner.arch }}-rust-1.99.0-cargo-${{ hashFiles('Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-rust-1.99.0-cargo-
+      - name: Prepare authenticated current native compiler and clean recipe
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SOURCE_SHA: ${{ github.sha }}
+          ARTIFACT_ID: ${{ needs.compiler-linux.outputs.artifact-id }}
+          COMPILER_PRODUCER_ATTEMPT: ${{ needs.compiler-linux.outputs.producer-attempt }}
+        run: |
+          set -euo pipefail
+          export VECTOR_BOOTSTRAP="$GITHUB_WORKSPACE/target/current-vector-qualification/native-bootstrap-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          mkdir -p "$VECTOR_BOOTSTRAP"
+          export PATH="$(/usr/bin/python3.14 -c 'import json;print(json.load(open(".github/vector-native/software.json"))["toolPath"])')"
+          printf 'VECTOR_BOOTSTRAP=%s\nVECTOR_TOOL_PATH=%s\n' "$VECTOR_BOOTSTRAP" "$PATH" >> "$GITHUB_ENV"
+          timeout --kill-after=10s 10m gh api "repos/$REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > "$VECTOR_BOOTSTRAP/compiler.zip"
+          compiler=$(/usr/bin/python3.14 -B .github/scripts/compiler_closure.py import --emit-current-emission-material \
+            --source-sha "$SOURCE_SHA" --system x86_64-linux --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" \
+            --producer-attempt "$COMPILER_PRODUCER_ATTEMPT" --repository "$REPOSITORY" --artifact-id "$ARTIFACT_ID" \
+            --artifact-zip "$VECTOR_BOOTSTRAP/compiler.zip" --directory "$VECTOR_BOOTSTRAP/imported-compiler")
+          printf 'COMPACTC=%s/bin/compactc\n' "$compiler" >> "$GITHUB_ENV"
+          /usr/bin/python3.14 -B tools/compact-rust-backend/record_compiler_recipe.py --compiler "$compiler/bin/compactc" --output "$VECTOR_BOOTSTRAP/recipe"
+          /usr/bin/python3.14 - <<'PYCONTEXT'
+          import json,os,pathlib
+          root=pathlib.Path(os.environ['VECTOR_BOOTSTRAP'])
+          ctx=dict(repository=os.environ['REPOSITORY'],source_sha=os.environ['SOURCE_SHA'],system='x86_64-linux',run_id=os.environ['GITHUB_RUN_ID'],run_attempt=os.environ['GITHUB_RUN_ATTEMPT'],producer_attempt=os.environ['COMPILER_PRODUCER_ATTEMPT'],artifact_id=os.environ['ARTIFACT_ID'])
+          (root/'context.json').write_text(json.dumps(ctx,sort_keys=True,indent=2)+'\n')
+          PYCONTEXT
+      - name: Prepare runtime and locked native Vector software inputs
+        run: |
+          set -euo pipefail
+          export PATH="$VECTOR_TOOL_PATH"
+          cargo fetch --locked
+          cargo metadata --locked --offline --format-version 1 > "$VECTOR_BOOTSTRAP/locked-cargo-metadata.json"
+          runtime=$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime
+          /usr/bin/python3.14 - "$runtime" "$VECTOR_BOOTSTRAP/runtime" <<'PYRUNTIME'
+          import hashlib,json,os,pathlib,stat,sys
+          source,target=map(pathlib.Path,sys.argv[1:]);assert source.is_dir()and not source.is_symlink()and not target.exists()and not target.is_symlink()
+          manifest=json.loads((pathlib.Path(os.environ['GITHUB_WORKSPACE'])/'.github/vector-native/runtime.json').read_bytes());assert manifest['version']=='0.18.0'and len(manifest['rows'])==435
+          selected={}
+          for row in manifest['rows']:
+           relative=pathlib.PurePosixPath(row['path']);assert not relative.is_absolute()and all(p not in ('','.','..')for p in relative.parts)and row['mode']==0o444
+           assert relative.as_posix()==row['path']and row['path']not in selected
+           path=(source/relative).resolve(strict=True);assert stat.S_ISREG(path.lstat().st_mode)
+           body=path.read_bytes();assert len(body)==row['bytes']and hashlib.sha256(body).hexdigest()==row['sha256']
+           selected[row['path']]=(body,row['mode'])
+          assert len(selected)==435
+          target.mkdir()
+          for name,(body,mode)in selected.items():
+           path=target/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(body);path.chmod(mode)
+          PYRUNTIME
+          /usr/bin/python3.14 -B .github/scripts/check_vector_owner_workspace.py > "$VECTOR_BOOTSTRAP/workspace-layout.json"
+      - name: Capture and stage this native job own Source-v2
+        run: |
+          set -euo pipefail
+          export PATH="$VECTOR_TOOL_PATH"
+          context=$(cat "$VECTOR_BOOTSTRAP/context.json")
+          /usr/bin/python3.14 -B .github/scripts/stage_current_emission_ci.py capture --source-sha "$GITHUB_SHA" --compiler-import-context "$context" > "$VECTOR_BOOTSTRAP/capture-control.json"
+          archive_sha=$(/usr/bin/python3.14 -c 'import json,os;print(json.load(open(os.environ["VECTOR_BOOTSTRAP"]+"/capture-control.json"))["archiveSHA256"])')
+          /usr/bin/python3.14 -B .github/scripts/current_emission_payload.py --root "$GITHUB_WORKSPACE" \
+            --archive "$GITHUB_WORKSPACE/tools/compact-rust-backend/tests/current-emission-payload.tar.gz" --archive-sha256 "$archive_sha" > "$VECTOR_BOOTSTRAP/payload-import.json"
+          capture_sha=$(/usr/bin/python3.14 -c 'import json,os;print(json.load(open(os.environ["VECTOR_BOOTSTRAP"]+"/capture-control.json"))["capture"]["sha256"])')
+          /usr/bin/python3.14 -B .github/scripts/stage_current_emission_ci.py stage --source-sha "$GITHUB_SHA" --compiler-import-context "$context" --source-capture-sha256 "$capture_sha" > "$VECTOR_BOOTSTRAP/stage-control.json"
+      - name: Prepare actual native Vector material pin map
+        run: |
+          /usr/bin/python3.14 - <<'PYROLES'
+          import hashlib,json,os,pathlib,stat
+          root=pathlib.Path(os.environ['GITHUB_WORKSPACE']);boot=pathlib.Path(os.environ['VECTOR_BOOTSTRAP'])
+          def pin(path):
+           s=path.lstat();assert stat.S_ISREG(s.st_mode)
+           with path.open('rb') as f:h=hashlib.file_digest(f,'sha256').hexdigest()
+           return dict(path=path.relative_to(root).as_posix(),bytes=s.st_size,sha256=h,mode='100'+format(stat.S_IMODE(s.st_mode),'03o'))
+          native=root/'target/current-vector-qualification'/('native-bootstrap-'+os.environ['GITHUB_RUN_ID']+'-'+os.environ['GITHUB_RUN_ATTEMPT'])
+          recipe=boot/'recipe/receipt.json'
+          paths=dict(closureManifest=boot/'imported-compiler/manifest.json',closureArchive=boot/'imported-compiler/closure.nar-export',importReceipt=root/'tools/compact-rust-backend/tests/current-emission-native/import.json',sourceCapture=root/'tools/compact-rust-backend/tests/current-emission-native/ci-source.json',sourceReproduction=root/'tools/compact-rust-backend/tests/current-emission-native/ci-reproduction.json',historicalSource69=root/'.github/vector-native/historical69.json',recipe=recipe)
+          materials={key:pin(path)for key,path in paths.items()}
+          (boot/'producer-roles.json').write_text(json.dumps(materials,sort_keys=True,indent=2)+'\n')
+          (boot/'native-request.json').write_text(json.dumps(dict(materials=materials,runtimeRoot=(native/'runtime').relative_to(root).as_posix(),compilerZIP=(boot/'compiler.zip').relative_to(root).as_posix()),sort_keys=True,indent=2)+'\n')
+          PYROLES
+      - name: Run check_stateful_product_vector_widening and check_direct_stateful_vector_literal_returns through delegated native entry
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          export PATH="$VECTOR_TOOL_PATH"
+          printf '%s\n' 'bb8c87a210f7821047dc20f48339e07a07448cadc4ae5d1d07041a97fdaf4607  .github/scripts/native_vector_entry.py' | /usr/bin/sha256sum --check --strict
+          context_sha=$(/usr/bin/sha256sum "$VECTOR_BOOTSTRAP/context.json" | cut -d' ' -f1)
+          request_sha=$(/usr/bin/sha256sum "$VECTOR_BOOTSTRAP/native-request.json" | cut -d' ' -f1)
+          env -u LD_LIBRARY_PATH /usr/bin/python3.14 -I -S -B .github/scripts/native_vector_entry.py run \
+            --policy .github/vector-native/delegation.json --policy-signature .github/vector-native/delegation.json.asc \
+            --context "${VECTOR_BOOTSTRAP#"$GITHUB_WORKSPACE/"}/context.json" --context-sha256 "$context_sha" \
+            --request "${VECTOR_BOOTSTRAP#"$GITHUB_WORKSPACE/"}/native-request.json" --request-sha256 "$request_sha" > "$VECTOR_BOOTSTRAP/native-entry.json"
+          /usr/bin/python3.14 -B .github/scripts/native_vector_qualification_inputs.py producer --root "$GITHUB_WORKSPACE" \
+            --context "$VECTOR_BOOTSTRAP/context.json" --context-sha256 "$context_sha" \
+            --roles "$VECTOR_BOOTSTRAP/producer-roles.json" --roles-sha256 "$(sha256sum "$VECTOR_BOOTSTRAP/producer-roles.json"|cut -d' ' -f1)" --output "$VECTOR_BOOTSTRAP/producer-request.json"
+          /usr/bin/python3.14 -B tools/compact-rust-backend/current_vector_qualification.py record --role producer \
+            --request "$VECTOR_BOOTSTRAP/producer-request.json" --request-sha256 "$(sha256sum "$VECTOR_BOOTSTRAP/producer-request.json"|cut -d' ' -f1)" \
+            --context "$VECTOR_BOOTSTRAP/context.json" --context-sha256 "$context_sha" --output "$VECTOR_BOOTSTRAP/producer.json"
+      - name: Pack exact native body mode and original alias custody
+        run: |
+          /usr/bin/python3.14 - <<'PYCUSTODY'
+          import gzip,hashlib,json,os,pathlib,shutil,stat,tarfile
+          root=pathlib.Path(os.environ['GITHUB_WORKSPACE']);base=root/'target/current-vector-qualification';suffix=os.environ['GITHUB_RUN_ID']+'-'+os.environ['GITHUB_RUN_ATTEMPT']
+          prefixes=('native-bootstrap-'+suffix,'native-owners-'+suffix);transport=base/('native-transport-'+suffix);transport.mkdir(mode=0o700)
+          aliases={prefixes[1]+'/owners/'+family+'/node_modules/@midnight-ntwrk/compact-runtime':prefixes[0]+'/runtime'for family in('product','literal')}
+          archive=transport/'custody.tar.gz';members=0;expanded=0;seen_aliases=[]
+          with gzip.open(archive,'wb')as compressed,tarfile.open(fileobj=compressed,mode='w|',format=tarfile.PAX_FORMAT)as tar:
+           for prefix in prefixes:
+            for path in [base/prefix,*sorted((base/prefix).rglob('*'))]:
+             name=path.relative_to(base).as_posix();s=path.lstat();info=tar.gettarinfo(str(path),arcname=name);members+=1;assert members<=50000
+             if stat.S_ISLNK(s.st_mode):
+              assert name in aliases and os.readlink(path)==str(base/aliases[name]);info.type=tarfile.SYMTYPE;info.linkname=aliases[name];info.size=0;seen_aliases.append(name);tar.addfile(info)
+             elif stat.S_ISREG(s.st_mode):
+              expanded+=s.st_size;assert s.st_size<=2*1024**3 and expanded<=8*1024**3
+              info.type=tarfile.REGTYPE;info.linkname='';info.size=s.st_size
+              with path.open('rb')as body:tar.addfile(info,body)
+             else:assert stat.S_ISDIR(s.st_mode);tar.addfile(info)
+          assert set(seen_aliases)==set(aliases) and archive.stat().st_size<=2*1024**3
+          with archive.open('rb')as body:digest=hashlib.file_digest(body,'sha256').hexdigest()
+          (transport/'custody.json').write_text(json.dumps(dict(bytes=archive.stat().st_size,sha256=digest,members=members,regularBytes=expanded,aliases=aliases),sort_keys=True,indent=2)+'\n')
+          source=base/prefixes[0]/'authority/native-job-inputs.json';target=transport/prefixes[0]/'authority/native-job-inputs.json';target.parent.mkdir(parents=True);shutil.copy2(source,target)
+          PYCUSTODY
+      - name: Retain current native Vector whole owner custody
+        id: native-vector-custody
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: vector-native-legacy-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.sha }}
+          path: target/current-vector-qualification/native-transport-${{ github.run_id }}-${{ github.run_attempt }}/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Retain partial native failure bodies without success admission
+        if: failure()
+        run: |
+          /usr/bin/python3.14 - <<'PYFAILURE'
+          import gzip,hashlib,json,os,pathlib,stat,tarfile
+          root=pathlib.Path(os.environ['GITHUB_WORKSPACE']);base=root/'target/current-vector-qualification';suffix=os.environ['GITHUB_RUN_ID']+'-'+os.environ['GITHUB_RUN_ATTEMPT']
+          prefixes=('native-bootstrap-'+suffix,'native-owners-'+suffix);transport=base/('native-failure-'+suffix);transport.mkdir(mode=0o700,parents=True)
+          aliases={prefixes[1]+'/owners/'+family+'/node_modules/@midnight-ntwrk/compact-runtime':prefixes[0]+'/runtime'for family in('product','literal')}
+          excluded=prefixes[0]+'/authority/native-job-inputs.json';archive=transport/'partial-custody.tar.gz';members=0;expanded=0;seen_aliases=[];existing=[]
+          with gzip.open(archive,'wb')as compressed,tarfile.open(fileobj=compressed,mode='w|',format=tarfile.PAX_FORMAT)as tar:
+           for prefix in prefixes:
+            if not (base/prefix).exists():continue
+            assert not (base/prefix).is_symlink();existing.append(prefix)
+            for path in [base/prefix,*sorted((base/prefix).rglob('*'))]:
+             name=path.relative_to(base).as_posix()
+             if name==excluded:continue
+             s=path.lstat();info=tar.gettarinfo(str(path),arcname=name);members+=1;assert members<=50000
+             if stat.S_ISLNK(s.st_mode):
+              assert name in aliases and os.readlink(path)==str(base/aliases[name]);info.type=tarfile.SYMTYPE;info.linkname=aliases[name];info.size=0;seen_aliases.append(name);tar.addfile(info)
+             elif stat.S_ISREG(s.st_mode):
+              expanded+=s.st_size;assert s.st_size<=2*1024**3 and expanded<=8*1024**3;info.type=tarfile.REGTYPE;info.linkname='';info.size=s.st_size
+              with path.open('rb')as body:tar.addfile(info,body)
+             else:assert stat.S_ISDIR(s.st_mode);tar.addfile(info)
+          assert archive.stat().st_size<=2*1024**3
+          with archive.open('rb')as body:digest=hashlib.file_digest(body,'sha256').hexdigest()
+          (transport/'failure.json').write_text(json.dumps(dict(status='FAILED_NATIVE_RAW_CUSTODY_NOT_AUTHORITY',bytes=archive.stat().st_size,sha256=digest,members=members,regularBytes=expanded,prefixes=existing,aliases=seen_aliases,excludedSuccessMember=excluded),sort_keys=True,indent=2)+'\n')
+          PYFAILURE
+      - name: Upload partial native failure evidence separately
+        if: failure()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: vector-native-legacy-failure-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.sha }}
+          path: target/current-vector-qualification/native-failure-${{ github.run_id }}-${{ github.run_attempt }}/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
+
   component-vector-proof:
     name: Component-product Vector proofs
     runs-on: ubuntu-latest
@@ -1750,8 +2304,8 @@ jobs:
     permissions:
       contents: read
       actions: read
-    needs: [license-check, source-preflight, compiler-linux, fixture-freshness]
-    if: ${{ !cancelled() && needs.license-check.result == 'success' && needs.source-preflight.result == 'success' && needs.compiler-linux.result == 'success' && needs.fixture-freshness.result == 'success' }}
+    needs: [license-check, source-preflight, compiler-linux, fixture-freshness, current-vector-native-legacy]
+    if: ${{ !cancelled() && needs.license-check.result == 'success' && needs.source-preflight.result == 'success' && needs.compiler-linux.result == 'success' && needs.fixture-freshness.result == 'success' && needs.current-vector-native-legacy.result == 'success' }}
     timeout-minutes: 90
     steps:
       - name: Require successful compiler producer
@@ -1781,7 +2335,7 @@ jobs:
           attic_token: ${{ secrets.ATTIC_CACHE_TOKEN }}
           free_disk: 'true'
 
-      - name: Import authenticated same-run compiler closure
+      - name: Import current component compiler and clean recipe
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
@@ -1789,15 +2343,24 @@ jobs:
           ARTIFACT_ID: ${{ needs.compiler-linux.outputs.artifact-id }}
           COMPILER_PRODUCER_ATTEMPT: ${{ needs.compiler-linux.outputs.producer-attempt }}
         run: |
-          gh api "repos/$REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > "$RUNNER_TEMP/compiler-material.zip"
-          compiler=$(python3 .github/scripts/compiler_closure.py import \
-            --source-sha "$SOURCE_SHA" --system x86_64-linux \
-            --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" \
-            --producer-attempt "$COMPILER_PRODUCER_ATTEMPT" \
-            --repository "$REPOSITORY" --artifact-id "$ARTIFACT_ID" \
-            --artifact-zip "$RUNNER_TEMP/compiler-material.zip" \
-            --directory "$RUNNER_TEMP/imported-compiler")
-          echo "COMPACTC=$compiler/bin/compactc" >> "$GITHUB_ENV"
+          set -euo pipefail
+          export VECTOR_BOOTSTRAP="$GITHUB_WORKSPACE/target/current-vector-qualification/component-bootstrap-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          mkdir -p "$VECTOR_BOOTSTRAP"
+          export PATH="$(/usr/bin/python3.14 -c 'import json;print(json.load(open(".github/vector-native/software.json"))["toolPath"])')"
+          printf 'VECTOR_BOOTSTRAP=%s\nVECTOR_TOOL_PATH=%s\n' "$VECTOR_BOOTSTRAP" "$PATH" >> "$GITHUB_ENV"
+          timeout --kill-after=10s 10m gh api "repos/$REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > "$VECTOR_BOOTSTRAP/compiler.zip"
+          compiler=$(/usr/bin/python3.14 -B .github/scripts/compiler_closure.py import --emit-current-emission-material \
+            --source-sha "$SOURCE_SHA" --system x86_64-linux --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" \
+            --producer-attempt "$COMPILER_PRODUCER_ATTEMPT" --repository "$REPOSITORY" --artifact-id "$ARTIFACT_ID" \
+            --artifact-zip "$VECTOR_BOOTSTRAP/compiler.zip" --directory "$VECTOR_BOOTSTRAP/imported-compiler")
+          printf 'COMPACTC=%s/bin/compactc\n' "$compiler" >> "$GITHUB_ENV"
+          /usr/bin/python3.14 -B tools/compact-rust-backend/record_compiler_recipe.py --compiler "$compiler/bin/compactc" --output "$VECTOR_BOOTSTRAP/recipe"
+          /usr/bin/python3.14 - <<'PYCONTEXT'
+          import json,os,pathlib
+          root=pathlib.Path(os.environ['VECTOR_BOOTSTRAP'])
+          ctx=dict(repository=os.environ['REPOSITORY'],source_sha=os.environ['SOURCE_SHA'],system='x86_64-linux',run_id=os.environ['GITHUB_RUN_ID'],run_attempt=os.environ['GITHUB_RUN_ATTEMPT'],producer_attempt=os.environ['COMPILER_PRODUCER_ATTEMPT'],artifact_id=os.environ['ARTIFACT_ID'])
+          (root/'context.json').write_text(json.dumps(ctx,sort_keys=True,indent=2)+'\n')
+          PYCONTEXT
 
       - name: Import compiler shell prerequisites
         uses: ./.github/actions/import-compiler-shell
@@ -1854,6 +2417,163 @@ jobs:
           assert all(version.split()[1] == "1.99.0" for version in versions)
           PY
 
+      - name: Capture and stage this component own Source-v2
+        run: |
+          set -euo pipefail
+          export PATH="$VECTOR_TOOL_PATH"
+          context=$(cat "$VECTOR_BOOTSTRAP/context.json")
+          /usr/bin/python3.14 -B .github/scripts/stage_current_emission_ci.py capture --source-sha "$GITHUB_SHA" --compiler-import-context "$context" > "$VECTOR_BOOTSTRAP/capture-control.json"
+          archive_sha=$(/usr/bin/python3.14 -c 'import json,os;print(json.load(open(os.environ["VECTOR_BOOTSTRAP"]+"/capture-control.json"))["archiveSHA256"])')
+          /usr/bin/python3.14 -B .github/scripts/current_emission_payload.py --root "$GITHUB_WORKSPACE" \
+            --archive "$GITHUB_WORKSPACE/tools/compact-rust-backend/tests/current-emission-payload.tar.gz" --archive-sha256 "$archive_sha" > "$VECTOR_BOOTSTRAP/payload-import.json"
+          capture_sha=$(/usr/bin/python3.14 -c 'import json,os;print(json.load(open(os.environ["VECTOR_BOOTSTRAP"]+"/capture-control.json"))["capture"]["sha256"])')
+          /usr/bin/python3.14 -B .github/scripts/stage_current_emission_ci.py stage --source-sha "$GITHUB_SHA" --compiler-import-context "$context" --source-capture-sha256 "$capture_sha" > "$VECTOR_BOOTSTRAP/stage-control.json"
+      - name: Authenticate completed native Vector service and whole artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ github.sha }}
+          NATIVE_ARTIFACT_ID: ${{ needs.current-vector-native-legacy.outputs.artifact-id }}
+        run: |
+          set -euo pipefail
+          export PATH="$VECTOR_TOOL_PATH"
+          native_artifact='${{ needs.current-vector-native-legacy.outputs.artifact-id }}'
+          test -n "$native_artifact"
+          timeout --kill-after=10s 10m gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$native_artifact/zip" > "$VECTOR_BOOTSTRAP/native.zip"
+          /usr/bin/python3.14 - <<'PYSERVICE'
+          import json,os,pathlib
+          boot=pathlib.Path(os.environ['VECTOR_BOOTSTRAP']);root=pathlib.Path(os.environ['GITHUB_WORKSPACE'])
+          (boot/'completed-request.json').write_text(json.dumps(dict(nativeArtifactID=os.environ['NATIVE_ARTIFACT_ID'],nativeArtifactZIP=(boot/'native.zip').relative_to(root).as_posix()),sort_keys=True,indent=2)+'\n')
+          PYSERVICE
+          context_sha=$(sha256sum "$VECTOR_BOOTSTRAP/context.json"|cut -d' ' -f1)
+          request_sha=$(sha256sum "$VECTOR_BOOTSTRAP/completed-request.json"|cut -d' ' -f1)
+          printf '%s\n' 'bb8c87a210f7821047dc20f48339e07a07448cadc4ae5d1d07041a97fdaf4607  .github/scripts/native_vector_entry.py' | /usr/bin/sha256sum --check --strict
+          env -u LD_LIBRARY_PATH /usr/bin/python3.14 -I -S -B .github/scripts/native_vector_entry.py completed \
+            --policy .github/vector-native/delegation.json --policy-signature .github/vector-native/delegation.json.asc \
+            --context "${VECTOR_BOOTSTRAP#"$GITHUB_WORKSPACE/"}/context.json" --context-sha256 "$context_sha" \
+            --request "${VECTOR_BOOTSTRAP#"$GITHUB_WORKSPACE/"}/completed-request.json" --request-sha256 "$request_sha" > "$VECTOR_BOOTSTRAP/completed-entry.json"
+      - name: Restore only native target evidence and close component staging once
+        run: |
+          /usr/bin/python3.14 - <<'PYRESTORE'
+          import gzip,hashlib,json,os,pathlib,stat,tarfile,zipfile
+          root=pathlib.Path(os.environ['GITHUB_WORKSPACE']);base=root/'target/current-vector-qualification';boot=pathlib.Path(os.environ['VECTOR_BOOTSTRAP']);suffix=os.environ['GITHUB_RUN_ID']+'-'+os.environ['GITHUB_RUN_ATTEMPT']
+          result=json.loads((boot/'completed-entry.json').read_bytes());assert result['status']=='COMPLETED_NATIVE_SERVICE_PINS_ADMITTED_NOT_QUALIFIED'
+          archive=boot/'native.zip'
+          with archive.open('rb')as body:assert hashlib.file_digest(body,'sha256').hexdigest()==result['archive']['sha256']
+          allowed=('native-bootstrap-'+suffix,'native-owners-'+suffix);direct=allowed[0]+'/authority/native-job-inputs.json'
+          aliases={allowed[1]+'/owners/'+family+'/node_modules/@midnight-ntwrk/compact-runtime':allowed[0]+'/runtime'for family in('product','literal')}
+          for prefix in allowed:assert not os.path.lexists(base/prefix)
+          custody=boot/'native-custody.tar.gz';assert not custody.exists()
+          with zipfile.ZipFile(archive)as z:
+           files={i.filename:i for i in z.infolist()if not i.is_dir()};assert set(files)=={direct,'custody.tar.gz','custody.json'}
+           assert files['custody.json'].file_size<=4*1024**2 and files[direct].file_size<=4*1024**2
+           index=json.loads(z.read('custody.json'));assert set(index)=={'bytes','sha256','members','regularBytes','aliases'}and index['aliases']==aliases
+           assert 0<index['bytes']<=2*1024**3 and index['members']<=50000 and index['regularBytes']<=8*1024**3
+           h=hashlib.sha256();count=0
+           with z.open('custody.tar.gz')as src,custody.open('xb')as dst:
+            while body:=src.read(65536):count+=len(body);assert count<=index['bytes'];h.update(body);dst.write(body)
+           assert count==index['bytes']and h.hexdigest()==index['sha256'];native_inputs=z.read(direct)
+          seen=set();expanded=0;links=[];directories=[]
+          with gzip.open(custody,'rb')as body,tarfile.open(fileobj=body,mode='r|')as tar:
+           for member in tar:
+            name=member.name;relative=pathlib.PurePosixPath(name)
+            assert not relative.is_absolute()and all(p not in ('','.','..')for p in relative.parts)and relative.parts[0]in allowed and '\\'not in name and name.casefold()not in seen
+            seen.add(name.casefold());assert len(seen)<=50000 and 0<=member.size<=2*1024**3
+            assert (member.mode==0o777 and member.issym()and name in aliases)or member.mode in(0o400,0o444,0o555,0o600,0o644,0o700,0o755)
+            target=base/relative;assert all(not p.is_symlink()for p in [target,*target.parents])
+            if member.isdir():target.mkdir(parents=True,exist_ok=True);directories.append((target,member.mode))
+            elif member.issym():assert name in aliases and member.linkname==aliases[name]and member.size==0;links.append((name,target,member.mode))
+            else:
+             assert member.isreg();expanded+=member.size;assert expanded<=8*1024**3;target.parent.mkdir(parents=True,exist_ok=True);count=0
+             with tar.extractfile(member)as src,target.open('xb')as dst:
+              while chunk:=src.read(65536):count+=len(chunk);assert count<=member.size;dst.write(chunk)
+             assert count==member.size;target.chmod(member.mode)
+           # Drain beyond tar end markers to verify gzip CRC and bound padding too.
+           while body.read(65536):assert body.tell()<=8*1024**3+128*1024**2
+           assert body.tell()<=8*1024**3+128*1024**2
+          assert len(seen)==index['members']and expanded==index['regularBytes']and {name for name,_,_ in links}==set(aliases)
+          for name,target,mode in links:
+           expected=base/aliases[name];assert expected.is_dir()and not expected.is_symlink();target.symlink_to(expected,target_is_directory=True)
+          for target,mode in reversed(directories):target.chmod(mode)
+          assert (base/direct).read_bytes()==native_inputs
+          # Only the two target namespaces were restored. Component Source-v2/payload is untouched.
+          print('Selective native body/mode/alias restoration complete')
+          PYRESTORE
+          /usr/bin/python3.14 - <<'PYSTUB'
+          import os,pathlib,sys
+          root=pathlib.Path(os.environ['GITHUB_WORKSPACE']);sys.path[:0]=[str(root/'.github/scripts'),str(root/'tools/compact-rust-backend')]
+          import current_vector_owner_staging as staging
+          boot=pathlib.Path(os.environ['VECTOR_BOOTSTRAP']);guard=staging.prepare(root,boot,required=True)
+          try:guard.check()
+          finally:guard.close()
+          PYSTUB
+      - name: Prepare component producer pins with exact restored native recipe
+        run: |
+          /usr/bin/python3.14 - <<'PYROLES'
+          import hashlib,json,os,pathlib,stat
+          root=pathlib.Path(os.environ['GITHUB_WORKSPACE']);boot=pathlib.Path(os.environ['VECTOR_BOOTSTRAP'])
+          def pin(path):
+           s=path.lstat();assert stat.S_ISREG(s.st_mode)
+           with path.open('rb') as f:h=hashlib.file_digest(f,'sha256').hexdigest()
+           return dict(path=path.relative_to(root).as_posix(),bytes=s.st_size,sha256=h,mode='100'+format(stat.S_IMODE(s.st_mode),'03o'))
+          native=root/'target/current-vector-qualification'/('native-bootstrap-'+os.environ['GITHUB_RUN_ID']+'-'+os.environ['GITHUB_RUN_ATTEMPT'])
+          recipe=native/'recipe/receipt.json'
+          paths=dict(closureManifest=boot/'imported-compiler/manifest.json',closureArchive=boot/'imported-compiler/closure.nar-export',importReceipt=root/'tools/compact-rust-backend/tests/current-emission-native/import.json',sourceCapture=root/'tools/compact-rust-backend/tests/current-emission-native/ci-source.json',sourceReproduction=root/'tools/compact-rust-backend/tests/current-emission-native/ci-reproduction.json',historicalSource69=root/'.github/vector-native/historical69.json',recipe=recipe)
+          materials={key:pin(path)for key,path in paths.items()}
+          (boot/'producer-roles.json').write_text(json.dumps(materials,sort_keys=True,indent=2)+'\n')
+          (boot/'native-request.json').write_text(json.dumps(dict(materials=materials,runtimeRoot=(native/'runtime').relative_to(root).as_posix(),compilerZIP=(boot/'compiler.zip').relative_to(root).as_posix()),sort_keys=True,indent=2)+'\n')
+          PYROLES
+      - name: Issue and check real native Vector prerequisites before proof output or keys
+        run: |
+          set -euo pipefail
+          export PATH="$VECTOR_TOOL_PATH"
+          context_sha=$(sha256sum "$VECTOR_BOOTSTRAP/context.json"|cut -d' ' -f1)
+          /usr/bin/python3.14 -B .github/scripts/native_vector_qualification_inputs.py producer --root "$GITHUB_WORKSPACE" \
+            --context "$VECTOR_BOOTSTRAP/context.json" --context-sha256 "$context_sha" --roles "$VECTOR_BOOTSTRAP/producer-roles.json" \
+            --roles-sha256 "$(sha256sum "$VECTOR_BOOTSTRAP/producer-roles.json"|cut -d' ' -f1)" --output "$VECTOR_BOOTSTRAP/producer-request.json"
+          /usr/bin/python3.14 -B tools/compact-rust-backend/current_vector_qualification.py record --role producer \
+            --request "$VECTOR_BOOTSTRAP/producer-request.json" --request-sha256 "$(sha256sum "$VECTOR_BOOTSTRAP/producer-request.json"|cut -d' ' -f1)" \
+            --context "$VECTOR_BOOTSTRAP/context.json" --context-sha256 "$context_sha" --output "$VECTOR_BOOTSTRAP/producer.json"
+          /usr/bin/python3.14 - <<'PYLEGACY'
+          import hashlib,json,os,pathlib,stat
+          root=pathlib.Path(os.environ['GITHUB_WORKSPACE']);boot=pathlib.Path(os.environ['VECTOR_BOOTSTRAP']);suffix=os.environ['GITHUB_RUN_ID']+'-'+os.environ['GITHUB_RUN_ATTEMPT'];service=root/'target/current-vector-qualification'/('native-service-'+suffix)/'authority'
+          def pin(path):
+           s=path.stat()
+           with path.open('rb')as f:h=hashlib.file_digest(f,'sha256').hexdigest()
+           return dict(path=path.relative_to(root).as_posix(),bytes=s.st_size,sha256=h,mode='100'+format(stat.S_IMODE(s.st_mode),'03o'))
+          inputs=json.loads((service/'inputs.json').read_bytes());admission=service/'invocation-admission.json'
+          roles=dict(producer=pin(boot/'producer.json'),owners=inputs['owners'],workflow=dict(source=pin(root/'.github/workflows/build-compiler.yml'),**{k:pin(service/(k+'.json'))for k in('run','jobs','inputs')}))
+          (boot/'legacy-roles.json').write_text(json.dumps(roles,sort_keys=True,indent=2)+'\n')
+          with open(os.environ['GITHUB_ENV'],'a')as f:f.write('VECTOR_ADMISSION='+str(admission)+'\nVECTOR_ADMISSION_SHA256='+pin(admission)['sha256']+'\n')
+          PYLEGACY
+          /usr/bin/python3.14 -B .github/scripts/native_vector_qualification_inputs.py legacy --root "$GITHUB_WORKSPACE" \
+            --context "$VECTOR_BOOTSTRAP/context.json" --context-sha256 "$context_sha" --roles "$VECTOR_BOOTSTRAP/legacy-roles.json" \
+            --roles-sha256 "$(sha256sum "$VECTOR_BOOTSTRAP/legacy-roles.json"|cut -d' ' -f1)" --output "$VECTOR_BOOTSTRAP/legacy-request.json"
+          /usr/bin/python3.14 -B tools/compact-rust-backend/current_vector_qualification.py record --role native-legacy \
+            --request "$VECTOR_BOOTSTRAP/legacy-request.json" --request-sha256 "$(sha256sum "$VECTOR_BOOTSTRAP/legacy-request.json"|cut -d' ' -f1)" \
+            --context "$VECTOR_BOOTSTRAP/context.json" --context-sha256 "$context_sha" --output "$VECTOR_BOOTSTRAP/native-legacy.json"
+          /usr/bin/python3.14 - <<'PYPAIR'
+          import hashlib,json,os,pathlib,stat
+          root=pathlib.Path(os.environ['GITHUB_WORKSPACE']);boot=pathlib.Path(os.environ['VECTOR_BOOTSTRAP'])
+          def pin(path):
+           s=path.stat();return dict(path=path.relative_to(root).as_posix(),bytes=s.st_size,sha256=hashlib.sha256(path.read_bytes()).hexdigest(),mode='100'+format(stat.S_IMODE(s.st_mode),'03o'))
+          (boot/'pair-roles.json').write_text(json.dumps(dict(producer=pin(boot/'producer.json'),nativeLegacy=pin(boot/'native-legacy.json')),sort_keys=True,indent=2)+'\n')
+          PYPAIR
+          service="$GITHUB_WORKSPACE/target/current-vector-qualification/native-service-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT/authority"
+          admission="$service/invocation-admission.json"
+          admission_sha=$(sha256sum "$admission"|cut -d' ' -f1)
+          /usr/bin/python3.14 -B .github/scripts/native_vector_qualification_inputs.py pair --root "$GITHUB_WORKSPACE" \
+            --context "$VECTOR_BOOTSTRAP/context.json" --context-sha256 "$context_sha" --roles "$VECTOR_BOOTSTRAP/pair-roles.json" \
+            --roles-sha256 "$(sha256sum "$VECTOR_BOOTSTRAP/pair-roles.json"|cut -d' ' -f1)" --output "$VECTOR_BOOTSTRAP/pair-request.json"
+          issued="$GITHUB_WORKSPACE/target/current-vector-qualification/component-issued-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          /usr/bin/python3.14 -B tools/compact-rust-backend/current_vector_qualification.py issue \
+            --request "$VECTOR_BOOTSTRAP/pair-request.json" --request-sha256 "$(sha256sum "$VECTOR_BOOTSTRAP/pair-request.json"|cut -d' ' -f1)" \
+            --context "$admission" --context-sha256 "$admission_sha" --output "$issued"
+          view_sha=$(sha256sum "$issued/activation-view.json"|cut -d' ' -f1)
+          /usr/bin/python3.14 -B tools/compact-rust-backend/current_vector_qualification.py check \
+            --table-sha256 "$(sha256sum tools/compact-rust-backend/tests/vector-family-current/sources.json|cut -d' ' -f1)" \
+            --view "$issued/activation-view.json" --view-sha256 "$view_sha" --context "$admission" --context-sha256 "$admission_sha"
+          printf 'VECTOR_VIEW=%s/activation-view.json\nVECTOR_VIEW_SHA256=%s\n' "$issued" "$view_sha" >> "$GITHUB_ENV"
+
       - name: Prepare verified built-in proof material
         run: |
           export MIDNIGHT_PP="$RUNNER_TEMP/compact-proof-parameters"
@@ -1883,9 +2603,14 @@ jobs:
         run: |
           ZKIR="$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir"
           TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
-          for gate in direct_stateful_vector_literal_returns fold_vector_result_widening vector_alias_source_widening; do
+          python3 tools/compact-rust-backend/record_compiler_recipe.py --compiler "$COMPACTC" --output "$RUNNER_TEMP/compact-nested-component-products-recipe"
+          for gate in stateful_product_vector_widening direct_stateful_vector_literal_returns fold_vector_result_widening vector_alias_source_widening; do
+            receipt="$RUNNER_TEMP/compact-component-product-vector-recipe/receipt.json"
+            if [ "$gate" = stateful_product_vector_widening ]; then receipt="$RUNNER_TEMP/compact-nested-component-products-recipe/receipt.json"; fi
+            COMPACT_VECTOR_QUALIFICATION_CONTEXT="$VECTOR_ADMISSION" COMPACT_VECTOR_QUALIFICATION_CONTEXT_SHA256="$VECTOR_ADMISSION_SHA256" \
+            COMPACT_VECTOR_QUALIFICATION_VIEW="$VECTOR_VIEW" COMPACT_VECTOR_QUALIFICATION_VIEW_SHA256="$VECTOR_VIEW_SHA256" \
             env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u "tools/compact-rust-backend/check_${gate}_proof.py" \
-              --compiler-receipt "$RUNNER_TEMP/compact-component-product-vector-recipe/receipt.json" --ts-runtime "$TS_RUNTIME" --zkir "$ZKIR" \
+              --compiler-receipt "$receipt" --ts-runtime "$TS_RUNTIME" --zkir "$ZKIR" \
               --output "$RUNNER_TEMP/compact-ledger9-vector-proofs/$gate"
           done
 
@@ -1895,6 +2620,7 @@ jobs:
         with:
           name: component-vector-proofs-${{ github.sha }}-attempt-${{ github.run_attempt }}
           path: |
+            target/current-vector-qualification/
             ${{ runner.temp }}/ledger-static-provenance.json
             ${{ runner.temp }}/compact-proof-material.json
             ${{ runner.temp }}/compact-component-product-vector-recipe/
@@ -2422,7 +3148,7 @@ jobs:
 
   complete:
     name: Build and test compiler
-    needs: [license-check, source-preflight, workspace-rust, compiler-linux, fixture-freshness, compiler-tests, package-outputs, generated-api, product-proofs, component-vector-proof, outer-vector-proof, native-scenarios, native-backend, e2e-tests, build, constructor-vector, did-primitive-reducers]
+    needs: [license-check, source-preflight, workspace-rust, compiler-linux, compiler-linux-b4, fixture-freshness, compiler-tests, compiler-tests-b4, package-outputs, generated-api, product-proofs, component-vector-proof, outer-vector-proof, native-scenarios, native-backend, e2e-tests, build, constructor-vector, did-primitive-reducers, current-vector-native-legacy]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -2434,14 +3160,17 @@ jobs:
           PREFLIGHT_RESULT: ${{ needs.source-preflight.result }}
           WORKSPACE_RUST_RESULT: ${{ needs.workspace-rust.result }}
           PRODUCER_RESULT: ${{ needs.compiler-linux.result }}
+          B4_PRODUCER_RESULT: ${{ needs.compiler-linux-b4.result }}
           FIXTURES_RESULT: ${{ needs.fixture-freshness.result }}
           COMPILER_TESTS_RESULT: ${{ needs.compiler-tests.result }}
+          B4_COMPILER_TESTS_RESULT: ${{ needs.compiler-tests-b4.result }}
           PACKAGES_RESULT: ${{ needs.package-outputs.result }}
           GENERATED_API_RESULT: ${{ needs.generated-api.result }}
           NATIVE_RESULT: ${{ needs.build.result }}
           NATIVE_BACKEND_RESULT: ${{ needs.native-backend.result }}
           NATIVE_SCENARIOS_RESULT: ${{ needs.native-scenarios.result }}
           PRODUCT_PROOFS_RESULT: ${{ needs.product-proofs.result }}
+          CURRENT_VECTOR_NATIVE_RESULT: ${{ needs.current-vector-native-legacy.result }}
           COMPONENT_VECTOR_RESULT: ${{ needs.component-vector-proof.result }}
           OUTER_VECTOR_RESULT: ${{ needs.outer-vector-proof.result }}
           E2E_RESULT: ${{ needs.e2e-tests.result }}
@@ -2453,14 +3182,17 @@ jobs:
           test "$PREFLIGHT_RESULT" = success
           test "$WORKSPACE_RUST_RESULT" = success
           test "$PRODUCER_RESULT" = success
+          test "$B4_PRODUCER_RESULT" = success
           test "$FIXTURES_RESULT" = success
           test "$COMPILER_TESTS_RESULT" = success
+          test "$B4_COMPILER_TESTS_RESULT" = success
           test "$PACKAGES_RESULT" = success
           test "$GENERATED_API_RESULT" = success
           test "$NATIVE_RESULT" = success
           test "$NATIVE_BACKEND_RESULT" = success
           test "$NATIVE_SCENARIOS_RESULT" = success
           test "$PRODUCT_PROOFS_RESULT" = success
+          test "$CURRENT_VECTOR_NATIVE_RESULT" = success
           test "$COMPONENT_VECTOR_RESULT" = success
           test "$OUTER_VECTOR_RESULT" = success
           test "$E2E_RESULT" = success

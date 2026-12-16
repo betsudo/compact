@@ -17,6 +17,8 @@
 """Bind physical Cargo runner inputs before a proof runner is built."""
 
 import json
+import os
+import stat
 from pathlib import Path
 import shlex
 import tomllib
@@ -29,19 +31,75 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def depfile_prerequisites(raw, base):
+def _directory_snapshot(path, inventory, digest):
+    """Keep a physical membership/identity snapshot of already-bound inputs."""
+    original = Path(path)
+    path = original.resolve(strict=True)
+    require(path == Path(os.path.abspath(original)), "aliased prepared directory")
+    entries, files = {}, {}
+    def stamp(value):
+        return [value.st_dev, value.st_ino, value.st_mode, value.st_nlink,
+                value.st_size, value.st_mtime_ns, value.st_ctime_ns]
+    def visit(directory):
+        before = directory.lstat()
+        require(stat.S_ISDIR(before.st_mode), "non-directory prepared input")
+        entries[directory.relative_to(path).as_posix()] = stamp(before)
+        for member in sorted(directory.iterdir()):
+            value = member.lstat()
+            require(len(entries) < 20000, "prepared directory membership exceeds bound")
+            if stat.S_ISDIR(value.st_mode):
+                visit(member)
+            else:
+                require(stat.S_ISREG(value.st_mode), "aliased or special prepared directory member")
+                name = str(member)
+                require(name in inventory and digest(member) == inventory[name],
+                        "directory member absent or changed in pre-preparation map: " + name)
+                require(stamp(member.lstat()) == stamp(value), "directory member rebound during snapshot")
+                entries[member.relative_to(path).as_posix()] = stamp(value)
+                files[name] = inventory[name]
+        require(stamp(directory.lstat()) == stamp(before), "directory changed during snapshot")
+    visit(path)
+    return {"path": str(path), "entries": entries, "files": files}
+
+
+def unchanged_directories(report, digest):
+    """Reject every membership, identity or body drift through use and finalization."""
+    for name, snapshot in report.get("prepared_directory_inputs", {}).items():
+        require(_directory_snapshot(name, snapshot["files"], digest) == snapshot,
+                "prepared directory membership or identity changed: " + name)
+
+
+def depfile_prerequisites(raw, base, *, prepared_directories=None, digest=None):
     """Resolve only the physical prerequisites of Cargo's first Make rule."""
     logical = raw.replace("\\\n", "")
     first_rule = next(line for line in logical.splitlines() if line.strip())
     _, separator, prerequisites = first_rule.partition(": ")
     require(separator and prerequisites, "invalid actual runner dependency rule")
-    paths = {str((base / path).resolve(strict=True)) for path in shlex.split(prerequisites)}
-    require(paths and all(Path(path).is_file() for path in paths),
-            "non-file runner prerequisite")
+    if prepared_directories is None:
+        paths = {str((base / path).resolve(strict=True)) for path in shlex.split(prerequisites)}
+        require(paths and all(Path(path).is_file() for path in paths),
+                "non-file runner prerequisite")
+        return paths
+    require(digest is not None, "prepared directory digest required")
+    paths = set()
+    for token in shlex.split(prerequisites):
+        original = base / token
+        path = original.resolve(strict=True)
+        lexical = Path(os.path.abspath(original))
+        if path.is_file():
+            paths.add(str(path))
+        else:
+            require(path.is_dir() and lexical == path and str(path) in prepared_directories,
+                    "unprepared or non-physical runner directory prerequisite: " + str(path))
+            snapshot = prepared_directories[str(path)]
+            require(_directory_snapshot(path, snapshot["files"], digest) == snapshot,
+                    "prepared directory membership or identity changed: " + str(path))
+            paths.update(snapshot["files"])
+    require(paths, "empty actual runner dependency set")
     return paths
 
 
-def prepare_generated_inputs(root, output, report, execute, feature, digest):
+def prepare_generated_inputs(root, output, report, execute, feature, digest, *, prepare_directories=False):
     """Prepare OUT_DIR files with pinned build-script owners before the build."""
     execute("locked-build-metadata", ["cargo", "metadata", "--locked", "--offline",
                                        "--format-version", "1"], output / "build-metadata.json")
@@ -80,6 +138,7 @@ def prepare_generated_inputs(root, output, report, execute, feature, digest):
               if line.startswith("{")]
     target = Path(metadata["target_directory"]).resolve(strict=True)
     generated, owners = set(), []
+    directory_inputs = {}
     for event in events:
         if event.get("reason") != "build-script-executed":
             continue
@@ -108,8 +167,14 @@ def prepare_generated_inputs(root, output, report, execute, feature, digest):
             rerun_files = set()
             for line in script_log.read_text().splitlines():
                 if line.startswith(("cargo:rerun-if-changed=", "cargo::rerun-if-changed=")):
-                    path = (manifest.parent / line.split("=", 1)[1]).resolve(strict=True)
+                    declared = manifest.parent / line.split("=", 1)[1]
+                    path = declared.resolve(strict=True)
                     if path.is_dir():
+                        if prepare_directories:
+                            snapshot = _directory_snapshot(declared, preparation_map, digest)
+                            require(str(path) not in directory_inputs or directory_inputs[str(path)] == snapshot,
+                                    "conflicting prepared directory snapshots")
+                            directory_inputs[str(path)] = snapshot
                         rerun_files.update(p.resolve(strict=True) for p in path.rglob("*") if p.is_file())
                     else:
                         rerun_files.add(path)
@@ -120,6 +185,9 @@ def prepare_generated_inputs(root, output, report, execute, feature, digest):
                 str(path): preparation_map[str(path)] for path in sorted(rerun_files)}
         owners.append(owner)
     require(owners and generated, "no actual build-generated inputs prepared")
+    if prepare_directories:
+        report["prepared_directory_inputs"] = directory_inputs
+        unchanged_directories(report, digest)
     report["prepared_build_scripts"] = owners
     report["generated_build_inputs_before_compile"] = hashes(generated)
     unchanged(report["dependency_source_hashes"])

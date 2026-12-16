@@ -91,16 +91,35 @@ pub(super) fn lower_observed(
             }
             let original_value = value;
             let (value, actual) = environment.pure_expression(value, parameters)?;
-            if &actual != ty {
-                refused(
-                    RefusalSite::node(Owner::Expr(original_value)),
-                    environment.observer,
-                );
-                return Err(RenderError::TypeMismatch {
-                    expected: ty.clone(),
-                    actual,
-                });
-            }
+            let value = if &actual == ty {
+                value
+            } else {
+                // A homogeneous tuple is the same Compact vector shape, but its
+                // Rust carrier still needs an explicit conversion. Do not admit
+                // leaf widening (in particular implicit Uint-to-Field) here.
+                let same_vector_shape = matches!((&actual, ty),
+                    (Type::Tuple { elements }, Type::Vector { element, length })
+                    if !elements.is_empty() && elements.len() == *length
+                        && elements.iter().all(|item| item == element.as_ref()));
+                if !same_vector_shape {
+                    refused(
+                        RefusalSite::node(Owner::Expr(original_value)),
+                        environment.observer,
+                    );
+                    return Err(RenderError::TypeMismatch {
+                        expected: ty.clone(),
+                        actual,
+                    });
+                }
+                crate::value_lowering::coerce_expression(value, &actual, ty, 0).inspect_err(
+                    |_| {
+                        refused(
+                            RefusalSite::node(Owner::Expr(original_value)),
+                            environment.observer,
+                        );
+                    },
+                )?
+            };
             let slot = ledger_ident(declaration, environment.observer)?;
             statements.push(syn::parse_quote! {
                 let step = crate::ledger_slots::#slot.push_front(context, #value)?;

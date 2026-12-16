@@ -1,0 +1,152 @@
+{
+  ".original-mutant.compactc.lock": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mode": 420
+  },
+  ".original.compactc.lock": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mode": 420
+  },
+  ".typed-mutant.compactc.lock": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mode": 420
+  },
+  ".typed.compactc.lock": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mode": 420
+  },
+  "typed-mutant/compiler/contract-info.json": {
+    "bytes": 1845,
+    "sha256": "58878615dec318c52acdf8cc5f6a748cad8e6bf9c6e993ae3f0ee0be4345acdb",
+    "mode": 292
+  },
+  "typed-mutant/compiler/contract-manifest.json": {
+    "bytes": 2057,
+    "sha256": "fe4e12b0efab837ac2d3a51ab686fbd045545b6b68c588d369f4fd1a19a17c01",
+    "mode": 292
+  },
+  "typed-mutant/compiler/rust-compatibility.json": {
+    "bytes": 17574,
+    "sha256": "d59fb220d99b87747d8ff364a2ab3b5b63c056c0ade90daa55fe6b2c65b447a6",
+    "mode": 292
+  },
+  "typed-mutant/contract/Cargo.toml": {
+    "bytes": 2770,
+    "sha256": "531d9f3089e366565d6e81286f7e42466244d726f124f92b53797ed8dd868668",
+    "mode": 292
+  },
+  "typed-mutant/contract/checked-programs/program-0.json": {
+    "bytes": 2835,
+    "sha256": "57f786285cd8020ac72951646359f88d8655fac9e28021521820165d8c863786",
+    "mode": 292
+  },
+  "typed-mutant/contract/checked-programs/program-1.json": {
+    "bytes": 2841,
+    "sha256": "691d1557c3adbc3ad6371905d6a94afe90d55e0b85ef12e94e9d5fe9af135301",
+    "mode": 292
+  },
+  "typed-mutant/contract/compact-rust-ir.json": {
+    "bytes": 12447,
+    "sha256": "17c591832d2e2f4c694d1b76b9a665939735bb8acb1b7b3834a73dcec5d880cb",
+    "mode": 292
+  },
+  "typed-mutant/contract/compact-rust-origins.raw.json": {
+    "bytes": 23712,
+    "sha256": "9e972db5e7ca75f3862eacdcd0a300ab45f3c3bfc3743963731be45a6c4ff263",
+    "mode": 292
+  },
+  "typed-mutant/contract/lib.rs": {
+    "bytes": 38330,
+    "sha256": "266eb094789e3471e55f03488710143386aa6962cb04489ed206c6e69bbe8639",
+    "mode": 292
+  },
+  "typed-mutant/contract/rust-capabilities.json": {
+    "bytes": 563,
+    "sha256": "355142f0358cd27a6311dfd82855d50128093f1c47fe1b59b772a6a61fedcfe8",
+    "mode": 292
+  },
+  "typed-mutant/zkir/run.zkir": {
+    "bytes": 2657,
+    "sha256": "9d16d0718fa60028300218d3cba4f8c48fd6caf6895dfa64ed6c3eea7a8cc3b1",
+    "mode": 292
+  },
+  "typed-mutant/zkir/run_field.bzkir": {
+    "bytes": 1377,
+    "sha256": "d22fd297a4ce960fe60c7765eb62d6ecb91937a7178e105375bd6264b56d498b",
+    "mode": 420
+  },
+  "typed-mutant/zkir/run_field.zkir": {
+    "bytes": 5650,
+    "sha256": "83fc7d55cd43f66d39d80edb372c52dd5cc875a8271b8e74f794bc4870e0dab2",
+    "mode": 292
+  },
+  "typed/compiler/contract-info.json": {
+    "bytes": 1845,
+    "sha256": "51416303296d0d92c5a48369a07530bd1ab5b42369b93f06bc9b4388ec5af74c",
+    "mode": 292
+  },
+  "typed/compiler/contract-manifest.json": {
+    "bytes": 2058,
+    "sha256": "4dd190449d3bd814b67af8df6b9d69a2d79741c541a67546b36dac1d60debdd8",
+    "mode": 292
+  },
+  "typed/compiler/rust-compatibility.json": {
+    "bytes": 17574,
+    "sha256": "d59fb220d99b87747d8ff364a2ab3b5b63c056c0ade90daa55fe6b2c65b447a6",
+    "mode": 292
+  },
+  "typed/contract/Cargo.toml": {
+    "bytes": 2770,
+    "sha256": "531d9f3089e366565d6e81286f7e42466244d726f124f92b53797ed8dd868668",
+    "mode": 292
+  },
+  "typed/contract/checked-programs/program-0.json": {
+    "bytes": 2828,
+    "sha256": "9e7c09b4676768542252eb54943f76c97925a6617ca34a11cebb782155ba9ee7",
+    "mode": 292
+  },
+  "typed/contract/checked-programs/program-1.json": {
+    "bytes": 2836,
+    "sha256": "21e89719aab3252574c312c90d5f1c850fa099f5b59e13ee8f53b85a91031ef3",
+    "mode": 292
+  },
+  "typed/contract/compact-rust-ir.json": {
+    "bytes": 12435,
+    "sha256": "ac16b604176a49e39a5fbb150b3572889f1982fe57ae4343dadd84a2cc6c59b0",
+    "mode": 292
+  },
+  "typed/contract/compact-rust-origins.raw.json": {
+    "bytes": 23712,
+    "sha256": "62451fcf4d77322bdc19e3a965a7593f22448434af3c4fc07be13716a30abab3",
+    "mode": 292
+  },
+  "typed/contract/lib.rs": {
+    "bytes": 38236,
+    "sha256": "c7640f2e22b867fdbc04906294cf08a88a0846cdea980690287f86d626aa9c1d",
+    "mode": 292
+  },
+  "typed/contract/rust-capabilities.json": {
+    "bytes": 565,
+    "sha256": "5d4dcab4b11cdd17fe461381f3531e6e82ecfcf0eb6ece36d9dd95b2eaf3e2ea",
+    "mode": 292
+  },
+  "typed/zkir/run.zkir": {
+    "bytes": 973,
+    "sha256": "316bf3ab666d2174d1defbe8a125d604d95b7c44a659974c4f4fb64711682bf8",
+    "mode": 292
+  },
+  "typed/zkir/run_checked.bzkir": {
+    "bytes": 376,
+    "sha256": "efe36f375d54c75143d316bd48fff8b21a369ad502b4582d896eb3d6b722b666",
+    "mode": 420
+  },
+  "typed/zkir/run_checked.zkir": {
+    "bytes": 1332,
+    "sha256": "13b4f27787c9a40b8ace9ed6e262b59d1a999bec9ba0f4455306245df7cf71a8",
+    "mode": 292
+  }
+}

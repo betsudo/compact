@@ -20,6 +20,7 @@ import sys
 import tomllib
 
 import check_stateful_local_vector_widening as main_gate
+import current_vector_widening_sources as current_widening
 import local_parity_gate as common
 import proof_runner_input_binding as runner_inputs
 import resolve_ledger_test_static as ledger_static
@@ -102,8 +103,9 @@ def run(args):
         env["CARGO_INCREMENTAL"] = "0"
         require(bool(env.get("MIDNIGHT_PP")) and Path(env["MIDNIGHT_PP"]).is_absolute(), "absolute MIDNIGHT_PP required")
         generated = output / "protocol/generated/proofs"
+        current_ir, current_programs = current_widening.goldens(main_gate.SOURCES / "proofs.compact")
         common.validate_pinned_zkir_artifacts(
-            generated, main_gate.FIXTURES / "ledger9-goldens/proofs/artifacts.json")
+            generated, current_widening.artifacts(main_gate.SOURCES / "proofs.compact"))
         env["COMPACT_STATEFUL_LOCAL_VECTOR_GENERATED"] = str(generated)
         report["generated_sdk"] = str(generated)
         report["generated_before"] = before = main_gate.inventory(generated)
@@ -161,9 +163,9 @@ def run(args):
         tracked = runner_inputs.depfile_prerequisites(dependencies, ROOT)
         for path in [main_gate.FIXTURES / "sources.json", generated / "contract/lib.rs",
                      *sorted((generated / "contract/checked-programs").glob("*.json")),
-                     main_gate.FIXTURES / "goldens/proofs/source-ir.json",
-                     main_gate.FIXTURES / "ledger9-goldens/proofs/artifacts.json",
-                     *sorted((main_gate.FIXTURES / "ledger9-goldens/proofs/checked-programs").glob("*.json"))]:
+                     current_ir,
+                     current_widening.artifacts(main_gate.SOURCES / "proofs.compact"),
+                     *sorted(current_programs.glob("*.json"))]:
             require(str(path.resolve(strict=True)) in tracked,
                     "runner omitted an actual generated SDK/Program dependency")
         input_maps = {field: report[field] for field in ("source_hashes", "generated_input_hashes",
@@ -189,7 +191,7 @@ def run(args):
             shutil.copyfile(generated / "contract/compact-rust-ir.json", negative / "contract/compact-rust-ir.json")
             if label == "changed-ir":
                 import copy
-                changed = copy.deepcopy(json.loads((main_gate.FIXTURES / "goldens/proofs/source-ir.json").read_text()))
+                changed = copy.deepcopy(json.loads((generated / "contract/compact-rust-ir.json").read_text()))
                 root = next(c for c in changed["circuits"] if c["name"] == "flip")
                 projection = root["body"]["elements"][0]
                 require(projection["kind"] == "tuple_index" and projection["index"] == 1,
@@ -242,9 +244,11 @@ def run(args):
         # It never replaces the admitted stateful Vector value IR/Programs or proof inputs.
         diagnostic = output / "over-cap-producer"
         diagnostic.mkdir()
-        diagnostic_input = ROOT / "examples/rust_backend/fold_vector_result_widening/helper.compact"
+        diagnostic_original = ROOT / "examples/rust_backend/fold_vector_result_widening/helper.compact"
+        diagnostic_input = current_widening.source(diagnostic_original)
         text = diagnostic_input.read_text()
-        report["over_cap_input_source"] = {"path": str(diagnostic_input), "sha256": digest(diagnostic_input)}
+        report["over_cap_input_source"] = {"path": str(diagnostic_input), "sha256": digest(diagnostic_input),
+                "historical_path": str(diagnostic_original), "historical_sha256": digest(diagnostic_original)}
         require(text.count("input:Vector<2,Uint<8>>") == 4 and text.count("run_checked") == 1,
                 "retained diagnostic source premise changed")
         source = diagnostic / "helper.compact"

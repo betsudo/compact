@@ -1,5 +1,59 @@
 # Ledger 9 upstream compatibility
 
+## Delivery policy — 16 December 2026
+
+Keep one PR in progress at a time. Complete its local qualification, independent
+review and stabilization before starting the next PR; keep queued work in the
+backlog. Stacked PR delivery is no longer the process for this repository.
+Use local checks and Docker to reproduce failures before spending hosted CI
+cycles, and preserve the architecture and source scope of every result.
+
+## Cold constructor model build supervision — 16 December 2026
+
+Head `4f4b4bf` passed the real native prerequisite check, fifteen selected
+component cases and all four migrated Vector proof gates, including the current
+product and literal SDK paths. Its main Rust owner separately timed out during
+the cold constructor model Cargo build at 600 seconds. The unchanged historical
+`2355895` build finished in 564 seconds; both streams contain the same 589 cold
+dependency artifacts, with only the final proof-smoke binary missing at timeout.
+These observations do not establish a runner or product cause.
+
+The shared equality-model owner now gives only its exact Cargo build 900
+seconds. Other command defaults remain 600 seconds, the base inventory remains
+120 seconds, and all profile, dependency, feature, job, proof and overall CI
+budgets stay intact. The maintained process-group supervisor retains partial
+streams and a timeout command record before returning failure. Six focused
+controls cover effective deadlines, invalid overrides, descendant closure,
+escaped pipe drainage, durable records and unchanged command geometry; all 46
+focused controls pass. Real cold Linux ARM64 compilation, exact-candidate local
+ALL and fresh native CI remain qualification steps, with their actual outcomes
+recorded separately. No proof coverage is removed and the separate seventeen
+constructor-vector owner is unchanged.
+
+## Captured Vector SDK metadata and the current compiler
+
+The immutable private Source430 SDK capture names compiler 0.31.225. Current
+compiler source and its recorded recipe name 0.31.226. The Vector SDK gate keeps
+that archived capture intact and checks complete expected current metadata only
+after the existing recipe or native admission and the fixed compiler-version
+source pin pass. Exactly the compiler-version fields in `contract-info.json`
+and `rust-compatibility.json` change; all other captured bytes, ABI fingerprints,
+Programs, namespace, physical-file and root-context checks remain required.
+
+Fresh native PR824 head `2355895` passed its real prerequisite check and fifteen
+selected component proof cases, then failed the migrated Vector source/API gate
+on this metadata version boundary. The bounded repair passes eleven local
+Darwin/Linux ARM64 controls and the actual thirteen-member SDK plus original
+manifest checker. Those local results do not complete the original source/API
+owner or migrated proof target. Exact candidate local ALL and fresh native
+component, proof and aggregate gates remain required before readiness.
+
+This is the Ledger 9.1.0.2 trial, distinct from the released Compact 0.36.0 /
+Ledger 9.1.0.1 baseline. Keep PR824 as the sole active PR; #828/#829 remain
+backlog. The broad goal, public EntryPoint and secure two-contract finalization
+remain incomplete or held; no merge, ready transition or feature work follows
+from these local metadata controls.
+
 ## Released SDK1 original List qualification fixture
 
 The isolated fixture and its [staging instructions](../../../tools/compact-rust-backend/fixtures/list-original-sdk1-funded/README.md)
@@ -1404,6 +1458,22 @@ The source-bound worker reports exact CALL `InvalidProof` and native Dust `Inval
 The report retains all 19 original members, 468 fields, 160 skips, full transcripts and actual CALL parent, preserving the retained proof. Three separate reuse VK calls cover positive verification, one combined first-two-field refusal and one payload refusal; no independent per-field or algebraic counterproof claim follows. One fresh native Dust proof, zero original proofs and no whole-transaction proving are reported. Three source OsRng requests of 32 B each are not a kernel-call measurement. Go/ToolQ are consumed forever, without retry; prior funded epoch `16cf7158` remains separate. Preserve the precompile operation-prefix finding `62c40446` and one-label correction `7e3b1c04`, which widened no Rust policy.
 
 Root cleanup `707d` removed only owned cache, retaining Source, code, 113 dependency rows, proof/PK/VK/SRS/store/claim evidence, Ledger 8 and Forge; this completed epoch needs no further build. Public JSON alone cannot prove hidden proof/sealed-transaction/error bodies or object identity, and no independent post-process proof-payload replay is claimed. This is one contract plus native Dust AUX, not the held real secure two-contract route. Darwin-hosted Linux aarch64 SBX is not native Linux CI. Chain attestation, full pinned coverage/Rust–TypeScript parity and held EntryPoint/two-contract gates remain open; the broad goal is incomplete. With this epoch qualified, continue those remaining gates in bounded slices.
+
+### Original host incomplete-installation repair — 2026-12-09
+
+An existing installation containing only its downloaded ZIP now reinstalls instead of taking the already-installed shortcut. The default-link helper also refuses a missing compiler before changing the link. Source `01c39fd7` preserves the pinned upstream original function, both output comparisons, four filesystem assertions and exact retry golden; the isolated 0.36 fixture leaves shared 0.31 behavior unchanged.
+
+Darwin arm64 qualification passed the original case exactly (1 passed), its complete harness (2 passed), and retained update/archive-fixture regressions (11 and 4 passed). This adds one unique upstream original; repeated executions and inherited transport controls add no new original credit. Expected harness debug stderr is retained; the original child CLI assertions still require empty stderr and exit 0. Independent actual audit `13f5d8a935d9334fb0205c1e3eebf8a51695eb84d1bc95cf41b6ae8f1099a160` verifies source, matching CLI/harness depfiles, four retained binaries and runtime records. Signed Root qualification: `112d816688068f9ecd20e8d63e977242e28025e091a61276195028f5142bcccb`.
+
+The official 0.36 Darwin arm64 archive was byte-verified separately from historical 0.31 fixtures. Other-platform 0.36 catalogue rows remain metadata. The idle owned Cargo target was removed after retaining code and receipts. Corrupt-archive recovery is the next original host case. Native Linux, other platforms, full host-suite coverage, full Rust/TypeScript parity and the broad Ledger 9 milestone remain incomplete; held EntryPoint and real two-contract gates are unchanged.
+
+### Original installer repair coverage — 2026-12-09
+
+Source `17171c3f` preserves the pinned extractor, 16 original unit fixtures/refusals, original integration body and exact goldens. It stages extraction, publishes the compiler last and refetches only a typed corrupt archive, once. Prior incomplete-installation repair and its one-download control remain intact.
+
+Recorded Darwin arm64 runs passed: original ZIP prefix 16/12 filtered; full library 28/0 filtered (12 retained); corrupt original 1 exact and isolated harness 2 unfiltered; prior incomplete original 1 exact and harness 2 unfiltered; retained update/fixture targets 11/4 unfiltered. New unique upstream credit is 17 here and 18 across both slices; repeated runs and shared controls add no credit. Expected harness debug stderr is retained; original child stderr/default-exit assertions are unchanged.
+
+Official 0.36 bytes and historical 0.31 fixtures stay separate. Root retained six code artifacts with Cargo/depfile bindings and removed only the idle owned target. Actual audit `ca21851a8ece1e1be3a6a170ddcca08239e73040bbe3043f81be1776815ec1e5` and Root qualification `d763628341e10b3e898a5c2607d913518f9448d7a86307cc4e85882db1aeb1b1` record this scoped result. Native Linux, other platforms, full host coverage, broad Ledger9 parity and held EntryPoint/real two-contract gates remain open.
 
 ### 2026-12-09 — v3 Uint boundaries and original frontend regressions
 

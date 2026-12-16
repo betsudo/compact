@@ -78,6 +78,7 @@ class EvidenceTests(unittest.TestCase):
                     gate.validate_historical_capture(fixture)
 
     def test_retained_capture_records_preserve_all_nine_historical_case_sets(self):
+        gate.validate_retained_runtime018_capture_sources()
         count = 0
         for row in gate.reviewed_rows():
             oracle = gate.ROOT / row['fixture'] / 'oracle'
@@ -92,6 +93,8 @@ class EvidenceTests(unittest.TestCase):
                 gate.validate_current_capture_record(binding, expected, capture, historical)
                 self.assertEqual(binding['kind'], row['kind'])
                 self.assertEqual(binding['compact_runtime'], '0.18.0')
+                self.assertEqual(binding['runtime_source_sha256'],
+                                 gate.FROZEN_RUNTIME018_SOURCE_HASH)
                 self.assertEqual(binding['source_sha256'],
                                  gate.common.sha256(gate.ROOT / row['source']))
                 self.assertEqual(binding['capture_script_sha256'],
@@ -102,7 +105,8 @@ class EvidenceTests(unittest.TestCase):
                                  gate.common.sha256(oracle / 'ledger9-runtime0.18-cases.json'))
                 for provenance in capture['provenance']:
                     relative = gate.reviewed.relative(provenance['path'])
-                    frozen = gate.FROZEN_RUNTIME018_GENERATED.get(str(relative))
+                    frozen = (gate.FROZEN_RUNTIME018_GENERATED.get(str(relative))
+                              or gate.FROZEN_RUNTIME018_CAPTURE_SOURCE.get(str(relative)))
                     source = frozen[0] if frozen else gate.ROOT / relative
                     if frozen:
                         self.assertEqual(provenance['sha256'], frozen[1])
@@ -118,6 +122,42 @@ class EvidenceTests(unittest.TestCase):
                     gate.validate_current_capture_record(binding, expected, changed, historical)
             count += len(capture['cases'])
         self.assertEqual(count, 55)
+
+    def test_historical_runtime018_source_mutation_refuses(self):
+        with tempfile.TemporaryDirectory() as temp:
+            relative = 'runtime/src/compact-types.ts'
+            source, expected = gate.FROZEN_RUNTIME018_CAPTURE_SOURCE[relative]
+            changed = Path(temp) / 'compact-types.ts'
+            changed.write_bytes(source.read_bytes() + b'\nchanged historical source\n')
+            with patch.dict(gate.FROZEN_RUNTIME018_CAPTURE_SOURCE,
+                            {relative: (changed, expected)}):
+                with self.assertRaisesRegex(gate.common.GateError,
+                                            'historical runtime0.18 capture source changed'):
+                    gate.validate_retained_runtime018_capture_sources()
+
+    def test_historical_runtime018_manifest_mutation_refuses(self):
+        with tempfile.TemporaryDirectory() as temp:
+            changed = Path(temp) / 'source-manifest.json'
+            manifest = gate.read_json(gate.FROZEN_RUNTIME018_SOURCE_MANIFEST)
+            manifest['source_files'][0]['sha256'] = '0' * 64
+            changed.write_text(json.dumps(manifest) + '\n')
+            with patch.object(gate, 'FROZEN_RUNTIME018_SOURCE_MANIFEST', changed):
+                with self.assertRaisesRegex(gate.common.GateError,
+                                            'historical runtime0.18 source manifest changed'):
+                    gate.validate_retained_runtime018_capture_sources()
+
+    def test_historical_runtime018_sources_cannot_validate_changed_live_epoch(self):
+        row = gate.reviewed_rows()[0]
+        oracle = gate.ROOT / row['fixture'] / 'oracle'
+        binding = gate.read_json(oracle / 'ledger9-runtime0.18-binding.json')
+        capture = gate.read_json(oracle / 'ledger9-runtime0.18-cases.json')
+        historical = gate.read_json(oracle / 'ledger9-cases.json')
+        frozen = gate.validate_retained_runtime018_capture_sources()
+        self.assertIn(str(gate.FROZEN_RUNTIME018_SOURCE_MANIFEST), frozen)
+        live = dict(binding, runtime_source_sha256=gate.runtime_source_hash())
+        self.assertNotEqual(live['runtime_source_sha256'], binding['runtime_source_sha256'])
+        with self.assertRaisesRegex(gate.common.GateError, 'binding differs'):
+            gate.validate_current_capture_record(binding, live, capture, historical)
 
     def test_changed_runtime_source_cannot_reuse_retained_capture(self):
         row = gate.reviewed_rows()[0]

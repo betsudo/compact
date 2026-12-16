@@ -35,7 +35,9 @@
       "manifest": "tests-rust-backend/adt-list-field/Cargo.toml",
       "library": "tests-rust-backend/adt-list-field/lib.rs",
       "generated_library": "tests-rust-backend/adt-list-field/lib.rs",
-      "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration."
+      "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration.",
+      "current_source": "examples/adt/tests/list_field.ledger9.compact",
+      "current_source_sha256": "94ce9251f7455725e95b90ceb05184a62b986032146ed2049223aa63f07a6f45"
     },
     {
       "source": "examples/adt/tests/list_vector_field_4.compact",
@@ -46,7 +48,9 @@
       "manifest": "tests-rust-backend/adt-list-vector-field-4/Cargo.toml",
       "library": "tests-rust-backend/adt-list-vector-field-4/lib.rs",
       "generated_library": "tests-rust-backend/adt-list-vector-field-4/lib.rs",
-      "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration."
+      "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration.",
+      "current_source": "examples/adt/tests/list_vector_field_4.ledger9.compact",
+      "current_source_sha256": "1051e5f1ba4b4883dbff327079991758d1200e9fdfba278406c95e9b71066aa1"
     },
     {
       "source": "examples/adt/tests/set_enum.compact",
@@ -103,7 +107,9 @@
       "manifest": "tests-rust-backend/adt-set-vector/Cargo.toml",
       "library": "tests-rust-backend/adt-set-vector/lib.rs",
       "generated_library": "tests-rust-backend/adt-set-vector/lib.rs",
-      "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration."
+      "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration.",
+      "current_source": "examples/adt/tests/set_vector.ledger9.compact",
+      "current_source_sha256": "7e8b11b022a0ee82ae1a8ba827af3c5faf0994ccab9501562157545d9331f9ef"
     },
     {
       "source": "examples/bugs/pm-19252/example_eight_a.compact",
@@ -271,7 +277,9 @@
         "tests-rust-backend/call-arg-declared-type/lib.rs": "52ebe5bd9854d6c6edbc73a0765a00b923325e3c692dc95757d511577262e6f8",
         "tests-rust-backend/call-arg-declared-type/build.rs": "f412fb25f1d0d75ecb88bca2d8bcc509ec1c9af263c8d6de60416e884d60b415",
         "tests-rust-backend/call-arg-declared-type/build/product.rs": "507f1a6903535ab6a2d6a5c7cac54bf3446ac30dd8d5ff1b0edd4574ffa47596"
-      }
+      },
+      "current_source": "examples/rust_backend/call_arg_declared_type.ledger9.compact",
+      "current_source_sha256": "afa2adbf62144f2fb954a396bf16c0a61eab34a46913f79ad25bbbc8606f887c"
     },
     {
       "source": "examples/rust_backend/canonical_output_order_oracle.compact",
@@ -358,7 +366,9 @@
       "manifest": "tests-rust-backend/choose-field/Cargo.toml",
       "library": "tests-rust-backend/choose-field/lib.rs",
       "generated_library": "tests-rust-backend/choose-field/lib.rs",
-      "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration."
+      "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration.",
+      "current_source": "examples/rust_backend/choose_field.ledger9.compact",
+      "current_source_sha256": "aab94764f9372b25212a513b56cdf7cca43d75371d47a1a1819ffac7a9ef5c01"
     },
     {
       "source": "examples/rust_backend/chunked_cell.compact",
@@ -458,7 +468,9 @@
       "manifest": "tests-rust-backend/constant-vector-projection-source/Cargo.toml",
       "library": "tests-rust-backend/constant-vector-projection-source/lib.rs",
       "generated_library": "tests-rust-backend/constant-vector-projection-source/lib.rs",
-      "qualification": "Complete source-bound functional generated output, formatted only. The focused live gate checks fresh output and four Rust routes; proof and full integration acceptance require their separate actual gates. Registration alone asserts no execution or proof coverage."
+      "qualification": "Complete source-bound functional generated output, formatted only. The focused live gate checks fresh output and four Rust routes; proof and full integration acceptance require their separate actual gates. Registration alone asserts no execution or proof coverage.",
+      "current_source": "examples/rust_backend/constant_vector_projection.ledger9.compact",
+      "current_source_sha256": "081b591e2a95627115f82d97ae01ec34210767560ff0e785d57eeb3e8a83b20e"
     },
     {
       "source": "examples/rust_backend/constant_valued_vector_indices.compact",
@@ -471,7 +483,9 @@
       "manifest": "tests-rust-backend/constant-valued-vector-indices-source/Cargo.toml",
       "library": "tests-rust-backend/constant-valued-vector-indices-source/lib.rs",
       "generated_library": "tests-rust-backend/constant-valued-vector-indices-source/lib.rs",
-      "qualification": "Complete alias/arithmetic Vector source with all five complete checked programs and generated output formatted only. Compiler, four-route/TS/compile-fail consumers and fresh proofs are separately gated for each source revision; earlier receipts retain their own source identities. Registration alone asserts no execution, proof, full CI or integration acceptance."
+      "qualification": "Complete alias/arithmetic Vector source with all five complete checked programs and generated output formatted only. Compiler, four-route/TS/compile-fail consumers and fresh proofs are separately gated for each source revision; earlier receipts retain their own source identities. Registration alone asserts no execution, proof, full CI or integration acceptance.",
+      "current_source": "examples/rust_backend/constant_valued_vector_indices.ledger9.compact",
+      "current_source_sha256": "2d1239a2c1a98a16766bb4aae0dbea3f03a234255995bd905d5bc4e791901f97"
     },
     {
       "source": "examples/rust_backend/map_size_expression.compact",
@@ -484,7 +498,9 @@
       "manifest": "tests-rust-backend/map-size-expression-source/Cargo.toml",
       "library": "tests-rust-backend/map-size-expression-source/lib.rs",
       "generated_library": "tests-rust-backend/map-size-expression-source/lib.rs",
-      "qualification": "Complete source-bound functional generated output, formatted only. The focused live gate checks fresh output and four Rust routes; proof and full integration acceptance require their separate actual gates. Registration alone asserts no execution or proof coverage."
+      "qualification": "Complete source-bound functional generated output, formatted only. The focused live gate checks fresh output and four Rust routes; proof and full integration acceptance require their separate actual gates. Registration alone asserts no execution or proof coverage.",
+      "current_source": "examples/rust_backend/map_size_expression.ledger9.compact",
+      "current_source_sha256": "99067e48d7949a484fcc79b4f94bc99186ea421a8ebc0ae3bdae5c6b178f93c9"
     },
     {
       "source": "examples/rust_backend/direct_fold/direct.compact",
@@ -497,7 +513,9 @@
       "manifest": "tests-rust-backend/direct-fold-direct-source/Cargo.toml",
       "library": "tests-rust-backend/direct-fold-direct-source/lib.rs",
       "generated_library": "tests-rust-backend/direct-fold-direct-source/lib.rs",
-      "qualification": "Complete source-bound functional generated output, formatted only; original full IR, origins, capabilities and every checked program retained. Maintained fresh-source gate owns four-route live TS parity/refusals. Registration is not proof, full integration or Linux acceptance."
+      "qualification": "Complete source-bound functional generated output, formatted only; original full IR, origins, capabilities and every checked program retained. Maintained fresh-source gate owns four-route live TS parity/refusals. Registration is not proof, full integration or Linux acceptance.",
+      "current_source": "examples/rust_backend/direct_fold/direct.ledger9.compact",
+      "current_source_sha256": "b5ae1c92a653af2bcac82f846508333cbb5e700f311362d91478010407eaa6ca"
     },
     {
       "source": "examples/rust_backend/direct_fold/empty.compact",
@@ -510,7 +528,9 @@
       "manifest": "tests-rust-backend/direct-fold-empty-source/Cargo.toml",
       "library": "tests-rust-backend/direct-fold-empty-source/lib.rs",
       "generated_library": "tests-rust-backend/direct-fold-empty-source/lib.rs",
-      "qualification": "Complete source-bound functional generated output, formatted only; original full IR, origins, capabilities and every checked program retained. Maintained fresh-source gate owns four-route live TS parity/refusals. Registration is not proof, full integration or Linux acceptance."
+      "qualification": "Complete source-bound functional generated output, formatted only; original full IR, origins, capabilities and every checked program retained. Maintained fresh-source gate owns four-route live TS parity/refusals. Registration is not proof, full integration or Linux acceptance.",
+      "current_source": "examples/rust_backend/direct_fold/empty.ledger9.compact",
+      "current_source_sha256": "f6215553aca0e3d9e85085fec81e76863b120ac4ac17afd2a7f2d6fbe4fda0bf"
     },
     {
       "source": "examples/rust_backend/direct_fold/helper.compact",
@@ -523,7 +543,9 @@
       "manifest": "tests-rust-backend/direct-fold-helper-source/Cargo.toml",
       "library": "tests-rust-backend/direct-fold-helper-source/lib.rs",
       "generated_library": "tests-rust-backend/direct-fold-helper-source/lib.rs",
-      "qualification": "Complete source-bound functional generated output, formatted only; original full IR, origins, capabilities and every checked program retained. Maintained fresh-source gate owns four-route live TS parity/refusals. Registration is not proof, full integration or Linux acceptance."
+      "qualification": "Complete source-bound functional generated output, formatted only; original full IR, origins, capabilities and every checked program retained. Maintained fresh-source gate owns four-route live TS parity/refusals. Registration is not proof, full integration or Linux acceptance.",
+      "current_source": "examples/rust_backend/direct_fold/helper.ledger9.compact",
+      "current_source_sha256": "c7e04747ecc1a2430e4a5da9929025ab6d5c11253c310231e1e9c3666ba4cba0"
     },
     {
       "source": "examples/rust_backend/direct_fold/captured.compact",
@@ -536,7 +558,9 @@
       "manifest": "tests-rust-backend/direct-fold-captured-source/Cargo.toml",
       "library": "tests-rust-backend/direct-fold-captured-source/lib.rs",
       "generated_library": "tests-rust-backend/direct-fold-captured-source/lib.rs",
-      "qualification": "Complete source-bound functional generated output, formatted only; original full IR, origins, capabilities and every checked program retained. Maintained fresh-source gate owns four-route live TS parity/refusals. Registration is not proof, full integration or Linux acceptance."
+      "qualification": "Complete source-bound functional generated output, formatted only; original full IR, origins, capabilities and every checked program retained. Maintained fresh-source gate owns four-route live TS parity/refusals. Registration is not proof, full integration or Linux acceptance.",
+      "current_source": "examples/rust_backend/direct_fold/captured.ledger9.compact",
+      "current_source_sha256": "295e18661245ad0e0b6f2563e42ba68116c681742a107d32c343af71c17be82f"
     },
     {
       "source": "examples/rust_backend/direct_fold/guarded.compact",
@@ -549,7 +573,9 @@
       "manifest": "tests-rust-backend/direct-fold-guarded-source/Cargo.toml",
       "library": "tests-rust-backend/direct-fold-guarded-source/lib.rs",
       "generated_library": "tests-rust-backend/direct-fold-guarded-source/lib.rs",
-      "qualification": "Complete source-bound functional generated output, formatted only; original full IR, origins, capabilities and every checked program retained. Maintained fresh-source gate owns four-route live TS parity/refusals. Registration is not proof, full integration or Linux acceptance."
+      "qualification": "Complete source-bound functional generated output, formatted only; original full IR, origins, capabilities and every checked program retained. Maintained fresh-source gate owns four-route live TS parity/refusals. Registration is not proof, full integration or Linux acceptance.",
+      "current_source": "examples/rust_backend/direct_fold/guarded.ledger9.compact",
+      "current_source_sha256": "041dae6de852af3ce70e5bb62167eeefa5d520d513db5d9f4cb49bd12b81aedd"
     },
     {
       "source": "examples/rust_backend/direct_fold/ordered.compact",
@@ -562,7 +588,9 @@
       "manifest": "tests-rust-backend/direct-fold-ordered-source/Cargo.toml",
       "library": "tests-rust-backend/direct-fold-ordered-source/lib.rs",
       "generated_library": "tests-rust-backend/direct-fold-ordered-source/lib.rs",
-      "qualification": "Complete source-bound functional generated output, formatted only; original full IR, origins, capabilities and every checked program retained. Maintained fresh-source gate owns four-route live TS parity/refusals. Registration is not proof, full integration or Linux acceptance."
+      "qualification": "Complete source-bound functional generated output, formatted only; original full IR, origins, capabilities and every checked program retained. Maintained fresh-source gate owns four-route live TS parity/refusals. Registration is not proof, full integration or Linux acceptance.",
+      "current_source": "examples/rust_backend/direct_fold/ordered.ledger9.compact",
+      "current_source_sha256": "e45e00f0250499699e25127517863930a29ba5a1466f806d6ddb7edb599ebce2"
     },
     {
       "source": "examples/rust_backend/direct_fold/effectful-reducer.compact",
@@ -575,7 +603,9 @@
       "manifest": "tests-rust-backend/direct-fold-effectful-reducer-source/Cargo.toml",
       "library": "tests-rust-backend/direct-fold-effectful-reducer-source/lib.rs",
       "generated_library": "tests-rust-backend/direct-fold-effectful-reducer-source/lib.rs",
-      "qualification": "Complete source-bound functional generated output, formatted only; original full IR, origins, capabilities and every checked program retained. Maintained fresh-source gate owns four-route live TS parity/refusals. Registration is not proof, full integration or Linux acceptance."
+      "qualification": "Complete source-bound functional generated output, formatted only; original full IR, origins, capabilities and every checked program retained. Maintained fresh-source gate owns four-route live TS parity/refusals. Registration is not proof, full integration or Linux acceptance.",
+      "current_source": "examples/rust_backend/direct_fold/effectful-reducer.ledger9.compact",
+      "current_source_sha256": "6b1e3e05725a4d63c870f4cd0cf5c73d2be09cb8bb33664b97d2d299304044c7"
     },
     {
       "source": "examples/rust_backend/direct_fold/witness-reducer.compact",
@@ -588,7 +618,9 @@
       "manifest": "tests-rust-backend/direct-fold-witness-reducer-source/Cargo.toml",
       "library": "tests-rust-backend/direct-fold-witness-reducer-source/lib.rs",
       "generated_library": "tests-rust-backend/direct-fold-witness-reducer-source/lib.rs",
-      "qualification": "Complete source-bound functional generated output, formatted only; original full IR, origins, capabilities and every checked program retained. Maintained fresh-source gate owns four-route live TS parity/refusals. Registration is not proof, full integration or Linux acceptance."
+      "qualification": "Complete source-bound functional generated output, formatted only; original full IR, origins, capabilities and every checked program retained. Maintained fresh-source gate owns four-route live TS parity/refusals. Registration is not proof, full integration or Linux acceptance.",
+      "current_source": "examples/rust_backend/direct_fold/witness-reducer.ledger9.compact",
+      "current_source_sha256": "a7e1c63b74279e0268fb861e848eedca4281b5526261958b9ff0c39cdf3559cc"
     },
     {
       "source": "examples/rust_backend/direct_fold/multiple-inputs.compact",
@@ -601,7 +633,9 @@
       "manifest": "tests-rust-backend/direct-fold-multiple-inputs-source/Cargo.toml",
       "library": "tests-rust-backend/direct-fold-multiple-inputs-source/lib.rs",
       "generated_library": "tests-rust-backend/direct-fold-multiple-inputs-source/lib.rs",
-      "qualification": "Complete source-bound functional generated output, formatted only; original full IR, origins, capabilities and every checked program retained. Maintained fresh-source gate owns four-route live TS parity/refusals. Registration is not proof, full integration or Linux acceptance."
+      "qualification": "Complete source-bound functional generated output, formatted only; original full IR, origins, capabilities and every checked program retained. Maintained fresh-source gate owns four-route live TS parity/refusals. Registration is not proof, full integration or Linux acceptance.",
+      "current_source": "examples/rust_backend/direct_fold/multiple-inputs.ledger9.compact",
+      "current_source_sha256": "3242e151f448547cbb7a7bade728870f602d47bb54af784ada22b82b4bf662da"
     },
     {
       "source": "examples/rust_backend/direct_fold/inline-effectful.compact",
@@ -614,7 +648,9 @@
       "manifest": "tests-rust-backend/direct-fold-inline-effectful-source/Cargo.toml",
       "library": "tests-rust-backend/direct-fold-inline-effectful-source/lib.rs",
       "generated_library": "tests-rust-backend/direct-fold-inline-effectful-source/lib.rs",
-      "qualification": "Complete source-bound functional generated output, formatted only; original full IR, origins, capabilities and every checked program retained. Maintained fresh-source gate owns four-route live TS parity/refusals. Registration is not proof, full integration or Linux acceptance."
+      "qualification": "Complete source-bound functional generated output, formatted only; original full IR, origins, capabilities and every checked program retained. Maintained fresh-source gate owns four-route live TS parity/refusals. Registration is not proof, full integration or Linux acceptance.",
+      "current_source": "examples/rust_backend/direct_fold/inline-effectful.ledger9.compact",
+      "current_source_sha256": "515f5aa004ca1badf76606d030ef70dfe31d63f2587fe8d93dd4aba71c97b7bc"
     },
     {
       "source": "examples/rust_backend/direct_fold/owned.compact",
@@ -627,7 +663,9 @@
       "manifest": "tests-rust-backend/direct-fold-owned-source/Cargo.toml",
       "library": "tests-rust-backend/direct-fold-owned-source/lib.rs",
       "generated_library": "tests-rust-backend/direct-fold-owned-source/lib.rs",
-      "qualification": "Complete source-bound functional generated output, formatted only; original full IR, origins, capabilities and every checked program retained. Maintained fresh-source gate owns four-route live TS parity/refusals. Registration is not proof, full integration or Linux acceptance."
+      "qualification": "Complete source-bound functional generated output, formatted only; original full IR, origins, capabilities and every checked program retained. Maintained fresh-source gate owns four-route live TS parity/refusals. Registration is not proof, full integration or Linux acceptance.",
+      "current_source": "examples/rust_backend/direct_fold/owned.ledger9.compact",
+      "current_source_sha256": "ea25e3bf9e70d4be514ed0a09c67f878de4ed9a098404858a0ef1621985701ed"
     },
     {
       "source": "examples/rust_backend/direct_fold/unit.compact",
@@ -640,7 +678,9 @@
       "manifest": "tests-rust-backend/direct-fold-unit-source/Cargo.toml",
       "library": "tests-rust-backend/direct-fold-unit-source/lib.rs",
       "generated_library": "tests-rust-backend/direct-fold-unit-source/lib.rs",
-      "qualification": "Complete source-bound functional generated output, formatted only; original full IR, origins, capabilities and every checked program retained. Maintained fresh-source gate owns four-route live TS parity/refusals. Registration is not proof, full integration or Linux acceptance."
+      "qualification": "Complete source-bound functional generated output, formatted only; original full IR, origins, capabilities and every checked program retained. Maintained fresh-source gate owns four-route live TS parity/refusals. Registration is not proof, full integration or Linux acceptance.",
+      "current_source": "examples/rust_backend/direct_fold/unit.ledger9.compact",
+      "current_source_sha256": "1e94ffd3991c34f2333e749fdb956aceabfa27608c5a4ff1a6a6830477673b5d"
     },
     {
       "source": "examples/rust_backend/direct_fold/multi-ordered.compact",
@@ -653,7 +693,9 @@
       "manifest": "tests-rust-backend/direct-fold-multi-ordered-source/Cargo.toml",
       "library": "tests-rust-backend/direct-fold-multi-ordered-source/lib.rs",
       "generated_library": "tests-rust-backend/direct-fold-multi-ordered-source/lib.rs",
-      "qualification": "Complete source-bound functional generated output, formatted only; original full IR, origins, capabilities and every checked program retained. Maintained fresh-source gate owns four-route live TS parity/refusals. Registration is not proof, full integration or Linux acceptance."
+      "qualification": "Complete source-bound functional generated output, formatted only; original full IR, origins, capabilities and every checked program retained. Maintained fresh-source gate owns four-route live TS parity/refusals. Registration is not proof, full integration or Linux acceptance.",
+      "current_source": "examples/rust_backend/direct_fold/multi-ordered.ledger9.compact",
+      "current_source_sha256": "fcd1fd82d5cccb573e38236f3b378a9f364756126c05bf9a26754d5f7bcb95e3"
     },
     {
       "source": "examples/rust_backend/direct_fold/inline-branch.compact",
@@ -666,7 +708,9 @@
       "manifest": "tests-rust-backend/direct-fold-inline-branch-source/Cargo.toml",
       "library": "tests-rust-backend/direct-fold-inline-branch-source/lib.rs",
       "generated_library": "tests-rust-backend/direct-fold-inline-branch-source/lib.rs",
-      "qualification": "Complete source-bound functional generated output, formatted only; original full IR, origins, capabilities and every checked program retained. Maintained fresh-source gate owns four-route live TS parity/refusals. Registration is not proof, full integration or Linux acceptance."
+      "qualification": "Complete source-bound functional generated output, formatted only; original full IR, origins, capabilities and every checked program retained. Maintained fresh-source gate owns four-route live TS parity/refusals. Registration is not proof, full integration or Linux acceptance.",
+      "current_source": "examples/rust_backend/direct_fold/inline-branch.ledger9.compact",
+      "current_source_sha256": "eb6349b6897dd8bd5e24e819f27466065fe54266aad2c5576ed9eebbe4b20120"
     },
     {
       "source": "examples/rust_backend/constructor_assert_sequence.compact",
@@ -677,7 +721,9 @@
       "manifest": "tests-rust-backend/constructor-assert-sequence/Cargo.toml",
       "library": "tests-rust-backend/constructor-assert-sequence/lib.rs",
       "generated_library": "tests-rust-backend/constructor-assert-sequence/lib.rs",
-      "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration."
+      "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration.",
+      "current_source": "examples/rust_backend/constructor_assert_sequence.ledger9.compact",
+      "current_source_sha256": "d60714718273420f713b22aae7f2905cca8a557955e73127a17ad7cd109c14a7"
     },
     {
       "source": "examples/rust_backend/constructor_cell_literal.compact",
@@ -754,7 +800,9 @@
       "manifest": "tests-rust-backend/constructor-persistent-hash/Cargo.toml",
       "library": "tests-rust-backend/constructor-persistent-hash/lib.rs",
       "generated_library": "tests-rust-backend/constructor-persistent-hash/lib.rs",
-      "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration."
+      "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration.",
+      "current_source": "examples/rust_backend/constructor_persistent_hash.ledger9.compact",
+      "current_source_sha256": "90408bb1db83347ea46c715aa9e1e8b69be6777265a6c36ff9408aa2c540e31f"
     },
     {
       "source": "examples/rust_backend/constructor_set_actions.compact",
@@ -776,7 +824,9 @@
       "manifest": "tests-rust-backend/constructor-stateful-call-oracle/Cargo.toml",
       "library": "tests-rust-backend/constructor-stateful-call-oracle/lib.rs",
       "generated_library": "tests-rust-backend/constructor-stateful-call-oracle/lib.rs",
-      "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration."
+      "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration.",
+      "current_source": "examples/rust_backend/constructor_stateful_call_oracle.ledger9.compact",
+      "current_source_sha256": "18c0417848b0256aefa136a01b23914acd9e8fec08f48ea3a47d6d921f36d6b2"
     },
     {
       "source": "examples/rust_backend/constructor_tuple_coercion.compact",
@@ -787,7 +837,9 @@
       "manifest": "tests-rust-backend/constructor-tuple-coercion/Cargo.toml",
       "library": "tests-rust-backend/constructor-tuple-coercion/lib.rs",
       "generated_library": "tests-rust-backend/constructor-tuple-coercion/lib.rs",
-      "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration."
+      "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration.",
+      "current_source": "examples/rust_backend/constructor_tuple_coercion.ledger9.compact",
+      "current_source_sha256": "2e65c75949ba702010c22407824c652a43707273b245db84d0e15af7f3c90fb6"
     },
     {
       "source": "examples/rust_backend/constructor_vector_coercion.compact",
@@ -798,7 +850,9 @@
       "manifest": "tests-rust-backend/constructor-vector-coercion/Cargo.toml",
       "library": "tests-rust-backend/constructor-vector-coercion/lib.rs",
       "generated_library": "tests-rust-backend/constructor-vector-coercion/lib.rs",
-      "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration."
+      "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration.",
+      "current_source": "examples/rust_backend/constructor_vector_coercion.ledger9.compact",
+      "current_source_sha256": "c11c1cc536a3c01d1d58a9863d7a5f6bafd1ec4db536597b4bc861f969ce26df"
     },
     {
       "source": "examples/rust_backend/counter.compact",
@@ -940,7 +994,9 @@
         "tests-rust-backend/effect-plan-aligned-hashes-source/fixture.rs": "b3b3ed83e0a379b261787732c77ddc0398e5f703bc2af44f76fae5b80110565a",
         "tests-rust-backend/effect-plan-aligned-hashes-source/build.rs": "44eda4d83a43fa201058686e8613515c9dc4a4d5154287215bd4648fac536e02"
       },
-      "qualification": "Positive whole retained-IR build-script consumer. OUT_DIR output included without rewriting the generated contract. Fresh genuine frontend/source binding, compilation and runtime/proof applicability remain final-gate obligations."
+      "qualification": "Positive whole retained-IR build-script consumer. OUT_DIR output included without rewriting the generated contract. Fresh genuine frontend/source binding, compilation and runtime/proof applicability remain final-gate obligations.",
+      "current_source": "examples/rust_backend/effect_plan_aligned_hashes.ledger9.compact",
+      "current_source_sha256": "19f234d0755c987f78d33884215b1b654ab975036aa7d946de48af5bdaa30be9"
     },
     {
       "source": "examples/rust_backend/effect_plan_aligned_witness_results.compact",
@@ -961,7 +1017,9 @@
         "tests-rust-backend/effect-plan-aligned-witness-results-source/fixture.rs": "cbbb53515eaf0883702641f80f732da38854f2d56e2eb84b8e6f52b0dc61ff87",
         "tests-rust-backend/effect-plan-aligned-witness-results-source/build.rs": "0cd65a98c030fda2245a19afb12b1067d382cbe524d0210c47dc610db42ed2ab"
       },
-      "qualification": "Positive whole retained-IR build-script consumer. OUT_DIR output included without rewriting the generated contract. Fresh genuine frontend/source binding, compilation and runtime/proof applicability remain final-gate obligations."
+      "qualification": "Positive whole retained-IR build-script consumer. OUT_DIR output included without rewriting the generated contract. Fresh genuine frontend/source binding, compilation and runtime/proof applicability remain final-gate obligations.",
+      "current_source": "examples/rust_backend/effect_plan_aligned_witness_results.ledger9.compact",
+      "current_source_sha256": "bc305eeaaf1263b9c057d4167e49a04555efdf1fb4853fc3cbc933163052d6b5"
     },
     {
       "source": "examples/rust_backend/effect_plan_composite.compact",
@@ -1087,7 +1145,9 @@
         "tests-rust-backend/effect-plan-exact-hash-input-source/fixture.rs": "fe5eec4ec7fd43f6aa25a7d7d827f353f21a09c06effdaee05c25f2e22a618c0",
         "tests-rust-backend/effect-plan-exact-hash-input-source/build.rs": "876a5fcb038004b7967d0ea6e7beffbdf61fbe7a2d4dc4192ae571ee60d8cc89"
       },
-      "qualification": "Positive whole retained-IR build-script consumer. OUT_DIR output included without rewriting the generated contract. Fresh genuine frontend/source binding, compilation and runtime/proof applicability remain final-gate obligations."
+      "qualification": "Positive whole retained-IR build-script consumer. OUT_DIR output included without rewriting the generated contract. Fresh genuine frontend/source binding, compilation and runtime/proof applicability remain final-gate obligations.",
+      "current_source": "examples/rust_backend/effect_plan_exact_hash_input.ledger9.compact",
+      "current_source_sha256": "fc9b28be2dc0f46900418eda2331e39f9be55f470bee5408032db210d5d85433"
     },
     {
       "source": "examples/rust_backend/effect_plan_field_multiply.compact",
@@ -1171,7 +1231,9 @@
         "tests-rust-backend/effect-plan-jubjub-source/fixture.rs": "c9ce5e5421196fc2f0b60293072494bddacc599e2286632cbe33831c2954d81a",
         "tests-rust-backend/effect-plan-jubjub-source/build.rs": "eb8e31c12cf831ad862942a7cac6de1ec062dcdd9a804539f57f4db9787b02c0"
       },
-      "qualification": "Positive whole retained-IR build-script consumer. OUT_DIR output included without rewriting the generated contract. Fresh genuine frontend/source binding, compilation and runtime/proof applicability remain final-gate obligations."
+      "qualification": "Positive whole retained-IR build-script consumer. OUT_DIR output included without rewriting the generated contract. Fresh genuine frontend/source binding, compilation and runtime/proof applicability remain final-gate obligations.",
+      "current_source": "examples/rust_backend/effect_plan_jubjub.ledger9.compact",
+      "current_source_sha256": "1b45576ec90cd743013b88b18d475320609e41c5e40bcaad5ed261bf71cca0d1"
     },
     {
       "source": "examples/rust_backend/effect_plan_jubjub_negation.compact",
@@ -1213,7 +1275,9 @@
         "tests-rust-backend/effect-plan-jubjub-projections-source/fixture.rs": "b15e24327526d57ea16df0f7a74f591973780109ae142ab166b4e3912deef975",
         "tests-rust-backend/effect-plan-jubjub-projections-source/build.rs": "d20ac0d169b9dfe9f480f3bb26b072ef70a0619b0256c2b2286b1e26981651f6"
       },
-      "qualification": "Positive whole retained-IR build-script consumer. OUT_DIR output included without rewriting the generated contract. Fresh genuine frontend/source binding, compilation and runtime/proof applicability remain final-gate obligations."
+      "qualification": "Positive whole retained-IR build-script consumer. OUT_DIR output included without rewriting the generated contract. Fresh genuine frontend/source binding, compilation and runtime/proof applicability remain final-gate obligations.",
+      "current_source": "examples/rust_backend/effect_plan_jubjub_projections.ledger9.compact",
+      "current_source_sha256": "4d319065c45dc8c6ab17f7482e11273996e6467fbf369e20385662169553f1e1"
     },
     {
       "source": "examples/rust_backend/effect_plan_kernel.compact",
@@ -1234,7 +1298,9 @@
         "tests-rust-backend/effect-plan-kernel-source/fixture.rs": "34f3c4224e5e648ca6f127f0dcd695f765b24bb042f55b6e59e4bdfb9758f643",
         "tests-rust-backend/effect-plan-kernel-source/build.rs": "1192f6762cdf912fdb05756b1dfa0d7ccb216db4463bfede18efd1c80933eace"
       },
-      "qualification": "Positive whole retained-IR build-script consumer. OUT_DIR output included without rewriting the generated contract. Fresh genuine frontend/source binding, compilation and runtime/proof applicability remain final-gate obligations."
+      "qualification": "Positive whole retained-IR build-script consumer. OUT_DIR output included without rewriting the generated contract. Fresh genuine frontend/source binding, compilation and runtime/proof applicability remain final-gate obligations.",
+      "current_source": "examples/rust_backend/effect_plan_kernel.ledger9.compact",
+      "current_source_sha256": "6eb5c89486f9efdc81d6c1b67f6f9304d295d6edf4c851c3ee295ecc35c5e74a"
     },
     {
       "source": "examples/rust_backend/effect_plan_map_value_products.compact",
@@ -1381,7 +1447,9 @@
         "tests-rust-backend/effect-plan-opaque-aligned-hashes-source/fixture.rs": "d2802f845a28af15ef1692d57022116ebe0a10b7e4154aabe66fc5e7cae74898",
         "tests-rust-backend/effect-plan-opaque-aligned-hashes-source/build.rs": "1549b05a8f926631ec542c71031646c4a546d741bb3bf9c0ad2a5f37f1aa8f3f"
       },
-      "qualification": "Positive whole retained-IR build-script consumer. OUT_DIR output included without rewriting the generated contract. Fresh genuine frontend/source binding, compilation and runtime/proof applicability remain final-gate obligations."
+      "qualification": "Positive whole retained-IR build-script consumer. OUT_DIR output included without rewriting the generated contract. Fresh genuine frontend/source binding, compilation and runtime/proof applicability remain final-gate obligations.",
+      "current_source": "examples/rust_backend/effect_plan_opaque_aligned_hashes.ledger9.compact",
+      "current_source_sha256": "d01120726f4b732ece54e822a98984648f7e2270e521e7c93bb1234e825adb7b"
     },
     {
       "source": "examples/rust_backend/effect_plan_opaque_public.compact",
@@ -1486,7 +1554,9 @@
         "tests-rust-backend/effect-plan-owned-calls-source/fixture.rs": "5413767569d762b0a3955c14d665bddddf401128944d323441161a6eb548cae7",
         "tests-rust-backend/effect-plan-owned-calls-source/build.rs": "533beffc61be2919e9ada8b2828f57529edca01cc034d79374d1af859cd97d6d"
       },
-      "qualification": "Positive whole retained-IR build-script consumer. OUT_DIR output included without rewriting the generated contract. Fresh genuine frontend/source binding, compilation and runtime/proof applicability remain final-gate obligations."
+      "qualification": "Positive whole retained-IR build-script consumer. OUT_DIR output included without rewriting the generated contract. Fresh genuine frontend/source binding, compilation and runtime/proof applicability remain final-gate obligations.",
+      "current_source": "examples/rust_backend/effect_plan_owned_calls.ledger9.compact",
+      "current_source_sha256": "41404e7941c75670198eb718d2eb3cf1476181e01ddf5de056a60f1c408c1681"
     },
     {
       "source": "examples/rust_backend/effect_plan_owned_cells.compact",
@@ -1507,7 +1577,9 @@
         "tests-rust-backend/effect-plan-owned-cells-source/fixture.rs": "937e7601a87c4b1311d3891554a083386335809147e9687bc1aa0de5235444f3",
         "tests-rust-backend/effect-plan-owned-cells-source/build.rs": "9817a7c6a82762e7bdbeb39134c6b32415742c411ed23448edfbeb1da8f97c5c"
       },
-      "qualification": "Positive whole retained-IR build-script consumer. OUT_DIR output included without rewriting the generated contract. Fresh genuine frontend/source binding, compilation and runtime/proof applicability remain final-gate obligations."
+      "qualification": "Positive whole retained-IR build-script consumer. OUT_DIR output included without rewriting the generated contract. Fresh genuine frontend/source binding, compilation and runtime/proof applicability remain final-gate obligations.",
+      "current_source": "examples/rust_backend/effect_plan_owned_cells.ledger9.compact",
+      "current_source_sha256": "7b5c632a5e4ce832bb8dff6a6b70a2f6b28ce736ef973ed0984dba9ffcb6c5c1"
     },
     {
       "source": "examples/rust_backend/effect_plan_owned_values.compact",
@@ -1528,7 +1600,9 @@
         "tests-rust-backend/effect-plan-owned-values-source/fixture.rs": "8d9d94ea5e3cd515fcc171aa67adbd4051e498a1cdfe3c7ce1ea6db157ffa029",
         "tests-rust-backend/effect-plan-owned-values-source/build.rs": "2839cfa86efd613c398d2b22d50869f8a0f70473dbeddec8e748a8f1aef8588f"
       },
-      "qualification": "Positive whole retained-IR build-script consumer. OUT_DIR output included without rewriting the generated contract. Fresh genuine frontend/source binding, compilation and runtime/proof applicability remain final-gate obligations."
+      "qualification": "Positive whole retained-IR build-script consumer. OUT_DIR output included without rewriting the generated contract. Fresh genuine frontend/source binding, compilation and runtime/proof applicability remain final-gate obligations.",
+      "current_source": "examples/rust_backend/effect_plan_owned_values.ledger9.compact",
+      "current_source_sha256": "60e48bd5235024319de2e985b6ae9f931a88c59d569d1da564bf86234b625c0c"
     },
     {
       "source": "examples/rust_backend/effect_plan_public_products.compact",
@@ -1549,7 +1623,9 @@
         "tests-rust-backend/effect-plan-public-products-source/fixture.rs": "8f80c503b8cc6989b63676c33a7efc60bc69ac0cdffd6eb4922d43784d0051c2",
         "tests-rust-backend/effect-plan-public-products-source/build.rs": "77396e0253e97fd8eb590ef8d2adafde2c99caafe3599da5d33423034261bc46"
       },
-      "qualification": "Positive whole retained-IR build-script consumer. OUT_DIR output included without rewriting the generated contract. Fresh genuine frontend/source binding, compilation and runtime/proof applicability remain final-gate obligations."
+      "qualification": "Positive whole retained-IR build-script consumer. OUT_DIR output included without rewriting the generated contract. Fresh genuine frontend/source binding, compilation and runtime/proof applicability remain final-gate obligations.",
+      "current_source": "examples/rust_backend/effect_plan_public_products.ledger9.compact",
+      "current_source_sha256": "3d1fe3f343276573c19c80231cbcd2dc423d8db41f8f908d8f304e17fcc20052"
     },
     {
       "source": "examples/rust_backend/effect_plan_pure_calls.compact",
@@ -1570,7 +1646,9 @@
         "tests-rust-backend/effect-plan-pure-calls-source/fixture.rs": "28722dd1ce9dc9ef7c83d02d8fa10e4ebde0c8143bee4738713499a279535b4f",
         "tests-rust-backend/effect-plan-pure-calls-source/build.rs": "50b545e489c095c5d773344aae18980879493cc036830e7405755e4dc92f738a"
       },
-      "qualification": "Positive whole retained-IR build-script consumer. OUT_DIR output included without rewriting the generated contract. Fresh genuine frontend/source binding, compilation and runtime/proof applicability remain final-gate obligations."
+      "qualification": "Positive whole retained-IR build-script consumer. OUT_DIR output included without rewriting the generated contract. Fresh genuine frontend/source binding, compilation and runtime/proof applicability remain final-gate obligations.",
+      "current_source": "examples/rust_backend/effect_plan_pure_calls.ledger9.compact",
+      "current_source_sha256": "e50cfa32aed35f98e3b702b15a7c38bca25e5da6fbe4d5ce151f5508bb470ca9"
     },
     {
       "source": "examples/rust_backend/effect_plan_pure_unit_statements.compact",
@@ -1717,7 +1795,9 @@
         "tests-rust-backend/effect-plan-set-source/fixture.rs": "258f3c92bcc2cfe8626a3084f4db2558d8efc8a664b031294a62ce1c846790b9",
         "tests-rust-backend/effect-plan-set-source/build.rs": "b2d7685dd5c9e59d3b3a0108fcd96eacb251371de907ab36337c4b7da4f4b212"
       },
-      "qualification": "Positive whole retained-IR build-script consumer. OUT_DIR output included without rewriting the generated contract. Fresh genuine frontend/source binding, compilation and runtime/proof applicability remain final-gate obligations."
+      "qualification": "Positive whole retained-IR build-script consumer. OUT_DIR output included without rewriting the generated contract. Fresh genuine frontend/source binding, compilation and runtime/proof applicability remain final-gate obligations.",
+      "current_source": "examples/rust_backend/effect_plan_set.ledger9.compact",
+      "current_source_sha256": "ae16f26a502b7a774e19c0dd28389d2acbf3e66a22ed11ad7933943b57ffbadf"
     },
     {
       "source": "examples/rust_backend/effect_plan_stateful_calls.compact",
@@ -1738,7 +1818,9 @@
         "tests-rust-backend/effect-plan-stateful-calls-source/fixture.rs": "2b29e287cb2a896c96ff77c5f5923b5f708bac27235f4da426a6b64eb73ff84f",
         "tests-rust-backend/effect-plan-stateful-calls-source/build.rs": "ee3057aa9de306e20c6e176e2aa7fdc0ca4335bc5db0e1fd576099cf66c694cd"
       },
-      "qualification": "Positive whole retained-IR build-script consumer. OUT_DIR output included without rewriting the generated contract. Fresh genuine frontend/source binding, compilation and runtime/proof applicability remain final-gate obligations."
+      "qualification": "Positive whole retained-IR build-script consumer. OUT_DIR output included without rewriting the generated contract. Fresh genuine frontend/source binding, compilation and runtime/proof applicability remain final-gate obligations.",
+      "current_source": "examples/rust_backend/effect_plan_stateful_calls.ledger9.compact",
+      "current_source_sha256": "286c232d43379635f4ed9660dc5d02297c926bc842ef7c137d8481e966b0c815"
     },
     {
       "source": "examples/rust_backend/effect_plan_terminal_composition.compact",
@@ -1759,7 +1841,9 @@
         "tests-rust-backend/effect-plan-terminal-composition-source/fixture.rs": "e3d4e00a28314086b56b44a8320d1537dd8db50c81b147639b02d936fce1ed5e",
         "tests-rust-backend/effect-plan-terminal-composition-source/build.rs": "d1fa66ea4ae72b425111295fd21d0f7381daf5660f03e9ed6dde7d4baa0c8bb6"
       },
-      "qualification": "Positive whole retained-IR build-script consumer. OUT_DIR output included without rewriting the generated contract. Fresh genuine frontend/source binding, compilation and runtime/proof applicability remain final-gate obligations."
+      "qualification": "Positive whole retained-IR build-script consumer. OUT_DIR output included without rewriting the generated contract. Fresh genuine frontend/source binding, compilation and runtime/proof applicability remain final-gate obligations.",
+      "current_source": "examples/rust_backend/effect_plan_terminal_composition.ledger9.compact",
+      "current_source_sha256": "60f96637e0490b85357fe1d07ccf30fba2079cda7a40f94fe323a93147d82413"
     },
     {
       "source": "examples/rust_backend/effect_plan_transient_crypto.compact",
@@ -1780,7 +1864,9 @@
         "tests-rust-backend/effect-plan-transient-crypto-source/fixture.rs": "fdc0f2d5b3854bd0e616b89c6204c0da6d8f4817f3f59804db116c225ae690ef",
         "tests-rust-backend/effect-plan-transient-crypto-source/build.rs": "12225280876c2968a0265ad8581ccacd383a7b3582408ae2115656871ad9f212"
       },
-      "qualification": "Positive whole retained-IR build-script consumer. OUT_DIR output included without rewriting the generated contract. Fresh genuine frontend/source binding, compilation and runtime/proof applicability remain final-gate obligations."
+      "qualification": "Positive whole retained-IR build-script consumer. OUT_DIR output included without rewriting the generated contract. Fresh genuine frontend/source binding, compilation and runtime/proof applicability remain final-gate obligations.",
+      "current_source": "examples/rust_backend/effect_plan_transient_crypto.ledger9.compact",
+      "current_source_sha256": "e9945fd2f92721275f6e90458be23cc96d742a18b096f61973b47a2e02a1d713"
     },
     {
       "source": "examples/rust_backend/effect_plan_unit_actions.compact",
@@ -1887,7 +1973,9 @@
         "tests-rust-backend/effect-plan-unsigned-arithmetic-source/fixture.rs": "14db272b0a01041c301106a7917ed23122d84185b607a3d939527a3bad98bca1",
         "tests-rust-backend/effect-plan-unsigned-arithmetic-source/build.rs": "c4f65b7c61d436d0739ef87c6be6934f50244f65ea9b604de7aacd328454c9ff"
       },
-      "qualification": "Positive whole retained-IR build-script consumer. OUT_DIR output included without rewriting the generated contract. Fresh genuine frontend/source binding, compilation and runtime/proof applicability remain final-gate obligations."
+      "qualification": "Positive whole retained-IR build-script consumer. OUT_DIR output included without rewriting the generated contract. Fresh genuine frontend/source binding, compilation and runtime/proof applicability remain final-gate obligations.",
+      "current_source": "examples/rust_backend/effect_plan_unsigned_arithmetic.ledger9.compact",
+      "current_source_sha256": "54e8ef76ebbcc241d172a96a2a7bb59073094bba3580151d48ec42aebc2a229d"
     },
     {
       "source": "examples/rust_backend/effect_plan_wide.compact",
@@ -1908,7 +1996,9 @@
         "tests-rust-backend/effect-plan-wide-source/fixture.rs": "3ee33633ad8b56a14191ee20e0435671da43708438ee7a7aed5c7885779fd277",
         "tests-rust-backend/effect-plan-wide-source/build.rs": "624fbbabd4bd2e6119b63b29019dce29cd6fb4e8a7aca49bf5d45d7109b2997c"
       },
-      "qualification": "Positive whole retained-IR build-script consumer. OUT_DIR output included without rewriting the generated contract. Fresh genuine frontend/source binding, compilation and runtime/proof applicability remain final-gate obligations."
+      "qualification": "Positive whole retained-IR build-script consumer. OUT_DIR output included without rewriting the generated contract. Fresh genuine frontend/source binding, compilation and runtime/proof applicability remain final-gate obligations.",
+      "current_source": "examples/rust_backend/effect_plan_wide.ledger9.compact",
+      "current_source_sha256": "95b61db2f0db6625fc2af66b83ab41663bd24f91027974f0a9b1774d5aec6781"
     },
     {
       "source": "examples/rust_backend/effect_plan_wide_add.compact",
@@ -1992,7 +2082,9 @@
         "tests-rust-backend/effect-plan-witness-domain-source/fixture.rs": "1320fc8c4efc608c25781ec43eadd36f2b79219511f5210d59d70cf7df796e69",
         "tests-rust-backend/effect-plan-witness-domain-source/build.rs": "72e6e1bc6990a29e86401d14f71b8636d52081d412fa13c94ab8734e99e7b8a2"
       },
-      "qualification": "Positive whole retained-IR build-script consumer. OUT_DIR output included without rewriting the generated contract. Fresh genuine frontend/source binding, compilation and runtime/proof applicability remain final-gate obligations."
+      "qualification": "Positive whole retained-IR build-script consumer. OUT_DIR output included without rewriting the generated contract. Fresh genuine frontend/source binding, compilation and runtime/proof applicability remain final-gate obligations.",
+      "current_source": "examples/rust_backend/effect_plan_witness_domain.ledger9.compact",
+      "current_source_sha256": "5ee3345f6b7846e6555bacd1e65682a3c17ba4aa5c237606361a34818985677d"
     },
     {
       "source": "examples/rust_backend/effect_plan_witness_inputs.compact",
@@ -2037,7 +2129,9 @@
           "tests-rust-backend/effectful-return-oracle/fixture.rs": "63381cea7ce5b07dbb9937198b79bdb493b78a9fad4e23302559c6ea6f82a1ea",
           "tests-rust-backend/effectful-return-oracle/build.rs": "6147c99878f76b30a7f612f6a5bc0625cd3f13bbedeef97d87f7b78a9cdbce0e"
         }
-      }
+      },
+      "current_source": "examples/rust_backend/effectful_return_oracle.ledger9.compact",
+      "current_source_sha256": "f88058580098f6b5c02476b96c8d96ae47e6b16ed4a1ed8ff7e19db889d602ec"
     },
     {
       "source": "examples/rust_backend/election_oracle.compact",
@@ -2145,7 +2239,9 @@
         "tests-rust-backend/field-observation-oracle/Cargo.toml": "fc66a87a3ad80672e8d5229d6b2f86780bac5a83b7160150727887c1ac50f45c",
         "tests-rust-backend/field-observation-oracle/lib.rs": "328f4facdc1669b29d91d51aeff64d8d7def93fe6fa2bc67b22e3622adfb26ce",
         "tests-rust-backend/field-observation-oracle/build.rs": "57f611e6a1c6f084d4549c22dd44ff34553aa793eed99c87626defc1c7777a0d"
-      }
+      },
+      "current_source": "examples/rust_backend/field_observation_oracle.ledger9.compact",
+      "current_source_sha256": "7b0e872ea6a2300f96527d13aa625a2c28bf23059f4db28673efede0b6b9887d"
     },
     {
       "source": "examples/rust_backend/field_to_bytes32_oracle.compact",
@@ -2296,7 +2392,9 @@
       "manifest": "tests-rust-backend/inline-type-scope-oracle/Cargo.toml",
       "library": "tests-rust-backend/inline-type-scope-oracle/lib.rs",
       "generated_library": "tests-rust-backend/inline-type-scope-oracle/lib.rs",
-      "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration."
+      "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration.",
+      "current_source": "examples/rust_backend/inline_type_scope_oracle.ledger9.compact",
+      "current_source_sha256": "79b938198088904a806005ae4d343c4637ed8526874c6a025e17b21e1eb9c63b"
     },
     {
       "source": "examples/rust_backend/internal_pure_call.compact",
@@ -2362,7 +2460,9 @@
       "manifest": "tests-rust-backend/jubjub-scalar-cell/Cargo.toml",
       "library": "tests-rust-backend/jubjub-scalar-cell/lib.rs",
       "generated_library": "tests-rust-backend/jubjub-scalar-cell/lib.rs",
-      "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration."
+      "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration.",
+      "current_source": "examples/rust_backend/jubjub_scalar_cell.ledger9.compact",
+      "current_source_sha256": "aaa1fcd181a4688b55de604c5dfe3baf84874cf82b9a1fa10f4b857896c2319a"
     },
     {
       "source": "examples/rust_backend/keccak.compact",
@@ -2462,7 +2562,9 @@
       "manifest": "tests-rust-backend/literal-coercion-oracle/Cargo.toml",
       "library": "tests-rust-backend/literal-coercion-oracle/lib.rs",
       "generated_library": "tests-rust-backend/literal-coercion-oracle/lib.rs",
-      "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration."
+      "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration.",
+      "current_source": "examples/rust_backend/literal_coercion_oracle.ledger9.compact",
+      "current_source_sha256": "326059792fab2b113a5116b57bcfe2de25032822055e2d52f907880efcda9fb6"
     },
     {
       "source": "examples/rust_backend/map_boolean_field.compact",
@@ -2506,7 +2608,9 @@
       "manifest": "tests-rust-backend/map-literal/Cargo.toml",
       "library": "tests-rust-backend/map-literal/lib.rs",
       "generated_library": "tests-rust-backend/map-literal/lib.rs",
-      "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration."
+      "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration.",
+      "current_source": "examples/rust_backend/map_literal.ledger9.compact",
+      "current_source_sha256": "88912f05c18e6ea4ca92047c1dd3f75b284161b2fbc9cc5e4ec4340b9c298aa0"
     },
     {
       "source": "examples/rust_backend/map_oracle.compact",
@@ -2810,7 +2914,9 @@
         "tests-rust-backend/effect-plan-owned-cells-source/build.rs": "9817a7c6a82762e7bdbeb39134c6b32415742c411ed23448edfbeb1da8f97c5c",
         "tests-rust-backend/effect-plan-owned-cells-source/tests/constructor_order.rs": "5c8b5135f5f9b752473733361b4f220e3bb76730e78e21a3f9d54a792ccde260"
       },
-      "qualification": "Positive complete source with constructor RHS/order controls. Native constructor-focused consumer includes the generated contract at integration-test crate root; recorded availability/proof applicability are separately assessed by the frontend gate."
+      "qualification": "Positive complete source with constructor RHS/order controls. Native constructor-focused consumer includes the generated contract at integration-test crate root; recorded availability/proof applicability are separately assessed by the frontend gate.",
+      "current_source": "examples/rust_backend/opaque_constructor_order.ledger9.compact",
+      "current_source_sha256": "610fbcb0b9fa945172f4205a015495c5b862a03b5efb5015a28471aef7c83141"
     },
     {
       "source": "examples/rust_backend/opaque_observed_nested.compact",
@@ -3030,7 +3136,9 @@
       "manifest": "tests-rust-backend/sealed-ledger-constructor/Cargo.toml",
       "library": "tests-rust-backend/sealed-ledger-constructor/lib.rs",
       "generated_library": "tests-rust-backend/sealed-ledger-constructor/lib.rs",
-      "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration."
+      "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration.",
+      "current_source": "examples/rust_backend/sealed_ledger_constructor.ledger9.compact",
+      "current_source_sha256": "c12b6dd81eac4af59c624cd3b795921b07d93723b94f4fe3fcc905f2ed0b8319"
     },
     {
       "source": "examples/rust_backend/set_boolean.compact",
@@ -3202,7 +3310,9 @@
       "manifest": "tests-rust-backend/struct-collision-oracle/Cargo.toml",
       "library": "tests-rust-backend/struct-collision-oracle/lib.rs",
       "generated_library": "tests-rust-backend/struct-collision-oracle/lib.rs",
-      "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration."
+      "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration.",
+      "current_source": "examples/rust_backend/struct_collision_oracle.ledger9.compact",
+      "current_source_sha256": "aed7a814ade5ddc61e7c47d92a8eba04d3329f31f04aedd5ccad84e07a6e5daa"
     },
     {
       "source": "examples/rust_backend/struct_field_projection.compact",
@@ -3213,7 +3323,9 @@
       "manifest": "tests-rust-backend/struct-field-projection/Cargo.toml",
       "library": "tests-rust-backend/struct-field-projection/lib.rs",
       "generated_library": "tests-rust-backend/struct-field-projection/lib.rs",
-      "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration."
+      "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration.",
+      "current_source": "examples/rust_backend/struct_field_projection.ledger9.compact",
+      "current_source_sha256": "4b550a53ade669d0fe60ffe9bdf15c2786c5c40fb8158607bac10fcbea2421ed"
     },
     {
       "source": "examples/rust_backend/struct_identity.compact",
@@ -3266,7 +3378,9 @@
         "tests-rust-backend/ternary-cond-oracle/Cargo.toml": "3d0411c1a61b2c87768db40369bb2a65f37aba9c05866adbf765eddba33be307",
         "tests-rust-backend/ternary-cond-oracle/lib.rs": "a495e6a67fbc5f8f11e364db939d2b1560eeb15188178d90bb8c64b98211865f",
         "tests-rust-backend/ternary-cond-oracle/build.rs": "0331322280cf4c29ef9408b82f2f336ee072fb02768e4d5e13abcf3f8d4da8f2"
-      }
+      },
+      "current_source": "examples/rust_backend/ternary_cond_oracle.ledger9.compact",
+      "current_source_sha256": "26c9d779927624e31d614c56118aac3c80352df2e77236c4720d6821ca42a918"
     },
     {
       "source": "examples/rust_backend/tiny_oracle.compact",
@@ -3331,7 +3445,9 @@
       "manifest": "tests-rust-backend/tuple-destructure/Cargo.toml",
       "library": "tests-rust-backend/tuple-destructure/lib.rs",
       "generated_library": "tests-rust-backend/tuple-destructure/lib.rs",
-      "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration."
+      "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration.",
+      "current_source": "examples/rust_backend/tuple_destructure.ledger9.compact",
+      "current_source_sha256": "3e9d6b9e5d78c6594e4448bbb455315787eab56e8a60449805799fbf62145703"
     },
     {
       "source": "examples/rust_backend/tuple_oracle.compact",
@@ -3342,7 +3458,9 @@
       "manifest": "tests-rust-backend/tuple-oracle/Cargo.toml",
       "library": "tests-rust-backend/tuple-oracle/lib.rs",
       "generated_library": "tests-rust-backend/tuple-oracle/lib.rs",
-      "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration."
+      "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration.",
+      "current_source": "examples/rust_backend/tuple_oracle.ledger9.compact",
+      "current_source_sha256": "1a4d505f6cfda98e4640d5e19df133b7bd122a5b0dbce93a86bb5d94d064fd07"
     },
     {
       "source": "examples/rust_backend/uint_arithmetic.compact",
@@ -3408,7 +3526,9 @@
       "manifest": "tests-rust-backend/unit-composition-crypto/Cargo.toml",
       "library": "tests-rust-backend/unit-composition-crypto/lib.rs",
       "generated_library": "tests-rust-backend/unit-composition-crypto/lib.rs",
-      "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration."
+      "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration.",
+      "current_source": "examples/rust_backend/unit_composition_crypto.ledger9.compact",
+      "current_source_sha256": "d8a1ad1255a7de121214bac5a0b87954b072e68d8935e0c5e6ea542917d648c6"
     },
     {
       "source": "examples/rust_backend/unit_composition_flat.compact",
@@ -3474,7 +3594,9 @@
       "manifest": "tests-rust-backend/vector-widen/Cargo.toml",
       "library": "tests-rust-backend/vector-widen/lib.rs",
       "generated_library": "tests-rust-backend/vector-widen/lib.rs",
-      "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration."
+      "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration.",
+      "current_source": "examples/rust_backend/vector_widen.ledger9.compact",
+      "current_source_sha256": "6f5bbee42ff7f54d2aaf8ad9000eabb13fc091a6fc17a7a6ee09d728319ea9cf"
     },
     {
       "source": "examples/rust_backend/wide_add_oracle.compact",
@@ -3562,7 +3684,9 @@
       "manifest": "tests-rust-backend/witness-effect-order/Cargo.toml",
       "library": "tests-rust-backend/witness-effect-order/lib.rs",
       "generated_library": "tests-rust-backend/witness-effect-order/lib.rs",
-      "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration."
+      "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration.",
+      "current_source": "examples/rust_backend/witness_effect_order.ledger9.compact",
+      "current_source_sha256": "a25c25dcd8d03c398988df73aa7261ec6545f9e55953dcf8e4b67c7c31fa8ddd"
     },
     {
       "source": "examples/rust_backend/witness_field_expression.compact",
@@ -3714,7 +3838,9 @@
       "manifest": "tests-rust-backend/witness-vector-action/Cargo.toml",
       "library": "tests-rust-backend/witness-vector-action/lib.rs",
       "generated_library": "tests-rust-backend/witness-vector-action/lib.rs",
-      "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration."
+      "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration.",
+      "current_source": "examples/rust_backend/witness_vector_action.ledger9.compact",
+      "current_source_sha256": "18cd7f328e2552145a98447599f2b9a117909a611484f325be024e3edcbf7ef4"
     },
     {
       "source": "examples/rust_backend/witnesses_oracle.compact",
@@ -3809,7 +3935,9 @@
         "tests-rust-backend/test-center-coracle/Cargo.toml": "a68e2b04f4c484fa2f9de27f73936324fe921818b1e46da2bf250461f3df4311",
         "tests-rust-backend/test-center-coracle/lib.rs": "c335896c792eae2b25eb92f617e4d23c8f8e17faba4a687ddd38c6dabaaffc78",
         "tests-rust-backend/test-center-coracle/build.rs": "dc0001969155e9064f70cab3b90204da3504f27571093d9750cbcb623037fd53"
-      }
+      },
+      "current_source": "test-center/test-contracts/coracle.ledger9.compact",
+      "current_source_sha256": "aa671db5b5b03d681655783e5f6f6b8c270067edc17f659aa381f10641506fc5"
     },
     {
       "source": "test-center/test-contracts/counter.compact",
@@ -3907,7 +4035,9 @@
       "manifest": "tests-rust-backend/did-point-digest-reducer/Cargo.toml",
       "library": "tests-rust-backend/did-point-digest-reducer/lib.rs",
       "generated_library": "tests-rust-backend/did-point-digest-reducer/lib.rs",
-      "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration."
+      "qualification": "Checked-in complete generated artifact is a golden output, separate from the declared Cargo library entry. Final frontend/output/actual-consumer gate owns acceptance and behavior, not registration.",
+      "current_source": "tools/compact-rust-backend/tests/point-composition/point_digest.ledger9.compact",
+      "current_source_sha256": "d3ceb103f79f43312ef280bc0808583373560fa9da87f552166cfcf98aef76c0"
     },
     {
       "source": "tools/compact-rust-backend/tests/point-composition/point_guard.compact",
@@ -3964,7 +4094,9 @@
       "manifest": "tests-rust-backend/direct-fold-single-source/Cargo.toml",
       "library": "tests-rust-backend/direct-fold-single-source/lib.rs",
       "generated_library": "tests-rust-backend/direct-fold-single-source/lib.rs",
-      "qualification": "Complete source-bound functional generated output, formatted only; original full IR, origins, capabilities and every checked program retained. Maintained fresh-source gate owns four-route live TS parity/refusals. Registration is not proof, full integration or Linux acceptance."
+      "qualification": "Complete source-bound functional generated output, formatted only; original full IR, origins, capabilities and every checked program retained. Maintained fresh-source gate owns four-route live TS parity/refusals. Registration is not proof, full integration or Linux acceptance.",
+      "current_source": "examples/rust_backend/direct_fold/single.ledger9.compact",
+      "current_source_sha256": "1304c62f88170f495f008bb1ae22949031f2d75f1cd1c99506b46f18d8cd59cb"
     },
     {
       "source": "examples/rust_backend/direct_fold/empty-ordered.compact",
@@ -3977,7 +4109,9 @@
       "manifest": "tests-rust-backend/direct-fold-empty-ordered-source/Cargo.toml",
       "library": "tests-rust-backend/direct-fold-empty-ordered-source/lib.rs",
       "generated_library": "tests-rust-backend/direct-fold-empty-ordered-source/lib.rs",
-      "qualification": "Complete source-bound functional generated output, formatted only; original full IR, origins, capabilities and every checked program retained. Maintained fresh-source gate owns four-route live TS parity/refusals. Registration is not proof, full integration or Linux acceptance."
+      "qualification": "Complete source-bound functional generated output, formatted only; original full IR, origins, capabilities and every checked program retained. Maintained fresh-source gate owns four-route live TS parity/refusals. Registration is not proof, full integration or Linux acceptance.",
+      "current_source": "examples/rust_backend/direct_fold/empty-ordered.ledger9.compact",
+      "current_source_sha256": "9dd71ae9748c064266a4b5b3a966a089c64d3a3aac59f12d3f56724bd6444736"
     },
     {
       "source": "examples/rust_backend/direct_fold/owned-capture.compact",
@@ -3990,7 +4124,9 @@
       "manifest": "tests-rust-backend/direct-fold-owned-capture-source/Cargo.toml",
       "library": "tests-rust-backend/direct-fold-owned-capture-source/lib.rs",
       "generated_library": "tests-rust-backend/direct-fold-owned-capture-source/lib.rs",
-      "qualification": "Complete source-bound functional generated output, formatted only; original full IR, origins, capabilities and every checked program retained. Maintained fresh-source gate owns four-route live TS parity/refusals. Registration is not proof, full integration or Linux acceptance."
+      "qualification": "Complete source-bound functional generated output, formatted only; original full IR, origins, capabilities and every checked program retained. Maintained fresh-source gate owns four-route live TS parity/refusals. Registration is not proof, full integration or Linux acceptance.",
+      "current_source": "examples/rust_backend/direct_fold/owned-capture.ledger9.compact",
+      "current_source_sha256": "e6f1efe12fc2651f58ee653717ddf6efa63e35386f4e06b453976779f7ad712e"
     },
     {
       "source": "examples/rust_backend/direct_fold/shadow.compact",
@@ -4003,7 +4139,9 @@
       "manifest": "tests-rust-backend/direct-fold-shadow-source/Cargo.toml",
       "library": "tests-rust-backend/direct-fold-shadow-source/lib.rs",
       "generated_library": "tests-rust-backend/direct-fold-shadow-source/lib.rs",
-      "qualification": "Complete source-bound functional generated output, formatted only; original full IR, origins, capabilities and every checked program retained. Maintained fresh-source gate owns four-route live TS parity/refusals. Registration is not proof, full integration or Linux acceptance."
+      "qualification": "Complete source-bound functional generated output, formatted only; original full IR, origins, capabilities and every checked program retained. Maintained fresh-source gate owns four-route live TS parity/refusals. Registration is not proof, full integration or Linux acceptance.",
+      "current_source": "examples/rust_backend/direct_fold/shadow.ledger9.compact",
+      "current_source_sha256": "e9ded52ff124a7ea51a99ac48fb14c8e2057a7145d129cfe413cfd0a69ce0027"
     },
     {
       "source": "examples/rust_backend/direct_fold/shadow-effectful.compact",
@@ -4016,7 +4154,9 @@
       "manifest": "tests-rust-backend/direct-fold-shadow-effectful-source/Cargo.toml",
       "library": "tests-rust-backend/direct-fold-shadow-effectful-source/lib.rs",
       "generated_library": "tests-rust-backend/direct-fold-shadow-effectful-source/lib.rs",
-      "qualification": "Complete source-bound functional generated output, formatted only; original full IR, origins, capabilities and every checked program retained. Maintained fresh-source gate owns four-route live TS parity/refusals. Registration is not proof, full integration or Linux acceptance."
+      "qualification": "Complete source-bound functional generated output, formatted only; original full IR, origins, capabilities and every checked program retained. Maintained fresh-source gate owns four-route live TS parity/refusals. Registration is not proof, full integration or Linux acceptance.",
+      "current_source": "examples/rust_backend/direct_fold/shadow-effectful.ledger9.compact",
+      "current_source_sha256": "4aef4f6996a27cb7c53c8f27146f2cfafbe2772e63f8b44bb40cc0bc6e488bd1"
     },
     {
       "source": "examples/rust_backend/direct_fold/counter-capture.compact",
@@ -4029,7 +4169,9 @@
       "manifest": "tests-rust-backend/direct-fold-counter-capture-source/Cargo.toml",
       "library": "tests-rust-backend/direct-fold-counter-capture-source/lib.rs",
       "generated_library": "tests-rust-backend/direct-fold-counter-capture-source/lib.rs",
-      "qualification": "Complete source-bound functional generated output, formatted only; original full IR, origins, capabilities and every checked program retained. Maintained fresh-source gate owns four-route live TS parity/refusals. Registration is not proof, full integration or Linux acceptance."
+      "qualification": "Complete source-bound functional generated output, formatted only; original full IR, origins, capabilities and every checked program retained. Maintained fresh-source gate owns four-route live TS parity/refusals. Registration is not proof, full integration or Linux acceptance.",
+      "current_source": "examples/rust_backend/direct_fold/counter-capture.ledger9.compact",
+      "current_source_sha256": "b02aa6b150ed978573ac97dff587f6d079637baa01a8a8dc3fba59c7de9c8435"
     },
     {
       "source": "examples/rust_backend/direct_fold/counter-local-capture.compact",
@@ -4042,7 +4184,9 @@
       "manifest": "tests-rust-backend/direct-fold-counter-local-capture-source/Cargo.toml",
       "library": "tests-rust-backend/direct-fold-counter-local-capture-source/lib.rs",
       "generated_library": "tests-rust-backend/direct-fold-counter-local-capture-source/lib.rs",
-      "qualification": "Complete source-bound functional generated output, formatted only; original full IR, origins, capabilities and every checked program retained. Maintained fresh-source gate owns four-route live TS parity/refusals. Registration is not proof, full integration or Linux acceptance."
+      "qualification": "Complete source-bound functional generated output, formatted only; original full IR, origins, capabilities and every checked program retained. Maintained fresh-source gate owns four-route live TS parity/refusals. Registration is not proof, full integration or Linux acceptance.",
+      "current_source": "examples/rust_backend/direct_fold/counter-local-capture.ledger9.compact",
+      "current_source_sha256": "feb5335681655024ab94754ec69980b8840c14a85196b24973b223bd26ff36e2"
     },
     {
       "source": "examples/rust_backend/field_return_wrappers.compact",
@@ -4055,7 +4199,9 @@
       "manifest": "tests-rust-backend/field-return-wrappers-source/Cargo.toml",
       "library": "tests-rust-backend/field-return-wrappers-source/lib.rs",
       "generated_library": "tests-rust-backend/field-return-wrappers-source/lib.rs",
-      "qualification": "Complete source-bound functional generated output, formatted only. The focused live gate checks fresh output and four Rust routes; proof and full integration acceptance require their separate actual gates. Registration alone asserts no execution or proof coverage."
+      "qualification": "Complete source-bound functional generated output, formatted only. The focused live gate checks fresh output and four Rust routes; proof and full integration acceptance require their separate actual gates. Registration alone asserts no execution or proof coverage.",
+      "current_source": "examples/rust_backend/field_return_wrappers.ledger9.compact",
+      "current_source_sha256": "0b286a9eeb63eed0ee8fe3c7534b3866552d6e69b06667ec0dc72874dd652b4d"
     },
     {
       "source": "examples/rust_backend/tuple_return_wrappers.compact",
@@ -4068,7 +4214,9 @@
       "manifest": "tests-rust-backend/tuple-return-wrappers-source/Cargo.toml",
       "library": "tests-rust-backend/tuple-return-wrappers-source/lib.rs",
       "generated_library": "tests-rust-backend/tuple-return-wrappers-source/lib.rs",
-      "qualification": "Complete source-bound functional generated output, formatted only. The focused live gate checks fresh output and four Rust routes; proof and full integration acceptance require their separate actual gates. Registration alone asserts no execution or proof coverage."
+      "qualification": "Complete source-bound functional generated output, formatted only. The focused live gate checks fresh output and four Rust routes; proof and full integration acceptance require their separate actual gates. Registration alone asserts no execution or proof coverage.",
+      "current_source": "examples/rust_backend/tuple_return_wrappers.ledger9.compact",
+      "current_source_sha256": "355e3b97c6d6e23f01c39aebfb6df3202921735abc4d815d8d3261ec36b3863e"
     },
     {
       "source": "examples/rust_backend/third_party/did_functional_lifecycle/packages/contract/src/did.compact",
@@ -4094,7 +4242,9 @@
       "manifest": "tests-rust-backend/unit-mutation-initializers-source/Cargo.toml",
       "library": "tests-rust-backend/unit-mutation-initializers-source/lib.rs",
       "generated_library": "tests-rust-backend/unit-mutation-initializers-source/lib.rs",
-      "qualification": "Complete source-bound functional generated output, formatted only. The focused live gate checks fresh output and four Rust routes; proof and full integration acceptance require their separate actual gates. Registration alone asserts no execution or proof coverage."
+      "qualification": "Complete source-bound functional generated output, formatted only. The focused live gate checks fresh output and four Rust routes; proof and full integration acceptance require their separate actual gates. Registration alone asserts no execution or proof coverage.",
+      "current_source": "examples/rust_backend/unit_mutation_initializers.ledger9.compact",
+      "current_source_sha256": "3f50c7ecbfb708b9d303f9517031efba06177f6cb5af7d3db2b9377010250b42"
     },
     {
       "source": "examples/rust_backend/wide_zero_multiplication.compact",
@@ -4151,7 +4301,7 @@
       "qualification": "Byte-exact pinned upstream672 original retained with original assertions/refusals and source-bound schema20 IR. Historical isolated SDK1 ordinary/recorded/official-replay/refusal and public observation evidence is not qualification of this current maintained cohort. Fresh integrated build-hook render/source guards and native tests are REQUIRED and UNRUN; registration confers no proof/funded/replay-transaction/full-Linux or unique duplicate-source credit.",
       "consumer_input_sha256": {
         "tests-rust-backend/adt-set-field-exports/Cargo.toml": "7ce0d57931ae33f285c918b1e28285cac2fd6353760322238f9b62c17da928c5",
-        "tests-rust-backend/adt-set-field-exports/lib.rs": "4a80d2bb5e661b04758a9aaae121950c5aedd9b26c4897c53d8b270181378a4a",
+        "tests-rust-backend/adt-set-field-exports/lib.rs": "b9f9cc837b989bfd30cfb1c4a2029c155dadc28ba51075341db99e977911585d",
         "tests-rust-backend/adt-set-field-exports/build.rs": "1fc8c0bbda08cf83d51cc8f61069cbbfff14fd0e836c9004cf15881087008d1f",
         "tests-rust-backend/adt-set-field-exports/original_tests.rs": "68ace43e73cd91040f8e148f0583d0ea269f66b92695e64d666f6525404578b1"
       },
@@ -4201,7 +4351,7 @@
       "qualification": "Byte-exact pinned upstream672 original retained with original assertions/refusals and source-bound schema20 IR. Historical isolated SDK1 ordinary/recorded/official-replay/refusal and public observation evidence is not qualification of this current maintained cohort. Fresh integrated build-hook render/source guards and native tests are REQUIRED and UNRUN; registration confers no proof/funded/replay-transaction/full-Linux or unique duplicate-source credit.",
       "consumer_input_sha256": {
         "tests-rust-backend/adt-list-field-exports/Cargo.toml": "c56201271ddbcdb47166d29d34b4f0b41e8073041d8e12e1224ae2d62a64d6fa",
-        "tests-rust-backend/adt-list-field-exports/lib.rs": "efe7a656ebed8059ec2e100e1386a826e89d375e035f9c115e311297857c8e69",
+        "tests-rust-backend/adt-list-field-exports/lib.rs": "dba024a7e874ceed4b4079fe734e6d188b8f13b3512a7f84de3fac26912083dd",
         "tests-rust-backend/adt-list-field-exports/build.rs": "9df7c8060e7383c294696fbb3f219e2d334d662dc33f29e61157ac48e1e8f129",
         "tests-rust-backend/adt-list-field-exports/original_tests.rs": "3aac31ed8365d3679c797aa331287a1549fd95b3b7a1790757ff8be49930c7ae"
       },

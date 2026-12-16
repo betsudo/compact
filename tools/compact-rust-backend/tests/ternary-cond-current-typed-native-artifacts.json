@@ -1,0 +1,45 @@
+{
+  "schema": "compact-current-typed-native-pair-artifacts/v1",
+  "family": "ternary-cond",
+  "originalSource": "examples/rust_backend/ternary_cond_oracle.compact",
+  "originalSourceSHA256": "e95aef740573d9e5ba8980a74c0eabdf1c5fad4948750aeaa2a80502c3025b73",
+  "currentSource": "examples/rust_backend/ternary_cond_oracle.ledger9.compact",
+  "currentSourceSHA256": "26c9d779927624e31d614c56118aac3c80352df2e77236c4720d6821ca42a918",
+  "artifacts": {
+    "contract/compact-rust-ir.json": "894771d2a5a429b8e8c6bbbdfbd9760b67c6455224f9897dc20ee7e2439186ed",
+    "contract/lib.rs": "b6fc8031124bd8d8fe456e9767ac295967908c25a96924d1e61f5b9d2c55f604",
+    "zkir/streamAssertEq.zkir": "78a45f190999c34926e70404b522611ef7b25c8204fd607f3dbf1008c91fa96a",
+    "zkir/streamCallPure.zkir": "399c62a99a6e5344457905184b63da624e89a81e0ccefa04550c85e2c342f208",
+    "zkir/streamCallWitness.zkir": "5bd7aefd0e2344c230966a63b58b01dc1fba4a40778b59b13174eea8df5e8814",
+    "zkir/streamCompareEq.zkir": "74f9fb4656fe10cce15134b619563db4294825cf12daf4029becb6d3efc6832f",
+    "zkir/streamConstAnnotated.zkir": "1a78cf42e232857e96b67cf8b16c6d7cdb2d83602e7384bffa1f9fe4df123b3b",
+    "zkir/streamIncrement.zkir": "642e00abd8e432f741adc8cd31b0e4c47cf97aaca7dfc9b36a574060b9b09d06",
+    "zkir/streamNativeArg.zkir": "026cde78dec6884000c3b83586cd79392db0cc4b22843e4172ec343c930d9dc4",
+    "zkir/streamNestedIf.zkir": "632c08aef61527d552adacfaa39cf0dec05fa07a6ac57c7eb4759948bd39e28f",
+    "zkir/streamStructMember.zkir": "236b493b540cba50e32c805f22c2d65dc0bbb12bfccf45c5ee7189ec97233940",
+    "zkir/streamVectorElement.zkir": "f4a32d28de54f72e5a452742973b7b628a1c44390b5719d0307605f3f4149946",
+    "zkir/streamWrite.zkir": "b616ce839eac756db3e65220292dd578bcde3660af8a33b5f7e2a6b0e1f42e88",
+    "zkir/walkerCallPure.zkir": "7e81c33c52f31ccd0b14b91e827f865e143db4e3552e2aae376f4a8bb5e2d818",
+    "zkir/walkerCompareEq.zkir": "1a1bb4b5a31b91b85febdd0ca90699f23253df9a17a1b1d13c24a39622d0754e",
+    "zkir/walkerConstAnnotated.zkir": "7e81c33c52f31ccd0b14b91e827f865e143db4e3552e2aae376f4a8bb5e2d818",
+    "zkir/walkerInlineWrite.zkir": "f7f4b0ab7b8d042e4db59edcd6dafff203c0d893e445d948265117bb652141df",
+    "zkir/walkerNativeArg.zkir": "fee5ac9a7f6d69a8d12f5102a031ca11e7aface241ac4bfd5c33d00e0a128577",
+    "zkir/walkerNestedIf.zkir": "279ff421752be609c6d4aee589c491853d6b73be415f4e98fcd6d34a1b1c0c00",
+    "zkir/walkerStructMember.zkir": "2087430d3043b1a5bbd45792db451d2c380639feb2e47167e9a5668d40e0bc5d",
+    "zkir/walkerVectorElement.zkir": "709cfdd64874dde1e35f8dfb26dc441805f72d335cdf32b02af01800aacc6c73",
+    "zkir/walkerWrite.zkir": "7b0f73fee4812e31ada79a49d291fcd15fed1ad96668d80863f69f541bbe008b",
+    "zkir/witnessArg.zkir": "8b641d8ce3ede44e5c3381b6a33148cfc1e9de85d03aed8d7de8e0ed03b33c31"
+  },
+  "compiledLibrary": {
+    "path": "tests-rust-backend/ternary-cond-oracle-current-typed/contract.rs",
+    "bytes": 152390,
+    "sha256": "43aa7ee8f91212344f05cdc2b48b74b26bff521232747ba48cd73fadd03005b9"
+  },
+  "rawEpoch": {
+    "rust": "d9a08e13ab5aa1ab838a860534ec4602105379d3",
+    "scheme": "94760a5162319a6c1cb563d9dc70a1528665f0ee",
+    "input": "f1e05e0867ded198b47f8c478e2c6c7cf3ae0107",
+    "ordinal": 64
+  },
+  "qualification": "Historical typed expected data only. Fresh current compiler generation, exact formatted-source binding, Cargo/runtime/SDK proofs/ledger application not yet performed; no key/VK hashes inherited."
+}

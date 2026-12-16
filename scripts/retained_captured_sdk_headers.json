@@ -1,0 +1,1691 @@
+{
+  "schema": "finite-captured-sdk-header-exceptions/v1",
+  "captureManifest": {
+    "path": "tools/compact-rust-backend/tests/vector-family-current/captured-sdk-header-manifest.json",
+    "bytes": 366049,
+    "sha256": "fbcdeec25e23a83bfe7d2461151a17f52f24f48e9c61b05a7f4c81035e88b1b7"
+  },
+  "entries": [
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/alias/sdk/contract/Cargo.toml",
+      "bytes": 2768,
+      "sha256": "ed7a1df16ef626dda77a79eaca565fc5bc240ab2b53e41416a2bb82a094d6a90",
+      "mode": "100644",
+      "captureMember": "outputs/a-25-alias/contract/Cargo.toml",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "alias"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/alias/sdk/contract/index.d.ts",
+      "bytes": 1464,
+      "sha256": "1ca3c5c7e5637f8c63d7a1fc2ca1c89de6994de0536fb340c860234e8c0f4f00",
+      "mode": "100644",
+      "captureMember": "outputs/a-25-alias/contract/index.d.ts",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "alias"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/alias/sdk/contract/index.js",
+      "bytes": 10723,
+      "sha256": "aa724a6ae53042b71c726172b47833b233d0d41f30ed720c6c04a97c9754d535",
+      "mode": "100644",
+      "captureMember": "outputs/a-25-alias/contract/index.js",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "alias"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/alias_identity/sdk/contract/Cargo.toml",
+      "bytes": 2786,
+      "sha256": "7b1088fcdf1c3cd42f2d99f3fe2c57b8ace012294bc7e91cb9733400e73561c1",
+      "mode": "100644",
+      "captureMember": "outputs/a-26-alias_identity/contract/Cargo.toml",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "alias_identity"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/alias_identity/sdk/contract/index.d.ts",
+      "bytes": 1464,
+      "sha256": "1ca3c5c7e5637f8c63d7a1fc2ca1c89de6994de0536fb340c860234e8c0f4f00",
+      "mode": "100644",
+      "captureMember": "outputs/a-26-alias_identity/contract/index.d.ts",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "alias_identity"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/alias_identity/sdk/contract/index.js",
+      "bytes": 10476,
+      "sha256": "dc0cfe3d41dd8ea4ae6be59362ae04bc9a99562f7ab787b86c38fcb6c3cad9c0",
+      "mode": "100644",
+      "captureMember": "outputs/a-26-alias_identity/contract/index.js",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "alias_identity"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/checked/sdk/contract/Cargo.toml",
+      "bytes": 2772,
+      "sha256": "516240e64b9643734602aaf82c2987832bc9461f489d896d2a066c483efcffe5",
+      "mode": "100644",
+      "captureMember": "outputs/a-27-checked/contract/Cargo.toml",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "checked"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/checked/sdk/contract/index.d.ts",
+      "bytes": 1438,
+      "sha256": "af189762bb7a7f08ddbd12dd2325843ca790d7365b686c5983b4d35ddaba8655",
+      "mode": "100644",
+      "captureMember": "outputs/a-27-checked/contract/index.d.ts",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "checked"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/checked/sdk/contract/index.js",
+      "bytes": 11228,
+      "sha256": "d4429fb70a10285046c4e883b3961654bc4da772af925eba328b44490c140b37",
+      "mode": "100644",
+      "captureMember": "outputs/a-27-checked/contract/index.js",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "checked"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/conditional_disclosed/sdk/contract/Cargo.toml",
+      "bytes": 2800,
+      "sha256": "75860b5f54ca2e63d0572b3ee01ffc767d9ec388df5a8c65c2d493ed22f30c26",
+      "mode": "100644",
+      "captureMember": "outputs/a-28-conditional_disclosed/contract/Cargo.toml",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "conditional_disclosed"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/conditional_disclosed/sdk/contract/index.d.ts",
+      "bytes": 1519,
+      "sha256": "9ce132a5a0bf2952f0427c306d96942322fa1f555178ed9b27c9c113e2bcc238",
+      "mode": "100644",
+      "captureMember": "outputs/a-28-conditional_disclosed/contract/index.d.ts",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "conditional_disclosed"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/conditional_disclosed/sdk/contract/index.js",
+      "bytes": 12359,
+      "sha256": "c9c5c9e65db3f6b5f55c30c11c35a39b1264f4f7750c26d226bbb28b789ac490",
+      "mode": "100644",
+      "captureMember": "outputs/a-28-conditional_disclosed/contract/index.js",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "conditional_disclosed"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/direct_branch_proofs/sdk/contract/Cargo.toml",
+      "bytes": 2798,
+      "sha256": "cfb3197961afd8cfed300200e7d105939444c8012a033f5b1439264978666927",
+      "mode": "100644",
+      "captureMember": "outputs/a-29-direct_branch_proofs/contract/Cargo.toml",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "direct_branch_proofs"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/direct_branch_proofs/sdk/contract/index.d.ts",
+      "bytes": 1887,
+      "sha256": "f83637010a727c627ff9c2b668bc64e9a4c1b02c988cc747e78584e9f26d5dbc",
+      "mode": "100644",
+      "captureMember": "outputs/a-29-direct_branch_proofs/contract/index.d.ts",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "direct_branch_proofs"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/direct_branch_proofs/sdk/contract/index.js",
+      "bytes": 18563,
+      "sha256": "c63cc2fb350d579fda9ea0f7400c32d52b5bb7678a9c4ad57d00ad6fc294861e",
+      "mode": "100644",
+      "captureMember": "outputs/a-29-direct_branch_proofs/contract/index.js",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "direct_branch_proofs"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/direct_proofs/sdk/contract/Cargo.toml",
+      "bytes": 2784,
+      "sha256": "ca8c4f8d9852fe813b49126bb16fa480c8304c68631ed4c479d5861f016abc4c",
+      "mode": "100644",
+      "captureMember": "outputs/a-30-direct_proofs/contract/Cargo.toml",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "direct_proofs"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/direct_proofs/sdk/contract/index.d.ts",
+      "bytes": 1849,
+      "sha256": "2d0039fdba1714661c6078c4d813484a5a84bf039608189dc34edc192fcb02e4",
+      "mode": "100644",
+      "captureMember": "outputs/a-30-direct_proofs/contract/index.d.ts",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "direct_proofs"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/direct_proofs/sdk/contract/index.js",
+      "bytes": 14819,
+      "sha256": "6178d230245fe211f01902875ae30d383b29c3d08ab58c02a0e18649bcd9c0a5",
+      "mode": "100644",
+      "captureMember": "outputs/a-30-direct_proofs/contract/index.js",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "direct_proofs"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/empty/sdk/contract/Cargo.toml",
+      "bytes": 2768,
+      "sha256": "6ad5bb1247ad5e0d3cbca29c0c39d428eefb2476e718c9fa107aedee7349b647",
+      "mode": "100644",
+      "captureMember": "outputs/a-31-empty/contract/Cargo.toml",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "empty"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/empty/sdk/contract/index.d.ts",
+      "bytes": 1432,
+      "sha256": "60bb12bd94bff691dddc310b154a1544c0f29e41c6dd6c90b7f372c688dd965e",
+      "mode": "100644",
+      "captureMember": "outputs/a-31-empty/contract/index.d.ts",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "empty"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/empty/sdk/contract/index.js",
+      "bytes": 10383,
+      "sha256": "5920df880c95a30015284066f96afe940289c6d56e608a98f3e45ae38f2af3c6",
+      "mode": "100644",
+      "captureMember": "outputs/a-31-empty/contract/index.js",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "empty"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/guarded_after/sdk/contract/Cargo.toml",
+      "bytes": 2784,
+      "sha256": "8ddc36c03acb5df9b3d5690cb759cb25a1a5d164c6fad0c0d35926b3e1e517dc",
+      "mode": "100644",
+      "captureMember": "outputs/a-32-guarded_after/contract/Cargo.toml",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "guarded_after"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/guarded_after/sdk/contract/index.d.ts",
+      "bytes": 1519,
+      "sha256": "9ce132a5a0bf2952f0427c306d96942322fa1f555178ed9b27c9c113e2bcc238",
+      "mode": "100644",
+      "captureMember": "outputs/a-32-guarded_after/contract/index.d.ts",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "guarded_after"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/guarded_after/sdk/contract/index.js",
+      "bytes": 11286,
+      "sha256": "35483b9b71e7f8e11854732dd7e0b10ea2cff7495943bc078f35b9766795eed7",
+      "mode": "100644",
+      "captureMember": "outputs/a-32-guarded_after/contract/index.js",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "guarded_after"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/guarded_before/sdk/contract/Cargo.toml",
+      "bytes": 2786,
+      "sha256": "35facf744cdba14246d745269c10f214e4f44053914da3f848155ed09711bd18",
+      "mode": "100644",
+      "captureMember": "outputs/a-33-guarded_before/contract/Cargo.toml",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "guarded_before"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/guarded_before/sdk/contract/index.d.ts",
+      "bytes": 1519,
+      "sha256": "9ce132a5a0bf2952f0427c306d96942322fa1f555178ed9b27c9c113e2bcc238",
+      "mode": "100644",
+      "captureMember": "outputs/a-33-guarded_before/contract/index.d.ts",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "guarded_before"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/guarded_before/sdk/contract/index.js",
+      "bytes": 11290,
+      "sha256": "43b7d4a8f986d4697b80e78beddb8dc3cc3a5c65f75591ee18da6f93243365e6",
+      "mode": "100644",
+      "captureMember": "outputs/a-33-guarded_before/contract/index.js",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "guarded_before"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/helper_control/sdk/contract/Cargo.toml",
+      "bytes": 2786,
+      "sha256": "1cac942995dde50c01e2c40be730205a6e47ae0641f53b56a1bdab6121306a83",
+      "mode": "100644",
+      "captureMember": "outputs/a-34-helper_control/contract/Cargo.toml",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "helper_control"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/helper_control/sdk/contract/index.d.ts",
+      "bytes": 1813,
+      "sha256": "0a2b26a4e190f04e11081ddde166c424ac6b0abe537169428dde3f64375ee395",
+      "mode": "100644",
+      "captureMember": "outputs/a-34-helper_control/contract/index.d.ts",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "helper_control"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/helper_control/sdk/contract/index.js",
+      "bytes": 14121,
+      "sha256": "5f9e067a60bbfbecf9e0fb8265ae1e1199389ad029309b6a432d8435e7d57f59",
+      "mode": "100644",
+      "captureMember": "outputs/a-34-helper_control/contract/index.js",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "helper_control"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/heterogeneous/sdk/contract/Cargo.toml",
+      "bytes": 2784,
+      "sha256": "a77c50fba623f098d80df4b008fbae7758a38488995bf1a58efb1b8d104f4400",
+      "mode": "100644",
+      "captureMember": "outputs/a-35-heterogeneous/contract/Cargo.toml",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "heterogeneous"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/heterogeneous/sdk/contract/index.d.ts",
+      "bytes": 1483,
+      "sha256": "65793f9ca3f8900b86cacf3ad0827eb9ff644e0231ac3093c92d7944ee741ca8",
+      "mode": "100644",
+      "captureMember": "outputs/a-35-heterogeneous/contract/index.d.ts",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "heterogeneous"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/heterogeneous/sdk/contract/index.js",
+      "bytes": 11364,
+      "sha256": "758cbc173315b93e934e369211a68e10927a3e6608ef764da253c37dc7d42279",
+      "mode": "100644",
+      "captureMember": "outputs/a-35-heterogeneous/contract/index.js",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "heterogeneous"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/ledger_read_literal/sdk/contract/Cargo.toml",
+      "bytes": 2796,
+      "sha256": "6eb86a3f35bd9df6362cb9cd5f528bc1807a44d0f4111fcdbd50bddad299e92a",
+      "mode": "100644",
+      "captureMember": "outputs/a-36-ledger_read_literal/contract/Cargo.toml",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "ledger_read_literal"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/ledger_read_literal/sdk/contract/index.d.ts",
+      "bytes": 1419,
+      "sha256": "e445b1dd21b12871a7372b3f24b71da72d86e5cf34d6b19b1cc38cf2609b31e3",
+      "mode": "100644",
+      "captureMember": "outputs/a-36-ledger_read_literal/contract/index.d.ts",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "ledger_read_literal"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/ledger_read_literal/sdk/contract/index.js",
+      "bytes": 12627,
+      "sha256": "62f3fc73291f1b19c2f4ed7762df1c831226aa339c496cb4ec0da6aba3faf857",
+      "mode": "100644",
+      "captureMember": "outputs/a-36-ledger_read_literal/contract/index.js",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "ledger_read_literal"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/local/sdk/contract/Cargo.toml",
+      "bytes": 2768,
+      "sha256": "b43b39eaa992c9bfe1bb5393f2d5a690c72de04b4c1efc70fb169a9f6a7c9171",
+      "mode": "100644",
+      "captureMember": "outputs/a-37-local/contract/Cargo.toml",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "local"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/local/sdk/contract/index.d.ts",
+      "bytes": 1438,
+      "sha256": "af189762bb7a7f08ddbd12dd2325843ca790d7365b686c5983b4d35ddaba8655",
+      "mode": "100644",
+      "captureMember": "outputs/a-37-local/contract/index.d.ts",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "local"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/local/sdk/contract/index.js",
+      "bytes": 10775,
+      "sha256": "152f49b6f2350c1742216de96f9195eeb4feeb829c9319f6228f9040bcb660a5",
+      "mode": "100644",
+      "captureMember": "outputs/a-37-local/contract/index.js",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "local"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/mixed_helper/sdk/contract/Cargo.toml",
+      "bytes": 2782,
+      "sha256": "bdfa41ea80da480f9dcd2c1e6fa4ef28edabacada9e4356a5ee23b7dc6ebdfe3",
+      "mode": "100644",
+      "captureMember": "outputs/a-38-mixed_helper/contract/Cargo.toml",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "mixed_helper"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/mixed_helper/sdk/contract/index.d.ts",
+      "bytes": 1519,
+      "sha256": "9ce132a5a0bf2952f0427c306d96942322fa1f555178ed9b27c9c113e2bcc238",
+      "mode": "100644",
+      "captureMember": "outputs/a-38-mixed_helper/contract/index.d.ts",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "mixed_helper"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/mixed_helper/sdk/contract/index.js",
+      "bytes": 12368,
+      "sha256": "0d8999e9602662268ed534e1a41844e0a429294ac801e7f790b652e7e66f34a0",
+      "mode": "100644",
+      "captureMember": "outputs/a-38-mixed_helper/contract/index.js",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "mixed_helper"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/mixed_parameter/sdk/contract/Cargo.toml",
+      "bytes": 2788,
+      "sha256": "02ab1d32033c69cad222c13f01afacfbace57b7b4ea56d0b192543a637c5da71",
+      "mode": "100644",
+      "captureMember": "outputs/a-39-mixed_parameter/contract/Cargo.toml",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "mixed_parameter"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/mixed_parameter/sdk/contract/index.d.ts",
+      "bytes": 1594,
+      "sha256": "8b9ab83e8deb90b22201c6012a9c51575c4a852bb7d067717905b74659452bbd",
+      "mode": "100644",
+      "captureMember": "outputs/a-39-mixed_parameter/contract/index.d.ts",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "mixed_parameter"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/mixed_parameter/sdk/contract/index.js",
+      "bytes": 13077,
+      "sha256": "02264087c9663e01b87b8213c78ebc0890dff112659d5cfedaf686a0cc5aa004",
+      "mode": "100644",
+      "captureMember": "outputs/a-39-mixed_parameter/contract/index.js",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "mixed_parameter"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/nested/sdk/contract/Cargo.toml",
+      "bytes": 2770,
+      "sha256": "4e56ab89e66a4034313e442b178fe2a929ba2fc5e32b476deb651d9eecb43d0c",
+      "mode": "100644",
+      "captureMember": "outputs/a-40-nested/contract/Cargo.toml",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "nested"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/nested/sdk/contract/index.d.ts",
+      "bytes": 1450,
+      "sha256": "ba3f7080682a42f433fe86463b68e9a43b88984d56efe4bf3c254108123afb4e",
+      "mode": "100644",
+      "captureMember": "outputs/a-40-nested/contract/index.d.ts",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "nested"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/nested/sdk/contract/index.js",
+      "bytes": 11062,
+      "sha256": "bf2e54e2fff30838c9448dc55c4c9ec6a254f6137e0af708ea7db8d317d30a1b",
+      "mode": "100644",
+      "captureMember": "outputs/a-40-nested/contract/index.js",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "nested"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/nonmutating/sdk/contract/Cargo.toml",
+      "bytes": 2780,
+      "sha256": "46de641599add2b6a4202dff5eeec901e51df67f274b4146f61fdfa4af854238",
+      "mode": "100644",
+      "captureMember": "outputs/a-41-nonmutating/contract/Cargo.toml",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "nonmutating"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/nonmutating/sdk/contract/index.d.ts",
+      "bytes": 1476,
+      "sha256": "99d52b5cffdb69261cc30cfe26ab65eaa3508e5f52f3722d207948b162617af2",
+      "mode": "100644",
+      "captureMember": "outputs/a-41-nonmutating/contract/index.d.ts",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "nonmutating"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/nonmutating/sdk/contract/index.js",
+      "bytes": 12362,
+      "sha256": "cea09a8891a1215c80c3e8331e7cc36668d93f1b97b22472026f2fd2669c15cd",
+      "mode": "100644",
+      "captureMember": "outputs/a-41-nonmutating/contract/index.js",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "nonmutating"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/source_checked/sdk/contract/Cargo.toml",
+      "bytes": 2786,
+      "sha256": "7eece49c0aade062cd7b247ce7fec581fdef95cdff6f7e7ca67468f1908ac63b",
+      "mode": "100644",
+      "captureMember": "outputs/a-42-source_checked/contract/Cargo.toml",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "source_checked"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/source_checked/sdk/contract/index.d.ts",
+      "bytes": 1651,
+      "sha256": "53d9e179518d7a9c0f52b30aa61c1203135067a69bbc2249a625a94d486c5391",
+      "mode": "100644",
+      "captureMember": "outputs/a-42-source_checked/contract/index.d.ts",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "source_checked"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/source_checked/sdk/contract/index.js",
+      "bytes": 12794,
+      "sha256": "18d81a4a420b6adc0b266de6ac8b42b95553e7ed82077a5c98a393cd7a049f63",
+      "mode": "100644",
+      "captureMember": "outputs/a-42-source_checked/contract/index.js",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "source_checked"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/state_condition/sdk/contract/Cargo.toml",
+      "bytes": 2788,
+      "sha256": "dbadad98f6817c531510588bd467ddce29167cb255833312f883548156f0aeec",
+      "mode": "100644",
+      "captureMember": "outputs/a-43-state_condition/contract/Cargo.toml",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "state_condition"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/state_condition/sdk/contract/index.d.ts",
+      "bytes": 1476,
+      "sha256": "99d52b5cffdb69261cc30cfe26ab65eaa3508e5f52f3722d207948b162617af2",
+      "mode": "100644",
+      "captureMember": "outputs/a-43-state_condition/contract/index.d.ts",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "state_condition"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/state_condition/sdk/contract/index.js",
+      "bytes": 14447,
+      "sha256": "6605cba7d1ea1b475f15ce5ad825958c5fa988e562f85f03e0bd3b8603e6b6a3",
+      "mode": "100644",
+      "captureMember": "outputs/a-43-state_condition/contract/index.js",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "state_condition"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/struct_explicit/sdk/contract/Cargo.toml",
+      "bytes": 2788,
+      "sha256": "985b2634206ab9e5268180073baa77dc21f9ebce2c1778087b41e983db76230e",
+      "mode": "100644",
+      "captureMember": "outputs/a-44-struct_explicit/contract/Cargo.toml",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "struct_explicit"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/struct_explicit/sdk/contract/index.d.ts",
+      "bytes": 1483,
+      "sha256": "65793f9ca3f8900b86cacf3ad0827eb9ff644e0231ac3093c92d7944ee741ca8",
+      "mode": "100644",
+      "captureMember": "outputs/a-44-struct_explicit/contract/index.d.ts",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "struct_explicit"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/struct_explicit/sdk/contract/index.js",
+      "bytes": 11170,
+      "sha256": "4dcf0fa14aa0710f53ae06a9b2fc5ec0858a79ff9f29ec6357cea39c4f869fe8",
+      "mode": "100644",
+      "captureMember": "outputs/a-44-struct_explicit/contract/index.js",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "struct_explicit"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/struct_field/sdk/contract/Cargo.toml",
+      "bytes": 2782,
+      "sha256": "07c51b70d7942d8d265ac3a877be8b3ca13fe8c69639eadbe350389e6cbd8986",
+      "mode": "100644",
+      "captureMember": "outputs/a-45-struct_field/contract/Cargo.toml",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "struct_field"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/struct_field/sdk/contract/index.d.ts",
+      "bytes": 1483,
+      "sha256": "65793f9ca3f8900b86cacf3ad0827eb9ff644e0231ac3093c92d7944ee741ca8",
+      "mode": "100644",
+      "captureMember": "outputs/a-45-struct_field/contract/index.d.ts",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "struct_field"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/struct_field/sdk/contract/index.js",
+      "bytes": 11064,
+      "sha256": "3e80105dfc9e44a4d99ede95fc7d6a587d46333972d11a796707a6a1dc3332b1",
+      "mode": "100644",
+      "captureMember": "outputs/a-45-struct_field/contract/index.js",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "struct_field"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/struct_identity/sdk/contract/Cargo.toml",
+      "bytes": 2788,
+      "sha256": "96d56af5d1f6ba4e09213c6bc72d4c17401a736629b1bb586c1c21767cb9f59d",
+      "mode": "100644",
+      "captureMember": "outputs/a-46-struct_identity/contract/Cargo.toml",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "struct_identity"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/struct_identity/sdk/contract/index.d.ts",
+      "bytes": 1483,
+      "sha256": "65793f9ca3f8900b86cacf3ad0827eb9ff644e0231ac3093c92d7944ee741ca8",
+      "mode": "100644",
+      "captureMember": "outputs/a-46-struct_identity/contract/index.d.ts",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "struct_identity"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/struct_identity/sdk/contract/index.js",
+      "bytes": 11084,
+      "sha256": "fcb69250c4cd50263a6118295b9ddd2cf4722a232ecd550cf39700fb3acb465d",
+      "mode": "100644",
+      "captureMember": "outputs/a-46-struct_identity/contract/index.js",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "struct_identity"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/struct_unsigned/sdk/contract/Cargo.toml",
+      "bytes": 2788,
+      "sha256": "c1f55363733acefe9a2d48520059c8c9d55e5421c87ecbad854f756e41e6bf93",
+      "mode": "100644",
+      "captureMember": "outputs/a-47-struct_unsigned/contract/Cargo.toml",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "struct_unsigned"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/struct_unsigned/sdk/contract/index.d.ts",
+      "bytes": 1483,
+      "sha256": "65793f9ca3f8900b86cacf3ad0827eb9ff644e0231ac3093c92d7944ee741ca8",
+      "mode": "100644",
+      "captureMember": "outputs/a-47-struct_unsigned/contract/index.d.ts",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "struct_unsigned"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/struct_unsigned/sdk/contract/index.js",
+      "bytes": 11268,
+      "sha256": "ba481519a1c7d0f528e3c0df751a826e707b33b0e7ee139c5ddd5fc829546bda",
+      "mode": "100644",
+      "captureMember": "outputs/a-47-struct_unsigned/contract/index.js",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "struct_unsigned"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/vector_explicit/sdk/contract/Cargo.toml",
+      "bytes": 2788,
+      "sha256": "223f2659583c45442675b427c25082ac1bdefdade7f92ea148744e59ab3ad507",
+      "mode": "100644",
+      "captureMember": "outputs/a-48-vector_explicit/contract/Cargo.toml",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "vector_explicit"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/vector_explicit/sdk/contract/index.d.ts",
+      "bytes": 1438,
+      "sha256": "af189762bb7a7f08ddbd12dd2325843ca790d7365b686c5983b4d35ddaba8655",
+      "mode": "100644",
+      "captureMember": "outputs/a-48-vector_explicit/contract/index.d.ts",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "vector_explicit"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/vector_explicit/sdk/contract/index.js",
+      "bytes": 10645,
+      "sha256": "662d4192512483f131b6cd63828bc043646998a15b4333b8dbb2348feda4f3fa",
+      "mode": "100644",
+      "captureMember": "outputs/a-48-vector_explicit/contract/index.js",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "vector_explicit"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/vector_field/sdk/contract/Cargo.toml",
+      "bytes": 2782,
+      "sha256": "67717ac1c915f79f6292504baa7219661363298fc8e4410eafff6b4f9392a3b5",
+      "mode": "100644",
+      "captureMember": "outputs/a-49-vector_field/contract/Cargo.toml",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "vector_field"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/vector_field/sdk/contract/index.d.ts",
+      "bytes": 1438,
+      "sha256": "af189762bb7a7f08ddbd12dd2325843ca790d7365b686c5983b4d35ddaba8655",
+      "mode": "100644",
+      "captureMember": "outputs/a-49-vector_field/contract/index.d.ts",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "vector_field"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/vector_field/sdk/contract/index.js",
+      "bytes": 10539,
+      "sha256": "2c58cf8740810a849f95fc40d9b463ee497a2bad6c592b92c25db923435d0cbb",
+      "mode": "100644",
+      "captureMember": "outputs/a-49-vector_field/contract/index.js",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "vector_field"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/vector_identity/sdk/contract/Cargo.toml",
+      "bytes": 2788,
+      "sha256": "d15e1b62ebfb137eb6a2d76f1574e4391e597929af3913703553fc2f580896d6",
+      "mode": "100644",
+      "captureMember": "outputs/a-50-vector_identity/contract/Cargo.toml",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "vector_identity"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/vector_identity/sdk/contract/index.d.ts",
+      "bytes": 1438,
+      "sha256": "af189762bb7a7f08ddbd12dd2325843ca790d7365b686c5983b4d35ddaba8655",
+      "mode": "100644",
+      "captureMember": "outputs/a-50-vector_identity/contract/index.d.ts",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "vector_identity"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/vector_identity/sdk/contract/index.js",
+      "bytes": 10478,
+      "sha256": "094ec849de27aaeb7b6f01c17d91f3dc751c868a7a93b11f861a59d3df486bfd",
+      "mode": "100644",
+      "captureMember": "outputs/a-50-vector_identity/contract/index.js",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "vector_identity"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/vector_thirteen/sdk/contract/Cargo.toml",
+      "bytes": 2788,
+      "sha256": "cd8e42da701a7a43a67652641d9ca2aa43f81a47bde8a6e2fe72d6a10e96a7df",
+      "mode": "100644",
+      "captureMember": "outputs/a-51-vector_thirteen/contract/Cargo.toml",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "vector_thirteen"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/vector_thirteen/sdk/contract/index.d.ts",
+      "bytes": 1438,
+      "sha256": "af189762bb7a7f08ddbd12dd2325843ca790d7365b686c5983b4d35ddaba8655",
+      "mode": "100644",
+      "captureMember": "outputs/a-51-vector_thirteen/contract/index.d.ts",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "vector_thirteen"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/vector_thirteen/sdk/contract/index.js",
+      "bytes": 11021,
+      "sha256": "970668b0b83f3c4f4ccdc8c1141d5a136ef919189ff90d7e49bef84bb5540cab",
+      "mode": "100644",
+      "captureMember": "outputs/a-51-vector_thirteen/contract/index.js",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "vector_thirteen"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/vector_unsigned/sdk/contract/Cargo.toml",
+      "bytes": 2788,
+      "sha256": "e3190d187e9587d9d13e4604700232b768a372ff95e949ea3008ee842c9ce9cf",
+      "mode": "100644",
+      "captureMember": "outputs/a-52-vector_unsigned/contract/Cargo.toml",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "vector_unsigned"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/vector_unsigned/sdk/contract/index.d.ts",
+      "bytes": 1438,
+      "sha256": "af189762bb7a7f08ddbd12dd2325843ca790d7365b686c5983b4d35ddaba8655",
+      "mode": "100644",
+      "captureMember": "outputs/a-52-vector_unsigned/contract/index.d.ts",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "vector_unsigned"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/vector_unsigned/sdk/contract/index.js",
+      "bytes": 10743,
+      "sha256": "cfa6d34b9f0c3dddd8c7f006ed6d521aa05df9e8c2cd27dcaa30057d0fc216b5",
+      "mode": "100644",
+      "captureMember": "outputs/a-52-vector_unsigned/contract/index.js",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "vector_unsigned"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/wide_struct/sdk/contract/Cargo.toml",
+      "bytes": 2780,
+      "sha256": "9ba7747a107ac63a2f18b0674ced3361f7daffe2e71696915cd304f82d9f7fa5",
+      "mode": "100644",
+      "captureMember": "outputs/a-53-wide_struct/contract/Cargo.toml",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "wide_struct"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/wide_struct/sdk/contract/index.d.ts",
+      "bytes": 1483,
+      "sha256": "65793f9ca3f8900b86cacf3ad0827eb9ff644e0231ac3093c92d7944ee741ca8",
+      "mode": "100644",
+      "captureMember": "outputs/a-53-wide_struct/contract/index.d.ts",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "wide_struct"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/wide_struct/sdk/contract/index.js",
+      "bytes": 11742,
+      "sha256": "8fbdbc97e531062f571743c1e985406d7d219a7900cd1158806d71e658257e06",
+      "mode": "100644",
+      "captureMember": "outputs/a-53-wide_struct/contract/index.js",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "wide_struct"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/wide_vector/sdk/contract/Cargo.toml",
+      "bytes": 2780,
+      "sha256": "a783d815bc069e9fe2bdf7a772a31e87904bb6d7ed88912dad53e69cc7ccddb5",
+      "mode": "100644",
+      "captureMember": "outputs/a-54-wide_vector/contract/Cargo.toml",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "wide_vector"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/wide_vector/sdk/contract/index.d.ts",
+      "bytes": 1438,
+      "sha256": "af189762bb7a7f08ddbd12dd2325843ca790d7365b686c5983b4d35ddaba8655",
+      "mode": "100644",
+      "captureMember": "outputs/a-54-wide_vector/contract/index.d.ts",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "wide_vector"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/wide_vector/sdk/contract/index.js",
+      "bytes": 11109,
+      "sha256": "c9def8263dd474f90540d5741ab93491f8eb5f46dea3249a21b05a80b150c346",
+      "mode": "100644",
+      "captureMember": "outputs/a-54-wide_vector/contract/index.js",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "wide_vector"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/witness_literal/sdk/contract/Cargo.toml",
+      "bytes": 2788,
+      "sha256": "a3a93e741d8129a2b3b029117939ffb3e3ed5328a99a188a89a160e8611f05ad",
+      "mode": "100644",
+      "captureMember": "outputs/a-55-witness_literal/contract/Cargo.toml",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "witness_literal"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/witness_literal/sdk/contract/index.d.ts",
+      "bytes": 1357,
+      "sha256": "36372cb1e93ac54805c93192a1e875761152c992e9e588911742048d2abaadd9",
+      "mode": "100644",
+      "captureMember": "outputs/a-55-witness_literal/contract/index.d.ts",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "witness_literal"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/direct_stateful_vector_literal_returns/witness_literal/sdk/contract/index.js",
+      "bytes": 10268,
+      "sha256": "83d6cab498d0949f986c4be82305ac8d8a75bef65ced5cce4914bc6bebe2c853",
+      "mode": "100644",
+      "captureMember": "outputs/a-55-witness_literal/contract/index.js",
+      "capturedMode": "0644",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "witness_literal"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/aliases/sdk/contract/Cargo.toml",
+      "bytes": 2772,
+      "sha256": "2733bb4a0d580bc1cc9af038e08292bffc803a0d7bc31c6debb39341fb90a86e",
+      "mode": "100644",
+      "captureMember": "outputs/a-00-aliases/contract/Cargo.toml",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "aliases"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/aliases/sdk/contract/index.d.ts",
+      "bytes": 1855,
+      "sha256": "adac3d46994480464a55b48cd1ff60fff67e7b7e0c9bed9a13e48ca42790f2db",
+      "mode": "100644",
+      "captureMember": "outputs/a-00-aliases/contract/index.d.ts",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "aliases"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/aliases/sdk/contract/index.js",
+      "bytes": 11761,
+      "sha256": "313fc59d792f9f2839aaa67e3fe808f479bb5787947197d954a9ad18d980f3a4",
+      "mode": "100644",
+      "captureMember": "outputs/a-00-aliases/contract/index.js",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "aliases"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/boolean_component/sdk/contract/Cargo.toml",
+      "bytes": 2792,
+      "sha256": "477d5c2ec37cb4bbbc1363c7564471af78f044efcb2c5d2fe14b3258212791a6",
+      "mode": "100644",
+      "captureMember": "outputs/a-01-boolean_component/contract/Cargo.toml",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "boolean_component"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/boolean_component/sdk/contract/index.d.ts",
+      "bytes": 1864,
+      "sha256": "e95a21c675f2e29ca81f3f59a2632ed4e8dfb795ed1717efd45cedb1105ffd93",
+      "mode": "100644",
+      "captureMember": "outputs/a-01-boolean_component/contract/index.d.ts",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "boolean_component"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/boolean_component/sdk/contract/index.js",
+      "bytes": 11685,
+      "sha256": "5121954a30cec16c57ec1db05f6f4bf537df866d9527f6547b49898c2dc1a5ed",
+      "mode": "100644",
+      "captureMember": "outputs/a-01-boolean_component/contract/index.js",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "boolean_component"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/checked_helper/sdk/contract/Cargo.toml",
+      "bytes": 2786,
+      "sha256": "7c1c2084c59184863f8ed3a8f07bbc6110a0aa4a7bdfbde0744fcffa0e705f13",
+      "mode": "100644",
+      "captureMember": "outputs/a-02-checked_helper/contract/Cargo.toml",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "checked_helper"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/checked_helper/sdk/contract/index.d.ts",
+      "bytes": 1798,
+      "sha256": "90d49789bf21fcab8933dabf573e8c65f8ed4cf69f479c9e24c10f729cad55f4",
+      "mode": "100644",
+      "captureMember": "outputs/a-02-checked_helper/contract/index.d.ts",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "checked_helper"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/checked_helper/sdk/contract/index.js",
+      "bytes": 13696,
+      "sha256": "48fdbc6f5edd287fd3eb473d29a58202f8e0d1da3e950fd1ce03398de7ef6f3e",
+      "mode": "100644",
+      "captureMember": "outputs/a-02-checked_helper/contract/index.js",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "checked_helper"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/empty_product/sdk/contract/Cargo.toml",
+      "bytes": 2784,
+      "sha256": "4e1614833d9a5f2b6a6fadd81d61fffb55b59af9dfc33ec14eec163ce8983027",
+      "mode": "100644",
+      "captureMember": "outputs/a-03-empty_product/contract/Cargo.toml",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "empty_product"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/empty_product/sdk/contract/index.d.ts",
+      "bytes": 1855,
+      "sha256": "adac3d46994480464a55b48cd1ff60fff67e7b7e0c9bed9a13e48ca42790f2db",
+      "mode": "100644",
+      "captureMember": "outputs/a-03-empty_product/contract/index.d.ts",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "empty_product"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/empty_product/sdk/contract/index.js",
+      "bytes": 11651,
+      "sha256": "82e4caef24c51982bbb020924e7acb40da0ec7df847e1d4e161ce2f73b2f9650",
+      "mode": "100644",
+      "captureMember": "outputs/a-03-empty_product/contract/index.js",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "empty_product"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/field_product/sdk/contract/Cargo.toml",
+      "bytes": 2784,
+      "sha256": "4de752578fea26f94ad5365d45dbce9665bffc2dcfe486f1047743e3e549e757",
+      "mode": "100644",
+      "captureMember": "outputs/a-04-field_product/contract/Cargo.toml",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "field_product"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/field_product/sdk/contract/index.d.ts",
+      "bytes": 1855,
+      "sha256": "adac3d46994480464a55b48cd1ff60fff67e7b7e0c9bed9a13e48ca42790f2db",
+      "mode": "100644",
+      "captureMember": "outputs/a-04-field_product/contract/index.d.ts",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "field_product"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/field_product/sdk/contract/index.js",
+      "bytes": 11802,
+      "sha256": "013909f08992ee34bcb8796310ed63929c7a8358e22654637e3e59bea253b37d",
+      "mode": "100644",
+      "captureMember": "outputs/a-04-field_product/contract/index.js",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "field_product"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/helper/sdk/contract/Cargo.toml",
+      "bytes": 2770,
+      "sha256": "531d9f3089e366565d6e81286f7e42466244d726f124f92b53797ed8dd868668",
+      "mode": "100644",
+      "captureMember": "outputs/a-05-helper/contract/Cargo.toml",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "helper"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/helper/sdk/contract/index.d.ts",
+      "bytes": 1855,
+      "sha256": "adac3d46994480464a55b48cd1ff60fff67e7b7e0c9bed9a13e48ca42790f2db",
+      "mode": "100644",
+      "captureMember": "outputs/a-05-helper/contract/index.d.ts",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "helper"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/helper/sdk/contract/index.js",
+      "bytes": 11885,
+      "sha256": "a88c7c34c7a8dd996ded4eb45d00231ffd40a236757f33f2d4c284298d5e9a20",
+      "mode": "100644",
+      "captureMember": "outputs/a-05-helper/contract/index.js",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "helper"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/identity_control/sdk/contract/Cargo.toml",
+      "bytes": 2790,
+      "sha256": "2eeeacc145e3f30a1a09623c668cb727d39e5b32a0dba99c6b9a70aed365e4f9",
+      "mode": "100644",
+      "captureMember": "outputs/a-06-identity_control/contract/Cargo.toml",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "identity_control"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/identity_control/sdk/contract/index.d.ts",
+      "bytes": 1855,
+      "sha256": "adac3d46994480464a55b48cd1ff60fff67e7b7e0c9bed9a13e48ca42790f2db",
+      "mode": "100644",
+      "captureMember": "outputs/a-06-identity_control/contract/index.d.ts",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "identity_control"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/identity_control/sdk/contract/index.js",
+      "bytes": 11177,
+      "sha256": "3e32bb6e877b098bcc26332b0b53a5ce3588c7e96a73f826151b4e1ceb018634",
+      "mode": "100644",
+      "captureMember": "outputs/a-06-identity_control/contract/index.js",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "identity_control"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/local_field/sdk/contract/Cargo.toml",
+      "bytes": 2780,
+      "sha256": "f0dd1642bdbc1dc69c39dd4cd4981f25e7597badffc065d1759fb6e8ee728914",
+      "mode": "100644",
+      "captureMember": "outputs/a-07-local_field/contract/Cargo.toml",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "local_field"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/local_field/sdk/contract/index.d.ts",
+      "bytes": 1855,
+      "sha256": "adac3d46994480464a55b48cd1ff60fff67e7b7e0c9bed9a13e48ca42790f2db",
+      "mode": "100644",
+      "captureMember": "outputs/a-07-local_field/contract/index.d.ts",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "local_field"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/local_field/sdk/contract/index.js",
+      "bytes": 11712,
+      "sha256": "4cf3d8935fc114980d7a573030dd79290247811062dba1004be6831a458da0a0",
+      "mode": "100644",
+      "captureMember": "outputs/a-07-local_field/contract/index.js",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "local_field"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/local_product/sdk/contract/Cargo.toml",
+      "bytes": 2784,
+      "sha256": "377482d801d67accc87303e85386e1997e3777c2ad88a3e23e2a4df7332a4ef1",
+      "mode": "100644",
+      "captureMember": "outputs/a-08-local_product/contract/Cargo.toml",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "local_product"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/local_product/sdk/contract/index.d.ts",
+      "bytes": 1855,
+      "sha256": "adac3d46994480464a55b48cd1ff60fff67e7b7e0c9bed9a13e48ca42790f2db",
+      "mode": "100644",
+      "captureMember": "outputs/a-08-local_product/contract/index.d.ts",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "local_product"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/local_product/sdk/contract/index.js",
+      "bytes": 11828,
+      "sha256": "fdda0e36b54b527ccdf8986eaaa7d3a55a028fe061b205a67570c3c47961f30f",
+      "mode": "100644",
+      "captureMember": "outputs/a-08-local_product/contract/index.js",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "local_product"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/local_scalar_control/sdk/contract/Cargo.toml",
+      "bytes": 2798,
+      "sha256": "b424dda31d972c49fae6cecd11e0e7ee062e3017658d28728905f9cce02bc6f8",
+      "mode": "100644",
+      "captureMember": "outputs/a-09-local_scalar_control/contract/Cargo.toml",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "local_scalar_control"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/local_scalar_control/sdk/contract/index.d.ts",
+      "bytes": 1438,
+      "sha256": "af189762bb7a7f08ddbd12dd2325843ca790d7365b686c5983b4d35ddaba8655",
+      "mode": "100644",
+      "captureMember": "outputs/a-09-local_scalar_control/contract/index.d.ts",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "local_scalar_control"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/local_scalar_control/sdk/contract/index.js",
+      "bytes": 10665,
+      "sha256": "6c9a58da289d1d8b1ede8064a11586b46913eb7085deb447b049cd6a840ecb80",
+      "mode": "100644",
+      "captureMember": "outputs/a-09-local_scalar_control/contract/index.js",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "local_scalar_control"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/multiple_local/sdk/contract/Cargo.toml",
+      "bytes": 2786,
+      "sha256": "29c49362c92eff3a3cdad35161e340df006d8430fc8570d20ba1f64df4f75934",
+      "mode": "100644",
+      "captureMember": "outputs/a-10-multiple_local/contract/Cargo.toml",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "multiple_local"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/multiple_local/sdk/contract/index.d.ts",
+      "bytes": 1855,
+      "sha256": "adac3d46994480464a55b48cd1ff60fff67e7b7e0c9bed9a13e48ca42790f2db",
+      "mode": "100644",
+      "captureMember": "outputs/a-10-multiple_local/contract/index.d.ts",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "multiple_local"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/multiple_local/sdk/contract/index.js",
+      "bytes": 12644,
+      "sha256": "82a909a21c84fcd3681f6e2071ae921423430cb8dc0cced935971d2d213dd6b1",
+      "mode": "100644",
+      "captureMember": "outputs/a-10-multiple_local/contract/index.js",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "multiple_local"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/nested_product/sdk/contract/Cargo.toml",
+      "bytes": 2786,
+      "sha256": "dae240896119aee66d671c9d6941ee5d8119b4d0d265f64712fe8ed50e315323",
+      "mode": "100644",
+      "captureMember": "outputs/a-11-nested_product/contract/Cargo.toml",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "nested_product"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/nested_product/sdk/contract/index.d.ts",
+      "bytes": 1753,
+      "sha256": "76e506386601b56faf1f99596ad2fce12ceba08d3ecc9624e42f5a196710fc80",
+      "mode": "100644",
+      "captureMember": "outputs/a-11-nested_product/contract/index.d.ts",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "nested_product"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/nested_product/sdk/contract/index.js",
+      "bytes": 12148,
+      "sha256": "7604ac0273416aea7031130403ba0f62563b8d32bfd03aec760f19ae32bfb20a",
+      "mode": "100644",
+      "captureMember": "outputs/a-11-nested_product/contract/index.js",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "nested_product"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/parameter/sdk/contract/Cargo.toml",
+      "bytes": 2776,
+      "sha256": "e57588f1bb72dbce814addf34f258f0df1c6fc95b2b55f7899fdf11a58fa0a29",
+      "mode": "100644",
+      "captureMember": "outputs/a-12-parameter/contract/Cargo.toml",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "parameter"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/parameter/sdk/contract/index.d.ts",
+      "bytes": 1855,
+      "sha256": "adac3d46994480464a55b48cd1ff60fff67e7b7e0c9bed9a13e48ca42790f2db",
+      "mode": "100644",
+      "captureMember": "outputs/a-12-parameter/contract/index.d.ts",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "parameter"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/parameter/sdk/contract/index.js",
+      "bytes": 11838,
+      "sha256": "b4599afa198098019331cf9253525fb0686611988bcf3b2c6a8ba30fe2919a23",
+      "mode": "100644",
+      "captureMember": "outputs/a-12-parameter/contract/index.js",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "parameter"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/proofs/sdk/contract/Cargo.toml",
+      "bytes": 2770,
+      "sha256": "549b2d6460ccccab8519738946866927a019917acf84f0965593609188864340",
+      "mode": "100644",
+      "captureMember": "outputs/a-13-proofs/contract/Cargo.toml",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "proofs"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/proofs/sdk/contract/index.d.ts",
+      "bytes": 2601,
+      "sha256": "982370bae82b7f8f01b2f25df7c8803528c2839e2e5fcab2a750f9f575bbb89d",
+      "mode": "100644",
+      "captureMember": "outputs/a-13-proofs/contract/index.d.ts",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "proofs"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/proofs/sdk/contract/index.js",
+      "bytes": 19728,
+      "sha256": "be9ec89e1c6e393be7ec2d89d66d8aa0f6143bd4f15786f8f59cf2d947ca1743",
+      "mode": "100644",
+      "captureMember": "outputs/a-13-proofs/contract/index.js",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "proofs"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/pure_control/sdk/contract/Cargo.toml",
+      "bytes": 2741,
+      "sha256": "edd999a2bc5da8bd059e8525b91ff52ed504abee7a6d562fc80274edc6d4194e",
+      "mode": "100644",
+      "captureMember": "outputs/a-14-pure_control/contract/Cargo.toml",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "pure_control"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/pure_control/sdk/contract/index.d.ts",
+      "bytes": 1338,
+      "sha256": "b421a59b20f64d609db88cf57093efaff56a876f1c34e0a442df5714d19a3149",
+      "mode": "100644",
+      "captureMember": "outputs/a-14-pure_control/contract/index.d.ts",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "pure_control"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/pure_control/sdk/contract/index.js",
+      "bytes": 6353,
+      "sha256": "27c628e761b6b52e460106750724f0916f94d51deb8ecd361c40feb615cf8b9e",
+      "mode": "100644",
+      "captureMember": "outputs/a-14-pure_control/contract/index.js",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "pure_control"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/read_only/sdk/contract/Cargo.toml",
+      "bytes": 2776,
+      "sha256": "2ff9978dad1f42eef42ed83895bb74f6d4b09ae8c4dad11e13fb24f1f0c5d1cd",
+      "mode": "100644",
+      "captureMember": "outputs/a-15-read_only/contract/Cargo.toml",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "read_only"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/read_only/sdk/contract/index.d.ts",
+      "bytes": 1763,
+      "sha256": "6c40b51103053b725504d874974ec72541657b6261eb1a7b144ff2c188a1cfe3",
+      "mode": "100644",
+      "captureMember": "outputs/a-15-read_only/contract/index.d.ts",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "read_only"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/read_only/sdk/contract/index.js",
+      "bytes": 15020,
+      "sha256": "3c83e7fc69fd952ef2645830f812593dabed6831d7ecbe38c6326264f0b7e762",
+      "mode": "100644",
+      "captureMember": "outputs/a-15-read_only/contract/index.js",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "read_only"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/scalar_result/sdk/contract/Cargo.toml",
+      "bytes": 2784,
+      "sha256": "08fe1a3609a6ed99e5db2ff3abb5deeab0959e100ab9d39dcb38ccd04e19ba59",
+      "mode": "100644",
+      "captureMember": "outputs/a-16-scalar_result/contract/Cargo.toml",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "scalar_result"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/scalar_result/sdk/contract/index.d.ts",
+      "bytes": 1849,
+      "sha256": "280a4c64ac6be7ec5fcbf8e1d02782ba1e6f260a55ff172534615ac48ec143da",
+      "mode": "100644",
+      "captureMember": "outputs/a-16-scalar_result/contract/index.d.ts",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "scalar_result"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/scalar_result/sdk/contract/index.js",
+      "bytes": 11653,
+      "sha256": "17f9b2e6abecae41d7541f03ebbe0466b0802280bc168592b20ddfa46c1977b8",
+      "mode": "100644",
+      "captureMember": "outputs/a-16-scalar_result/contract/index.js",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "scalar_result"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/stateful_helper/sdk/contract/Cargo.toml",
+      "bytes": 2788,
+      "sha256": "aed72691329d280d0cdc0faece5842af1e1697a92e49022299f2dee68dbe78fd",
+      "mode": "100644",
+      "captureMember": "outputs/a-17-stateful_helper/contract/Cargo.toml",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "stateful_helper"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/stateful_helper/sdk/contract/index.d.ts",
+      "bytes": 1855,
+      "sha256": "adac3d46994480464a55b48cd1ff60fff67e7b7e0c9bed9a13e48ca42790f2db",
+      "mode": "100644",
+      "captureMember": "outputs/a-17-stateful_helper/contract/index.d.ts",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "stateful_helper"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/stateful_helper/sdk/contract/index.js",
+      "bytes": 15268,
+      "sha256": "9397f3ccc9583febac78b99e909f4ebfc20deaef6141eb9686156c958d72a903",
+      "mode": "100644",
+      "captureMember": "outputs/a-17-stateful_helper/contract/index.js",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "stateful_helper"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/triple_product/sdk/contract/Cargo.toml",
+      "bytes": 2786,
+      "sha256": "6d5e0cb325d0f5003c8fb84f2e56be9484d73d15b8103389ed70d9ed232e4c3a",
+      "mode": "100644",
+      "captureMember": "outputs/a-18-triple_product/contract/Cargo.toml",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "triple_product"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/triple_product/sdk/contract/index.d.ts",
+      "bytes": 2062,
+      "sha256": "825b47ba073009d129c819c8b1114755e9f6d729ecbb6ea23e09372ab0938c65",
+      "mode": "100644",
+      "captureMember": "outputs/a-18-triple_product/contract/index.d.ts",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "triple_product"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/triple_product/sdk/contract/index.js",
+      "bytes": 12135,
+      "sha256": "4a845f0fa929db319648d77bc621124967761311e8e96107fa2d27f46e6446cc",
+      "mode": "100644",
+      "captureMember": "outputs/a-18-triple_product/contract/index.js",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "triple_product"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/unit_result/sdk/contract/Cargo.toml",
+      "bytes": 2780,
+      "sha256": "c24181f567ea284e19ff8e3859b7c892ccfb9d7f26bdeecd8b028e38faa695f7",
+      "mode": "100644",
+      "captureMember": "outputs/a-19-unit_result/contract/Cargo.toml",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "unit_result"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/unit_result/sdk/contract/index.d.ts",
+      "bytes": 1450,
+      "sha256": "e449af23daf9610033656c3a039a562eb49e1273acc5cb729544e228bbb0ed7f",
+      "mode": "100644",
+      "captureMember": "outputs/a-19-unit_result/contract/index.d.ts",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "unit_result"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/unit_result/sdk/contract/index.js",
+      "bytes": 11054,
+      "sha256": "180e47550d01b15956b599e46e7939e73754ecf26b5df5cb1d0751680fa0efa8",
+      "mode": "100644",
+      "captureMember": "outputs/a-19-unit_result/contract/index.js",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "unit_result"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/wide_local/sdk/contract/Cargo.toml",
+      "bytes": 2778,
+      "sha256": "2412107eb9b5c6d4ed5d41cfc8ef9d2f7ece8cac762097bf7feb482fc9aa63c0",
+      "mode": "100644",
+      "captureMember": "outputs/a-20-wide_local/contract/Cargo.toml",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "wide_local"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/wide_local/sdk/contract/index.d.ts",
+      "bytes": 1855,
+      "sha256": "adac3d46994480464a55b48cd1ff60fff67e7b7e0c9bed9a13e48ca42790f2db",
+      "mode": "100644",
+      "captureMember": "outputs/a-20-wide_local/contract/index.d.ts",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "wide_local"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/wide_local/sdk/contract/index.js",
+      "bytes": 12124,
+      "sha256": "f75fd32175faa4d873a59b036f239c7249c8197a9ff086b35ff6c6806fe1cb07",
+      "mode": "100644",
+      "captureMember": "outputs/a-20-wide_local/contract/index.js",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "wide_local"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/witness_after/sdk/contract/Cargo.toml",
+      "bytes": 2784,
+      "sha256": "aa6bc683d2ab05c9cb0265f87e81e98039e440d8c208ae004a2a7ed3dc0b11f7",
+      "mode": "100644",
+      "captureMember": "outputs/a-21-witness_after/contract/Cargo.toml",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "witness_after"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/witness_after/sdk/contract/index.d.ts",
+      "bytes": 1853,
+      "sha256": "7c9cefd32934c4a48fa82bb6c3e7ef5c2f0bf59c73cb93eeaebe327c28939b54",
+      "mode": "100644",
+      "captureMember": "outputs/a-21-witness_after/contract/index.d.ts",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "witness_after"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/witness_after/sdk/contract/index.js",
+      "bytes": 12528,
+      "sha256": "33543696f56471c793f40771c6c0d354d27c0760b40e586161c8f28a47501cb7",
+      "mode": "100644",
+      "captureMember": "outputs/a-21-witness_after/contract/index.js",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "witness_after"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/witness_before/sdk/contract/Cargo.toml",
+      "bytes": 2786,
+      "sha256": "3d52ea14892531a3a1063195679b93c5e7416d8da416424353cc5fb4bf0d3f66",
+      "mode": "100644",
+      "captureMember": "outputs/a-22-witness_before/contract/Cargo.toml",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "witness_before"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/witness_before/sdk/contract/index.d.ts",
+      "bytes": 1853,
+      "sha256": "7c9cefd32934c4a48fa82bb6c3e7ef5c2f0bf59c73cb93eeaebe327c28939b54",
+      "mode": "100644",
+      "captureMember": "outputs/a-22-witness_before/contract/index.d.ts",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "witness_before"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/witness_before/sdk/contract/index.js",
+      "bytes": 12530,
+      "sha256": "8a90e780341eb47b9e00eb8b7f125101b7bd463ef8ab31922531e0eaa92e0bc8",
+      "mode": "100644",
+      "captureMember": "outputs/a-22-witness_before/contract/index.js",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "witness_before"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/witness_nested_after/sdk/contract/Cargo.toml",
+      "bytes": 2798,
+      "sha256": "037bfdd4a2b6968d63cd4e6b81b68ebd899c65212268b8457fd691c2fb12252f",
+      "mode": "100644",
+      "captureMember": "outputs/a-23-witness_nested_after/contract/Cargo.toml",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "witness_nested_after"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/witness_nested_after/sdk/contract/index.d.ts",
+      "bytes": 1861,
+      "sha256": "e65d710128539169addda7d1f89d65ef07d163fd98817df1638d11bdf0381484",
+      "mode": "100644",
+      "captureMember": "outputs/a-23-witness_nested_after/contract/index.d.ts",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "witness_nested_after"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/witness_nested_after/sdk/contract/index.js",
+      "bytes": 12808,
+      "sha256": "d385a814a307e42c08a17d4ef8ba75ef470d651419cfdcf7a45a633de115fb4a",
+      "mode": "100644",
+      "captureMember": "outputs/a-23-witness_nested_after/contract/index.js",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "witness_nested_after"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/witness_nested_before/sdk/contract/Cargo.toml",
+      "bytes": 2800,
+      "sha256": "60ac182d0e8dde159865b5f465f2c8f89a3fe95347d3d76401d501ca013eeb2f",
+      "mode": "100644",
+      "captureMember": "outputs/a-24-witness_nested_before/contract/Cargo.toml",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "witness_nested_before"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/witness_nested_before/sdk/contract/index.d.ts",
+      "bytes": 1861,
+      "sha256": "e65d710128539169addda7d1f89d65ef07d163fd98817df1638d11bdf0381484",
+      "mode": "100644",
+      "captureMember": "outputs/a-24-witness_nested_before/contract/index.d.ts",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "witness_nested_before"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/goldens/stateful_product_vector_widening/witness_nested_before/sdk/contract/index.js",
+      "bytes": 12810,
+      "sha256": "a373ccf9efafa03f0e90662cf638922755ebdb06639cd04d086717875077c453",
+      "mode": "100644",
+      "captureMember": "outputs/a-24-witness_nested_before/contract/index.js",
+      "capturedMode": "0644",
+      "family": "stateful_product_vector_widening",
+      "name": "witness_nested_before"
+    }
+  ],
+  "scope": "PR header classification only; exact168 snapshots from56 groups. Strict full-tree HeaderManager validation/writer unchanged."
+}

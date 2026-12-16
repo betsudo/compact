@@ -36,6 +36,7 @@ impl contract::Witnesses<u64> for Sum {
 }
 
 pub(super) fn run(root: &Path) -> Result<(), Box<dyn Error>> {
+    super::current_typed_pair::witness_vector(root)?;
     let mut rng = StdRng::seed_from_u64(0x4449_5343_4152_4437);
     let initial = contract::initial_state(ConstructorContext::new(7_u64))?;
     let deploy = make_deploy(

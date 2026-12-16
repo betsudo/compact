@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/project/",
+  "sources": ["tools/compact-rust-backend/tests/strict-field-successors/vector-widening-current/stateful_local_vector_widening/literal_control.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAGA;;;;;;;;;;MAEA,AAAA,GAA+G;;;;;;;;;;;;;;;;;;;;;;OAAA;;;;GAgB9G;EAlBD;;;;;;;;;;;;;;;;;;;;;;;;;;IACA;;;;;;;;;yEAAyB;;;;;;;GAiBxB;EAhBD,AAAA,MAA+G;UAAvE,KAAI;IAAJ;;;;;;;2HAAA,KAAI;;yEAAA;UAAoB,MAAiC,sBAAQ,MAAI;GAAE;;;;;;;;;;;;;;;;IAD/G;qCAAA;;;;;;;;;;;0GAAyB;KAAA;;;;;;;;;;;;;;;;;"
+}

@@ -14,6 +14,8 @@
 // limitations under the License.
 //! Original start, funded by two real wallet inputs. The blue fixture seeds a
 //! prior red pot at its authoritative ledger index; it is not a proved game chain.
+// Current CI consumes the declared typed companion. Historical fixture IR and
+// original application assertions remain separate; this is a new source epoch.
 use super::local_v3_application as v3;
 use super::positional_transaction::make_deploy;
 use super::qualified_coin_funding as funding;
@@ -121,11 +123,15 @@ pub(super) fn run(root: &Path) -> Result<(), Box<dyn Error>> {
 fn run_case(root: &Path, blue: bool) -> Result<(), Box<dyn Error>> {
     counter_scenario::validate_ir(
         &std::fs::read(root.join("contract/compact-rust-ir.json"))?,
-        compact_rust_test_center_coracle_fixture::RETAINED_IR,
+        include_str!(
+            "../../compact-rust-backend/tests/current-typed-scenarios/coracle/compact-rust-ir.json"
+        ),
     )?;
     v3::validate_pinned_artifacts(
         root,
-        include_str!("../../compact-rust-backend/tests/coracle-start-ledger9-artifacts.json"),
+        include_str!(
+            "../../compact-rust-backend/tests/coracle-start-current-typed-ledger9-artifacts.json"
+        ),
     )?;
     const NAME: &str = "start";
     let stem = format!("coracle-start-{}", if blue { "blue" } else { "red" });

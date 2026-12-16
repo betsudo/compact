@@ -26,6 +26,7 @@ import os
 from pathlib import Path
 
 from consumer_cargo import with_pinned_patches
+from current_strict_sources import goldens as current_goldens, source as current_source, definitions as current_definitions, inputs as current_source_inputs
 import shutil
 import subprocess
 import sys
@@ -107,6 +108,9 @@ def main():
             and definitions[1]["sha256"] == "ae8b7d1406c2011e07b4069361b4d1178e5e04856838044bd8b17c4906854f1d", "whole family identity differs")
     source_files = [ROOT / s["path"] for s in definitions]
     require(all(digest(p) == s["sha256"] for p, s in zip(source_files, definitions)), "whole source bytes differ")
+    retained_source_files = source_files
+    definitions = current_definitions(definitions)
+    source_files = [ROOT / spec["path"] for spec in definitions]
     historical = ROOT / "tools/compact-rust-backend/tests/nested_component_products"
     historical188 = historical / "scope-controls-compiler188.json"
     # Pin the complete old table, rather than deriving history from a new row.
@@ -117,6 +121,7 @@ def main():
              historical188, historical / "scope-controls.json",
              ROOT / "tools/compact-rust-backend/tests/stateful_vector_product_elements/scope-controls.json"]
     paths.extend(FIXTURES.rglob("*"))
+    paths.extend([*retained_source_files, *current_source_inputs()])
     paths.extend(Path(__file__).parent.glob("*.py"))
     for directory in ("compiler", "runtime-rs", "runtime-rs-macros", "tools/compact-rust-backend/src"):
         paths.extend(p for p in (ROOT / directory).rglob("*") if p.suffix in {".ss", ".rs", ".json", ".toml"})
@@ -181,7 +186,7 @@ def main():
                 "--rust-functional-ledger9", "--rust-require-recording", spec["path"], generated])
             run(role + "-independent-ir", [scheme, "--emit-rust-ir", "--skip-ts", "--skip-zk", spec["path"], independent])
             ir = generated / "contract/compact-rust-ir.json"
-            golden = FIXTURES / "proof-goldens" / role
+            golden, expected_programs = current_goldens(ROOT / spec["path"])
             require(ir.read_bytes() == (independent / "contract/compact-rust-ir.json").read_bytes()
                     == (golden / "source-ir.json").read_bytes(), "whole independent/golden IR differs")
             data = json.loads(ir.read_bytes())
@@ -194,7 +199,6 @@ def main():
             require(caps["schema_version"] == 3 and [c["name"] for c in caps["circuits"]] == spec["entries"]
                     and all(c["recorded"] and c["observed_call"] and c["proof_required"] is True for c in caps["circuits"]), "capability roster differs")
             programs = generated / "contract/checked-programs"
-            expected_programs = FIXTURES / "ledger9-proof-goldens" / role / "checked-programs"
             names = {f"program-{i}.json" for i in range(len(spec["entries"]))}
             require({p.name for p in programs.iterdir()} == {p.name for p in expected_programs.iterdir()} == names
                     and all((programs / n).read_bytes() == (expected_programs / n).read_bytes() for n in names), "whole raw Programs differ")
@@ -286,6 +290,7 @@ def main():
         report["current_source_lanes"] = {}
         for name, source, spec in sources:
             require(digest(source) == spec["source_sha256"], "scope source differs")
+            source = current_source(source)
             bind(source)
             for lane in ("ts", "rust", "ir"):
                 dest = out / "source-scope" / (name + "-" + lane)

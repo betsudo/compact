@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/scratch/source/",
+  "sources": ["tools/compact-rust-backend/tests/vector-family-current/direct_stateful_vector_literal_returns/conditional_disclosed.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAGA;;;;;;;;;;MAEA,AAAA,GAA6L;;;;;cAA1K,IAAU;cAAC,OAAuB;;;;;;;;;;;;;;;;;;;;;;;;;yCAAlC,IAAU,+BAAC,OAAuB;;;;;;;gEAAlC,IAAU,EAAC,OAAuB;;;OAAwI;;;;GAgB5L;EAlBD;;;;;;;;;;;;;;;;;;;;;;;;;;IACA;;;;;;;;;yEAAyB;;;;;;;GAiBxB;EAhBD,AAAA,MAA6L,4BAA1K,IAAU,EAAC,OAAuB;QAAsC,KAAI,EAA+C,KAAI;WAA5D,IAAE;;aAAG;;;;;;;oIAAA,KAAI;;kFAAA;aAAsB,OAAK,KAAI,OAAK;;;aAAW;;;;;;;oIAAA,KAAI;;kFAAA;aAAsB,OAAK,KAAI,OAAK;GAAO;;;;;;;;;;;;;;;;IAD7L;qCAAA;;;;;;;;;;;0GAAyB;KAAA;;;;;;;;;;;;;;;;;"
+}

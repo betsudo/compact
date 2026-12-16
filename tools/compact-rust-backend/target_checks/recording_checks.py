@@ -26,6 +26,9 @@ import json
 from pathlib import Path
 from subprocess import CompletedProcess
 
+import consumer_cargo
+import source_consumer_gate
+
 
 def prove_stateful_assert(
     compiler: str,
@@ -79,7 +82,7 @@ def check_stateful_assert(
     assert len(report["circuits"]) == 7
     assert all(c["proof_required"] for c in report["circuits"])
     assert {c["name"] for c in report["circuits"] if c["recorded"]} == {"advance", "vote_reveal", "dao_voting_token", "set_topic", "buy_in", "cash_out", "vote_commit"}
-    run("cargo", "+1.99.0", "check", "--offline", "--manifest-path", str(original / "contract/Cargo.toml"))
+    consumer_cargo.check_generated_crate(original, base / (original.name + "-consumer"), workspace=root, run=run)
     print("nested stateful assertions admitted; original micro-dao native crate checks, all seven proof-required APIs recorded; advance, vote_reveal, dao_voting_token, set_topic, buy_in, cash_out and vote_commit recorded")
 
 
@@ -100,7 +103,7 @@ def check_terminal_lexical_return(
     assert {c["name"] for c in info["circuits"] if c["proof"]} == names
     assert {c["name"] for c in report["circuits"]} == names
     assert all(c["proof_required"] and c["recorded"] and c["observed_call"] for c in report["circuits"])
-    run("cargo", "+1.99.0", "check", "--offline", "--manifest-path", str(output / "contract/Cargo.toml"))
+    consumer_cargo.check_generated_crate(output, base / (output.name + "-consumer"), workspace=root, run=run)
     if proof_requested:
         (output / "keys").mkdir(exist_ok=True)
         for name in ["two", "three", "nested", "observed"]:
@@ -117,10 +120,14 @@ def check_field_observation(
     proof_requested: bool,
     run: Callable[..., None],
 ) -> None:
-    source = root / "examples/rust_backend/field_observation_oracle.compact"
+    registration = source_consumer_gate.paired_current_registration(
+        root, "examples/rust_backend/field_observation_oracle.compact",
+        "examples/rust_backend/field_observation_oracle.ledger9.compact")
+    source = registration.compile_source
     output = base / "field-observation"
     run(compiler, "--target", "rust", "--rust-require-recording",
         "--skip-zk", str(source), str(output))
+    source_consumer_gate.check_input_fingerprints([registration])
     report = json.loads((output / "contract/rust-capabilities.json").read_text())
     names = {
         "direct", "snapshot", "via_field_helper", "via_snapshot_helper",
@@ -135,7 +142,7 @@ def check_field_observation(
             f"{name}.zkir" for name in names
         }:
             raise ValueError("field observation preflight produced unexpected proof artifacts")
-        pins = root / "tools/compact-rust-backend/tests/field-observation-ledger9-artifacts.json"
+        pins = root / "tools/compact-rust-backend/tests/field-observation-current-typed-ledger9-artifacts.json"
         for path, expected in json.loads(pins.read_text()).items():
             if not path.startswith("keys/") and hashlib.sha256(
                 (output / path).read_bytes()
@@ -145,7 +152,7 @@ def check_field_observation(
         for selector in ("--field-observation", "--field-observation-verify"):
             run("cargo", "run", "--quiet", "-p", "compact-rust-proof-smoke", "--",
                 selector, str(output))
-    print("Field observations compose into typed structs and scoped helpers; empty selected path refuses preparation")
+    print("The existing typed Field-observation companion composes into typed structs and scoped helpers; empty selected path refuses preparation")
 
 
 def prove_stateful_struct(
@@ -207,6 +214,41 @@ def check_stateful_struct(
     print("ordered typed stateful structs admitted; original micro-dao emits native Rust")
 
 
+def _effectful_current_registration(source: Path):
+    root = Path(__file__).resolve().parents[3]
+    registration = source_consumer_gate.paired_current_registration(
+        root, "examples/rust_backend/effectful_return_oracle.compact",
+        "examples/rust_backend/effectful_return_oracle.ledger9.compact")
+    if source != registration.source:
+        raise ValueError("exact historical effectful-return owner required")
+    return registration
+
+
+def _check_effectful_current_artifacts(output: Path, registration, *, run) -> None:
+    root = Path(__file__).resolve().parents[3]
+    descriptor = json.loads((root / "tools/compact-rust-backend/tests/effectful-return-current-typed-ledger9-artifacts.json").read_bytes())
+    if (descriptor["schema"] != "compact-current-typed-effectful-return-artifacts/v1"
+            or descriptor["currentSourceSHA256"] != registration.compile_source_sha256
+            or set(descriptor["artifacts"]) != {"contract/compact-rust-ir.json", "contract/lib.rs", "zkir/choose.zkir"}
+            or (output / "keys").exists()):
+        raise ValueError("effectful current source/artifact preflight differs or produced keys")
+    for path, expected in descriptor["artifacts"].items():
+        if hashlib.sha256((output / path).read_bytes()).hexdigest() != expected:
+            raise ValueError(f"effectful current artifact differs: {path}")
+    # Keep raw generated Rust intact. Formatting is an explicit, disposable
+    # comparison to the retained flat library, never source/IR normalization.
+    formatted = output.with_name(output.name + "-current-formatted.rs")
+    with formatted.open("xb") as stream:
+        stream.write((output / "contract/lib.rs").read_bytes())
+    run("rustfmt", "--edition", "2024", str(formatted))
+    expected = descriptor["formattedRustSHA256"]
+    if (hashlib.sha256(formatted.read_bytes()).hexdigest() != expected
+            or registration.generated_library is None
+            or hashlib.sha256(registration.generated_library.read_bytes()).hexdigest() != expected):
+        raise ValueError("effectful current generated Rust differs from retained flat library")
+    source_consumer_gate.check_input_fingerprints([registration])
+
+
 def prove_effectful_return(
     compiler: str,
     source: Path,
@@ -214,9 +256,12 @@ def prove_effectful_return(
     *,
     run: Callable[..., None],
 ) -> None:
-    retained = Path(__file__).resolve().parents[1] / "tests/effectful-return-schema20-ir.json"
+    registration = _effectful_current_registration(source)
+    retained = Path(__file__).resolve().parents[1] / "tests/current-typed-scenarios/effectful-return/compact-rust-ir.json"
     run(compiler, "--target", "rust", "--rust-require-recording", "--skip-zk",
-        str(source), str(output))
+        str(registration.compile_source), str(output))
+    source_consumer_gate.check_input_fingerprints([registration])
+    _check_effectful_current_artifacts(output, registration, run=run)
     expected = json.dumps(json.loads(retained.read_text()), sort_keys=True)
     actual = json.dumps(json.loads((output / "contract/compact-rust-ir.json").read_text()),
                         sort_keys=True)
@@ -243,9 +288,12 @@ def check_effectful_return(
     run: Callable[..., None],
     check_coracle_source: Callable[[str, Path], None],
 ) -> None:
+    registration = _effectful_current_registration(effectful_return_source)
     output = base / "effectful-return"
     run(compiler, "--target", "rust", "--skip-zk",
-        str(effectful_return_source), str(output))
+        str(registration.compile_source), str(output))
+    source_consumer_gate.check_input_fingerprints([registration])
+    _check_effectful_current_artifacts(output, registration, run=run)
     ir = json.loads((output / "contract/compact-rust-ir.json").read_text())
     assert ir["schema_version"] == 20
     circuit, = ir["stateful_circuits"]
@@ -271,7 +319,8 @@ def check_effectful_return(
     assert [(row["name"], row["recorded"], row["observed_call"])
             for row in caps["circuits"]] == [("choose", True, True)]
     run(compiler, "--target", "rust", "--rust-require-recording", "--skip-zk",
-        str(effectful_return_source), str(base / "strict"))
+        str(registration.compile_source), str(base / "strict"))
+    source_consumer_gate.check_input_fingerprints([registration])
     for name, source, expected in [
         ("welcome", test_center_welcome_source, 3),
         ("bboard", test_center_bboard_source, 2),

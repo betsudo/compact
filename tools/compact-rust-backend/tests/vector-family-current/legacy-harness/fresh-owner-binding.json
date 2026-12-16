@@ -1,0 +1,134 @@
+{
+  "schema": "finite-fresh-scheme-private-scope76-owner-binding/v1",
+  "status": "BOUND_ACCEPTED_TOOL_DATA_AND_CLEANUP",
+  "toolSource": {
+    "head": "4992f6180acea16c01a288f8d69eda9f3ad9e5f4",
+    "tree": "2a0eab6f13764831f3c0673d6c98d72950781f66",
+    "source69": "430ddb7bc3113f3a028e2099c531ac75e222bb16e588743306b8e6bae7ed15e8",
+    "source69Issued": false,
+    "scopeSHA256": "9ee2c3bd402147376b0690f3f77a3d26d61d87cf9fae94463bebd3a8dc9c0c2d",
+    "scopeEntries": 76,
+    "buildDerivationSHA256": "5662a3d08fdd8f967b22c0cdb959466079147415150c13b160b0900a6cde305d",
+    "buildGeneratorSHA256": "cde2ad20492bfe9e02e647dd627a073c70465740059ccb513ee87471c92095f2"
+  },
+  "freshScheme": {
+    "sha256": "0d8e97906dff3fa0f3bf211a28054ee3d8cb8b9987c7586b667e2cbe686f1cbe",
+    "fresh80DataSHA256": "f8a7059f9d937036ae095b71036f7d3ab06911bb3c5096912b0f2261e93215c1",
+    "rosterSHA256": "ddecd82ee4dcf4424eea868eb359cd150b6fd6fc8488eae23364feed8db30400",
+    "regularFiles": 148,
+    "chezRoster": {
+      "store": "/nix/store/rywrricz37vgsi2pxjl53jf8z7j8i7rh-chez-scheme-10.3.0",
+      "files": {
+        "bin/petite": {
+          "bytes": 883088,
+          "sha256": "e2c0ce78ff0c2b2025dc182060587f86069426a8de5f7480eef684d6bce5b3ea",
+          "executable": true
+        },
+        "bin/scheme": {
+          "bytes": 883088,
+          "sha256": "e2c0ce78ff0c2b2025dc182060587f86069426a8de5f7480eef684d6bce5b3ea",
+          "executable": true
+        },
+        "bin/scheme-script": {
+          "bytes": 883088,
+          "sha256": "e2c0ce78ff0c2b2025dc182060587f86069426a8de5f7480eef684d6bce5b3ea",
+          "executable": true
+        },
+        "lib/csv10.3.0/ta6le/libkernel.a": {
+          "bytes": 1170712,
+          "sha256": "70511f36f3579d2f3da73ef8758bfde7468b1187634081a56ab714928b92ccdf",
+          "executable": false
+        },
+        "lib/csv10.3.0/ta6le/main.o": {
+          "bytes": 15568,
+          "sha256": "388a304677f58362446b2a4a624c45b55124032a8c5996c7cd52b06f21297d45",
+          "executable": false
+        },
+        "lib/csv10.3.0/ta6le/petite.boot": {
+          "bytes": 2136590,
+          "sha256": "5d4edf3eca5f211e2daf383d32e617b3866adeeb120058be59b87796091de908",
+          "executable": false
+        },
+        "lib/csv10.3.0/ta6le/revision": {
+          "bytes": 16,
+          "sha256": "b4a469590338fef6d1d5e4506595a6dfb847061e0851f3e02541f67f097bbd36",
+          "executable": false
+        },
+        "lib/csv10.3.0/ta6le/scheme-script.boot": {
+          "bytes": 1155214,
+          "sha256": "5c63ea594ab0565550271055fcc161261de947a4d26a92016ee6b8163df80d4f",
+          "executable": false
+        },
+        "lib/csv10.3.0/ta6le/scheme.boot": {
+          "bytes": 1155214,
+          "sha256": "5c63ea594ab0565550271055fcc161261de947a4d26a92016ee6b8163df80d4f",
+          "executable": false
+        },
+        "lib/csv10.3.0/ta6le/scheme.h": {
+          "bytes": 11701,
+          "sha256": "48888e46c6a2a0c822c45dc9690ee4e9cec8acf4a44f03b3dc28352d46306ce9",
+          "executable": false
+        },
+        "nix-support/setup-hook": {
+          "bytes": 127,
+          "sha256": "92d9c73220879f18796e2b4058b3d820f40dc0aeb8ed8def8fd824b553fef0b9",
+          "executable": false
+        },
+        "share/man/man1/petite.1.gz": {
+          "bytes": 10161,
+          "sha256": "8e1231395d4b4a8eeba9d4a5ab516284230248284782c68309bbfc3789c89d30",
+          "executable": false
+        },
+        "share/man/man1/scheme.1.gz": {
+          "bytes": 10161,
+          "sha256": "8e1231395d4b4a8eeba9d4a5ab516284230248284782c68309bbfc3789c89d30",
+          "executable": false
+        }
+      },
+      "references": [
+        "/nix/store/4h7ak3pg4y1bynhmdrxndx70ljxxgqyy-lz4-1.10.0-lib",
+        "/nix/store/ri9paa3mri4kqakljak8ldvbcp7lpmif-zlib-1.3.1",
+        "/nix/store/rywrricz37vgsi2pxjl53jf8z7j8i7rh-chez-scheme-10.3.0",
+        "/nix/store/s644cyhhkg9zjgk924ap5wwr96jn71d3-libffi-3.5.2",
+        "/nix/store/wb6rhpznjfczwlwx23zmdrrw74bayxw4-glibc-2.42-47",
+        "/nix/store/z2903hglhpxv4hyczli0ncdf09wmma92-ncurses-6.6"
+      ],
+      "deriver": "/nix/store/j14ly04v9993ns2xyb73fif230dfxyg4-chez-scheme-10.3.0.drv"
+    }
+  },
+  "retainedSupply": {
+    "recipeSHA256": "594b987eedb361908c2c08e1bec39a1ffb4dd95624ae0cdfe60bd65d31628722",
+    "issuer": "4dffe805c2ab71a425b903a63f350cf7544b3806",
+    "artifact": 16649339462,
+    "source69": "f70b2ce4652196a824c1e552147b02a7e99ba84631dd85d5a38323c5b00c3c7c",
+    "manifestSHA256": "82ba93f6604126c168625e94f4b323e61f8d4e12ab5a57eb17d1978255d17d77",
+    "oldRustCLI_SHA256": "58680b7c164f3f11def6303c65b0d0a1be7b642e2e89291dbca5bfdfa7171a01",
+    "oldSchemeSHA256": "78dd35c2eed5b907ac5af77a656b799e48a95cef53f5803ec7092b543d49e8e9",
+    "role": "Unchanged95 recipe/Nix software provenance only; old Scheme must not generate current430 owner artifacts."
+  },
+  "toolBuild": {
+    "acceptedDataSHA256": "133c021ae9596a6f97157af92548ef1047d10eb16aa1911c302b496e45137789",
+    "receiptSHA256": "04d6ff469254ac58f5a2c95ab8548702c91e4b0f9c20ed10e2b2e891e6a7203f",
+    "bundleSHA256": "ae93c74b68d76b124f65846482e26a625bebb3981247c75a9843b38156efee3d",
+    "cleanupSHA256": "9dd55b5fb91344571bc3a6a25860049a1a57278c6965b3c9d5faa6264c2a81ff",
+    "bridgeSHA256": "01ff75a2407cd146d556c7221ca1fcdfea0664482c765a422ec4a44b0a22e800",
+    "stdinEmitterSHA256": "9684e10af1458b8a7a08a26e5e1333716a45c2d24241bde328d9bfd2d7fe701f",
+    "sourceRowsSHA256": "f126bd8758b3724ac864dc8ce462a29742823fe9dc70b569923aeee94e1449ad",
+    "cid": "0439f2569bf771648580209e9db262355a6cae8d609950a11a80455a06902b7f"
+  },
+  "authority": "Canonical Source-only context component. Actual tool build/Data/bundle/cleanup pins are bound; distinct future owner execution identity, actor Source admission and framework integration remain unbound. No public recipe/Nix/native/current75/SDK/proof authority.",
+  "ownerExecutionGate": "Separate external hash-bound Root actor Source acceptance/admission must bind actual owner Git head/tree after adoption. No current head/tree/peer hash in this tracked file: avoids self-referential Git/Source hash cycles.",
+  "separatedContext": {
+    "contextSchema": "fresh-scheme-private-scope76-runtime-context/v2",
+    "sourceRows": 1838,
+    "retainedToolPlatform": {
+      "system": "Linux",
+      "machine": "aarch64"
+    },
+    "retainedRecipeJSONSHA256": "fb88d6393f50f1ee55bf76f60153adb896a078b3173a374310226ad064f3de85",
+    "consumerRecipeJSONSHA256": "9b1eb127e71f8fc2aceae1974b4e110673034e4cda0e774f3b60ba0861254a40",
+    "retainedBridgeSHA256": "b31eb2baa3b9e371a60cb7d5311828e95789d9276ca0c28ff731ea39cae6ef55",
+    "bridgeTemplateSHA256": "3d0154c13d0bd591b3dd63d9d7c4dbe1c47fa9f6685bba21af5d535473309083",
+    "authority": "Explicit retained1838 original source staging and separately measured current owner context; external actor Source/Root admission remains mandatory. Old ARM binaries are not new builds/nativeX64 qualification. V1 context retains exact f126 equality. No future owner/runtime outcomes or proof activation."
+  }
+}

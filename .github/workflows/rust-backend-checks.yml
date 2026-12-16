@@ -1,12 +1,45 @@
 # This file is part of Compact.
 # Copyright (C) 2026 Midnight Foundation
 # SPDX-License-Identifier: Apache-2.0
-# Bounded Rust feedback only. Compiler regeneration, adoption proofs, wallet
-# handoff and release qualification remain in their existing full gates.
+# Normal jobs provide bounded Rust feedback; adoption proofs, wallet handoff
+# and release qualification remain in their existing full gates. The explicit
+# manual native route imports compiler material only, with qualified:false.
 name: Rust Backend Checks
+run-name: ${{ github.event_name == 'workflow_dispatch' && inputs.source430_inputs_only == true && format('Source430 delegated inputs + native observations | {0} | attempt {1}', github.ref_name, github.run_attempt) || github.event_name == 'workflow_dispatch' && inputs.native_captured_consumers_only == true && format('Captured current75 format + original7 | {0} | attempt {1}', github.ref_name, github.run_attempt) || github.event_name == 'workflow_dispatch' && inputs.native_current75_observation_only == true && format('Native current75 observations + modern213 | {0} | attempt {1}', github.ref_name, github.run_attempt) || '' }}
 
 on:
   workflow_dispatch:
+    inputs:
+      current75_inventory_only:
+        description: 'Collect public native platform metadata only; does not qualify Rust checks'
+        type: boolean
+        required: false
+        default: false
+      native_compiler_material_only:
+        description: 'Build/import one native x86 current compiler material; no Rust or proof qualification'
+        type: boolean
+        required: false
+        default: false
+      native_current75_observation_only:
+        description: 'Native compiler observations and modern213 only; no corpus activation or proofs'
+        type: boolean
+        required: false
+        default: false
+      native_captured_consumers_only:
+        description: 'Modifier for observation-only: fixed archived fc8 capture, current native format75 and original7; no producer'
+        type: boolean
+        required: false
+        default: false
+      source430_inputs_only:
+        description: 'Modifier for observation-only: fixed Source430 inputs and separate delegated byte-oracle check; no activation'
+        type: boolean
+        required: false
+        default: false
+      expected_sha:
+        description: 'For explicit material or observation mode, exact workflow SHA; must equal github.sha'
+        type: string
+        required: false
+        default: ''
   # No path filters: required checks must finish for documentation-only PRs too.
   push:
     branches: [codex/rust-backend-ast]
@@ -16,7 +49,7 @@ on:
 permissions: {}
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'workflow_dispatch' && inputs.source430_inputs_only == true && 'source430-inputs-' || '' }}${{ github.event_name == 'workflow_dispatch' && inputs.native_captured_consumers_only == true && 'captured-consumers-' || '' }}${{ github.event_name == 'workflow_dispatch' && inputs.native_current75_observation_only == true && 'native-observation-' || '' }}${{ github.event_name == 'workflow_dispatch' && inputs.current75_inventory_only == true && 'metadata-inventory-' || github.event_name == 'workflow_dispatch' && inputs.native_compiler_material_only == true && 'compiler-material-' || '' }}${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 defaults:
@@ -33,6 +66,7 @@ env:
 
 jobs:
   checks:
+    if: ${{ !(github.event_name == 'workflow_dispatch' && (inputs.current75_inventory_only == true || inputs.native_compiler_material_only == true || inputs.native_current75_observation_only == true || inputs.native_captured_consumers_only == true || inputs.source430_inputs_only == true)) }}
     name: Rust / ${{ matrix.lane }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -237,9 +271,10 @@ jobs:
           key: ${{ steps.build-cache.outputs.cache-primary-key }}
 
   public-python:
+    if: ${{ !(github.event_name == 'workflow_dispatch' && (inputs.current75_inventory_only == true || inputs.native_compiler_material_only == true || inputs.native_current75_observation_only == true || inputs.native_captured_consumers_only == true || inputs.source430_inputs_only == true)) }}
     name: Rust / public Python controls
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
@@ -263,7 +298,7 @@ jobs:
       - name: Run public unit and sidecar controls
         run: |
           python3 -B tools/compact-rust-backend/ci_python_checks.py \
-            --receipt "$RUNNER_TEMP/public-python.json"
+            --receipt "$RUNNER_TEMP/public-python.json" --diagnostics
       - name: Upload public check accounting
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -275,7 +310,7 @@ jobs:
 
   required:
     name: Rust AST / required
-    if: always()
+    if: ${{ always() && !(github.event_name == 'workflow_dispatch' && (inputs.current75_inventory_only == true || inputs.native_compiler_material_only == true || inputs.native_current75_observation_only == true || inputs.native_captured_consumers_only == true || inputs.source430_inputs_only == true)) }}
     needs: [checks, public-python]
     runs-on: ubuntu-latest
     permissions: {}
@@ -293,3 +328,418 @@ jobs:
                     if item['result'] != 'success'}
           assert not failed, f'Rust AST checks failed or were incomplete: {failed}'
           PYTHON
+
+  native-platform-inventory:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.current75_inventory_only == true && inputs.native_current75_observation_only != true && inputs.native_captured_consumers_only != true && inputs.source430_inputs_only != true }}
+    permissions:
+      contents: read
+    name: Public native x86 Python and tool inventory
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout exact metadata issuer
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Capture public platform metadata only
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          # Preserve the selected public tool environment separately from secure
+          # Python selection. No tool is installed or executed by this route.
+          tool_cargo_home="${CARGO_HOME:-$HOME/.cargo}"
+          tool_rustup_home="${RUSTUP_HOME:-$HOME/.rustup}"
+          tool_path="$tool_rustup_home/toolchains/1.99.0-x86_64-unknown-linux-gnu/bin:$tool_cargo_home/bin:/nix/var/nix/profiles/default/bin:$PATH"
+          export PATH=/usr/bin:/bin
+          test "$RUNNER_OS" = Linux
+          test "$RUNNER_ARCH" = X64
+          test "$(/usr/bin/uname -m)" = x86_64
+          test "$(/usr/bin/id -u)" != 0
+          python=$(/usr/bin/readlink -e -- /usr/bin/python3)
+          [[ "$python" =~ ^/usr/bin/python3\.[0-9]+$ ]]
+          test -f "$python" && test ! -L "$python"
+          test "$(/usr/bin/stat -c %u -- /usr/bin/python3)" = 0
+          for path in / /usr /usr/bin "$python"; do
+            test "$(/usr/bin/stat -c %u -- "$path")" = 0
+            mode=$(/usr/bin/stat -c %a -- "$path")
+            (( (8#$mode & 8#022) == 0 ))
+          done
+          test "$(/usr/bin/readlink -e -- /usr/bin/python3)" = "$python"
+          out="$RUNNER_TEMP/current75-native-platform-metadata"
+          mkdir -m 700 "$out"
+          set -o noclobber
+          set +e
+          PATH="$tool_path" CARGO_HOME="$tool_cargo_home" RUSTUP_HOME="$tool_rustup_home" \
+            CURRENT75_NATIVE_INVENTORY_PYTHON="$python" \
+            /usr/bin/timeout --signal=TERM --kill-after=5s 120s \
+            "$python" -I -S -B "$GITHUB_WORKSPACE/.github/scripts/inventory_current75_native_python.py" \
+            </dev/null >"$out/inventory.json" 2>"$out/inventory.stderr"
+          collector_status=$?
+          set -e
+          stdout_bytes=$(/usr/bin/stat -c %s -- "$out/inventory.json") || stdout_bytes=unavailable
+          stderr_bytes=$(/usr/bin/stat -c %s -- "$out/inventory.stderr") || stderr_bytes=unavailable
+          printf 'collector_exit=%s\nstdout_bytes=%s\nstderr_bytes=%s\n' \
+            "$collector_status" "$stdout_bytes" "$stderr_bytes" >"$out/capture-status.txt"
+          echo "Collector exit: $collector_status; stdout bytes: $stdout_bytes; stderr bytes: $stderr_bytes"
+          output_status=0
+          if [[ "$stdout_bytes" =~ ^[0-9]+$ && "$stderr_bytes" =~ ^[0-9]+$ ]] && \
+            (( stdout_bytes <= 1048576 && stderr_bytes <= 1048576 )); then
+            :
+          else
+            echo '::error::Inventory capture missing or exceeds posthoc 1MiB/file expectation'
+            output_status=1
+          fi
+          if (( collector_status != 0 )); then exit "$collector_status"; fi
+          exit "$output_status"
+      - name: Retain public metadata and any failure
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: current75-native-platform-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/current75-native-platform-metadata/
+          if-no-files-found: warn
+          retention-days: 7
+
+  native-compiler-material-authorization:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.native_compiler_material_only == true && inputs.native_current75_observation_only != true && inputs.native_captured_consumers_only != true && inputs.source430_inputs_only != true }}
+    name: Native compiler material only / authorization
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      contents: read
+    steps:
+      - name: Require explicit same-SHA material-only dispatch
+        env:
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+          SOURCE_SHA: ${{ github.sha }}
+          INVENTORY_ONLY: ${{ inputs.current75_inventory_only }}
+        run: |
+          set -euo pipefail
+          test "$INVENTORY_ONLY" = false
+          [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$EXPECTED_SHA" = "$SOURCE_SHA"
+      - name: Checkout exact material authorization source
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Check material-only route contracts
+        run: python3 -B .github/scripts/test_native_compiler_material_only.py
+
+  native-compiler-material-producer:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.native_compiler_material_only == true && inputs.current75_inventory_only != true && inputs.native_current75_observation_only != true && inputs.native_captured_consumers_only != true && inputs.source430_inputs_only != true }}
+    name: Native compiler material only / producer
+    needs: [native-compiler-material-authorization]
+    permissions:
+      contents: read
+    uses: ./.github/workflows/compiler-producer.yml
+    with:
+      system: x86_64-linux
+      compiler-material: compiler
+      export-shell: false
+
+  native-compiler-material-import:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.native_compiler_material_only == true && inputs.current75_inventory_only != true && inputs.native_current75_observation_only != true && inputs.native_captured_consumers_only != true && inputs.source430_inputs_only != true }}
+    name: Native compiler material only / authenticated import
+    needs: [native-compiler-material-authorization, native-compiler-material-producer]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Checkout exact material issuer
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Setup Nix for authenticated import
+        uses: ./.github/actions/setup-nix-cache
+        with:
+          skip_cache: 'true'
+      - name: Import fixed same-run native compiler material
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+          ARTIFACT_ID: ${{ needs.native-compiler-material-producer.outputs.artifact-id }}
+          COMPILER_PRODUCER_ATTEMPT: ${{ needs.native-compiler-material-producer.outputs.producer-attempt }}
+        run: python3 -B .github/scripts/native_compiler_material_only.py --output "$RUNNER_TEMP/native-compiler-material-only"
+      - name: Retain material-only import receipts and any failure
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: native-compiler-material-only-${{ github.run_id }}-attempt-${{ github.run_attempt }}-${{ github.sha }}
+          path: ${{ runner.temp }}/native-compiler-material-only/
+          if-no-files-found: warn
+          retention-days: 7
+
+  native-current75-observation-authorization:
+    if: ${{ github.event_name == 'workflow_dispatch' && (inputs.native_current75_observation_only == true || inputs.source430_inputs_only == true) }}
+    name: Native current75 observation only / authorization
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      contents: write
+    outputs:
+      source430-artifact-id: ${{ steps.source430-upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Check fixed observation controls before expensive producer
+        run: python3 -B .github/scripts/test_native_current75_observation.py
+      - name: Require exact mutually exclusive native observation request
+        env:
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+          NATIVE_CURRENT75_OBSERVATION_ONLY: ${{ inputs.native_current75_observation_only }}
+          NATIVE_COMPILER_MATERIAL_ONLY: ${{ inputs.native_compiler_material_only }}
+          CURRENT75_INVENTORY_ONLY: ${{ inputs.current75_inventory_only }}
+          SOURCE430_INPUTS_ONLY: ${{ inputs.source430_inputs_only }}
+          NATIVE_CAPTURED_CONSUMERS_ONLY: ${{ inputs.native_captured_consumers_only }}
+        run: |
+          python3 - <<'PY_SOURCE430_MODE'
+          if not __debug__: raise RuntimeError('optimized validation refused')
+          import os
+          if os.environ['SOURCE430_INPUTS_ONLY'] == 'true':
+              assert os.environ['NATIVE_CURRENT75_OBSERVATION_ONLY'] == 'true'
+              assert all(os.environ[k] == 'false' for k in ('NATIVE_CAPTURED_CONSUMERS_ONLY','NATIVE_COMPILER_MATERIAL_ONLY','CURRENT75_INVENTORY_ONLY'))
+          PY_SOURCE430_MODE
+          python3 -B .github/scripts/native_current75_observation.py authorize
+
+      - name: Fetch fixed draft Source430 inputs before producer
+        if: inputs.source430_inputs_only == true
+        id: source430-fetch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GODEBUG: http2client=0
+        run: |
+          python3 - <<'PY_SOURCE430_FETCH'
+          if not __debug__: raise RuntimeError('optimized validation refused')
+          import hashlib, json, os, pathlib, resource, stat, subprocess, tempfile, time
+          started=time.monotonic()
+          root=pathlib.Path(tempfile.mkdtemp(prefix='source430-inputs-',dir=os.environ['RUNNER_TEMP']))
+          assert stat.S_IMODE(root.stat().st_mode)==0o700
+          files={
+              'source430-static.tar.gz':(878737873,84456454,'b6dd3cf95c691910324331682bd0640cc4c0446a70c491edb1d244d365bb6b14'),
+              'source430-static-index.json':(878737861,28725,'67289fbe394acf1c1a3fbba7c648ae794bb1511cd76eab00ed0d001cddf07773'),
+              'controls/source430-admission-template.UNARMED.json':(878737866,3128,'6040b255d3f689cb72034deb126492bdf8f18f2a396728f37d158133b38848d9'),
+              '.github/source430/expected-roles.json':(None,7448,'391c36d46ea28de54370cebd1e1f385753c597311d620c5bde8dd8caeb1b4033')}
+          stderr=b'';returncode=None;p=None;asset=None
+          try:
+              for name,(asset,size,sha) in files.items():
+                  p=root/name;p.parent.mkdir(parents=True,exist_ok=True)
+                  with p.open('xb') as f:
+                      if asset:
+                          remaining=100-(time.monotonic()-started);assert remaining>0
+                          q=subprocess.run(['gh','api',f'repos/{os.environ["GITHUB_REPOSITORY"]}/releases/assets/{asset}','-H','Accept: application/octet-stream'],stdout=f,stderr=subprocess.PIPE,timeout=min(80,remaining),preexec_fn=lambda:resource.setrlimit(resource.RLIMIT_FSIZE,(size,size)))
+                          stderr=q.stderr;returncode=q.returncode;assert q.returncode==0
+                      else:
+                          source=pathlib.Path(name);assert source.resolve()==source.absolute() and source.is_file() and source.stat().st_nlink==1
+                          f.write(source.read_bytes())
+                  assert p.stat().st_size==size
+                  with p.open('rb') as f: assert hashlib.file_digest(f,'sha256').hexdigest()==sha
+                  p.chmod(0o444)
+              assert {p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file()}==set(files)
+              assert time.monotonic()-started<100
+          except BaseException as error:
+              if isinstance(error,subprocess.TimeoutExpired):stderr=error.stderr or b''
+              diagnostic=pathlib.Path(os.environ['RUNNER_TEMP'])/'source430-fetch-diagnostics';diagnostic.mkdir(mode=0o700)
+              partial_bytes=p.stat().st_size if p is not None and p.exists() else 0
+              partial_sha=None
+              if partial_bytes:
+                  with p.open('rb') as f:partial_sha=hashlib.file_digest(f,'sha256').hexdigest()
+              (diagnostic/'failure.json').write_text(json.dumps(dict(status='FAILED_NOT_A_HANDOFF',assetID=asset,error=type(error).__name__,returncode=returncode,partialBytes=partial_bytes,partialSHA256=partial_sha,stderrBytes=len(stderr),stderrSHA256=hashlib.sha256(stderr).hexdigest(),stderrTruncated=len(stderr)>65536,seconds=time.monotonic()-started),sort_keys=True)+'\n')
+              (diagnostic/'fetch.stderr').write_bytes(stderr[:65536])
+              raise
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:f.write(f'root={root}\n')
+          PY_SOURCE430_FETCH
+      - name: Retain compact Source430 fetch failure before producer
+        if: ${{ always() && inputs.source430_inputs_only == true && steps.source430-fetch.outcome == 'failure' }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: source430-input-fetch-failure-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/source430-fetch-diagnostics/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Hand fixed Source430 inputs to same-run consumer
+        if: inputs.source430_inputs_only == true
+        id: source430-upload
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: source430-inputs-${{ github.run_id }}-attempt-${{ github.run_attempt }}-${{ github.sha }}
+          path: ${{ steps.source430-fetch.outputs.root }}/
+          compression-level: 0
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+
+  native-current75-observation-producer:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.native_current75_observation_only == true && inputs.native_captured_consumers_only != true }}
+    name: Native current75 observation only / producer
+    needs: [native-current75-observation-authorization]
+    permissions:
+      contents: read
+    uses: ./.github/workflows/compiler-producer.yml
+    with:
+      system: x86_64-linux
+      compiler-material: compiler
+      export-shell: false
+
+  native-current75-observation-consumer:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.native_current75_observation_only == true && inputs.native_captured_consumers_only != true }}
+    name: Native current75 observation only / same-run current75 and modern213
+    needs: [native-current75-observation-authorization, native-current75-observation-producer]
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/setup-nix-cache
+        with:
+          skip_cache: 'true'
+      - uses: dtolnay/rust-toolchain@631a55b12751854ce901bb631d5902ceb48146f7
+        with:
+          toolchain: 1.99.0
+          components: rustfmt
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: '3.13'
+      - name: Verify same-run Source430 handoff
+        if: inputs.source430_inputs_only == true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE430_ARTIFACT_ID: ${{ needs.native-current75-observation-authorization.outputs.source430-artifact-id }}
+        run: |
+          python3 - <<'PY_SOURCE430_INSTALL'
+          if not __debug__: raise RuntimeError('optimized validation refused')
+          import hashlib, json, os, pathlib, re, resource, stat, subprocess, tempfile, zipfile
+          FILES={
+              'source430-static.tar.gz':(84456454,'b6dd3cf95c691910324331682bd0640cc4c0446a70c491edb1d244d365bb6b14'),
+              'source430-static-index.json':(28725,'67289fbe394acf1c1a3fbba7c648ae794bb1511cd76eab00ed0d001cddf07773'),
+              'controls/source430-admission-template.UNARMED.json':(3128,'6040b255d3f689cb72034deb126492bdf8f18f2a396728f37d158133b38848d9'),
+              '.github/source430/expected-roles.json':(7448,'391c36d46ea28de54370cebd1e1f385753c597311d620c5bde8dd8caeb1b4033')}
+          def validate_source430_artifact(meta, artifact, run, attempt, head):
+              assert meta['id']==int(artifact) and meta['expired'] is False
+              assert meta['name']==f'source430-inputs-{run}-attempt-{attempt}-{head}'
+              assert meta['workflow_run']['id']==int(run) and meta['workflow_run']['head_sha']==head
+              assert 0<meta['size_in_bytes']<=96*1024**2
+              assert re.fullmatch('sha256:[0-9a-f]{64}',meta['digest'])
+          def install_source430(archive, root):
+              with zipfile.ZipFile(archive) as z:
+                  assert len(z.infolist())==4 and {i.filename for i in z.infolist()}==set(FILES)
+                  for i in z.infolist():
+                      size,sha=FILES[i.filename];kind=stat.S_IFMT(i.external_attr>>16)
+                      assert not i.is_dir() and kind in (0,stat.S_IFREG) and not i.flag_bits&1
+                      assert i.file_size==size
+                      p=root/i.filename;p.parent.mkdir(parents=True,exist_ok=True)
+                      h=hashlib.sha256();count=0
+                      with z.open(i) as src,p.open('xb') as dst:
+                          while body:=src.read(1024**2):
+                              count+=len(body);assert count<=size;h.update(body);dst.write(body)
+                      assert count==size and h.hexdigest()==sha
+                      p.chmod(0o444)
+          artifact=os.environ['SOURCE430_ARTIFACT_ID'];assert re.fullmatch('[1-9][0-9]*',artifact)
+          endpoint=f'repos/{os.environ["GITHUB_REPOSITORY"]}/actions/artifacts/{artifact}'
+          meta=json.loads(subprocess.check_output(['gh','api',endpoint],timeout=20))
+          validate_source430_artifact(meta,artifact,os.environ['GITHUB_RUN_ID'],os.environ['GITHUB_RUN_ATTEMPT'],os.environ['GITHUB_SHA'])
+          with tempfile.TemporaryDirectory(prefix='source430-zip-',dir=os.environ['RUNNER_TEMP']) as tmp:
+              archive=pathlib.Path(tmp)/'inputs.zip'
+              with archive.open('xb') as f:subprocess.run(['gh','api',endpoint+'/zip'],stdout=f,check=True,timeout=180,preexec_fn=lambda:resource.setrlimit(resource.RLIMIT_FSIZE,(meta['size_in_bytes'],meta['size_in_bytes'])))
+              assert archive.stat().st_size==meta['size_in_bytes']
+              with archive.open('rb') as f:assert hashlib.file_digest(f,'sha256').hexdigest()==meta['digest'][7:]
+              root=pathlib.Path(os.environ['RUNNER_TEMP'])/'source430-inputs';root.mkdir(mode=0o700)
+              install_source430(archive,root)
+          PY_SOURCE430_INSTALL
+      - name: Import exactly the successful same-run current producer material
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+          ARTIFACT_ID: ${{ needs.native-current75-observation-producer.outputs.artifact-id }}
+          COMPILER_PRODUCER_ATTEMPT: ${{ needs.native-current75-observation-producer.outputs.producer-attempt }}
+        run: python3 -B .github/scripts/native_compiler_material_only.py --output "$RUNNER_TEMP/native-current75-observation/material"
+      - name: Observe fixed native150 and separately check modern213 original fixtures
+        env:
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+          NATIVE_CURRENT75_OBSERVATION_ONLY: ${{ inputs.native_current75_observation_only }}
+          NATIVE_COMPILER_MATERIAL_ONLY: ${{ inputs.native_compiler_material_only }}
+          CURRENT75_INVENTORY_ONLY: ${{ inputs.current75_inventory_only }}
+          ARTIFACT_ID: ${{ needs.native-current75-observation-producer.outputs.artifact-id }}
+          COMPILER_PRODUCER_ATTEMPT: ${{ needs.native-current75-observation-producer.outputs.producer-attempt }}
+          SOURCE430_INPUTS_ONLY: ${{ inputs.source430_inputs_only }}
+        run: |
+          args=()
+          if [[ "$SOURCE430_INPUTS_ONLY" == true ]]; then
+            args=(--source430-policy .github/source430/delegation.json --source430-policy-signature .github/source430/delegation.json.asc --source430-inputs-root "$RUNNER_TEMP/source430-inputs")
+          fi
+          python3 -B .github/scripts/native_current75_observation.py observe --output "$RUNNER_TEMP/native-current75-observation/observations" "${args[@]}"
+      - name: Retain raw native observation receipts and any failure
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: native-current75-observation-${{ github.run_id }}-attempt-${{ github.run_attempt }}-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/native-current75-observation/material/
+            ${{ runner.temp }}/native-current75-observation/observations/
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 7
+
+  native-captured-consumers:
+    if: ${{ always() && github.event_name == 'workflow_dispatch' && inputs.native_captured_consumers_only == true && inputs.source430_inputs_only != true }}
+    name: Fixed captured current75 / native format75 and original7
+    needs: [native-current75-observation-authorization]
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: '3.13'
+      - name: Check fixed captured-consumer routing and commands before setup
+        run: python3 -B .github/scripts/test_native_captured_consumers.py
+      - name: Format fixed captured75 and run unchanged original7 with offline consumers
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+          NATIVE_CAPTURED_CONSUMERS_ONLY: ${{ inputs.native_captured_consumers_only }}
+          NATIVE_CURRENT75_OBSERVATION_ONLY: ${{ inputs.native_current75_observation_only }}
+          NATIVE_COMPILER_MATERIAL_ONLY: ${{ inputs.native_compiler_material_only }}
+          CURRENT75_INVENTORY_ONLY: ${{ inputs.current75_inventory_only }}
+          AUTHORIZATION_RESULT: ${{ needs.native-current75-observation-authorization.result }}
+        run: python3 -B .github/scripts/native_captured_consumers.py --output "$RUNNER_TEMP/native-captured-consumers"
+      - name: Retain fixed captured-consumer raw outcomes and any failure
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: native-captured-consumers-${{ github.run_id }}-attempt-${{ github.run_attempt }}-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/native-captured-consumers/receipts/
+            ${{ runner.temp }}/native-captured-consumers/material/
+            ${{ runner.temp }}/native-captured-consumers/format-root/
+            ${{ runner.temp }}/native-captured-consumers/original7/
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Retain small captured-consumer diagnostics separately
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: native-captured-diagnostics-${{ github.run_id }}-attempt-${{ github.run_attempt }}-${{ github.sha }}
+          path: ${{ runner.temp }}/native-captured-consumers/diagnostics/
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 7

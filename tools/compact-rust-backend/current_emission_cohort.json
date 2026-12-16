@@ -1,0 +1,656 @@
+[
+  {
+    "original": "examples/adt/tests/list_field.compact",
+    "originalSHA256": "cf3056c4f096029c2adcdd2843bd20a68681a0c21c72dc8ece579b2d8b1e5b86",
+    "current": "examples/adt/tests/list_field.ledger9.compact",
+    "currentSHA256": "94ce9251f7455725e95b90ceb05184a62b986032146ed2049223aa63f07a6f45",
+    "role": "flat_library",
+    "flags": []
+  },
+  {
+    "original": "examples/adt/tests/list_vector_field_4.compact",
+    "originalSHA256": "6e5eacbb5944a0dd159fcd03793697f619dfac85b3f7ddb5133447d710aed81e",
+    "current": "examples/adt/tests/list_vector_field_4.ledger9.compact",
+    "currentSHA256": "1051e5f1ba4b4883dbff327079991758d1200e9fdfba278406c95e9b71066aa1",
+    "role": "flat_library",
+    "flags": []
+  },
+  {
+    "original": "examples/adt/tests/set_vector.compact",
+    "originalSHA256": "318649af5aaa2a110d0f982a26249e6cf00e758804dc0d84150622915d0ccaef",
+    "current": "examples/adt/tests/set_vector.ledger9.compact",
+    "currentSHA256": "7e8b11b022a0ee82ae1a8ba827af3c5faf0994ccab9501562157545d9331f9ef",
+    "role": "flat_library",
+    "flags": []
+  },
+  {
+    "original": "examples/rust_backend/call_arg_declared_type.compact",
+    "originalSHA256": "4fcef200298b909bc50d9b59c9b5ab3d72402d55a2179e01adba9e57bbf9a850",
+    "current": "examples/rust_backend/call_arg_declared_type.ledger9.compact",
+    "currentSHA256": "afa2adbf62144f2fb954a396bf16c0a61eab34a46913f79ad25bbbc8606f887c",
+    "role": "generated_consumer",
+    "flags": []
+  },
+  {
+    "original": "examples/rust_backend/choose_field.compact",
+    "originalSHA256": "e77be2124fba3634e30ca2557753c135608d2968ab7a25bb1bba1d164899c8ff",
+    "current": "examples/rust_backend/choose_field.ledger9.compact",
+    "currentSHA256": "aab94764f9372b25212a513b56cdf7cca43d75371d47a1a1819ffac7a9ef5c01",
+    "role": "flat_library",
+    "flags": []
+  },
+  {
+    "original": "examples/rust_backend/constant_valued_vector_indices.compact",
+    "originalSHA256": "299cc0462b10dc7f7a25f4586437fa3c4f6ada26bd136691cb2949e0044949e6",
+    "current": "examples/rust_backend/constant_valued_vector_indices.ledger9.compact",
+    "currentSHA256": "2d1239a2c1a98a16766bb4aae0dbea3f03a234255995bd905d5bc4e791901f97",
+    "role": "flat_library",
+    "flags": [
+      "--rust-functional-ledger9"
+    ]
+  },
+  {
+    "original": "examples/rust_backend/constant_vector_projection.compact",
+    "originalSHA256": "bc6dd0694faeb5f88ed6baa2f170f77cdb147093ad061ccb6a22b06f76f3b082",
+    "current": "examples/rust_backend/constant_vector_projection.ledger9.compact",
+    "currentSHA256": "081b591e2a95627115f82d97ae01ec34210767560ff0e785d57eeb3e8a83b20e",
+    "role": "flat_library",
+    "flags": [
+      "--rust-functional-ledger9"
+    ]
+  },
+  {
+    "original": "examples/rust_backend/constructor_assert_sequence.compact",
+    "originalSHA256": "4f2f49d1a75142615e202c84beca71603d3689f7d357121286edba7df126bb5b",
+    "current": "examples/rust_backend/constructor_assert_sequence.ledger9.compact",
+    "currentSHA256": "d60714718273420f713b22aae7f2905cca8a557955e73127a17ad7cd109c14a7",
+    "role": "flat_library",
+    "flags": []
+  },
+  {
+    "original": "examples/rust_backend/constructor_persistent_hash.compact",
+    "originalSHA256": "bb9510042acb824c6eac1b92c96390cccffb74ea10255accddd6f7b11884752a",
+    "current": "examples/rust_backend/constructor_persistent_hash.ledger9.compact",
+    "currentSHA256": "90408bb1db83347ea46c715aa9e1e8b69be6777265a6c36ff9408aa2c540e31f",
+    "role": "flat_library",
+    "flags": []
+  },
+  {
+    "original": "examples/rust_backend/constructor_stateful_call_oracle.compact",
+    "originalSHA256": "c4b2fe6074e69b86a382806abd4e765c6612e61f13c6ce68b7154336f5ed7252",
+    "current": "examples/rust_backend/constructor_stateful_call_oracle.ledger9.compact",
+    "currentSHA256": "18c0417848b0256aefa136a01b23914acd9e8fec08f48ea3a47d6d921f36d6b2",
+    "role": "flat_library",
+    "flags": []
+  },
+  {
+    "original": "examples/rust_backend/constructor_tuple_coercion.compact",
+    "originalSHA256": "7b6484aa2850bc1e4ecc6178db44052fe19575c77bc4dc6652e5ea9b7d719011",
+    "current": "examples/rust_backend/constructor_tuple_coercion.ledger9.compact",
+    "currentSHA256": "2e65c75949ba702010c22407824c652a43707273b245db84d0e15af7f3c90fb6",
+    "role": "flat_library",
+    "flags": []
+  },
+  {
+    "original": "examples/rust_backend/constructor_vector_coercion.compact",
+    "originalSHA256": "5ff747a37ab63e4c404fc6108312ed99a6fe7963907f69d01c1df64e463f3e1c",
+    "current": "examples/rust_backend/constructor_vector_coercion.ledger9.compact",
+    "currentSHA256": "c11c1cc536a3c01d1d58a9863d7a5f6bafd1ec4db536597b4bc861f969ce26df",
+    "role": "flat_library",
+    "flags": []
+  },
+  {
+    "original": "examples/rust_backend/direct_fold/captured.compact",
+    "originalSHA256": "47ddf7111c9b66d37eccbd554fa3d40b8da192e782d3fed16ec4b63dbd14cb9d",
+    "current": "examples/rust_backend/direct_fold/captured.ledger9.compact",
+    "currentSHA256": "295e18661245ad0e0b6f2563e42ba68116c681742a107d32c343af71c17be82f",
+    "role": "flat_library",
+    "flags": [
+      "--rust-functional-ledger9"
+    ]
+  },
+  {
+    "original": "examples/rust_backend/direct_fold/counter-capture.compact",
+    "originalSHA256": "2b19fe2985d47826a1c37129278118f3468d064b51700b4be5b675f7b7add7c9",
+    "current": "examples/rust_backend/direct_fold/counter-capture.ledger9.compact",
+    "currentSHA256": "b02aa6b150ed978573ac97dff587f6d079637baa01a8a8dc3fba59c7de9c8435",
+    "role": "flat_library",
+    "flags": [
+      "--rust-functional-ledger9"
+    ]
+  },
+  {
+    "original": "examples/rust_backend/direct_fold/counter-local-capture.compact",
+    "originalSHA256": "1b8823a803e501763cb7797de32c6d5dc3baef434f2e890a0143ca99baf5a993",
+    "current": "examples/rust_backend/direct_fold/counter-local-capture.ledger9.compact",
+    "currentSHA256": "feb5335681655024ab94754ec69980b8840c14a85196b24973b223bd26ff36e2",
+    "role": "flat_library",
+    "flags": [
+      "--rust-functional-ledger9"
+    ]
+  },
+  {
+    "original": "examples/rust_backend/direct_fold/direct.compact",
+    "originalSHA256": "432658fb120e16e04e0549f056aefcdc77f35b6bc09cec3bd9cafc66f4aa1d00",
+    "current": "examples/rust_backend/direct_fold/direct.ledger9.compact",
+    "currentSHA256": "b5ae1c92a653af2bcac82f846508333cbb5e700f311362d91478010407eaa6ca",
+    "role": "flat_library",
+    "flags": [
+      "--rust-functional-ledger9"
+    ]
+  },
+  {
+    "original": "examples/rust_backend/direct_fold/effectful-reducer.compact",
+    "originalSHA256": "5504a6e54503313985363aec763debab0766585745a576341f5986db18fcefe5",
+    "current": "examples/rust_backend/direct_fold/effectful-reducer.ledger9.compact",
+    "currentSHA256": "6b1e3e05725a4d63c870f4cd0cf5c73d2be09cb8bb33664b97d2d299304044c7",
+    "role": "flat_library",
+    "flags": [
+      "--rust-functional-ledger9"
+    ]
+  },
+  {
+    "original": "examples/rust_backend/direct_fold/empty-ordered.compact",
+    "originalSHA256": "290e7618df9768e95a23bd03b9d85d7ac82548aabf17091f48fb4151c826475d",
+    "current": "examples/rust_backend/direct_fold/empty-ordered.ledger9.compact",
+    "currentSHA256": "9dd71ae9748c064266a4b5b3a966a089c64d3a3aac59f12d3f56724bd6444736",
+    "role": "flat_library",
+    "flags": [
+      "--rust-functional-ledger9"
+    ]
+  },
+  {
+    "original": "examples/rust_backend/direct_fold/empty.compact",
+    "originalSHA256": "bbce8adeb80d3439dd76257af0362117709762e24eebf89ee52bed24d98972c4",
+    "current": "examples/rust_backend/direct_fold/empty.ledger9.compact",
+    "currentSHA256": "f6215553aca0e3d9e85085fec81e76863b120ac4ac17afd2a7f2d6fbe4fda0bf",
+    "role": "flat_library",
+    "flags": [
+      "--rust-functional-ledger9"
+    ]
+  },
+  {
+    "original": "examples/rust_backend/direct_fold/guarded.compact",
+    "originalSHA256": "589665da17900a7d6f05a3d421ee253a4cfd78ea67a8663e5e2297404af486a3",
+    "current": "examples/rust_backend/direct_fold/guarded.ledger9.compact",
+    "currentSHA256": "041dae6de852af3ce70e5bb62167eeefa5d520d513db5d9f4cb49bd12b81aedd",
+    "role": "flat_library",
+    "flags": [
+      "--rust-functional-ledger9"
+    ]
+  },
+  {
+    "original": "examples/rust_backend/direct_fold/helper.compact",
+    "originalSHA256": "7a566d0169bc793dbe9ac494cb68643809ecb659594ffd02b460e30aae104f44",
+    "current": "examples/rust_backend/direct_fold/helper.ledger9.compact",
+    "currentSHA256": "c7e04747ecc1a2430e4a5da9929025ab6d5c11253c310231e1e9c3666ba4cba0",
+    "role": "flat_library",
+    "flags": [
+      "--rust-functional-ledger9"
+    ]
+  },
+  {
+    "original": "examples/rust_backend/direct_fold/inline-branch.compact",
+    "originalSHA256": "0b0b5123f5344706a337de95f2236c0dfeffa3569588860f3ee0d42c80ac2f5f",
+    "current": "examples/rust_backend/direct_fold/inline-branch.ledger9.compact",
+    "currentSHA256": "eb6349b6897dd8bd5e24e819f27466065fe54266aad2c5576ed9eebbe4b20120",
+    "role": "flat_library",
+    "flags": [
+      "--rust-functional-ledger9"
+    ]
+  },
+  {
+    "original": "examples/rust_backend/direct_fold/inline-effectful.compact",
+    "originalSHA256": "4dac98e48a79fadcbabf56dea3d137e595c0aec56f6b5d842c29649db9647d28",
+    "current": "examples/rust_backend/direct_fold/inline-effectful.ledger9.compact",
+    "currentSHA256": "515f5aa004ca1badf76606d030ef70dfe31d63f2587fe8d93dd4aba71c97b7bc",
+    "role": "flat_library",
+    "flags": [
+      "--rust-functional-ledger9"
+    ]
+  },
+  {
+    "original": "examples/rust_backend/direct_fold/multi-ordered.compact",
+    "originalSHA256": "2433ab33744728a7084abf2aafc8de1752743a06b33ab1518536e3048d585043",
+    "current": "examples/rust_backend/direct_fold/multi-ordered.ledger9.compact",
+    "currentSHA256": "fcd1fd82d5cccb573e38236f3b378a9f364756126c05bf9a26754d5f7bcb95e3",
+    "role": "flat_library",
+    "flags": [
+      "--rust-functional-ledger9"
+    ]
+  },
+  {
+    "original": "examples/rust_backend/direct_fold/multiple-inputs.compact",
+    "originalSHA256": "195fcbb13cf1dcf1daed28b4fb8687591831c3abc53b433eb0fd02512ab430af",
+    "current": "examples/rust_backend/direct_fold/multiple-inputs.ledger9.compact",
+    "currentSHA256": "3242e151f448547cbb7a7bade728870f602d47bb54af784ada22b82b4bf662da",
+    "role": "flat_library",
+    "flags": [
+      "--rust-functional-ledger9"
+    ]
+  },
+  {
+    "original": "examples/rust_backend/direct_fold/ordered.compact",
+    "originalSHA256": "ee9694a39da07fb2b212833c9cf1fc70ccbe8b05f0f4b7c427caf41f1d71d96d",
+    "current": "examples/rust_backend/direct_fold/ordered.ledger9.compact",
+    "currentSHA256": "e45e00f0250499699e25127517863930a29ba5a1466f806d6ddb7edb599ebce2",
+    "role": "flat_library",
+    "flags": [
+      "--rust-functional-ledger9"
+    ]
+  },
+  {
+    "original": "examples/rust_backend/direct_fold/owned-capture.compact",
+    "originalSHA256": "f764b82240597b4b71f5f2a0d90f1fd9042fd1053e3edf48bd03b5d1b03f9c72",
+    "current": "examples/rust_backend/direct_fold/owned-capture.ledger9.compact",
+    "currentSHA256": "e6f1efe12fc2651f58ee653717ddf6efa63e35386f4e06b453976779f7ad712e",
+    "role": "flat_library",
+    "flags": [
+      "--rust-functional-ledger9"
+    ]
+  },
+  {
+    "original": "examples/rust_backend/direct_fold/owned.compact",
+    "originalSHA256": "26a6cc4f5d707b674573d9092b4b00ab34c6d9923b9c6810817b9ccd055fe4eb",
+    "current": "examples/rust_backend/direct_fold/owned.ledger9.compact",
+    "currentSHA256": "ea25e3bf9e70d4be514ed0a09c67f878de4ed9a098404858a0ef1621985701ed",
+    "role": "flat_library",
+    "flags": [
+      "--rust-functional-ledger9"
+    ]
+  },
+  {
+    "original": "examples/rust_backend/direct_fold/shadow-effectful.compact",
+    "originalSHA256": "d7c78b06bf00678175b1e49ba0b0bcacd2e9eae0a80896ac02587492a0eaca5f",
+    "current": "examples/rust_backend/direct_fold/shadow-effectful.ledger9.compact",
+    "currentSHA256": "4aef4f6996a27cb7c53c8f27146f2cfafbe2772e63f8b44bb40cc0bc6e488bd1",
+    "role": "flat_library",
+    "flags": [
+      "--rust-functional-ledger9"
+    ]
+  },
+  {
+    "original": "examples/rust_backend/direct_fold/shadow.compact",
+    "originalSHA256": "a76ea01f72f050d87201b174aed7b5935c830f17f807b540a3ecce424d561b91",
+    "current": "examples/rust_backend/direct_fold/shadow.ledger9.compact",
+    "currentSHA256": "e9ded52ff124a7ea51a99ac48fb14c8e2057a7145d129cfe413cfd0a69ce0027",
+    "role": "flat_library",
+    "flags": [
+      "--rust-functional-ledger9"
+    ]
+  },
+  {
+    "original": "examples/rust_backend/direct_fold/single.compact",
+    "originalSHA256": "9762ad50a102b3033fd08ef57e1519613916b250148c0ce0675a7ce373414032",
+    "current": "examples/rust_backend/direct_fold/single.ledger9.compact",
+    "currentSHA256": "1304c62f88170f495f008bb1ae22949031f2d75f1cd1c99506b46f18d8cd59cb",
+    "role": "flat_library",
+    "flags": [
+      "--rust-functional-ledger9"
+    ]
+  },
+  {
+    "original": "examples/rust_backend/direct_fold/unit.compact",
+    "originalSHA256": "47b758104300c438167f94360e91752b53658411dc9ed6871d5b30c0cddf6fd4",
+    "current": "examples/rust_backend/direct_fold/unit.ledger9.compact",
+    "currentSHA256": "1e94ffd3991c34f2333e749fdb956aceabfa27608c5a4ff1a6a6830477673b5d",
+    "role": "flat_library",
+    "flags": [
+      "--rust-functional-ledger9"
+    ]
+  },
+  {
+    "original": "examples/rust_backend/direct_fold/witness-reducer.compact",
+    "originalSHA256": "ef6b39b6eea505fe5a7b0b3288369c6187d9e5fbb984612f5d5347987b327f64",
+    "current": "examples/rust_backend/direct_fold/witness-reducer.ledger9.compact",
+    "currentSHA256": "a7e1c63b74279e0268fb861e848eedca4281b5526261958b9ff0c39cdf3559cc",
+    "role": "flat_library",
+    "flags": [
+      "--rust-functional-ledger9"
+    ]
+  },
+  {
+    "original": "examples/rust_backend/effect_plan_aligned_hashes.compact",
+    "originalSHA256": "675d6f3b04d157a32c5355fc820de1300e0d8a856024c69322ffe76dc9948599",
+    "current": "examples/rust_backend/effect_plan_aligned_hashes.ledger9.compact",
+    "currentSHA256": "19f234d0755c987f78d33884215b1b654ab975036aa7d946de48af5bdaa30be9",
+    "role": "generated_consumer",
+    "flags": []
+  },
+  {
+    "original": "examples/rust_backend/effect_plan_aligned_witness_results.compact",
+    "originalSHA256": "cfc1e79287c7d6572b4d41267d89611aadab65ab3014619c6def21fc00144a3c",
+    "current": "examples/rust_backend/effect_plan_aligned_witness_results.ledger9.compact",
+    "currentSHA256": "bc305eeaaf1263b9c057d4167e49a04555efdf1fb4853fc3cbc933163052d6b5",
+    "role": "generated_consumer",
+    "flags": []
+  },
+  {
+    "original": "examples/rust_backend/effect_plan_exact_hash_input.compact",
+    "originalSHA256": "9ada70375bd17e4d602594b5565ec67e72fceb4bf9f4bc5d41ab342ccc0f7bc0",
+    "current": "examples/rust_backend/effect_plan_exact_hash_input.ledger9.compact",
+    "currentSHA256": "fc9b28be2dc0f46900418eda2331e39f9be55f470bee5408032db210d5d85433",
+    "role": "generated_consumer",
+    "flags": []
+  },
+  {
+    "original": "examples/rust_backend/effect_plan_jubjub.compact",
+    "originalSHA256": "24926520dd67998c6f3eca8c41d26ad0e605235707a81881bbfd225d9dd2716c",
+    "current": "examples/rust_backend/effect_plan_jubjub.ledger9.compact",
+    "currentSHA256": "1b45576ec90cd743013b88b18d475320609e41c5e40bcaad5ed261bf71cca0d1",
+    "role": "generated_consumer",
+    "flags": []
+  },
+  {
+    "original": "examples/rust_backend/effect_plan_jubjub_projections.compact",
+    "originalSHA256": "b7ab602c335957bc68d2aaa3ce664968dc3161fdd8f5700b34880210ec6862f9",
+    "current": "examples/rust_backend/effect_plan_jubjub_projections.ledger9.compact",
+    "currentSHA256": "4d319065c45dc8c6ab17f7482e11273996e6467fbf369e20385662169553f1e1",
+    "role": "generated_consumer",
+    "flags": []
+  },
+  {
+    "original": "examples/rust_backend/effect_plan_kernel.compact",
+    "originalSHA256": "e9eacf9ae5c380a8c9b0068eeaa7b4e8fd20fba6dd6053b9fcbcdffbbe28edf9",
+    "current": "examples/rust_backend/effect_plan_kernel.ledger9.compact",
+    "currentSHA256": "6eb5c89486f9efdc81d6c1b67f6f9304d295d6edf4c851c3ee295ecc35c5e74a",
+    "role": "generated_consumer",
+    "flags": []
+  },
+  {
+    "original": "examples/rust_backend/effect_plan_opaque_aligned_hashes.compact",
+    "originalSHA256": "e88c4ddbe7d9b47a32e0b6cc86dc6cbca4f0a4c60747c6463609f25ae63fc6f3",
+    "current": "examples/rust_backend/effect_plan_opaque_aligned_hashes.ledger9.compact",
+    "currentSHA256": "d01120726f4b732ece54e822a98984648f7e2270e521e7c93bb1234e825adb7b",
+    "role": "generated_consumer",
+    "flags": []
+  },
+  {
+    "original": "examples/rust_backend/effect_plan_owned_calls.compact",
+    "originalSHA256": "ed9d180837d740c4bae72fe40df7e25bee9e23f1841482f1529586ecd793f5aa",
+    "current": "examples/rust_backend/effect_plan_owned_calls.ledger9.compact",
+    "currentSHA256": "41404e7941c75670198eb718d2eb3cf1476181e01ddf5de056a60f1c408c1681",
+    "role": "generated_consumer",
+    "flags": []
+  },
+  {
+    "original": "examples/rust_backend/effect_plan_owned_cells.compact",
+    "originalSHA256": "f7bba65757ca51a4c58b9e72df4dafe85664328dbf69f0adc0c8a0aae421e3f8",
+    "current": "examples/rust_backend/effect_plan_owned_cells.ledger9.compact",
+    "currentSHA256": "7b5c632a5e4ce832bb8dff6a6b70a2f6b28ce736ef973ed0984dba9ffcb6c5c1",
+    "role": "generated_consumer",
+    "flags": []
+  },
+  {
+    "original": "examples/rust_backend/effect_plan_owned_values.compact",
+    "originalSHA256": "87eb407e7909e202fc1db8afb6d583d2c5d6b48179ea51e16625ece5c6e9425c",
+    "current": "examples/rust_backend/effect_plan_owned_values.ledger9.compact",
+    "currentSHA256": "60e48bd5235024319de2e985b6ae9f931a88c59d569d1da564bf86234b625c0c",
+    "role": "generated_consumer",
+    "flags": []
+  },
+  {
+    "original": "examples/rust_backend/effect_plan_public_products.compact",
+    "originalSHA256": "1511e1f2b653c762f25cabbbfaa5512092a7a1e0ab668418039c9af4a6f667a6",
+    "current": "examples/rust_backend/effect_plan_public_products.ledger9.compact",
+    "currentSHA256": "3d1fe3f343276573c19c80231cbcd2dc423d8db41f8f908d8f304e17fcc20052",
+    "role": "generated_consumer",
+    "flags": []
+  },
+  {
+    "original": "examples/rust_backend/effect_plan_pure_calls.compact",
+    "originalSHA256": "e5db7f799fecdc7583e08c33d351af7a80669310d3a919afee232b7e57eff520",
+    "current": "examples/rust_backend/effect_plan_pure_calls.ledger9.compact",
+    "currentSHA256": "e50cfa32aed35f98e3b702b15a7c38bca25e5da6fbe4d5ce151f5508bb470ca9",
+    "role": "generated_consumer",
+    "flags": []
+  },
+  {
+    "original": "examples/rust_backend/effect_plan_set.compact",
+    "originalSHA256": "a970a43dfb18c04917879f4e359f4206c24ae1f9a73c9657d4dcc2ed56b7ade8",
+    "current": "examples/rust_backend/effect_plan_set.ledger9.compact",
+    "currentSHA256": "ae16f26a502b7a774e19c0dd28389d2acbf3e66a22ed11ad7933943b57ffbadf",
+    "role": "generated_consumer",
+    "flags": []
+  },
+  {
+    "original": "examples/rust_backend/effect_plan_stateful_calls.compact",
+    "originalSHA256": "6098dd3313692c875ed8ed5adbb11432dd0ca4e4ee780a4a145c86e10b76d3ce",
+    "current": "examples/rust_backend/effect_plan_stateful_calls.ledger9.compact",
+    "currentSHA256": "286c232d43379635f4ed9660dc5d02297c926bc842ef7c137d8481e966b0c815",
+    "role": "generated_consumer",
+    "flags": []
+  },
+  {
+    "original": "examples/rust_backend/effect_plan_terminal_composition.compact",
+    "originalSHA256": "1021fb77659e1d32c0cbc1ec3149622522e28c902918bbcdcbc9235ea5a7d851",
+    "current": "examples/rust_backend/effect_plan_terminal_composition.ledger9.compact",
+    "currentSHA256": "60f96637e0490b85357fe1d07ccf30fba2079cda7a40f94fe323a93147d82413",
+    "role": "generated_consumer",
+    "flags": []
+  },
+  {
+    "original": "examples/rust_backend/effect_plan_transient_crypto.compact",
+    "originalSHA256": "38316f08c147cf7316b7a78d46a155c5a04840b79e0b122ad1a7a8d0f60e7553",
+    "current": "examples/rust_backend/effect_plan_transient_crypto.ledger9.compact",
+    "currentSHA256": "e9945fd2f92721275f6e90458be23cc96d742a18b096f61973b47a2e02a1d713",
+    "role": "generated_consumer",
+    "flags": []
+  },
+  {
+    "original": "examples/rust_backend/effect_plan_unsigned_arithmetic.compact",
+    "originalSHA256": "d877f2cd695acc7ee5d94375a578d0d1b6be4294f9c84c1c6b928377ae75300b",
+    "current": "examples/rust_backend/effect_plan_unsigned_arithmetic.ledger9.compact",
+    "currentSHA256": "54e8ef76ebbcc241d172a96a2a7bb59073094bba3580151d48ec42aebc2a229d",
+    "role": "generated_consumer",
+    "flags": []
+  },
+  {
+    "original": "examples/rust_backend/effect_plan_wide.compact",
+    "originalSHA256": "379d7e45ed84ae4f7fdfa8f12db9da8f4992293e71ba9cea49700d12464e9071",
+    "current": "examples/rust_backend/effect_plan_wide.ledger9.compact",
+    "currentSHA256": "95b61db2f0db6625fc2af66b83ab41663bd24f91027974f0a9b1774d5aec6781",
+    "role": "generated_consumer",
+    "flags": []
+  },
+  {
+    "original": "examples/rust_backend/effect_plan_witness_domain.compact",
+    "originalSHA256": "892eceeb2bd8278c67414c6a133e798df2d2b6d17fe71fc0efe5a9a410b3265c",
+    "current": "examples/rust_backend/effect_plan_witness_domain.ledger9.compact",
+    "currentSHA256": "5ee3345f6b7846e6555bacd1e65682a3c17ba4aa5c237606361a34818985677d",
+    "role": "generated_consumer",
+    "flags": []
+  },
+  {
+    "original": "examples/rust_backend/effectful_return_oracle.compact",
+    "originalSHA256": "a9cc617d020aff8ea4dd3cc2da0c0cfbbe8405fa3e1d4c2b759db989816162f0",
+    "current": "examples/rust_backend/effectful_return_oracle.ledger9.compact",
+    "currentSHA256": "f88058580098f6b5c02476b96c8d96ae47e6b16ed4a1ed8ff7e19db889d602ec",
+    "role": "flat_library",
+    "flags": []
+  },
+  {
+    "original": "examples/rust_backend/field_observation_oracle.compact",
+    "originalSHA256": "2a6f8804d4fff23769588d838d2225c7dfb1db82278c6f535ad2946e2f6c9f4c",
+    "current": "examples/rust_backend/field_observation_oracle.ledger9.compact",
+    "currentSHA256": "7b0e872ea6a2300f96527d13aa625a2c28bf23059f4db28673efede0b6b9887d",
+    "role": "generated_consumer",
+    "flags": []
+  },
+  {
+    "original": "examples/rust_backend/field_return_wrappers.compact",
+    "originalSHA256": "73fcc511791bed375eea1d7354703bb47db9646ee08816e2f516d20ada64f1e1",
+    "current": "examples/rust_backend/field_return_wrappers.ledger9.compact",
+    "currentSHA256": "0b286a9eeb63eed0ee8fe3c7534b3866552d6e69b06667ec0dc72874dd652b4d",
+    "role": "flat_library",
+    "flags": [
+      "--rust-functional-ledger9"
+    ]
+  },
+  {
+    "original": "examples/rust_backend/inline_type_scope_oracle.compact",
+    "originalSHA256": "fbfc0cd344194a444e79d408f139f46a2b33e70ec35b1f8e9b5bf0d2126aa915",
+    "current": "examples/rust_backend/inline_type_scope_oracle.ledger9.compact",
+    "currentSHA256": "79b938198088904a806005ae4d343c4637ed8526874c6a025e17b21e1eb9c63b",
+    "role": "flat_library",
+    "flags": []
+  },
+  {
+    "original": "examples/rust_backend/jubjub_scalar_cell.compact",
+    "originalSHA256": "317ad54dd2b7d7d44ee0a56a411bd2d4dd7df7785769f47f3b4a0ee159171c01",
+    "current": "examples/rust_backend/jubjub_scalar_cell.ledger9.compact",
+    "currentSHA256": "aaa1fcd181a4688b55de604c5dfe3baf84874cf82b9a1fa10f4b857896c2319a",
+    "role": "flat_library",
+    "flags": []
+  },
+  {
+    "original": "examples/rust_backend/literal_coercion_oracle.compact",
+    "originalSHA256": "36f96813375018305b362745442cc3acbcebeb152fd7f44f5c79a4551c58d6a5",
+    "current": "examples/rust_backend/literal_coercion_oracle.ledger9.compact",
+    "currentSHA256": "326059792fab2b113a5116b57bcfe2de25032822055e2d52f907880efcda9fb6",
+    "role": "flat_library",
+    "flags": []
+  },
+  {
+    "original": "examples/rust_backend/map_literal.compact",
+    "originalSHA256": "d47fd36ab003bfdc1cbaa2ab9f4a97b34907bb76812742de541b767ce6ef5e62",
+    "current": "examples/rust_backend/map_literal.ledger9.compact",
+    "currentSHA256": "88912f05c18e6ea4ca92047c1dd3f75b284161b2fbc9cc5e4ec4340b9c298aa0",
+    "role": "flat_library",
+    "flags": []
+  },
+  {
+    "original": "examples/rust_backend/map_size_expression.compact",
+    "originalSHA256": "4d37416240bda28b644bbed7471281e64dbf8e547bc4bb2736a2f1b7c82d796c",
+    "current": "examples/rust_backend/map_size_expression.ledger9.compact",
+    "currentSHA256": "99067e48d7949a484fcc79b4f94bc99186ea421a8ebc0ae3bdae5c6b178f93c9",
+    "role": "flat_library",
+    "flags": [
+      "--rust-functional-ledger9"
+    ]
+  },
+  {
+    "original": "examples/rust_backend/opaque_constructor_order.compact",
+    "originalSHA256": "93fe9cd0a7e0e63ef51059bb89323ad79c7900aad5928f454cc7ca3770352061",
+    "current": "examples/rust_backend/opaque_constructor_order.ledger9.compact",
+    "currentSHA256": "610fbcb0b9fa945172f4205a015495c5b862a03b5efb5015a28471aef7c83141",
+    "role": "generated_consumer",
+    "flags": []
+  },
+  {
+    "original": "examples/rust_backend/sealed_ledger_constructor.compact",
+    "originalSHA256": "51b06920a8df92dd22a909de103cc870d3cb60569bc7a13a67f23d2025974f4b",
+    "current": "examples/rust_backend/sealed_ledger_constructor.ledger9.compact",
+    "currentSHA256": "c12b6dd81eac4af59c624cd3b795921b07d93723b94f4fe3fcc905f2ed0b8319",
+    "role": "flat_library",
+    "flags": []
+  },
+  {
+    "original": "examples/rust_backend/struct_collision_oracle.compact",
+    "originalSHA256": "12dc9ce371dda4ce30f4dfcbcfb5c6f7422c9089e0e8a6d8a63cf0234918491c",
+    "current": "examples/rust_backend/struct_collision_oracle.ledger9.compact",
+    "currentSHA256": "aed7a814ade5ddc61e7c47d92a8eba04d3329f31f04aedd5ccad84e07a6e5daa",
+    "role": "flat_library",
+    "flags": []
+  },
+  {
+    "original": "examples/rust_backend/struct_field_projection.compact",
+    "originalSHA256": "757cb9ffead30c4c0f2254a26acb761cf87ad972cad5dc4731711c09102e0719",
+    "current": "examples/rust_backend/struct_field_projection.ledger9.compact",
+    "currentSHA256": "4b550a53ade669d0fe60ffe9bdf15c2786c5c40fb8158607bac10fcbea2421ed",
+    "role": "flat_library",
+    "flags": []
+  },
+  {
+    "original": "examples/rust_backend/ternary_cond_oracle.compact",
+    "originalSHA256": "e95aef740573d9e5ba8980a74c0eabdf1c5fad4948750aeaa2a80502c3025b73",
+    "current": "examples/rust_backend/ternary_cond_oracle.ledger9.compact",
+    "currentSHA256": "26c9d779927624e31d614c56118aac3c80352df2e77236c4720d6821ca42a918",
+    "role": "generated_consumer",
+    "flags": []
+  },
+  {
+    "original": "examples/rust_backend/tuple_destructure.compact",
+    "originalSHA256": "9956309ba73d0f304b1bcedbd921fa5511c99dd39a38c6d67246822990e4bfdb",
+    "current": "examples/rust_backend/tuple_destructure.ledger9.compact",
+    "currentSHA256": "3e9d6b9e5d78c6594e4448bbb455315787eab56e8a60449805799fbf62145703",
+    "role": "flat_library",
+    "flags": []
+  },
+  {
+    "original": "examples/rust_backend/tuple_oracle.compact",
+    "originalSHA256": "7d8ff7b559a41897cdbd327b6c2c7e2c29673d00f4d7c67ec7bd901f8a1b2bcc",
+    "current": "examples/rust_backend/tuple_oracle.ledger9.compact",
+    "currentSHA256": "1a4d505f6cfda98e4640d5e19df133b7bd122a5b0dbce93a86bb5d94d064fd07",
+    "role": "flat_library",
+    "flags": []
+  },
+  {
+    "original": "examples/rust_backend/tuple_return_wrappers.compact",
+    "originalSHA256": "79f63acf61479c9d3cf0a90839687aab4e3b976875753041071d341bd1e1ce98",
+    "current": "examples/rust_backend/tuple_return_wrappers.ledger9.compact",
+    "currentSHA256": "355e3b97c6d6e23f01c39aebfb6df3202921735abc4d815d8d3261ec36b3863e",
+    "role": "flat_library",
+    "flags": [
+      "--rust-functional-ledger9"
+    ]
+  },
+  {
+    "original": "examples/rust_backend/unit_composition_crypto.compact",
+    "originalSHA256": "100a7153e8de09860c8d9eac1075e27a1727d3239e10d57ac5005fb63b5985eb",
+    "current": "examples/rust_backend/unit_composition_crypto.ledger9.compact",
+    "currentSHA256": "d8a1ad1255a7de121214bac5a0b87954b072e68d8935e0c5e6ea542917d648c6",
+    "role": "flat_library",
+    "flags": []
+  },
+  {
+    "original": "examples/rust_backend/unit_mutation_initializers.compact",
+    "originalSHA256": "9bdcb772a0234070d292434b1f548aaa7729785c2d14e42661f9daf9829d6caf",
+    "current": "examples/rust_backend/unit_mutation_initializers.ledger9.compact",
+    "currentSHA256": "3f50c7ecbfb708b9d303f9517031efba06177f6cb5af7d3db2b9377010250b42",
+    "role": "flat_library",
+    "flags": [
+      "--rust-functional-ledger9"
+    ]
+  },
+  {
+    "original": "examples/rust_backend/vector_widen.compact",
+    "originalSHA256": "3c7dd15f4a2950b48ffce8f97725da29bec99a5eea9eb1526af0816cfffde497",
+    "current": "examples/rust_backend/vector_widen.ledger9.compact",
+    "currentSHA256": "6f5bbee42ff7f54d2aaf8ad9000eabb13fc091a6fc17a7a6ee09d728319ea9cf",
+    "role": "flat_library",
+    "flags": []
+  },
+  {
+    "original": "examples/rust_backend/witness_effect_order.compact",
+    "originalSHA256": "d2b4b4b2ad94776aa27a4354e6c1fe9253b342e267fa4eb4bf05a3e9450f9a58",
+    "current": "examples/rust_backend/witness_effect_order.ledger9.compact",
+    "currentSHA256": "a25c25dcd8d03c398988df73aa7261ec6545f9e55953dcf8e4b67c7c31fa8ddd",
+    "role": "flat_library",
+    "flags": []
+  },
+  {
+    "original": "examples/rust_backend/witness_vector_action.compact",
+    "originalSHA256": "2c8403d8dbc0f9127b38dd7be87864b363aec91f40b09369633c0a99d604aacf",
+    "current": "examples/rust_backend/witness_vector_action.ledger9.compact",
+    "currentSHA256": "18cd7f328e2552145a98447599f2b9a117909a611484f325be024e3edcbf7ef4",
+    "role": "flat_library",
+    "flags": []
+  },
+  {
+    "original": "test-center/test-contracts/coracle.compact",
+    "originalSHA256": "10ced7203dddacb0f8f72fb7b8cd77601ce48e27d44e1629404971c9500a919f",
+    "current": "test-center/test-contracts/coracle.ledger9.compact",
+    "currentSHA256": "aa671db5b5b03d681655783e5f6f6b8c270067edc17f659aa381f10641506fc5",
+    "role": "generated_consumer",
+    "flags": []
+  },
+  {
+    "original": "tools/compact-rust-backend/tests/point-composition/point_digest.compact",
+    "originalSHA256": "a25583542fa4663943c5bec61144911c2014df7019e44cae0d071b97198f994d",
+    "current": "tools/compact-rust-backend/tests/point-composition/point_digest.ledger9.compact",
+    "currentSHA256": "d3ceb103f79f43312ef280bc0808583373560fa9da87f552166cfcf98aef76c0",
+    "role": "flat_library",
+    "flags": []
+  }
+]

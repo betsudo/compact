@@ -1,0 +1,123 @@
+{
+  "capture": {
+    "actor": {
+      "bytes": 13118,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/capture/actor.py",
+      "sha256": "ccdddb0b0d7d3c0c8dd9caa8148a1d6784083e31da215d34e297280b0d4c6cc7"
+    },
+    "actualReview": {
+      "bytes": 13696,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/capture/actual-review.json",
+      "sha256": "7a6235f120268103edd67de597754e39de1ace00f604fe828b2e98138a82eb9c"
+    },
+    "authority": {
+      "bytes": 912,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/capture/authority.json",
+      "sha256": "a0434dc91a2dbb8a090fad90887593df19a8dcfd25c4777a3b8dac4a90edcdf2"
+    },
+    "material": {
+      "bytes": 103696,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/capture/material.json",
+      "sha256": "0aa72919d655a0519fa0b79d3290a2c5c5e9fd040e45217539c55be3fb99ffe6"
+    },
+    "plan": {
+      "bytes": 290544,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/capture/plan.json",
+      "sha256": "b849bc0f70e4f2da077363158527480c41893828cef7d63d7f1617353fad8cae"
+    },
+    "result": {
+      "bytes": 2018739,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/capture/result.json",
+      "sha256": "7efbb7201dc145013f857dca49338f10f0e4e1a151b5436476f1c989a76563a2"
+    },
+    "roster": {
+      "bytes": 485770,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/capture/roster75.json",
+      "sha256": "01a2253cf404008a5677a2f146d32386a9f62128b53d0322ca2488f942e1121b"
+    },
+    "signature": {
+      "bytes": 833,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/capture/authority.json.asc",
+      "sha256": "b665c00cee12a45b501eea2d0155e677f52a716950fcd4cf6987f12d394881be"
+    },
+    "sourceReview": {
+      "bytes": 5255,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/capture/source-review.json",
+      "sha256": "7542f320999e7e904de5cef6abd4eb1f5f0f57241a939174e126922fee656559"
+    },
+    "verification": {
+      "bytes": 421,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/capture/authority-verification.stdout",
+      "sha256": "98c0ba034a65dacbdeeb4ca910c51221bdf236ec5358b8b86cb351af78e81167"
+    }
+  },
+  "deltaAudit": {
+    "bytes": 2368,
+    "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/delta-audit.json",
+    "sha256": "2d355687650af2a7cf27d1b5276d0eee00256ea2417e3224025a056f65b79a94"
+  },
+  "formatter": {
+    "bytes": 38918,
+    "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/format/formatter.json",
+    "sha256": "f9632a6e85f44b71ad0be263342bcf417938459d54ec26644a923d8929df2df2"
+  },
+  "historyAdmission": null,
+  "overrides": {
+    "outputs/fixture-40/compiler/contract-manifest.json": {
+      "bytes": 24524,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/raw/outputs/fixture-40/compiler/contract-manifest.json",
+      "sha256": "7254e99870f903a2538b2db19fd4a1d322c4c3812d87c4c608b64c0456b7cd42"
+    },
+    "outputs/fixture-40/contract/compact-rust-ir.json": {
+      "bytes": 61378,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/raw/outputs/fixture-40/contract/compact-rust-ir.json",
+      "sha256": "15e40cafe9a0ed7204804e43e9648cde227922e0687ac704acd4021b54c6a309"
+    },
+    "outputs/fixture-40/contract/compact-rust-origins.raw.json": {
+      "bytes": 70288,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/raw/outputs/fixture-40/contract/compact-rust-origins.raw.json",
+      "sha256": "d9e87ca44602c9067c13479270bd12c178793661f73830a8c72f53d3d4d0f357"
+    },
+    "outputs/fixture-42/compiler/contract-manifest.json": {
+      "bytes": 24680,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/raw/outputs/fixture-42/compiler/contract-manifest.json",
+      "sha256": "7a25a02a5cf5b201badbaa95d8878935339de2ac588213f16eb78fdb124a8b69"
+    },
+    "outputs/fixture-42/contract/compact-rust-ir.json": {
+      "bytes": 123604,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/raw/outputs/fixture-42/contract/compact-rust-ir.json",
+      "sha256": "91bdb049a6c32d229ecad5555dfae0f4a41ee596092522312b980b2d6534c0a9"
+    },
+    "outputs/fixture-42/contract/compact-rust-origins.raw.json": {
+      "bytes": 86396,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/raw/outputs/fixture-42/contract/compact-rust-origins.raw.json",
+      "sha256": "b07586045320c28b7d5f0bf16d0a16bf59a1b608a4c8af816b5bfa50e42ad183"
+    },
+    "outputs/fixture-42/contract/lib.rs": {
+      "bytes": 40879,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/raw/outputs/fixture-42/contract/lib.rs",
+      "sha256": "e9ae25f93a2df4328136aab4e4fb02fc67522989f6ed5a402b6a5d9759af9001"
+    }
+  },
+  "qualification": {
+    "receipt": null,
+    "signature": null
+  },
+  "rootIdentity": null,
+  "runtimeAudit": {
+    "bytes": 6283,
+    "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/native-seven/runtime-audit.json",
+    "sha256": "20634ee8854b7115c2752cf3083e77de4c467ec880123a32d40bfbf76c6010f9"
+  },
+  "schema": "compact-current-emission-corpus-epoch/v1",
+  "sidecar": {
+    "bytes": 54884,
+    "path": "tools/compact-rust-backend/current_emission_corpus_epoch_fixtures.json",
+    "sha256": "09e618dc8ce1648d2ce600b4cf150d6811361d270f5c208eb67cd721c8100f03"
+  },
+  "source69": {
+    "bytes": 11160,
+    "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/source69.json",
+    "sha256": "7a9f181e8c06310bcdd86d4968b758123e29faf40fde9bd9c81a5aabc15849cf"
+  }
+}

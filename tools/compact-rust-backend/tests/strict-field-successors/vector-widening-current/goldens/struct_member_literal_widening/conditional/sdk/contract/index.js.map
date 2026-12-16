@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/project/",
+  "sources": ["examples/rust_backend/struct_member_literal_widening/conditional.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAGA;;;;;;;;;;MACA,AAAA,KAA8I;;OAAA;;;;GAgB7I;EAjBD;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;GAiBC;EAhBD,AAAA,QAA8I,CAApH,IAAU,EAAC,OAAW,EAAC,OAAW;WAA4B,IAAE,IAAE,OAAK,QAAO,OAAK,UAAQ,OAAK,OAAM,OAAK;GAAS;;;;;;;;;;;;;;;;;;;;;;;EAA9I,AAAA,KAA8I;;;;UAApH,IAAU;UAAC,OAAW;UAAC,OAAW;;;;;;;;;;;;;;;;;;;;;;mCAAlC,IAAU,EAAC,OAAW,EAAC,OAAW;GAAkF;;;;;;;;;;;"
+}

@@ -20,24 +20,24 @@ use midnight_compact_runtime::{BoundedUint, Field, FixedVector};
 use midnight_transient_crypto::proofs::{Proof, ProverKey, Zkir};
 use midnight_zkir_v3::IrSource as IrSourceV3;
 const IR: &[u8] = include_bytes!(
-    "../../compact-rust-backend/tests/aggregate_literal_projection_widening/goldens/helper/source-ir.json"
+    "../../compact-rust-backend/tests/strict-field-successors/vector-widening-current/goldens/aggregate_literal_projection_widening/helper/sdk/contract/compact-rust-ir.json"
 );
 const PROGRAMS: &[(&str, &[u8])] = &[
     (
         "program-0.json",
         include_bytes!(
-            "../../compact-rust-backend/tests/aggregate_literal_projection_widening/ledger9-goldens/helper/checked-programs/program-0.json"
+            "../../compact-rust-backend/tests/strict-field-successors/vector-widening-current/goldens/aggregate_literal_projection_widening/helper/sdk/contract/checked-programs/program-0.json"
         ),
     ),
     (
         "program-1.json",
         include_bytes!(
-            "../../compact-rust-backend/tests/aggregate_literal_projection_widening/ledger9-goldens/helper/checked-programs/program-1.json"
+            "../../compact-rust-backend/tests/strict-field-successors/vector-widening-current/goldens/aggregate_literal_projection_widening/helper/sdk/contract/checked-programs/program-1.json"
         ),
     ),
 ];
 const ARTIFACTS: &str = include_str!(
-    "../../compact-rust-backend/tests/aggregate_literal_projection_widening/ledger9-goldens/helper/artifacts.json"
+    "../../compact-rust-backend/tests/strict-field-successors/vector-widening-current/goldens/aggregate_literal_projection_widening/helper/artifacts.json"
 );
 
 fn vector<const N: usize>(values: [u128; N]) -> FixedVector<BoundedUint<255>, N> {

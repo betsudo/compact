@@ -24,6 +24,8 @@ import argparse
 import json
 import os
 from pathlib import Path
+from current_extended_sources import source as extended_source, inputs as extended_inputs
+from current_extended_sources import goldens as extended_goldens, current_environment as extended_environment
 import re
 import shutil
 import subprocess
@@ -69,16 +71,19 @@ def run(args):
                "selected_cases": list(selected_cases), "complete_selected_family": args.only is None,
                "constructor_execution_proved": False, "full_integration_acceptance": "OPEN"}
     env = dict(os.environ, RUSTUP_TOOLCHAIN="1.99.0", CARGO_INCREMENTAL="0", PYTHONDONTWRITEBYTECODE="1")
+    extended_environment(env)
     try:
         target = args.target_dir.absolute()
         env["CARGO_TARGET_DIR"] = str(target)
         require(bool(env.get("MIDNIGHT_PP")) and Path(env["MIDNIGHT_PP"]).is_absolute(), "MIDNIGHT_PP required")
         paths = [*(SOURCES / f"{name}.compact" for name in CASES), ROOT / "Cargo.toml", ROOT / "Cargo.lock", Path(__file__),
                  ROOT / "tools/compact-rust-backend/check_direct_fold.py",
+                 ROOT / "tools/compact-rust-backend/retained_subprocess.py",
                  ROOT / "tools/compact-rust-backend/check_functional_effects.py",
                  Path(common.__file__), Path(ledger_static.__file__),
                  ROOT / "tools/compact-rust-backend/did_proof_gate.py",
                  ROOT / "tools/compact-rust-backend/Cargo.toml"]
+        paths.extend(extended_inputs())
         for directory in ["runtime-rs", "runtime-rs-macros", "tools/compact-rust-backend/src",
                           "tools/compact-rust-proof-smoke", "tests-rust-backend"]:
             paths += [p for p in (ROOT / directory).rglob("*") if p.suffix in {".rs", ".toml", ".json"}]
@@ -107,7 +112,7 @@ def run(args):
         env["MIDNIGHT_LEDGER_TEST_STATIC_DIR"] = str(static)
         receipt["ledger_static"] = ledger
         receipt["dust_fixture_hashes"] = dust_fixture_inventory(static)
-        execute(["cargo", "build", "--profile", "proof-checks", "--locked", "--offline", "-p", "compact-rust-proof-smoke"], "build-runner")
+        execute(["cargo", "build", "--profile", "proof-checks", "--locked", "--offline", "-p", "compact-rust-proof-smoke", "--features", "extended-current-api"], "build-runner")
         components["runner"] = common.stable_copy(target / "proof-checks/compact-rust-proof-smoke", output / "bin/proof-runner")
         runner = components["runner"]["snapshot"]
         generated = output / "generated"
@@ -115,9 +120,9 @@ def run(args):
         receipt["generated_hashes"] = {}
         receipt["changed_ir_refusals"] = {}
         for name in selected_cases:
-            source = SOURCES / f"{name}.compact"
+            source = extended_source(SOURCES / f"{name}.compact")
+            golden_root, golden_programs = extended_goldens(source)
             destination = generated / name
-            fixture = ROOT / f"tests-rust-backend/direct-fold-{name}-source"
             execute([components["compactc"]["snapshot"], "--target", "rust", "--rust-functional-ledger9",
                      "--rust-require-recording", "--rust-runtime-root", ROOT, "--skip-zk",
                      source.relative_to(ROOT), destination], f"generate-{name}")
@@ -125,12 +130,12 @@ def run(args):
             formatted = output / f"formatted-{name}.rs"
             shutil.copyfile(destination / "contract/lib.rs", formatted)
             execute(["rustfmt", "--edition", "2024", formatted], f"format-{name}")
-            require(formatted.read_bytes() == (fixture / "lib.rs").read_bytes(), f"{name} linked full Rust differs")
-            require((destination / "contract/compact-rust-ir.json").read_bytes() == (fixture / "original-ir.json").read_bytes(), f"{name} complete linked IR differs")
+            require((destination / "contract/lib.rs").read_bytes() == (golden_root / "lib.raw.rs").read_bytes(), f"{name} linked full Rust differs")
+            require((destination / "contract/compact-rust-ir.json").read_bytes() == (golden_root / "source-ir.json").read_bytes(), f"{name} complete linked IR differs")
             for asset in ("compact-rust-origins.raw.json", "rust-capabilities.json"):
-                require((destination / "contract" / asset).read_bytes() == (fixture / asset).read_bytes(), f"{name} linked {asset} differs")
+                require((destination / "contract" / asset).read_bytes() == (golden_root / asset).read_bytes(), f"{name} linked {asset} differs")
             fresh = {p.name: p.read_bytes() for p in (destination / "contract/checked-programs").glob("*.json")}
-            retained = {p.name: p.read_bytes() for p in (fixture / "checked-programs").glob("*.json")}
+            retained = {p.name: p.read_bytes() for p in golden_programs.glob("*.json")}
             require(len(fresh) == 1 and fresh == retained, f"{name} complete linked programs differ")
             receipt["generated_hashes"].update(hashes([destination / path for path in snapshot["assets"]] +
                                                        [destination / "compiler/contract-manifest.json", formatted]))

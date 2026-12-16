@@ -135,6 +135,20 @@ jobs:
             --receipt "$RUNNER_TEMP/compact-compiler-fixture-provenance.json"
           printf '%s\n' "COMPACT_TEST_ARCHIVE_CACHE=$RUNNER_TEMP/compact-compiler-fixtures" >> "$GITHUB_ENV"
 
+      - name: Cache pinned Compact 0.36 compiler archives
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: ${{ runner.temp }}/compact-compiler-fixtures-036
+          key: ${{ runner.os }}-${{ runner.arch }}-installer-fixtures-036-${{ hashFiles('tools/compact/tests/fixtures/compiler-archives-0.36.0.json', 'tools/compact/tests/fixtures/acquire_compilers.py') }}
+
+      - name: Acquire and verify genuine Compact 0.36 compiler archives
+        run: |
+          python3 tools/compact/tests/fixtures/acquire_compilers.py \
+            --manifest tools/compact/tests/fixtures/compiler-archives-0.36.0.json \
+            --platform auto --cache "$RUNNER_TEMP/compact-compiler-fixtures-036" \
+            --receipt "$RUNNER_TEMP/compact-compiler-fixture-036-provenance.json"
+          printf '%s\n' "COMPACT_TEST_ARCHIVE_CACHE_036=$RUNNER_TEMP/compact-compiler-fixtures-036" >> "$GITHUB_ENV"
+
       - name: Prepare exact historical counter public parameters
         run: |
           python3 tools/compact/tests/fixtures/acquire_parameters.py \
@@ -168,6 +182,7 @@ jobs:
           name: installer-fixture-provenance-${{ matrix.os }}-${{ runner.arch }}
           path: |
             ${{ runner.temp }}/compact-compiler-fixture-provenance.json
+            ${{ runner.temp }}/compact-compiler-fixture-036-provenance.json
             ${{ runner.temp }}/compact-counter-parameter-provenance.json
             ${{ runner.temp }}/compact-self-update-assets/receipt.json
           if-no-files-found: warn

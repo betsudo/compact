@@ -15,6 +15,7 @@
 
 """Exercise the fixture updater entrypoint without a compiler or Cargo process."""
 import contextlib
+import hashlib
 import io
 import os
 from pathlib import Path
@@ -40,7 +41,11 @@ class FunctionalFixtureUpdateTests(unittest.TestCase):
         self.programs = {"program-0.json": b'{"complete":true}\n'}
 
     def invoke(self, update=False):
-        row = SimpleNamespace(source=self.source, frontend_flags=("--rust-functional-ledger9",))
+        row = SimpleNamespace(
+            source=self.source, current_source=None, compile_source=self.source,
+            frontend_flags=("--rust-functional-ledger9",),
+            input_fingerprints=((self.source, hashlib.sha256(self.source.read_bytes()).hexdigest()),),
+        )
         def execute(argv, **kwargs):
             if argv[0] == "fixture-test-compiler":
                 contract = Path(argv[-1]) / "contract"

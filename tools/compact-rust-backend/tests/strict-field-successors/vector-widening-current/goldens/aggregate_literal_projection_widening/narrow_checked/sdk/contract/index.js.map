@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/project/",
+  "sources": ["examples/rust_backend/aggregate_literal_projection_widening/narrow_checked.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;EAGA;;;;;;;;;;MAAA,AAAA,KAAyH;;OAAA;;;;GAgBxH;EAhBD;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;GAgBC;EAhBD,AAAA,QAAyH,CAA/F,OAAwB;;;;;;eAA6B,OAAK;;;;;;eAAe,OAAK;GAAiB;;;;;;;;;;;;;;;;;;;;;;;EAAzH,AAAA,KAAyH;;;;UAA/F,OAAwB;;;;;;;;mCAAxB,OAAwB;GAAuE;;;;;;;;;;;"
+}

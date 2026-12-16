@@ -14,6 +14,17 @@
 // limitations under the License.
 
 //! Concrete generated public APIs for the finite selected Fold proof family.
+use super::sdk::{
+    captured as compact_rust_direct_fold_captured_source_fixture,
+    counter_capture as compact_rust_direct_fold_counter_capture_source_fixture,
+    counter_local_capture as compact_rust_direct_fold_counter_local_capture_source_fixture,
+    effectful_reducer as compact_rust_direct_fold_effectful_reducer_source_fixture,
+    inline_branch as compact_rust_direct_fold_inline_branch_source_fixture,
+    inline_effectful as compact_rust_direct_fold_inline_effectful_source_fixture,
+    multiple_inputs as compact_rust_direct_fold_multiple_inputs_source_fixture,
+    single as compact_rust_direct_fold_single_source_fixture,
+    witness_reducer as compact_rust_direct_fold_witness_reducer_source_fixture,
+};
 use super::*;
 use std::{cell::RefCell, rc::Rc};
 #[derive(Clone, Default)]

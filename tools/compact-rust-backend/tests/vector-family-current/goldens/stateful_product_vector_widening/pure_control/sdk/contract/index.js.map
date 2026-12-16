@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/scratch/source/",
+  "sources": ["examples/rust_backend/stateful_product_vector_widening/pure_control.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAGA;;;;;;;;;;MAAA,AAAA,KAA0G;;OAAA;;;;GAgBzG;EAhBD;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;GAgBC;EAhBD,AAAA,QAA0G,CAAhF,OAAkC,WAAuC,OAAK,GAAE;;;;;;;;;;;;;;;;;;;;;;;EAA1G,AAAA,KAA0G;;;;UAAhF,OAAkC;;;;;;;;mCAAlC,OAAkC;GAA8C;;;;;;;;;;;"
+}

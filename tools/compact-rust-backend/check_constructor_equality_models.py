@@ -19,6 +19,8 @@
 No keys, proofs or constructor cryptographic/integration acceptance.
 """
 from pathlib import Path
+from current_strict_sources import definitions as current_definitions
+from current_extended_sources import definitions as extended_definitions
 import argparse, datetime, hashlib, json, os, shutil, subprocess, time, sys, tomllib
 if not __debug__ or sys.flags.optimize or os.environ.get('PYTHONOPTIMIZE'):
     raise RuntimeError('optimized Python invocation is not admitted')
@@ -26,6 +28,39 @@ import constructor_proof_dependencies as dependencies
 import check_functional_source_sdk as sdk
 import check_passport_current_profile as process_owner
 from check_constructor_vector_models import GEOMETRY
+
+# A cold constructor-model build includes the unchanged complete fixture graph.
+# Only this build gets extra preparation time; proofs and observations keep their caps.
+MODEL_BUILD_TIMEOUT_SECONDS = 900
+
+
+def _owned_model_command(label, argv, environment, output, receipt, *, timeout, started):
+    """Retain one owned command's streams and timeout outcome before propagating it."""
+    output = Path(output)
+    out, err = output / (label + '.stdout'), output / (label + '.stderr')
+    failure = None
+    with out.open('x') as stdout, err.open('x') as stderr:
+        try:
+            process = process_owner.bounded_command(list(map(str, argv)), environment,
+                                                    timeout_seconds=timeout)
+            stdout.write(process.stdout)
+            stderr.write(process.stderr)
+        except subprocess.TimeoutExpired as error:
+            for stream, value in ((stdout, error.stdout), (stderr, error.stderr)):
+                stream.write(value.decode(errors='replace') if isinstance(value, bytes) else value or '')
+            failure = error
+    digest = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
+    row = dict(label=label, argv=list(map(str, argv)),
+               exit=None if failure is not None else process.returncode,
+               seconds=time.monotonic()-started, stdout=str(out), stderr=str(err),
+               stdout_sha256=digest(out), stderr_sha256=digest(err), timeout_seconds=timeout)
+    if failure is not None:
+        row['timed_out'] = True
+    receipt['commands'].append(row)
+    (output / 'receipt.json').write_text(json.dumps(receipt, indent=2) + '\n')
+    if failure is not None:
+        raise failure
+    return process, out, row
 
 def inventory_format(*, boundaries=False, tuple_guards=False):
     cohort = 'tuple-equality' if tuple_guards else 'equality-boundaries' if boundaries else 'equality'
@@ -67,6 +102,7 @@ def main(*, boundaries=False, tuple_guards=False):
         assert accepted.get('cohort') == ('implicit-tuple-guards' if tuple_guards else 'operand-boundaries'), 'boundary producer cohort differs'
     assert sha(roster_path) == accepted['inputs'][str(roster_path)]
     specs = json.loads(roster_path.read_text())
+    specs = current_definitions(specs) if tuple_guards else extended_definitions(specs)
     assert len(specs)==source_count and {s['role'] for s in specs}==set(accepted['sources'])
     assert all(s['entries']==['read','advance','advance_other'] for s in specs)
     for spec in specs:
@@ -98,7 +134,9 @@ def main(*, boundaries=False, tuple_guards=False):
         tuple_scope_path = args.tuple_scope_receipt.resolve(strict=True)
         tuple_scope = json.loads(tuple_scope_path.read_bytes())
         assert tuple_scope['status']=='passed' and tuple_scope['head']==source and tuple_scope['tree']==git('rev-parse','HEAD^{tree}')
-        assert tuple_scope['complete_sources']==18 and len(tuple_scope['commands'])==54 and len(tuple_scope['HOST_controls'])==9
+        strict_commands = [row for row in tuple_scope['commands'] if row['label'] == 'uint-to-field-current-implicit-refusal']
+        assert len(strict_commands) == 1 and strict_commands[0]['exit'] == 255, 'current implicit Field tuple refusal missing'
+        assert tuple_scope['complete_sources']==18 and len(tuple_scope['commands'])-len(strict_commands)==54 and len(tuple_scope['HOST_controls'])==9
         assert tuple_scope['supported_rust_generations']==16 and tuple_scope['current_typed_refusals']==2 and not tuple_scope['sdk_execution'] and not tuple_scope['proof_execution']
         pins[str(tuple_scope_path)] = sha(tuple_scope_path)
         for path, digest in tuple_scope['inputs'].items():
@@ -143,28 +181,8 @@ def main(*, boundaries=False, tuple_guards=False):
         for name, expected_inventory in scope_roots.items(): sdk.equal_inventory(Path(name),expected_inventory)
         dependencies.unchanged(dependency_sources)
         out, err = D / (label + '.stdout'), D / (label + '.stderr')
-        if extended:
-            # Reuse the existing group owner for Cargo/rustc descendants too.
-            assert timeout == process_owner.COMMAND_TIMEOUT_SECONDS, 'boundary commands use the maintained finite owner'
-            try:
-                p = process_owner.bounded_command(list(map(str, argv)), env)
-            except subprocess.TimeoutExpired as error:
-                for path, value in ((out, error.stdout), (err, error.stderr)):
-                    path.write_text(value.decode(errors='replace') if isinstance(value, bytes) else value or '')
-                r['commands'].append(dict(label=label, argv=list(map(str, argv)), exit=None,
-                    timed_out=True, timeout_seconds=process_owner.COMMAND_TIMEOUT_SECONDS, seconds=time.monotonic()-start, stdout=str(out), stderr=str(err),
-                    stdout_sha256=sha(out), stderr_sha256=sha(err)))
-                save()
-                raise
-            out.write_text(p.stdout)
-            err.write_text(p.stderr)
-        else:
-            with out.open('xb') as o, err.open('xb') as e:
-                p = subprocess.run(list(map(str, argv)), cwd=W, env=env, stdout=o, stderr=e, timeout=timeout)
-        row = dict(label=label, argv=list(map(str, argv)), exit=p.returncode, seconds=time.monotonic()-start, stdout=str(out), stderr=str(err), stdout_sha256=sha(out), stderr_sha256=sha(err))
-        if extended:
-            row['timeout_seconds'] = process_owner.COMMAND_TIMEOUT_SECONDS
-        r['commands'].append(row);save()
+        p, out, row = _owned_model_command(label, argv, env, D, r,
+                                           timeout=timeout, started=start)
         assert (p.returncode == 0) if expected == 0 else (p.returncode != 0), row
         if diagnostic: assert diagnostic in err.read_text(), row
         return out
@@ -181,7 +199,7 @@ def main(*, boundaries=False, tuple_guards=False):
         cohort={(p['name'],p['version'],p.get('source')):p.get('checksum') for p in tomllib.loads((W/'Cargo.lock').read_text())['package']}
         dependencies.authenticate(metadata,cohort,dependency_sources)
         r['dependency_sources']=dependency_sources;r['cargo_configuration']=configuration;save()
-        artifacts = run('build', ['cargo', 'build', '--profile', 'proof-checks', '--locked', '--offline', '-p', 'compact-rust-proof-smoke', '--features', 'constructor-vector-models', '--message-format', 'json'])
+        artifacts = run('build', ['cargo', 'build', '--profile', 'proof-checks', '--locked', '--offline', '-p', 'compact-rust-proof-smoke', '--features', 'constructor-vector-models', '--message-format', 'json'], timeout=MODEL_BUILD_TIMEOUT_SECONDS)
         candidates = [j['executable'] for line in artifacts.read_text().splitlines() if (j := json.loads(line)).get('reason') == 'compiler-artifact' and j.get('executable') and j['target']['name'] == 'compact-rust-proof-smoke']
         assert len(candidates) == 1, candidates
         built=Path(candidates[0]);(D/'bin').mkdir();binary=D/'bin/compact-rust-proof-smoke'

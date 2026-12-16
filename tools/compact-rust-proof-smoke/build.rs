@@ -16,6 +16,8 @@
 // Default/all-features checks need no generated SDK. The explicit gate selects
 // an absolute current bundle; Cargo tracks this env and every actual include.
 fn main() {
+    configure_vector_family_epoch();
+    configure_current_extended_epoch();
     println!("cargo::rustc-check-cfg=cfg(compact_unshielded_original_generated)");
     println!("cargo::rerun-if-env-changed=COMPACT_UNSHIELDED_ORIGINAL_GENERATED");
     if std::env::var_os("CARGO_FEATURE_UNSHIELDED_ORIGINAL_PROOF").is_some()
@@ -719,4 +721,892 @@ fn main() {
         }
         println!("cargo::rustc-cfg=compact_nested_component_products_generated");
     }
+}
+
+#[cfg(not(feature = "extended-current-api"))]
+fn configure_current_extended_epoch() {
+    println!("cargo::rustc-check-cfg=cfg(compact_extended_current_api)");
+    println!("cargo::rerun-if-env-changed=COMPACT_EXTENDED_API_SOURCE_EPOCH");
+    println!("cargo::rustc-env=COMPACT_EXTENDED_COMPILED_EPOCH=");
+    assert!(
+        std::env::var_os("COMPACT_EXTENDED_API_SOURCE_EPOCH").is_none(),
+        "extended epoch requires compile-time extended-current-api SDK feature"
+    );
+    // Cargo needs the disabled includes; standalone std-only admission has no OUT_DIR.
+    if let Some(out) = std::env::var_os("OUT_DIR") {
+        std::fs::write(
+            std::path::PathBuf::from(out).join("current_extended_inputs.rs"),
+            "const EXTENDED_TABLE: &[u8] = &[];\nconst EXTENDED_INPUTS: &[(&str, &[u8])] = &[];\n",
+        )
+        .unwrap();
+    }
+}
+
+#[cfg(feature = "extended-current-api")]
+fn configure_current_extended_epoch() {
+    use sha2::{Digest, Sha256};
+    use std::{
+        collections::BTreeMap,
+        fmt::Write as _,
+        path::{Component, Path, PathBuf},
+    };
+    fn digest(bytes: &[u8]) -> String {
+        format!("{:x}", Sha256::digest(bytes))
+    }
+    fn bind(root: &Path, pin: &serde_json::Value, inputs: &mut BTreeMap<String, PathBuf>) {
+        let name = pin["path"].as_str().expect("extended input path");
+        let parts = Path::new(name).components().collect::<Vec<_>>();
+        assert!(!parts.is_empty(), "empty extended input path");
+        let mut path = root.to_path_buf();
+        for (index, part) in parts.iter().enumerate() {
+            match part {
+                Component::Normal(value) => path.push(value),
+                _ => panic!("extended input escaped source"),
+            }
+            let kind = std::fs::symlink_metadata(&path)
+                .expect("physical extended input")
+                .file_type();
+            assert!(
+                if index + 1 == parts.len() {
+                    kind.is_file()
+                } else {
+                    kind.is_dir()
+                },
+                "aliased or special extended input"
+            );
+        }
+        let bytes = std::fs::read(&path).expect("extended input bytes");
+        assert_eq!(
+            bytes.len() as u64,
+            pin["bytes"].as_u64().expect("extended input size")
+        );
+        assert_eq!(
+            digest(&bytes),
+            pin["sha256"].as_str().expect("extended input SHA256")
+        );
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            if let Some(mode) = pin["mode"].as_str() {
+                assert_eq!(
+                    std::fs::symlink_metadata(&path)
+                        .unwrap()
+                        .permissions()
+                        .mode()
+                        & 0o111,
+                    u32::from_str_radix(mode, 8).expect("extended input mode") & 0o111
+                );
+            }
+        }
+        println!("cargo::rerun-if-changed={}", path.display());
+        inputs.insert(name.to_owned(), path);
+    }
+    println!("cargo::rustc-check-cfg=cfg(compact_extended_current_api)");
+    println!("cargo::rerun-if-env-changed=COMPACT_EXTENDED_API_SOURCE_EPOCH");
+    println!("cargo::rustc-env=COMPACT_EXTENDED_COMPILED_EPOCH=");
+    let out = PathBuf::from(std::env::var_os("OUT_DIR").expect("Cargo OUT_DIR"));
+    let output = out.join("current_extended_inputs.rs");
+    std::fs::write(
+        &output,
+        "const EXTENDED_TABLE: &[u8] = &[];\nconst EXTENDED_INPUTS: &[(&str, &[u8])] = &[];\n",
+    )
+    .unwrap();
+    let Some(marker) = std::env::var_os("COMPACT_EXTENDED_API_SOURCE_EPOCH") else {
+        return;
+    };
+    assert!(
+        std::env::var_os("CARGO_FEATURE_EXTENDED_CURRENT_API").is_some(),
+        "extended epoch requires explicit extended-current-api SDK feature"
+    );
+    let root = PathBuf::from(std::env::var_os("CARGO_MANIFEST_DIR").unwrap())
+        .join("../..")
+        .canonicalize()
+        .unwrap();
+    let table_parts = Path::new(
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/sources.json",
+    )
+    .components()
+    .collect::<Vec<_>>();
+    let mut table = root.clone();
+    for (index, part) in table_parts.iter().enumerate() {
+        match part {
+            Component::Normal(value) => table.push(value),
+            _ => panic!("extended table escaped source"),
+        }
+        let kind = std::fs::symlink_metadata(&table)
+            .expect("physical extended table")
+            .file_type();
+        assert!(
+            if index + 1 == table_parts.len() {
+                kind.is_file()
+            } else {
+                kind.is_dir()
+            },
+            "aliased or special extended table"
+        );
+    }
+    println!("cargo::rerun-if-changed={}", table.display());
+    let bytes = std::fs::read(&table).expect("final68 extended input table required");
+    let expected = digest(&bytes);
+    assert_eq!(
+        marker.as_os_str(),
+        std::ffi::OsStr::new(&expected),
+        "unknown/empty/nonUnicode extended source epoch"
+    );
+    let value: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+    assert_eq!(value["schema"], "finite-current-extended-api-sources/v1");
+    let entries = value["entries"].as_array().expect("extended entries");
+    let groups = value["goldens"].as_array().expect("extended golden groups");
+    assert_eq!(entries.len(), 68, "final complete68 source cohort required");
+    assert_eq!(
+        groups.len(),
+        20,
+        "final16later+4nested golden groups required"
+    );
+    let mut inputs = BTreeMap::new();
+    let mut declarations = BTreeMap::new();
+    let mut current_names = std::collections::BTreeSet::new();
+    for row in entries {
+        bind(&root, &row["original"], &mut inputs);
+        bind(&root, &row["current"], &mut inputs);
+        let original = row["original"]["path"].as_str().unwrap();
+        let current = row["current"]["path"].as_str().unwrap();
+        assert_eq!(
+            Path::new(original).file_name(),
+            Path::new(current).file_name(),
+            "extended canonical basename changed"
+        );
+        assert!(
+            declarations.insert(original, current).is_none() && current_names.insert(current),
+            "duplicate extended source"
+        );
+    }
+    let mut golden_names = std::collections::BTreeSet::new();
+    for group in groups {
+        let original = group["originalSource"]["path"].as_str().unwrap();
+        let current = group["currentSource"]["path"].as_str().unwrap();
+        assert_eq!(
+            declarations.get(original).copied(),
+            Some(current),
+            "golden/source cohort differs"
+        );
+        assert!(
+            golden_names.insert(current),
+            "duplicate current golden group"
+        );
+        bind(&root, &group["originalSource"], &mut inputs);
+        bind(&root, &group["currentSource"], &mut inputs);
+        if let Some(raw) = group.get("rawRust") {
+            assert_eq!(
+                Path::new(raw["path"].as_str().expect("current raw Rust path")).file_name(),
+                Some(std::ffi::OsStr::new("lib.raw.rs"))
+            );
+            bind(&root, raw, &mut inputs);
+        }
+        for pair in group["artifacts"]
+            .as_array()
+            .expect("complete golden assets")
+        {
+            bind(&root, &pair["original"], &mut inputs);
+            bind(&root, &pair["current"], &mut inputs);
+        }
+    }
+    // Every fixed executable SDK/IR/Program include must be authenticated by the final table.
+    for name in [
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/constant-valued-vector-indices-source/checked-programs/program-0.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/constant-valued-vector-indices-source/checked-programs/program-1.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/constant-valued-vector-indices-source/checked-programs/program-2.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/constant-valued-vector-indices-source/checked-programs/program-3.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/constant-valued-vector-indices-source/checked-programs/program-4.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/constant-valued-vector-indices-source/lib.raw.rs",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/constant-valued-vector-indices-source/source-ir.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/constant-vector-projection-source/checked-programs/program-0.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/constant-vector-projection-source/checked-programs/program-1.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/constant-vector-projection-source/checked-programs/program-2.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/constant-vector-projection-source/checked-programs/program-3.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/constant-vector-projection-source/checked-programs/program-4.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/constant-vector-projection-source/lib.raw.rs",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/constant-vector-projection-source/source-ir.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-captured-source/checked-programs/program-0.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-captured-source/lib.raw.rs",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-captured-source/source-ir.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-counter-capture-source/checked-programs/program-0.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-counter-capture-source/lib.raw.rs",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-counter-capture-source/source-ir.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-counter-local-capture-source/checked-programs/program-0.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-counter-local-capture-source/lib.raw.rs",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-counter-local-capture-source/source-ir.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-effectful-reducer-source/checked-programs/program-0.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-effectful-reducer-source/lib.raw.rs",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-effectful-reducer-source/source-ir.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-empty-ordered-source/checked-programs/program-0.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-empty-ordered-source/lib.raw.rs",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-empty-ordered-source/source-ir.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-inline-branch-source/checked-programs/program-0.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-inline-branch-source/lib.raw.rs",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-inline-branch-source/source-ir.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-inline-effectful-source/checked-programs/program-0.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-inline-effectful-source/lib.raw.rs",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-inline-effectful-source/source-ir.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-multiple-inputs-source/checked-programs/program-0.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-multiple-inputs-source/lib.raw.rs",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-multiple-inputs-source/source-ir.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-single-source/checked-programs/program-0.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-single-source/lib.raw.rs",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-single-source/source-ir.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-witness-reducer-source/checked-programs/program-0.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-witness-reducer-source/lib.raw.rs",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/direct-fold-witness-reducer-source/source-ir.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/field-return-wrappers-source/checked-programs/program-0.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/field-return-wrappers-source/checked-programs/program-1.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/field-return-wrappers-source/checked-programs/program-2.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/field-return-wrappers-source/checked-programs/program-3.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/field-return-wrappers-source/checked-programs/program-4.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/field-return-wrappers-source/lib.raw.rs",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/field-return-wrappers-source/source-ir.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/map-size-expression-source/checked-programs/program-0.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/map-size-expression-source/checked-programs/program-1.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/map-size-expression-source/checked-programs/program-2.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/map-size-expression-source/checked-programs/program-3.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/map-size-expression-source/checked-programs/program-4.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/map-size-expression-source/checked-programs/program-5.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/map-size-expression-source/checked-programs/program-6.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/map-size-expression-source/checked-programs/program-7.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/map-size-expression-source/lib.raw.rs",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/map-size-expression-source/source-ir.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/tuple-return-wrappers-source/checked-programs/program-0.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/tuple-return-wrappers-source/checked-programs/program-1.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/tuple-return-wrappers-source/checked-programs/program-2.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/tuple-return-wrappers-source/checked-programs/program-3.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/tuple-return-wrappers-source/checked-programs/program-4.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/tuple-return-wrappers-source/checked-programs/program-5.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/tuple-return-wrappers-source/checked-programs/program-6.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/tuple-return-wrappers-source/checked-programs/program-7.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/tuple-return-wrappers-source/lib.raw.rs",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/tuple-return-wrappers-source/source-ir.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-0.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-1.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-10.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-11.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-12.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-13.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-14.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-2.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-3.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-4.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-5.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-6.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-7.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-8.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/checked-programs/program-9.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/lib.raw.rs",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/unit-mutation-initializers-source/source-ir.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/checked-programs/program-0.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/checked-programs/program-1.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/checked-programs/program-10.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/checked-programs/program-11.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/checked-programs/program-12.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/checked-programs/program-2.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/checked-programs/program-3.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/checked-programs/program-4.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/checked-programs/program-5.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/checked-programs/program-6.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/checked-programs/program-7.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/checked-programs/program-8.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/checked-programs/program-9.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/lib.raw.rs",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/nested_component_products/family/source-ir.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/vector_component_products/inner_product_single/checked-programs/program-0.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/vector_component_products/inner_product_single/lib.raw.rs",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/vector_component_products/inner_product_single/source-ir.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/vector_component_products/witness_after/checked-programs/program-0.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/vector_component_products/witness_after/lib.raw.rs",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/vector_component_products/witness_after/source-ir.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/vector_component_products/witness_before/checked-programs/program-0.json",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/vector_component_products/witness_before/lib.raw.rs",
+        "tools/compact-rust-backend/tests/strict-field-successors/api-followup/goldens/nested/vector_component_products/witness_before/source-ir.json",
+    ] {
+        assert!(
+            inputs.contains_key(name),
+            "fixed extended asset absent from table: {name}"
+        );
+    }
+    let mut code = format!(
+        "const EXTENDED_TABLE: &[u8] = include_bytes!({:?});\nconst EXTENDED_INPUTS: &[(&str, &[u8])] = &[\n",
+        table
+    );
+    for (name, path) in &inputs {
+        writeln!(&mut code, "    ({:?}, include_bytes!({:?})),", name, path).unwrap();
+    }
+    code.push_str("];\n");
+    std::fs::write(&output, code).unwrap();
+    std::fs::write(
+        out.join("current-extended-dependency-inputs.json"),
+        serde_json::to_vec_pretty(&inputs.keys().collect::<Vec<_>>()).unwrap(),
+    )
+    .unwrap();
+    println!("cargo::rustc-env=COMPACT_EXTENDED_COMPILED_EPOCH={expected}");
+    println!("cargo::rustc-cfg=compact_extended_current_api");
+}
+
+#[cfg(not(feature = "vector-family-current-api"))]
+fn configure_vector_family_epoch() {
+    println!("cargo::rustc-check-cfg=cfg(compact_vector_family_current)");
+    println!("cargo::rerun-if-env-changed=COMPACT_VECTOR_FAMILY_SOURCE_EPOCH");
+    println!("cargo::rustc-env=COMPACT_VECTOR_FAMILY_COMPILED_EPOCH=");
+    assert!(
+        std::env::var_os("COMPACT_VECTOR_FAMILY_SOURCE_EPOCH").is_none(),
+        "vector-family epoch requires explicit compile-time feature"
+    );
+}
+
+#[cfg(feature = "vector-family-current-api")]
+fn configure_vector_family_epoch() {
+    use sha2::{Digest, Sha256};
+    use std::{
+        collections::{BTreeMap, BTreeSet},
+        fmt::Write as _,
+        path::{Component, Path, PathBuf},
+    };
+    fn sha(bytes: &[u8]) -> String {
+        format!("{:x}", Sha256::digest(bytes))
+    }
+    fn physical(root: &Path, relative: &str, leaf_file: bool) -> PathBuf {
+        let parts: Vec<_> = Path::new(relative).components().collect();
+        assert!(!parts.is_empty(), "empty vector-family path");
+        let mut path = root.to_path_buf();
+        for (i, part) in parts.iter().enumerate() {
+            match part {
+                Component::Normal(value) => path.push(value),
+                _ => panic!("escaped vector-family path"),
+            }
+            let kind = std::fs::symlink_metadata(&path)
+                .expect("physical vector-family input")
+                .file_type();
+            assert!(
+                if i + 1 == parts.len() && leaf_file {
+                    kind.is_file()
+                } else {
+                    kind.is_dir()
+                },
+                "aliased or special vector-family input"
+            );
+        }
+        path
+    }
+    fn bind(
+        root: &Path,
+        pin: &serde_json::Value,
+        inputs: &mut BTreeMap<String, PathBuf>,
+    ) -> PathBuf {
+        let name = pin["path"]
+            .as_str()
+            .expect("bound vector-family input path");
+        let path = physical(root, name, true);
+        let bytes = std::fs::read(&path).unwrap();
+        assert_eq!(
+            bytes.len() as u64,
+            pin["bytes"].as_u64().expect("bound size")
+        );
+        assert_eq!(sha(&bytes), pin["sha256"].as_str().expect("bound SHA256"));
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            assert_eq!(
+                std::fs::metadata(&path).unwrap().permissions().mode() & 0o111,
+                u32::from_str_radix(pin["mode"].as_str().expect("bound mode"), 8).unwrap() & 0o111
+            );
+        }
+        println!("cargo::rerun-if-changed={}", path.display());
+        if let Some(old) = inputs.insert(name.to_owned(), path.clone()) {
+            assert_eq!(old, path);
+        }
+        path
+    }
+    fn collect(root: &Path, value: &serde_json::Value, inputs: &mut BTreeMap<String, PathBuf>) {
+        match value {
+            serde_json::Value::Object(map)
+                if map.contains_key("path")
+                    && map.contains_key("sha256")
+                    && map.contains_key("bytes") =>
+            {
+                bind(root, value, inputs);
+            }
+            serde_json::Value::Object(map) => {
+                for value in map.values() {
+                    collect(root, value, inputs);
+                }
+            }
+            serde_json::Value::Array(rows) => {
+                for value in rows {
+                    collect(root, value, inputs);
+                }
+            }
+            _ => {}
+        }
+    }
+    fn include(path: &Path) -> String {
+        format!(
+            "include_bytes!({:?})",
+            path.to_str().expect("Unicode source path")
+        )
+    }
+    println!("cargo::rustc-check-cfg=cfg(compact_vector_family_current)");
+    println!("cargo::rerun-if-env-changed=COMPACT_VECTOR_FAMILY_SOURCE_EPOCH");
+    println!("cargo::rustc-env=COMPACT_VECTOR_FAMILY_COMPILED_EPOCH=");
+    let Some(marker) = std::env::var_os("COMPACT_VECTOR_FAMILY_SOURCE_EPOCH") else {
+        return;
+    };
+    assert!(
+        std::env::var_os("COMPACT_STATEFUL_PRODUCT_VECTOR_GENERATED").is_some()
+            || std::env::var_os("COMPACT_DIRECT_STATEFUL_VECTOR_GENERATED").is_some(),
+        "current vector epoch requires an actual generated SDK owner"
+    );
+    let root = PathBuf::from(std::env::var_os("CARGO_MANIFEST_DIR").unwrap())
+        .join("../..")
+        .canonicalize()
+        .unwrap();
+    let table = physical(
+        &root,
+        "tools/compact-rust-backend/tests/vector-family-current/sources.json",
+        true,
+    );
+    println!("cargo::rerun-if-changed={}", table.display());
+    let bytes = std::fs::read(&table).unwrap();
+    let base_epoch = sha(&bytes);
+    // One finite Python contract validates producer/native-legacy semantics for
+    // both consumers. Default and feature-without-epoch paths return above.
+    let validator = physical(
+        &root,
+        "tools/compact-rust-backend/current_vector_qualification.py",
+        true,
+    );
+    println!("cargo::rerun-if-changed={}", validator.display());
+    for key in [
+        "COMPACT_VECTOR_QUALIFICATION_CONTEXT",
+        "COMPACT_VECTOR_QUALIFICATION_CONTEXT_SHA256",
+        "COMPACT_VECTOR_QUALIFICATION_VIEW",
+        "COMPACT_VECTOR_QUALIFICATION_VIEW_SHA256",
+    ] {
+        println!("cargo::rerun-if-env-changed={key}");
+    }
+    let context = std::env::var_os("COMPACT_VECTOR_QUALIFICATION_CONTEXT")
+        .expect("independent pinned native qualification context required");
+    let context_sha = std::env::var_os("COMPACT_VECTOR_QUALIFICATION_CONTEXT_SHA256")
+        .expect("independent native context digest required");
+    let view = std::env::var_os("COMPACT_VECTOR_QUALIFICATION_VIEW")
+        .expect("explicit pinned activation view required");
+    let view_sha = std::env::var_os("COMPACT_VECTOR_QUALIFICATION_VIEW_SHA256")
+        .expect("activation view digest required");
+    let result = std::process::Command::new("python3")
+        .args(["-E", "-s", "-B"])
+        .arg(&validator)
+        .arg("check")
+        .arg("--context")
+        .arg(context)
+        .arg("--context-sha256")
+        .arg(context_sha)
+        .arg("--table-sha256")
+        .arg(&base_epoch)
+        .arg("--view")
+        .arg(view)
+        .arg("--view-sha256")
+        .arg(view_sha)
+        .current_dir(&root)
+        .output()
+        .expect("finite vector qualification validator must execute");
+    assert!(
+        result.status.success(),
+        "native vector producer/legacy qualification refused: {}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    let effective: serde_json::Value =
+        serde_json::from_slice(&result.stdout).expect("finite vector qualification effective view");
+    let epoch = effective["epoch"]
+        .as_str()
+        .expect("effective epoch")
+        .to_owned();
+    assert_eq!(
+        marker.as_os_str(),
+        std::ffi::OsStr::new(&epoch),
+        "unknown/empty/nonUnicode vector-family epoch"
+    );
+    let data = &effective["data"];
+    // The activated selection, rather than the unarmed source table, owns this
+    // epoch. Prove agreement with the validator's exact byte domain before
+    // embedding it; serialization differences must fail at compile time.
+    let mut epoch_data = data.clone();
+    epoch_data.sort_all_objects();
+    let epoch_bytes =
+        serde_json::to_vec(&epoch_data).expect("serialize effective vector-family table");
+    assert_eq!(
+        sha(&epoch_bytes),
+        epoch,
+        "effective vector-family table bytes differ from validated epoch"
+    );
+    let epoch_table = PathBuf::from(std::env::var_os("OUT_DIR").unwrap())
+        .join("current_vector_family_epoch.json");
+    std::fs::write(&epoch_table, epoch_bytes).unwrap();
+    assert_eq!(data["schema"], "finite-current-vector-family-sources/v2");
+    assert_eq!(
+        data["armState"],
+        "BOUND_FRESH_PRODUCER_CAPTURES_RUST_AND_NATIVE_LEGACY_BINDINGS"
+    );
+    let activation = &data["activation"];
+    let dependencies: Vec<String> = serde_json::from_value(effective["dependencies"].clone())
+        .expect("finite vector qualification dependency paths");
+    assert!(!dependencies.is_empty() && dependencies.len() <= 20000);
+    for name in dependencies {
+        let path = PathBuf::from(&name);
+        assert!(path.is_absolute() && !name.contains('\n') && !name.contains('\r'));
+        println!("cargo::rerun-if-changed={}", path.display());
+    }
+    assert_ne!(
+        activation["freshSource69Epoch"],
+        "f70b2ce4652196a824c1e552147b02a7e99ba84631dd85d5a38323c5b00c3c7c"
+    );
+    let producer_epoch = activation["freshSource69Epoch"]
+        .as_str()
+        .expect("fresh Scheme producer epoch");
+    assert!(
+        producer_epoch.len() == 64
+            && producer_epoch
+                .bytes()
+                .all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase())
+    );
+    let entries = data["entries"].as_array().unwrap();
+    let retained = data["retained"].as_array().unwrap();
+    let groups = data["goldens"].as_array().unwrap();
+    assert_eq!(
+        (
+            entries.len(),
+            retained.len(),
+            groups.len(),
+            data["mutations"].as_array().unwrap().len()
+        ),
+        (52, 4, 56, 6)
+    );
+    let mut inputs = BTreeMap::new();
+    collect(&root, data, &mut inputs);
+    let refusal_path = bind(&root, &activation["currentRefusalTable"], &mut inputs);
+    assert_eq!(
+        refusal_path,
+        root.join("tools/compact-rust-backend/tests/vector-family-current/refusals/refusals.json")
+    );
+    let refusal: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(&refusal_path).unwrap()).unwrap();
+    assert_eq!(refusal["schema"], "finite-current-vector-refusals/v1");
+    let context = &refusal["qualification"];
+    assert_eq!(
+        context["status"], "BOUND",
+        "UNBOUND fresh refusal diagnostic context"
+    );
+    assert_eq!(context["profile"], "public-rust-forced-zkir-v3");
+    assert_eq!(context["source69SHA256"], producer_epoch);
+    for key in [
+        "publicCLISHA256",
+        "captureDataSHA256",
+        "independentReviewSHA256",
+    ] {
+        let value = context[key].as_str().expect("fresh refusal context hash");
+        assert!(
+            value.len() == 64
+                && value
+                    .bytes()
+                    .all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase())
+        );
+    }
+    let mut actual_dependency = |name: &str, digest: Option<&str>| {
+        let path = physical(&root, name, true);
+        let body = std::fs::read(&path).unwrap();
+        if let Some(expected) = digest {
+            assert_eq!(sha(&body), expected, "refusal dependency body differs");
+        }
+        println!("cargo::rerun-if-changed={}", path.display());
+        inputs.insert(name.to_owned(), path);
+        body
+    };
+    let recipe_body = actual_dependency(".github/scheme-ci/current.json", None);
+    let recipe: serde_json::Value = serde_json::from_slice(&recipe_body).unwrap();
+    let mut source69 = Vec::new();
+    for row in recipe["source69"]
+        .as_array()
+        .expect("complete frontend source roster")
+    {
+        let name = row["path"].as_str().unwrap();
+        let body = actual_dependency(name, None);
+        let canonical = BTreeMap::from([
+            ("bytes", serde_json::json!(body.len())),
+            ("path", serde_json::json!(name)),
+            ("sha256", serde_json::json!(sha(&body))),
+        ]);
+        source69.push(canonical);
+    }
+    assert_eq!(source69.len(), 69);
+    // BTreeMap serialization supplies canonical sorted keys independent of serde_json feature unification.
+    assert_eq!(sha(&serde_json::to_vec(&source69).unwrap()), producer_epoch);
+    actual_dependency(
+        "tools/compact-rust-backend/src/bin/compactc.rs",
+        Some(context["publicCLISHA256"].as_str().unwrap()),
+    );
+    actual_dependency(
+        "tools/compact-rust-backend/current_vector_refusals.py",
+        None,
+    );
+    let rows = refusal["rows"].as_array().unwrap();
+    assert_eq!(rows.len(), 14);
+    let mut originals = BTreeSet::new();
+    let mut currents = BTreeSet::new();
+    for row in rows {
+        let original = row["original"].as_str().unwrap();
+        let current = row["current"].as_str().unwrap();
+        assert!(originals.insert(original) && currents.insert(current));
+        for (name, hash_key, size_key) in [
+            (original, "originalSHA256", "originalBytes"),
+            (current, "currentSHA256", "currentBytes"),
+        ] {
+            let body = actual_dependency(name, Some(row[hash_key].as_str().unwrap()));
+            assert_eq!(body.len() as u64, row[size_key].as_u64().unwrap());
+        }
+        if let Some(license) = row.get("historicalLicense") {
+            for (path_key, hash_key) in [
+                ("rawPath", "historicalSHA256"),
+                ("manifestPath", "manifestSHA256"),
+                ("helperPath", "helperSHA256"),
+            ] {
+                actual_dependency(
+                    license[path_key].as_str().unwrap(),
+                    Some(license[hash_key].as_str().unwrap()),
+                );
+            }
+        }
+        let diagnostic = &row["typedDiagnostic"];
+        assert_eq!(diagnostic["sourceSHA256"], row["currentSHA256"]);
+        assert_eq!(
+            diagnostic["profileFlags"],
+            serde_json::json!([
+                "--target",
+                "rust",
+                "--skip-zk",
+                "--rust-runtime-root",
+                "SOURCE_ROOT"
+            ])
+        );
+        assert!(matches!(diagnostic["exit"].as_i64(), Some(1 | 255)));
+        let stderr = diagnostic["stderr"]
+            .as_str()
+            .expect("fresh exact refusal stderr");
+        assert!(!stderr.is_empty());
+        let tokens = row["purposeSubstrings"].as_array().unwrap();
+        assert!(
+            !tokens.is_empty()
+                && tokens.iter().all(|token| stderr
+                    .to_ascii_lowercase()
+                    .contains(&token.as_str().unwrap().to_ascii_lowercase())),
+            "fresh refusal diagnostic purpose differs"
+        );
+        let stdout = diagnostic["stdout"]
+            .as_str()
+            .expect("fresh exact refusal stdout");
+        if row["family"] == "stateful_product_vector_widening" {
+            assert_eq!(stdout, row["originalOwnerLaw"]["stdout"].as_str().unwrap());
+        }
+    }
+    for name in [
+        "tools/compact-rust-backend/historical_source_licenses.py",
+        "tools/compact-rust-backend/tests/historical-source-licenses.json",
+        "tools/compact-rust-backend/tests/stateful_product_vector_widening/frontend-refusals.json",
+    ] {
+        actual_dependency(name, None);
+    }
+    drop(actual_dependency);
+    // Python guard Source is a compile-time dependency without a recursive table/helper self hash.
+    // Exact clean Source admission and proof-wrapper prebuild hashes bind these actual whole files.
+    for name in [
+        "tools/compact-rust-backend/current_vector_family_sources.py",
+        "tools/compact-rust-backend/current_strict_sources.py",
+    ] {
+        let path = physical(&root, name, true);
+        println!("cargo::rerun-if-changed={}", path.display());
+        inputs.insert(name.to_owned(), path);
+    }
+
+    let donor_table = bind(&root, &activation["diagnosticDonorTable"], &mut inputs);
+    let donors: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(&donor_table).unwrap()).unwrap();
+    assert_eq!(donors["schema"], "finite-fold-vector-diagnostic-donor/v1");
+    let donors = donors["entries"].as_array().unwrap();
+    assert_eq!(donors.len(), 1);
+    collect(&root, &donors[0], &mut inputs);
+    let observation = bind(&root, &donors[0]["freshModelObservation"], &mut inputs);
+    let model: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(observation).unwrap()).unwrap();
+    assert_eq!(
+        model["schema"],
+        "fold-length16-diagnostic-model-observation/v1"
+    );
+    assert_eq!(model["sourceSHA256"], donors[0]["current"]["sha256"]);
+    assert_eq!(
+        model["mutantSHA256"],
+        donors[0]["mutation"]["currentMutantSHA256"]
+    );
+    assert_eq!(model["profileFlags"], donors[0]["profileFlags"]);
+    assert_eq!(model["circuit"], "run_field");
+    assert!(model["k"].as_u64().unwrap() > 8 && model["rows"].as_u64().unwrap() > 0);
+    assert_eq!(model["keysCreated"], false);
+    assert_eq!(model["proofsCreated"], false);
+    let generated = model["generatedInputs"].as_array().unwrap();
+    assert!(!generated.is_empty());
+    let names: BTreeSet<_> = generated
+        .iter()
+        .map(|pin| pin["path"].as_str().unwrap())
+        .collect();
+    assert_eq!(names.len(), generated.len());
+    collect(&root, &model["generatedInputs"], &mut inputs);
+    let donor_helper = "tools/compact-rust-backend/current_vector_diagnostic_sources.py";
+    let path = physical(&root, donor_helper, true);
+    println!("cargo::rerun-if-changed={}", path.display());
+    inputs.insert(donor_helper.to_owned(), path);
+
+    for key in [
+        "freshProducerDescriptor",
+        "nativeLegacyWorkflowBinding",
+        "currentRefusalTable",
+    ] {
+        bind(&root, &activation[key], &mut inputs);
+    }
+    let declarations: BTreeSet<_> = entries
+        .iter()
+        .chain(retained)
+        .map(|row| {
+            (
+                row["family"].as_str().unwrap(),
+                row["name"].as_str().unwrap(),
+            )
+        })
+        .collect();
+    assert_eq!(
+        declarations.len(),
+        56,
+        "duplicate vector-family source group"
+    );
+    let actual_groups: BTreeSet<_> = groups
+        .iter()
+        .map(|g| (g["family"].as_str().unwrap(), g["name"].as_str().unwrap()))
+        .collect();
+    assert_eq!(
+        declarations, actual_groups,
+        "exact vector-family source/golden bijection"
+    );
+    let mut generated = String::new();
+    writeln!(
+        generated,
+        "const FAMILY_TABLE: &[u8] = {};",
+        include(&epoch_table)
+    )
+    .unwrap();
+    writeln!(generated, "const FAMILY_INPUTS: &[(&str, &[u8])] = &[").unwrap();
+    for (name, path) in &inputs {
+        writeln!(generated, "({name:?}, {}),", include(path)).unwrap();
+    }
+    writeln!(generated, "];\nconst FAMILY_BINDINGS: &[Binding] = &[").unwrap();
+    for group in groups {
+        let family = group["family"].as_str().unwrap();
+        let name = group["name"].as_str().unwrap();
+        let ir = bind(&root, &group["currentIR"], &mut inputs);
+        let library = bind(&root, &group["currentGeneratedRust"], &mut inputs);
+        let programs = group["currentPrograms"]
+            .as_array()
+            .expect("captured complete Programs");
+        let dir_name = group["currentProgramDirectory"].as_str().unwrap();
+        let directory = root.join(dir_name);
+        let state = group["currentProgramDirectoryState"]
+            .as_str()
+            .expect("captured presence");
+        if state == "absent" {
+            assert!(programs.is_empty());
+            let parent = physical(
+                &root,
+                Path::new(dir_name).parent().unwrap().to_str().unwrap(),
+                false,
+            );
+            // Watch the existing physical parent for absence changes. The maintained
+            // dependency qualifier requires every emitted rerun path to exist.
+            println!("cargo::rerun-if-changed={}", parent.display());
+            match std::fs::symlink_metadata(&directory) {
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+                _ => panic!("captured absent Program directory changed"),
+            }
+        } else {
+            assert_eq!(state, "present");
+            physical(&root, dir_name, false);
+            println!("cargo::rerun-if-changed={}", directory.display());
+            let actual: BTreeSet<_> = std::fs::read_dir(&directory)
+                .unwrap()
+                .map(|p| p.unwrap().file_name())
+                .collect();
+            let expected: BTreeSet<_> = programs
+                .iter()
+                .map(|p| {
+                    Path::new(p["path"].as_str().unwrap())
+                        .file_name()
+                        .unwrap()
+                        .to_owned()
+                })
+                .collect();
+            assert_eq!(actual, expected, "complete captured Program membership");
+        }
+        writeln!(generated, "Binding {{ family: {family:?}, name: {name:?}, ir: {}, library: {}, program_absent: {}, programs: &[", include(&ir), include(&library),state=="absent").unwrap();
+        for pin in programs {
+            let path = bind(&root, pin, &mut inputs);
+            assert_eq!(path.parent(), Some(directory.as_path()));
+            writeln!(
+                generated,
+                "({:?}, {}),",
+                path.file_name().unwrap().to_str().unwrap(),
+                include(&path)
+            )
+            .unwrap();
+        }
+        writeln!(
+            generated,
+            "], artifacts: {}, sdk: &[",
+            if group["currentArtifacts"].is_null() {
+                "None".to_owned()
+            } else {
+                format!(
+                    "Some({})",
+                    include(&bind(&root, &group["currentArtifacts"], &mut inputs))
+                )
+            }
+        )
+        .unwrap();
+        let sdk = group["currentSdkFiles"]
+            .as_array()
+            .expect("complete captured SDK source pins");
+        assert!(!sdk.is_empty());
+        let mut sdk_names = BTreeSet::new();
+        for row in sdk {
+            let name = row["relative"].as_str().unwrap();
+            assert!(
+                Path::new(name)
+                    .components()
+                    .all(|p| matches!(p, Component::Normal(_)))
+                    && !name.is_empty()
+                    && sdk_names.insert(name)
+            );
+            let path = bind(&root, &row["pin"], &mut inputs);
+            writeln!(generated, "({name:?}, {}),", include(&path)).unwrap();
+        }
+        writeln!(generated, "] }},").unwrap();
+    }
+    writeln!(generated, "];").unwrap();
+    std::fs::write(
+        PathBuf::from(std::env::var_os("OUT_DIR").unwrap()).join("current_vector_family_inputs.rs"),
+        generated,
+    )
+    .unwrap();
+    println!("cargo::rerun-if-changed={}", table.display());
+    println!("cargo::rustc-env=COMPACT_VECTOR_FAMILY_COMPILED_EPOCH={epoch}");
+    println!("cargo::rustc-cfg=compact_vector_family_current");
 }

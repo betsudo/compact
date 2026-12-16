@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/project/",
+  "sources": ["tools/compact-rust-backend/tests/strict-field-successors/vector-widening-current/stateful_local_vector_widening/witness_before.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAGA;;;;;;;;;;;;;MAGA,AAAA,GAAgI;;;;;;;;;;;;;;;;;;;;;;OAAA;;;;GAgB/H;EAnBD;;;;;;;;;;;;;;;;;;;;;;;;;;;;;IACA;;;;;;;;;yEAAyB;;;;;;;GAkBxB;EAjBD,AAAA,eAAyC;;0DAAzC,YAAyC;;;;;;;;;;;;;;GAAA;EACzC,AAAA,MAAgI;UAAlF,MAAkD;UAAC,KAAI;IAAJ;;;;;;;2HAAA,KAAI;;yEAAA;WAAqB,MAAI;GAAE;;;;;;;;;;;;;;;;IAFhI;qCAAA;;;;;;;;;;;0GAAyB;KAAA;;;;;;;;;;;;;;;;;"
+}

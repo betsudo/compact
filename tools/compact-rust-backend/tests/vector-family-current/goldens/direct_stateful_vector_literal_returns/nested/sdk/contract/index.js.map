@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/scratch/source/",
+  "sources": ["tools/compact-rust-backend/tests/vector-family-current/direct_stateful_vector_literal_returns/nested.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAGA;;;;;;;;;;MAEA,AAAA,GAAmK;;;;;cAAhJ,OAAiC;;;;;;;;;;;;;;;;;;yCAAjC,OAAiC;;;;;;;gEAAjC,OAAiC;;;OAA+G;;;;GAgBlK;EAlBD;;;;;;;;;;;;;;;;;;;;;;;;;;IACA;;;;;;;;;yEAAyB;;;;;;;GAiBxB;EAhBD,AAAA,MAAmK,4BAAhJ,OAAiC;QAA+B,KAAI;;YAAJ;;;;;;;mIAAA,KAAI;;iFAAA;aAAuB,OAAK,QAAO,OAAK,UAAS,OAAK,QAAO,OAAK;GAAU;;;;;;;;;;;;;;;;IADnK;qCAAA;;;;;;;;;;;0GAAyB;KAAA;;;;;;;;;;;;;;;;;"
+}

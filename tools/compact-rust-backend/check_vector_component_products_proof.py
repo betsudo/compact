@@ -36,6 +36,7 @@ import check_vector_component_products as main_gate
 import local_parity_gate as common
 import resolve_ledger_test_static as ledger_static
 from did_proof_gate import dust_fixture_inventory, hashes, unchanged
+from current_extended_sources import inputs as extended_inputs, current_environment as extended_environment
 
 ROOT = main_gate.ROOT
 SELECTED = [("witness_before", "run"), ("witness_after", "run"), ("inner_product_single", "run")]
@@ -148,6 +149,7 @@ def run(args):
         tracked_sources = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT).split(b"\0")
         source_paths = [ROOT / os.fsdecode(path) for path in tracked_sources if path]
         require(all(p.is_file() for p in source_paths), "tracked source file is absent")
+        source_paths.extend(extended_inputs())
         report["source_hashes"] = hashes(source_paths)
         report["generated_input_hashes"] = hashes([p for p in (output / "protocol/generated").rglob("*") if p.is_file()])
         report["bound_api_inputs"] = admitted["build_inputs_before_use"]
@@ -214,15 +216,19 @@ def run(args):
         report["dependency_source_hashes"] = hashes(dependencies)
         report["metadata_before_build"] = {"path": str(output / "build-metadata.json"), "sha256": digest(output / "build-metadata.json")}
         # No SDK path is needed by the default build. The opt-in build follows it.
+        inherited_extended = env.pop("COMPACT_EXTENDED_API_SOURCE_EPOCH", None)
         selected_sdk = env.pop("COMPACT_VECTOR_COMPONENT_PRODUCTS_GENERATED")
         execute("default-runner-check", ["cargo", "check", "--profile", "proof-checks", "--locked", "--offline", "-p", "compact-rust-proof-smoke", "--no-default-features"])
         execute("all-features-runner-clippy-without-sdk", ["cargo", "clippy", "--profile", "proof-checks", "--locked", "--offline", "-p", "compact-rust-proof-smoke", "--all-targets", "--all-features", "--", "-D", "warnings"])
         env["COMPACT_VECTOR_COMPONENT_PRODUCTS_GENERATED"] = selected_sdk
+        if inherited_extended is not None:
+            env["COMPACT_EXTENDED_API_SOURCE_EPOCH"] = inherited_extended
+        extended_environment(env)
         # Cargo fixture build scripts produce real include! inputs outside the
         # tracked tree. Prepare and pin those physical files before qualifying
         # the runner, rather than accepting newly discovered bytes afterward.
         execute("prepare-runner-inputs", ["cargo", "check", "--profile", "proof-checks", "--locked", "--offline", "-p",
-                "compact-rust-proof-smoke", "--features", "vector-component-products", "--message-format=json"], output / "prepare-build.jsonl")
+                "compact-rust-proof-smoke", "--features", "vector-component-products,extended-current-api", "--message-format=json"], output / "prepare-build.jsonl")
         package_metadata = {package["id"]: package for package in metadata["packages"]}
         source_map = {str(Path(p).resolve(strict=True)): sha for field in ["source_hashes", "dependency_source_hashes", "generated_input_hashes"] for p, sha in report[field].items()}
         events = [json.loads(line) for line in (output / "prepare-build.jsonl").read_text().splitlines() if line.startswith("{")]
@@ -268,7 +274,7 @@ def run(args):
         report["generated_build_inputs_before_compile"] = hashes(generated_inputs)
         report["preparation_scope"] = "Explicit preparatory Cargo check creates/caches build-script inputs; physical paths/bytes and bound source owners pinned before qualifying build. Not a proof or atomic/global supply-chain attestation."
         execute("build-runner", ["cargo", "build", "--profile", "proof-checks", "--locked", "--offline", "-p",
-                                "compact-rust-proof-smoke", "--features", "vector-component-products", "--message-format=json"], output / "build.jsonl")
+                                "compact-rust-proof-smoke", "--features", "vector-component-products,extended-current-api", "--message-format=json"], output / "build.jsonl")
         artifacts = [json.loads(line) for line in (output / "build.jsonl").read_text().splitlines() if line.startswith("{")]
         executable = {row["executable"] for row in artifacts if row.get("reason") == "compiler-artifact"
                       and row["target"]["name"] == "compact-rust-proof-smoke" and row.get("executable")}
@@ -335,6 +341,9 @@ def run(args):
             tracked.update(sdk_tracked)
             required.extend([*sdk_required, main_gate.FIXTURES / f"proof-goldens/{source}/source-ir.json",
                              main_gate.FIXTURES / f"ledger9-proof-goldens/{source}/checked-programs/program-0.json"])
+        # Python admission helpers are prebound Source, not rustc includes. Every finite table/source/golden input is a real embedded prerequisite.
+        python_guards = {ROOT / "tools/compact-rust-backend/current_extended_sources.py", ROOT / "tools/compact-rust-backend/current_strict_sources.py"}
+        required.extend(p for p in extended_inputs() if p not in python_guards)
         require(all(str(path.resolve(strict=True)) in tracked for path in required), "runner omitted actual paired SDK/Program dependency")
         input_maps = {field: report[field] for field in ["source_hashes", "generated_input_hashes",
                 "dependency_source_hashes", "generated_build_inputs_before_compile"]}
@@ -345,7 +354,7 @@ def run(args):
         report["runner_depfile"].update(membership_status="passed", all_generated_includes=True,
                 declared_source_inputs_pinned_before_build=declared_sources)
         execute("runner-clippy", ["cargo", "clippy", "--profile", "proof-checks", "--locked", "--offline", "-p",
-                                  "compact-rust-proof-smoke", "--features", "vector-component-products", "--bin", "compact-rust-proof-smoke", "--", "-D", "warnings"])
+                                  "compact-rust-proof-smoke", "--features", "vector-component-products,extended-current-api", "--bin", "compact-rust-proof-smoke", "--", "-D", "warnings"])
         for source in SELECTED_SOURCES:
             for kind, message in [("changed-ir", f"vector-component-products {source} complete IR bytes differ"),
                                   ("changed-program", f"vector-component-products {source} complete Program bytes differ"),

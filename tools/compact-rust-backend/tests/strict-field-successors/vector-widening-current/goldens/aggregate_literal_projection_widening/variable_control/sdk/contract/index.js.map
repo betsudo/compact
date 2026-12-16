@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/project/",
+  "sources": ["examples/rust_backend/aggregate_literal_projection_widening/variable_control.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;EAGA;;;;;;;;;;MAAA,AAAA,KAAkG;;OAAA;;;;GAgBjG;EAhBD;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;GAgBC;EAhBD,AAAA,QAAkG,CAAxE,OAAa,EAAC,QAAc,YAA6B,OAAK,EAAC,QAAM,IAAG;;;;;;;;;;;;;;;;;;;;;;;EAAlG,AAAA,KAAkG;;;;UAAxE,OAAa;UAAC,QAAc;;;;;;;;;;;;;;;mCAA5B,OAAa,EAAC,QAAc;GAA4C;;;;;;;;;;;"
+}

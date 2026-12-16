@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/project/",
+  "sources": ["examples/rust_backend/aggregate_literal_projection_widening/identity_control.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;EAGA;;;;;;;;;;MAAA,AAAA,KAAiG;;OAAA;;;;GAgBhG;EAhBD;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;GAgBC;EAhBD,AAAA,QAAiG,CAAvE,OAAuB,YAA4B,OAAK,KAAI,OAAK,OAAM;;;;;;;;;;;;;;;;;;;;;;;EAAjG,AAAA,KAAiG;;;;UAAvE,OAAuB;;;;;;;;mCAAvB,OAAuB;GAAgD;;;;;;;;;;;"
+}

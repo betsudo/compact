@@ -1,0 +1,417 @@
+{
+  "RootAuthority": null,
+  "actualBuildAndTransportReview": null,
+  "admissionTemplate": {
+    "bytes": 5776,
+    "sha256": "118e8022c06b547cf62b681982ea435531df0899224f1cb0352c18cc4e1bbde1",
+    "source": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-current75-corpus-transport-source-proposal-20261212-v1/admission.UNARMED.json"
+  },
+  "oldArchive": {
+    "bytes": 15789022,
+    "indexSHA256": "48e5ab9e438014cfca88fd0c456cd11d9bdb8f19def7ead56a41273a91fe9c6b",
+    "sha256": "c4b5dd7c8d3326e4dbaa734eae22a766abc0885d2c0b6d2d144b797a227ec740"
+  },
+  "qualificationPayload": {
+    "captureAuditSHA256": "7a6235f120268103edd67de597754e39de1ace00f604fe828b2e98138a82eb9c",
+    "captureResultSHA256": "7efbb7201dc145013f857dca49338f10f0e4e1a151b5436476f1c989a76563a2",
+    "deltaAuditSHA256": "2d355687650af2a7cf27d1b5276d0eee00256ea2417e3224025a056f65b79a94",
+    "epoch": "8a75c3d1ad8c8390f78fc55faf61357377188b03",
+    "expectedRust75SHA256": "8dc2c5d8b4bb55ba759ce3bf3c72c1cd67766f1e36ac07e9f4439f8543c60d3d",
+    "formatAuditSHA256": "76f7ebf10a98a757059fc0f5340205c3f8d4793cdef5cdc645e8b7eb26270d64",
+    "formatJobSHA256": "c019c416472bb21eeefcc79a79f97ff4a506a41095868f1a55edb3787824dacd",
+    "notQualifiedFor": [
+      "PROOF",
+      "SDK_MATRIX",
+      "NATIVE_LINUX_RESULT",
+      "CI_RESULT",
+      "MERGE"
+    ],
+    "qualifiedFor": [
+      "CURRENT75_BYTE_EQUALITY_INPUTS"
+    ],
+    "rawRosterSHA256": "7c9a0f7dabf6c0ee4b9f783fd74fadcfab34ba95026f0d114649b8644b5f9a80",
+    "runtimeAuditSHA256": "20634ee8854b7115c2752cf3083e77de4c467ec880123a32d40bfbf76c6010f9",
+    "schema": "root-qualified-current75-corpus-epoch/v1",
+    "source69SHA256": "f70b2ce4652196a824c1e552147b02a7e99ba84631dd85d5a38323c5b00c3c7c"
+  },
+  "rows": [
+    {
+      "destination": {
+        "bytes": 54884,
+        "path": "tools/compact-rust-backend/current_emission_corpus_epoch_fixtures.json",
+        "sha256": "09e618dc8ce1648d2ce600b4cf150d6811361d270f5c208eb67cd721c8100f03"
+      },
+      "source": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-current75-corpus-transport-source-proposal-20261212-v1/generated/sidecar.candidate.json"
+    },
+    {
+      "destination": {
+        "bytes": 13118,
+        "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/capture/actor.py",
+        "sha256": "ccdddb0b0d7d3c0c8dd9caa8148a1d6784083e31da215d34e297280b0d4c6cc7"
+      },
+      "source": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/capture-return-vector-full75-root-20261211-v3.py"
+    },
+    {
+      "destination": {
+        "bytes": 13696,
+        "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/capture/actual-review.json",
+        "sha256": "7a6235f120268103edd67de597754e39de1ace00f604fe828b2e98138a82eb9c"
+      },
+      "source": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-return-vector-full75-capture-and-delta-closed-actual-independent-review-20261211-v1/review.json"
+    },
+    {
+      "destination": {
+        "bytes": 421,
+        "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/capture/authority-verification.stdout",
+        "sha256": "98c0ba034a65dacbdeeb4ca910c51221bdf236ec5358b8b86cb351af78e81167"
+      },
+      "source": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-return-vector-full75-darwin-capture-actual-20261211-v1/authority-verification.stdout"
+    },
+    {
+      "destination": {
+        "bytes": 912,
+        "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/capture/authority.json",
+        "sha256": "a0434dc91a2dbb8a090fad90887593df19a8dcfd25c4777a3b8dac4a90edcdf2"
+      },
+      "source": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-return-vector-full75-darwin-capture-actual-20261211-v1/authority.json"
+    },
+    {
+      "destination": {
+        "bytes": 833,
+        "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/capture/authority.json.asc",
+        "sha256": "b665c00cee12a45b501eea2d0155e677f52a716950fcd4cf6987f12d394881be"
+      },
+      "source": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-return-vector-full75-darwin-capture-actual-20261211-v1/authority.json.asc"
+    },
+    {
+      "destination": {
+        "bytes": 103696,
+        "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/capture/material.json",
+        "sha256": "0aa72919d655a0519fa0b79d3290a2c5c5e9fd040e45217539c55be3fb99ffe6"
+      },
+      "source": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-return-vector-new-scheme-build-darwin-closed-actual-independent-review-20261211-v1/fresh-pair-material.UNQUALIFIED.json"
+    },
+    {
+      "destination": {
+        "bytes": 290544,
+        "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/capture/plan.json",
+        "sha256": "b849bc0f70e4f2da077363158527480c41893828cef7d63d7f1617353fad8cae"
+      },
+      "source": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-return-vector-full75-darwin-capture-actual-20261211-v1/plan.bound.json"
+    },
+    {
+      "destination": {
+        "bytes": 2018739,
+        "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/capture/result.json",
+        "sha256": "7efbb7201dc145013f857dca49338f10f0e4e1a151b5436476f1c989a76563a2"
+      },
+      "source": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-return-vector-full75-darwin-capture-actual-20261211-v1/result.json"
+    },
+    {
+      "destination": {
+        "bytes": 485770,
+        "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/capture/roster75.json",
+        "sha256": "01a2253cf404008a5677a2f146d32386a9f62128b53d0322ca2488f942e1121b"
+      },
+      "source": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-return-carrier-full75-corpus-rollforward-source-plan-20261211-v1/roster75.json"
+    },
+    {
+      "destination": {
+        "bytes": 5255,
+        "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/capture/source-review.json",
+        "sha256": "7542f320999e7e904de5cef6abd4eb1f5f0f57241a939174e126922fee656559"
+      },
+      "source": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-return-vector-full75-capture-root-independent-source-review-20261211-v3/review.json"
+    },
+    {
+      "destination": {
+        "bytes": 2368,
+        "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/delta-audit.json",
+        "sha256": "2d355687650af2a7cf27d1b5276d0eee00256ea2417e3224025a056f65b79a94"
+      },
+      "source": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-current75-case40-case42-subsequent-source-delta-independent-review-20261211-v1/delta-audit.json"
+    },
+    {
+      "destination": {
+        "bytes": 258621,
+        "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/format/actual-result.json",
+        "sha256": "9ba6f12cdf6034fe7eb0c7031dcf9e6bf3bdedbe35a6da7401a73cc3d3738972"
+      },
+      "source": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-return-vector-full75-format-actual-20261211-v1/result.json"
+    },
+    {
+      "destination": {
+        "bytes": 759,
+        "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/format/derived-audit.json",
+        "sha256": "76f7ebf10a98a757059fc0f5340205c3f8d4793cdef5cdc645e8b7eb26270d64"
+      },
+      "source": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-current75-fresh-format-subsequent-independent-review-20261211-v1/formatter-derived-audit.json"
+    },
+    {
+      "destination": {
+        "bytes": 38918,
+        "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/format/formatter.json",
+        "sha256": "f9632a6e85f44b71ad0be263342bcf417938459d54ec26644a923d8929df2df2"
+      },
+      "source": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-current75-corpus-transport-source-proposal-20261212-v1/generated/formatter.json"
+    },
+    {
+      "destination": {
+        "bytes": 78420,
+        "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/format/job.json",
+        "sha256": "c019c416472bb21eeefcc79a79f97ff4a506a41095868f1a55edb3787824dacd"
+      },
+      "source": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-current75-fresh-format-subsequent-independent-review-20261211-v1/formatter-job.json"
+    },
+    {
+      "destination": {
+        "bytes": 4473,
+        "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/format/subsequent-review.json",
+        "sha256": "e3416747c53439718610d966fe17ce37d03b53ec27c52f79617002bfb8b2a71b"
+      },
+      "source": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-current75-fresh-format-subsequent-independent-review-20261211-v1/review.json"
+    },
+    {
+      "destination": {
+        "bytes": 38284,
+        "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/golden/fixture-42/lib.rs",
+        "sha256": "22b1d958bc1e19a142e64e75e1f5ec506962571809a9c026a5db533ec30358be"
+      },
+      "source": "/Users/ysh/.codex/local-targets/ledger9-pr822-return-vector-full75-format-20261211-v1/formatted/fixture-42.rs"
+    },
+    {
+      "destination": {
+        "bytes": 666,
+        "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/native-seven/actual-terminal.json",
+        "sha256": "9f992abaa0071f7ab645a3815141b1eb9224a48c3592cd7ee53fff9a4a30a731"
+      },
+      "source": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-case40-42-direct-native-observation-actual-20261211-v1/result.json"
+    },
+    {
+      "destination": {
+        "bytes": 251862,
+        "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/native-seven/execution.json",
+        "sha256": "940409d8640c5d8b740d027c86e9f9e7981fbd5721d32fa49290d6e6cd7b826a"
+      },
+      "source": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-case40-42-direct-native-observation-actual-20261211-v1/execution.json"
+    },
+    {
+      "destination": {
+        "bytes": 2042478,
+        "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/native-seven/owned_calls-metadata.stdout",
+        "sha256": "70ea190aa4510d16b570ba2ba8283831d8564892f2b039150ff9b6bbedd4ed7a"
+      },
+      "source": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-case40-42-direct-native-observation-actual-20261211-v1/owned_calls-metadata.stdout"
+    },
+    {
+      "destination": {
+        "bytes": 5448,
+        "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/native-seven/owned_calls-normal-binding.json",
+        "sha256": "1b549445c991f981990793762ee1bbb68c25e32122a2ba9aa758f2c3376b5b26"
+      },
+      "source": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-case40-42-direct-native-observation-actual-20261211-v1/owned_calls-normal-binding.json"
+    },
+    {
+      "destination": {
+        "bytes": 314193,
+        "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/native-seven/owned_calls-normal.stdout",
+        "sha256": "d7c4add572d855802e0a39f3d05d69e1bbbe4e4eccc55e28daad045faa9c0b0d"
+      },
+      "source": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-case40-42-direct-native-observation-actual-20261211-v1/owned_calls-normal.stdout"
+    },
+    {
+      "destination": {
+        "bytes": 2756,
+        "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/native-seven/owned_calls-reconcile.json",
+        "sha256": "ad3f58c0441340d2c09577259a5d98427b0519977062a9fb4ba24850bb1b98ea"
+      },
+      "source": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-case40-42-direct-native-observation-actual-20261211-v1/owned_calls-reconcile.json"
+    },
+    {
+      "destination": {
+        "bytes": 318886,
+        "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/native-seven/owned_calls-reconciled-source.json",
+        "sha256": "c9edb5bd96cc6d1f07fd8e580e170e32a57e4d11a995e99d7a1c7efee1ec3d3f"
+      },
+      "source": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-case40-42-direct-native-observation-actual-20261211-v1/owned_calls-reconciled-source.json"
+    },
+    {
+      "destination": {
+        "bytes": 494,
+        "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/native-seven/owned_calls-test-binding.json",
+        "sha256": "07fdd482418117331edd4050f99fbc1922cbe2841265ea3807f0ea4c6fa5e68a"
+      },
+      "source": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-case40-42-direct-native-observation-actual-20261211-v1/owned_calls-test-binding.json"
+    },
+    {
+      "destination": {
+        "bytes": 476,
+        "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/native-seven/owned_calls-tests.stdout",
+        "sha256": "f5ee1a953371dd6004520343f8ccaa4ba86bbea78841a88cc3b63163896d0a73"
+      },
+      "source": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-case40-42-direct-native-observation-actual-20261211-v1/owned_calls-tests.stdout"
+    },
+    {
+      "destination": {
+        "bytes": 2042508,
+        "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/native-seven/owned_values-metadata.stdout",
+        "sha256": "54539f3a4101d86f13ed6f38b2c2413554c5172c479a9bbc400f6d6ce01a5ab8"
+      },
+      "source": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-case40-42-direct-native-observation-actual-20261211-v1/owned_values-metadata.stdout"
+    },
+    {
+      "destination": {
+        "bytes": 5462,
+        "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/native-seven/owned_values-normal-binding.json",
+        "sha256": "6dedd35be28117b49ae05642ed3f50e20519d8b3521abb233656c2e7a2d54832"
+      },
+      "source": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-case40-42-direct-native-observation-actual-20261211-v1/owned_values-normal-binding.json"
+    },
+    {
+      "destination": {
+        "bytes": 313869,
+        "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/native-seven/owned_values-normal.stdout",
+        "sha256": "49d4fb05ebc186b82582d0e0b99ab13138e762b7eadb38faa06e1c795ef7058f"
+      },
+      "source": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-case40-42-direct-native-observation-actual-20261211-v1/owned_values-normal.stdout"
+    },
+    {
+      "destination": {
+        "bytes": 2760,
+        "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/native-seven/owned_values-reconcile.json",
+        "sha256": "25bd2fb572769271180081395295fd02250f0f8efad630b7a09989e747c50766"
+      },
+      "source": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-case40-42-direct-native-observation-actual-20261211-v1/owned_values-reconcile.json"
+    },
+    {
+      "destination": {
+        "bytes": 318886,
+        "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/native-seven/owned_values-reconciled-source.json",
+        "sha256": "09594ac56dce47a574e4daa03f50ad1156bb00d6d2eaafcd54af81f48f9f2bc9"
+      },
+      "source": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-case40-42-direct-native-observation-actual-20261211-v1/owned_values-reconciled-source.json"
+    },
+    {
+      "destination": {
+        "bytes": 556,
+        "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/native-seven/owned_values-test-binding.json",
+        "sha256": "bc691197fc1a1537445156079557d5c60611554d8e4dcd3eb4345787121f09da"
+      },
+      "source": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-case40-42-direct-native-observation-actual-20261211-v1/owned_values-test-binding.json"
+    },
+    {
+      "destination": {
+        "bytes": 542,
+        "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/native-seven/owned_values-tests.stdout",
+        "sha256": "f897523dc090f76e8483219ac1dfdd951ec3e8dd181c2f45d3e7f19830129d73"
+      },
+      "source": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-case40-42-direct-native-observation-actual-20261211-v1/owned_values-tests.stdout"
+    },
+    {
+      "destination": {
+        "bytes": 6283,
+        "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/native-seven/runtime-audit.json",
+        "sha256": "20634ee8854b7115c2752cf3083e77de4c467ec880123a32d40bfbf76c6010f9"
+      },
+      "source": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-current75-native-seven-derived-audit-independent-review-20261211-v1/runtime-audit.json"
+    },
+    {
+      "destination": {
+        "bytes": 318886,
+        "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/native-seven/source-after.json",
+        "sha256": "09594ac56dce47a574e4daa03f50ad1156bb00d6d2eaafcd54af81f48f9f2bc9"
+      },
+      "source": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-case40-42-direct-native-observation-actual-20261211-v1/source-after.json"
+    },
+    {
+      "destination": {
+        "bytes": 318886,
+        "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/native-seven/source-before.json",
+        "sha256": "4c07086bd2d0ecf0557bddf6423a94ad098892fcc4878b340f9269f07dd30ef8"
+      },
+      "source": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-case40-42-direct-native-observation-actual-20261211-v1/source-before.json"
+    },
+    {
+      "destination": {
+        "bytes": 318886,
+        "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/native-seven/source-frozen.json",
+        "sha256": "09594ac56dce47a574e4daa03f50ad1156bb00d6d2eaafcd54af81f48f9f2bc9"
+      },
+      "source": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-case40-42-direct-native-observation-actual-20261211-v1/source-frozen.json"
+    },
+    {
+      "destination": {
+        "bytes": 4510,
+        "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/native-seven/subsequent-review.json",
+        "sha256": "e032f9a534d73119b8ec762c766e07b71ecb5748b3f884dd80ceda13fdb60bf2"
+      },
+      "source": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-current75-native-seven-derived-audit-independent-review-20261211-v1/review.json"
+    },
+    {
+      "destination": {
+        "bytes": 24524,
+        "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/raw/outputs/fixture-40/compiler/contract-manifest.json",
+        "sha256": "7254e99870f903a2538b2db19fd4a1d322c4c3812d87c4c608b64c0456b7cd42"
+      },
+      "source": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-return-vector-full75-capture-and-delta-closed-actual-independent-review-20261211-v1/retained/new/outputs/fixture-40/compiler/contract-manifest.json"
+    },
+    {
+      "destination": {
+        "bytes": 61378,
+        "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/raw/outputs/fixture-40/contract/compact-rust-ir.json",
+        "sha256": "15e40cafe9a0ed7204804e43e9648cde227922e0687ac704acd4021b54c6a309"
+      },
+      "source": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-return-vector-full75-capture-and-delta-closed-actual-independent-review-20261211-v1/retained/new/outputs/fixture-40/contract/compact-rust-ir.json"
+    },
+    {
+      "destination": {
+        "bytes": 70288,
+        "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/raw/outputs/fixture-40/contract/compact-rust-origins.raw.json",
+        "sha256": "d9e87ca44602c9067c13479270bd12c178793661f73830a8c72f53d3d4d0f357"
+      },
+      "source": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-return-vector-full75-capture-and-delta-closed-actual-independent-review-20261211-v1/retained/new/outputs/fixture-40/contract/compact-rust-origins.raw.json"
+    },
+    {
+      "destination": {
+        "bytes": 24680,
+        "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/raw/outputs/fixture-42/compiler/contract-manifest.json",
+        "sha256": "7a25a02a5cf5b201badbaa95d8878935339de2ac588213f16eb78fdb124a8b69"
+      },
+      "source": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-return-vector-full75-capture-and-delta-closed-actual-independent-review-20261211-v1/retained/new/outputs/fixture-42/compiler/contract-manifest.json"
+    },
+    {
+      "destination": {
+        "bytes": 123604,
+        "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/raw/outputs/fixture-42/contract/compact-rust-ir.json",
+        "sha256": "91bdb049a6c32d229ecad5555dfae0f4a41ee596092522312b980b2d6534c0a9"
+      },
+      "source": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-return-vector-full75-capture-and-delta-closed-actual-independent-review-20261211-v1/retained/new/outputs/fixture-42/contract/compact-rust-ir.json"
+    },
+    {
+      "destination": {
+        "bytes": 86396,
+        "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/raw/outputs/fixture-42/contract/compact-rust-origins.raw.json",
+        "sha256": "b07586045320c28b7d5f0bf16d0a16bf59a1b608a4c8af816b5bfa50e42ad183"
+      },
+      "source": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-return-vector-full75-capture-and-delta-closed-actual-independent-review-20261211-v1/retained/new/outputs/fixture-42/contract/compact-rust-origins.raw.json"
+    },
+    {
+      "destination": {
+        "bytes": 40879,
+        "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/raw/outputs/fixture-42/contract/lib.rs",
+        "sha256": "e9ae25f93a2df4328136aab4e4fb02fc67522989f6ed5a402b6a5d9759af9001"
+      },
+      "source": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-return-vector-full75-capture-and-delta-closed-actual-independent-review-20261211-v1/retained/new/outputs/fixture-42/contract/lib.rs"
+    },
+    {
+      "destination": {
+        "bytes": 11160,
+        "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/source69.json",
+        "sha256": "7a9f181e8c06310bcdd86d4968b758123e29faf40fde9bd9c81a5aabc15849cf"
+      },
+      "source": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-current75-corpus-epoch-source-proposal-20261211-v1/source69.UNQUALIFIED.json"
+    }
+  ],
+  "sameRunContext": null,
+  "schema": "compact-current75-corpus-portable-recipe/v1"
+}

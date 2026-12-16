@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/project/",
+  "sources": ["examples/rust_backend/aggregate_literal_projection_widening/nested_literal.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;EAGA;;;;;;;;;;MAAA,AAAA,KAAwJ;;OAAA;;;;GAgBvJ;EAhBD;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;GAgBC;EAhBD,AAAA,QAAwJ,CAA9H,OAAiC;aAAwC,OAAK,QAAO,OAAK,UAAS,OAAK,QAAO,OAAK;GAAU;;;;;;;;;;;;;;;;;;;;;;;EAAxJ,AAAA,KAAwJ;;;;UAA9H,OAAiC;;;;;;;;mCAAjC,OAAiC;GAA6F;;;;;;;;;;;"
+}

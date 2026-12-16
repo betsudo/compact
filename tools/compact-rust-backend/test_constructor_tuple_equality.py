@@ -109,6 +109,46 @@ class HistoricalTupleFixtures(unittest.TestCase):
         rows = tuple_scope.expectations()
         self.assertEqual(set(rows), set(tuple_scope.ROLES))
         self.assertEqual(len(rows), 18)
+        import current_strict_sources as current
+        current_rows = tuple_scope.expectations(current=True)
+        absent = {}
+        self.assertEqual(current.current_environment(absent), current.TABLE_SHA256)
+        self.assertEqual(absent["COMPACT_STRICT_API_SOURCE_EPOCH"], current.TABLE_SHA256)
+        self.assertEqual(current.current_environment(absent), current.TABLE_SHA256)
+        for value in ("", "historical", "unknown", "\udcff"):
+            with self.assertRaisesRegex(ValueError, "conflicting inherited"):
+                current.current_environment({"COMPACT_STRICT_API_SOURCE_EPOCH": value})
+        table_body = current.TABLE.read_bytes()
+        fixture_body = b"same pinned source bytes\n"
+        with tempfile.TemporaryDirectory() as temporary:
+            root, outside = [Path(temporary).resolve() / name for name in ("root", "outside")]
+            root.mkdir()
+            outside.mkdir()
+            ordinary = root / "ordinary"
+            ordinary.mkdir()
+            for directory in (ordinary, outside):
+                (directory / "sources.json").write_bytes(table_body)
+                (directory / "fixture.compact").write_bytes(fixture_body)
+            (root / "alias").symlink_to(outside, target_is_directory=True)
+            (root / "table-link.json").symlink_to(outside / "sources.json")
+            pin = dict(path="ordinary/fixture.compact", bytes=len(fixture_body),
+                       sha256=hashlib.sha256(fixture_body).hexdigest(), mode="100644")
+            with patch.object(current, "ROOT", root), patch.object(current, "TABLE", ordinary / "sources.json"):
+                self.assertEqual(len(current._rows()["entries"]), 50)
+                self.assertEqual(current._checked(pin), ordinary / "fixture.compact")
+                with patch.object(Path, "read_bytes", side_effect=AssertionError("aliased body must not be read")):
+                    with self.assertRaisesRegex(ValueError, "physical source directory"):
+                        current._checked(dict(pin, path="alias/fixture.compact"))
+                    for table in (root / "alias/sources.json", root / "table-link.json"):
+                        with patch.object(current, "TABLE", table), self.assertRaisesRegex(ValueError, "physical"):
+                            current._rows()
+        self.assertEqual(set(current_rows), set(rows))
+        for role, row in rows.items():
+            original = tuple_scope.FIXTURES / row["path"]
+            selected = current.source(original)
+            self.assertEqual(selected.name, original.name)
+            self.assertEqual(current_rows[role]["source_sha256"], hashlib.sha256(selected.read_bytes()).hexdigest())
+            self.assertEqual(current.selection(original)["original"]["sha256"], row["source_sha256"])
         for row in rows.values():
             if "raw_refusal" in row:
                 continue

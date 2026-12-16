@@ -13,6 +13,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 //! Original withdraw from offline seeded game/coin state, not a funded game lifecycle.
+// Current CI consumes the declared typed companion. Historical fixture IR and
+// original application assertions remain separate; this is a new source epoch.
 use super::coracle_withdraw_support as support;
 use super::local_v3_application as v3;
 use super::positional_transaction::make_deploy;
@@ -37,11 +39,15 @@ fn run_order(root: &Path, red: bool, reversed: bool) -> Result<(), Box<dyn Error
     // Proving-key provenance is qualified separately from source identity.
     counter_scenario::validate_ir(
         &std::fs::read(root.join("contract/compact-rust-ir.json"))?,
-        compact_rust_test_center_coracle_fixture::RETAINED_IR,
+        include_str!(
+            "../../compact-rust-backend/tests/current-typed-scenarios/coracle/compact-rust-ir.json"
+        ),
     )?;
     v3::validate_pinned_artifacts(
         root,
-        include_str!("../../compact-rust-backend/tests/coracle-withdraw-ledger9-artifacts.json"),
+        include_str!(
+            "../../compact-rust-backend/tests/coracle-withdraw-current-typed-ledger9-artifacts.json"
+        ),
     )?;
     const NAME: &str = "withdraw";
     let stem = format!("coracle-withdraw-{}", if red { "red" } else { "blue" });

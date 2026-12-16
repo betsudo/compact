@@ -221,6 +221,14 @@ def select_sources(names: list[str], full: bool) -> list[tuple[Path, Path | None
     return sorted(selected)
 
 
+def compile_fixture(compiler, registration, output, directory, receipt, environment):
+    source_consumer_gate.check_input_fingerprints([registration])
+    run([str(compiler), "--target", "rust", "--skip-zk", "--rust-runtime-root",
+         str(ROOT), *registration.frontend_flags, str(registration.compile_source), str(output)],
+        f"compile-{registration.source.stem}", directory, receipt, env=environment)
+    source_consumer_gate.check_input_fingerprints([registration])
+
+
 def qualify_generated_consumers(registrations, directory, environment, receipt):
     """Compare fresh source outputs with Cargo's actual build-script artifacts."""
     generated = [row for row in registrations if row.build_script is not None]
@@ -647,9 +655,7 @@ def main() -> int:
             registration = registry[source]
             relative = inventory.relative_source(source, ROOT)
             output = fixture_output(directory, source)
-            run([str(snapshot), "--target", "rust", "--skip-zk", "--rust-runtime-root",
-                 str(ROOT), *registration.frontend_flags, str(source), str(output)], f"compile-{source.stem}", directory,
-                receipt, env=environment)
+            compile_fixture(snapshot, registration, output, directory, receipt, environment)
             generated = output / "contract/lib.rs"
             report = json.loads((output / "contract/rust-capabilities.json").read_text())
             validate_report(report, source)
@@ -662,6 +668,8 @@ def main() -> int:
             if registration.package is not None:
                 packages.append(registration.package)
             entry = {"source": relative, "source_sha256": sha256(source),
+                      "compile_source": inventory.relative_source(registration.compile_source, ROOT),
+                      "compile_source_sha256": registration.compile_source_sha256,
                      "role": registration.role.value, "generated": str(generated),
                      "generated_sha256": sha256(generated), "package": registration.package,
                      "qualification": registration.qualification}
@@ -795,6 +803,7 @@ def main() -> int:
                 raise GateError(f"{component} snapshot changed during gate")
         for entry in receipt["fixtures"]:
             for key, hash_key in (("source", "source_sha256"),
+                                  ("compile_source", "compile_source_sha256"),
                                   ("fixture", "fixture_sha256")):
                 if key not in entry:
                     continue

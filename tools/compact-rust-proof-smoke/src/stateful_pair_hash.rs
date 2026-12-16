@@ -17,10 +17,11 @@
 
 use super::positional_transaction::{check_generated_trace, check_transaction, make_deploy};
 use super::*;
-use compact_rust_call_arg_declared_type_fixture::ledger_contract as contract;
-use compact_rust_call_arg_declared_type_fixture::pure_circuits;
+use compact_rust_call_arg_declared_type_current_typed_fixture::ledger_contract as contract;
+use compact_rust_call_arg_declared_type_current_typed_fixture::pure_circuits;
 
 pub(super) fn run(root: &Path) -> Result<(), Box<dyn Error>> {
+    super::current_typed_pair::call_arg(root)?;
     for (circuit, seed) in [
         ("impureBare", 0x0108_4241_5245_4841),
         ("impureInIfArm", 0x0108_4946_4152_4d48),

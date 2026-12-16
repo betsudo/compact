@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/project/",
+  "sources": ["examples/rust_backend/struct_member_literal_widening/small_unsigned.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAGA;;;;;;;;;;MACA,AAAA,KAA2F;;OAAA;;;;GAgB1F;EAjBD;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;GAiBC;EAhBD,AAAA,QAA2F,CAAjE,OAAW,YAA6B,OAAK,QAAO,OAAK,SAAQ;;;;;;;;;;;;;;;;;;;;;;;EAA3F,AAAA,KAA2F;;;;UAAjE,OAAW;;;;;;;;mCAAX,OAAW;GAAsD;;;;;;;;;;;"
+}

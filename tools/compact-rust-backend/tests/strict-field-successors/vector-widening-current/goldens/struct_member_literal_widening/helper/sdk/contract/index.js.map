@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/project/",
+  "sources": ["tools/compact-rust-backend/tests/strict-field-successors/vector-widening-current/struct_member_literal_widening/helper.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAGA;;;;;;;;;;MAKA,AAAA,GAA0F;;;;;cAAvE,OAAW;;;;;;;;;;;;;;;;;;yCAAX,OAAW;;;;;;;gEAAX,OAAW;;;OAA4D;MAC1F,AAAA,SAA8F;;;;;cAArE,OAAW;;;;;;;;;;;;;;;;;;yCAAX,OAAW;;;;;;;sEAAX,OAAW;;;OAA0D;;;;;;;;;;GAgB7F;EAtBD;;;;;;;;;;;;;;;;;;;;;;;;;;;IAEA;;;;;;;;;yEAAyB;;;;;;;GAoBxB;EAnBD,AAAA,QAAoF,CAAjE,OAAW,YAA6B,OAAK,QAAO,OAAK,SAAQ;EACpF,AAAA,SAAoG,CAAhF,OAAW,YAA0B,OAAK,QAAgB,OAAK,SAAiB;EACpG,AAAA,MAA0F,4BAAvE,OAAW;UAAqB,KAAI;IAAJ;;;;;;;2HAAA,KAAI;;yEAAA;yBAA2B,OAAK;GAAG;EAC1F,AAAA,YAA8F,4BAArE,OAAW;UAAkB,KAAI;IAAJ;;;;;;;2HAAA,KAAI;;yEAAA;0BAA4B,OAAK;GAAG;;;;;;;;;;;;;;;;IAJ9F;qCAAA;;;;;;;;;;;0GAAyB;KAAA;;;;;;;;;;;;;;;;;;"
+}

@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/scratch/source/",
+  "sources": ["tools/compact-rust-backend/tests/vector-family-current/stateful_product_vector_widening/proofs.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAOA;;;;;;;;;;MACA,AAAA,GAA8L;;;;;cAA3K,OAAkC;;;;;;;;;;;;;;;;;;yCAAlC,OAAkC;;;;;;;gEAAlC,OAAkC;;;OAAyI;MAC9L,AAAA,SAA8Q;;;;;cAArP,OAAkC;;;;;;;;;;;;;;;;;;yCAAlC,OAAkC;;;;;;;sEAAlC,OAAkC;;;OAAmN;;;;;;;;;;GAFnN;EAA3D;;;;;UAAY,aAAiB;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;IAH7B;;;;;;;;;yEAAyB;IAGM;;;;;;;2HAAc,aAAW;;yEAArB;;;;;;;GAAwB;EAF3D,AAAA,OAAiG,CAA/E,OAAkC,WAAsC,OAAK,GAAE;EACjG,AAAA,OAA+G,CAA7F,OAAkC,YAAuC,OAAK,KAAI,OAAK,OAAM;EAE/G,AAAA,MAA8L,4BAA3K,OAAkC;QAAuD,KAAI,EAAuC,KAAI;mCAAnE;;;;;;;;;;;wGAAI;;;;;aAAgB;;;;;;;oIAAA,KAAI;;kFAAA;yBAA0B,OAAK;;;aAAQ;;;;;;;oIAAA,KAAI;;kFAAA;yBAA0B,OAAK;GAAI;EAC9L,AAAA,YAA8Q,4BAArP,OAAkC;UAA0B,KAAI;IAAJ;;;;;;;2HAAA,KAAI;;yEAAA;UAAoB,gBAA0B,gBAAN,OAAK;aAAW,gBAAc,QAAgB,gBAAc;aAAkB,gBAAc,QAAgB,gBAAc;GAAmB;;;;;;;;;;;;;;;;IAL9Q;qCAAA;;;;;;;;;;;0GAAyB;KAAA;;;;;;;;;;;;;;;;;;"
+}

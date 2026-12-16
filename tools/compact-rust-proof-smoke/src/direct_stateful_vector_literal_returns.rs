@@ -55,6 +55,13 @@ fn field_result(values: [u128; 2]) -> FixedVector<Field, 2> {
     FixedVector::new(values.map(Field::from))
 }
 fn validate_bindings(root: &Path) -> Result<(), Box<dyn Error>> {
+    if super::current_vector_family::validate(
+        root,
+        "direct_stateful_vector_literal_returns",
+        "direct_branch_proofs",
+    )? {
+        return Ok(());
+    }
     if std::fs::read(root.join("contract/compact-rust-ir.json"))? != IR {
         return Err("direct-stateful-vector complete IR bytes differ".into());
     }
@@ -88,6 +95,11 @@ pub(super) fn inventory(root: &Path) -> Result<(), Box<dyn Error>> {
     let mut rows = Vec::new();
     for source in definitions.as_array().ok_or("invalid source roster")? {
         let name = source["source"].as_str().ok_or("missing source name")?;
+        super::current_vector_family::validate(
+            &root.join(name),
+            "direct_stateful_vector_literal_returns",
+            name,
+        )?;
         let entries = source["entries"].as_array().ok_or("missing exports")?;
         let proof_required = source["proof_required"]
             .as_bool()
@@ -168,7 +180,15 @@ pub(super) fn models(root: &Path) -> Result<(), Box<dyn Error>> {
 
 pub(super) fn run(root: &Path) -> Result<(), Box<dyn Error>> {
     validate_bindings(root)?;
-    v3::validate_pinned_artifacts(root, ARTIFACTS)?;
+    let artifacts = if super::current_vector_family::selection()? {
+        super::current_vector_family::artifacts(
+            "direct_stateful_vector_literal_returns",
+            "direct_branch_proofs",
+        )?
+    } else {
+        ARTIFACTS
+    };
+    v3::validate_pinned_artifacts(root, artifacts)?;
     if root
         .join("direct-stateful-vector-proof-result.json")
         .exists()

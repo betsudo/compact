@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/project/",
+  "sources": ["tools/compact-rust-backend/tests/strict-field-successors/vector-widening-current/stateful_vector_value_widening/proofs.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAOA;;;;;;;;;;MACA,AAAA,GAEC;;;;;cAFkB,OAAuB;;;;;;;;;;;;;;;;;;yCAAvB,OAAuB;;;;;;;gEAAvB,OAAuB;;;OAEzC;MACD,AAAA,SAAsM;;;;;cAA7K,OAAuB;;;;;;;;;;;;;;;;;;yCAAvB,OAAuB;;;;;;;sEAAvB,OAAuB;;;OAAsJ;;;;;;;;;;GAJ3I;EAA3D;;;;;UAAY,aAAiB;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;IAH7B;;;;;;;;;yEAAyB;IAGM;;;;;;;2HAAc,aAAW;;yEAArB;;;;;;;GAAwB;EAF3D,AAAA,OAA2E,CAAzD,OAAuB,WAA2B,OAAK,GAAE;EAC3E,AAAA,OAAyF,CAAvE,OAAuB,YAA4B,OAAK,KAAI,OAAK,OAAM;EAEzF,AAAA,MAEC,4BAFkB,OAAuB;QAClB,KAAI,EAAuC,KAAI;mCAAnE;;;;;;;;;;;wGAAI;;;;;aAAgB;;;;;;;oIAAA,KAAI;;kFAAA;yBAA0B,OAAK;;;aAAQ;;;;;;;oIAAA,KAAI;;kFAAA;yBAA0B,OAAK;GACrG;EACD,AAAA,YAAsM,4BAA7K,OAAuB;UAAkB,KAAI;IAAJ;;;;;;;2HAAA,KAAI;;yEAAA;UAAoB,qBAAiC,gBAAN,OAAK;YAAU,qBAAmB,KAAa,qBAAmB;GAAe;;;;;;;;;;;;;;;;IAPtM;qCAAA;;;;;;;;;;;0GAAyB;KAAA;;;;;;;;;;;;;;;;;;"
+}

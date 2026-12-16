@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/scratch/source/",
+  "sources": ["tools/compact-rust-backend/tests/vector-family-current/stateful_product_vector_widening/checked_helper.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAGA;;;;;;;;;;MAGA,AAAA,GAA4L;;;;;cAAzK,IAAU;cAAC,OAAmC;;;;;;;;;;;;;;;;;;;;;;;;;yCAA9C,IAAU,+BAAC,OAAmC;;;;;;;gEAA9C,IAAU,EAAC,OAAmC;;;OAA2H;;;;GAgB3L;EAnBD;;;;;;;;;;;;;;;;;;;;;;;;;;IACA;;;;;;;;;yEAAyB;;;;;;;GAkBxB;EAjBD,AAAA,UAAyO,CAApN,IAAU,EAAC,OAAmC;4BAAsC,IAAE;;;;;;gBAA2B,OAAK;;;;;;gBAAkB,OAAK;;;;;;gBAAqB,OAAK;;;;;;gBAAkB,OAAK;GAAsB;EACzO,AAAA,MAA4L,4BAAzK,IAAU,EAAC,OAAmC;UAAgC,KAAI;IAAJ;;;;;;;2HAAA,KAAI;;yEAAA;UAAoB,MAAqD,mBAAT,IAAE,EAAC,OAAK,UAAS,MAAI;GAAE;;;;;;;;;;;;;;;;IAF5L;qCAAA;;;;;;;;;;;0GAAyB;KAAA;;;;;;;;;;;;;;;;;"
+}
