@@ -217,7 +217,9 @@ def finish_batch(bindings):
 
 
 def load_bindings(root,admission_path,admission_sha256,compiler,*,reproduction_path,
-                  reproduction_sha256,compiler_import_context=None,_v2_inputs=None):
+                  reproduction_sha256,compiler_import_context=None,_v2_inputs=None,fixed_profile='source430'):
+    profile=hydration.require_fixed_profile(fixed_profile)
+    require(profile=='source430'or _v2_inputs is not None,'e08 requires explicit v2 authority')
     require(admission_path==ADMISSION and reproduction_path==REPRODUCTION,'explicit Source430 roles required')
     require(all(isinstance(x,str)and re.fullmatch('[0-9a-f]{64}',x)for x in [admission_sha256,reproduction_sha256]),
             'two independent external Root digests required')
@@ -253,12 +255,14 @@ def load_bindings(root,admission_path,admission_sha256,compiler,*,reproduction_p
         if is_v2 and _v2_inputs.get('authority_map')is not None:
             capture(_v2_inputs['authority_map']) # Held map participates in exact namespace and final barriers.
         admission=external(admission_path,admission_sha256)
-        require(set(admission)=={'schema','rootIdentity','historyAdmission','captureIndex','captureAudit','comparisonAudit',
-            'source69','overrides','formatterAudit','formatterRows','sidecar','qualification'}and admission['schema']==SCHEMA,
+        require(set(admission)==({'fixedProfile'}if profile=='e08'else set())|{'schema','rootIdentity','historyAdmission','captureIndex','captureAudit','comparisonAudit',
+            'source69','overrides','formatterAudit','formatterRows','sidecar','qualification'}
+            and admission['schema']==('compact-current-emission-e08-corpus/v1'if profile=='e08'else SCHEMA)
+            and (profile=='source430'or admission['fixedProfile']=='e08'),
             'explicit Source430 admission schema required')
         s=root.lstat();require(admission['rootIdentity']==[s.st_dev,s.st_ino,s.st_uid,s.st_mode],'Source430 Root UNARMED/differs')
         reproduction=external(reproduction_path,reproduction_sha256)
-        require(set(reproduction)=={'schema','admissionSHA256','historyReproduction','context'}and reproduction['schema']==REPRO_SCHEMA
+        require(set(reproduction)=={'schema','admissionSHA256','historyReproduction','context'}and reproduction['schema']==('compact-current-emission-e08-reproduction/v1'if profile=='e08'else REPRO_SCHEMA)
             and reproduction['admissionSHA256']==admission_sha256 and compiler_import_context is not None
             and reproduction['context']==compiler_import_context,'Source430 independent same-run context required')
         expected_q=_v2_inputs['qualification_pins']if is_v2 else ACTIVATION
@@ -277,8 +281,9 @@ def load_bindings(root,admission_path,admission_sha256,compiler,*,reproduction_p
         sample=next(iter(old_bindings.values()));old_pins=json.loads(sample.snapshot.pins_bytes);prefix=history.RAW_ROOT+'/'
         old_raw={p['path'][len(prefix):]:p for p in old_pins if p['path'].startswith(prefix)}
         source=obj(admission['source69']);require(set(source)=={'commit','rows'}and source['commit']==SOURCE_HEAD
-            and hashlib.sha256(canonical(source['rows'])).hexdigest()==SOURCE69
-            and native_value['compilerSource']==source['rows'],'Source430 physical native compiler Source69 differs')
+            and hashlib.sha256(canonical(source['rows'])).hexdigest()==SOURCE69,'historical Source430 compiler Source69 differs')
+        if profile=='e08':hydration.e08_current_source(native_value,compiler_import_context)
+        else:require(native_value['compilerSource']==source['rows'],'Source430 physical native compiler Source69 differs')
         for key,digest in [('captureIndex',CAPTURE_INDEX),('captureAudit',CAPTURE_AUDIT),('comparisonAudit',COMPARISON_AUDIT),('formatterAudit',FORMAT_AUDIT),('formatterRows',FORMAT_ROWS)]:
             require(admission[key]['sha256']==digest,'Source430 exact independently reviewed evidence role differs')
         index=obj(admission['captureIndex']);capture_index(index)
@@ -353,14 +358,18 @@ def load_bindings(root,admission_path,admission_sha256,compiler,*,reproduction_p
             expected_policy.update(archivedEvidenceRoles=runtime['roles'],currentInvocationContext=compiler_import_context,
                 archivedCapture=_v2_inputs['archived_capture'],currentConsumerSources=_v2_inputs['current_sources'],
                 currentConsumerRolesSHA256=hashlib.sha256(canonical(_v2_inputs['expected_roles'])).hexdigest())
-        require(policy==expected_policy,'Source430 external Root policy absent/broader/different')
+        if profile=='e08':
+            subject_pin=hydration.provenance_pins(issuance,fixed_profile=profile)[0]
+            e08_subject=hydration.delegation_subject(capture(subject_pin),_v2_inputs['expected_roles'],fixed_profile=profile)
+            expected_policy.update(schema='root-e08-current75-input-policy/v1',**hydration.e08_bridge_contract(e08_subject['semanticBridge']))
+        require(policy==expected_policy,'Source430/e08 external Root policy absent/broader/different')
         if is_v2:
-            provenance={p['path']:capture(p)for p in hydration.provenance_pins(issuance)}
-            subject=hydration.delegation_subject(provenance[issuance['signedSubject']['path']],_v2_inputs['expected_roles'])
+            provenance={p['path']:capture(p)for p in hydration.provenance_pins(issuance,fixed_profile=profile)}
+            subject=hydration.delegation_subject(provenance[issuance['signedSubject']['path']],_v2_inputs['expected_roles'],fixed_profile=profile)
             roster=subject['inputs']['expectedRoles'];provenance[roster['path']]=capture(roster)
             checked=hydration.check_delegated_issuance(issuance,policy_sha=q['rootPolicy']['sha256'],
                 raw_roster_sha=hashlib.sha256(canonical(index['freshFiles'])).hexdigest(),
-                rust75_sha=hashlib.sha256(canonical(new_rust)).hexdigest(),expected_roles=_v2_inputs['expected_roles'],bodies=provenance)
+                rust75_sha=hashlib.sha256(canonical(new_rust)).hexdigest(),expected_roles=_v2_inputs['expected_roles'],bodies=provenance,fixed_profile=profile)
             for role,pin in [('captureIndex',admission['captureIndex']),('runtimeWrapper',q['originalSeven']),
                              ('sidecar',admission['sidecar']),('archivedCapture',_v2_inputs['archived_capture'])]:
                 require(checked['subject']['inputs'][role]==pin,'signed delegation static input differs')
@@ -390,7 +399,7 @@ def load_bindings(root,admission_path,admission_sha256,compiler,*,reproduction_p
 
 def load_bindings_v2(root,admission_path,admission_sha256,compiler,*,reproduction_path,
                      reproduction_sha256,compiler_import_context,current_sources,
-                     expected_roles,archived_capture,qualification_pins,_authority_map=None):
+                     expected_roles,archived_capture,qualification_pins,_authority_map=None,fixed_profile='source430'):
     """Explicit adapter only; callers independently authenticate every authority role.
 
     No default route or template can infer the complete current roster. Root's
@@ -398,6 +407,7 @@ def load_bindings_v2(root,admission_path,admission_sha256,compiler,*,reproductio
     and genuine archived239 pin. The independent four-pin map is mandatory
     invocation data; it is never populated from admission or embedded in Code.
     """
+    profile=hydration.require_fixed_profile(fixed_profile)
     qualification_pins=v2_qualification_pins(qualification_pins)
     require(type(expected_roles)is dict and expected_roles and set(expected_roles.values())=={'consumer','verifier'},
             'independent complete current consumer/verifier roster required')
@@ -407,16 +417,17 @@ def load_bindings_v2(root,admission_path,admission_sha256,compiler,*,reproductio
     v2_inputs=dict(current_sources=current_sources,expected_roles=expected_roles,archived_capture=archived_capture,qualification_pins=qualification_pins)
     if _authority_map is not None:v2_inputs['authority_map']=_authority_map
     return load_bindings(root,admission_path,admission_sha256,compiler,reproduction_path=reproduction_path,
-        reproduction_sha256=reproduction_sha256,compiler_import_context=compiler_import_context,_v2_inputs=v2_inputs)
+        reproduction_sha256=reproduction_sha256,compiler_import_context=compiler_import_context,_v2_inputs=v2_inputs,fixed_profile=profile)
 
 
 def load_bindings_v2_map(root,admission_path,admission_sha256,compiler,*,reproduction_path,
-                        reproduction_sha256,compiler_import_context,authority_map_path,authority_map_sha256):
+                        reproduction_sha256,compiler_import_context,authority_map_path,authority_map_sha256,fixed_profile='source430'):
     """Consume an externally authenticated map; no signature or authority is inferred.
 
     Root's caller supplies the independent digest. The map is kept in the corpus
     namespace/snapshot without adding its hash to a policy which it itself pins.
     """
+    profile=hydration.require_fixed_profile(fixed_profile)
     require(type(authority_map_path)is str and authority_map_path.startswith(PREFIX)
         and type(authority_map_sha256)is str and re.fullmatch('[a-f0-9]{64}',authority_map_sha256),
         'explicit Source430 v2 map path and independent SHA256 required')
@@ -436,12 +447,12 @@ def load_bindings_v2_map(root,admission_path,admission_sha256,compiler,*,reprodu
         bulk_pin(root,pin,limit=1024**2,reader=parse)
         value=values[0]
         require(type(value)is dict and set(value)=={'schema','current_sources','expected_roles','archived_capture','qualification_pins'}
-            and value['schema']=='source430-explicit-v2-input-map/v1','complete explicit Source430 v2 map required')
+            and value['schema']==('e08-explicit-v2-input-map/v1'if profile=='e08'else'source430-explicit-v2-input-map/v1'),'complete explicit Source430 v2 map required')
         return load_bindings_v2(root,admission_path,admission_sha256,compiler,
             reproduction_path=reproduction_path,reproduction_sha256=reproduction_sha256,
             compiler_import_context=compiler_import_context,current_sources=value['current_sources'],
             expected_roles=value['expected_roles'],archived_capture=value['archived_capture'],
-            qualification_pins=value['qualification_pins'],_authority_map=pin)
+            qualification_pins=value['qualification_pins'],_authority_map=pin,fixed_profile=profile)
     finally:
         require(history.file_state(root,pin)==before,'Source430 v2 map changed during loading')
         bulk_pin(root,pin,limit=1024**2)

@@ -1,0 +1,242 @@
+{
+  "authorizedActions": [
+    "AUTHORIZE_EXACT_INPUT_CONSISTENCY_DIGESTS"
+  ],
+  "bootstrap": {
+    "bytes": 15078,
+    "path": ".github/scripts/source430_native_entry.py",
+    "sha256": "320223c672e01145d8581fe0730d05f44d6d89d97d6af3afef8c6b8bb579d752"
+  },
+  "caller": {
+    "bytes": 19890,
+    "path": ".github/scripts/authorize_source430_inputs.py",
+    "sha256": "b4f2f6cf0b6ffe9260b10ef7bbc8c7b52e809941e2a20e1dbe3c796db34905d3"
+  },
+  "code": {
+    ".github/scripts/assemble_source430_byte_inputs.py": {
+      "bytes": 15852,
+      "path": ".github/scripts/assemble_source430_byte_inputs.py",
+      "sha256": "e1412db45438e4835b22d91e8732dbcde779abdf8fb599e4653e448296362043"
+    },
+    ".github/scripts/authorize_current_emission_corpus.py": {
+      "bytes": 20940,
+      "path": ".github/scripts/authorize_current_emission_corpus.py",
+      "sha256": "27e2ec3b112843dbd995fdfc9cf017ddea1a0e1603f438c41e2db73d281e97af"
+    },
+    ".github/scripts/build_source430_byte_evidence.py": {
+      "bytes": 21663,
+      "path": ".github/scripts/build_source430_byte_evidence.py",
+      "sha256": "a25dd4ddd42ead0dc5d768c89875cea1e7b09ab00d1558645444c1688761f157"
+    },
+    ".github/scripts/current_emission_payload.py": {
+      "bytes": 15722,
+      "path": ".github/scripts/current_emission_payload.py",
+      "sha256": "3fb8414523835c85c4d398c4f2a26bbe125667123d8bfc9dcb11498a558dcf63"
+    },
+    ".github/scripts/source430_static_transport.py": {
+      "bytes": 16324,
+      "path": ".github/scripts/source430_static_transport.py",
+      "sha256": "ef8ba6ac0c578ddbd41a80424d2b179e4e3ff78f1bbc983b1b1c8362b5e36c54"
+    },
+    ".github/scripts/stage_current_emission_ci.py": {
+      "bytes": 13622,
+      "path": ".github/scripts/stage_current_emission_ci.py",
+      "sha256": "256a736a2d05accf38c24769fe4907e48e465d287fc58efd0a5cddca9c9cb64e"
+    },
+    "tools/compact-rust-backend/current_artifact_composite_gate.py": {
+      "bytes": 24262,
+      "path": "tools/compact-rust-backend/current_artifact_composite_gate.py",
+      "sha256": "22a4fdc9d6869d34ba6aaff0a477d5bb8ab3f63cc9c09c8132690e81fd36eaf6"
+    },
+    "tools/compact-rust-backend/current_artifact_gate.py": {
+      "bytes": 33315,
+      "path": "tools/compact-rust-backend/current_artifact_gate.py",
+      "sha256": "4aa783f6eb1ab3243f5558959080859a27055ae6f4b1ca06d6384d97a9304480"
+    },
+    "tools/compact-rust-backend/current_emission_corpus_epoch_gate.py": {
+      "bytes": 23835,
+      "path": "tools/compact-rust-backend/current_emission_corpus_epoch_gate.py",
+      "sha256": "550a8d4743bfc8b1e392363745cba119d57e7eb65548059f75b90852f07a60d4"
+    },
+    "tools/compact-rust-backend/current_emission_derived_gate.py": {
+      "bytes": 49674,
+      "path": "tools/compact-rust-backend/current_emission_derived_gate.py",
+      "sha256": "36225a1d3798ce187dd51df961920d7f82ca4c1a35efb23a3f111e7d18a2531c"
+    },
+    "tools/compact-rust-backend/current_emission_gate.py": {
+      "bytes": 14397,
+      "path": "tools/compact-rust-backend/current_emission_gate.py",
+      "sha256": "9668370689e570c6e5e518bae954ab8ebd27eb471357ae8a5ce0c3a3db6b57d0"
+    },
+    "tools/compact-rust-backend/current_emission_source430_gate.py": {
+      "bytes": 32686,
+      "path": "tools/compact-rust-backend/current_emission_source430_gate.py",
+      "sha256": "3b5780deecef9669df8c7308f58e953aeb0f69291db6f9d9b4310968aaccfdd2"
+    },
+    "tools/compact-rust-backend/fixture_inventory.py": {
+      "bytes": 27064,
+      "path": "tools/compact-rust-backend/fixture_inventory.py",
+      "sha256": "eb9eefaa24d70f371b6da678d5d0d8a37f9e30acc26bfc77ec4afb16050ab055"
+    },
+    "tools/compact-rust-backend/normal_unit_identity.py": {
+      "bytes": 9157,
+      "path": "tools/compact-rust-backend/normal_unit_identity.py",
+      "sha256": "354dea171bebd9bd920d938313b21460f5d6c648f9c397dc0ab9d471e59fb15e"
+    },
+    "tools/compact-rust-backend/parity_inventory.py": {
+      "bytes": 34308,
+      "path": "tools/compact-rust-backend/parity_inventory.py",
+      "sha256": "ffdea6f796420951b579fc393646bd9baf46b7ffb17d69eaa40b90a95cfb100b"
+    },
+    "tools/compact-rust-backend/source430_hydration.py": {
+      "bytes": 24728,
+      "path": "tools/compact-rust-backend/source430_hydration.py",
+      "sha256": "f4cdd213ce59e0c9a07e6d6007d6aee47313abb1ae571bb0307454090c845f25"
+    },
+    "tools/compact-rust-backend/source430_v2_evidence.py": {
+      "bytes": 20600,
+      "path": "tools/compact-rust-backend/source430_v2_evidence.py",
+      "sha256": "1e26fa47f97b4d7ff5929dd34f864737d97daf761820ffbe372937ef568620cf"
+    },
+    "tools/compact-rust-backend/source_consumer_gate.py": {
+      "bytes": 8948,
+      "path": "tools/compact-rust-backend/source_consumer_gate.py",
+      "sha256": "e6f28cb3f8cf336a63ed9184cef003b0d088d488d2c1721bd3ddfa6613924a77"
+    }
+  },
+  "events": [
+    "pull_request",
+    "schedule",
+    "workflow_dispatch"
+  ],
+  "historicalSignedSubject": {
+    "bytes": 8374,
+    "path": ".github/source430-fixture/delegation.json",
+    "sha256": "14015b93e9941eb9c5e29d91a3dc4a482d98e2d9c20740a33db2edc3ed5e27a8"
+  },
+  "inputs": {
+    "archivedCapture": {
+      "bytes": 69945406,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-source430/evidence/archived239.zip",
+      "sha256": "edfd32ea95d8bd93b7b72321e6d2b6b28a85fa14ad1aa72f10325d0f3e1257fd"
+    },
+    "captureIndex": {
+      "bytes": 1391888,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-source430/observations/captureIndex.json",
+      "sha256": "98e01196cf15b0a4b45c498860f5d58658651ac67bbfe8a1125402c291ac81c6"
+    },
+    "expectedRoles": {
+      "bytes": 7454,
+      "path": ".github/e08-fixture/expected-roles.json",
+      "sha256": "26386fd1738fd11a26b3b1d69671634234d40685e94b1276f3b88c68adc658ea"
+    },
+    "runtimeWrapper": {
+      "bytes": 26960,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-source430/evidence/runtime-wrapper.UNARMED.json",
+      "sha256": "b09de2f8830502a3aedd1efc4cec9f805e4777463cd95b938ac3bc0dfbfe4ff4"
+    },
+    "sidecar": {
+      "bytes": 54886,
+      "path": "tools/compact-rust-backend/current_emission_source430_fixtures.json",
+      "sha256": "d4b1f71f274ead78023868c04ea65044bfec0c15b9822f47081215ac42b48437"
+    },
+    "staticArchive": {
+      "bytes": 84456454,
+      "path": "source430-static.tar.gz",
+      "sha256": "b6dd3cf95c691910324331682bd0640cc4c0446a70c491edb1d244d365bb6b14"
+    },
+    "staticIndex": {
+      "bytes": 28725,
+      "path": "source430-static-index.json",
+      "sha256": "67289fbe394acf1c1a3fbba7c648ae794bb1511cd76eab00ed0d001cddf07773"
+    },
+    "staticTemplate": {
+      "bytes": 3128,
+      "path": "controls/source430-admission-template.UNARMED.json",
+      "sha256": "6040b255d3f689cb72034deb126492bdf8f18f2a396728f37d158133b38848d9"
+    }
+  },
+  "key": {
+    "bytes": 1704,
+    "fingerprint": "F8851C118C66BF98DB9B1B5DB75A9FB8C6327844",
+    "path": ".github/keys/ledger9-vector-source-signing.asc",
+    "sha256": "b0805d6781792f7cc9d49a864315af1511c5a246975c8415073182061f59cf62"
+  },
+  "notQualifiedFor": [
+    "PROOF",
+    "SDK_MATRIX",
+    "NATIVE_LINUX_RESULT",
+    "CI_RESULT",
+    "MERGE",
+    "FULL_DEFAULT_NIX_SUITE"
+  ],
+  "purpose": "CURRENT75_BYTE_EQUALITY_INPUTS_HYDRATION_ONLY",
+  "python": {
+    "basePrefix": "/usr",
+    "executable": {
+      "bytes": 7468968,
+      "path": "/usr/bin/python3.14",
+      "sha256": "be9a2a5eada8c89c1c399fdfb8397179e877c20d8db0739c802f726d4d0e69fd"
+    },
+    "flags": {
+      "bytecodeOff": true,
+      "ignoreEnvironment": 1,
+      "isolated": 1,
+      "noSite": 1,
+      "noUserSite": 1,
+      "optimize": 0,
+      "safePath": true
+    },
+    "implementation": "cpython",
+    "initialSearchPath": [
+      "/usr/lib/python314.zip",
+      "/usr/lib/python3.14",
+      "/usr/lib/python3.14/lib-dynload"
+    ],
+    "platformTrust": "ROOT_ADMITTED_NON_JOB_WRITABLE_ISOLATED_PYTHON_STDLIB_BOUNDARY",
+    "version": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]"
+  },
+  "qualifiedFor": [
+    "CURRENT75_BYTE_EQUALITY_INPUTS"
+  ],
+  "repository": "betsudo/compact",
+  "schema": "root-delegated-e08-rust-programs-hydration-policy/v1",
+  "semanticBridge": {
+    "captureData": {
+      "bytes": 12207,
+      "sha256": "b4fbdcd765deb26f29798671194d27a0d56937081f72448511eeb49414d95c23",
+      "utf8": "{\n  \"schema\": \"independent-local-current75-abc150-capture-data-join/v1\",\n  \"verdict\": \"ACCEPT_LOCAL_CURRENT75_ABC150_OBSERVATION_CUSTODY_ONLY\",\n  \"utc\": \"2026-12-16T00:01:33.817400+00:00\",\n  \"findings\": [],\n  \"sourceHead\": \"c179275f58b126d9d67607f18100598e984934e7\",\n  \"source69\": \"e08eca55e8c772d47b15fb8e074dbcd69ed2039bb2178c53ebaa579a2b79a24a\",\n  \"compilerBuildSourceHead\": \"b5b7835f1db6b23455991e4667a51a3b05a4c730\",\n  \"commands\": 150,\n  \"cases\": 75,\n  \"checks\": {\n    \"accepted3ExactReviews\": true,\n    \"sameCleanSourceHeadAnd69\": true,\n    \"sameRealCompilerBuildHeadDistinct\": true,\n    \"all150UniqueOrderedOriginalCommands\": true,\n    \"all150ActualExit0\": true,\n    \"all300RawStreamPinsPresent\": true,\n    \"all75OriginalExpectationRows\": true,\n    \"sourceSoftwareBeforeAfterAll3Exact\": true,\n    \"priorABCleanupComplete\": true,\n    \"distinctExecutionCIDs\": true,\n    \"allThreeExactCleanupAndNamespaceLedgerRoles\": true\n  },\n  \"phases\": [\n    {\n      \"phase\": \"A\",\n      \"inputPlanSHA256\": \"6c9b21529fba5a467eca478b23544baebdc9a8855377f9fce826314acfe97984\",\n      \"cid\": \"f4996c43857e5c174655990b6f067dc094af7a6db35eda8e37a91f7f732ad5e3\",\n      \"acceptedDataSHA256\": \"fc60896898f8559f496b8a95cfa5cd3f8061cafbd695e22267387d309214afaa\",\n      \"outerArchive\": {\n        \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-pr824-serial-stabilization-20261215-v1/ledger9-pr824-current75-e08-a-20261216-actual-v1/container-results.tar\",\n        \"bytes\": 16049152,\n        \"sha256\": \"f692e23c071d01d625db5f00b6d60459b2796360ad2fcee94f8a7e30784e6f09\"\n      },\n      \"innerArchive\": {\n        \"bytes\": 4985202,\n        \"sha256\": \"48aa795034bf88ac25c4486bc0bfed2dc393c8c50991b5b8827528e84129b9df\"\n      },\n      \"counts\": {\n        \"sourceFiles\": 13550,\n        \"softwareRoots\": 14,\n        \"softwareRows\": 7941,\n        \"outerMembers\": 117,\n        \"outputMembers\": 4081,\n        \"outputFiles\": 3492,\n        \"outputBodyBytes\": 29476409,\n        \"observedExits\": {\n          \"0\": 50\n        },\n        \"stdoutStderrFiles\": 100\n      },\n      \"times\": {\n        \"workerSeconds\": 70.43926915695192,\n        \"hostSeconds\": 76.89341929199873\n      }\n    },\n    {\n      \"phase\": \"B\",\n      \"inputPlanSHA256\": \"4ce23cd9964c84b79ff8fe58bf8c1baf03ad4c3a37f651bcb8188cd79e1fcdfc\",\n      \"cid\": \"216304626a97896f1d7cc03c83fb0180c902150ce09e653d0e4618ab26358a5b\",\n      \"acceptedDataSHA256\": \"12af44f664ca53697afe4f2190c7f9f11d60cc0aa21581b709d4c197e313f829\",\n      \"outerArchive\": {\n        \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-pr824-serial-stabilization-20261215-v1/ledger9-pr824-current75-e08-b-20261216-actual-v1/container-results.tar\",\n        \"bytes\": 16211456,\n        \"sha256\": \"e11f22696b513b3e9239ecede47aa4a5ba8e9f401f4f948409a9aae51d84e235\"\n      },\n      \"innerArchive\": {\n        \"bytes\": 5149574,\n        \"sha256\": \"b4a66a2e751f4969e45558fd622b1833b950dfd1f6f7c953b2c11879cdf0a741\"\n      },\n      \"counts\": {\n        \"sourceFiles\": 13550,\n        \"softwareRoots\": 14,\n        \"softwareRows\": 7941,\n        \"outerMembers\": 117,\n        \"outputMembers\": 4071,\n        \"outputFiles\": 3487,\n        \"outputBodyBytes\": 30886529,\n        \"observedExits\": {\n          \"0\": 50\n        },\n        \"stdoutStderrFiles\": 100,\n        \"sdkLabelCompilerCommands\": 25,\n        \"rawFrontendCommands\": 25\n      },\n      \"times\": {\n        \"workerSeconds\": 68.38122440601,\n        \"hostSeconds\": 73.55961945897434\n      }\n    },\n    {\n      \"phase\": \"C\",\n      \"inputPlanSHA256\": \"5445af21059affc8d3138bbd2fb6171c06b43bec1bf3c528fd55403b7ddb786c\",\n      \"cid\": \"875bde83301cd5a4f6500fb7fc0da76a3e3ce0a385794da23bb6b1e1771ddd7f\",\n      \"acceptedDataSHA256\": \"d0b30773b9df0f83e5ef907db8f11a05732796075b3aa9b9ce324daffe2ace9c\",\n      \"outerArchive\": {\n        \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-pr824-serial-stabilization-20261215-v1/ledger9-pr824-current75-e08-c-20261216-actual-v1/container-results.tar\",\n        \"bytes\": 16481280,\n        \"sha256\": \"4567973c27a3fbe6d6ce4299f223c7f81d671dc5edf6239076e3ebd14408ac89\"\n      },\n      \"innerArchive\": {\n        \"bytes\": 5398222,\n        \"sha256\": \"28074b653a3c7ef01d069e19269d32c0c74ddb6627d4c5dff51883588bcc79ce\"\n      },\n      \"counts\": {\n        \"sourceFiles\": 13550,\n        \"softwareRoots\": 14,\n        \"softwareRows\": 7941,\n        \"outerMembers\": 117,\n        \"outputMembers\": 4175,\n        \"outputFiles\": 3601,\n        \"outputBodyBytes\": 34242988,\n        \"observedExits\": {\n          \"0\": 50\n        },\n        \"stdoutStderrFiles\": 100,\n        \"sdkLabelCompilerCommands\": 25,\n        \"rawFrontendCommands\": 25\n      },\n      \"times\": {\n        \"workerSeconds\": 75.90917253500083,\n        \"hostSeconds\": 81.61888766702032\n      }\n    }\n  ],\n  \"inputPins\": [\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-pr824-serial-stabilization-20261215-v1/capture-A-independent-data-review/review.json\",\n      \"bytes\": 10875,\n      \"sha256\": \"fc60896898f8559f496b8a95cfa5cd3f8061cafbd695e22267387d309214afaa\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-pr824-serial-stabilization-20261215-v1/capture-A-independent-data-review/actual50-command-pins.json\",\n      \"bytes\": 39247,\n      \"sha256\": \"30aeba782adcb01b82c73ed282e7fe8366477332786f48942a986a7ede3cd384\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-pr824-serial-stabilization-20261215-v1/capture-A-independent-data-review/case25-observation-rosters.json\",\n      \"bytes\": 202385,\n      \"sha256\": \"f11b7c17b112a33d338b486be6d399e946224e86ebc42847850360d720caf101\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-pr824-serial-stabilization-20261215-v1/capture-A-independent-data-review/archive-member-hashes.json\",\n      \"bytes\": 771193,\n      \"sha256\": \"32eccc34f6f51a3309b4c530e22209748a0fe5488a82b8a5b39c26d5cef65bba\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-pr824-serial-stabilization-20261215-v1/capture-B-independent-data-review/review.json\",\n      \"bytes\": 12943,\n      \"sha256\": \"12af44f664ca53697afe4f2190c7f9f11d60cc0aa21581b709d4c197e313f829\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-pr824-serial-stabilization-20261215-v1/capture-B-independent-data-review/actual50-command-pins.json\",\n      \"bytes\": 38825,\n      \"sha256\": \"2f859865a83042a6e7957c1edebeb83dbef9756a3950c37ded4a5cb97a37e378\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-pr824-serial-stabilization-20261215-v1/capture-B-independent-data-review/case25-observation-rosters.json\",\n      \"bytes\": 202668,\n      \"sha256\": \"cd4ab4972450076a19e4d5d9ccff79e16ac7803f783648f9861afd90f2348072\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-pr824-serial-stabilization-20261215-v1/capture-B-independent-data-review/archive-member-hashes.json\",\n      \"bytes\": 769857,\n      \"sha256\": \"931f471a60849059e140f6c8058207fe5ff62ed4ff3e820f6e6d84ef9c5e026c\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-pr824-serial-stabilization-20261215-v1/capture-C-independent-data-review/review.json\",\n      \"bytes\": 12911,\n      \"sha256\": \"d0b30773b9df0f83e5ef907db8f11a05732796075b3aa9b9ce324daffe2ace9c\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-pr824-serial-stabilization-20261215-v1/capture-C-independent-data-review/actual50-command-pins.json\",\n      \"bytes\": 38359,\n      \"sha256\": \"cbac2447279da50e3a88795c3ce8c2abcb6aaa7f0891d8c597d96ef5f92f72d4\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-pr824-serial-stabilization-20261215-v1/capture-C-independent-data-review/case25-observation-rosters.json\",\n      \"bytes\": 221147,\n      \"sha256\": \"9fa5311f1d4b381ca7330c9420255aec2ff67d170b4829e83cf3f5aedc55c77b\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-pr824-serial-stabilization-20261215-v1/capture-C-independent-data-review/archive-member-hashes.json\",\n      \"bytes\": 792819,\n      \"sha256\": \"3ed0919eabf8647da0387399fc9518afdfa9fc5b381763d68cbd2eea2a58c216\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-pr824-serial-stabilization-20261215-v1/ledger9-pr824-current75-e08-a-20261216-actual-v1/cleanup.json\",\n      \"bytes\": 1486,\n      \"sha256\": \"d9514f339864c952141236ef0ad667d2f90bc78299432260d1c9bec4285a6151\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-pr824-serial-stabilization-20261215-v1/ledger9-pr824-current75-e08-b-20261216-actual-v1/cleanup.json\",\n      \"bytes\": 1373,\n      \"sha256\": \"7326a239f6b868cad1c602373fda8f0f5a4b3505472e5e0271d5526316986671\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-pr824-serial-stabilization-20261215-v1/ledger9-pr824-current75-e08-c-20261216-actual-v1/cleanup.json\",\n      \"bytes\": 1416,\n      \"sha256\": \"f3dbae79942e8b036d0f4f2e19c948c605d52b4a69cb2e82b5b02b82da38ac56\"\n    }\n  ],\n  \"cleanup\": {\n    \"A\": {\n      \"status\": \"COMPLETE\",\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-pr824-serial-stabilization-20261215-v1/ledger9-pr824-current75-e08-a-20261216-actual-v1/cleanup.json\",\n      \"sha256\": \"d9514f339864c952141236ef0ad667d2f90bc78299432260d1c9bec4285a6151\",\n      \"cid\": \"f4996c43857e5c174655990b6f067dc094af7a6db35eda8e37a91f7f732ad5e3\",\n      \"ledgerAfter\": [],\n      \"ledgerBasis\": \"The exact exclusively owned container namespace is absent; its four container-local resource paths and active ledger no longer exist. Archived pre-cleanup ledger remains preserved in container-results.tar. No claim of executing guest ledger after namespace removal.\"\n    },\n    \"B\": {\n      \"status\": \"COMPLETE\",\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-pr824-serial-stabilization-20261215-v1/ledger9-pr824-current75-e08-b-20261216-actual-v1/cleanup.json\",\n      \"sha256\": \"7326a239f6b868cad1c602373fda8f0f5a4b3505472e5e0271d5526316986671\",\n      \"cid\": \"216304626a97896f1d7cc03c83fb0180c902150ce09e653d0e4618ab26358a5b\",\n      \"ledgerAfter\": [],\n      \"ledgerBasis\": \"Exact owned container namespace absent; its four container-local paths and active ledger no longer exist. Archived pre-cleanup ledger remains preserved.\"\n    },\n    \"C\": {\n      \"status\": \"COMPLETE\",\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-pr824-serial-stabilization-20261215-v1/ledger9-pr824-current75-e08-c-20261216-actual-v1/cleanup.json\",\n      \"sha256\": \"f3dbae79942e8b036d0f4f2e19c948c605d52b4a69cb2e82b5b02b82da38ac56\",\n      \"cid\": \"875bde83301cd5a4f6500fb7fc0da76a3e3ce0a385794da23bb6b1e1771ddd7f\",\n      \"ledgerAfter\": [],\n      \"ledgerBasis\": \"Exact owned container namespace absent; its four container-local paths and active ledger no longer exist. Archived pre-cleanup ledger remains preserved.\"\n    }\n  },\n  \"counts\": {\n    \"outputFiles\": 10580,\n    \"outputBodyBytes\": 94605926,\n    \"rawStreamFiles\": 300,\n    \"actualExits\": {\n      \"0\": 150\n    },\n    \"expectedProtectedProgramMembers\": 67\n  },\n  \"qualification\": {\n    \"sdkRuntimeOrProofCredit\": false,\n    \"nativeCapture\": false,\n    \"qualified\": false,\n    \"source69Issued\": false,\n    \"fixtureComparisonsPerformed\": false\n  },\n  \"scope\": \"Finite observation custody join only. All protected expectations preserved; old430/e08 SDK-vsraw/Program/formatter/body compatibility comparison is a separate next stage. No runtime/native/proof admission.\",\n  \"effects\": \"Only read existing accepted receipts/pins and write new private join metadata; no execution/source/Git/Docker/CI/cleanup actions\"\n}\n"
+    },
+    "comparisonData": {
+      "bytes": 8547,
+      "sha256": "769e19a0a15ea1ddfb495aeafadaaeec3ac03b71539eb25b485ac4ed54fc7edf",
+      "utf8": "{\n  \"schema\": \"independent-current75-e08-comparison-data-review/v1\",\n  \"verdict\": \"ACCEPT_COMPLETE_OLD430_TO_E08_COMPARISON_DATA_ONLY\",\n  \"utc\": \"2026-12-16T00:17:27.612105+00:00\",\n  \"findings\": [],\n  \"inputPlanSHA256\": \"7df4b81ababd372f95bda060d018049a53c54eeae34d9ae5395340e1824a63df\",\n  \"codeSHA256\": \"29f3c9661e2c6602512be9d8b61f9560844b27bc794c1ebaab112048cae9a8c7\",\n  \"rootBindingSHA256\": \"5c3323d2fe582ef4197a4f0e875cff63d30ac7f00a50a8d6c6ba9d1544faceb1\",\n  \"sourceHead\": \"c179275f58b126d9d67607f18100598e984934e7\",\n  \"source69\": \"e08eca55e8c772d47b15fb8e074dbcd69ed2039bb2178c53ebaa579a2b79a24a\",\n  \"old430Head\": \"59c73b6b357ba9cfdd2b3682491e1762be00449b\",\n  \"old430Source69\": \"430ddb7bc3113f3a028e2099c531ac75e222bb16e588743306b8e6bae7ed15e8\",\n  \"protectedOriginalDomain\": \"8a75c3d1ad8c8390f78fc55faf61357377188b03\",\n  \"checks\": {\n    \"exactPlanCodeAndHostExit\": true,\n    \"actualRootBinding\": true,\n    \"allProtectedArchiveIndicesExact\": true,\n    \"all300OriginalAndNewCommands600StreamsExact\": true,\n    \"allOutputBodiesModesAndNamespacesRecomputed\": true,\n    \"all75SDKRawIROriginsWholeEqualAndPositionsPreserved\": true,\n    \"all67ProgramsWholeEqualProtectedAnd430\": true,\n    \"all75ManifestEdgesExportsCapabilityAndZKIRRecomputed\": true,\n    \"all75FormatterInputsIndependentlyDerived\": true,\n    \"allChangedBodiesOnlyActualVersionAndHashPropagation\": true,\n    \"actual375ChangedFileClassesOnly\": true,\n    \"summaryDoesNotGrantQualification\": true,\n    \"allReferencedWholeChangedBodiesAuthenticated\": true\n  },\n  \"inputPins\": [\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-pr824-serial-stabilization-20261215-v1/current75-e08-comparison-format-proposal/plan.UNARMED.json\",\n      \"bytes\": 64954,\n      \"sha256\": \"7df4b81ababd372f95bda060d018049a53c54eeae34d9ae5395340e1824a63df\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-pr824-serial-stabilization-20261215-v1/current75-e08-comparison-format-proposal/compare-e08.UNARMED.py\",\n      \"bytes\": 17532,\n      \"sha256\": \"29f3c9661e2c6602512be9d8b61f9560844b27bc794c1ebaab112048cae9a8c7\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-pr824-serial-stabilization-20261215-v1/current75-e08-comparison-root-binding.json\",\n      \"bytes\": 5808,\n      \"sha256\": \"5c3323d2fe582ef4197a4f0e875cff63d30ac7f00a50a8d6c6ba9d1544faceb1\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-pr824-serial-stabilization-20261215-v1/current75-e08-A-final-proposal/cohort75.frozen.json\",\n      \"bytes\": 484945,\n      \"sha256\": \"c88196dc16a8884adaf1d10321ed471c2b81ebb111f395a64b019d746181b05d\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/worktrees/ledger9-pr822-ci-alignment-20261210/compact/tools/compact-rust-backend/tests/current-emission-payload.tar.gz\",\n      \"bytes\": 15789022,\n      \"sha256\": \"c4b5dd7c8d3326e4dbaa734eae22a766abc0885d2c0b6d2d144b797a227ec740\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/worktrees/ledger9-pr822-ci-alignment-20261210/compact/tools/compact-rust-backend/tests/current75-corpus.tar.gz\",\n      \"bytes\": 1087491,\n      \"sha256\": \"36ed617b0037b8d9e08a96a0ad6774a9ec5e345adf6f927ce71f60997cbcac61\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-59c-current75-local-a-20261213-v1-actual-v1/container-results.tar\",\n      \"bytes\": 13359616,\n      \"sha256\": \"f2cf2031ec9c1e077622b3036dd6517b0ea28ec52eeb315a3657eb158428f754\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-pr824-serial-stabilization-20261215-v1/ledger9-pr824-current75-e08-a-20261216-actual-v1/container-results.tar\",\n      \"bytes\": 16049152,\n      \"sha256\": \"f692e23c071d01d625db5f00b6d60459b2796360ad2fcee94f8a7e30784e6f09\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-59c-current75-local-b-20261213-v1-actual-v1/container-results.tar\",\n      \"bytes\": 13521920,\n      \"sha256\": \"0a3f1cc8b4284cb88a174b71756711940864ea70d0c1a5aa1fc4be9a06153e2d\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-pr824-serial-stabilization-20261215-v1/ledger9-pr824-current75-e08-b-20261216-actual-v1/container-results.tar\",\n      \"bytes\": 16211456,\n      \"sha256\": \"e11f22696b513b3e9239ecede47aa4a5ba8e9f401f4f948409a9aae51d84e235\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-59c-current75-local-c-20261213-v1-actual-v1/container-results.tar\",\n      \"bytes\": 13792768,\n      \"sha256\": \"7801f4e3c2c715d970c87d1b22189fd5c64b8d4b35bb116a54d16038bb2ab791\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-pr824-serial-stabilization-20261215-v1/ledger9-pr824-current75-e08-c-20261216-actual-v1/container-results.tar\",\n      \"bytes\": 16481280,\n      \"sha256\": \"4567973c27a3fbe6d6ce4299f223c7f81d671dc5edf6239076e3ebd14408ac89\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-pr824-serial-stabilization-20261215-v1/current75-e08-comparison-host-result.json\",\n      \"bytes\": 394,\n      \"sha256\": \"01cafe6ebbbf39364be16c18424bfd9aee82f16a9ff02e8f7f814b09e8c31b27\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-pr824-serial-stabilization-20261215-v1/current75-e08-comparison-root-binding.json\",\n      \"bytes\": 5808,\n      \"sha256\": \"5c3323d2fe582ef4197a4f0e875cff63d30ac7f00a50a8d6c6ba9d1544faceb1\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-pr824-serial-stabilization-20261215-v1/current75-e08-comparison-actual-v1/summary.json\",\n      \"bytes\": 50188,\n      \"sha256\": \"c5342d7c7c636fa8f9c1ccff733807b9aacd818f87c590cf6216c74cb0dfc534\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-pr824-serial-stabilization-20261215-v1/current75-e08-comparison-actual-v1/formatter-input75.json\",\n      \"bytes\": 81979,\n      \"sha256\": \"70831db3f449d27614e765d72a032026cbb34c388ef0f228abefe26916e17663\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-pr824-serial-stabilization-20261215-v1/current75-e08-comparison-independent-data-review/formatter-raw75.frozen.tar\",\n      \"bytes\": 3829760,\n      \"sha256\": \"8379264f655940e6aced207e1ef61953dc7625bbc91f4e167110456ffd149aa3\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-pr824-serial-stabilization-20261215-v1/current75-e08-comparison-independent-data-review/formatter-input75.frozen.json\",\n      \"bytes\": 81979,\n      \"sha256\": \"70831db3f449d27614e765d72a032026cbb34c388ef0f228abefe26916e17663\"\n    }\n  ],\n  \"counts\": {\n    \"cases\": 75,\n    \"oldCommands\": 150,\n    \"newCommands\": 150,\n    \"rawStreams\": 600,\n    \"allCommandAndCustodyStreamRefs\": 660,\n    \"outputFilePairs\": 10580,\n    \"changedOutputFiles\": 375,\n    \"unchangedOutputFiles\": 10205,\n    \"Programs\": 67,\n    \"formatterRawInputs\": 75,\n    \"rawEqualsProtectedFormattedRust\": 0,\n    \"JSONScalarDeltaPointers\": {\n      \"/compiler-version\": 300,\n      \"/compiler/contract-info.json/hash\": 150,\n      \"/compiler/rust-compatibility.json/hash\": 75,\n      \"/compiler/compact\": 75\n    }\n  },\n  \"observedDifferences\": \"Generated-output modes/namespaces unchanged;375 metadata files differ only through explicit0.31.225\\u21920.31.226 labels and correctly propagated manifest hashes. Outer receipt namespaces differ and are separately retained, not called generated-output deltas.\",\n  \"qualification\": {\n    \"qualified\": false,\n    \"source69Issued\": false,\n    \"nativeCapture\": false,\n    \"formatterExecuted\": false,\n    \"SDKRuntimeOrProofCredit\": false\n  },\n  \"scope\": \"Independent offline full retained-byte audit; no comparator/runtime/formatter/build/SDK/proof rerun, no new authority/native/admission grant. All435runtime projection data remain separate.\",\n  \"frozenFormatterInputs\": {\n    \"rows\": \"formatter-input75.frozen.json\",\n    \"rawBodies\": \"formatter-raw75.frozen.tar\",\n    \"source\": \"New e08 raw SDK lib.rs bodies, untouched before any formatting\"\n  },\n  \"effects\": \"No source/ref/CI/Docker/Git/network/cleanup mutation; only independent private audit receipts and exact raw-input data copies.\"\n}\n"
+    },
+    "currentCompilerSource69": "e08eca55e8c772d47b15fb8e074dbcd69ed2039bb2178c53ebaa579a2b79a24a",
+    "formatter": {
+      "bytes": 12436,
+      "sha256": "ebd07381c8448ea949195c03edefa900fceec0fece5c86dbf565283f39db55ab",
+      "utf8": "{\n  \"schema\": \"independent-current75-e08-format75-data-review/v1\",\n  \"verdict\": \"ACCEPT_LOCAL_CURRENT75_E08_FORMAT75_DATA_ONLY\",\n  \"utc\": \"2026-12-16T00:37:31.153149+00:00\",\n  \"findings\": [],\n  \"inputPlanSHA256\": \"9f4be6bc10d786435486e4e56c6c1049594b70177e36d3c16d90826ca0162a03\",\n  \"sourceHead\": \"c179275f58b126d9d67607f18100598e984934e7\",\n  \"source69\": \"e08eca55e8c772d47b15fb8e074dbcd69ed2039bb2178c53ebaa579a2b79a24a\",\n  \"compilerBuildSourceHead\": \"b5b7835f1db6b23455991e4667a51a3b05a4c730\",\n  \"commands\": 75,\n  \"formattedMatchesHistorical\": 75,\n  \"all75FormattedMatchesHistorical\": true,\n  \"qualified\": false,\n  \"nativeCapture\": false,\n  \"source69Issued\": false,\n  \"compilerExecuted\": false,\n  \"CargoExecuted\": false,\n  \"SDKRuntimeOrProofCredit\": false,\n  \"registered\": false,\n  \"checks\": {\n    \"exactPlanActorPeerGOAndOuterBinding\": true,\n    \"RootGOOnlyActualFormatScope\": true,\n    \"sourceC179E08RemainsDistinct\": true,\n    \"exactInheritedComparison769e\": true,\n    \"allToolsDylibsProfilesConfigFixedInputsRetained\": true,\n    \"supervisor465dAndActualRustfmt5f55\": true,\n    \"successfulActorNoExtraQualification\": true,\n    \"outerExitClosureRSSLogsCaps\": true,\n    \"genuineVersionExactAndClosed\": true,\n    \"formattedArchiveHash\": true,\n    \"exact75RawFormattedNamespace\": true,\n    \"all75WholeBodiesMatchHistorical\": true,\n    \"all75RawInputsExactAndOtherStageGuardsEnforced\": true,\n    \"all75LogClosuresPerCaseCaps\": true,\n    \"projectStageNamespaceOrdinaryAndExact\": true,\n    \"global600AndLiveDiskPolicy\": true,\n    \"retainedProjectEvidence128MiBCaps\": true,\n    \"ownedTargetDeferredPendingDataCleanup\": true,\n    \"exactOuterActorDispatch\": true\n  },\n  \"principalPins\": [\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-pr824-serial-stabilization-20261215-v1/current75-e08-formatter-lifecycle-proposal/plan.effective.json\",\n      \"bytes\": 42635,\n      \"sha256\": \"9f4be6bc10d786435486e4e56c6c1049594b70177e36d3c16d90826ca0162a03\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-pr824-serial-stabilization-20261215-v1/current75-e08-formatter-lifecycle-proposal/format75_e08_unarmed.py\",\n      \"bytes\": 13033,\n      \"sha256\": \"d0ed4bbf433fd7a708a7b43300ec484c880690cd5c2c65b3340322bec66f2613\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-pr824-serial-stabilization-20261215-v1/current75-e08-formatter-lifecycle-proposal/supervisor_reviewed.py\",\n      \"bytes\": 19263,\n      \"sha256\": \"465d54267bd9c9ddb258db3a33a1568449320f2f165c51382666858af0e1e70f\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-pr824-serial-stabilization-20261215-v1/current75-e08-formatter-independent-source-review/review.json\",\n      \"bytes\": 4023,\n      \"sha256\": \"3794f6dbf539dd0659ff7975ae00d4a98be66aa31b33803162d4ae933505c9eb\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-pr824-serial-stabilization-20261215-v1/current75-e08-format75-root-go.json\",\n      \"bytes\": 831,\n      \"sha256\": \"6cb33b510bb8adb9944b921d8adcf47d2cd4d7c4e3054c0bab2e98add566dd7d\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-pr824-serial-stabilization-20261215-v1/current75-e08-format75-actual-v1/result.json\",\n      \"bytes\": 227387,\n      \"sha256\": \"6483f4304ceb7f12aa215fd5d0b2659a4d7c53692073d02360e5ab968f88a859\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-pr824-serial-stabilization-20261215-v1/current75-e08-format75-actual-v1/formatted-copies.tar\",\n      \"bytes\": 3727360,\n      \"sha256\": \"76be442a363531ef2269a07e03048b67144f83ad69d536913f7bfb71fb05dfe5\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-pr824-serial-stabilization-20261215-v1/current75-e08-format75-actual-v1/raw-copies.json\",\n      \"bytes\": 11703,\n      \"sha256\": \"9a3ae1a4662b241139664ff68ced4347ae58367f9918ad318535cf73a2f1a644\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-pr824-serial-stabilization-20261215-v1/current75-e08-format75-actual-v1/formatted-copies.json\",\n      \"bytes\": 11701,\n      \"sha256\": \"ec6d3426c0995d641f4eed01ae00c0554a52315bc310c118449c8e37e08d2914\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-pr824-serial-stabilization-20261215-v1/current75-e08-format75-actual-v1/formatter-version.json\",\n      \"bytes\": 2159,\n      \"sha256\": \"81959208c72aa9ff9fdea594e345596ebf076fe0420d8494ac077aecdb2185c0\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-pr824-serial-stabilization-20261215-v1/current75-e08-format75-root-outer-actual-v1/result.json\",\n      \"bytes\": 320963,\n      \"sha256\": \"3b15626000bba979d8ee1dff24193982a7ec150b2d8ef5e645b197aa77eedb79\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-pr824-serial-stabilization-20261215-v1/current75-e08-format75-root-outer-actual-v1/argv.json\",\n      \"bytes\": 879,\n      \"sha256\": \"0a93562cb9f8e41b86e16ec59ef0a3203644aba9d76172f949296308e9bc73f2\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-pr824-serial-stabilization-20261215-v1/current75-e08-format75-independent-data-review/full75rows.json\",\n      \"bytes\": 299482,\n      \"sha256\": \"e556d95828515a13526978113ef216525884e5549d26cc1c9d038b323bc31087\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-pr824-serial-stabilization-20261215-v1/current75-e08-format75-independent-data-review/all75-log-closure-matrix.json\",\n      \"bytes\": 173911,\n      \"sha256\": \"18e9f83f3466fdd001e4d6efef354c37230bf6a274e9298eea1267e570305a0c\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-pr824-serial-stabilization-20261215-v1/current75-e08-format75-independent-data-review/resource-ledger-at-data.json\",\n      \"bytes\": 278,\n      \"sha256\": \"1ad7c0d9d1f2b18d7e58a770cc2c5eab7510497e81cd38ad0ab251740451b6c1\"\n    }\n  ],\n  \"toolPins\": {\n    \"tools\": {\n      \"rustfmt\": {\n        \"path\": \"/Users/ysh/.rustup/toolchains/1.99.0-aarch64-apple-darwin/bin/rustfmt\",\n        \"bytes\": 4473176,\n        \"sha256\": \"5f552ee4d89172baa898b816c56dd5448f4060436d979ba8690d6007833996dd\"\n      },\n      \"ps\": {\n        \"path\": \"/bin/ps\",\n        \"bytes\": 170816,\n        \"sha256\": \"b337747e8db7a3443b82ec9f3685432ddf76b971878188c757ca09db1c5a0288\"\n      },\n      \"sandbox\": {\n        \"path\": \"/usr/bin/sandbox-exec\",\n        \"bytes\": 102560,\n        \"sha256\": \"fd89e1f6e6d822fcc0f3844bd11fecdc9b68f705f80c32f4334bc23913d5451b\"\n      },\n      \"python\": {\n        \"path\": \"/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/bin/python3.15\",\n        \"bytes\": 34640,\n        \"sha256\": \"0f407a0ac747337b659538c9560e4fdd48b354dbdbe0a143276b56ee23899fb7\"\n      }\n    },\n    \"runtimeFiles\": [\n      {\n        \"path\": \"/Users/ysh/.rustup/toolchains/1.99.0-aarch64-apple-darwin/lib/librustc_driver-09a1a87b4d568b8a.dylib\",\n        \"bytes\": 83384232,\n        \"sha256\": \"17b7b2520e11aaa79087493fb8ad1140382b959eed3f00c3e8635cc000b63a4d\"\n      },\n      {\n        \"path\": \"/Users/ysh/.rustup/toolchains/1.99.0-aarch64-apple-darwin/lib/libLLVM.dylib\",\n        \"bytes\": 143609472,\n        \"sha256\": \"0a09edaac7d0047e8db420bb9594359c73e602a2138def76f51197f1afd39252\"\n      }\n    ],\n    \"config\": {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-full75-stage-format-root-source-20261211-v1/rustfmt.toml\",\n      \"bytes\": 17,\n      \"sha256\": \"f32d2f03b3f4b1e295c79ed49d543f1205c7dac7c3dc74f05a5a27af4fea0584\"\n    }\n  },\n  \"version\": {\n    \"stdout\": \"rustfmt 1.10.0-stable (b940084d7e 2026-09-28)\\n\",\n    \"logs\": {\n      \"stdout\": {\n        \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-pr824-serial-stabilization-20261215-v1/current75-e08-format75-actual-v1/formatter-version.stdout\",\n        \"bytes\": 46,\n        \"sha256\": \"32ae47248d3c1c88781660ad9acdfd0496c040eda7e0759c5f1fec8122c97a0a\",\n        \"identity\": [\n          16777229,\n          577844097,\n          501,\n          33152,\n          1\n        ],\n        \"seal\": [\n          16777229,\n          577844097,\n          501,\n          33152,\n          1,\n          46,\n          1797381013260590742,\n          1797381013260590742\n        ]\n      },\n      \"stderr\": {\n        \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-pr824-serial-stabilization-20261215-v1/current75-e08-format75-actual-v1/formatter-version.stderr\",\n        \"bytes\": 0,\n        \"sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\n        \"identity\": [\n          16777229,\n          577844098,\n          501,\n          33152,\n          1\n        ],\n        \"seal\": [\n          16777229,\n          577844098,\n          501,\n          33152,\n          1,\n          0,\n          1797381013195781732,\n          1797381013195798566\n        ]\n      }\n    },\n    \"closureConfirmed\": true\n  },\n  \"counts\": {\n    \"rawFiles\": 75,\n    \"formattedFiles\": 75,\n    \"historicalMatches\": 75,\n    \"formatLogs\": 150,\n    \"versionLogs\": 2,\n    \"outerLogs\": 2,\n    \"inheritedProtectedPrograms\": 67\n  },\n  \"times\": {\n    \"actorSeconds\": 135.41179345804267,\n    \"outerSeconds\": 136.81110079097562,\n    \"case69Seconds\": 42.76185250002891,\n    \"maximumCaseSeconds\": 42.76185250002891\n  },\n  \"resources\": {\n    \"peakSampledFormatterRSSBytes\": 48824320,\n    \"peakSampledOuterRSSBytes\": 431947776,\n    \"retainedProjectBytes\": 3586729,\n    \"retainedEvidenceBytes\": 3980634\n  },\n  \"inheritedComparison\": {\n    \"review\": {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-pr824-serial-stabilization-20261215-v1/current75-e08-comparison-independent-data-review/review.json\",\n      \"bytes\": 8547,\n      \"sha256\": \"769e19a0a15ea1ddfb495aeafadaaeec3ac03b71539eb25b485ac4ed54fc7edf\"\n    },\n    \"Programs67WholeEqualAndRawIRSourcePositionsUnchanged\": true,\n    \"scope\": \"Authenticated unchanged comparison769e and capture archives; no Program/IR rerun or new compiler/native qualification.\"\n  },\n  \"provenance\": \"Raw capturec179/e08 and compilerbuildb5 preserved; originalf70/8a75 historicalformatted goldens unchanged. ActualnativeDarwinARM64 formatonly results do not relabel old native/proof/artifact authority.\",\n  \"cleanup\": {\n    \"state\": \"DEFERRED_OWNED_PROJECT_UNTIL_ROOT_AFTER_THIS_DATA\",\n    \"path\": \"/Users/ysh/.codex/local-targets/ledger9-pr824-e08-format75-20261216\",\n    \"ledger\": {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-pr824-serial-stabilization-20261215-v1/current75-e08-format75-independent-data-review/resource-ledger-at-data.json\",\n      \"bytes\": 278,\n      \"sha256\": \"1ad7c0d9d1f2b18d7e58a770cc2c5eab7510497e81cd38ad0ab251740451b6c1\"\n    },\n    \"reviewerRemovedResources\": false,\n    \"operationalLedgerPath\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-pr824-serial-stabilization-20261215-v1/current75-e08-format75-actual-v1/iteration-resources/ledger9-pr824-e08-format75-20261216.json\",\n    \"ledgerCaptureMeaning\": \"Immutable byte-exact copy of actual deferred ledger at Data review; operational ledger may advance during Root cleanup.\"\n  },\n  \"limitations\": [\n    \"Per-case argv reconstructed from exact successful pinned actor and plan, not invented as separately recorded argv.\",\n    \"Repeated fixed-input/tool/runtime/profile/stage checks are enforced by successful pinned actor; current hashes independently rechecked. No separate unrecorded before/after hash snapshot is fabricated.\",\n    \"Supervisor closure and RSS are sampled/anchored as recorded, not continuous detached-lineage/nativeLinux proof.\"\n  ],\n  \"scope\": \"Genuine formatter75 data only; no SDK/compiler/Cargo/proofs/nativeLinux-X64/admission/fixture writes or new Source69 grant.\",\n  \"effects\": \"Read-only actuallogs/archive/currentpins/ownedstage reads; no formatter/runtime/tool/comparator/Docker/Git/CI rerun and no cleanup/source mutation.\"\n}\n"
+    },
+    "formatterCleanup": {
+      "bytes": 1351,
+      "sha256": "a1704c4ca06b63a1b2ee10a7ea5cd88e768107cc0fc86fc1b9e16f4145931ce2",
+      "utf8": "{\n  \"status\": \"COMPLETE\",\n  \"utc\": \"2026-12-16T00:39:46.484250+00:00\",\n  \"owner\": \"ledger9-pr824-e08-format75-20261216\",\n  \"exactPath\": \"/Users/ysh/.codex/local-targets/ledger9-pr824-e08-format75-20261216\",\n  \"absent\": true,\n  \"acceptedDataSHA256\": \"ebd07381c8448ea949195c03edefa900fceec0fece5c86dbf565283f39db55ab\",\n  \"all75FormattedBodiesPreserved\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-pr824-serial-stabilization-20261215-v1/current75-e08-format75-actual-v1/formatted-copies.tar\",\n  \"formattedArchiveSHA256\": \"76be442a363531ef2269a07e03048b67144f83ad69d536913f7bfb71fb05dfe5\",\n  \"all75ClosuresAndOuterClosureConfirmed\": true,\n  \"noOpenFiles\": true,\n  \"noSourceReceiptsSharedResourcesRemoved\": true,\n  \"ledgerDone\": \"[]\\n\",\n  \"historicalLedgerBody\": {\n    \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-pr824-serial-stabilization-20261215-v1/current75-e08-format75-actual-v1/resource-ledger-before-cleanup.json\",\n    \"bytes\": 278,\n    \"sha256\": \"1ad7c0d9d1f2b18d7e58a770cc2c5eab7510497e81cd38ad0ab251740451b6c1\"\n  },\n  \"lifecycleNote\": \"Data review pins the immutable then-deferred ledger copy; the operational same ledger is correctly marked done. No historical receipt or Data review rewritten.\",\n  \"freeBeforeBytes\": 52917563392,\n  \"freeAfterBytes\": 52921319424\n}\n"
+    },
+    "historicalOracleSource69": "430ddb7bc3113f3a028e2099c531ac75e222bb16e588743306b8e6bae7ed15e8",
+    "profile": "e08",
+    "purpose": "RUST_PROGRAMS_BYTE_EQUALITY_ONLY"
+  },
+  "source69SHA256": "430ddb7bc3113f3a028e2099c531ac75e222bb16e588743306b8e6bae7ed15e8",
+  "systemTools": {
+    "git": "/usr/bin/git",
+    "gpg": "/usr/bin/gpg",
+    "gpgv": "/usr/bin/gpgv"
+  },
+  "workflow": {
+    "bytes": 187862,
+    "job": "fixture-freshness",
+    "path": ".github/workflows/build-compiler.yml",
+    "sha256": "596ec5c90c128bc2d06dbc77a401a49e9036923a74952cbe4cb9f59b389cd9d8"
+  }
+}
