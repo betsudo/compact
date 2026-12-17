@@ -68,14 +68,14 @@ class DriverTests(unittest.TestCase):
             save(rows);physical=self.root/'held-source';path.rename(physical);path.symlink_to(physical)
             with self.assertRaises(ValueError):driver.source69(self.root)
 
-    def test_runtime_count_requires435_not_old_or_neighbor_counts(self):
+    def test_runtime_count_requires437_not_old_or_neighbor_counts(self):
         node=next(n for n in ast.walk(ast.parse(Path(driver.__file__).read_text()))
                   if isinstance(n,ast.Expr)and isinstance(n.value,ast.Call)
                   and isinstance(n.value.func,ast.Name)and n.value.func.id=='need'
                   and any(isinstance(v,ast.Name)and v.id=='before_runtime'for v in ast.walk(n)))
         code=compile(ast.Module(body=[node],type_ignores=[]),'actual-runtime-count-guard','exec')
-        exec(code,dict(need=driver.need,before_runtime={str(i):{}for i in range(435)}))
-        for count in(418,434,436):
+        exec(code,dict(need=driver.need,before_runtime={str(i):{}for i in range(437)}))
+        for count in(418,434,435,436,438):
             with self.subTest(count=count),self.assertRaises(ValueError):
                 exec(code,dict(need=driver.need,before_runtime={str(i):{}for i in range(count)}))
 

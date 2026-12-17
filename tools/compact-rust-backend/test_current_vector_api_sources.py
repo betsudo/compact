@@ -182,8 +182,8 @@ class SdkMetadataTests(unittest.TestCase):
         target = Path(directory).resolve() / "sdk"
         shutil.copytree(captured.parent.parent, target)
         if current:
-            fixture = Path(__file__).resolve().parent / "tests/vector-family-current/sdk-metadata-226"
-            pins = {'contract-info.json': '14df8d17266555258666ac196fba60657b9d0bef33a1ec634e2f5e4683bd8089', 'rust-compatibility.json': 'c21df42d3faa9dbaa8f4fb992f9cf8c898952696b249870ecb6b3c18a7e68152', 'contract-manifest.json': '98be44889e9a0bcef2a01495c95a4e9aecaa91a64c52afcc4bad58de0379e2dd'}
+            fixture = Path(__file__).resolve().parent / "tests/vector-family-current/sdk-metadata-227"
+            pins = {'contract-info.json': '71f58e63bda4312c289c5caafa5d139bac09e8d30a51fa6bc25f748433b29897', 'rust-compatibility.json': 'e38c26cd8b0fd0453153f202d70a6ba1d7fad25ed4a49b5f397a00565bf044a6', 'contract-manifest.json': 'ceeea9f947a1ad2d230f10c61a1fd98a6960461804d8965689ea511fbc1be37c'}
             for name, expected in pins.items():
                 body = (fixture / name).read_bytes()
                 self.assertEqual(sha(body), expected)
@@ -221,6 +221,18 @@ class SdkMetadataTests(unittest.TestCase):
         self.assertEqual(sha(family._checked(family._group(source)["currentSdkFiles"][0]["pin"]).read_bytes()),
                          "0cf43aa660cfa565635d415cf34e7a2bf55a263b0667da10e977221404e4f6a1")
 
+    def test_prior_metadata_fixture_stays_immutable_and_is_not_current_authority(self):
+        fixture = Path(__file__).resolve().parent / "tests/vector-family-current/sdk-metadata-226"
+        prior = {'contract-info.json': '14df8d17266555258666ac196fba60657b9d0bef33a1ec634e2f5e4683bd8089', 'rust-compatibility.json': 'c21df42d3faa9dbaa8f4fb992f9cf8c898952696b249870ecb6b3c18a7e68152', 'contract-manifest.json': '98be44889e9a0bcef2a01495c95a4e9aecaa91a64c52afcc4bad58de0379e2dd'}
+        for name, expected in prior.items():
+            self.assertEqual(sha((fixture / name).read_bytes()), expected)
+        with tempfile.TemporaryDirectory() as directory:
+            source, sdk = self.sdk(directory)
+            for name in prior:
+                (sdk / "compiler" / name).write_bytes((fixture / name).read_bytes())
+            with self.assertRaisesRegex(ValueError, "complete captured SDK member differs"):
+                family._validate_sdk(source, sdk, compiler_version="0.31.227")
+
     def test_current_metadata_preserves_semantics_abi_and_exact_body_refusals(self):
         import re
         changes = [("contract-info.json", b'"proof": true', b'"proof": false'),
@@ -228,14 +240,14 @@ class SdkMetadataTests(unittest.TestCase):
                    ("contract-info.json", b'"maxval": 4294967295', b'"maxval": 4294967294'),
                    ("contract-info.json", b'"name": "seen"', b'"name": "renamed"'),
                    ("contract-info.json", b'"runtime-version": "0.18.0"', b'"runtime-version": "0.18.1"'),
-                   ("contract-info.json", b'"compiler-version": "0.31.226"', b'"compiler-version": "0.31.225"'),
-                   ("rust-compatibility.json", b'"compact": "0.31.226"', b'"compact": "0.31.227"')]
+                   ("contract-info.json", b'"compiler-version": "0.31.227"', b'"compiler-version": "0.31.225"'),
+                   ("rust-compatibility.json", b'"compact": "0.31.227"', b'"compact": "0.31.228"')]
         for name, old, new in changes:
             with self.subTest(name=name, old=old), tempfile.TemporaryDirectory() as directory:
                 source, sdk = self.sdk(directory); path = sdk / "compiler" / name
                 body = path.read_bytes(); self.assertEqual(body.count(old), 1); path.write_bytes(body.replace(old, new, 1))
                 with self.assertRaisesRegex(ValueError, "complete captured SDK member differs"):
-                    family._validate_sdk(source, sdk, compiler_version="0.31.226")
+                    family._validate_sdk(source, sdk, compiler_version="0.31.227")
         for action in ("abi-fingerprint", "body-bytes", "wrong-version"):
             with self.subTest(action=action), tempfile.TemporaryDirectory() as directory:
                 source, sdk = self.sdk(directory)
@@ -246,7 +258,7 @@ class SdkMetadataTests(unittest.TestCase):
                 elif action == "body-bytes":
                     path.write_bytes(body + b"\n")
                 with self.assertRaisesRegex(ValueError, "metadata version|complete captured SDK member differs"):
-                    family._validate_sdk(source, sdk, compiler_version="0.31.227" if action == "wrong-version" else "0.31.226")
+                    family._validate_sdk(source, sdk, compiler_version="0.31.228" if action == "wrong-version" else "0.31.227")
 
     def test_current_whole_sdk_namespace_physical_program_root_and_manifest_refusals(self):
         from check_compactc_target import check_manifest
@@ -269,7 +281,7 @@ class SdkMetadataTests(unittest.TestCase):
                     with self.assertRaises(AssertionError): check_manifest(sdk)
                 else:
                     with self.assertRaises((ValueError, FileNotFoundError)):
-                        family._validate_sdk(source, sdk, compiler_version="0.31.226")
+                        family._validate_sdk(source, sdk, compiler_version="0.31.227")
 
     def test_api_receipt_current_source_and_armed_route_stay_required(self):
         version_source = family._checked(family._CURRENT_METADATA_SOURCE).read_bytes()
@@ -281,17 +293,17 @@ class SdkMetadataTests(unittest.TestCase):
                 f.receipt["version"] = value
                 path = f.output / "compiler-version.stdout"; path.write_text(value + "\n")
                 f.receipt["commands"][1]["stdout_sha256"] = sha(path.read_bytes()); f.save()
-            version("0.31.226")
+            version("0.31.227")
             with patch.object(family, "ROOT", f.root), patch.object(family.strict_guards, "ROOT", f.root), \
                     patch.object(family.shutil, "which", f.which):
                 view = family._ApiSources(f.path, f.head, f.tree)
                 with patch.object(family, "_validate_sdk", return_value="checked") as check:
                     self.assertEqual(view.validate_sdk("source", "generated"), "checked")
-                    check.assert_called_once_with("source", "generated", compiler_version="0.31.226")
+                    check.assert_called_once_with("source", "generated", compiler_version="0.31.227")
                 version("0.31.225"); view = family._ApiSources(f.path, f.head, f.tree)
                 with self.assertRaisesRegex(ValueError, "recorded compiler version differs"):
                     view.validate_sdk("source", "generated")
-                version("0.31.226"); source.write_bytes(version_source + b"changed")
+                version("0.31.227"); source.write_bytes(version_source + b"changed")
                 f.receipt["inputs_before_use"][str(source)] = sha(source.read_bytes()); f.save()
                 view = family._ApiSources(f.path, f.head, f.tree)
                 with self.assertRaises(ValueError): view.validate_sdk("source", "generated")
@@ -300,7 +312,7 @@ class SdkMetadataTests(unittest.TestCase):
                 family.validate_sdk("source", "generated")
         with patch.object(family, "_armed", return_value={}), patch.object(family, "_validate_sdk", return_value="checked") as check:
             self.assertEqual(family.validate_sdk("source", "generated"), "checked")
-            check.assert_called_once_with("source", "generated", compiler_version="0.31.226")
+            check.assert_called_once_with("source", "generated", compiler_version="0.31.227")
 
 
 if __name__ == "__main__":

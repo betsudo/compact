@@ -102,10 +102,13 @@ def write(root,name,raw,allowed):
 
 def policy_contract(p,key,env,read,*,fixed_profile='source430'):
     profile=hydration.require_fixed_profile(fixed_profile)
-    need(set(p)==({'semanticBridge','historicalSignedSubject'}if profile=='e08'else set())|{'schema','purpose','caller','code','repository','workflow','events','inputs','systemTools','source69SHA256','key','authorizedActions','notQualifiedFor','qualifiedFor','bootstrap','python'}
-        and p['schema']==(hydration.E08_SUBJECT_SCHEMA if profile=='e08'else SCHEMA)and p['purpose']==PURPOSE and p['source69SHA256']==SOURCE69
+    need(set(p)==({'semanticBridge','historicalSignedSubject','predecessor'}if profile=='d2'else{'semanticBridge','historicalSignedSubject'}if profile=='e08'else set())|{'schema','purpose','caller','code','repository','workflow','events','inputs','systemTools','source69SHA256','key','authorizedActions','notQualifiedFor','qualifiedFor','bootstrap','python'}
+        and p['schema']==(hydration.D2_SUBJECT_SCHEMA if profile=='d2'else hydration.E08_SUBJECT_SCHEMA if profile=='e08'else SCHEMA)and p['purpose']==PURPOSE and p['source69SHA256']==SOURCE69
         and p['authorizedActions']==['AUTHORIZE_EXACT_INPUT_CONSISTENCY_DIGESTS']
         and p['qualifiedFor']==['CURRENT75_BYTE_EQUALITY_INPUTS']and p['notQualifiedFor']==EXCLUDED,'finite Source430 byte-input delegation required')
+    if profile=='d2':
+        need(p['historicalSignedSubject']==hydration.E08_HISTORICAL_SUBJECT and p['predecessor']==hydration.D2_PREDECESSOR,'d2 fixed predecessor differs')
+        hydration.d2_bridge_contract(p['semanticBridge'])
     if profile=='e08':
         need(p['historicalSignedSubject']==hydration.E08_HISTORICAL_SUBJECT,'historical Source430 subject identity differs')
         hydration.e08_bridge_contract(p['semanticBridge'])
@@ -116,7 +119,7 @@ def policy_contract(p,key,env,read,*,fixed_profile='source430'):
     read(pin(p['caller']))
     w=p['workflow']
     need(type(w)is dict and set(w)=={'path','bytes','sha256','job'}and (w['path'],w['job'])in AUDIENCES and p['repository']=='betsudo/compact','fixed workflow/job/repository required')
-    if profile=='e08':need((w['path'],w['job'])==('.github/workflows/build-compiler.yml','fixture-freshness'),'e08 is fixture audience only')
+    if profile in ('e08','d2'):need((w['path'],w['job'])==('.github/workflows/build-compiler.yml','fixture-freshness'),'e08 is fixture audience only')
     read({k:w[k]for k in ('path','bytes','sha256')})
     need(p['events']==AUDIENCES[(w['path'],w['job'])]and env.get('GITHUB_ACTIONS')=='true'
         and env.get('GITHUB_REPOSITORY')==p['repository']and env.get('GITHUB_JOB')==w['job']
@@ -143,7 +146,7 @@ def source_manifest(root,roles,head,git,read,*,workflow_path='.github/workflows/
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     for name in ('policy','policy-signature','inputs-root','source-sha','context','evidence-root'):ap.add_argument('--'+name,required=True)
-    ap.add_argument('--fixed-profile',choices=('source430','e08'),default='source430')
+    ap.add_argument('--fixed-profile',choices=('source430','e08','d2'),default='source430')
     args=ap.parse_args();profile=hydration.require_fixed_profile(args.fixed_profile);start=time.monotonic();_boot.check()
     need(sys.platform=='linux'and os.uname().machine=='x86_64'and os.getuid()!=0,'nonroot Linuxx86 native runner required')
     env=dict(os.environ);need(env.get('GITHUB_ACTIONS')=='true'and _boot.python_contract()==PYTHON,'actual delegated job/admitted Python required')
@@ -192,6 +195,13 @@ def main():
         head=context['source_sha'];need(git('rev-parse','HEAD').decode().strip()==head,'actual current Git head differs')
         expected_raw=external(roles['expectedRoles']);expected=obj(expected_raw)
         for name in (args.policy,args.policy_signature,roles['expectedRoles']['path']):need(expected[name]=='verifier','authority provenance must be verifier roles')
+        predecessor=None;predecessor_verified=None
+        if profile=='d2':
+            predecessor={r['path']:pinned(r)for r in hydration.D2_PREDECESSOR.values()}
+            hydration.d2_predecessor(predecessor,hydration.D2_PREDECESSOR_ROLES)
+            os.mkdir('predecessor-gpg',0o700,dir_fd=e.fd);oldhome=held_root(e.path/'predecessor-gpg')
+            predecessor_verified=legacy.verify_policy(SimpleNamespace(write=write),oldhome,key,
+                predecessor[hydration.D2_PREDECESSOR['subject']['path']],predecessor[hydration.D2_PREDECESSOR['signature']['path']])
         current=source_manifest(root,expected,head,git,read,workflow_path=policy['workflow']['path'])
         v2.authenticate_current(root.path,current,head,history_overlay=True)
         stage=read(native.STAGE);repro=read(native.REPRODUCTION);source=read(history.NIX_SOURCE)
@@ -217,7 +227,7 @@ def main():
             current_sources=(current_pin,current_raw),expected_roles=(roles['expectedRoles'],expected_raw),archived_capture=roles['archivedCapture'],
             static_template=(roles['staticTemplate'],template),sidecar=role_body('sidecar'),capture_index=role_body('captureIndex'),runtime_wrapper=role_body('runtimeWrapper'),
             delegation_policy=(dict(path=args.policy,bytes=len(subject),sha256=sha(subject)),subject),
-            delegation_signature=(dict(path=args.policy_signature,bytes=len(signature),sha256=sha(signature)),signature),key=(dict(path=KEY,bytes=len(key),sha256=KEY_SHA),key),fixed_profile=profile)
+            delegation_signature=(dict(path=args.policy_signature,bytes=len(signature),sha256=sha(signature)),signature),key=(dict(path=KEY,bytes=len(key),sha256=KEY_SHA),key),fixed_profile=profile,predecessor=predecessor)
         need(rendered['status']=='UNQUALIFIED_CANDIDATE_BYTES_ONLY'and set(rendered['bodies'])==set(transport.assembly.PER_INVOCATION),'exact seven unqualified outputs required')
         need(rendered['pins']=={name:dict(path=name,bytes=len(raw),sha256=sha(raw))for name,raw in rendered['bodies'].items()},'rendered whole pins differ')
         for name,raw in rendered['bodies'].items():write(root,name,raw,set(transport.assembly.PER_INVOCATION))
@@ -235,6 +245,7 @@ def main():
         receipt=dict(schema='root-delegated-source430-hydration-caller-receipt/v1',delegation=verified,context=context,
             rootIdentity=identity(root),currentSources=current_pin,outputs=rendered['pins'],qualificationPins=rendered['qualification_pins'],
             signaturePurpose='ROOT_DELEGATION',qualified=False,source69Issued=False,scope='BYTE_INPUT_CONSISTENCY_ONLY')
+        if profile=='d2':receipt.update(schema='root-delegated-d2-hydration-caller-receipt/v1',predecessorDelegation=predecessor_verified,**rendered['profileAttestation'])
         if profile=='e08':receipt.update(schema='root-delegated-e08-hydration-caller-receipt/v1',**rendered['profileAttestation'])
         write(e,'caller-receipt.json',data(receipt),{'caller-receipt.json'})
         gate.finish_batch(current_bindings);current_bindings=None

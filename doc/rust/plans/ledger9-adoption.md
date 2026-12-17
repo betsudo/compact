@@ -1,5 +1,35 @@
 # Ledger 9 adoption on the Rust AST line
 
+## Serial stabilization after #824 — 17 December 2026
+
+The owner merged #824 at `ae21587ae5c43be4dac472bc6980791cff39e82c`
+and authorized stabilizing and merging the remaining 8xx PRs, one at a time.
+#829 is the active migration increment; #828 and #831 remain backlog until
+its qualification and integration. Feature work remains paused.
+
+The local integration preserves the merged parent and the 42 child-owned paths.
+Compiler 0.31.227 changes four of the 69 compiler recipe inputs. A fresh compiler
+build and all fourteen typed refusals passed locally. The complete 75-case,
+150-command corpus capture passed; independent comparison checked all 10,580
+output pairs, including unchanged whole bodies for 75 raw Rust files, 67 Programs,
+IR, origins and ZKIR. Only version metadata and its manifest hashes differ.
+Historical formatter outputs are reused through complete input/tool/configuration
+correspondence; no new formatter execution or native result is claimed.
+
+The actual Nix runtime package and seven-package production projection passed
+with 437 files. Strict test declarations and all 478 default runtime tests pass.
+The unfiltered upstream result remains 909 passed / 15 failed / 924 total, with
+no skips or waivers. Two maintained test helpers received erased type fixes;
+their emitted JavaScript is byte-identical. Genuine Rust+TypeScript generated SDK
+metadata for the new version is retained separately from the immutable 226 data.
+
+These are local Linux ARM64 Docker results with emulated x86 tools where recorded.
+The new admission closure, full Scheme owner, fresh generated lifecycle/original
+call checks, local complete preflight and exact-head native CI/proof gates remain
+required before #829 merges. Held public EntryPoint invocation and real secure
+two-contract joint finalization, the full released matrix, and the broader Ledger 9
+coverage obligations remain open. No broader milestone completion is claimed.
+
 ## Delivery policy — 16 December 2026
 
 Keep one PR in progress at a time. Complete its local qualification, independent
