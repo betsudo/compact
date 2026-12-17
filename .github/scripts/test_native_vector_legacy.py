@@ -39,8 +39,8 @@ class DriverTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name).resolve()
 
-    def test_fixed_e08_source69_keeps_membership_body_mode_and_alias_refusals(self):
-        self.assertEqual(driver.SOURCE69, 'e08eca55e8c772d47b15fb8e074dbcd69ed2039bb2178c53ebaa579a2b79a24a')
+    def test_fixed_d2_source69_keeps_membership_body_mode_and_alias_refusals(self):
+        self.assertEqual(driver.SOURCE69, 'd2ea6bf0e0cf3ca193da57f176fec353d739d2ee37583009ae7cf6325f5f216f')
         # UNIT-only synthetic rows exercise the unchanged physical guard. The
         # runtime fixed epoch is never derived from an invocation-supplied digest.
         rows=[]
@@ -67,6 +67,16 @@ class DriverTests(unittest.TestCase):
             with self.assertRaises(ValueError):driver.source69(self.root)
             save(rows);physical=self.root/'held-source';path.rename(physical);path.symlink_to(physical)
             with self.assertRaises(ValueError):driver.source69(self.root)
+
+    def test_actual_current_source69_bodies_and_modes(self):
+        # Read the actual checkout bodies without patching the fixed epoch.
+        root = Path(__file__).absolute().parents[2]
+        rows = driver.source69(root)
+        self.assertEqual(len(rows), 69)
+        self.assertEqual(driver.canonical(sorted(rows, key=lambda row: row['path'])),
+                         driver.SOURCE69)
+        self.assertNotEqual(driver.SOURCE69, 'e08eca55e8c772d47b15fb8e074dbcd69ed2039bb2178c53ebaa579a2b79a24a')
+        self.assertNotEqual(driver.SOURCE69, '0'*64)
 
     def test_runtime_count_requires437_not_old_or_neighbor_counts(self):
         node=next(n for n in ast.walk(ast.parse(Path(driver.__file__).read_text()))

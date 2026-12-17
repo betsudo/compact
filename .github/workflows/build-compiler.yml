@@ -2215,7 +2215,7 @@ jobs:
         run: |
           set -euo pipefail
           export PATH="$VECTOR_TOOL_PATH"
-          printf '%s\n' '78e1daace84a7c91aa68f01340036b2dcd201f823d53601a3492f590d4db22de  .github/scripts/native_vector_entry.py' | /usr/bin/sha256sum --check --strict
+          printf '%s\n' '03434335acff87138f49f3e0db4ce44667ff2b9a83d5a8639c105b53d181615f  .github/scripts/native_vector_entry.py' | /usr/bin/sha256sum --check --strict
           context_sha=$(/usr/bin/sha256sum "$VECTOR_BOOTSTRAP/context.json" | cut -d' ' -f1)
           request_sha=$(/usr/bin/sha256sum "$VECTOR_BOOTSTRAP/native-request.json" | cut -d' ' -f1)
           env -u LD_LIBRARY_PATH /usr/bin/python3.14 -I -S -B .github/scripts/native_vector_entry.py run \
@@ -2452,7 +2452,7 @@ jobs:
           PYSERVICE
           context_sha=$(sha256sum "$VECTOR_BOOTSTRAP/context.json"|cut -d' ' -f1)
           request_sha=$(sha256sum "$VECTOR_BOOTSTRAP/completed-request.json"|cut -d' ' -f1)
-          printf '%s\n' '78e1daace84a7c91aa68f01340036b2dcd201f823d53601a3492f590d4db22de  .github/scripts/native_vector_entry.py' | /usr/bin/sha256sum --check --strict
+          printf '%s\n' '03434335acff87138f49f3e0db4ce44667ff2b9a83d5a8639c105b53d181615f  .github/scripts/native_vector_entry.py' | /usr/bin/sha256sum --check --strict
           env -u LD_LIBRARY_PATH /usr/bin/python3.14 -I -S -B .github/scripts/native_vector_entry.py completed \
             --policy .github/vector-native/delegation.json --policy-signature .github/vector-native/delegation.json.asc \
             --context "${VECTOR_BOOTSTRAP#"$GITHUB_WORKSPACE/"}/context.json" --context-sha256 "$context_sha" \

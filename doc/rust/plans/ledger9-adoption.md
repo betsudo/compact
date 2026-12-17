@@ -65,6 +65,13 @@ match the signed 437-file runtime and actor plan. A maintained regression execut
 the actual copy block, checking full bodies and modes and the original refusals;
 the two current workflow policies are rebound. No runtime source was rebuilt.
 
+The live original-owner driver also retained an E08 compiler digest and stopped
+before its Node/Rust owners. Its fixed physical 69-file binding now names the
+already-qualified D2 epoch; all membership, body, mode and alias checks remain.
+A real-current-source regression exercises that default guard without substituting
+its digest. Historical E08 data stays frozen. Full local original owners and fresh
+native qualification remain required after this repair.
+
 ## Delivery policy — 16 December 2026
 
 Keep one PR in progress at a time. Complete its local qualification, independent

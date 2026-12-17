@@ -6,7 +6,7 @@
   "bootstrap": {
     "bytes": 17818,
     "path": ".github/scripts/native_vector_entry.py",
-    "sha256": "78e1daace84a7c91aa68f01340036b2dcd201f823d53601a3492f590d4db22de"
+    "sha256": "03434335acff87138f49f3e0db4ce44667ff2b9a83d5a8639c105b53d181615f"
   },
   "caller": {
     "bytes": 29968,
@@ -40,9 +40,9 @@
       "sha256": "ee11d2fdb68d15fb14f69bca816f48f9eb2f68a7314bea39a9376882c12a2297"
     },
     ".github/scripts/native_vector_legacy.py": {
-      "bytes": 32809,
+      "bytes": 32808,
       "path": ".github/scripts/native_vector_legacy.py",
-      "sha256": "0bb04386bf5c359e0f58c3d75db5abfe6e7b23d2e56caf3c79c21ecc8e8ce2d5"
+      "sha256": "e985d03fd29c08e11336004077a3b6005be82fedbb47ebccd5e056b12cf3d18d"
     },
     ".github/scripts/stage_current_emission_ci.py": {
       "bytes": 13622,
@@ -149,12 +149,12 @@
     "actorPeer": {
       "bytes": 337,
       "path": ".github/vector-native/actor-source.json",
-      "sha256": "addb8aefb870599c06425c800affde497c9effdc353174ed91139c87e355cbc6"
+      "sha256": "5a05d2449ef5a2e3dffa7a5a9c0d53fbaa53e81f12d730075c7e3e1672ad0c18"
     },
     "actorPlan": {
       "bytes": 7130,
       "path": ".github/vector-native/actor-plan.json",
-      "sha256": "27c08bf6954231c93f7abeeb911e850d3c5a8afbfdda3b7e4da4f0bace428714"
+      "sha256": "0ca727996694380c99a12232b790e8aea032edf0e95b5ced320a0cb5ab36bfb8"
     },
     "runtime": {
       "bytes": 84542,
@@ -216,6 +216,6 @@
   "workflow": {
     "bytes": 188620,
     "path": ".github/workflows/build-compiler.yml",
-    "sha256": "65347214fa943c81499ff7e504dbac64d991b98b769848aa007fee3fc5542612"
+    "sha256": "b9860d09ed04f1b2a34e61e251887353a5fc7f1c91e187a4705e2666239f8b4d"
   }
 }

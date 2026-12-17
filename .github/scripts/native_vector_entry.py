@@ -129,9 +129,9 @@ PINS={
     "sha256": "ee11d2fdb68d15fb14f69bca816f48f9eb2f68a7314bea39a9376882c12a2297"
   },
   ".github/scripts/native_vector_legacy.py": {
-    "bytes": 32809,
+    "bytes": 32808,
     "path": ".github/scripts/native_vector_legacy.py",
-    "sha256": '0bb04386bf5c359e0f58c3d75db5abfe6e7b23d2e56caf3c79c21ecc8e8ce2d5'
+    "sha256": 'e985d03fd29c08e11336004077a3b6005be82fedbb47ebccd5e056b12cf3d18d'
   },
   ".github/scripts/stage_current_emission_ci.py": {
     "bytes": 13622,
