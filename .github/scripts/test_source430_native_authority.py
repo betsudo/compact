@@ -19,6 +19,8 @@ import unittest
 
 HERE=Path(__file__).resolve().parent
 ROOT=Path(os.environ.get('SOURCE430_CONTROL_ROOT',str(HERE.parents[1])))
+sys.path.insert(0,str(ROOT/'tools/compact-rust-backend'))
+import source430_hydration as hydration
 CALLER=HERE/'authorize_source430_inputs.py'
 ENTRY=HERE/'source430_native_entry.py'
 LEGACY=ROOT/'.github/scripts/authorize_current_emission_corpus.py'
@@ -39,7 +41,7 @@ def assignments(path):
 
 def caller_functions():
     d=selected(CALLER,{'need','sha','data','obj','pin','write','policy_contract','source_manifest','main'})
-    d.update(assignments(CALLER));d.update(hashlib=hashlib,json=json,os=os,Path=Path,re=__import__('re'),stat=__import__('stat'))
+    d.update(assignments(CALLER));d.update(hashlib=hashlib,json=json,os=os,Path=Path,re=__import__('re'),stat=__import__('stat'),hydration=hydration)
     d.update(KEY='.github/keys/ledger9-vector-source-signing.asc',KEY_SHA='b0805d6781792f7cc9d49a864315af1511c5a246975c8415073182061f59cf62',SIGNER='F8851C118C66BF98DB9B1B5DB75A9FB8C6327844')
     def relative(name):
         d['need'](type(name)is str and name and not name.startswith('/')and '\\'not in name and all(p not in ('','.','..')for p in name.split('/')),'relative role')

@@ -243,7 +243,9 @@ def load_bindings(root,admission_path,admission_sha256,compiler,*,reproduction_p
     def capture(pin,*,bulk=False):
         nonlocal cached,bulk_bytes
         require(isinstance(pin,dict)and set(pin)=={'path','bytes','sha256'},'whole finite Source430 pin required')
-        path=history.legacy.relative(pin['path']);require(path.startswith(PREFIX)or path==SIDECAR or path in live_roles,'Source430 pin outside domain')
+        path=history.legacy.relative(pin['path'])
+        historical_d2_pin=profile=='d2'and pin in hydration.D2_PREDECESSOR.values()
+        require(path.startswith(PREFIX)or path==SIDECAR or path in live_roles or historical_d2_pin,'Source430 pin outside domain')
         before=history.file_state(root,pin)
         if path in pins:
             require(pins[path]==pin and states[path]==before and (path in bulk_paths)==bulk,'conflicting Source430 pin/role')

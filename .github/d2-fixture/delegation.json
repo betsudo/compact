@@ -5,7 +5,7 @@
   "bootstrap": {
     "bytes": 15078,
     "path": ".github/scripts/source430_native_entry.py",
-    "sha256": "289ca681f39599e96839d51b43257e43d73542759d08ad899c607831b4d08446"
+    "sha256": "388cb15792436eb7e3af7a377c4505bf300d4ae66036921df30620496c1b83d8"
   },
   "caller": {
     "bytes": 21039,
@@ -69,9 +69,9 @@
       "sha256": "9668370689e570c6e5e518bae954ab8ebd27eb471357ae8a5ce0c3a3db6b57d0"
     },
     "tools/compact-rust-backend/current_emission_source430_gate.py": {
-      "bytes": 33764,
+      "bytes": 33877,
       "path": "tools/compact-rust-backend/current_emission_source430_gate.py",
-      "sha256": "374e5b870edb982cddd0868920429ecaa86c2d1e0bb6748401ad7797b11cf8b8"
+      "sha256": "950a1b3f62909e6bf3219dd774085ab3ff4b0554076c2fabdc60407f4bd326c3"
     },
     "tools/compact-rust-backend/fixture_inventory.py": {
       "bytes": 27064,

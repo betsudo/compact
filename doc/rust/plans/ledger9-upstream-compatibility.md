@@ -49,6 +49,16 @@ failures remain unwaived. Held public EntryPoint invocation and real secure
 two-contract joint finalization, the full released matrix, and broader Ledger 9
 coverage remain open; no broader milestone completion is claimed.
 
+The first native run passed modern 213 and historical B4 76 routes, then exposed
+an admission-reader gap before the current 75-case consumer: the D2 path could
+not read its two frozen predecessor verifier records. The repair admits only
+those exact whole pins under D2, retaining the 130 live roles and all physical
+read and final identity checks. A maintained regression now traverses the real
+map, v2 adapter and shared reader, with unknown/changed pin, profile and alias
+refusals. The source pin table and signed D2 policy are rebound; historical
+policies remain byte-identical. Fresh exact-head native qualification remains
+required after the repair.
+
 ## Delivery policy — 16 December 2026
 
 Keep one PR in progress at a time. Complete its local qualification, independent
