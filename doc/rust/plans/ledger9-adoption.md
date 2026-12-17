@@ -69,8 +69,15 @@ The live original-owner driver also retained an E08 compiler digest and stopped
 before its Node/Rust owners. Its fixed physical 69-file binding now names the
 already-qualified D2 epoch; all membership, body, mode and alias checks remain.
 A real-current-source regression exercises that default guard without substituting
-its digest. Historical E08 data stays frozen. Full local original owners and fresh
-native qualification remain required after this repair.
+its digest. Historical E08 data stays frozen. The full unchanged original product
+and literal owners now pass locally at signed `3ce4f666`: 25 sources / 32 Rust
+and TypeScript observations / one pure / 124 stateful routes, and 31 sources /
+50 observations / zero pure / 200 stateful routes. Both private tool builds and
+all original refusal controls pass in 334.815 seconds. Earlier private-cache
+setup failures remain preserved. This uses Linux ARM64 tools with the genuine
+x86-emulated compiler 227 and exact 437-file runtime, within the original caps;
+it grants no native x64 or fresh-proof credit. Final Docker preflight, exact-head
+native qualification and independent readiness remain required before merge.
 
 ## Delivery policy — 16 December 2026
 
