@@ -23,12 +23,31 @@ no skips or waivers. Two maintained test helpers received erased type fixes;
 their emitted JavaScript is byte-identical. Genuine Rust+TypeScript generated SDK
 metadata for the new version is retained separately from the immutable 226 data.
 
-These are local Linux ARM64 Docker results with emulated x86 tools where recorded.
-The new admission closure, full Scheme owner, fresh generated lifecycle/original
-call checks, local complete preflight and exact-head native CI/proof gates remain
-required before #829 merges. Held public EntryPoint invocation and real secure
-two-contract joint finalization, the full released matrix, and the broader Ledger 9
-coverage obligations remain open. No broader milestone completion is claimed.
+The signed current admission preserves the historical E08/Source430 subjects,
+signatures and refusal controls. The full current Scheme owner passes all 52 groups
+and 4,054 assertions, including both genuine JavaScript profiles; source maps and
+all 108 original vector-index controls pass. Whole regenerated documentation matches
+the candidate. The complete local preflight passes all 11 stages: 1,092 methods run,
+1,073 fully exercised, with the same 19 skipped parents and 20 skip events.
+
+Fresh default/released JavaScript, declarations and maps match all six complete
+baseline bodies without normalization. The opt-in positive, public IR and four exact
+configuration refusals pass. Fresh generated lifecycle checks, seven untouched Tiny
+originals and two untouched gas originals pass against the actual 437-file runtime,
+SDK 4.0.1 and official checker 3.2.0. Strict checking lists all 27 actual runtime
+declarations; exact collection and unfiltered serial runs retain every assertion,
+the overwrite and genuine gas-budget refusals, awaited IR checks and the actual
+old-runtime refusal before its witness. These are check-only observations, not proofs.
+Private setup failures remain retained; separately successful owners do not relabel
+failed composite runs green.
+
+These are local Linux ARM64 Docker results with emulated x86 Scheme. Local Vitest
+4.1.4 is compatible feedback, not qualification of the owning lock's 4.1.2. Exact-head
+native CI, its original Rust and B4 owners, proofs and aggregates remain required
+before merge. The four legacy JavaScript diagnostics and fifteen upstream runtime
+failures remain unwaived. Held public EntryPoint invocation and real secure
+two-contract joint finalization, the full released matrix, and broader Ledger 9
+coverage remain open; no broader milestone completion is claimed.
 
 ## Delivery policy — 16 December 2026
 
