@@ -265,4 +265,52 @@ class AuthorityTests(unittest.TestCase):
         self.assertEqual({key:table['activation'][key]for key in q.SLOTS},dict.fromkeys(q.SLOTS))
         self.assertNotIn('authorize_source430_inputs',CALLER.read_text())
 
+    def test_actual_workflow_runtime_copy_whole_manifest_and_refusals(self):
+        # Execute the real workflow excerpt; only its expensive Nix build lies
+        # outside this UNIT fixture. Physical path/body/hash/copy/mode checks run
+        # unchanged. This synthetic graph grants no runtime/native qualification.
+        import re,subprocess,textwrap
+        workflow=(ROOT/'.github/workflows/build-compiler.yml').read_text()
+        found=re.findall(r"<<'PYRUNTIME'\n(.*?)^\s*PYRUNTIME\s*$",workflow,re.M|re.S)
+        self.assertEqual(len(found),1);script=textwrap.dedent(found[0])
+        actual=json.loads((ROOT/'.github/vector-native/runtime.json').read_bytes())
+        self.assertEqual(actual['version'],'0.18.0');self.assertEqual(len(actual['rows']),437)
+        source=self.root/'runtime-source';source.mkdir();rows=[]
+        for i in range(437):
+            name='package.json'if i==0 else 'files/unit-%03d.bin'%i
+            body=b'{"version":"0.18.0"}'if i==0 else('synthetic runtime row %d\n'%i).encode()
+            path=source/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(body);path.chmod(0o444)
+            rows.append(dict(path=name,bytes=len(body),sha256=hashlib.sha256(body).hexdigest(),mode=0o444))
+        for case in ('positive','count435','count436','count438','hash','bytes','parentpath','absolute','duplicate','mode','version','sourcealias','targetalias'):
+            with self.subTest(case=case):
+                workspace=self.root/case;manifest=workspace/'.github/vector-native/runtime.json';manifest.parent.mkdir(parents=True)
+                value=dict(version='0.18.0',rows=copy.deepcopy(rows));runtime=source;target=workspace/'runtime'
+                if case.startswith('count'):
+                    count=int(case[5:]);value['rows']=value['rows'][:count]if count<437 else value['rows']+[copy.deepcopy(rows[0])]
+                elif case=='hash':value['rows'][0]['sha256']='0'*64
+                elif case=='bytes':value['rows'][0]['bytes']+=1
+                elif case=='parentpath':value['rows'][0]['path']='other/../package.json'
+                elif case=='absolute':value['rows'][0]['path']='/package.json'
+                elif case=='duplicate':value['rows'][-1]=copy.deepcopy(rows[0])
+                elif case=='mode':value['rows'][0]['mode']=0o644
+                elif case=='version':value['version']='0.18.1'
+                elif case=='sourcealias':runtime=workspace/'source-alias';runtime.symlink_to(source)
+                elif case=='targetalias':target.symlink_to(source)
+                manifest.write_text(json.dumps(value))
+                result=subprocess.run([sys.executable,'-B','-',str(runtime),str(target)],input=script.encode(),capture_output=True,
+                    env=dict(os.environ,GITHUB_WORKSPACE=str(workspace)),timeout=15)
+                if case=='positive':
+                    self.assertEqual(result.returncode,0,result.stderr.decode())
+                    copied=[]
+                    for path in sorted(target.rglob('*')):
+                        if path.is_file():
+                            body=path.read_bytes();copied.append(dict(path=path.relative_to(target).as_posix(),bytes=len(body),
+                                sha256=hashlib.sha256(body).hexdigest(),mode=stat.S_IMODE(path.stat().st_mode)))
+                    self.assertEqual(copied,sorted(rows,key=lambda row:row['path']))
+                    self.assertEqual(json.loads((target/'package.json').read_bytes())['version'],'0.18.0')
+                else:
+                    self.assertNotEqual(result.returncode,0);self.assertIn(b'AssertionError',result.stderr)
+                    if case=='targetalias':self.assertTrue(target.is_symlink())
+                    else:self.assertFalse(target.exists())
+
 if __name__=='__main__':unittest.main()

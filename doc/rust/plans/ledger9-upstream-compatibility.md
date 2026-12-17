@@ -59,6 +59,12 @@ refusals. The source pin table and signed D2 policy are rebound; historical
 policies remain byte-identical. Fresh exact-head native qualification remains
 required after the repair.
 
+A subsequently reached native Vector owner stopped before Node because its
+workflow copy block still expected 435 files. Both exact cardinality checks now
+match the signed 437-file runtime and actor plan. A maintained regression executes
+the actual copy block, checking full bodies and modes and the original refusals;
+the two current workflow policies are rebound. No runtime source was rebuilt.
+
 ## Delivery policy — 16 December 2026
 
 Keep one PR in progress at a time. Complete its local qualification, independent
