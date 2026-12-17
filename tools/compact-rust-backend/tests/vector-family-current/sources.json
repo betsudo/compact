@@ -11554,10 +11554,10 @@
     "currentRefusalTable": {
       "path": "tools/compact-rust-backend/tests/vector-family-current/refusals/refusals.json",
       "bytes": 41303,
-      "sha256": "fdac33137c2fed4ac2c6250740278e4295f44d09b7e8d770edff4e7fe4942f8f",
+      "sha256": "30c5070ec6e5223aa89700b7ff045f407f45ed1f9132e263762e91e239b0831e",
       "mode": "100644"
     },
-    "refusalQualification": "Compiler-only genuine Sourcee08 0.31.226 fourteen diagnostics bound; whole-owner/runtime/native legacy and family activation remain UNBOUND.",
+    "refusalQualification": "Compiler-only genuine Sourced2 0.31.227 fourteen diagnostics bound; whole-owner/runtime/native legacy and family activation remain UNBOUND.",
     "diagnosticDonorTable": {
       "path": "tools/compact-rust-backend/tests/vector-family-current/diagnostic-donors.json",
       "bytes": 2235,

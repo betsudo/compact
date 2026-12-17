@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Toolchain 0.31.227, language 0.23.105, runtime 0.18.0]
+
+Unreleased opt-in root lifecycle and original-call qualification (#829).
+
+### Added
+
+- Add the internal, default-off `fork-root-v1` generated-module protocol and
+  runtime leases for sequential same-contract root calls. Preserve completed
+  contexts and refuse overlapping calls and runtime protocol mismatches.
+- Retain the pinned ShieldedSpend compiler case and seven Tiny async originals,
+  with runtime event and lifecycle controls and scoped historical qualifications.
+
+### Qualification scope
+
+- Reconcile the migration increment with merged #822/#824 repairs. Historical
+  qualifications retain their original source and platform identities; this
+  compiler/runtime epoch requires fresh validation. Public EntryPoint invocation,
+  secure two-contract joint finalization and the full released matrix stay open.
+
 ## [Toolchain 0.31.226, language 0.23.105, runtime 0.18.0]
 
 Unreleased Ledger 9 runtime and generated JavaScript compatibility (#824).

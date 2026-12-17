@@ -20,7 +20,7 @@
   (import (except (chezscheme) errorf)
           (utils)
           (datatype)
-          (only (config-params) feature-zkir-v3 ts-runtime-profile emit-verifier-key-metadata compile-contract-statements)
+          (only (config-params) feature-zkir-v3 ts-runtime-profile ts-root-lifecycle-protocol emit-verifier-key-metadata compile-contract-statements)
           (nanopass)
           (langs)
           (pass-helpers)
@@ -34,6 +34,18 @@
   (define (released-runtime?) (eq? (ts-runtime-profile) 'released-0.21.0))
   (define (ledger9-runtime-shape?)
     (or (released-runtime?) (and (feature-zkir-v3) (compile-contract-statements))))
+
+  ;; New fork ABI, explicitly UNQUALIFIED until matching runtime/wrappers run.
+  (define (fork-root-lifecycle?)
+    (let ([protocol (ts-root-lifecycle-protocol)])
+      (cond
+        [(not protocol) #f]
+        [(and (eq? protocol 'fork-root-v1)
+              (not (ts-runtime-profile))
+              (feature-zkir-v3)
+              (compile-contract-statements)) #t]
+        [else (assertion-violation 'typescript-passes
+                "fork-root-v1 requires the local runtime, v3 and contract statements")])))
 
   (define-pass prepare-for-typescript : Lnodisclose (ir) -> Ltypescript ()
     (definitions
@@ -1661,6 +1673,8 @@
                                 [result (format-internal-binding unique-local-name (make-temp-id src 'result))]
                                 [proofData (and (ledger9-runtime-shape?)
                                                 (format-internal-binding unique-local-name (make-temp-id src 'proofData)))]
+                                [rootLease (and (fork-root-lifecycle?)
+                                                (format-internal-binding unique-local-name (make-temp-id src 'rootLease)))]
                                 [descriptor-name* (map type->descriptor-name (map arg->type arg*))]
                                 [descriptor-name? (type->maybe-descriptor-name type)]
                                 [q-formal* (map make-Qformal! arg*)]
@@ -1682,9 +1696,20 @@
                                         (context-type-check src external-name contextOrig
                                           (argument-type-checks src external-name 1 (map arg->id arg*) (map arg->type arg*)
                                             (list
+                                              (if (fork-root-lifecycle?)
+                                                 (make-Qconcat
+                                                   2 "if (__compactRuntime.rootCircuitLifecycleProtocol !== 'fork-root-v1') {"
+                                                   4 "throw new __compactRuntime.CompactError('Root lifecycle runtime protocol mismatch');"
+                                                   2 "}")
+                                                 "")
                                               2 (if (ledger9-runtime-shape?)
                                                     (format "const context = __compactRuntime.copyCircuitContext(~a);" contextOrig)
                                                     (format "const context = { ...~a, gasCost: __compactRuntime.emptyRunningCost() };" contextOrig))
+                                              (if (fork-root-lifecycle?)
+                                                  (make-Qconcat
+                                                    2 (format "const ~a = __compactRuntime.enterRootCircuitCall(context, ~s);" rootLease external-name)
+                                                    2 "try {")
+                                                  "")
                                               2 (if (ledger9-runtime-shape?)
                                                     (make-Qconcat
                                                       "/** @type {__compactRuntime.PartialProofData & {output?: __compactRuntime.ProofData['output'] | undefined}} */"
@@ -1761,6 +1786,12 @@
                                                 (if (ledger9-runtime-shape?) "" "proofData: partialProofData, ")
                                                 "gasCost: " (if (ledger9-runtime-shape?) "context.callContext.currentGasCost" "context.gasCost")
                                                 " };"
+                                              (if (fork-root-lifecycle?)
+                                                  (make-Qconcat
+                                                    2 "} finally {"
+                                                    4 (format "__compactRuntime.exitRootCircuitCall(context, ~a);" rootLease)
+                                                    2 "}")
+                                                  "")
                                               0 "}"))))))
                                   external-name*)
                              q*)))
@@ -2842,6 +2873,9 @@
       )
     (Program : Program (ir) -> Program ()
       [(program ,src (,contract-type* ...) ((,export-name* ,name*) ...) (type-descriptors ,descriptor-table^ (,descriptor-id* ,type*) ...) ,pelt* ...)
+       ;; Validate even pure-only TS before name allocation or any output port.
+       ;; If TS emission is not requested, this internal parameter has no effect.
+       (fork-root-lifecycle?)
        (let* ([xpelt* (maplr (lambda (x) (Program-Element x (map cons export-name* name*))) pelt*)]
               [uname* (maplr xpelt->uname xpelt*)])
          (print-contract.d.ts src xpelt* uname*)

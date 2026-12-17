@@ -132,11 +132,22 @@ const activeSetHas = Set.prototype.has;
 const activeSetForEach = Set.prototype.forEach;
 const activeSetAdd = Set.prototype.add;
 
+/** Immutable ESM protocol value; not a public mutable capability flag. */
+export const rootCircuitLifecycleProtocol = 'fork-root-v1' as const;
+declare const rootCircuitCallLeaseBrand: unique symbol;
+export type RootCircuitCallLease = Readonly<{ [rootCircuitCallLeaseBrand]: true }>;
+type RootLineage = { active?: RootLeaseState; completed: WeakSet<object> };
+type RootLeaseState = { lineage: RootLineage; context: CircuitContext; finalized: boolean };
+const rootLineages = new WeakMap<ContextProvenance, RootLineage>();
+const rootLeaseStates = new WeakMap<object, RootLeaseState>();
+
 const bindProvenance = <PS>(
   context: CircuitContext<PS>,
   pin: ContextProvenance,
   token: object = Object.freeze({}),
+  lineage?: RootLineage,
 ): CircuitContext<PS> => {
+  if (!rootLineages.has(pin)) rootLineages.set(pin, lineage ?? { completed: new WeakSet() });
   tokenProvenance.set(token, pin);
   Object.defineProperty(context, provenanceSymbol, { value: token, enumerable: true });
   contextProvenance.set(context, pin);
@@ -424,21 +435,117 @@ export function createCircuitContext<PS>(
   );
 }
 
+/** Copy every existing container, without adding a private provenance binding. */
+const copyCircuitContextContainers = <PS>(context: CircuitContext<PS>): CircuitContext<PS> => ({
+  ...context,
+  callContext: { ...context.callContext },
+  queryContexts: { ...context.queryContexts },
+  gasCosts: { ...context.gasCosts },
+  zswapLocalStates: { ...context.zswapLocalStates },
+  contractStates: { ...context.contractStates },
+  callProofDataTrace: [...context.callProofDataTrace],
+  events: [...context.events],
+});
+
 /** Copy the call containers; the active set is intentionally shared across a call tree. */
 export const copyCircuitContext = <PS>(context: CircuitContext<PS>): CircuitContext<PS> => {
   const pin = readProvenance(context);
   assertFrameProvenance(context, pin);
-  const copy: CircuitContext<PS> = {
-    ...context,
-    callContext: { ...context.callContext },
-    queryContexts: { ...context.queryContexts },
-    gasCosts: { ...context.gasCosts },
-    zswapLocalStates: { ...context.zswapLocalStates },
-    contractStates: { ...context.contractStates },
-    callProofDataTrace: [...context.callProofDataTrace],
-    events: [...context.events],
-  };
+  const copy = copyCircuitContextContainers(context);
   return bindProvenance(copy, pin, Object.getOwnPropertyDescriptor(context, provenanceSymbol)!.value as object);
+};
+
+/** Validate root identity and source before changing private lifecycle state. */
+const rootLineageOf = (context: CircuitContext): { pin: ContextProvenance; lineage: RootLineage } => {
+  const pin = readProvenance(context);
+  assertLiveCircuitCall(context);
+  if (pin.mode !== 'ledger9' || pin.callerAddress !== undefined) {
+    throw new CompactError('Root lifecycle requires an object-form root frame');
+  }
+  let count = 0;
+  activeSetForEach.call(context.activeContracts, (address) => {
+    count += 1;
+    if (address !== pin.contractAddress) throw new CompactError('Root lifecycle refuses a foreign active contract');
+  });
+  if (count !== 1 || !activeSetHas.call(context.activeContracts, pin.contractAddress)) {
+    throw new CompactError('Root lifecycle requires exactly its own active root');
+  }
+  const frame = context.callContext;
+  if (frame.initialQueryContext.block.caller?.tag === 'contract' || frame.currentQueryContext.block.caller?.tag === 'contract') {
+    throw new CompactError('Root lifecycle refuses a nested contract caller');
+  }
+  if (pin.sourceContractState !== undefined) {
+    assertQuerySourceState(frame.initialQueryContext, pin.sourceContractState);
+    assertQuerySourceState(frame.currentQueryContext, pin.sourceContractState);
+    const source = context.contractStates[pin.contractAddress];
+    if (source !== undefined && source !== pin.sourceContractState) {
+      throw new CompactError('Root lifecycle source contract state changed');
+    }
+  }
+  const lineage = rootLineages.get(pin);
+  if (lineage === undefined) throw new CompactError('Root lifecycle lineage is missing');
+  return { pin, lineage };
+};
+
+/** Fork-only generated wrapper entry, before its first witness, await or VM step. */
+export const enterRootCircuitCall = (context: CircuitContext, circuitId: string): RootCircuitCallLease => {
+  const { pin, lineage } = rootLineageOf(context);
+  if (circuitId !== pin.circuitId) throw new CompactError('Root wrapper circuit name differs from its pin');
+  if (lineage.active !== undefined) throw new CompactError('Root circuit lineage is busy');
+  lineage.completed.delete(context);
+  const lease = Object.freeze({}) as RootCircuitCallLease;
+  const state: RootLeaseState = { lineage, context, finalized: false };
+  rootLeaseStates.set(lease, state);
+  lineage.active = state;
+  return lease;
+};
+
+/** Owning, balanced exit. An error releases busy state without authenticating completion. */
+export const exitRootCircuitCall = (context: CircuitContext, lease: RootCircuitCallLease): void => {
+  const state = rootLeaseStates.get(lease);
+  if (state === undefined || state.context !== context || state.lineage.active !== state) {
+    throw new CompactError('Root circuit lease is invalid, foreign or already exited');
+  }
+  try {
+    if (state.finalized) {
+      rootLineageOf(context);
+      state.lineage.completed.add(context);
+    }
+  } finally {
+    state.lineage.active = undefined;
+    rootLeaseStates.delete(lease);
+  }
+};
+
+/**
+ * Prepare a new same-address root pin from a completed guarded result.
+ * Does not call a circuit, reset state/budgets, or authenticate old wrappers.
+ */
+export const createNextRootCircuitContext = <PS>(previous: CircuitContext<PS>, circuitId: string): CircuitContext<PS> => {
+  const { pin, lineage } = rootLineageOf(previous);
+  if (typeof circuitId !== 'string' || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(circuitId)) {
+    throw new CompactError('Next root circuit name must be a canonical identifier');
+  }
+  if (lineage.active !== undefined) throw new CompactError('Root circuit lineage is busy');
+  if (!lineage.completed.has(previous)) {
+    throw new CompactError('Next root requires a completed guarded result context');
+  }
+  const frame = previous.callContext;
+  const next = copyCircuitContextContainers(previous);
+  // Spread creates a configurable property if this private symbol is enumerable;
+  // otherwise it is absent. Remove only that carried token, then bind ONCE below.
+  Reflect.deleteProperty(next, provenanceSymbol);
+  next.callContext = { ...frame, circuitId, initialQueryContext: frame.currentQueryContext };
+  next.currentQueryContext = frame.currentQueryContext;
+  next.currentPrivateState = frame.currentPrivateState as PS;
+  next.currentZswapLocalState = frame.currentZswapLocalState;
+  const token = Object.freeze({});
+  return bindProvenance(
+    next,
+    Object.freeze({ ...pin, circuitId, initialQueryContext: frame.currentQueryContext }),
+    token,
+    lineage,
+  );
 };
 
 /**
@@ -591,6 +698,10 @@ export const finalizeCallProofData = (context: CircuitContext, proofData: ProofD
   const frame = context.callContext;
   const address = frame.contractAddress;
   assertLiveCircuitCall(context);
+  const guarded = rootLineages.get(readProvenance(context))?.active;
+  if (guarded !== undefined && (guarded.context !== context || guarded.finalized)) {
+    throw new CompactError('Root finalization requires its owning unfinished call');
+  }
   context.callProofDataTrace = [
     ...context.callProofDataTrace,
     {
@@ -602,6 +713,7 @@ export const finalizeCallProofData = (context: CircuitContext, proofData: ProofD
       zswapLocalState: frame.currentZswapLocalState,
     },
   ];
+  if (guarded !== undefined) guarded.finalized = true;
 };
 
 /**

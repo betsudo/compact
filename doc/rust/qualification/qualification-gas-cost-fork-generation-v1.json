@@ -1,0 +1,195 @@
+{
+  "schema": "ledger9-local-gas-cost-fork-generation-qualification/v1",
+  "qualified": true,
+  "scope": "One authentic native generation of the unchanged original gas-cost Compact contract under explicit local fork-root-v1; Darwin arm64 only.",
+  "compilerSourceCommit": "3aa822f1aec4fae9b78371bfab8ef8500024fab3",
+  "fixtureSourceCommit": "1799bb3666efffc1f08952a2160d1cf4ffca3e9b",
+  "mainstreamCommit": "672bd0f226f47a7d036c5c074ce71fbe1af1925e",
+  "runtimeVersion": "0.18.0",
+  "protocol": "fork-root-v1",
+  "sourceManifest": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-gas-cost-fork-generation-source-20261209-v1/MANIFEST.json",
+    "bytes": 2771,
+    "mode": 420,
+    "sha256": "8bfc1f35fa300ff86f5461cd8e86edec7e054263c2e46ecbc73b1559bc97cd10"
+  },
+  "sourceReview": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-gas-cost-fork-generation-independent-review-20261209-v1/review.json",
+    "bytes": 3019,
+    "mode": 420,
+    "sha256": "12da1917b62c7f27b3860719ce37087cdba09597508cb8398dc9ecfad6f738ec"
+  },
+  "receipt": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-gas-cost-fork-generation-actual-20261209-v1/receipt.json",
+    "bytes": 9151,
+    "mode": 384,
+    "sha256": "ddefd0bf455335f664899208022970000e40cb2c07ceeb87d5894ec90dc4e1ad"
+  },
+  "generationLink": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-gas-cost-fork-generation-actual-20261209-v1/gas-cost-generation-link.json",
+    "bytes": 5895,
+    "mode": 384,
+    "sha256": "d26fe08ef9f80e358b071fa8794f160441d87bef28dad10eaebbbff38efc49a0"
+  },
+  "outer": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-gas-cost-fork-generation-actual-20261209-v1/root-launch-result.json",
+    "bytes": 159,
+    "mode": 420,
+    "sha256": "78cdacc3d81db8fc8723e7747acb23c67fd429b752ed50f1011a0da5b3552f42"
+  },
+  "independentActualAudit": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-gas-cost-fork-generation-actual-independent-review-20261209-v1/review.json",
+    "bytes": 4717,
+    "mode": 420,
+    "sha256": "cbf6ec3e8ccfd9d4766ebdd74ea0c773eecdbf36f60c3e8e500c728da741dd2f"
+  },
+  "readiness": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-gas-cost-fork-generation-readiness-independent-review-20261209-v1/review.json",
+    "bytes": 7345,
+    "mode": 420,
+    "sha256": "ff7c674dc5f7cf6228693de10e8029520b9db341e07d1feee18d015faef6c48f"
+  },
+  "compilerLink": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-root-lifecycle-native-actual-20261209-v2/source-compiler-link.json",
+    "bytes": 104589,
+    "mode": 384,
+    "sha256": "a5f92927b7df5998bb8e8b9ec0ef830fd201567707f54b2c96c95969fa8e9a08"
+  },
+  "sourceBinding": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-root-lifecycle-native-actual-20261209-v2/source-binding.json",
+    "bytes": 19978,
+    "mode": 384,
+    "sha256": "2558228c2bf41cfa41b3811fe656f1dbe71399b7cac52a841947e02df2d68f07"
+  },
+  "nativeCodeAdmission": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-gas-cost-fork-generation-actual-20261209-v1/compiler-code-admission.json",
+    "bytes": 42325,
+    "mode": 420,
+    "sha256": "dd03c70e5f7a800cf63a3f80b19340eabc8b7fa6c9872d20aaa2e310fcb93ba8"
+  },
+  "CodeAdmissionConsumed": true,
+  "archiveInventory": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-gas-cost-fork-generation-actual-20261209-v1/complete-gas-native-code-archive.json",
+    "bytes": 62687,
+    "mode": 420,
+    "sha256": "c9c70028cbddc72ae5077db2e60d997ff2589ca3642539bd1a92aeac211ac9f8"
+  },
+  "cleanup": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-gas-cost-fork-generation-actual-20261209-v1/cleanup-owned-gas-native-code.json",
+    "bytes": 704,
+    "mode": 420,
+    "sha256": "b97f760f1420c189a0de972c11bccab57b6b28fc53480b6a2a5db4368b44b312"
+  },
+  "preparationFailure": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-gas-cost-fork-generation-actual-20261209-v1/root-preparation-archive-prefix-failure.json",
+    "bytes": 345,
+    "mode": 420,
+    "sha256": "0284e46cef5b7bf981b366e5acd40486dbf50f26c6afb8e8e0493d5ee5a79ba2"
+  },
+  "commands": [
+    0
+  ],
+  "productionRebuilt": false,
+  "restoredCompilerObjects": 128,
+  "compilerSourceInputs": 69,
+  "custodyHelpers": 10,
+  "outputs": [
+    {
+      "relative": "compiler/testdir/testfile.compact",
+      "retained": {
+        "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-gas-cost-fork-generation-actual-20261209-v1/gas-cost-testfile.compact",
+        "bytes": 890,
+        "mode": 292,
+        "sha256": "f563fbc704d21ed4f02aeef417a9399d193b6dcd07ee1b311b948f02d0e7dc25"
+      }
+    },
+    {
+      "relative": "compiler/testdir/contract/index.js",
+      "retained": {
+        "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-gas-cost-fork-generation-actual-20261209-v1/gas-cost-contract-index.js",
+        "bytes": 13612,
+        "mode": 292,
+        "sha256": "e193c26e1b156d187ef6efe7096c45858908d9058d9ca4d107901129df607112"
+      }
+    },
+    {
+      "relative": "compiler/testdir/contract/index.d.ts",
+      "retained": {
+        "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-gas-cost-fork-generation-actual-20261209-v1/gas-cost-contract-index.d.ts",
+        "bytes": 1398,
+        "mode": 292,
+        "sha256": "0d99d1d0faa28a541677b64ac9bbcbb0f326ac74f6cc52a3c1977e49c7297ff3"
+      }
+    },
+    {
+      "relative": "compiler/testdir/contract/index.js.map",
+      "retained": {
+        "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-gas-cost-fork-generation-actual-20261209-v1/gas-cost-contract-index.js.map",
+        "bytes": 550,
+        "mode": 292,
+        "sha256": "9394dbf92611cd54e7f078bb5f08347891bd91ce1e6780918db41f87069e00c3"
+      }
+    },
+    {
+      "relative": "compiler/testdir/compiler/contract-info.json",
+      "retained": {
+        "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-gas-cost-fork-generation-actual-20261209-v1/gas-cost-compiler-contract-info.json",
+        "bytes": 696,
+        "mode": 292,
+        "sha256": "d22d43228d973b48b027ad7c2cf8af286e14a66e8cdf9d3be3b96323ff066289"
+      }
+    },
+    {
+      "relative": "compiler/testdir/compiler/contract-manifest.json",
+      "retained": {
+        "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-gas-cost-fork-generation-actual-20261209-v1/gas-cost-compiler-contract-manifest.json",
+        "bytes": 1020,
+        "mode": 292,
+        "sha256": "df008632617cad1ec7e341682e15fae7a02b32251c6121b248fbffee7faa542d"
+      }
+    },
+    {
+      "relative": "compiler/testdir/zkir/testGasCost.zkir",
+      "retained": {
+        "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-gas-cost-fork-generation-actual-20261209-v1/gas-cost-zkir-testGasCost.zkir",
+        "bytes": 818,
+        "mode": 292,
+        "sha256": "569c06590a55eed3304833aad8809787fad07155a9f94578ae787cdad91cd5a7"
+      }
+    }
+  ],
+  "oneLifecycleWrapper": true,
+  "actualDeclarations": {
+    "noWitnesses": true,
+    "noConstructorArguments": true,
+    "noCircuitArguments": true,
+    "circuit": "testGasCost",
+    "returns": "Promise<CircuitResults<PS, []>>",
+    "emptyExportedLedger": true,
+    "inheritedAnyDisclosed": true
+  },
+  "outerMetrics": {
+    "exit": 0,
+    "seconds": 1.1935921249969397,
+    "peakSampledTreeRSSBytes": 220168192,
+    "limitError": null,
+    "postcheckError": null,
+    "qualified": false
+  },
+  "NodeExecuted": false,
+  "SDKExecuted": false,
+  "checkerExecuted": false,
+  "originalCasesExecuted": 0,
+  "originalCreditAdded": 0,
+  "ownedTargetRemoved": true,
+  "restoredCodeRootRemoved": true,
+  "productJobActive": false,
+  "limits": [
+    "Generation and public output syntax only; actual generated declarations were inspected, not typechecked.",
+    "The two unchanged TypeScript gas-cost original cases, real budget refusal, gas metrics and genuine IR checks remain unrun.",
+    "No fresh proofs/keys, cryptographic proof verification, funded application/replay, native Linux/CI, public composable EntryPoint/_call, real two-contract, general ABI/security or whole rendering goldens qualification.",
+    "No prior Tiny/event result transferred and no existing application private roles accessed; Ledger8/Forge/stores/evidence preserved.",
+    "Broad milestone remains incomplete."
+  ],
+  "remoteMutated": false
+}

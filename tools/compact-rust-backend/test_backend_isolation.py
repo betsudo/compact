@@ -77,9 +77,9 @@ import did_digest_reducer_gate, did_primitive_reducer_gate, acc_jubjub_gate
         self.assertIn("needs: [compiler-linux, compiler-linux-b4]", exact_fixture_job)
         self.assertIn("needs.compiler-linux.result == 'success'", exact_fixture_job)
         self.assertIn("needs.compiler-linux-b4.result == 'success'", exact_fixture_job)
-        self.assertIn("'--current-emission-schema','corpus-e08-v2'", exact_fixture_job)
-        self.assertIn("--fixed-profile e08", exact_fixture_job)
-        self.assertIn("--policy .github/e08-fixture/delegation.json", exact_fixture_job)
+        self.assertIn("'--current-emission-schema','corpus-d2-v2'", exact_fixture_job)
+        self.assertIn("--fixed-profile d2", exact_fixture_job)
+        self.assertIn("--policy .github/d2-fixture/delegation.json", exact_fixture_job)
         self.assertNotIn("'--current-emission-schema','corpus-source430-v2'", exact_fixture_job)
         self.assertIn("'--current-emission-compiler-import-context',os.environ['CURRENT_IMPORT_CONTEXT']", exact_fixture_job)
         preflight_job = workflow.split("  source-preflight:\n", 1)[1].split("  fixture-freshness:\n", 1)[0]

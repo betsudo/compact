@@ -605,7 +605,7 @@ jobs:
                   stderr=q.stderr;returncode=q.returncode;assert q.returncode==0 and p.stat().st_size==size
                   with p.open('rb') as f:assert hashlib.file_digest(f,'sha256').hexdigest()==sha
                   p.chmod(0o444)
-              name='.github/e08-fixture/expected-roles.json';p=root/name;p.parent.mkdir(parents=True)
+              name='.github/d2-fixture/expected-roles.json';p=root/name;p.parent.mkdir(parents=True)
               source=pathlib.Path(name);s=source.lstat()
               assert source.resolve()==source.absolute() and stat.S_ISREG(s.st_mode) and s.st_nlink==1
               with source.open('rb') as src,p.open('xb') as dst:dst.write(src.read())
@@ -711,9 +711,9 @@ jobs:
           set -euo pipefail
           evidence="$RUNNER_TEMP/current-source430-authority"
           mkdir -m 700 "$evidence"
-          /usr/bin/python3.14 -I -S -B .github/scripts/source430_native_entry.py hydrate --fixed-profile e08 \
-            --policy .github/e08-fixture/delegation.json \
-            --policy-signature .github/e08-fixture/delegation.json.asc \
+          /usr/bin/python3.14 -I -S -B .github/scripts/source430_native_entry.py hydrate --fixed-profile d2 \
+            --policy .github/d2-fixture/delegation.json \
+            --policy-signature .github/d2-fixture/delegation.json.asc \
             --inputs-root "$RUNNER_TEMP/fixture-source430-inputs" \
             --source-sha "$SOURCE_SHA" --context "$CURRENT_IMPORT_CONTEXT" \
             --evidence-root "$evidence" > "$RUNNER_TEMP/current-source430-hydrate.json"
@@ -724,10 +724,16 @@ jobs:
           import hashlib, json, os, pathlib, subprocess, sys
           root=pathlib.Path(os.environ['GITHUB_WORKSPACE'])
           receipt=json.loads((pathlib.Path(os.environ['RUNNER_TEMP'])/'current-source430-authority/caller-receipt.json').read_bytes())
-          assert receipt['schema']=='root-delegated-e08-hydration-caller-receipt/v1' and receipt['scope']=='BYTE_INPUT_CONSISTENCY_ONLY'
-          assert receipt['fixedProfile']=='e08' and receipt['oraclePurpose']=='RUST_PROGRAMS_BYTE_EQUALITY_ONLY'
+          assert receipt['schema']=='root-delegated-d2-hydration-caller-receipt/v1' and receipt['scope']=='BYTE_INPUT_CONSISTENCY_ONLY'
+          assert receipt['fixedProfile']=='d2' and receipt['oraclePurpose']=='RUST_PROGRAMS_BYTE_EQUALITY_ONLY'
           assert receipt['historicalOracleSource69']=='430ddb7bc3113f3a028e2099c531ac75e222bb16e588743306b8e6bae7ed15e8'
-          assert receipt['currentCompilerSource69']=='e08eca55e8c772d47b15fb8e074dbcd69ed2039bb2178c53ebaa579a2b79a24a'
+          assert receipt['currentCompilerSource69']=='d2ea6bf0e0cf3ca193da57f176fec353d739d2ee37583009ae7cf6325f5f216f'
+          assert receipt['predecessorCompilerSource69']=='e08eca55e8c772d47b15fb8e074dbcd69ed2039bb2178c53ebaa579a2b79a24a'
+          predecessor=receipt['predecessorDelegation']
+          assert predecessor['verificationMethod']=='GPGV_EXACT_PINNED_PUBLIC_KEYRING' and predecessor['fingerprint']=='F8851C118C66BF98DB9B1B5DB75A9FB8C6327844'
+          assert predecessor['policySHA256']=='1c9b2713f2ef1758b1d470a466714033c7f851a3463683ac70e6e5c8950186ae'
+          assert predecessor['signatureSHA256']=='459032beb89ed644a93dba1e18ee4f8276817f3352e36b31c7b6b7f98f7db187'
+          assert predecessor['keySHA256']=='b0805d6781792f7cc9d49a864315af1511c5a246975c8415073182061f59cf62'
           assert receipt['context']==json.loads(os.environ['CURRENT_IMPORT_CONTEXT']) and receipt['qualified'] is False and receipt['source69Issued'] is False
           prefix='tools/compact-rust-backend/tests/current-emission-corpus-source430/'
           outputs=receipt['outputs'];args=[]
@@ -736,7 +742,7 @@ jobs:
               raw=(root/pin['path']).read_bytes();assert len(raw)==pin['bytes'] and hashlib.sha256(raw).hexdigest()==pin['sha256']
               args += [flag,pin['path'],flag+'-sha256',pin['sha256']]
           result=subprocess.run([sys.executable,'-X','faulthandler','-u','tools/compact-rust-backend/check_fixture_outputs.py',
-              '--fixture-source','current','--current-emission-schema','corpus-e08-v2',*args,
+              '--fixture-source','current','--current-emission-schema','corpus-d2-v2',*args,
               '--current-emission-compiler-import-context',os.environ['CURRENT_IMPORT_CONTEXT']],stdout=subprocess.PIPE)
           sys.stdout.buffer.write(result.stdout);sys.stdout.buffer.flush()
           if result.returncode:raise SystemExit(result.returncode)
@@ -755,7 +761,7 @@ jobs:
             ${{ runner.temp }}/current-source430-authority/
             ${{ runner.temp }}/current-source430-fetch-diagnostics/
             .github/source430-fixture/
-            .github/e08-fixture/
+            .github/d2-fixture/
             tools/compact-rust-backend/tests/current-emission-native/*.json
             tools/compact-rust-backend/tests/current-emission-corpus-source430/admission.json
             tools/compact-rust-backend/tests/current-emission-corpus-source430/reproduction.json
@@ -2161,7 +2167,7 @@ jobs:
           /usr/bin/python3.14 - "$runtime" "$VECTOR_BOOTSTRAP/runtime" <<'PYRUNTIME'
           import hashlib,json,os,pathlib,stat,sys
           source,target=map(pathlib.Path,sys.argv[1:]);assert source.is_dir()and not source.is_symlink()and not target.exists()and not target.is_symlink()
-          manifest=json.loads((pathlib.Path(os.environ['GITHUB_WORKSPACE'])/'.github/vector-native/runtime.json').read_bytes());assert manifest['version']=='0.18.0'and len(manifest['rows'])==435
+          manifest=json.loads((pathlib.Path(os.environ['GITHUB_WORKSPACE'])/'.github/vector-native/runtime.json').read_bytes());assert manifest['version']=='0.18.0'and len(manifest['rows'])==437
           selected={}
           for row in manifest['rows']:
            relative=pathlib.PurePosixPath(row['path']);assert not relative.is_absolute()and all(p not in ('','.','..')for p in relative.parts)and row['mode']==0o444
@@ -2169,7 +2175,7 @@ jobs:
            path=(source/relative).resolve(strict=True);assert stat.S_ISREG(path.lstat().st_mode)
            body=path.read_bytes();assert len(body)==row['bytes']and hashlib.sha256(body).hexdigest()==row['sha256']
            selected[row['path']]=(body,row['mode'])
-          assert len(selected)==435
+          assert len(selected)==437
           target.mkdir()
           for name,(body,mode)in selected.items():
            path=target/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(body);path.chmod(mode)
@@ -2209,7 +2215,7 @@ jobs:
         run: |
           set -euo pipefail
           export PATH="$VECTOR_TOOL_PATH"
-          printf '%s\n' 'bb8c87a210f7821047dc20f48339e07a07448cadc4ae5d1d07041a97fdaf4607  .github/scripts/native_vector_entry.py' | /usr/bin/sha256sum --check --strict
+          printf '%s\n' '78e1daace84a7c91aa68f01340036b2dcd201f823d53601a3492f590d4db22de  .github/scripts/native_vector_entry.py' | /usr/bin/sha256sum --check --strict
           context_sha=$(/usr/bin/sha256sum "$VECTOR_BOOTSTRAP/context.json" | cut -d' ' -f1)
           request_sha=$(/usr/bin/sha256sum "$VECTOR_BOOTSTRAP/native-request.json" | cut -d' ' -f1)
           env -u LD_LIBRARY_PATH /usr/bin/python3.14 -I -S -B .github/scripts/native_vector_entry.py run \
@@ -2446,7 +2452,7 @@ jobs:
           PYSERVICE
           context_sha=$(sha256sum "$VECTOR_BOOTSTRAP/context.json"|cut -d' ' -f1)
           request_sha=$(sha256sum "$VECTOR_BOOTSTRAP/completed-request.json"|cut -d' ' -f1)
-          printf '%s\n' 'bb8c87a210f7821047dc20f48339e07a07448cadc4ae5d1d07041a97fdaf4607  .github/scripts/native_vector_entry.py' | /usr/bin/sha256sum --check --strict
+          printf '%s\n' '78e1daace84a7c91aa68f01340036b2dcd201f823d53601a3492f590d4db22de  .github/scripts/native_vector_entry.py' | /usr/bin/sha256sum --check --strict
           env -u LD_LIBRARY_PATH /usr/bin/python3.14 -I -S -B .github/scripts/native_vector_entry.py completed \
             --policy .github/vector-native/delegation.json --policy-signature .github/vector-native/delegation.json.asc \
             --context "${VECTOR_BOOTSTRAP#"$GITHUB_WORKSPACE/"}/context.json" --context-sha256 "$context_sha" \

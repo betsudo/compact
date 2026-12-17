@@ -1,12 +1,12 @@
 {
   "schema": "finite-current-vector-refusals/v1",
   "qualification": {
-    "status": "BOUND",
+    "captureDataSHA256": "68c5790fcf3e02e7ae6508dd024a4733df9168b95babccd5935aa01e21f23f41",
+    "independentReviewSHA256": "aef190440f167e24aa61f06158e950c43d7aa9b6bb3406a7c1e2352436619bb3",
     "profile": "public-rust-forced-zkir-v3",
-    "source69SHA256": "e08eca55e8c772d47b15fb8e074dbcd69ed2039bb2178c53ebaa579a2b79a24a",
     "publicCLISHA256": "98ecbb8ba2e13d5d630aa5a525c77439c14a1b2464432b9da02f9611df180d42",
-    "captureDataSHA256": "b48b2686259aff535c405461d0beed89baf8d5e58195750e37a29b09a957f08e",
-    "independentReviewSHA256": "1b2e5c7a8f936c05b6e2275b3b9c61d463008bbd8582c118bfe46c01e2f42a16"
+    "source69SHA256": "d2ea6bf0e0cf3ca193da57f176fec353d739d2ee37583009ae7cf6325f5f216f",
+    "status": "BOUND"
   },
   "rows": [
     {

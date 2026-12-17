@@ -225,7 +225,7 @@ test('a shared mismatching Tuple DAG is inspected once per type pair', () => {
   let implementedType: SignatureType = { tag: 'Boolean' };
   for (let i = 0; i < 25; i += 1) {
     declaredType = { tag: 'Vector', length: 2, type: declaredType };
-    const child = implementedType;
+    const child: SignatureType = implementedType;
     implementedType = { tag: 'Tuple', types: [child, child] };
   }
   expect(
@@ -238,7 +238,7 @@ test('a shared Tuple DAG with a mismatching Alias leaf is inspected once per typ
   let implementedType: SignatureType = { tag: 'Alias', name: 'Other', type: field };
   for (let i = 0; i < 25; i += 1) {
     declaredType = { tag: 'Vector', length: 2, type: declaredType };
-    const child = implementedType;
+    const child: SignatureType = implementedType;
     implementedType = { tag: 'Tuple', types: [child, child] };
   }
   expect(
@@ -311,7 +311,7 @@ test('a composite fallback rejects an accessor before it can mutate a cached sib
 
 test('a nested Proxy get trap cannot mutate a memoized Alias into false conformance', () => {
   const alias: SignatureType = { tag: 'Alias', name: 'A', type: field };
-  const shared = { tag: 'Alias', name: 'A', type: field as SignatureType };
+  const shared = { tag: 'Alias' as const, name: 'A', type: field as SignatureType };
   let reads = 0;
   const middle = malformed(
     new Proxy(
@@ -340,7 +340,7 @@ test('a nested Proxy get trap cannot mutate a memoized Alias into false conforma
 
 test('a nested Proxy descriptor trap cannot mutate a prior Alias into false conformance', () => {
   const alias: SignatureType = { tag: 'Alias', name: 'A', type: field };
-  const shared = { tag: 'Alias', name: 'A', type: field as SignatureType };
+  const shared = { tag: 'Alias' as const, name: 'A', type: field as SignatureType };
   let reads = 0;
   const middle = malformed(
     new Proxy(
@@ -565,7 +565,7 @@ test('a huge required string is refused by the snapshot byte budget', () => {
 test('a shared cyclic Tuple still reports unreadability before using a memoized sibling', () => {
   const expected: SignatureType = { tag: 'Vector', length: 2, type: { tag: 'Vector', length: 2, type: field } };
   const cyclic = malformed({ tag: 'Tuple', types: [] as SignatureType[] });
-  (cyclic as { types: SignatureType[] }).types.push(field, cyclic);
+  (cyclic as unknown as { types: SignatureType[] }).types.push(field, cyclic);
   const implemented = malformed({ tag: 'Tuple', types: [cyclic, cyclic] });
   expect(checkConformance({ use: { argumentTypes: [expected], resultType: field } }, implementation(implemented))).toEqual({
     outcome: 'Unreadable',

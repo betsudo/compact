@@ -67,22 +67,22 @@
       "sha256": "2d77942e0f87f637f026c928dee500d0ddd387c482c11e17a59efd78bab876e5"
     },
     {
-      "bytes": 9247,
+      "bytes": 10231,
       "mode": 292,
       "path": "dist/circuit-context.d.ts",
-      "sha256": "2f3005baea431e4da3373153ef1520aff1545850fe72cc98f79cf5441833bb42"
+      "sha256": "b3a69731b18f6a69850227d628d81cdaa83b72c1b6a15c1c0715ec2159b3fe40"
     },
     {
-      "bytes": 27047,
+      "bytes": 32263,
       "mode": 292,
       "path": "dist/circuit-context.js",
-      "sha256": "21aa3c7f0571d1a57408271e36aea9e1ccad0007d1f96e7cf34c708250c4c47e"
+      "sha256": "4268478c3d702819cabb76601dddb0913d16cc96abe7e89220975043cda4cf49"
     },
     {
-      "bytes": 21889,
+      "bytes": 26298,
       "mode": 292,
       "path": "dist/circuit-context.js.map",
-      "sha256": "b59b205188e336fcf2af308fbbbfc88d861a0e3b95650496b8445cc2f5d7446e"
+      "sha256": "1aa82108f5df88b95e32d5fe0dc766c88f7094fe067e82806e0906c1bd490554"
     },
     {
       "bytes": 8484,
@@ -247,22 +247,22 @@
       "sha256": "363aff69d1c9a32edcf4454e7740dc5bb9df52a86a3bc8f95189ee429a5c4a08"
     },
     {
-      "bytes": 3014,
+      "bytes": 3139,
       "mode": 292,
       "path": "dist/index.d.ts",
-      "sha256": "d486d6bd113e44cc539963a8e9f923926c4c5b65eb25d1e1a94ccb4ff45728c9"
+      "sha256": "19d0349bd648ff0386ef301ce447de8824aff3822b16b424dc942b4899ddfea3"
     },
     {
-      "bytes": 2810,
+      "bytes": 2913,
       "mode": 292,
       "path": "dist/index.js",
-      "sha256": "8db89f66702061f961b90125bfd20b675f1e71fa47c837fd0bff5942a6a1f333"
+      "sha256": "f410a9684c4e9ed1e31ef36713b09a44b0fac6dce27f736e0edc63de40cfd0ff"
     },
     {
-      "bytes": 1591,
+      "bytes": 1643,
       "mode": 292,
       "path": "dist/index.js.map",
-      "sha256": "fe19bb8c851cd6148ac9311a8c4bfb22732817e0a1564b05b66e47a0638e2093"
+      "sha256": "15bc84220a3362871cd949af0c4c2b8343b24ebb6654f75a29ddd1b0468f189c"
     },
     {
       "bytes": 3254,
@@ -2209,10 +2209,10 @@
       "sha256": "ecd5274f53e05c17a3125b8df2fa0b39d9a7c599b3b13dc1b92b53a89b12ea46"
     },
     {
-      "bytes": 33170,
+      "bytes": 38837,
       "mode": 292,
       "path": "src/circuit-context.ts",
-      "sha256": "229b7f408d70534627685689fa4cf643fb88aedbc355941ecd8e2e8e0e0f854a"
+      "sha256": "32a990fa0006d1d56b5b894cd02067b59e1fb2e7847bb0d932dcbed31cd5c251"
     },
     {
       "bytes": 22834,
@@ -2269,10 +2269,10 @@
       "sha256": "dc0f496609dc2558de20b68a69fc4dd8da1ae6b2213d1802a6ca16e31e7d9e0f"
     },
     {
-      "bytes": 4005,
+      "bytes": 4140,
       "mode": 292,
       "path": "src/index.ts",
-      "sha256": "39ca3bde20df93c6fca9a4ab6f59efe4e2445d1875354b63723a160dd632f564"
+      "sha256": "3c8ddf7f7862d0465115d761c38514706cbaad997625cb2e18b64e6c5e0a0814"
     },
     {
       "bytes": 3804,
@@ -2383,10 +2383,10 @@
       "sha256": "9debedecd41906834bb8f9277aaeb1fe5ec8619b4bfe294710d0e8806180c3c0"
     },
     {
-      "bytes": 33936,
+      "bytes": 33995,
       "mode": 292,
       "path": "test/conformance-guards.test.ts",
-      "sha256": "c2452bb231b0ec6df2340155e9312790c0881a9991337f9ac1c97aa1d35a6842"
+      "sha256": "b9ad465eced048d2002271d70a286f93bb84be9c5cadb7c422a394ec8694f52c"
     },
     {
       "bytes": 26166,
@@ -2395,10 +2395,10 @@
       "sha256": "6b19a1d298786d22c4146a7e7db190c82aa7d232efe81fe60a90bc235c56c3d9"
     },
     {
-      "bytes": 34046,
+      "bytes": 34336,
       "mode": 292,
       "path": "test/cross-contract-call-state.test.ts",
-      "sha256": "e47b5cf8ed7526e77cb0f97395256d6d4141776f11a53633e70633e72813094b"
+      "sha256": "cd046cf2564b6af48cb0204b4b238e6a057b6949a29c17a4322fb9b1483280fb"
     },
     {
       "bytes": 12464,
@@ -2491,6 +2491,12 @@
       "sha256": "01d5c04878c263b15c0015c5fdea0ef667e0740562e9118da29026288d0788c2"
     },
     {
+      "bytes": 12857,
+      "mode": 292,
+      "path": "test/root-circuit-lifecycle.test.ts",
+      "sha256": "d1333cdb8a10361245c70d3b3df054084c6278d6e6c348e5244e8fe9ca2c06f4"
+    },
+    {
       "bytes": 4207,
       "mode": 292,
       "path": "test/schnorr.test.ts",
@@ -2525,6 +2531,12 @@
       "mode": 292,
       "path": "test/shielded-coin-descriptor.test.ts",
       "sha256": "af74daad37f246c258e09a5d3f0b105bf841c62eb44f2b70accd546d2290ce30"
+    },
+    {
+      "bytes": 7704,
+      "mode": 292,
+      "path": "test/shielded-spend-events.test.ts",
+      "sha256": "69d539079b0105d3c6e84eed0a3f250caa057b812b0125f5d5dba069ed2a89a1"
     },
     {
       "bytes": 14592,

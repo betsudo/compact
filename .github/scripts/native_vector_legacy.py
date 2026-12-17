@@ -448,7 +448,7 @@ def main(argv=None):
         return 1
     try:
         before_source = source(); before_runtime = tree(runtime); before_compiler_source = source69(root)
-        need(len(before_runtime)==435,'complete authenticated435-file TypeScript runtime required')
+        need(len(before_runtime)==437,'complete authenticated437-file TypeScript runtime required')
     except BaseException as ex:
         (evidence/'preparation-failure.json').write_text(json.dumps(dict(error=repr(ex),status='FAILED_RETAINED',qualified=False))+'\n')
         try:staging.close()

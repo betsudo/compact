@@ -71,30 +71,30 @@ class AuthorityTests(unittest.TestCase):
         self.assertEqual(commands,[expected,expected],'both native run/completed pins must match the whole entry body')
         self.assertNotIn('3d53e42a72b0050029e52561e964d85f40bf1fe4617306c56373c2d307f679b3  .github/scripts/native_vector_entry.py',workflow)
 
-    def test_runtime435_and_actor435_keep_exact_signed_count_and_namespace(self):
+    def test_runtime437_and_actor437_keep_exact_signed_count_and_namespace(self):
         # Structural UNIT-only helper invocation: software resolution/ELF input
         # boundaries are explicit mocks. This is not a native-positive fixture.
         tool=self.root/'UNIT-not-executed';header=bytearray(20);header[:6]=b'\x7fELF\x02\x01';header[18:20]=(62).to_bytes(2,'little');tool.write_bytes(header)
         tool_pin=driver.pin(tool)
         software=dict(rows=[tool_pin],executables={name:tool_pin for name in('rustc','cargo','node','nix','git')},toolPath=str(self.root),cargoHome='UNIT',rustupHome='UNIT')
         runtime_root=self.root/'runtime'
-        rows=[dict(path='UNIT-%03d.js'%i,bytes=1,sha256='a'*64,mode=0o444)for i in range(435)]
+        rows=[dict(path='UNIT-%03d.js'%i,bytes=1,sha256='a'*64,mode=0o444)for i in range(437)]
         runtime=dict(version='0.18.0',rows=rows)
         actual={str(runtime_root/r['path']):{k:r[k]for k in('bytes','sha256','mode')}for r in rows}
         with patch.object(NAMESPACE['shutil'],'which',return_value=str(tool)),patch.object(driver,'tree',return_value=actual):
             NAMESPACE['software_contract'](software,runtime,runtime_root)
-            for count in(418,434,436):
+            for count in(418,434,435,436,438):
                 changed=copy.deepcopy(runtime);changed['rows']=(rows+[{**rows[-1],'path':'extra.js'}])[:count]
                 with self.subTest(count=count),self.assertRaises(ValueError):NAMESPACE['software_contract'](software,changed,runtime_root)
             changed=copy.deepcopy(runtime);changed['rows'][-1]=dict(changed['rows'][0])
             with self.assertRaises(ValueError):NAMESPACE['software_contract'](software,changed,runtime_root)
             with patch.object(driver,'tree',return_value=dict(actual,EXTRA={})),self.assertRaises(ValueError):NAMESPACE['software_contract'](software,runtime,runtime_root)
         boot=NAMESPACE['_boot'];plan=dict(driver=boot.code_pins()['.github/scripts/native_vector_legacy.py'],code=boot.code_pins(),bootstrap=boot.entry_pin,
-            mode='native-linux-x64',sourceSystem='x86_64-linux',runtimeCount=435,rustVersion='1.99.0',
+            mode='native-linux-x64',sourceSystem='x86_64-linux',runtimeCount=437,rustVersion='1.99.0',
             limits=dict(seconds=1800,targetBytes=4*1024**3,outputBytes=512*1024**2,cargoHomeBytes=1024**3,liveGiB=30))
         peer=dict(verdict=scope.ACTOR_VERDICT,inputPlanSHA256='a'*64,findings=[]);pins=dict(actorPlan=dict(sha256='a'*64))
         NAMESPACE['actor_contract'](plan,peer,pins)
-        for count in(418,434,436):
+        for count in(418,434,435,436,438):
             with self.subTest(count=count),self.assertRaises(ValueError):NAMESPACE['actor_contract'](dict(plan,runtimeCount=count),peer,pins)
 
     def test_isolated_entry_refuses_ordinary_interpreter(self):
@@ -264,5 +264,53 @@ class AuthorityTests(unittest.TestCase):
         table=json.loads((ROOT/q.TABLE).read_bytes())
         self.assertEqual({key:table['activation'][key]for key in q.SLOTS},dict.fromkeys(q.SLOTS))
         self.assertNotIn('authorize_source430_inputs',CALLER.read_text())
+
+    def test_actual_workflow_runtime_copy_whole_manifest_and_refusals(self):
+        # Execute the real workflow excerpt; only its expensive Nix build lies
+        # outside this UNIT fixture. Physical path/body/hash/copy/mode checks run
+        # unchanged. This synthetic graph grants no runtime/native qualification.
+        import re,subprocess,textwrap
+        workflow=(ROOT/'.github/workflows/build-compiler.yml').read_text()
+        found=re.findall(r"<<'PYRUNTIME'\n(.*?)^\s*PYRUNTIME\s*$",workflow,re.M|re.S)
+        self.assertEqual(len(found),1);script=textwrap.dedent(found[0])
+        actual=json.loads((ROOT/'.github/vector-native/runtime.json').read_bytes())
+        self.assertEqual(actual['version'],'0.18.0');self.assertEqual(len(actual['rows']),437)
+        source=self.root/'runtime-source';source.mkdir();rows=[]
+        for i in range(437):
+            name='package.json'if i==0 else 'files/unit-%03d.bin'%i
+            body=b'{"version":"0.18.0"}'if i==0 else('synthetic runtime row %d\n'%i).encode()
+            path=source/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(body);path.chmod(0o444)
+            rows.append(dict(path=name,bytes=len(body),sha256=hashlib.sha256(body).hexdigest(),mode=0o444))
+        for case in ('positive','count435','count436','count438','hash','bytes','parentpath','absolute','duplicate','mode','version','sourcealias','targetalias'):
+            with self.subTest(case=case):
+                workspace=self.root/case;manifest=workspace/'.github/vector-native/runtime.json';manifest.parent.mkdir(parents=True)
+                value=dict(version='0.18.0',rows=copy.deepcopy(rows));runtime=source;target=workspace/'runtime'
+                if case.startswith('count'):
+                    count=int(case[5:]);value['rows']=value['rows'][:count]if count<437 else value['rows']+[copy.deepcopy(rows[0])]
+                elif case=='hash':value['rows'][0]['sha256']='0'*64
+                elif case=='bytes':value['rows'][0]['bytes']+=1
+                elif case=='parentpath':value['rows'][0]['path']='other/../package.json'
+                elif case=='absolute':value['rows'][0]['path']='/package.json'
+                elif case=='duplicate':value['rows'][-1]=copy.deepcopy(rows[0])
+                elif case=='mode':value['rows'][0]['mode']=0o644
+                elif case=='version':value['version']='0.18.1'
+                elif case=='sourcealias':runtime=workspace/'source-alias';runtime.symlink_to(source)
+                elif case=='targetalias':target.symlink_to(source)
+                manifest.write_text(json.dumps(value))
+                result=subprocess.run([sys.executable,'-B','-',str(runtime),str(target)],input=script.encode(),capture_output=True,
+                    env=dict(os.environ,GITHUB_WORKSPACE=str(workspace)),timeout=15)
+                if case=='positive':
+                    self.assertEqual(result.returncode,0,result.stderr.decode())
+                    copied=[]
+                    for path in sorted(target.rglob('*')):
+                        if path.is_file():
+                            body=path.read_bytes();copied.append(dict(path=path.relative_to(target).as_posix(),bytes=len(body),
+                                sha256=hashlib.sha256(body).hexdigest(),mode=stat.S_IMODE(path.stat().st_mode)))
+                    self.assertEqual(copied,sorted(rows,key=lambda row:row['path']))
+                    self.assertEqual(json.loads((target/'package.json').read_bytes())['version'],'0.18.0')
+                else:
+                    self.assertNotEqual(result.returncode,0);self.assertIn(b'AssertionError',result.stderr)
+                    if case=='targetalias':self.assertTrue(target.is_symlink())
+                    else:self.assertFalse(target.exists())
 
 if __name__=='__main__':unittest.main()
