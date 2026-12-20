@@ -89,9 +89,9 @@ driver or original owners ran. A same-head metadata capture and official vendor
 archives establish current Node 24.24.0 differs from the signed 24.22.3 body;
 they do not identify the original failure's first row or exclude other drift.
 
-The workflow now supplies the immutable official 24.22.3 archive and verifies
+A shared workflow step supplies the immutable official 24.22.3 archive and verifies
 the complete binary against the unchanged signed roster before installing it at
-its fixed path. All twelve software pins and the strict production authorizer
+its fixed path in both producer and consumer. All twelve pins and the strict authorizer
 remain intact. Actual local subsection controls install the exact signed body,
 retain row diagnostics and refuse unavailable software; their interpreter,
 archive-transport and root-install adaptations grant no native eligibility.

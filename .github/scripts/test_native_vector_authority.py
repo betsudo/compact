@@ -160,6 +160,11 @@ class AuthorityTests(unittest.TestCase):
         self.assertIn('https://nodejs.org/dist/v24.22.3/node-v24.22.3-linux-x64.tar.xz',workflow)
         self.assertIn("'4f2b175a6d53a5c617a80dba2676238a0688cef28c6da4eba35c7d844e66fcfb' \"$node_archive\" | /usr/bin/sha256sum --check --strict",workflow)
         self.assertIn('sudo /usr/bin/install --mode=0755 -- "$node_supply/node" /usr/local/bin/node',workflow)
+        self.assertEqual(workflow.count('run: &vector_node_supply |'),1);self.assertEqual(workflow.count('run: *vector_node_supply'),1)
+        blocks=dict(__import__('re').findall(r'(?ms)^  (current-vector-native-legacy|component-vector-proof):\n(.*?)(?=^  [A-Za-z0-9_-]+:|\Z)',workflow))
+        producer=blocks['current-vector-native-legacy'];consumer=blocks['component-vector-proof']
+        self.assertLess(producer.index('run: &vector_node_supply |'),producer.index('- name: Prepare runtime and locked native Vector software inputs'))
+        self.assertLess(consumer.index('run: *vector_node_supply'),consumer.index('- name: Issue and check real native Vector prerequisites before proof output or keys'))
 
     def test_isolated_entry_refuses_ordinary_interpreter(self):
         import subprocess

@@ -2157,8 +2157,8 @@ jobs:
           ctx=dict(repository=os.environ['REPOSITORY'],source_sha=os.environ['SOURCE_SHA'],system='x86_64-linux',run_id=os.environ['GITHUB_RUN_ID'],run_attempt=os.environ['GITHUB_RUN_ATTEMPT'],producer_attempt=os.environ['COMPILER_PRODUCER_ATTEMPT'],artifact_id=os.environ['ARTIFACT_ID'])
           (root/'context.json').write_text(json.dumps(ctx,sort_keys=True,indent=2)+'\n')
           PYCONTEXT
-      - name: Prepare runtime and locked native Vector software inputs
-        run: |
+      - name: Supply signed native Vector Node
+        run: &vector_node_supply |
           set -euo pipefail
           export PATH="$VECTOR_TOOL_PATH"
           node_supply="$VECTOR_BOOTSTRAP/node-supply"
@@ -2199,6 +2199,10 @@ jobs:
           (boot/'node-supply/software-observed.json').write_text(json.dumps(dict(scope='whole pinned software body precheck only',rows=rows),sort_keys=True,indent=2)+'\n')
           assert all(row['matches']for row in rows),'signed software body precheck differs: '+','.join(row['expected']['path']for row in rows if not row['matches'])
           PYSOFTWARE
+      - name: Prepare runtime and locked native Vector software inputs
+        run: |
+          set -euo pipefail
+          export PATH="$VECTOR_TOOL_PATH"
           cargo fetch --locked
           cargo metadata --locked --offline --format-version 1 > "$VECTOR_BOOTSTRAP/locked-cargo-metadata.json"
           runtime=$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime
@@ -2566,6 +2570,8 @@ jobs:
           (boot/'producer-roles.json').write_text(json.dumps(materials,sort_keys=True,indent=2)+'\n')
           (boot/'native-request.json').write_text(json.dumps(dict(materials=materials,runtimeRoot=(native/'runtime').relative_to(root).as_posix(),compilerZIP=(boot/'compiler.zip').relative_to(root).as_posix()),sort_keys=True,indent=2)+'\n')
           PYROLES
+      - name: Supply signed component Vector Node
+        run: *vector_node_supply
       - name: Issue and check real native Vector prerequisites before proof output or keys
         run: |
           set -euo pipefail
