@@ -1,0 +1,1192 @@
+{
+  "entries": [
+    {
+      "currentSHA256": "94ce9251f7455725e95b90ceb05184a62b986032146ed2049223aa63f07a6f45",
+      "ordinal": 0,
+      "original": "examples/adt/tests/list_field.compact",
+      "programs": [],
+      "rust": {
+        "bytes": 25352,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/adt/tests/list_field/lib.rs",
+        "sha256": "2e19bbd19897b3f2a0d9e79f6d24703af5e4edcdb58be8b5eb187ecb5d9c492d"
+      }
+    },
+    {
+      "currentSHA256": "1051e5f1ba4b4883dbff327079991758d1200e9fdfba278406c95e9b71066aa1",
+      "ordinal": 1,
+      "original": "examples/adt/tests/list_vector_field_4.compact",
+      "programs": [],
+      "rust": {
+        "bytes": 30021,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/adt/tests/list_vector_field_4/lib.rs",
+        "sha256": "e3726e5eb16a41bef3415f5bee169d5b5824b584ce1eb1ffa40f69174a31070a"
+      }
+    },
+    {
+      "currentSHA256": "7e8b11b022a0ee82ae1a8ba827af3c5faf0994ccab9501562157545d9331f9ef",
+      "ordinal": 2,
+      "original": "examples/adt/tests/set_vector.compact",
+      "programs": [],
+      "rust": {
+        "bytes": 20451,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/adt/tests/set_vector/lib.rs",
+        "sha256": "0515dc06fc183d105052221a0440acdb8611fa69d66e99e5455fcc4c29d1f95b"
+      }
+    },
+    {
+      "currentSHA256": "afa2adbf62144f2fb954a396bf16c0a61eab34a46913f79ad25bbbc8606f887c",
+      "ordinal": 3,
+      "original": "examples/rust_backend/call_arg_declared_type.compact",
+      "programs": [],
+      "rust": {
+        "bytes": 98870,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/call_arg_declared_type/lib.rs",
+        "sha256": "ae839ee6ae1f42cd31043d0bfe0fbc3094f65b72616c2d821cd6debaabf888df"
+      }
+    },
+    {
+      "currentSHA256": "aab94764f9372b25212a513b56cdf7cca43d75371d47a1a1819ffac7a9ef5c01",
+      "ordinal": 4,
+      "original": "examples/rust_backend/choose_field.compact",
+      "programs": [],
+      "rust": {
+        "bytes": 2151,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/choose_field/lib.rs",
+        "sha256": "c045811d007573d26f1d67acca71cf5dc0f06d251c75c448dc5dca41a478e378"
+      }
+    },
+    {
+      "currentSHA256": "2d1239a2c1a98a16766bb4aae0dbea3f03a234255995bd905d5bc4e791901f97",
+      "ordinal": 5,
+      "original": "examples/rust_backend/constant_valued_vector_indices.compact",
+      "programs": [
+        {
+          "bytes": 5350,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/constant_valued_vector_indices/checked-programs/program-0.json",
+          "sha256": "7652b25a4e74f7817314e1cfbff4df8b150ffc08bd9b0e64fbf290cce537de40"
+        },
+        {
+          "bytes": 5634,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/constant_valued_vector_indices/checked-programs/program-1.json",
+          "sha256": "cead42fa88cede6a2bb1ba923ad4b1d39427083cce8c37ded4be48730f5a089e"
+        },
+        {
+          "bytes": 6553,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/constant_valued_vector_indices/checked-programs/program-2.json",
+          "sha256": "fe537029f85fb211d661bf2303a533006bfbcc54e53bb6e3ec48dbef6a7e463c"
+        },
+        {
+          "bytes": 2775,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/constant_valued_vector_indices/checked-programs/program-3.json",
+          "sha256": "5776c66723fcc48713f29cff9ef2ab48b598e661252968b0b5d052eeaff4aea1"
+        },
+        {
+          "bytes": 5245,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/constant_valued_vector_indices/checked-programs/program-4.json",
+          "sha256": "8761eab65bc0393251612aa7b8d9ea0ba61eceebce5c4b94f36c4044547897e8"
+        }
+      ],
+      "rust": {
+        "bytes": 140607,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/constant_valued_vector_indices/lib.rs",
+        "sha256": "6f70efbceccc753b8b4f200261ee16a9babcaa3686e8c5c9978899b0901c2d9f"
+      }
+    },
+    {
+      "currentSHA256": "081b591e2a95627115f82d97ae01ec34210767560ff0e785d57eeb3e8a83b20e",
+      "ordinal": 6,
+      "original": "examples/rust_backend/constant_vector_projection.compact",
+      "programs": [
+        {
+          "bytes": 3413,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/constant_vector_projection/checked-programs/program-0.json",
+          "sha256": "a3f96e4f4a8f07c690dd0f86bf6a44c38a87a3aeee50c078060f3bd431a07461"
+        },
+        {
+          "bytes": 3257,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/constant_vector_projection/checked-programs/program-1.json",
+          "sha256": "6c8dcb78973c1c71b1d38449bf620da8081139d72c49854f380fe91fa951bfdf"
+        },
+        {
+          "bytes": 3614,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/constant_vector_projection/checked-programs/program-2.json",
+          "sha256": "6f048cfe23ac395108c1687bee27bfbcab189f841fcbab70c65a43a588903eb6"
+        },
+        {
+          "bytes": 2299,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/constant_vector_projection/checked-programs/program-3.json",
+          "sha256": "6ed322f41b9be20e98a0f6a492a963f46a9e9507694888c0fc32de43bd76c25b"
+        },
+        {
+          "bytes": 4654,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/constant_vector_projection/checked-programs/program-4.json",
+          "sha256": "7f5c53571ca4fefd7a081296f7e6c93a88b78c168315f14fd80697a5231f8193"
+        }
+      ],
+      "rust": {
+        "bytes": 99752,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/constant_vector_projection/lib.rs",
+        "sha256": "3b6a065ab7fa5bec3a8c1c8e1537b870b222625898457e6db604535f31e490dd"
+      }
+    },
+    {
+      "currentSHA256": "d60714718273420f713b22aae7f2905cca8a557955e73127a17ad7cd109c14a7",
+      "ordinal": 7,
+      "original": "examples/rust_backend/constructor_assert_sequence.compact",
+      "programs": [],
+      "rust": {
+        "bytes": 7905,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/constructor_assert_sequence/lib.rs",
+        "sha256": "537406569fac28ed98827dd271c6c5efe4a23635984667c007738b4c2a297fe1"
+      }
+    },
+    {
+      "currentSHA256": "90408bb1db83347ea46c715aa9e1e8b69be6777265a6c36ff9408aa2c540e31f",
+      "ordinal": 8,
+      "original": "examples/rust_backend/constructor_persistent_hash.compact",
+      "programs": [],
+      "rust": {
+        "bytes": 7712,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/constructor_persistent_hash/lib.rs",
+        "sha256": "981636236a5e55acc31e452794b8a284e5300c6ffb698973f09264a1244ab785"
+      }
+    },
+    {
+      "currentSHA256": "18c0417848b0256aefa136a01b23914acd9e8fec08f48ea3a47d6d921f36d6b2",
+      "ordinal": 9,
+      "original": "examples/rust_backend/constructor_stateful_call_oracle.compact",
+      "programs": [],
+      "rust": {
+        "bytes": 9541,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/constructor_stateful_call_oracle/lib.rs",
+        "sha256": "dbae29c4fda094db3ea54f1a46332c7741d9948a940ae0b58a30469274046f28"
+      }
+    },
+    {
+      "currentSHA256": "2e65c75949ba702010c22407824c652a43707273b245db84d0e15af7f3c90fb6",
+      "ordinal": 10,
+      "original": "examples/rust_backend/constructor_tuple_coercion.compact",
+      "programs": [],
+      "rust": {
+        "bytes": 8191,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/constructor_tuple_coercion/lib.rs",
+        "sha256": "ff18b1afe24fbdd254c2b385402185230dc1702c23c24823489b5162fada33f6"
+      }
+    },
+    {
+      "currentSHA256": "c11c1cc536a3c01d1d58a9863d7a5f6bafd1ec4db536597b4bc861f969ce26df",
+      "ordinal": 11,
+      "original": "examples/rust_backend/constructor_vector_coercion.compact",
+      "programs": [],
+      "rust": {
+        "bytes": 8050,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/constructor_vector_coercion/lib.rs",
+        "sha256": "886628e5b3a87b4312eb5ee22e9295918698174ae7f8699861413cc85d30d86c"
+      }
+    },
+    {
+      "currentSHA256": "295e18661245ad0e0b6f2563e42ba68116c681742a107d32c343af71c17be82f",
+      "ordinal": 12,
+      "original": "examples/rust_backend/direct_fold/captured.compact",
+      "programs": [
+        {
+          "bytes": 3673,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/direct_fold/captured/checked-programs/program-0.json",
+          "sha256": "6820527b24dd9646e76bc4b19c90d5957095e2c59c8a7b3c7197faf731e62613"
+        }
+      ],
+      "rust": {
+        "bytes": 22632,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/direct_fold/captured/lib.rs",
+        "sha256": "3a6f85eef162737eed641d98d45194ab8dc74dc37fa31094e04fec2bba412bb4"
+      }
+    },
+    {
+      "currentSHA256": "b02aa6b150ed978573ac97dff587f6d079637baa01a8a8dc3fba59c7de9c8435",
+      "ordinal": 13,
+      "original": "examples/rust_backend/direct_fold/counter-capture.compact",
+      "programs": [
+        {
+          "bytes": 3815,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/direct_fold/counter-capture/checked-programs/program-0.json",
+          "sha256": "c7ee516baee22295f9fbf85cb154662a4c28cf0ea838f9a65413d4b07366eae6"
+        }
+      ],
+      "rust": {
+        "bytes": 24718,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/direct_fold/counter-capture/lib.rs",
+        "sha256": "8bf15745f920ff098addc5f788a6b90cb7cec53eb8bf1122b890b21d8a6ace16"
+      }
+    },
+    {
+      "currentSHA256": "feb5335681655024ab94754ec69980b8840c14a85196b24973b223bd26ff36e2",
+      "ordinal": 14,
+      "original": "examples/rust_backend/direct_fold/counter-local-capture.compact",
+      "programs": [
+        {
+          "bytes": 6069,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/direct_fold/counter-local-capture/checked-programs/program-0.json",
+          "sha256": "6dcc86e6dbc26f5683e4e4cb7624d97879b174711c6b274b1e8505f9e9bde5b7"
+        }
+      ],
+      "rust": {
+        "bytes": 36056,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/direct_fold/counter-local-capture/lib.rs",
+        "sha256": "a8e7db96fe658c868006c84b3cd757e0c7034e13452101945b5695725466fd44"
+      }
+    },
+    {
+      "currentSHA256": "b5ae1c92a653af2bcac82f846508333cbb5e700f311362d91478010407eaa6ca",
+      "ordinal": 15,
+      "original": "examples/rust_backend/direct_fold/direct.compact",
+      "programs": [
+        {
+          "bytes": 2986,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/direct_fold/direct/checked-programs/program-0.json",
+          "sha256": "dc419a4be4cd5f9ee1ac42ac7562fa229a0faf0b2c25bd42ccb66f578e9d3c0a"
+        }
+      ],
+      "rust": {
+        "bytes": 20591,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/direct_fold/direct/lib.rs",
+        "sha256": "7d115955a9dd274b4dc4858f113421110bf25371aa55c935c3e483fd0d48495b"
+      }
+    },
+    {
+      "currentSHA256": "6b1e3e05725a4d63c870f4cd0cf5c73d2be09cb8bb33664b97d2d299304044c7",
+      "ordinal": 16,
+      "original": "examples/rust_backend/direct_fold/effectful-reducer.compact",
+      "programs": [
+        {
+          "bytes": 4437,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/direct_fold/effectful-reducer/checked-programs/program-0.json",
+          "sha256": "907f5322e51ee7bf4b3e15de7ef59233bfd46b25e0e05b721f1583b759fb9907"
+        }
+      ],
+      "rust": {
+        "bytes": 29260,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/direct_fold/effectful-reducer/lib.rs",
+        "sha256": "d926b24f8ab1f846348a3894f99ed8d1e7b7aa73ba0480be8226b2335d15ec0f"
+      }
+    },
+    {
+      "currentSHA256": "9dd71ae9748c064266a4b5b3a966a089c64d3a3aac59f12d3f56724bd6444736",
+      "ordinal": 17,
+      "original": "examples/rust_backend/direct_fold/empty-ordered.compact",
+      "programs": [
+        {
+          "bytes": 3293,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/direct_fold/empty-ordered/checked-programs/program-0.json",
+          "sha256": "c60a0df09eeba7a7bd170107ba666080c75d4b20930385975c97b9962a00716e"
+        }
+      ],
+      "rust": {
+        "bytes": 32867,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/direct_fold/empty-ordered/lib.rs",
+        "sha256": "20a7ff2bab6e02322b157c7a5302abb01a7fba2383c55e13132184e40f8a8340"
+      }
+    },
+    {
+      "currentSHA256": "f6215553aca0e3d9e85085fec81e76863b120ac4ac17afd2a7f2d6fbe4fda0bf",
+      "ordinal": 18,
+      "original": "examples/rust_backend/direct_fold/empty.compact",
+      "programs": [
+        {
+          "bytes": 2979,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/direct_fold/empty/checked-programs/program-0.json",
+          "sha256": "0025103292f677730d879606a14d3dce3ab45fca40401a5ffadcfb1838342aa0"
+        }
+      ],
+      "rust": {
+        "bytes": 20591,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/direct_fold/empty/lib.rs",
+        "sha256": "d3a63358b521c52593ebdb245268b4636e97a6bc126448e49b06914834191e87"
+      }
+    },
+    {
+      "currentSHA256": "041dae6de852af3ce70e5bb62167eeefa5d520d513db5d9f4cb49bd12b81aedd",
+      "ordinal": 19,
+      "original": "examples/rust_backend/direct_fold/guarded.compact",
+      "programs": [
+        {
+          "bytes": 2993,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/direct_fold/guarded/checked-programs/program-0.json",
+          "sha256": "2676110f167c596a51796da603df80b793bce6a1ab08fb027cc0447dfefdb09d"
+        }
+      ],
+      "rust": {
+        "bytes": 20823,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/direct_fold/guarded/lib.rs",
+        "sha256": "e1b8a35fbd989063287533024a76d6a5178fc9a6d8fba3504b1426a86bbbcbf1"
+      }
+    },
+    {
+      "currentSHA256": "c7e04747ecc1a2430e4a5da9929025ab6d5c11253c310231e1e9c3666ba4cba0",
+      "ordinal": 20,
+      "original": "examples/rust_backend/direct_fold/helper.compact",
+      "programs": [
+        {
+          "bytes": 2396,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/direct_fold/helper/checked-programs/program-0.json",
+          "sha256": "9ad648f1a949dbe2304b07caaa87141b6fe43496c7dfbc927d43e2ef24917cb1"
+        }
+      ],
+      "rust": {
+        "bytes": 17155,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/direct_fold/helper/lib.rs",
+        "sha256": "f8da2dbe193e8747668f3b4ac3b1ad15dc823fe56f4f0739085588c9d3f6e953"
+      }
+    },
+    {
+      "currentSHA256": "eb6349b6897dd8bd5e24e819f27466065fe54266aad2c5576ed9eebbe4b20120",
+      "ordinal": 21,
+      "original": "examples/rust_backend/direct_fold/inline-branch.compact",
+      "programs": [
+        {
+          "bytes": 11089,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/direct_fold/inline-branch/checked-programs/program-0.json",
+          "sha256": "2f86e0a03f9a8260e130cbbdc36cdd04a2ae9365e714c29af3d56f0290916ce5"
+        }
+      ],
+      "rust": {
+        "bytes": 68875,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/direct_fold/inline-branch/lib.rs",
+        "sha256": "872cc77d8bab4c17295e108e10ddf780e758fa2103b1b48da1bd2cf17639732a"
+      }
+    },
+    {
+      "currentSHA256": "515f5aa004ca1badf76606d030ef70dfe31d63f2587fe8d93dd4aba71c97b7bc",
+      "ordinal": 22,
+      "original": "examples/rust_backend/direct_fold/inline-effectful.compact",
+      "programs": [
+        {
+          "bytes": 3798,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/direct_fold/inline-effectful/checked-programs/program-0.json",
+          "sha256": "7ea8325a412b3302bccbdc542fcfc8c7e591294816072870cf36baeb959b308a"
+        }
+      ],
+      "rust": {
+        "bytes": 23758,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/direct_fold/inline-effectful/lib.rs",
+        "sha256": "bb6766c016bcc56a264adc2da7ba3265aa767667176232e4a988a96d52fd24fb"
+      }
+    },
+    {
+      "currentSHA256": "fcd1fd82d5cccb573e38236f3b378a9f364756126c05bf9a26754d5f7bcb95e3",
+      "ordinal": 23,
+      "original": "examples/rust_backend/direct_fold/multi-ordered.compact",
+      "programs": [
+        {
+          "bytes": 3734,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/direct_fold/multi-ordered/checked-programs/program-0.json",
+          "sha256": "34cf81180458dbedad2bf53204fc23b1d9b7a7a0b98ce898583f2f42d429e081"
+        }
+      ],
+      "rust": {
+        "bytes": 34285,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/direct_fold/multi-ordered/lib.rs",
+        "sha256": "ad08dd40cf006dfc12e45d6f573280bf68f3aea680ccdedd9caa560e7305bcd6"
+      }
+    },
+    {
+      "currentSHA256": "3242e151f448547cbb7a7bade728870f602d47bb54af784ada22b82b4bf662da",
+      "ordinal": 24,
+      "original": "examples/rust_backend/direct_fold/multiple-inputs.compact",
+      "programs": [
+        {
+          "bytes": 3373,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/direct_fold/multiple-inputs/checked-programs/program-0.json",
+          "sha256": "1423f264ae2042ccb4912ffcc8c8bdfbf2a952d924daca228456bd185adb7357"
+        }
+      ],
+      "rust": {
+        "bytes": 22470,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/direct_fold/multiple-inputs/lib.rs",
+        "sha256": "cd76dcaff525adb5c8c40c092009b956635103caab7c43e30b838fef613aabe0"
+      }
+    },
+    {
+      "currentSHA256": "e45e00f0250499699e25127517863930a29ba5a1466f806d6ddb7edb599ebce2",
+      "ordinal": 25,
+      "original": "examples/rust_backend/direct_fold/ordered.compact",
+      "programs": [
+        {
+          "bytes": 3249,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/direct_fold/ordered/checked-programs/program-0.json",
+          "sha256": "9ea42b0df448784fd44927e73055fa562a3bd017eb2f6b805e1d3072ccdbc95a"
+        }
+      ],
+      "rust": {
+        "bytes": 29685,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/direct_fold/ordered/lib.rs",
+        "sha256": "009a15bf7778b243adf3f4d09e1ad0f7f662aa99039b61b7a1edee9547cb0bb1"
+      }
+    },
+    {
+      "currentSHA256": "e6f1efe12fc2651f58ee653717ddf6efa63e35386f4e06b453976779f7ad712e",
+      "ordinal": 26,
+      "original": "examples/rust_backend/direct_fold/owned-capture.compact",
+      "programs": [
+        {
+          "bytes": 4322,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/direct_fold/owned-capture/checked-programs/program-0.json",
+          "sha256": "27958ef85e85033e1a5dadc6dfd2d76c06d106be19b29ac6d2c4431ffbcde099"
+        }
+      ],
+      "rust": {
+        "bytes": 25822,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/direct_fold/owned-capture/lib.rs",
+        "sha256": "43ec86f6c5cb7f70b756c79803932e9ec90d870e1fa2478298d2773e34603942"
+      }
+    },
+    {
+      "currentSHA256": "ea25e3bf9e70d4be514ed0a09c67f878de4ed9a098404858a0ef1621985701ed",
+      "ordinal": 27,
+      "original": "examples/rust_backend/direct_fold/owned.compact",
+      "programs": [
+        {
+          "bytes": 3000,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/direct_fold/owned/checked-programs/program-0.json",
+          "sha256": "5c1d1b164c99563602661f3514d10328cafc90faae90c97a38daccb36de9a847"
+        }
+      ],
+      "rust": {
+        "bytes": 20660,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/direct_fold/owned/lib.rs",
+        "sha256": "9d044a02ab6ccbdee0812c1fc6c9d1b28bb73334f746106cd9385a9d210298b0"
+      }
+    },
+    {
+      "currentSHA256": "4aef4f6996a27cb7c53c8f27146f2cfafbe2772e63f8b44bb40cc0bc6e488bd1",
+      "ordinal": 28,
+      "original": "examples/rust_backend/direct_fold/shadow-effectful.compact",
+      "programs": [
+        {
+          "bytes": 6986,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/direct_fold/shadow-effectful/checked-programs/program-0.json",
+          "sha256": "f1dbb7e9feafee3d8b83a72ad0bce721b2d7414eb40a60ea46474d886eb0ca2e"
+        }
+      ],
+      "rust": {
+        "bytes": 37357,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/direct_fold/shadow-effectful/lib.rs",
+        "sha256": "7c75ea0649c612c0eb0223374de26214ef03d02b759ebadd9429cb3d7c3194a4"
+      }
+    },
+    {
+      "currentSHA256": "e9ded52ff124a7ea51a99ac48fb14c8e2057a7145d129cfe413cfd0a69ce0027",
+      "ordinal": 29,
+      "original": "examples/rust_backend/direct_fold/shadow.compact",
+      "programs": [
+        {
+          "bytes": 5972,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/direct_fold/shadow/checked-programs/program-0.json",
+          "sha256": "3c6848085fcdce64a72ea9fd651ca704687b6cb6e2630dd280a7e2fb99c874da"
+        }
+      ],
+      "rust": {
+        "bytes": 32748,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/direct_fold/shadow/lib.rs",
+        "sha256": "42df8bbabab234bfcfda4836ab068a52d067ba29c1d5e6658107d817d8adb0cb"
+      }
+    },
+    {
+      "currentSHA256": "1304c62f88170f495f008bb1ae22949031f2d75f1cd1c99506b46f18d8cd59cb",
+      "ordinal": 30,
+      "original": "examples/rust_backend/direct_fold/single.compact",
+      "programs": [
+        {
+          "bytes": 3655,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/direct_fold/single/checked-programs/program-0.json",
+          "sha256": "6fb50b86f3651b216b4ee0a5ef2436ce08c9c66973910a64e0e0e0b4dd8e195b"
+        }
+      ],
+      "rust": {
+        "bytes": 22632,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/direct_fold/single/lib.rs",
+        "sha256": "112c7deac74b4d0bec04477a946ec941044dd7a36aecd8bbb1dd3c51c81dd0c7"
+      }
+    },
+    {
+      "currentSHA256": "1e94ffd3991c34f2333e749fdb956aceabfa27608c5a4ff1a6a6830477673b5d",
+      "ordinal": 31,
+      "original": "examples/rust_backend/direct_fold/unit.compact",
+      "programs": [
+        {
+          "bytes": 3478,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/direct_fold/unit/checked-programs/program-0.json",
+          "sha256": "3100977778874c3545bd9c275501552e0006f6b177553123b1500f7aaaab2223"
+        }
+      ],
+      "rust": {
+        "bytes": 21465,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/direct_fold/unit/lib.rs",
+        "sha256": "eb7bbb779cc078984a5d16148c4ddc59fd5ae90e86739ed3fd9b5ff10e09954c"
+      }
+    },
+    {
+      "currentSHA256": "a7e1c63b74279e0268fb861e848eedca4281b5526261958b9ff0c39cdf3559cc",
+      "ordinal": 32,
+      "original": "examples/rust_backend/direct_fold/witness-reducer.compact",
+      "programs": [
+        {
+          "bytes": 3067,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/direct_fold/witness-reducer/checked-programs/program-0.json",
+          "sha256": "5fc63d9173cad7f935b899f3b1f3dc316ae9cc3ccf2158982d7a1f47c955cec6"
+        }
+      ],
+      "rust": {
+        "bytes": 25047,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/direct_fold/witness-reducer/lib.rs",
+        "sha256": "4f3ec68a559890c66f6778f7220b97e7bf6a72dedd67810f87dcaee6ee02b896"
+      }
+    },
+    {
+      "currentSHA256": "19f234d0755c987f78d33884215b1b654ab975036aa7d946de48af5bdaa30be9",
+      "ordinal": 33,
+      "original": "examples/rust_backend/effect_plan_aligned_hashes.compact",
+      "programs": [],
+      "rust": {
+        "bytes": 36073,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/effect_plan_aligned_hashes/lib.rs",
+        "sha256": "ac6b03fd5e00d2a47625da68b434ca56bbd13e8de338041c0d01a7fbab20938c"
+      }
+    },
+    {
+      "currentSHA256": "bc305eeaaf1263b9c057d4167e49a04555efdf1fb4853fc3cbc933163052d6b5",
+      "ordinal": 34,
+      "original": "examples/rust_backend/effect_plan_aligned_witness_results.compact",
+      "programs": [],
+      "rust": {
+        "bytes": 52341,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/effect_plan_aligned_witness_results/lib.rs",
+        "sha256": "86811e9baefdc54c4dc659266fc5ec39525babf6ed246be924be0ee46da79827"
+      }
+    },
+    {
+      "currentSHA256": "fc9b28be2dc0f46900418eda2331e39f9be55f470bee5408032db210d5d85433",
+      "ordinal": 35,
+      "original": "examples/rust_backend/effect_plan_exact_hash_input.compact",
+      "programs": [],
+      "rust": {
+        "bytes": 23998,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/effect_plan_exact_hash_input/lib.rs",
+        "sha256": "3a1ff9539f4f2cd6320d453022f2ee4aa8882a5ee0f681b47b40d869d97a0526"
+      }
+    },
+    {
+      "currentSHA256": "1b45576ec90cd743013b88b18d475320609e41c5e40bcaad5ed261bf71cca0d1",
+      "ordinal": 36,
+      "original": "examples/rust_backend/effect_plan_jubjub.compact",
+      "programs": [],
+      "rust": {
+        "bytes": 21506,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/effect_plan_jubjub/lib.rs",
+        "sha256": "75061c830ab337c160651f7d540a8c72db3eeaed16a519de7b7635d3e69c335f"
+      }
+    },
+    {
+      "currentSHA256": "4d319065c45dc8c6ab17f7482e11273996e6467fbf369e20385662169553f1e1",
+      "ordinal": 37,
+      "original": "examples/rust_backend/effect_plan_jubjub_projections.compact",
+      "programs": [],
+      "rust": {
+        "bytes": 19533,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/effect_plan_jubjub_projections/lib.rs",
+        "sha256": "5b53655b9f7bd38b2244f70a76ce2270a21263afaff78f9e20e95083d8177e97"
+      }
+    },
+    {
+      "currentSHA256": "6eb5c89486f9efdc81d6c1b67f6f9304d295d6edf4c851c3ee295ecc35c5e74a",
+      "ordinal": 38,
+      "original": "examples/rust_backend/effect_plan_kernel.compact",
+      "programs": [],
+      "rust": {
+        "bytes": 13574,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/effect_plan_kernel/lib.rs",
+        "sha256": "8e623d4d9c8ae8eda9af1fb1f241703c9ef3918162b2208bee23270088718d36"
+      }
+    },
+    {
+      "currentSHA256": "d01120726f4b732ece54e822a98984648f7e2270e521e7c93bb1234e825adb7b",
+      "ordinal": 39,
+      "original": "examples/rust_backend/effect_plan_opaque_aligned_hashes.compact",
+      "programs": [],
+      "rust": {
+        "bytes": 36501,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/effect_plan_opaque_aligned_hashes/lib.rs",
+        "sha256": "a8d7912b6930c630f25736b430d2fc91bc15aab392bb3dcad3d2a83dcfb954ef"
+      }
+    },
+    {
+      "currentSHA256": "41404e7941c75670198eb718d2eb3cf1476181e01ddf5de056a60f1c408c1681",
+      "ordinal": 40,
+      "original": "examples/rust_backend/effect_plan_owned_calls.compact",
+      "programs": [],
+      "rust": {
+        "bytes": 56147,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/effect_plan_owned_calls/lib.rs",
+        "sha256": "81c38297a9d2b705b405cda87b55452bdba8dd715d73bc758bd1d7f67c2a18da"
+      }
+    },
+    {
+      "currentSHA256": "7b5c632a5e4ce832bb8dff6a6b70a2f6b28ce736ef973ed0984dba9ffcb6c5c1",
+      "ordinal": 41,
+      "original": "examples/rust_backend/effect_plan_owned_cells.compact",
+      "programs": [],
+      "rust": {
+        "bytes": 37401,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/effect_plan_owned_cells/lib.rs",
+        "sha256": "50bc4e060bb14f0a195a59c7ee5a4fd964cd717a021465bd96c74eda0cce91ee"
+      }
+    },
+    {
+      "currentSHA256": "60e48bd5235024319de2e985b6ae9f931a88c59d569d1da564bf86234b625c0c",
+      "ordinal": 42,
+      "original": "examples/rust_backend/effect_plan_owned_values.compact",
+      "programs": [],
+      "rust": {
+        "bytes": 38284,
+        "path": "tools/compact-rust-backend/tests/current-emission-corpus-8a75/golden/fixture-42/lib.rs",
+        "sha256": "22b1d958bc1e19a142e64e75e1f5ec506962571809a9c026a5db533ec30358be"
+      }
+    },
+    {
+      "currentSHA256": "3d1fe3f343276573c19c80231cbcd2dc423d8db41f8f908d8f304e17fcc20052",
+      "ordinal": 43,
+      "original": "examples/rust_backend/effect_plan_public_products.compact",
+      "programs": [],
+      "rust": {
+        "bytes": 46987,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/effect_plan_public_products/lib.rs",
+        "sha256": "20cc9ece2d28b51deeff18b7fd56468386102de919bc0ae6a7f3aa0e697f2abd"
+      }
+    },
+    {
+      "currentSHA256": "e50cfa32aed35f98e3b702b15a7c38bca25e5da6fbe4d5ce151f5508bb470ca9",
+      "ordinal": 44,
+      "original": "examples/rust_backend/effect_plan_pure_calls.compact",
+      "programs": [],
+      "rust": {
+        "bytes": 28358,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/effect_plan_pure_calls/lib.rs",
+        "sha256": "7fe0db5a48bd768d7da31bacb54052f92b31593b694d07632356dcd0266821a7"
+      }
+    },
+    {
+      "currentSHA256": "ae16f26a502b7a774e19c0dd28389d2acbf3e66a22ed11ad7933943b57ffbadf",
+      "ordinal": 45,
+      "original": "examples/rust_backend/effect_plan_set.compact",
+      "programs": [],
+      "rust": {
+        "bytes": 43554,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/effect_plan_set/lib.rs",
+        "sha256": "201dda2b6fe878d64f17d277329f6a91f683b9b0dc468269e34314c1b2764b68"
+      }
+    },
+    {
+      "currentSHA256": "286c232d43379635f4ed9660dc5d02297c926bc842ef7c137d8481e966b0c815",
+      "ordinal": 46,
+      "original": "examples/rust_backend/effect_plan_stateful_calls.compact",
+      "programs": [],
+      "rust": {
+        "bytes": 30009,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/effect_plan_stateful_calls/lib.rs",
+        "sha256": "80107496a9088dca0a768273c4cd7b2c6bbb190d20f3ac63991fc7fa7b8efc2a"
+      }
+    },
+    {
+      "currentSHA256": "60f96637e0490b85357fe1d07ccf30fba2079cda7a40f94fe323a93147d82413",
+      "ordinal": 47,
+      "original": "examples/rust_backend/effect_plan_terminal_composition.compact",
+      "programs": [],
+      "rust": {
+        "bytes": 14025,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/effect_plan_terminal_composition/lib.rs",
+        "sha256": "17940ca77c312337c34237699b268802a80f90fc1924d36fade4f02fb29001f6"
+      }
+    },
+    {
+      "currentSHA256": "e9945fd2f92721275f6e90458be23cc96d742a18b096f61973b47a2e02a1d713",
+      "ordinal": 48,
+      "original": "examples/rust_backend/effect_plan_transient_crypto.compact",
+      "programs": [],
+      "rust": {
+        "bytes": 22460,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/effect_plan_transient_crypto/lib.rs",
+        "sha256": "6ee2ff2ed2495e9d46fcecb2cd473f6d0a450c7f4fab602adcd017d197801f61"
+      }
+    },
+    {
+      "currentSHA256": "54e8ef76ebbcc241d172a96a2a7bb59073094bba3580151d48ec42aebc2a229d",
+      "ordinal": 49,
+      "original": "examples/rust_backend/effect_plan_unsigned_arithmetic.compact",
+      "programs": [],
+      "rust": {
+        "bytes": 38299,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/effect_plan_unsigned_arithmetic/lib.rs",
+        "sha256": "52245c9b4dc380e47b3aa2ade9b9980020681a2483a967579cb1eb656586298d"
+      }
+    },
+    {
+      "currentSHA256": "95b61db2f0db6625fc2af66b83ab41663bd24f91027974f0a9b1774d5aec6781",
+      "ordinal": 50,
+      "original": "examples/rust_backend/effect_plan_wide.compact",
+      "programs": [],
+      "rust": {
+        "bytes": 17968,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/effect_plan_wide/lib.rs",
+        "sha256": "b989f312663d1520d99519d8876b20e94e5b485a40cd120b5f34405c6f549085"
+      }
+    },
+    {
+      "currentSHA256": "5ee3345f6b7846e6555bacd1e65682a3c17ba4aa5c237606361a34818985677d",
+      "ordinal": 51,
+      "original": "examples/rust_backend/effect_plan_witness_domain.compact",
+      "programs": [],
+      "rust": {
+        "bytes": 22414,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/effect_plan_witness_domain/lib.rs",
+        "sha256": "8aeaa68f0d94946ba92718660cdf0d73a1f1bc3eb86a361e629c4894b1531550"
+      }
+    },
+    {
+      "currentSHA256": "f88058580098f6b5c02476b96c8d96ae47e6b16ed4a1ed8ff7e19db889d602ec",
+      "ordinal": 52,
+      "original": "examples/rust_backend/effectful_return_oracle.compact",
+      "programs": [],
+      "rust": {
+        "bytes": 13799,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/effectful_return_oracle/lib.rs",
+        "sha256": "1b2b721eb2d6d8a931cb67ccbc4e5e34dda2ffb9f382f71884325f41db33b8d5"
+      }
+    },
+    {
+      "currentSHA256": "7b0e872ea6a2300f96527d13aa625a2c28bf23059f4db28673efede0b6b9887d",
+      "ordinal": 53,
+      "original": "examples/rust_backend/field_observation_oracle.compact",
+      "programs": [],
+      "rust": {
+        "bytes": 34410,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/field_observation_oracle/lib.rs",
+        "sha256": "12650f74b4153836e5aaa0a85c6efea73bdcd97470116f69e12f2e28e61787d7"
+      }
+    },
+    {
+      "currentSHA256": "0b286a9eeb63eed0ee8fe3c7534b3866552d6e69b06667ec0dc72874dd652b4d",
+      "ordinal": 54,
+      "original": "examples/rust_backend/field_return_wrappers.compact",
+      "programs": [
+        {
+          "bytes": 3742,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/field_return_wrappers/checked-programs/program-0.json",
+          "sha256": "e2f53f57a0ba58a10f9794949e224d3f3e396c3d7ac866aaddd180e6109d0487"
+        },
+        {
+          "bytes": 3742,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/field_return_wrappers/checked-programs/program-1.json",
+          "sha256": "7ba631242cc7409d593bd44a017ed914af75b8f97047fac1832e8f9cba9aafa2"
+        },
+        {
+          "bytes": 7086,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/field_return_wrappers/checked-programs/program-2.json",
+          "sha256": "2bc7cccf9632290fd22f1ce241944be386d0d24258efcec8bf403c5d07d429ce"
+        },
+        {
+          "bytes": 5472,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/field_return_wrappers/checked-programs/program-3.json",
+          "sha256": "a11edf5f4f6eec2633f2e5eab6a692d54e00b326a82cdade59fac5b059a0141c"
+        },
+        {
+          "bytes": 5840,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/field_return_wrappers/checked-programs/program-4.json",
+          "sha256": "e35de3e8ebf767e9795a365e95544f9b15fb0b36e9687bc6584bab508b281239"
+        }
+      ],
+      "rust": {
+        "bytes": 146884,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/field_return_wrappers/lib.rs",
+        "sha256": "60d5389698b097b323f066329d890eb073ece162e46a297ed1ce550767c769f8"
+      }
+    },
+    {
+      "currentSHA256": "79b938198088904a806005ae4d343c4637ed8526874c6a025e17b21e1eb9c63b",
+      "ordinal": 55,
+      "original": "examples/rust_backend/inline_type_scope_oracle.compact",
+      "programs": [],
+      "rust": {
+        "bytes": 25103,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/inline_type_scope_oracle/lib.rs",
+        "sha256": "452b63848895de278deaf88e7ecf84fc5880c1b2ae5b53b22f3af6dde6dcdd9c"
+      }
+    },
+    {
+      "currentSHA256": "aaa1fcd181a4688b55de604c5dfe3baf84874cf82b9a1fa10f4b857896c2319a",
+      "ordinal": 56,
+      "original": "examples/rust_backend/jubjub_scalar_cell.compact",
+      "programs": [],
+      "rust": {
+        "bytes": 12552,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/jubjub_scalar_cell/lib.rs",
+        "sha256": "36ce4524978abbb04435a00b28a1a0ada8e3f0fce74239e235f7f504b3fd669c"
+      }
+    },
+    {
+      "currentSHA256": "326059792fab2b113a5116b57bcfe2de25032822055e2d52f907880efcda9fb6",
+      "ordinal": 57,
+      "original": "examples/rust_backend/literal_coercion_oracle.compact",
+      "programs": [],
+      "rust": {
+        "bytes": 22831,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/literal_coercion_oracle/lib.rs",
+        "sha256": "2dee17fadf6736c7837eed46a471174a517df82f5acf963d56fec7876c7d3c88"
+      }
+    },
+    {
+      "currentSHA256": "88912f05c18e6ea4ca92047c1dd3f75b284161b2fbc9cc5e4ec4340b9c298aa0",
+      "ordinal": 58,
+      "original": "examples/rust_backend/map_literal.compact",
+      "programs": [],
+      "rust": {
+        "bytes": 10031,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/map_literal/lib.rs",
+        "sha256": "214f298bfa3a747e764572dad92761c71ab35f6288c37678a27a5f2defee633e"
+      }
+    },
+    {
+      "currentSHA256": "99067e48d7949a484fcc79b4f94bc99186ea421a8ebc0ae3bdae5c6b178f93c9",
+      "ordinal": 59,
+      "original": "examples/rust_backend/map_size_expression.compact",
+      "programs": [
+        {
+          "bytes": 1073,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/map_size_expression/checked-programs/program-0.json",
+          "sha256": "0f62a78aa2577c747cd82e2914dfa6d956631809acf7b3d4dc6ba35ce75183ff"
+        },
+        {
+          "bytes": 2536,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/map_size_expression/checked-programs/program-1.json",
+          "sha256": "53f4968bc2847a919333094c53b77267edc07375c5df7ced6c574bad6c39652f"
+        },
+        {
+          "bytes": 1866,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/map_size_expression/checked-programs/program-2.json",
+          "sha256": "1d77188740602cb1e9ec9f49abc5b73c91b999e22b776fd0a0891c7398ccb447"
+        },
+        {
+          "bytes": 2734,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/map_size_expression/checked-programs/program-3.json",
+          "sha256": "fae717746079c5f0e8023cdf074ce3882544e5d72788d3cad7cb43172e8c5077"
+        },
+        {
+          "bytes": 2335,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/map_size_expression/checked-programs/program-4.json",
+          "sha256": "8f1ade656c534fd05cb7a6fbc35ccdbe353dbdc23a9d348310f31ec2e9d86153"
+        },
+        {
+          "bytes": 3549,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/map_size_expression/checked-programs/program-5.json",
+          "sha256": "fdbee2478ce7bf6f68597ecee84ff849b6598f2abcab5a77effcadc9383a452f"
+        },
+        {
+          "bytes": 3202,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/map_size_expression/checked-programs/program-6.json",
+          "sha256": "d321db28592120fdbdad02dd0a6e8eaba0893dc62660ebcda03056823e4d7dd3"
+        },
+        {
+          "bytes": 4223,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/map_size_expression/checked-programs/program-7.json",
+          "sha256": "938ef97acd29988b4e86d4e0fb780a149e0853bf575bc9c3d69a9cefa8033aaa"
+        }
+      ],
+      "rust": {
+        "bytes": 149930,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/map_size_expression/lib.rs",
+        "sha256": "60aecb872453b5f95667ca7d43be95516f1f18ad90b1d2f9475a54d5d7b807b1"
+      }
+    },
+    {
+      "currentSHA256": "610fbcb0b9fa945172f4205a015495c5b862a03b5efb5015a28471aef7c83141",
+      "ordinal": 60,
+      "original": "examples/rust_backend/opaque_constructor_order.compact",
+      "programs": [],
+      "rust": {
+        "bytes": 8847,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/opaque_constructor_order/lib.rs",
+        "sha256": "b2a8b9a2b817a1b3b319ddfb826639b73515bf6e7f4bcb84312b0d8f8688ed42"
+      }
+    },
+    {
+      "currentSHA256": "c12b6dd81eac4af59c624cd3b795921b07d93723b94f4fe3fcc905f2ed0b8319",
+      "ordinal": 61,
+      "original": "examples/rust_backend/sealed_ledger_constructor.compact",
+      "programs": [],
+      "rust": {
+        "bytes": 9218,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/sealed_ledger_constructor/lib.rs",
+        "sha256": "06a79972934ef8797e56d1f1d449f925fcd45d6575018c968cccab4aa626e0ca"
+      }
+    },
+    {
+      "currentSHA256": "aed7a814ade5ddc61e7c47d92a8eba04d3329f31f04aedd5ccad84e07a6e5daa",
+      "ordinal": 62,
+      "original": "examples/rust_backend/struct_collision_oracle.compact",
+      "programs": [],
+      "rust": {
+        "bytes": 15632,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/struct_collision_oracle/lib.rs",
+        "sha256": "11f5f12ae2933ccf1b8e20ff6ef12a7f3dffd8bddc7074be4fa937a15dd521e2"
+      }
+    },
+    {
+      "currentSHA256": "4b550a53ade669d0fe60ffe9bdf15c2786c5c40fb8158607bac10fcbea2421ed",
+      "ordinal": 63,
+      "original": "examples/rust_backend/struct_field_projection.compact",
+      "programs": [],
+      "rust": {
+        "bytes": 2268,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/struct_field_projection/lib.rs",
+        "sha256": "49b1a3b8113ad5e3da243ce81098f4378cffc3e61bce1d0b8344e26351bad490"
+      }
+    },
+    {
+      "currentSHA256": "26c9d779927624e31d614c56118aac3c80352df2e77236c4720d6821ca42a918",
+      "ordinal": 64,
+      "original": "examples/rust_backend/ternary_cond_oracle.compact",
+      "programs": [],
+      "rust": {
+        "bytes": 152390,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/ternary_cond_oracle/lib.rs",
+        "sha256": "43aa7ee8f91212344f05cdc2b48b74b26bff521232747ba48cd73fadd03005b9"
+      }
+    },
+    {
+      "currentSHA256": "3e9d6b9e5d78c6594e4448bbb455315787eab56e8a60449805799fbf62145703",
+      "ordinal": 65,
+      "original": "examples/rust_backend/tuple_destructure.compact",
+      "programs": [],
+      "rust": {
+        "bytes": 12815,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/tuple_destructure/lib.rs",
+        "sha256": "3e2fc9b0b4f2d1138f39a969321ea1e6a74eafbe86d17aa97cab4ac10247e761"
+      }
+    },
+    {
+      "currentSHA256": "1a4d505f6cfda98e4640d5e19df133b7bd122a5b0dbce93a86bb5d94d064fd07",
+      "ordinal": 66,
+      "original": "examples/rust_backend/tuple_oracle.compact",
+      "programs": [],
+      "rust": {
+        "bytes": 11294,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/tuple_oracle/lib.rs",
+        "sha256": "3f4d2731955b55ed207a6ea8b831a282c7a301ce2d528aa07e48f3c1d1c5eb25"
+      }
+    },
+    {
+      "currentSHA256": "355e3b97c6d6e23f01c39aebfb6df3202921735abc4d815d8d3261ec36b3863e",
+      "ordinal": 67,
+      "original": "examples/rust_backend/tuple_return_wrappers.compact",
+      "programs": [
+        {
+          "bytes": 4665,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/tuple_return_wrappers/checked-programs/program-0.json",
+          "sha256": "677e51ee90d5890020f5d970ab700bc5e2fed083a5615757b4e0a09134703510"
+        },
+        {
+          "bytes": 4665,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/tuple_return_wrappers/checked-programs/program-1.json",
+          "sha256": "9c27ce4ae690891edfae471030a95ba5d068689e40e83a86cf47c3207280bded"
+        },
+        {
+          "bytes": 8115,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/tuple_return_wrappers/checked-programs/program-2.json",
+          "sha256": "7cf3ede01401b1e61b1ad00aec4ce78dedcb434c7552e2bd007636f8950331e2"
+        },
+        {
+          "bytes": 5653,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/tuple_return_wrappers/checked-programs/program-3.json",
+          "sha256": "f90ddf41beda953b0c755cf51dd912832f9b37d3164b55ae17e5e3817789ae4a"
+        },
+        {
+          "bytes": 6431,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/tuple_return_wrappers/checked-programs/program-4.json",
+          "sha256": "4c68f2da2012df95fd41b435aad8c7fc527a6bf77d4127710879a1f3cd7578d9"
+        },
+        {
+          "bytes": 6432,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/tuple_return_wrappers/checked-programs/program-5.json",
+          "sha256": "78ad3c6bf635fabfd3428c5498ea776363ed9a97a8846e9892a71c4a18516357"
+        },
+        {
+          "bytes": 6133,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/tuple_return_wrappers/checked-programs/program-6.json",
+          "sha256": "d0ae024d34a9965a62dbd8bf5d7a8ec81f52508477cc1b2da9da5799b5919108"
+        },
+        {
+          "bytes": 7067,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/tuple_return_wrappers/checked-programs/program-7.json",
+          "sha256": "c7586b21c087653314aed942e341fb17e3f7abdd66ef5b219e29f82dc4d98715"
+        }
+      ],
+      "rust": {
+        "bytes": 310257,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/tuple_return_wrappers/lib.rs",
+        "sha256": "68ae4777a29c4910f45135db6d2d9568aa799cdc029b8cc9fdf480e109a55c5a"
+      }
+    },
+    {
+      "currentSHA256": "d8a1ad1255a7de121214bac5a0b87954b072e68d8935e0c5e6ea542917d648c6",
+      "ordinal": 68,
+      "original": "examples/rust_backend/unit_composition_crypto.compact",
+      "programs": [],
+      "rust": {
+        "bytes": 50560,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/unit_composition_crypto/lib.rs",
+        "sha256": "798eb74a121e9dcb8dc77c29758511683095ea6f197d4c0f30d2702a2d2b29a4"
+      }
+    },
+    {
+      "currentSHA256": "3f50c7ecbfb708b9d303f9517031efba06177f6cb5af7d3db2b9377010250b42",
+      "ordinal": 69,
+      "original": "examples/rust_backend/unit_mutation_initializers.compact",
+      "programs": [
+        {
+          "bytes": 6365,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/unit_mutation_initializers/checked-programs/program-0.json",
+          "sha256": "96e2c0973c9dc285c031db9050188dfe1e886c5b97ffb13c77eb7db938f72dbc"
+        },
+        {
+          "bytes": 8483,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/unit_mutation_initializers/checked-programs/program-1.json",
+          "sha256": "3475d33ae242913d788c8f52f990ec8617b3f1ba748be0c99945dd69b74e6472"
+        },
+        {
+          "bytes": 5179,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/unit_mutation_initializers/checked-programs/program-10.json",
+          "sha256": "5596541881b08559543f905eed0d0bdc0eb76f713cadb9c41c38e14a25874e6f"
+        },
+        {
+          "bytes": 6785,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/unit_mutation_initializers/checked-programs/program-11.json",
+          "sha256": "bc2720b9c411a857e287aae1a9a3da0b7cf40e6553ce723109593e7ea655b5c2"
+        },
+        {
+          "bytes": 5110,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/unit_mutation_initializers/checked-programs/program-12.json",
+          "sha256": "fcad46c0ae07fd2aec08f5a730d3267a8c5a159830712e0e1306b0d9cfa6f756"
+        },
+        {
+          "bytes": 12803,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/unit_mutation_initializers/checked-programs/program-13.json",
+          "sha256": "7ff1b24d707c184e7e008cfa00c572125f1c81fb35609a04a2d4e9c63ac25911"
+        },
+        {
+          "bytes": 12711,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/unit_mutation_initializers/checked-programs/program-14.json",
+          "sha256": "52f8ea6a79cb0a6eeb852c187324e9b138dbf81cd37cb77c1729762efe4923a5"
+        },
+        {
+          "bytes": 15110,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/unit_mutation_initializers/checked-programs/program-2.json",
+          "sha256": "09e6d049ddec639804a1b9434c39798e164174d978a64f398e0a7dace5a7893d"
+        },
+        {
+          "bytes": 8030,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/unit_mutation_initializers/checked-programs/program-3.json",
+          "sha256": "28cf5195aac5f0d8ff5a6e31ae5661fa3f12d304ed43596cfec31bb831fed317"
+        },
+        {
+          "bytes": 3379,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/unit_mutation_initializers/checked-programs/program-4.json",
+          "sha256": "ae85fedc47660cf5aea2b2314aa485cad282e4363c7c84f6ed61be9eafd8b78a"
+        },
+        {
+          "bytes": 4619,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/unit_mutation_initializers/checked-programs/program-5.json",
+          "sha256": "b91da986b0f559eb604bfb4d5cae36e54ea58e10900aaae498d14dd4070c9442"
+        },
+        {
+          "bytes": 3235,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/unit_mutation_initializers/checked-programs/program-6.json",
+          "sha256": "fd47b85432ec21eb8132311d9aa7fe1b5f1c0009851b07a7b76e9733c7945cbe"
+        },
+        {
+          "bytes": 3235,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/unit_mutation_initializers/checked-programs/program-7.json",
+          "sha256": "bb29e392ec1e6b0492364af7c01c714ee904020496e71009e8328c48cadc0a88"
+        },
+        {
+          "bytes": 10743,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/unit_mutation_initializers/checked-programs/program-8.json",
+          "sha256": "6131b439d4ac67fa81ff8aaa74f057a8ea14d57338753188c378803676e3037b"
+        },
+        {
+          "bytes": 5576,
+          "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/unit_mutation_initializers/checked-programs/program-9.json",
+          "sha256": "517ec3979b448b62ad49de0c6af778bee1a50d3f2bf18a877ba0a628eed7a6e4"
+        }
+      ],
+      "rust": {
+        "bytes": 569039,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/unit_mutation_initializers/lib.rs",
+        "sha256": "0993486abb7f07249b41fac9d0db4aba8a349f670452ddb23538413b663db2c4"
+      }
+    },
+    {
+      "currentSHA256": "6f5bbee42ff7f54d2aaf8ad9000eabb13fc091a6fc17a7a6ee09d728319ea9cf",
+      "ordinal": 70,
+      "original": "examples/rust_backend/vector_widen.compact",
+      "programs": [],
+      "rust": {
+        "bytes": 13151,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/vector_widen/lib.rs",
+        "sha256": "f8ffd49710bce47c146e3cdc90ccd4df902c78a0e256341f3432c871c989c4e7"
+      }
+    },
+    {
+      "currentSHA256": "a25c25dcd8d03c398988df73aa7261ec6545f9e55953dcf8e4b67c7c31fa8ddd",
+      "ordinal": 71,
+      "original": "examples/rust_backend/witness_effect_order.compact",
+      "programs": [],
+      "rust": {
+        "bytes": 23162,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/witness_effect_order/lib.rs",
+        "sha256": "4d8dbe5f55e50081c218086ed4253bb3c5bd5446abcedb55f353c7d980a7ead8"
+      }
+    },
+    {
+      "currentSHA256": "18cd7f328e2552145a98447599f2b9a117909a611484f325be024e3edcbf7ef4",
+      "ordinal": 72,
+      "original": "examples/rust_backend/witness_vector_action.compact",
+      "programs": [],
+      "rust": {
+        "bytes": 23584,
+        "path": "tools/compact-rust-backend/tests/current-emission/examples/rust_backend/witness_vector_action/lib.rs",
+        "sha256": "5d0c283edd16d54ad4b1dd5f65b13ee7fd68335fefed45ebfa2c87b6e1316a5f"
+      }
+    },
+    {
+      "currentSHA256": "aa671db5b5b03d681655783e5f6f6b8c270067edc17f659aa381f10641506fc5",
+      "ordinal": 73,
+      "original": "test-center/test-contracts/coracle.compact",
+      "programs": [],
+      "rust": {
+        "bytes": 292797,
+        "path": "tools/compact-rust-backend/tests/current-emission/test-center/test-contracts/coracle/lib.rs",
+        "sha256": "217c702d86fd5b59c72a00c0bbe056b5061667a2432579e3ce8d97baceba524c"
+      }
+    },
+    {
+      "currentSHA256": "d3ceb103f79f43312ef280bc0808583373560fa9da87f552166cfcf98aef76c0",
+      "ordinal": 74,
+      "original": "tools/compact-rust-backend/tests/point-composition/point_digest.compact",
+      "programs": [],
+      "rust": {
+        "bytes": 28643,
+        "path": "tools/compact-rust-backend/tests/current-emission/tools/compact-rust-backend/tests/point-composition/point_digest/lib.rs",
+        "sha256": "cc38f0591388fb21b69813850cc5093c68686a4f2ecd3acdbc5f1b4f59d7384b"
+      }
+    }
+  ],
+  "schema": "compact-current-emission-corpus-epoch-fixtures/v1"
+}

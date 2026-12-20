@@ -1,0 +1,30 @@
+{
+  "typed": {
+    "circuit": "run_checked",
+    "k": 7,
+    "rows": 118,
+    "inputZkirSHA256": "13b4f27787c9a40b8ace9ed6e262b59d1a999bec9ba0f4455306245df7cf71a8",
+    "newBzkir": {
+      "bytes": 376,
+      "sha256": "efe36f375d54c75143d316bd48fff8b21a369ad502b4582d896eb3d6b722b666",
+      "mode": 420
+    },
+    "allPriorSDKFilesUnchanged": true,
+    "keysCreated": false,
+    "proofsCreated": false
+  },
+  "typed-mutant": {
+    "circuit": "run_field",
+    "k": 9,
+    "rows": 356,
+    "inputZkirSHA256": "83fc7d55cd43f66d39d80edb372c52dd5cc875a8271b8e74f794bc4870e0dab2",
+    "newBzkir": {
+      "bytes": 1377,
+      "sha256": "d22fd297a4ce960fe60c7765eb62d6ecb91937a7178e105375bd6264b56d498b",
+      "mode": 420
+    },
+    "allPriorSDKFilesUnchanged": true,
+    "keysCreated": false,
+    "proofsCreated": false
+  }
+}

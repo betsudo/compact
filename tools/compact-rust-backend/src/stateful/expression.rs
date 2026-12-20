@@ -2498,7 +2498,7 @@ fn render_arithmetic_operation(
             Ok((rendered, left_ty, left_effect || right_effect))
         }
         Expr::Equal { left, right } | Expr::NotEqual { left, right } => {
-            let (left, left_ty, left_effect) = render_state_expression_observed(
+            let (left, mut left_ty, left_effect) = render_state_expression_observed(
                 left,
                 parameters,
                 statements,
@@ -2516,7 +2516,7 @@ fn render_arithmetic_operation(
             } else {
                 statements.push(syn::parse_quote!(let #left_name = #left;));
             }
-            let (right, right_ty, right_effect) = render_state_expression_observed(
+            let (mut right, mut right_ty, right_effect) = render_state_expression_observed(
                 right,
                 parameters,
                 statements,
@@ -2524,6 +2524,20 @@ fn render_arithmetic_operation(
                 query_effect,
                 environment,
             )?;
+            // The left operand is already evaluated and bound before the right
+            // operand's statements. Normalize only the outer aggregate carrier;
+            // checked coercion consumes that binding (or the lowered right
+            // expression) without visiting either source child again.
+            let mut left = syn::parse_quote!(#left_name);
+            if crate::pure_semantics::coercion::exact_tuple_vector_carrier(&left_ty, &right_ty)? {
+                left = coerce_expression(left, &left_ty, &right_ty, 0)?;
+                left_ty = right_ty.clone();
+            } else if crate::pure_semantics::coercion::exact_tuple_vector_carrier(
+                &right_ty, &left_ty,
+            )? {
+                right = coerce_expression(right, &right_ty, &left_ty, 0)?;
+                right_ty = left_ty.clone();
+            }
             if right_ty != left_ty {
                 return Err(RenderError::TypeMismatch {
                     expected: left_ty,
@@ -2550,7 +2564,7 @@ fn render_arithmetic_operation(
                 // chained comparison. Keep the child's syntax tree intact.
                 syn::Expr::Binary(syn::ExprBinary {
                     attrs: vec![],
-                    left: Box::new(syn::parse_quote!(#left_name)),
+                    left: Box::new(left),
                     op: if negated {
                         syn::BinOp::Ne(syn::token::Ne::default())
                     } else {

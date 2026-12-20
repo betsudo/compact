@@ -10,6 +10,11 @@ The Rust target uses the Compact frontend, a typed private IR, a Rust AST emitte
 
 ## Ledger 9 migration
 
+Delivery uses one active PR at a time; queued contributions stay in the backlog
+until stabilization finishes. Reproduce failures with focused local checks and
+Docker before hosted CI. Native ARM, emulated x86 and native x86 results retain
+separate qualification scopes. See the [maintained delivery policy](plans/ledger9-adoption.md#delivery-policy--16-december-2026).
+
 Use the [Ledger 9 adoption plan](plans/ledger9-adoption.md) for the local
 migration status and the [versions and targets guide](guides/versions-and-targets.md)
 for the matching compiler, Rust and TypeScript runtime, and ZKIR tools.

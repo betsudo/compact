@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/project/",
+  "sources": ["examples/rust_backend/aggregate_literal_projection_widening/conditional.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;EAGA;;;;;;;;;;MAAA,AAAA,KAAgK;;OAAA;;;;GAgB/J;EAhBD;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;GAgBC;EAhBD,AAAA,QAAgK,CAAtI,MAAY,EAAC,OAAuB,EAAC,OAAuB;WAA4B,MAAI,IAAE,OAAK,KAAI,OAAK,QAAM,OAAK,KAAI,OAAK;GAAM;;;;;;;;;;;;;;;;;;;;;;;EAAhK,AAAA,KAAgK;;;;UAAtI,MAAY;UAAC,OAAuB;UAAC,OAAuB;;;;;;;;;;;;;;;;;;;;;;mCAA5D,MAAY,EAAC,OAAuB,EAAC,OAAuB;GAA0E;;;;;;;;;;;"
+}

@@ -18,6 +18,7 @@
     "prepare": "npm run build",
     "check": "npm run build && npm run format:check",
     "test": "npm run build && vitest run",
+    "test:upstream": "npm run build && vitest run --config vitest.upstream.config.mjs",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",

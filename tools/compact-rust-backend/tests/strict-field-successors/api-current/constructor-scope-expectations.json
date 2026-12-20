@@ -1,0 +1,4716 @@
+{
+  "aliased_tuple_variable": {
+    "path": "supplemental/aliased_tuple_variable.compact",
+    "raw_refusal": "Rust backend does not yet support this cast",
+    "source_sha256": "f8ca3aef0c339c6678f9a876c16825a140faa6b65db6be55412b431335dddb16"
+  },
+  "aliased_uint_component": {
+    "condition_origins": [
+      {
+        "kind": "equal",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition"
+        ],
+        "physical_span": [
+          0,
+          22,
+          18,
+          891,
+          22,
+          39,
+          912
+        ],
+        "source_fragment": "[item, item] == right"
+      },
+      {
+        "kind": "tuple",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left"
+        ],
+        "physical_span": [
+          0,
+          22,
+          18,
+          891,
+          22,
+          39,
+          912
+        ],
+        "source_fragment": "[item, item] == right"
+      },
+      {
+        "kind": "parameter",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left",
+          "elements",
+          0
+        ],
+        "physical_span": [
+          0,
+          22,
+          19,
+          892,
+          22,
+          23,
+          896
+        ],
+        "source_fragment": "item"
+      },
+      {
+        "kind": "parameter",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left",
+          "elements",
+          1
+        ],
+        "physical_span": [
+          0,
+          22,
+          25,
+          898,
+          22,
+          29,
+          902
+        ],
+        "source_fragment": "item"
+      },
+      {
+        "kind": "parameter",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "right"
+        ],
+        "physical_span": [
+          0,
+          22,
+          34,
+          907,
+          22,
+          39,
+          912
+        ],
+        "source_fragment": "right"
+      }
+    ],
+    "exports": [
+      "read",
+      "advance",
+      "advance_other"
+    ],
+    "loops": [
+      {
+        "binding": {
+          "name": "item",
+          "ty": {
+            "kind": "unsigned",
+            "max": "255"
+          }
+        },
+        "condition": {
+          "kind": "equal",
+          "left": {
+            "elements": [
+              {
+                "kind": "parameter",
+                "name": "item"
+              },
+              {
+                "kind": "parameter",
+                "name": "item"
+              }
+            ],
+            "kind": "tuple"
+          },
+          "right": {
+            "kind": "parameter",
+            "name": "right"
+          }
+        },
+        "length": 2,
+        "source": {
+          "kind": "parameter",
+          "name": "input"
+        }
+      }
+    ],
+    "parameters": [
+      {
+        "name": "input",
+        "ty": {
+          "element": {
+            "kind": "unsigned",
+            "max": "255"
+          },
+          "kind": "vector",
+          "length": 2
+        }
+      },
+      {
+        "name": "right",
+        "ty": {
+          "elements": [
+            {
+              "kind": "unsigned",
+              "max": "65535"
+            },
+            {
+              "kind": "unsigned",
+              "max": "65535"
+            }
+          ],
+          "kind": "tuple"
+        }
+      }
+    ],
+    "path": "supplemental/aliased_uint_component.compact",
+    "source_sha256": "1b71386b313daa0258bb92dd2872537ce6e47b4e92cb317bb44147cfe29977af"
+  },
+  "aliased_vector_variable": {
+    "condition_origins": [
+      {
+        "kind": "equal",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition"
+        ],
+        "physical_span": [
+          0,
+          23,
+          18,
+          941,
+          23,
+          31,
+          954
+        ],
+        "source_fragment": "item == right"
+      },
+      {
+        "kind": "coerce",
+        "origin_role": "expression",
+        "origin_status": "derived",
+        "original_value_origin": {
+          "origin_role": "expression",
+          "origin_status": "provided",
+          "physical_span": [
+            0,
+            23,
+            18,
+            941,
+            23,
+            22,
+            945
+          ],
+          "source_fragment": "item"
+        },
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left"
+        ],
+        "physical_span": [
+          0,
+          23,
+          18,
+          941,
+          23,
+          31,
+          954
+        ],
+        "source_fragment": "item == right"
+      },
+      {
+        "kind": "parameter",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left",
+          "value"
+        ],
+        "physical_span": [
+          0,
+          23,
+          18,
+          941,
+          23,
+          22,
+          945
+        ],
+        "source_fragment": "item"
+      },
+      {
+        "kind": "parameter",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "right"
+        ],
+        "physical_span": [
+          0,
+          23,
+          26,
+          949,
+          23,
+          31,
+          954
+        ],
+        "source_fragment": "right"
+      }
+    ],
+    "exports": [
+      "read",
+      "advance",
+      "advance_other"
+    ],
+    "loops": [
+      {
+        "binding": {
+          "name": "item",
+          "ty": {
+            "element": {
+              "kind": "unsigned",
+              "max": "255"
+            },
+            "kind": "vector",
+            "length": 2
+          }
+        },
+        "condition": {
+          "kind": "equal",
+          "left": {
+            "kind": "coerce",
+            "ty": {
+              "element": {
+                "kind": "unsigned",
+                "max": "65535"
+              },
+              "kind": "vector",
+              "length": 2
+            },
+            "value": {
+              "kind": "parameter",
+              "name": "item"
+            }
+          },
+          "right": {
+            "kind": "parameter",
+            "name": "right"
+          }
+        },
+        "length": 2,
+        "source": {
+          "kind": "parameter",
+          "name": "input"
+        }
+      }
+    ],
+    "parameters": [
+      {
+        "name": "input",
+        "ty": {
+          "element": {
+            "element": {
+              "kind": "unsigned",
+              "max": "255"
+            },
+            "kind": "vector",
+            "length": 2
+          },
+          "kind": "vector",
+          "length": 2
+        }
+      },
+      {
+        "name": "right",
+        "ty": {
+          "element": {
+            "kind": "unsigned",
+            "max": "65535"
+          },
+          "kind": "vector",
+          "length": 2
+        }
+      }
+    ],
+    "path": "supplemental/aliased_vector_variable.compact",
+    "source_sha256": "70a3b56083a8ebff0a8d121be262d6c5b8dbea01d4c649ad0516c09650154c32"
+  },
+  "asymmetric_eq": {
+    "condition_origins": [
+      {
+        "kind": "equal",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition"
+        ],
+        "physical_span": [
+          0,
+          21,
+          18,
+          868,
+          21,
+          39,
+          889
+        ],
+        "source_fragment": "[item, item] == right"
+      },
+      {
+        "kind": "tuple",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left"
+        ],
+        "physical_span": [
+          0,
+          21,
+          18,
+          868,
+          21,
+          39,
+          889
+        ],
+        "source_fragment": "[item, item] == right"
+      },
+      {
+        "kind": "parameter",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left",
+          "elements",
+          0
+        ],
+        "physical_span": [
+          0,
+          21,
+          19,
+          869,
+          21,
+          23,
+          873
+        ],
+        "source_fragment": "item"
+      },
+      {
+        "kind": "coerce",
+        "origin_role": "expression",
+        "origin_status": "derived",
+        "original_value_origin": {
+          "origin_role": "expression",
+          "origin_status": "provided",
+          "physical_span": [
+            0,
+            21,
+            25,
+            875,
+            21,
+            29,
+            879
+          ],
+          "source_fragment": "item"
+        },
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left",
+          "elements",
+          1
+        ],
+        "physical_span": [
+          0,
+          21,
+          25,
+          875,
+          21,
+          29,
+          879
+        ],
+        "source_fragment": "item"
+      },
+      {
+        "kind": "parameter",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left",
+          "elements",
+          1,
+          "value"
+        ],
+        "physical_span": [
+          0,
+          21,
+          25,
+          875,
+          21,
+          29,
+          879
+        ],
+        "source_fragment": "item"
+      },
+      {
+        "kind": "parameter",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "right"
+        ],
+        "physical_span": [
+          0,
+          21,
+          34,
+          884,
+          21,
+          39,
+          889
+        ],
+        "source_fragment": "right"
+      }
+    ],
+    "exports": [
+      "read",
+      "advance",
+      "advance_other"
+    ],
+    "loops": [
+      {
+        "binding": {
+          "name": "item",
+          "ty": {
+            "kind": "unsigned",
+            "max": "255"
+          }
+        },
+        "condition": {
+          "kind": "equal",
+          "left": {
+            "elements": [
+              {
+                "kind": "parameter",
+                "name": "item"
+              },
+              {
+                "kind": "coerce",
+                "ty": {
+                  "kind": "unsigned",
+                  "max": "65535"
+                },
+                "value": {
+                  "kind": "parameter",
+                  "name": "item"
+                }
+              }
+            ],
+            "kind": "tuple"
+          },
+          "right": {
+            "kind": "parameter",
+            "name": "right"
+          }
+        },
+        "length": 2,
+        "source": {
+          "kind": "parameter",
+          "name": "input"
+        }
+      }
+    ],
+    "parameters": [
+      {
+        "name": "input",
+        "ty": {
+          "element": {
+            "kind": "unsigned",
+            "max": "255"
+          },
+          "kind": "vector",
+          "length": 2
+        }
+      },
+      {
+        "name": "right",
+        "ty": {
+          "elements": [
+            {
+              "kind": "unsigned",
+              "max": "255"
+            },
+            {
+              "kind": "unsigned",
+              "max": "65535"
+            }
+          ],
+          "kind": "tuple"
+        }
+      }
+    ],
+    "path": "asymmetric_eq.compact",
+    "source_sha256": "11e5021d73ec252c686760aec7793a2ed154d11b0940ed84f366b2be6f1dca6f"
+  },
+  "direct_tuple_variable": {
+    "condition_origins": [
+      {
+        "kind": "equal",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition"
+        ],
+        "physical_span": [
+          0,
+          21,
+          18,
+          880,
+          21,
+          31,
+          893
+        ],
+        "source_fragment": "item == right"
+      },
+      {
+        "kind": "coerce",
+        "origin_role": "expression",
+        "origin_status": "derived",
+        "original_value_origin": {
+          "origin_role": "expression",
+          "origin_status": "provided",
+          "physical_span": [
+            0,
+            21,
+            18,
+            880,
+            21,
+            22,
+            884
+          ],
+          "source_fragment": "item"
+        },
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left"
+        ],
+        "physical_span": [
+          0,
+          21,
+          18,
+          880,
+          21,
+          31,
+          893
+        ],
+        "source_fragment": "item == right"
+      },
+      {
+        "kind": "parameter",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left",
+          "value"
+        ],
+        "physical_span": [
+          0,
+          21,
+          18,
+          880,
+          21,
+          22,
+          884
+        ],
+        "source_fragment": "item"
+      },
+      {
+        "kind": "parameter",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "right"
+        ],
+        "physical_span": [
+          0,
+          21,
+          26,
+          888,
+          21,
+          31,
+          893
+        ],
+        "source_fragment": "right"
+      }
+    ],
+    "exports": [
+      "read",
+      "advance",
+      "advance_other"
+    ],
+    "loops": [
+      {
+        "binding": {
+          "name": "item",
+          "ty": {
+            "elements": [
+              {
+                "kind": "unsigned",
+                "max": "255"
+              },
+              {
+                "kind": "unsigned",
+                "max": "255"
+              }
+            ],
+            "kind": "tuple"
+          }
+        },
+        "condition": {
+          "kind": "equal",
+          "left": {
+            "kind": "coerce",
+            "ty": {
+              "elements": [
+                {
+                  "kind": "unsigned",
+                  "max": "65535"
+                },
+                {
+                  "kind": "unsigned",
+                  "max": "65535"
+                }
+              ],
+              "kind": "tuple"
+            },
+            "value": {
+              "kind": "parameter",
+              "name": "item"
+            }
+          },
+          "right": {
+            "kind": "parameter",
+            "name": "right"
+          }
+        },
+        "length": 2,
+        "source": {
+          "kind": "parameter",
+          "name": "input"
+        }
+      }
+    ],
+    "parameters": [
+      {
+        "name": "input",
+        "ty": {
+          "element": {
+            "elements": [
+              {
+                "kind": "unsigned",
+                "max": "255"
+              },
+              {
+                "kind": "unsigned",
+                "max": "255"
+              }
+            ],
+            "kind": "tuple"
+          },
+          "kind": "vector",
+          "length": 2
+        }
+      },
+      {
+        "name": "right",
+        "ty": {
+          "elements": [
+            {
+              "kind": "unsigned",
+              "max": "65535"
+            },
+            {
+              "kind": "unsigned",
+              "max": "65535"
+            }
+          ],
+          "kind": "tuple"
+        }
+      }
+    ],
+    "path": "supplemental/direct_tuple_variable.compact",
+    "source_sha256": "b85071f64bac24eba9da5b847d3931970c267136f06b203fcb145f2785f59e51"
+  },
+  "direct_vector_variable": {
+    "condition_origins": [
+      {
+        "kind": "equal",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition"
+        ],
+        "physical_span": [
+          0,
+          21,
+          18,
+          879,
+          21,
+          31,
+          892
+        ],
+        "source_fragment": "item == right"
+      },
+      {
+        "kind": "coerce",
+        "origin_role": "expression",
+        "origin_status": "derived",
+        "original_value_origin": {
+          "origin_role": "expression",
+          "origin_status": "provided",
+          "physical_span": [
+            0,
+            21,
+            18,
+            879,
+            21,
+            22,
+            883
+          ],
+          "source_fragment": "item"
+        },
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left"
+        ],
+        "physical_span": [
+          0,
+          21,
+          18,
+          879,
+          21,
+          31,
+          892
+        ],
+        "source_fragment": "item == right"
+      },
+      {
+        "kind": "parameter",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left",
+          "value"
+        ],
+        "physical_span": [
+          0,
+          21,
+          18,
+          879,
+          21,
+          22,
+          883
+        ],
+        "source_fragment": "item"
+      },
+      {
+        "kind": "parameter",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "right"
+        ],
+        "physical_span": [
+          0,
+          21,
+          26,
+          887,
+          21,
+          31,
+          892
+        ],
+        "source_fragment": "right"
+      }
+    ],
+    "exports": [
+      "read",
+      "advance",
+      "advance_other"
+    ],
+    "loops": [
+      {
+        "binding": {
+          "name": "item",
+          "ty": {
+            "element": {
+              "kind": "unsigned",
+              "max": "255"
+            },
+            "kind": "vector",
+            "length": 2
+          }
+        },
+        "condition": {
+          "kind": "equal",
+          "left": {
+            "kind": "coerce",
+            "ty": {
+              "element": {
+                "kind": "unsigned",
+                "max": "65535"
+              },
+              "kind": "vector",
+              "length": 2
+            },
+            "value": {
+              "kind": "parameter",
+              "name": "item"
+            }
+          },
+          "right": {
+            "kind": "parameter",
+            "name": "right"
+          }
+        },
+        "length": 2,
+        "source": {
+          "kind": "parameter",
+          "name": "input"
+        }
+      }
+    ],
+    "parameters": [
+      {
+        "name": "input",
+        "ty": {
+          "element": {
+            "element": {
+              "kind": "unsigned",
+              "max": "255"
+            },
+            "kind": "vector",
+            "length": 2
+          },
+          "kind": "vector",
+          "length": 2
+        }
+      },
+      {
+        "name": "right",
+        "ty": {
+          "element": {
+            "kind": "unsigned",
+            "max": "65535"
+          },
+          "kind": "vector",
+          "length": 2
+        }
+      }
+    ],
+    "path": "supplemental/direct_vector_variable.compact",
+    "source_sha256": "0acebdb3b0d47ed7c5bcafe38a8e5efae19bc78b75e84ecbea31b178d851c4c7"
+  },
+  "flat_eq": {
+    "condition_origins": [
+      {
+        "kind": "equal",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition"
+        ],
+        "physical_span": [
+          0,
+          21,
+          18,
+          869,
+          21,
+          39,
+          890
+        ],
+        "source_fragment": "[item, item] == right"
+      },
+      {
+        "kind": "tuple",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left"
+        ],
+        "physical_span": [
+          0,
+          21,
+          18,
+          869,
+          21,
+          39,
+          890
+        ],
+        "source_fragment": "[item, item] == right"
+      },
+      {
+        "kind": "coerce",
+        "origin_role": "expression",
+        "origin_status": "derived",
+        "original_value_origin": {
+          "origin_role": "expression",
+          "origin_status": "provided",
+          "physical_span": [
+            0,
+            21,
+            19,
+            870,
+            21,
+            23,
+            874
+          ],
+          "source_fragment": "item"
+        },
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left",
+          "elements",
+          0
+        ],
+        "physical_span": [
+          0,
+          21,
+          19,
+          870,
+          21,
+          23,
+          874
+        ],
+        "source_fragment": "item"
+      },
+      {
+        "kind": "parameter",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left",
+          "elements",
+          0,
+          "value"
+        ],
+        "physical_span": [
+          0,
+          21,
+          19,
+          870,
+          21,
+          23,
+          874
+        ],
+        "source_fragment": "item"
+      },
+      {
+        "kind": "coerce",
+        "origin_role": "expression",
+        "origin_status": "derived",
+        "original_value_origin": {
+          "origin_role": "expression",
+          "origin_status": "provided",
+          "physical_span": [
+            0,
+            21,
+            25,
+            876,
+            21,
+            29,
+            880
+          ],
+          "source_fragment": "item"
+        },
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left",
+          "elements",
+          1
+        ],
+        "physical_span": [
+          0,
+          21,
+          25,
+          876,
+          21,
+          29,
+          880
+        ],
+        "source_fragment": "item"
+      },
+      {
+        "kind": "parameter",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left",
+          "elements",
+          1,
+          "value"
+        ],
+        "physical_span": [
+          0,
+          21,
+          25,
+          876,
+          21,
+          29,
+          880
+        ],
+        "source_fragment": "item"
+      },
+      {
+        "kind": "parameter",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "right"
+        ],
+        "physical_span": [
+          0,
+          21,
+          34,
+          885,
+          21,
+          39,
+          890
+        ],
+        "source_fragment": "right"
+      }
+    ],
+    "exports": [
+      "read",
+      "advance",
+      "advance_other"
+    ],
+    "loops": [
+      {
+        "binding": {
+          "name": "item",
+          "ty": {
+            "kind": "unsigned",
+            "max": "255"
+          }
+        },
+        "condition": {
+          "kind": "equal",
+          "left": {
+            "elements": [
+              {
+                "kind": "coerce",
+                "ty": {
+                  "kind": "unsigned",
+                  "max": "65535"
+                },
+                "value": {
+                  "kind": "parameter",
+                  "name": "item"
+                }
+              },
+              {
+                "kind": "coerce",
+                "ty": {
+                  "kind": "unsigned",
+                  "max": "65535"
+                },
+                "value": {
+                  "kind": "parameter",
+                  "name": "item"
+                }
+              }
+            ],
+            "kind": "tuple"
+          },
+          "right": {
+            "kind": "parameter",
+            "name": "right"
+          }
+        },
+        "length": 2,
+        "source": {
+          "kind": "parameter",
+          "name": "input"
+        }
+      }
+    ],
+    "parameters": [
+      {
+        "name": "input",
+        "ty": {
+          "element": {
+            "kind": "unsigned",
+            "max": "255"
+          },
+          "kind": "vector",
+          "length": 2
+        }
+      },
+      {
+        "name": "right",
+        "ty": {
+          "elements": [
+            {
+              "kind": "unsigned",
+              "max": "65535"
+            },
+            {
+              "kind": "unsigned",
+              "max": "65535"
+            }
+          ],
+          "kind": "tuple"
+        }
+      }
+    ],
+    "path": "flat_eq.compact",
+    "source_sha256": "6fa16648dab35f08117373132d64f6e921bed4081993fcfe95fc889b44280ca4"
+  },
+  "flat_ne": {
+    "condition_origins": [
+      {
+        "kind": "not_equal",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition"
+        ],
+        "physical_span": [
+          0,
+          21,
+          18,
+          869,
+          21,
+          39,
+          890
+        ],
+        "source_fragment": "[item, item] != right"
+      },
+      {
+        "kind": "tuple",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left"
+        ],
+        "physical_span": [
+          0,
+          21,
+          18,
+          869,
+          21,
+          39,
+          890
+        ],
+        "source_fragment": "[item, item] != right"
+      },
+      {
+        "kind": "coerce",
+        "origin_role": "expression",
+        "origin_status": "derived",
+        "original_value_origin": {
+          "origin_role": "expression",
+          "origin_status": "provided",
+          "physical_span": [
+            0,
+            21,
+            19,
+            870,
+            21,
+            23,
+            874
+          ],
+          "source_fragment": "item"
+        },
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left",
+          "elements",
+          0
+        ],
+        "physical_span": [
+          0,
+          21,
+          19,
+          870,
+          21,
+          23,
+          874
+        ],
+        "source_fragment": "item"
+      },
+      {
+        "kind": "parameter",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left",
+          "elements",
+          0,
+          "value"
+        ],
+        "physical_span": [
+          0,
+          21,
+          19,
+          870,
+          21,
+          23,
+          874
+        ],
+        "source_fragment": "item"
+      },
+      {
+        "kind": "coerce",
+        "origin_role": "expression",
+        "origin_status": "derived",
+        "original_value_origin": {
+          "origin_role": "expression",
+          "origin_status": "provided",
+          "physical_span": [
+            0,
+            21,
+            25,
+            876,
+            21,
+            29,
+            880
+          ],
+          "source_fragment": "item"
+        },
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left",
+          "elements",
+          1
+        ],
+        "physical_span": [
+          0,
+          21,
+          25,
+          876,
+          21,
+          29,
+          880
+        ],
+        "source_fragment": "item"
+      },
+      {
+        "kind": "parameter",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left",
+          "elements",
+          1,
+          "value"
+        ],
+        "physical_span": [
+          0,
+          21,
+          25,
+          876,
+          21,
+          29,
+          880
+        ],
+        "source_fragment": "item"
+      },
+      {
+        "kind": "parameter",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "right"
+        ],
+        "physical_span": [
+          0,
+          21,
+          34,
+          885,
+          21,
+          39,
+          890
+        ],
+        "source_fragment": "right"
+      }
+    ],
+    "exports": [
+      "read",
+      "advance",
+      "advance_other"
+    ],
+    "loops": [
+      {
+        "binding": {
+          "name": "item",
+          "ty": {
+            "kind": "unsigned",
+            "max": "255"
+          }
+        },
+        "condition": {
+          "kind": "not_equal",
+          "left": {
+            "elements": [
+              {
+                "kind": "coerce",
+                "ty": {
+                  "kind": "unsigned",
+                  "max": "65535"
+                },
+                "value": {
+                  "kind": "parameter",
+                  "name": "item"
+                }
+              },
+              {
+                "kind": "coerce",
+                "ty": {
+                  "kind": "unsigned",
+                  "max": "65535"
+                },
+                "value": {
+                  "kind": "parameter",
+                  "name": "item"
+                }
+              }
+            ],
+            "kind": "tuple"
+          },
+          "right": {
+            "kind": "parameter",
+            "name": "right"
+          }
+        },
+        "length": 2,
+        "source": {
+          "kind": "parameter",
+          "name": "input"
+        }
+      }
+    ],
+    "parameters": [
+      {
+        "name": "input",
+        "ty": {
+          "element": {
+            "kind": "unsigned",
+            "max": "255"
+          },
+          "kind": "vector",
+          "length": 2
+        }
+      },
+      {
+        "name": "right",
+        "ty": {
+          "elements": [
+            {
+              "kind": "unsigned",
+              "max": "65535"
+            },
+            {
+              "kind": "unsigned",
+              "max": "65535"
+            }
+          ],
+          "kind": "tuple"
+        }
+      }
+    ],
+    "path": "flat_ne.compact",
+    "source_sha256": "32f80fe15a4d46904f9b31f4bb35e844d5d2b33b59f38485da2e30c2efcb4e25"
+  },
+  "hash_tuple_argument": {
+    "condition_origins": [
+      {
+        "kind": "equal",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition"
+        ],
+        "physical_span": [
+          0,
+          21,
+          18,
+          858,
+          21,
+          77,
+          917
+        ],
+        "source_fragment": "persistentHash<[Uint<16>, Uint<16>]>([item, item]) == right"
+      },
+      {
+        "kind": "persistent_hash",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left"
+        ],
+        "physical_span": [
+          0,
+          21,
+          18,
+          858,
+          21,
+          68,
+          908
+        ],
+        "source_fragment": "persistentHash<[Uint<16>, Uint<16>]>([item, item])"
+      },
+      {
+        "kind": "tuple",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left",
+          "value"
+        ],
+        "physical_span": [
+          0,
+          21,
+          18,
+          858,
+          21,
+          68,
+          908
+        ],
+        "source_fragment": "persistentHash<[Uint<16>, Uint<16>]>([item, item])"
+      },
+      {
+        "kind": "coerce",
+        "origin_role": "expression",
+        "origin_status": "derived",
+        "original_value_origin": {
+          "origin_role": "expression",
+          "origin_status": "provided",
+          "physical_span": [
+            0,
+            21,
+            56,
+            896,
+            21,
+            60,
+            900
+          ],
+          "source_fragment": "item"
+        },
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left",
+          "value",
+          "elements",
+          0
+        ],
+        "physical_span": [
+          0,
+          21,
+          56,
+          896,
+          21,
+          60,
+          900
+        ],
+        "source_fragment": "item"
+      },
+      {
+        "kind": "parameter",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left",
+          "value",
+          "elements",
+          0,
+          "value"
+        ],
+        "physical_span": [
+          0,
+          21,
+          56,
+          896,
+          21,
+          60,
+          900
+        ],
+        "source_fragment": "item"
+      },
+      {
+        "kind": "coerce",
+        "origin_role": "expression",
+        "origin_status": "derived",
+        "original_value_origin": {
+          "origin_role": "expression",
+          "origin_status": "provided",
+          "physical_span": [
+            0,
+            21,
+            62,
+            902,
+            21,
+            66,
+            906
+          ],
+          "source_fragment": "item"
+        },
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left",
+          "value",
+          "elements",
+          1
+        ],
+        "physical_span": [
+          0,
+          21,
+          62,
+          902,
+          21,
+          66,
+          906
+        ],
+        "source_fragment": "item"
+      },
+      {
+        "kind": "parameter",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left",
+          "value",
+          "elements",
+          1,
+          "value"
+        ],
+        "physical_span": [
+          0,
+          21,
+          62,
+          902,
+          21,
+          66,
+          906
+        ],
+        "source_fragment": "item"
+      },
+      {
+        "kind": "parameter",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "right"
+        ],
+        "physical_span": [
+          0,
+          21,
+          72,
+          912,
+          21,
+          77,
+          917
+        ],
+        "source_fragment": "right"
+      }
+    ],
+    "exports": [
+      "read",
+      "advance",
+      "advance_other"
+    ],
+    "loops": [
+      {
+        "binding": {
+          "name": "item",
+          "ty": {
+            "kind": "unsigned",
+            "max": "255"
+          }
+        },
+        "condition": {
+          "kind": "equal",
+          "left": {
+            "kind": "persistent_hash",
+            "value": {
+              "elements": [
+                {
+                  "kind": "coerce",
+                  "ty": {
+                    "kind": "unsigned",
+                    "max": "65535"
+                  },
+                  "value": {
+                    "kind": "parameter",
+                    "name": "item"
+                  }
+                },
+                {
+                  "kind": "coerce",
+                  "ty": {
+                    "kind": "unsigned",
+                    "max": "65535"
+                  },
+                  "value": {
+                    "kind": "parameter",
+                    "name": "item"
+                  }
+                }
+              ],
+              "kind": "tuple"
+            }
+          },
+          "right": {
+            "kind": "parameter",
+            "name": "right"
+          }
+        },
+        "length": 2,
+        "source": {
+          "kind": "parameter",
+          "name": "input"
+        }
+      }
+    ],
+    "parameters": [
+      {
+        "name": "input",
+        "ty": {
+          "element": {
+            "kind": "unsigned",
+            "max": "255"
+          },
+          "kind": "vector",
+          "length": 2
+        }
+      },
+      {
+        "name": "right",
+        "ty": {
+          "kind": "bytes",
+          "length": 32
+        }
+      }
+    ],
+    "path": "supplemental/hash_tuple_argument.compact",
+    "source_sha256": "2bdca9812927c445186db3d1dc735f274f3594ab4235d80e8f34601579e05420"
+  },
+  "mixed_literal_eq": {
+    "condition_origins": [
+      {
+        "kind": "equal",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition"
+        ],
+        "physical_span": [
+          0,
+          21,
+          18,
+          869,
+          21,
+          36,
+          887
+        ],
+        "source_fragment": "[item, 0] == right"
+      },
+      {
+        "kind": "tuple",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left"
+        ],
+        "physical_span": [
+          0,
+          21,
+          18,
+          869,
+          21,
+          36,
+          887
+        ],
+        "source_fragment": "[item, 0] == right"
+      },
+      {
+        "kind": "coerce",
+        "origin_role": "expression",
+        "origin_status": "derived",
+        "original_value_origin": {
+          "origin_role": "expression",
+          "origin_status": "provided",
+          "physical_span": [
+            0,
+            21,
+            19,
+            870,
+            21,
+            23,
+            874
+          ],
+          "source_fragment": "item"
+        },
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left",
+          "elements",
+          0
+        ],
+        "physical_span": [
+          0,
+          21,
+          19,
+          870,
+          21,
+          23,
+          874
+        ],
+        "source_fragment": "item"
+      },
+      {
+        "kind": "parameter",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left",
+          "elements",
+          0,
+          "value"
+        ],
+        "physical_span": [
+          0,
+          21,
+          19,
+          870,
+          21,
+          23,
+          874
+        ],
+        "source_fragment": "item"
+      },
+      {
+        "kind": "unsigned_literal",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left",
+          "elements",
+          1
+        ],
+        "physical_span": [
+          0,
+          21,
+          25,
+          876,
+          21,
+          26,
+          877
+        ],
+        "source_fragment": "0"
+      },
+      {
+        "kind": "parameter",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "right"
+        ],
+        "physical_span": [
+          0,
+          21,
+          31,
+          882,
+          21,
+          36,
+          887
+        ],
+        "source_fragment": "right"
+      }
+    ],
+    "exports": [
+      "read",
+      "advance",
+      "advance_other"
+    ],
+    "loops": [
+      {
+        "binding": {
+          "name": "item",
+          "ty": {
+            "kind": "unsigned",
+            "max": "255"
+          }
+        },
+        "condition": {
+          "kind": "equal",
+          "left": {
+            "elements": [
+              {
+                "kind": "coerce",
+                "ty": {
+                  "kind": "unsigned",
+                  "max": "65535"
+                },
+                "value": {
+                  "kind": "parameter",
+                  "name": "item"
+                }
+              },
+              {
+                "kind": "unsigned_literal",
+                "max": "65535",
+                "value": "0"
+              }
+            ],
+            "kind": "tuple"
+          },
+          "right": {
+            "kind": "parameter",
+            "name": "right"
+          }
+        },
+        "length": 2,
+        "source": {
+          "kind": "parameter",
+          "name": "input"
+        }
+      }
+    ],
+    "parameters": [
+      {
+        "name": "input",
+        "ty": {
+          "element": {
+            "kind": "unsigned",
+            "max": "255"
+          },
+          "kind": "vector",
+          "length": 2
+        }
+      },
+      {
+        "name": "right",
+        "ty": {
+          "elements": [
+            {
+              "kind": "unsigned",
+              "max": "65535"
+            },
+            {
+              "kind": "unsigned",
+              "max": "65535"
+            }
+          ],
+          "kind": "tuple"
+        }
+      }
+    ],
+    "path": "mixed_literal_eq.compact",
+    "source_sha256": "cc66701e62b6388b8eb009a89803054e7dec7ec9661f709995b201ccfa8a50eb"
+  },
+  "nested_eq": {
+    "condition_origins": [
+      {
+        "kind": "equal",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition"
+        ],
+        "physical_span": [
+          0,
+          21,
+          18,
+          881,
+          21,
+          47,
+          910
+        ],
+        "source_fragment": "[item, [item, item]] == right"
+      },
+      {
+        "kind": "tuple",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left"
+        ],
+        "physical_span": [
+          0,
+          21,
+          18,
+          881,
+          21,
+          47,
+          910
+        ],
+        "source_fragment": "[item, [item, item]] == right"
+      },
+      {
+        "kind": "coerce",
+        "origin_role": "expression",
+        "origin_status": "derived",
+        "original_value_origin": {
+          "origin_role": "expression",
+          "origin_status": "provided",
+          "physical_span": [
+            0,
+            21,
+            19,
+            882,
+            21,
+            23,
+            886
+          ],
+          "source_fragment": "item"
+        },
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left",
+          "elements",
+          0
+        ],
+        "physical_span": [
+          0,
+          21,
+          19,
+          882,
+          21,
+          23,
+          886
+        ],
+        "source_fragment": "item"
+      },
+      {
+        "kind": "parameter",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left",
+          "elements",
+          0,
+          "value"
+        ],
+        "physical_span": [
+          0,
+          21,
+          19,
+          882,
+          21,
+          23,
+          886
+        ],
+        "source_fragment": "item"
+      },
+      {
+        "kind": "tuple",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left",
+          "elements",
+          1
+        ],
+        "physical_span": [
+          0,
+          21,
+          25,
+          888,
+          21,
+          37,
+          900
+        ],
+        "source_fragment": "[item, item]"
+      },
+      {
+        "kind": "coerce",
+        "origin_role": "expression",
+        "origin_status": "derived",
+        "original_value_origin": {
+          "origin_role": "expression",
+          "origin_status": "provided",
+          "physical_span": [
+            0,
+            21,
+            26,
+            889,
+            21,
+            30,
+            893
+          ],
+          "source_fragment": "item"
+        },
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left",
+          "elements",
+          1,
+          "elements",
+          0
+        ],
+        "physical_span": [
+          0,
+          21,
+          26,
+          889,
+          21,
+          30,
+          893
+        ],
+        "source_fragment": "item"
+      },
+      {
+        "kind": "parameter",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left",
+          "elements",
+          1,
+          "elements",
+          0,
+          "value"
+        ],
+        "physical_span": [
+          0,
+          21,
+          26,
+          889,
+          21,
+          30,
+          893
+        ],
+        "source_fragment": "item"
+      },
+      {
+        "kind": "coerce",
+        "origin_role": "expression",
+        "origin_status": "derived",
+        "original_value_origin": {
+          "origin_role": "expression",
+          "origin_status": "provided",
+          "physical_span": [
+            0,
+            21,
+            32,
+            895,
+            21,
+            36,
+            899
+          ],
+          "source_fragment": "item"
+        },
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left",
+          "elements",
+          1,
+          "elements",
+          1
+        ],
+        "physical_span": [
+          0,
+          21,
+          32,
+          895,
+          21,
+          36,
+          899
+        ],
+        "source_fragment": "item"
+      },
+      {
+        "kind": "parameter",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left",
+          "elements",
+          1,
+          "elements",
+          1,
+          "value"
+        ],
+        "physical_span": [
+          0,
+          21,
+          32,
+          895,
+          21,
+          36,
+          899
+        ],
+        "source_fragment": "item"
+      },
+      {
+        "kind": "parameter",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "right"
+        ],
+        "physical_span": [
+          0,
+          21,
+          42,
+          905,
+          21,
+          47,
+          910
+        ],
+        "source_fragment": "right"
+      }
+    ],
+    "exports": [
+      "read",
+      "advance",
+      "advance_other"
+    ],
+    "loops": [
+      {
+        "binding": {
+          "name": "item",
+          "ty": {
+            "kind": "unsigned",
+            "max": "255"
+          }
+        },
+        "condition": {
+          "kind": "equal",
+          "left": {
+            "elements": [
+              {
+                "kind": "coerce",
+                "ty": {
+                  "kind": "unsigned",
+                  "max": "65535"
+                },
+                "value": {
+                  "kind": "parameter",
+                  "name": "item"
+                }
+              },
+              {
+                "elements": [
+                  {
+                    "kind": "coerce",
+                    "ty": {
+                      "kind": "unsigned",
+                      "max": "65535"
+                    },
+                    "value": {
+                      "kind": "parameter",
+                      "name": "item"
+                    }
+                  },
+                  {
+                    "kind": "coerce",
+                    "ty": {
+                      "kind": "unsigned",
+                      "max": "65535"
+                    },
+                    "value": {
+                      "kind": "parameter",
+                      "name": "item"
+                    }
+                  }
+                ],
+                "kind": "tuple"
+              }
+            ],
+            "kind": "tuple"
+          },
+          "right": {
+            "kind": "parameter",
+            "name": "right"
+          }
+        },
+        "length": 2,
+        "source": {
+          "kind": "parameter",
+          "name": "input"
+        }
+      }
+    ],
+    "parameters": [
+      {
+        "name": "input",
+        "ty": {
+          "element": {
+            "kind": "unsigned",
+            "max": "255"
+          },
+          "kind": "vector",
+          "length": 2
+        }
+      },
+      {
+        "name": "right",
+        "ty": {
+          "elements": [
+            {
+              "kind": "unsigned",
+              "max": "65535"
+            },
+            {
+              "elements": [
+                {
+                  "kind": "unsigned",
+                  "max": "65535"
+                },
+                {
+                  "kind": "unsigned",
+                  "max": "65535"
+                }
+              ],
+              "kind": "tuple"
+            }
+          ],
+          "kind": "tuple"
+        }
+      }
+    ],
+    "path": "nested_eq.compact",
+    "source_sha256": "be4a05af57f8da0ec7e7edb3a1dabb6338a82a2e0b0fd00856aceae6cdc03bcd"
+  },
+  "owned_capture_eq": {
+    "condition_origins": [
+      {
+        "kind": "equal",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition"
+        ],
+        "physical_span": [
+          0,
+          21,
+          18,
+          902,
+          21,
+          40,
+          924
+        ],
+        "source_fragment": "[item, extra] == right"
+      },
+      {
+        "kind": "tuple",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left"
+        ],
+        "physical_span": [
+          0,
+          21,
+          18,
+          902,
+          21,
+          40,
+          924
+        ],
+        "source_fragment": "[item, extra] == right"
+      },
+      {
+        "kind": "coerce",
+        "origin_role": "expression",
+        "origin_status": "derived",
+        "original_value_origin": {
+          "origin_role": "expression",
+          "origin_status": "provided",
+          "physical_span": [
+            0,
+            21,
+            19,
+            903,
+            21,
+            23,
+            907
+          ],
+          "source_fragment": "item"
+        },
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left",
+          "elements",
+          0
+        ],
+        "physical_span": [
+          0,
+          21,
+          19,
+          903,
+          21,
+          23,
+          907
+        ],
+        "source_fragment": "item"
+      },
+      {
+        "kind": "parameter",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left",
+          "elements",
+          0,
+          "value"
+        ],
+        "physical_span": [
+          0,
+          21,
+          19,
+          903,
+          21,
+          23,
+          907
+        ],
+        "source_fragment": "item"
+      },
+      {
+        "kind": "coerce",
+        "origin_role": "expression",
+        "origin_status": "derived",
+        "original_value_origin": {
+          "origin_role": "expression",
+          "origin_status": "provided",
+          "physical_span": [
+            0,
+            21,
+            25,
+            909,
+            21,
+            30,
+            914
+          ],
+          "source_fragment": "extra"
+        },
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left",
+          "elements",
+          1
+        ],
+        "physical_span": [
+          0,
+          21,
+          25,
+          909,
+          21,
+          30,
+          914
+        ],
+        "source_fragment": "extra"
+      },
+      {
+        "kind": "parameter",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left",
+          "elements",
+          1,
+          "value"
+        ],
+        "physical_span": [
+          0,
+          21,
+          25,
+          909,
+          21,
+          30,
+          914
+        ],
+        "source_fragment": "extra"
+      },
+      {
+        "kind": "parameter",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "right"
+        ],
+        "physical_span": [
+          0,
+          21,
+          35,
+          919,
+          21,
+          40,
+          924
+        ],
+        "source_fragment": "right"
+      },
+      {
+        "kind": "equal",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          2,
+          "steps",
+          0,
+          "condition"
+        ],
+        "physical_span": [
+          0,
+          24,
+          18,
+          1034,
+          24,
+          40,
+          1056
+        ],
+        "source_fragment": "[item, extra] == right"
+      },
+      {
+        "kind": "tuple",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          2,
+          "steps",
+          0,
+          "condition",
+          "left"
+        ],
+        "physical_span": [
+          0,
+          24,
+          18,
+          1034,
+          24,
+          40,
+          1056
+        ],
+        "source_fragment": "[item, extra] == right"
+      },
+      {
+        "kind": "coerce",
+        "origin_role": "expression",
+        "origin_status": "derived",
+        "original_value_origin": {
+          "origin_role": "expression",
+          "origin_status": "provided",
+          "physical_span": [
+            0,
+            24,
+            19,
+            1035,
+            24,
+            23,
+            1039
+          ],
+          "source_fragment": "item"
+        },
+        "path": [
+          "constructor",
+          "steps",
+          2,
+          "steps",
+          0,
+          "condition",
+          "left",
+          "elements",
+          0
+        ],
+        "physical_span": [
+          0,
+          24,
+          19,
+          1035,
+          24,
+          23,
+          1039
+        ],
+        "source_fragment": "item"
+      },
+      {
+        "kind": "parameter",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          2,
+          "steps",
+          0,
+          "condition",
+          "left",
+          "elements",
+          0,
+          "value"
+        ],
+        "physical_span": [
+          0,
+          24,
+          19,
+          1035,
+          24,
+          23,
+          1039
+        ],
+        "source_fragment": "item"
+      },
+      {
+        "kind": "coerce",
+        "origin_role": "expression",
+        "origin_status": "derived",
+        "original_value_origin": {
+          "origin_role": "expression",
+          "origin_status": "provided",
+          "physical_span": [
+            0,
+            24,
+            25,
+            1041,
+            24,
+            30,
+            1046
+          ],
+          "source_fragment": "extra"
+        },
+        "path": [
+          "constructor",
+          "steps",
+          2,
+          "steps",
+          0,
+          "condition",
+          "left",
+          "elements",
+          1
+        ],
+        "physical_span": [
+          0,
+          24,
+          25,
+          1041,
+          24,
+          30,
+          1046
+        ],
+        "source_fragment": "extra"
+      },
+      {
+        "kind": "parameter",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          2,
+          "steps",
+          0,
+          "condition",
+          "left",
+          "elements",
+          1,
+          "value"
+        ],
+        "physical_span": [
+          0,
+          24,
+          25,
+          1041,
+          24,
+          30,
+          1046
+        ],
+        "source_fragment": "extra"
+      },
+      {
+        "kind": "parameter",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          2,
+          "steps",
+          0,
+          "condition",
+          "right"
+        ],
+        "physical_span": [
+          0,
+          24,
+          35,
+          1051,
+          24,
+          40,
+          1056
+        ],
+        "source_fragment": "right"
+      }
+    ],
+    "exports": [
+      "read",
+      "advance",
+      "advance_other"
+    ],
+    "loops": [
+      {
+        "binding": {
+          "name": "item_Compact1",
+          "ty": {
+            "kind": "unsigned",
+            "max": "255"
+          }
+        },
+        "condition": {
+          "kind": "equal",
+          "left": {
+            "elements": [
+              {
+                "kind": "coerce",
+                "ty": {
+                  "kind": "unsigned",
+                  "max": "65535"
+                },
+                "value": {
+                  "kind": "parameter",
+                  "name": "item_Compact1"
+                }
+              },
+              {
+                "kind": "coerce",
+                "ty": {
+                  "element": {
+                    "kind": "field"
+                  },
+                  "kind": "vector",
+                  "length": 2
+                },
+                "value": {
+                  "kind": "parameter",
+                  "name": "extra"
+                }
+              }
+            ],
+            "kind": "tuple"
+          },
+          "right": {
+            "kind": "parameter",
+            "name": "right"
+          }
+        },
+        "length": 2,
+        "source": {
+          "kind": "parameter",
+          "name": "input"
+        }
+      },
+      {
+        "binding": {
+          "name": "item",
+          "ty": {
+            "kind": "unsigned",
+            "max": "255"
+          }
+        },
+        "condition": {
+          "kind": "equal",
+          "left": {
+            "elements": [
+              {
+                "kind": "coerce",
+                "ty": {
+                  "kind": "unsigned",
+                  "max": "65535"
+                },
+                "value": {
+                  "kind": "parameter",
+                  "name": "item"
+                }
+              },
+              {
+                "kind": "coerce",
+                "ty": {
+                  "element": {
+                    "kind": "field"
+                  },
+                  "kind": "vector",
+                  "length": 2
+                },
+                "value": {
+                  "kind": "parameter",
+                  "name": "extra"
+                }
+              }
+            ],
+            "kind": "tuple"
+          },
+          "right": {
+            "kind": "parameter",
+            "name": "right"
+          }
+        },
+        "length": 2,
+        "source": {
+          "kind": "parameter",
+          "name": "input"
+        }
+      }
+    ],
+    "parameters": [
+      {
+        "name": "input",
+        "ty": {
+          "element": {
+            "kind": "unsigned",
+            "max": "255"
+          },
+          "kind": "vector",
+          "length": 2
+        }
+      },
+      {
+        "name": "right",
+        "ty": {
+          "elements": [
+            {
+              "kind": "unsigned",
+              "max": "65535"
+            },
+            {
+              "element": {
+                "kind": "field"
+              },
+              "kind": "vector",
+              "length": 2
+            }
+          ],
+          "kind": "tuple"
+        }
+      },
+      {
+        "name": "extra",
+        "ty": {
+          "element": {
+            "kind": "field"
+          },
+          "kind": "vector",
+          "length": 2
+        }
+      }
+    ],
+    "path": "owned_capture_eq.compact",
+    "source_sha256": "1275b372bd5c976fefa79e52da0ff3e3cba0f6e3cec86a41fd59ddcf1bd86773"
+  },
+  "reversed_eq": {
+    "condition_origins": [
+      {
+        "kind": "equal",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition"
+        ],
+        "physical_span": [
+          0,
+          21,
+          18,
+          869,
+          21,
+          39,
+          890
+        ],
+        "source_fragment": "right == [item, item]"
+      },
+      {
+        "kind": "parameter",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left"
+        ],
+        "physical_span": [
+          0,
+          21,
+          18,
+          869,
+          21,
+          23,
+          874
+        ],
+        "source_fragment": "right"
+      },
+      {
+        "kind": "tuple",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "right"
+        ],
+        "physical_span": [
+          0,
+          21,
+          18,
+          869,
+          21,
+          39,
+          890
+        ],
+        "source_fragment": "right == [item, item]"
+      },
+      {
+        "kind": "coerce",
+        "origin_role": "expression",
+        "origin_status": "derived",
+        "original_value_origin": {
+          "origin_role": "expression",
+          "origin_status": "provided",
+          "physical_span": [
+            0,
+            21,
+            28,
+            879,
+            21,
+            32,
+            883
+          ],
+          "source_fragment": "item"
+        },
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "right",
+          "elements",
+          0
+        ],
+        "physical_span": [
+          0,
+          21,
+          28,
+          879,
+          21,
+          32,
+          883
+        ],
+        "source_fragment": "item"
+      },
+      {
+        "kind": "parameter",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "right",
+          "elements",
+          0,
+          "value"
+        ],
+        "physical_span": [
+          0,
+          21,
+          28,
+          879,
+          21,
+          32,
+          883
+        ],
+        "source_fragment": "item"
+      },
+      {
+        "kind": "coerce",
+        "origin_role": "expression",
+        "origin_status": "derived",
+        "original_value_origin": {
+          "origin_role": "expression",
+          "origin_status": "provided",
+          "physical_span": [
+            0,
+            21,
+            34,
+            885,
+            21,
+            38,
+            889
+          ],
+          "source_fragment": "item"
+        },
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "right",
+          "elements",
+          1
+        ],
+        "physical_span": [
+          0,
+          21,
+          34,
+          885,
+          21,
+          38,
+          889
+        ],
+        "source_fragment": "item"
+      },
+      {
+        "kind": "parameter",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "right",
+          "elements",
+          1,
+          "value"
+        ],
+        "physical_span": [
+          0,
+          21,
+          34,
+          885,
+          21,
+          38,
+          889
+        ],
+        "source_fragment": "item"
+      }
+    ],
+    "exports": [
+      "read",
+      "advance",
+      "advance_other"
+    ],
+    "loops": [
+      {
+        "binding": {
+          "name": "item",
+          "ty": {
+            "kind": "unsigned",
+            "max": "255"
+          }
+        },
+        "condition": {
+          "kind": "equal",
+          "left": {
+            "kind": "parameter",
+            "name": "right"
+          },
+          "right": {
+            "elements": [
+              {
+                "kind": "coerce",
+                "ty": {
+                  "kind": "unsigned",
+                  "max": "65535"
+                },
+                "value": {
+                  "kind": "parameter",
+                  "name": "item"
+                }
+              },
+              {
+                "kind": "coerce",
+                "ty": {
+                  "kind": "unsigned",
+                  "max": "65535"
+                },
+                "value": {
+                  "kind": "parameter",
+                  "name": "item"
+                }
+              }
+            ],
+            "kind": "tuple"
+          }
+        },
+        "length": 2,
+        "source": {
+          "kind": "parameter",
+          "name": "input"
+        }
+      }
+    ],
+    "parameters": [
+      {
+        "name": "input",
+        "ty": {
+          "element": {
+            "kind": "unsigned",
+            "max": "255"
+          },
+          "kind": "vector",
+          "length": 2
+        }
+      },
+      {
+        "name": "right",
+        "ty": {
+          "elements": [
+            {
+              "kind": "unsigned",
+              "max": "65535"
+            },
+            {
+              "kind": "unsigned",
+              "max": "65535"
+            }
+          ],
+          "kind": "tuple"
+        }
+      }
+    ],
+    "path": "reversed_eq.compact",
+    "source_sha256": "dab59da8204cf1d1210506e343a8ec3d63a15a34212c19e528949c7c8d9a6fee"
+  },
+  "struct_literal_field": {
+    "condition_origins": [
+      {
+        "kind": "equal",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition"
+        ],
+        "physical_span": [
+          0,
+          22,
+          18,
+          893,
+          22,
+          47,
+          922
+        ],
+        "source_fragment": "Wide { value: item } == right"
+      },
+      {
+        "kind": "struct_literal",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left"
+        ],
+        "physical_span": [
+          0,
+          22,
+          18,
+          893,
+          22,
+          38,
+          913
+        ],
+        "source_fragment": "Wide { value: item }"
+      },
+      {
+        "kind": "coerce",
+        "origin_role": "expression",
+        "origin_status": "derived",
+        "original_value_origin": {
+          "origin_role": "expression",
+          "origin_status": "provided",
+          "physical_span": [
+            0,
+            22,
+            32,
+            907,
+            22,
+            36,
+            911
+          ],
+          "source_fragment": "item"
+        },
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left",
+          "fields",
+          0
+        ],
+        "physical_span": [
+          0,
+          22,
+          18,
+          893,
+          22,
+          38,
+          913
+        ],
+        "source_fragment": "Wide { value: item }"
+      },
+      {
+        "kind": "parameter",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left",
+          "fields",
+          0,
+          "value"
+        ],
+        "physical_span": [
+          0,
+          22,
+          32,
+          907,
+          22,
+          36,
+          911
+        ],
+        "source_fragment": "item"
+      },
+      {
+        "kind": "parameter",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "right"
+        ],
+        "physical_span": [
+          0,
+          22,
+          42,
+          917,
+          22,
+          47,
+          922
+        ],
+        "source_fragment": "right"
+      }
+    ],
+    "exports": [
+      "read",
+      "advance",
+      "advance_other"
+    ],
+    "loops": [
+      {
+        "binding": {
+          "name": "item",
+          "ty": {
+            "kind": "unsigned",
+            "max": "255"
+          }
+        },
+        "condition": {
+          "kind": "equal",
+          "left": {
+            "fields": [
+              {
+                "kind": "coerce",
+                "ty": {
+                  "kind": "unsigned",
+                  "max": "65535"
+                },
+                "value": {
+                  "kind": "parameter",
+                  "name": "item"
+                }
+              }
+            ],
+            "kind": "struct_literal",
+            "ty": {
+              "fields": [
+                {
+                  "name": "value",
+                  "ty": {
+                    "kind": "unsigned",
+                    "max": "65535"
+                  }
+                }
+              ],
+              "kind": "struct",
+              "name": "Wide"
+            }
+          },
+          "right": {
+            "kind": "parameter",
+            "name": "right"
+          }
+        },
+        "length": 2,
+        "source": {
+          "kind": "parameter",
+          "name": "input"
+        }
+      }
+    ],
+    "parameters": [
+      {
+        "name": "input",
+        "ty": {
+          "element": {
+            "kind": "unsigned",
+            "max": "255"
+          },
+          "kind": "vector",
+          "length": 2
+        }
+      },
+      {
+        "name": "right",
+        "ty": {
+          "fields": [
+            {
+              "name": "value",
+              "ty": {
+                "kind": "unsigned",
+                "max": "65535"
+              }
+            }
+          ],
+          "kind": "struct",
+          "name": "Wide"
+        }
+      }
+    ],
+    "path": "supplemental/struct_literal_field.compact",
+    "source_sha256": "25ce748b2e8bbd556669b7eb67ae466af59e6e841ba74d7216ea05b0f1f11126"
+  },
+  "tuple_to_vector": {
+    "condition_origins": [
+      {
+        "kind": "equal",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition"
+        ],
+        "physical_span": [
+          0,
+          21,
+          18,
+          879,
+          21,
+          31,
+          892
+        ],
+        "source_fragment": "item == right"
+      },
+      {
+        "kind": "coerce",
+        "origin_role": "expression",
+        "origin_status": "derived",
+        "original_value_origin": {
+          "origin_role": "expression",
+          "origin_status": "provided",
+          "physical_span": [
+            0,
+            21,
+            18,
+            879,
+            21,
+            22,
+            883
+          ],
+          "source_fragment": "item"
+        },
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left"
+        ],
+        "physical_span": [
+          0,
+          21,
+          18,
+          879,
+          21,
+          31,
+          892
+        ],
+        "source_fragment": "item == right"
+      },
+      {
+        "kind": "parameter",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left",
+          "value"
+        ],
+        "physical_span": [
+          0,
+          21,
+          18,
+          879,
+          21,
+          22,
+          883
+        ],
+        "source_fragment": "item"
+      },
+      {
+        "kind": "parameter",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "right"
+        ],
+        "physical_span": [
+          0,
+          21,
+          26,
+          887,
+          21,
+          31,
+          892
+        ],
+        "source_fragment": "right"
+      }
+    ],
+    "exports": [
+      "read",
+      "advance",
+      "advance_other"
+    ],
+    "loops": [
+      {
+        "binding": {
+          "name": "item",
+          "ty": {
+            "elements": [
+              {
+                "kind": "unsigned",
+                "max": "255"
+              },
+              {
+                "kind": "unsigned",
+                "max": "255"
+              }
+            ],
+            "kind": "tuple"
+          }
+        },
+        "condition": {
+          "kind": "equal",
+          "left": {
+            "kind": "coerce",
+            "ty": {
+              "element": {
+                "kind": "unsigned",
+                "max": "65535"
+              },
+              "kind": "vector",
+              "length": 2
+            },
+            "value": {
+              "kind": "parameter",
+              "name": "item"
+            }
+          },
+          "right": {
+            "kind": "parameter",
+            "name": "right"
+          }
+        },
+        "length": 2,
+        "source": {
+          "kind": "parameter",
+          "name": "input"
+        }
+      }
+    ],
+    "parameters": [
+      {
+        "name": "input",
+        "ty": {
+          "element": {
+            "elements": [
+              {
+                "kind": "unsigned",
+                "max": "255"
+              },
+              {
+                "kind": "unsigned",
+                "max": "255"
+              }
+            ],
+            "kind": "tuple"
+          },
+          "kind": "vector",
+          "length": 2
+        }
+      },
+      {
+        "name": "right",
+        "ty": {
+          "element": {
+            "kind": "unsigned",
+            "max": "65535"
+          },
+          "kind": "vector",
+          "length": 2
+        }
+      }
+    ],
+    "path": "supplemental/tuple_to_vector.compact",
+    "source_sha256": "ffb407ffed5cd683ae07bac5e49a51929b8d1a95cf80d754fb56e547b644057e"
+  },
+  "uint_to_field_tuple": {
+    "condition_origins": [
+      {
+        "kind": "equal",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition"
+        ],
+        "physical_span": [
+          0,
+          21,
+          18,
+          863,
+          21,
+          57,
+          902
+        ],
+        "source_fragment": "[item as Field, item as Field] == right"
+      },
+      {
+        "kind": "tuple",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left"
+        ],
+        "physical_span": [
+          0,
+          21,
+          18,
+          863,
+          21,
+          48,
+          893
+        ],
+        "source_fragment": "[item as Field, item as Field]"
+      },
+      {
+        "kind": "field_cast",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "original_value_origin": {
+          "origin_role": "expression",
+          "origin_status": "provided",
+          "physical_span": [
+            0,
+            21,
+            19,
+            864,
+            21,
+            23,
+            868
+          ],
+          "source_fragment": "item"
+        },
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left",
+          "elements",
+          0
+        ],
+        "physical_span": [
+          0,
+          21,
+          19,
+          864,
+          21,
+          32,
+          877
+        ],
+        "source_fragment": "item as Field"
+      },
+      {
+        "kind": "parameter",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left",
+          "elements",
+          0,
+          "value"
+        ],
+        "physical_span": [
+          0,
+          21,
+          19,
+          864,
+          21,
+          23,
+          868
+        ],
+        "source_fragment": "item"
+      },
+      {
+        "kind": "field_cast",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "original_value_origin": {
+          "origin_role": "expression",
+          "origin_status": "provided",
+          "physical_span": [
+            0,
+            21,
+            34,
+            879,
+            21,
+            38,
+            883
+          ],
+          "source_fragment": "item"
+        },
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left",
+          "elements",
+          1
+        ],
+        "physical_span": [
+          0,
+          21,
+          34,
+          879,
+          21,
+          47,
+          892
+        ],
+        "source_fragment": "item as Field"
+      },
+      {
+        "kind": "parameter",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left",
+          "elements",
+          1,
+          "value"
+        ],
+        "physical_span": [
+          0,
+          21,
+          34,
+          879,
+          21,
+          38,
+          883
+        ],
+        "source_fragment": "item"
+      },
+      {
+        "kind": "parameter",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "right"
+        ],
+        "physical_span": [
+          0,
+          21,
+          52,
+          897,
+          21,
+          57,
+          902
+        ],
+        "source_fragment": "right"
+      }
+    ],
+    "exports": [
+      "read",
+      "advance",
+      "advance_other"
+    ],
+    "loops": [
+      {
+        "binding": {
+          "name": "item",
+          "ty": {
+            "kind": "unsigned",
+            "max": "255"
+          }
+        },
+        "condition": {
+          "kind": "equal",
+          "left": {
+            "elements": [
+              {
+                "kind": "field_cast",
+                "value": {
+                  "kind": "parameter",
+                  "name": "item"
+                }
+              },
+              {
+                "kind": "field_cast",
+                "value": {
+                  "kind": "parameter",
+                  "name": "item"
+                }
+              }
+            ],
+            "kind": "tuple"
+          },
+          "right": {
+            "kind": "parameter",
+            "name": "right"
+          }
+        },
+        "length": 2,
+        "source": {
+          "kind": "parameter",
+          "name": "input"
+        }
+      }
+    ],
+    "parameters": [
+      {
+        "name": "input",
+        "ty": {
+          "element": {
+            "kind": "unsigned",
+            "max": "255"
+          },
+          "kind": "vector",
+          "length": 2
+        }
+      },
+      {
+        "name": "right",
+        "ty": {
+          "elements": [
+            {
+              "kind": "field"
+            },
+            {
+              "kind": "field"
+            }
+          ],
+          "kind": "tuple"
+        }
+      }
+    ],
+    "path": "supplemental/uint_to_field_tuple.compact",
+    "source_sha256": "4cb2d307c0c74b654ddf028b1f9d1fabc1fd53b1d3a9bff7690c7c28d2913ad9"
+  },
+  "vector_to_tuple": {
+    "condition_origins": [
+      {
+        "kind": "equal",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition"
+        ],
+        "physical_span": [
+          0,
+          21,
+          18,
+          880,
+          21,
+          31,
+          893
+        ],
+        "source_fragment": "item == right"
+      },
+      {
+        "kind": "coerce",
+        "origin_role": "expression",
+        "origin_status": "derived",
+        "original_value_origin": {
+          "origin_role": "expression",
+          "origin_status": "provided",
+          "physical_span": [
+            0,
+            21,
+            18,
+            880,
+            21,
+            22,
+            884
+          ],
+          "source_fragment": "item"
+        },
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left"
+        ],
+        "physical_span": [
+          0,
+          21,
+          18,
+          880,
+          21,
+          31,
+          893
+        ],
+        "source_fragment": "item == right"
+      },
+      {
+        "kind": "parameter",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left",
+          "value"
+        ],
+        "physical_span": [
+          0,
+          21,
+          18,
+          880,
+          21,
+          22,
+          884
+        ],
+        "source_fragment": "item"
+      },
+      {
+        "kind": "parameter",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "right"
+        ],
+        "physical_span": [
+          0,
+          21,
+          26,
+          888,
+          21,
+          31,
+          893
+        ],
+        "source_fragment": "right"
+      }
+    ],
+    "exports": [
+      "read",
+      "advance",
+      "advance_other"
+    ],
+    "loops": [
+      {
+        "binding": {
+          "name": "item",
+          "ty": {
+            "element": {
+              "kind": "unsigned",
+              "max": "255"
+            },
+            "kind": "vector",
+            "length": 2
+          }
+        },
+        "condition": {
+          "kind": "equal",
+          "left": {
+            "kind": "coerce",
+            "ty": {
+              "elements": [
+                {
+                  "kind": "unsigned",
+                  "max": "65535"
+                },
+                {
+                  "kind": "unsigned",
+                  "max": "65535"
+                }
+              ],
+              "kind": "tuple"
+            },
+            "value": {
+              "kind": "parameter",
+              "name": "item"
+            }
+          },
+          "right": {
+            "kind": "parameter",
+            "name": "right"
+          }
+        },
+        "length": 2,
+        "source": {
+          "kind": "parameter",
+          "name": "input"
+        }
+      }
+    ],
+    "parameters": [
+      {
+        "name": "input",
+        "ty": {
+          "element": {
+            "element": {
+              "kind": "unsigned",
+              "max": "255"
+            },
+            "kind": "vector",
+            "length": 2
+          },
+          "kind": "vector",
+          "length": 2
+        }
+      },
+      {
+        "name": "right",
+        "ty": {
+          "elements": [
+            {
+              "kind": "unsigned",
+              "max": "65535"
+            },
+            {
+              "kind": "unsigned",
+              "max": "65535"
+            }
+          ],
+          "kind": "tuple"
+        }
+      }
+    ],
+    "path": "supplemental/vector_to_tuple.compact",
+    "source_sha256": "1013f0a98c3ecec5d12f0a67dfa02eca0fa2ceae7847e4768474a7511b2d0c1e"
+  },
+  "widened_vector_capture": {
+    "condition_origins": [
+      {
+        "kind": "equal",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition"
+        ],
+        "physical_span": [
+          0,
+          21,
+          18,
+          907,
+          21,
+          40,
+          929
+        ],
+        "source_fragment": "[item, extra] == right"
+      },
+      {
+        "kind": "tuple",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left"
+        ],
+        "physical_span": [
+          0,
+          21,
+          18,
+          907,
+          21,
+          40,
+          929
+        ],
+        "source_fragment": "[item, extra] == right"
+      },
+      {
+        "kind": "coerce",
+        "origin_role": "expression",
+        "origin_status": "derived",
+        "original_value_origin": {
+          "origin_role": "expression",
+          "origin_status": "provided",
+          "physical_span": [
+            0,
+            21,
+            19,
+            908,
+            21,
+            23,
+            912
+          ],
+          "source_fragment": "item"
+        },
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left",
+          "elements",
+          0
+        ],
+        "physical_span": [
+          0,
+          21,
+          19,
+          908,
+          21,
+          23,
+          912
+        ],
+        "source_fragment": "item"
+      },
+      {
+        "kind": "parameter",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left",
+          "elements",
+          0,
+          "value"
+        ],
+        "physical_span": [
+          0,
+          21,
+          19,
+          908,
+          21,
+          23,
+          912
+        ],
+        "source_fragment": "item"
+      },
+      {
+        "kind": "coerce",
+        "origin_role": "expression",
+        "origin_status": "derived",
+        "original_value_origin": {
+          "origin_role": "expression",
+          "origin_status": "provided",
+          "physical_span": [
+            0,
+            21,
+            25,
+            914,
+            21,
+            30,
+            919
+          ],
+          "source_fragment": "extra"
+        },
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left",
+          "elements",
+          1
+        ],
+        "physical_span": [
+          0,
+          21,
+          25,
+          914,
+          21,
+          30,
+          919
+        ],
+        "source_fragment": "extra"
+      },
+      {
+        "kind": "parameter",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "left",
+          "elements",
+          1,
+          "value"
+        ],
+        "physical_span": [
+          0,
+          21,
+          25,
+          914,
+          21,
+          30,
+          919
+        ],
+        "source_fragment": "extra"
+      },
+      {
+        "kind": "parameter",
+        "origin_role": "expression",
+        "origin_status": "provided",
+        "path": [
+          "constructor",
+          "steps",
+          1,
+          "steps",
+          0,
+          "condition",
+          "right"
+        ],
+        "physical_span": [
+          0,
+          21,
+          35,
+          924,
+          21,
+          40,
+          929
+        ],
+        "source_fragment": "right"
+      }
+    ],
+    "exports": [
+      "read",
+      "advance",
+      "advance_other"
+    ],
+    "loops": [
+      {
+        "binding": {
+          "name": "item",
+          "ty": {
+            "kind": "unsigned",
+            "max": "255"
+          }
+        },
+        "condition": {
+          "kind": "equal",
+          "left": {
+            "elements": [
+              {
+                "kind": "coerce",
+                "ty": {
+                  "kind": "unsigned",
+                  "max": "65535"
+                },
+                "value": {
+                  "kind": "parameter",
+                  "name": "item"
+                }
+              },
+              {
+                "kind": "coerce",
+                "ty": {
+                  "element": {
+                    "kind": "unsigned",
+                    "max": "65535"
+                  },
+                  "kind": "vector",
+                  "length": 2
+                },
+                "value": {
+                  "kind": "parameter",
+                  "name": "extra"
+                }
+              }
+            ],
+            "kind": "tuple"
+          },
+          "right": {
+            "kind": "parameter",
+            "name": "right"
+          }
+        },
+        "length": 2,
+        "source": {
+          "kind": "parameter",
+          "name": "input"
+        }
+      }
+    ],
+    "parameters": [
+      {
+        "name": "input",
+        "ty": {
+          "element": {
+            "kind": "unsigned",
+            "max": "255"
+          },
+          "kind": "vector",
+          "length": 2
+        }
+      },
+      {
+        "name": "right",
+        "ty": {
+          "elements": [
+            {
+              "kind": "unsigned",
+              "max": "65535"
+            },
+            {
+              "element": {
+                "kind": "unsigned",
+                "max": "65535"
+              },
+              "kind": "vector",
+              "length": 2
+            }
+          ],
+          "kind": "tuple"
+        }
+      },
+      {
+        "name": "extra",
+        "ty": {
+          "element": {
+            "kind": "unsigned",
+            "max": "255"
+          },
+          "kind": "vector",
+          "length": 2
+        }
+      }
+    ],
+    "path": "supplemental/widened_vector_capture.compact",
+    "source_sha256": "4d65d8edfd5f816d5c09975514be434e1e034dd48eff92e4582ebec2454a2a38"
+  }
+}

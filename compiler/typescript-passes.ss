@@ -20,7 +20,7 @@
   (import (except (chezscheme) errorf)
           (utils)
           (datatype)
-          (only (config-params) feature-zkir-v3 ts-runtime-profile emit-verifier-key-metadata compile-contract-statements)
+          (only (config-params) feature-zkir-v3 ts-runtime-profile ts-root-lifecycle-protocol emit-verifier-key-metadata compile-contract-statements)
           (nanopass)
           (langs)
           (pass-helpers)
@@ -34,6 +34,18 @@
   (define (released-runtime?) (eq? (ts-runtime-profile) 'released-0.21.0))
   (define (ledger9-runtime-shape?)
     (or (released-runtime?) (and (feature-zkir-v3) (compile-contract-statements))))
+
+  ;; New fork ABI, explicitly UNQUALIFIED until matching runtime/wrappers run.
+  (define (fork-root-lifecycle?)
+    (let ([protocol (ts-root-lifecycle-protocol)])
+      (cond
+        [(not protocol) #f]
+        [(and (eq? protocol 'fork-root-v1)
+              (not (ts-runtime-profile))
+              (feature-zkir-v3)
+              (compile-contract-statements)) #t]
+        [else (assertion-violation 'typescript-passes
+                "fork-root-v1 requires the local runtime, v3 and contract statements")])))
 
   (define-pass prepare-for-typescript : Lnodisclose (ir) -> Ltypescript ()
     (definitions
@@ -521,6 +533,18 @@
            (format "alignment: ~a.alignment()" descriptor-name))
           " }"))
 
+      (define (checked-query-result q)
+        (make-Qconcat
+          "(/** @param {ReturnType<typeof __compactRuntime.queryLedgerState>} queryResult */"
+          1 "function (queryResult) {"
+          2 "if (queryResult === undefined || Array.isArray(queryResult)) {"
+          3 "throw new __compactRuntime.CompactError('expected a single aligned value from ledger read');"
+          2 "}"
+          2 "return queryResult;"
+          1 "})("
+          q
+          ")"))
+
       (module (construct-query)
         (define (construct-vm-instructions src path-elt* adt-formal* adt-arg* adt-op expr*)
           (define-record-type vmref
@@ -744,7 +768,14 @@
                                               (apply (make-Qsep ",")
                                                      (map (lambda (arg)
                                                             (let ([name (car arg)] [val (cdr arg)])
-                                                              (make-Qconcat name ": " (construct-query-value val #t))))
+                                                              (make-Qconcat name ": "
+                                                                (if (and (ledger9-runtime-shape?)
+                                                                         (string=? op "popeq")
+                                                                         (string=? name "result")
+                                                                         (VMop? val)
+                                                                         (VMop-case val [(VMvoid) #t] [else #f]))
+                                                                    "null"
+                                                                    (construct-query-value val #t)))))
                                                           arg*))
                                               " } }")))
                                       q*)))
@@ -1640,6 +1671,10 @@
                          (let* ([args (format-internal-binding unique-local-name (make-temp-id src 'args))]
                                 [contextOrig (format-internal-binding unique-local-name (make-temp-id src 'contextOrig))]
                                 [result (format-internal-binding unique-local-name (make-temp-id src 'result))]
+                                [proofData (and (ledger9-runtime-shape?)
+                                                (format-internal-binding unique-local-name (make-temp-id src 'proofData)))]
+                                [rootLease (and (fork-root-lifecycle?)
+                                                (format-internal-binding unique-local-name (make-temp-id src 'rootLease)))]
                                 [descriptor-name* (map type->descriptor-name (map arg->type arg*))]
                                 [descriptor-name? (type->maybe-descriptor-name type)]
                                 [q-formal* (map make-Qformal! arg*)]
@@ -1661,10 +1696,25 @@
                                         (context-type-check src external-name contextOrig
                                           (argument-type-checks src external-name 1 (map arg->id arg*) (map arg->type arg*)
                                             (list
+                                              (if (fork-root-lifecycle?)
+                                                 (make-Qconcat
+                                                   2 "if (__compactRuntime.rootCircuitLifecycleProtocol !== 'fork-root-v1') {"
+                                                   4 "throw new __compactRuntime.CompactError('Root lifecycle runtime protocol mismatch');"
+                                                   2 "}")
+                                                 "")
                                               2 (if (ledger9-runtime-shape?)
                                                     (format "const context = __compactRuntime.copyCircuitContext(~a);" contextOrig)
                                                     (format "const context = { ...~a, gasCost: __compactRuntime.emptyRunningCost() };" contextOrig))
-                                              2 "const partialProofData = {"
+                                              (if (fork-root-lifecycle?)
+                                                  (make-Qconcat
+                                                    2 (format "const ~a = __compactRuntime.enterRootCircuitCall(context, ~s);" rootLease external-name)
+                                                    2 "try {")
+                                                  "")
+                                              2 (if (ledger9-runtime-shape?)
+                                                    (make-Qconcat
+                                                      "/** @type {__compactRuntime.PartialProofData & {output?: __compactRuntime.ProofData['output'] | undefined}} */"
+                                                      0 "const partialProofData = {")
+                                                    "const partialProofData = {")
                                               4 (make-Qconcat
                                                   "input: {"
                                                   2 ((make-Qsep ",")
@@ -1716,7 +1766,9 @@
                                                 uname "("
                                                 (apply (make-Qsep ",") "context" "partialProofData" q-formal*)
                                                 ");"
-                                              2 "partialProofData.output = { "
+                                              2 (if (ledger9-runtime-shape?)
+                                                    (format "const ~a = Object.assign(partialProofData, { output: { " proofData)
+                                                    "partialProofData.output = { ")
                                                 "value: " (if descriptor-name?
                                                               (format "~a.toValue(~a)" descriptor-name? result)
                                                               "[]")
@@ -1724,9 +1776,9 @@
                                                 "alignment: " (if descriptor-name?
                                                                   (format "~a.alignment()" descriptor-name?)
                                                                   "[]")
-                                                " };"
+                                                (if (ledger9-runtime-shape?) " } });" " };")
                                               (if (ledger9-runtime-shape?)
-                                                  (make-Qconcat 2 "__compactRuntime.finalizeCallProofData(context, partialProofData);")
+                                                  (make-Qconcat 2 (format "__compactRuntime.finalizeCallProofData(context, ~a);" proofData))
                                                   "")
                                               2 "return { "
                                                 "result: " result ", "
@@ -1734,6 +1786,12 @@
                                                 (if (ledger9-runtime-shape?) "" "proofData: partialProofData, ")
                                                 "gasCost: " (if (ledger9-runtime-shape?) "context.callContext.currentGasCost" "context.gasCost")
                                                 " };"
+                                              (if (fork-root-lifecycle?)
+                                                  (make-Qconcat
+                                                    2 "} finally {"
+                                                    4 (format "__compactRuntime.exitRootCircuitCall(context, ~a);" rootLease)
+                                                    2 "}")
+                                                  "")
                                               0 "}"))))))
                                   external-name*)
                              q*)))
@@ -1917,7 +1975,7 @@
                                      "return "
                                      descriptor-name?
                                      ".fromValue("
-                                     q
+                                     (if (ledger9-runtime-shape?) (checked-query-result q) q)
                                      ".value);")
                                    ; at present, this shouldn't happen.  we don't include side-effecting
                                    ; operations in ledger(state) return value, so all operations should
@@ -2815,6 +2873,9 @@
       )
     (Program : Program (ir) -> Program ()
       [(program ,src (,contract-type* ...) ((,export-name* ,name*) ...) (type-descriptors ,descriptor-table^ (,descriptor-id* ,type*) ...) ,pelt* ...)
+       ;; Validate even pure-only TS before name allocation or any output port.
+       ;; If TS emission is not requested, this internal parameter has no effect.
+       (fork-root-lifecycle?)
        (let* ([xpelt* (maplr (lambda (x) (Program-Element x (map cons export-name* name*))) pelt*)]
               [uname* (maplr xpelt->uname xpelt*)])
          (print-contract.d.ts src xpelt* uname*)
@@ -3458,7 +3519,7 @@
               (compact-stdlib "convertBytesToUint")
               "("
               (if (ledger9-runtime-shape?)
-                  ((make-Qsep ",") (format "~dn" nat^) (format "~d" len) expr (format "'Uint<~d>'" nat^) (format "'~a'" (format-source-object src)))
+                  ((make-Qsep ",") (format "~dn" nat^) (format "~d" len) expr (format "'Uint<0..~d>'" (+ nat^ 1)) (format "'~a'" (format-source-object src)))
                   ((make-Qsep ",") (format "~dn" nat^) (format "~d" len) expr (format "'~a'" (format-source-object src))))
               ")")]
            [else (assert cannot-happen)]))]
@@ -3556,7 +3617,9 @@
                                        (type->maybe-descriptor-name (subst-tcontract type)))])
             (let ([q (construct-query src path-elt* adt-formal* adt-arg* adt-op expr*)])
               (if descriptor-name?
-                  (make-Qconcat descriptor-name? ".fromValue(" q ".value)")
+                  (make-Qconcat descriptor-name? ".fromValue("
+                    (if (ledger9-runtime-shape?) (checked-query-result q) q)
+                    ".value)")
                   q)))])]
       [(contract-call ,src ,elt-name (,[Expr : expr (precedence add1 comma) outer-pure? -> * expr] ,type) ,[Expr : expr* (precedence add1 comma) outer-pure? -> * expr*] ...)
        (unless (and (feature-zkir-v3) (compile-contract-statements))

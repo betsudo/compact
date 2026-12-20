@@ -29,7 +29,7 @@
 use super::positional_transaction::{check_generated_trace, check_transaction, make_deploy};
 use super::*;
 use compact_rust_internal_pure_call_fixture::ledger_contract as internal;
-use compact_rust_ternary_cond_oracle_fixture::ledger_contract as conditional;
+use compact_rust_ternary_cond_oracle_current_typed_fixture::ledger_contract as conditional;
 
 struct Echo;
 
@@ -81,6 +81,7 @@ pub(super) fn check_stored_field(
 }
 
 pub(super) fn run(internal_root: &Path, ternary_root: &Path) -> Result<(), Box<dyn Error>> {
+    super::current_typed_pair::ternary(ternary_root)?;
     let mut rng = StdRng::seed_from_u64(0x0096_5343_414c_4152);
     let initial = internal::initial_state(ConstructorContext::new(()))?;
     let deploy = make_deploy(

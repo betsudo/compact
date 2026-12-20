@@ -1,0 +1,115 @@
+{
+  "schema": "ledger9-scoped-observation/v1",
+  "scope": "Exact public SDK4.0.1 event cost vector and deletion-credit budget semantics",
+  "platform": "Darwin arm64",
+  "sourceCommit": "3aa822f1aec4fae9b78371bfab8ef8500024fab3",
+  "overallCompatibilityQualified": false,
+  "originalDiagnosticStatusUnchanged": "DIAGNOSTIC_ANOMALIES_RETAINED",
+  "rootResult": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-root-lifecycle-gas-diagnostic-actual-20261209-v1/root-launch-result.json",
+    "bytes": 159,
+    "sha256": "c432cc86467e7e5e513c0cade4061fa5d40bcdd6c44fd5cbfb6a06bf87d21c4f"
+  },
+  "actualReceipt": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-root-lifecycle-gas-diagnostic-actual-20261209-v1/gas-diagnostic-result.json",
+    "bytes": 42779,
+    "sha256": "afc32b2f508ab06f412b36313d06aafc1d56276ecd001005f85194fa38149728"
+  },
+  "rawPublicSDKOutput": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-root-lifecycle-gas-diagnostic-actual-20261209-v1/logs/direct-sdk-gas-diagnostic.stdout",
+    "bytes": 4548,
+    "sha256": "6c6af9feb5477332f6c637107760a57e1d6c03b95805df92514dfd63eab3e8b5"
+  },
+  "independentActualAudit": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-root-lifecycle-gas-diagnostic-actual-independent-review-20261209-v1/review.json",
+    "bytes": 18846,
+    "sha256": "e92aa76f314c0291164af97175cb1c175c3099f5c0a5aa24ed27a92375076768"
+  },
+  "primarySemanticSource": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-root-lifecycle-gas-credit-semantics-analysis-20261209-v2/MANIFEST.json",
+    "bytes": 2267,
+    "sha256": "16279e597c3f5e8b079598ba1fccf83e77e3b610e7f9908ac2162641a244f55c"
+  },
+  "newScenarioSourceReview": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-root-lifecycle-generated-event-scenarios-independent-review-20261209-v2/review.json",
+    "bytes": 2070,
+    "sha256": "be1a2d7f2d90dbf969c058de77c2760b0dddd5cd6713abde8af7571aeebda7e2"
+  },
+  "rootAsymmetricComparison": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-root-lifecycle-gas-diagnostic-actual-20261209-v1/root-asymmetric-bound-comparison.json",
+    "bytes": 1113,
+    "sha256": "a512ea803df288cd33afb9d2a0676495ee2bb0666429f15dbe23d0f2f68482d5"
+  },
+  "cleanup": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-root-lifecycle-gas-diagnostic-actual-20261209-v1/cleanup-owned-diagnostic-code.json",
+    "bytes": 16357,
+    "sha256": "ef29bc55ef636c73a9f56c90e3b021c220fe025112a31c1cbe171ed2817ca966"
+  },
+  "commands": [
+    0,
+    1
+  ],
+  "strictJSCheckPassed": true,
+  "strict": true,
+  "skipLibCheck": false,
+  "actualSDKQueryAttempts": 6,
+  "baselineMeasuredCost": {
+    "readTime": "0",
+    "computeTime": "1083711864",
+    "bytesWritten": "437",
+    "bytesDeleted": "437"
+  },
+  "actualOutcomes": [
+    {
+      "label": "baseline-without-query-budget",
+      "status": "success"
+    },
+    {
+      "label": "original-four-1e12-budget",
+      "status": "budget-refusal"
+    },
+    {
+      "label": "exact-measured-vector",
+      "status": "success"
+    },
+    {
+      "label": "measured-minus-one-computeTime",
+      "status": "budget-refusal"
+    },
+    {
+      "label": "measured-minus-one-bytesWritten",
+      "status": "budget-refusal"
+    },
+    {
+      "label": "measured-minus-one-bytesDeleted",
+      "status": "success"
+    }
+  ],
+  "componentwiseUpperBoundAssumptionFalsified": true,
+  "allSixFitPinnedLedgerAsymmetricBounds": true,
+  "boundsRule": "actual.readTime<=declared.readTime; actual.computeTime<=declared.computeTime; actual.bytesWritten<=declared.bytesWritten; actual.bytesDeleted>=declared.bytesDeleted",
+  "pinnedLedgerSourceCommit": "a2b30128ca4b660b73a068e29b56b48ede8c9a74",
+  "correctedCapturedFileLocators": {
+    "base-crypto/src/cost_model.rs": "477-482; property1193-1204",
+    "onchain-runtime/src/context.rs": "965-970",
+    "onchain-vm/src/vm.rs": "633-640"
+  },
+  "fixtureIssue": "Original four1e12 configuration claims1e12 deleted bytes, but actual log churn deletes437. This overclaims deletion credit; it is not an insufficient upper-limit observation.",
+  "supportedConservativeCorrection": "Set only supplemental fixture bytesDeleted to0 to claim no deletion credit; keep other three1e12 limits, real model, process caps and every assertion unchanged.",
+  "correctedWrapperExecuted": false,
+  "sdkBugClaimed": false,
+  "exactSourceToInstalledWASMAttested": false,
+  "originalCredit": 0,
+  "wrapperOrTinyQualified": false,
+  "proofOrKeyGenerated": false,
+  "fundedApplicationQualified": false,
+  "heldRoutesInvoked": false,
+  "nativeLinuxQualified": false,
+  "limitations": [
+    "Diagnostic exit1 and two universal-componentwise anomalies remain preserved; observations are interpreted using verified asymmetric pinned Source, not relabeled as diagnostic script success.",
+    "Registry4.0.1 SRI matches the lock but has no gitHead; pinned Source and actual outcomes agree without a bit-for-bit installed-WASM Source attestation.",
+    "SDK query adapter count6 is measured; it is not an internal total-WASM-call counter.",
+    "Zero-credit fixture correction is independently Source accepted but fresh generated-wrapper execution remains required.",
+    "All logs/Source/ordinary Code archives preserved, owned87file/onealias target removed; no existing private material or consumed grants adopted."
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "schema_version": 3,
+  "circuits": [
+    {
+      "name": "run",
+      "source": {
+        "file": "helper.compact",
+        "line": 9,
+        "column": 1
+      },
+      "recorded": true,
+      "observed_call": true,
+      "proof_required": true,
+      "recording_status": "available"
+    },
+    {
+      "name": "run_field",
+      "source": {
+        "file": "helper.compact",
+        "line": 10,
+        "column": 1
+      },
+      "recorded": true,
+      "observed_call": true,
+      "proof_required": true,
+      "recording_status": "available"
+    }
+  ]
+}

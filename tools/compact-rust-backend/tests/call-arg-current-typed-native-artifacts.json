@@ -1,0 +1,40 @@
+{
+  "schema": "compact-current-typed-native-pair-artifacts/v1",
+  "family": "call-arg",
+  "originalSource": "examples/rust_backend/call_arg_declared_type.compact",
+  "originalSourceSHA256": "4fcef200298b909bc50d9b59c9b5ab3d72402d55a2179e01adba9e57bbf9a850",
+  "currentSource": "examples/rust_backend/call_arg_declared_type.ledger9.compact",
+  "currentSourceSHA256": "afa2adbf62144f2fb954a396bf16c0a61eab34a46913f79ad25bbbc8606f887c",
+  "artifacts": {
+    "contract/compact-rust-ir.json": "5051583837a24387db81dd5c1e9b713684a71200d13f6c4cc3f4b4b94575bf70",
+    "contract/lib.rs": "63f4bb4c551464b36d0db85db0af9b110277365c6134477adafad00f37a9b59c",
+    "zkir/bridgeTupleIntoVec.zkir": "67a1075a829d506e05afdd7e99a3d3ae7e4a8763ad56d6462e9e6e155adbf48c",
+    "zkir/bridgeVecIntoTuple.zkir": "67a1075a829d506e05afdd7e99a3d3ae7e4a8763ad56d6462e9e6e155adbf48c",
+    "zkir/commitFieldOnly.zkir": "d653978e6a5644f2817d8e8f947bbc809e6af94c6a207488ad8fc454096d2761",
+    "zkir/commitSmall.zkir": "c6da21120b0ecd13f213f9a8785e3f0c9e1521dbf68e0d3cdf2488fc2be4f2be",
+    "zkir/commitU128.zkir": "980f44ff574203a349882c1170d350d14e2b743384de2869fdf9dffb375bcad4",
+    "zkir/hashPersistentVec.zkir": "788c22795913f256f3a5c7b27c3dd3f07e7a181dbb2cadaf1610afd24b75b92c",
+    "zkir/hashTransientVec.zkir": "c3200d30ef61662fdb5b53cf90fca6355e28767317e075dd38a012b920e6f286",
+    "zkir/impureBare.zkir": "c3200d30ef61662fdb5b53cf90fca6355e28767317e075dd38a012b920e6f286",
+    "zkir/impureConst.zkir": "883d18c7f7c91af65c95aa5d5b306c9462b7cc1488b5a6a50c53daed1aa90648",
+    "zkir/impureInIfArm.zkir": "c88359e918304716936d2ecd3958e3d48780c2606815f1146b1c6cb1b04e2089",
+    "zkir/inlinedAssert.zkir": "2edbf45db295956e084e91537685bcc2712109e8f8463689ca7e9182827872b1",
+    "zkir/pureBodyFieldOnly.zkir": "36e66850b4eb3e898cd582b07ebc63c5def4d424b89cef23e899ef18d23e08ba",
+    "zkir/pureBodyVec.zkir": "c3200d30ef61662fdb5b53cf90fca6355e28767317e075dd38a012b920e6f286",
+    "zkir/pureFromImpure.zkir": "3cdddcb3109b1f4156fa5b5355ff8d83582c937ee11db4dadcc2e0df4bc74861",
+    "zkir/witnessBare.zkir": "fb1684f9456353de020abb6e4a121e0d8c4abe66ba3e728788aba8ea4e17c72a",
+    "zkir/witnessConst.zkir": "231336a086a5ad240c4be4a3cf3889843258a9e7d8de85cd2da4ac7aa352a95b"
+  },
+  "compiledLibrary": {
+    "path": "tests-rust-backend/call-arg-declared-type-current-typed/contract.rs",
+    "bytes": 98870,
+    "sha256": "ae839ee6ae1f42cd31043d0bfe0fbc3094f65b72616c2d821cd6debaabf888df"
+  },
+  "rawEpoch": {
+    "rust": "d9a08e13ab5aa1ab838a860534ec4602105379d3",
+    "scheme": "94760a5162319a6c1cb563d9dc70a1528665f0ee",
+    "input": "f1e05e0867ded198b47f8c478e2c6c7cf3ae0107",
+    "ordinal": 3
+  },
+  "qualification": "Expected data only. Fresh current compiler generation, exact formatted-source binding, Cargo/runtime/SDK proofs/ledger application not yet performed; no key/VK hashes inherited."
+}

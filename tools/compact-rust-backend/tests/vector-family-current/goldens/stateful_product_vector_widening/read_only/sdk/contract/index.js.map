@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/scratch/source/",
+  "sources": ["examples/rust_backend/stateful_product_vector_widening/read_only.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAMA;;;;;;;;;;MACA,AAAA,GAAgH;;;;;;;;;;;;;;;;;;;;;;OAAA;;;;GADzC;EAAvE;;;;;UAAY,OAAkC;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;IAF9C;;;;;;;;;yEAAyB;IACzB;;;;;;;;;yEAAiD;IACD;;;;;;;2HAAe,OAAK;;yEAAf;;;;;;;GAAkB;EACvE,AAAA,MAAgH;UAAvD,MAAyC,2BAAL;;;;;;;;;;;gHAAK;WAAQ,MAAI;GAAE;;;;;;;;;;;;;;;;IAHhH;sCAAA;;;;;;;;;;;2GAAyB;KAAA;IACzB;qCAAA;;;;;;;;;;;0GAAiD;KAAA;;;;;;;;;;;;;;;;;"
+}

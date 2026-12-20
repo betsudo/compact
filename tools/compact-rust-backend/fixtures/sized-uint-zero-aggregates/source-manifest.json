@@ -1,0 +1,358 @@
+{
+  "schema": "exact-original-aggregate13-and-control4-source/v1",
+  "upstream": "672bd0f226f47a7d036c5c074ce71fbe1af1925e",
+  "files": {
+    "examples/bugs/pm-20028/examples.compact": {
+      "bytes": 2944,
+      "mode": 420,
+      "sha256": "39fed06fcd22d80d33b124299bb79bcf631f272def86587643b291d0c21eb3d7"
+    },
+    "examples/bugs/pm-20028/negative/example_five.compact": {
+      "bytes": 749,
+      "mode": 420,
+      "sha256": "7d753d67d4f87e0e9b6536079ada327c417f1e7409f9911a5333c88267dd2c21"
+    },
+    "examples/bugs/pm-20028/negative/example_four.compact": {
+      "bytes": 747,
+      "mode": 420,
+      "sha256": "af35deb34d702579eb8bc475f8f7040325a08566cdffb68a3d704ae35734a71d"
+    },
+    "examples/bugs/pm-20028/negative/example_one.compact": {
+      "bytes": 749,
+      "mode": 420,
+      "sha256": "b247d11634ae524712a070f29e22cfcbb22e1763650894347b3a7821b65d63c6"
+    },
+    "examples/bugs/pm-20028/negative/example_six.compact": {
+      "bytes": 719,
+      "mode": 420,
+      "sha256": "56f649c45b4ce70b01a1118838db6f9005baadc785efbdabb2a2302e1037135c"
+    },
+    "examples/bugs/pm-20028/negative/example_two.compact": {
+      "bytes": 736,
+      "mode": 420,
+      "sha256": "d0c6a0a8b6ad98e4d5711f88e0d97ea50ef614c60fb4057740354260d525bee6"
+    },
+    "examples/types/examples.compact": {
+      "bytes": 16048,
+      "mode": 420,
+      "sha256": "573b52312809d535d819e6a09257aee26f57c857a14de68d66f71e7fb140cd5b"
+    },
+    "examples/types/negative/example_eleven.compact": {
+      "bytes": 753,
+      "mode": 420,
+      "sha256": "1ea731120ba4a11b22e0c279d1d6228daa00232bbdbf9f06bc63e7a6aadc69f5"
+    },
+    "examples/types/negative/example_fifteen.compact": {
+      "bytes": 827,
+      "mode": 420,
+      "sha256": "d3bd34a45451ca1a2cafcabcfc60d83c52187ede510f3a1ca6e30905a04d1159"
+    },
+    "examples/types/negative/example_fourteen.compact": {
+      "bytes": 752,
+      "mode": 420,
+      "sha256": "743f449545191be1746ac404c17960e0f077e914890972920637534c396d81f4"
+    },
+    "examples/types/negative/example_seventeen.compact": {
+      "bytes": 941,
+      "mode": 420,
+      "sha256": "e1b5763181e96f3353873f2565561ecba77911228e0b796cf25854edafb6ffdc"
+    },
+    "examples/types/negative/example_sixteen.compact": {
+      "bytes": 794,
+      "mode": 420,
+      "sha256": "e4172dec7e9e918bc30ae90449eca772c3ccebbb2fff8a950babf0b5c3fc2609"
+    },
+    "examples/types/negative/example_thirteen.compact": {
+      "bytes": 793,
+      "mode": 420,
+      "sha256": "e2ee8b260d7f0cc6821534b81fa46b55f55b83bc45254765dab8b884e7068a9b"
+    },
+    "test-contracts/compact-test-runner.ts": {
+      "bytes": 12281,
+      "mode": 420,
+      "sha256": "22d46dd2c81d3cbe7b0986425ec94e7bd686bb719a26bdb1984f81f803d608af"
+    },
+    "test-contracts/compact-test.ts": {
+      "bytes": 5231,
+      "mode": 420,
+      "sha256": "ea6945dc9a0140be3885ee0319d81a75fea7cb25d064d3066d0ba22720c7b1aa"
+    },
+    "test-contracts/package.json": {
+      "bytes": 1024,
+      "mode": 420,
+      "sha256": "07b6449dbedcdd39e20f32618f41fc6db6d2700dde2bd5a9b35cf0fbff8029f0"
+    },
+    "test-contracts/primitives/uint/ranges/zero_upper_bound/compile.fail.test.ts": {
+      "bytes": 855,
+      "mode": 420,
+      "sha256": "88ec3ac888d49ad4c7b4fd4e02e956b04527013d9d0f4e549592b4b73696131c"
+    },
+    "test-contracts/primitives/uint/ranges/zero_upper_bound/uint_ranges_zero_upper_bound.compact": {
+      "bytes": 781,
+      "mode": 420,
+      "sha256": "5aeb7a280e560b23f0348a79cbde7dc206fe91aef35efb833b744fc87dbf2111"
+    },
+    "test-contracts/tsconfig.json": {
+      "bytes": 561,
+      "mode": 420,
+      "sha256": "54228cd688778bc4af1ff583ea966b04c8b9ba00197a99b5444e3737f61f7546"
+    },
+    "test-contracts/types.ts": {
+      "bytes": 4633,
+      "mode": 420,
+      "sha256": "3f04e57f9fcc08af1ca08d80823a14d6621f9acfca3389ccc7b6ff70cbe5002d"
+    },
+    "test-contracts/utils.ts": {
+      "bytes": 7957,
+      "mode": 420,
+      "sha256": "f581392f8068531d607f8e19d9f33a914bbaad9b24a90503fca5b1cc9996ee80"
+    },
+    "test-contracts/vitest.config.ts": {
+      "bytes": 1723,
+      "mode": 420,
+      "sha256": "ba43cb4cf6babfd02e04dd285e9599c5a123598eff799df5b9c9c163198c1434"
+    },
+    "tests-e2e/package.json": {
+      "bytes": 2482,
+      "mode": 420,
+      "sha256": "2fa556abf65efd1e25c04403ebbf0e0c4b447b02d0a0b70a676e7eb03d1f7dfd"
+    },
+    "tests-e2e/src/binary-utils.ts": {
+      "bytes": 6778,
+      "mode": 420,
+      "sha256": "75b66bcbe0fa74085e20f331d6359bbd04ac9c141f9cdbc35d3d26bc2f4eebe6"
+    },
+    "tests-e2e/src/contract-assertions.ts": {
+      "bytes": 13382,
+      "mode": 420,
+      "sha256": "c5ad11f68bd589331f05217ddafae25412b73356a8395c5cf357065487e1b0bf"
+    },
+    "tests-e2e/src/file-utils.ts": {
+      "bytes": 4637,
+      "mode": 420,
+      "sha256": "73f5cb3d601ae8438b93e04ed4487cfbd0cf8d8a53488e41089b0d72ed314c81"
+    },
+    "tests-e2e/src/files-assertions.ts": {
+      "bytes": 6354,
+      "mode": 420,
+      "sha256": "804772c9f2147b4b57c2795a936b068ea15468a4d46c35493ca4f2f254b8c5f0"
+    },
+    "tests-e2e/src/index.ts": {
+      "bytes": 984,
+      "mode": 420,
+      "sha256": "12f14f4b19ee8fb919e6ab11560876955826ba0c5d052179aebc7434e7b2c487"
+    },
+    "tests-e2e/src/logger-utils.ts": {
+      "bytes": 1765,
+      "mode": 420,
+      "sha256": "ab81f877170ae5f91559ae5092a6d4c9779f0062c057ee552f6b5e29bd48eefc"
+    },
+    "tests-e2e/src/man-utils.ts": {
+      "bytes": 2373,
+      "mode": 420,
+      "sha256": "4a3fa69070c48f0550d64db5490c82485fb952bd629f2e6d390ea6bd3ff88e05"
+    },
+    "tests-e2e/src/parser.ts": {
+      "bytes": 2475,
+      "mode": 420,
+      "sha256": "3c02aa84945646679818073ce1a87303f9a9559fd34c6e1182cfe4a4a17a26b1"
+    },
+    "tests-e2e/src/result-assertions.ts": {
+      "bytes": 5329,
+      "mode": 420,
+      "sha256": "a6442e20cc39e7132d3405c9153a6b7dd6e162d3f8b856059800371495838bdd"
+    },
+    "tests-e2e/src/test-utils.ts": {
+      "bytes": 959,
+      "mode": 420,
+      "sha256": "a100d5e5cbf3fe74539ee4cd8601c6c1f9750f2a363f191979f403f7b758a4e6"
+    },
+    "tests-e2e/src/tests/bugs/compiler.bugs.pm20028.e2e.test.ts": {
+      "bytes": 4550,
+      "mode": 420,
+      "sha256": "bf35ce59898a1ff1a7f6137c7fbc42dffca9f5520d495f1d19daf5bdaf89162c"
+    },
+    "tests-e2e/src/tests/compiler/compiler.types.e2e.test.ts": {
+      "bytes": 5757,
+      "mode": 420,
+      "sha256": "d0afa70c5dc05d81e5998d180dd6cb8171a170dba657bbb2b655e59077a63879"
+    },
+    "tests-e2e/src/types.ts": {
+      "bytes": 4248,
+      "mode": 420,
+      "sha256": "8da562d879c256c28572e4a644bcccd322972a32ae30cc4d52cf74c691d2123c"
+    },
+    "tests-e2e/tsconfig.json": {
+      "bytes": 449,
+      "mode": 420,
+      "sha256": "c5d54085736bf274d7b8e0c250682693b724dbff0cd08c0c56323c5961608d62"
+    },
+    "tests-e2e/vitest.config.ts": {
+      "bytes": 1747,
+      "mode": 420,
+      "sha256": "0c79f7ee83b88588ff2f8abecdbac647706d8c4f31177c8db9b898f90b9fb874"
+    },
+    "tests-e2e/vitest.setup.mjs": {
+      "bytes": 964,
+      "mode": 420,
+      "sha256": "bdaa5cc05a143c5a6a85fa54d87a0a113c986368424ed30809c6b5ba5742f8c9"
+    },
+    "tests-e2e/yarn.lock": {
+      "bytes": 138469,
+      "mode": 420,
+      "sha256": "510b5f583b1e2070399a102fa9f937aa8fc21751c5da9fa4f2034d81cfeaeb67"
+    },
+    "supplementals/v2-default.compact": {
+      "bytes": 60,
+      "mode": 420,
+      "sha256": "f880ca3144b527a4e795d99beda2e5462698322c98497782d39dcdd4eed18e38"
+    },
+    "supplementals/v2-generic.compact": {
+      "bytes": 106,
+      "mode": 420,
+      "sha256": "a0a7aaf57a561904633af9fc00a2bfd6a5c2f4c3a401e10c59fc4aefdf131126"
+    },
+    "supplementals/v2-vector.compact": {
+      "bytes": 69,
+      "mode": 420,
+      "sha256": "fa30c72a78bd675bae9d07c7cb277dba8e5c347e9ae562d7cec58ef2a6cdff72"
+    }
+  },
+  "originals": [
+    {
+      "id": "original-00",
+      "relative": "examples/bugs/pm-20028/examples.compact",
+      "positive": true,
+      "v3": true
+    },
+    {
+      "id": "original-01",
+      "relative": "examples/types/examples.compact",
+      "positive": true,
+      "v3": true
+    },
+    {
+      "id": "original-02",
+      "relative": "examples/bugs/pm-20028/negative/example_one.compact",
+      "positive": false,
+      "v3": true
+    },
+    {
+      "id": "original-03",
+      "relative": "examples/bugs/pm-20028/negative/example_two.compact",
+      "positive": false,
+      "v3": true
+    },
+    {
+      "id": "original-04",
+      "relative": "examples/bugs/pm-20028/negative/example_four.compact",
+      "positive": false,
+      "v3": true
+    },
+    {
+      "id": "original-05",
+      "relative": "examples/bugs/pm-20028/negative/example_five.compact",
+      "positive": false,
+      "v3": true
+    },
+    {
+      "id": "original-06",
+      "relative": "examples/bugs/pm-20028/negative/example_six.compact",
+      "positive": false,
+      "v3": true
+    },
+    {
+      "id": "original-07",
+      "relative": "examples/types/negative/example_eleven.compact",
+      "positive": false,
+      "v3": true
+    },
+    {
+      "id": "original-08",
+      "relative": "examples/types/negative/example_thirteen.compact",
+      "positive": false,
+      "v3": true
+    },
+    {
+      "id": "original-09",
+      "relative": "examples/types/negative/example_fourteen.compact",
+      "positive": false,
+      "v3": true
+    },
+    {
+      "id": "original-10",
+      "relative": "examples/types/negative/example_fifteen.compact",
+      "positive": false,
+      "v3": true
+    },
+    {
+      "id": "original-11",
+      "relative": "examples/types/negative/example_sixteen.compact",
+      "positive": false,
+      "v3": true
+    },
+    {
+      "id": "original-12",
+      "relative": "examples/types/negative/example_seventeen.compact",
+      "positive": false,
+      "v3": true
+    }
+  ],
+  "controls": [
+    {
+      "id": "v2-default",
+      "relative": "supplementals/v2-default.compact",
+      "v3": false,
+      "diagnostic": "Uint width 0 is not between 1 and the maximum Uint width 248 (inclusive)"
+    },
+    {
+      "id": "v2-generic",
+      "relative": "supplementals/v2-generic.compact",
+      "v3": false,
+      "diagnostic": "Uint width 0 is not between 1 and the maximum Uint width 248 (inclusive)"
+    },
+    {
+      "id": "v2-vector",
+      "relative": "supplementals/v2-vector.compact",
+      "v3": false,
+      "diagnostic": "Uint width 0 is not between 1 and the maximum Uint width 248 (inclusive)"
+    },
+    {
+      "id": "range-end-zero",
+      "relative": "test-contracts/primitives/uint/ranges/zero_upper_bound/uint_ranges_zero_upper_bound.compact",
+      "v3": true,
+      "diagnostic": "range end for Uint type is 0 but must be at least 1"
+    }
+  ],
+  "suitePaths": [
+    "src/tests/bugs/compiler.bugs.pm20028.e2e.test.ts",
+    "src/tests/compiler/compiler.types.e2e.test.ts"
+  ],
+  "testTitles": {
+    "src/tests/bugs/compiler.bugs.pm20028.e2e.test.ts": [
+      "example contract should be compiled successfully",
+      "example 1 - adding two Uint<248>",
+      "example 2 - return default<Uint<254>>",
+      "example 4 - cast Uint<249> to Uint<64>",
+      "example 5 - multiply two Uint<248>",
+      "example 6 - constructor"
+    ],
+    "src/tests/compiler/compiler.types.e2e.test.ts": [
+      "example contract should be compiled successfully",
+      "example 11 - Uint type with range starting 0",
+      "example 13 - Uint type with range in struct, starting with 0",
+      "example 14 - Uint type with 249",
+      "example 15 - Uint type with range ending 2^248",
+      "example 16 - Uint type in struct, ending with 249",
+      "example 17 - Uint type with range in struct, ending with ending 2^248"
+    ]
+  },
+  "originalYarnLockSHA256": "510b5f583b1e2070399a102fa9f937aa8fc21751c5da9fa4f2034d81cfeaeb67",
+  "extraSetupFile": {
+    "bytes": 964,
+    "mode": 420,
+    "sha256": "bdaa5cc05a143c5a6a85fa54d87a0a113c986368424ed30809c6b5ba5742f8c9"
+  },
+  "standaloneRangeFrameworkExecuted": false,
+  "rangeControlOriginalCredit": 0
+}

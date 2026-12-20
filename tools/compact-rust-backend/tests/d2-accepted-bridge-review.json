@@ -1,0 +1,112 @@
+{
+  "state": "ACCEPT_LOCAL_CURRENT75_D2_CAPTURE_COMPARISON_AND_RAW_FORMATTER_INPUT_REUSE_ONLY",
+  "head": "96ecb9ae2fda55f18663f5a6c448c16661516e8a",
+  "source69": "d2ea6bf0e0cf3ca193da57f176fec353d739d2ee37583009ae7cf6325f5f216f",
+  "compiler": "4b7d14f0510fb6ee06b97a9db6beeb495967adbe7311f6349f63a48a03736bec",
+  "phases": [
+    {
+      "phase": "A",
+      "commands": 50,
+      "allExit0": true,
+      "files": 3492,
+      "sourceRows": 13594,
+      "softwareRoots": 14,
+      "wholeSourcePrePost": true,
+      "wholeSoftwarePrePost": true,
+      "namespaceModesEqualOldE08": true,
+      "archiveSHA256": "0ef068268130a30623f70eceb2d39cc71ae74ab516862801dc2caca897da3bd0"
+    },
+    {
+      "phase": "B",
+      "commands": 50,
+      "allExit0": true,
+      "files": 3487,
+      "sourceRows": 13594,
+      "softwareRoots": 14,
+      "wholeSourcePrePost": true,
+      "wholeSoftwarePrePost": true,
+      "namespaceModesEqualOldE08": true,
+      "archiveSHA256": "53923bda4e9cf0b2b0ae331e39585e3e61bed65dfe19be37151330e01aa8c92f"
+    },
+    {
+      "phase": "C",
+      "commands": 50,
+      "allExit0": true,
+      "files": 3601,
+      "sourceRows": 13594,
+      "softwareRoots": 14,
+      "wholeSourcePrePost": true,
+      "wholeSoftwarePrePost": true,
+      "namespaceModesEqualOldE08": true,
+      "archiveSHA256": "c160b63d94a2bb9881a33c5255acda9346d6582f7d10da9c80a7fa3990483a18"
+    }
+  ],
+  "commandCount": 150,
+  "totalFiles": 10580,
+  "changedJSONFiles": 375,
+  "rawRust75WholeEqual": 75,
+  "programFileCount": 67,
+  "unexpected": [],
+  "schema": "independent-current75-d2-capture-comparison-data-review/v1",
+  "verdict": "ACCEPT_NO_BLOCKING_FINDINGS",
+  "findings": [],
+  "utc": "2026-12-16T23:51:36.101615+00:00",
+  "bridgeData": {
+    "sourceHead": "96ecb9ae2fda55f18663f5a6c448c16661516e8a",
+    "currentSource69": "d2ea6bf0e0cf3ca193da57f176fec353d739d2ee37583009ae7cf6325f5f216f",
+    "predecessorSource69": "e08eca55e8c772d47b15fb8e074dbcd69ed2039bb2178c53ebaa579a2b79a24a",
+    "commands": 150,
+    "zeroExit": 150,
+    "cases": 75,
+    "outputFilePairs": 10580,
+    "Programs": 67,
+    "wholeOutputNamespaceModes": true,
+    "onlyCurrentVersionAndRootContextMetadataDiffer": true,
+    "actualRootContextMetadataChanges": 0,
+    "all75RawRustEqual": true,
+    "all67ProgramsEqual": true,
+    "sourcePrePostEqual": true,
+    "softwarePrePostEqual": true,
+    "formatterReuse": {
+      "oldDataSHA256": "ebd07381c8448ea949195c03edefa900fceec0fece5c86dbf565283f39db55ab",
+      "oldCleanupSHA256": "a1704c4ca06b63a1b2ee10a7ea5cd88e768107cc0fc86fc1b9e16f4145931ce2",
+      "raw75WholeEqual": true,
+      "retainedFormatted75WholeEqualHistorical": true,
+      "toolConfigArgvDependencyLawSame": true,
+      "newFormatterExecuted": false,
+      "platform": "historical Darwin arm64 Rustfmt1.99 only; no new native Linux formatter grant"
+    }
+  },
+  "metadata": {
+    "changedFiles": 375,
+    "versionFieldChanges": 375,
+    "declaredMetadataHashChanges": 225,
+    "actualOutputNormalizationPerformed": false,
+    "wholeBothManifestBodiesChecked": true
+  },
+  "formatterReuseSource": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-pr829-serial-stabilization-20261217/current75-independent-comparison-review/formatter-law-pins.json",
+    "bytes": 24731,
+    "sha256": "a4a7a48d2ea7ce22d5af4e9ac6216fe2c8c4888fa6ad8f87274c36e42d9c32c3",
+    "count": 79
+  },
+  "qualified": false,
+  "source69Issued": false,
+  "nativeCapture": false,
+  "newFormatterExecuted": false,
+  "SDKRuntimeOrProofExecuted": false,
+  "limitations": [
+    "Local ARM Docker using emulated x86 Chez, no native x86 execution grant.",
+    "Historical Darwin formatter outputs reused only because all75 actual raw input bodies and the exact fixed tool/config/argument/dependency law match; no new formatter executed.",
+    "No Source69 issuance or recipe admission by this review.",
+    "No SDK runtime, proof, key, funded application or replay execution.",
+    "Audit-only assumptions were corrected in separate notes without product/capture/oracle mutations."
+  ],
+  "inputPins": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-pr829-serial-stabilization-20261217/current75-independent-comparison-review/all-input-pins.json",
+    "bytes": 29339,
+    "sha256": "419e5d4b34e05f2424f97e9502d8ff8c839227f6106dc03383e94e07e4b17c59",
+    "count": 101
+  },
+  "wholeByteIdenticalFiles": 10205
+}

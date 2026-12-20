@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/project/",
+  "sources": ["tools/compact-rust-backend/tests/strict-field-successors/vector-widening-current/stateful_vector_product_elements/identity_control.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAGA;;;;;;;;;;MAEA,AAAA,GAAwI;;;;;cAArH,OAA4C;;;;;;;;;;;;;;;;;;yCAA5C,OAA4C;;;;;;;gEAA5C,OAA4C;;;OAAyE;;;;GAgBvI;EAlBD;;;;;;;;;;;;;;;;;;;;;;;;;;IACA;;;;;;;;;yEAAyB;;;;;;;GAiBxB;EAhBD,AAAA,MAAwI,4BAArH,OAA4C;UAAyC,KAAI;IAAJ;;;;;;;2HAAA,KAAI;;yEAAA;WAAqB,OAAK;GAAE;;;;;;;;;;;;;;;;IADxI;qCAAA;;;;;;;;;;;0GAAyB;KAAA;;;;;;;;;;;;;;;;;"
+}

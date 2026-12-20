@@ -16,6 +16,7 @@
 """PR license scope controls; the original full-header validator remains strict."""
 from pathlib import Path
 import hashlib
+import json
 import subprocess
 import tempfile
 import unittest
@@ -100,6 +101,68 @@ class HeaderRegressionTests(unittest.TestCase):
         copy.unlink()
         copy.symlink_to(source)
         self.assertFalse(gate.classify(self.root, self.base, [copy])['passed'])
+
+
+class PinnedOriginalAggregateTests(unittest.TestCase):
+    def setUp(self):
+        HeaderRegressionTests.setUp(self)
+        self.name = ('tools/compact-rust-backend/fixtures/'
+                     'bytes-to-uint-diagnostic-original/original-aggregate.ss')
+        self.commit, self.expected, self.locator = gate.RETAINED_PINNED_ORIGINALS[self.name]
+        self.original = (gate.ROOT / self.name).read_bytes()
+        self.copy = self.root / self.name
+        self.copy.parent.mkdir(parents=True)
+        self.copy.write_bytes(self.original)
+
+    def test_pinned_aggregate_bytes_and_provenance_are_retained_debt_not_header_compliance(self):
+        # The actual upstream Git slice is independently authenticated in the
+        # capture evidence. Hosted checkouts need only this tracked fixture and
+        # provenance, not an unrelated upstream Git object or network fetch.
+        provenance = json.loads((gate.ROOT / self.name).with_name('provenance.json').read_text())
+        self.assertEqual({key: provenance[key] for key in (
+            'upstreamCommit', 'originalPath', 'byteOffset', 'bytes', 'sha256',
+            'upstreamWholeFileSHA256', 'wholeOriginalAggregate', 'sourceAssertionsOrVectorsEdited')}, {
+                'upstreamCommit': '672bd0f226f47a7d036c5c074ce71fbe1af1925e',
+                'originalPath': 'compiler/test.ss',
+                'byteOffset': 2891189,
+                'bytes': 1251,
+                'sha256': '976f2ae40e0a215bd53b3534d54a8c97ce60cc0f8f1938456d9ef4df600d1654',
+                'upstreamWholeFileSHA256': '46d627e168311a5a0d7d4397fab8c1d177a36dd5cfd75ea91b3e5a62d5d83b5a',
+                'wholeOriginalAggregate': True,
+                'sourceAssertionsOrVectorsEdited': False,
+            })
+        self.assertEqual(self.commit, provenance['upstreamCommit'])
+        self.assertEqual(self.expected, provenance['sha256'])
+        self.assertEqual(self.locator, 'compiler/test.ss[bytes=2891189:2892440]')
+        self.assertEqual(len(self.original), 1251)
+        self.assertEqual(hashlib.sha256(self.original).hexdigest(), self.expected)
+        result = gate.classify(self.root, self.base, [self.copy])
+        self.assertTrue(result['passed'])
+        self.assertEqual(result['missing_full_headers'], 1)
+        self.assertEqual(result['inherited_unchanged'], [])
+        self.assertEqual(result['retained_source_copies'][0]['authority'],
+                         self.commit + ':' + self.locator)
+        manager = gate.HeaderManager(str(gate.ROOT / 'header_config.json'), str(self.root))
+        self.assertFalse(manager._scan_for_header(';;;', self.original.decode()))
+        self.assertIn(self.copy, manager.validate_headers())
+
+    def test_changed_byte_or_identical_unlisted_path_has_no_exception(self):
+        self.copy.write_bytes(self.original[:-1] + bytes([self.original[-1] ^ 1]))
+        result = gate.classify(self.root, self.base, [self.copy])
+        self.assertFalse(result['passed'])
+        self.assertEqual(result['retained_source_copies'], [])
+        other = self.copy.with_name('identical-unlisted.ss')
+        other.write_bytes(self.original)
+        self.assertFalse(gate.classify(self.root, self.base, [other])['passed'])
+
+    def test_exact_bytes_through_leaf_or_ancestor_symlink_have_no_exception(self):
+        self.copy.unlink()
+        self.copy.symlink_to(gate.ROOT / self.name)
+        self.assertFalse(gate.classify(self.root, self.base, [self.copy])['passed'])
+        self.copy.unlink()
+        self.copy.parent.rmdir()
+        self.copy.parent.symlink_to((gate.ROOT / self.name).parent, target_is_directory=True)
+        self.assertFalse(gate.classify(self.root, self.base, [self.copy])['passed'])
 
 
 class PinnedHistoricalCopyTests(unittest.TestCase):
@@ -265,6 +328,216 @@ class RustHeaderPlacementTests(unittest.TestCase):
         result = json.loads(report.read_text())
         self.assertEqual(len(result['new_or_modified_violations']), 1)
         self.assertEqual(result['rust_placement_violations'], ['bad.rs'])
+
+
+class CapturedSnapshotHeaderTests(unittest.TestCase):
+    def setUp(self):
+        HeaderRegressionTests.setUp(self)
+        registry_source = gate.ROOT / gate.CAPTURED_SDK_HEADER_REGISTRY
+        self.registry = self.root / gate.CAPTURED_SDK_HEADER_REGISTRY
+        self.registry.parent.mkdir(parents=True, exist_ok=True)
+        self.registry.write_bytes(registry_source.read_bytes())
+        self.registry_data = json.loads(self.registry.read_bytes())
+        self.manifest = self.root / self.registry_data['captureManifest']['path']
+        self.manifest.parent.mkdir(parents=True, exist_ok=True)
+        self.manifest.write_bytes((gate.ROOT / self.registry_data['captureManifest']['path']).read_bytes())
+        self.snapshots = []
+        for row in self.registry_data['entries']:
+            path = self.root / row['path']
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes((gate.ROOT / row['path']).read_bytes())
+            path.chmod(0o644)
+            self.snapshots.append(path)
+
+    def test_exact_capture_is_separate_from_full_header_compliance(self):
+        result = gate.classify(self.root, self.base, self.snapshots)
+        self.assertTrue(result['passed'])
+        self.assertEqual(len(result['retained_captured_snapshots']), 168)
+        self.assertEqual(result['retained_source_copies'], [])
+        self.assertEqual(result['inherited_unchanged'], [])
+        self.assertEqual(result['missing_full_headers'], 168)
+        manager = gate.HeaderManager(str(gate.ROOT / 'header_config.json'), str(self.root))
+        cargo = next(p for p in self.snapshots if p.name == 'Cargo.toml')
+        self.assertFalse(manager._scan_for_header('#', cargo.read_text()))
+
+    def test_body_and_executable_mode_tampering_refuse(self):
+        target = self.snapshots[0]
+        raw = target.read_bytes()
+        target.write_bytes(raw + b' ')
+        with self.assertRaises(ValueError):
+            gate.classify(self.root, self.base, [target])
+        target.write_bytes(raw)
+        target.chmod(0o755)
+        with self.assertRaises(ValueError):
+            gate.captured_snapshot_authorities(self.root)
+
+    def test_identical_unlisted_copy_is_not_exempt(self):
+        target = self.root / 'unlisted.js'
+        target.write_bytes(self.snapshots[0].read_bytes())
+        result = gate.classify(self.root, self.base, [target])
+        self.assertFalse(result['passed'])
+        self.assertEqual(result['retained_captured_snapshots'], [])
+
+    def test_registry_and_capture_manifest_pin_tampering_refuse(self):
+        for target in [self.registry, self.manifest]:
+            raw = target.read_bytes()
+            target.write_bytes(raw + b' ')
+            with self.assertRaises(ValueError):
+                gate.captured_snapshot_authorities(self.root)
+            target.write_bytes(raw)
+
+    def test_duplicate_count_path_and_member_authority_refuse(self):
+        original = self.registry.read_bytes()
+        variants = []
+        value = json.loads(original)
+        value['entries'].pop()
+        variants.append(value)
+        value = json.loads(original)
+        value['entries'][0] = dict(value['entries'][1])
+        variants.append(value)
+        value = json.loads(original)
+        value['entries'][0]['path'] = '../escaped/Cargo.toml'
+        variants.append(value)
+        value = json.loads(original)
+        value['entries'][0]['captureMember'] = 'outputs/unissued/contract/Cargo.toml'
+        variants.append(value)
+        for value in variants:
+            raw = json.dumps(value).encode()
+            self.registry.write_bytes(raw)
+            # Reach structural guards without weakening the production code pin.
+            with patch.object(gate, 'CAPTURED_SDK_HEADER_REGISTRY_SHA256', hashlib.sha256(raw).hexdigest()):
+                with self.assertRaises(ValueError):
+                    gate.captured_snapshot_authorities(self.root)
+        self.registry.write_bytes(original)
+
+    def test_leaf_and_ancestor_symlink_refuse(self):
+        target = self.snapshots[0]
+        raw = target.read_bytes()
+        other = self.root / 'aliased-body'
+        other.write_bytes(raw)
+        target.unlink()
+        target.symlink_to(other)
+        with self.assertRaises(ValueError):
+            gate.captured_snapshot_authorities(self.root)
+        target.unlink()
+        target.write_bytes(raw)
+        contract = target.parent
+        actual = contract.with_name('actual-contract')
+        contract.rename(actual)
+        contract.symlink_to(actual, target_is_directory=True)
+        with self.assertRaises(ValueError):
+            gate.captured_snapshot_authorities(self.root)
+
+    def test_authored_short_spdx_remains_a_violation(self):
+        target = self.root / 'new-authored.py'
+        target.write_text('# SPDX-License-Identifier: Apache-2.0\nprint(1)\n')
+        result = gate.classify(self.root, self.base, [target])
+        self.assertFalse(result['passed'])
+        self.assertEqual(result['retained_captured_snapshots'], [])
+
+
+class WideningCapturedSnapshotHeaderTests(unittest.TestCase):
+    def setUp(self):
+        HeaderRegressionTests.setUp(self)
+        self.table = self.root / gate.WIDENING_CAPTURE_TABLE
+        self.table.parent.mkdir(parents=True)
+        self.table.write_bytes((gate.ROOT / gate.WIDENING_CAPTURE_TABLE).read_bytes())
+        self.data = json.loads(self.table.read_bytes())
+        self.snapshots = []
+        for group in self.data['entries']:
+            for row in group['capturedSDK']:
+                if Path(row['path']).name not in {'Cargo.toml', 'index.js', 'index.d.ts'}:
+                    continue
+                path = self.root / row['path']
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes((gate.ROOT / row['path']).read_bytes())
+                path.chmod(0o644)
+                self.snapshots.append(path)
+
+    def test_exact_429_capture_members_are_not_full_header_compliance(self):
+        result = gate.classify(self.root, self.base, self.snapshots)
+        self.assertTrue(result['passed'])
+        self.assertEqual(len(result['retained_captured_snapshots']), 429)
+        self.assertEqual(result['inherited_unchanged'], [])
+        self.assertEqual(result['new_or_modified_violations'], [])
+        manager = gate.HeaderManager(str(gate.ROOT / 'header_config.json'), str(self.root))
+        for name, prefix in [('Cargo.toml', '#'), ('index.js', '//'), ('index.d.ts', '//')]:
+            path = next(p for p in self.snapshots if p.name == name)
+            self.assertFalse(manager._scan_for_header(prefix, path.read_text()))
+        first = result['retained_captured_snapshots'][0]
+        self.assertEqual(first['authority'], gate.WIDENING_CAPTURE_TABLE)
+        self.assertTrue(first['capture_member'].startswith('/entries/'))
+
+    def test_body_and_executable_mode_tampering_refuse(self):
+        target = self.snapshots[0]
+        raw = target.read_bytes()
+        target.write_bytes(raw + b' ')
+        with self.assertRaises(ValueError):
+            gate.classify(self.root, self.base, [target])
+        target.write_bytes(raw)
+        target.chmod(0o755)
+        with self.assertRaises(ValueError):
+            gate.widening_captured_snapshot_authorities(self.root)
+
+    def test_table_code_pin_refuses_coordinated_edits(self):
+        target = self.snapshots[0]
+        target.write_bytes(target.read_bytes() + b' ')
+        for group in self.data['entries']:
+            for row in group['capturedSDK']:
+                if row['path'] == target.relative_to(self.root).as_posix():
+                    row.update(bytes=target.stat().st_size,
+                               sha256=hashlib.sha256(target.read_bytes()).hexdigest())
+        self.table.write_text(json.dumps(self.data))
+        with self.assertRaisesRegex(ValueError, 'fixed widening capture table changed'):
+            gate.widening_captured_snapshot_authorities(self.root)
+
+    def test_duplicate_count_namespace_and_missing_members_refuse(self):
+        original = self.table.read_bytes()
+        for change in ['count', 'duplicate', 'family', 'member', 'path']:
+            value = json.loads(original)
+            if change == 'count':
+                value['entries'].pop()
+            elif change == 'duplicate':
+                value['entries'][0] = value['entries'][1]
+            elif change == 'family':
+                value['entries'][0]['family'] = 'unlisted_family'
+            else:
+                rows = value['entries'][0]['capturedSDK']
+                row = next(r for r in rows if r['path'].endswith('/contract/Cargo.toml'))
+                if change == 'member':
+                    rows.remove(row)
+                else:
+                    row['path'] = '../escaped/Cargo.toml'
+            raw = json.dumps(value).encode()
+            self.table.write_bytes(raw)
+            with self.subTest(change=change), patch.object(
+                    gate, 'WIDENING_CAPTURE_TABLE_SHA256', hashlib.sha256(raw).hexdigest()):
+                with self.assertRaises(ValueError):
+                    gate.widening_captured_snapshot_authorities(self.root)
+        self.table.write_bytes(original)
+
+    def test_leaf_ancestor_and_table_symlink_refuse(self):
+        target = self.snapshots[0]
+        for kind in ['leaf', 'ancestor', 'table']:
+            with self.subTest(kind=kind):
+                path = target.parent if kind == 'ancestor' else self.table if kind == 'table' else target
+                actual = path.with_name(path.name + '.physical')
+                path.rename(actual)
+                path.symlink_to(actual, target_is_directory=kind == 'ancestor')
+                with self.assertRaises(ValueError):
+                    gate.widening_captured_snapshot_authorities(self.root)
+                path.unlink()
+                actual.rename(path)
+
+    def test_identical_unlisted_copy_and_authored_short_spdx_refuse(self):
+        unlisted = self.snapshots[0].with_name('unlisted.js')
+        unlisted.write_bytes(self.snapshots[0].read_bytes())
+        authored = self.root / 'new.py'
+        authored.write_text('# SPDX-License-Identifier: Apache-2.0\nprint(1)\n')
+        result = gate.classify(self.root, self.base, [unlisted, authored])
+        self.assertFalse(result['passed'])
+        self.assertEqual(len(result['new_or_modified_violations']), 2)
+        self.assertEqual(result['retained_captured_snapshots'], [])
 
 
 if __name__ == '__main__':

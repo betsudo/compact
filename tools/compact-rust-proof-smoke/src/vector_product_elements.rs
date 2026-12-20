@@ -26,58 +26,58 @@ use midnight_compact_runtime::{BoundedUint, Field, FixedVector};
 use midnight_transient_crypto::proofs::{Proof, ProverKey, Zkir};
 use midnight_zkir_v3::IrSource as IrSourceV3;
 const IR: &[u8] = include_bytes!(
-    "../../compact-rust-backend/tests/stateful_vector_product_elements/goldens/proof_candidate/source-ir.json"
+    "../../compact-rust-backend/tests/strict-field-successors/vector-widening-current/goldens/stateful_vector_product_elements/proof_candidate/sdk/contract/compact-rust-ir.json"
 );
 const PROGRAMS: &[(&str, &[u8])] = &[
     (
         "program-0.json",
         include_bytes!(
-            "../../compact-rust-backend/tests/stateful_vector_product_elements/ledger9-goldens/proof_candidate/checked-programs/program-0.json"
+            "../../compact-rust-backend/tests/strict-field-successors/vector-widening-current/goldens/stateful_vector_product_elements/proof_candidate/sdk/contract/checked-programs/program-0.json"
         ),
     ),
     (
         "program-1.json",
         include_bytes!(
-            "../../compact-rust-backend/tests/stateful_vector_product_elements/ledger9-goldens/proof_candidate/checked-programs/program-1.json"
+            "../../compact-rust-backend/tests/strict-field-successors/vector-widening-current/goldens/stateful_vector_product_elements/proof_candidate/sdk/contract/checked-programs/program-1.json"
         ),
     ),
 ];
 
 const HELPER_IR: &[u8] = include_bytes!(
-    "../../compact-rust-backend/tests/stateful_vector_product_elements/goldens/helper/source-ir.json"
+    "../../compact-rust-backend/tests/strict-field-successors/vector-widening-current/goldens/stateful_vector_product_elements/helper/sdk/contract/compact-rust-ir.json"
 );
 const HELPER_PROGRAMS: &[(&str, &[u8])] = &[(
     "program-0.json",
     include_bytes!(
-        "../../compact-rust-backend/tests/stateful_vector_product_elements/ledger9-goldens/helper/checked-programs/program-0.json"
+        "../../compact-rust-backend/tests/strict-field-successors/vector-widening-current/goldens/stateful_vector_product_elements/helper/sdk/contract/checked-programs/program-0.json"
     ),
 )];
 const CHECKED_IR: &[u8] = include_bytes!(
-    "../../compact-rust-backend/tests/stateful_vector_product_elements/ledger9-goldens/checked_helper/source-ir.json"
+    "../../compact-rust-backend/tests/strict-field-successors/vector-widening-current/goldens/stateful_vector_product_elements/checked_helper/sdk/contract/compact-rust-ir.json"
 );
 const CHECKED_PROGRAMS: &[(&str, &[u8])] = &[(
     "program-0.json",
     include_bytes!(
-        "../../compact-rust-backend/tests/stateful_vector_product_elements/ledger9-goldens/checked_helper/checked-programs/program-0.json"
+        "../../compact-rust-backend/tests/strict-field-successors/vector-widening-current/goldens/stateful_vector_product_elements/checked_helper/sdk/contract/checked-programs/program-0.json"
     ),
 )];
 const ARTIFACT_PINS: [(&str, &str); 3] = [
     (
         "helper",
         include_str!(
-            "../../compact-rust-backend/tests/stateful_vector_product_elements/ledger9-goldens/helper/artifacts.json"
+            "../../compact-rust-backend/tests/strict-field-successors/vector-widening-current/goldens/stateful_vector_product_elements/helper/artifacts.json"
         ),
     ),
     (
         "proof_candidate",
         include_str!(
-            "../../compact-rust-backend/tests/stateful_vector_product_elements/ledger9-goldens/proof_candidate/artifacts.json"
+            "../../compact-rust-backend/tests/strict-field-successors/vector-widening-current/goldens/stateful_vector_product_elements/proof_candidate/artifacts.json"
         ),
     ),
     (
         "checked_helper",
         include_str!(
-            "../../compact-rust-backend/tests/stateful_vector_product_elements/ledger9-goldens/checked_helper/artifacts.json"
+            "../../compact-rust-backend/tests/strict-field-successors/vector-widening-current/goldens/stateful_vector_product_elements/checked_helper/artifacts.json"
         ),
     ),
 ];

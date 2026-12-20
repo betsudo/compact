@@ -1,0 +1,94 @@
+{
+  "cargoHome": "/home/runner/.cargo",
+  "executables": {
+    "cargo": {
+      "bytes": 21347088,
+      "path": "/home/runner/.cargo/bin/rustup",
+      "sha256": "b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55"
+    },
+    "git": {
+      "bytes": 4771424,
+      "path": "/usr/bin/git",
+      "sha256": "8fb7c4c2a0e5ec847626098c2a375ff01d6a9e5f81352e3ae56f30b41ec850cd"
+    },
+    "nix": {
+      "bytes": 3874584,
+      "path": "/nix/store/6hydpa1w2g6s2a3iqskzm0jwn2mmbms6-nix-2.34.4/bin/nix",
+      "sha256": "8313da22dc997405bcb53ff06535d739b7775813000b959c94c75f0d96c80ece"
+    },
+    "node": {
+      "bytes": 126891984,
+      "path": "/usr/local/bin/node",
+      "sha256": "a7ec1b37e6ff9d187e4198c5b6df9a4eb1c74dd31804fb3bac55cc4ceca1ac01"
+    },
+    "rustc": {
+      "bytes": 21347088,
+      "path": "/home/runner/.cargo/bin/rustup",
+      "sha256": "b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55"
+    }
+  },
+  "rows": [
+    {
+      "bytes": 21347088,
+      "path": "/home/runner/.cargo/bin/rustup",
+      "sha256": "b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55"
+    },
+    {
+      "bytes": 36160240,
+      "path": "/home/runner/.rustup/toolchains/1.99.0-x86_64-unknown-linux-gnu/bin/cargo",
+      "sha256": "e951141cc55a6cd7b9876d187bd30a3720e6086b99413af95e3b8de1cdd72f14"
+    },
+    {
+      "bytes": 2081504,
+      "path": "/home/runner/.rustup/toolchains/1.99.0-x86_64-unknown-linux-gnu/bin/cargo-fmt",
+      "sha256": "b0f75b88aa96033f3d26f11e8d49599e899dc9cfe305c31c50fd54a7f43feabc"
+    },
+    {
+      "bytes": 647376,
+      "path": "/home/runner/.rustup/toolchains/1.99.0-x86_64-unknown-linux-gnu/bin/rustc",
+      "sha256": "f3834d26669b03f6855fa54bd2381443123e860167bc0c7a8dd137e5cf6e5e4f"
+    },
+    {
+      "bytes": 12568360,
+      "path": "/home/runner/.rustup/toolchains/1.99.0-x86_64-unknown-linux-gnu/bin/rustdoc",
+      "sha256": "a1321a60578a6b2e3e0ff428201b8618bbd9a9fbcd475c0d0f151bbf17cb0a9e"
+    },
+    {
+      "bytes": 5255360,
+      "path": "/home/runner/.rustup/toolchains/1.99.0-x86_64-unknown-linux-gnu/bin/rustfmt",
+      "sha256": "a3ab6c445b26eda8d7bcfd5cc3f4b068dd7136af96822fd21378fc6fe8c2f2a3"
+    },
+    {
+      "bytes": 208094144,
+      "path": "/home/runner/.rustup/toolchains/1.99.0-x86_64-unknown-linux-gnu/lib/libLLVM.so.23.1-rust-1.99.0-stable",
+      "sha256": "7c2c7ebb79211f07e3b32e408a1a65b4d205656792f9c51bdbefcb21c0868cbd"
+    },
+    {
+      "bytes": 158319840,
+      "path": "/home/runner/.rustup/toolchains/1.99.0-x86_64-unknown-linux-gnu/lib/librustc_driver-999a121de2f042be.so",
+      "sha256": "f45c41337f1516bb9f4d504a2a507202a01c431fc2063334913dde5480ffee03"
+    },
+    {
+      "bytes": 3874584,
+      "path": "/nix/store/6hydpa1w2g6s2a3iqskzm0jwn2mmbms6-nix-2.34.4/bin/nix",
+      "sha256": "8313da22dc997405bcb53ff06535d739b7775813000b959c94c75f0d96c80ece"
+    },
+    {
+      "bytes": 4771424,
+      "path": "/usr/bin/git",
+      "sha256": "8fb7c4c2a0e5ec847626098c2a375ff01d6a9e5f81352e3ae56f30b41ec850cd"
+    },
+    {
+      "bytes": 7468968,
+      "path": "/usr/bin/python3.14",
+      "sha256": "be9a2a5eada8c89c1c399fdfb8397179e877c20d8db0739c802f726d4d0e69fd"
+    },
+    {
+      "bytes": 126891984,
+      "path": "/usr/local/bin/node",
+      "sha256": "a7ec1b37e6ff9d187e4198c5b6df9a4eb1c74dd31804fb3bac55cc4ceca1ac01"
+    }
+  ],
+  "rustupHome": "/home/runner/.rustup",
+  "toolPath": "/home/runner/.cargo/bin:/home/runner/.rustup/toolchains/1.99.0-x86_64-unknown-linux-gnu/bin:/nix/store/6hydpa1w2g6s2a3iqskzm0jwn2mmbms6-nix-2.34.4/bin:/usr/local/bin:/usr/bin:/bin"
+}

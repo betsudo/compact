@@ -135,7 +135,24 @@ def place_in_host(source: bytes, namespace: str | None) -> bytes:
     return place_generated_source_in_module(source, namespace)
 
 
+def check_current_source_contract(registration) -> None:
+    """Body-only current siblings cannot silently change imports or public shape."""
+    if registration.current_source is None:
+        return
+    import fixture_inventory
+    import parity_inventory
+    fixture_inventory.revalidate_current_source(registration)
+    original = parity_inventory.non_body_signature(registration.source)
+    current = parity_inventory.non_body_signature(registration.current_source)
+    if original != current:
+        raise ValueError("current source non-body declarations/imports require separate review")
+
+
 def check_input_fingerprints(registrations) -> list[dict]:
+    registrations = tuple(registrations)
+    import fixture_inventory
+    for registration in registrations:
+        fixture_inventory.revalidate_current_source(registration)
     pins = {}
     for registration in registrations:
         for path, expected in registration.input_fingerprints:
@@ -148,6 +165,8 @@ def check_input_fingerprints(registrations) -> list[dict]:
         if actual != expected:
             raise ValueError(f"registered consumer input changed: {path}")
         rows.append({"path": str(path), "sha256": actual})
+    for registration in registrations:
+        check_current_source_contract(registration)
     return rows
 
 
@@ -155,7 +174,11 @@ def compare_consumer_artifact(registration, generated: Path, formatted: Path,
                               original: Path, expected: Path) -> dict:
     if formatted.read_bytes() != expected.read_bytes():
         raise ValueError(f"fresh emission differs from compiled consumer: {registration.source}")
-    return {"source": str(registration.source), "package": registration.package,
+    return {"source": str(registration.source),
+            "source_sha256": registration.source_sha256,
+            "compile_source": str(registration.compile_source),
+            "compile_source_sha256": registration.compile_source_sha256,
+            "package": registration.package,
             "consumer": str(registration.consumer), "artifact": str(original),
             "artifact_sha256": sha256(original),
             "formatted_artifact": str(formatted),
@@ -164,3 +187,14 @@ def compare_consumer_artifact(registration, generated: Path, formatted: Path,
             "host_placed_generated": str(expected), "host_placed_sha256": sha256(expected),
             "namespace": registration.namespace,
             "scope": "Artifact identity; execution and proof receipts are separate gates."}
+
+
+def paired_current_registration(root: Path, original: str, current: str):
+    """Select an explicit existing pair; selection is not artifact qualification."""
+    import fixture_inventory
+    rows = [row for row in fixture_inventory.source_registry(root)
+            if row.source == root / original]
+    if len(rows) != 1 or rows[0].current_source != root / current:
+        raise ValueError("explicit paired current input required")
+    check_input_fingerprints(rows)
+    return rows[0]

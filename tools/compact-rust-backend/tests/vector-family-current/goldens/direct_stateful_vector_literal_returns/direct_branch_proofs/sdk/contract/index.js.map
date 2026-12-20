@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/scratch/source/",
+  "sources": ["tools/compact-rust-backend/tests/vector-family-current/direct_stateful_vector_literal_returns/direct_branch_proofs.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAMA;;;;;;;;;;MACA,AAAA,GAGC;;;;;cAHkB,OAAW;;;;;;;;;;;;;;;;;;yCAAX,OAAW;;;;;;;gEAAX,OAAW;;;OAG7B;MACD,AAAA,SAA2H;;;;;cAAlG,OAAW;;;;;;;;;;;;;;;;;;yCAAX,OAAW;;;;;;;sEAAX,OAAW;;;OAAuF;;;;;;;;;;GALhE;EAA3D;;;;;UAAY,aAAiB;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;IAF7B;;;;;;;;;yEAAyB;IAEM;;;;;;;2HAAc,aAAW;;yEAArB;;;;;;;GAAwB;EAC3D,AAAA,MAGC,4BAHkB,OAAW;QACL,KAAI,EACtB,KAAI;mCADN;;;;;;;;;;;wGAAI;;;;;aAAgB;;;;;;;oIAAA,KAAI;;kFAAA;aAAsB,OAAK,QAAO,OAAK;;;aAC7D;;;;;;;oIAAA,KAAI;;kFAAA;aAAsB,OAAK,OAAM,OAAK;GAChD;EACD,AAAA,YAA2H,4BAAlG,OAAW;UAAkB,KAAI;IAAJ;;;;;;;2HAAA,KAAI;;yEAAA;YAAsB,OAAK,QAAgB,OAAK;GAAiB;;;;;;;;;;;;;;;;IAP3H;qCAAA;;;;;;;;;;;0GAAyB;KAAA;;;;;;;;;;;;;;;;;;"
+}

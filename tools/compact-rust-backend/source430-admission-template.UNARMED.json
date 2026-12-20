@@ -1,0 +1,19 @@
+{
+  "schema": "compact-current-emission-source430-corpus/v1",
+  "rootIdentity": null,
+  "historyAdmission": null,
+  "captureIndex": null,
+  "captureAudit": null,
+  "comparisonAudit": null,
+  "source69": null,
+  "overrides": null,
+  "formatterAudit": null,
+  "formatterRows": null,
+  "sidecar": null,
+  "qualification": {
+    "originalSeven": null,
+    "nativeSourceV2": null,
+    "rootPolicy": null,
+    "issuance": null
+  }
+}

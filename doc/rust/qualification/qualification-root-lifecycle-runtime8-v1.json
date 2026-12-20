@@ -1,0 +1,72 @@
+{
+  "schema": "ledger9-scoped-qualification/v1",
+  "scope": "Fresh complete runtime build and eight whole regression modules including six supplemental lifecycle API/real-SDK-VM/manual-lease controls",
+  "sourceCommit": "3aa822f1aec4fae9b78371bfab8ef8500024fab3",
+  "testEpochCommit": "3aa822f1aec4fae9b78371bfab8ef8500024fab3",
+  "platform": "Darwin arm64",
+  "scopedQualified": true,
+  "overallCompatibilityQualified": false,
+  "rootResult": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-root-lifecycle-domain-actual-20261209-v1/root-launch-result.json",
+    "bytes": 159,
+    "sha256": "777f4ab6e859196e58bbcd3b87cc86b8f7eecfcc4b9a35c3b111b776711232c3"
+  },
+  "actualReceipt": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-root-lifecycle-domain-actual-20261209-v1/root-lifecycle-domain-result.json",
+    "bytes": 15348,
+    "sha256": "22366518fdfc095b20230ece20de282dbcb75d8fa8a9fd7fb247cc1df22147b7"
+  },
+  "sourceBuildLink": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-root-lifecycle-domain-actual-20261209-v1/source-built-js-test-link.json",
+    "bytes": 55531,
+    "sha256": "f1876748244f0ce144c710534c0f4567d29ab497b0782b74069981cd8617cdf2"
+  },
+  "emittedRetention": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-root-lifecycle-domain-actual-20261209-v1/emitted-code-retention.json",
+    "bytes": 34227,
+    "sha256": "2b12ad79529a4cf3ebf2108a5f19ab403fc2f318f7a60fea9f93f8868e6c09a4"
+  },
+  "caseAccounting": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-root-lifecycle-domain-actual-20261209-v1/domain8-accounting.json",
+    "bytes": 130439,
+    "sha256": "7f04c72d94bbb9f7e6e2131c6a18d799d77c96667e2f826aadabd0aa4d722fbe"
+  },
+  "independentAudit": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-root-lifecycle-domain-actual-independent-review-20261209-v1/review.json",
+    "bytes": 11487,
+    "sha256": "f8acfa5ddd55f7513d0a5fe68debdaea35061e2c0a6b2d0a48e6b979e8331405"
+  },
+  "commandsPassed": 5,
+  "strictRuntimeModules": 26,
+  "strictDomainTestModules": 8,
+  "inheritedSkipLibCheck": true,
+  "actualCases": 79,
+  "passed": 79,
+  "failed": 0,
+  "pending": 0,
+  "skipped": 0,
+  "retainedEarlierCases": 73,
+  "newSupplementalLifecycleUnits": 6,
+  "globalUniqueOriginalCreditAdded": 0,
+  "runtimeVersion": "0.18.0",
+  "sdkOnchainRuntimeVersion": "4.0.1",
+  "packageCodeOriginCommit": "e4fc3b186b6b10b2e26c3526dbc182d9a1928ab1",
+  "defaultOffCompilerProtocol": "fork-root-v1",
+  "generatedWrapperLifecycleQualified": false,
+  "defaultReleasedGeneratedBytePreservationQualified": false,
+  "strictExternalDeclarationClientsQualified": false,
+  "TinySevenOriginalCasesQualified": false,
+  "mixedABIAuthenticatedIdleQualified": false,
+  "proofGenerated": false,
+  "fundedApplicationOrReplayQualified": false,
+  "heldRoutesInvoked": false,
+  "nativeLinuxQualified": false,
+  "limitations": [
+    "Strict runtime/test checking retains inherited skipLibCheck:true; no full SDK declaration-body checking claim.",
+    "List and run each retain 5254-byte source-map warnings; successful phases do not imply empty child stderr.",
+    "New lifecycle units use real SDK VM calls and manual owning leases; they do not substitute for fresh genuine generated-wrapper overlap/reentry/finally qualification.",
+    "Private leases authenticate only a narrow trusted protocol-conforming module/host lane. Concurrent old/uninstrumented wrapper copies remain outside its guarantee.",
+    "Fresh compiler/default-released output comparisons, strict external clients, Tiny7 actual semantics and all broader matrix/proof/Linux/held gates remain open.",
+    "Earlier native original 0/1 RED, historical15 runtime refusals and all failure/Source-review evidence remain unchanged and unwaived."
+  ]
+}

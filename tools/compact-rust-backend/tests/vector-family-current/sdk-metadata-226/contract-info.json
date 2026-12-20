@@ -1,0 +1,66 @@
+{
+  "compiler-version": "0.31.226",
+  "language-version": "0.28.0",
+  "runtime-version": "0.18.0",
+  "circuits": [
+    {
+      "name": "run",
+      "pure": false,
+      "proof": true,
+      "arguments": [
+        {
+          "name": "input",
+          "type": {
+            "type-name": "Vector",
+            "length": 2,
+            "type": {
+              "type-name": "Tuple",
+              "types": [
+                {
+                  "type-name": "Uint",
+                  "maxval": 255
+                },
+                {
+                  "type-name": "Uint",
+                  "maxval": 65535
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "result-type": {
+        "type-name": "Vector",
+        "length": 2,
+        "type": {
+          "type-name": "Tuple",
+          "types": [
+            {
+              "type-name": "Uint",
+              "maxval": 65535
+            },
+            {
+              "type-name": "Uint",
+              "maxval": 4294967295
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "witnesses": [
+  ],
+  "contracts": [
+  ],
+  "ledger": [
+    {
+      "name": "seen",
+      "index": 0,
+      "exported": true,
+      "storage": "Cell",
+      "type": {
+        "type-name": "Field"
+      }
+    }
+  ]
+}

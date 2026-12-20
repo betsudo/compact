@@ -23,6 +23,7 @@ import argparse
 import hashlib
 import json
 import os
+import math
 from pathlib import Path
 import re
 import shutil
@@ -41,6 +42,7 @@ FORMAT_CONFIG = CONTROLS / "rustfmt.toml"
 SOURCE_MANIFEST_SHA256 = "f122c9c890e841d50f2f2980df4229de584333a9eb6c9a4525794f8ce8a77f78"
 ORACLE_PROVENANCE_SHA256 = "b35b1c5a9959086fcc30f29265b24602d4e2e34844074a9f23f16330ebd4fbd1"
 COMMAND_TIMEOUT_SECONDS = 600
+MAX_COMMAND_TIMEOUT_SECONDS = 900
 TIMEOUT_DRAIN_SECONDS = 2
 GUIDE_PACKAGE = GUIDE.parents[1]
 FAMILIES = ("ts", "age", "request", "private-parts", "protocol", "roots", "bindings",
@@ -456,8 +458,12 @@ def validate_runtime_bundle(contract, expected):
         raise ValueError("bundled Passport runtime membership or bytes differ")
 
 
-def bounded_command(command, environment):
+def bounded_command(command, environment, *, timeout_seconds=None):
     """Bound communication, including pipes retained outside the owned group."""
+    timeout = COMMAND_TIMEOUT_SECONDS if timeout_seconds is None else timeout_seconds
+    if (type(timeout) not in (int, float) or not 0 < timeout <= MAX_COMMAND_TIMEOUT_SECONDS
+            or not math.isfinite(timeout)):
+        raise ValueError("finite positive command budget at most 900 seconds required")
     process = subprocess.Popen([str(a) for a in command], cwd=ROOT, env=environment,
                                text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                start_new_session=os.name == "posix")
@@ -477,7 +483,7 @@ def bounded_command(command, environment):
         stop_sent = True
     try:
         try:
-            stdout, stderr = process.communicate(timeout=COMMAND_TIMEOUT_SECONDS)
+            stdout, stderr = process.communicate(timeout=timeout)
         except subprocess.TimeoutExpired as error:
             stop_owned()
             try:
@@ -487,7 +493,7 @@ def bounded_command(command, environment):
                 process.stdout.close()
                 process.stderr.close()
                 process.wait(timeout=TIMEOUT_DRAIN_SECONDS)
-            raise subprocess.TimeoutExpired(command, COMMAND_TIMEOUT_SECONDS,
+            raise subprocess.TimeoutExpired(command, timeout,
                                             output=stdout, stderr=stderr) from error
     except BaseException:
         stop_owned()

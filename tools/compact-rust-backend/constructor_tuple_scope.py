@@ -39,7 +39,7 @@ RUST_REFUSALS = {
 }
 
 
-def expectations():
+def expectations(*, current=False):
     rows = json.loads((FIXTURES / "scope_expectations.json").read_bytes())
     require(set(rows) == set(ROLES), "complete tuple scope roster differs")
     sources = {str(p.relative_to(FIXTURES)) for p in FIXTURES.rglob("*.compact")}
@@ -49,6 +49,23 @@ def expectations():
         source = FIXTURES / row["path"]
         require(source.resolve().is_relative_to(FIXTURES.resolve()) and
                 digest(source) == row["source_sha256"], "tuple scope source bytes differ")
+    if current:
+        from current_strict_sources import scope_expectations
+        path = scope_expectations()
+        selected = json.loads(path.read_bytes())
+        require(set(selected) == set(rows), "complete current tuple scope roster differs")
+        require(not any(row.get("pending_current_physical_capture") for row in selected.values()), "current physical source capture pending")
+        def logical(value):
+            if isinstance(value, dict):
+                return {k: logical(v) for k, v in value.items() if k not in ("source_sha256", "physical_span", "source_fragment")}
+            if isinstance(value, list):
+                return [logical(v) for v in value]
+            return value
+        require(logical(selected) == logical(rows), "current tuple semantic expectations changed")
+        from current_strict_sources import selection
+        for role, row in rows.items():
+            require(selected[role]["source_sha256"] == selection(FIXTURES / row["path"])["current"]["sha256"], "current tuple source binding differs")
+        return selected
     return rows
 
 

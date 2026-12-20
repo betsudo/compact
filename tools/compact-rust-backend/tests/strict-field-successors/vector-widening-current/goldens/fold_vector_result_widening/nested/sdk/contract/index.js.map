@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "/project/",
+  "sources": ["examples/rust_backend/fold_vector_result_widening/nested.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAeA;;;;;;;;;;MAEA,AAAA,KAA+I;;OAAA;;;;GAC9I;EAHD;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;GAGC;EAFD,AAAA,OAA8H,CAA5G,KAA+B,EAAC,MAAY,aAAuC,MAAI,EAAC,KAAG,SAAQ,KAAG,OAAM;EAC9H,AAAA,QAA+I,CAArH,OAAuB,EAAC,MAAgC;;0BAAgD,MAAI;0BAAC,OAAK;GAAG;;;;;;;;;;;;;;;;;;;;;;;;;;;EAA/I,AAAA,KAA+I;;;;UAArH,OAAuB;UAAC,MAAgC;;;;;;;;;;;;;;;mCAAxD,OAAuB,EAAC,MAAgC;GAA6D;;;;;;;;;;;"
+}

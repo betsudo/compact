@@ -16,6 +16,11 @@
 //! Source-bound Map count before and after mutation with Ledger 9 v3 proofs.
 use super::local_v3_application::{self as v3, write_new};
 use super::*;
+#[cfg(compact_extended_current_api)]
+use compact_rust_extended_map_size_expression_sdk::{
+    ledger_contract as c, ledger_slots as slots, types,
+};
+#[cfg(not(compact_extended_current_api))]
 use compact_rust_map_size_expression_source_fixture::{
     ledger_contract as c, ledger_slots as slots, types,
 };
@@ -23,9 +28,15 @@ use midnight_compact_runtime::{self as r, BoundedUint, Field};
 use midnight_transient_crypto::proofs::{Proof, ProverKey, Zkir};
 use midnight_zkir_v3::IrSource as IrSourceV3;
 
+#[cfg(not(compact_extended_current_api))]
 const IR: &str =
     include_str!("../../../tests-rust-backend/map-size-expression-source/original-ir.json");
+#[cfg(compact_extended_current_api)]
+const IR: &str = include_str!(
+    "../../compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/map-size-expression-source/source-ir.json"
+);
 const NAME: &str = "put";
+#[cfg(not(compact_extended_current_api))]
 macro_rules! linked_program {
     ($index:literal) => {
         include_bytes!(concat!(
@@ -35,6 +46,7 @@ macro_rules! linked_program {
         ))
     };
 }
+#[cfg(not(compact_extended_current_api))]
 const PROGRAMS: [&[u8]; 8] = [
     linked_program!(0),
     linked_program!(1),
@@ -44,6 +56,33 @@ const PROGRAMS: [&[u8]; 8] = [
     linked_program!(5),
     linked_program!(6),
     linked_program!(7),
+];
+#[cfg(compact_extended_current_api)]
+const PROGRAMS: [&[u8]; 8] = [
+    include_bytes!(
+        "../../compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/map-size-expression-source/checked-programs/program-0.json"
+    ),
+    include_bytes!(
+        "../../compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/map-size-expression-source/checked-programs/program-1.json"
+    ),
+    include_bytes!(
+        "../../compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/map-size-expression-source/checked-programs/program-2.json"
+    ),
+    include_bytes!(
+        "../../compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/map-size-expression-source/checked-programs/program-3.json"
+    ),
+    include_bytes!(
+        "../../compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/map-size-expression-source/checked-programs/program-4.json"
+    ),
+    include_bytes!(
+        "../../compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/map-size-expression-source/checked-programs/program-5.json"
+    ),
+    include_bytes!(
+        "../../compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/map-size-expression-source/checked-programs/program-6.json"
+    ),
+    include_bytes!(
+        "../../compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/map-size-expression-source/checked-programs/program-7.json"
+    ),
 ];
 type Count = BoundedUint<{ u64::MAX as u128 }>;
 fn count(value: u64) -> Count {
@@ -61,6 +100,7 @@ impl c::TryWitnesses<u64> for UnusedWitness {
     }
 }
 pub(super) fn run(root: &Path) -> Result<(), Box<dyn Error>> {
+    current_extended::validate(root, "map-size-expression-source")?;
     if std::env::var_os("MIDNIGHT_PROOF_SERVER").is_some() {
         return Err(
             "Ledger 9 Map proof requires local proving without MIDNIGHT_PROOF_SERVER".into(),
@@ -179,6 +219,7 @@ pub(super) fn run(root: &Path) -> Result<(), Box<dyn Error>> {
 }
 
 pub(super) fn verify(root: &Path) -> Result<(), Box<dyn Error>> {
+    current_extended::validate(root, "map-size-expression-source")?;
     let verifier = v3::read_verifier(root, NAME)?;
     for index in 0..2 {
         v3::verify_standalone(root, &format!("map-size-{index}"), &verifier)?;

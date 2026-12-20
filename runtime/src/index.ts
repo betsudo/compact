@@ -26,6 +26,10 @@ export {
   isLedger9CircuitContext,
   createCircuitContext,
   copyCircuitContext,
+  rootCircuitLifecycleProtocol,
+  enterRootCircuitCall,
+  exitRootCircuitCall,
+  createNextRootCircuitContext,
   assertCircuitQueryIdentity,
   assertLiveCircuitCall,
   finalizeCallProofData,
@@ -45,6 +49,7 @@ export {
 } from './circuit-context.js';
 export type {
   CircuitId,
+  RootCircuitCallLease,
   LogEvent,
   CallProofData,
   CallProofDataTrace,

@@ -22,7 +22,6 @@ import json
 from pathlib import Path
 import subprocess
 import tempfile
-from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -47,9 +46,22 @@ class FixtureAuditTests(unittest.TestCase):
 
     def invoke(self, *, update=False, compile_exit=0, format_exit=0, invalid_json=False,
                emitted_symlink=False, compile_exception=None, destination=None, functional=False,
-               compiler_launcher=None, rustfmt="rustfmt"):
-        row = SimpleNamespace(source=self.source, frontend_flags=(
-            ("--rust-functional-ledger9",) if functional else ("--feature-zkir-v3",)))
+               compiler_launcher=None, rustfmt="rustfmt", extra_arguments=(),
+               mutate_source=False):
+        source_sha256 = hashlib.sha256(self.source.read_bytes()).hexdigest()
+        row = checker.fixture_inventory.SourceRegistration(
+            source=self.source,
+            role=checker.fixture_inventory.SourceRole.FLAT_LIBRARY,
+            source_sha256=source_sha256,
+            manifest=None, package=None, library=self.fixture,
+            generated_library=self.fixture, retained_ir=None,
+            retained_ir_sha256=None, build_script=None, generated_artifact=None,
+            consumer=None, namespace=None, compiler_tests=(),
+            input_fingerprints=((self.source, source_sha256),),
+            frontend_flags=(("--rust-functional-ledger9",) if functional
+                            else ("--feature-zkir-v3",)),
+            qualification="Synthetic audit fixture; no compiler or proof qualification.",
+        )
 
         def execute(command, **kwargs):
             self.commands.append(command)
@@ -69,6 +81,8 @@ class FixtureAuditTests(unittest.TestCase):
                     (contract / "alias").symlink_to(self.source)
                 if compile_exception:
                     raise compile_exception
+                if mutate_source:
+                    self.source.write_bytes(b"changed during compiler execution")
                 return subprocess.CompletedProcess(command, compile_exit, "compiler stdout", "compiler stderr")
             self.assertEqual(command[0], rustfmt)
             Path(command[-1]).write_bytes(b"formatted compiler bytes")
@@ -81,13 +95,15 @@ class FixtureAuditTests(unittest.TestCase):
             arguments += ["--compiler-launcher", compiler_launcher]
         if rustfmt != "rustfmt":
             arguments += ["--rustfmt", rustfmt]
+        arguments.extend(extra_arguments)
+        self.stderr = io.StringIO()
         with patch.object(checker, "ROOT", self.root), \
              patch.object(checker.fixture_inventory, "source_registry", return_value=[row]), \
              patch.object(checker.fixture_inventory, "emission_fixture", return_value=self.fixture), \
              patch.object(checker, "run", side_effect=execute), \
              patch.dict(checker.os.environ, {"COMPACTC": "audit-test-compiler"}), \
              patch.object(checker.sys, "argv", arguments), \
-             contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+             contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(self.stderr):
             return checker.main()
 
     def result(self):
@@ -206,6 +222,52 @@ class FixtureAuditTests(unittest.TestCase):
                                        "--skip-zk", "--feature-zkir-v3", str(self.source)])
         self.assertEqual(self.result()["commands"][0]["argv"], command)
         self.assertEqual(self.fixture.read_bytes(), b"reviewed output")
+
+    def test_registered_source_change_refuses_update_and_retains_raw_evidence(self):
+        self.assertEqual(self.invoke(update=True, mutate_source=True), 1)
+        result = self.result()
+        self.assertEqual([row["phase"] for row in result["commands"]], ["compiler"])
+        self.assertEqual(result["comparison"]["changed"], [])
+        self.assertEqual(result["comparison"]["failures"], [
+            f"original.compact: registered consumer input changed: {self.source}",
+        ])
+        self.assertEqual(result["source_identity"]["sha256"],
+                         hashlib.sha256(b"original contract").hexdigest())
+        self.assertEqual((self.audit / "0000/raw/contract/lib.rs").read_bytes(), b"raw compiler bytes")
+        self.assertEqual(result["raw"], result["final"])
+        self.assertEqual(self.fixture.read_bytes(), b"reviewed output")
+
+    def test_current_admission_refuses_unbound_launcher_before_execution_or_binding(self):
+        schemas = ("legacy-v1", "derived-audit-v2", "corpus-epoch-v1",
+                   "corpus-source430-v1", "corpus-source430-v2",
+                   "corpus-e08-v2", "corpus-d2-v2")
+        for schema in schemas:
+            destination = self.root / f"refused-{schema}"
+            with self.subTest(schema=schema), \
+                 patch.object(checker.current_emission_gate, "load_bindings") as bindings, \
+                 patch.object(checker.current_emission_derived_gate, "load_bindings") as derived, \
+                 patch.object(checker.current_emission_source430_gate, "load_bindings_v2_map") as mapped:
+                with self.assertRaises(SystemExit) as refusal:
+                    self.invoke(
+                        compiler_launcher="/installed tools/Python", destination=destination,
+                        extra_arguments=("--fixture-source", "current",
+                                         "--current-emission-admission", "unread-admission.json",
+                                         "--current-emission-admission-sha256", "a" * 64,
+                                         "--current-emission-schema", schema),
+                    )
+                self.assertEqual(refusal.exception.code, 2)
+                self.assertIn("current emission admission forbids an unbound compiler launcher",
+                              self.stderr.getvalue())
+                bindings.assert_not_called()
+                derived.assert_not_called()
+                mapped.assert_not_called()
+                run = json.loads((destination / "run.json").read_bytes())
+                self.assertEqual(run["exception"], {"type": "SystemExit", "message": "2"})
+                self.assertEqual(run["fixtures"], [])
+                self.assertIsNone(run["result"])
+        self.assertEqual(self.commands, [])
+        self.assertEqual(self.fixture.read_bytes(), b"reviewed output")
+        self.assertEqual(self.source.read_bytes(), b"original contract")
 
     def test_explicit_formatter_preserves_its_exit_status_and_never_updates_on_failure(self):
         formatter = "/installed tools/rustfmt"

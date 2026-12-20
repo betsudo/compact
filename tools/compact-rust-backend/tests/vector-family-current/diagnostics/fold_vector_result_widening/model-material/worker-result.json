@@ -1,0 +1,313 @@
+{
+  "status": "FRESH_DONOR_COMPILER_AND_OVER_CAP_MODEL_OBSERVED",
+  "error": null,
+  "stage": "complete",
+  "commands": [
+    {
+      "label": "fresh-scheme-version",
+      "argv": [
+        "/scratch/build/bin/compactc-scheme",
+        "--version"
+      ],
+      "cwd": "/scratch/source",
+      "exit": 0,
+      "seconds": 0.7743451250134967,
+      "limit": null,
+      "error": null,
+      "stdoutSHA256": "edbd228feaf8ea039643f9219c072d68bf68e7c58aa10fd5fc4b4902fb5bf023",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "zkir-version",
+      "argv": [
+        "/scratch/material/zkir",
+        "--version"
+      ],
+      "cwd": "/scratch/source",
+      "exit": 0,
+      "seconds": 0.26229758298723027,
+      "limit": null,
+      "error": null,
+      "stdoutSHA256": "686ddd66466f4f4d94c4960f952953511948407780cff99967913ffc965e22aa",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "generate-original",
+      "argv": [
+        "/nix/store/2vaf237zrz46aiwavj5384fgpzcf4xiw-compactc/bin/compactc",
+        "--target",
+        "rust",
+        "--rust-functional-ledger9",
+        "--rust-require-recording",
+        "--skip-zk",
+        "--feature-zkir-v3",
+        "--rust-runtime-root",
+        "/scratch/source",
+        "examples/rust_backend/fold_vector_result_widening/helper.compact",
+        "/scratch/outputs/original"
+      ],
+      "cwd": "/scratch/source",
+      "exit": 255,
+      "seconds": 1.017614209005842,
+      "limit": null,
+      "error": null,
+      "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSHA256": "a2c9c792ee898bfc235e1c8dd25036c97d5d45d734aba4d55b069fa690b97cde",
+      "source": "examples/rust_backend/fold_vector_result_widening/helper.compact",
+      "sourceSHA256": "cc14d543344358eed0b18b1f84f6e88e49936b025f36380c646dacc691acbb3e",
+      "outputDestinationExists": false
+    },
+    {
+      "label": "generate-original-mutant",
+      "argv": [
+        "/nix/store/2vaf237zrz46aiwavj5384fgpzcf4xiw-compactc/bin/compactc",
+        "--target",
+        "rust",
+        "--rust-functional-ledger9",
+        "--rust-require-recording",
+        "--skip-zk",
+        "--feature-zkir-v3",
+        "--rust-runtime-root",
+        "/scratch/source",
+        "tools/compact-rust-backend/tests/vector-family-current/diagnostics/qualification-original-mutant/helper.compact",
+        "/scratch/outputs/original-mutant"
+      ],
+      "cwd": "/scratch/source",
+      "exit": 255,
+      "seconds": 1.0293934170040302,
+      "limit": null,
+      "error": null,
+      "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSHA256": "3bffb86f1d44a80fc52b5677b15f36e0ff109d43551228c826c490e688ac21df",
+      "source": "tools/compact-rust-backend/tests/vector-family-current/diagnostics/qualification-original-mutant/helper.compact",
+      "sourceSHA256": "652ea9cce48946f6290b16808743a4c1e30d5130bd3787e6fe76c0f3eab9bc68",
+      "outputDestinationExists": false
+    },
+    {
+      "label": "generate-typed",
+      "argv": [
+        "/nix/store/2vaf237zrz46aiwavj5384fgpzcf4xiw-compactc/bin/compactc",
+        "--target",
+        "rust",
+        "--rust-functional-ledger9",
+        "--rust-require-recording",
+        "--skip-zk",
+        "--feature-zkir-v3",
+        "--rust-runtime-root",
+        "/scratch/source",
+        "tools/compact-rust-backend/tests/vector-family-current/diagnostics/fold_vector_result_widening/helper.compact",
+        "/scratch/outputs/typed"
+      ],
+      "cwd": "/scratch/source",
+      "exit": 0,
+      "seconds": 1.2659728339931462,
+      "limit": null,
+      "error": null,
+      "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "tools/compact-rust-backend/tests/vector-family-current/diagnostics/fold_vector_result_widening/helper.compact",
+      "sourceSHA256": "36889636c19f2174b827fce5e9f744ef978bbf588ee21ac51cd759708051f5f1",
+      "outputDestinationExists": true
+    },
+    {
+      "label": "generate-typed-mutant",
+      "argv": [
+        "/nix/store/2vaf237zrz46aiwavj5384fgpzcf4xiw-compactc/bin/compactc",
+        "--target",
+        "rust",
+        "--rust-functional-ledger9",
+        "--rust-require-recording",
+        "--skip-zk",
+        "--feature-zkir-v3",
+        "--rust-runtime-root",
+        "/scratch/source",
+        "tools/compact-rust-backend/tests/vector-family-current/diagnostics/qualification-current-mutant/helper.compact",
+        "/scratch/outputs/typed-mutant"
+      ],
+      "cwd": "/scratch/source",
+      "exit": 0,
+      "seconds": 1.263858791993698,
+      "limit": null,
+      "error": null,
+      "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "tools/compact-rust-backend/tests/vector-family-current/diagnostics/qualification-current-mutant/helper.compact",
+      "sourceSHA256": "75b10efbeb9031c60c52b9223f727e58cf06d2ea97039d92887c8f72804eecb6",
+      "outputDestinationExists": true
+    },
+    {
+      "label": "mock-typed",
+      "argv": [
+        "/scratch/material/zkir",
+        "mock-compile",
+        "/scratch/outputs/typed/zkir/run_checked.zkir"
+      ],
+      "cwd": "/scratch/outputs/typed",
+      "exit": 0,
+      "seconds": 0.26242333301343024,
+      "limit": null,
+      "error": null,
+      "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSHA256": "d554e465385d141bb9cf7fe01bc5cc9dc0b20682422fc28039359a39cd5635f5"
+    },
+    {
+      "label": "mock-typed-mutant",
+      "argv": [
+        "/scratch/material/zkir",
+        "mock-compile",
+        "/scratch/outputs/typed-mutant/zkir/run_field.zkir"
+      ],
+      "cwd": "/scratch/outputs/typed-mutant",
+      "exit": 0,
+      "seconds": 0.25434908299939707,
+      "limit": null,
+      "error": null,
+      "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSHA256": "dbb5f486a707752e23ff4bab927b511a77212ca120e22e6e42868e963124fb0b"
+    }
+  ],
+  "generationObservations": {
+    "original": {
+      "label": "generate-original",
+      "argv": [
+        "/nix/store/2vaf237zrz46aiwavj5384fgpzcf4xiw-compactc/bin/compactc",
+        "--target",
+        "rust",
+        "--rust-functional-ledger9",
+        "--rust-require-recording",
+        "--skip-zk",
+        "--feature-zkir-v3",
+        "--rust-runtime-root",
+        "/scratch/source",
+        "examples/rust_backend/fold_vector_result_widening/helper.compact",
+        "/scratch/outputs/original"
+      ],
+      "cwd": "/scratch/source",
+      "exit": 255,
+      "seconds": 1.017614209005842,
+      "limit": null,
+      "error": null,
+      "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSHA256": "a2c9c792ee898bfc235e1c8dd25036c97d5d45d734aba4d55b069fa690b97cde",
+      "source": "examples/rust_backend/fold_vector_result_widening/helper.compact",
+      "sourceSHA256": "cc14d543344358eed0b18b1f84f6e88e49936b025f36380c646dacc691acbb3e",
+      "outputDestinationExists": false
+    },
+    "original-mutant": {
+      "label": "generate-original-mutant",
+      "argv": [
+        "/nix/store/2vaf237zrz46aiwavj5384fgpzcf4xiw-compactc/bin/compactc",
+        "--target",
+        "rust",
+        "--rust-functional-ledger9",
+        "--rust-require-recording",
+        "--skip-zk",
+        "--feature-zkir-v3",
+        "--rust-runtime-root",
+        "/scratch/source",
+        "tools/compact-rust-backend/tests/vector-family-current/diagnostics/qualification-original-mutant/helper.compact",
+        "/scratch/outputs/original-mutant"
+      ],
+      "cwd": "/scratch/source",
+      "exit": 255,
+      "seconds": 1.0293934170040302,
+      "limit": null,
+      "error": null,
+      "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSHA256": "3bffb86f1d44a80fc52b5677b15f36e0ff109d43551228c826c490e688ac21df",
+      "source": "tools/compact-rust-backend/tests/vector-family-current/diagnostics/qualification-original-mutant/helper.compact",
+      "sourceSHA256": "652ea9cce48946f6290b16808743a4c1e30d5130bd3787e6fe76c0f3eab9bc68",
+      "outputDestinationExists": false
+    },
+    "typed": {
+      "label": "generate-typed",
+      "argv": [
+        "/nix/store/2vaf237zrz46aiwavj5384fgpzcf4xiw-compactc/bin/compactc",
+        "--target",
+        "rust",
+        "--rust-functional-ledger9",
+        "--rust-require-recording",
+        "--skip-zk",
+        "--feature-zkir-v3",
+        "--rust-runtime-root",
+        "/scratch/source",
+        "tools/compact-rust-backend/tests/vector-family-current/diagnostics/fold_vector_result_widening/helper.compact",
+        "/scratch/outputs/typed"
+      ],
+      "cwd": "/scratch/source",
+      "exit": 0,
+      "seconds": 1.2659728339931462,
+      "limit": null,
+      "error": null,
+      "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "tools/compact-rust-backend/tests/vector-family-current/diagnostics/fold_vector_result_widening/helper.compact",
+      "sourceSHA256": "36889636c19f2174b827fce5e9f744ef978bbf588ee21ac51cd759708051f5f1",
+      "outputDestinationExists": true
+    },
+    "typed-mutant": {
+      "label": "generate-typed-mutant",
+      "argv": [
+        "/nix/store/2vaf237zrz46aiwavj5384fgpzcf4xiw-compactc/bin/compactc",
+        "--target",
+        "rust",
+        "--rust-functional-ledger9",
+        "--rust-require-recording",
+        "--skip-zk",
+        "--feature-zkir-v3",
+        "--rust-runtime-root",
+        "/scratch/source",
+        "tools/compact-rust-backend/tests/vector-family-current/diagnostics/qualification-current-mutant/helper.compact",
+        "/scratch/outputs/typed-mutant"
+      ],
+      "cwd": "/scratch/source",
+      "exit": 0,
+      "seconds": 1.263858791993698,
+      "limit": null,
+      "error": null,
+      "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "tools/compact-rust-backend/tests/vector-family-current/diagnostics/qualification-current-mutant/helper.compact",
+      "sourceSHA256": "75b10efbeb9031c60c52b9223f727e58cf06d2ea97039d92887c8f72804eecb6",
+      "outputDestinationExists": true
+    }
+  },
+  "models": {
+    "typed": {
+      "circuit": "run_checked",
+      "k": 7,
+      "rows": 118,
+      "inputZkirSHA256": "13b4f27787c9a40b8ace9ed6e262b59d1a999bec9ba0f4455306245df7cf71a8",
+      "newBzkir": {
+        "bytes": 376,
+        "sha256": "efe36f375d54c75143d316bd48fff8b21a369ad502b4582d896eb3d6b722b666",
+        "mode": 420
+      },
+      "allPriorSDKFilesUnchanged": true,
+      "keysCreated": false,
+      "proofsCreated": false
+    },
+    "typed-mutant": {
+      "circuit": "run_field",
+      "k": 9,
+      "rows": 356,
+      "inputZkirSHA256": "83fc7d55cd43f66d39d80edb372c52dd5cc875a8271b8e74f794bc4870e0dab2",
+      "newBzkir": {
+        "bytes": 1377,
+        "sha256": "d22fd297a4ce960fe60c7765eb62d6ecb91937a7178e105375bd6264b56d498b",
+        "mode": 420
+      },
+      "allPriorSDKFilesUnchanged": true,
+      "keysCreated": false,
+      "proofsCreated": false
+    }
+  },
+  "seconds": 13.359946507000132,
+  "tinyPolicyLimitK": 8,
+  "selectedProofRunnerRefusalExecuted": false,
+  "keysCreated": false,
+  "proofsCreated": false,
+  "freshModelObservationIssued": false,
+  "source69Issued": false,
+  "scope": "LocalLinuxARM64Docker+retainedx86emulation: genuine4992Scheme0d8 with retained95RustCLI and4d80staticZkir9bad. Compiler/mockmodel observations only; no fullowner/current52/legacyruntime/geometryrebase/Nix/native/proof admission."
+}

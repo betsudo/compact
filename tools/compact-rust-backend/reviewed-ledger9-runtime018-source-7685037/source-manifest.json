@@ -1,0 +1,189 @@
+{
+  "format": "compact-reviewed-runtime018-capture-source/v1",
+  "source_commit": "7685037c40127e8b9df42503a0c3504fba4379ff",
+  "source_tree": "d252c2bdbd80c00d91b35d40f7927728d73dbaa3",
+  "runtime_source_sha256": "1708969060e889380a8b19f5254e7a83d1edf1474474bd79c7b89b50cf3f0a27",
+  "hash_algorithm": "sorted logical path UTF8 + NUL + raw SHA256(body) + LF",
+  "source_files": [
+    {
+      "path": "flake.lock",
+      "bytes": 11111,
+      "sha256": "f7292ed54052c73f19c5aec4da2772582ca5d9d70dc134fb3d8d94822b8cef66",
+      "gitMode": "100644",
+      "gitBlob": "3911ad9442794bc82b2be85f02b23b8a52ade7b1"
+    },
+    {
+      "path": "flake.nix",
+      "bytes": 28483,
+      "sha256": "301d1dfd766a45cb75e51abe16092982d2c6a4563d696a377cec479377d37812",
+      "gitMode": "100644",
+      "gitBlob": "cf03d4aff2af965751640dbdc2f9a076830e65a8"
+    },
+    {
+      "path": "runtime/.prettierrc.json",
+      "bytes": 63,
+      "sha256": "fc77fd1fc078fc438fd78e938212f94b74e902eed2f651347fdcaf4609afcc7d",
+      "gitMode": "100644",
+      "gitBlob": "c508db222840554628d1a0da543f1720446e7414"
+    },
+    {
+      "path": "runtime/export-version.ss",
+      "bytes": 2270,
+      "sha256": "2dcad5037cb73fbe0ac47a06b5bcddc99560a5ebd71da164a11f8a23253031fb",
+      "gitMode": "100644",
+      "gitBlob": "79f7d3a7da1c694c96b559caa9b6ee41a7e72866"
+    },
+    {
+      "path": "runtime/extract-version.ss",
+      "bytes": 929,
+      "sha256": "da8a43a2bc92a24b31e4f947ee2209e0e9858d5c4c3f1fa49bb93b964f2ba499",
+      "gitMode": "100644",
+      "gitBlob": "5a0b16e357574e83a7559fe6e29f32a85490d856"
+    },
+    {
+      "path": "runtime/package-lock.json",
+      "bytes": 100932,
+      "sha256": "cbc860aca48a4334da978569dc5ddaef8318e00bbc753b8eed1db3ce87a02b0f",
+      "gitMode": "100644",
+      "gitBlob": "58150d1a202056a209dcf60b5e86651252770c82"
+    },
+    {
+      "path": "runtime/package.json",
+      "bytes": 1757,
+      "sha256": "9724c2fb825cddae256dd5b89f941da4d0d603dae8f61a3b7da584c5f1416d07",
+      "gitMode": "100644",
+      "gitBlob": "3fcb8f35b134d43e9437c812a48143cab9fb4aa5"
+    },
+    {
+      "path": "runtime/src/built-ins.ts",
+      "bytes": 29337,
+      "sha256": "889dc85176da18a351eb41fbe7f7e0fee28368627c39cc41e19d9d6c2febb808",
+      "gitMode": "100644",
+      "gitBlob": "f5f4f2671ce02dbb02e05984443829cd9a50789f"
+    },
+    {
+      "path": "runtime/src/casts.ts",
+      "bytes": 3784,
+      "sha256": "d43d4609c102a17d931a0a0f59e8eed87f0ad3644c1de08d1e35fe60c5cadb67",
+      "gitMode": "100644",
+      "gitBlob": "57f8740a3c705cb4bdf6e00945625955f117328e"
+    },
+    {
+      "path": "runtime/src/circuit-context.ts",
+      "bytes": 12188,
+      "sha256": "05a8801177aaf785c40385d5e522a9f5e43696205487ec9d40fe5581b87de8fd",
+      "gitMode": "100644",
+      "gitBlob": "c518a3983580e2c7f93aae8460a22766b9f956d9"
+    },
+    {
+      "path": "runtime/src/compact-types.ts",
+      "bytes": 22163,
+      "sha256": "e5573644425dfd8783bea2736971cc4eaf8eb3f455398f0b822aadfd00dd4fb3",
+      "gitMode": "100644",
+      "gitBlob": "1dbfecf6f0f17733d2f7f8972e94a9a8feac6d91"
+    },
+    {
+      "path": "runtime/src/conformance.ts",
+      "bytes": 41964,
+      "sha256": "f3283e962a408966768cf46eb9683cd4f58868ec85fc02dd4eeba0f447d4e984",
+      "gitMode": "100644",
+      "gitBlob": "4336e1a7fbc44f1af2e35835187b4f3ef607d653"
+    },
+    {
+      "path": "runtime/src/constants.ts",
+      "bytes": 3157,
+      "sha256": "5dbdaad5610e0a0f0a5b707ce10a50dcb44b19ac5609676bdaa301c5731188f8",
+      "gitMode": "100644",
+      "gitBlob": "2f8847eb5a7bf85ee0b2ce5b120b32b6bbd8d74d"
+    },
+    {
+      "path": "runtime/src/constructor-context.ts",
+      "bytes": 2377,
+      "sha256": "d3389da1dffe5b79dd5c79f65ebe73875803d677961d745c8f3d1e29056f5f89",
+      "gitMode": "100644",
+      "gitBlob": "f227488148123b5a9b904dae23da0d1fb0110eaf"
+    },
+    {
+      "path": "runtime/src/contract-dependencies.ts",
+      "bytes": 21763,
+      "sha256": "b287165844a0b5697aafb288a533e63d03b17e92f47bd0cee349cc4548e013a6",
+      "gitMode": "100644",
+      "gitBlob": "7902af7765d4d7eb9d45089b7dd005d92392b11e"
+    },
+    {
+      "path": "runtime/src/error.ts",
+      "bytes": 1426,
+      "sha256": "f0cacdffdc73d0f1162a7ee75d7f0da22ee4289456475edc082408e674bff5cf",
+      "gitMode": "100644",
+      "gitBlob": "5bfa4a374ed4ef83eb7577bac1db8cd73b274e3c"
+    },
+    {
+      "path": "runtime/src/index.ts",
+      "bytes": 3156,
+      "sha256": "d832f89c0540daeb16a8068dd61591a07e6adef23e5147c8bf6328db26d9608a",
+      "gitMode": "100644",
+      "gitBlob": "57834a94c9dfb4fa6defd364efb25783605db974"
+    },
+    {
+      "path": "runtime/src/interface-descriptor.ts",
+      "bytes": 3804,
+      "sha256": "53628afec4a1c4fe7db9aabbc856f568b9c45d934c161f5e9cf697f7c03f65f6",
+      "gitMode": "100644",
+      "gitBlob": "48bf145459bc594c52af1c23ceee084eebc7ea79"
+    },
+    {
+      "path": "runtime/src/proof-data.ts",
+      "bytes": 1354,
+      "sha256": "606f0dd16c30b5fb7a8475b3235dcaa911e47157dd2bcc037192fae6f2b82a80",
+      "gitMode": "100644",
+      "gitBlob": "93b64371b591cece8ece82ab049e251d0e8fad12"
+    },
+    {
+      "path": "runtime/src/utils.ts",
+      "bytes": 8357,
+      "sha256": "4f948879e0ec3927d7eaa61f8b26ece90d0bea454f01105a7dee4d7f5bcad843",
+      "gitMode": "100644",
+      "gitBlob": "94d046c9bc0ee8b5ca143074ed34b5753d07abd7"
+    },
+    {
+      "path": "runtime/src/witness.ts",
+      "bytes": 1510,
+      "sha256": "5a3892177666a2ad685f1d073f472520ae1d66d85f720561799797506a077c5e",
+      "gitMode": "100644",
+      "gitBlob": "5ecd19583d6d03af36af00d9a39dd72ba24c814b"
+    },
+    {
+      "path": "runtime/src/zswap.ts",
+      "bytes": 9479,
+      "sha256": "96b0f020b39a38c108548ce66bbc9fb4b0a4b1f66d6f2996fa9748d8db0cf727",
+      "gitMode": "100644",
+      "gitBlob": "341f6c79e0af238242241df261d74b6004b7b8d7"
+    },
+    {
+      "path": "runtime/tsconfig.json",
+      "bytes": 428,
+      "sha256": "f91e555544f6209c65f0825214589f47243d0e4e5809326f449864ef414432ec",
+      "gitMode": "100644",
+      "gitBlob": "a06feba2e1f0e26bb5ebd4a31404ae8161c6fc26"
+    },
+    {
+      "path": "runtime/tsconfig.test.json",
+      "bytes": 170,
+      "sha256": "fbe8c9e1aadcddc303b18e562538b9f9a0086ff79e71d9c2d665a6d4d3842073",
+      "gitMode": "100644",
+      "gitBlob": "b8b018ded2cdce4c8341319f98d1ba7e7a8c1eb0"
+    },
+    {
+      "path": "runtime/typedoc.json",
+      "bytes": 286,
+      "sha256": "76f07a9563fde448df321ae8d1c9de4e0bb7c79dbcd63e5b01363f6617cfaa6f",
+      "gitMode": "100644",
+      "gitBlob": "4562e23ac02c4e1c4aa2a8b6241b40d052404dfd"
+    }
+  ],
+  "physical_source_files": [
+    "runtime/src/built-ins.ts",
+    "runtime/src/compact-types.ts"
+  ],
+  "retention_scope": "Two complete physical provenance source bodies are retained here. The other23 rows are immutable historical Git/body binding metadata, not physical retained source or new runtime qualification."
+}

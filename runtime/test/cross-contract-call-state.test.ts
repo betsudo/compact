@@ -493,7 +493,7 @@ describe('internal Ledger 9 call state', () => {
     expect(balance).not.toBe(callee.balance);
     nullifiers.push('aa'.repeat(32));
     mints.set('bb'.repeat(32), 2n);
-    balance.set('cc'.repeat(32), 3n);
+    balance.set('cc'.repeat(32) as unknown as ocrt.TokenType, 3n);
     indices.set('dd'.repeat(32), 4n);
     gas.readTime = 5n;
     const second = await calls.begin(request(B));
@@ -501,10 +501,10 @@ describe('internal Ledger 9 call state', () => {
     // restored if that call fails after a generated VM or provider mutation.
     second.queryContext.effects.claimedNullifiers.push('ee'.repeat(32));
     second.queryContext.effects.shieldedMints.set('ff'.repeat(32), 7n);
-    second.queryContext.block.balance.set('11'.repeat(32), 8n);
+    second.queryContext.block.balance.set('11'.repeat(32) as unknown as ocrt.TokenType, 8n);
     second.queryContext.comIndices.set('22'.repeat(32), 9n);
     second.gasCost.readTime = 12n;
-    callee.balance.set('33'.repeat(32), 10n);
+    callee.balance.set('33'.repeat(32) as unknown as ocrt.TokenType, 10n);
     second.abort();
     expect(query.effects).toBe(effects);
     expect(query.block).toBe(block);
@@ -516,12 +516,12 @@ describe('internal Ledger 9 call state', () => {
     expect(nullifiers).toEqual(['aa'.repeat(32)]);
     expect(mints.get('bb'.repeat(32))).toBe(2n);
     expect(mints.has('ff'.repeat(32))).toBe(false);
-    expect(balance.get('cc'.repeat(32))).toBe(3n);
-    expect(balance.has('11'.repeat(32))).toBe(false);
+    expect(balance.get('cc'.repeat(32) as unknown as ocrt.TokenType)).toBe(3n);
+    expect(balance.has('11'.repeat(32) as unknown as ocrt.TokenType)).toBe(false);
     expect(indices.get('dd'.repeat(32))).toBe(4n);
     expect(indices.has('22'.repeat(32))).toBe(false);
     expect(gas.readTime).toBe(5n);
-    expect(callee.balance.has('33'.repeat(32))).toBe(false);
+    expect(callee.balance.has('33'.repeat(32) as unknown as ocrt.TokenType)).toBe(false);
     expect(callee.balance).toBe(providerBalance);
   });
 
@@ -554,7 +554,7 @@ describe('internal Ledger 9 call state', () => {
     Object.defineProperty(query, 'block', { value: query.block, writable: true, configurable: true });
     const savedBlock = query.block;
     const second = await calls.begin(request(B));
-    savedBlock.balance.set('aa'.repeat(32), 3n);
+    savedBlock.balance.set('aa'.repeat(32) as unknown as ocrt.TokenType, 3n);
     Object.freeze(savedBlock);
     expect(() => second.abort()).toThrow(/rollback failed.*poisoned/);
     expect(() => second.abort()).toThrow(/top of its active stack/);
@@ -580,9 +580,9 @@ describe('internal Ledger 9 call state', () => {
       await calls.transact(request(B), async (view) => {
         retainedView = view;
         const nested = await calls.begin(request(C));
-        savedBlock.balance.set('bb'.repeat(32), 4n);
+        savedBlock.balance.set('bb'.repeat(32) as unknown as ocrt.TokenType, 4n);
         Object.freeze(savedBlock);
-        savedRootBlock.balance.set('cc'.repeat(32), 5n);
+        savedRootBlock.balance.set('cc'.repeat(32) as unknown as ocrt.TokenType, 5n);
         Object.freeze(savedRootBlock);
         expect(nested.calleeAddress).toBe(C);
         throw new Error('callback failed');
@@ -677,7 +677,7 @@ describe('internal Ledger 9 call state', () => {
         expect('deployedState' in b).toBe(false);
         expect('module' in b).toBe(false);
         const c = await calls.begin(request(C));
-        b.queryContext.block.balance.set('aa'.repeat(32), 7n);
+        b.queryContext.block.balance.set('aa'.repeat(32) as unknown as ocrt.TokenType, 7n);
         c.queryContext.effects = { ...c.queryContext.effects, claimedNullifiers: ['bb'.repeat(32)] };
         throw new Error('generated VM failed after nested entry');
       }),

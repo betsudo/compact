@@ -264,7 +264,11 @@ class ProofCommands(unittest.TestCase):
         self.assertEqual(final_step.count(invocation), 1)
         self.assertEqual(workflow.count(invocation), 1)
         self.assertNotIn("continue-on-error", final_step)
-        self.assertIn('workspace-rust, compiler-linux, fixture-freshness', workflow)
+        complete = workflow.split('  complete:\n', 1)[1]
+        required_owners = complete.split('    needs: [', 1)[1].split(']', 1)[0]
+        required_owners = {owner.strip() for owner in required_owners.split(',')}
+        for owner in ('workspace-rust', 'compiler-linux', 'compiler-linux-b4', 'fixture-freshness'):
+            self.assertIn(owner, required_owners)
         native = (ROOT / "tools/compact-rust-backend/check_native_ci.sh").read_text()
         self.assertIn("set -e -o pipefail", native)
         self.assertEqual(native.count(expected), 1)
@@ -373,7 +377,8 @@ class ProofCommands(unittest.TestCase):
         self.assertIn("== 21", job)
         self.assertIn("compact-did-primitive-reducer-proof/", job)
         complete = workflow.split("  complete:\n", 1)[1]
-        self.assertIn("did-primitive-reducers]", complete)
+        required_owners = [owner.strip() for owner in complete.split("    needs: [", 1)[1].split("]", 1)[0].split(",")]
+        self.assertIn("did-primitive-reducers", required_owners)
         self.assertIn('test "$DID_REDUCERS_RESULT" = success', complete)
         self.assertIn('test "$DID_REDUCERS_RESULT" = skipped', complete)
 

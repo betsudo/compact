@@ -1,0 +1,14 @@
+{
+  "schema": "compact-current-emission-payload-channel/v1",
+  "archive": "current-emission-payload.tar.gz",
+  "archive_bytes": 15789022,
+  "archive_sha256": "c4b5dd7c8d3326e4dbaa734eae22a766abc0885d2c0b6d2d144b797a227ec740",
+  "index_sha256": "48e5ab9e438014cfca88fd0c456cd11d9bdb8f19def7ead56a41273a91fe9c6b",
+  "files": 10350,
+  "body_bytes": 99713489,
+  "format": "USTAR ordinary files, mode0444, uid/gid0, mtime0; gzip9 mtime0",
+  "historical_capture_preserved": true,
+  "contains_compiler_or_proof_material": false,
+  "import_grants_admission": false,
+  "native_linux_qualified": false
+}

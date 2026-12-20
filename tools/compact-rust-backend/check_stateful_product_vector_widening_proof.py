@@ -20,6 +20,8 @@ import sys
 import tomllib
 
 import check_stateful_product_vector_widening as main_gate
+import current_vector_family_sources as vector_sources
+import current_vector_diagnostic_sources as diagnostic_sources
 import local_parity_gate as common
 import proof_runner_input_binding as runner_inputs
 import resolve_ledger_test_static as ledger_static
@@ -80,6 +82,12 @@ def run(args):
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
     configuration_environment = dict(env)
     configuration = main_gate.reject_compiler_overrides(configuration_environment)
+    source_epoch = vector_sources.epoch(env)  # Reject inherited conflicts before any owner/output work.
+    vector_inputs = vector_sources.inputs()  # UNARMED/physical guard before creating output.
+    diagnostic_inputs = diagnostic_sources.inputs()  # UNBOUND guard before proof output.
+    selected_source = main_gate.SOURCES / "proofs.compact"
+    selected_ir, selected_programs = vector_sources.goldens(selected_source)
+    selected_artifacts = vector_sources.artifacts(selected_source)
     output.mkdir(parents=True)
     report = {"format": "compact-stateful-product-vector-widening-proof-gate/v2", "status": "incomplete", "commands": [],
               "cargo_configuration_sha256": configuration, "scope": __doc__, "proof_execution": False, "full_integration_acceptance": "OPEN"}
@@ -102,15 +110,17 @@ def run(args):
         env["CARGO_INCREMENTAL"] = "0"
         require(bool(env.get("MIDNIGHT_PP")) and Path(env["MIDNIGHT_PP"]).is_absolute(), "absolute MIDNIGHT_PP required")
         generated = output / "protocol/generated/proofs"
-        common.validate_pinned_zkir_artifacts(
-            generated, main_gate.FIXTURES / "ledger9-goldens/proofs/artifacts.json")
+        vector_sources.validate_sdk(selected_source, generated)
+        common.validate_pinned_zkir_artifacts(generated, selected_artifacts)
+        env["COMPACT_VECTOR_FAMILY_SOURCE_EPOCH"] = source_epoch
+        report["source_epoch"] = source_epoch
         env["COMPACT_STATEFUL_PRODUCT_VECTOR_GENERATED"] = str(generated)
         report["generated_sdk"] = str(generated)
         report["generated_before"] = before = main_gate.inventory(generated)
         tracked_sources = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT).split(b"\0")
         source_paths = [ROOT / os.fsdecode(path) for path in tracked_sources if path]
         require(all(path.is_file() for path in source_paths), "tracked source file is absent")
-        report["source_hashes"] = hashes(source_paths)
+        report["source_hashes"] = hashes([*source_paths, *vector_inputs, *diagnostic_inputs])
         # Carry every already-admitted compiler/source/API input through the
         # proof epoch, including original Compact examples, not just includes.
         for relative, sha in admitted["inputs"].items():
@@ -135,20 +145,25 @@ def run(args):
                           "dependency_source_hashes", "generated_build_inputs_before_compile"):
                 if field in report:
                     unchanged(report[field])
-            common.run(argv, label, output, report, env=env, stdout_path=stdout)
+            runner_inputs.unchanged_directories(report, digest)
+            try:
+                common.run(argv, label, output, report, env=env, stdout_path=stdout)
+            finally:
+                runner_inputs.unchanged_directories(report, digest)
 
         # No SDK path is needed by the default build. The opt-in build follows it.
         plain = dict(env)
         plain.pop("COMPACT_STATEFUL_PRODUCT_VECTOR_GENERATED", None)
+        plain.pop("COMPACT_VECTOR_FAMILY_SOURCE_EPOCH", None)
         common.run([admitted["rust_tools"]["cargo"]["path"], "check", "--profile", "proof-checks", "--locked", "--offline",
                     "-p", "compact-rust-proof-smoke", "--no-default-features"], "default-runner-check", output, report, env=plain)
         common.run([admitted["rust_tools"]["cargo"]["path"], "clippy", "--profile", "proof-checks", "--locked", "--offline",
                     "-p", "compact-rust-proof-smoke", "--all-targets", "--all-features", "--", "-D", "warnings"],
                    "all-features-runner-clippy-without-sdk", output, report, env=plain)
         runner_inputs.prepare_generated_inputs(ROOT, output, report, execute,
-                                               "stateful-product-vector-widening", digest)
+                                               "stateful-product-vector-widening,vector-family-current-api", digest, prepare_directories=True)
         execute("build-runner", ["cargo", "build", "--profile", "proof-checks", "--locked", "--offline", "-p",
-                                "compact-rust-proof-smoke", "--features", "stateful-product-vector-widening", "--message-format=json"], output / "build.jsonl")
+                                "compact-rust-proof-smoke", "--features", "stateful-product-vector-widening,vector-family-current-api", "--message-format=json"], output / "build.jsonl")
         artifacts = [json.loads(line) for line in (output / "build.jsonl").read_text().splitlines() if line.startswith("{")]
         executable = {row["executable"] for row in artifacts if row.get("reason") == "compiler-artifact"
                       and row["target"]["name"] == "compact-rust-proof-smoke" and row.get("executable")}
@@ -157,12 +172,17 @@ def run(args):
         components["runner"] = common.stable_copy(built, output / "bin/proof-runner")
         runner = components["runner"]["snapshot"]
         depfile = built.with_suffix(".d")
-        dependencies = depfile.read_text()
+        retained_depfile = output / "runner.d"
+        shutil.copyfile(depfile, retained_depfile)
+        report["runner_depfile"] = {"path": str(retained_depfile), "build_path": str(depfile),
+                "sha256": digest(retained_depfile), "parsed": False}
+        dependencies = retained_depfile.read_text()
         # Cargo preserves lexical ../ components for relative include_bytes!, and
         # escapes spaces in Make paths. Resolve parsed paths to physical files;
         # retain the raw depfile bytes/hash and exact include membership checks.
-        tracked = runner_inputs.depfile_prerequisites(dependencies, ROOT)
-        for path in [main_gate.FIXTURES / "sources.json", generated / "contract/lib.rs",
+        tracked = runner_inputs.depfile_prerequisites(dependencies, ROOT,
+                prepared_directories=report["prepared_directory_inputs"], digest=digest)
+        for path in [*vector_inputs, *diagnostic_inputs, main_gate.FIXTURES / "sources.json", generated / "contract/lib.rs",
                      *sorted((generated / "contract/checked-programs").glob("*.json")),
                      main_gate.FIXTURES / "goldens/proofs/source-ir.json",
                      main_gate.FIXTURES / "ledger9-goldens/proofs/artifacts.json",
@@ -174,25 +194,22 @@ def run(args):
         physical_inputs, origins = runner_inputs.qualify_dependency_inputs(tracked, input_maps, digest)
         worktree_inputs = {path: physical_inputs[path] for path in physical_inputs
                            if Path(path).is_relative_to(ROOT)}
-        retained_depfile = output / "runner.d"
-        shutil.copyfile(depfile, retained_depfile)
-        report["runner_depfile"] = {"path": str(retained_depfile), "build_path": str(depfile),
+        report["runner_depfile"].update({"path": str(retained_depfile), "build_path": str(depfile),
                 "sha256": digest(retained_depfile), "all_generated_includes": True,
                 "worktree_inputs_pinned_before_build": worktree_inputs,
                 "physical_inputs_before_build": physical_inputs,
-                "physical_input_origins": origins}
+                "physical_input_origins": origins, "parsed": True})
         execute("runner-clippy", ["cargo", "clippy", "--profile", "proof-checks", "--locked", "--offline", "-p",
-                                  "compact-rust-proof-smoke", "--features", "stateful-product-vector-widening", "--bin", "compact-rust-proof-smoke", "--", "-D", "warnings"])
+                                  "compact-rust-proof-smoke", "--features", "stateful-product-vector-widening,vector-family-current-api", "--bin", "compact-rust-proof-smoke", "--", "-D", "warnings"])
         for label, message in [("changed-ir", "stateful-product-vector complete IR bytes differ"),
                                ("changed-program", "stateful-product-vector complete Program bytes differ"),
                                ("missing-program", "stateful-product-vector complete Program membership differs"),
                                ("changed-zkir", "Ledger 9 artifact differs from the pinned fixture: zkir/run.zkir")]:
             negative = output / label
-            shutil.copytree(generated / "contract/checked-programs", negative / "contract/checked-programs")
-            shutil.copyfile(generated / "contract/compact-rust-ir.json", negative / "contract/compact-rust-ir.json")
+            shutil.copytree(generated, negative)
             if label == "changed-ir":
                 import copy
-                changed = copy.deepcopy(json.loads((main_gate.FIXTURES / "goldens/proofs/source-ir.json").read_text()))
+                changed = copy.deepcopy(json.loads(selected_ir.read_text()))
                 root = next(c for c in changed["circuits"] if c["name"] == "flip")
                 projection = root["body"]["elements"][0]
                 require(projection["kind"] == "tuple_index" and projection["index"] == 1,
@@ -205,12 +222,14 @@ def run(args):
             elif label == "missing-program":
                 (negative / "contract/checked-programs/program-1.json").unlink()
             else:
-                shutil.copyfile(generated / "contract/lib.rs", negative / "contract/lib.rs")
-                shutil.copytree(generated / "zkir", negative / "zkir")
                 path = negative / "zkir/run.zkir"
                 path.write_bytes(path.read_bytes() + b" ")
-            result = subprocess.run([runner, "--stateful-product-vector-widening", str(negative)], cwd=ROOT, env=env,
-                                    capture_output=True, text=True, timeout=30)
+            runner_inputs.unchanged_directories(report, digest)
+            try:
+                result = subprocess.run([runner, "--stateful-product-vector-widening", str(negative)], cwd=ROOT, env=env,
+                                        capture_output=True, text=True, timeout=30)
+            finally:
+                runner_inputs.unchanged_directories(report, digest)
             (negative / "stdout").write_text(result.stdout)
             (negative / "stderr").write_text(result.stderr)
             require(result.returncode != 0 and message in result.stderr, label + " failed outside its binding guard")
@@ -245,7 +264,7 @@ def run(args):
         # It never replaces the admitted stateful Vector value IR/Programs or proof inputs.
         diagnostic = output / "over-cap-producer"
         diagnostic.mkdir()
-        diagnostic_input = ROOT / "examples/rust_backend/fold_vector_result_widening/helper.compact"
+        diagnostic_input = diagnostic_sources.source(ROOT / "examples/rust_backend/fold_vector_result_widening/helper.compact")
         text = diagnostic_input.read_text()
         report["over_cap_input_source"] = {"path": str(diagnostic_input), "sha256": digest(diagnostic_input)}
         require(text.count("input:Vector<2,Uint<8>>") == 4 and text.count("run_checked") == 1,
@@ -262,8 +281,12 @@ def run(args):
         excessive = output / "selected-model-over-cap"
         shutil.copytree(generated, excessive)
         shutil.copyfile(diagnostic / "generated/zkir/run_field.zkir", excessive / "zkir/run_field.zkir")
-        refused = subprocess.run([runner, "--stateful-product-vector-widening-models", str(excessive)],
-                                 cwd=ROOT, env=env, capture_output=True, text=True, timeout=30)
+        runner_inputs.unchanged_directories(report, digest)
+        try:
+            refused = subprocess.run([runner, "--stateful-product-vector-widening-models", str(excessive)],
+                                     cwd=ROOT, env=env, capture_output=True, text=True, timeout=30)
+        finally:
+            runner_inputs.unchanged_directories(report, digest)
         (excessive / "stdout").write_text(refused.stdout)
         (excessive / "stderr").write_text(refused.stderr)
         require(refused.returncode and "model exceeds tiny automatic k<=8" in refused.stderr,
@@ -321,13 +344,22 @@ def run(args):
                 and not subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True).strip(), "source changed during proof gate")
         require(main_gate.reject_compiler_overrides(configuration_environment) == configuration,
                 "Cargo configuration membership or bytes changed during proof qualification")
+        vector_sources.inputs()
+        vector_sources.validate_sdk(selected_source, generated)
         report["status"] = "prepared" if args.prepare_only else "passed"
     except Exception as error:
         report["status"] = "failed"
         report["error"] = repr(error)
         raise
     finally:
-        (output / "receipt.json").write_text(json.dumps(report, indent=2) + "\n")
+        try:
+            runner_inputs.unchanged_directories(report, digest)
+        except Exception as error:
+            report["status"] = "failed"
+            report["directory_error"] = repr(error)
+            raise
+        finally:
+            (output / "receipt.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps({"status": report["status"], "receipt": str(output / "receipt.json")}))
 
 

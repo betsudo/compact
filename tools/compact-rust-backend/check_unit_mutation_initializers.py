@@ -26,6 +26,8 @@ import hashlib
 import json
 import os
 from pathlib import Path
+from current_extended_sources import source as extended_source, inputs as extended_inputs
+from current_api_auxiliary_sources import source as auxiliary_source, inputs as auxiliary_inputs
 
 from consumer_cargo import with_pinned_patches
 import re
@@ -85,6 +87,7 @@ def main():
     parser.add_argument("--report", type=Path, required=True)
     parser.add_argument("--ts-runtime", type=Path, required=True, help="Execute pinned TS parity using this existing package")
     args = parser.parse_args()
+    selected_source = extended_source(SOURCE)
     output, report_path = args.output.absolute(), args.report.absolute()
     for path in [output, report_path]:
         if path.exists() or path.is_symlink():
@@ -94,8 +97,9 @@ def main():
     environment.setdefault("RUSTUP_TOOLCHAIN", "1.99.0")
     scheme = scheme_compiler(compiler, environment)
     environment["COMPACTC_SCHEME"] = str(scheme)
-    premises = [SOURCE, Path(__file__), ROOT / "Cargo.lock", ROOT / "runtime-rs/Cargo.toml",
+    premises = [selected_source, Path(__file__), ROOT / "Cargo.lock", ROOT / "runtime-rs/Cargo.toml",
                 ROOT / "runtime-rs/compatibility.json", ROOT / "runtime-rs-macros/Cargo.toml"]
+    premises.extend(extended_inputs())
     for directory in [ROOT / "runtime-rs/src", ROOT / "runtime-rs-macros/src",
                       ROOT / "tools/compact-rust-backend/src", FIXTURES]:
         premises.extend(sorted(directory.rglob("*.rs")))
@@ -108,6 +112,7 @@ def main():
     # and its own entry point remain separately pinned below.
     premises.extend(sorted((ROOT / "compiler").rglob("*.ss")))
     premises.extend(sorted((ROOT / "compiler").rglob("*.sls")))
+    premises.extend(auxiliary_inputs())
     pins = {str(path.relative_to(ROOT)): digest(path) for path in premises}
     tool_pins = {str(path): digest(path) for path in [compiler, scheme]}
     output.mkdir(parents=True)
@@ -133,7 +138,7 @@ def main():
         require_clean_source(report)
         generated = output / "generated"
         run("generate", [compiler, "--target", "rust", "--target", "ts", "--rust-functional-ledger9",
-                         "--rust-runtime-root", ROOT, "--skip-zk", SOURCE.relative_to(ROOT), generated])
+                         "--rust-runtime-root", ROOT, "--skip-zk", selected_source.relative_to(ROOT), generated])
         report["generated"] = generated_manifest_snapshot(generated)
         runtime = args.ts_runtime.resolve(strict=True)
         modules = output / "node_modules/@midnight-ntwrk"
@@ -182,7 +187,7 @@ def main():
             for target in ("rust", "ts"):
                 refused = output / f"refused-{name}-{target}"
                 process = run(f"{name}-{target}", [compiler, "--target", target, "--skip-zk",
-                              FIXTURES / f"{name}.compact", refused], success=False)
+                              auxiliary_source(FIXTURES / f"{name}.compact"), refused], success=False)
                 if not process.returncode or not all(m in process.stderr for m in messages) or refused.exists():
                     raise ValueError(f"source {name} did not refuse at its source type/effect boundary")
                 report["source_refusals"][f"{name}-{target}"] = messages
@@ -190,6 +195,8 @@ def main():
         for name in ("statement_block", "unit_trailing_conditional"):
             # Retained source boundaries formerly refused by compiler 0.31.139.
             source = FIXTURES / f"{name}_admission.compact"
+            if name == "statement_block":
+                source = auxiliary_source(source)
             admitted = {}
             for target in ("ts", "rust"):
                 destination = output / f"{name}-{target}-source"
@@ -299,6 +306,7 @@ def main():
             report["compile_fail"][name] = errors
         if generated_manifest_snapshot(generated) != report["generated"]:
             raise ValueError("generated assets changed during consumer execution")
+        auxiliary_inputs()  # Repeat physical auxiliary/table/source admission at the final barrier.
         for relative, expected in pins.items():
             if digest(ROOT / relative) != expected:
                 raise ValueError(f"source/runtime premise changed: {relative}")

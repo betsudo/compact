@@ -59,10 +59,23 @@ class FocusedTargetChecks(unittest.TestCase):
                         events.append((args, kwargs))
                         raise failure
 
-                    with tempfile.TemporaryDirectory() as tmp:
+                    with tempfile.TemporaryDirectory() as tmp, ExitStack() as stack:
                         arguments = self.arguments(function, Path(tmp), run)
                         if "proof_requested" in arguments:
                             arguments["proof_requested"] = proof
+                        if module is recording_checks and name == "check_field_observation":
+                            from types import SimpleNamespace
+                            registration = SimpleNamespace(compile_source=arguments["root"] /
+                                "examples/rust_backend/field_observation_oracle.ledger9.compact")
+                            stack.enter_context(patch.object(recording_checks.source_consumer_gate,
+                                "paired_current_registration", return_value=registration))
+                        if module is recording_checks and name == "check_effectful_return":
+                            from types import SimpleNamespace
+                            registration = SimpleNamespace(
+                                source=arguments["effectful_return_source"],
+                                compile_source=Path(tmp) / "effectful_return_source.ledger9.compact")
+                            stack.enter_context(patch.object(recording_checks.source_consumer_gate,
+                                "paired_current_registration", return_value=registration))
                         with self.assertRaises(subprocess.CalledProcessError) as error:
                             function("compiler-under-test", Path(tmp), **arguments)
                     self.assertIs(error.exception, failure)
@@ -125,7 +138,7 @@ class FocusedTargetChecks(unittest.TestCase):
                     compile_fixture = self.compiler(events, names, recorded=recorded)
                     artifacts = ("contract/compact-rust-ir.json", "contract/lib.rs",
                                  *(f"zkir/{name}.zkir" for name in names))
-                    pins = root / "tools/compact-rust-backend/tests/field-observation-ledger9-artifacts.json"
+                    pins = root / "tools/compact-rust-backend/tests/field-observation-current-typed-ledger9-artifacts.json"
                     pins.parent.mkdir(parents=True)
                     pins.write_text(json.dumps({
                         path: hashlib.sha256(path.encode()).hexdigest() for path in artifacts
@@ -138,8 +151,12 @@ class FocusedTargetChecks(unittest.TestCase):
                                 artifact.parent.mkdir(parents=True, exist_ok=True)
                                 artifact.write_text(path)
                     def invoke():
-                        recording_checks.check_field_observation("compiler-under-test", base,
-                            root=root, proof_requested=proof, run=run)
+                        from types import SimpleNamespace
+                        registration = SimpleNamespace(compile_source=root / "examples/rust_backend/field_observation_oracle.ledger9.compact")
+                        with patch.object(recording_checks.source_consumer_gate, "paired_current_registration", return_value=registration), \
+                             patch.object(recording_checks.source_consumer_gate, "check_input_fingerprints", return_value=[]):
+                            recording_checks.check_field_observation("compiler-under-test", base,
+                                root=root, proof_requested=proof, run=run)
                     with redirect_stdout(io.StringIO()):
                         if recorded:
                             invoke()
@@ -148,7 +165,7 @@ class FocusedTargetChecks(unittest.TestCase):
                                 invoke()
                     self.assertEqual(events[0], ("compiler-under-test", "--target", "rust",
                         "--rust-require-recording", "--skip-zk",
-                        str(root / "examples/rust_backend/field_observation_oracle.compact"),
+                        str(root / "examples/rust_backend/field_observation_oracle.ledger9.compact"),
                         str(output)))
                     self.assertEqual(len(events), 4 if proof and recorded else 1)
                     if proof and recorded:
@@ -168,23 +185,23 @@ class FocusedTargetChecks(unittest.TestCase):
         for proof in (False, True):
             with self.subTest(proof=proof), tempfile.TemporaryDirectory() as tmp:
                 base = Path(tmp)
-                root = base / "repo"
-                root.mkdir()
-                (root / "Cargo.lock").write_text("version = 4\n")
                 output = base / "transient-receive-send"
                 events = []
                 run = self.compiler(events, ["receive_then_send"],
                                     info={"circuits": [{"name": "receive_then_send", "proof": True}]})
-                with redirect_stdout(io.StringIO()):
+                def check_consumer(generated, consumer, *, workspace, run):
+                    self.assertEqual(generated, output)
+                    self.assertEqual(workspace, Path("repo"))
+                    run("cargo", "+1.99.0", "check", "--locked", "--offline", "--manifest-path",
+                        str(consumer / "Cargo.toml"))
+                with patch.object(intent_checks.consumer_cargo, "check_generated_crate", side_effect=check_consumer), redirect_stdout(io.StringIO()):
                     intent_checks.check_transient_receive_send("compiler-under-test", base,
-                        root=root, proof_requested=proof, run=run)
+                        root=Path("repo"), proof_requested=proof, run=run)
                 expected = [("compiler-under-test", "--target", "rust", "--rust-require-recording",
-                             "--skip-zk", str(root / "examples/rust_backend/transient_receive_send_oracle.compact"),
+                             "--skip-zk", "repo/examples/rust_backend/transient_receive_send_oracle.compact",
                              str(output)),
-                            ("cargo", "+1.99.0", "metadata", "--offline", "--format-version", "1",
-                             "--manifest-path", str(output / "contract/Cargo.toml")),
                             ("cargo", "+1.99.0", "check", "--locked", "--offline", "--manifest-path",
-                             str(output / "contract/Cargo.toml"))]
+                             str(base / "transient-receive-send-consumer/Cargo.toml"))]
                 if proof:
                     expected += [("zkir-v3", "compile", str(output / "zkir/receive_then_send.zkir"),
                                   str(output / "keys/receive_then_send.prover"),
@@ -250,6 +267,31 @@ checksum = "root-checksum"
             self.assertEqual([event[2] for event in events], ["metadata", "test"])
             self.assertIn("--locked", events[1])
             self.assertIn("--offline", events[1])
+
+    def test_canonical_intent_isolated_check_precedes_both_proof_steps(self):
+        for proof in (False, True):
+            with self.subTest(proof=proof), tempfile.TemporaryDirectory() as tmp:
+                base = Path(tmp)
+                output = base / "canonical-output-order"
+                events = []
+                run = self.compiler(events, ["distribute", "read_coin"],
+                    info={"circuits": [{"name": name, "proof": True}
+                                        for name in ("distribute", "read_coin")]})
+                def check_consumer(generated, consumer, *, workspace, run):
+                    events.append(("isolated-consumer", generated, consumer, workspace))
+                with patch.object(intent_checks.consumer_cargo, "check_generated_crate", side_effect=check_consumer), redirect_stdout(io.StringIO()):
+                    intent_checks.check_canonical_output_order("compiler-under-test", base,
+                        root=Path("repo"), proof_requested=proof, run=run)
+                expected = [("compiler-under-test", "--target", "rust", "--rust-require-recording",
+                    "--skip-zk", "repo/examples/rust_backend/canonical_output_order_oracle.compact", str(output)),
+                    ("isolated-consumer", output, base / "canonical-output-order-consumer", Path("repo"))]
+                if proof:
+                    expected.extend([
+                        ("zkir-v3", "compile", str(output / "zkir/distribute.zkir"),
+                         str(output / "keys/distribute.prover"), str(output / "keys/distribute.verifier")),
+                        ("cargo", "run", "--quiet", "-p", "compact-rust-proof-smoke", "--",
+                         "--canonical-output-order", str(output))])
+                self.assertEqual(events, expected)
 
     def test_coracle_source_boundary_precedes_proof_generation(self):
         checks = {

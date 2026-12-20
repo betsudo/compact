@@ -65,8 +65,13 @@ describe('ShieldedCoinInfo u128 descriptor', () => {
     expect(r.ShieldedCoinInfoDescriptor.fromValue(encoded)).toEqual(coin(value));
     expect(encoded).toHaveLength(0);
   });
-  test('rejects a decoded value above u128 while preserving generic encoding behavior', () => {
-    const encoded = r.ShieldedCoinInfoDescriptor.toValue(coin(max128 + 1n));
+  test('rejects values above u128 during encoding and decoding', () => {
+    const invalid = coin(max128 + 1n);
+    expect(() => r.ShieldedCoinInfoDescriptor.toValue(invalid)).toThrow(`expected UnsignedInteger[<=${max128}]`);
+    const encoded = r.Bytes32Descriptor.toValue(invalid.nonce).concat(
+      r.Bytes32Descriptor.toValue(invalid.color),
+      ocrt.bigIntToValue(invalid.value),
+    );
     expect(() => r.ShieldedCoinInfoDescriptor.fromValue(encoded)).toThrow(`expected UnsignedInteger[<=${max128}]`);
   });
   for (const is_left of [false, true]) {

@@ -20,11 +20,13 @@
 //! The complete generic Expr/body checker remains a later checkpoint.
 use super::{
     children::Children,
+    coercion::{exact_tuple_vector_carrier, plan_coercion},
+    conversion::ConversionFacts,
     numeric::{
         ArithmeticKind, UnsignedArithmeticStrategy, UnsignedMaximum, checked_unsigned_arithmetic,
         unsigned_maximum,
     },
-    sink::{ArithmeticSink, Typed},
+    sink::{ArithmeticSink, ConversionSink, Typed},
 };
 use crate::{
     RenderError,
@@ -163,14 +165,16 @@ pub(crate) fn check_field_arithmetic_pair(left: &Type, right: &Type) -> Result<(
     Ok(())
 }
 
-pub(crate) fn fold_arithmetic<S: ArithmeticSink, C: Children<S>>(
+pub(crate) fn fold_arithmetic<S: ArithmeticSink + ConversionSink, C: Children<S>>(
     source: ArithmeticSource<'_>,
     children: &mut C,
     sink: &mut S,
 ) -> Result<Typed<S::Value>, RenderError> {
     let (left_source, right_source) = source.operands();
-    let left = children.visit(left_source, sink)?;
-    let right = children.visit(right_source, sink)?;
+    let mut left = children.visit(left_source, sink)?;
+    let mut right = children.visit(right_source, sink)?;
+    let mut left_conversion = None;
+    let mut right_conversion = None;
     // One shared output slot. Child/semantic checks complete before formatting.
     let (facts, ty) = match source {
         ArithmeticSource::Unsigned { kind, max, .. } => {
@@ -203,8 +207,18 @@ pub(crate) fn fold_arithmetic<S: ArithmeticSink, C: Children<S>>(
             (ArithmeticFacts::Field(kind), left.ty)
         }
         ArithmeticSource::Equality { negated, .. } => {
-            // Children supply bounded inferred types. Preserve exact derived
-            // equality; coercion's separately charged relation is not this rule.
+            // Both children have completed before carrier normalization. Admit
+            // only a nonempty Tuple with exactly the peer Vector's leaf Types.
+            // Checked conversion facts are rendered after all equality checks.
+            if right.ty != left.ty {
+                if exact_tuple_vector_carrier(&left.ty, &right.ty)? {
+                    left_conversion = Some(plan_coercion(&left.ty, &right.ty)?);
+                    left.ty = right.ty.clone();
+                } else if exact_tuple_vector_carrier(&right.ty, &left.ty)? {
+                    right_conversion = Some(plan_coercion(&right.ty, &left.ty)?);
+                    right.ty = left.ty.clone();
+                }
+            }
             if right.ty != left.ty {
                 return Err(RenderError::TypeMismatch {
                     expected: left.ty,
@@ -242,8 +256,16 @@ pub(crate) fn fold_arithmetic<S: ArithmeticSink, C: Children<S>>(
             (ArithmeticFacts::Ordered(operator), Type::Boolean)
         }
     };
+    let left = match left_conversion {
+        Some(plan) => sink.conversion(ConversionFacts::Coercion(plan), left.output),
+        None => left.output,
+    };
+    let right = match right_conversion {
+        Some(plan) => sink.conversion(ConversionFacts::Coercion(plan), right.output),
+        None => right.output,
+    };
     Ok(Typed {
-        output: sink.arithmetic(facts, left.output, right.output),
+        output: sink.arithmetic(facts, left, right),
         ty,
     })
 }

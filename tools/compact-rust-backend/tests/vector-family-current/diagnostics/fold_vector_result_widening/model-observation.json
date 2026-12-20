@@ -1,0 +1,325 @@
+{
+  "schema": "fold-length16-diagnostic-model-observation/v1",
+  "sourceSHA256": "36889636c19f2174b827fce5e9f744ef978bbf588ee21ac51cd759708051f5f1",
+  "mutantSHA256": "75b10efbeb9031c60c52b9223f727e58cf06d2ea97039d92887c8f72804eecb6",
+  "profileFlags": [
+    "--target",
+    "rust",
+    "--rust-functional-ledger9",
+    "--rust-require-recording",
+    "--skip-zk",
+    "--feature-zkir-v3",
+    "--rust-runtime-root",
+    "SOURCE_ROOT"
+  ],
+  "circuit": "run_field",
+  "k": 9,
+  "rows": 356,
+  "keysCreated": false,
+  "proofsCreated": false,
+  "generatedInputs": [
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/diagnostics/fold_vector_result_widening/model-material/generated-outputs.tar.gz",
+      "bytes": 39699,
+      "sha256": "405a1a025b0a91b3009085037a9bd724d023d6a19d7509d2f08342bd14cafb88",
+      "mode": "100644"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/diagnostics/fold_vector_result_widening/model-material/model-observations.json",
+      "bytes": 823,
+      "sha256": "d22e7d6813e5e45152af3aa2908620a56a1dc65b595ce011663102bb6001cf2d",
+      "mode": "100644"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/diagnostics/fold_vector_result_widening/model-material/outputs.json",
+      "bytes": 4954,
+      "sha256": "b01829a0528757aff091bddf3c6ff393bb385c5f34198c8d1813c9adf443ef23",
+      "mode": "100644"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/diagnostics/fold_vector_result_widening/model-material/data-review.json",
+      "bytes": 5365,
+      "sha256": "be888f06e1bb3b261f684c92408cc17fa5dd5bb4111ddec4f3e92a719aa0c2f8",
+      "mode": "100644"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/diagnostics/fold_vector_result_widening/model-material/cleanup.json",
+      "bytes": 1428,
+      "sha256": "8b299eb38b776e259c3615563efc69227f981cba32dbc8a79db12abd6d7faadd",
+      "mode": "100644"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/diagnostics/fold_vector_result_widening/model-material/cleanup-readback.json",
+      "bytes": 899,
+      "sha256": "5f84e8926625f4d2a0eff0af31f6a2f885a135daf97673f5c877454cd593e6fd",
+      "mode": "100644"
+    },
+    {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/diagnostics/fold_vector_result_widening/model-material/worker-result.json",
+      "bytes": 12058,
+      "sha256": "d454ff39d0d40402d545f41a7f25bc1750896de63befb7a3829c14f1856af925",
+      "mode": "100644"
+    }
+  ],
+  "generatedArchive": {
+    "path": "tools/compact-rust-backend/tests/vector-family-current/diagnostics/fold_vector_result_widening/model-material/generated-outputs.tar.gz",
+    "bytes": 39699,
+    "sha256": "405a1a025b0a91b3009085037a9bd724d023d6a19d7509d2f08342bd14cafb88",
+    "mode": "100644"
+  },
+  "completeGeneratedNamespace": [
+    {
+      "member": "outputs/.original-mutant.compactc.lock",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mode": 420
+    },
+    {
+      "member": "outputs/.original.compactc.lock",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mode": 420
+    },
+    {
+      "member": "outputs/.typed-mutant.compactc.lock",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mode": 420
+    },
+    {
+      "member": "outputs/.typed.compactc.lock",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mode": 420
+    },
+    {
+      "member": "outputs/typed/compiler/contract-info.json",
+      "bytes": 1845,
+      "sha256": "51416303296d0d92c5a48369a07530bd1ab5b42369b93f06bc9b4388ec5af74c",
+      "mode": 292
+    },
+    {
+      "member": "outputs/typed/compiler/contract-manifest.json",
+      "bytes": 2058,
+      "sha256": "4dd190449d3bd814b67af8df6b9d69a2d79741c541a67546b36dac1d60debdd8",
+      "mode": 292
+    },
+    {
+      "member": "outputs/typed/compiler/rust-compatibility.json",
+      "bytes": 17574,
+      "sha256": "d59fb220d99b87747d8ff364a2ab3b5b63c056c0ade90daa55fe6b2c65b447a6",
+      "mode": 292
+    },
+    {
+      "member": "outputs/typed/contract/Cargo.toml",
+      "bytes": 2770,
+      "sha256": "531d9f3089e366565d6e81286f7e42466244d726f124f92b53797ed8dd868668",
+      "mode": 292
+    },
+    {
+      "member": "outputs/typed/contract/checked-programs/program-0.json",
+      "bytes": 2828,
+      "sha256": "9e7c09b4676768542252eb54943f76c97925a6617ca34a11cebb782155ba9ee7",
+      "mode": 292
+    },
+    {
+      "member": "outputs/typed/contract/checked-programs/program-1.json",
+      "bytes": 2836,
+      "sha256": "21e89719aab3252574c312c90d5f1c850fa099f5b59e13ee8f53b85a91031ef3",
+      "mode": 292
+    },
+    {
+      "member": "outputs/typed/contract/compact-rust-ir.json",
+      "bytes": 12435,
+      "sha256": "ac16b604176a49e39a5fbb150b3572889f1982fe57ae4343dadd84a2cc6c59b0",
+      "mode": 292
+    },
+    {
+      "member": "outputs/typed/contract/compact-rust-origins.raw.json",
+      "bytes": 23712,
+      "sha256": "62451fcf4d77322bdc19e3a965a7593f22448434af3c4fc07be13716a30abab3",
+      "mode": 292
+    },
+    {
+      "member": "outputs/typed/contract/lib.rs",
+      "bytes": 38236,
+      "sha256": "c7640f2e22b867fdbc04906294cf08a88a0846cdea980690287f86d626aa9c1d",
+      "mode": 292
+    },
+    {
+      "member": "outputs/typed/contract/rust-capabilities.json",
+      "bytes": 565,
+      "sha256": "5d4dcab4b11cdd17fe461381f3531e6e82ecfcf0eb6ece36d9dd95b2eaf3e2ea",
+      "mode": 292
+    },
+    {
+      "member": "outputs/typed/zkir/run.zkir",
+      "bytes": 973,
+      "sha256": "316bf3ab666d2174d1defbe8a125d604d95b7c44a659974c4f4fb64711682bf8",
+      "mode": 292
+    },
+    {
+      "member": "outputs/typed/zkir/run_checked.bzkir",
+      "bytes": 376,
+      "sha256": "efe36f375d54c75143d316bd48fff8b21a369ad502b4582d896eb3d6b722b666",
+      "mode": 420
+    },
+    {
+      "member": "outputs/typed/zkir/run_checked.zkir",
+      "bytes": 1332,
+      "sha256": "13b4f27787c9a40b8ace9ed6e262b59d1a999bec9ba0f4455306245df7cf71a8",
+      "mode": 292
+    },
+    {
+      "member": "outputs/typed-mutant/compiler/contract-info.json",
+      "bytes": 1845,
+      "sha256": "58878615dec318c52acdf8cc5f6a748cad8e6bf9c6e993ae3f0ee0be4345acdb",
+      "mode": 292
+    },
+    {
+      "member": "outputs/typed-mutant/compiler/contract-manifest.json",
+      "bytes": 2057,
+      "sha256": "fe4e12b0efab837ac2d3a51ab686fbd045545b6b68c588d369f4fd1a19a17c01",
+      "mode": 292
+    },
+    {
+      "member": "outputs/typed-mutant/compiler/rust-compatibility.json",
+      "bytes": 17574,
+      "sha256": "d59fb220d99b87747d8ff364a2ab3b5b63c056c0ade90daa55fe6b2c65b447a6",
+      "mode": 292
+    },
+    {
+      "member": "outputs/typed-mutant/contract/Cargo.toml",
+      "bytes": 2770,
+      "sha256": "531d9f3089e366565d6e81286f7e42466244d726f124f92b53797ed8dd868668",
+      "mode": 292
+    },
+    {
+      "member": "outputs/typed-mutant/contract/checked-programs/program-0.json",
+      "bytes": 2835,
+      "sha256": "57f786285cd8020ac72951646359f88d8655fac9e28021521820165d8c863786",
+      "mode": 292
+    },
+    {
+      "member": "outputs/typed-mutant/contract/checked-programs/program-1.json",
+      "bytes": 2841,
+      "sha256": "691d1557c3adbc3ad6371905d6a94afe90d55e0b85ef12e94e9d5fe9af135301",
+      "mode": 292
+    },
+    {
+      "member": "outputs/typed-mutant/contract/compact-rust-ir.json",
+      "bytes": 12447,
+      "sha256": "17c591832d2e2f4c694d1b76b9a665939735bb8acb1b7b3834a73dcec5d880cb",
+      "mode": 292
+    },
+    {
+      "member": "outputs/typed-mutant/contract/compact-rust-origins.raw.json",
+      "bytes": 23712,
+      "sha256": "9e972db5e7ca75f3862eacdcd0a300ab45f3c3bfc3743963731be45a6c4ff263",
+      "mode": 292
+    },
+    {
+      "member": "outputs/typed-mutant/contract/lib.rs",
+      "bytes": 38330,
+      "sha256": "266eb094789e3471e55f03488710143386aa6962cb04489ed206c6e69bbe8639",
+      "mode": 292
+    },
+    {
+      "member": "outputs/typed-mutant/contract/rust-capabilities.json",
+      "bytes": 563,
+      "sha256": "355142f0358cd27a6311dfd82855d50128093f1c47fe1b59b772a6a61fedcfe8",
+      "mode": 292
+    },
+    {
+      "member": "outputs/typed-mutant/zkir/run.zkir",
+      "bytes": 2657,
+      "sha256": "9d16d0718fa60028300218d3cba4f8c48fd6caf6895dfa64ed6c3eea7a8cc3b1",
+      "mode": 292
+    },
+    {
+      "member": "outputs/typed-mutant/zkir/run_field.bzkir",
+      "bytes": 1377,
+      "sha256": "d22fd297a4ce960fe60c7765eb62d6ecb91937a7178e105375bd6264b56d498b",
+      "mode": 420
+    },
+    {
+      "member": "outputs/typed-mutant/zkir/run_field.zkir",
+      "bytes": 5650,
+      "sha256": "83fc7d55cd43f66d39d80edb372c52dd5cc875a8271b8e74f794bc4870e0dab2",
+      "mode": 292
+    }
+  ],
+  "generatedNamespaceDescription": "One exact complete captured output archive: typed13+typed-mutant13 whole files, including genuine rawZKIR/newBZKIR; four original/current lock files also preserved. Archive is a physical whole-body pin, not manufactured or normalized member text.",
+  "baseControl": {
+    "circuit": "run_checked",
+    "k": 7,
+    "rows": 118,
+    "inputZkirSHA256": "13b4f27787c9a40b8ace9ed6e262b59d1a999bec9ba0f4455306245df7cf71a8",
+    "newBzkir": {
+      "bytes": 376,
+      "sha256": "efe36f375d54c75143d316bd48fff8b21a369ad502b4582d896eb3d6b722b666",
+      "mode": 420
+    },
+    "allPriorSDKFilesUnchanged": true,
+    "keysCreated": false,
+    "proofsCreated": false
+  },
+  "mutantControl": {
+    "circuit": "run_field",
+    "k": 9,
+    "rows": 356,
+    "inputZkirSHA256": "83fc7d55cd43f66d39d80edb372c52dd5cc875a8271b8e74f794bc4870e0dab2",
+    "newBzkir": {
+      "bytes": 1377,
+      "sha256": "d22fd297a4ce960fe60c7765eb62d6ecb91937a7178e105375bd6264b56d498b",
+      "mode": 420
+    },
+    "allPriorSDKFilesUnchanged": true,
+    "keysCreated": false,
+    "proofsCreated": false
+  },
+  "provenance": {
+    "sourceHead": "4992f6180acea16c01a288f8d69eda9f3ad9e5f4",
+    "sourceTree": "2a0eab6f13764831f3c0673d6c98d72950781f66",
+    "source69": "430ddb7bc3113f3a028e2099c531ac75e222bb16e588743306b8e6bae7ed15e8",
+    "source69Issued": false,
+    "freshSchemeBinarySHA256": "0d8e97906dff3fa0f3bf211a28054ee3d8cb8b9987c7586b667e2cbe686f1cbe",
+    "retainedRustCLISHA256": "58680b7c164f3f11def6303c65b0d0a1be7b642e2e89291dbca5bfdfa7171a01",
+    "staticZkirSHA256": "9bad32c68112723f1bf3902e92e3648f90cd435b94b150d5bd3c1e00a3ff03ab",
+    "staticZkirVersion": "3.2.0",
+    "data": {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/diagnostics/fold_vector_result_widening/model-material/data-review.json",
+      "bytes": 5365,
+      "sha256": "be888f06e1bb3b261f684c92408cc17fa5dd5bb4111ddec4f3e92a719aa0c2f8",
+      "mode": "100644"
+    },
+    "cleanup": {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/diagnostics/fold_vector_result_widening/model-material/cleanup.json",
+      "bytes": 1428,
+      "sha256": "8b299eb38b776e259c3615563efc69227f981cba32dbc8a79db12abd6d7faadd",
+      "mode": "100644"
+    },
+    "independentCleanupReadback": {
+      "path": "tools/compact-rust-backend/tests/vector-family-current/diagnostics/fold_vector_result_widening/model-material/cleanup-readback.json",
+      "bytes": 899,
+      "sha256": "5f84e8926625f4d2a0eff0af31f6a2f885a135daf97673f5c877454cd593e6fd",
+      "mode": "100644"
+    },
+    "actualCID": "2d53edf9bd55f11463302d5949d9f55ccc52ef39e661fb584e41f433bb3f5bfd",
+    "platform": "Local Linux arm64 Docker with retained x86 Scheme/ZKIR emulation; retained95RustCLI mixed software context, not native x86/Nix/current producer."
+  },
+  "selectedProofRunnerRefusalExecuted": false,
+  "geometryRebased": false,
+  "futureOwnerAdmission": {
+    "exactExecutionHead": null,
+    "integratedSourceAcceptance": null,
+    "producerOrNixAdmission": null,
+    "wholeProofOwnerResult": null,
+    "actualBeforeKeysPolicyRefusal": null
+  },
+  "limits": [
+    "Actual static compiler/model observations only. Fresh run_checked k7/118 and length16run_field k9/356; historical288 is not reused.",
+    "Only each declared BZKIR added; complete priorSDK bodies retained. No selected proof-runner refusal, keys/proofs/funding/replay/fullowner/native/current52 issuance.",
+    "This binding resolves only the donor model-data prerequisite. Integrated framework remains UNARMED and future exact owner/producer/model/proof context requires separate Source and actual qualification."
+  ]
+}

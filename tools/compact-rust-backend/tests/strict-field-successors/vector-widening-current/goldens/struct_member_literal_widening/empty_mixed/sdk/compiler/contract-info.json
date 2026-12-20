@@ -1,0 +1,60 @@
+{
+  "compiler-version": "0.31.225",
+  "language-version": "0.28.0",
+  "runtime-version": "0.18.0",
+  "circuits": [
+    {
+      "name": "value",
+      "pure": true,
+      "proof": false,
+      "arguments": [
+        {
+          "name": "input",
+          "type": {
+            "type-name": "Struct",
+            "name": "Input",
+            "elements": [
+              {
+                "name": "left",
+                "type": {
+                  "type-name": "Uint",
+                  "maxval": 255
+                }
+              },
+              {
+                "name": "right",
+                "type": {
+                  "type-name": "Uint",
+                  "maxval": 255
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "result-type": {
+        "type-name": "Tuple",
+        "types": [
+          {
+            "type-name": "Vector",
+            "length": 0,
+            "type": {
+              "type-name": "Uint",
+              "maxval": 65535
+            }
+          },
+          {
+            "type-name": "Uint",
+            "maxval": 65535
+          }
+        ]
+      }
+    }
+  ],
+  "witnesses": [
+  ],
+  "contracts": [
+  ],
+  "ledger": [
+  ]
+}

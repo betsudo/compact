@@ -28,6 +28,7 @@ import os
 from pathlib import Path
 
 from consumer_cargo import with_pinned_patches
+from current_strict_sources import source as current_source, inputs as current_source_inputs
 import shutil
 import subprocess
 import time
@@ -108,7 +109,9 @@ def main():
             "complete declared source cohort changed")
     require(all(digest(spec["source"]) == spec["sha256"] for spec in COHORT),
             "complete declared source bytes changed")
+    cohort = [dict(spec, source=current_source(spec["source"]), sha256=digest(current_source(spec["source"]))) for spec in COHORT]
     inputs = [ROOT / name for name in ("Cargo.toml", "Cargo.lock", "flake.nix", "flake.lock")]
+    inputs.extend(current_source_inputs())
     for directory in (ROOT / "compiler", ROOT / "runtime-rs", ROOT / "runtime-rs-macros",
                       ROOT / "tools/compact-rust-backend/src", FIXTURES, SOURCES, LEAF_SOURCES, OUTER_SOURCES):
         inputs.extend(p for p in directory.rglob("*") if p.suffix in (".ss", ".rs", ".json", ".toml", ".compact"))
@@ -243,7 +246,7 @@ def main():
 
     try:
         report["cases"] = {}
-        for spec in COHORT:
+        for spec in cohort:
             qualify(spec)
         require(len(report["commands"]) == 64, "complete four-source gate command count changed")
         for key in ("generated_manifest", "generated_before_cargo", "typed_refusals"):
