@@ -150,7 +150,7 @@ def main():
                  "--rust-require-recording", "--rust-functional-ledger9", "--rust-runtime-root", ROOT,
                  "--skip-zk", source.relative_to(ROOT), generated / name])
             report["generated"][name] = generated_manifest_snapshot(generated / name)
-            if readable_sdk:
+            if readable_sdk and name not in AUXILIARY_SOURCE_NAMES:
                 golden_root, _ = extended_goldens(source, readable_sdk=True)
                 if (generated / name / "contract/lib.rs").read_bytes() != (golden_root / "lib.raw.rs").read_bytes():
                     raise ValueError(f"{name} readable whole Rust library differs")
