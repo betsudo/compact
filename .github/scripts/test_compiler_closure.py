@@ -1290,7 +1290,7 @@ class RunnerResourceControls(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='vector-runtime-mode-unit-')as directory:
             root=Path(directory).resolve();source=root/'source';source.mkdir();target=root/'target';manifest=root/'.github/vector-native/runtime.json';manifest.parent.mkdir(parents=True)
             rows=[]
-            for i in range(435):
+            for i in range(437):
                 path=source/('UNIT-'+str(i));path.write_bytes(b'UNIT_ONLY_NOT_NATIVE_RUNTIME');path.chmod(0o644);rows.append(dict(path=path.name,bytes=path.stat().st_size,sha256=hashlib.sha256(path.read_bytes()).hexdigest(),mode=0o444))
             # A real Nix package also carries unadmitted development files.
             # The provider must project the signed runtime, not copy its parent.
@@ -1299,7 +1299,7 @@ class RunnerResourceControls(unittest.TestCase):
             (source/'.gitignore').write_bytes(b'UNADMITTED DOTFILE')
             manifest.write_text(json.dumps(dict(version='0.18.0',rows=rows)))
             with patch.dict(os.environ,dict(GITHUB_WORKSPACE=str(root))),patch('sys.argv',['unit',str(source),str(target)]):exec(compile(code,'actual-YAML-runtime-copy','exec'),{})
-            self.assertEqual(len(list(target.iterdir())),435)
+            self.assertEqual(len(list(target.iterdir())),437)
             self.assertEqual({p.name for p in target.iterdir()},{r['path']for r in rows})
             self.assertTrue((source/'node_modules/dev-only/index.js').is_file())
             for path in target.iterdir():self.assertEqual(stat.S_IMODE(path.stat().st_mode),0o444);self.assertEqual(path.read_bytes(),b'UNIT_ONLY_NOT_NATIVE_RUNTIME')
@@ -1310,7 +1310,7 @@ class RunnerResourceControls(unittest.TestCase):
             with self.subTest(change=change),tempfile.TemporaryDirectory(prefix='vector-runtime-refusal-unit-')as directory:
                 root=Path(directory).resolve();source=root/'source';source.mkdir();target=root/'target';manifest=root/'.github/vector-native/runtime.json';manifest.parent.mkdir(parents=True)
                 rows=[]
-                for i in range(435):
+                for i in range(437):
                     path=source/'files'/('UNIT-'+str(i));path.parent.mkdir(exist_ok=True);path.write_bytes(b'UNIT_ONLY_NOT_NATIVE_RUNTIME');rows.append(dict(path=path.relative_to(source).as_posix(),bytes=path.stat().st_size,sha256=hashlib.sha256(path.read_bytes()).hexdigest(),mode=0o444))
                 first=source/rows[0]['path']
                 if change=='body':first.write_bytes(b'CHANGED')
@@ -1330,7 +1330,7 @@ class RunnerResourceControls(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='vector-nix-runtime-provider-unit-')as directory:
             root=Path(directory).resolve();source=root/'source';source.mkdir();dependencies=root/'nix-node-modules';dependencies.mkdir();(source/'node_modules').symlink_to(dependencies,target_is_directory=True)
             target=root/'target';manifest=root/'.github/vector-native/runtime.json';manifest.parent.mkdir(parents=True);rows=[]
-            for i in range(435):
+            for i in range(437):
                 name=('node_modules/dep/'if i<275 else'')+('UNIT-'+str(i));path=source/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(b'UNIT_ONLY_NOT_NATIVE_RUNTIME');rows.append(dict(path=name,bytes=path.stat().st_size,sha256=hashlib.sha256(path.read_bytes()).hexdigest(),mode=0o444))
             manifest.write_text(json.dumps(dict(version='0.18.0',rows=rows)))
             with patch.dict(os.environ,dict(GITHUB_WORKSPACE=str(root))),patch('sys.argv',['unit',str(source),str(target)]):exec(compile(code,'actual-YAML-nix-runtime-projection','exec'),{})

@@ -37,7 +37,7 @@ import time
 import tomllib
 import traceback
 
-SOURCE69 = 'e08eca55e8c772d47b15fb8e074dbcd69ed2039bb2178c53ebaa579a2b79a24a'
+SOURCE69 = 'd2ea6bf0e0cf3ca193da57f176fec353d739d2ee37583009ae7cf6325f5f216f'
 GENERATOR = 'tools/compact-rust-backend/tests/vector-family-current/legacy-harness/prepare_legacy_harness.py'
 EXPECTED = {'product': (25, 32, 1, 124), 'literal': (31, 50, 0, 200)}
 GLOBAL_SECONDS = 1800
@@ -136,7 +136,7 @@ def source69(root):
         path = physical(root/name)
         need(stat.S_IMODE(path.stat().st_mode) == row['mode'], 'compiler source mode differs')
         rows.append(dict(path=name, bytes=path.stat().st_size, sha256=sha(path)))
-    need(canonical(sorted(rows,key=lambda row:row['path'])) == SOURCE69, 'actual69 compiler bodies e08 required')
+    need(canonical(sorted(rows,key=lambda row:row['path'])) == SOURCE69, 'actual69 compiler bodies d2 required')
     return rows
 
 
@@ -448,7 +448,7 @@ def main(argv=None):
         return 1
     try:
         before_source = source(); before_runtime = tree(runtime); before_compiler_source = source69(root)
-        need(len(before_runtime)==435,'complete authenticated435-file TypeScript runtime required')
+        need(len(before_runtime)==437,'complete authenticated437-file TypeScript runtime required')
     except BaseException as ex:
         (evidence/'preparation-failure.json').write_text(json.dumps(dict(error=repr(ex),status='FAILED_RETAINED',qualified=False))+'\n')
         try:staging.close()

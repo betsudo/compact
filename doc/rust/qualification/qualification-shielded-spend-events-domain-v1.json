@@ -1,0 +1,65 @@
+{
+  "schema": "ledger9-scoped-qualification/v1",
+  "scope": "Fresh complete runtime build and seven whole regression modules including four supplemental real SDK ShieldedSpend event controls",
+  "sourceCommit": "7abce8f4bd2a396870b5e4a5e8232fef3c7ed482",
+  "testEpochCommit": "bd4812db4b65bb9bc03af27bcf220de40090a095",
+  "platform": "Darwin arm64",
+  "scopedQualified": true,
+  "overallCompatibilityQualified": false,
+  "rootResult": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-shielded-spend-events-domain-actual-20261209-v2/root-launch-result.json",
+    "bytes": 159,
+    "sha256": "167fa9d8abf8eeb52de70c7a18fbeb32b00e599b7f9a96d8acbebcb421bdfb64"
+  },
+  "actualReceipt": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-shielded-spend-events-domain-actual-20261209-v2/query-domain-result.json",
+    "bytes": 15282,
+    "sha256": "b885418225a8308204961205221e8b8b689e25f6aeacf5ba41924c93ec2945c3"
+  },
+  "sourceBuildLink": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-shielded-spend-events-domain-actual-20261209-v2/source-built-js-test-link.json",
+    "bytes": 55212,
+    "sha256": "889408a3ca25523e60293b79ce6850143bd13d23671b28e7d078b4c9341330b2"
+  },
+  "emittedRetention": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-shielded-spend-events-domain-actual-20261209-v2/emitted-code-retention.json",
+    "bytes": 34807,
+    "sha256": "0de77a4386a2d6aeda6e12f9537bde6ba336af07f03964a4e0a9ecf3b7e1c79e"
+  },
+  "caseAccounting": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-shielded-spend-events-domain-actual-20261209-v2/domain7-accounting.json",
+    "bytes": 120174,
+    "sha256": "c33d4f3cb016f5e9e1c80a2995578fd22b02ff98e46dd4c814da644d0117d93e"
+  },
+  "independentAudit": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-shielded-spend-events-domain-actual-independent-review-20261209-v2/review.json",
+    "bytes": 10522,
+    "sha256": "9e2f3fd6b2caafb7d9f21c398cfb151f4b76214f7ee201a671bb6dbe41e083b6"
+  },
+  "commandsPassed": 5,
+  "strictRuntimeModules": 26,
+  "strictDomainTestModules": 7,
+  "inheritedSkipLibCheck": true,
+  "actualCases": 73,
+  "passed": 73,
+  "failed": 0,
+  "pending": 0,
+  "skipped": 0,
+  "newSupplementalRealSDKEventControls": 4,
+  "globalUniqueOriginalCreditAdded": 0,
+  "runtimeVersion": "0.18.0",
+  "sdkOnchainRuntimeVersion": "4.0.1",
+  "packageCodeOriginCommit": "e4fc3b186b6b10b2e26c3526dbc182d9a1928ab1",
+  "rawOriginalCompilerCase": "RED 0/1 unchanged and unwaived",
+  "generatedWitnessCheckerExecuted": false,
+  "proofGenerated": false,
+  "fundedApplicationOrReplayQualified": false,
+  "heldRoutesInvoked": false,
+  "nativeLinuxQualified": false,
+  "limitations": [
+    "Strict runtime/test checking retains inherited skipLibCheck:true; no full SDK declaration-body checking claim.",
+    "List and run each retain 5254-byte source-map warnings; successful phases do not imply empty child stderr.",
+    "Previous precollection policy failure retained and independently audited; retry used only exact owned project metadata literals.",
+    "This scope is a supplemental runtime regression gate, not pinned original compiler rendering parity or generated witness/IR-checker qualification."
+  ]
+}

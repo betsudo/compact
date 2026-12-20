@@ -1,0 +1,64 @@
+{
+  "schema": "ledger9-scoped-qualification/v1",
+  "scope": "Strict external old-public-API and new lifecycle declaration clients against all27 actual emitted runtime declarations and real SDK types",
+  "sourceCommit": "3aa822f1aec4fae9b78371bfab8ef8500024fab3",
+  "platform": "Darwin arm64",
+  "scopedQualified": true,
+  "overallCompatibilityQualified": false,
+  "rootResult": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-root-lifecycle-declarations-actual-20261209-v1/root-launch-result.json",
+    "bytes": 159,
+    "sha256": "de87367bc2fdafa1decd33771442842f1629322c2280e53fb58832ec88054584"
+  },
+  "actualReceipt": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-root-lifecycle-declarations-actual-20261209-v1/declaration-result.json",
+    "bytes": 4350,
+    "sha256": "326dcac2b324a9de62afc35e92e8df75fef78a5e70de34ff00a3936a611badd4"
+  },
+  "declarationLink": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-root-lifecycle-declarations-actual-20261209-v1/declaration-client-link.json",
+    "bytes": 159062,
+    "sha256": "f686594ae5dc5b86c10ddb76aa2eedea7d6708910e2785bc65a55125edcc6008"
+  },
+  "codeRetention": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-root-lifecycle-declarations-actual-20261209-v1/declaration-code-retention.json",
+    "bytes": 23712,
+    "sha256": "682c0df81387f20ba2254214d8267e9c08ef75bbe2cbc3032d432bf0ad3f7b02"
+  },
+  "independentAudit": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-root-lifecycle-declarations-actual-independent-review-20261209-v1/review.json",
+    "bytes": 4102,
+    "sha256": "79290dddedf619f2ea1f6b714553af7f2e2b5c5a2ae5b2c18b512939f496c9e9"
+  },
+  "commandsPassed": 1,
+  "clients": 2,
+  "negativeExpectedErrorControls": 7,
+  "runtimeDeclarations": 27,
+  "requiredFilesListed": 30,
+  "resolvedKnownFiles": 259,
+  "strict": true,
+  "noEmit": true,
+  "skipLibCheck": false,
+  "runtimeVersion": "0.18.0",
+  "sdkOnchainRuntimeVersion": "4.0.1",
+  "packageCodeOriginCommit": "e4fc3b186b6b10b2e26c3526dbc182d9a1928ab1",
+  "retainedCodeFiles": 31,
+  "retainedCodeBytes": 108787,
+  "SDKOrCheckerExecuted": false,
+  "generatedWrapperQualified": false,
+  "TinySevenOriginalCasesQualified": false,
+  "mixedABIAuthenticatedIdleQualified": false,
+  "defaultReleasedGeneratedBytePreservationQualified": false,
+  "globalUniqueOriginalCreditAdded": 0,
+  "proofGenerated": false,
+  "fundedApplicationOrReplayQualified": false,
+  "heldRoutesInvoked": false,
+  "nativeLinuxQualified": false,
+  "limitations": [
+    "This is static declaration/client qualification, not runtime function or SDK/checker execution.",
+    "Two exact positive clients and seven compiler-enforced expected-error controls do not establish exhaustive API compatibility.",
+    "New API declarations are Source-to-emission bound to3aa; no old147 declaration equality is asserted.",
+    "Fresh compiler/profile preservation, genuine generated-wrapper lifecycle, Tiny7 semantics and broader proof/funding/Linux/held gates remain open.",
+    "Source-v1 missing-mode finding and never-executed launcher-v1 guard defect remain preserved; only corrected v2 was executed."
+  ]
+}

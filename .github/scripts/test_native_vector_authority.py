@@ -71,31 +71,100 @@ class AuthorityTests(unittest.TestCase):
         self.assertEqual(commands,[expected,expected],'both native run/completed pins must match the whole entry body')
         self.assertNotIn('3d53e42a72b0050029e52561e964d85f40bf1fe4617306c56373c2d307f679b3  .github/scripts/native_vector_entry.py',workflow)
 
-    def test_runtime435_and_actor435_keep_exact_signed_count_and_namespace(self):
+    def test_runtime437_and_actor437_keep_exact_signed_count_and_namespace(self):
         # Structural UNIT-only helper invocation: software resolution/ELF input
         # boundaries are explicit mocks. This is not a native-positive fixture.
         tool=self.root/'UNIT-not-executed';header=bytearray(20);header[:6]=b'\x7fELF\x02\x01';header[18:20]=(62).to_bytes(2,'little');tool.write_bytes(header)
         tool_pin=driver.pin(tool)
         software=dict(rows=[tool_pin],executables={name:tool_pin for name in('rustc','cargo','node','nix','git')},toolPath=str(self.root),cargoHome='UNIT',rustupHome='UNIT')
         runtime_root=self.root/'runtime'
-        rows=[dict(path='UNIT-%03d.js'%i,bytes=1,sha256='a'*64,mode=0o444)for i in range(435)]
+        rows=[dict(path='UNIT-%03d.js'%i,bytes=1,sha256='a'*64,mode=0o444)for i in range(437)]
         runtime=dict(version='0.18.0',rows=rows)
         actual={str(runtime_root/r['path']):{k:r[k]for k in('bytes','sha256','mode')}for r in rows}
         with patch.object(NAMESPACE['shutil'],'which',return_value=str(tool)),patch.object(driver,'tree',return_value=actual):
             NAMESPACE['software_contract'](software,runtime,runtime_root)
-            for count in(418,434,436):
+            for count in(418,434,435,436,438):
                 changed=copy.deepcopy(runtime);changed['rows']=(rows+[{**rows[-1],'path':'extra.js'}])[:count]
                 with self.subTest(count=count),self.assertRaises(ValueError):NAMESPACE['software_contract'](software,changed,runtime_root)
             changed=copy.deepcopy(runtime);changed['rows'][-1]=dict(changed['rows'][0])
             with self.assertRaises(ValueError):NAMESPACE['software_contract'](software,changed,runtime_root)
             with patch.object(driver,'tree',return_value=dict(actual,EXTRA={})),self.assertRaises(ValueError):NAMESPACE['software_contract'](software,runtime,runtime_root)
         boot=NAMESPACE['_boot'];plan=dict(driver=boot.code_pins()['.github/scripts/native_vector_legacy.py'],code=boot.code_pins(),bootstrap=boot.entry_pin,
-            mode='native-linux-x64',sourceSystem='x86_64-linux',runtimeCount=435,rustVersion='1.99.0',
+            mode='native-linux-x64',sourceSystem='x86_64-linux',runtimeCount=437,rustVersion='1.99.0',
             limits=dict(seconds=1800,targetBytes=4*1024**3,outputBytes=512*1024**2,cargoHomeBytes=1024**3,liveGiB=30))
         peer=dict(verdict=scope.ACTOR_VERDICT,inputPlanSHA256='a'*64,findings=[]);pins=dict(actorPlan=dict(sha256='a'*64))
         NAMESPACE['actor_contract'](plan,peer,pins)
-        for count in(418,434,436):
+        for count in(418,434,435,436,438):
             with self.subTest(count=count),self.assertRaises(ValueError):NAMESPACE['actor_contract'](dict(plan,runtimeCount=count),peer,pins)
+
+    def workflow_inline(self,marker):
+        workflow=(ROOT/'.github/workflows/build-compiler.yml').read_text()
+        self.assertEqual(workflow.count("<<'"+marker+"'"),1)
+        return '\n'.join(line[10:]for line in workflow.split("<<'"+marker+"'\n",1)[1].split('\n          '+marker,1)[0].splitlines())
+
+    def test_actual_workflow_vendor_node_verifier_and_refusals(self):
+        # UNIT filesystem mapping for the fixed install target only; all staged
+        # body, ELF, ordinary-file and manifest checks execute actual workflow Code.
+        node=self.root/'node';prior=self.root/'prior-node';prior.write_bytes(b'UNIT-prior')
+        header=bytearray(20);header[:6]=b'\x7fELF\x02\x01';header[18:20]=(62).to_bytes(2,'little');node.write_bytes(header)
+        expected=dict(path='/usr/local/bin/node',bytes=len(header),sha256=hashlib.sha256(header).hexdigest())
+        software=dict(executables=dict(node=expected),rows=[expected])
+        manifest=self.root/'.github/vector-native/software.json';manifest.parent.mkdir(parents=True)
+        code=compile(self.workflow_inline('PYNODEVERIFY'),'actual-workflow-PYNODEVERIFY','exec')
+        def run(value,candidate=node):
+            manifest.write_text(json.dumps(value))
+            mapped=SimpleNamespace(Path=lambda path:prior if str(path)=='/usr/local/bin/node'else Path(path))
+            with patch.dict(sys.modules,{'pathlib':mapped}),patch.dict(os.environ,GITHUB_WORKSPACE=str(self.root)),patch.object(sys,'argv',['-',str(candidate)]):exec(code,{})
+        run(software)
+        receipt=json.loads((self.root/'node-supply.json').read_bytes())
+        self.assertEqual(receipt['expected'],expected);self.assertEqual(receipt['staged']['sha256'],expected['sha256'])
+        self.assertEqual(receipt['prior']['sha256'],hashlib.sha256(b'UNIT-prior').hexdigest())
+        for field,value in(('sha256','0'*64),('bytes',21),('path','/tmp/other-node')):
+            changed=copy.deepcopy(software);changed['executables']['node'][field]=value
+            with self.subTest(field=field),self.assertRaises(AssertionError):run(changed)
+        with self.assertRaises(AssertionError):run(dict(software,rows=[]))
+        alias=self.root/'node-alias';alias.symlink_to(node)
+        with self.assertRaises(AssertionError):run(software,alias)
+        with self.assertRaises(AssertionError):run(software,self.root)
+        wrong=bytearray(header);wrong[18:20]=(183).to_bytes(2,'little');node.write_bytes(wrong)
+        changed=copy.deepcopy(software);changed['executables']['node']['sha256']=hashlib.sha256(wrong).hexdigest()
+        with self.assertRaises(AssertionError):run(changed)
+        self.assertEqual(prior.read_bytes(),b'UNIT-prior','verification must not change the install target')
+
+    def test_actual_workflow_whole_software_precheck_retains_mismatches(self):
+        manifest=self.root/'.github/vector-native/software.json';manifest.parent.mkdir(parents=True)
+        boot=self.root/'boot';(boot/'node-supply').mkdir(parents=True)
+        first=self.root/'first';second=self.root/'second';first.write_bytes(b'first');second.write_bytes(b'second')
+        rows=[driver.pin(first),driver.pin(second)];manifest.write_text(json.dumps(dict(rows=rows)))
+        code=compile(self.workflow_inline('PYSOFTWARE'),'actual-workflow-PYSOFTWARE','exec')
+        def run():
+            with patch.dict(os.environ,GITHUB_WORKSPACE=str(self.root),VECTOR_BOOTSTRAP=str(boot)):exec(code,{})
+        run();receipt=boot/'node-supply/software-observed.json'
+        self.assertTrue(all(row['matches']for row in json.loads(receipt.read_bytes())['rows']))
+        second.write_bytes(b'changed')
+        with self.assertRaisesRegex(AssertionError,'signed software body precheck differs'):run()
+        recorded=json.loads(receipt.read_bytes())['rows'];self.assertTrue(recorded[0]['matches']);self.assertFalse(recorded[1]['matches'])
+        self.assertEqual(recorded[1]['actual'],driver.pin(second));self.assertEqual(recorded[1]['expected'],rows[1])
+        second.unlink()
+        with self.assertRaises(AssertionError):run()
+        self.assertEqual(json.loads(receipt.read_bytes())['rows'][1]['error'],'FileNotFoundError')
+        second.symlink_to(first)
+        with self.assertRaises(AssertionError):run()
+        self.assertEqual(json.loads(receipt.read_bytes())['rows'][1]['error'],'AssertionError')
+
+    def test_workflow_node_supply_keeps_signed_software_and_immutable_vendor(self):
+        software=json.loads((ROOT/'.github/vector-native/software.json').read_bytes())
+        self.assertEqual(len(software['rows']),12)
+        self.assertEqual(software['executables']['node'],dict(path='/usr/local/bin/node',bytes=126891984,sha256='a7ec1b37e6ff9d187e4198c5b6df9a4eb1c74dd31804fb3bac55cc4ceca1ac01'))
+        workflow=(ROOT/'.github/workflows/build-compiler.yml').read_text()
+        self.assertIn('https://nodejs.org/dist/v24.22.3/node-v24.22.3-linux-x64.tar.xz',workflow)
+        self.assertIn("'4f2b175a6d53a5c617a80dba2676238a0688cef28c6da4eba35c7d844e66fcfb' \"$node_archive\" | /usr/bin/sha256sum --check --strict",workflow)
+        self.assertIn('sudo /usr/bin/install --mode=0755 -- "$node_supply/node" /usr/local/bin/node',workflow)
+        self.assertEqual(workflow.count('run: &vector_node_supply |'),1);self.assertEqual(workflow.count('run: *vector_node_supply'),1)
+        blocks=dict(__import__('re').findall(r'(?ms)^  (current-vector-native-legacy|component-vector-proof):\n(.*?)(?=^  [A-Za-z0-9_-]+:|\Z)',workflow))
+        producer=blocks['current-vector-native-legacy'];consumer=blocks['component-vector-proof']
+        self.assertLess(producer.index('run: &vector_node_supply |'),producer.index('- name: Prepare runtime and locked native Vector software inputs'))
+        self.assertLess(consumer.index('run: *vector_node_supply'),consumer.index('- name: Issue and check real native Vector prerequisites before proof output or keys'))
 
     def test_isolated_entry_refuses_ordinary_interpreter(self):
         import subprocess
@@ -264,5 +333,53 @@ class AuthorityTests(unittest.TestCase):
         table=json.loads((ROOT/q.TABLE).read_bytes())
         self.assertEqual({key:table['activation'][key]for key in q.SLOTS},dict.fromkeys(q.SLOTS))
         self.assertNotIn('authorize_source430_inputs',CALLER.read_text())
+
+    def test_actual_workflow_runtime_copy_whole_manifest_and_refusals(self):
+        # Execute the real workflow excerpt; only its expensive Nix build lies
+        # outside this UNIT fixture. Physical path/body/hash/copy/mode checks run
+        # unchanged. This synthetic graph grants no runtime/native qualification.
+        import re,subprocess,textwrap
+        workflow=(ROOT/'.github/workflows/build-compiler.yml').read_text()
+        found=re.findall(r"<<'PYRUNTIME'\n(.*?)^\s*PYRUNTIME\s*$",workflow,re.M|re.S)
+        self.assertEqual(len(found),1);script=textwrap.dedent(found[0])
+        actual=json.loads((ROOT/'.github/vector-native/runtime.json').read_bytes())
+        self.assertEqual(actual['version'],'0.18.0');self.assertEqual(len(actual['rows']),437)
+        source=self.root/'runtime-source';source.mkdir();rows=[]
+        for i in range(437):
+            name='package.json'if i==0 else 'files/unit-%03d.bin'%i
+            body=b'{"version":"0.18.0"}'if i==0 else('synthetic runtime row %d\n'%i).encode()
+            path=source/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(body);path.chmod(0o444)
+            rows.append(dict(path=name,bytes=len(body),sha256=hashlib.sha256(body).hexdigest(),mode=0o444))
+        for case in ('positive','count435','count436','count438','hash','bytes','parentpath','absolute','duplicate','mode','version','sourcealias','targetalias'):
+            with self.subTest(case=case):
+                workspace=self.root/case;manifest=workspace/'.github/vector-native/runtime.json';manifest.parent.mkdir(parents=True)
+                value=dict(version='0.18.0',rows=copy.deepcopy(rows));runtime=source;target=workspace/'runtime'
+                if case.startswith('count'):
+                    count=int(case[5:]);value['rows']=value['rows'][:count]if count<437 else value['rows']+[copy.deepcopy(rows[0])]
+                elif case=='hash':value['rows'][0]['sha256']='0'*64
+                elif case=='bytes':value['rows'][0]['bytes']+=1
+                elif case=='parentpath':value['rows'][0]['path']='other/../package.json'
+                elif case=='absolute':value['rows'][0]['path']='/package.json'
+                elif case=='duplicate':value['rows'][-1]=copy.deepcopy(rows[0])
+                elif case=='mode':value['rows'][0]['mode']=0o644
+                elif case=='version':value['version']='0.18.1'
+                elif case=='sourcealias':runtime=workspace/'source-alias';runtime.symlink_to(source)
+                elif case=='targetalias':target.symlink_to(source)
+                manifest.write_text(json.dumps(value))
+                result=subprocess.run([sys.executable,'-B','-',str(runtime),str(target)],input=script.encode(),capture_output=True,
+                    env=dict(os.environ,GITHUB_WORKSPACE=str(workspace)),timeout=15)
+                if case=='positive':
+                    self.assertEqual(result.returncode,0,result.stderr.decode())
+                    copied=[]
+                    for path in sorted(target.rglob('*')):
+                        if path.is_file():
+                            body=path.read_bytes();copied.append(dict(path=path.relative_to(target).as_posix(),bytes=len(body),
+                                sha256=hashlib.sha256(body).hexdigest(),mode=stat.S_IMODE(path.stat().st_mode)))
+                    self.assertEqual(copied,sorted(rows,key=lambda row:row['path']))
+                    self.assertEqual(json.loads((target/'package.json').read_bytes())['version'],'0.18.0')
+                else:
+                    self.assertNotEqual(result.returncode,0);self.assertIn(b'AssertionError',result.stderr)
+                    if case=='targetalias':self.assertTrue(target.is_symlink())
+                    else:self.assertFalse(target.exists())
 
 if __name__=='__main__':unittest.main()

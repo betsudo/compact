@@ -187,4 +187,169 @@ class Source430Controls(unittest.TestCase):
 
     def test_old_domain_cannot_select_new_reader(self):
         with self.assertRaises(ValueError):gate.load_bindings('/unused','old-domain/admission.json','a'*64,'compiler',reproduction_path=gate.REPRODUCTION,reproduction_sha256='b'*64)
+class ProductionD2CaptureDomainControls(unittest.TestCase):
+    """Synthetic UNIT graph through map/v2/load; no native/GPG qualification.
+
+    Historical native75/runtime/source239 prerequisites and fixed observation
+    digests are substituted. The nested capture, exact domain, ordinary/nofollow
+    physical pin reads, typed D2 predecessor and Source430 barriers stay real.
+    No giant fixture, compiler, artifact generation or external evidence is used.
+    """
+    def fixture(self,root):
+        import types
+        h=gate.hydration;repo=Path(h.__file__).resolve().parents[2];sha=hashlib.sha256(b'x').hexdigest()
+        pins={}
+        def put(path,value):
+            raw=value if isinstance(value,bytes)else h.data(value)
+            p=root/path;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(raw);p.chmod(0o644)
+            result=h.pin(path,raw);pins[path]=result;return result
+        def observation(name,value):return put(gate.PREFIX+'observations/'+name+'.json',value)
+        roles=json.loads((repo/'.github/d2-fixture/expected-roles.json').read_bytes())
+        context=dict(repository='betsudo/compact',source_sha='a'*40,system='x86_64-linux',run_id='2',run_attempt='1',producer_attempt='1',artifact_id='3')
+        source69=h.digest(h.canonical([]))
+        source=observation('source69',dict(commit=gate.SOURCE_HEAD,rows=[]))
+        compiler=json.loads((repo/'.github/scheme-ci/current.json').read_bytes())['source69']
+        native=put(h.v2.TOOLS+'tests/current-emission-native/ci-reproduction.json',dict(schema=gate.history.NIX_SOURCE_REPRODUCTION,
+            compilerBuildCommit=context['source_sha'],compilerSource=[{k:r[k]for k in ('path','bytes','sha256')}for r in compiler]))
+        history=put(h.v2.TOOLS+'tests/current-emission-native/ci-staging-admission.json',{})
+        cohort=[];entries=[];formats=[];raw={};bindings={}
+        for i in range(75):
+            original='unit-source-%02d.compact'%i;cohort.append(dict(original=original,currentSHA256=sha))
+            rust=put(gate.PREFIX+'golden/fixture-42/lib.rs',b'x')if i==42 else dict(path='unit-history/rust-%02d'%i,bytes=1,sha256=sha)
+            programs=[dict(path='unit-history/program-%02d'%i,bytes=1,sha256=sha)]if i<67 else[]
+            entries.append(dict(ordinal=i,original=original,currentSHA256=sha,rust=rust,programs=programs))
+            formats.append(dict(ordinal=i,rawRust=dict(bytes=1,sha256=sha),bytes=1,sha256=sha,
+                actualAttemptOrdinal=i if i<69 else i-69,sourceData=dict(sha256=sha)))
+            raw['outputs/fixture-%02d/contract/lib.rs'%i]=sha
+            raw['outputs/fixture-%02d/contract/compact-rust-ir.json'%i]=sha
+            bindings[root/original]=types.SimpleNamespace(pins_bytes=gate.canonical([rust,*programs]),rust=rust['path'],
+                programs=tuple(p['path']for p in programs))
+        for i in range(10086-len(raw)):raw['unit-raw-%05d'%i]=sha
+        oldpins=[dict(path=gate.history.RAW_ROOT+'/'+p,bytes=1,sha256=s)for p,s in raw.items()]
+        snapshot=types.SimpleNamespace(pins_bytes=gate.canonical(oldpins))
+        for binding in bindings.values():binding.snapshot=snapshot
+        put(gate.history.legacy.COHORT,cohort)
+        sidecar=put(gate.SIDECAR,dict(schema=gate.SIDECAR_SCHEMA,entries=entries))
+        fmtrows=observation('formatterRows',formats)
+        index=observation('captureIndex',dict(schema='compact-source430-local-paired-capture-index/v1',sourceHead=gate.SOURCE_HEAD,source69=source69,
+            source69Issued=False,nativeCapture=False,qualified=False,commands=150,SDKCommands=75,rawCommands=75,ordinals=list(range(75)),
+            fullIRPairsEqual=75,fullOriginsPairsEqual=75,freshFiles=raw))
+        audit=observation('captureAudit',dict(verdict='ACCEPT_LOCAL_ABC150_CAPTURE_OBSERVATIONS_AND_CUSTODY_ONLY',findings=[]))
+        comparison=observation('comparisonAudit',dict(verdict='ACCEPT_SCOPED_CURRENT75_OFFLINE_EQUALITY_AND_DELTA_DATA_ONLY',findings=[]))
+        formatted=observation('formatterAudit',dict(schema='independent-fresh430-format75-scoped-data-join/v1',
+            verdict='ACCEPT_FRESH430_FORMAT75_SCOPED_DATA_JOIN_ONLY',findings=[],sourceHead=gate.SOURCE_HEAD,source69=source69,
+            source69Issued=False,successfulDistinct=75,totalAttempts=76,completedOrdinals=list(range(75)),originalWorkerRemainsFAILED=True,
+            all75WholeBodiesEqualHistoricalFormatted=True,allOwnedProjectLedgersClosed=True,qualified=False,
+            prefixData=dict(sha256=sha),suffixData=dict(sha256=sha)))
+        wrapper=put(gate.PREFIX+'evidence/runtime-wrapper.json',dict(roles={},compiledRust=dict(owned_calls=sha,owned_values=sha),ir=dict(owned_calls=sha,owned_values=sha)))
+        current=put(h.FUTURE[5],{})
+        subject=json.loads((repo/'.github/d2-fixture/delegation.json').read_bytes())
+        subject['inputs'].update(captureIndex=index,runtimeWrapper=wrapper,sidecar=sidecar)
+        roster=put(subject['inputs']['expectedRoles']['path'],(repo/subject['inputs']['expectedRoles']['path']).read_bytes())
+        for p in h.D2_PREDECESSOR.values():put(p['path'],(repo/p['path']).read_bytes())
+        subject_pin=put('.github/d2-fixture/delegation.json',subject)
+        signature=put('.github/d2-fixture/delegation.json.asc',b'SYNTHETIC UNIT SIGNATURE; no GPG verification')
+        copied=put(h.FUTURE[4],(root/signature['path']).read_bytes());put(h.KEY['path'],(repo/h.KEY['path']).read_bytes())
+        attestation=h.d2_bridge_contract(subject['semanticBridge'])
+        policy=put(h.FUTURE[2],dict(schema='root-d2-current75-input-policy/v1',source69=source69,sourceHead=gate.SOURCE_HEAD,
+            qualifiedFor=h.QUALIFIED,notQualifiedFor=h.EXCLUDED,captureIndexSHA256=index['sha256'],formatterAuditSHA256=formatted['sha256'],
+            originalSevenAuditSHA256=wrapper['sha256'],archivedEvidenceRoles={},currentInvocationContext=context,
+            archivedCapture=subject['inputs']['archivedCapture'],currentConsumerSources=current,currentConsumerRolesSHA256=h.digest(h.canonical(roles)),**attestation))
+        issuance=put(h.FUTURE[3],dict(schema=h.D2_ISSUANCE_SCHEMA,policySHA256=policy['sha256'],source69=h.v2.SOURCE69,sourceHead=h.v2.REFERENCE_HEAD,
+            admittedRawRosterSHA256=h.digest(h.canonical(raw)),expectedRust75SHA256=h.digest(h.canonical({e['ordinal']:e['rust']for e in entries})),
+            signaturePurpose='ROOT_DELEGATION',signedSubject=subject_pin,delegationSignature=signature,key=h.KEY,signature=copied,
+            qualifiedFor=h.QUALIFIED,notQualifiedFor=h.EXCLUDED,**attestation))
+        qualification=dict(originalSeven=wrapper,nativeSourceV2=native,rootPolicy=policy,issuance=issuance)
+        s=root.stat()
+        put(h.FUTURE[0],dict(schema='compact-current-emission-d2-corpus/v1',fixedProfile='d2',rootIdentity=[s.st_dev,s.st_ino,s.st_uid,s.st_mode],
+            historyAdmission=history,captureIndex=index,captureAudit=audit,comparisonAudit=comparison,source69=source,overrides={},
+            formatterAudit=formatted,formatterRows=fmtrows,sidecar=sidecar,qualification=qualification))
+        put(h.FUTURE[1],dict(schema='compact-current-emission-d2-reproduction/v1',admissionSHA256=pins[h.FUTURE[0]]['sha256'],historyReproduction=native,context=context))
+        put(h.FUTURE[6],dict(schema='d2-explicit-v2-input-map/v1',current_sources=current,expected_roles=roles,
+            archived_capture=subject['inputs']['archivedCapture'],qualification_pins=qualification))
+        return dict(put=put,pins=pins,context=context,roles=roles,bindings=bindings,constants=dict(SOURCE69=source69,OVERRIDES={},
+            CAPTURE_INDEX=index['sha256'],CAPTURE_AUDIT=audit['sha256'],COMPARISON_AUDIT=comparison['sha256'],FORMAT_AUDIT=formatted['sha256'],FORMAT_ROWS=fmtrows['sha256']))
+
+    def load(self,root,f,*,profile='d2',rows=()):
+        import contextlib
+        # All qualification substitutions are explicit here; no safe reader,
+        # capture, domain rule, predecessor parser or Source430 barrier is mocked.
+        with contextlib.ExitStack()as stack:
+            stack.enter_context(mock.patch.multiple(gate,**f['constants']))
+            stack.enter_context(mock.patch.object(gate.history,'load_bindings',return_value=f['bindings']))
+            stack.enter_context(mock.patch.object(gate.history,'finish_batch'))
+            stack.enter_context(mock.patch.object(gate.history,'unchanged'))
+            stack.enter_context(mock.patch.object(gate.v2,'wrapper_contract',return_value=[]))
+            stack.enter_context(mock.patch.object(gate.v2,'runtime_contract'))
+            stack.enter_context(mock.patch.object(gate.v2,'bulk_roles',return_value=[]))
+            stack.enter_context(mock.patch.object(gate.v2,'source_boundary',return_value=(list(rows),[])))
+            stack.enter_context(mock.patch.object(gate.v2,'authenticate_current'))
+            if profile!='d2':stack.enter_context(mock.patch.object(gate,'current_compiler_source'))
+            h=gate.hydration;p=f['pins']
+            yield gate.load_bindings_v2_map(root,h.FUTURE[0],p[h.FUTURE[0]]['sha256'],'UNIT-NO-COMPILER',
+                reproduction_path=h.FUTURE[1],reproduction_sha256=p[h.FUTURE[1]]['sha256'],compiler_import_context=f['context'],
+                authority_map_path=h.FUTURE[6],authority_map_sha256=p[h.FUTURE[6]]['sha256'],fixed_profile=profile)
+
+    def invoke(self,root,f,**kwargs):
+        import contextlib
+        return contextlib.contextmanager(self.load)(root,f,**kwargs)
+
+    def rewrite_issuance(self,root,f,change):
+        h=gate.hydration;put=f['put'];value=json.loads((root/h.FUTURE[3]).read_bytes());change(value);p=put(h.FUTURE[3],value)
+        a=json.loads((root/h.FUTURE[0]).read_bytes());a['qualification']['issuance']=p;put(h.FUTURE[0],a)
+        r=json.loads((root/h.FUTURE[1]).read_bytes());r['admissionSHA256']=f['pins'][h.FUTURE[0]]['sha256'];put(h.FUTURE[1],r)
+        m=json.loads((root/h.FUTURE[6]).read_bytes());m['qualification_pins']['issuance']=p;put(h.FUTURE[6],m)
+
+    def test_exact_frozen_predecessors_cross_actual_map_consumer_and_final_barrier(self):
+        h=gate.hydration
+        with tempfile.TemporaryDirectory()as tmp:
+            root=Path(tmp).resolve();f=self.fixture(root)
+            with self.invoke(root,f)as bindings:
+                self.assertEqual(len(bindings),75)
+                snap=json.loads(next(iter(bindings.values())).snapshot.pins)
+                self.assertEqual({p['path']:p for p in snap if p['path']in h.D2_PREDECESSOR_ROLES},{p['path']:p for p in h.D2_PREDECESSOR.values()})
+                self.assertEqual(len(f['roles']),130);self.assertFalse(set(h.D2_PREDECESSOR_ROLES)&set(f['roles']))
+                self.assertFalse(gate.finish_batch(bindings)['qualified'])
+                (root/h.D2_PREDECESSOR['subject']['path']).chmod(0o600)
+                with self.assertRaisesRegex(ValueError,'Source430 final identity changed'):gate.finish_batch(bindings)
+
+    def test_unknown_path_and_changed_whole_predecessor_pin_refuse_actual_capture(self):
+        h=gate.hydration
+        for mutation in ('unknown','bytes','sha256'):
+            with self.subTest(mutation=mutation),tempfile.TemporaryDirectory()as tmp:
+                root=Path(tmp).resolve();f=self.fixture(root)
+                if mutation=='unknown':
+                    p=f['put']('.github/undeclared/delegation.json',(root/'.github/d2-fixture/delegation.json').read_bytes())
+                    sig=dict(f['pins']['.github/d2-fixture/delegation.json.asc'],path=p['path']+'.asc')
+                else:
+                    p=dict(h.D2_PREDECESSOR['subject']);p[mutation]=p[mutation]+1 if mutation=='bytes'else '0'*64;sig=h.D2_PREDECESSOR['signature']
+                self.rewrite_issuance(root,f,lambda x:x.update(signedSubject=p,delegationSignature=sig))
+                with self.assertRaisesRegex(ValueError,'Source430 pin outside domain'),self.invoke(root,f):pass
+
+    def test_fixed_predecessor_does_not_open_other_profile_domains(self):
+        h=gate.hydration
+        for profile in ('e08','source430'):
+            with self.subTest(profile=profile),tempfile.TemporaryDirectory()as tmp:
+                root=Path(tmp).resolve();f=self.fixture(root);put=f['put']
+                a=json.loads((root/h.FUTURE[0]).read_bytes());a['schema']='compact-current-emission-'+profile+'-corpus/v1'
+                if profile=='source430':a.pop('fixedProfile')
+                else:a['fixedProfile']=profile
+                put(h.FUTURE[0],a)
+                r=json.loads((root/h.FUTURE[1]).read_bytes());r.update(schema='compact-current-emission-'+profile+'-reproduction/v1',admissionSHA256=f['pins'][h.FUTURE[0]]['sha256']);put(h.FUTURE[1],r)
+                m=json.loads((root/h.FUTURE[6]).read_bytes());m['schema']=profile+'-explicit-v2-input-map/v1';put(h.FUTURE[6],m)
+                with self.assertRaisesRegex(ValueError,'Source430 pin outside domain'),self.invoke(root,f,profile=profile,rows=[dict(**h.D2_PREDECESSOR['subject'],mode=0o644)]):pass
+
+    def test_physical_predecessor_body_size_and_aliases_remain_strict(self):
+        h=gate.hydration
+        for mutation in ('body','size','symlink','hardlink'):
+            with self.subTest(mutation=mutation),tempfile.TemporaryDirectory()as tmp:
+                root=Path(tmp).resolve();f=self.fixture(root);p=root/h.D2_PREDECESSOR['subject']['path'];raw=p.read_bytes()
+                if mutation=='body':p.write_bytes(bytes([raw[0]^1])+raw[1:])
+                elif mutation=='size':p.write_bytes(raw+b'\n')
+                else:
+                    p.unlink();other=root/'unit-alias';other.write_bytes(raw)
+                    if mutation=='symlink':p.symlink_to(other)
+                    else:os.link(other,p)
+                with self.assertRaisesRegex(ValueError,'Software pin changed'if mutation in ('body','size')else'Software input alias'),self.invoke(root,f):pass
+
 if __name__=='__main__':unittest.main()

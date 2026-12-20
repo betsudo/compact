@@ -26,14 +26,14 @@ import current_vector_refusals
 from current_strict_sources import ROOT, _file_stat, _checked
 
 TABLE = ROOT / "tools/compact-rust-backend/tests/vector-family-current/sources.json"
-TABLE_SHA256 = "5cac1713ddd1368e0f86494e1885904e10af3c527f0a581b43a334ae468309c0"
+TABLE_SHA256 = "4ccb963a493e6761c6ec1d8dfe461f79d0ad746e0d148b4f88256f00aa7d17c3"
 
 # The immutable 430 capture retains compiler 0.31.225. Current metadata must
 # name the exact current compiler source; all remaining captured bytes stay fixed.
-_CURRENT_METADATA_VERSION = "0.31.226"
+_CURRENT_METADATA_VERSION = "0.31.227"
 _CURRENT_METADATA_SOURCE = {
     "path": "compiler/compiler-version.ss", "bytes": 1083,
-    "sha256": "e23252e7e7f739d8237ce202935a803072d5b4bd37c828bab8d7dc7af80c156f",
+    "sha256": "8878ec30c09ec093398149cea63c3e12650842e8ed6cf4c46f9ddb0c7f1ef7bc",
     "mode": "100644",
 }
 

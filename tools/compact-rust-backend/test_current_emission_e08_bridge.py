@@ -27,6 +27,15 @@ import source430_hydration as h
 
 SOURCE_ROOT=Path(__file__).resolve().parents[2]
 
+def historical_source69(raw):
+    # Genuine c179 E08 rows, historical synthetic-unit fixture only; not live admission.
+    if len(raw)!=10398 or hashlib.sha256(raw).hexdigest()!='bc76f3bdeacc31178d3b52195de24ced4d1706d03646419cec1a830dc20fa59d':
+        raise ValueError('historical E08 source69 fixture whole bytes differ')
+    rows=json.loads(raw)
+    if len(rows)!=69 or h.digest(h.canonical(rows))!=h.E08_SOURCE69:
+        raise ValueError('historical E08 source69 fixture identity differs')
+    return rows
+
 class E08BridgeControls(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -35,6 +44,13 @@ class E08BridgeControls(unittest.TestCase):
     def context(self):return dict(repository='betsudo/compact',source_sha='a'*40,system='x86_64-linux',run_id='2',run_attempt='1',producer_attempt='1',artifact_id='3')
     def native(self):return dict(schema='compact-current-emission-nix-forwarder-reproduction/v2',compilerBuildCommit='a'*40,
         compilerSource=[dict(path='unit-%02d'%i,bytes=1,sha256='b'*64)for i in range(69)])
+    def test_historical_source_fixture_whole_bytes_refuse_changed_row(self):
+        raw=(SOURCE_ROOT/'tools/compact-rust-backend/tests/e08-historical-source69.json').read_bytes()
+        self.assertEqual(len(historical_source69(raw)),69)
+        changed=json.loads(raw);changed[0]['sha256']='0'*64
+        with self.assertRaisesRegex(ValueError,'whole bytes differ'):
+            historical_source69(json.dumps(changed,sort_keys=True,indent=2).encode()+b'\n')
+
     def test_old_activation_nulls_and_new_formatter_pin_are_literal(self):
         self.assertEqual(gate.SOURCE69,h.v2.SOURCE69)
         self.assertEqual(gate.ACTIVATION,dict.fromkeys(('originalSeven','nativeSourceV2','rootPolicy','issuance')))
@@ -145,7 +161,7 @@ class E08BridgeControls(unittest.TestCase):
         path=SOURCE_ROOT/'.github/scripts/test_source430_hydration.py'
         spec=importlib.util.spec_from_file_location('e08_shared_renderer_fixture',path);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
         args=m.fixture();native=json.loads(args['native_source_v2'][1])
-        native['compilerSource']=[dict(path=name,bytes=len((SOURCE_ROOT/name).read_bytes()),sha256=hashlib.sha256((SOURCE_ROOT/name).read_bytes()).hexdigest())for name in sorted(gate.safe.COMPILER_PATHS)]
+        native['compilerSource']=historical_source69((SOURCE_ROOT/'tools/compact-rust-backend/tests/e08-historical-source69.json').read_bytes())
         args['native_source_v2']=m.pair(args['native_source_v2'][0]['path'],native)
         subject=json.loads(args['delegation_policy'][1]);subject.update(schema=h.E08_SUBJECT_SCHEMA,
             semanticBridge=self.bridge(),historicalSignedSubject=h.E08_HISTORICAL_SUBJECT)

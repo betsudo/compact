@@ -1,0 +1,168 @@
+{
+  "pinnedCommit": "672bd0f226f47a7d036c5c074ce71fbe1af1925e",
+  "proposedBaseCommit": "c86cf61eef9d80e445e6cd44087eb10678db9bd5",
+  "proposedDirectory": "tools/compact-rust-backend/fixtures/tiny-sequential-originals",
+  "directoryAbsentAtBase": true,
+  "wholeSource": {
+    "test-center/ts/tiny.ts": {
+      "bytes": 4097,
+      "sha256": "b83f0ceb64a0f4125f8a02103458e5e31a2c6f0f8f91a9afc6bfcc863392c6e6"
+    },
+    "examples/tiny.compact": {
+      "bytes": 3914,
+      "sha256": "f32800fcfe2575bad90817dd4671f9086023e431e053b0b9ef05606e57cdd227"
+    },
+    "compiler/test.ss": {
+      "bytes": 3315328,
+      "sha256": "46d627e168311a5a0d7d4397fab8c1d177a36dd5cfd75ea91b3e5a62d5d83b5a"
+    }
+  },
+  "schemeSpan": {
+    "linesInclusive": [
+      64471,
+      65104
+    ],
+    "byteOffset": 2472492,
+    "bytes": 43980,
+    "sha256": "64bafcab0f697d7204883f098d9d3258d677ee9907f4839287a9950be80ef136",
+    "selection": "whole original source lines including leading indentation and final newline",
+    "oldMapTrimmedFormIsNotThisFixture": {
+      "bytes": 43977,
+      "sha256": "7baffa110dc8ce85cf0577693655bb1d82afc712582793e81c33beae17d76026"
+    }
+  },
+  "compilerHeader": {
+    "linesInclusive": [
+      1,
+      17
+    ],
+    "byteOffset": 0,
+    "bytes": 816,
+    "sha256": "530dc7f91e5514ea5675e346c6b695c8ff5f2466ac8e3e54586f0e58fef2516a",
+    "notPrependedToSpan": true
+  },
+  "cases": [
+    {
+      "fullTitle": "Check for initial get",
+      "byteOffset": 794,
+      "bytes": 208,
+      "sha256": "ee64dcf7a8a7cd06b46f7f44a7c15197756bb78c019c14f6760a8bcdf2d406bb",
+      "startLine": 20,
+      "endLine": 24,
+      "asynchronous": true
+    },
+    {
+      "fullTitle": "Check for clear, set, get",
+      "byteOffset": 1002,
+      "bytes": 322,
+      "sha256": "918f1ef489b7ab94d78dd0e598460c2c7f7968db2f8b58e17aaa0699d1ff9266",
+      "startLine": 25,
+      "endLine": 32,
+      "asynchronous": true
+    },
+    {
+      "fullTitle": "Check for clear, set, set",
+      "byteOffset": 1324,
+      "bytes": 305,
+      "sha256": "73a691ea7216680a1fad0db0bb5fd14698a8149e77bf6092aaa3cc21a7fc89d3",
+      "startLine": 33,
+      "endLine": 39,
+      "asynchronous": true
+    },
+    {
+      "fullTitle": "Check for clear, get",
+      "byteOffset": 1629,
+      "bytes": 254,
+      "sha256": "e8282b5e9007743b473ba1c256646f5a03a5c2a448335b1656d1d46894efb896",
+      "startLine": 40,
+      "endLine": 45,
+      "asynchronous": true
+    },
+    {
+      "fullTitle": "Check with actually big int",
+      "byteOffset": 1883,
+      "bytes": 349,
+      "sha256": "9bb157bd30875ceb07b7f6e4769e0f92f8368aa50a509b7d81ad3b2c51659974",
+      "startLine": 46,
+      "endLine": 53,
+      "asynchronous": true
+    },
+    {
+      "fullTitle": "Check resulting proofData",
+      "byteOffset": 2232,
+      "bytes": 1634,
+      "sha256": "ce885475919910840f9796b0a074dc89d7cd4803073dbe5727269288d4f199f8",
+      "startLine": 54,
+      "endLine": 100,
+      "asynchronous": true
+    },
+    {
+      "fullTitle": "Check ledger inspection",
+      "byteOffset": 3866,
+      "bytes": 231,
+      "sha256": "c44fdb6e87c021d0e61304fce96f748ef95395ab7a550b2245159a7868205dcc",
+      "startLine": 101,
+      "endLine": 105,
+      "asynchronous": true
+    }
+  ],
+  "caseCountSourceDerived": 7,
+  "caseBlockDefinition": "Each test start through immediately before next test start, including original intervening whitespace. Final block ends at original file EOF. Whole file retained.",
+  "requiredGlobals": [
+    "test",
+    "expect",
+    "runtime",
+    "startContract",
+    "contractCode"
+  ],
+  "contract": {
+    "source": "examples/tiny.compact",
+    "moduleBinding": "contractCode supplied by later authenticated generated-module binding; no module id fabricated here",
+    "ordinaryImpureCircuitNames": [
+      "get",
+      "set",
+      "clear"
+    ],
+    "exportedPureCircuitName": "public_key",
+    "witnessName": "private$secret_key",
+    "witnessFixture": "unchanged privateState and deterministic PUBLIC all-zero Uint8Array(32)",
+    "constructorArguments": [
+      "64n"
+    ]
+  },
+  "requiredFutureInputs": {
+    "generatedCode": [
+      "index.js",
+      "index.d.ts",
+      "index.js.map"
+    ],
+    "genuineCompilerIR": [
+      "get",
+      "set",
+      "clear"
+    ],
+    "pureDependency": "public_key/persistentHash must be generated and retained, never mocked",
+    "stdlib": "Bind exact current stdlib separately from pinned c6bac0 Source; do not silently replace it",
+    "host": "Reviewed same-contract sequential-root lifecycle/full-state helper with fixed IR module/name allowlist, genuine checker and awaited queueflush"
+  },
+  "sourceDerivedPlanningCounts": {
+    "initializations": 7,
+    "get": 5,
+    "clear": 4,
+    "set": 4,
+    "successfulCircuitReturns": 12,
+    "expectedOverwriteRefusals": 1,
+    "ledgerInspections": 1,
+    "measured": false
+  },
+  "existingDesignManifest": "ce9a64bada776536cd3082e2cc320d4e94a1121c7e52fdd0a59b5ff890a64b6d",
+  "upstreamSourceOwners": "* @LFDT-Minokawa/compact-maintainers @LFDT-Minokawa/lf-staff",
+  "qualification": {
+    "status": "UNRUN_SOURCE_PORT_ONLY",
+    "originalExecutionCredit": 0,
+    "globalOriginalCreditAdded": 0,
+    "renderingCaseSeparate": true,
+    "heldRoutesReleased": false
+  },
+  "headerPolicy": "Raw files are canonical source DATA; original headers retained where present. Scheme header retained separately without editing the excerpt. No CI scanner exemption or policy compliance claim; issue #826 is separate."
+}

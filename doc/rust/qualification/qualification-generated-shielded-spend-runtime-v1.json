@@ -1,0 +1,76 @@
+{
+  "schema": "ledger9-scoped-qualification/v1",
+  "scope": "One supplemental generated ShieldedSpend foo with real public fixture witness, full state/transcript/event assertions and mandatory awaited genuine IR check",
+  "platform": "Darwin arm64",
+  "scopedQualified": true,
+  "overallCompatibilityQualified": false,
+  "generatorSourceCommit": "4ca33eb3fcb270b95f3d6bd4dad842da548487c1",
+  "fixtureSourceCommit": "3eed6c4a724b7b4b07e3165866997f0865af0096",
+  "nativeCaptureRepoCommit": "bd4812db4b65bb9bc03af27bcf220de40090a095",
+  "runtimeSourceCommit": "7abce8f4bd2a396870b5e4a5e8232fef3c7ed482",
+  "typedHelperBaseSourceCommit": "147923edc7e7ca80ef93d66c633bcacdad0cfe05",
+  "rootResult": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-generated-shielded-spend-runtime-actual-20261209-v1/root-launch-result.json",
+    "bytes": 158,
+    "sha256": "ec2cd38fcf81563289ebc819f1b76dccaa2134721df37af55400f9400f64cebb"
+  },
+  "actualReceipt": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-generated-shielded-spend-runtime-actual-20261209-v1/event-runtime-result.json",
+    "bytes": 45692,
+    "sha256": "7730ac7db7c8d96c67f3a3e9d0ff5c3e71e7f174ebd666628ab0aa29e31bb374"
+  },
+  "sourceStagingLink": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-generated-shielded-spend-runtime-actual-20261209-v1/staged-code-before-node.json",
+    "bytes": 70070,
+    "sha256": "7ecbe8c4786736d3242553994937c632dca0cbdd1d518ad1debe3bab66224163"
+  },
+  "codeRetention": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-generated-shielded-spend-runtime-actual-20261209-v1/runtime-code-retention.json",
+    "bytes": 73447,
+    "sha256": "9e72c49507696b682be4c4bb6f2a5e428e187e7e44411d7f760345e7161aad50"
+  },
+  "independentAudit": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-generated-shielded-spend-runtime-actual-independent-review-20261209-v1/review.json",
+    "bytes": 9771,
+    "sha256": "02a986475c826eccf16d5cef52a74337a3cea46827b54f1246d979dc0a55e7bc"
+  },
+  "commandsPassed": 3,
+  "strictCaseAndHelperTypecheck": true,
+  "requiredActualTypeScopeFiles": 9,
+  "skipLibCheck": false,
+  "wholeGeneratedJSCheckJsQualified": false,
+  "actualCases": 1,
+  "passed": 1,
+  "failed": 0,
+  "pending": 0,
+  "skipped": 0,
+  "supplementalCases": 1,
+  "globalUniqueOriginalCreditAdded": 0,
+  "rawOriginalCompilerCase": "RED 0/1 unchanged and unwaived",
+  "genuineIRCheckerAwaited": true,
+  "measuredInternalCheckerCallCount": false,
+  "publicTextIRSHA256": "255ff51ed8fc7f498a811847a9f77b615c4663533710fe9815f9e95493b9ed91",
+  "publicWitnessPayload": "32 deterministic fixture bytes 1..32; unchanged privateState identity",
+  "sourceDerivedAssertions": {
+    "witnessCalls": 1,
+    "ordinaryFooCalls": 1,
+    "events": 1,
+    "publicTranscriptOps": 2,
+    "privateTranscriptOutputs": 1
+  },
+  "retainedCodeFiles": 96,
+  "retainedCodeBytes": 547347,
+  "canonicalEmptyCheckOnlyPKVKSlotsAreCredentials": false,
+  "existingApplicationPrivateMaterialRead": false,
+  "proofOrKeysGenerated": false,
+  "fundedApplicationOrReplayQualified": false,
+  "heldRoutesInvoked": false,
+  "nativeLinuxQualified": false,
+  "limitations": [
+    "Strict declarations/helper/case checking passes, but this phase does not run checkJs over the whole generated event module.",
+    "List and run each retain 4332-byte source-map warnings; successful phases do not imply empty child stderr.",
+    "Existing unchanged helper contains historical any types; no zero-any whole-helper claim.",
+    "This is a supplemental generated-call/checker result, not original compiler rendering parity, a generated proof, funding or full SDK matrix qualification.",
+    "Earlier native RED, domain policy failure and corrected readiness metadata finding remain preserved."
+  ]
+}
