@@ -723,13 +723,17 @@ fn main() {
     }
 }
 
-#[cfg(not(feature = "extended-current-api"))]
+#[cfg(not(any(feature = "extended-current-api", feature = "extended-readable-api")))]
 fn configure_current_extended_epoch() {
     println!("cargo::rustc-check-cfg=cfg(compact_extended_current_api)");
+    println!("cargo::rustc-check-cfg=cfg(compact_extended_readable_api)");
+    println!("cargo::rerun-if-env-changed=COMPACT_EXTENDED_READABLE_SDK_EPOCH");
+    println!("cargo::rustc-env=COMPACT_EXTENDED_READABLE_COMPILED_EPOCH=");
     println!("cargo::rerun-if-env-changed=COMPACT_EXTENDED_API_SOURCE_EPOCH");
     println!("cargo::rustc-env=COMPACT_EXTENDED_COMPILED_EPOCH=");
     assert!(
-        std::env::var_os("COMPACT_EXTENDED_API_SOURCE_EPOCH").is_none(),
+        std::env::var_os("COMPACT_EXTENDED_API_SOURCE_EPOCH").is_none()
+            && std::env::var_os("COMPACT_EXTENDED_READABLE_SDK_EPOCH").is_none(),
         "extended epoch requires compile-time extended-current-api SDK feature"
     );
     // Cargo needs the disabled includes; standalone std-only admission has no OUT_DIR.
@@ -742,7 +746,7 @@ fn configure_current_extended_epoch() {
     }
 }
 
-#[cfg(feature = "extended-current-api")]
+#[cfg(any(feature = "extended-current-api", feature = "extended-readable-api"))]
 fn configure_current_extended_epoch() {
     use sha2::{Digest, Sha256};
     use std::{
@@ -802,6 +806,9 @@ fn configure_current_extended_epoch() {
         inputs.insert(name.to_owned(), path);
     }
     println!("cargo::rustc-check-cfg=cfg(compact_extended_current_api)");
+    println!("cargo::rustc-check-cfg=cfg(compact_extended_readable_api)");
+    println!("cargo::rerun-if-env-changed=COMPACT_EXTENDED_READABLE_SDK_EPOCH");
+    println!("cargo::rustc-env=COMPACT_EXTENDED_READABLE_COMPILED_EPOCH=");
     println!("cargo::rerun-if-env-changed=COMPACT_EXTENDED_API_SOURCE_EPOCH");
     println!("cargo::rustc-env=COMPACT_EXTENDED_COMPILED_EPOCH=");
     let out = PathBuf::from(std::env::var_os("OUT_DIR").expect("Cargo OUT_DIR"));
@@ -811,12 +818,22 @@ fn configure_current_extended_epoch() {
         "const EXTENDED_TABLE: &[u8] = &[];\nconst EXTENDED_INPUTS: &[(&str, &[u8])] = &[];\n",
     )
     .unwrap();
+    let readable_marker = std::env::var_os("COMPACT_EXTENDED_READABLE_SDK_EPOCH");
     let Some(marker) = std::env::var_os("COMPACT_EXTENDED_API_SOURCE_EPOCH") else {
-        return;
+        assert!(
+            readable_marker.is_none(),
+            "readable SDK epoch requires retained extended source epoch"
+        );
+        return; // Feature availability alone preserves historical selection, including --all-features.
     };
+    let readable = readable_marker.is_some();
     assert!(
-        std::env::var_os("CARGO_FEATURE_EXTENDED_CURRENT_API").is_some(),
-        "extended epoch requires explicit extended-current-api SDK feature"
+        if readable {
+            std::env::var_os("CARGO_FEATURE_EXTENDED_READABLE_API").is_some()
+        } else {
+            std::env::var_os("CARGO_FEATURE_EXTENDED_CURRENT_API").is_some()
+        },
+        "extended epoch requires corresponding explicit SDK feature"
     );
     let root = PathBuf::from(std::env::var_os("CARGO_MANIFEST_DIR").unwrap())
         .join("../..")
@@ -1031,6 +1048,134 @@ fn configure_current_extended_epoch() {
             "fixed extended asset absent from table: {name}"
         );
     }
+    const READABLE_PATH: &str = "tools/compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/sources.json";
+    const READABLE_SHA: &str = "58a875e7345bcf995ce42365523e3c7c9c7dcda85765849e60421142edd07a99";
+    const READABLE_OWNERS: &[&str] = &[
+        "constant-valued-vector-indices-source",
+        "constant-vector-projection-source",
+        "direct-fold-captured-source",
+        "direct-fold-counter-capture-source",
+        "direct-fold-counter-local-capture-source",
+        "direct-fold-effectful-reducer-source",
+        "direct-fold-empty-ordered-source",
+        "direct-fold-inline-branch-source",
+        "direct-fold-inline-effectful-source",
+        "direct-fold-multiple-inputs-source",
+        "direct-fold-single-source",
+        "direct-fold-witness-reducer-source",
+        "field-return-wrappers-source",
+        "map-size-expression-source",
+        "tuple-return-wrappers-source",
+        "unit-mutation-initializers-source",
+    ];
+    let mut readable_table = None;
+    if readable {
+        assert_eq!(
+            expected, "50e486a07fbd0a05a361fddbf7212cda1e352b2046824ec36b65cdda64fd30e4",
+            "retained extended source table changed"
+        );
+        let readable_path = root.join(READABLE_PATH);
+        let readable_bytes = std::fs::read(&readable_path).expect("readable SDK selection table");
+        assert_eq!(
+            digest(&readable_bytes),
+            READABLE_SHA,
+            "readable SDK table changed"
+        );
+        assert_eq!(
+            readable_marker.as_deref(),
+            Some(std::ffi::OsStr::new(READABLE_SHA)),
+            "unknown/empty/nonUnicode readable SDK epoch"
+        );
+        let value: serde_json::Value = serde_json::from_slice(&readable_bytes).unwrap();
+        assert_eq!(value["schema"], "finite-readable-extended-sdk/v1");
+        assert_eq!(
+            value["oldTable"]["path"],
+            "tools/compact-rust-backend/tests/strict-field-successors/api-followup/sources.json"
+        );
+        assert_eq!(value["oldTable"]["sha256"], expected);
+        bind(&root, &value["oldTable"], &mut inputs);
+        // The table itself is a fixed authenticated input, not an environment path override.
+        bind(
+            &root,
+            &serde_json::json!({"path": READABLE_PATH, "bytes": readable_bytes.len(), "sha256": READABLE_SHA, "mode":"100644"}),
+            &mut inputs,
+        );
+        let selected = value["entries"].as_array().expect("readable SDK entries");
+        assert_eq!(
+            selected.len(),
+            16,
+            "complete readable16 SDK cohort required"
+        );
+        let names = selected
+            .iter()
+            .map(|r| r["owner"].as_str().expect("readable owner"))
+            .collect::<Vec<_>>();
+        assert_eq!(
+            names, READABLE_OWNERS,
+            "fixed readable SDK owner membership differs"
+        );
+        for row in selected {
+            let group = groups
+                .iter()
+                .find(|g| g["currentSource"] == row["currentSource"])
+                .expect("readable SDK source outside old cohort");
+            assert_eq!(group["originalSource"], row["originalSource"]);
+            assert_eq!(
+                row["captureSource"]["sha256"],
+                row["currentSource"]["sha256"]
+            );
+            bind(&root, &row["originalSource"], &mut inputs);
+            bind(&root, &row["currentSource"], &mut inputs);
+            let artifacts = row["artifacts"]
+                .as_array()
+                .expect("readable golden artifacts");
+            assert_eq!(
+                artifacts.len(),
+                group["artifacts"].as_array().unwrap().len()
+            );
+            let mut members = std::collections::BTreeSet::new();
+            for pair in artifacts {
+                let old = &pair["original"];
+                assert!(
+                    group["artifacts"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .any(|p| p["current"] == *old),
+                    "readable companion outside old cohort"
+                );
+                let name = old["path"].as_str().unwrap();
+                assert!(members.insert(name), "duplicate readable artifact");
+                let new = &pair["readable"];
+                let relative = Path::new(new["path"].as_str().unwrap())
+                    .strip_prefix(row["root"].as_str().unwrap())
+                    .expect("readable artifact root");
+                let old_root =
+                    Path::new(group["artifacts"][0]["current"]["path"].as_str().unwrap())
+                        .parent()
+                        .unwrap();
+                assert_eq!(relative, Path::new(name).strip_prefix(old_root).unwrap());
+                let changed = relative == Path::new("lib.raw.rs");
+                assert_eq!(pair["changed"], changed);
+                if !changed {
+                    for key in ["bytes", "sha256", "mode"] {
+                        assert_eq!(new[key], old[key], "nonRust readable golden changed");
+                    }
+                }
+                bind(&root, old, &mut inputs);
+                bind(&root, new, &mut inputs);
+            }
+            bind(&root, &row["sdkManifest"], &mut inputs);
+            bind(&root, &row["sdkLibrary"], &mut inputs);
+        }
+        for key in ["runtime", "provenance"] {
+            for pin in value[key].as_array().expect("complete readable input pins") {
+                bind(&root, pin, &mut inputs);
+            }
+        }
+        println!("cargo::rustc-env=COMPACT_EXTENDED_READABLE_COMPILED_EPOCH={READABLE_SHA}");
+        readable_table = Some(readable_path);
+    }
     let mut code = format!(
         "const EXTENDED_TABLE: &[u8] = include_bytes!({:?});\nconst EXTENDED_INPUTS: &[(&str, &[u8])] = &[\n",
         table
@@ -1039,6 +1184,13 @@ fn configure_current_extended_epoch() {
         writeln!(&mut code, "    ({:?}, include_bytes!({:?})),", name, path).unwrap();
     }
     code.push_str("];\n");
+    if let Some(path) = readable_table {
+        writeln!(
+            &mut code,
+            "const EXTENDED_READABLE_TABLE: &[u8] = include_bytes!({path:?});"
+        )
+        .unwrap();
+    }
     std::fs::write(&output, code).unwrap();
     std::fs::write(
         out.join("current-extended-dependency-inputs.json"),
@@ -1046,7 +1198,11 @@ fn configure_current_extended_epoch() {
     )
     .unwrap();
     println!("cargo::rustc-env=COMPACT_EXTENDED_COMPILED_EPOCH={expected}");
-    println!("cargo::rustc-cfg=compact_extended_current_api");
+    if readable {
+        println!("cargo::rustc-cfg=compact_extended_readable_api");
+    } else {
+        println!("cargo::rustc-cfg=compact_extended_current_api");
+    }
 }
 
 #[cfg(not(feature = "vector-family-current-api"))]

@@ -14,20 +14,22 @@
 // limitations under the License.
 
 //! Source-bound literal Vector projection proof qualification.
-#[cfg(not(compact_extended_current_api))]
+#[cfg(not(any(compact_extended_current_api, compact_extended_readable_api)))]
 use compact_rust_constant_vector_projection_source_fixture as fixture;
 #[cfg(compact_extended_current_api)]
 use compact_rust_extended_constant_vector_projection_sdk as fixture;
+#[cfg(compact_extended_readable_api)]
+use compact_rust_readable_extended_constant_vector_projection_sdk as fixture;
 const EXTENDED_BINDING: &str = "constant-vector-projection-source";
 const SOURCE_LABEL: &str = "literal-vector-projection";
-#[cfg(not(compact_extended_current_api))]
+#[cfg(not(any(compact_extended_current_api, compact_extended_readable_api)))]
 const IR: &str =
     include_str!("../../../tests-rust-backend/constant-vector-projection-source/original-ir.json");
-#[cfg(compact_extended_current_api)]
+#[cfg(any(compact_extended_current_api, compact_extended_readable_api))]
 const IR: &str = include_str!(
     "../../compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/constant-vector-projection-source/source-ir.json"
 );
-#[cfg(not(compact_extended_current_api))]
+#[cfg(not(any(compact_extended_current_api, compact_extended_readable_api)))]
 const PROGRAMS: [&[u8]; 5] = [
     include_bytes!(
         "../../../tests-rust-backend/constant-vector-projection-source/checked-programs/program-0.json"
@@ -45,7 +47,7 @@ const PROGRAMS: [&[u8]; 5] = [
         "../../../tests-rust-backend/constant-vector-projection-source/checked-programs/program-4.json"
     ),
 ];
-#[cfg(compact_extended_current_api)]
+#[cfg(any(compact_extended_current_api, compact_extended_readable_api))]
 const PROGRAMS: [&[u8]; 5] = [
     include_bytes!(
         "../../compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/constant-vector-projection-source/checked-programs/program-0.json"

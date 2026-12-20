@@ -20,9 +20,10 @@ use std::{
     path::Path,
     sync::OnceLock,
 };
-#[cfg(compact_extended_current_api)]
+#[cfg(any(compact_extended_current_api, compact_extended_readable_api))]
 include!(concat!(env!("OUT_DIR"), "/current_extended_inputs.rs"));
-static SELECTED: OnceLock<(Option<OsString>, Result<bool, String>)> = OnceLock::new();
+type Selection = (Option<OsString>, Option<OsString>, Result<bool, String>);
+static SELECTED: OnceLock<Selection> = OnceLock::new();
 fn decide(compiled: &str, marker: Option<&OsStr>) -> Result<bool, String> {
     match (compiled.is_empty(), marker) {
         (true, None) => Ok(false),
@@ -30,33 +31,66 @@ fn decide(compiled: &str, marker: Option<&OsStr>) -> Result<bool, String> {
         _ => Err("extended epoch differs from immutable compiled SDK selection".into()),
     }
 }
+fn decide_pair(
+    compiled: &str,
+    readable_compiled: &str,
+    marker: Option<&OsStr>,
+    readable_marker: Option<&OsStr>,
+) -> Result<(bool, bool), String> {
+    let active = decide(compiled, marker)?;
+    let readable = decide(readable_compiled, readable_marker)?;
+    if readable && !active {
+        return Err("readable SDK requires retained extended source epoch".into());
+    }
+    Ok((active, readable))
+}
 pub(super) fn selection() -> Result<bool, Box<dyn Error>> {
     let marker = std::env::var_os("COMPACT_EXTENDED_API_SOURCE_EPOCH");
-    let (first, result) = SELECTED.get_or_init(|| {
-        let result = decide(env!("COMPACT_EXTENDED_COMPILED_EPOCH"), marker.as_deref()).and_then(
-            |current| {
-                if current != cfg!(compact_extended_current_api) {
-                    return Err("extended SDK cfg differs".into());
-                }
-                #[cfg(compact_extended_current_api)]
-                if current
-                    && (hex::encode(midnight_base_crypto::hash::persistent_hash(EXTENDED_TABLE).0)
-                        != env!("COMPACT_EXTENDED_COMPILED_EPOCH")
-                        || EXTENDED_INPUTS.len() < 136)
-                {
-                    return Err("compiled complete extended dependency table differs".into());
-                }
-                Ok(current)
-            },
-        );
-        (marker.clone(), result)
+    let readable_marker = std::env::var_os("COMPACT_EXTENDED_READABLE_SDK_EPOCH");
+    let (first, first_readable, result) = SELECTED.get_or_init(|| {
+        let result = decide_pair(
+            env!("COMPACT_EXTENDED_COMPILED_EPOCH"),
+            env!("COMPACT_EXTENDED_READABLE_COMPILED_EPOCH"),
+            marker.as_deref(),
+            readable_marker.as_deref(),
+        )
+        .and_then(|(active, readable)| {
+            if active
+                != cfg!(any(
+                    compact_extended_current_api,
+                    compact_extended_readable_api
+                ))
+                || readable != cfg!(compact_extended_readable_api)
+                || (cfg!(compact_extended_current_api) && cfg!(compact_extended_readable_api))
+            {
+                return Err("extended SDK cfg differs".into());
+            }
+            #[cfg(any(compact_extended_current_api, compact_extended_readable_api))]
+            if active
+                && (hex::encode(midnight_base_crypto::hash::persistent_hash(EXTENDED_TABLE).0)
+                    != env!("COMPACT_EXTENDED_COMPILED_EPOCH")
+                    || EXTENDED_INPUTS.len() < 136)
+            {
+                return Err("compiled complete extended dependency table differs".into());
+            }
+            #[cfg(compact_extended_readable_api)]
+            if readable
+                && hex::encode(
+                    midnight_base_crypto::hash::persistent_hash(EXTENDED_READABLE_TABLE).0,
+                ) != env!("COMPACT_EXTENDED_READABLE_COMPILED_EPOCH")
+            {
+                return Err("compiled readable SDK table differs".into());
+            }
+            Ok(active)
+        });
+        (marker.clone(), readable_marker.clone(), result)
     });
-    if first != &marker {
+    if first != &marker || first_readable != &readable_marker {
         return Err("extended source selection changed during invocation".into());
     }
     result.clone().map_err(Into::into)
 }
-#[cfg(compact_extended_current_api)]
+#[cfg(any(compact_extended_current_api, compact_extended_readable_api))]
 struct Binding {
     name: &'static str,
     ir: &'static [u8],
@@ -693,11 +727,507 @@ const BINDINGS: &[Binding] = &[
     },
 ];
 
+#[cfg(compact_extended_readable_api)]
+const BINDINGS: &[Binding] = &[
+    Binding {
+        name: "constant-valued-vector-indices-source",
+        ir: include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/constant-valued-vector-indices-source/source-ir.json"
+        ),
+        library: include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/constant-valued-vector-indices-source/lib.raw.rs"
+        ),
+        programs: &[
+            (
+                "program-0.json",
+                include_bytes!(
+                    "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/constant-valued-vector-indices-source/checked-programs/program-0.json"
+                ),
+            ),
+            (
+                "program-1.json",
+                include_bytes!(
+                    "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/constant-valued-vector-indices-source/checked-programs/program-1.json"
+                ),
+            ),
+            (
+                "program-2.json",
+                include_bytes!(
+                    "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/constant-valued-vector-indices-source/checked-programs/program-2.json"
+                ),
+            ),
+            (
+                "program-3.json",
+                include_bytes!(
+                    "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/constant-valued-vector-indices-source/checked-programs/program-3.json"
+                ),
+            ),
+            (
+                "program-4.json",
+                include_bytes!(
+                    "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/constant-valued-vector-indices-source/checked-programs/program-4.json"
+                ),
+            ),
+        ],
+    },
+    Binding {
+        name: "constant-vector-projection-source",
+        ir: include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/constant-vector-projection-source/source-ir.json"
+        ),
+        library: include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/constant-vector-projection-source/lib.raw.rs"
+        ),
+        programs: &[
+            (
+                "program-0.json",
+                include_bytes!(
+                    "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/constant-vector-projection-source/checked-programs/program-0.json"
+                ),
+            ),
+            (
+                "program-1.json",
+                include_bytes!(
+                    "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/constant-vector-projection-source/checked-programs/program-1.json"
+                ),
+            ),
+            (
+                "program-2.json",
+                include_bytes!(
+                    "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/constant-vector-projection-source/checked-programs/program-2.json"
+                ),
+            ),
+            (
+                "program-3.json",
+                include_bytes!(
+                    "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/constant-vector-projection-source/checked-programs/program-3.json"
+                ),
+            ),
+            (
+                "program-4.json",
+                include_bytes!(
+                    "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/constant-vector-projection-source/checked-programs/program-4.json"
+                ),
+            ),
+        ],
+    },
+    Binding {
+        name: "direct-fold-captured-source",
+        ir: include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/direct-fold-captured-source/source-ir.json"
+        ),
+        library: include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/direct-fold-captured-source/lib.raw.rs"
+        ),
+        programs: &[(
+            "program-0.json",
+            include_bytes!(
+                "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/direct-fold-captured-source/checked-programs/program-0.json"
+            ),
+        )],
+    },
+    Binding {
+        name: "direct-fold-counter-capture-source",
+        ir: include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/direct-fold-counter-capture-source/source-ir.json"
+        ),
+        library: include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/direct-fold-counter-capture-source/lib.raw.rs"
+        ),
+        programs: &[(
+            "program-0.json",
+            include_bytes!(
+                "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/direct-fold-counter-capture-source/checked-programs/program-0.json"
+            ),
+        )],
+    },
+    Binding {
+        name: "direct-fold-counter-local-capture-source",
+        ir: include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/direct-fold-counter-local-capture-source/source-ir.json"
+        ),
+        library: include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/direct-fold-counter-local-capture-source/lib.raw.rs"
+        ),
+        programs: &[(
+            "program-0.json",
+            include_bytes!(
+                "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/direct-fold-counter-local-capture-source/checked-programs/program-0.json"
+            ),
+        )],
+    },
+    Binding {
+        name: "direct-fold-effectful-reducer-source",
+        ir: include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/direct-fold-effectful-reducer-source/source-ir.json"
+        ),
+        library: include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/direct-fold-effectful-reducer-source/lib.raw.rs"
+        ),
+        programs: &[(
+            "program-0.json",
+            include_bytes!(
+                "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/direct-fold-effectful-reducer-source/checked-programs/program-0.json"
+            ),
+        )],
+    },
+    Binding {
+        name: "direct-fold-empty-ordered-source",
+        ir: include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/direct-fold-empty-ordered-source/source-ir.json"
+        ),
+        library: include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/direct-fold-empty-ordered-source/lib.raw.rs"
+        ),
+        programs: &[(
+            "program-0.json",
+            include_bytes!(
+                "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/direct-fold-empty-ordered-source/checked-programs/program-0.json"
+            ),
+        )],
+    },
+    Binding {
+        name: "direct-fold-inline-branch-source",
+        ir: include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/direct-fold-inline-branch-source/source-ir.json"
+        ),
+        library: include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/direct-fold-inline-branch-source/lib.raw.rs"
+        ),
+        programs: &[(
+            "program-0.json",
+            include_bytes!(
+                "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/direct-fold-inline-branch-source/checked-programs/program-0.json"
+            ),
+        )],
+    },
+    Binding {
+        name: "direct-fold-inline-effectful-source",
+        ir: include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/direct-fold-inline-effectful-source/source-ir.json"
+        ),
+        library: include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/direct-fold-inline-effectful-source/lib.raw.rs"
+        ),
+        programs: &[(
+            "program-0.json",
+            include_bytes!(
+                "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/direct-fold-inline-effectful-source/checked-programs/program-0.json"
+            ),
+        )],
+    },
+    Binding {
+        name: "direct-fold-multiple-inputs-source",
+        ir: include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/direct-fold-multiple-inputs-source/source-ir.json"
+        ),
+        library: include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/direct-fold-multiple-inputs-source/lib.raw.rs"
+        ),
+        programs: &[(
+            "program-0.json",
+            include_bytes!(
+                "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/direct-fold-multiple-inputs-source/checked-programs/program-0.json"
+            ),
+        )],
+    },
+    Binding {
+        name: "direct-fold-single-source",
+        ir: include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/direct-fold-single-source/source-ir.json"
+        ),
+        library: include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/direct-fold-single-source/lib.raw.rs"
+        ),
+        programs: &[(
+            "program-0.json",
+            include_bytes!(
+                "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/direct-fold-single-source/checked-programs/program-0.json"
+            ),
+        )],
+    },
+    Binding {
+        name: "direct-fold-witness-reducer-source",
+        ir: include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/direct-fold-witness-reducer-source/source-ir.json"
+        ),
+        library: include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/direct-fold-witness-reducer-source/lib.raw.rs"
+        ),
+        programs: &[(
+            "program-0.json",
+            include_bytes!(
+                "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/direct-fold-witness-reducer-source/checked-programs/program-0.json"
+            ),
+        )],
+    },
+    Binding {
+        name: "field-return-wrappers-source",
+        ir: include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/field-return-wrappers-source/source-ir.json"
+        ),
+        library: include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/field-return-wrappers-source/lib.raw.rs"
+        ),
+        programs: &[
+            (
+                "program-0.json",
+                include_bytes!(
+                    "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/field-return-wrappers-source/checked-programs/program-0.json"
+                ),
+            ),
+            (
+                "program-1.json",
+                include_bytes!(
+                    "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/field-return-wrappers-source/checked-programs/program-1.json"
+                ),
+            ),
+            (
+                "program-2.json",
+                include_bytes!(
+                    "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/field-return-wrappers-source/checked-programs/program-2.json"
+                ),
+            ),
+            (
+                "program-3.json",
+                include_bytes!(
+                    "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/field-return-wrappers-source/checked-programs/program-3.json"
+                ),
+            ),
+            (
+                "program-4.json",
+                include_bytes!(
+                    "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/field-return-wrappers-source/checked-programs/program-4.json"
+                ),
+            ),
+        ],
+    },
+    Binding {
+        name: "map-size-expression-source",
+        ir: include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/map-size-expression-source/source-ir.json"
+        ),
+        library: include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/map-size-expression-source/lib.raw.rs"
+        ),
+        programs: &[
+            (
+                "program-0.json",
+                include_bytes!(
+                    "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/map-size-expression-source/checked-programs/program-0.json"
+                ),
+            ),
+            (
+                "program-1.json",
+                include_bytes!(
+                    "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/map-size-expression-source/checked-programs/program-1.json"
+                ),
+            ),
+            (
+                "program-2.json",
+                include_bytes!(
+                    "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/map-size-expression-source/checked-programs/program-2.json"
+                ),
+            ),
+            (
+                "program-3.json",
+                include_bytes!(
+                    "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/map-size-expression-source/checked-programs/program-3.json"
+                ),
+            ),
+            (
+                "program-4.json",
+                include_bytes!(
+                    "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/map-size-expression-source/checked-programs/program-4.json"
+                ),
+            ),
+            (
+                "program-5.json",
+                include_bytes!(
+                    "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/map-size-expression-source/checked-programs/program-5.json"
+                ),
+            ),
+            (
+                "program-6.json",
+                include_bytes!(
+                    "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/map-size-expression-source/checked-programs/program-6.json"
+                ),
+            ),
+            (
+                "program-7.json",
+                include_bytes!(
+                    "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/map-size-expression-source/checked-programs/program-7.json"
+                ),
+            ),
+        ],
+    },
+    Binding {
+        name: "tuple-return-wrappers-source",
+        ir: include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/tuple-return-wrappers-source/source-ir.json"
+        ),
+        library: include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/tuple-return-wrappers-source/lib.raw.rs"
+        ),
+        programs: &[
+            (
+                "program-0.json",
+                include_bytes!(
+                    "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/tuple-return-wrappers-source/checked-programs/program-0.json"
+                ),
+            ),
+            (
+                "program-1.json",
+                include_bytes!(
+                    "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/tuple-return-wrappers-source/checked-programs/program-1.json"
+                ),
+            ),
+            (
+                "program-2.json",
+                include_bytes!(
+                    "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/tuple-return-wrappers-source/checked-programs/program-2.json"
+                ),
+            ),
+            (
+                "program-3.json",
+                include_bytes!(
+                    "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/tuple-return-wrappers-source/checked-programs/program-3.json"
+                ),
+            ),
+            (
+                "program-4.json",
+                include_bytes!(
+                    "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/tuple-return-wrappers-source/checked-programs/program-4.json"
+                ),
+            ),
+            (
+                "program-5.json",
+                include_bytes!(
+                    "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/tuple-return-wrappers-source/checked-programs/program-5.json"
+                ),
+            ),
+            (
+                "program-6.json",
+                include_bytes!(
+                    "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/tuple-return-wrappers-source/checked-programs/program-6.json"
+                ),
+            ),
+            (
+                "program-7.json",
+                include_bytes!(
+                    "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/tuple-return-wrappers-source/checked-programs/program-7.json"
+                ),
+            ),
+        ],
+    },
+    Binding {
+        name: "unit-mutation-initializers-source",
+        ir: include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/unit-mutation-initializers-source/source-ir.json"
+        ),
+        library: include_bytes!(
+            "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/unit-mutation-initializers-source/lib.raw.rs"
+        ),
+        programs: &[
+            (
+                "program-0.json",
+                include_bytes!(
+                    "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/unit-mutation-initializers-source/checked-programs/program-0.json"
+                ),
+            ),
+            (
+                "program-1.json",
+                include_bytes!(
+                    "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/unit-mutation-initializers-source/checked-programs/program-1.json"
+                ),
+            ),
+            (
+                "program-10.json",
+                include_bytes!(
+                    "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/unit-mutation-initializers-source/checked-programs/program-10.json"
+                ),
+            ),
+            (
+                "program-11.json",
+                include_bytes!(
+                    "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/unit-mutation-initializers-source/checked-programs/program-11.json"
+                ),
+            ),
+            (
+                "program-12.json",
+                include_bytes!(
+                    "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/unit-mutation-initializers-source/checked-programs/program-12.json"
+                ),
+            ),
+            (
+                "program-13.json",
+                include_bytes!(
+                    "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/unit-mutation-initializers-source/checked-programs/program-13.json"
+                ),
+            ),
+            (
+                "program-14.json",
+                include_bytes!(
+                    "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/unit-mutation-initializers-source/checked-programs/program-14.json"
+                ),
+            ),
+            (
+                "program-2.json",
+                include_bytes!(
+                    "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/unit-mutation-initializers-source/checked-programs/program-2.json"
+                ),
+            ),
+            (
+                "program-3.json",
+                include_bytes!(
+                    "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/unit-mutation-initializers-source/checked-programs/program-3.json"
+                ),
+            ),
+            (
+                "program-4.json",
+                include_bytes!(
+                    "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/unit-mutation-initializers-source/checked-programs/program-4.json"
+                ),
+            ),
+            (
+                "program-5.json",
+                include_bytes!(
+                    "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/unit-mutation-initializers-source/checked-programs/program-5.json"
+                ),
+            ),
+            (
+                "program-6.json",
+                include_bytes!(
+                    "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/unit-mutation-initializers-source/checked-programs/program-6.json"
+                ),
+            ),
+            (
+                "program-7.json",
+                include_bytes!(
+                    "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/unit-mutation-initializers-source/checked-programs/program-7.json"
+                ),
+            ),
+            (
+                "program-8.json",
+                include_bytes!(
+                    "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/unit-mutation-initializers-source/checked-programs/program-8.json"
+                ),
+            ),
+            (
+                "program-9.json",
+                include_bytes!(
+                    "../../compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/goldens/unit-mutation-initializers-source/checked-programs/program-9.json"
+                ),
+            ),
+        ],
+    },
+];
+
 pub(super) fn validate(root: &Path, name: &str) -> Result<(), Box<dyn Error>> {
     if !selection()? {
         return Ok(());
     }
-    #[cfg(compact_extended_current_api)]
+    #[cfg(any(compact_extended_current_api, compact_extended_readable_api))]
     {
         let binding = BINDINGS
             .iter()
@@ -754,7 +1284,7 @@ pub(super) fn validate(root: &Path, name: &str) -> Result<(), Box<dyn Error>> {
         }
         Ok(())
     }
-    #[cfg(not(compact_extended_current_api))]
+    #[cfg(not(any(compact_extended_current_api, compact_extended_readable_api)))]
     {
         let _ = (root, name);
         Err("extended SDK branch was not compiled".into())
@@ -778,5 +1308,20 @@ mod tests {
             use std::os::unix::ffi::OsStrExt;
             assert!(decide(&epoch, Some(OsStr::from_bytes(b"\xff"))).is_err());
         }
+    }
+    #[test]
+    fn readable_epoch_requires_exact_retained_source_and_compiled_pair() {
+        let source = "a".repeat(64);
+        let readable = "b".repeat(64);
+        let s = Some(OsStr::new(&source));
+        let r = Some(OsStr::new(&readable));
+        assert_eq!(decide_pair("", "", None, None), Ok((false, false)));
+        assert_eq!(decide_pair(&source, "", s, None), Ok((true, false)));
+        assert_eq!(decide_pair(&source, &readable, s, r), Ok((true, true)));
+        assert!(decide_pair(&source, &readable, s, None).is_err());
+        assert!(decide_pair(&source, &readable, None, r).is_err());
+        assert!(decide_pair(&source, "", s, r).is_err());
+        assert!(decide_pair("", "", None, r).is_err());
+        assert!(decide_pair(&source, &readable, s, Some(OsStr::new(&source))).is_err());
     }
 }

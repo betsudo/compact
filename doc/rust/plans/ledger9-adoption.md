@@ -7,12 +7,24 @@ independent review and all required exact-head native workflows, original-owner
 and proof gates. Its retained evidence distinguishes actual runner results,
 artifact custody and log-only observations; the earlier failures remain recorded.
 
-PR #828 is now the sole active PR, adopting that delivery into its readability
+PR #828 is the sole active PR, adopting that delivery into its readability
 and ownership changes. The original 291 source registrations and all 75 current
-source pairs remain intact. Local conflict and source-guard checks pass; changed
-consumer fingerprints and generated-library ownership require explicit review
-and fresh qualification of the integrated candidate. Earlier #828/#829 CI does
-not qualify this merge. PR #831 follows after #828; feature work remains paused.
+source pairs remain intact. The integrated candidate preserves historical SDKs
+and adds an explicitly selected readable SDK route for 16 owners. Independent
+review accepted the source; actual offline dependency resolution adds exactly
+16 local packages without changing existing dependency versions. Compilation,
+paired API checks and fresh proof qualification of this route remain pending.
+
+The genuine portable capture completed 75 SDK emissions and 75 fresh formatter
+calls in local Linux ARM64 Docker. Independent audit verified all 10,011 SDK
+artifact bodies against the earlier capture, the complete source/software joins,
+resource limits and stopped containers. The 75 compiler control locks remain in
+raw custody; artifact admission through the unchanged gate is pending. Both
+original runtime/macros and four-package all-features Cargo test commands exited
+successfully. Their local wrapper failed during final artifact-custody collection;
+that failure remains recorded and is being investigated separately. No complete
+wrapper or native x86 qualification is inferred. Earlier #828/#829 CI does not
+qualify this merge. PR #831 follows after #828; feature work remains paused.
 
 The broader milestone remains incomplete. Released Compact 0.36.0 and Ledger
 9.1.0.1 coverage, required native Linux qualification, held public EntryPoint

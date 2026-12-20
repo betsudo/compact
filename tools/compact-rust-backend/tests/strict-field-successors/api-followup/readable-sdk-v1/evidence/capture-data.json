@@ -1,0 +1,178 @@
+{
+  "schema": "independent-current75-capture-v3-actual-data-review/v1",
+  "verdict": "ACCEPT_LOCAL_PAIRED150_OBSERVATIONS_DATA_ONLY",
+  "binding": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-pr828-serial-stabilization-20261221/current75-successor-capture-v3/binding.json",
+    "bytes": 224584,
+    "sha256": "e98324a0acc19d9aac34c655032785d1038448ddbf57956d48b401ba213bcc4e"
+  },
+  "hostReceipt": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-pr828-serial-stabilization-20261221/current75-successor-capture-v3/actual/host-result.json",
+    "bytes": 61045,
+    "sha256": "8ddccc5f440f6f502723b87fe8a9b06091671781bc24793d82f3ba4a3c7934f0"
+  },
+  "retainedArchive": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-pr828-serial-stabilization-20261221/current75-successor-capture-v3/actual/results.tar",
+    "bytes": 56506880,
+    "sha256": "cbe85957781ab9ce0763ce50e6b0d0c8c8b00a07164452e51c5e3871271fd94f"
+  },
+  "loader": {
+    "schema": "pr828-loader-help-diagnostic/v1",
+    "status": "LOAD_AND_HELP_ONLY",
+    "error": null,
+    "seconds": 1.950551001005806,
+    "records": [
+      {
+        "id": "loader-list",
+        "argv": [
+          "/lib/ld-linux-aarch64.so.1",
+          "--list",
+          "/input/current-compactc/bin/compactc"
+        ],
+        "cwd": "/input",
+        "exit": 0,
+        "seconds": 0.11155820800922811,
+        "stdout": {
+          "bytes": 322,
+          "sha256": "fd19d9e85ed604507b67523f3a54946e53cabf029162f1c592da296d82ce2b58"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "id": "rust-target-help",
+        "argv": [
+          "/input/current-compactc/bin/compactc",
+          "--target",
+          "rust",
+          "--help"
+        ],
+        "cwd": "/input",
+        "exit": 0,
+        "seconds": 0.6534448750026058,
+        "stdout": {
+          "bytes": 4208,
+          "sha256": "2ee531c38ec82838496788249685861f408abbe2daf003849a601b67148d365f"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    ],
+    "criticalResolvedFiles": {
+      "ld-linux-aarch64.so.1": {
+        "path": "/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1",
+        "physical": "/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1",
+        "bytes": 202912,
+        "sha256": "312027017287ea3fe0b8ca1dd169cd78936938e3ea59e12f65b4843bd49ec529"
+      },
+      "libgcc_s.so.1": {
+        "path": "/usr/lib/aarch64-linux-gnu/libgcc_s.so.1",
+        "physical": "/usr/lib/aarch64-linux-gnu/libgcc_s.so.1",
+        "bytes": 133448,
+        "sha256": "046856f95f4636f1fc7c3a12bf4f3cd5634c2fc5145c3fdf7395d4f349fa69c7"
+      },
+      "libm.so.6": {
+        "path": "/usr/lib/aarch64-linux-gnu/libm.so.6",
+        "physical": "/usr/lib/aarch64-linux-gnu/libm.so.6",
+        "bytes": 591960,
+        "sha256": "3c4cb3be0b974edf05f023f85ab15107fb5afc2687163593d0d4cf8e80c17b39"
+      },
+      "libc.so.6": {
+        "path": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "physical": "/usr/lib/aarch64-linux-gnu/libc.so.6",
+        "bytes": 1651408,
+        "sha256": "1494cb5807f310eca95510e10c5fc6d7e16a63545e8180f270180dd0cf967633"
+      }
+    },
+    "newCLI": {
+      "path": "/input/current-compactc/bin/compactc",
+      "physical": "/input/current-compactc/bin/compactc",
+      "bytes": 25949448,
+      "sha256": "1bbbb7571dcb1344b2a677fa8173cd65924314622ac47dd67246c9c03b775d8d",
+      "mode": 365,
+      "symlink": null,
+      "elfMachine": 183
+    },
+    "policyCommandsExecuted": 0,
+    "diagnosticChildCommands": 2,
+    "generationExecuted": false,
+    "source69Issued": false,
+    "SDK_or_proof_qualification": false,
+    "nativeX86Qualification": false,
+    "scope": "Two nongeneration diagnostic records only; separate from150 unchanged policy commands."
+  },
+  "phases": [
+    {
+      "phase": "A",
+      "commands": 50,
+      "exits": {
+        "0": 50
+      },
+      "seconds": 60.675026152981445,
+      "outputFiles": 3492,
+      "outputBytes": 29384333,
+      "archive": {
+        "bytes": 4991438,
+        "sha256": "9d72fd0dd199b950aa30b0c1a3782cc6b6257bf048807399031c0d7c9df9050d"
+      }
+    },
+    {
+      "phase": "B",
+      "commands": 50,
+      "exits": {
+        "0": 50
+      },
+      "seconds": 63.46798232101719,
+      "outputFiles": 3487,
+      "outputBytes": 30780415,
+      "archive": {
+        "bytes": 5156905,
+        "sha256": "b529c1d57dc7350d4d5f33573125041b68c31fb35a70c5fbbda01293dd7ae978"
+      }
+    },
+    {
+      "phase": "C",
+      "commands": 50,
+      "exits": {
+        "0": 50
+      },
+      "seconds": 69.19757324000238,
+      "outputFiles": 3601,
+      "outputBytes": 34122817,
+      "archive": {
+        "bytes": 5406019,
+        "sha256": "3ca27d8ac7d047d3c22cb79e28314302d506ae130c57175216dcd43b47f9e2f6"
+      }
+    }
+  ],
+  "all150Exit0": true,
+  "exactPolicyArgvSourceBuildAndStreamJoins": true,
+  "all15SoftwareRootsPrePostIdentical": true,
+  "source13688PrePostIdentical": true,
+  "allGeneratedArchiveBodiesRetainedAndHashVerified": true,
+  "outerRegularFiles": 334,
+  "totalOutputBytes": 94287565,
+  "hostSeconds": 212.98447333392687,
+  "privateSizeSamples": 302,
+  "maximumObservedSizeRw": 1154093056,
+  "diskFloorEvidence": "All early31GiB checks in exact sealed host completed without exception; receipt does not retain numeric free-space samples, so no measured minimum is claimed.",
+  "container": {
+    "cid": "fa2db84aa7bd4cf05aea489c45f6d100af91a531c8a81a0e92dca0b5d3513ca9",
+    "state": "stopped",
+    "OOMKilled": false,
+    "liveStateVerified": true,
+    "removed": false,
+    "SizeRw": 1154093056
+  },
+  "resourceDisposition": "Root may remove this exact owned stopped CID after separate output-classification review confirms no further use; full results archive and member receipts are retained. Target remains deferred until its five material bodies have another retained reconstructible custody (same bytes exist in v2 target/build source). No cleanup performed.",
+  "limitations": [
+    "ARM64 Rust CLI plus emulated x86 Chez only",
+    "No native x86, SDK interoperability admission or proof qualification",
+    "Generated-body delta classification is separate"
+  ],
+  "unresolvedBlockingFindings": []
+}

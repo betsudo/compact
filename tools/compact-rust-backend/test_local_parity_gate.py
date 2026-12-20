@@ -401,7 +401,7 @@ class MaintainedFixtureAndProofTests(unittest.TestCase):
         self.assertNotEqual(*outputs)
         self.assertEqual(outputs, [gate.fixture_output(Path("/tmp/control"), source) for source in sources])
 
-    def run_proofs(self, root, fault=None):
+    def run_proofs(self, root, fault=None, *, readable_sdk=False):
         calls, receipt = [], {}
         formats = {"did-proof-lifecycles": "compact-did-proof-gate/v1",
                    "did-digest-reducer-proof": "compact-did-digest-reducer-gate/v1",
@@ -415,6 +415,7 @@ class MaintainedFixtureAndProofTests(unittest.TestCase):
         def command(argv, label, directory, receipt, **kwargs):
             calls.append((label, argv))
             self.assertNotIn("--only", argv)
+            self.assertEqual("--readable-sdk" in argv, readable_sdk and label in {"vector-projection-proofs", "constant-valued-vector-index-proofs", "map-size-expression-proofs", "direct-fold-proofs"})
             self.assertNotIn("--skip", argv)
             self.assertEqual(argv[argv.index("--compiler") + 1], str(root / "bin/compactc"))
             self.assertEqual(kwargs["env"]["COMPACTC_SCHEME"], str(root / "bin/compactc-scheme"))
@@ -449,7 +450,7 @@ class MaintainedFixtureAndProofTests(unittest.TestCase):
                     return
                 value = {"format": "wrong", "status": "passed"} if fault[1] == "format" else {"format": formats[label], "status": "failed"}
             (child / "receipt.json").write_text(json.dumps(value))
-        gate.run_required_proof_gates(root, root / "bin/compactc", {"CARGO_TARGET_DIR": str(root / "target")}, receipt, command=command)
+        gate.run_required_proof_gates(root, root / "bin/compactc", {"CARGO_TARGET_DIR": str(root / "target")}, receipt, command=command, readable_sdk=readable_sdk)
         return calls, receipt
 
     def test_full_proof_orchestration_requires_every_child_and_hashes_receipts(self):
@@ -459,6 +460,12 @@ class MaintainedFixtureAndProofTests(unittest.TestCase):
             self.assertEqual(set(receipt), {"did_proof_gate", "did_digest_reducer_gate", "did_primitive_reducer_gate", "did_relation_gate", "acc_jubjub_gate", "vector_projection_proof_gate", "constant_valued_vector_index_proof_gate", "map_size_expression_proof_gate", "direct_fold_proof_gate"})
             for row in receipt.values():
                 self.assertEqual(row["sha256"], gate.sha256(Path(row["path"])))
+
+    def test_readable_sdk_forwarding_is_explicit_and_fixed_to_supported_owners(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            calls, receipt = self.run_proofs(Path(tmp), readable_sdk=True)
+            self.assertEqual(sum("--readable-sdk" in argv for _, argv in calls), 4)
+            self.assertEqual(len(receipt), 9)
 
     def test_previous_child_receipt_cannot_change_while_later_gate_runs(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -17,6 +17,8 @@
 """Separate finite follow-up inputs; primary50 and its epoch stay unchanged."""
 import hashlib
 import json
+import os
+import stat
 from pathlib import Path
 from current_strict_sources import ROOT, _file_stat, _checked
 
@@ -78,13 +80,16 @@ def definitions(rows):
     return result
 
 
-def inputs():
+def inputs(*, readable_sdk=False):
     rows = _rows()
     _file_stat(Path(__file__))
-    return list(dict.fromkeys([TABLE, Path(__file__), _checked(GUARD), *[_checked(r[k]) for r in rows["entries"] for k in ("original", "current")], *[_checked(pair[k]) for group in rows["goldens"] for pair in group["artifacts"] for k in ("original", "current")], *[_checked(group["rawRust"]) for group in rows["goldens"] if "rawRust" in group]]))
+    extra = _readable_inputs() if readable_sdk else []
+    return list(dict.fromkeys([*extra, TABLE, Path(__file__), _checked(GUARD), *[_checked(r[k]) for r in rows["entries"] for k in ("original", "current")], *[_checked(pair[k]) for group in rows["goldens"] for pair in group["artifacts"] for k in ("original", "current")], *[_checked(group["rawRust"]) for group in rows["goldens"] if "rawRust" in group]]))
 
 
-def goldens(path):
+def goldens(path, *, readable_sdk=False):
+    if readable_sdk:
+        return _readable_goldens(path)
     relative = Path(path).absolute().relative_to(ROOT).as_posix()
     group = next((r for r in _rows()["goldens"] if r["currentSource"]["path"] == relative), None)
     if group is None:
@@ -102,10 +107,118 @@ def goldens(path):
     return ir.parent, programs
 
 
-def current_environment(environment):
+def current_environment(environment, *, readable_sdk=False):
     _rows()
     key = "COMPACT_EXTENDED_API_SOURCE_EPOCH"
     if key in environment and environment[key] != TABLE_SHA256:
         raise ValueError("conflicting inherited extended current source epoch")
+    readable_key = "COMPACT_EXTENDED_READABLE_SDK_EPOCH"
+    if readable_sdk:
+        _readable_rows()
+        if readable_key in environment and environment[readable_key] != READABLE_TABLE_SHA256:
+            raise ValueError("conflicting inherited readable SDK epoch")
+    elif readable_key in environment:
+        raise ValueError("readable SDK epoch requires explicit readable SDK selection")
     environment[key] = TABLE_SHA256
+    if readable_sdk:
+        environment[readable_key] = READABLE_TABLE_SHA256
     return TABLE_SHA256
+
+
+READABLE_TABLE = ROOT / 'tools/compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/sources.json'
+READABLE_TABLE_SHA256 = '58a875e7345bcf995ce42365523e3c7c9c7dcda85765849e60421142edd07a99'
+READABLE_OWNERS = ('constant-valued-vector-indices-source', 'constant-vector-projection-source', 'direct-fold-captured-source', 'direct-fold-counter-capture-source', 'direct-fold-counter-local-capture-source', 'direct-fold-effectful-reducer-source', 'direct-fold-empty-ordered-source', 'direct-fold-inline-branch-source', 'direct-fold-inline-effectful-source', 'direct-fold-multiple-inputs-source', 'direct-fold-single-source', 'direct-fold-witness-reducer-source', 'field-return-wrappers-source', 'map-size-expression-source', 'tuple-return-wrappers-source', 'unit-mutation-initializers-source')
+
+
+def _readable_rows():
+    old = _rows()
+    _file_stat(READABLE_TABLE)
+    body = READABLE_TABLE.read_bytes()
+    if hashlib.sha256(body).hexdigest() != READABLE_TABLE_SHA256:
+        raise ValueError("readable SDK selection table changed")
+    data = json.loads(body)
+    if data["schema"] != "finite-readable-extended-sdk/v1" or len(data["entries"]) != 16:
+        raise ValueError("complete fixed readable16 SDK cohort required")
+    if data["oldTable"]["path"] != TABLE.relative_to(ROOT).as_posix() or data["oldTable"]["sha256"] != TABLE_SHA256:
+        raise ValueError("readable SDK does not retain original extended table")
+    _checked(data["oldTable"])
+    rows = data["entries"]
+    if tuple(row["owner"] for row in rows) != READABLE_OWNERS or len({r["currentSource"]["path"] for r in rows}) != 16:
+        raise ValueError("readable SDK owner membership changed")
+    for row in rows:
+        group = next((g for g in old["goldens"] if g["currentSource"] == row["currentSource"]), None)
+        if group is None or group["originalSource"] != row["originalSource"]:
+            raise ValueError("readable SDK source differs from old cohort")
+        _checked(row["originalSource"])
+        _checked(row["currentSource"])
+        if row["captureSource"]["sha256"] != row["currentSource"]["sha256"]:
+            raise ValueError("readable SDK capture/current source mismatch")
+        old_artifacts = {p["current"]["path"]: p["current"] for p in group["artifacts"]}
+        if len(row["artifacts"]) != len(old_artifacts) or len({p["original"]["path"] for p in row["artifacts"]}) != len(old_artifacts):
+            raise ValueError("complete readable SDK companion artifacts required")
+        for pair in row["artifacts"]:
+            original, selected = pair["original"], pair["readable"]
+            if old_artifacts.get(original["path"]) != original:
+                raise ValueError("readable SDK companion outside retained old artifacts")
+            _checked(original)
+            path = _checked(selected)
+            relative = path.relative_to(ROOT / row["root"])
+            if relative.as_posix() != Path(original["path"]).relative_to(Path(group["artifacts"][0]["current"]["path"]).parent).as_posix():
+                raise ValueError("readable SDK artifact layout changed")
+            changed = relative.as_posix() == "lib.raw.rs"
+            if pair["changed"] != changed:
+                raise ValueError("readable SDK only changes whole Rust library")
+            if not changed and any(selected[k] != original[k] for k in ("bytes", "sha256", "mode")):
+                raise ValueError("readable SDK nonRust companion differs from old bytes")
+        _checked(row["sdkManifest"])
+        _checked(row["sdkLibrary"])
+    return data
+
+
+def _readable_inputs():
+    data = _readable_rows()
+    return [READABLE_TABLE, *[_checked(p) for key in ("runtime", "provenance") for p in data[key]],
+            *[_checked(r[k]) for r in data["entries"] for k in ("sdkManifest", "sdkLibrary")],
+            *[_checked(p[k]) for r in data["entries"] for p in r["artifacts"] for k in ("original", "readable")]]
+
+
+def _readable_members(root):
+    """Inspect the complete ordinary-file namespace without following aliases."""
+    relative = root.relative_to(ROOT)
+    current = ROOT
+    if not stat.S_ISDIR(current.lstat().st_mode):
+        raise ValueError("readable SDK golden root is not physical")
+    for part in relative.parts:
+        if part in (".", ".."):
+            raise ValueError("readable SDK golden directory escaped checkout")
+        current = current / part
+        if not stat.S_ISDIR(current.lstat().st_mode):
+            raise ValueError("readable SDK golden directory alias or special member")
+    def walk_error(error):
+        raise error
+    found = set()
+    for folder, children, files in os.walk(root, followlinks=False, onerror=walk_error):
+        for name in children:
+            if not stat.S_ISDIR((Path(folder) / name).lstat().st_mode):
+                raise ValueError("readable SDK golden directory alias or special member")
+        for name in files:
+            path = Path(folder) / name
+            if not stat.S_ISREG(path.lstat().st_mode):
+                raise ValueError("readable SDK golden file alias or special member")
+            found.add(path.relative_to(root).as_posix())
+    return found
+
+
+def _readable_goldens(path):
+    relative = Path(path).absolute().relative_to(ROOT).as_posix()
+    row = next((r for r in _readable_rows()["entries"] if r["currentSource"]["path"] == relative), None)
+    if row is None:
+        raise ValueError("source outside fixed readable16 SDK cohort")
+    selected = [_checked(p["readable"]) for p in row["artifacts"]]
+    root = ROOT / row["root"]
+    if _readable_members(root) != {p.relative_to(root).as_posix() for p in selected}:
+        raise ValueError("complete readable SDK golden membership changed")
+    programs = root / "checked-programs"
+    if {p.name for p in programs.iterdir()} != {p.name for p in selected if p.parent == programs}:
+        raise ValueError("complete readable SDK Program golden membership changed")
+    return root, programs

@@ -496,7 +496,7 @@ def fixture_output(directory: Path, source: Path) -> Path:
 
 
 def run_required_proof_gates(directory: Path, snapshot: Path, environment: dict, receipt: dict,
-                            *, command=None) -> None:
+                            *, command=None, readable_sdk=False) -> None:
     """Run every maintained proof gate; hash only successful typed receipts."""
     command = run if command is None else command
     gates = (
@@ -526,6 +526,11 @@ def run_required_proof_gates(directory: Path, snapshot: Path, environment: dict,
         scheme = str(directory / "bin/compactc-scheme")
         arguments = [sys.executable, str(ROOT / "tools/compact-rust-backend" / script),
                      "--compiler", str(snapshot)]
+        if readable_sdk and script in {
+            "check_constant_vector_projection_proof.py",
+            "check_map_size_expression_proof.py", "check_direct_fold_proof.py",
+        }:
+            arguments += ["--readable-sdk"]
         if label == "constant-valued-vector-index-proofs":
             arguments += ["--constant-valued-indices"]
         if target_flag != "--target-dir":
@@ -551,6 +556,8 @@ def run_required_proof_gates(directory: Path, snapshot: Path, environment: dict,
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--readable-sdk", action="store_true",
+                        help="Forward fixed readable SDK selection to its supported extended proof owners")
     parser.add_argument("--source", action="append", default=[],
                         help="fixture source stem or repository-relative .compact path; repeatable")
     parser.add_argument("--full", action="store_true",
@@ -788,7 +795,7 @@ def main() -> int:
             run([sys.executable, str(ROOT / "tools/compact-rust-backend/check_compactc_target.py"),
                  "--consumer", "--proof"], "consumer-proof-ledger", directory, receipt,
                 env=environment)
-            run_required_proof_gates(directory, snapshot, environment, receipt)
+            run_required_proof_gates(directory, snapshot, environment, receipt, readable_sdk=args.readable_sdk)
         elif not args.skip_cargo:
             if packages:
                 messages = directory / "selected-cargo-tests-messages.jsonl"

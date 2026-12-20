@@ -27,6 +27,7 @@ import json
 import os
 from pathlib import Path
 from current_extended_sources import source as extended_source, inputs as extended_inputs
+from current_extended_sources import goldens as extended_goldens, current_environment as extended_environment
 from current_api_auxiliary_sources import source as auxiliary_source, inputs as auxiliary_inputs
 
 from consumer_cargo import with_pinned_patches
@@ -79,6 +80,7 @@ def digest(path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--readable-sdk", action="store_true", help="Select the fixed authenticated readable16 SDK epoch")
     parser.add_argument("--compiler", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--report", type=Path, required=True)
@@ -86,9 +88,12 @@ def main():
     parser.add_argument("--source", type=Path, default=SOURCE,
                         help="Complete source with the maintained projection consumer API (default: #674)")
     args = parser.parse_args()
+    readable_sdk = bool(getattr(args, "readable_sdk", False))
     requested_source = args.source.resolve(strict=True)
     intended = {SOURCE.resolve(strict=True), (ROOT / "examples/rust_backend/constant_valued_vector_indices.compact").resolve(strict=True)}
     using_extended_source = requested_source in intended
+    if readable_sdk and not using_extended_source:
+        parser.error("readable SDK selection requires a fixed readable16 source")
     source = extended_source(requested_source) if using_extended_source else requested_source
     source.relative_to(ROOT)  # All admitted complete sources belong to this checkout.
     output, report_path = args.output.absolute(), args.report.absolute()
@@ -97,13 +102,14 @@ def main():
             parser.error(f"destination must be absent: {path}")
     compiler = args.compiler.resolve(strict=True)
     environment = dict(os.environ)
+    extended_environment(environment, readable_sdk=readable_sdk)
     environment.setdefault("RUSTUP_TOOLCHAIN", "1.99.0")
     scheme = scheme_compiler(compiler, environment)
     environment["COMPACTC_SCHEME"] = str(scheme)
     premises = [source, Path(__file__), ROOT / "Cargo.lock", ROOT / "runtime-rs/Cargo.toml",
                 ROOT / "runtime-rs/compatibility.json", ROOT / "runtime-rs-macros/Cargo.toml"]
     if using_extended_source:
-        premises.extend(extended_inputs())
+        premises.extend(extended_inputs(readable_sdk=readable_sdk))
     for directory in [ROOT / "runtime-rs/src", ROOT / "runtime-rs-macros/src",
                       ROOT / "tools/compact-rust-backend/src", FIXTURES]:
         premises.extend(sorted(directory.rglob("*.rs")))
@@ -138,6 +144,10 @@ def main():
         run("generate", [compiler, "--target", "rust", "--target", "ts", "--rust-functional-ledger9",
                          "--rust-runtime-root", ROOT, "--skip-zk", source.relative_to(ROOT), generated])
         report["generated"] = generated_manifest_snapshot(generated)
+        if readable_sdk:
+            golden_root, _ = extended_goldens(source, readable_sdk=True)
+            if (generated / "contract/lib.rs").read_bytes() != (golden_root / "lib.raw.rs").read_bytes():
+                raise ValueError("readable whole Rust library differs")
         if args.ts_runtime:
             runtime = args.ts_runtime.resolve(strict=True)
             modules = output / "node_modules/@midnight-ntwrk"

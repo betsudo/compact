@@ -20,23 +20,27 @@ use super::*;
 use compact_rust_extended_map_size_expression_sdk::{
     ledger_contract as c, ledger_slots as slots, types,
 };
-#[cfg(not(compact_extended_current_api))]
+#[cfg(not(any(compact_extended_current_api, compact_extended_readable_api)))]
 use compact_rust_map_size_expression_source_fixture::{
+    ledger_contract as c, ledger_slots as slots, types,
+};
+#[cfg(compact_extended_readable_api)]
+use compact_rust_readable_extended_map_size_expression_sdk::{
     ledger_contract as c, ledger_slots as slots, types,
 };
 use midnight_compact_runtime::{self as r, BoundedUint, Field};
 use midnight_transient_crypto::proofs::{Proof, ProverKey, Zkir};
 use midnight_zkir_v3::IrSource as IrSourceV3;
 
-#[cfg(not(compact_extended_current_api))]
+#[cfg(not(any(compact_extended_current_api, compact_extended_readable_api)))]
 const IR: &str =
     include_str!("../../../tests-rust-backend/map-size-expression-source/original-ir.json");
-#[cfg(compact_extended_current_api)]
+#[cfg(any(compact_extended_current_api, compact_extended_readable_api))]
 const IR: &str = include_str!(
     "../../compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/map-size-expression-source/source-ir.json"
 );
 const NAME: &str = "put";
-#[cfg(not(compact_extended_current_api))]
+#[cfg(not(any(compact_extended_current_api, compact_extended_readable_api)))]
 macro_rules! linked_program {
     ($index:literal) => {
         include_bytes!(concat!(
@@ -46,7 +50,7 @@ macro_rules! linked_program {
         ))
     };
 }
-#[cfg(not(compact_extended_current_api))]
+#[cfg(not(any(compact_extended_current_api, compact_extended_readable_api)))]
 const PROGRAMS: [&[u8]; 8] = [
     linked_program!(0),
     linked_program!(1),
@@ -57,7 +61,7 @@ const PROGRAMS: [&[u8]; 8] = [
     linked_program!(6),
     linked_program!(7),
 ];
-#[cfg(compact_extended_current_api)]
+#[cfg(any(compact_extended_current_api, compact_extended_readable_api))]
 const PROGRAMS: [&[u8]; 8] = [
     include_bytes!(
         "../../compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/map-size-expression-source/checked-programs/program-0.json"
