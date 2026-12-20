@@ -12,19 +12,32 @@ and ownership changes. The original 291 source registrations and all 75 current
 source pairs remain intact. The integrated candidate preserves historical SDKs
 and adds an explicitly selected readable SDK route for 16 owners. Independent
 review accepted the source; actual offline dependency resolution adds exactly
-16 local packages without changing existing dependency versions. Compilation,
-paired API checks and fresh proof qualification of this route remain pending.
+16 local packages without changing existing dependency versions. The complete
+local Docker source preflight passes all eleven stages, including 1,163 public
+methods with the retained skips. All fourteen Rust compile/marker controls pass:
+five positive routes and nine typed refusals, ending with restored historical
+selection. Fresh paired API checks and proof qualification remain pending.
 
 The genuine portable capture completed 75 SDK emissions and 75 fresh formatter
 calls in local Linux ARM64 Docker. Independent audit verified all 10,011 SDK
 artifact bodies against the earlier capture, the complete source/software joins,
 resource limits and stopped containers. The 75 compiler control locks remain in
-raw custody; artifact admission through the unchanged gate is pending. Both
-original runtime/macros and four-package all-features Cargo test commands exited
-successfully. Their local wrapper failed during final artifact-custody collection;
-that failure remains recorded and is being investigated separately. No complete
-wrapper or native x86 qualification is inferred. Earlier #828/#829 CI does not
-qualify this merge. PR #831 follows after #828; feature work remains paused.
+separate raw custody. The unchanged emission admission reader passes all 75 cases;
+independent review joins all 24,767 copied files and complete artifact/control
+roles. Both original runtime/macros and four-package all-features Cargo test
+commands exited successfully. Independent collection closes their 174 test
+executables, dependency files, profiles and original accounting; the first
+wrapper's Cargo-variable parser failure remains recorded. A subsequent compile
+recording exceeded its cap by duplicating dependency artifacts. The corrected
+batch retains every complete body once and passes all fourteen cases under the
+same limits. No native x86 or fresh proof qualification is inferred.
+
+The fourteen existing hosted API/proof calls now explicitly select the readable
+route; original arguments, other owners and historical defaults are preserved.
+Only the two live workflow policy leaves and signatures are rebound. Exact-head
+API/proof/native CI and independent readiness remain required. Earlier #828/#829
+CI does not qualify this merge. PR #831 follows after #828; feature work remains
+paused.
 
 The broader milestone remains incomplete. Released Compact 0.36.0 and Ledger
 9.1.0.1 coverage, required native Linux qualification, held public EntryPoint

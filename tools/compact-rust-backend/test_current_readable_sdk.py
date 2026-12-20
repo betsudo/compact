@@ -18,6 +18,7 @@
 import hashlib
 import json
 import os
+import shlex
 from pathlib import Path
 import tempfile
 import unittest
@@ -106,6 +107,79 @@ class ReadableSdkSelectionTests(unittest.TestCase):
         for change in changes:
             with self.changed_table(change), self.assertRaisesRegex(ValueError, "whole Rust|source mismatch"):
                 gate._readable_rows()
+
+
+class ReadableSdkWorkflowTests(unittest.TestCase):
+    def assert_selected_workflow_routes(self, workflow):
+        # Freeze the original CI modes and argv; explicit routing adds one flag.
+        # The old current/default SDK helper and historical fixture paths stay intact.
+        families = (
+            ("constant_vector_projection", "vector-projection", None),
+            ("constant_vector_projection", "constant-valued-vector", "constant"),
+            ("map_size_expression", "map-size-expression", None),
+            ("direct_fold", "direct-fold", None),
+            ("field_return_wrappers", "field-wrappers", None),
+            ("tuple_return_wrappers", "tuple-wrappers", None),
+            ("unit_mutation_initializers", "unit-initializers", None),
+        )
+        prefix = ["env", "-u", "LD_LIBRARY_PATH", "nix", "develop", ".#compiler",
+                  "--command", "python3", "-X", "faulthandler", "-u"]
+        scripts = {"tools/compact-rust-backend/check_" + owner + suffix + ".py"
+                   for owner, _, _ in families for suffix in ("", "_proof")}
+        selected_lines = []
+        for proof, job in ((False, "generated-api"), (True, "build")):
+            body = workflow.split("  " + job + ":\n", 1)[1]
+            body = body.split("  build:\n" if not proof else "  e2e-tests:\n", 1)[0]
+            actual = [shlex.split(line.strip()) for line in body.splitlines()
+                      if any(script in line for script in scripts)]
+            expected = []
+            for owner, output, mode in families:
+                suffix = "_proof" if proof else ""
+                argv = prefix + ["tools/compact-rust-backend/check_" + owner + suffix + ".py"]
+                if proof and mode == "constant":
+                    argv += ["--constant-valued-indices"]
+                argv += ["--compiler", "$GITHUB_WORKSPACE/result/bin/compactc"]
+                if not proof and mode == "constant":
+                    argv += ["--source", "examples/rust_backend/constant_valued_vector_indices.compact"]
+                if proof and owner in {"direct_fold", "field_return_wrappers",
+                                        "tuple_return_wrappers", "unit_mutation_initializers"}:
+                    argv += ["--zkir", "$ZKIR"]
+                destination = "$RUNNER_TEMP/compact-" + output + ("-proof" if proof else "")
+                argv += ["--output", destination]
+                if not proof:
+                    argv += ["--report", destination + ".json", "--ts-runtime", "$TS_RUNTIME"]
+                expected.append(argv + ["--readable-sdk"])
+            self.assertEqual(actual, expected)
+            selected_lines.extend(line for line in body.splitlines()
+                                  if any(script in line for script in scripts))
+        self.assertEqual(len(selected_lines), 14)
+        self.assertEqual([line.strip() for line in workflow.splitlines() if "--readable-sdk" in line],
+                         [line.strip() for line in selected_lines])
+        # This hashes original H9 command input, not emitted output or a refreshed golden.
+        other_commands = [line.strip() for line in workflow.splitlines()
+                          if " tools/compact-rust-backend/check_" in line
+                          and not any(script in line for script in scripts)]
+        self.assertEqual(hashlib.sha256(json.dumps(other_commands, separators=(",", ":")).encode()).hexdigest(),
+                         "332e220ee3af505adc300a307702c192ed9014d7827362ad11d27d0c99460d37")
+        self.assertNotIn("COMPACT_EXTENDED_READABLE_SDK_EPOCH:", workflow)
+
+    def test_live_ci_uses_explicit_readable_sdk_for_exact_fourteen_original_modes(self):
+        workflow = (gate.ROOT / ".github/workflows/build-compiler.yml").read_text()
+        self.assert_selected_workflow_routes(workflow)
+
+    def test_ci_routing_refuses_missing_extra_or_changed_original_arguments(self):
+        workflow = (gate.ROOT / ".github/workflows/build-compiler.yml").read_text()
+        mutations = (
+            workflow.replace(" --readable-sdk", "", 1),
+            workflow.replace("--source examples/rust_backend/constant_valued_vector_indices.compact",
+                             "--source examples/rust_backend/constant_vector_projection.compact", 1),
+            workflow.replace("--constant-valued-indices", "--unselected-mode", 1),
+            workflow.replace("--case did/timestamp-zero", "--case did/timestamp-zero --readable-sdk", 1),
+        )
+        for changed in mutations:
+            self.assertNotEqual(changed, workflow)
+            with self.subTest(changed=hashlib.sha256(changed.encode()).hexdigest()), self.assertRaises(AssertionError):
+                self.assert_selected_workflow_routes(changed)
 
 
 class ReadableGoldenNamespaceTests(unittest.TestCase):
