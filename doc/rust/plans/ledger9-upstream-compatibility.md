@@ -79,6 +79,25 @@ x86-emulated compiler 227 and exact 437-file runtime, within the original caps;
 it grants no native x64 or fresh-proof credit. Final Docker preflight, exact-head
 native qualification and independent readiness remain required before merge.
 
+## Runner software supply — 20 December 2026
+
+The final local preflight at signed `1b464cd1` passed all eleven stages and
+1,096 methods (1,077 fully exercised; the original nineteen skipped parents and
+twenty skip events). Fresh native fixture, Scheme, Nix, B4 and Rust backend gates
+pass separately. The native Vector entry refused a software body before its
+driver or original owners ran. A same-head metadata capture and official vendor
+archives establish current Node 24.24.0 differs from the signed 24.22.3 body;
+they do not identify the original failure's first row or exclude other drift.
+
+The workflow now supplies the immutable official 24.22.3 archive and verifies
+the complete binary against the unchanged signed roster before installing it at
+its fixed path. All twelve software pins and the strict production authorizer
+remain intact. Actual local subsection controls install the exact signed body,
+retain row diagnostics and refuse unavailable software; their interpreter,
+archive-transport and root-install adaptations grant no native eligibility.
+Focused original refusals pass. Exact final-head native owners, proofs and the
+required aggregate remain necessary before merge; held routes remain held.
+
 ## Delivery policy — 16 December 2026
 
 Keep one PR in progress at a time. Complete its local qualification, independent

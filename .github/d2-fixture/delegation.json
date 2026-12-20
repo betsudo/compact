@@ -232,9 +232,9 @@
     "gpgv": "/usr/bin/gpgv"
   },
   "workflow": {
-    "bytes": 188620,
+    "bytes": 192148,
     "job": "fixture-freshness",
     "path": ".github/workflows/build-compiler.yml",
-    "sha256": "b9860d09ed04f1b2a34e61e251887353a5fc7f1c91e187a4705e2666239f8b4d"
+    "sha256": "93a351894cacbdb3c301938fd08a2e4b6a8e60c97c0d296545b54f1611ecbf1e"
   }
 }

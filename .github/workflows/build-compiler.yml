@@ -2161,6 +2161,44 @@ jobs:
         run: |
           set -euo pipefail
           export PATH="$VECTOR_TOOL_PATH"
+          node_supply="$VECTOR_BOOTSTRAP/node-supply"
+          mkdir -m 700 "$node_supply"
+          node_archive="$node_supply/node-v24.22.3-linux-x64.tar.xz"
+          curl --fail --location --proto '=https' --tlsv1.2 --max-time 120 --max-filesize 33554432 \
+            --output "$node_archive" https://nodejs.org/dist/v24.22.3/node-v24.22.3-linux-x64.tar.xz
+          printf '%s  %s\n' '4f2b175a6d53a5c617a80dba2676238a0688cef28c6da4eba35c7d844e66fcfb' "$node_archive" | /usr/bin/sha256sum --check --strict
+          /usr/bin/tar --extract --xz --file "$node_archive" --to-stdout -- node-v24.22.3-linux-x64/bin/node > "$node_supply/node"
+          /usr/bin/python3.14 - "$node_supply/node" <<'PYNODEVERIFY'
+          import hashlib,json,os,pathlib,stat,sys
+          software=json.loads((pathlib.Path(os.environ['GITHUB_WORKSPACE'])/'.github/vector-native/software.json').read_bytes())
+          expected=software['executables']['node'];path=pathlib.Path(sys.argv[1])
+          assert expected in software['rows']and set(expected)=={'path','bytes','sha256'}and expected['path']=='/usr/local/bin/node'
+          assert path.is_absolute()and path.resolve(strict=True)==path and stat.S_ISREG(path.lstat().st_mode)
+          with path.open('rb')as body:digest=hashlib.file_digest(body,'sha256').hexdigest()
+          assert path.stat().st_size==expected['bytes']and digest==expected['sha256']
+          with path.open('rb')as body:header=body.read(20)
+          assert header[:6]==b'\x7fELF\x02\x01'and int.from_bytes(header[18:20],'little')==62
+          target=pathlib.Path(expected['path']);assert target.resolve(strict=True)==target and stat.S_ISREG(target.lstat().st_mode)
+          with target.open('rb')as body:prior=hashlib.file_digest(body,'sha256').hexdigest()
+          (path.parent/'node-supply.json').write_text(json.dumps(dict(version='24.22.3',expected=expected,archiveSHA256='4f2b175a6d53a5c617a80dba2676238a0688cef28c6da4eba35c7d844e66fcfb',prior=dict(path=str(target),bytes=target.stat().st_size,sha256=prior),staged=dict(bytes=path.stat().st_size,sha256=digest)),sort_keys=True,indent=2)+'\n')
+          PYNODEVERIFY
+          sudo /usr/bin/install --mode=0755 -- "$node_supply/node" /usr/local/bin/node
+          rm -- "$node_supply/node"
+          /usr/bin/python3.14 - <<'PYSOFTWARE'
+          import hashlib,json,os,pathlib,stat
+          root=pathlib.Path(os.environ['GITHUB_WORKSPACE']);boot=pathlib.Path(os.environ['VECTOR_BOOTSTRAP'])
+          software=json.loads((root/'.github/vector-native/software.json').read_bytes());rows=[]
+          for expected in software['rows']:
+           path=pathlib.Path(expected['path'])
+           try:
+            assert path.is_absolute()and path.resolve(strict=True)==path and stat.S_ISREG(path.lstat().st_mode)
+            with path.open('rb')as body:digest=hashlib.file_digest(body,'sha256').hexdigest()
+            actual=dict(path=str(path),bytes=path.stat().st_size,sha256=digest)
+            rows.append(dict(expected=expected,actual=actual,matches=actual==expected))
+           except (OSError,AssertionError)as error:rows.append(dict(expected=expected,error=type(error).__name__,matches=False))
+          (boot/'node-supply/software-observed.json').write_text(json.dumps(dict(scope='whole pinned software body precheck only',rows=rows),sort_keys=True,indent=2)+'\n')
+          assert all(row['matches']for row in rows),'signed software body precheck differs: '+','.join(row['expected']['path']for row in rows if not row['matches'])
+          PYSOFTWARE
           cargo fetch --locked
           cargo metadata --locked --offline --format-version 1 > "$VECTOR_BOOTSTRAP/locked-cargo-metadata.json"
           runtime=$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime
