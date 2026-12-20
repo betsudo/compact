@@ -244,7 +244,7 @@ pub mod ledger_contract {
     }
     pub fn choose<Private>(
         context: runtime::context::CircuitContext<Private>,
-        active: bool,
+        __compact_param_0: bool,
     ) -> Result<
         runtime::context::CircuitResult<Private, runtime::BoundedUint<18446744073709551615>>,
         runtime::CompactError,
@@ -260,7 +260,7 @@ pub mod ledger_contract {
             ) -> Result<(C, T), runtime::CompactError> {
                 body(context)
             }
-            let (__compact_next_context, __compact_branch_value) = if active {
+            let (__compact_next_context, __compact_branch_value) = if __compact_param_0 {
                 __compact_query_branch(
                     context,
                     |mut context| -> Result<_, runtime::CompactError> {
@@ -298,8 +298,8 @@ pub mod ledger_contract {
     }
     pub fn put<Private>(
         context: runtime::context::CircuitContext<Private>,
-        key: runtime::Field,
-        value: runtime::Field,
+        __compact_param_0: runtime::Field,
+        __compact_param_1: runtime::Field,
     ) -> Result<runtime::context::CircuitResult<Private, crate::types::Counts>, runtime::CompactError>
     {
         let mut total_cost = runtime::context::RunningCost::default();
@@ -311,7 +311,8 @@ pub mod ledger_contract {
         let __compact_return_local_0: runtime::BoundedUint<18446744073709551615> =
             runtime::BoundedUint::<18446744073709551615>::new(__compact_query_0.result as u128)
                 .expect("ledger Map size fits Uint<64>");
-        let step = crate::ledger_slots::table.insert(context, key, value)?;
+        let step =
+            crate::ledger_slots::table.insert(context, __compact_param_0, __compact_param_1)?;
         let context = step.context;
         total_cost += step.gas_cost;
         let mut context = context;
@@ -390,7 +391,7 @@ pub mod ledger_contract {
     pub fn witnessed<Private, W: TryWitnesses<Private>>(
         context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
-        active: bool,
+        __compact_param_0: bool,
     ) -> Result<
         runtime::context::CircuitResult<Private, runtime::BoundedUint<18446744073709551615>>,
         runtime::CompactError,
@@ -398,7 +399,7 @@ pub mod ledger_contract {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
-        context = if active {
+        context = if __compact_param_0 {
             #[allow(unused_mut)]
             let mut context = context;
             let mut context = context;

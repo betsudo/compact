@@ -77,8 +77,8 @@ pub mod ledger_contract {
         fn step(
             &self,
             context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
-            acc: runtime::Field,
-            item: runtime::Field,
+            __compact_param_0: runtime::Field,
+            __compact_param_1: runtime::Field,
         ) -> (Private, runtime::Field);
     }
     pub fn initial_state<Private>(
