@@ -100,9 +100,9 @@ def write(root,name,raw,allowed):
     need(root.read(name,root.files[name])[0]==raw,'written hydration body differs')
     return dict(path=name,bytes=len(raw),sha256=sha(raw))
 
-def policy_contract(p,key,env,read,*,fixed_profile='source430'):
+def policy_contract(p,key,env,read,*,fixed_profile='source430',history_bridge=False):
     profile=hydration.require_fixed_profile(fixed_profile)
-    need(set(p)==({'semanticBridge','historicalSignedSubject','predecessor'}if profile=='d2'else{'semanticBridge','historicalSignedSubject'}if profile=='e08'else set())|{'schema','purpose','caller','code','repository','workflow','events','inputs','systemTools','source69SHA256','key','authorizedActions','notQualifiedFor','qualifiedFor','bootstrap','python'}
+    need(set(p)==({'historyBridge'}if history_bridge else set())|({'semanticBridge','historicalSignedSubject','predecessor'}if profile=='d2'else{'semanticBridge','historicalSignedSubject'}if profile=='e08'else set())|{'schema','purpose','caller','code','repository','workflow','events','inputs','systemTools','source69SHA256','key','authorizedActions','notQualifiedFor','qualifiedFor','bootstrap','python'}
         and p['schema']==(hydration.D2_SUBJECT_SCHEMA if profile=='d2'else hydration.E08_SUBJECT_SCHEMA if profile=='e08'else SCHEMA)and p['purpose']==PURPOSE and p['source69SHA256']==SOURCE69
         and p['authorizedActions']==['AUTHORIZE_EXACT_INPUT_CONSISTENCY_DIGESTS']
         and p['qualifiedFor']==['CURRENT75_BYTE_EQUALITY_INPUTS']and p['notQualifiedFor']==EXCLUDED,'finite Source430 byte-input delegation required')
@@ -115,6 +115,10 @@ def policy_contract(p,key,env,read,*,fixed_profile='source430'):
     need(p['bootstrap']==_boot.entry_pin and p['python']==PYTHON==_boot.python_contract(),'admitted Python/bootstrap differs')
     need(p['caller']==_boot.code_pins()[SELF]and p['code']=={k:v for k,v in _boot.code_pins().items()if k!=SELF}
         and p['systemTools']==legacy.TOOLS and p['key']==dict(path=KEY,bytes=len(key),sha256=KEY_SHA,fingerprint=SIGNER),'signed caller/code/key/tool domain differs')
+    if history_bridge:
+        import current_emission_history_bridge as bridge
+        need(profile=='d2'and p['historyBridge']==bridge.activation(),'explicit fixed D2 history authority required')
+        for role in bridge.AUTHORITY_PINS:read(pin(role))
     for role in p['code'].values():read(pin(role))
     read(pin(p['caller']))
     w=p['workflow']
@@ -130,8 +134,9 @@ def policy_contract(p,key,env,read,*,fixed_profile='source430'):
     need(p['inputs']['staticArchive']==ARCHIVE and p['inputs']['staticIndex']==INDEX,'fixed Source430 transport differs')
     need(len({p['inputs'][k]['path']for k in INPUTS})==8,'distinct input roles required')
 
-def source_manifest(root,roles,head,git,read,*,workflow_path='.github/workflows/build-compiler.yml'):
-    need(type(roles)is dict and 0<len(roles)<=v2.MAX_CURRENT_ROLES and set(roles.values())=={'consumer','verifier'},'complete finite current role domain required')
+def source_manifest(root,roles,head,git,read,*,workflow_path='.github/workflows/build-compiler.yml',history_bridge=None):
+    limit=v2.MAX_CURRENT_ROLES if history_bridge is None else v2.current_role_limit(roles,history_bridge=history_bridge)
+    need(type(roles)is dict and 0<len(roles)<=limit and set(roles.values())=={'consumer','verifier'},'complete finite current role domain required')
     mandatory=set(_boot.code_pins())|{_boot.entry_pin['path'],KEY,gate.SIDECAR,workflow_path}
     need(mandatory<=set(roles),'current manifest omits closed code/key/sidecar')
     rows=[]
@@ -147,6 +152,7 @@ def main():
     ap=argparse.ArgumentParser(description=__doc__)
     for name in ('policy','policy-signature','inputs-root','source-sha','context','evidence-root'):ap.add_argument('--'+name,required=True)
     ap.add_argument('--fixed-profile',choices=('source430','e08','d2'),default='source430')
+    ap.add_argument('--history-bridge',choices=('f12-domains-v1',))
     args=ap.parse_args();profile=hydration.require_fixed_profile(args.fixed_profile);start=time.monotonic();_boot.check()
     need(sys.platform=='linux'and os.uname().machine=='x86_64'and os.getuid()!=0,'nonroot Linuxx86 native runner required')
     env=dict(os.environ);need(env.get('GITHUB_ACTIONS')=='true'and _boot.python_contract()==PYTHON,'actual delegated job/admitted Python required')
@@ -187,13 +193,16 @@ def main():
         verified=legacy.verify_policy(SimpleNamespace(write=write),home,key,subject,signature)
         # No renderer, static installation or runtime authority bytes before actual GPGV.
         need(len(subject)<=65536,'delegation64KiB bound')
-        policy=obj(subject);policy_contract(policy,key,env,pinned,fixed_profile=profile);roles=policy['inputs']
+        policy=obj(subject);policy_contract(policy,key,env,pinned,fixed_profile=profile,history_bridge=args.history_bridge is not None);roles=policy['inputs']
         need({args.policy,args.policy_signature,roles['expectedRoles']['path']}<=set(obj(external(roles['expectedRoles']))),'delegation and roster provenance must be current verifier roles')
         context=native.context_value(args.context,args.source_sha);v2.current_context(context,args.source_sha)
         need(context['source_sha']==env.get('GITHUB_SHA')and context['run_id']==env.get('GITHUB_RUN_ID')
             and context['run_attempt']==env.get('GITHUB_RUN_ATTEMPT')and context['repository']==env.get('GITHUB_REPOSITORY'),'actual current head/run/attempt differs')
         head=context['source_sha'];need(git('rev-parse','HEAD').decode().strip()==head,'actual current Git head differs')
         expected_raw=external(roles['expectedRoles']);expected=obj(expected_raw)
+        if args.history_bridge is not None:
+            import current_emission_history_bridge as bridge
+            need(all(expected.get(p['path'])=='verifier'for p in bridge.AUTHORITY_PINS),'complete fixed history authorities must be current verifier roles')
         for name in (args.policy,args.policy_signature,roles['expectedRoles']['path']):need(expected[name]=='verifier','authority provenance must be verifier roles')
         predecessor=None;predecessor_verified=None
         if profile=='d2':
@@ -202,13 +211,22 @@ def main():
             os.mkdir('predecessor-gpg',0o700,dir_fd=e.fd);oldhome=held_root(e.path/'predecessor-gpg')
             predecessor_verified=legacy.verify_policy(SimpleNamespace(write=write),oldhome,key,
                 predecessor[hydration.D2_PREDECESSOR['subject']['path']],predecessor[hydration.D2_PREDECESSOR['signature']['path']])
-        current=source_manifest(root,expected,head,git,read,workflow_path=policy['workflow']['path'])
+        current=source_manifest(root,expected,head,git,read,workflow_path=policy['workflow']['path'],
+            history_bridge=policy['historyBridge']if args.history_bridge is not None else None)
         v2.authenticate_current(root.path,current,head,history_overlay=True)
         stage=read(native.STAGE);repro=read(native.REPRODUCTION);source=read(history.NIX_SOURCE)
         need(obj(source)['schema']==history.NIX_SOURCE_CAPTURE and obj(repro)['schema']==history.NIX_SOURCE_REPRODUCTION and obj(repro)['compilerBuildCommit']==head
             and obj(source)['context']==context,'same-run current Source-v2 required')
-        old=history.load_bindings(root.path,native.STAGE,sha(stage),str(root.path/history.NIX_FORWARDER),
-            reproduction_path=native.REPRODUCTION,reproduction_sha256=sha(repro),compiler_import_context=context)
+        descriptor=None
+        if args.history_bridge is not None:
+            import current_emission_history_bridge as bridge
+            need(profile=='d2','history bridge is explicit D2 only')
+            descriptor=bridge.build_projection(root.path,e.path/'historical-data-v1',e.path/'historical-code-f12',check_time)
+            old=history.load_d2_history_bridge(root.path,native.STAGE,sha(stage),str(root.path/history.NIX_FORWARDER),
+                reproduction_path=native.REPRODUCTION,reproduction_sha256=sha(repro),compiler_import_context=context,descriptor=descriptor)
+        else:
+            old=history.load_bindings(root.path,native.STAGE,sha(stage),str(root.path/history.NIX_FORWARDER),
+                reproduction_path=native.REPRODUCTION,reproduction_sha256=sha(repro),compiler_import_context=context)
         need(len(old)==75,'complete genuine history75 precondition required')
         raw_index=external(INDEX);template=external(roles['staticTemplate'])
         value,static=transport.index_rows(raw_index)
@@ -227,7 +245,7 @@ def main():
             current_sources=(current_pin,current_raw),expected_roles=(roles['expectedRoles'],expected_raw),archived_capture=roles['archivedCapture'],
             static_template=(roles['staticTemplate'],template),sidecar=role_body('sidecar'),capture_index=role_body('captureIndex'),runtime_wrapper=role_body('runtimeWrapper'),
             delegation_policy=(dict(path=args.policy,bytes=len(subject),sha256=sha(subject)),subject),
-            delegation_signature=(dict(path=args.policy_signature,bytes=len(signature),sha256=sha(signature)),signature),key=(dict(path=KEY,bytes=len(key),sha256=KEY_SHA),key),fixed_profile=profile,predecessor=predecessor)
+            delegation_signature=(dict(path=args.policy_signature,bytes=len(signature),sha256=sha(signature)),signature),key=(dict(path=KEY,bytes=len(key),sha256=KEY_SHA),key),fixed_profile=profile,predecessor=predecessor,history_bridge=descriptor)
         need(rendered['status']=='UNQUALIFIED_CANDIDATE_BYTES_ONLY'and set(rendered['bodies'])==set(transport.assembly.PER_INVOCATION),'exact seven unqualified outputs required')
         need(rendered['pins']=={name:dict(path=name,bytes=len(raw),sha256=sha(raw))for name,raw in rendered['bodies'].items()},'rendered whole pins differ')
         for name,raw in rendered['bodies'].items():write(root,name,raw,set(transport.assembly.PER_INVOCATION))

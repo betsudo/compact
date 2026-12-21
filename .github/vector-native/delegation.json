@@ -4,9 +4,9 @@
     "ADMIT_COMPLETED_NATIVE_VECTOR_SERVICE_PINS"
   ],
   "bootstrap": {
-    "bytes": 18022,
+    "bytes": 17547,
     "path": ".github/scripts/native_vector_entry.py",
-    "sha256": "23dc13845c55ac0e141999a0d4b86d1610fede9b5af04eb35a451630db79fd35"
+    "sha256": "c1c90cd77e6e1e01b34a4fc9a8a90573ee903b24a59096732ad807d58c8129ea"
   },
   "caller": {
     "bytes": 29968,
@@ -65,9 +65,9 @@
       "sha256": "97a513dfe0c89db5b3bc7e08c841c4bbe9bdccadf464b82881d9d864a7c6bd2a"
     },
     "tools/compact-rust-backend/current_emission_derived_gate.py": {
-      "bytes": 49674,
+      "bytes": 54156,
       "path": "tools/compact-rust-backend/current_emission_derived_gate.py",
-      "sha256": "36225a1d3798ce187dd51df961920d7f82ca4c1a35efb23a3f111e7d18a2531c"
+      "sha256": "cfe18929fbbcb6869ccb16fdca4830cfad13da056813bf34414b92190f7f09f6"
     },
     "tools/compact-rust-backend/current_emission_gate.py": {
       "bytes": 14604,
@@ -120,9 +120,9 @@
       "sha256": "d4824da00e1a705d31f9cdec4025221ac436340164684dbb1559e2f16c46decc"
     },
     "tools/compact-rust-backend/source430_v2_evidence.py": {
-      "bytes": 20743,
+      "bytes": 22276,
       "path": "tools/compact-rust-backend/source430_v2_evidence.py",
-      "sha256": "24cb74bdfe81066052af229dc8a058ae7e8510b765d5b39c619ce4b6eede5675"
+      "sha256": "c87d878893c968ae0da2c62bfa73df2c89f491eee03140c9c26e69ec42f44492"
     },
     "tools/compact-rust-backend/source_consumer_gate.py": {
       "bytes": 9000,
@@ -154,12 +154,12 @@
     "actorPeer": {
       "bytes": 337,
       "path": ".github/vector-native/actor-source.json",
-      "sha256": "891538c8ed44df3c76123a055ad143141b4d5e6a329aa3aedd2076805ddcde03"
+      "sha256": "a469799efcab97f51d278dbfd3493b3a126a1bcea0bf49bb53df1a8164d456d6"
     },
     "actorPlan": {
       "bytes": 7357,
       "path": ".github/vector-native/actor-plan.json",
-      "sha256": "3c4368fb5cc30eb6af892b245b458a4394b7b4c5945762316face6117344655a"
+      "sha256": "5bd1c51339723a07f94d3bba7f978bbf994448b608c11513afced32ff4f48f24"
     },
     "runtime": {
       "bytes": 84542,
@@ -219,8 +219,8 @@
     "gpgv": "/usr/bin/gpgv"
   },
   "workflow": {
-    "bytes": 192697,
+    "bytes": 192729,
     "path": ".github/workflows/build-compiler.yml",
-    "sha256": "b4021c5b94e60cf1de35001209f997964d56e759190826f65536df1e310be673"
+    "sha256": "2d1cb6a31d830211f8f7fa5ea3c87525f2b260d92933ecc6af80d5d798133e4e"
   }
 }

@@ -1,5 +1,31 @@
 # Ledger 9 adoption on the Rust AST line
 
+## Current #828: explicit historical D2 inputs — 21 December 2026
+
+Published `c5efa861` passed native modern213 and original B4 76 comparisons with
+zero stale or failed outputs. Compiler then refused D2 hydration because an unchanged
+historical runtime pin was read against the current checkout; its aggregate failed.
+The native Rust and Constructor receipts remain scoped to c5. The latter covers
+17 selected later-entrypoint proof cases; it grants no successor or constructor-init credit.
+
+The private repair keeps frozen F12 Code (14 bodies) and its historical 11,352-file
+view physically separate from the actual current source, compiler import and root.
+The 1,001 historical source bodies match their original
+`d9a08e13` / `f1e05e08` Git epochs. All historical descriptors, signatures and source labels remain intact;
+current runtime source stays current. The extended 137-role route requires exact signed
+D2 activation, the complete original 132-role authority and five fixed verifier additions.
+Default 132-role acceptance and 133-role refusal remain unchanged.
+
+Combined focused local controls passed 89 tests. The affected Source430, Vector
+and workflow owners also pass (32, 23 and 22 tests). These local controls provide
+no native-wrapper or proof qualification. The current Vector metadata has fresh
+independent actor-source approval and renewed policy signatures. A merge requires
+full Docker preflight and fresh exact-head native D2/dependent gates.
+Constructor initialization, deployment, wallet, all-export and full integration coverage,
+the complete Compact 0.36.0 / Ledger 9.1.0.1 matrix, public EntryPoint and real secure
+two-contract finalization remain open. The 15 runtime failures and four legacy JavaScript
+diagnostics remain unwaived. Feature work stays paused; #831 follows #828.
+
 ## Original B4 oracles and current75 qualification — 21 December 2026
 
 Signed local repair `d0eebd53` separates original B4 oracles from unchanged current Rust

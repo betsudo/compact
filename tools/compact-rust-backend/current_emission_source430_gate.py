@@ -287,8 +287,14 @@ def load_bindings(root,admission_path,admission_sha256,compiler,*,reproduction_p
         safe.pin(root,old_admission);native_value=json.loads(safe.pin(root,native))
         require(native_value['schema']==history.NIX_SOURCE_REPRODUCTION,'material-only/v1 is not native Source-v2')
         # Unchanged history validates all old raw/golden/Program72+3/Source/tool/barrier laws.
-        old_bindings=history.load_bindings(root,old_admission['path'],old_admission['sha256'],compiler,
-            reproduction_path=native['path'],reproduction_sha256=native['sha256'],compiler_import_context=compiler_import_context)
+        history_descriptor=_v2_inputs.get('history_bridge')if is_v2 else None
+        if history_descriptor is not None:
+            require(profile=='d2','history-domain adapter is D2 only')
+            old_bindings=history.load_d2_history_bridge(root,old_admission['path'],old_admission['sha256'],compiler,
+                reproduction_path=native['path'],reproduction_sha256=native['sha256'],compiler_import_context=compiler_import_context,descriptor=history_descriptor)
+        else:
+            old_bindings=history.load_bindings(root,old_admission['path'],old_admission['sha256'],compiler,
+                reproduction_path=native['path'],reproduction_sha256=native['sha256'],compiler_import_context=compiler_import_context)
         require(len(old_bindings)==75,'derived-history base did not produce75')
         sample=next(iter(old_bindings.values()));old_pins=json.loads(sample.snapshot.pins_bytes);prefix=history.RAW_ROOT+'/'
         old_raw={p['path'][len(prefix):]:p for p in old_pins if p['path'].startswith(prefix)}
@@ -355,8 +361,14 @@ def load_bindings(root,admission_path,admission_sha256,compiler,*,reproduction_p
                 capture(pin,bulk=True);bulk_pin(root,pin,limit=bulk_limit,reader=reader)
             v2.runtime_contract(runtime,lambda pin:json.loads(capture(pin)),streamed)
             manifest=obj(_v2_inputs['current_sources'])
+            role_authority=None
+            if history_descriptor is not None:
+                subject_pin=hydration.provenance_pins(issuance,fixed_profile=profile)[0]
+                role_subject=hydration.delegation_subject(capture(subject_pin),_v2_inputs['expected_roles'],
+                    fixed_profile=profile,history_bridge=True)
+                role_authority=role_subject['historyBridge']
             rows,_=v2.source_boundary(_v2_inputs['archived_capture'],streamed,source['rows'],manifest,
-                compiler_import_context['source_sha'],_v2_inputs['expected_roles'])
+                compiler_import_context['source_sha'],_v2_inputs['expected_roles'],history_bridge=role_authority)
             v2.authenticate_current(root,manifest,compiler_import_context['source_sha'],history_overlay=True)
             require(compiler_import_context['run_id']!=v2.ARCHIVED_RUN,'archived capture cannot become current invocation')
             for row in rows:
@@ -371,9 +383,12 @@ def load_bindings(root,admission_path,admission_sha256,compiler,*,reproduction_p
                 currentConsumerRolesSHA256=hashlib.sha256(canonical(_v2_inputs['expected_roles'])).hexdigest())
         if profile=='d2':
             subject_pin=hydration.provenance_pins(issuance,fixed_profile=profile)[0]
-            d2_subject=hydration.delegation_subject(capture(subject_pin),_v2_inputs['expected_roles'],fixed_profile=profile)
+            d2_subject=hydration.delegation_subject(capture(subject_pin),_v2_inputs['expected_roles'],fixed_profile=profile,history_bridge=history_descriptor is not None)
             hydration.d2_predecessor({r['path']:capture(r)for r in hydration.D2_PREDECESSOR.values()},hydration.D2_PREDECESSOR_ROLES)
             expected_policy.update(schema='root-d2-current75-input-policy/v1',**hydration.d2_bridge_contract(d2_subject['semanticBridge']))
+            if history_descriptor is not None:
+                import current_emission_history_bridge as bridge
+                expected_policy['historyBridge']=bridge.activation()
         if profile=='e08':
             subject_pin=hydration.provenance_pins(issuance,fixed_profile=profile)[0]
             e08_subject=hydration.delegation_subject(capture(subject_pin),_v2_inputs['expected_roles'],fixed_profile=profile)
@@ -381,11 +396,11 @@ def load_bindings(root,admission_path,admission_sha256,compiler,*,reproduction_p
         require(policy==expected_policy,'Source430/e08 external Root policy absent/broader/different')
         if is_v2:
             provenance={p['path']:capture(p)for p in hydration.provenance_pins(issuance,fixed_profile=profile)}
-            subject=hydration.delegation_subject(provenance[issuance['signedSubject']['path']],_v2_inputs['expected_roles'],fixed_profile=profile)
+            subject=hydration.delegation_subject(provenance[issuance['signedSubject']['path']],_v2_inputs['expected_roles'],fixed_profile=profile,history_bridge=history_descriptor is not None)
             roster=subject['inputs']['expectedRoles'];provenance[roster['path']]=capture(roster)
             checked=hydration.check_delegated_issuance(issuance,policy_sha=q['rootPolicy']['sha256'],
                 raw_roster_sha=hashlib.sha256(canonical(index['freshFiles'])).hexdigest(),
-                rust75_sha=hashlib.sha256(canonical(new_rust)).hexdigest(),expected_roles=_v2_inputs['expected_roles'],bodies=provenance,fixed_profile=profile)
+                rust75_sha=hashlib.sha256(canonical(new_rust)).hexdigest(),expected_roles=_v2_inputs['expected_roles'],bodies=provenance,fixed_profile=profile,history_bridge=history_descriptor is not None)
             for role,pin in [('captureIndex',admission['captureIndex']),('runtimeWrapper',q['originalSeven']),
                              ('sidecar',admission['sidecar']),('archivedCapture',_v2_inputs['archived_capture'])]:
                 require(checked['subject']['inputs'][role]==pin,'signed delegation static input differs')
@@ -415,7 +430,7 @@ def load_bindings(root,admission_path,admission_sha256,compiler,*,reproduction_p
 
 def load_bindings_v2(root,admission_path,admission_sha256,compiler,*,reproduction_path,
                      reproduction_sha256,compiler_import_context,current_sources,
-                     expected_roles,archived_capture,qualification_pins,_authority_map=None,fixed_profile='source430'):
+                     expected_roles,archived_capture,qualification_pins,_authority_map=None,fixed_profile='source430',_history_bridge=None):
     """Explicit adapter only; callers independently authenticate every authority role.
 
     No default route or template can infer the complete current roster. Root's
@@ -432,6 +447,8 @@ def load_bindings_v2(root,admission_path,admission_sha256,compiler,*,reproductio
     v2.current_context(compiler_import_context,compiler_import_context.get('source_sha')if type(compiler_import_context)is dict else None)
     v2_inputs=dict(current_sources=current_sources,expected_roles=expected_roles,archived_capture=archived_capture,qualification_pins=qualification_pins)
     if _authority_map is not None:v2_inputs['authority_map']=_authority_map
+    if _history_bridge is not None:
+        require(profile=='d2','history-domain map is D2 only');v2_inputs['history_bridge']=_history_bridge
     return load_bindings(root,admission_path,admission_sha256,compiler,reproduction_path=reproduction_path,
         reproduction_sha256=reproduction_sha256,compiler_import_context=compiler_import_context,_v2_inputs=v2_inputs,fixed_profile=profile)
 
@@ -461,14 +478,16 @@ def load_bindings_v2_map(root,admission_path,admission_sha256,compiler,*,reprodu
         values.append(json.loads(raw,object_pairs_hook=unique))
     try:
         bulk_pin(root,pin,limit=1024**2,reader=parse)
-        value=values[0]
+        value=values[0];history_descriptor=None
+        if profile=='d2'and type(value)is dict and value.get('schema')=='d2-history-domain-input-map/v1':
+            require(set(value)=={'schema','base','historyBridge'},'complete explicit history-domain map required');history_descriptor=value['historyBridge'];value=value['base']
         require(type(value)is dict and set(value)=={'schema','current_sources','expected_roles','archived_capture','qualification_pins'}
             and value['schema']==('d2-explicit-v2-input-map/v1'if profile=='d2'else'e08-explicit-v2-input-map/v1'if profile=='e08'else'source430-explicit-v2-input-map/v1'),'complete explicit Source430 v2 map required')
         return load_bindings_v2(root,admission_path,admission_sha256,compiler,
             reproduction_path=reproduction_path,reproduction_sha256=reproduction_sha256,
             compiler_import_context=compiler_import_context,current_sources=value['current_sources'],
             expected_roles=value['expected_roles'],archived_capture=value['archived_capture'],
-            qualification_pins=value['qualification_pins'],_authority_map=pin,fixed_profile=profile)
+            qualification_pins=value['qualification_pins'],_authority_map=pin,fixed_profile=profile,_history_bridge=history_descriptor)
     finally:
         require(history.file_state(root,pin)==before,'Source430 v2 map changed during loading')
         bulk_pin(root,pin,limit=1024**2)

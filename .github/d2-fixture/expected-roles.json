@@ -36,6 +36,7 @@
   ".github/scripts/source430_native_entry.py": "verifier",
   ".github/scripts/source430_static_transport.py": "verifier",
   ".github/scripts/stage_current_emission_ci.py": "verifier",
+  ".github/scripts/test-data/current75-historical-code-f12.tar.gz": "verifier",
   ".github/workflows/build-compiler.yml": "consumer",
   ".github/workflows/rust-backend-checks.yml": "verifier",
   "Cargo.lock": "consumer",
@@ -120,6 +121,7 @@
   "tools/compact-rust-backend/current_emission_corpus_epoch_gate.py": "verifier",
   "tools/compact-rust-backend/current_emission_derived_gate.py": "verifier",
   "tools/compact-rust-backend/current_emission_gate.py": "verifier",
+  "tools/compact-rust-backend/current_emission_history_bridge.py": "verifier",
   "tools/compact-rust-backend/current_emission_source430_fixtures.json": "verifier",
   "tools/compact-rust-backend/current_emission_source430_gate.py": "verifier",
   "tools/compact-rust-backend/fixture_inventory.py": "verifier",
@@ -130,5 +132,8 @@
   "tools/compact-rust-backend/parity_inventory.py": "verifier",
   "tools/compact-rust-backend/source430_hydration.py": "verifier",
   "tools/compact-rust-backend/source430_v2_evidence.py": "verifier",
-  "tools/compact-rust-backend/source_consumer_gate.py": "verifier"
+  "tools/compact-rust-backend/source_consumer_gate.py": "verifier",
+  "tools/compact-rust-backend/test_current_emission_history_bridge.py": "verifier",
+  "tools/compact-rust-backend/tests/current-emission-history-v1/source-data.json": "verifier",
+  "tools/compact-rust-backend/tests/current-emission-history-v1/source-data.tar.gz": "verifier"
 }

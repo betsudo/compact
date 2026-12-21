@@ -241,7 +241,9 @@ class FixtureLaneActivationTests(unittest.TestCase):
         for field in ('events','purpose','qualifiedFor','notQualifiedFor','source69SHA256','key','authorizedActions','python','systemTools'):
             self.assertEqual(live[field],old[field])
         self.assertEqual((live['workflow']['path'],live['workflow']['job']),('.github/workflows/build-compiler.yml','fixture-freshness'))
-        pins=[live['workflow'],live['inputs']['expectedRoles'],live['bootstrap'],live['caller'],*live['code'].values()]
+        self.assertEqual(live['historyBridge']['schema'],'d2-history-domains/v1')
+        self.assertEqual([p['path']for p in live['historyBridge']['authorities']],['.github/scripts/test-data/current75-historical-code-f12.tar.gz','tools/compact-rust-backend/tests/current-emission-history-v1/source-data.tar.gz','tools/compact-rust-backend/tests/current-emission-history-v1/source-data.json'])
+        pins=[live['workflow'],live['inputs']['expectedRoles'],live['bootstrap'],live['caller'],*live['code'].values(),*live['historyBridge']['authorities']]
         for pin in pins:
             raw=(root/pin['path']).read_bytes();self.assertEqual(len(raw),pin['bytes']);self.assertEqual(hashlib.sha256(raw).hexdigest(),pin['sha256'])
         self.assertIn(b'BEGIN PGP SIGNATURE',(root/'.github/d2-fixture/delegation.json.asc').read_bytes())
@@ -249,10 +251,15 @@ class FixtureLaneActivationTests(unittest.TestCase):
         for name in ('delegation.json','delegation.json.asc','expected-roles.json'):
             expected['.github/d2-fixture/'+name]=expected.pop('.github/e08-fixture/'+name)
         helpers={'tools/compact-rust-backend/host_placement.py',
-                 'tools/compact-rust-backend/fixture_output_audit.py'}
+                 'tools/compact-rust-backend/fixture_output_audit.py',
+                 'tools/compact-rust-backend/current_emission_history_bridge.py',
+                 'tools/compact-rust-backend/test_current_emission_history_bridge.py',
+                 '.github/scripts/test-data/current75-historical-code-f12.tar.gz',
+                 'tools/compact-rust-backend/tests/current-emission-history-v1/source-data.tar.gz',
+                 'tools/compact-rust-backend/tests/current-emission-history-v1/source-data.json'}
         expected.update(dict.fromkeys(helpers,'verifier'))
         roles=json.loads((root/live['inputs']['expectedRoles']['path']).read_bytes())
-        self.assertEqual(roles,expected);self.assertEqual(len(roles),132)
+        self.assertEqual(roles,expected);self.assertEqual(len(roles),137)
         self.assertEqual(set(roles)-set(oldroles),helpers|set('.github/d2-fixture/'+n for n in ('delegation.json','delegation.json.asc','expected-roles.json')))
         self.assertEqual({k for k,v in roles.items()if v=='consumer'},{k for k,v in oldroles.items()if v=='consumer'})
         self.assertEqual(live['semanticBridge']['profile'],'d2')

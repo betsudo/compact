@@ -113,7 +113,7 @@ class D2BridgeControls(unittest.TestCase):
             subject['predecessor']['signature']['sha256']='0'*64
             with self.assertRaisesRegex(ValueError,'predecessor'):h.delegation_subject(h.data(subject),roles,fixed_profile='d2')
 
-    def test_fixed_historical_signature_mutation_and_live132_union(self):
+    def test_fixed_historical_signature_mutation_live132_base_and_exact137_bridge_union(self):
         root=Path(h.v2.__file__).resolve().parents[2]
         bodies={r['path']:(root/r['path']).read_bytes()for r in h.D2_PREDECESSOR.values()}
         bodies[h.D2_PREDECESSOR['signature']['path']]+=b'changed'
@@ -125,10 +125,29 @@ class D2BridgeControls(unittest.TestCase):
         helpers={'tools/compact-rust-backend/host_placement.py',
                  'tools/compact-rust-backend/fixture_output_audit.py'}
         current.update(dict.fromkeys(helpers,'verifier'))
+        # The default132 cap and complete pre-bridge base remain separate.
         self.assertEqual(len(current),h.v2.MAX_CURRENT_ROLES)
+        self.assertEqual(h.v2.MAX_CURRENT_ROLES,132)
+        self.assertEqual(h.digest(h.canonical(current)),'59e74b0a78bcb866518aca22122285eaef1b5e9364327013479110111f863373')
+        bridge_helpers={'tools/compact-rust-backend/current_emission_history_bridge.py',
+                        'tools/compact-rust-backend/test_current_emission_history_bridge.py',
+                        '.github/scripts/test-data/current75-historical-code-f12.tar.gz',
+                        'tools/compact-rust-backend/tests/current-emission-history-v1/source-data.tar.gz',
+                        'tools/compact-rust-backend/tests/current-emission-history-v1/source-data.json'}
+        self.assertFalse(bridge_helpers&set(current))
+        subject=json.loads((root/'.github/d2-fixture/delegation.json').read_bytes())
+        self.assertEqual(subject['historyBridge'],dict(schema='d2-history-domains/v1',authorities=[
+            dict(path='.github/scripts/test-data/current75-historical-code-f12.tar.gz',bytes=66501,sha256='ce48d6265fb4dfbd46d3aec368f1e8fe3addaa0bfdb79b64297bdac28d3a675f'),
+            dict(path='tools/compact-rust-backend/tests/current-emission-history-v1/source-data.tar.gz',bytes=1785736,sha256='42ee38393a49d9b6dad3b9e20250b1530b5270c7a5d0588f2f6dca083c3640c8'),
+            dict(path='tools/compact-rust-backend/tests/current-emission-history-v1/source-data.json',bytes=513314,sha256='f53db3c59e87287b3a537246e59550981934e2ffdd2865efff72f34875f3c8dd')]))
+        for pin in subject['historyBridge']['authorities']:
+            raw=(root/pin['path']).read_bytes()
+            self.assertEqual((len(raw),h.digest(raw)),(pin['bytes'],pin['sha256']))
+        current.update(dict.fromkeys(bridge_helpers,'verifier'))
+        self.assertEqual(len(current),137)
         actual=json.loads((root/'.github/d2-fixture/expected-roles.json').read_bytes())
         self.assertEqual(actual,current)
-        self.assertEqual(set(current)-set(old),helpers|set('.github/d2-fixture/'+n for n in ('delegation.json','delegation.json.asc','expected-roles.json')))
+        self.assertEqual(set(current)-set(old),helpers|bridge_helpers|set('.github/d2-fixture/'+n for n in ('delegation.json','delegation.json.asc','expected-roles.json')))
         self.assertEqual({k for k,v in current.items()if v=='consumer'},{k for k,v in old.items()if v=='consumer'})
         self.assertEqual({k for k in old if k not in current},set('.github/e08-fixture/'+n for n in ('delegation.json','delegation.json.asc','expected-roles.json')))
 

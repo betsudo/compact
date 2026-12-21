@@ -68,6 +68,28 @@ def relative(name):
         and all(p not in ('','.','..')for p in name.split('/')),'canonical relative path required')
     return name
 
+def current_role_limit(expected_roles,*,history_bridge=None):
+    """A separate exact D2-history route; the legacy132 ceiling is unchanged.
+
+    The caller must authenticate the signed D2 subject before supplying its
+    historyBridge field. This function grants no signature or native authority.
+    """
+    if history_bridge is None:return MAX_CURRENT_ROLES
+    import current_emission_history_bridge as bridge
+    need(history_bridge==bridge.activation(),'exact signed D2 history activation required for extended roles')
+    additions={
+        '.github/scripts/test-data/current75-historical-code-f12.tar.gz':'verifier',
+        TOOLS+'current_emission_history_bridge.py':'verifier',
+        TOOLS+'test_current_emission_history_bridge.py':'verifier',
+        TOOLS+'tests/current-emission-history-v1/source-data.tar.gz':'verifier',
+        TOOLS+'tests/current-emission-history-v1/source-data.json':'verifier'}
+    need(type(expected_roles)is dict and len(expected_roles)==137
+         and all(expected_roles.get(n)==role for n,role in additions.items()),'exact five D2 history verifier additions required')
+    original={n:role for n,role in expected_roles.items()if n not in additions}
+    need(len(original)==MAX_CURRENT_ROLES and digest(json.dumps(original,sort_keys=True,separators=(',',':')).encode())
+         =='59e74b0a78bcb866518aca22122285eaef1b5e9364327013479110111f863373','original132 D2 role authority differs')
+    return 137
+
 def current_context(context,expected_head):
     keys={'repository','source_sha','system','run_id','run_attempt','producer_attempt','artifact_id'}
     need(type(context)is dict and set(context)==keys and all(type(v)is str for v in context.values()),'independent seven-field current context')
@@ -193,7 +215,7 @@ def runtime_contract(wrapper,obj,archive):
     return reviews
 
 
-def source_boundary(archive_pin,archive,compiler_rows,current,execution_commit,expected_roles):
+def source_boundary(archive_pin,archive,compiler_rows,current,execution_commit,expected_roles,*,history_bridge=None):
     """Root authenticates the complete current manifest and roster independently.
 
     Archived239 is checked against its exact611 receipt; only compiler69 and
@@ -205,7 +227,8 @@ def source_boundary(archive_pin,archive,compiler_rows,current,execution_commit,e
     need(type(current)is dict and set(current)=={'schema','executionCommit','trackedSourceClean','rows'}
         and current['schema']=='original7-current-source/v1'and current['executionCommit']==execution_commit
         and current['trackedSourceClean']is True,'authenticated current clean execution manifest required')
-    rows=current['rows'];need(type(rows)is list and 0<len(rows)<=MAX_CURRENT_ROLES,'bounded current role rows required')
+    limit=current_role_limit(expected_roles,history_bridge=history_bridge)
+    rows=current['rows'];need(type(rows)is list and 0<len(rows)<=limit,'bounded current role rows required')
     for r in rows:
         need(type(r)is dict and set(r)=={'path','bytes','sha256','mode','role'}and type(r['bytes'])is int and 0<=r['bytes']<=4*1024**2
             and type(r['sha256'])is str and re.fullmatch('[a-f0-9]{64}',r['sha256'])and type(r['mode'])is int and r['mode']in (0o644,0o755),'whole current Source row required');relative(r['path'])

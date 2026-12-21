@@ -52,7 +52,7 @@ class Authority(unittest.TestCase):
     def test_current_host_placement_is_in_both_closed_code_domains(self):
         helper='tools/compact-rust-backend/host_placement.py'
         audit='tools/compact-rust-backend/fixture_output_audit.py'
-        for name,count in (('source430_native_entry.py',20),('native_vector_entry.py',27)):
+        for name,count in (('source430_native_entry.py',21),('native_vector_entry.py',27)):
             pins=assignments(ENTRY.with_name(name))['PINS']
             self.assertEqual(len(pins),count)
             self.assertIn(helper,pins)
