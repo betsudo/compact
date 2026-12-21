@@ -28,6 +28,19 @@ from current_strict_sources import ROOT, _file_stat, _checked
 TABLE = ROOT / "tools/compact-rust-backend/tests/vector-family-current/sources.json"
 TABLE_SHA256 = "4ccb963a493e6761c6ec1d8dfe461f79d0ad746e0d148b4f88256f00aa7d17c3"
 
+# The default legacy/native closed import domain never loads the additive helper.
+_RAW_COMPANION = None
+
+
+def _readable_raw_authority():
+    global _RAW_COMPANION
+    if _RAW_COMPANION is None and "COMPACT_CURRENT_READABLE_RAW_EPOCH" in os.environ:
+        import current_readable_raw
+        _RAW_COMPANION = current_readable_raw
+    if _RAW_COMPANION is not None:
+        _RAW_COMPANION.selected()  # A selected marker cannot disappear or change later.
+    return _RAW_COMPANION
+
 # The immutable 430 capture retains compiler 0.31.225. Current metadata must
 # name the exact current compiler source; all remaining captured bytes stay fixed.
 _CURRENT_METADATA_VERSION = "0.31.227"
@@ -217,6 +230,9 @@ def _reference_inputs(data):
             paths.append(_checked(group["currentArtifacts"]))
     paths.extend(_checked(data["activation"][key]) for key in
                  ["currentRefusalTable", "diagnosticDonorTable", "privateLegacyOwnerBinding", "legacyDerivation", "legacyGenerator", "legacyCurrentContextAdapter"])
+    companion = _readable_raw_authority()
+    if companion is not None:
+        paths.extend(companion.inputs())  # Original initial/final Source snapshots include all new pins.
     return list(dict.fromkeys(paths))
 
 
@@ -271,6 +287,7 @@ def _validate_sdk(path, generated, *, compiler_version=None):
     generated = Path(generated)
     if not generated.is_absolute() or generated.resolve(strict=True) != generated or not stat.S_ISDIR(generated.lstat().st_mode):
         raise ValueError("canonical physical generated SDK root required")
+    companion = _readable_raw_authority()
     expected = {}
     for row in group["currentSdkFiles"]:
         relative = row["relative"]
@@ -285,6 +302,9 @@ def _validate_sdk(path, generated, *, compiler_version=None):
         captured = _checked(row["pin"]).read_bytes()
         expected_body = (captured if compiler_version is None else
                          _metadata_expected_body(relative, captured, compiler_version))
+        if companion is not None and relative in {"contract/lib.rs", "compiler/rust-compatibility.json"}:
+            expected_body = companion.expected_sdk_member(
+                path, relative, captured, compiler_version, projected=expected_body)
         if not stat.S_ISREG(actual.lstat().st_mode) or actual.read_bytes() != expected_body:
             raise ValueError("complete captured SDK member differs: " + relative)
         expected[relative] = actual

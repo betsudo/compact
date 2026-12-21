@@ -1277,8 +1277,21 @@ pub(super) fn validate(root: &Path, name: &str) -> Result<(), Box<dyn Error>> {
             }
         }
         let library = contract.join("lib.rs");
+        // The finite RAW extension is only for the four historical nested owners.
+        // Other sixteen readable bindings keep their separate immutable table.
+        let expected_library = if matches!(
+            name,
+            "vector-component-products-witness-before"
+                | "vector-component-products-witness-after"
+                | "vector-component-products-inner-product-single"
+                | "nested-component-products-family"
+        ) {
+            super::current_readable_raw::library(&format!("nested:{name}"), binding.library)?
+        } else {
+            binding.library
+        };
         if !std::fs::symlink_metadata(&library)?.file_type().is_file()
-            || std::fs::read(library)? != binding.library
+            || std::fs::read(library)? != expected_library
         {
             return Err("extended whole SDK library differs".into());
         }

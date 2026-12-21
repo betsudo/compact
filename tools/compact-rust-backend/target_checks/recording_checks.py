@@ -23,11 +23,27 @@ acceptance assertions, failure order, and optional proof commands.
 from collections.abc import Callable
 import hashlib
 import json
+import os
 from pathlib import Path
 from subprocess import CompletedProcess
 
 import consumer_cargo
 import source_consumer_gate
+
+
+_RAW_AUTHORITY = None
+
+
+def _current_raw_authority():
+    """Default closed historical graph does not import the current overlay."""
+    global _RAW_AUTHORITY
+    if _RAW_AUTHORITY is None:
+        if "COMPACT_CURRENT_READABLE_RAW_EPOCH" not in os.environ:
+            return None
+        import current_readable_raw
+        _RAW_AUTHORITY = current_readable_raw
+    _RAW_AUTHORITY.selected()  # Refuse marker removal/mutation after selection.
+    return _RAW_AUTHORITY
 
 
 def prove_stateful_assert(
@@ -143,7 +159,13 @@ def check_field_observation(
         }:
             raise ValueError("field observation preflight produced unexpected proof artifacts")
         pins = root / "tools/compact-rust-backend/tests/field-observation-current-typed-ledger9-artifacts.json"
-        for path, expected in json.loads(pins.read_text()).items():
+        baseline = pins.read_bytes()
+        expected_pins = json.loads(baseline)
+        authority = _current_raw_authority()
+        if authority is not None:
+            expected_pins = authority.expected_artifacts(
+                "typed:field-observation", baseline, expected_pins)
+        for path, expected in expected_pins.items():
             if not path.startswith("keys/") and hashlib.sha256(
                 (output / path).read_bytes()
             ).hexdigest() != expected:
@@ -226,13 +248,19 @@ def _effectful_current_registration(source: Path):
 
 def _check_effectful_current_artifacts(output: Path, registration, *, run) -> None:
     root = Path(__file__).resolve().parents[3]
-    descriptor = json.loads((root / "tools/compact-rust-backend/tests/effectful-return-current-typed-ledger9-artifacts.json").read_bytes())
+    baseline = (root / "tools/compact-rust-backend/tests/effectful-return-current-typed-ledger9-artifacts.json").read_bytes()
+    descriptor = json.loads(baseline)
     if (descriptor["schema"] != "compact-current-typed-effectful-return-artifacts/v1"
             or descriptor["currentSourceSHA256"] != registration.compile_source_sha256
             or set(descriptor["artifacts"]) != {"contract/compact-rust-ir.json", "contract/lib.rs", "zkir/choose.zkir"}
             or (output / "keys").exists()):
         raise ValueError("effectful current source/artifact preflight differs or produced keys")
-    for path, expected in descriptor["artifacts"].items():
+    expected_artifacts = descriptor["artifacts"]
+    authority = _current_raw_authority()
+    if authority is not None:
+        expected_artifacts = authority.expected_artifacts(
+            "typed:effectful-return", baseline, expected_artifacts)
+    for path, expected in expected_artifacts.items():
         if hashlib.sha256((output / path).read_bytes()).hexdigest() != expected:
             raise ValueError(f"effectful current artifact differs: {path}")
     # Keep raw generated Rust intact. Formatting is an explicit, disposable
@@ -242,10 +270,16 @@ def _check_effectful_current_artifacts(output: Path, registration, *, run) -> No
         stream.write((output / "contract/lib.rs").read_bytes())
     run("rustfmt", "--edition", "2024", str(formatted))
     expected = descriptor["formattedRustSHA256"]
-    if (hashlib.sha256(formatted.read_bytes()).hexdigest() != expected
-            or registration.generated_library is None
+    if (registration.generated_library is None
             or hashlib.sha256(registration.generated_library.read_bytes()).hexdigest() != expected):
-        raise ValueError("effectful current generated Rust differs from retained flat library")
+        raise ValueError("historical effectful flat library changed")
+    old_pin = {"path": str(registration.generated_library.relative_to(root)),
+               "bytes": registration.generated_library.stat().st_size,
+               "sha256": expected, "mode": "100644"}
+    expected_formatted = (registration.generated_library.read_bytes() if authority is None else
+        authority.expected_formatted("typed:effectful-return", baseline, old_pin))
+    if formatted.read_bytes() != expected_formatted:
+        raise ValueError("effectful current generated Rust differs from selected flat library")
     source_consumer_gate.check_input_fingerprints([registration])
 
 

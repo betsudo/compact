@@ -271,7 +271,11 @@ pub(super) fn models(pool: &Path) -> Result<(), Box<dyn Error>> {
 pub(super) fn run(root: &Path) -> Result<(), Box<dyn Error>> {
     validate_bindings(root)?;
     for (source, pins) in ARTIFACT_PINS {
-        v3::validate_pinned_artifacts(&root.join(source), pins)?;
+        v3::validate_pinned_artifacts_current(
+            &root.join(source),
+            pins,
+            &format!("vector:stateful_vector_product_elements/{source}"),
+        )?;
     }
     if root
         .join("vector-product-elements-proof-result.json")

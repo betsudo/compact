@@ -163,7 +163,11 @@ pub(super) fn models(root: &Path) -> Result<(), Box<dyn Error>> {
 
 pub(super) fn run(root: &Path) -> Result<(), Box<dyn Error>> {
     validate_bindings(root)?;
-    v3::validate_pinned_artifacts(root, ARTIFACTS)?;
+    v3::validate_pinned_artifacts_current(
+        root,
+        ARTIFACTS,
+        "vector:stateful_local_vector_widening/proofs",
+    )?;
     if root
         .join("stateful-local-vector-proof-result.json")
         .exists()

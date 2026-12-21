@@ -40,6 +40,12 @@ fn validate_artifacts(root: &Path) -> Result<(), Box<dyn Error>> {
     }
     let pins: std::collections::BTreeMap<String, String> = serde_json::from_str(ARTIFACTS)?;
     for (path, expected) in pins {
+        let expected = super::current_readable_raw::expected_digest(
+            "typed:field-observation",
+            ARTIFACTS.as_bytes(),
+            &path,
+            &expected,
+        )?;
         let bytes = std::fs::read(root.join(&path))?;
         if hex::encode(persistent_hash(&bytes).0) != expected {
             return Err(format!(

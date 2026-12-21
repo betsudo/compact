@@ -44,11 +44,12 @@ fn validate_current_ir(bytes: &[u8]) -> Result<(), Box<dyn Error>> {
 
 pub(super) fn run(root: &Path) -> Result<(), Box<dyn Error>> {
     validate_current_ir(&std::fs::read(root.join("contract/compact-rust-ir.json"))?)?;
-    v3::validate_pinned_artifacts(
+    v3::validate_pinned_artifacts_current(
         root,
         include_str!(
             "../../compact-rust-backend/tests/coracle-guess-current-typed-ledger9-artifacts.json"
         ),
+        "typed:coracle-guess",
     )?;
     for (i, red) in [true, false].into_iter().enumerate() {
         let settings = support::Settings {

@@ -49,6 +49,9 @@ def inventory(root):
     return {str(p.relative_to(root)): digest(p) for p in root.rglob("*") if p.is_file()}
 
 def run_logged(command, label, directory, receipt, *, env=None, stdout_path=None):
+    if "COMPACT_CURRENT_READABLE_RAW_EPOCH" in (os.environ if env is None else env):
+        import current_readable_raw
+        command = current_readable_raw.owner_command(command, os.environ if env is None else env)
     log = directory / "logs" / f"{len(receipt['commands']):03d}-{label}.log"
     log.parent.mkdir(parents=True, exist_ok=True)
     began = time.monotonic()
@@ -139,6 +142,11 @@ def validate_summary(summary, generated):
 
 
 def run(args):
+    if getattr(args, "current_readable_raw", False):
+        import current_readable_raw
+        current_readable_raw.activate(True, os.environ)
+    elif "COMPACT_CURRENT_READABLE_RAW_EPOCH" in os.environ:
+        raise ValueError("explicit --current-readable-raw required")
     requested_output = args.output.absolute()
     require(not requested_output.exists() and not requested_output.is_symlink(), "proof output must be a new destination")
     output = requested_output.resolve(strict=False)
@@ -561,4 +569,5 @@ if __name__ == "__main__":
     for name in ["ts-runtime", "compiler-receipt", "zkir", "output"]:
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument("--prepare-only", action="store_true", help="compile and verify bindings/material only; no keys/proofs/application")
+    parser.add_argument("--current-readable-raw", action="store_true", help="select the fixed current RAW byte authority")
     run(parser.parse_args())

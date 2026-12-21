@@ -101,7 +101,11 @@ pub(super) fn models(root: &Path) -> Result<(), Box<dyn Error>> {
 
 pub(super) fn run(root: &Path) -> Result<(), Box<dyn Error>> {
     validate_bindings(root)?;
-    v3::validate_pinned_artifacts(root, ARTIFACTS)?;
+    v3::validate_pinned_artifacts_current(
+        root,
+        ARTIFACTS,
+        "vector:fold_vector_result_widening/helper",
+    )?;
     if root.join("fold-vector-result-proof-result.json").exists() {
         return Err("Fold Vector result proof already exists".into());
     }

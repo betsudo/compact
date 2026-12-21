@@ -283,7 +283,7 @@ class ProofCommands(unittest.TestCase):
         workspace = workflow.split("  workspace-rust:\n", 1)[1].split("  generated-api:\n", 1)[0]
         native = workflow.split("  native-backend:\n", 1)[1].split("  e2e-tests:\n", 1)[0]
         self.assertIn("run: cargo test --workspace --exclude compact --locked", workspace)
-        self.assertIn("run: bash tools/compact-rust-backend/check_native_ci.sh --wallet-only", native)
+        self.assertIn("run: bash tools/compact-rust-backend/check_native_ci.sh --wallet-only --current-readable-raw", native)
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             bin_dir = root / "bin"
@@ -297,19 +297,48 @@ class ProofCommands(unittest.TestCase):
                        GITHUB_WORKSPACE=str(ROOT), CARGO_TARGET_DIR=str(root / "target"),
                        RUNNER_TEMP=str(root), COMPACTC="/mock/compactc")
             script = ROOT / "tools/compact-rust-backend/check_native_ci.sh"
-            for arguments, full in ((["--wallet-only"], False), ([], True)):
-                log = root / ("full.log" if full else "wallet.log")
+            modes = ((["--wallet-only"], False, False), ([], True, False),
+                     (["--current-readable-raw"], True, True),
+                     (["--wallet-only", "--current-readable-raw"], False, True),
+                     (["--current-readable-raw", "--wallet-only"], False, True))
+            for index, (arguments, full, current) in enumerate(modes):
+                log = root / (str(index) + ".log")
                 env["TEST_LOG"] = str(log)
                 subprocess.run(["bash", str(script), *arguments], cwd=ROOT,
                                env=env, check=True, capture_output=True, text=True)
                 calls = log.read_text()
                 self.assertIn("check_compactc_target.py --consumer --proof", calls)
                 self.assertEqual("--core-only" in calls, not full)
+                self.assertEqual("--current-readable-raw" in calls, current)
+                self.assertEqual(calls.count("--current-readable-raw"), int(current))
                 self.assertIn("check_wallet_handoff.mjs", calls)
                 self.assertIn("check_oracle_acceptance.py", calls)
                 self.assertEqual("check_rejections.py" in calls, full)
                 self.assertEqual("cargo test --workspace --exclude compact --locked" in calls, full)
                 self.assertEqual("cargo clippy --workspace --exclude compact" in calls, full)
+            for arguments in (["--unknown"], ["--wallet-only", "--wallet-only"],
+                              ["--current-readable-raw", "--current-readable-raw"],
+                              ["--wallet-only", "--current-readable-raw", "--unexpected"]):
+                log = root / "refused.log"
+                env["TEST_LOG"] = str(log)
+                result = subprocess.run(["bash", str(script), *arguments], cwd=ROOT,
+                                        env=env, capture_output=True, text=True)
+                self.assertEqual(result.returncode, 2, result.stderr)
+                self.assertIn("usage:", result.stderr)
+                self.assertFalse(log.exists())  # Refuse before any qualification tool.
+
+    def test_current_raw_workflow_flags_match_supported_original_owners(self):
+        workflow = (ROOT / ".github/workflows/build-compiler.yml").read_text()
+        for name in ("vector_component_products", "nested_component_products"):
+            command = next(line for line in workflow.splitlines()
+                           if "tools/compact-rust-backend/check_" + name + "_proof.py --compiler-receipt" in line)
+            self.assertEqual(command.count("--current-readable-raw"), 1)
+        for name in ("component_product_vector", "outer_vector_product"):
+            command = next(line for line in workflow.splitlines()
+                           if "tools/compact-rust-backend/check_" + name + "_proof.py --compiler-receipt" in line)
+            self.assertNotIn("--current-readable-raw", command)
+        named = next(line for line in workflow.splitlines() if '--proof --scenario-shard "$SHARD"' in line)
+        self.assertEqual(named.count("--current-readable-raw"), 1)
 
     def test_passport_failure_receipts_do_not_wait_for_runtime_package_success(self):
         workflow = (ROOT / ".github/workflows/build-compiler.yml").read_text().split("  generated-api:\n", 1)[1].split("  build:\n", 1)[0]

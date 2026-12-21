@@ -162,8 +162,22 @@ pub(super) fn validate(root: &Path, family: &str, name: &str) -> Result<bool, Bo
                 }
             }
         }
-        if std::fs::read(physical(root, "contract/lib.rs", true)?)? != b.library {
+        let library = super::current_readable_raw::family_library(family, name, b.library)?;
+        if std::fs::read(physical(root, "contract/lib.rs", true)?)? != library {
             return Err("complete current vector-family library bytes differ".into());
+        }
+        if super::current_readable_raw::selection()? {
+            let historical = b
+                .sdk
+                .iter()
+                .find(|(relative, _)| *relative == "compiler/rust-compatibility.json")
+                .map(|(_, bytes)| *bytes)
+                .ok_or("original whole SDK metadata binding absent")?;
+            let metadata = super::current_readable_raw::family_metadata(historical)?;
+            if std::fs::read(physical(root, "compiler/rust-compatibility.json", true)?)? != metadata
+            {
+                return Err("complete current family SDK metadata bytes differ".into());
+            }
         }
         // All captured SDK sources are embedded compile-time dependencies. Protocol validates the whole SDK;
         // runtime rechecks contract sources here, while the existing artifact manifest owns ZKIR/BZKIR changes.
@@ -172,7 +186,12 @@ pub(super) fn validate(root: &Path, family: &str, name: &str) -> Result<bool, Bo
             .iter()
             .filter(|(relative, _)| relative.starts_with("contract/"))
         {
-            if std::fs::read(physical(root, relative, true)?)? != *bytes {
+            let expected = if *relative == "contract/lib.rs" {
+                library
+            } else {
+                *bytes
+            };
+            if std::fs::read(physical(root, relative, true)?)? != expected {
                 return Err("complete current vector-family SDK source bytes differ".into());
             }
         }

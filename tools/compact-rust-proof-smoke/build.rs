@@ -16,6 +16,7 @@
 // Default/all-features checks need no generated SDK. The explicit gate selects
 // an absolute current bundle; Cargo tracks this env and every actual include.
 fn main() {
+    configure_current_readable_raw();
     configure_vector_family_epoch();
     configure_current_extended_epoch();
     println!("cargo::rustc-check-cfg=cfg(compact_unshielded_original_generated)");
@@ -1765,4 +1766,91 @@ fn configure_vector_family_epoch() {
     println!("cargo::rerun-if-changed={}", table.display());
     println!("cargo::rustc-env=COMPACT_VECTOR_FAMILY_COMPILED_EPOCH={epoch}");
     println!("cargo::rustc-cfg=compact_vector_family_current");
+}
+
+// A feature is availability only. Without an explicit epoch retain historical defaults.
+fn configure_current_readable_raw() {
+    use std::path::PathBuf;
+    println!("cargo::rerun-if-env-changed=COMPACT_CURRENT_READABLE_RAW_EPOCH");
+    let marker = std::env::var_os("COMPACT_CURRENT_READABLE_RAW_EPOCH");
+    if marker.is_none() {
+        // Cargo supplies OUT_DIR. Original stdlib-only admission controls may
+        // execute this build script directly and need no generated include.
+        if let Some(out) = std::env::var_os("OUT_DIR") {
+            let destination = PathBuf::from(out).join("current_readable_raw.rs");
+            std::fs::write(destination, "const CURRENT_RAW_BINDINGS: &[RawBinding] = &[];\n#[cfg(compact_vector_family_current)]\nconst CURRENT_RAW_SDK_BINDINGS: &[RawSdkBinding] = &[];\n#[cfg(compact_vector_family_current)]\nconst CURRENT_RAW_SDK_METADATA_OLD: &str = \"\";\n#[cfg(compact_vector_family_current)]\nconst CURRENT_RAW_SDK_METADATA: &[u8] = b\"\";\n").unwrap();
+        }
+        println!("cargo::rustc-env=COMPACT_CURRENT_READABLE_RAW_COMPILED_EPOCH=");
+        return;
+    }
+    // Keep direct rustc compilation dependency-free unless the Cargo feature
+    // was genuinely compiled. An environment marker cannot enable this code.
+    #[cfg(not(feature = "current-readable-raw"))]
+    panic!("current RAW marker requires compiled feature availability");
+    #[cfg(feature = "current-readable-raw")]
+    {
+        use std::process::Command;
+        let destination = PathBuf::from(
+            std::env::var_os("OUT_DIR").expect("current RAW selected build requires OUT_DIR"),
+        )
+        .join("current_readable_raw.rs");
+        assert!(
+            std::env::var_os("CARGO_FEATURE_CURRENT_READABLE_RAW").is_some(),
+            "current RAW marker requires explicit feature availability"
+        );
+        let marker = marker
+            .unwrap()
+            .into_string()
+            .expect("Unicode current RAW epoch required");
+        let root = PathBuf::from(std::env::var_os("CARGO_MANIFEST_DIR").unwrap())
+            .parent()
+            .unwrap()
+            .parent()
+            .unwrap()
+            .to_owned();
+        let helper = root.join("tools/compact-rust-backend/current_readable_raw.py");
+        let table =
+            root.join("tools/compact-rust-backend/tests/current-readable-raw-v1/manifest.json");
+        println!("cargo::rerun-if-changed={}", helper.display());
+        println!("cargo::rerun-if-changed={}", table.display());
+        let output = Command::new("python3")
+            .arg("-I")
+            .arg("-B")
+            .arg(&helper)
+            .arg("--emit-rust")
+            .current_dir(&root)
+            .output()
+            .expect("run current RAW authority loader");
+        assert!(
+            output.status.success(),
+            "current RAW authority refused: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        let data: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(&table).unwrap()).unwrap();
+        fn watch(value: &serde_json::Value, root: &std::path::Path) {
+            match value {
+                serde_json::Value::Object(fields) => {
+                    if fields.contains_key("sha256")
+                        && fields.contains_key("bytes")
+                        && let Some(path) = fields.get("path").and_then(serde_json::Value::as_str)
+                    {
+                        println!("cargo::rerun-if-changed={}", root.join(path).display());
+                    }
+                    for value in fields.values() {
+                        watch(value, root);
+                    }
+                }
+                serde_json::Value::Array(values) => {
+                    for value in values {
+                        watch(value, root);
+                    }
+                }
+                _ => {}
+            }
+        }
+        watch(&data, &root);
+        std::fs::write(destination, &output.stdout).unwrap();
+        println!("cargo::rustc-env=COMPACT_CURRENT_READABLE_RAW_COMPILED_EPOCH={marker}");
+    }
 }

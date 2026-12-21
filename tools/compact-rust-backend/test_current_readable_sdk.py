@@ -18,6 +18,7 @@
 import hashlib
 import json
 import os
+import re
 import shlex
 from pathlib import Path
 import tempfile
@@ -110,6 +111,63 @@ class ReadableSdkSelectionTests(unittest.TestCase):
 
 
 class ReadableSdkWorkflowTests(unittest.TestCase):
+    def retained_workflow_commands(self):
+        path = gate.ROOT / "tools/compact-rust-backend/tests/readable-sdk-workflow-other-commands-0c405.json"
+        body = path.read_bytes()
+        self.assertEqual(hashlib.sha256(body).hexdigest(), "dd992adc149584f346e32b6f7fa1c86303e7baeed21fe2aeb13c494029a70a86")
+        data = json.loads(body)
+        self.assertEqual(data["schema"], "original-readable-sdk-workflow-command-authority/v1")
+        self.assertEqual(data["sourceCommit"], "0c4051f499b123f9ea391caa3f5c2bb6153ba4d2")
+        return data
+
+    def workflow_step(self, workflow, job, step):
+        header = "  " + job + ":\n"
+        self.assertEqual(workflow.count(header), 1)
+        body = re.split(r"^  [a-z][a-z0-9-]*:\n", workflow.split(header, 1)[1],
+                        maxsplit=1, flags=re.M)[0]
+        header = "      - name: " + step + "\n"
+        self.assertEqual(body.count(header), 1)
+        return re.split(r"^      - name: ", body.split(header, 1)[1], maxsplit=1, flags=re.M)[0]
+
+    def assert_other_workflow_commands(self, workflow, scripts):
+        data = self.retained_workflow_commands()
+        # Keep the exact old whole-command identity; no stripped-flag projection.
+        baseline = data["otherCommands"]
+        digest = lambda rows: hashlib.sha256(json.dumps(rows, separators=(",", ":")).encode()).hexdigest()
+        self.assertEqual(digest(baseline),
+                         "332e220ee3af505adc300a307702c192ed9014d7827362ad11d27d0c99460d37")
+        expected = list(baseline)
+        self.assertEqual([row["index"] for row in data["currentRawCommandChanges"]], [22, 23, 27])
+        for row in data["currentRawCommandChanges"]:
+            self.assertEqual(expected[row["index"]], row["before"])
+            self.assertEqual(row["after"], row["before"] + " --current-readable-raw")
+            expected[row["index"]] = row["after"]
+        actual = [line.strip() for line in workflow.splitlines()
+                  if " tools/compact-rust-backend/check_" in line
+                  and not any(script in line for script in scripts)]
+        self.assertEqual(actual, expected)
+        self.assertEqual(digest(actual),
+                         "907d82df6df52f320d383c74a5eb77ae674ed72acc36c98c27ce4ad8d6db2f2a")
+        expected_routes = (
+            ("product-proofs", "Qualify complete nested-product APIs and selected proofs"),
+            ("product-proofs", "Qualify nested component product APIs and four selected proofs"),
+            ("product-proofs", "Qualify migrated Ledger 9 Vector proofs"),
+            ("component-vector-proof", "Qualify migrated Ledger 9 Vector proofs"),
+            ("outer-vector-proof", "Qualify migrated Ledger 9 Vector proofs"),
+            ("native-scenarios", "Run assigned named native scenarios with proofs"),
+            ("native-backend", "Check and test native Rust backend"),
+        )
+        self.assertEqual([(row["job"], row["step"]) for row in data["currentRawRoutes"]],
+                         list(expected_routes))
+        # Four changed continuation lines are outside the original command-line parser.
+        # Check all seven complete step bodies independently, including those lines.
+        for row in data["currentRawRoutes"]:
+            before, line = row["beforeBody"], row["flagLine"]
+            self.assertEqual(before.count(line), 1)
+            self.assertNotIn("--current-readable-raw", before)
+            after = before.replace(line, line.removesuffix("\n") + " --current-readable-raw\n", 1)
+            self.assertEqual(self.workflow_step(workflow, row["job"], row["step"]), after)
+
     def assert_selected_workflow_routes(self, workflow):
         # Freeze the original CI modes and argv; explicit routing adds one flag.
         # The old current/default SDK helper and historical fixture paths stay intact.
@@ -155,12 +213,7 @@ class ReadableSdkWorkflowTests(unittest.TestCase):
         self.assertEqual(len(selected_lines), 14)
         self.assertEqual([line.strip() for line in workflow.splitlines() if "--readable-sdk" in line],
                          [line.strip() for line in selected_lines])
-        # This hashes original H9 command input, not emitted output or a refreshed golden.
-        other_commands = [line.strip() for line in workflow.splitlines()
-                          if " tools/compact-rust-backend/check_" in line
-                          and not any(script in line for script in scripts)]
-        self.assertEqual(hashlib.sha256(json.dumps(other_commands, separators=(",", ":")).encode()).hexdigest(),
-                         "332e220ee3af505adc300a307702c192ed9014d7827362ad11d27d0c99460d37")
+        self.assert_other_workflow_commands(workflow, scripts)
         self.assertNotIn("COMPACT_EXTENDED_READABLE_SDK_EPOCH:", workflow)
 
     def test_live_ci_uses_explicit_readable_sdk_for_exact_fourteen_original_modes(self):
@@ -175,6 +228,24 @@ class ReadableSdkWorkflowTests(unittest.TestCase):
                              "--source examples/rust_backend/constant_vector_projection.compact", 1),
             workflow.replace("--constant-valued-indices", "--unselected-mode", 1),
             workflow.replace("--case did/timestamp-zero", "--case did/timestamp-zero --readable-sdk", 1),
+        )
+        for changed in mutations:
+            self.assertNotEqual(changed, workflow)
+            with self.subTest(changed=hashlib.sha256(changed.encode()).hexdigest()), self.assertRaises(AssertionError):
+                self.assert_selected_workflow_routes(changed)
+
+
+    def test_current_raw_command_authority_refuses_missing_extra_or_unrelated_changes(self):
+        workflow = (gate.ROOT / ".github/workflows/build-compiler.yml").read_text()
+        routes = self.retained_workflow_commands()["currentRawRoutes"]
+        line = routes[2]["flagLine"].removesuffix("\n") + " --current-readable-raw\n"
+        unsupported = next(line for line in workflow.splitlines()
+                           if "check_component_product_vector_proof.py --compiler-receipt" in line)
+        mutations = (
+            workflow.replace(line, routes[2]["flagLine"], 1),
+            workflow.replace(line, line.removesuffix("\n") + " --current-readable-raw\n", 1),
+            workflow.replace(unsupported, unsupported + " --current-readable-raw", 1),
+            workflow.replace("check_oracle_acceptance.py", "check_oracle_acceptance.py --unexpected", 1),
         )
         for changed in mutations:
             self.assertNotEqual(changed, workflow)

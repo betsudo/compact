@@ -27,10 +27,26 @@ use midnight_transient_crypto::proofs::{Proof, Zkir};
 use midnight_zkir_v3::IrSource as IrSourceV3;
 
 pub(super) fn validate_pinned_artifacts(root: &Path, pins: &str) -> Result<(), Box<dyn Error>> {
+    validate_artifacts(root, pins, None)
+}
+
+pub(super) fn validate_pinned_artifacts_current(
+    root: &Path,
+    pins: &str,
+    owner: &str,
+) -> Result<(), Box<dyn Error>> {
+    validate_artifacts(root, pins, Some(owner))
+}
+
+fn validate_artifacts(
+    root: &Path,
+    descriptor: &str,
+    owner: Option<&str>,
+) -> Result<(), Box<dyn Error>> {
     if std::env::var_os("MIDNIGHT_PROOF_SERVER").is_some() {
         return Err("Ledger 9 artifact qualification requires local proving".into());
     }
-    let pins: std::collections::BTreeMap<String, String> = serde_json::from_str(pins)?;
+    let pins: std::collections::BTreeMap<String, String> = serde_json::from_str(descriptor)?;
     let expected_raw = pins
         .keys()
         .filter_map(|path| path.strip_prefix("zkir/"))
@@ -48,6 +64,15 @@ pub(super) fn validate_pinned_artifacts(root: &Path, pins: &str) -> Result<(), B
         return Err("Ledger 9 raw circuit inventory differs from the pinned fixture".into());
     }
     for (path, digest) in pins {
+        let digest = match owner {
+            Some(owner) => super::current_readable_raw::expected_digest(
+                owner,
+                descriptor.as_bytes(),
+                &path,
+                &digest,
+            )?,
+            None => digest,
+        };
         let bytes = std::fs::read(root.join(&path))?;
         if hex::encode(midnight_base_crypto::hash::persistent_hash(&bytes).0) != digest {
             return Err(

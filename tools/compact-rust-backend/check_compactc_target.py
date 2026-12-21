@@ -1011,7 +1011,13 @@ def main() -> None:
                         help="check root Let action extraction and complete Coracle native acceptance")
     parser.add_argument("--effectful-return", action="store_true",
                         help="check ordered terminal return plans and complete Coracle native acceptance")
+    parser.add_argument("--current-readable-raw", action="store_true", help="select fixed current RAW byte expectations for declared current owners")
     args = parser.parse_args()
+    if args.current_readable_raw:
+        import current_readable_raw
+        current_readable_raw.activate(True, os.environ)
+    elif "COMPACT_CURRENT_READABLE_RAW_EPOCH" in os.environ:
+        raise ValueError("explicit --current-readable-raw required")
     if args.core_only and args.scenario_shard is not None:
         parser.error("--core-only and --scenario-shard are mutually exclusive")
     if args.scenario_shard is not None and args.consumer:

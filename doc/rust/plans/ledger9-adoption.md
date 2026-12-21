@@ -1,5 +1,53 @@
 # Ledger 9 adoption on the Rust AST line
 
+## Explicit current RAW and SDK metadata references — 21 December 2026
+
+Published `0c4051f4` passes native current75 (75 Rust bodies and 67 Programs),
+Rust checks, generated API/package controls and the constructor and separate Rust
+proof jobs. Compiler qualification remains failed at seven downstream owners:
+those routes select historical whole RAW libraries or captured SDK metadata.
+Their original failures remain recorded.
+
+The local successor selects separately authenticated current references through
+an explicit CLI flag and an immutable compiled/runtime epoch. Its primary scope
+is 22 Sources and 25 existing proof/native owners. A companion covers the existing
+56 positive family SDK definitions, including complete model inventories. Original
+132/137-role routes, historical descriptors, the 16-SDK selection table, defaults,
+fixtures and all proof/application/refusal assertions remain unchanged. Current
+metadata binds the compiler version and all 118 actual runtime source hashes;
+it does not ignore fields or relabel historical runtime bodies.
+
+Actual current compiler captures cover all 56 positives and retain the two distinct
+original refusal inputs. Every checked IR, Program and ZKIR identity/roster matches;
+49 family libraries change and seven remain identical. Independent Data reviews
+accept these generation observations only. A subsequent local Docker test of the
+repaired pure predicates passes all 56 SDK guards, eight pre-key guards and twelve
+paired refusals. It uses retained SDK bytes, ARM tools and x86 compiler material;
+it is not full recipe/API admission, a fresh proof run or native qualification.
+Earlier observer and installer failures remain failed and retained.
+
+Local Docker preflight also caught two integration faults before publication: a
+Cargo-only JSON dependency in standalone build-script controls, and changed owner
+offsets at the frozen Scope76 materializer. Compile-time feature isolation restores
+all six original standalone controls. A versioned transition in the existing
+Vector driver authenticates both current owner bodies before the unchanged frozen
+inverse and derivation; all five materialized bodies retain whole-byte checks.
+The frozen generator, derivation, 4ccb context and 27-role boundary stay intact.
+All 23 context controls pass, including the original sixteen. The failed full run
+remains recorded and grants no qualification credit.
+
+Focused selector, original lane/isolation, wrapper and authority controls pass.
+Darwin arm64 current-RAW Cargo check and both Rust selection controls pass; the
+native-gated family branch is not granted compile or execution credit from them.
+Local ALL, final signed-candidate review and fresh exact-head native owners/aggregate
+remain required before merge. The queue remains #828 then
+#831; feature work is paused. The released Compact 0.36.0 / Ledger 9.1.0.1 matrix,
+constructor initialization, public EntryPoint and real secure two-contract holds
+remain open. Successful current API evidence uses Ledger 9.1.0.2 Git dependencies;
+its guarded Passport pure-consumer step was excluded.
+
+Earlier dated sections retain their original qualification epochs.
+
 ## Current75 readable Rust ownership — 21 December 2026
 
 At published `7f884b71`, native full75 reaches comparison and reports 73 stale

@@ -2030,7 +2030,7 @@ jobs:
           python3 tools/compact-rust-backend/record_compiler_recipe.py --compiler "$COMPACTC" --output "$RUNNER_TEMP/compact-vector-component-products-recipe"
           ZKIR="$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir"
           TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
-          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_vector_component_products_proof.py --compiler-receipt "$RUNNER_TEMP/compact-vector-component-products-recipe/receipt.json" --ts-runtime "$TS_RUNTIME" --zkir "$ZKIR" --output "$RUNNER_TEMP/compact-vector-component-products-proof"
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_vector_component_products_proof.py --compiler-receipt "$RUNNER_TEMP/compact-vector-component-products-recipe/receipt.json" --ts-runtime "$TS_RUNTIME" --zkir "$ZKIR" --output "$RUNNER_TEMP/compact-vector-component-products-proof" --current-readable-raw
 
       - name: Retain failed nested-product qualification diagnostics
         if: failure() && steps.vector_component_products.outcome == 'failure'
@@ -2049,7 +2049,7 @@ jobs:
           python3 tools/compact-rust-backend/record_compiler_recipe.py --compiler "$COMPACTC" --output "$RUNNER_TEMP/compact-nested-component-products-recipe"
           ZKIR="$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir"
           TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
-          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_nested_component_products_proof.py --compiler-receipt "$RUNNER_TEMP/compact-nested-component-products-recipe/receipt.json" --ts-runtime "$TS_RUNTIME" --zkir "$ZKIR" --output "$RUNNER_TEMP/compact-nested-component-products-proof"
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_nested_component_products_proof.py --compiler-receipt "$RUNNER_TEMP/compact-nested-component-products-recipe/receipt.json" --ts-runtime "$TS_RUNTIME" --zkir "$ZKIR" --output "$RUNNER_TEMP/compact-nested-component-products-proof" --current-readable-raw
 
       - name: Retain failed nested component product diagnostics
         if: failure() && steps.nested_component_products.outcome == 'failure'
@@ -2069,7 +2069,7 @@ jobs:
           for gate in stateful_local_vector_widening stateful_vector_value_widening; do
             env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u "tools/compact-rust-backend/check_${gate}_proof.py" \
               --compiler-receipt "$RUNNER_TEMP/compact-nested-component-products-recipe/receipt.json" --ts-runtime "$TS_RUNTIME" --zkir "$ZKIR" \
-              --output "$RUNNER_TEMP/compact-ledger9-vector-proofs/$gate"
+              --output "$RUNNER_TEMP/compact-ledger9-vector-proofs/$gate" --current-readable-raw
           done
 
       - name: Retain nested product proof diagnostics
@@ -2261,7 +2261,7 @@ jobs:
         run: |
           set -euo pipefail
           export PATH="$VECTOR_TOOL_PATH"
-          printf '%s\n' 'c1c90cd77e6e1e01b34a4fc9a8a90573ee903b24a59096732ad807d58c8129ea  .github/scripts/native_vector_entry.py' | /usr/bin/sha256sum --check --strict
+          printf '%s\n' '6165a0ba41560555cf127791371d9fb84286eaa1fdf62cf2f4ecce68b1c67aab  .github/scripts/native_vector_entry.py' | /usr/bin/sha256sum --check --strict
           context_sha=$(/usr/bin/sha256sum "$VECTOR_BOOTSTRAP/context.json" | cut -d' ' -f1)
           request_sha=$(/usr/bin/sha256sum "$VECTOR_BOOTSTRAP/native-request.json" | cut -d' ' -f1)
           env -u LD_LIBRARY_PATH /usr/bin/python3.14 -I -S -B .github/scripts/native_vector_entry.py run \
@@ -2498,7 +2498,7 @@ jobs:
           PYSERVICE
           context_sha=$(sha256sum "$VECTOR_BOOTSTRAP/context.json"|cut -d' ' -f1)
           request_sha=$(sha256sum "$VECTOR_BOOTSTRAP/completed-request.json"|cut -d' ' -f1)
-          printf '%s\n' 'c1c90cd77e6e1e01b34a4fc9a8a90573ee903b24a59096732ad807d58c8129ea  .github/scripts/native_vector_entry.py' | /usr/bin/sha256sum --check --strict
+          printf '%s\n' '6165a0ba41560555cf127791371d9fb84286eaa1fdf62cf2f4ecce68b1c67aab  .github/scripts/native_vector_entry.py' | /usr/bin/sha256sum --check --strict
           env -u LD_LIBRARY_PATH /usr/bin/python3.14 -I -S -B .github/scripts/native_vector_entry.py completed \
             --policy .github/vector-native/delegation.json --policy-signature .github/vector-native/delegation.json.asc \
             --context "${VECTOR_BOOTSTRAP#"$GITHUB_WORKSPACE/"}/context.json" --context-sha256 "$context_sha" \
@@ -2665,7 +2665,7 @@ jobs:
             COMPACT_VECTOR_QUALIFICATION_VIEW="$VECTOR_VIEW" COMPACT_VECTOR_QUALIFICATION_VIEW_SHA256="$VECTOR_VIEW_SHA256" \
             env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u "tools/compact-rust-backend/check_${gate}_proof.py" \
               --compiler-receipt "$receipt" --ts-runtime "$TS_RUNTIME" --zkir "$ZKIR" \
-              --output "$RUNNER_TEMP/compact-ledger9-vector-proofs/$gate"
+              --output "$RUNNER_TEMP/compact-ledger9-vector-proofs/$gate" --current-readable-raw
           done
 
       - name: Retain component-product Vector proof diagnostics
@@ -2821,7 +2821,7 @@ jobs:
           for gate in vector_product_elements aggregate_literal_projection_widening struct_member_literal_widening; do
             env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u "tools/compact-rust-backend/check_${gate}_proof.py" \
               --compiler-receipt "$RUNNER_TEMP/compact-outer-vector-product-recipe/receipt.json" --ts-runtime "$TS_RUNTIME" --zkir "$ZKIR" \
-              --output "$RUNNER_TEMP/compact-ledger9-vector-proofs/$gate"
+              --output "$RUNNER_TEMP/compact-ledger9-vector-proofs/$gate" --current-readable-raw
           done
 
       - name: Retain outer-Vector product proof diagnostics
@@ -2975,7 +2975,7 @@ jobs:
             COMPACT_RUST_WALLET_HANDOFF="$RUNNER_TEMP/compact-counter-wallet-handoff.bin" \
             COMPACT_RUST_DEPLOY_HANDOFF="$RUNNER_TEMP/compact-counter-deploy-handoff.bin" \
             python3 -X faulthandler -u tools/compact-rust-backend/check_compactc_target.py \
-            --proof --scenario-shard "$SHARD"
+            --proof --scenario-shard "$SHARD" --current-readable-raw
 
   native-backend:
     name: Native Rust backend and wallet qualification
@@ -3106,7 +3106,7 @@ jobs:
           cat "$RUNNER_TEMP/compact-proof-material.json"
 
       - name: Check and test native Rust backend
-        run: bash tools/compact-rust-backend/check_native_ci.sh --wallet-only
+        run: bash tools/compact-rust-backend/check_native_ci.sh --wallet-only --current-readable-raw
 
 
   e2e-tests:

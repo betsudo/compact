@@ -78,6 +78,11 @@ def validate_summary(summary, generated):
 
 
 def run(args):
+    if getattr(args, "current_readable_raw", False):
+        import current_readable_raw
+        current_readable_raw.activate(True, os.environ)
+    elif "COMPACT_CURRENT_READABLE_RAW_EPOCH" in os.environ:
+        raise ValueError("explicit --current-readable-raw required")
     output = args.output.absolute()
     require(not output.exists() and not output.is_symlink(), "proof output must be a new destination")
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
@@ -112,7 +117,8 @@ def run(args):
         require(bool(env.get("MIDNIGHT_PP")) and Path(env["MIDNIGHT_PP"]).is_absolute(), "absolute MIDNIGHT_PP required")
         generated = output / "protocol/generated/direct_branch_proofs"
         vector_sources.validate_sdk(selected_source, generated)
-        common.validate_pinned_zkir_artifacts(generated, selected_artifacts)
+        common.validate_pinned_zkir_artifacts(generated, selected_artifacts,
+            current_raw_owner="family:direct_stateful_vector_literal_returns/direct_branch_proofs")
         env["COMPACT_VECTOR_FAMILY_SOURCE_EPOCH"] = source_epoch
         report["source_epoch"] = source_epoch
         env["COMPACT_DIRECT_STATEFUL_VECTOR_GENERATED"] = str(generated)
@@ -362,6 +368,7 @@ if __name__ == "__main__":
     for name in ["ts-runtime", "compiler-receipt", "zkir", "output"]:
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument("--prepare-only", action="store_true", help="compile and verify bindings/material only; no keys/proofs/application")
+    parser.add_argument("--current-readable-raw", action="store_true", help="select the fixed current RAW byte authority")
     run(parser.parse_args())
 
 # This file is part of Compact.

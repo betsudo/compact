@@ -22,6 +22,7 @@ publish = false
 description = "Ledger-8 proof compatibility gate for Rust Compact output"
 
 [features]
+current-readable-raw = []
 vector-family-current-api = ["ledger-transaction"]
 default = []
 extended-current-api = ["ledger-transaction", "dep:compact-rust-extended-constant-vector-projection-sdk", "dep:compact-rust-extended-constant-valued-vector-indices-sdk", "dep:compact-rust-extended-map-size-expression-sdk", "dep:compact-rust-extended-direct-fold-counter-local-capture-sdk", "dep:compact-rust-extended-direct-fold-counter-capture-sdk", "dep:compact-rust-extended-direct-fold-single-sdk", "dep:compact-rust-extended-direct-fold-empty-ordered-sdk", "dep:compact-rust-extended-direct-fold-captured-sdk", "dep:compact-rust-extended-direct-fold-multiple-inputs-sdk", "dep:compact-rust-extended-direct-fold-effectful-reducer-sdk", "dep:compact-rust-extended-direct-fold-witness-reducer-sdk", "dep:compact-rust-extended-direct-fold-inline-effectful-sdk", "dep:compact-rust-extended-direct-fold-inline-branch-sdk", "dep:compact-rust-extended-field-return-wrappers-sdk", "dep:compact-rust-extended-tuple-return-wrappers-sdk", "dep:compact-rust-extended-unit-mutation-initializers-sdk"]

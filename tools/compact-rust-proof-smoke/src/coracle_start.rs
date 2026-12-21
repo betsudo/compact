@@ -127,11 +127,12 @@ fn run_case(root: &Path, blue: bool) -> Result<(), Box<dyn Error>> {
             "../../compact-rust-backend/tests/current-typed-scenarios/coracle/compact-rust-ir.json"
         ),
     )?;
-    v3::validate_pinned_artifacts(
+    v3::validate_pinned_artifacts_current(
         root,
         include_str!(
             "../../compact-rust-backend/tests/coracle-start-current-typed-ledger9-artifacts.json"
         ),
+        "typed:coracle-start",
     )?;
     const NAME: &str = "start";
     let stem = format!("coracle-start-{}", if blue { "blue" } else { "red" });

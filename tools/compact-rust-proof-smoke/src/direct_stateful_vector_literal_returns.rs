@@ -188,7 +188,11 @@ pub(super) fn run(root: &Path) -> Result<(), Box<dyn Error>> {
     } else {
         ARTIFACTS
     };
-    v3::validate_pinned_artifacts(root, artifacts)?;
+    v3::validate_pinned_artifacts_current(
+        root,
+        artifacts,
+        "family:direct_stateful_vector_literal_returns/direct_branch_proofs",
+    )?;
     if root
         .join("direct-stateful-vector-proof-result.json")
         .exists()
