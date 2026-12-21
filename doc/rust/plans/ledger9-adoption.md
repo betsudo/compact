@@ -1,5 +1,22 @@
 # Ledger 9 adoption on the Rust AST line
 
+## Payload helper custody across D2 processes — 21 December 2026
+
+At signed candidate `a7c63028`, native D2 hydration passes, along with the original
+B4 76 and modern213 routes. Its separate full75 consumer then refuses before
+compilation because the payload helper is unavailable on the tools-only import
+path. The failure is reproduced in fresh processes for both reference-view
+reading and projection building. The local repair authenticates the exact payload
+helper bytes in a private module and retains its physical custody checks through
+case and final barriers. It removes the test's masking script-path insertion.
+Both original tools-only regressions pass, as do 26 archive/import/refusal controls,
+66 original derived/Source430/D2 controls and the affected 32/22 script owners.
+These local results grant no native full75 qualification. Fresh Docker and native
+qualification remain required before merge. A7's native Rust Data review accepts
+3,068 passes/nine ignored and 1,199 public methods; its job named MSRV used Rust
+1.99. A7's separate Vector proof job passes, with full artifact Data audit pending.
+All historical evidence retains its epoch; feature work stays paused.
+
 ## Current #828: explicit historical D2 inputs — 21 December 2026
 
 Published `c5efa861` passed native modern213 and original B4 76 comparisons with

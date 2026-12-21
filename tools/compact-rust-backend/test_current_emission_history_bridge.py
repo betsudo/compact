@@ -29,7 +29,6 @@ import zipfile
 import source430_v2_evidence as v2
 
 ROOT=Path(__file__).resolve().parents[2]
-sys.path.insert(0,str(ROOT/'.github/scripts'))
 import current_emission_derived_gate as live
 import current_emission_history_bridge as bridge
 
@@ -178,5 +177,34 @@ class RoleBoundaryControls(unittest.TestCase):
  def test_missing_baseline_refuses(self):
   value=dict(self.roles);value.pop(next(iter(self.base)))
   with self.assertRaises(ValueError):self.boundary(value,bridge.activation())
+
+class PayloadAuthorityControls(unittest.TestCase):
+ def test_default_payload_code_is_exact_and_private(self):
+  import sys
+  before_path=list(sys.path);before_modules=dict(sys.modules)
+  owner=bridge.PayloadAuthority();self.assertEqual(len(owner.raw),15722)
+  self.assertEqual(hashlib.sha256(owner.raw).hexdigest(),bridge.PAYLOAD_CODE['sha256'])
+  self.assertEqual(sys.path,before_path)
+  self.assertNotIn(owner.module,sys.modules.values())
+  self.assertTrue(all(sys.modules.get(k)is v for k,v in before_modules.items()))
+  with self.assertRaises(ValueError):owner.module.__dict__['__builtins__']['__import__']('current_emission_payload')
+  owner.check(full=True)
+ def test_payload_code_alias_mutation_and_rebound_refuse(self):
+  with tempfile.TemporaryDirectory()as temporary:
+   root=Path(temporary).resolve();path=root/bridge.PAYLOAD_CODE['path']
+   write(path,(ROOT/bridge.PAYLOAD_CODE['path']).read_bytes());owner=bridge.PayloadAuthority(root)
+   original=path.read_bytes();write(path,original+b'\n')
+   with self.assertRaises(ValueError):owner.check(full=True)
+   with self.assertRaises(ValueError):bridge.PayloadAuthority(root)
+   write(path,original);owner=bridge.PayloadAuthority(root);backup=root/'saved-code';path.rename(backup);write(path,original)
+   with self.assertRaises(ValueError):owner.check()
+   path.unlink();path.symlink_to(backup)
+   with self.assertRaises((ValueError,OSError)):bridge.PayloadAuthority(root)
+ def test_tools_only_payload_dependency_resolution(self):
+  import subprocess
+  code="from pathlib import Path; import current_emission_history_bridge as b; assert len(b.expected_view(Path(%r)))==11352"%str(ROOT)
+  env=dict(os.environ);env.pop('PYTHONPATH',None)
+  result=subprocess.run([sys.executable,'-B','-c',code],cwd=ROOT/'tools/compact-rust-backend',env=env,capture_output=True,timeout=60)
+  self.assertEqual(result.returncode,0,(result.stdout,result.stderr))
 
 if __name__=='__main__':unittest.main()

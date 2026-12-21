@@ -5,7 +5,7 @@
   "bootstrap": {
     "bytes": 15432,
     "path": ".github/scripts/source430_native_entry.py",
-    "sha256": "c9c217d80eb8b44dffa7473d4023b1dfe88a103a19e3ac724a7582586acdc473"
+    "sha256": "d643b74a872b46b5bdb39a642a03b64c24407090b3706ba1a002631d8b743faf"
   },
   "caller": {
     "bytes": 22594,
@@ -69,9 +69,9 @@
       "sha256": "abb87f25f793932cbffdaf33a03bce2a3218594e6ab6d4db6fd8a5802a3a5575"
     },
     "tools/compact-rust-backend/current_emission_history_bridge.py": {
-      "bytes": 22579,
+      "bytes": 24548,
       "path": "tools/compact-rust-backend/current_emission_history_bridge.py",
-      "sha256": "9a3d4edd72df36df4330d9de6f9b07972b740a53240d9bd3be224371f8116e7e"
+      "sha256": "7c9692e2664e3f9d36bc716ca66f989f976e17491a82b67eb47c730acac74f2a"
     },
     "tools/compact-rust-backend/current_emission_source430_gate.py": {
       "bytes": 35629,

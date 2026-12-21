@@ -86,8 +86,27 @@ def roster(root):
   if stat.S_ISREG(s.st_mode):need(s.st_nlink==1 and stat.S_IMODE(s.st_mode)==0o444,'history hardlink/physical mode');raw=p.read_bytes();result[p.relative_to(root).as_posix()]=dict(path=p.relative_to(root).as_posix(),bytes=len(raw),sha256=digest(raw))
  return result
 
-def _write(root,name,raw):
- import current_emission_payload as payload
+PAYLOAD_CODE=dict(path='.github/scripts/current_emission_payload.py',bytes=15722,sha256='3fb8414523835c85c4d398c4f2a26bbe125667123d8bfc9dcb11498a558dcf63')
+
+class PayloadAuthority:
+ """One pinned current Code dependency, owned without ambient module lookup."""
+ def __init__(self,code_root=None):
+  self.root=Path(__file__).parents[2]if code_root is None else Path(code_root)
+  self.chain=chain(self.root);self.before=state(self.root,PAYLOAD_CODE);self.raw=pin_bytes(self.root,PAYLOAD_CODE)
+  self.check(full=True)
+  module=types.ModuleType('_compact_current_history_payload');module.__file__=str(self.root/PAYLOAD_CODE['path']);module.__package__=''
+  def closed_import(name,globals=None,locals=None,fromlist=(),level=0):
+   need(level==0 and name.split('.')[0]in sys.stdlib_module_names,'payload Code imports only standard library')
+   return builtins.__import__(name,globals,locals,fromlist,level)
+  module.__dict__['__builtins__']={**vars(builtins),'__import__':closed_import}
+  exec(compile(self.raw,module.__file__,'exec',dont_inherit=True),module.__dict__)
+  self.module=module;self.check(full=True)
+ def check(self,full=False):
+  need(chain(self.root)==self.chain and state(self.root,PAYLOAD_CODE)==self.before,'payload Code physical Root/file rebound')
+  if full:need(pin_bytes(self.root,PAYLOAD_CODE)==self.raw,'payload Code body changed')
+
+def _write(root,name,raw,payload_authority):
+ payload_authority.check();payload=payload_authority.module
  relative(name);holder=payload.Root(root);fd=None;opened=[]
  try:
   parent,leaf,parents,opened=holder.parent(name,create=True);holder.check_parent(parents)
@@ -101,6 +120,7 @@ def _write(root,name,raw):
   if fd is not None:os.close(fd)
   for fd in reversed(opened):os.close(fd)
   holder.close()
+ payload_authority.check()
  need(pin_bytes(root,dict(path=name,bytes=len(raw),sha256=digest(raw)))==raw,'historical projection write changed')
 
 def _archive(raw,expected,max_bytes):
@@ -115,7 +135,7 @@ def _archive(raw,expected,max_bytes):
 
 def build_projection(current_root,data_root,code_root,guard=lambda:None):
  """Materialize fixed reference data only; never write the current Root."""
- import current_emission_payload as payload
+ payload_authority=PayloadAuthority();payload=payload_authority.module
  current_root=Path(current_root);data_root=Path(data_root);code_root=Path(code_root)
  for a,b in((current_root,data_root),(current_root,code_root),(data_root,code_root)):
   need(a!=b and not a.is_relative_to(b)and not b.is_relative_to(a),'disjoint history/current/code Roots')
@@ -132,31 +152,33 @@ def build_projection(current_root,data_root,code_root,guard=lambda:None):
   first=t.next();need(first is not None and first.name=='payload-index.json'and first.isfile()and first.mode==0o444 and first.size==payload.INDEX_BYTES and not first.pax_headers,'original payload index header')
   index=t.extractfile(first).read();rows=payload.index_rows(index);members=payload.members(t,rows,guard);need(not set(source)&set(rows),'history data namespaces overlap')
   data_root.mkdir(mode=0o700);code_root.mkdir(mode=0o700)
-  for name,raw in source.items():guard();_write(data_root,name,raw)
+  for name,raw in source.items():guard();_write(data_root,name,raw,payload_authority)
   for name,m in members.items():
-   guard();raw=t.extractfile(m).read(m.size+1);need(len(raw)==rows[name]['bytes']and digest(raw)==rows[name]['sha256'],'original payload body changed');_write(data_root,name,raw)
+   guard();raw=t.extractfile(m).read(m.size+1);need(len(raw)==rows[name]['bytes']and digest(raw)==rows[name]['sha256'],'original payload body changed');_write(data_root,name,raw,payload_authority)
  # Cohort is a separately versioned immutable reference; its law is also checked
  # under both complete Code authorities when bindings are loaded.
  cohort='tools/compact-rust-backend/current_emission_cohort.json';raw=pin_bytes(current_root,dict(path=cohort,bytes=(current_root/cohort).stat().st_size,sha256=digest((current_root/cohort).read_bytes())))
- need(cohort not in source and cohort not in rows,'cohort duplicate');_write(data_root,cohort,raw)
- for name,raw in frozen.items():guard();_write(code_root,name,raw)
+ need(cohort not in source and cohort not in rows,'cohort duplicate');_write(data_root,cohort,raw,payload_authority)
+ for name,raw in frozen.items():guard();_write(code_root,name,raw,payload_authority)
  expected={**{name:{k:r[k]for k in('path','bytes','sha256')}for name,r in static.items()},**{name:{k:r[k]for k in('path','bytes','sha256')}for name,r in rows.items()},cohort:dict(path=cohort,bytes=len(raw),sha256=digest((data_root/cohort).read_bytes()))}
  # Correct cohort length is taken from its preserved body, not the last Code member.
  expected[cohort]['bytes']=(data_root/cohort).stat().st_size
  need(len(expected)==11352 and roster(data_root)==expected,'complete history11352 view differs')
  need(state(current_root,{'path':str(ar.relative_to(current_root))})==before and digest(ar.read_bytes())==payload_hash,'original payload changed')
  descriptor=dict(schema=SCHEMA,currentRoot=str(current_root),currentRootIdentity=list(identity(current_root)),historyRoot=str(data_root),historyRootIdentity=list(identity(data_root)),codeRoot=str(code_root),codeRootIdentity=list(identity(code_root)),authorityPins=AUTHORITY_PINS,payloadSHA256=payload_hash,payloadIndexSHA256=payload.INDEX_SHA256,historyViewSHA256=digest(canonical(expected)),historyViewFiles=11352,referenceOnly=True,nativeContextRetagged=False)
+ payload_authority.check(full=True)
  return descriptor
 
 
-def expected_view(current_root):
- import current_emission_payload as payload
+def expected_view(current_root,*,payload_authority=None):
+ payload_authority=PayloadAuthority()if payload_authority is None else payload_authority
+ need(type(payload_authority)is PayloadAuthority,'exact current payload authority required');payload_authority.check();payload=payload_authority.module
  current_root=Path(current_root);manifest=obj(pin_bytes(current_root,AUTHORITY_PINS[2]));need(manifest['closedMemberCount']==1001,'history1001 manifest')
  result={r['path']:{k:r[k]for k in('path','bytes','sha256')}for r in manifest['members']};need(len(result)==1001,'history1001 duplicate')
  with tarfile.open(current_root/'tools/compact-rust-backend/tests/current-emission-payload.tar.gz',mode='r:gz')as t:
   first=t.next();need(first is not None and first.name=='payload-index.json'and first.size==payload.INDEX_BYTES and first.isfile()and first.mode==0o444 and not first.pax_headers,'original indexed payload required');rows=payload.index_rows(t.extractfile(first).read())
  need(not set(result)&set(rows),'history Source/payload overlap');result.update({name:{k:r[k]for k in('path','bytes','sha256')}for name,r in rows.items()})
- name='tools/compact-rust-backend/current_emission_cohort.json';raw=(current_root/name).read_bytes();result[name]=dict(path=name,bytes=len(raw),sha256=digest(raw));need(len(result)==11352,'history complete11352');return result
+ name='tools/compact-rust-backend/current_emission_cohort.json';raw=(current_root/name).read_bytes();result[name]=dict(path=name,bytes=len(raw),sha256=digest(raw));need(len(result)==11352,'history complete11352');payload_authority.check(full=True);return result
 
 class FrozenAuthority:
  """All14 exact frozen members, isolated project-module map; no sys.modules edit."""
@@ -190,17 +212,18 @@ class Session:
   self.chains={'current':chain(self.current),'history':chain(self.history),'code':chain(self.code)};need(descriptor['historyRootIdentity']==list(identity(self.history))and descriptor['codeRootIdentity']==list(identity(self.code)),'history projection Root rebound')
   self.authority=FrozenAuthority(self.current,self.code);self.old=self.authority.module('current_emission_derived_gate');self.pins={};self.states={};self.kept=set();self.cached=0;self.bindings=None
   # No two-digest decoder: each complete Code authority validates its own view.
-  view=expected_view(self.current);need(roster(self.history)==view and digest(canonical(view))==descriptor['historyViewSHA256']and len(view)==11352,'historical view differs from independent fixed authority');self.view=view;self.view_states={name:state(self.history,pin)for name,pin in view.items()}
+  self.payload=PayloadAuthority();view=expected_view(self.current,payload_authority=self.payload);need(roster(self.history)==view and digest(canonical(view))==descriptor['historyViewSHA256']and len(view)==11352,'historical view differs from independent fixed authority');self.view=view;self.view_states={name:state(self.history,pin)for name,pin in view.items()}
   self.validate_registry(self.live,self.current,'current');self.validate_registry(self.old,self.history,'history')
   ar='tools/compact-rust-backend/tests/current-emission-payload.tar.gz';need(digest((self.current/ar).read_bytes())==descriptor['payloadSHA256'],'actual payload archive differs')
  def check_roots(self):
   for name,root in [('current',self.current),('history',self.history),('code',self.code)]:need(chain(root)==self.chains[name],name+' Root/ancestor rebound')
   self.authority.check()
+  if hasattr(self,'payload'):self.payload.check()
  def remember(self,domain,pin,before,raw,keep):
   self.check_roots();key=(domain,pin['path']);need(len(raw)==pin['bytes']and digest(raw)==pin['sha256'],'domain pin body')
   if key in self.pins:need(self.pins[key]==pin and self.states[key]==before,'conflicting domain-qualified pin')
-  self.pins[key]=dict(pin);self.states[key]=list(before);need(len(set(self.pins)|{('history',name)for name in self.view})+14<=20000,'shared history/current pin-count budget')
-  if keep and key not in self.kept:self.kept.add(key);self.cached+=len(raw);need(self.cached+sum(map(len,self.authority.bodies.values()))<=33554432,'shared history/current metadata cache budget')
+  self.pins[key]=dict(pin);self.states[key]=list(before);need(len(set(self.pins)|{('history',name)for name in self.view})+15<=20000,'shared history/current pin-count budget')
+  if keep and key not in self.kept:self.kept.add(key);self.cached+=len(raw);need(self.cached+sum(map(len,self.authority.bodies.values()))+len(self.payload.raw)<=33554432,'shared history/current metadata cache budget')
  def read(self,domain,root,pin,keep=True):
   need(domain in('current','history')and Path(root)==(self.current if domain=='current'else self.history),'explicit domain/root mismatch')
   before=state(root,pin);raw=pin_bytes(root,pin);need(state(root,pin)==before,'domain snapshot changed during hash');self.remember(domain,pin,before,raw,keep);return raw
@@ -231,7 +254,7 @@ class Session:
    need(state(self.current,{'path':path})==expected,'current native captured physical state changed')
    raw=self.live.safe.read(self.current,path);self.current_capture(dict(path=path,bytes=len(raw),sha256=digest(raw)),False)
  def barrier(self):
-  self.check_roots();self.authority.check(full=True);need(roster(self.history)==self.view,'complete historical view namespace/body changed')
+  self.check_roots();self.authority.check(full=True);self.payload.check(full=True);need(roster(self.history)==self.view,'complete historical view namespace/body changed')
   for name,pin in self.view.items():need(state(self.history,pin)==self.view_states[name],'historical physical view role rebound')
   for(domain,path),pin in self.pins.items():
    root=self.current if domain=='current'else self.history;need(state(root,pin)==self.states[(domain,path)],'domain snapshot physical state changed');pin_bytes(root,pin);need(state(root,pin)==self.states[(domain,path)],'domain snapshot changed during final hash')
