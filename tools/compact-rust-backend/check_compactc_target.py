@@ -1294,7 +1294,8 @@ def main() -> None:
                 scenarios = select_native_scenario_shard(args.scenario_shard)
             for selector, supports_proof in scenarios:
                 run(sys.executable, str(Path(__file__).resolve()), selector,
-                    *(("--proof",) if args.proof and supports_proof else ()))
+                    *(("--proof",) if args.proof and supports_proof else ()),
+                    *(("--current-readable-raw",) if args.current_readable_raw else ()))
         if args.scenario_shard is not None:
             return
         native_outputs = native_targets.check(
