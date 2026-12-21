@@ -1,0 +1,2324 @@
+{
+  "schema": "compact-original-b4-fixture-oracles/v1",
+  "b4Source": "b4fe21fade2818ea77798033e206a6d03ca5e631",
+  "oracleBase": "34816fa827775834c22689633af39b662de10e49",
+  "routes": {
+    "path": ".github/scripts/original_fixture_routes.json",
+    "bytes": 18037,
+    "sha256": "0cf7552e1e6aec5c9ef8551f1f348d3ee89954d6767374b2c95a27f54d3a759b"
+  },
+  "entries": [
+    {
+      "source": {
+        "path": "examples/adt/tests/list_field.compact",
+        "bytes": 1568,
+        "sha256": "cf3056c4f096029c2adcdd2843bd20a68681a0c21c72dc8ece579b2d8b1e5b86"
+      },
+      "currentSource": {
+        "path": "examples/adt/tests/list_field.ledger9.compact",
+        "bytes": 1619,
+        "sha256": "94ce9251f7455725e95b90ceb05184a62b986032146ed2049223aa63f07a6f45"
+      },
+      "frontendFlags": [],
+      "currentFixture": {
+        "path": "tests-rust-backend/adt-list-field/lib.rs",
+        "bytes": 25165,
+        "sha256": "23796014c5570aef5622a03e970430f3c409e8f4968d2ecab9579c9bb6383ec4"
+      },
+      "originalFixture": {
+        "path": "tools/compact-rust-backend/tests/original-b4-34816/tests-rust-backend/adt-list-field/lib.rs",
+        "bytes": 25352,
+        "sha256": "2e19bbd19897b3f2a0d9e79f6d24703af5e4edcdb58be8b5eb187ecb5d9c492d"
+      },
+      "baseFixturePath": "tests-rust-backend/adt-list-field/lib.rs",
+      "programs": []
+    },
+    {
+      "source": {
+        "path": "examples/adt/tests/list_vector_field_4.compact",
+        "bytes": 1677,
+        "sha256": "6e5eacbb5944a0dd159fcd03793697f619dfac85b3f7ddb5133447d710aed81e"
+      },
+      "currentSource": {
+        "path": "examples/adt/tests/list_vector_field_4.ledger9.compact",
+        "bytes": 1749,
+        "sha256": "1051e5f1ba4b4883dbff327079991758d1200e9fdfba278406c95e9b71066aa1"
+      },
+      "frontendFlags": [],
+      "currentFixture": {
+        "path": "tests-rust-backend/adt-list-vector-field-4/lib.rs",
+        "bytes": 28211,
+        "sha256": "10f1b3016a5ffd8ede24fba61fe66faf23d8c54b8f5381ce27f024d205a1e9f5"
+      },
+      "originalFixture": {
+        "path": "tools/compact-rust-backend/tests/original-b4-34816/tests-rust-backend/adt-list-vector-field-4/lib.rs",
+        "bytes": 28649,
+        "sha256": "e4fc0e59451c4168d068a5dcb7d91ccc62a666e2677fd473995aad0273dec299"
+      },
+      "baseFixturePath": "tests-rust-backend/adt-list-vector-field-4/lib.rs",
+      "programs": []
+    },
+    {
+      "source": {
+        "path": "examples/adt/tests/set_vector.compact",
+        "bytes": 1506,
+        "sha256": "318649af5aaa2a110d0f982a26249e6cf00e758804dc0d84150622915d0ccaef"
+      },
+      "currentSource": {
+        "path": "examples/adt/tests/set_vector.ledger9.compact",
+        "bytes": 1524,
+        "sha256": "7e8b11b022a0ee82ae1a8ba827af3c5faf0994ccab9501562157545d9331f9ef"
+      },
+      "frontendFlags": [],
+      "currentFixture": {
+        "path": "tests-rust-backend/adt-set-vector/lib.rs",
+        "bytes": 20452,
+        "sha256": "4690a590a3dc1db40af339a19b27e68ca43aee1d5e5bc7aab9058335b3d24d74"
+      },
+      "originalFixture": {
+        "path": "tools/compact-rust-backend/tests/original-b4-34816/tests-rust-backend/adt-set-vector/lib.rs",
+        "bytes": 20451,
+        "sha256": "0515dc06fc183d105052221a0440acdb8611fa69d66e99e5455fcc4c29d1f95b"
+      },
+      "baseFixturePath": "tests-rust-backend/adt-set-vector/lib.rs",
+      "programs": []
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/call_arg_declared_type.compact",
+        "bytes": 6057,
+        "sha256": "4fcef200298b909bc50d9b59c9b5ab3d72402d55a2179e01adba9e57bbf9a850"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/call_arg_declared_type.ledger9.compact",
+        "bytes": 6113,
+        "sha256": "afa2adbf62144f2fb954a396bf16c0a61eab34a46913f79ad25bbbc8606f887c"
+      },
+      "frontendFlags": [],
+      "currentFixture": {
+        "path": "tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/call_arg_declared_type.rs",
+        "bytes": 93345,
+        "sha256": "a028bd18decf3f7a46c2865236ed59ee8ee1079fedec4a008226ff8cbd91dcf1"
+      },
+      "originalFixture": {
+        "path": "tools/compact-rust-backend/tests/original-b4-34816/tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/call_arg_declared_type.rs",
+        "bytes": 98870,
+        "sha256": "ae839ee6ae1f42cd31043d0bfe0fbc3094f65b72616c2d821cd6debaabf888df"
+      },
+      "baseFixturePath": "tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/call_arg_declared_type.rs",
+      "programs": []
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/choose_field.compact",
+        "bytes": 1213,
+        "sha256": "e77be2124fba3634e30ca2557753c135608d2968ab7a25bb1bba1d164899c8ff"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/choose_field.ledger9.compact",
+        "bytes": 1231,
+        "sha256": "aab94764f9372b25212a513b56cdf7cca43d75371d47a1a1819ffac7a9ef5c01"
+      },
+      "frontendFlags": [],
+      "currentFixture": {
+        "path": "tests-rust-backend/choose-field/lib.rs",
+        "bytes": 1959,
+        "sha256": "ae0b34487f6148c4461fb6786750f0c026df8754add071811452e408359052c5"
+      },
+      "originalFixture": {
+        "path": "tools/compact-rust-backend/tests/original-b4-34816/tests-rust-backend/choose-field/lib.rs",
+        "bytes": 2151,
+        "sha256": "c045811d007573d26f1d67acca71cf5dc0f06d251c75c448dc5dca41a478e378"
+      },
+      "baseFixturePath": "tests-rust-backend/choose-field/lib.rs",
+      "programs": []
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/constant_valued_vector_indices.compact",
+        "bytes": 2837,
+        "sha256": "299cc0462b10dc7f7a25f4586437fa3c4f6ada26bd136691cb2949e0044949e6"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/constant_valued_vector_indices.ledger9.compact",
+        "bytes": 2855,
+        "sha256": "2d1239a2c1a98a16766bb4aae0dbea3f03a234255995bd905d5bc4e791901f97"
+      },
+      "frontendFlags": [
+        "--rust-functional-ledger9"
+      ],
+      "currentFixture": {
+        "path": "tests-rust-backend/constant-valued-vector-indices-source/lib.rs",
+        "bytes": 140607,
+        "sha256": "6f70efbceccc753b8b4f200261ee16a9babcaa3686e8c5c9978899b0901c2d9f"
+      },
+      "originalFixture": {
+        "path": "tests-rust-backend/constant-valued-vector-indices-source/lib.rs",
+        "bytes": 140607,
+        "sha256": "6f70efbceccc753b8b4f200261ee16a9babcaa3686e8c5c9978899b0901c2d9f"
+      },
+      "baseFixturePath": "tests-rust-backend/constant-valued-vector-indices-source/lib.rs",
+      "programs": [
+        {
+          "path": "tests-rust-backend/constant-valued-vector-indices-source/checked-programs/program-0.json",
+          "bytes": 5254,
+          "sha256": "87349698fca8b06516d965e007fc58a765859c55a31cf73782a3a8baaf7ea03a"
+        },
+        {
+          "path": "tests-rust-backend/constant-valued-vector-indices-source/checked-programs/program-1.json",
+          "bytes": 5538,
+          "sha256": "33cf2b8c686f7bafe38ecf6f71f378da5a5186fc13167af6ee0f15ab721fffff"
+        },
+        {
+          "path": "tests-rust-backend/constant-valued-vector-indices-source/checked-programs/program-2.json",
+          "bytes": 6441,
+          "sha256": "b982ec2f969cf7d6bcf7079171274cf4071495a9f3d4d0b61c71024968ad9b40"
+        },
+        {
+          "path": "tests-rust-backend/constant-valued-vector-indices-source/checked-programs/program-3.json",
+          "bytes": 2727,
+          "sha256": "b62f7a6c703acdbd73fb70d9438c999341c97c5dd580cf4f2b1b5840776fa628"
+        },
+        {
+          "path": "tests-rust-backend/constant-valued-vector-indices-source/checked-programs/program-4.json",
+          "bytes": 5149,
+          "sha256": "c54c66ab702fb52f2c0d37f6649efc26bef1499aae53cbf5aeaf8e90bb8b288f"
+        }
+      ]
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/constant_vector_projection.compact",
+        "bytes": 2283,
+        "sha256": "bc6dd0694faeb5f88ed6baa2f170f77cdb147093ad061ccb6a22b06f76f3b082"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/constant_vector_projection.ledger9.compact",
+        "bytes": 2301,
+        "sha256": "081b591e2a95627115f82d97ae01ec34210767560ff0e785d57eeb3e8a83b20e"
+      },
+      "frontendFlags": [
+        "--rust-functional-ledger9"
+      ],
+      "currentFixture": {
+        "path": "tests-rust-backend/constant-vector-projection-source/lib.rs",
+        "bytes": 99752,
+        "sha256": "3b6a065ab7fa5bec3a8c1c8e1537b870b222625898457e6db604535f31e490dd"
+      },
+      "originalFixture": {
+        "path": "tests-rust-backend/constant-vector-projection-source/lib.rs",
+        "bytes": 99752,
+        "sha256": "3b6a065ab7fa5bec3a8c1c8e1537b870b222625898457e6db604535f31e490dd"
+      },
+      "baseFixturePath": "tests-rust-backend/constant-vector-projection-source/lib.rs",
+      "programs": [
+        {
+          "path": "tests-rust-backend/constant-vector-projection-source/checked-programs/program-0.json",
+          "bytes": 3349,
+          "sha256": "68594be36e61be6dee81f75a895ada45190982991b3532f178f00e36fdd87fd3"
+        },
+        {
+          "path": "tests-rust-backend/constant-vector-projection-source/checked-programs/program-1.json",
+          "bytes": 3201,
+          "sha256": "271f721461bd5fbba59cf3025cf4bddd98f08b5b4ad29ab2b88742f9d4d26fec"
+        },
+        {
+          "path": "tests-rust-backend/constant-vector-projection-source/checked-programs/program-2.json",
+          "bytes": 3550,
+          "sha256": "98410f5c4b4324af62299f577c06733852f17ddd26ece81d5d37878ac6023f74"
+        },
+        {
+          "path": "tests-rust-backend/constant-vector-projection-source/checked-programs/program-3.json",
+          "bytes": 2259,
+          "sha256": "04abec8fa60f22a1c06277f97e19b50dab928acc4f714f680ddce7576093366b"
+        },
+        {
+          "path": "tests-rust-backend/constant-vector-projection-source/checked-programs/program-4.json",
+          "bytes": 4566,
+          "sha256": "cc16d718c9fe5d12d12b8d671c6f070d3bf03ebb42940c772f7e6aeb127cf965"
+        }
+      ]
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/constructor_assert_sequence.compact",
+        "bytes": 906,
+        "sha256": "4f2f49d1a75142615e202c84beca71603d3689f7d357121286edba7df126bb5b"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/constructor_assert_sequence.ledger9.compact",
+        "bytes": 917,
+        "sha256": "d60714718273420f713b22aae7f2905cca8a557955e73127a17ad7cd109c14a7"
+      },
+      "frontendFlags": [],
+      "currentFixture": {
+        "path": "tests-rust-backend/constructor-assert-sequence/lib.rs",
+        "bytes": 7662,
+        "sha256": "69ba2dca0e459b32a264bc3cf2595d42dc088206044dd14a0ba71412a6fcd6ab"
+      },
+      "originalFixture": {
+        "path": "tools/compact-rust-backend/tests/original-b4-34816/tests-rust-backend/constructor-assert-sequence/lib.rs",
+        "bytes": 7905,
+        "sha256": "537406569fac28ed98827dd271c6c5efe4a23635984667c007738b4c2a297fe1"
+      },
+      "baseFixturePath": "tests-rust-backend/constructor-assert-sequence/lib.rs",
+      "programs": []
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/constructor_persistent_hash.compact",
+        "bytes": 874,
+        "sha256": "bb9510042acb824c6eac1b92c96390cccffb74ea10255accddd6f7b11884752a"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/constructor_persistent_hash.ledger9.compact",
+        "bytes": 892,
+        "sha256": "90408bb1db83347ea46c715aa9e1e8b69be6777265a6c36ff9408aa2c540e31f"
+      },
+      "frontendFlags": [],
+      "currentFixture": {
+        "path": "tests-rust-backend/constructor-persistent-hash/lib.rs",
+        "bytes": 7396,
+        "sha256": "b53c508d2f5d77f62fea6869ed2ad6e1895394a52ae8e34e93cad5e159cad776"
+      },
+      "originalFixture": {
+        "path": "tools/compact-rust-backend/tests/original-b4-34816/tests-rust-backend/constructor-persistent-hash/lib.rs",
+        "bytes": 7680,
+        "sha256": "3bd6fac0f802fcdcfaa7a661129f04db83574c6f6bacdde084e270945cf4bdb3"
+      },
+      "baseFixturePath": "tests-rust-backend/constructor-persistent-hash/lib.rs",
+      "programs": []
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/constructor_stateful_call_oracle.compact",
+        "bytes": 984,
+        "sha256": "c4b2fe6074e69b86a382806abd4e765c6612e61f13c6ce68b7154336f5ed7252"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/constructor_stateful_call_oracle.ledger9.compact",
+        "bytes": 1002,
+        "sha256": "18c0417848b0256aefa136a01b23914acd9e8fec08f48ea3a47d6d921f36d6b2"
+      },
+      "frontendFlags": [],
+      "currentFixture": {
+        "path": "tests-rust-backend/constructor-stateful-call-oracle/lib.rs",
+        "bytes": 9216,
+        "sha256": "54c53c947cac0282827c775e967c1521f3883e34e2a6af5bc4b6467faee20870"
+      },
+      "originalFixture": {
+        "path": "tools/compact-rust-backend/tests/original-b4-34816/tests-rust-backend/constructor-stateful-call-oracle/lib.rs",
+        "bytes": 9541,
+        "sha256": "dbae29c4fda094db3ea54f1a46332c7741d9948a940ae0b58a30469274046f28"
+      },
+      "baseFixturePath": "tests-rust-backend/constructor-stateful-call-oracle/lib.rs",
+      "programs": []
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/constructor_tuple_coercion.compact",
+        "bytes": 950,
+        "sha256": "7b6484aa2850bc1e4ecc6178db44052fe19575c77bc4dc6652e5ea9b7d719011"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/constructor_tuple_coercion.ledger9.compact",
+        "bytes": 986,
+        "sha256": "2e65c75949ba702010c22407824c652a43707273b245db84d0e15af7f3c90fb6"
+      },
+      "frontendFlags": [],
+      "currentFixture": {
+        "path": "tests-rust-backend/constructor-tuple-coercion/lib.rs",
+        "bytes": 7818,
+        "sha256": "e83c3e17ced4fef6f75c692deb1dac5b845bb3940e37f9706bde4a5079b126f3"
+      },
+      "originalFixture": {
+        "path": "tools/compact-rust-backend/tests/original-b4-34816/tests-rust-backend/constructor-tuple-coercion/lib.rs",
+        "bytes": 8191,
+        "sha256": "ff18b1afe24fbdd254c2b385402185230dc1702c23c24823489b5162fada33f6"
+      },
+      "baseFixturePath": "tests-rust-backend/constructor-tuple-coercion/lib.rs",
+      "programs": []
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/constructor_vector_coercion.compact",
+        "bytes": 854,
+        "sha256": "5ff747a37ab63e4c404fc6108312ed99a6fe7963907f69d01c1df64e463f3e1c"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/constructor_vector_coercion.ledger9.compact",
+        "bytes": 872,
+        "sha256": "c11c1cc536a3c01d1d58a9863d7a5f6bafd1ec4db536597b4bc861f969ce26df"
+      },
+      "frontendFlags": [],
+      "currentFixture": {
+        "path": "tests-rust-backend/constructor-vector-coercion/lib.rs",
+        "bytes": 7665,
+        "sha256": "a9fc459dd91c24e4ed518a45a4274aac1fe09395b9a199df47408a2a45aea7df"
+      },
+      "originalFixture": {
+        "path": "tools/compact-rust-backend/tests/original-b4-34816/tests-rust-backend/constructor-vector-coercion/lib.rs",
+        "bytes": 8050,
+        "sha256": "886628e5b3a87b4312eb5ee22e9295918698174ae7f8699861413cc85d30d86c"
+      },
+      "baseFixturePath": "tests-rust-backend/constructor-vector-coercion/lib.rs",
+      "programs": []
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/direct_fold/captured.compact",
+        "bytes": 988,
+        "sha256": "47ddf7111c9b66d37eccbd554fa3d40b8da192e782d3fed16ec4b63dbd14cb9d"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/direct_fold/captured.ledger9.compact",
+        "bytes": 997,
+        "sha256": "295e18661245ad0e0b6f2563e42ba68116c681742a107d32c343af71c17be82f"
+      },
+      "frontendFlags": [
+        "--rust-functional-ledger9"
+      ],
+      "currentFixture": {
+        "path": "tests-rust-backend/direct-fold-captured-source/lib.rs",
+        "bytes": 22632,
+        "sha256": "3a6f85eef162737eed641d98d45194ab8dc74dc37fa31094e04fec2bba412bb4"
+      },
+      "originalFixture": {
+        "path": "tests-rust-backend/direct-fold-captured-source/lib.rs",
+        "bytes": 22632,
+        "sha256": "3a6f85eef162737eed641d98d45194ab8dc74dc37fa31094e04fec2bba412bb4"
+      },
+      "baseFixturePath": "tests-rust-backend/direct-fold-captured-source/lib.rs",
+      "programs": [
+        {
+          "path": "tests-rust-backend/direct-fold-captured-source/checked-programs/program-0.json",
+          "bytes": 3601,
+          "sha256": "d3eb5e1823123391cf1b5346db699fa067c0d6e19398e2375ea09c9864768174"
+        }
+      ]
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/direct_fold/counter-capture.compact",
+        "bytes": 1049,
+        "sha256": "2b19fe2985d47826a1c37129278118f3468d064b51700b4be5b675f7b7add7c9"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/direct_fold/counter-capture.ledger9.compact",
+        "bytes": 1058,
+        "sha256": "b02aa6b150ed978573ac97dff587f6d079637baa01a8a8dc3fba59c7de9c8435"
+      },
+      "frontendFlags": [
+        "--rust-functional-ledger9"
+      ],
+      "currentFixture": {
+        "path": "tests-rust-backend/direct-fold-counter-capture-source/lib.rs",
+        "bytes": 24718,
+        "sha256": "8bf15745f920ff098addc5f788a6b90cb7cec53eb8bf1122b890b21d8a6ace16"
+      },
+      "originalFixture": {
+        "path": "tests-rust-backend/direct-fold-counter-capture-source/lib.rs",
+        "bytes": 24718,
+        "sha256": "8bf15745f920ff098addc5f788a6b90cb7cec53eb8bf1122b890b21d8a6ace16"
+      },
+      "baseFixturePath": "tests-rust-backend/direct-fold-counter-capture-source/lib.rs",
+      "programs": [
+        {
+          "path": "tests-rust-backend/direct-fold-counter-capture-source/checked-programs/program-0.json",
+          "bytes": 3743,
+          "sha256": "9d7850e82f9de5e95c34ec4f63f239e0ff5baa057b140200a97cb79e1e5a1369"
+        }
+      ]
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/direct_fold/counter-local-capture.compact",
+        "bytes": 1269,
+        "sha256": "1b8823a803e501763cb7797de32c6d5dc3baef434f2e890a0143ca99baf5a993"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/direct_fold/counter-local-capture.ledger9.compact",
+        "bytes": 1278,
+        "sha256": "feb5335681655024ab94754ec69980b8840c14a85196b24973b223bd26ff36e2"
+      },
+      "frontendFlags": [
+        "--rust-functional-ledger9"
+      ],
+      "currentFixture": {
+        "path": "tests-rust-backend/direct-fold-counter-local-capture-source/lib.rs",
+        "bytes": 36056,
+        "sha256": "a8e7db96fe658c868006c84b3cd757e0c7034e13452101945b5695725466fd44"
+      },
+      "originalFixture": {
+        "path": "tests-rust-backend/direct-fold-counter-local-capture-source/lib.rs",
+        "bytes": 36056,
+        "sha256": "a8e7db96fe658c868006c84b3cd757e0c7034e13452101945b5695725466fd44"
+      },
+      "baseFixturePath": "tests-rust-backend/direct-fold-counter-local-capture-source/lib.rs",
+      "programs": [
+        {
+          "path": "tests-rust-backend/direct-fold-counter-local-capture-source/checked-programs/program-0.json",
+          "bytes": 5957,
+          "sha256": "31f6aa1529c9fa0c41607a1c84efdfa2e03a4cbd645e1528f6002bce10622de1"
+        }
+      ]
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/direct_fold/direct.compact",
+        "bytes": 1000,
+        "sha256": "432658fb120e16e04e0549f056aefcdc77f35b6bc09cec3bd9cafc66f4aa1d00"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/direct_fold/direct.ledger9.compact",
+        "bytes": 1009,
+        "sha256": "b5ae1c92a653af2bcac82f846508333cbb5e700f311362d91478010407eaa6ca"
+      },
+      "frontendFlags": [
+        "--rust-functional-ledger9"
+      ],
+      "currentFixture": {
+        "path": "tests-rust-backend/direct-fold-direct-source/lib.rs",
+        "bytes": 20543,
+        "sha256": "40c05846d02bc9e1e3963dfe625c801c518ff71ddc8b19701a538cb98c127f50"
+      },
+      "originalFixture": {
+        "path": "tools/compact-rust-backend/tests/original-b4-34816/tests-rust-backend/direct-fold-direct-source/lib.rs",
+        "bytes": 20591,
+        "sha256": "7d115955a9dd274b4dc4858f113421110bf25371aa55c935c3e483fd0d48495b"
+      },
+      "baseFixturePath": "tests-rust-backend/direct-fold-direct-source/lib.rs",
+      "programs": [
+        {
+          "path": "tools/compact-rust-backend/tests/original-b4-34816/tests-rust-backend/direct-fold-direct-source/checked-programs/program-0.json",
+          "bytes": 2930,
+          "sha256": "7816048649f20f653548fe23c2ef2225b662ad087102a45343dc78f72fd75890"
+        }
+      ]
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/direct_fold/effectful-reducer.compact",
+        "bytes": 972,
+        "sha256": "5504a6e54503313985363aec763debab0766585745a576341f5986db18fcefe5"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/direct_fold/effectful-reducer.ledger9.compact",
+        "bytes": 981,
+        "sha256": "6b1e3e05725a4d63c870f4cd0cf5c73d2be09cb8bb33664b97d2d299304044c7"
+      },
+      "frontendFlags": [
+        "--rust-functional-ledger9"
+      ],
+      "currentFixture": {
+        "path": "tests-rust-backend/direct-fold-effectful-reducer-source/lib.rs",
+        "bytes": 29260,
+        "sha256": "d926b24f8ab1f846348a3894f99ed8d1e7b7aa73ba0480be8226b2335d15ec0f"
+      },
+      "originalFixture": {
+        "path": "tests-rust-backend/direct-fold-effectful-reducer-source/lib.rs",
+        "bytes": 29260,
+        "sha256": "d926b24f8ab1f846348a3894f99ed8d1e7b7aa73ba0480be8226b2335d15ec0f"
+      },
+      "baseFixturePath": "tests-rust-backend/direct-fold-effectful-reducer-source/lib.rs",
+      "programs": [
+        {
+          "path": "tests-rust-backend/direct-fold-effectful-reducer-source/checked-programs/program-0.json",
+          "bytes": 4357,
+          "sha256": "d9b18996628f6b224b5c0bac509a9ab17f0cd40b4331a78516249a95b2d12b52"
+        }
+      ]
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/direct_fold/empty-ordered.compact",
+        "bytes": 992,
+        "sha256": "290e7618df9768e95a23bd03b9d85d7ac82548aabf17091f48fb4151c826475d"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/direct_fold/empty-ordered.ledger9.compact",
+        "bytes": 1001,
+        "sha256": "9dd71ae9748c064266a4b5b3a966a089c64d3a3aac59f12d3f56724bd6444736"
+      },
+      "frontendFlags": [
+        "--rust-functional-ledger9"
+      ],
+      "currentFixture": {
+        "path": "tests-rust-backend/direct-fold-empty-ordered-source/lib.rs",
+        "bytes": 32867,
+        "sha256": "20a7ff2bab6e02322b157c7a5302abb01a7fba2383c55e13132184e40f8a8340"
+      },
+      "originalFixture": {
+        "path": "tests-rust-backend/direct-fold-empty-ordered-source/lib.rs",
+        "bytes": 32867,
+        "sha256": "20a7ff2bab6e02322b157c7a5302abb01a7fba2383c55e13132184e40f8a8340"
+      },
+      "baseFixturePath": "tests-rust-backend/direct-fold-empty-ordered-source/lib.rs",
+      "programs": [
+        {
+          "path": "tests-rust-backend/direct-fold-empty-ordered-source/checked-programs/program-0.json",
+          "bytes": 3237,
+          "sha256": "58a9e41ab7ef0da28786ca5c2d0a1c81b525f2191923b26e0816e5d82c051a36"
+        }
+      ]
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/direct_fold/empty.compact",
+        "bytes": 1000,
+        "sha256": "bbce8adeb80d3439dd76257af0362117709762e24eebf89ee52bed24d98972c4"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/direct_fold/empty.ledger9.compact",
+        "bytes": 1009,
+        "sha256": "f6215553aca0e3d9e85085fec81e76863b120ac4ac17afd2a7f2d6fbe4fda0bf"
+      },
+      "frontendFlags": [
+        "--rust-functional-ledger9"
+      ],
+      "currentFixture": {
+        "path": "tests-rust-backend/direct-fold-empty-source/lib.rs",
+        "bytes": 20543,
+        "sha256": "572bc7e5b7fa1213c44ff108b48ff1509056c23eae5b189996720416c6cbe9cc"
+      },
+      "originalFixture": {
+        "path": "tools/compact-rust-backend/tests/original-b4-34816/tests-rust-backend/direct-fold-empty-source/lib.rs",
+        "bytes": 20591,
+        "sha256": "d3a63358b521c52593ebdb245268b4636e97a6bc126448e49b06914834191e87"
+      },
+      "baseFixturePath": "tests-rust-backend/direct-fold-empty-source/lib.rs",
+      "programs": [
+        {
+          "path": "tools/compact-rust-backend/tests/original-b4-34816/tests-rust-backend/direct-fold-empty-source/checked-programs/program-0.json",
+          "bytes": 2923,
+          "sha256": "43a83fbb92a2808469591ce2a6609306818c6e9801c651e615e97f747802a1e3"
+        }
+      ]
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/direct_fold/guarded.compact",
+        "bytes": 1041,
+        "sha256": "589665da17900a7d6f05a3d421ee253a4cfd78ea67a8663e5e2297404af486a3"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/direct_fold/guarded.ledger9.compact",
+        "bytes": 1061,
+        "sha256": "041dae6de852af3ce70e5bb62167eeefa5d520d513db5d9f4cb49bd12b81aedd"
+      },
+      "frontendFlags": [
+        "--rust-functional-ledger9"
+      ],
+      "currentFixture": {
+        "path": "tests-rust-backend/direct-fold-guarded-source/lib.rs",
+        "bytes": 20775,
+        "sha256": "5365d27532a4bc6782d0e7fd52047d704e964952da493c78df9d30401b4c3b3d"
+      },
+      "originalFixture": {
+        "path": "tools/compact-rust-backend/tests/original-b4-34816/tests-rust-backend/direct-fold-guarded-source/lib.rs",
+        "bytes": 20823,
+        "sha256": "e1b8a35fbd989063287533024a76d6a5178fc9a6d8fba3504b1426a86bbbcbf1"
+      },
+      "baseFixturePath": "tests-rust-backend/direct-fold-guarded-source/lib.rs",
+      "programs": [
+        {
+          "path": "tools/compact-rust-backend/tests/original-b4-34816/tests-rust-backend/direct-fold-guarded-source/checked-programs/program-0.json",
+          "bytes": 2937,
+          "sha256": "5bf61642c7d08255654091666734aea5b587f2ecbb6342470638d856cfc024bb"
+        }
+      ]
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/direct_fold/helper.compact",
+        "bytes": 1073,
+        "sha256": "7a566d0169bc793dbe9ac494cb68643809ecb659594ffd02b460e30aae104f44"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/direct_fold/helper.ledger9.compact",
+        "bytes": 1082,
+        "sha256": "c7e04747ecc1a2430e4a5da9929025ab6d5c11253c310231e1e9c3666ba4cba0"
+      },
+      "frontendFlags": [
+        "--rust-functional-ledger9"
+      ],
+      "currentFixture": {
+        "path": "tests-rust-backend/direct-fold-helper-source/lib.rs",
+        "bytes": 17107,
+        "sha256": "cad61117e2c3dff99197520b192e179453818c5ae3b874bba3501ede51cf4581"
+      },
+      "originalFixture": {
+        "path": "tools/compact-rust-backend/tests/original-b4-34816/tests-rust-backend/direct-fold-helper-source/lib.rs",
+        "bytes": 17155,
+        "sha256": "f8da2dbe193e8747668f3b4ac3b1ad15dc823fe56f4f0739085588c9d3f6e953"
+      },
+      "baseFixturePath": "tests-rust-backend/direct-fold-helper-source/lib.rs",
+      "programs": [
+        {
+          "path": "tools/compact-rust-backend/tests/original-b4-34816/tests-rust-backend/direct-fold-helper-source/checked-programs/program-0.json",
+          "bytes": 2348,
+          "sha256": "5d17577feeadfc0f0d35de18a2de5ace071e46e353654544268202a535df813c"
+        }
+      ]
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/direct_fold/inline-branch.compact",
+        "bytes": 1248,
+        "sha256": "0b0b5123f5344706a337de95f2236c0dfeffa3569588860f3ee0d42c80ac2f5f"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/direct_fold/inline-branch.ledger9.compact",
+        "bytes": 1279,
+        "sha256": "eb6349b6897dd8bd5e24e819f27466065fe54266aad2c5576ed9eebbe4b20120"
+      },
+      "frontendFlags": [
+        "--rust-functional-ledger9"
+      ],
+      "currentFixture": {
+        "path": "tests-rust-backend/direct-fold-inline-branch-source/lib.rs",
+        "bytes": 68875,
+        "sha256": "872cc77d8bab4c17295e108e10ddf780e758fa2103b1b48da1bd2cf17639732a"
+      },
+      "originalFixture": {
+        "path": "tests-rust-backend/direct-fold-inline-branch-source/lib.rs",
+        "bytes": 68875,
+        "sha256": "872cc77d8bab4c17295e108e10ddf780e758fa2103b1b48da1bd2cf17639732a"
+      },
+      "baseFixturePath": "tests-rust-backend/direct-fold-inline-branch-source/lib.rs",
+      "programs": [
+        {
+          "path": "tests-rust-backend/direct-fold-inline-branch-source/checked-programs/program-0.json",
+          "bytes": 10881,
+          "sha256": "c45b2f538e3f20b556b871a927978c63f364657ed22f49056e29401c9ee51feb"
+        }
+      ]
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/direct_fold/inline-effectful.compact",
+        "bytes": 975,
+        "sha256": "4dac98e48a79fadcbabf56dea3d137e595c0aec56f6b5d842c29649db9647d28"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/direct_fold/inline-effectful.ledger9.compact",
+        "bytes": 984,
+        "sha256": "515f5aa004ca1badf76606d030ef70dfe31d63f2587fe8d93dd4aba71c97b7bc"
+      },
+      "frontendFlags": [
+        "--rust-functional-ledger9"
+      ],
+      "currentFixture": {
+        "path": "tests-rust-backend/direct-fold-inline-effectful-source/lib.rs",
+        "bytes": 23758,
+        "sha256": "bb6766c016bcc56a264adc2da7ba3265aa767667176232e4a988a96d52fd24fb"
+      },
+      "originalFixture": {
+        "path": "tests-rust-backend/direct-fold-inline-effectful-source/lib.rs",
+        "bytes": 23758,
+        "sha256": "bb6766c016bcc56a264adc2da7ba3265aa767667176232e4a988a96d52fd24fb"
+      },
+      "baseFixturePath": "tests-rust-backend/direct-fold-inline-effectful-source/lib.rs",
+      "programs": [
+        {
+          "path": "tests-rust-backend/direct-fold-inline-effectful-source/checked-programs/program-0.json",
+          "bytes": 3726,
+          "sha256": "adc3f26bdb27bd751b5a3208de3fe454f7379ab153db22f64d3ed02641ba3796"
+        }
+      ]
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/direct_fold/multi-ordered.compact",
+        "bytes": 1088,
+        "sha256": "2433ab33744728a7084abf2aafc8de1752743a06b33ab1518536e3048d585043"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/direct_fold/multi-ordered.ledger9.compact",
+        "bytes": 1097,
+        "sha256": "fcd1fd82d5cccb573e38236f3b378a9f364756126c05bf9a26754d5f7bcb95e3"
+      },
+      "frontendFlags": [
+        "--rust-functional-ledger9"
+      ],
+      "currentFixture": {
+        "path": "tests-rust-backend/direct-fold-multi-ordered-source/lib.rs",
+        "bytes": 34285,
+        "sha256": "ad08dd40cf006dfc12e45d6f573280bf68f3aea680ccdedd9caa560e7305bcd6"
+      },
+      "originalFixture": {
+        "path": "tests-rust-backend/direct-fold-multi-ordered-source/lib.rs",
+        "bytes": 34285,
+        "sha256": "ad08dd40cf006dfc12e45d6f573280bf68f3aea680ccdedd9caa560e7305bcd6"
+      },
+      "baseFixturePath": "tests-rust-backend/direct-fold-multi-ordered-source/lib.rs",
+      "programs": [
+        {
+          "path": "tests-rust-backend/direct-fold-multi-ordered-source/checked-programs/program-0.json",
+          "bytes": 3670,
+          "sha256": "86ba29a219f960fcf50c533fe66bbd59c11124f1d895fc3cf739224c532699c5"
+        }
+      ]
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/direct_fold/multiple-inputs.compact",
+        "bytes": 1045,
+        "sha256": "195fcbb13cf1dcf1daed28b4fb8687591831c3abc53b433eb0fd02512ab430af"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/direct_fold/multiple-inputs.ledger9.compact",
+        "bytes": 1054,
+        "sha256": "3242e151f448547cbb7a7bade728870f602d47bb54af784ada22b82b4bf662da"
+      },
+      "frontendFlags": [
+        "--rust-functional-ledger9"
+      ],
+      "currentFixture": {
+        "path": "tests-rust-backend/direct-fold-multiple-inputs-source/lib.rs",
+        "bytes": 22470,
+        "sha256": "cd76dcaff525adb5c8c40c092009b956635103caab7c43e30b838fef613aabe0"
+      },
+      "originalFixture": {
+        "path": "tests-rust-backend/direct-fold-multiple-inputs-source/lib.rs",
+        "bytes": 22470,
+        "sha256": "cd76dcaff525adb5c8c40c092009b956635103caab7c43e30b838fef613aabe0"
+      },
+      "baseFixturePath": "tests-rust-backend/direct-fold-multiple-inputs-source/lib.rs",
+      "programs": [
+        {
+          "path": "tests-rust-backend/direct-fold-multiple-inputs-source/checked-programs/program-0.json",
+          "bytes": 3309,
+          "sha256": "44e0ba646645f16c397e870bac021613935271a15e401979c39e504923ac25ca"
+        }
+      ]
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/direct_fold/ordered.compact",
+        "bytes": 1024,
+        "sha256": "ee9694a39da07fb2b212833c9cf1fc70ccbe8b05f0f4b7c427caf41f1d71d96d"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/direct_fold/ordered.ledger9.compact",
+        "bytes": 1033,
+        "sha256": "e45e00f0250499699e25127517863930a29ba5a1466f806d6ddb7edb599ebce2"
+      },
+      "frontendFlags": [
+        "--rust-functional-ledger9"
+      ],
+      "currentFixture": {
+        "path": "tests-rust-backend/direct-fold-ordered-source/lib.rs",
+        "bytes": 29685,
+        "sha256": "009a15bf7778b243adf3f4d09e1ad0f7f662aa99039b61b7a1edee9547cb0bb1"
+      },
+      "originalFixture": {
+        "path": "tests-rust-backend/direct-fold-ordered-source/lib.rs",
+        "bytes": 29685,
+        "sha256": "009a15bf7778b243adf3f4d09e1ad0f7f662aa99039b61b7a1edee9547cb0bb1"
+      },
+      "baseFixturePath": "tests-rust-backend/direct-fold-ordered-source/lib.rs",
+      "programs": [
+        {
+          "path": "tests-rust-backend/direct-fold-ordered-source/checked-programs/program-0.json",
+          "bytes": 3193,
+          "sha256": "70869751460aa89e56a9f53282f33df6d229c4fcb9568b4444c11a5835dea77a"
+        }
+      ]
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/direct_fold/owned-capture.compact",
+        "bytes": 1045,
+        "sha256": "f764b82240597b4b71f5f2a0d90f1fd9042fd1053e3edf48bd03b5d1b03f9c72"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/direct_fold/owned-capture.ledger9.compact",
+        "bytes": 1063,
+        "sha256": "e6f1efe12fc2651f58ee653717ddf6efa63e35386f4e06b453976779f7ad712e"
+      },
+      "frontendFlags": [
+        "--rust-functional-ledger9"
+      ],
+      "currentFixture": {
+        "path": "tests-rust-backend/direct-fold-owned-capture-source/lib.rs",
+        "bytes": 25693,
+        "sha256": "55ae9e7403874512ff697d9a850a47f405c59f5ad850339552df61096d4495cc"
+      },
+      "originalFixture": {
+        "path": "tools/compact-rust-backend/tests/original-b4-34816/tests-rust-backend/direct-fold-owned-capture-source/lib.rs",
+        "bytes": 25822,
+        "sha256": "43ec86f6c5cb7f70b756c79803932e9ec90d870e1fa2478298d2773e34603942"
+      },
+      "baseFixturePath": "tests-rust-backend/direct-fold-owned-capture-source/lib.rs",
+      "programs": [
+        {
+          "path": "tools/compact-rust-backend/tests/original-b4-34816/tests-rust-backend/direct-fold-owned-capture-source/checked-programs/program-0.json",
+          "bytes": 4242,
+          "sha256": "98bcff6d1a565b4159e37516acf62fcae497b3a0dca20956e38b3f1105213238"
+        }
+      ]
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/direct_fold/owned.compact",
+        "bytes": 978,
+        "sha256": "26a6cc4f5d707b674573d9092b4b00ab34c6d9923b9c6810817b9ccd055fe4eb"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/direct_fold/owned.ledger9.compact",
+        "bytes": 996,
+        "sha256": "ea25e3bf9e70d4be514ed0a09c67f878de4ed9a098404858a0ef1621985701ed"
+      },
+      "frontendFlags": [
+        "--rust-functional-ledger9"
+      ],
+      "currentFixture": {
+        "path": "tests-rust-backend/direct-fold-owned-source/lib.rs",
+        "bytes": 20599,
+        "sha256": "395960460509cb3995b374467dbe7cec1fb7f81a3c72ab4b6321ae92e2b546c9"
+      },
+      "originalFixture": {
+        "path": "tools/compact-rust-backend/tests/original-b4-34816/tests-rust-backend/direct-fold-owned-source/lib.rs",
+        "bytes": 20660,
+        "sha256": "9d044a02ab6ccbdee0812c1fc6c9d1b28bb73334f746106cd9385a9d210298b0"
+      },
+      "baseFixturePath": "tests-rust-backend/direct-fold-owned-source/lib.rs",
+      "programs": [
+        {
+          "path": "tools/compact-rust-backend/tests/original-b4-34816/tests-rust-backend/direct-fold-owned-source/checked-programs/program-0.json",
+          "bytes": 2944,
+          "sha256": "511ccbb7e0c15a6c03642b0abf4d17ed9aeed1731e56191e5e11123c334ba22e"
+        }
+      ]
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/direct_fold/shadow-effectful.compact",
+        "bytes": 1125,
+        "sha256": "d7c78b06bf00678175b1e49ba0b0bcacd2e9eae0a80896ac02587492a0eaca5f"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/direct_fold/shadow-effectful.ledger9.compact",
+        "bytes": 1134,
+        "sha256": "4aef4f6996a27cb7c53c8f27146f2cfafbe2772e63f8b44bb40cc0bc6e488bd1"
+      },
+      "frontendFlags": [
+        "--rust-functional-ledger9"
+      ],
+      "currentFixture": {
+        "path": "tests-rust-backend/direct-fold-shadow-effectful-source/lib.rs",
+        "bytes": 37245,
+        "sha256": "0ae12baf6ecd44a75e6d52407ce88dce7a48322bf86c8563e42db2ac4b5304d9"
+      },
+      "originalFixture": {
+        "path": "tools/compact-rust-backend/tests/original-b4-34816/tests-rust-backend/direct-fold-shadow-effectful-source/lib.rs",
+        "bytes": 37357,
+        "sha256": "7c75ea0649c612c0eb0223374de26214ef03d02b759ebadd9429cb3d7c3194a4"
+      },
+      "baseFixturePath": "tests-rust-backend/direct-fold-shadow-effectful-source/lib.rs",
+      "programs": [
+        {
+          "path": "tools/compact-rust-backend/tests/original-b4-34816/tests-rust-backend/direct-fold-shadow-effectful-source/checked-programs/program-0.json",
+          "bytes": 6850,
+          "sha256": "cbb6fce30b6e8593e26b972513bb5d1168e8ac7cd94b73313b90347fcfea6431"
+        }
+      ]
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/direct_fold/shadow.compact",
+        "bytes": 1066,
+        "sha256": "a76ea01f72f050d87201b174aed7b5935c830f17f807b540a3ecce424d561b91"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/direct_fold/shadow.ledger9.compact",
+        "bytes": 1075,
+        "sha256": "e9ded52ff124a7ea51a99ac48fb14c8e2057a7145d129cfe413cfd0a69ce0027"
+      },
+      "frontendFlags": [
+        "--rust-functional-ledger9"
+      ],
+      "currentFixture": {
+        "path": "tests-rust-backend/direct-fold-shadow-source/lib.rs",
+        "bytes": 32636,
+        "sha256": "04260201c9fd307100fbc9a33990bffab06bd157346d6e234cb2b7377a23b420"
+      },
+      "originalFixture": {
+        "path": "tools/compact-rust-backend/tests/original-b4-34816/tests-rust-backend/direct-fold-shadow-source/lib.rs",
+        "bytes": 32748,
+        "sha256": "42df8bbabab234bfcfda4836ab068a52d067ba29c1d5e6658107d817d8adb0cb"
+      },
+      "baseFixturePath": "tests-rust-backend/direct-fold-shadow-source/lib.rs",
+      "programs": [
+        {
+          "path": "tools/compact-rust-backend/tests/original-b4-34816/tests-rust-backend/direct-fold-shadow-source/checked-programs/program-0.json",
+          "bytes": 5852,
+          "sha256": "c867f4d482d5d1662b530a730d084b1753033d98f816fb43caf67ad746a10c91"
+        }
+      ]
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/direct_fold/single.compact",
+        "bytes": 988,
+        "sha256": "9762ad50a102b3033fd08ef57e1519613916b250148c0ce0675a7ce373414032"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/direct_fold/single.ledger9.compact",
+        "bytes": 997,
+        "sha256": "1304c62f88170f495f008bb1ae22949031f2d75f1cd1c99506b46f18d8cd59cb"
+      },
+      "frontendFlags": [
+        "--rust-functional-ledger9"
+      ],
+      "currentFixture": {
+        "path": "tests-rust-backend/direct-fold-single-source/lib.rs",
+        "bytes": 22632,
+        "sha256": "112c7deac74b4d0bec04477a946ec941044dd7a36aecd8bbb1dd3c51c81dd0c7"
+      },
+      "originalFixture": {
+        "path": "tests-rust-backend/direct-fold-single-source/lib.rs",
+        "bytes": 22632,
+        "sha256": "112c7deac74b4d0bec04477a946ec941044dd7a36aecd8bbb1dd3c51c81dd0c7"
+      },
+      "baseFixturePath": "tests-rust-backend/direct-fold-single-source/lib.rs",
+      "programs": [
+        {
+          "path": "tests-rust-backend/direct-fold-single-source/checked-programs/program-0.json",
+          "bytes": 3583,
+          "sha256": "6fcc18196c237e66913705139738e373c31135ba7da27f7101b5106f49c7b8bc"
+        }
+      ]
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/direct_fold/unit.compact",
+        "bytes": 918,
+        "sha256": "47b758104300c438167f94360e91752b53658411dc9ed6871d5b30c0cddf6fd4"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/direct_fold/unit.ledger9.compact",
+        "bytes": 936,
+        "sha256": "1e94ffd3991c34f2333e749fdb956aceabfa27608c5a4ff1a6a6830477673b5d"
+      },
+      "frontendFlags": [
+        "--rust-functional-ledger9"
+      ],
+      "currentFixture": {
+        "path": "tests-rust-backend/direct-fold-unit-source/lib.rs",
+        "bytes": 21443,
+        "sha256": "4032feae898dcc0f3ec700d34b0fee2726f5712121db0da5ad0028508309da47"
+      },
+      "originalFixture": {
+        "path": "tools/compact-rust-backend/tests/original-b4-34816/tests-rust-backend/direct-fold-unit-source/lib.rs",
+        "bytes": 21465,
+        "sha256": "eb7bbb779cc078984a5d16148c4ddc59fd5ae90e86739ed3fd9b5ff10e09954c"
+      },
+      "baseFixturePath": "tests-rust-backend/direct-fold-unit-source/lib.rs",
+      "programs": [
+        {
+          "path": "tools/compact-rust-backend/tests/original-b4-34816/tests-rust-backend/direct-fold-unit-source/checked-programs/program-0.json",
+          "bytes": 3414,
+          "sha256": "2798e1517df83494ac2a3f6c60196086113c78ab05a8ea587df57f54ec6587f6"
+        }
+      ]
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/direct_fold/witness-reducer.compact",
+        "bytes": 968,
+        "sha256": "ef6b39b6eea505fe5a7b0b3288369c6187d9e5fbb984612f5d5347987b327f64"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/direct_fold/witness-reducer.ledger9.compact",
+        "bytes": 977,
+        "sha256": "a7e1c63b74279e0268fb861e848eedca4281b5526261958b9ff0c39cdf3559cc"
+      },
+      "frontendFlags": [
+        "--rust-functional-ledger9"
+      ],
+      "currentFixture": {
+        "path": "tests-rust-backend/direct-fold-witness-reducer-source/lib.rs",
+        "bytes": 25047,
+        "sha256": "4f3ec68a559890c66f6778f7220b97e7bf6a72dedd67810f87dcaee6ee02b896"
+      },
+      "originalFixture": {
+        "path": "tests-rust-backend/direct-fold-witness-reducer-source/lib.rs",
+        "bytes": 25047,
+        "sha256": "4f3ec68a559890c66f6778f7220b97e7bf6a72dedd67810f87dcaee6ee02b896"
+      },
+      "baseFixturePath": "tests-rust-backend/direct-fold-witness-reducer-source/lib.rs",
+      "programs": [
+        {
+          "path": "tests-rust-backend/direct-fold-witness-reducer-source/checked-programs/program-0.json",
+          "bytes": 3011,
+          "sha256": "27dc2b50803c68e454af9c8e85f4565ea294434903d91f2a9eb22dc664f52463"
+        }
+      ]
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/effect_plan_aligned_hashes.compact",
+        "bytes": 1411,
+        "sha256": "675d6f3b04d157a32c5355fc820de1300e0d8a856024c69322ffe76dc9948599"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/effect_plan_aligned_hashes.ledger9.compact",
+        "bytes": 1984,
+        "sha256": "19f234d0755c987f78d33884215b1b654ab975036aa7d946de48af5bdaa30be9"
+      },
+      "frontendFlags": [],
+      "currentFixture": {
+        "path": "tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_aligned_hashes.rs",
+        "bytes": 34614,
+        "sha256": "35150665aa8cfa23d2c3f7cf91dc67818eb63bf1f5e5923133e01d7f8983b46f"
+      },
+      "originalFixture": {
+        "path": "tools/compact-rust-backend/tests/original-b4-34816/tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_aligned_hashes.rs",
+        "bytes": 36073,
+        "sha256": "ac6b03fd5e00d2a47625da68b434ca56bbd13e8de338041c0d01a7fbab20938c"
+      },
+      "baseFixturePath": "tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_aligned_hashes.rs",
+      "programs": []
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/effect_plan_aligned_witness_results.compact",
+        "bytes": 2688,
+        "sha256": "cfc1e79287c7d6572b4d41267d89611aadab65ab3014619c6def21fc00144a3c"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/effect_plan_aligned_witness_results.ledger9.compact",
+        "bytes": 3252,
+        "sha256": "bc305eeaaf1263b9c057d4167e49a04555efdf1fb4853fc3cbc933163052d6b5"
+      },
+      "frontendFlags": [],
+      "currentFixture": {
+        "path": "tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_aligned_witness_results.rs",
+        "bytes": 49587,
+        "sha256": "cdcbf35ff72d528f10d88328667e4274db4f65a7da26afd541121f31da25d6d2"
+      },
+      "originalFixture": {
+        "path": "tools/compact-rust-backend/tests/original-b4-34816/tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_aligned_witness_results.rs",
+        "bytes": 52341,
+        "sha256": "86811e9baefdc54c4dc659266fc5ec39525babf6ed246be924be0ee46da79827"
+      },
+      "baseFixturePath": "tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_aligned_witness_results.rs",
+      "programs": []
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/effect_plan_exact_hash_input.compact",
+        "bytes": 1337,
+        "sha256": "9ada70375bd17e4d602594b5565ec67e72fceb4bf9f4bc5d41ab342ccc0f7bc0"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/effect_plan_exact_hash_input.ledger9.compact",
+        "bytes": 1908,
+        "sha256": "fc9b28be2dc0f46900418eda2331e39f9be55f470bee5408032db210d5d85433"
+      },
+      "frontendFlags": [],
+      "currentFixture": {
+        "path": "tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_exact_hash_input.rs",
+        "bytes": 23225,
+        "sha256": "c00e8989dd0dca7a2429d2cf02fab4a75f0d43ee869b52bd8134bf1f156d217c"
+      },
+      "originalFixture": {
+        "path": "tools/compact-rust-backend/tests/original-b4-34816/tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_exact_hash_input.rs",
+        "bytes": 23998,
+        "sha256": "3a1ff9539f4f2cd6320d453022f2ee4aa8882a5ee0f681b47b40d869d97a0526"
+      },
+      "baseFixturePath": "tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_exact_hash_input.rs",
+      "programs": []
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/effect_plan_jubjub.compact",
+        "bytes": 1450,
+        "sha256": "24926520dd67998c6f3eca8c41d26ad0e605235707a81881bbfd225d9dd2716c"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/effect_plan_jubjub.ledger9.compact",
+        "bytes": 2030,
+        "sha256": "1b45576ec90cd743013b88b18d475320609e41c5e40bcaad5ed261bf71cca0d1"
+      },
+      "frontendFlags": [],
+      "currentFixture": {
+        "path": "tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_jubjub.rs",
+        "bytes": 20286,
+        "sha256": "271268856f540bd7cd71a576b113d3b68ba45692653cd37f2a1e7d745de5be6e"
+      },
+      "originalFixture": {
+        "path": "tools/compact-rust-backend/tests/original-b4-34816/tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_jubjub.rs",
+        "bytes": 21506,
+        "sha256": "75061c830ab337c160651f7d540a8c72db3eeaed16a519de7b7635d3e69c335f"
+      },
+      "baseFixturePath": "tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_jubjub.rs",
+      "programs": []
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/effect_plan_jubjub_projections.compact",
+        "bytes": 844,
+        "sha256": "b7ab602c335957bc68d2aaa3ce664968dc3161fdd8f5700b34880210ec6862f9"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/effect_plan_jubjub_projections.ledger9.compact",
+        "bytes": 1406,
+        "sha256": "4d319065c45dc8c6ab17f7482e11273996e6467fbf369e20385662169553f1e1"
+      },
+      "frontendFlags": [],
+      "currentFixture": {
+        "path": "tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_jubjub_projections.rs",
+        "bytes": 18758,
+        "sha256": "bcf09e900e3a5edbf0bd3a60fcf67dcd85226e28b0121c22d14d2e4d13e9a244"
+      },
+      "originalFixture": {
+        "path": "tools/compact-rust-backend/tests/original-b4-34816/tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_jubjub_projections.rs",
+        "bytes": 19533,
+        "sha256": "5b53655b9f7bd38b2244f70a76ce2270a21263afaff78f9e20e95083d8177e97"
+      },
+      "baseFixturePath": "tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_jubjub_projections.rs",
+      "programs": []
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/effect_plan_kernel.compact",
+        "bytes": 520,
+        "sha256": "e9eacf9ae5c380a8c9b0068eeaa7b4e8fd20fba6dd6053b9fcbcdffbbe28edf9"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/effect_plan_kernel.ledger9.compact",
+        "bytes": 1082,
+        "sha256": "6eb5c89486f9efdc81d6c1b67f6f9304d295d6edf4c851c3ee295ecc35c5e74a"
+      },
+      "frontendFlags": [],
+      "currentFixture": {
+        "path": "tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_kernel.rs",
+        "bytes": 13520,
+        "sha256": "d11bfc7aecea9b27ba79cd43b56a09a0397ed1b9f4f9431cb52146af47ae6813"
+      },
+      "originalFixture": {
+        "path": "tools/compact-rust-backend/tests/original-b4-34816/tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_kernel.rs",
+        "bytes": 13574,
+        "sha256": "8e623d4d9c8ae8eda9af1fb1f241703c9ef3918162b2208bee23270088718d36"
+      },
+      "baseFixturePath": "tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_kernel.rs",
+      "programs": []
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/effect_plan_opaque_aligned_hashes.compact",
+        "bytes": 1380,
+        "sha256": "e88c4ddbe7d9b47a32e0b6cc86dc6cbca4f0a4c60747c6463609f25ae63fc6f3"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/effect_plan_opaque_aligned_hashes.ledger9.compact",
+        "bytes": 2041,
+        "sha256": "d01120726f4b732ece54e822a98984648f7e2270e521e7c93bb1234e825adb7b"
+      },
+      "frontendFlags": [],
+      "currentFixture": {
+        "path": "tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_opaque_aligned_hashes.rs",
+        "bytes": 34063,
+        "sha256": "b7c81e97eb830b19819d5555f39873bc91e8c6b07044a7d41339af2aa087dcea"
+      },
+      "originalFixture": {
+        "path": "tools/compact-rust-backend/tests/original-b4-34816/tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_opaque_aligned_hashes.rs",
+        "bytes": 36501,
+        "sha256": "a8d7912b6930c630f25736b430d2fc91bc15aab392bb3dcad3d2a83dcfb954ef"
+      },
+      "baseFixturePath": "tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_opaque_aligned_hashes.rs",
+      "programs": []
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/effect_plan_owned_calls.compact",
+        "bytes": 2242,
+        "sha256": "ed9d180837d740c4bae72fe40df7e25bee9e23f1841482f1529586ecd793f5aa"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/effect_plan_owned_calls.ledger9.compact",
+        "bytes": 2903,
+        "sha256": "41404e7941c75670198eb718d2eb3cf1476181e01ddf5de056a60f1c408c1681"
+      },
+      "frontendFlags": [],
+      "currentFixture": {
+        "path": "tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_owned_calls.rs",
+        "bytes": 55190,
+        "sha256": "c3627991f6f53f0ae11d6a8817f261db3573fc76c005ecf098d6d84962cf6f30"
+      },
+      "originalFixture": {
+        "path": "tools/compact-rust-backend/tests/original-b4-34816/tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_owned_calls.rs",
+        "bytes": 55509,
+        "sha256": "79b95613530bce347d44a7fb75205ec642287283f0984193ff362e7ff57a2523"
+      },
+      "baseFixturePath": "tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_owned_calls.rs",
+      "programs": []
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/effect_plan_owned_cells.compact",
+        "bytes": 2544,
+        "sha256": "f7bba65757ca51a4c58b9e72df4dafe85664328dbf69f0adc0c8a0aae421e3f8"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/effect_plan_owned_cells.ledger9.compact",
+        "bytes": 3232,
+        "sha256": "7b5c632a5e4ce832bb8dff6a6b70a2f6b28ce736ef973ed0984dba9ffcb6c5c1"
+      },
+      "frontendFlags": [],
+      "currentFixture": {
+        "path": "tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_owned_cells.rs",
+        "bytes": 36541,
+        "sha256": "69410036fc469d5b92e308f1125d6869b7e0f1ab880f59aa1fa3809216bb5bdd"
+      },
+      "originalFixture": {
+        "path": "tools/compact-rust-backend/tests/original-b4-34816/tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_owned_cells.rs",
+        "bytes": 37401,
+        "sha256": "50bc4e060bb14f0a195a59c7ee5a4fd964cd717a021465bd96c74eda0cce91ee"
+      },
+      "baseFixturePath": "tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_owned_cells.rs",
+      "programs": []
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/effect_plan_owned_values.compact",
+        "bytes": 2961,
+        "sha256": "87eb407e7909e202fc1db8afb6d583d2c5d6b48179ea51e16625ece5c6e9425c"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/effect_plan_owned_values.ledger9.compact",
+        "bytes": 3607,
+        "sha256": "60e48bd5235024319de2e985b6ae9f931a88c59d569d1da564bf86234b625c0c"
+      },
+      "frontendFlags": [],
+      "currentFixture": {
+        "path": "tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_owned_values.rs",
+        "bytes": 35708,
+        "sha256": "b8d5d92f3084970f7ed9a68cd9ae7edb5c3bf0eca6385933fa32d20705e09733"
+      },
+      "originalFixture": {
+        "path": "tools/compact-rust-backend/tests/original-b4-34816/tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_owned_values.rs",
+        "bytes": 37087,
+        "sha256": "73f1aa72a4b85c467c14d5c6eae711b368a808b62e288aa2afde53d19f07776d"
+      },
+      "baseFixturePath": "tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_owned_values.rs",
+      "programs": []
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/effect_plan_public_products.compact",
+        "bytes": 1635,
+        "sha256": "1511e1f2b653c762f25cabbbfaa5512092a7a1e0ab668418039c9af4a6f667a6"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/effect_plan_public_products.ledger9.compact",
+        "bytes": 2206,
+        "sha256": "3d1fe3f343276573c19c80231cbcd2dc423d8db41f8f908d8f304e17fcc20052"
+      },
+      "frontendFlags": [],
+      "currentFixture": {
+        "path": "tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_public_products.rs",
+        "bytes": 43556,
+        "sha256": "0bd003ef253071c8a79b151f0af5e832b3d64d54961402cc4ea8a4a5ea84ba1d"
+      },
+      "originalFixture": {
+        "path": "tools/compact-rust-backend/tests/original-b4-34816/tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_public_products.rs",
+        "bytes": 46987,
+        "sha256": "20cc9ece2d28b51deeff18b7fd56468386102de919bc0ae6a7f3aa0e697f2abd"
+      },
+      "baseFixturePath": "tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_public_products.rs",
+      "programs": []
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/effect_plan_pure_calls.compact",
+        "bytes": 1850,
+        "sha256": "e5db7f799fecdc7583e08c33d351af7a80669310d3a919afee232b7e57eff520"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/effect_plan_pure_calls.ledger9.compact",
+        "bytes": 2412,
+        "sha256": "e50cfa32aed35f98e3b702b15a7c38bca25e5da6fbe4d5ce151f5508bb470ca9"
+      },
+      "frontendFlags": [],
+      "currentFixture": {
+        "path": "tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_pure_calls.rs",
+        "bytes": 27494,
+        "sha256": "58cd4d64e816797e1e606608f8a37b25f00133337c4a8bcccca99ac3d6a05223"
+      },
+      "originalFixture": {
+        "path": "tools/compact-rust-backend/tests/original-b4-34816/tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_pure_calls.rs",
+        "bytes": 28358,
+        "sha256": "7fe0db5a48bd768d7da31bacb54052f92b31593b694d07632356dcd0266821a7"
+      },
+      "baseFixturePath": "tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_pure_calls.rs",
+      "programs": []
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/effect_plan_set.compact",
+        "bytes": 2697,
+        "sha256": "a970a43dfb18c04917879f4e359f4206c24ae1f9a73c9657d4dcc2ed56b7ade8"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/effect_plan_set.ledger9.compact",
+        "bytes": 3358,
+        "sha256": "ae16f26a502b7a774e19c0dd28389d2acbf3e66a22ed11ad7933943b57ffbadf"
+      },
+      "frontendFlags": [],
+      "currentFixture": {
+        "path": "tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_set.rs",
+        "bytes": 41976,
+        "sha256": "b522ad6285e132fe8689ed73f6d66e1f476920f189450bd1dcacf11d732c97b7"
+      },
+      "originalFixture": {
+        "path": "tools/compact-rust-backend/tests/original-b4-34816/tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_set.rs",
+        "bytes": 43554,
+        "sha256": "201dda2b6fe878d64f17d277329f6a91f683b9b0dc468269e34314c1b2764b68"
+      },
+      "baseFixturePath": "tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_set.rs",
+      "programs": []
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/effect_plan_stateful_calls.compact",
+        "bytes": 1022,
+        "sha256": "6098dd3313692c875ed8ed5adbb11432dd0ca4e4ee780a4a145c86e10b76d3ce"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/effect_plan_stateful_calls.ledger9.compact",
+        "bytes": 1593,
+        "sha256": "286c232d43379635f4ed9660dc5d02297c926bc842ef7c137d8481e966b0c815"
+      },
+      "frontendFlags": [],
+      "currentFixture": {
+        "path": "tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_stateful_calls.rs",
+        "bytes": 29150,
+        "sha256": "0be6e2865636ebf03b144fd5b2673afc45ad118076bd22b369393a428fb0818a"
+      },
+      "originalFixture": {
+        "path": "tools/compact-rust-backend/tests/original-b4-34816/tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_stateful_calls.rs",
+        "bytes": 30009,
+        "sha256": "80107496a9088dca0a768273c4cd7b2c6bbb190d20f3ac63991fc7fa7b8efc2a"
+      },
+      "baseFixturePath": "tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_stateful_calls.rs",
+      "programs": []
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/effect_plan_terminal_composition.compact",
+        "bytes": 715,
+        "sha256": "1021fb77659e1d32c0cbc1ec3149622522e28c902918bbcdcbc9235ea5a7d851"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/effect_plan_terminal_composition.ledger9.compact",
+        "bytes": 1286,
+        "sha256": "60f96637e0490b85357fe1d07ccf30fba2079cda7a40f94fe323a93147d82413"
+      },
+      "frontendFlags": [],
+      "currentFixture": {
+        "path": "tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_terminal_composition.rs",
+        "bytes": 13529,
+        "sha256": "f5bbb644d801de9bc2ff7f9dfde0b4ee5ebde62944aaa091b04c85a2409453df"
+      },
+      "originalFixture": {
+        "path": "tools/compact-rust-backend/tests/original-b4-34816/tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_terminal_composition.rs",
+        "bytes": 14025,
+        "sha256": "17940ca77c312337c34237699b268802a80f90fc1924d36fade4f02fb29001f6"
+      },
+      "baseFixturePath": "tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_terminal_composition.rs",
+      "programs": []
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/effect_plan_transient_crypto.compact",
+        "bytes": 1164,
+        "sha256": "38316f08c147cf7316b7a78d46a155c5a04840b79e0b122ad1a7a8d0f60e7553"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/effect_plan_transient_crypto.ledger9.compact",
+        "bytes": 1726,
+        "sha256": "e9945fd2f92721275f6e90458be23cc96d742a18b096f61973b47a2e02a1d713"
+      },
+      "frontendFlags": [],
+      "currentFixture": {
+        "path": "tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_transient_crypto.rs",
+        "bytes": 21524,
+        "sha256": "563080c947fa3e2168ce77d335548852584e95077b0fe1bcbcada3754f655cdf"
+      },
+      "originalFixture": {
+        "path": "tools/compact-rust-backend/tests/original-b4-34816/tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_transient_crypto.rs",
+        "bytes": 22460,
+        "sha256": "6ee2ff2ed2495e9d46fcecb2cd473f6d0a450c7f4fab602adcd017d197801f61"
+      },
+      "baseFixturePath": "tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_transient_crypto.rs",
+      "programs": []
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/effect_plan_unsigned_arithmetic.compact",
+        "bytes": 1187,
+        "sha256": "d877f2cd695acc7ee5d94375a578d0d1b6be4294f9c84c1c6b928377ae75300b"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/effect_plan_unsigned_arithmetic.ledger9.compact",
+        "bytes": 1776,
+        "sha256": "54e8ef76ebbcc241d172a96a2a7bb59073094bba3580151d48ec42aebc2a229d"
+      },
+      "frontendFlags": [],
+      "currentFixture": {
+        "path": "tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_unsigned_arithmetic.rs",
+        "bytes": 36281,
+        "sha256": "8c53520c8ee02ee1816773c4d86ad7e1127f52ac83fca1e68e5e40b1ba50a6fc"
+      },
+      "originalFixture": {
+        "path": "tools/compact-rust-backend/tests/original-b4-34816/tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_unsigned_arithmetic.rs",
+        "bytes": 38299,
+        "sha256": "52245c9b4dc380e47b3aa2ade9b9980020681a2483a967579cb1eb656586298d"
+      },
+      "baseFixturePath": "tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_unsigned_arithmetic.rs",
+      "programs": []
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/effect_plan_wide.compact",
+        "bytes": 1254,
+        "sha256": "379d7e45ed84ae4f7fdfa8f12db9da8f4992293e71ba9cea49700d12464e9071"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/effect_plan_wide.ledger9.compact",
+        "bytes": 1265,
+        "sha256": "95b61db2f0db6625fc2af66b83ab41663bd24f91027974f0a9b1774d5aec6781"
+      },
+      "frontendFlags": [],
+      "currentFixture": {
+        "path": "tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_wide.rs",
+        "bytes": 17568,
+        "sha256": "8f2db13384805b57d7b011b4d06d75bbb0b0ab3095450cdf91dcc26f404774d1"
+      },
+      "originalFixture": {
+        "path": "tools/compact-rust-backend/tests/original-b4-34816/tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_wide.rs",
+        "bytes": 17968,
+        "sha256": "b989f312663d1520d99519d8876b20e94e5b485a40cd120b5f34405c6f549085"
+      },
+      "baseFixturePath": "tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_wide.rs",
+      "programs": []
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/effect_plan_witness_domain.compact",
+        "bytes": 1061,
+        "sha256": "892eceeb2bd8278c67414c6a133e798df2d2b6d17fe71fc0efe5a9a410b3265c"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/effect_plan_witness_domain.ledger9.compact",
+        "bytes": 1632,
+        "sha256": "5ee3345f6b7846e6555bacd1e65682a3c17ba4aa5c237606361a34818985677d"
+      },
+      "frontendFlags": [],
+      "currentFixture": {
+        "path": "tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_witness_domain.rs",
+        "bytes": 22381,
+        "sha256": "1d8213594cde59e78b36bc8e0ff74240ef61ede5a3f359549217cf96cf496640"
+      },
+      "originalFixture": {
+        "path": "tools/compact-rust-backend/tests/original-b4-34816/tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_witness_domain.rs",
+        "bytes": 22414,
+        "sha256": "8aeaa68f0d94946ba92718660cdf0d73a1f1bc3eb86a361e629c4894b1531550"
+      },
+      "baseFixturePath": "tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_witness_domain.rs",
+      "programs": []
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/effectful_return_oracle.compact",
+        "bytes": 1098,
+        "sha256": "a9cc617d020aff8ea4dd3cc2da0c0cfbbe8405fa3e1d4c2b759db989816162f0"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/effectful_return_oracle.ledger9.compact",
+        "bytes": 1109,
+        "sha256": "f88058580098f6b5c02476b96c8d96ae47e6b16ed4a1ed8ff7e19db889d602ec"
+      },
+      "frontendFlags": [],
+      "currentFixture": {
+        "path": "tests-rust-backend/effectful-return-oracle/lib.rs",
+        "bytes": 13799,
+        "sha256": "1b2b721eb2d6d8a931cb67ccbc4e5e34dda2ffb9f382f71884325f41db33b8d5"
+      },
+      "originalFixture": {
+        "path": "tests-rust-backend/effectful-return-oracle/lib.rs",
+        "bytes": 13799,
+        "sha256": "1b2b721eb2d6d8a931cb67ccbc4e5e34dda2ffb9f382f71884325f41db33b8d5"
+      },
+      "baseFixturePath": "tests-rust-backend/effectful-return-oracle/lib.rs",
+      "programs": []
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/field_observation_oracle.compact",
+        "bytes": 1766,
+        "sha256": "2a6f8804d4fff23769588d838d2225c7dfb1db82278c6f535ad2946e2f6c9f4c"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/field_observation_oracle.ledger9.compact",
+        "bytes": 1775,
+        "sha256": "7b0e872ea6a2300f96527d13aa625a2c28bf23059f4db28673efede0b6b9887d"
+      },
+      "frontendFlags": [],
+      "currentFixture": {
+        "path": "tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/field_observation_oracle.rs",
+        "bytes": 31080,
+        "sha256": "d2d63de85a4a22d56f7cce0cbde7c7531233cf624e25ec1ea853218e1d4c543b"
+      },
+      "originalFixture": {
+        "path": "tools/compact-rust-backend/tests/original-b4-34816/tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/field_observation_oracle.rs",
+        "bytes": 34410,
+        "sha256": "12650f74b4153836e5aaa0a85c6efea73bdcd97470116f69e12f2e28e61787d7"
+      },
+      "baseFixturePath": "tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/field_observation_oracle.rs",
+      "programs": []
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/field_return_wrappers.compact",
+        "bytes": 2042,
+        "sha256": "73fcc511791bed375eea1d7354703bb47db9646ee08816e2f516d20ada64f1e1"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/field_return_wrappers.ledger9.compact",
+        "bytes": 2165,
+        "sha256": "0b286a9eeb63eed0ee8fe3c7534b3866552d6e69b06667ec0dc72874dd652b4d"
+      },
+      "frontendFlags": [
+        "--rust-functional-ledger9"
+      ],
+      "currentFixture": {
+        "path": "tests-rust-backend/field-return-wrappers-source/lib.rs",
+        "bytes": 158346,
+        "sha256": "2dc8e416ba1597b9080d57d1bdaae6c9cb676fe18872eadaf1d9704fd669844f"
+      },
+      "originalFixture": {
+        "path": "tests-rust-backend/field-return-wrappers-source/lib.rs",
+        "bytes": 158346,
+        "sha256": "2dc8e416ba1597b9080d57d1bdaae6c9cb676fe18872eadaf1d9704fd669844f"
+      },
+      "baseFixturePath": "tests-rust-backend/field-return-wrappers-source/lib.rs",
+      "programs": [
+        {
+          "path": "tests-rust-backend/field-return-wrappers-source/checked-programs/program-0.json",
+          "bytes": 4072,
+          "sha256": "956df29111c4f70f02dab317aac3cd93f8a276cc7fbe4561fa9348a77fef4ed5"
+        },
+        {
+          "path": "tests-rust-backend/field-return-wrappers-source/checked-programs/program-1.json",
+          "bytes": 3670,
+          "sha256": "7681c2bccef5bde85fa9d12a087631704f4e4b42d7520a3c05d56008df737f98"
+        },
+        {
+          "path": "tests-rust-backend/field-return-wrappers-source/checked-programs/program-2.json",
+          "bytes": 8212,
+          "sha256": "8cc3a596b53c9faddad4771e66439112e8b109fa802f3cac86e3a1266a8465a1"
+        },
+        {
+          "path": "tests-rust-backend/field-return-wrappers-source/checked-programs/program-3.json",
+          "bytes": 5771,
+          "sha256": "31132225503102b4f37182994cea9d4c1ad94e4fce927a0a0b5140aaaecb1569"
+        },
+        {
+          "path": "tests-rust-backend/field-return-wrappers-source/checked-programs/program-4.json",
+          "bytes": 5728,
+          "sha256": "e4ab521f0cb4cf0cc2ad8495086978e9e5113fd9e583e44423ca75d6c3851d75"
+        }
+      ]
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/inline_type_scope_oracle.compact",
+        "bytes": 3850,
+        "sha256": "fbfc0cd344194a444e79d408f139f46a2b33e70ec35b1f8e9b5bf0d2126aa915"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/inline_type_scope_oracle.ledger9.compact",
+        "bytes": 3886,
+        "sha256": "79b938198088904a806005ae4d343c4637ed8526874c6a025e17b21e1eb9c63b"
+      },
+      "frontendFlags": [],
+      "currentFixture": {
+        "path": "tests-rust-backend/inline-type-scope-oracle/lib.rs",
+        "bytes": 23756,
+        "sha256": "a30c127ffa8e44acd847afd79c39bd03d2a05d152255ee43087bbedf84e4b7fb"
+      },
+      "originalFixture": {
+        "path": "tools/compact-rust-backend/tests/original-b4-34816/tests-rust-backend/inline-type-scope-oracle/lib.rs",
+        "bytes": 25071,
+        "sha256": "469031cfbafb73a63dbc1cebb573bb7f892ff7f77255587cb25f9dea8d4f9609"
+      },
+      "baseFixturePath": "tests-rust-backend/inline-type-scope-oracle/lib.rs",
+      "programs": []
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/jubjub_scalar_cell.compact",
+        "bytes": 614,
+        "sha256": "317ad54dd2b7d7d44ee0a56a411bd2d4dd7df7785769f47f3b4a0ee159171c01"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/jubjub_scalar_cell.ledger9.compact",
+        "bytes": 1290,
+        "sha256": "aaa1fcd181a4688b55de604c5dfe3baf84874cf82b9a1fa10f4b857896c2319a"
+      },
+      "frontendFlags": [],
+      "currentFixture": {
+        "path": "tests-rust-backend/jubjub-scalar-cell/current_generated.rs",
+        "bytes": 11944,
+        "sha256": "4f55e6b87f4bb801d43533a0b5e8e041aa78c071b378fbed737c178efb58e9aa"
+      },
+      "originalFixture": {
+        "path": "tests-rust-backend/jubjub-scalar-cell/lib.rs",
+        "bytes": 12552,
+        "sha256": "36ce4524978abbb04435a00b28a1a0ada8e3f0fce74239e235f7f504b3fd669c"
+      },
+      "baseFixturePath": "tests-rust-backend/jubjub-scalar-cell/lib.rs",
+      "programs": []
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/literal_coercion_oracle.compact",
+        "bytes": 14874,
+        "sha256": "36f96813375018305b362745442cc3acbcebeb152fd7f44f5c79a4551c58d6a5"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/literal_coercion_oracle.ledger9.compact",
+        "bytes": 15166,
+        "sha256": "326059792fab2b113a5116b57bcfe2de25032822055e2d52f907880efcda9fb6"
+      },
+      "frontendFlags": [],
+      "currentFixture": {
+        "path": "tests-rust-backend/literal-coercion-oracle/lib.rs",
+        "bytes": 22355,
+        "sha256": "d9baae174941750759e1872325af2f21af249294c611656821cf43d9cdd97901"
+      },
+      "originalFixture": {
+        "path": "tools/compact-rust-backend/tests/original-b4-34816/tests-rust-backend/literal-coercion-oracle/lib.rs",
+        "bytes": 23417,
+        "sha256": "b036c44a78763f398b922ec2a742423159b69c2236f03beb841ca30cf7d7ca18"
+      },
+      "baseFixturePath": "tests-rust-backend/literal-coercion-oracle/lib.rs",
+      "programs": []
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/map_literal.compact",
+        "bytes": 886,
+        "sha256": "d47fd36ab003bfdc1cbaa2ab9f4a97b34907bb76812742de541b767ce6ef5e62"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/map_literal.ledger9.compact",
+        "bytes": 895,
+        "sha256": "88912f05c18e6ea4ca92047c1dd3f75b284161b2fbc9cc5e4ec4340b9c298aa0"
+      },
+      "frontendFlags": [],
+      "currentFixture": {
+        "path": "tests-rust-backend/map-literal/lib.rs",
+        "bytes": 9778,
+        "sha256": "54dcf904b3986ec6b4c84bc8c37f5f7a57e519b5e26f2e3ea12cf19d334b61b2"
+      },
+      "originalFixture": {
+        "path": "tools/compact-rust-backend/tests/original-b4-34816/tests-rust-backend/map-literal/lib.rs",
+        "bytes": 10031,
+        "sha256": "214f298bfa3a747e764572dad92761c71ab35f6288c37678a27a5f2defee633e"
+      },
+      "baseFixturePath": "tests-rust-backend/map-literal/lib.rs",
+      "programs": []
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/map_size_expression.compact",
+        "bytes": 1867,
+        "sha256": "4d37416240bda28b644bbed7471281e64dbf8e547bc4bb2736a2f1b7c82d796c"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/map_size_expression.ledger9.compact",
+        "bytes": 1894,
+        "sha256": "99067e48d7949a484fcc79b4f94bc99186ea421a8ebc0ae3bdae5c6b178f93c9"
+      },
+      "frontendFlags": [
+        "--rust-functional-ledger9"
+      ],
+      "currentFixture": {
+        "path": "tests-rust-backend/map-size-expression-source/lib.rs",
+        "bytes": 149930,
+        "sha256": "60aecb872453b5f95667ca7d43be95516f1f18ad90b1d2f9475a54d5d7b807b1"
+      },
+      "originalFixture": {
+        "path": "tests-rust-backend/map-size-expression-source/lib.rs",
+        "bytes": 149930,
+        "sha256": "60aecb872453b5f95667ca7d43be95516f1f18ad90b1d2f9475a54d5d7b807b1"
+      },
+      "baseFixturePath": "tests-rust-backend/map-size-expression-source/lib.rs",
+      "programs": [
+        {
+          "path": "tests-rust-backend/map-size-expression-source/checked-programs/program-0.json",
+          "bytes": 1057,
+          "sha256": "a2eb85842d463551a94890c28ca6a9c3ac4087ecc64bb6311196f5f95c5204f6"
+        },
+        {
+          "path": "tests-rust-backend/map-size-expression-source/checked-programs/program-1.json",
+          "bytes": 2496,
+          "sha256": "94a80025e1cce10dfd116929aa1d265b8fe5accd62477bcbf00fd85a70b53abd"
+        },
+        {
+          "path": "tests-rust-backend/map-size-expression-source/checked-programs/program-2.json",
+          "bytes": 1834,
+          "sha256": "e5e101c4885d587db392c397187632391807dabc6f66b5f4162f763036876092"
+        },
+        {
+          "path": "tests-rust-backend/map-size-expression-source/checked-programs/program-3.json",
+          "bytes": 2686,
+          "sha256": "85e515a1f0684edfd44df9172b250bf6621336651e850297d4a9743c89852ed4"
+        },
+        {
+          "path": "tests-rust-backend/map-size-expression-source/checked-programs/program-4.json",
+          "bytes": 2295,
+          "sha256": "cb1a240d4b9e3bcf8704c856b02af3cbe0e45f6f2f40ccc2f76e363a23901c3f"
+        },
+        {
+          "path": "tests-rust-backend/map-size-expression-source/checked-programs/program-5.json",
+          "bytes": 3485,
+          "sha256": "c674338282fd6987ca2ad648578ae3326b9d16dcc5dae5f60d47deccf39a42db"
+        },
+        {
+          "path": "tests-rust-backend/map-size-expression-source/checked-programs/program-6.json",
+          "bytes": 3146,
+          "sha256": "a406b80c659cb07949a3c238fb6631ca1de699b17a0a9f75e5b5211a00158a80"
+        },
+        {
+          "path": "tests-rust-backend/map-size-expression-source/checked-programs/program-7.json",
+          "bytes": 4143,
+          "sha256": "1188bfedb63bf3a5152e75f919c83964227073b7adc7c1589d62c490690cc5ef"
+        }
+      ]
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/opaque_constructor_order.compact",
+        "bytes": 495,
+        "sha256": "93fe9cd0a7e0e63ef51059bb89323ad79c7900aad5928f454cc7ca3770352061"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/opaque_constructor_order.ledger9.compact",
+        "bytes": 1057,
+        "sha256": "610fbcb0b9fa945172f4205a015495c5b862a03b5efb5015a28471aef7c83141"
+      },
+      "frontendFlags": [],
+      "currentFixture": {
+        "path": "tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/opaque_constructor_order.rs",
+        "bytes": 9065,
+        "sha256": "900e82e76ad59862c6895915d9a846349925d4294aa966e884b13f5e4eea4e90"
+      },
+      "originalFixture": {
+        "path": "tools/compact-rust-backend/tests/original-b4-34816/tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/opaque_constructor_order.rs",
+        "bytes": 9022,
+        "sha256": "675619464a831394c7407355f7f2be5a841839ef4f814edd022d9dab4cd77dd7"
+      },
+      "baseFixturePath": "tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/opaque_constructor_order.rs",
+      "programs": []
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/sealed_ledger_constructor.compact",
+        "bytes": 1004,
+        "sha256": "51b06920a8df92dd22a909de103cc870d3cb60569bc7a13a67f23d2025974f4b"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/sealed_ledger_constructor.ledger9.compact",
+        "bytes": 1013,
+        "sha256": "c12b6dd81eac4af59c624cd3b795921b07d93723b94f4fe3fcc905f2ed0b8319"
+      },
+      "frontendFlags": [],
+      "currentFixture": {
+        "path": "tests-rust-backend/sealed-ledger-constructor/lib.rs",
+        "bytes": 9037,
+        "sha256": "8bf2842a6d3a42d169390a8e63f8c1a7116d5ad5f5fd00c2741e19000457b819"
+      },
+      "originalFixture": {
+        "path": "tools/compact-rust-backend/tests/original-b4-34816/tests-rust-backend/sealed-ledger-constructor/lib.rs",
+        "bytes": 9218,
+        "sha256": "06a79972934ef8797e56d1f1d449f925fcd45d6575018c968cccab4aa626e0ca"
+      },
+      "baseFixturePath": "tests-rust-backend/sealed-ledger-constructor/lib.rs",
+      "programs": []
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/struct_collision_oracle.compact",
+        "bytes": 3697,
+        "sha256": "12dc9ce371dda4ce30f4dfcbcfb5c6f7422c9089e0e8a6d8a63cf0234918491c"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/struct_collision_oracle.ledger9.compact",
+        "bytes": 3715,
+        "sha256": "aed7a814ade5ddc61e7c47d92a8eba04d3329f31f04aedd5ccad84e07a6e5daa"
+      },
+      "frontendFlags": [],
+      "currentFixture": {
+        "path": "tests-rust-backend/struct-collision-oracle/lib.rs",
+        "bytes": 15323,
+        "sha256": "1d1e1b10ac913b6315eed87e102e78428c9221feb6cb1e5de241fe01f8547b7c"
+      },
+      "originalFixture": {
+        "path": "tools/compact-rust-backend/tests/original-b4-34816/tests-rust-backend/struct-collision-oracle/lib.rs",
+        "bytes": 15632,
+        "sha256": "11f5f12ae2933ccf1b8e20ff6ef12a7f3dffd8bddc7074be4fa937a15dd521e2"
+      },
+      "baseFixturePath": "tests-rust-backend/struct-collision-oracle/lib.rs",
+      "programs": []
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/struct_field_projection.compact",
+        "bytes": 1030,
+        "sha256": "757cb9ffead30c4c0f2254a26acb761cf87ad972cad5dc4731711c09102e0719"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/struct_field_projection.ledger9.compact",
+        "bytes": 1048,
+        "sha256": "4b550a53ade669d0fe60ffe9bdf15c2786c5c40fb8158607bac10fcbea2421ed"
+      },
+      "frontendFlags": [],
+      "currentFixture": {
+        "path": "tests-rust-backend/struct-field-projection/lib.rs",
+        "bytes": 2236,
+        "sha256": "a7b4f160bb7e65eac811f380baad29515baae7cf100760e0a4f77f479c570bd0"
+      },
+      "originalFixture": {
+        "path": "tools/compact-rust-backend/tests/original-b4-34816/tests-rust-backend/struct-field-projection/lib.rs",
+        "bytes": 2268,
+        "sha256": "49b1a3b8113ad5e3da243ce81098f4378cffc3e61bce1d0b8344e26351bad490"
+      },
+      "baseFixturePath": "tests-rust-backend/struct-field-projection/lib.rs",
+      "programs": []
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/ternary_cond_oracle.compact",
+        "bytes": 12148,
+        "sha256": "e95aef740573d9e5ba8980a74c0eabdf1c5fad4948750aeaa2a80502c3025b73"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/ternary_cond_oracle.ledger9.compact",
+        "bytes": 12410,
+        "sha256": "26c9d779927624e31d614c56118aac3c80352df2e77236c4720d6821ca42a918"
+      },
+      "frontendFlags": [],
+      "currentFixture": {
+        "path": "tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/ternary_cond_oracle.rs",
+        "bytes": 142970,
+        "sha256": "d09c68ccdfeae70a10e1ffd64396cde6d76f1f191b2c3f0fc52cfa92afc8d1ab"
+      },
+      "originalFixture": {
+        "path": "tools/compact-rust-backend/tests/original-b4-34816/tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/ternary_cond_oracle.rs",
+        "bytes": 152570,
+        "sha256": "3b751be07a90d31dc594e1d3667c59ee993aadce0573d287b554402254924cfc"
+      },
+      "baseFixturePath": "tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/ternary_cond_oracle.rs",
+      "programs": []
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/tuple_destructure.compact",
+        "bytes": 4209,
+        "sha256": "9956309ba73d0f304b1bcedbd921fa5511c99dd39a38c6d67246822990e4bfdb"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/tuple_destructure.ledger9.compact",
+        "bytes": 4265,
+        "sha256": "3e9d6b9e5d78c6594e4448bbb455315787eab56e8a60449805799fbf62145703"
+      },
+      "frontendFlags": [],
+      "currentFixture": {
+        "path": "tests-rust-backend/tuple-destructure/lib.rs",
+        "bytes": 12353,
+        "sha256": "08162a1a022c48676de77fcc11c130bac79adf1b1d63c94fafd75bc6541de1ef"
+      },
+      "originalFixture": {
+        "path": "tools/compact-rust-backend/tests/original-b4-34816/tests-rust-backend/tuple-destructure/lib.rs",
+        "bytes": 13026,
+        "sha256": "64e4edb80e1cf3571fa411ba64520e6e75462205761d430ff7b5d4c14b72809d"
+      },
+      "baseFixturePath": "tests-rust-backend/tuple-destructure/lib.rs",
+      "programs": []
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/tuple_oracle.compact",
+        "bytes": 3883,
+        "sha256": "7d8ff7b559a41897cdbd327b6c2c7e2c29673d00f4d7c67ec7bd901f8a1b2bcc"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/tuple_oracle.ledger9.compact",
+        "bytes": 3939,
+        "sha256": "1a4d505f6cfda98e4640d5e19df133b7bd122a5b0dbce93a86bb5d94d064fd07"
+      },
+      "frontendFlags": [],
+      "currentFixture": {
+        "path": "tests-rust-backend/tuple-oracle/lib.rs",
+        "bytes": 11042,
+        "sha256": "f777ecb65be961c7badbe1296cb48548ae517e3be33bc2c52180c68195bb6c57"
+      },
+      "originalFixture": {
+        "path": "tools/compact-rust-backend/tests/original-b4-34816/tests-rust-backend/tuple-oracle/lib.rs",
+        "bytes": 11505,
+        "sha256": "359313fc38794994e162fafd74883b0e82d88dce4000305cd3f8df22871a8980"
+      },
+      "baseFixturePath": "tests-rust-backend/tuple-oracle/lib.rs",
+      "programs": []
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/tuple_return_wrappers.compact",
+        "bytes": 2840,
+        "sha256": "79f63acf61479c9d3cf0a90839687aab4e3b976875753041071d341bd1e1ce98"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/tuple_return_wrappers.ledger9.compact",
+        "bytes": 3098,
+        "sha256": "355e3b97c6d6e23f01c39aebfb6df3202921735abc4d815d8d3261ec36b3863e"
+      },
+      "frontendFlags": [
+        "--rust-functional-ledger9"
+      ],
+      "currentFixture": {
+        "path": "tests-rust-backend/tuple-return-wrappers-source/lib.rs",
+        "bytes": 375384,
+        "sha256": "c6cb0d131bf70b5c1c7214e71bae0cae438cd775380fe50b616c513ead6e7e12"
+      },
+      "originalFixture": {
+        "path": "tests-rust-backend/tuple-return-wrappers-source/lib.rs",
+        "bytes": 375384,
+        "sha256": "c6cb0d131bf70b5c1c7214e71bae0cae438cd775380fe50b616c513ead6e7e12"
+      },
+      "baseFixturePath": "tests-rust-backend/tuple-return-wrappers-source/lib.rs",
+      "programs": [
+        {
+          "path": "tests-rust-backend/tuple-return-wrappers-source/checked-programs/program-0.json",
+          "bytes": 6044,
+          "sha256": "ccacb35a51bfb1986b463792adf4800a87baffe97ed91df8938f850a1f7e8a94"
+        },
+        {
+          "path": "tests-rust-backend/tuple-return-wrappers-source/checked-programs/program-1.json",
+          "bytes": 4577,
+          "sha256": "2a953e4b611f5a111c86f4633e955580537411bc001122357be68f61c4f4a18a"
+        },
+        {
+          "path": "tests-rust-backend/tuple-return-wrappers-source/checked-programs/program-2.json",
+          "bytes": 10824,
+          "sha256": "22985a1ef9fdddc1bd405d9d20ba0430d108877f9ef0e55c9db84119414f5a4b"
+        },
+        {
+          "path": "tests-rust-backend/tuple-return-wrappers-source/checked-programs/program-3.json",
+          "bytes": 6210,
+          "sha256": "e5fc4ad995436862c4619f8073bde989236a75eb6445b40613824dc1468b76e6"
+        },
+        {
+          "path": "tests-rust-backend/tuple-return-wrappers-source/checked-programs/program-4.json",
+          "bytes": 6561,
+          "sha256": "6b84b347328185acfe95b2f547672dc16cf4131896e7d1df9707083be05343c9"
+        },
+        {
+          "path": "tests-rust-backend/tuple-return-wrappers-source/checked-programs/program-5.json",
+          "bytes": 6562,
+          "sha256": "0b63f2612d76e3e6546e182b9cfba266a054452b31e497b6062cfc213eb77568"
+        },
+        {
+          "path": "tests-rust-backend/tuple-return-wrappers-source/checked-programs/program-6.json",
+          "bytes": 6086,
+          "sha256": "64ff0d64367cb6f8e4b8919a7cc5e99a8327ba16db7852f8fd04ea074c4b54cf"
+        },
+        {
+          "path": "tests-rust-backend/tuple-return-wrappers-source/checked-programs/program-7.json",
+          "bytes": 8424,
+          "sha256": "f610d3e5747b2447dc5db65e9b8d0cd320a3824ae689095d160c3d3635a63698"
+        }
+      ]
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/unit_composition_crypto.compact",
+        "bytes": 1948,
+        "sha256": "100a7153e8de09860c8d9eac1075e27a1727d3239e10d57ac5005fb63b5985eb"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/unit_composition_crypto.ledger9.compact",
+        "bytes": 1975,
+        "sha256": "d8a1ad1255a7de121214bac5a0b87954b072e68d8935e0c5e6ea542917d648c6"
+      },
+      "frontendFlags": [],
+      "currentFixture": {
+        "path": "tests-rust-backend/unit-composition-crypto/lib.rs",
+        "bytes": 48576,
+        "sha256": "2a4c38c2779203401bd877bb9ee81d06a4fc8cb80c2936e3b4ac4ee4c5256544"
+      },
+      "originalFixture": {
+        "path": "tools/compact-rust-backend/tests/original-b4-34816/tests-rust-backend/unit-composition-crypto/lib.rs",
+        "bytes": 50560,
+        "sha256": "798eb74a121e9dcb8dc77c29758511683095ea6f197d4c0f30d2702a2d2b29a4"
+      },
+      "baseFixturePath": "tests-rust-backend/unit-composition-crypto/lib.rs",
+      "programs": []
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/unit_mutation_initializers.compact",
+        "bytes": 5057,
+        "sha256": "9bdcb772a0234070d292434b1f548aaa7729785c2d14e42661f9daf9829d6caf"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/unit_mutation_initializers.ledger9.compact",
+        "bytes": 5372,
+        "sha256": "3f50c7ecbfb708b9d303f9517031efba06177f6cb5af7d3db2b9377010250b42"
+      },
+      "frontendFlags": [
+        "--rust-functional-ledger9"
+      ],
+      "currentFixture": {
+        "path": "tests-rust-backend/unit-mutation-initializers-source/lib.rs",
+        "bytes": 590703,
+        "sha256": "909deb35ea6c30802d562d483d5b774af4e3adc4f06b4d3715a4efdcaf4af0c5"
+      },
+      "originalFixture": {
+        "path": "tests-rust-backend/unit-mutation-initializers-source/lib.rs",
+        "bytes": 590703,
+        "sha256": "909deb35ea6c30802d562d483d5b774af4e3adc4f06b4d3715a4efdcaf4af0c5"
+      },
+      "baseFixturePath": "tests-rust-backend/unit-mutation-initializers-source/lib.rs",
+      "programs": [
+        {
+          "path": "tests-rust-backend/unit-mutation-initializers-source/checked-programs/program-0.json",
+          "bytes": 6667,
+          "sha256": "0f200ae7f6abbd4cb1610a61e57bd00b7418293ea55e3beb008963b2b320f6f7"
+        },
+        {
+          "path": "tests-rust-backend/unit-mutation-initializers-source/checked-programs/program-1.json",
+          "bytes": 8323,
+          "sha256": "3c0c8217c337550d4d2d2b472c7dc7bebec86507a682ac7e5f867c8618dd3535"
+        },
+        {
+          "path": "tests-rust-backend/unit-mutation-initializers-source/checked-programs/program-10.json",
+          "bytes": 5083,
+          "sha256": "90eff23c309261266538b646c2d7f13ea0fef095bfe8050c9c975d2916856be5"
+        },
+        {
+          "path": "tests-rust-backend/unit-mutation-initializers-source/checked-programs/program-11.json",
+          "bytes": 6657,
+          "sha256": "47eb1eaf0a3102c05340ecc3110047c5c807a70a4cea0a9493e9be8d6efa2df4"
+        },
+        {
+          "path": "tests-rust-backend/unit-mutation-initializers-source/checked-programs/program-12.json",
+          "bytes": 5014,
+          "sha256": "8cbb561cbae0123771ac744e1fa1c78e7c8dad7b28586fd3521e5e8701dbbbb3"
+        },
+        {
+          "path": "tests-rust-backend/unit-mutation-initializers-source/checked-programs/program-13.json",
+          "bytes": 12571,
+          "sha256": "a6796cbbc349d0bef3e9409ebafc59ce2596001f71e91c139e79eae88c3b1c92"
+        },
+        {
+          "path": "tests-rust-backend/unit-mutation-initializers-source/checked-programs/program-14.json",
+          "bytes": 12479,
+          "sha256": "02156b3c6ac7c8b9d993f1d4af5c3d6531a21e4a3f5b44de69c6effc355ff215"
+        },
+        {
+          "path": "tests-rust-backend/unit-mutation-initializers-source/checked-programs/program-2.json",
+          "bytes": 14830,
+          "sha256": "aa7ce7f53df2aca036f51cbd3264be1c0da85cf829ae83479c09a05fa5b796e5"
+        },
+        {
+          "path": "tests-rust-backend/unit-mutation-initializers-source/checked-programs/program-3.json",
+          "bytes": 9160,
+          "sha256": "7e8cb6e630ebe97f70950b5d6ae8a10e75998c52ca081bc853749a7e67611bbb"
+        },
+        {
+          "path": "tests-rust-backend/unit-mutation-initializers-source/checked-programs/program-4.json",
+          "bytes": 3315,
+          "sha256": "d6fd5f73e4cedfc34cffba485b8cef49df04c6024d7e5b982cfdac8f5573c420"
+        },
+        {
+          "path": "tests-rust-backend/unit-mutation-initializers-source/checked-programs/program-5.json",
+          "bytes": 4531,
+          "sha256": "5821c65b16601d7006dcfe5a9b1a004f0430ef381c3e137ec62e6edd71fa1341"
+        },
+        {
+          "path": "tests-rust-backend/unit-mutation-initializers-source/checked-programs/program-6.json",
+          "bytes": 3171,
+          "sha256": "e7d82fde22b8a596153560e1ecf11063160b316606634071b2fde66751d21726"
+        },
+        {
+          "path": "tests-rust-backend/unit-mutation-initializers-source/checked-programs/program-7.json",
+          "bytes": 3171,
+          "sha256": "44ed4f292c34d08157e9d6e7712460309af0334108abb8ef24c0a71d2cc7092d"
+        },
+        {
+          "path": "tests-rust-backend/unit-mutation-initializers-source/checked-programs/program-8.json",
+          "bytes": 12278,
+          "sha256": "2f3f362daf0026affaef2e4cff8eba96150f67ea5ac3e0eb03982bfc9deb4f92"
+        },
+        {
+          "path": "tests-rust-backend/unit-mutation-initializers-source/checked-programs/program-9.json",
+          "bytes": 5472,
+          "sha256": "19257d57afabd675b1de722ff0bd2a937c2c5e84adfdd6a87969e0b748e9a219"
+        }
+      ]
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/vc_passport_adoption/src/digital-passport-credential.compact",
+        "bytes": 3101,
+        "sha256": "c2db910878fa3b8e86d2fd1be129401e42db9100ccfa3c229acb9b59b4241624"
+      },
+      "currentSource": null,
+      "frontendFlags": [],
+      "currentFixture": {
+        "path": "tests-rust-backend/vc-passport-adoption/current_generated.rs",
+        "bytes": 170461,
+        "sha256": "309e45c9569c0a198ff17ce9ba43d9c95a7c4d2e50fb5fc48c3fdfc6550dfd48"
+      },
+      "originalFixture": {
+        "path": "tests-rust-backend/vc-passport-adoption/lib.rs",
+        "bytes": 174133,
+        "sha256": "aa87431e9778970a739221f88fbb83970412576e1a72819d7183613db2621009"
+      },
+      "baseFixturePath": "tests-rust-backend/vc-passport-adoption/lib.rs",
+      "programs": []
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/vector_widen.compact",
+        "bytes": 3039,
+        "sha256": "3c7dd15f4a2950b48ffce8f97725da29bec99a5eea9eb1526af0816cfffde497"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/vector_widen.ledger9.compact",
+        "bytes": 3170,
+        "sha256": "6f5bbee42ff7f54d2aaf8ad9000eabb13fc091a6fc17a7a6ee09d728319ea9cf"
+      },
+      "frontendFlags": [],
+      "currentFixture": {
+        "path": "tests-rust-backend/vector-widen/lib.rs",
+        "bytes": 13081,
+        "sha256": "3d5983d4c92b5db91778716d430a9acc9af7e0315351616d766a6b658827616d"
+      },
+      "originalFixture": {
+        "path": "tools/compact-rust-backend/tests/original-b4-34816/tests-rust-backend/vector-widen/lib.rs",
+        "bytes": 13810,
+        "sha256": "526124a6bb99f14770b1e05864fea2e8a4b5d3c836d094ca81aa2ae1e85d08ac"
+      },
+      "baseFixturePath": "tests-rust-backend/vector-widen/lib.rs",
+      "programs": []
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/witness_effect_order.compact",
+        "bytes": 1219,
+        "sha256": "d2b4b4b2ad94776aa27a4354e6c1fe9253b342e267fa4eb4bf05a3e9450f9a58"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/witness_effect_order.ledger9.compact",
+        "bytes": 1246,
+        "sha256": "a25c25dcd8d03c398988df73aa7261ec6545f9e55953dcf8e4b67c7c31fa8ddd"
+      },
+      "frontendFlags": [],
+      "currentFixture": {
+        "path": "tests-rust-backend/witness-effect-order/lib.rs",
+        "bytes": 21915,
+        "sha256": "01edbdb85727c9552b48961ceffee4b1a6e92b0540e333f631c46828245afcfd"
+      },
+      "originalFixture": {
+        "path": "tools/compact-rust-backend/tests/original-b4-34816/tests-rust-backend/witness-effect-order/lib.rs",
+        "bytes": 23162,
+        "sha256": "4d8dbe5f55e50081c218086ed4253bb3c5bd5446abcedb55f353c7d980a7ead8"
+      },
+      "baseFixturePath": "tests-rust-backend/witness-effect-order/lib.rs",
+      "programs": []
+    },
+    {
+      "source": {
+        "path": "examples/rust_backend/witness_vector_action.compact",
+        "bytes": 1190,
+        "sha256": "2c8403d8dbc0f9127b38dd7be87864b363aec91f40b09369633c0a99d604aacf"
+      },
+      "currentSource": {
+        "path": "examples/rust_backend/witness_vector_action.ledger9.compact",
+        "bytes": 1208,
+        "sha256": "18cd7f328e2552145a98447599f2b9a117909a611484f325be024e3edcbf7ef4"
+      },
+      "frontendFlags": [],
+      "currentFixture": {
+        "path": "tests-rust-backend/witness-vector-action/lib.rs",
+        "bytes": 23584,
+        "sha256": "5d0c283edd16d54ad4b1dd5f65b13ee7fd68335fefed45ebfa2c87b6e1316a5f"
+      },
+      "originalFixture": {
+        "path": "tests-rust-backend/witness-vector-action/lib.rs",
+        "bytes": 23584,
+        "sha256": "5d0c283edd16d54ad4b1dd5f65b13ee7fd68335fefed45ebfa2c87b6e1316a5f"
+      },
+      "baseFixturePath": "tests-rust-backend/witness-vector-action/lib.rs",
+      "programs": []
+    },
+    {
+      "source": {
+        "path": "test-center/test-contracts/coracle.compact",
+        "bytes": 10958,
+        "sha256": "10ced7203dddacb0f8f72fb7b8cd77601ce48e27d44e1629404971c9500a919f"
+      },
+      "currentSource": {
+        "path": "test-center/test-contracts/coracle.ledger9.compact",
+        "bytes": 11066,
+        "sha256": "aa671db5b5b03d681655783e5f6f6b8c270067edc17f659aa381f10641506fc5"
+      },
+      "frontendFlags": [],
+      "currentFixture": {
+        "path": "tools/compact-rust-backend/tests/generated-snapshots/test-center/test-contracts/coracle.rs",
+        "bytes": 271098,
+        "sha256": "f958179fc8a3eb85365750dc752383e5d12784531e46e10adfa4bc52dc67f63f"
+      },
+      "originalFixture": {
+        "path": "tools/compact-rust-backend/tests/original-b4-34816/tools/compact-rust-backend/tests/generated-snapshots/test-center/test-contracts/coracle.rs",
+        "bytes": 292797,
+        "sha256": "217c702d86fd5b59c72a00c0bbe056b5061667a2432579e3ce8d97baceba524c"
+      },
+      "baseFixturePath": "tools/compact-rust-backend/tests/generated-snapshots/test-center/test-contracts/coracle.rs",
+      "programs": []
+    },
+    {
+      "source": {
+        "path": "tools/compact-rust-backend/tests/point-composition/point_digest.compact",
+        "bytes": 1585,
+        "sha256": "a25583542fa4663943c5bec61144911c2014df7019e44cae0d071b97198f994d"
+      },
+      "currentSource": {
+        "path": "tools/compact-rust-backend/tests/point-composition/point_digest.ledger9.compact",
+        "bytes": 1603,
+        "sha256": "d3ceb103f79f43312ef280bc0808583373560fa9da87f552166cfcf98aef76c0"
+      },
+      "frontendFlags": [],
+      "currentFixture": {
+        "path": "tests-rust-backend/did-point-digest-reducer/current_generated.rs",
+        "bytes": 27858,
+        "sha256": "69e0ddb74842b3df28d28086d9de5f7de1e09c7eb50cd3b3addb36738a019c37"
+      },
+      "originalFixture": {
+        "path": "tests-rust-backend/did-point-digest-reducer/lib.rs",
+        "bytes": 28643,
+        "sha256": "cc38f0591388fb21b69813850cc5093c68686a4f2ecd3acdbc5f1b4f59d7384b"
+      },
+      "baseFixturePath": "tests-rust-backend/did-point-digest-reducer/lib.rs",
+      "programs": []
+    }
+  ]
+}

@@ -23,6 +23,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import check_fixture_outputs as checker
@@ -269,6 +270,33 @@ class FixtureAuditTests(unittest.TestCase):
         self.assertEqual(self.fixture.read_bytes(), b"reviewed output")
         self.assertEqual(self.source.read_bytes(), b"original contract")
 
+    def test_original_b4_flag_refuses_nonoriginal_update_and_current_before_commands(self):
+        cases = (("--original-b4-oracles",),
+                 ("--original-b4-oracles", "--fixture-source", "original", "--update"),
+                 ("--original-b4-oracles", "--fixture-source", "current"))
+        for index, arguments in enumerate(cases):
+            with self.subTest(arguments=arguments), self.assertRaises(SystemExit) as refusal:
+                self.invoke(destination=self.root / f"wrong-b4-{index}", extra_arguments=arguments)
+            self.assertEqual(refusal.exception.code, 2)
+            self.assertIn("original B4 oracles require the explicit read-only original lane", self.stderr.getvalue())
+        self.assertEqual(self.commands, [])
+
+    def test_original_b4_flag_refuses_partial_source_domain_before_commands(self):
+        for relative in (checker.B4_ORACLES, ".github/scripts/original_fixture_routes.json"):
+            destination = self.root / relative
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_bytes((checker.ROOT / relative).read_bytes())
+        self.assertEqual(self.invoke(extra_arguments=("--original-b4-oracles", "--fixture-source", "original")), 1)
+        self.assertIn("full76 selection required", self.stderr.getvalue())
+        self.assertEqual(self.commands, [])
+        self.assertEqual(self.fixture.read_bytes(), b"reviewed output")
+
+    def test_registered_default_does_not_consult_b4_oracles(self):
+        with patch.object(checker, "original_b4_fixtures", side_effect=AssertionError("unexpected B4 route")) as historical:
+            self.assertEqual(self.invoke(), 1)
+        historical.assert_not_called()
+        self.assertEqual(len(self.commands), 2)
+
     def test_explicit_formatter_preserves_its_exit_status_and_never_updates_on_failure(self):
         formatter = "/installed tools/rustfmt"
         self.assertEqual(self.invoke(update=True, rustfmt=formatter, format_exit=9), 1)
@@ -276,6 +304,106 @@ class FixtureAuditTests(unittest.TestCase):
         self.assertEqual(result["commands"][1]["argv"][:3], [formatter, "--edition", "2024"])
         self.assertEqual(result["commands"][1]["exit_code"], 9)
         self.assertEqual(self.fixture.read_bytes(), b"reviewed output")
+
+
+class OriginalB4OracleTests(unittest.TestCase):
+    """Use all actual fixed76 declarations/bodies, with private mutation controls."""
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name).resolve()
+        self.source_root = checker.ROOT
+        self.data = json.loads((self.source_root / checker.B4_ORACLES).read_bytes())
+        self.assertEqual(hashlib.sha256((self.source_root / checker.B4_ORACLES).read_bytes()).hexdigest(), checker.B4_ORACLES_SHA256)
+        paths = {checker.B4_ORACLES, self.data["routes"]["path"]}
+        for row in self.data["entries"]:
+            paths.update(row[k]["path"] for k in ("source", "currentFixture", "originalFixture"))
+            if row["currentSource"] is not None:
+                paths.add(row["currentSource"]["path"])
+            paths.update(p["path"] for p in row["programs"])
+        for relative in paths:
+            target = self.root / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes((self.source_root / relative).read_bytes())
+        self.registrations = {}
+        self.selected = []
+        for entry in self.data["entries"]:
+            source = self.root / entry["source"]["path"]
+            self.registrations[source] = SimpleNamespace(
+                source_sha256=entry["source"]["sha256"], frontend_flags=tuple(entry["frontendFlags"]),
+                current_source=(self.root / entry["currentSource"]["path"]) if entry["currentSource"] else None,
+                current_source_sha256=entry["currentSource"]["sha256"] if entry["currentSource"] else None)
+            self.selected.append((source, self.root / entry["currentFixture"]["path"]))
+
+    def checked(self, selected=None):
+        with patch.object(checker, "ROOT", self.root):
+            return checker.original_b4_fixtures(self.registrations, self.selected if selected is None else selected)
+
+    def test_all76_sources_select_exact_original_rust_and_all67_programs(self):
+        actual = self.checked()
+        self.assertEqual(len(actual), 76)
+        self.assertEqual(actual, [(self.root / r["source"]["path"], self.root / r["originalFixture"]["path"]) for r in self.data["entries"]])
+        self.assertEqual(sum(len(r["programs"]) for r in self.data["entries"]), 67)
+        changed = [r for r in self.data["entries"] if r["originalFixture"]["path"] != r["currentFixture"]["path"]]
+        self.assertEqual(len(changed), 56)
+        self.assertEqual(sum(r["originalFixture"]["path"].startswith("tools/compact-rust-backend/tests/original-b4-34816/") for r in changed), 53)
+        self.assertEqual(sum(r["currentFixture"]["path"].endswith("/current_generated.rs") for r in changed), 3)
+        for row in self.data["entries"]:
+            self.assertEqual(hashlib.sha256((self.root / row["currentFixture"]["path"]).read_bytes()).hexdigest(), row["currentFixture"]["sha256"])
+
+    def test_partial_unknown_and_duplicate_source_domains_refuse(self):
+        bad = [self.selected[:-1], self.selected + [self.selected[0]],
+               [(self.root / "unknown.compact", self.selected[0][1]), *self.selected[1:]]]
+        for selected in bad:
+            with self.subTest(selected=len(selected)), self.assertRaises(ValueError):
+                self.checked(selected)
+
+    def test_source_current_rust_historical_rust_and_program_changes_refuse(self):
+        row = next(r for r in self.data["entries"] if r["programs"] and r["originalFixture"]["path"] != r["currentFixture"]["path"])
+        paths = [row["source"]["path"], row["currentSource"]["path"], row["currentFixture"]["path"], row["originalFixture"]["path"], row["programs"][0]["path"], checker.B4_ORACLES, self.data["routes"]["path"]]
+        for relative in paths:
+            path = self.root / relative
+            original = path.read_bytes()
+            with self.subTest(path=relative):
+                try:
+                    path.write_bytes(original + b"changed")
+                    with self.assertRaises(ValueError):
+                        self.checked()
+                finally:
+                    path.write_bytes(original)
+        self.assertEqual(len(self.checked()), 76)
+
+    def test_missing_aliased_or_hardlinked_original_body_refuses(self):
+        row = next(r for r in self.data["entries"] if "/original-b4-34816/" in r["originalFixture"]["path"])
+        path = self.root / row["originalFixture"]["path"]
+        body = path.read_bytes()
+        path.unlink()
+        with self.assertRaises(OSError):
+            self.checked()
+        target = path.with_name("alias-target.rs")
+        target.write_bytes(body)
+        path.symlink_to(target)
+        with self.assertRaises(ValueError):
+            self.checked()
+        path.unlink()
+        checker.os.link(target, path)
+        with self.assertRaises(ValueError):
+            self.checked()
+
+    def test_extra_or_missing_program_namespace_refuses(self):
+        row = next(r for r in self.data["entries"] if r["programs"] and "/original-b4-34816/" in r["originalFixture"]["path"])
+        program = self.root / row["programs"][0]["path"]
+        original = program.read_bytes()
+        extra = program.with_name("program-unexpected.json")
+        extra.write_bytes(b"{}")
+        with self.assertRaises(ValueError):
+            self.checked()
+        extra.unlink()
+        program.unlink()
+        with self.assertRaises(OSError):
+            self.checked()
+        program.write_bytes(original)
+        self.assertEqual(len(self.checked()), 76)
 
 
 if __name__ == "__main__":

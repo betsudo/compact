@@ -22,8 +22,10 @@ stale generated fixture libraries after reviewing the backend changes.
 """
 
 import argparse
+import hashlib
 import json
 import os
+import stat
 from pathlib import Path
 import subprocess
 import sys
@@ -50,9 +52,97 @@ def run(command: list[str], *, cwd: Path = ROOT) -> subprocess.CompletedProcess[
     return subprocess.run(command, cwd=cwd, capture_output=True, text=True, check=False)
 
 
+
+# The original B4 package has its own immutable whole-output oracles. These are
+# separate from current Cargo libraries and independently admitted current75.
+B4_ORACLES = ".github/scripts/original_b4_fixture_oracles.json"
+B4_ORACLES_SHA256 = "85d06d1806d7a9cbb7b4292124d00295a53d2129c966a6414486e2a18867cf27"
+
+
+def original_b4_fixtures(registrations, selected):
+    """Validate the fixed full76 original/B4 view, never a missing-file fallback."""
+    def need(value, message):
+        if not value:
+            raise ValueError("original B4 oracle: " + message)
+
+    def read(relative):
+        need(isinstance(relative, str) and relative and not relative.startswith("/")
+             and all(p not in ("", ".", "..") for p in relative.split("/")), "relative ordinary path required")
+        current = ROOT
+        need(stat.S_ISDIR(current.lstat().st_mode), "ordinary root required")
+        for i, part in enumerate(relative.split("/")):
+            current = current / part
+            st = current.lstat()
+            need(stat.S_ISDIR(st.st_mode) if i < len(relative.split("/")) - 1
+                 else stat.S_ISREG(st.st_mode) and st.st_nlink == 1,
+                 "aliased or special input refused: " + relative)
+        return current.read_bytes()
+
+    def checked(value):
+        need(isinstance(value, dict) and set(value) == {"path", "bytes", "sha256"}, "exact body pin required")
+        raw = read(value["path"])
+        need(type(value["bytes"]) is int and value["bytes"] == len(raw)
+             and isinstance(value["sha256"], str)
+             and hashlib.sha256(raw).hexdigest() == value["sha256"], "body changed: " + value["path"])
+        return ROOT / value["path"]
+
+    raw = read(B4_ORACLES)
+    need(hashlib.sha256(raw).hexdigest() == B4_ORACLES_SHA256, "fixed manifest changed")
+    data = json.loads(raw)
+    need(set(data) == {"schema", "b4Source", "oracleBase", "routes", "entries"}
+         and data["schema"] == "compact-original-b4-fixture-oracles/v1"
+         and data["b4Source"] == "b4fe21fade2818ea77798033e206a6d03ca5e631"
+         and data["oracleBase"] == "34816fa827775834c22689633af39b662de10e49", "fixed manifest epoch required")
+    need(data["routes"]["path"] == ".github/scripts/original_fixture_routes.json", "fixed route role required")
+    routes = json.loads(checked(data["routes"]).read_bytes())
+    entries = data["entries"]
+    need(isinstance(entries, list) and len(entries) == 76, "complete76 manifest required")
+    sources = [entry["source"]["path"] for entry in entries]
+    need(sources == routes["routes"]["b4"] and len(set(sources)) == 76, "exact B4 route domain required")
+    need(len(selected) == 76 and {source.relative_to(ROOT).as_posix() for source, _ in selected} == set(sources),
+         "full76 selection required")
+    expected = dict(selected)
+    result = []
+    program_paths = set()
+    for entry in entries:
+        need(set(entry) == {"source", "currentSource", "frontendFlags", "currentFixture", "originalFixture", "baseFixturePath", "programs"},
+             "exact original row required")
+        source = checked(entry["source"])
+        row = registrations[source]
+        need(entry["source"]["sha256"] == row.source_sha256 and entry["frontendFlags"] == list(row.frontend_flags),
+             "original source/flags changed")
+        if row.current_source is None:
+            need(entry["currentSource"] is None, "unexpected current source")
+        else:
+            need(checked(entry["currentSource"]) == row.current_source
+                 and entry["currentSource"]["sha256"] == row.current_source_sha256, "current source pair changed")
+        need(checked(entry["currentFixture"]) == expected[source], "current fixture role changed")
+        original = checked(entry["originalFixture"])
+        programs = entry["programs"]
+        need(isinstance(programs, list), "complete Program list required")
+        names = set()
+        for program in programs:
+            path = checked(program)
+            need(path.parent == original.parent / "checked-programs" and path.suffix == ".json"
+                 and path.name not in names and path not in program_paths, "Program role/duplicate changed")
+            names.add(path.name)
+            program_paths.add(path)
+        actual = original.parent / "checked-programs"
+        if actual.exists() or actual.is_symlink():
+            need(stat.S_ISDIR(actual.lstat().st_mode), "aliased or special Program directory refused")
+            need({p.name for p in actual.iterdir()} == names, "complete Program namespace changed")
+        else:
+            need(not names, "complete Program namespace missing")
+        result.append((source, original))
+    need(len(program_paths) == 67, "complete B4 Program67 required")
+    return result
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--update", action="store_true", help="write fresh generated fixtures")
+    parser.add_argument("--original-b4-oracles", action="store_true",
+                        help="explicit immutable original/B4 full76 oracle view")
     parser.add_argument("--only", action="append", default=[],
                         help="check a source basename or exact repository-relative source path (repeatable)")
     parser.add_argument("--current-emission-admission", help="explicit repository-relative current-golden admission")
@@ -79,6 +169,11 @@ def main() -> int:
 
 def check(args, audit: FixtureOutputAudit, parser) -> int:
     current_requested = args.current_emission_admission is not None
+    original_b4 = getattr(args, "original_b4_oracles", False)
+    if original_b4 and (args.fixture_source != "original" or args.update or current_requested):
+        parser.error("original B4 oracles require the explicit read-only original lane")
+    if original_b4 and not os.environ.get("COMPACTC"):
+        parser.error("original B4 oracles require explicit COMPACTC")
     if current_requested != (args.current_emission_admission_sha256 is not None):
         parser.error("current admission path and independent SHA256 are required together")
     if current_requested and args.compiler_launcher is not None:
@@ -151,6 +246,15 @@ def check(args, audit: FixtureOutputAudit, parser) -> int:
                               for selector in (source.name, source.relative_to(ROOT).as_posix())}
         if missing:
             raise SystemExit(f"unknown fixture source selector(s): {sorted(missing)}")
+    original_b4_selection = list(source_fixtures)
+    if original_b4:
+        try:
+            source_fixtures = original_b4_fixtures(registrations, original_b4_selection)
+        except (ValueError, OSError, KeyError, TypeError) as error:
+            failure = f"original B4 oracle binding: {error}"
+            print(f"FAIL {failure}", file=sys.stderr)
+            audit.finish(1, checked=0, changed=[], failures=[failure])
+            return 1
     current_bindings = {}
     if current_requested and not args.update and (source430_v2 or any(registrations[source].current_source is not None
                                                       for source, _ in source_fixtures)):
@@ -314,6 +418,11 @@ def check(args, audit: FixtureOutputAudit, parser) -> int:
                         changed.append(str(fixture.relative_to(ROOT)))
 
     finally:
+        if original_b4:
+            try:
+                original_b4_fixtures(registrations, original_b4_selection)
+            except (ValueError, OSError, KeyError, TypeError) as error:
+                failures.append(f"final original B4 snapshot barrier: {error}")
         if derived_requested and current_bindings:
             try:
                 current_reader.finish_batch(current_bindings)

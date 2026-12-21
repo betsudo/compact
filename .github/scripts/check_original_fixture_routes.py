@@ -56,7 +56,7 @@ def main():
     ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--route',choices=('b4','modern'),required=True);ap.add_argument('--package',required=True);args=ap.parse_args()
     require(re.fullmatch(r'/nix/store/[a-z0-9]{32}-[A-Za-z0-9+._?=-]+',args.package),'explicit authenticated package required')
     selected=validated_routes()[args.route]
-    command=[sys.executable,'-X','faulthandler','-u',str(ROOT/'tools/compact-rust-backend/check_fixture_outputs.py'),'--fixture-source','original',*[a for path in selected for a in ('--only',path)]]
+    command=[sys.executable,'-X','faulthandler','-u',str(ROOT/'tools/compact-rust-backend/check_fixture_outputs.py'),'--fixture-source','original',*(['--original-b4-oracles'] if args.route=='b4' else []),*[a for path in selected for a in ('--only',path)]]
     env=dict(os.environ,COMPACTC=args.package+'/bin/compactc',COMPACTC_SCHEME=args.package+'/bin/compactc-scheme',COMPACT_RUST_RUNTIME_DIR=args.package+'/share/compactc',COMPACT_PATH='')
     env.pop('CHEZSCHEMELIBDIRS',None)
     result=subprocess.run(command,cwd=ROOT,env=env,capture_output=True)

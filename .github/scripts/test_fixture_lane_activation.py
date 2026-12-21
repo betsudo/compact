@@ -130,6 +130,16 @@ class FixtureLaneActivationTests(unittest.TestCase):
                 self.assertEqual(saved.read_bytes(),b'{}\n');self.assertEqual(path.read_bytes(),b'{}\n')
             finally:root.close()
 
+    def test_only_b4_owner_adds_explicit_original_oracle_choice(self):
+        # Inspect the actual owner command expression without dispatching a compiler.
+        module = ast.parse((HERE / 'check_original_fixture_routes.py').read_text())
+        main = next(n for n in module.body if isinstance(n, ast.FunctionDef) and n.name == 'main')
+        assignment = next(n for n in main.body if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == 'command' for t in n.targets))
+        branch = next(n.value for n in assignment.value.elts if isinstance(n, ast.Starred) and isinstance(n.value, ast.IfExp))
+        code = compile(ast.Expression(branch), '<actual original route choice>', 'eval')
+        self.assertEqual(eval(code, {'args': type('Args', (), {'route': 'b4'})()}), ['--original-b4-oracles'])
+        self.assertEqual(eval(code, {'args': type('Args', (), {'route': 'modern'})()}), [])
+
     def test_actual_fixed_routes_cover_original289_without_overlap_or_basename(self):
         value=json.loads(routes.ROUTES.read_text());selected=routes.validated_routes(value)
         self.assertEqual((len(selected['b4']),len(selected['modern'])),(76,213))
