@@ -1,5 +1,33 @@
 # Ledger 9 upstream compatibility
 
+## Original B4 oracles and current75 qualification — 21 December 2026
+
+Signed local repair `d0eebd53` separates original B4 oracles from unchanged current Rust
+consumers and readable SDKs. The explicit B4-only route binds all 76 originals, 53 exact
+base `34816fa8` Rust copies and 9 exact Program copies; it adds no emitter/runtime feature.
+The genuine local original76 comparison passed with zero stale/failed outputs and empty
+stderr (197.719 seconds). Complete local Docker preflight passed eleven stages and 1,176
+public methods, 1,157 fully exercised, with the original 19 skipped parents/20 events and
+zero failures/errors. The full current75 comparison also passed: 75 fresh compiler calls,
+75 formatting calls, all 67 Programs, complete raw/final bodies, zero stale/failed outputs
+and empty stderr (1,012.956 seconds). Independent actual Data review `592ac212` accepted every retained body and command. The first local75
+wrapper remains FAILED_RETAINED after an unlabelled monitor assertion at 31 clean records;
+its cause is unconfirmed. The successful observability-only retry kept identical limits,
+Source and inputs; it does not explain or relabel that failure. Current75 uses fresh d0
+code with separately pinned historical H8 Software/oracles and one declared data-sidecar
+substitution, never retagged native issuance. These local ARM64 Rust/Python/Rustfmt results
+use x86 Scheme emulation and grant no native D2 or integration credit. At published H12,
+Rust and Changelog pass; Compiler failed only its B4 leaf and aggregate, skipping dependent
+jobs. The native job named Constructor Vector passed with independent artifact Data review
+`e84c3bfd`: 28 fresh key pairs, 34 proof bodies, 17 separate verification commands and 17
+funded default-strict applications/refusal controls. Those are selected later-entrypoint
+cases at H12 only, not constructor initialization, deployment or wallet qualification.
+Require fresh exact-head native gates before merge; retain every historical receipt's own
+epoch. Constructor/all-export coverage, full integration, the complete Compact 0.36.0 /
+Ledger 9.1.0.1 matrix, public EntryPoint and real two-contract finalization remain open.
+Fifteen runtime failures and four legacy JavaScript diagnostics remain unwaived. Feature
+work stays paused; #831 follows #828.
+
 ## Serial adoption and local proof-owner receipts — 21 December 2026
 
 Qualified #829 delivery `34816fa827775834c22689633af39b662de10e49` and public
