@@ -1,48 +1,81 @@
 # Ledger 9 adoption on the Rust AST line
 
-## Serial adoption of the refactoring line — 21 December 2026
+## Serial adoption and local proof-owner receipts — 21 December 2026
 
-PR #829 is merged as `34816fa827775834c22689633af39b662de10e49` after
-independent review and all required exact-head native workflows, original-owner
-and proof gates. Its retained evidence distinguishes actual runner results,
-artifact custody and log-only observations; the earlier failures remain recorded.
+Qualified #829 delivery `34816fa827775834c22689633af39b662de10e49` and public
+draft #828 `56a37f9d` are ancestors of the private H11 candidate `32b10299`.
+The public draft is not relabelled as the local candidate. Original 291 source
+registrations, 75 current source pairs, historical SDKs and defaults are
+preserved; the readable SDK route remains explicit for its fixed sixteen owners.
+The portable 75-emission/75-formatter capture and unchanged admission retain
+their independent 10,011 SDK-body and 24,767-file custody scopes, with the 75
+compiler control locks separate.
+All seven paired readable API owners have accepted actual local Data.
+Projection and Unit ran at H10 `ced826d8`; the other five ran at H11 `32b10299`.
+The sealed prerequisite `ea9432d4` explicitly accepts unchanged H10 inputs at
+H11: only the Fold Python owner and its test changed. Original complete generated
+Rust/TypeScript checks and refusals remain; no fresh H11 projection/Unit run is
+invented. The original default workspace Rust command passed at H10 with 4,021
+passed, nine ignored and zero failed or filtered. Its enclosing failed run stays
+failed. Separate H11 all-target/all-feature Clippy with `-D warnings` passed;
+the accepted tests were not repeated. H11 Docker preflight passes all eleven
+stages: 1,168 public methods, 1,149 fully exercised, the same nineteen skipped
+parents/twenty skip events, and zero failures or errors.
 
-PR #828 is the sole active PR, adopting that delivery into its readability
-and ownership changes. The original 291 source registrations and all 75 current
-source pairs remain intact. The integrated candidate preserves historical SDKs
-and adds an explicitly selected readable SDK route for 16 owners. Independent
-review accepted the source; actual offline dependency resolution adds exactly
-16 local packages without changing existing dependency versions. The complete
-local Docker source preflight passes all eleven stages, including 1,163 public
-methods with the retained skips. All fourteen Rust compile/marker controls pass:
-five positive routes and nine typed refusals, ending with restored historical
-selection. Fresh paired API checks and proof qualification remain pending.
+All seven original readable proof owners now have observed passing command
+receipts at H11. The first literal projection has independent Data acceptance
+(`5edd`), including its four fresh standalone/transaction proofs. The six-owner
+tail completed every original owner with exit zero and passed receipts:
 
-The genuine portable capture completed 75 SDK emissions and 75 fresh formatter
-calls in local Linux ARM64 Docker. Independent audit verified all 10,011 SDK
-artifact bodies against the earlier capture, the complete source/software joins,
-resource limits and stopped containers. The 75 compiler control locks remain in
-separate raw custody. The unchanged emission admission reader passes all 75 cases;
-independent review joins all 24,767 copied files and complete artifact/control
-roles. Both original runtime/macros and four-package all-features Cargo test
-commands exited successfully. Independent collection closes their 174 test
-executables, dependency files, profiles and original accounting; the first
-wrapper's Cargo-variable parser failure remains recorded. A subsequent compile
-recording exceeded its cap by duplicating dependency artifacts. The corrected
-batch retains every complete body once and passes all fourteen cases under the
-same limits. No native x86 or fresh proof qualification is inferred.
+| Original proof owner | Receipt command records |
+| --- | ---: |
+| Literal projection | 10 |
+| Constant-valued indices | 10 |
+| Map.size | 10 |
+| Direct Fold, all ten cases without filtering | 64 |
+| Field wrappers | 14 |
+| Tuple wrappers | 19 |
+| Unit mutation initializers | 23 |
 
-The fourteen existing hosted API/proof calls now explicitly select the readable
-route; original arguments, other owners and historical defaults are preserved.
-Only the two live workflow policy leaves and signatures are rebound. Exact-head
-API/proof/native CI and independent readiness remain required. Earlier #828/#829
-CI does not qualify this merge. PR #831 follows after #828; feature work remains
-paused.
+The tail wrapper remains `FAILED_RETAINED`: its final custody observer failed
+after all six owners finished. Complete result and output archives are retained;
+independent review `b3b97de2` accepts the six original owner command Data,
+including all 140 command logs, 18 fresh PK/VK pairs and 50 proof bodies across
+25 call recipes. Bounded stopped-container Source/tool checks close the observer
+custody gap. Final runtime/compiler/cache/parameter and first-output equality is
+supported by successful Source-enforced guards; no missing post-snapshot is
+invented. The failed wrapper remains failed, and no proof was rerun. Together
+with the first owner, these runs retain 54 proofs across 27 call recipes.
 
-The broader milestone remains incomplete. Released Compact 0.36.0 and Ledger
-9.1.0.1 coverage, required native Linux qualification, held public EntryPoint
-invocation and real secure two-contract joint finalization remain tracked. No
-historical refusal, upstream failure, Ledger 8 or Forge evidence is waived.
+The original receipts retain fresh key/proof output, source/golden bindings,
+funded default-strict application, replay and corruption/public-input refusal
+controls. Verification is a separate invocation of the same optimized runner,
+not a different verifier implementation. The tail reuses only same-H11 compiled
+code/dependency cache; first-proof outputs are unchanged. Constructor execution
+remains unproved (`constructor_execution_proved: false`), and
+`fullIntegrationAcceptance` stays `OPEN`.
+
+Completed owned API and workspace containers/targets and all four obsolete
+portable containers were removed after custody review and fresh ownership,
+stopped-state and active-use guards. Source snapshots, receipts, archives, shared
+donors, proof/PK/VK/SRS/store evidence, Ledger 8 and Forge remain preserved. The
+finished proof container and rebuildable optimized target/cache were also
+removed after independent acceptance and fresh ownership/stopped-state guards.
+All complete first and tail proof, key, transaction and ledger archives remain;
+small historical host controls and staging inputs stay retained for provenance.
+
+These are local Docker Linux ARM64 results on Darwin, with recorded x86 Scheme
+and ZKIR emulation. No native x86 or required exact-head Linux CI result follows.
+Final-candidate preflight, native original-owner/proof jobs and their aggregates,
+and independent readiness still precede #828 integration. Earlier #828/#829 CI
+does not qualify this candidate. #828 remains the sole active draft; #831 follows
+after it, with feature work paused. This adds no new unique-original coverage:
+all original cases, assertions and refusals retain their scopes. The full
+released Compact 0.36.0 / Ledger 9.1.0.1 matrix, held public EntryPoint invocation
+and real secure two-contract joint finalization remain open. Fifteen upstream
+runtime failures and four legacy JavaScript diagnostics remain unwaived; the
+broader milestone is incomplete. Older dated entries retain their checkpoint
+scope.
 
 ## Serial stabilization after #824 — 17 December 2026
 
