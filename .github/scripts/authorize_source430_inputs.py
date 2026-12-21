@@ -102,7 +102,12 @@ def write(root,name,raw,allowed):
 
 def policy_contract(p,key,env,read,*,fixed_profile='source430',history_bridge=False):
     profile=hydration.require_fixed_profile(fixed_profile)
-    need(set(p)==({'historyBridge'}if history_bridge else set())|({'semanticBridge','historicalSignedSubject','predecessor'}if profile=='d2'else{'semanticBridge','historicalSignedSubject'}if profile=='e08'else set())|{'schema','purpose','caller','code','repository','workflow','events','inputs','systemTools','source69SHA256','key','authorizedActions','notQualifiedFor','qualifiedFor','bootstrap','python'}
+    readable='currentReadableRust75'in p
+    if readable:
+        import current_emission_history_bridge as bridge
+        need(profile=='d2' and history_bridge and p['currentReadableRust75']==bridge.readable75_contract(),'explicit signed D2 readable75 contract required')
+        for role in bridge.READABLE75_PINS.values():read(pin(role))
+    need(set(p)==({'currentReadableRust75'}if readable else set())|({'historyBridge'}if history_bridge else set())|({'semanticBridge','historicalSignedSubject','predecessor'}if profile=='d2'else{'semanticBridge','historicalSignedSubject'}if profile=='e08'else set())|{'schema','purpose','caller','code','repository','workflow','events','inputs','systemTools','source69SHA256','key','authorizedActions','notQualifiedFor','qualifiedFor','bootstrap','python'}
         and p['schema']==(hydration.D2_SUBJECT_SCHEMA if profile=='d2'else hydration.E08_SUBJECT_SCHEMA if profile=='e08'else SCHEMA)and p['purpose']==PURPOSE and p['source69SHA256']==SOURCE69
         and p['authorizedActions']==['AUTHORIZE_EXACT_INPUT_CONSISTENCY_DIGESTS']
         and p['qualifiedFor']==['CURRENT75_BYTE_EQUALITY_INPUTS']and p['notQualifiedFor']==EXCLUDED,'finite Source430 byte-input delegation required')
@@ -157,7 +162,7 @@ def main():
     need(sys.platform=='linux'and os.uname().machine=='x86_64'and os.getuid()!=0,'nonroot Linuxx86 native runner required')
     env=dict(os.environ);need(env.get('GITHUB_ACTIONS')=='true'and _boot.python_contract()==PYTHON,'actual delegated job/admitted Python required')
     before_tools=legacy.tools();os.environ['PATH']='/usr/bin:/bin'
-    roots=[];old=None;current_bindings=None;archive=None;observed={};inputs_seen={}
+    roots=[];old=None;current_bindings=None;archive=None;readable_snapshot=None;observed={};inputs_seen={}
     def held_root(path):
         r=payload.Root(path);roots.append(r);return r
     root=held_root(ROOT);inputs=held_root(args.inputs_root);e=held_root(args.evidence_root)
@@ -211,6 +216,11 @@ def main():
             os.mkdir('predecessor-gpg',0o700,dir_fd=e.fd);oldhome=held_root(e.path/'predecessor-gpg')
             predecessor_verified=legacy.verify_policy(SimpleNamespace(write=write),oldhome,key,
                 predecessor[hydration.D2_PREDECESSOR['subject']['path']],predecessor[hydration.D2_PREDECESSOR['signature']['path']])
+        if 'currentReadableRust75'in policy:
+            import current_emission_history_bridge as bridge
+            for role in bridge.READABLE75_PINS.values():
+                need(git('show','HEAD:'+role['path'])==pinned(role),'readable75 data must equal exact current Git bodies')
+            readable_snapshot=bridge.install_readable75(root.path)
         current=source_manifest(root,expected,head,git,read,workflow_path=policy['workflow']['path'],
             history_bridge=policy['historyBridge']if args.history_bridge is not None else None)
         v2.authenticate_current(root.path,current,head,history_overlay=True)
@@ -263,9 +273,11 @@ def main():
         receipt=dict(schema='root-delegated-source430-hydration-caller-receipt/v1',delegation=verified,context=context,
             rootIdentity=identity(root),currentSources=current_pin,outputs=rendered['pins'],qualificationPins=rendered['qualification_pins'],
             signaturePurpose='ROOT_DELEGATION',qualified=False,source69Issued=False,scope='BYTE_INPUT_CONSISTENCY_ONLY')
+        if readable_snapshot is not None:receipt['currentReadableRust75']=bridge.readable75_contract()
         if profile=='d2':receipt.update(schema='root-delegated-d2-hydration-caller-receipt/v1',predecessorDelegation=predecessor_verified,**rendered['profileAttestation'])
         if profile=='e08':receipt.update(schema='root-delegated-e08-hydration-caller-receipt/v1',**rendered['profileAttestation'])
         write(e,'caller-receipt.json',data(receipt),{'caller-receipt.json'})
+        if readable_snapshot is not None:readable_snapshot.barrier()
         gate.finish_batch(current_bindings);current_bindings=None
         history.finish_batch(old);old=None
         need(payload.stamp(os.fstat(fd))==payload.stamp(archive_path.lstat())==state,'final static archive rebound')
@@ -278,7 +290,10 @@ def main():
             try:
                 if current_bindings is not None:gate.finish_batch(current_bindings)
             finally:
-                if old is not None:history.finish_batch(old)
+                try:
+                    if old is not None:history.finish_batch(old)
+                finally:
+                    if readable_snapshot is not None:readable_snapshot.barrier()
         finally:
             if archive is not None:archive.close()
             for r in reversed(roots):r.close()

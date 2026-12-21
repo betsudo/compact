@@ -5,12 +5,12 @@
   "bootstrap": {
     "bytes": 15432,
     "path": ".github/scripts/source430_native_entry.py",
-    "sha256": "d643b74a872b46b5bdb39a642a03b64c24407090b3706ba1a002631d8b743faf"
+    "sha256": "e74e09818ed479ea52b4b00a49403d60d6399fdf216a767b44599b58fa268206"
   },
   "caller": {
-    "bytes": 22594,
+    "bytes": 23664,
     "path": ".github/scripts/authorize_source430_inputs.py",
-    "sha256": "dea5a5a3bba94cac83b2f70205af625306a5a4d1e53d14768656d418aa15f860"
+    "sha256": "abbd8432ffbc99c6d7b81b3a56652078a3c8ad2fe06730328f6ff7a9b6b434ef"
   },
   "code": {
     ".github/scripts/assemble_source430_byte_inputs.py": {
@@ -69,9 +69,9 @@
       "sha256": "abb87f25f793932cbffdaf33a03bce2a3218594e6ab6d4db6fd8a5802a3a5575"
     },
     "tools/compact-rust-backend/current_emission_history_bridge.py": {
-      "bytes": 24548,
+      "bytes": 32075,
       "path": "tools/compact-rust-backend/current_emission_history_bridge.py",
-      "sha256": "7c9692e2664e3f9d36bc716ca66f989f976e17491a82b67eb47c730acac74f2a"
+      "sha256": "354ec92fda2d8aa3c9bf72e3f9172f3d7d4d2452e8bf28a3020a0d9531638fa3"
     },
     "tools/compact-rust-backend/current_emission_source430_gate.py": {
       "bytes": 35629,
@@ -99,9 +99,9 @@
       "sha256": "ffdea6f796420951b579fc393646bd9baf46b7ffb17d69eaa40b90a95cfb100b"
     },
     "tools/compact-rust-backend/source430_hydration.py": {
-      "bytes": 32737,
+      "bytes": 33050,
       "path": "tools/compact-rust-backend/source430_hydration.py",
-      "sha256": "bb8797a59f2f48e32b070de15be30f6d4dc63f10c142cf4704e4da7d002b2778"
+      "sha256": "e3588b4e277b80cd51cdf72706f37d548b8cc204c00b5412812be76e55d37801"
     },
     "tools/compact-rust-backend/source430_v2_evidence.py": {
       "bytes": 22276,
@@ -113,6 +113,19 @@
       "path": "tools/compact-rust-backend/source_consumer_gate.py",
       "sha256": "68c83a5be35f301a91d507ffc504fcebe9a13d459e8b4c72d8a7b96fe631b17f"
     }
+  },
+  "currentReadableRust75": {
+    "archive": {
+      "bytes": 232165,
+      "path": "tools/compact-rust-backend/tests/current-readable75-v1/bodies.tar.gz",
+      "sha256": "50b7d14c58ac642854452aefe0154bdef653a1c279861b66196d6a65e9e7ea43"
+    },
+    "manifest": {
+      "bytes": 79586,
+      "path": "tools/compact-rust-backend/tests/current-readable75-v1/manifest.json",
+      "sha256": "f5df93046e0de046e0f5eeab643bf54de906461ebfce3107d67c937a0cd2349d"
+    },
+    "purpose": "READABLE_RUST_BYTE_EQUALITY_ONLY"
   },
   "events": [
     "pull_request",
@@ -262,9 +275,9 @@
     "gpgv": "/usr/bin/gpgv"
   },
   "workflow": {
-    "bytes": 192729,
+    "bytes": 192977,
     "job": "fixture-freshness",
     "path": ".github/workflows/build-compiler.yml",
-    "sha256": "2d1cb6a31d830211f8f7fa5ea3c87525f2b260d92933ecc6af80d5d798133e4e"
+    "sha256": "fd6d23c660fc1e9f3fde65978a5b9776f7b5d946e4402d6d3a189146eb5d8a6c"
   }
 }

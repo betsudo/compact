@@ -1,5 +1,32 @@
 # Ledger 9 adoption on the Rust AST line
 
+## Current75 readable Rust ownership — 21 December 2026
+
+At published `7f884b71`, native full75 reaches comparison and reports 73 stale
+Rust outputs and zero failed fixtures. Its historical expected Rust differs from
+the accepted readable current75 set at exactly those 73 paths; all 67 Program
+oracles remain byte-exact. The same native x86 compiler artifact, run locally
+under emulation for one case, produces raw Rust equal to the earlier D0 capture
+and formatted Rust equal to the readable oracle, rather than the historical one.
+Independent Data review `45de79f6` accepts that one-case diagnostic only.
+
+The local repair adds explicit D2 readable75 selection with a complete 75-body
+input manifest bound by the signed D2 delegation. Historical Source430/F12 evidence, original defaults,
+fixtures and all 67 Programs remain intact; the existing admission map and role
+limits are unchanged. Separate policy/delegation bindings and initial, per-case
+and final physical/body barriers remain mandatory. All 147 focused controls pass
+(26 history, 34 derived, 17 Source430, 15 D2, 9 authority, 7 hydration, 22 route
+and 17 readable/permission/finalization), as do Scheme identity and both current signature
+checks. These are local controls, not successor native qualification.
+
+The exact 7f compiler package also passed all 75 Rust and 67 Program comparisons
+in a 1,159-second local Docker functional diagnostic. This uses ARM64 Python/rustfmt
+and x86 compiler emulation; independent full75 Data audit is separate. Candidate
+Docker/native D2 and required downstream evidence remain required before merge;
+7f's earlier native failure is preserved. Feature work stays paused on #828, with #831
+next. Released-matrix, constructor-init/full-integration, public EntryPoint and
+secure two-contract holds remain open.
+
 ## Payload helper custody across D2 processes — 21 December 2026
 
 At signed candidate `a7c63028`, native D2 hydration passes, along with the original

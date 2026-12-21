@@ -148,6 +148,7 @@ def main() -> int:
     parser.add_argument("--current-emission-admission", help="explicit repository-relative current-golden admission")
     parser.add_argument("--current-emission-admission-sha256", help="independently authenticated admission SHA256")
     parser.add_argument("--current-emission-schema", choices=("legacy-v1", "derived-audit-v2", "corpus-epoch-v1", "corpus-source430-v1", "corpus-source430-v2", "corpus-e08-v2", "corpus-d2-v2"), default="legacy-v1")
+    parser.add_argument("--current-readable75", action="store_true", help="explicit signed current D2 readable Rust75 comparison; Programs remain historical")
     parser.add_argument("--current-emission-v2-map", help="explicit repository-relative Root-authenticated v2 input map")
     parser.add_argument("--current-emission-v2-map-sha256", help="independently authenticated whole v2 map SHA256")
     parser.add_argument("--current-emission-reproduction-admission")
@@ -181,6 +182,9 @@ def check(args, audit: FixtureOutputAudit, parser) -> int:
 
     e08_v2 = args.current_emission_schema == "corpus-e08-v2"
     d2_v2 = args.current_emission_schema == "corpus-d2-v2"
+    readable75=getattr(args,"current_readable75",False)
+    if readable75 and (not d2_v2 or args.fixture_source!="current" or args.update or args.only or not current_requested):
+        parser.error("readable75 requires complete explicit read-only D2 current lane")
     source430_v2 = args.current_emission_schema in ("corpus-source430-v2", "corpus-e08-v2", "corpus-d2-v2")
     if (e08_v2 or d2_v2) and args.only:
         parser.error("explicit e08 fixture audience requires the full75 cohort")
@@ -283,6 +287,15 @@ def check(args, audit: FixtureOutputAudit, parser) -> int:
             else:
                 current_bindings = current_reader.load_bindings(
                     ROOT, args.current_emission_admission, args.current_emission_admission_sha256, compiler)
+            if readable75:
+                import current_emission_history_bridge as bridge
+                try:
+                    readable_reader=bridge.Readable75Reader(ROOT,current_reader,current_bindings,args.current_emission_v2_map,args.current_emission_v2_map_sha256)
+                except BaseException:
+                    current_reader.finish_batch(current_bindings)
+                    raise
+                current_reader=readable_reader
+                current_bindings=current_reader.wrapped
             # load_bindings checked this exact file; never hand a basename to PATH.
             compiler = str(Path(compiler) if Path(compiler).is_absolute() else ROOT / compiler)
         except (ValueError, OSError, KeyError, TypeError) as error:

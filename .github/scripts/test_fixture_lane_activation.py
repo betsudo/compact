@@ -279,6 +279,7 @@ class FixtureLaneActivationTests(unittest.TestCase):
         with self.assertRaises(ValueError):historical_e08_code(raw+b'extra')
 
     def test_actual_d2_receipt_predicates_accept_current_and_refuse_stale_or_unverified(self):
+        import current_emission_history_bridge as readable_bridge
         workflow=(stage.ROOT/'.github/workflows/build-compiler.yml').read_text()
         final=workflow.split('      - name: Check full75 current fixtures with independent native import context\n',1)[1].split('      - name:',1)[0]
         # Execute the ACTUAL workflow prefix through every receipt assertion, before fixture outputs/subprocess work.
@@ -287,6 +288,7 @@ class FixtureLaneActivationTests(unittest.TestCase):
         context=dict(source_sha='a'*40,run_id='2')
         receipt=dict(schema='root-delegated-d2-hydration-caller-receipt/v1',scope='BYTE_INPUT_CONSISTENCY_ONLY',
             fixedProfile='d2',oraclePurpose='RUST_PROGRAMS_BYTE_EQUALITY_ONLY',
+            currentReadableRust75=readable_bridge.readable75_contract(),
             historicalOracleSource69='430ddb7bc3113f3a028e2099c531ac75e222bb16e588743306b8e6bae7ed15e8',
             currentCompilerSource69='d2ea6bf0e0cf3ca193da57f176fec353d739d2ee37583009ae7cf6325f5f216f',
             predecessorCompilerSource69='e08eca55e8c772d47b15fb8e074dbcd69ed2039bb2178c53ebaa579a2b79a24a',
@@ -308,12 +310,17 @@ class FixtureLaneActivationTests(unittest.TestCase):
                 (('oraclePurpose',),'PROOF'),(('qualified',),True),(('source69Issued',),True),
                 (('context',),{}),(('scope',),'NATIVE')]
             mutations += [(('predecessorDelegation',key),'unverified')for key in receipt['predecessorDelegation']]
+            mutations += [(('currentReadableRust75','purpose'),'PROOF'),
+                (('currentReadableRust75','manifest','sha256'),'0'*64),
+                (('currentReadableRust75','archive','sha256'),'0'*64)]
             for keys,value in mutations:
                 changed=copy.deepcopy(receipt);target=changed
                 for key in keys[:-1]:target=target[key]
                 target[keys[-1]]=value
                 with self.subTest(keys=keys),self.assertRaises(AssertionError):run(changed)
             changed=copy.deepcopy(receipt);del changed['predecessorDelegation']
+            with self.assertRaises(KeyError):run(changed)
+            changed=copy.deepcopy(receipt);del changed['currentReadableRust75']
             with self.assertRaises(KeyError):run(changed)
 
     def test_published_input_fetch_refuses_draft_and_preserves_partial_failure(self):

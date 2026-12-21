@@ -251,6 +251,10 @@ def delegation_subject(raw,expected_roles,*,fixed_profile='source430',history_br
         need(profile=='d2','history bridge is D2 only');fields=fields|{'historyBridge'}
         need(subject.get('historyBridge')==bridge.activation(),'signed fixed history authority differs')
         need(all(expected_roles.get(p['path'])=='verifier'for p in bridge.AUTHORITY_PINS),'history authorities must be explicit current verifier roles')
+    if 'currentReadableRust75' in subject:
+        import current_emission_history_bridge as bridge
+        need(profile=='d2' and history_bridge and subject['currentReadableRust75']==bridge.readable75_contract(),'explicit current D2 readable75 contract required')
+        fields=fields|{'currentReadableRust75'}
     need(type(subject)is dict and set(subject)==fields
          and subject['schema']==(D2_SUBJECT_SCHEMA if profile=='d2'else E08_SUBJECT_SCHEMA if profile=='e08'else SUBJECT_SCHEMA)
          and subject['purpose']=='CURRENT75_BYTE_EQUALITY_INPUTS_HYDRATION_ONLY'

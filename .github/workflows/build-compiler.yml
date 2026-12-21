@@ -727,6 +727,9 @@ jobs:
           receipt=json.loads((pathlib.Path(os.environ['RUNNER_TEMP'])/'current-source430-authority/caller-receipt.json').read_bytes())
           assert receipt['schema']=='root-delegated-d2-hydration-caller-receipt/v1' and receipt['scope']=='BYTE_INPUT_CONSISTENCY_ONLY'
           assert receipt['fixedProfile']=='d2' and receipt['oraclePurpose']=='RUST_PROGRAMS_BYTE_EQUALITY_ONLY'
+          sys.path.insert(0,str(root/'tools/compact-rust-backend'))
+          import current_emission_history_bridge as readable_bridge
+          assert receipt['currentReadableRust75']==readable_bridge.readable75_contract()
           assert receipt['historicalOracleSource69']=='430ddb7bc3113f3a028e2099c531ac75e222bb16e588743306b8e6bae7ed15e8'
           assert receipt['currentCompilerSource69']=='d2ea6bf0e0cf3ca193da57f176fec353d739d2ee37583009ae7cf6325f5f216f'
           assert receipt['predecessorCompilerSource69']=='e08eca55e8c772d47b15fb8e074dbcd69ed2039bb2178c53ebaa579a2b79a24a'
@@ -743,7 +746,7 @@ jobs:
               raw=(root/pin['path']).read_bytes();assert len(raw)==pin['bytes'] and hashlib.sha256(raw).hexdigest()==pin['sha256']
               args += [flag,pin['path'],flag+'-sha256',pin['sha256']]
           result=subprocess.run([sys.executable,'-X','faulthandler','-u','tools/compact-rust-backend/check_fixture_outputs.py',
-              '--fixture-source','current','--current-emission-schema','corpus-d2-v2',*args,
+              '--fixture-source','current','--current-emission-schema','corpus-d2-v2','--current-readable75',*args,
               '--current-emission-compiler-import-context',os.environ['CURRENT_IMPORT_CONTEXT']],stdout=subprocess.PIPE)
           sys.stdout.buffer.write(result.stdout);sys.stdout.buffer.flush()
           if result.returncode:raise SystemExit(result.returncode)

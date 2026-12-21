@@ -291,3 +291,95 @@ def load_versioned(live,root,admission_path,admission_sha256,compiler,*,reproduc
 def activation():return dict(schema=SCHEMA,authorities=AUTHORITY_PINS)
 def wrap_input_map(base,descriptor):
  need(type(base)is dict and base.get('schema')=='d2-explicit-v2-input-map/v1','D2 base map required');need(descriptor.get('schema')==SCHEMA,'explicit history descriptor required');return dict(schema=MAP_SCHEMA,base=base,historyBridge=descriptor)
+
+
+# Explicit current-readable comparison data; never historical reference authority.
+READABLE75_PINS={'manifest': {'path': 'tools/compact-rust-backend/tests/current-readable75-v1/manifest.json', 'bytes': 79586, 'sha256': 'f5df93046e0de046e0f5eeab643bf54de906461ebfce3107d67c937a0cd2349d'}, 'archive': {'path': 'tools/compact-rust-backend/tests/current-readable75-v1/bodies.tar.gz', 'bytes': 232165, 'sha256': '50b7d14c58ac642854452aefe0154bdef653a1c279861b66196d6a65e9e7ea43'}}
+
+def readable75_contract():
+ return dict(purpose='READABLE_RUST_BYTE_EQUALITY_ONLY',**READABLE75_PINS)
+
+def readable75_rows(root):
+ value=obj(pin_bytes(root,READABLE75_PINS['manifest']))
+ need(type(value)is dict and set(value)=={'schema','purpose','acceptedSource','acceptedDataSHA256','archive','expandedBytes','entries'} and value['schema']=='current-readable75-byte-oracles/v1' and value['purpose']=='READABLE_RUST_BYTE_EQUALITY_ONLY','fixed readable75 manifest shape')
+ need(value['archive']==READABLE75_PINS['archive'] and value['expandedBytes']==3507559,'fixed readable75 transport')
+ rows=value['entries'];need(type(rows)is list and len(rows)==75 and [r['ordinal']for r in rows]==list(range(75)),'complete ordered readable75')
+ cohort=json.loads((Path(root)/'tools/compact-rust-backend/current_emission_cohort.json').read_bytes())
+ need(len(cohort)==75,'whole current75 cohort')
+ for r,c in zip(rows,cohort):
+  need(set(r)=={'ordinal','original','current','currentSHA256','historicalRust','readableRust','programs'} and all(r[k]==c[k]for k in ('original','current','currentSHA256')),'readable75 selector/source mismatch')
+  need(r['readableRust']['path']==READABLE75_ROOT+'/'+('%04d.rs'%r['ordinal']),'fixed separate readable75 role')
+ need(sum(r['readableRust']['bytes']for r in rows)==3507559 and sum(len(r['programs'])for r in rows)==67,'whole readable75/Program67 roster')
+ return rows
+
+READABLE75_ROOT='tools/compact-rust-backend/tests/current-readable75-v1/goldens'
+
+def install_readable75(root):
+ root=Path(root);rows=readable75_rows(root);raw=pin_bytes(root,READABLE75_PINS['archive']);expected={Path(r['readableRust']['path']).name:r['readableRust']for r in rows}
+ bodies=_archive(raw,expected,3507559)
+ need(sum(len(b)for b in bodies.values())==3507559,'readable75 expanded size')
+ target=root/READABLE75_ROOT;need(not target.exists() and not target.is_symlink(),'fresh readable75 data destination required')
+ authority=PayloadAuthority();holder=authority.module.Root(root);opened=[]
+ try:
+  parent,leaf,parents,opened=holder.parent(READABLE75_ROOT,create=False);holder.check_parent(parents)
+  os.mkdir(leaf,0o700,dir_fd=parent);holder.check_parent(parents);holder.check()
+ finally:
+  for fd in reversed(opened):os.close(fd)
+  holder.close()
+ for name,body in bodies.items():
+  p=expected[name];need(len(body)==p['bytes'] and digest(body)==p['sha256'],'readable75 member body differs')
+  _write(root,READABLE75_ROOT+'/'+name,body,authority)
+ authority.check(full=True)
+ return Readable75Snapshot(root,rows)
+
+class Readable75Snapshot:
+ def __init__(self,root,rows):
+  self.root=Path(root);self.rows=rows;self.target=self.root/READABLE75_ROOT;self.chains=(chain(self.root),chain(self.target));self.pins=list(READABLE75_PINS.values())+[r['readableRust']for r in rows];self.states={p['path']:state(self.root,p)for p in self.pins};self.expected={Path(r['readableRust']['path']).name:{**r['readableRust'],'path':Path(r['readableRust']['path']).name}for r in rows};self.barrier()
+ def barrier(self):
+  need((chain(self.root),chain(self.target))==self.chains,'readable75 root/ancestor rebound')
+  need(roster(self.target)==self.expected,'readable75 namespace/body differs')
+  for p in self.pins:
+   need(state(self.root,p)==self.states[p['path']],'readable75 physical identity changed');pin_bytes(self.root,p);need(state(self.root,p)==self.states[p['path']],'readable75 changed during hash')
+
+class Readable75Binding:
+ def __init__(self,source,original,row,owner):self.source=source;self.original=original;self.row=row;self.owner=owner
+ @property
+ def fixture(self):return self.owner.root/self.row['readableRust']['path']
+
+class Readable75Reader:
+ def __init__(self,root,base,bindings,map_path,map_sha):
+  self.root=Path(root);self.base=base;self.bindings=bindings
+  need(len(bindings)==75,'complete underlying D2 history75 required')
+  # The caller separately authenticates this same map before invoking this adapter.
+  raw=base.safe.read(self.root,map_path);self.map_pin=dict(path=map_path,bytes=len(raw),sha256=map_sha);value=obj(pin_bytes(self.root,self.map_pin))
+  need(set(value)=={'schema','base','historyBridge'} and value['schema']==MAP_SCHEMA,'readable75 requires actual D2 history map')
+  q=value['base']['qualification_pins'];issuance=obj(pin_bytes(self.root,q['issuance']));subject_pin=issuance['signedSubject'];subject=obj(pin_bytes(self.root,subject_pin))
+  need(subject.get('currentReadableRust75')==readable75_contract(),'explicit signed readable75 input absent/different')
+  root_policy_pin=q['rootPolicy'];root_policy=obj(pin_bytes(self.root,root_policy_pin))
+  need(root_policy_pin['sha256']==issuance['policySHA256'],'readable75 rootPolicy/issuance authority differs')
+  need(root_policy_pin['path']!=subject_pin['path'] and root_policy_pin['sha256']!=subject_pin['sha256'] and root_policy.get('schema')=='root-d2-current75-input-policy/v1','readable75 generated policy and delegation domains differ')
+  # The original loader validated the complete rootPolicy and signedSubject
+  # separately. Keep that exact current-source pin join, without retagging either.
+  need(root_policy['currentConsumerSources']==value['base']['current_sources'] and root_policy['historyBridge']==activation(),'readable75 current policy/map source differs')
+  self.subject_pin=subject_pin;self.rows=readable75_rows(self.root);self.snapshot=Readable75Snapshot(self.root,self.rows);self.auth_pins=(self.map_pin,subject_pin,root_policy_pin,q['issuance']);self.auth_states={p['path']:state(self.root,p)for p in self.auth_pins};self.wrapped={}
+  try:
+   for r in self.rows:
+    source=self.root/r['original'];need(source in bindings,'unknown readable75 original')
+    old=bindings[source];rust,programs=base.expected_outputs(old)
+    need(len(rust)==r['historicalRust']['bytes'] and digest(rust)==r['historicalRust']['sha256'],'historical Rust predecessor differs')
+    need(len(programs)==len(r['programs']),'historical Program roster differs')
+    need({name:digest(b)for name,b in programs.items()}=={Path(p['path']).name:p['sha256']for p in r['programs']},'historical Program bodies differ')
+    self.wrapped[source]=Readable75Binding(source,old,r,self)
+  finally:self.barrier()
+ def barrier(self):
+  self.snapshot.barrier()
+  for p in self.auth_pins:
+   need(state(self.root,p)==self.auth_states[p['path']],'readable75 authority rebound');pin_bytes(self.root,p);need(state(self.root,p)==self.auth_states[p['path']],'readable75 authority changed during hash')
+ def unchanged(self,binding):
+  need(binding.owner is self,'mixed readable75 reader');self.base.unchanged(binding.original);self.barrier()
+ def expected_outputs(self,binding):
+  self.unchanged(binding);_,programs=self.base.expected_outputs(binding.original);rust=pin_bytes(self.root,binding.row['readableRust']);self.unchanged(binding);return rust,programs
+ def finish_batch(self,bindings):
+  need(len(bindings)==75 and all(b.owner is self for b in bindings.values()),'complete readable75 final barrier required')
+  try:self.base.finish_batch(self.bindings)
+  finally:self.barrier()
