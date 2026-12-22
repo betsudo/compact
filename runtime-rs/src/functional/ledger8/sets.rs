@@ -25,11 +25,7 @@ impl<Private, D: DB, W, T: CellValue + Clone> SetRead<T> for NativeLedger8<'_, P
         let slot = self.bindings.set(set)?;
         let (frame, value) = self.frame.apply(|context| slot.member(context, value))?;
         Ok((
-            Self {
-                frame,
-                bindings: self.bindings,
-                witnesses: self.witnesses,
-            },
+            Self::from_frame(frame, self.bindings, self.witnesses),
             value,
         ))
     }
@@ -37,11 +33,7 @@ impl<Private, D: DB, W, T: CellValue + Clone> SetRead<T> for NativeLedger8<'_, P
         let slot = self.bindings.set(set)?;
         let (frame, value) = self.frame.apply(|context| slot.size(context))?;
         Ok((
-            Self {
-                frame,
-                bindings: self.bindings,
-                witnesses: self.witnesses,
-            },
+            Self::from_frame(frame, self.bindings, self.witnesses),
             value,
         ))
     }
@@ -49,11 +41,7 @@ impl<Private, D: DB, W, T: CellValue + Clone> SetRead<T> for NativeLedger8<'_, P
         let slot = self.bindings.set(set)?;
         let (frame, value) = self.frame.apply(|context| slot.is_empty(context))?;
         Ok((
-            Self {
-                frame,
-                bindings: self.bindings,
-                witnesses: self.witnesses,
-            },
+            Self::from_frame(frame, self.bindings, self.witnesses),
             value,
         ))
     }
@@ -62,29 +50,17 @@ impl<Private, D: DB, W, T: CellValue + Clone> SetWrite<T> for NativeLedger8<'_, 
     fn set_insert(self, set: Set<T>, value: T) -> Result<Self, CompactError> {
         let slot = self.bindings.set(set)?;
         let (frame, ()) = self.frame.apply(|context| slot.insert(context, value))?;
-        Ok(Self {
-            frame,
-            bindings: self.bindings,
-            witnesses: self.witnesses,
-        })
+        Ok(Self::from_frame(frame, self.bindings, self.witnesses))
     }
     fn set_remove(self, set: Set<T>, value: T) -> Result<Self, CompactError> {
         let slot = self.bindings.set(set)?;
         let (frame, ()) = self.frame.apply(|context| slot.remove(context, value))?;
-        Ok(Self {
-            frame,
-            bindings: self.bindings,
-            witnesses: self.witnesses,
-        })
+        Ok(Self::from_frame(frame, self.bindings, self.witnesses))
     }
     fn set_reset(self, set: Set<T>) -> Result<Self, CompactError> {
         let slot = self.bindings.set(set)?;
         let (frame, ()) = self.frame.apply(|context| slot.reset(context))?;
-        Ok(Self {
-            frame,
-            bindings: self.bindings,
-            witnesses: self.witnesses,
-        })
+        Ok(Self::from_frame(frame, self.bindings, self.witnesses))
     }
 }
 impl<Private, D: DB, W, T: CellValue + Clone> SetRead<T> for RecordedLedger8<'_, Private, D, W> {
@@ -92,11 +68,7 @@ impl<Private, D: DB, W, T: CellValue + Clone> SetRead<T> for RecordedLedger8<'_,
         let slot = self.bindings.set(set)?;
         let (frame, value) = slot.record_member(self.frame, value)?;
         Ok((
-            Self {
-                frame,
-                bindings: self.bindings,
-                witnesses: self.witnesses,
-            },
+            Self::from_frame(frame, self.bindings, self.witnesses),
             value,
         ))
     }
@@ -104,11 +76,7 @@ impl<Private, D: DB, W, T: CellValue + Clone> SetRead<T> for RecordedLedger8<'_,
         let slot = self.bindings.set(set)?;
         let (frame, value) = slot.record_size(self.frame)?;
         Ok((
-            Self {
-                frame,
-                bindings: self.bindings,
-                witnesses: self.witnesses,
-            },
+            Self::from_frame(frame, self.bindings, self.witnesses),
             value,
         ))
     }
@@ -116,11 +84,7 @@ impl<Private, D: DB, W, T: CellValue + Clone> SetRead<T> for RecordedLedger8<'_,
         let slot = self.bindings.set(set)?;
         let (frame, value) = slot.record_is_empty(self.frame)?;
         Ok((
-            Self {
-                frame,
-                bindings: self.bindings,
-                witnesses: self.witnesses,
-            },
+            Self::from_frame(frame, self.bindings, self.witnesses),
             value,
         ))
     }
@@ -129,28 +93,16 @@ impl<Private, D: DB, W, T: CellValue + Clone> SetWrite<T> for RecordedLedger8<'_
     fn set_insert(self, set: Set<T>, value: T) -> Result<Self, CompactError> {
         let slot = self.bindings.set(set)?;
         let frame = slot.record_insert(self.frame, value)?;
-        Ok(Self {
-            frame,
-            bindings: self.bindings,
-            witnesses: self.witnesses,
-        })
+        Ok(Self::from_frame(frame, self.bindings, self.witnesses))
     }
     fn set_remove(self, set: Set<T>, value: T) -> Result<Self, CompactError> {
         let slot = self.bindings.set(set)?;
         let frame = slot.record_remove(self.frame, value)?;
-        Ok(Self {
-            frame,
-            bindings: self.bindings,
-            witnesses: self.witnesses,
-        })
+        Ok(Self::from_frame(frame, self.bindings, self.witnesses))
     }
     fn set_reset(self, set: Set<T>) -> Result<Self, CompactError> {
         let slot = self.bindings.set(set)?;
         let frame = slot.record_reset(self.frame)?;
-        Ok(Self {
-            frame,
-            bindings: self.bindings,
-            witnesses: self.witnesses,
-        })
+        Ok(Self::from_frame(frame, self.bindings, self.witnesses))
     }
 }

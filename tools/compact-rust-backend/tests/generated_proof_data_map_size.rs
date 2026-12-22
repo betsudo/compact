@@ -19,6 +19,9 @@ use compact_rust_backend::{ir::Contract, render, render_with_standalone_proof_da
 use quote::ToTokens;
 use serde_json::{Value, json};
 
+#[path = "support/type_imports.rs"]
+mod type_imports;
+
 fn original() -> Value {
     serde_json::from_str(include_str!(
         "../fixtures/upstream-672/export-map-field-field/compact-rust-ir.json"
@@ -70,7 +73,21 @@ fn methods(source: &str, owner: &str) -> Vec<syn::ImplItemFn> {
         })
         .collect()
 }
-fn assert_size_capture(method: &syn::ImplItemFn, circuit: &str) {
+fn assert_size_capture(source: &str, method: &syn::ImplItemFn, circuit: &str) {
+    for (leaf, origin) in [
+        ("BoundedUint", "self::runtime::BoundedUint"),
+        ("CircuitContext", "self::runtime::context::CircuitContext"),
+        (
+            "RecordedProofData",
+            "self::runtime::proof_data::RecordedProofData",
+        ),
+        (
+            "ProofDataError",
+            "self::runtime::proof_data::ProofDataError",
+        ),
+    ] {
+        type_imports::assert_type_import(source, &["ledger_contract", "recorded"], leaf, origin);
+    }
     assert_eq!(method.sig.ident, format!("{circuit}_proof_data"));
     assert_eq!(method.sig.inputs.len(), 2); // self/context, no synthetic input
     assert!(method.sig.generics.where_clause.is_none());
@@ -108,9 +125,8 @@ fn assert_size_capture(method: &syn::ImplItemFn, circuit: &str) {
     let syn::GenericArgument::Type(syn::Type::Path(value)) = &args.args[1] else {
         panic!("typed Uint64")
     };
-    assert_eq!(value.path.segments.len(), 2);
-    assert_eq!(value.path.segments[0].ident, "runtime");
-    assert_eq!(value.path.segments[1].ident, "BoundedUint");
+    assert_eq!(value.path.segments.len(), 1);
+    assert_eq!(value.path.segments[0].ident, "BoundedUint");
     let syn::PathArguments::AngleBracketed(args) = &value.path.segments.last().unwrap().arguments
     else {
         panic!("unsigned maximum")
@@ -241,6 +257,7 @@ fn intact_original_has_eight_recordings_and_exactly_four_opt_in_read_families() 
     assert_eq!(capability.api_version, 1);
     assert_eq!(capability.method, "size_proof_data");
     assert_size_capture(
+        &out.source,
         generated
             .iter()
             .find(|m| m.sig.ident == capability.method)
@@ -273,6 +290,7 @@ fn renamed_expression_on_borrowed_handle_has_no_spurious_witness_or_clone_bound(
     for owner in ["Contract", "BorrowedContract"] {
         let generated = methods(&out.source, owner);
         assert_size_capture(
+            &out.source,
             generated
                 .iter()
                 .find(|m| m.sig.ident == "cardinality_proof_data")

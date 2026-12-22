@@ -25,15 +25,19 @@ pub mod pure_circuits {
 /// Typed descriptors for Compact ledger declarations.
 #[allow(non_upper_case_globals)]
 pub mod ledger_slots {
+    use self::runtime::Field;
     use midnight_compact_runtime as runtime;
     pub const flag_set: runtime::slots::CellSlot<bool> = runtime::slots::CellSlot::new(&[0u8]);
     pub const flag_map: runtime::slots::CellSlot<bool> = runtime::slots::CellSlot::new(&[1u8]);
-    pub const s: runtime::slots::SetSlot<runtime::Field> = runtime::slots::SetSlot::new(&[2u8]);
-    pub const m: runtime::slots::MapSlot<runtime::Field, runtime::Field> =
-        runtime::slots::MapSlot::new(&[3u8]);
+    pub const s: runtime::slots::SetSlot<Field> = runtime::slots::SetSlot::new(&[2u8]);
+    pub const m: runtime::slots::MapSlot<Field, Field> = runtime::slots::MapSlot::new(&[3u8]);
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod ledger_contract {
+    use self::runtime::CompactError;
+    use self::runtime::Field;
+    use self::runtime::context::CircuitContext;
+    use self::runtime::context::CircuitResult;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub struct LedgerView<'a> {
@@ -49,27 +53,19 @@ pub mod ledger_contract {
     }
     impl<'a, D: runtime::ledger::DB> PublicStateView<'a, D> {
         /// Decode this declared Cell from the borrowed public state.
-        pub fn flag_set(&self) -> Result<bool, runtime::CompactError> {
+        pub fn flag_set(&self) -> Result<bool, CompactError> {
             crate::ledger_slots::flag_set.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn flag_map(&self) -> Result<bool, runtime::CompactError> {
+        pub fn flag_map(&self) -> Result<bool, CompactError> {
             crate::ledger_slots::flag_map.inspect(self.state)
         }
         /// Inspect this declared Set in the borrowed public state.
-        pub fn s(
-            &self,
-        ) -> Result<runtime::ledger::SetView<'a, runtime::Field, D>, runtime::CompactError>
-        {
+        pub fn s(&self) -> Result<runtime::ledger::SetView<'a, Field, D>, CompactError> {
             crate::ledger_slots::s.inspect(self.state)
         }
         /// Inspect this declared Map in the borrowed public state.
-        pub fn m(
-            &self,
-        ) -> Result<
-            runtime::ledger::MapView<'a, runtime::Field, runtime::Field, D>,
-            runtime::CompactError,
-        > {
+        pub fn m(&self) -> Result<runtime::ledger::MapView<'a, Field, Field, D>, CompactError> {
             crate::ledger_slots::m.inspect(self.state)
         }
     }
@@ -87,7 +83,7 @@ pub mod ledger_contract {
     pub trait Witnesses<Private> {}
     pub fn initial_state<Private>(
         __compact_context: runtime::context::ConstructorContext<Private>,
-    ) -> Result<runtime::context::ConstructorResult<Private>, runtime::CompactError> {
+    ) -> Result<runtime::context::ConstructorResult<Private>, CompactError> {
         let state = runtime::ledger::contract_state(vec![
             runtime::ledger::try_constructor_cell::<bool, runtime::ledger::DefaultDB>(
                 Default::default(),
@@ -104,8 +100,8 @@ pub mod ledger_contract {
         ))
     }
     pub fn check_set_empty<Private>(
-        context: runtime::context::CircuitContext<Private>,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
@@ -125,8 +121,8 @@ pub mod ledger_contract {
         })
     }
     pub fn check_map_empty<Private>(
-        context: runtime::context::CircuitContext<Private>,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
@@ -147,11 +143,13 @@ pub mod ledger_contract {
     }
     /// Circuits with a replayable ordered ledger program.
     pub mod recorded {
+        use self::runtime::CompactError;
+        use self::runtime::context::CircuitContext;
+        use self::runtime::recording::RecordedCircuitResult;
         use midnight_compact_runtime as runtime;
         pub fn check_set_empty<Private>(
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let (frame, __compact_effect_0): (_, bool) =
                 crate::ledger_slots::s.record_is_empty(frame)?;
@@ -159,9 +157,8 @@ pub mod ledger_contract {
             Ok(frame.finish(()))
         }
         pub fn check_map_empty<Private>(
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let (frame, __compact_effect_0): (_, bool) =
                 crate::ledger_slots::m.record_is_empty(frame)?;
@@ -173,9 +170,8 @@ pub mod ledger_contract {
         impl Contract {
             pub fn check_set_empty<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::check_set_empty(context)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -198,9 +194,8 @@ pub mod ledger_contract {
             }
             pub fn check_map_empty<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::check_map_empty(context)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -248,14 +243,14 @@ pub mod ledger_contract {
     impl<W> Contract<W> {
         pub fn check_set_empty<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+            context: CircuitContext<Private>,
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::check_set_empty(context)
         }
         pub fn check_map_empty<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+            context: CircuitContext<Private>,
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::check_map_empty(context)
         }
         /// Access replayable circuit calls for this contract.

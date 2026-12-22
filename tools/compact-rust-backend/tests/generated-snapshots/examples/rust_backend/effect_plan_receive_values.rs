@@ -72,6 +72,11 @@ pub mod ledger_slots {
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod ledger_contract {
+    use self::runtime::CompactError;
+    use self::runtime::Field;
+    use self::runtime::JubjubPoint;
+    use self::runtime::context::CircuitContext;
+    use self::runtime::context::CircuitResult;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub struct LedgerView<'a> {
@@ -87,7 +92,7 @@ pub mod ledger_contract {
     }
     impl<'a, D: runtime::ledger::DB> PublicStateView<'a, D> {
         /// Decode this declared Cell from the borrowed public state.
-        pub fn stored(&self) -> Result<bool, runtime::CompactError> {
+        pub fn stored(&self) -> Result<bool, CompactError> {
             crate::ledger_slots::stored.inspect(self.state)
         }
     }
@@ -105,7 +110,7 @@ pub mod ledger_contract {
     pub trait Witnesses<Private> {}
     pub fn initial_state<Private>(
         __compact_context: runtime::context::ConstructorContext<Private>,
-    ) -> Result<runtime::context::ConstructorResult<Private>, runtime::CompactError> {
+    ) -> Result<runtime::context::ConstructorResult<Private>, CompactError> {
         let __compact_constructor_value_0 = false;
         runtime::ledger::CellValue::validate_cell_value(&__compact_constructor_value_0)?;
         let state = runtime::ledger::contract_state(vec![runtime::ledger::try_constructor_cell::<
@@ -118,37 +123,34 @@ pub mod ledger_contract {
         ))
     }
     pub fn points<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::JubjubPoint,
-        __compact_param_1: runtime::JubjubPoint,
-        __compact_param_2: runtime::Field,
-        __compact_param_3: runtime::Field,
-        __compact_param_4: bool,
-    ) -> Result<
-        runtime::context::CircuitResult<Private, crate::types::Receipt>,
-        runtime::CompactError,
-    > {
+        context: CircuitContext<Private>,
+        left: JubjubPoint,
+        right: JubjubPoint,
+        leftMarker: Field,
+        rightMarker: Field,
+        selected: bool,
+    ) -> Result<CircuitResult<Private, crate::types::Receipt>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let __compact_struct_member_0: runtime::JubjubPoint = __compact_param_0;
-        let __compact_struct_member_1: runtime::Field = __compact_param_2;
+        let __compact_struct_member_0: JubjubPoint = left;
+        let __compact_struct_member_1: Field = leftMarker;
         let __compact_action_local_0: crate::types::Holder = crate::types::Holder {
             point: __compact_struct_member_0,
             marker: __compact_struct_member_1,
         };
-        let __compact_struct_member_2: runtime::JubjubPoint = __compact_param_1;
-        let __compact_struct_member_3: runtime::Field = __compact_param_3;
+        let __compact_struct_member_2: JubjubPoint = right;
+        let __compact_struct_member_3: Field = rightMarker;
         let __compact_action_local_1: crate::types::Holder = crate::types::Holder {
             point: __compact_struct_member_2,
             marker: __compact_struct_member_3,
         };
-        let __compact_value_4 = __compact_param_0;
-        let __compact_action_local_2: bool = __compact_value_4 == __compact_param_1;
+        let __compact_value_4 = left;
+        let __compact_action_local_2: bool = __compact_value_4 == right;
         let step = crate::ledger_slots::stored.write(context, __compact_action_local_2)?;
         let context = step.context;
         total_cost += step.gas_cost;
         let mut context = context;
-        context = if __compact_param_4 {
+        context = if selected {
             #[allow(unused_mut)]
             let mut context = context;
             let __compact_value_5 = __compact_action_local_0.clone();
@@ -181,11 +183,8 @@ pub mod ledger_contract {
         })
     }
     pub fn emptyLocals<Private>(
-        context: runtime::context::CircuitContext<Private>,
-    ) -> Result<
-        runtime::context::CircuitResult<Private, crate::types::Receipt>,
-        runtime::CompactError,
-    > {
+        context: CircuitContext<Private>,
+    ) -> Result<CircuitResult<Private, crate::types::Receipt>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let __compact_action_local_0: crate::types::Empty =
@@ -216,29 +215,34 @@ pub mod ledger_contract {
     }
     /// Circuits with a replayable ordered ledger program.
     pub mod recorded {
+        use self::runtime::CompactError;
+        use self::runtime::Field;
+        use self::runtime::JubjubPoint;
+        use self::runtime::context::CircuitContext;
+        use self::runtime::recording::RecordedCircuitResult;
+        use crate::types::Empty;
+        use crate::types::Holder;
+        use crate::types::Receipt;
         use midnight_compact_runtime as runtime;
         pub fn points<Private>(
-            context: runtime::context::CircuitContext<Private>,
-            __compact_param_0: runtime::JubjubPoint,
-            __compact_param_1: runtime::JubjubPoint,
-            __compact_param_2: runtime::Field,
-            __compact_param_3: runtime::Field,
+            context: CircuitContext<Private>,
+            __compact_param_0: JubjubPoint,
+            __compact_param_1: JubjubPoint,
+            __compact_param_2: Field,
+            __compact_param_3: Field,
             __compact_param_4: bool,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, crate::types::Receipt>,
-            runtime::CompactError,
-        > {
+        ) -> Result<RecordedCircuitResult<Private, Receipt>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: runtime::JubjubPoint = __compact_param_0;
-            let __compact_effect_1: runtime::JubjubPoint = __compact_param_1;
-            let __compact_effect_2: runtime::Field = __compact_param_2;
-            let __compact_effect_3: runtime::Field = __compact_param_3;
+            let __compact_effect_0: JubjubPoint = __compact_param_0;
+            let __compact_effect_1: JubjubPoint = __compact_param_1;
+            let __compact_effect_2: Field = __compact_param_2;
+            let __compact_effect_3: Field = __compact_param_3;
             let __compact_effect_4: bool = __compact_param_4;
-            let __compact_effect_5: crate::types::Holder = crate::types::Holder {
+            let __compact_effect_5: Holder = crate::types::Holder {
                 point: __compact_effect_0,
                 marker: __compact_effect_2,
             };
-            let __compact_effect_6: crate::types::Holder = crate::types::Holder {
+            let __compact_effect_6: Holder = crate::types::Holder {
                 point: __compact_effect_1,
                 marker: __compact_effect_3,
             };
@@ -258,22 +262,19 @@ pub mod ledger_contract {
             };
             let (frame, __compact_effect_14): (_, bool) =
                 crate::ledger_slots::stored.record_read(frame)?;
-            let __compact_effect_15: crate::types::Receipt = crate::types::Receipt {
+            let __compact_effect_15: Receipt = crate::types::Receipt {
                 direct: __compact_effect_7,
                 aggregate: __compact_effect_14,
             };
             Ok(frame.finish((__compact_effect_15).clone()))
         }
         pub fn emptyLocals<Private>(
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, crate::types::Receipt>,
-            runtime::CompactError,
-        > {
+            context: CircuitContext<Private>,
+        ) -> Result<RecordedCircuitResult<Private, Receipt>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: crate::types::Empty =
+            let __compact_effect_0: Empty =
                 <crate::types::Empty as ::core::default::Default>::default();
-            let __compact_effect_1: crate::types::Empty = crate::types::Empty {};
+            let __compact_effect_1: Empty = crate::types::Empty {};
             let __compact_effect_2: bool =
                 (__compact_effect_0).clone() == (__compact_effect_1).clone();
             let frame = crate::ledger_slots::stored.record_write(frame, __compact_effect_2)?;
@@ -281,7 +282,7 @@ pub mod ledger_contract {
                 (__compact_effect_0).clone() == (__compact_effect_1).clone();
             let (frame, __compact_effect_5): (_, bool) =
                 crate::ledger_slots::stored.record_read(frame)?;
-            let __compact_effect_6: crate::types::Receipt = crate::types::Receipt {
+            let __compact_effect_6: Receipt = crate::types::Receipt {
                 direct: __compact_effect_4,
                 aggregate: __compact_effect_5,
             };
@@ -292,16 +293,13 @@ pub mod ledger_contract {
         impl Contract {
             pub fn points<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                left: runtime::JubjubPoint,
-                right: runtime::JubjubPoint,
-                leftMarker: runtime::Field,
-                rightMarker: runtime::Field,
+                context: CircuitContext<Private>,
+                left: JubjubPoint,
+                right: JubjubPoint,
+                leftMarker: Field,
+                rightMarker: Field,
                 selected: bool,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, crate::types::Receipt>,
-                runtime::CompactError,
-            > {
+            ) -> Result<RecordedCircuitResult<Private, Receipt>, CompactError> {
                 crate::ledger_contract::recorded::points(
                     context,
                     left,
@@ -350,11 +348,8 @@ pub mod ledger_contract {
             }
             pub fn emptyLocals<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, crate::types::Receipt>,
-                runtime::CompactError,
-            > {
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, Receipt>, CompactError> {
                 crate::ledger_contract::recorded::emptyLocals(context)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -402,25 +397,19 @@ pub mod ledger_contract {
     impl<W> Contract<W> {
         pub fn points<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-            left: runtime::JubjubPoint,
-            right: runtime::JubjubPoint,
-            leftMarker: runtime::Field,
-            rightMarker: runtime::Field,
+            context: CircuitContext<Private>,
+            left: JubjubPoint,
+            right: JubjubPoint,
+            leftMarker: Field,
+            rightMarker: Field,
             selected: bool,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, crate::types::Receipt>,
-            runtime::CompactError,
-        > {
+        ) -> Result<CircuitResult<Private, crate::types::Receipt>, CompactError> {
             crate::ledger_contract::points(context, left, right, leftMarker, rightMarker, selected)
         }
         pub fn emptyLocals<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, crate::types::Receipt>,
-            runtime::CompactError,
-        > {
+            context: CircuitContext<Private>,
+        ) -> Result<CircuitResult<Private, crate::types::Receipt>, CompactError> {
             crate::ledger_contract::emptyLocals(context)
         }
         /// Access replayable circuit calls for this contract.

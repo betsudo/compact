@@ -20,7 +20,11 @@ use super::*;
 use compact_rust_extended_tuple_return_wrappers_sdk::{
     ledger_contract as c, ledger_slots as slots,
 };
-#[cfg(not(compact_extended_current_api))]
+#[cfg(compact_extended_readable_api)]
+use compact_rust_readable_extended_tuple_return_wrappers_sdk::{
+    ledger_contract as c, ledger_slots as slots,
+};
+#[cfg(not(any(compact_extended_current_api, compact_extended_readable_api)))]
 use compact_rust_tuple_return_wrappers_source_fixture::{
     ledger_contract as c, ledger_slots as slots,
 };
@@ -28,10 +32,10 @@ use midnight_compact_runtime::{self as r, Field};
 use midnight_transient_crypto::proofs::{Proof, ProverKey, Zkir};
 use midnight_zkir_v3::IrSource as IrSourceV3;
 
-#[cfg(not(compact_extended_current_api))]
+#[cfg(not(any(compact_extended_current_api, compact_extended_readable_api)))]
 const IR: &str =
     include_str!("../../../tests-rust-backend/tuple-return-wrappers-source/original-ir.json");
-#[cfg(compact_extended_current_api)]
+#[cfg(any(compact_extended_current_api, compact_extended_readable_api))]
 const IR: &str = include_str!(
     "../../compact-rust-backend/tests/strict-field-successors/api-followup/goldens/later/tuple-return-wrappers-source/source-ir.json"
 );

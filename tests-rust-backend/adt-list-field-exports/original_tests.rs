@@ -48,8 +48,8 @@ fn fresh() -> Result<CircuitContext<Private>> {
 }
 fn addresses(context: &CircuitContext<Private>) -> (ContractAddress, ContractAddress) {
     (
-        context.query.address.clone(),
-        context.query.call_context.own_address.clone(),
+        context.query.address,
+        context.query.call_context.own_address,
     )
 }
 fn wide() -> Field {
@@ -114,7 +114,7 @@ fn authenticate_fixture() -> Result<()> {
     );
     ensure!(
         format!("{:x}", Sha256::digest(rust))
-            == "68e455d4a132f5bb57d40ba4d2fec86db34830933d0eebb47099c978960c0e37",
+            == "dbdca481bcedd61361cb04295152d80df3326ca87ac08fa3ad6bce89811b8568",
         "fresh exact OUT_DIR Rust"
     );
     ensure!(runtime::RUST_RUNTIME_ABI == 54, "matching ABI54");
@@ -508,8 +508,8 @@ fn run_push(
         ordinary,
         recorded,
         case,
-        |context| contract.push_front(context, value.clone()),
-        |context| contract.recording.push_front(context, value.clone()),
+        |context| contract.push_front(context, *value),
+        |context| contract.recording.push_front(context, *value),
         check_unit,
     )
 }

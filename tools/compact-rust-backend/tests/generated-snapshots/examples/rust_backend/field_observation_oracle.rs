@@ -55,14 +55,16 @@ pub mod pure_circuits {
 /// Typed descriptors for Compact ledger declarations.
 #[allow(non_upper_case_globals)]
 pub mod ledger_slots {
+    use self::runtime::Field;
     use midnight_compact_runtime as runtime;
-    pub const first_cell: runtime::slots::CellSlot<runtime::Field> =
-        runtime::slots::CellSlot::new(&[0u8]);
-    pub const second_cell: runtime::slots::CellSlot<runtime::Field> =
-        runtime::slots::CellSlot::new(&[1u8]);
+    pub const first_cell: runtime::slots::CellSlot<Field> = runtime::slots::CellSlot::new(&[0u8]);
+    pub const second_cell: runtime::slots::CellSlot<Field> = runtime::slots::CellSlot::new(&[1u8]);
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod ledger_contract {
+    use self::runtime::CompactError;
+    use self::runtime::context::CircuitContext;
+    use self::runtime::context::CircuitResult;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub struct LedgerView<'a> {
@@ -78,11 +80,11 @@ pub mod ledger_contract {
     }
     impl<'a, D: runtime::ledger::DB> PublicStateView<'a, D> {
         /// Decode this declared Cell from the borrowed public state.
-        pub fn first_cell(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn first_cell(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::first_cell.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn second_cell(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn second_cell(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::second_cell.inspect(self.state)
         }
     }
@@ -102,7 +104,7 @@ pub mod ledger_contract {
         __compact_context: runtime::context::ConstructorContext<Private>,
         __compact_constructor_param_0: runtime::Field,
         __compact_constructor_param_1: runtime::Field,
-    ) -> Result<runtime::context::ConstructorResult<Private>, runtime::CompactError> {
+    ) -> Result<runtime::context::ConstructorResult<Private>, CompactError> {
         let __compact_constructor_value_0 = __compact_constructor_param_0;
         runtime::ledger::CellValue::validate_cell_value(&__compact_constructor_value_0)?;
         let __compact_constructor_value_1 = __compact_constructor_param_1;
@@ -121,28 +123,17 @@ pub mod ledger_contract {
         ))
     }
     pub fn direct<Private>(
-        context: runtime::context::CircuitContext<Private>,
-    ) -> Result<runtime::context::CircuitResult<Private, runtime::Field>, runtime::CompactError>
-    {
-        let mut total_cost = runtime::context::RunningCost::default();
-        let private_transcript_outputs = Vec::new();
-        let read_step = crate::ledger_slots::first_cell.read(context)?;
-        let context = read_step.context;
-        total_cost += read_step.gas_cost;
-        let result = read_step.result;
-        Ok(runtime::context::CircuitResult {
-            context,
-            result,
-            gas_cost: total_cost,
-            private_transcript_outputs,
-        })
+        context: CircuitContext<Private>,
+    ) -> Result<CircuitResult<Private, runtime::Field>, CompactError> {
+        let frame = runtime::context::CircuitFrame::new(context);
+        let (frame, read_value) =
+            frame.apply(|context| crate::ledger_slots::first_cell.read(context))?;
+        let result = read_value;
+        Ok(frame.finish(result))
     }
     pub fn snapshot<Private>(
-        context: runtime::context::CircuitContext<Private>,
-    ) -> Result<
-        runtime::context::CircuitResult<Private, crate::types::Snapshot>,
-        runtime::CompactError,
-    > {
+        context: CircuitContext<Private>,
+    ) -> Result<CircuitResult<Private, crate::types::Snapshot>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
@@ -161,28 +152,17 @@ pub mod ledger_contract {
         })
     }
     pub(crate) fn field_helper<Private>(
-        context: runtime::context::CircuitContext<Private>,
-    ) -> Result<runtime::context::CircuitResult<Private, runtime::Field>, runtime::CompactError>
-    {
-        let mut total_cost = runtime::context::RunningCost::default();
-        let private_transcript_outputs = Vec::new();
-        let read_step = crate::ledger_slots::first_cell.read(context)?;
-        let context = read_step.context;
-        total_cost += read_step.gas_cost;
-        let result = read_step.result;
-        Ok(runtime::context::CircuitResult {
-            context,
-            result,
-            gas_cost: total_cost,
-            private_transcript_outputs,
-        })
+        context: CircuitContext<Private>,
+    ) -> Result<CircuitResult<Private, runtime::Field>, CompactError> {
+        let frame = runtime::context::CircuitFrame::new(context);
+        let (frame, read_value) =
+            frame.apply(|context| crate::ledger_slots::first_cell.read(context))?;
+        let result = read_value;
+        Ok(frame.finish(result))
     }
     pub(crate) fn snapshot_helper<Private>(
-        context: runtime::context::CircuitContext<Private>,
-    ) -> Result<
-        runtime::context::CircuitResult<Private, crate::types::Snapshot>,
-        runtime::CompactError,
-    > {
+        context: CircuitContext<Private>,
+    ) -> Result<CircuitResult<Private, crate::types::Snapshot>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
@@ -201,11 +181,8 @@ pub mod ledger_contract {
         })
     }
     pub fn via_field_helper<Private>(
-        context: runtime::context::CircuitContext<Private>,
-    ) -> Result<
-        runtime::context::CircuitResult<Private, crate::types::Snapshot>,
-        runtime::CompactError,
-    > {
+        context: CircuitContext<Private>,
+    ) -> Result<CircuitResult<Private, crate::types::Snapshot>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
@@ -224,11 +201,8 @@ pub mod ledger_contract {
         })
     }
     pub fn via_snapshot_helper<Private>(
-        context: runtime::context::CircuitContext<Private>,
-    ) -> Result<
-        runtime::context::CircuitResult<Private, crate::types::Snapshot>,
-        runtime::CompactError,
-    > {
+        context: CircuitContext<Private>,
+    ) -> Result<CircuitResult<Private, crate::types::Snapshot>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
@@ -244,9 +218,8 @@ pub mod ledger_contract {
         })
     }
     pub fn pair<Private>(
-        context: runtime::context::CircuitContext<Private>,
-    ) -> Result<runtime::context::CircuitResult<Private, crate::types::Pair>, runtime::CompactError>
-    {
+        context: CircuitContext<Private>,
+    ) -> Result<CircuitResult<Private, crate::types::Pair>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
@@ -270,12 +243,9 @@ pub mod ledger_contract {
         })
     }
     pub fn selected<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: bool,
-    ) -> Result<
-        runtime::context::CircuitResult<Private, crate::types::Snapshot>,
-        runtime::CompactError,
-    > {
+        context: CircuitContext<Private>,
+        select_left: bool,
+    ) -> Result<CircuitResult<Private, crate::types::Snapshot>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
@@ -284,34 +254,28 @@ pub mod ledger_contract {
             fn __compact_query_branch<C, T>(
                 context: C,
                 body: impl FnOnce(C) -> Result<(C, T), runtime::CompactError>,
-            ) -> Result<(C, T), runtime::CompactError> {
+            ) -> Result<(C, T), CompactError> {
                 body(context)
             }
-            let (__compact_next_context, __compact_branch_value) = if __compact_param_0 {
-                __compact_query_branch(
-                    context,
-                    |mut context| -> Result<_, runtime::CompactError> {
-                        let __compact_call_0 = snapshot_helper(context)?;
-                        context = __compact_call_0.context;
-                        total_cost += __compact_call_0.gas_cost;
-                        let __compact_branch_value = __compact_call_0.result;
-                        Ok((context, __compact_branch_value))
-                    },
-                )?
+            let (__compact_next_context, __compact_branch_value) = if select_left {
+                __compact_query_branch(context, |mut context| -> Result<_, CompactError> {
+                    let __compact_call_0 = snapshot_helper(context)?;
+                    context = __compact_call_0.context;
+                    total_cost += __compact_call_0.gas_cost;
+                    let __compact_branch_value = __compact_call_0.result;
+                    Ok((context, __compact_branch_value))
+                })?
             } else {
-                __compact_query_branch(
-                    context,
-                    |mut context| -> Result<_, runtime::CompactError> {
-                        let __compact_query_1 = crate::ledger_slots::second_cell.read(context)?;
-                        context = __compact_query_1.context;
-                        total_cost += __compact_query_1.gas_cost;
-                        let __compact_struct_member_2: runtime::Field = __compact_query_1.result;
-                        let __compact_branch_value = crate::types::Snapshot {
-                            value: __compact_struct_member_2,
-                        };
-                        Ok((context, __compact_branch_value))
-                    },
-                )?
+                __compact_query_branch(context, |mut context| -> Result<_, CompactError> {
+                    let __compact_query_1 = crate::ledger_slots::second_cell.read(context)?;
+                    context = __compact_query_1.context;
+                    total_cost += __compact_query_1.gas_cost;
+                    let __compact_struct_member_2: runtime::Field = __compact_query_1.result;
+                    let __compact_branch_value = crate::types::Snapshot {
+                        value: __compact_struct_member_2,
+                    };
+                    Ok((context, __compact_branch_value))
+                })?
             };
             context = __compact_next_context;
             __compact_branch_value
@@ -324,12 +288,9 @@ pub mod ledger_contract {
         })
     }
     pub fn optional<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: bool,
-    ) -> Result<
-        runtime::context::CircuitResult<Private, crate::types::Snapshot>,
-        runtime::CompactError,
-    > {
+        context: CircuitContext<Private>,
+        select_left: bool,
+    ) -> Result<CircuitResult<Private, crate::types::Snapshot>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
@@ -338,34 +299,28 @@ pub mod ledger_contract {
             fn __compact_query_branch<C, T>(
                 context: C,
                 body: impl FnOnce(C) -> Result<(C, T), runtime::CompactError>,
-            ) -> Result<(C, T), runtime::CompactError> {
+            ) -> Result<(C, T), CompactError> {
                 body(context)
             }
-            let (__compact_next_context, __compact_branch_value) = if __compact_param_0 {
-                __compact_query_branch(
-                    context,
-                    |mut context| -> Result<_, runtime::CompactError> {
-                        let __compact_query_0 = crate::ledger_slots::first_cell.read(context)?;
-                        context = __compact_query_0.context;
-                        total_cost += __compact_query_0.gas_cost;
-                        let __compact_struct_member_1: runtime::Field = __compact_query_0.result;
-                        let __compact_branch_value = crate::types::Snapshot {
-                            value: __compact_struct_member_1,
-                        };
-                        Ok((context, __compact_branch_value))
-                    },
-                )?
+            let (__compact_next_context, __compact_branch_value) = if select_left {
+                __compact_query_branch(context, |mut context| -> Result<_, CompactError> {
+                    let __compact_query_0 = crate::ledger_slots::first_cell.read(context)?;
+                    context = __compact_query_0.context;
+                    total_cost += __compact_query_0.gas_cost;
+                    let __compact_struct_member_1: runtime::Field = __compact_query_0.result;
+                    let __compact_branch_value = crate::types::Snapshot {
+                        value: __compact_struct_member_1,
+                    };
+                    Ok((context, __compact_branch_value))
+                })?
             } else {
-                __compact_query_branch(
-                    context,
-                    |mut context| -> Result<_, runtime::CompactError> {
-                        let __compact_struct_member_2: runtime::Field = runtime::Field::from(0u128);
-                        let __compact_branch_value = crate::types::Snapshot {
-                            value: __compact_struct_member_2,
-                        };
-                        Ok((context, __compact_branch_value))
-                    },
-                )?
+                __compact_query_branch(context, |mut context| -> Result<_, CompactError> {
+                    let __compact_struct_member_2: runtime::Field = runtime::Field::from(0u128);
+                    let __compact_branch_value = crate::types::Snapshot {
+                        value: __compact_struct_member_2,
+                    };
+                    Ok((context, __compact_branch_value))
+                })?
             };
             context = __compact_next_context;
             __compact_branch_value
@@ -379,60 +334,54 @@ pub mod ledger_contract {
     }
     /// Circuits with a replayable ordered ledger program.
     pub mod recorded {
+        use self::runtime::CompactError;
+        use self::runtime::Field;
+        use self::runtime::context::CircuitContext;
+        use self::runtime::recording::RecordedCircuitResult;
+        use crate::types::Pair;
+        use crate::types::Snapshot;
         use midnight_compact_runtime as runtime;
         pub fn direct<Private>(
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, runtime::Field>,
-            runtime::CompactError,
-        > {
+            context: CircuitContext<Private>,
+        ) -> Result<RecordedCircuitResult<Private, Field>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let (frame, __compact_effect_0): (_, runtime::Field) =
+            let (frame, __compact_effect_0): (_, Field) =
                 crate::ledger_slots::first_cell.record_read(frame)?;
             Ok(frame.finish(__compact_effect_0))
         }
         pub fn snapshot<Private>(
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, crate::types::Snapshot>,
-            runtime::CompactError,
-        > {
+            context: CircuitContext<Private>,
+        ) -> Result<RecordedCircuitResult<Private, Snapshot>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let (frame, __compact_effect_0): (_, runtime::Field) =
+            let (frame, __compact_effect_0): (_, Field) =
                 crate::ledger_slots::first_cell.record_read(frame)?;
-            let __compact_effect_1: crate::types::Snapshot = crate::types::Snapshot {
+            let __compact_effect_1: Snapshot = crate::types::Snapshot {
                 value: __compact_effect_0,
             };
             Ok(frame.finish((__compact_effect_1).clone()))
         }
         pub fn via_field_helper<Private>(
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, crate::types::Snapshot>,
-            runtime::CompactError,
-        > {
+            context: CircuitContext<Private>,
+        ) -> Result<RecordedCircuitResult<Private, Snapshot>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let (frame, __compact_effect_1): (_, runtime::Field) = {
-                let (frame, __compact_effect_0): (_, runtime::Field) =
+            let (frame, __compact_effect_1): (_, Field) = {
+                let (frame, __compact_effect_0): (_, Field) =
                     crate::ledger_slots::first_cell.record_read(frame)?;
                 (frame, __compact_effect_0)
             };
-            let __compact_effect_2: crate::types::Snapshot = crate::types::Snapshot {
+            let __compact_effect_2: Snapshot = crate::types::Snapshot {
                 value: __compact_effect_1,
             };
             Ok(frame.finish((__compact_effect_2).clone()))
         }
         pub fn via_snapshot_helper<Private>(
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, crate::types::Snapshot>,
-            runtime::CompactError,
-        > {
+            context: CircuitContext<Private>,
+        ) -> Result<RecordedCircuitResult<Private, Snapshot>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let (frame, __compact_effect_2): (_, crate::types::Snapshot) = {
-                let (frame, __compact_effect_0): (_, runtime::Field) =
+            let (frame, __compact_effect_2): (_, Snapshot) = {
+                let (frame, __compact_effect_0): (_, Field) =
                     crate::ledger_slots::first_cell.record_read(frame)?;
-                let __compact_effect_1: crate::types::Snapshot = crate::types::Snapshot {
+                let __compact_effect_1: Snapshot = crate::types::Snapshot {
                     value: __compact_effect_0,
                 };
                 (frame, (__compact_effect_1).clone())
@@ -440,45 +389,39 @@ pub mod ledger_contract {
             Ok(frame.finish((__compact_effect_2).clone()))
         }
         pub fn pair<Private>(
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, crate::types::Pair>,
-            runtime::CompactError,
-        > {
+            context: CircuitContext<Private>,
+        ) -> Result<RecordedCircuitResult<Private, Pair>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let (frame, __compact_effect_0): (_, runtime::Field) =
+            let (frame, __compact_effect_0): (_, Field) =
                 crate::ledger_slots::first_cell.record_read(frame)?;
-            let (frame, __compact_effect_1): (_, runtime::Field) =
+            let (frame, __compact_effect_1): (_, Field) =
                 crate::ledger_slots::second_cell.record_read(frame)?;
-            let __compact_effect_2: crate::types::Pair = crate::types::Pair {
+            let __compact_effect_2: Pair = crate::types::Pair {
                 first: __compact_effect_0,
                 second: __compact_effect_1,
             };
             Ok(frame.finish((__compact_effect_2).clone()))
         }
         pub fn selected<Private>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             __compact_param_0: bool,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, crate::types::Snapshot>,
-            runtime::CompactError,
-        > {
+        ) -> Result<RecordedCircuitResult<Private, Snapshot>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let __compact_effect_0: bool = __compact_param_0;
-            let (frame, __compact_effect_6): (_, crate::types::Snapshot) = if __compact_effect_0 {
-                let (frame, __compact_effect_3): (_, crate::types::Snapshot) = {
-                    let (frame, __compact_effect_1): (_, runtime::Field) =
+            let (frame, __compact_effect_6): (_, Snapshot) = if __compact_effect_0 {
+                let (frame, __compact_effect_3): (_, Snapshot) = {
+                    let (frame, __compact_effect_1): (_, Field) =
                         crate::ledger_slots::first_cell.record_read(frame)?;
-                    let __compact_effect_2: crate::types::Snapshot = crate::types::Snapshot {
+                    let __compact_effect_2: Snapshot = crate::types::Snapshot {
                         value: __compact_effect_1,
                     };
                     (frame, (__compact_effect_2).clone())
                 };
                 (frame, (__compact_effect_3).clone())
             } else {
-                let (frame, __compact_effect_4): (_, runtime::Field) =
+                let (frame, __compact_effect_4): (_, Field) =
                     crate::ledger_slots::second_cell.record_read(frame)?;
-                let __compact_effect_5: crate::types::Snapshot = crate::types::Snapshot {
+                let __compact_effect_5: Snapshot = crate::types::Snapshot {
                     value: __compact_effect_4,
                 };
                 (frame, (__compact_effect_5).clone())
@@ -486,28 +429,25 @@ pub mod ledger_contract {
             Ok(frame.finish((__compact_effect_6).clone()))
         }
         pub fn optional<Private>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             __compact_param_0: bool,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, crate::types::Snapshot>,
-            runtime::CompactError,
-        > {
+        ) -> Result<RecordedCircuitResult<Private, Snapshot>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let __compact_effect_0: bool = __compact_param_0;
-            let (frame, __compact_effect_5): (_, crate::types::Snapshot) = if __compact_effect_0 {
-                let (frame, __compact_effect_1): (_, runtime::Field) =
+            let (frame, __compact_effect_5): (_, Snapshot) = if __compact_effect_0 {
+                let (frame, __compact_effect_1): (_, Field) =
                     crate::ledger_slots::first_cell.record_read(frame)?;
-                let __compact_effect_2: crate::types::Snapshot = crate::types::Snapshot {
+                let __compact_effect_2: Snapshot = crate::types::Snapshot {
                     value: __compact_effect_1,
                 };
                 (frame, (__compact_effect_2).clone())
             } else {
-                let __compact_effect_3: runtime::Field = runtime::Field::from_le_bytes(&[
+                let __compact_effect_3: Field = runtime::Field::from_le_bytes(&[
                     0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                     0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 ])
                 .expect("validated Compact Field literal");
-                let __compact_effect_4: crate::types::Snapshot = crate::types::Snapshot {
+                let __compact_effect_4: Snapshot = crate::types::Snapshot {
                     value: __compact_effect_3,
                 };
                 (frame, (__compact_effect_4).clone())
@@ -519,11 +459,8 @@ pub mod ledger_contract {
         impl Contract {
             pub fn direct<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, runtime::Field>,
-                runtime::CompactError,
-            > {
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, Field>, CompactError> {
                 crate::ledger_contract::recorded::direct(context)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -543,11 +480,8 @@ pub mod ledger_contract {
             }
             pub fn snapshot<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, crate::types::Snapshot>,
-                runtime::CompactError,
-            > {
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, Snapshot>, CompactError> {
                 crate::ledger_contract::recorded::snapshot(context)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -567,11 +501,8 @@ pub mod ledger_contract {
             }
             pub fn via_field_helper<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, crate::types::Snapshot>,
-                runtime::CompactError,
-            > {
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, Snapshot>, CompactError> {
                 crate::ledger_contract::recorded::via_field_helper(context)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -594,11 +525,8 @@ pub mod ledger_contract {
             }
             pub fn via_snapshot_helper<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, crate::types::Snapshot>,
-                runtime::CompactError,
-            > {
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, Snapshot>, CompactError> {
                 crate::ledger_contract::recorded::via_snapshot_helper(context)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -621,11 +549,8 @@ pub mod ledger_contract {
             }
             pub fn pair<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, crate::types::Pair>,
-                runtime::CompactError,
-            > {
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, Pair>, CompactError> {
                 crate::ledger_contract::recorded::pair(context)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -645,12 +570,9 @@ pub mod ledger_contract {
             }
             pub fn selected<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
+                context: CircuitContext<Private>,
                 select_left: bool,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, crate::types::Snapshot>,
-                runtime::CompactError,
-            > {
+            ) -> Result<RecordedCircuitResult<Private, Snapshot>, CompactError> {
                 crate::ledger_contract::recorded::selected(context, select_left)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -672,12 +594,9 @@ pub mod ledger_contract {
             }
             pub fn optional<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
+                context: CircuitContext<Private>,
                 select_left: bool,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, crate::types::Snapshot>,
-                runtime::CompactError,
-            > {
+            ) -> Result<RecordedCircuitResult<Private, Snapshot>, CompactError> {
                 crate::ledger_contract::recorded::optional(context, select_left)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -724,65 +643,46 @@ pub mod ledger_contract {
     impl<W> Contract<W> {
         pub fn direct<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::context::CircuitResult<Private, runtime::Field>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+        ) -> Result<CircuitResult<Private, runtime::Field>, CompactError> {
             crate::ledger_contract::direct(context)
         }
         pub fn snapshot<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, crate::types::Snapshot>,
-            runtime::CompactError,
-        > {
+            context: CircuitContext<Private>,
+        ) -> Result<CircuitResult<Private, crate::types::Snapshot>, CompactError> {
             crate::ledger_contract::snapshot(context)
         }
         pub fn via_field_helper<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, crate::types::Snapshot>,
-            runtime::CompactError,
-        > {
+            context: CircuitContext<Private>,
+        ) -> Result<CircuitResult<Private, crate::types::Snapshot>, CompactError> {
             crate::ledger_contract::via_field_helper(context)
         }
         pub fn via_snapshot_helper<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, crate::types::Snapshot>,
-            runtime::CompactError,
-        > {
+            context: CircuitContext<Private>,
+        ) -> Result<CircuitResult<Private, crate::types::Snapshot>, CompactError> {
             crate::ledger_contract::via_snapshot_helper(context)
         }
         pub fn pair<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, crate::types::Pair>,
-            runtime::CompactError,
-        > {
+            context: CircuitContext<Private>,
+        ) -> Result<CircuitResult<Private, crate::types::Pair>, CompactError> {
             crate::ledger_contract::pair(context)
         }
         pub fn selected<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             select_left: bool,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, crate::types::Snapshot>,
-            runtime::CompactError,
-        > {
+        ) -> Result<CircuitResult<Private, crate::types::Snapshot>, CompactError> {
             crate::ledger_contract::selected(context, select_left)
         }
         pub fn optional<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             select_left: bool,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, crate::types::Snapshot>,
-            runtime::CompactError,
-        > {
+        ) -> Result<CircuitResult<Private, crate::types::Snapshot>, CompactError> {
             crate::ledger_contract::optional(context, select_left)
         }
         /// Access replayable circuit calls for this contract.

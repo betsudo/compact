@@ -61,6 +61,7 @@ def require(value, message):
 
 
 def run(args):
+    readable_sdk = bool(getattr(args, "readable_sdk", False))
     selected_cases = tuple(name for name in CASES if not args.only or name in args.only)
     output = args.output.absolute()
     require(not output.exists() and not output.is_symlink(), "proof destination must be absent")
@@ -71,7 +72,7 @@ def run(args):
                "selected_cases": list(selected_cases), "complete_selected_family": args.only is None,
                "constructor_execution_proved": False, "full_integration_acceptance": "OPEN"}
     env = dict(os.environ, RUSTUP_TOOLCHAIN="1.99.0", CARGO_INCREMENTAL="0", PYTHONDONTWRITEBYTECODE="1")
-    extended_environment(env)
+    extended_environment(env, readable_sdk=readable_sdk)
     try:
         target = args.target_dir.absolute()
         env["CARGO_TARGET_DIR"] = str(target)
@@ -83,7 +84,7 @@ def run(args):
                  Path(common.__file__), Path(ledger_static.__file__),
                  ROOT / "tools/compact-rust-backend/did_proof_gate.py",
                  ROOT / "tools/compact-rust-backend/Cargo.toml"]
-        paths.extend(extended_inputs())
+        paths.extend(extended_inputs(readable_sdk=readable_sdk))
         for directory in ["runtime-rs", "runtime-rs-macros", "tools/compact-rust-backend/src",
                           "tools/compact-rust-proof-smoke", "tests-rust-backend"]:
             paths += [p for p in (ROOT / directory).rglob("*") if p.suffix in {".rs", ".toml", ".json"}]
@@ -112,7 +113,7 @@ def run(args):
         env["MIDNIGHT_LEDGER_TEST_STATIC_DIR"] = str(static)
         receipt["ledger_static"] = ledger
         receipt["dust_fixture_hashes"] = dust_fixture_inventory(static)
-        execute(["cargo", "build", "--profile", "proof-checks", "--locked", "--offline", "-p", "compact-rust-proof-smoke", "--features", "extended-current-api"], "build-runner")
+        execute(["cargo", "build", "--profile", "proof-checks", "--locked", "--offline", "-p", "compact-rust-proof-smoke", "--features", "extended-readable-api" if readable_sdk else "extended-current-api"], "build-runner")
         components["runner"] = common.stable_copy(target / "proof-checks/compact-rust-proof-smoke", output / "bin/proof-runner")
         runner = components["runner"]["snapshot"]
         generated = output / "generated"
@@ -121,7 +122,7 @@ def run(args):
         receipt["changed_ir_refusals"] = {}
         for name in selected_cases:
             source = extended_source(SOURCES / f"{name}.compact")
-            golden_root, golden_programs = extended_goldens(source)
+            golden_root, golden_programs = extended_goldens(source, readable_sdk=readable_sdk)
             destination = generated / name
             execute([components["compactc"]["snapshot"], "--target", "rust", "--rust-functional-ledger9",
                      "--rust-require-recording", "--rust-runtime-root", ROOT, "--skip-zk",
@@ -236,6 +237,7 @@ def run(args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--readable-sdk", action="store_true", help="Select the fixed authenticated readable16 SDK epoch")
     parser.add_argument("--compiler", type=Path, required=True)
     parser.add_argument("--zkir", type=Path)
     parser.add_argument("--only", action="append", choices=CASES,

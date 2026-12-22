@@ -18,6 +18,9 @@
 use compact_rust_backend::{ir::Contract, render, render_with_standalone_proof_data};
 use serde_json::{Value, json};
 
+#[path = "support/type_imports.rs"]
+mod type_imports;
+
 fn original() -> Value {
     serde_json::from_str(include_str!(
         "../fixtures/upstream-672/export-map-field-field/compact-rust-ir.json"
@@ -164,13 +167,32 @@ fn intact_eight_exports_keep_old_apis_and_only_map_reads_get_opt_in_helpers() {
         ("Contract", out.source.as_str()),
         ("BorrowedContract", borrowed.source.as_str()),
     ] {
+        for (leaf, origin) in [
+            ("CircuitContext", "self::runtime::context::CircuitContext"),
+            ("Field", "self::runtime::Field"),
+            (
+                "RecordedProofData",
+                "self::runtime::proof_data::RecordedProofData",
+            ),
+            (
+                "ProofDataError",
+                "self::runtime::proof_data::ProofDataError",
+            ),
+        ] {
+            type_imports::assert_type_import(
+                source,
+                &["ledger_contract", "recorded"],
+                leaf,
+                origin,
+            );
+        }
         let m = method(source, owner, "member_proof_data").unwrap();
         assert!(m.sig.generics.where_clause.is_none()); // no Private: Clone or witness bound
         assert_eq!(m.sig.inputs.len(), 3);
         let expected: syn::ImplItemFn = syn::parse_quote! {
             pub fn member_proof_data<Private>(
-                &self,context:runtime::context::CircuitContext<Private>,key:runtime::Field,
-            )->Result<runtime::proof_data::RecordedProofData<Private,bool>,runtime::proof_data::ProofDataError,> {
+                &self,context:CircuitContext<Private>,key:Field,
+            )->Result<RecordedProofData<Private,bool>,ProofDataError> {
                 const _: [();1]=[();runtime::proof_data::API_VERSION as usize];
                 let input=runtime::fab::AlignedValue::from(key);
                 let recorded=self.member(context,key)?;

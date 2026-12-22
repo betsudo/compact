@@ -19,27 +19,27 @@
 pub use midnight_compact_runtime as runtime;
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod pure_circuits {
+    use self::runtime::BoundedUint;
+    use self::runtime::CompactError;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
-    pub fn uint_identity(
-        value: runtime::BoundedUint<255>,
-    ) -> Result<runtime::BoundedUint<255>, runtime::CompactError> {
+    pub fn uint_identity(value: BoundedUint<255>) -> Result<BoundedUint<255>, CompactError> {
         Ok(value)
     }
-    pub fn seven() -> Result<runtime::BoundedUint<255>, runtime::CompactError> {
+    pub fn seven() -> Result<BoundedUint<255>, CompactError> {
         Ok(runtime::BoundedUint::<255>::new(7u128).expect("Compact Uint literal fits its maximum"))
     }
-    pub fn max_uint() -> Result<runtime::BoundedUint<255>, runtime::CompactError> {
+    pub fn max_uint() -> Result<BoundedUint<255>, CompactError> {
         Ok(runtime::BoundedUint::<255>::new(255u128)
             .expect("Compact Uint literal fits its maximum"))
     }
-    pub fn zero() -> Result<runtime::BoundedUint<255>, runtime::CompactError> {
+    pub fn zero() -> Result<BoundedUint<255>, CompactError> {
         Ok(runtime::BoundedUint::<255>::new(0u128).expect("Compact Uint literal fits its maximum"))
     }
     pub fn add_uint(
-        left: runtime::BoundedUint<255>,
-        right: runtime::BoundedUint<255>,
-    ) -> Result<runtime::BoundedUint<511>, runtime::CompactError> {
+        left: BoundedUint<255>,
+        right: BoundedUint<255>,
+    ) -> Result<BoundedUint<511>, CompactError> {
         runtime::cast_unsigned::<510, 511>(runtime::add_unsigned::<510, 510, 510>(
             runtime::cast_unsigned::<255, 510>(left)?,
             runtime::cast_unsigned::<255, 510>(right)?,

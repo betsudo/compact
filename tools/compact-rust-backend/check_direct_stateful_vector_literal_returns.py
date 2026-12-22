@@ -119,7 +119,14 @@ def main():
     parser.add_argument("--compiler-receipt", type=Path, required=True)
     parser.add_argument("--ts-runtime", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--current-readable-raw", action="store_true")
     args = parser.parse_args()
+    if args.current_readable_raw:
+        import current_readable_raw
+        current_readable_raw.activate(True, os.environ)
+    else:
+        require("COMPACT_CURRENT_READABLE_RAW_EPOCH" not in os.environ,
+                "explicit --current-readable-raw required")
     output = args.output.absolute()
     require(not output.exists() and not output.is_symlink(), "output must be absent")
     env = dict(os.environ)

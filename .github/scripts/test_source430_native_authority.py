@@ -46,9 +46,21 @@ def caller_functions():
     def relative(name):
         d['need'](type(name)is str and name and not name.startswith('/')and '\\'not in name and all(p not in ('','.','..')for p in name.split('/')),'relative role')
         return name
-    d['v2']=SimpleNamespace(relative=relative,MAX_CURRENT_ROLES=130);return d
+    d['v2']=SimpleNamespace(relative=relative,MAX_CURRENT_ROLES=132);return d
 
 class Authority(unittest.TestCase):
+    def test_current_host_placement_is_in_both_closed_code_domains(self):
+        helper='tools/compact-rust-backend/host_placement.py'
+        audit='tools/compact-rust-backend/fixture_output_audit.py'
+        for name,count in (('source430_native_entry.py',21),('native_vector_entry.py',27)):
+            pins=assignments(ENTRY.with_name(name))['PINS']
+            self.assertEqual(len(pins),count)
+            self.assertIn(helper,pins)
+            self.assertNotIn(audit,pins,'the fixture checker is a current verifier, not closed entry code')
+            for path,pin in pins.items():
+                raw=(ROOT/path).read_bytes()
+                self.assertEqual(pin,dict(path=path,bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest()))
+
     def setUp(self):
         self.d=caller_functions();self.constants=assignments(ENTRY)
         pin=dict(path='.github/scripts/authorize_source430_inputs.py',bytes=1,sha256='a'*64)

@@ -36,45 +36,40 @@ pub mod types {
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod pure_circuits {
+    use self::runtime::BoundedUint;
+    use self::runtime::CompactError;
+    use self::runtime::Field;
+    use self::runtime::FixedVector;
+    use crate::types::Pair;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
-    pub fn as_vector(
-        x: runtime::Field,
-    ) -> Result<runtime::FixedVector<runtime::Field, 2>, runtime::CompactError> {
+    pub fn as_vector(x: Field) -> Result<FixedVector<Field, 2>, CompactError> {
         Ok(runtime::FixedVector::new([x, x]))
     }
-    pub fn as_tuple(
-        x: runtime::Field,
-    ) -> Result<(runtime::Field, runtime::Field), runtime::CompactError> {
+    pub fn as_tuple(x: Field) -> Result<(Field, Field), CompactError> {
         Ok((x, x))
     }
-    pub fn hetero(
-        x: runtime::BoundedUint<255>,
-    ) -> Result<(runtime::Field, runtime::BoundedUint<65535>), runtime::CompactError> {
+    pub fn hetero(x: BoundedUint<255>) -> Result<(Field, BoundedUint<65535>), CompactError> {
         Ok((
             runtime::Field::from((x).value()),
             runtime::cast_unsigned::<255, 65535>(x)?,
         ))
     }
-    pub fn one_tuple(x: runtime::Field) -> Result<(runtime::Field,), runtime::CompactError> {
+    pub fn one_tuple(x: Field) -> Result<(Field,), CompactError> {
         Ok((x,))
     }
-    pub fn empty_tuple() -> Result<(), runtime::CompactError> {
+    pub fn empty_tuple() -> Result<(), CompactError> {
         Ok(())
     }
-    pub fn tuple_coerce(
-        x: runtime::BoundedUint<255>,
-    ) -> Result<(runtime::Field, runtime::Field), runtime::CompactError> {
+    pub fn tuple_coerce(x: BoundedUint<255>) -> Result<(Field, Field), CompactError> {
         Ok((
             runtime::Field::from((x).value()),
             runtime::Field::from((x).value()),
         ))
     }
-    pub fn tuple_var_ref(
-        x: runtime::BoundedUint<255>,
-    ) -> Result<(runtime::Field, runtime::Field), runtime::CompactError> {
+    pub fn tuple_var_ref(x: BoundedUint<255>) -> Result<(Field, Field), CompactError> {
         Ok({
-            let __compact_local_w: (runtime::BoundedUint<255>, runtime::BoundedUint<255>) = (x, x);
+            let __compact_local_w: (BoundedUint<255>, BoundedUint<255>) = (x, x);
             {
                 let __compact_cast_source_0 = __compact_local_w;
                 let (__compact_cast_item_0_0, __compact_cast_item_0_1) = __compact_cast_source_0;
@@ -85,11 +80,9 @@ pub mod pure_circuits {
             }
         })
     }
-    pub fn tuple_to_vector(
-        x: runtime::Field,
-    ) -> Result<runtime::FixedVector<runtime::Field, 2>, runtime::CompactError> {
+    pub fn tuple_to_vector(x: Field) -> Result<FixedVector<Field, 2>, CompactError> {
         Ok({
-            let __compact_local_t: (runtime::Field, runtime::Field) = (x, x);
+            let __compact_local_t: (Field, Field) = (x, x);
             {
                 let __compact_cast_source_0 = __compact_local_t;
                 let (__compact_cast_item_0_0, __compact_cast_item_0_1) = __compact_cast_source_0;
@@ -97,23 +90,20 @@ pub mod pure_circuits {
             }
         })
     }
-    pub fn struct_vector_return(
-        x: runtime::Field,
-    ) -> Result<(crate::types::Pair, crate::types::Pair), runtime::CompactError> {
+    pub fn struct_vector_return(x: Field) -> Result<(Pair, Pair), CompactError> {
         Ok({
-            let __compact_local_v: runtime::FixedVector<crate::types::Pair, 2> =
-                runtime::FixedVector::new([
-                    crate::types::Pair {
-                        a: x,
-                        b: runtime::BoundedUint::<255>::new(1u128)
-                            .expect("Compact Uint literal fits its maximum"),
-                    },
-                    crate::types::Pair {
-                        a: x,
-                        b: runtime::BoundedUint::<255>::new(2u128)
-                            .expect("Compact Uint literal fits its maximum"),
-                    },
-                ]);
+            let __compact_local_v: FixedVector<Pair, 2> = runtime::FixedVector::new([
+                crate::types::Pair {
+                    a: x,
+                    b: runtime::BoundedUint::<255>::new(1u128)
+                        .expect("Compact Uint literal fits its maximum"),
+                },
+                crate::types::Pair {
+                    a: x,
+                    b: runtime::BoundedUint::<255>::new(2u128)
+                        .expect("Compact Uint literal fits its maximum"),
+                },
+            ]);
             {
                 let __compact_cast_source_0 = __compact_local_v.clone();
                 let [__compact_cast_item_0_0, __compact_cast_item_0_1] =
@@ -122,25 +112,22 @@ pub mod pure_circuits {
             }
         })
     }
-    pub fn struct_vector_to_tuple(
-        x: runtime::Field,
-    ) -> Result<(crate::types::Pair, crate::types::Pair), runtime::CompactError> {
+    pub fn struct_vector_to_tuple(x: Field) -> Result<(Pair, Pair), CompactError> {
         Ok({
-            let __compact_local_v: runtime::FixedVector<crate::types::Pair, 2> =
-                runtime::FixedVector::new([
-                    crate::types::Pair {
-                        a: x,
-                        b: runtime::BoundedUint::<255>::new(1u128)
-                            .expect("Compact Uint literal fits its maximum"),
-                    },
-                    crate::types::Pair {
-                        a: x,
-                        b: runtime::BoundedUint::<255>::new(2u128)
-                            .expect("Compact Uint literal fits its maximum"),
-                    },
-                ]);
+            let __compact_local_v: FixedVector<Pair, 2> = runtime::FixedVector::new([
+                crate::types::Pair {
+                    a: x,
+                    b: runtime::BoundedUint::<255>::new(1u128)
+                        .expect("Compact Uint literal fits its maximum"),
+                },
+                crate::types::Pair {
+                    a: x,
+                    b: runtime::BoundedUint::<255>::new(2u128)
+                        .expect("Compact Uint literal fits its maximum"),
+                },
+            ]);
             {
-                let __compact_local_t: (crate::types::Pair, crate::types::Pair) = {
+                let __compact_local_t: (Pair, Pair) = {
                     let __compact_cast_source_0 = __compact_local_v.clone();
                     let [__compact_cast_item_0_0, __compact_cast_item_0_1] =
                         __compact_cast_source_0.into_array();
@@ -150,18 +137,13 @@ pub mod pure_circuits {
             }
         })
     }
-    pub fn tuple_first(
-        x: runtime::Field,
-        flag: bool,
-    ) -> Result<runtime::Field, runtime::CompactError> {
+    pub fn tuple_first(x: Field, flag: bool) -> Result<Field, CompactError> {
         Ok({
-            let __compact_local_pair: (runtime::Field, bool) = (x, flag);
+            let __compact_local_pair: (Field, bool) = (x, flag);
             {
-                let __compact_local___compact_pattern_tmp2: (runtime::Field, bool) =
-                    __compact_local_pair;
+                let __compact_local___compact_pattern_tmp2: (Field, bool) = __compact_local_pair;
                 {
-                    let __compact_local_first: runtime::Field =
-                        (__compact_local___compact_pattern_tmp2).0;
+                    let __compact_local_first: Field = (__compact_local___compact_pattern_tmp2).0;
                     {
                         let __compact_local_second: bool =
                             (__compact_local___compact_pattern_tmp2).1;
@@ -171,15 +153,13 @@ pub mod pure_circuits {
             }
         })
     }
-    pub fn tuple_second(x: runtime::Field, flag: bool) -> Result<bool, runtime::CompactError> {
+    pub fn tuple_second(x: Field, flag: bool) -> Result<bool, CompactError> {
         Ok({
-            let __compact_local_pair: (runtime::Field, bool) = (x, flag);
+            let __compact_local_pair: (Field, bool) = (x, flag);
             {
-                let __compact_local___compact_pattern_tmp1: (runtime::Field, bool) =
-                    __compact_local_pair;
+                let __compact_local___compact_pattern_tmp1: (Field, bool) = __compact_local_pair;
                 {
-                    let __compact_local_first: runtime::Field =
-                        (__compact_local___compact_pattern_tmp1).0;
+                    let __compact_local_first: Field = (__compact_local___compact_pattern_tmp1).0;
                     {
                         let __compact_local_second: bool =
                             (__compact_local___compact_pattern_tmp1).1;
@@ -198,6 +178,9 @@ pub mod ledger_slots {
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod ledger_contract {
+    use self::runtime::CompactError;
+    use self::runtime::context::CircuitContext;
+    use self::runtime::context::CircuitResult;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub struct LedgerView<'a> {
@@ -213,7 +196,7 @@ pub mod ledger_contract {
     }
     impl<'a, D: runtime::ledger::DB> PublicStateView<'a, D> {
         /// Decode this declared Cell from the borrowed public state.
-        pub fn flag(&self) -> Result<bool, runtime::CompactError> {
+        pub fn flag(&self) -> Result<bool, CompactError> {
             crate::ledger_slots::flag.inspect(self.state)
         }
     }
@@ -231,7 +214,7 @@ pub mod ledger_contract {
     pub trait Witnesses<Private> {}
     pub fn initial_state<Private>(
         __compact_context: runtime::context::ConstructorContext<Private>,
-    ) -> Result<runtime::context::ConstructorResult<Private>, runtime::CompactError> {
+    ) -> Result<runtime::context::ConstructorResult<Private>, CompactError> {
         let state = runtime::ledger::contract_state(vec![runtime::ledger::try_constructor_cell::<
             bool,
             runtime::ledger::DefaultDB,
@@ -242,19 +225,21 @@ pub mod ledger_contract {
         ))
     }
     pub fn ping<Private>(
-        context: runtime::context::CircuitContext<Private>,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let frame = runtime::context::CircuitFrame::new(context);
         let (frame, ()) = frame.apply(|context| crate::ledger_slots::flag.write(context, true))?;
         Ok(frame.finish(()))
     }
     /// Circuits with a replayable ordered ledger program.
     pub mod recorded {
+        use self::runtime::CompactError;
+        use self::runtime::context::CircuitContext;
+        use self::runtime::recording::RecordedCircuitResult;
         use midnight_compact_runtime as runtime;
         pub fn ping<Private>(
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let __compact_effect_0: bool = true;
             let frame = crate::ledger_slots::flag.record_write(frame, __compact_effect_0)?;
@@ -265,9 +250,8 @@ pub mod ledger_contract {
         impl Contract {
             pub fn ping<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::ping(context)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -312,8 +296,8 @@ pub mod ledger_contract {
     impl<W> Contract<W> {
         pub fn ping<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+            context: CircuitContext<Private>,
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::ping(context)
         }
         /// Access replayable circuit calls for this contract.

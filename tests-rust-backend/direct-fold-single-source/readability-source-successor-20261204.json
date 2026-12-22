@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "kind": "reviewed-readability-source-successor",
+  "authority": "Evidence index only; not consumed as compiler, recording or proof authority.",
+  "source": {
+    "path": "examples/rust_backend/direct_fold/single.compact",
+    "sha256": "9762ad50a102b3033fd08ef57e1519613916b250148c0ce0675a7ce373414032"
+  },
+  "current_files": {
+    "tests-rust-backend/direct-fold-single-source/lib.rs": {
+      "bytes": 21117,
+      "sha256": "d6b682668b4ae4edbfbc023b94c61c75e43280af034e3cf2190a28a2b798305f"
+    },
+    "tests-rust-backend/direct-fold-single-source/original-ir.json": {
+      "bytes": 3888,
+      "sha256": "6d1ad9b4958ac74e1f667ec26b14eae2bf167a5670466218abfac1d8076ed9b9"
+    },
+    "tests-rust-backend/direct-fold-single-source/compact-rust-origins.raw.json": {
+      "bytes": 7870,
+      "sha256": "0d7bdbc78213da290fe2ad2a06bbd9b174d430526ed7c3578ce4bb6cec7c6de0"
+    },
+    "tests-rust-backend/direct-fold-single-source/rust-capabilities.json": {
+      "bytes": 301,
+      "sha256": "f44903d1322ff37e8d2867c9b0a7f4e4d5ed0713fb7dfc95f88ccc5bbff66a07"
+    },
+    "tests-rust-backend/direct-fold-single-source/checked-programs/program-0.json": {
+      "bytes": 3583,
+      "sha256": "6fcc18196c237e66913705139738e373c31135ba7da27f7101b5106f49c7b8bc"
+    }
+  },
+  "historical_rust_predecessor": {
+    "sha256": "112c7deac74b4d0bec04477a946ec941044dd7a36aecd8bbb1dd3c51c81dd0c7",
+    "bytes": 22632,
+    "preserved_in": "Original b5 parent history and frozen genuine-first-three qualification evidence; prior proofs/receipts retain their original Rust identity."
+  },
+  "unchanged_companions": [
+    "original-ir.json",
+    "compact-rust-origins.raw.json",
+    "rust-capabilities.json",
+    "checked-programs/program-0.json"
+  ],
+  "genuine_output_lineage": {
+    "emitter_revision": "2aaceb82df237847f15d07ef0a5c6cf9e991704a",
+    "golden_refresh_revision": "b5a358b8fe791e3c5b85cafc058a0898d683001f",
+    "raw_rust_sha256": "66b1620722e1750249bc3c4144cce53cc981af693e25fccf79edcafe7da2ceb3",
+    "formatted_rust_sha256": "d6b682668b4ae4edbfbc023b94c61c75e43280af034e3cf2190a28a2b798305f",
+    "formatting": "Original raw publication/manifest remains separate; formatted Rust is a comparison snapshot, not an authenticated replacement package."
+  },
+  "bounded_runtime_qualification": {
+    "source_revision": "d75d400673b18c210afcdba1766bf9486cdc4e95",
+    "cases": [
+      "single_zero_four_routes_match_live_ts",
+      "single_one_four_routes_match_live_ts",
+      "single_capture_zero_four_routes_match_live_ts"
+    ],
+    "expected_values": [
+      2,
+      12,
+      2
+    ],
+    "original_case_assertions": "Original helper/macros and scenario invocations retained byte-exact in explicitly selected subset.",
+    "rust_routes": [
+      "native",
+      "recorded",
+      "functional-native",
+      "functional-recorded"
+    ],
+    "official_query_replays": 6,
+    "fresh_ts_runtime": "0.18.0",
+    "onchain_runtime": "4.0.1 WASM",
+    "actual_test_elf_sha256": "98a51998a0c9c6fbaa8487aa7dc8ac7736ce712a2ec3b9384fb5d98ce7c06b71",
+    "qualification_sha256": "ba8f8d4d7862b0317440dea01058aaf588edde2642f1d51b64a5f8005941bb5a",
+    "oracle_sensitivity": "Copying the live reference and changing only single_one result atom 12 to 13 makes its unchanged original assertion fail; actual capture remains unmodified.",
+    "selected_original_refusals": 0
+  },
+  "open_gates": {
+    "full_fold_gate": "Remaining original cases/refusals/negative compilation/legacy/Clippy controls are not qualified by the selected three positive cases.",
+    "current_source_proof": "NOT QUALIFIED: check_direct_fold_proof.py must establish its full current Rust/source/program binding and perform applicable fresh verification/application gates before a new proof claim.",
+    "historical_proofs": "Unchanged and historical; no rebind of prior proof receipts to new Rust.",
+    "native_linux": "Not qualified; actual run is Mac Chez/Node with Linux ARM64 Docker Rust consumer.",
+    "ci_publication": "Not dispatched or authorized by this source successor."
+  }
+}

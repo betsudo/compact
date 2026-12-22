@@ -25,11 +25,7 @@ impl<Private, D: DB, W, T: CellValue> ListRead<T> for NativeLedger8<'_, Private,
         let slot = self.bindings.list(list)?;
         let (frame, value) = self.frame.apply(|context| slot.length(context))?;
         Ok((
-            Self {
-                frame,
-                bindings: self.bindings,
-                witnesses: self.witnesses,
-            },
+            Self::from_frame(frame, self.bindings, self.witnesses),
             value,
         ))
     }
@@ -37,11 +33,7 @@ impl<Private, D: DB, W, T: CellValue> ListRead<T> for NativeLedger8<'_, Private,
         let slot = self.bindings.list(list)?;
         let (frame, value) = self.frame.apply(|context| slot.is_empty(context))?;
         Ok((
-            Self {
-                frame,
-                bindings: self.bindings,
-                witnesses: self.witnesses,
-            },
+            Self::from_frame(frame, self.bindings, self.witnesses),
             value,
         ))
     }
@@ -53,11 +45,7 @@ impl<Private, D: DB, W, T: CellValue + Default, M: CellValue> ListHead<T, M>
         let slot = self.bindings.list(list)?;
         let (frame, value) = self.frame.apply(|context| slot.head::<M, _, _>(context))?;
         Ok((
-            Self {
-                frame,
-                bindings: self.bindings,
-                witnesses: self.witnesses,
-            },
+            Self::from_frame(frame, self.bindings, self.witnesses),
             value,
         ))
     }
@@ -68,29 +56,17 @@ impl<Private, D: DB, W, T: CellValue> ListWrite<T> for NativeLedger8<'_, Private
         let (frame, ()) = self
             .frame
             .apply(|context| slot.push_front(context, value))?;
-        Ok(Self {
-            frame,
-            bindings: self.bindings,
-            witnesses: self.witnesses,
-        })
+        Ok(Self::from_frame(frame, self.bindings, self.witnesses))
     }
     fn list_pop_front(self, list: List<T>) -> Result<Self, CompactError> {
         let slot = self.bindings.list(list)?;
         let (frame, ()) = self.frame.apply(|context| slot.pop_front(context))?;
-        Ok(Self {
-            frame,
-            bindings: self.bindings,
-            witnesses: self.witnesses,
-        })
+        Ok(Self::from_frame(frame, self.bindings, self.witnesses))
     }
     fn list_reset(self, list: List<T>) -> Result<Self, CompactError> {
         let slot = self.bindings.list(list)?;
         let (frame, ()) = self.frame.apply(|context| slot.reset(context))?;
-        Ok(Self {
-            frame,
-            bindings: self.bindings,
-            witnesses: self.witnesses,
-        })
+        Ok(Self::from_frame(frame, self.bindings, self.witnesses))
     }
 }
 impl<Private, D: DB, W, T: CellValue> ListRead<T> for RecordedLedger8<'_, Private, D, W> {
@@ -98,11 +74,7 @@ impl<Private, D: DB, W, T: CellValue> ListRead<T> for RecordedLedger8<'_, Privat
         let slot = self.bindings.list(list)?;
         let (frame, value) = slot.record_length(self.frame)?;
         Ok((
-            Self {
-                frame,
-                bindings: self.bindings,
-                witnesses: self.witnesses,
-            },
+            Self::from_frame(frame, self.bindings, self.witnesses),
             value,
         ))
     }
@@ -110,11 +82,7 @@ impl<Private, D: DB, W, T: CellValue> ListRead<T> for RecordedLedger8<'_, Privat
         let slot = self.bindings.list(list)?;
         let (frame, value) = slot.record_is_empty(self.frame)?;
         Ok((
-            Self {
-                frame,
-                bindings: self.bindings,
-                witnesses: self.witnesses,
-            },
+            Self::from_frame(frame, self.bindings, self.witnesses),
             value,
         ))
     }
@@ -126,11 +94,7 @@ impl<Private, D: DB, W, T: CellValue + Default, M: CellValue> ListHead<T, M>
         let slot = self.bindings.list(list)?;
         let (frame, value) = slot.record_head::<M, _, _>(self.frame)?;
         Ok((
-            Self {
-                frame,
-                bindings: self.bindings,
-                witnesses: self.witnesses,
-            },
+            Self::from_frame(frame, self.bindings, self.witnesses),
             value,
         ))
     }
@@ -139,28 +103,16 @@ impl<Private, D: DB, W, T: CellValue> ListWrite<T> for RecordedLedger8<'_, Priva
     fn list_push_front(self, list: List<T>, value: T) -> Result<Self, CompactError> {
         let slot = self.bindings.list(list)?;
         let frame = slot.record_push_front(self.frame, value)?;
-        Ok(Self {
-            frame,
-            bindings: self.bindings,
-            witnesses: self.witnesses,
-        })
+        Ok(Self::from_frame(frame, self.bindings, self.witnesses))
     }
     fn list_pop_front(self, list: List<T>) -> Result<Self, CompactError> {
         let slot = self.bindings.list(list)?;
         let frame = slot.record_pop_front(self.frame)?;
-        Ok(Self {
-            frame,
-            bindings: self.bindings,
-            witnesses: self.witnesses,
-        })
+        Ok(Self::from_frame(frame, self.bindings, self.witnesses))
     }
     fn list_reset(self, list: List<T>) -> Result<Self, CompactError> {
         let slot = self.bindings.list(list)?;
         let frame = slot.record_reset(self.frame)?;
-        Ok(Self {
-            frame,
-            bindings: self.bindings,
-            witnesses: self.witnesses,
-        })
+        Ok(Self::from_frame(frame, self.bindings, self.witnesses))
     }
 }

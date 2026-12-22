@@ -17,6 +17,7 @@
 """Two explicit native/default current pairs; historical packages remain separate."""
 import hashlib
 import json
+import os
 from pathlib import Path
 import source_consumer_gate
 
@@ -33,6 +34,21 @@ PAIRS = {
 }
 
 
+_RAW_AUTHORITY = None
+
+
+def _current_raw_authority():
+    """Default closed historical graph does not import the current overlay."""
+    global _RAW_AUTHORITY
+    if _RAW_AUTHORITY is None:
+        if "COMPACT_CURRENT_READABLE_RAW_EPOCH" not in os.environ:
+            return None
+        import current_readable_raw
+        _RAW_AUTHORITY = current_readable_raw
+    _RAW_AUTHORITY.selected()  # Refuse marker removal/mutation after selection.
+    return _RAW_AUTHORITY
+
+
 def registration(family):
     original, current = PAIRS[family]
     return source_consumer_gate.paired_current_registration(ROOT, original, current)
@@ -42,12 +58,18 @@ def check_artifacts(output, family, selected, *, run):
     original, current = PAIRS[family]
     if selected.source != ROOT / original or selected.compile_source != ROOT / current:
         raise ValueError("exact native pair source roles required")
-    descriptor = json.loads((ROOT / ("tools/compact-rust-backend/tests/" + family + "-current-typed-native-artifacts.json")).read_bytes())
+    baseline = (ROOT / ("tools/compact-rust-backend/tests/" + family + "-current-typed-native-artifacts.json")).read_bytes()
+    descriptor = json.loads(baseline)
     if (descriptor["schema"] != "compact-current-typed-native-pair-artifacts/v1"
             or descriptor["originalSourceSHA256"] != selected.source_sha256
             or descriptor["currentSourceSHA256"] != selected.compile_source_sha256):
         raise ValueError("current native pair source binding differs")
-    for path, expected in descriptor["artifacts"].items():
+    expected_artifacts = descriptor["artifacts"]
+    authority = _current_raw_authority()
+    if authority is not None:
+        expected_artifacts = authority.expected_artifacts(
+            "typed:" + family, baseline, expected_artifacts)
+    for path, expected in expected_artifacts.items():
         if hashlib.sha256((output / path).read_bytes()).hexdigest() != expected:
             raise ValueError(f"current native pair artifact differs: {path}")
     compiled = ROOT / descriptor["compiledLibrary"]["path"]
@@ -58,6 +80,9 @@ def check_artifacts(output, family, selected, *, run):
     with formatted.open("xb") as stream:
         stream.write((output / "contract/lib.rs").read_bytes())
     run("rustfmt", "--edition", "2024", str(formatted))
-    if hashlib.sha256(formatted.read_bytes()).hexdigest() != expected:
-        raise ValueError("current native pair generated code differs from compiled fixture")
+    expected_formatted = (compiled.read_bytes() if authority is None else
+        authority.expected_formatted("typed:" + family, baseline,
+                                     dict(descriptor["compiledLibrary"], mode="100644")))
+    if formatted.read_bytes() != expected_formatted:
+        raise ValueError("current native pair generated code differs from selected compiled fixture")
     source_consumer_gate.check_input_fingerprints([selected])

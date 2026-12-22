@@ -19,15 +19,15 @@
 pub use midnight_compact_runtime as runtime;
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod pure_circuits {
+    use self::runtime::BoundedUint;
+    use self::runtime::CompactError;
+    use self::runtime::WideUint;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub fn add128(
-        a: runtime::BoundedUint<340282366920938463463374607431768211455>,
-        b: runtime::BoundedUint<340282366920938463463374607431768211455>,
-    ) -> Result<
-        runtime::WideUint<1u128, 340282366920938463463374607431768211455u128>,
-        runtime::CompactError,
-    > {
+        a: BoundedUint<340282366920938463463374607431768211455>,
+        b: BoundedUint<340282366920938463463374607431768211455>,
+    ) -> Result<WideUint<1u128, 340282366920938463463374607431768211455u128>, CompactError> {
         <runtime::WideUint<
             1u128,
             340282366920938463463374607431768211455u128,
@@ -51,10 +51,9 @@ pub mod pure_circuits {
         )
     }
     pub fn merge128(
-        a: runtime::BoundedUint<340282366920938463463374607431768211455>,
-        b: runtime::BoundedUint<340282366920938463463374607431768211455>,
-    ) -> Result<runtime::BoundedUint<340282366920938463463374607431768211455>, runtime::CompactError>
-    {
+        a: BoundedUint<340282366920938463463374607431768211455>,
+        b: BoundedUint<340282366920938463463374607431768211455>,
+    ) -> Result<BoundedUint<340282366920938463463374607431768211455>, CompactError> {
         runtime::narrow_wide_uint::<
             340282366920938463463374607431768211455,
             1,
@@ -74,12 +73,9 @@ pub mod pure_circuits {
         )?)
     }
     pub fn mixed(
-        a: runtime::WideUint<1u128, 340282366920938463463374607431768211455u128>,
-        b: runtime::BoundedUint<255>,
-    ) -> Result<
-        runtime::WideUint<3u128, 340282366920938463463374607431768211455u128>,
-        runtime::CompactError,
-    > {
+        a: WideUint<1u128, 340282366920938463463374607431768211455u128>,
+        b: BoundedUint<255>,
+    ) -> Result<WideUint<3u128, 340282366920938463463374607431768211455u128>, CompactError> {
         <runtime::WideUint<3u128, 340282366920938463463374607431768211455u128>>::from_le_bytes(
             (runtime::add_wide_unsigned::<2u128, 254u128, _, _>(
                 <runtime::WideUint<2u128, 254u128>>::from_le_bytes((a).as_le_bytes())?,
@@ -89,12 +85,9 @@ pub mod pure_circuits {
         )
     }
     pub fn narrow129(
-        a: runtime::WideUint<1u128, 340282366920938463463374607431768211455u128>,
-        b: runtime::BoundedUint<255>,
-    ) -> Result<
-        runtime::WideUint<1u128, 340282366920938463463374607431768211455u128>,
-        runtime::CompactError,
-    > {
+        a: WideUint<1u128, 340282366920938463463374607431768211455u128>,
+        b: BoundedUint<255>,
+    ) -> Result<WideUint<1u128, 340282366920938463463374607431768211455u128>, CompactError> {
         <runtime::WideUint<
             1u128,
             340282366920938463463374607431768211455u128,
@@ -124,6 +117,11 @@ pub mod ledger_slots {
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod ledger_contract {
+    use self::runtime::BoundedUint;
+    use self::runtime::CompactError;
+    use self::runtime::WideUint;
+    use self::runtime::context::CircuitContext;
+    use self::runtime::context::CircuitResult;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub struct LedgerView<'a> {
@@ -133,7 +131,7 @@ pub mod ledger_contract {
         meter: &'a runtime::context::WitnessReadMeter<'a>,
     }
     impl<'a> LedgerView<'a> {
-        pub fn marker(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn marker(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::marker.witness_read(self.meter)
         }
     }
@@ -143,7 +141,7 @@ pub mod ledger_contract {
     }
     impl<'a, D: runtime::ledger::DB> PublicStateView<'a, D> {
         /// Decode this declared Cell from the borrowed public state.
-        pub fn marker(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn marker(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::marker.inspect(self.state)
         }
     }
@@ -162,15 +160,15 @@ pub mod ledger_contract {
         fn next_value(
             &self,
             context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
-            __compact_param_0: runtime::BoundedUint<255>,
+            tag: BoundedUint<255>,
         ) -> (
             Private,
-            runtime::BoundedUint<340282366920938463463374607431768211455>,
+            BoundedUint<340282366920938463463374607431768211455>,
         );
     }
     pub fn initial_state<Private>(
         __compact_context: runtime::context::ConstructorContext<Private>,
-    ) -> Result<runtime::context::ConstructorResult<Private>, runtime::CompactError> {
+    ) -> Result<runtime::context::ConstructorResult<Private>, CompactError> {
         let state = runtime::ledger::contract_state(vec![runtime::ledger::try_constructor_cell::<
             runtime::Field,
             runtime::ledger::DefaultDB,
@@ -181,20 +179,17 @@ pub mod ledger_contract {
         ))
     }
     pub fn witnessed<Private, W: TryWitnesses<Private>>(
-        context: runtime::context::CircuitContext<Private>,
+        context: CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: bool,
+        selected: bool,
     ) -> Result<
-        runtime::context::CircuitResult<
-            Private,
-            runtime::WideUint<1u128, 340282366920938463463374607431768211455u128>,
-        >,
-        runtime::CompactError,
+        CircuitResult<Private, WideUint<1u128, 340282366920938463463374607431768211455u128>>,
+        CompactError,
     > {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
-        let result = if __compact_param_0 {
+        let result = if selected {
             let __compact_argument_0 = runtime::BoundedUint::<255>::new(1u128)
                 .expect("Compact Uint literal fits its maximum");
             let __compact_witness_meter_1 = runtime::context::WitnessReadMeter::new(&context);
@@ -260,29 +255,33 @@ pub mod ledger_contract {
     }
     /// Circuits with a replayable ordered ledger program.
     pub mod recorded {
+        use self::runtime::BoundedUint;
+        use self::runtime::CompactError;
+        use self::runtime::WideUint;
+        use self::runtime::context::CircuitContext;
+        use self::runtime::recording::RecordedCircuitResult;
         use midnight_compact_runtime as runtime;
         pub fn witnessed<Private, W: super::TryWitnesses<Private>>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             witnesses: &W,
             __compact_param_0: bool,
         ) -> Result<
-            runtime::recording::RecordedCircuitResult<
+            RecordedCircuitResult<
                 Private,
-                runtime::WideUint<1u128, 340282366920938463463374607431768211455u128>,
+                WideUint<1u128, 340282366920938463463374607431768211455u128>,
             >,
-            runtime::CompactError,
+            CompactError,
         > {
             let frame = runtime::recording::RecordingFrame::new(context);
             let __compact_effect_0: bool = __compact_param_0;
             let (frame, __compact_effect_10): (
                 _,
-                runtime::WideUint<1u128, 340282366920938463463374607431768211455u128>,
+                WideUint<1u128, 340282366920938463463374607431768211455u128>,
             ) = if __compact_effect_0 {
-                let __compact_effect_1: runtime::BoundedUint<255> =
-                    <runtime::BoundedUint<255>>::new(1u128)?;
+                let __compact_effect_1: BoundedUint<255> = <runtime::BoundedUint<255>>::new(1u128)?;
                 let (frame, __compact_effect_2): (
                     _,
-                    runtime::BoundedUint<340282366920938463463374607431768211455>,
+                    BoundedUint<340282366920938463463374607431768211455>,
                 ) = frame.try_witness_metered(|context, meter| {
                     witnesses.next_value(
                         context.witness_context_with(super::LedgerView {
@@ -292,18 +291,17 @@ pub mod ledger_contract {
                         __compact_effect_1,
                     )
                 })?;
-                let __compact_effect_3: runtime::WideUint<
+                let __compact_effect_3: WideUint<
                     1u128,
                     340282366920938463463374607431768211454u128,
                 > = <runtime::WideUint<
                     1u128,
                     340282366920938463463374607431768211454u128,
                 >>::from_le_bytes(&(__compact_effect_2).value().to_le_bytes())?;
-                let __compact_effect_4: runtime::BoundedUint<255> =
-                    <runtime::BoundedUint<255>>::new(2u128)?;
+                let __compact_effect_4: BoundedUint<255> = <runtime::BoundedUint<255>>::new(2u128)?;
                 let (frame, __compact_effect_5): (
                     _,
-                    runtime::BoundedUint<340282366920938463463374607431768211455>,
+                    BoundedUint<340282366920938463463374607431768211455>,
                 ) = frame.try_witness_metered(|context, meter| {
                     witnesses.next_value(
                         context.witness_context_with(super::LedgerView {
@@ -313,14 +311,14 @@ pub mod ledger_contract {
                         __compact_effect_4,
                     )
                 })?;
-                let __compact_effect_6: runtime::WideUint<
+                let __compact_effect_6: WideUint<
                     1u128,
                     340282366920938463463374607431768211454u128,
                 > = <runtime::WideUint<
                     1u128,
                     340282366920938463463374607431768211454u128,
                 >>::from_le_bytes(&(__compact_effect_5).value().to_le_bytes())?;
-                let __compact_effect_7: runtime::WideUint<
+                let __compact_effect_7: WideUint<
                     1u128,
                     340282366920938463463374607431768211455u128,
                 > = runtime::add_wide_unsigned::<
@@ -329,7 +327,7 @@ pub mod ledger_contract {
                     _,
                     _,
                 >(__compact_effect_3, __compact_effect_6)?;
-                let __compact_effect_8: runtime::WideUint<
+                let __compact_effect_8: WideUint<
                     1u128,
                     340282366920938463463374607431768211455u128,
                 > = <runtime::WideUint<
@@ -338,7 +336,7 @@ pub mod ledger_contract {
                 >>::from_le_bytes((__compact_effect_7).as_le_bytes())?;
                 (frame, __compact_effect_8)
             } else {
-                let __compact_effect_9: runtime::WideUint<
+                let __compact_effect_9: WideUint<
                     1u128,
                     340282366920938463463374607431768211455u128,
                 > = <runtime::WideUint<
@@ -365,14 +363,14 @@ pub mod ledger_contract {
         impl<W> BorrowedContract<'_, W> {
             pub fn witnessed<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
+                context: CircuitContext<Private>,
                 selected: bool,
             ) -> Result<
-                runtime::recording::RecordedCircuitResult<
+                RecordedCircuitResult<
                     Private,
-                    runtime::WideUint<1u128, 340282366920938463463374607431768211455u128>,
+                    WideUint<1u128, 340282366920938463463374607431768211455u128>,
                 >,
-                runtime::CompactError,
+                CompactError,
             >
             where
                 W: super::TryWitnesses<Private>,
@@ -432,14 +430,11 @@ pub mod ledger_contract {
     impl<W> Contract<W> {
         pub fn witnessed<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             selected: bool,
         ) -> Result<
-            runtime::context::CircuitResult<
-                Private,
-                runtime::WideUint<1u128, 340282366920938463463374607431768211455u128>,
-            >,
-            runtime::CompactError,
+            CircuitResult<Private, WideUint<1u128, 340282366920938463463374607431768211455u128>>,
+            CompactError,
         >
         where
             W: TryWitnesses<Private>,

@@ -24,6 +24,10 @@ pub mod pure_circuits {
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod ledger_contract {
+    use self::runtime::CompactError;
+    use self::runtime::Field;
+    use self::runtime::context::CircuitContext;
+    use self::runtime::context::CircuitResult;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub struct LedgerView<'a> {
@@ -39,12 +43,12 @@ pub mod ledger_contract {
         fn secret(
             &self,
             context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
-            __compact_param_0: runtime::Field,
-        ) -> (Private, runtime::Field);
+            seed: Field,
+        ) -> (Private, Field);
     }
     pub fn initial_state<Private>(
         __compact_context: runtime::context::ConstructorContext<Private>,
-    ) -> Result<runtime::context::ConstructorResult<Private>, runtime::CompactError> {
+    ) -> Result<runtime::context::ConstructorResult<Private>, CompactError> {
         let state = runtime::ledger::contract_state(vec![]);
         Ok(runtime::context::ConstructorResult::new(
             __compact_context,
@@ -52,18 +56,17 @@ pub mod ledger_contract {
         ))
     }
     pub fn choose_secret<Private, W: TryWitnesses<Private>>(
-        context: runtime::context::CircuitContext<Private>,
+        context: CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: bool,
-        __compact_param_1: runtime::Field,
-        __compact_param_2: runtime::Field,
-    ) -> Result<runtime::context::CircuitResult<Private, runtime::Field>, runtime::CompactError>
-    {
+        flag: bool,
+        left: Field,
+        right: Field,
+    ) -> Result<CircuitResult<Private, Field>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
-        let result = if __compact_param_0 {
-            let __compact_argument_0 = __compact_param_1;
+        let result = if flag {
+            let __compact_argument_0 = left;
             let __compact_witness_meter_1 = runtime::context::WitnessReadMeter::new(&context);
             let (__compact_next_private_1, __compact_witness_1) = witnesses.secret(
                 context.witness_context_with(LedgerView {
@@ -77,7 +80,7 @@ pub mod ledger_contract {
             private_transcript_outputs.push(runtime::fab::AlignedValue::from(__compact_witness_1));
             __compact_witness_1
         } else {
-            let __compact_argument_2 = __compact_param_2;
+            let __compact_argument_2 = right;
             let __compact_witness_meter_3 = runtime::context::WitnessReadMeter::new(&context);
             let (__compact_next_private_3, __compact_witness_3) = witnesses.secret(
                 context.witness_context_with(LedgerView {
@@ -99,17 +102,14 @@ pub mod ledger_contract {
         })
     }
     pub fn pair_secret<Private, W: TryWitnesses<Private>>(
-        context: runtime::context::CircuitContext<Private>,
+        context: CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: runtime::Field,
-    ) -> Result<
-        runtime::context::CircuitResult<Private, (runtime::Field, runtime::Field)>,
-        runtime::CompactError,
-    > {
+        seed: Field,
+    ) -> Result<CircuitResult<Private, (Field, Field)>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_argument_0 = __compact_param_0;
+        let __compact_argument_0 = seed;
         let __compact_witness_meter_1 = runtime::context::WitnessReadMeter::new(&context);
         let (__compact_next_private_1, __compact_witness_1) = witnesses.secret(
             context.witness_context_with(LedgerView {
@@ -122,7 +122,7 @@ pub mod ledger_contract {
         context.private_state = __compact_next_private_1;
         private_transcript_outputs.push(runtime::fab::AlignedValue::from(__compact_witness_1));
         let __compact_element_2 = __compact_witness_1;
-        let __compact_argument_3 = __compact_param_0;
+        let __compact_argument_3 = seed;
         let __compact_witness_meter_4 = runtime::context::WitnessReadMeter::new(&context);
         let (__compact_next_private_4, __compact_witness_4) = witnesses.secret(
             context.witness_context_with(LedgerView {
@@ -144,15 +144,14 @@ pub mod ledger_contract {
         })
     }
     pub fn nested_secret<Private, W: TryWitnesses<Private>>(
-        context: runtime::context::CircuitContext<Private>,
+        context: CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: runtime::Field,
-    ) -> Result<runtime::context::CircuitResult<Private, runtime::Field>, runtime::CompactError>
-    {
+        seed: Field,
+    ) -> Result<CircuitResult<Private, Field>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_argument_0 = __compact_param_0;
+        let __compact_argument_0 = seed;
         let __compact_witness_meter_1 = runtime::context::WitnessReadMeter::new(&context);
         let (__compact_next_private_1, __compact_witness_1) = witnesses.secret(
             context.witness_context_with(LedgerView {
@@ -185,15 +184,14 @@ pub mod ledger_contract {
         })
     }
     pub fn local_secret<Private, W: TryWitnesses<Private>>(
-        context: runtime::context::CircuitContext<Private>,
+        context: CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: runtime::Field,
-    ) -> Result<runtime::context::CircuitResult<Private, runtime::Field>, runtime::CompactError>
-    {
+        seed: Field,
+    ) -> Result<CircuitResult<Private, Field>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_argument_0 = __compact_param_0;
+        let __compact_argument_0 = seed;
         let __compact_witness_meter_1 = runtime::context::WitnessReadMeter::new(&context);
         let (__compact_next_private_1, __compact_witness_1) = witnesses.secret(
             context.witness_context_with(LedgerView {
@@ -205,7 +203,7 @@ pub mod ledger_contract {
         total_cost += __compact_witness_meter_1.gas_cost();
         context.private_state = __compact_next_private_1;
         private_transcript_outputs.push(runtime::fab::AlignedValue::from(__compact_witness_1));
-        let __compact_expression_local_2: runtime::Field = __compact_witness_1;
+        let __compact_expression_local_2: Field = __compact_witness_1;
         let __compact_value_3 = __compact_expression_local_2;
         let __compact_value_4 = runtime::Field::from(1u128);
         let result = __compact_value_3 + __compact_value_4;
@@ -218,23 +216,24 @@ pub mod ledger_contract {
     }
     /// Circuits with a replayable ordered ledger program.
     pub mod recorded {
+        use self::runtime::CompactError;
+        use self::runtime::Field;
+        use self::runtime::context::CircuitContext;
+        use self::runtime::recording::RecordedCircuitResult;
         use midnight_compact_runtime as runtime;
         pub fn choose_secret<Private, W: super::TryWitnesses<Private>>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             witnesses: &W,
             __compact_param_0: bool,
-            __compact_param_1: runtime::Field,
-            __compact_param_2: runtime::Field,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, runtime::Field>,
-            runtime::CompactError,
-        > {
+            __compact_param_1: Field,
+            __compact_param_2: Field,
+        ) -> Result<RecordedCircuitResult<Private, Field>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let __compact_effect_0: bool = __compact_param_0;
-            let __compact_effect_1: runtime::Field = __compact_param_1;
-            let __compact_effect_2: runtime::Field = __compact_param_2;
-            let (frame, __compact_effect_5): (_, runtime::Field) = if __compact_effect_0 {
-                let (frame, __compact_effect_3): (_, runtime::Field) =
+            let __compact_effect_1: Field = __compact_param_1;
+            let __compact_effect_2: Field = __compact_param_2;
+            let (frame, __compact_effect_5): (_, Field) = if __compact_effect_0 {
+                let (frame, __compact_effect_3): (_, Field) =
                     frame.try_witness_metered(|context, meter| {
                         witnesses.secret(
                             context.witness_context_with(super::LedgerView {
@@ -246,7 +245,7 @@ pub mod ledger_contract {
                     })?;
                 (frame, __compact_effect_3)
             } else {
-                let (frame, __compact_effect_4): (_, runtime::Field) =
+                let (frame, __compact_effect_4): (_, Field) =
                     frame.try_witness_metered(|context, meter| {
                         witnesses.secret(
                             context.witness_context_with(super::LedgerView {
@@ -261,16 +260,13 @@ pub mod ledger_contract {
             Ok(frame.finish(__compact_effect_5))
         }
         pub fn pair_secret<Private, W: super::TryWitnesses<Private>>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             witnesses: &W,
-            __compact_param_0: runtime::Field,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, (runtime::Field, runtime::Field)>,
-            runtime::CompactError,
-        > {
+            __compact_param_0: Field,
+        ) -> Result<RecordedCircuitResult<Private, (Field, Field)>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: runtime::Field = __compact_param_0;
-            let (frame, __compact_effect_1): (_, runtime::Field) =
+            let __compact_effect_0: Field = __compact_param_0;
+            let (frame, __compact_effect_1): (_, Field) =
                 frame.try_witness_metered(|context, meter| {
                     witnesses.secret(
                         context.witness_context_with(super::LedgerView {
@@ -280,7 +276,7 @@ pub mod ledger_contract {
                         __compact_effect_0,
                     )
                 })?;
-            let (frame, __compact_effect_2): (_, runtime::Field) =
+            let (frame, __compact_effect_2): (_, Field) =
                 frame.try_witness_metered(|context, meter| {
                     witnesses.secret(
                         context.witness_context_with(super::LedgerView {
@@ -290,21 +286,17 @@ pub mod ledger_contract {
                         __compact_effect_0,
                     )
                 })?;
-            let __compact_effect_3: (runtime::Field, runtime::Field) =
-                (__compact_effect_1, __compact_effect_2);
+            let __compact_effect_3: (Field, Field) = (__compact_effect_1, __compact_effect_2);
             Ok(frame.finish(__compact_effect_3))
         }
         pub fn nested_secret<Private, W: super::TryWitnesses<Private>>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             witnesses: &W,
-            __compact_param_0: runtime::Field,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, runtime::Field>,
-            runtime::CompactError,
-        > {
+            __compact_param_0: Field,
+        ) -> Result<RecordedCircuitResult<Private, Field>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: runtime::Field = __compact_param_0;
-            let (frame, __compact_effect_1): (_, runtime::Field) =
+            let __compact_effect_0: Field = __compact_param_0;
+            let (frame, __compact_effect_1): (_, Field) =
                 frame.try_witness_metered(|context, meter| {
                     witnesses.secret(
                         context.witness_context_with(super::LedgerView {
@@ -314,7 +306,7 @@ pub mod ledger_contract {
                         __compact_effect_0,
                     )
                 })?;
-            let (frame, __compact_effect_2): (_, runtime::Field) =
+            let (frame, __compact_effect_2): (_, Field) =
                 frame.try_witness_metered(|context, meter| {
                     witnesses.secret(
                         context.witness_context_with(super::LedgerView {
@@ -327,16 +319,13 @@ pub mod ledger_contract {
             Ok(frame.finish(__compact_effect_2))
         }
         pub fn local_secret<Private, W: super::TryWitnesses<Private>>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             witnesses: &W,
-            __compact_param_0: runtime::Field,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, runtime::Field>,
-            runtime::CompactError,
-        > {
+            __compact_param_0: Field,
+        ) -> Result<RecordedCircuitResult<Private, Field>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: runtime::Field = __compact_param_0;
-            let (frame, __compact_effect_1): (_, runtime::Field) =
+            let __compact_effect_0: Field = __compact_param_0;
+            let (frame, __compact_effect_1): (_, Field) =
                 frame.try_witness_metered(|context, meter| {
                     witnesses.secret(
                         context.witness_context_with(super::LedgerView {
@@ -346,12 +335,12 @@ pub mod ledger_contract {
                         __compact_effect_0,
                     )
                 })?;
-            let __compact_effect_2: runtime::Field = runtime::Field::from_le_bytes(&[
+            let __compact_effect_2: Field = runtime::Field::from_le_bytes(&[
                 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
             ])
             .expect("validated Compact Field literal");
-            let __compact_effect_3: runtime::Field = __compact_effect_1 + __compact_effect_2;
+            let __compact_effect_3: Field = __compact_effect_1 + __compact_effect_2;
             Ok(frame.finish(__compact_effect_3))
         }
         /// Typed handle for circuits with a complete recorded trace.
@@ -364,14 +353,11 @@ pub mod ledger_contract {
         impl<W> BorrowedContract<'_, W> {
             pub fn choose_secret<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
+                context: CircuitContext<Private>,
                 flag: bool,
-                left: runtime::Field,
-                right: runtime::Field,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, runtime::Field>,
-                runtime::CompactError,
-            >
+                left: Field,
+                right: Field,
+            ) -> Result<RecordedCircuitResult<Private, Field>, CompactError>
             where
                 W: super::TryWitnesses<Private>,
             {
@@ -408,15 +394,9 @@ pub mod ledger_contract {
             }
             pub fn pair_secret<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                seed: runtime::Field,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<
-                    Private,
-                    (runtime::Field, runtime::Field),
-                >,
-                runtime::CompactError,
-            >
+                context: CircuitContext<Private>,
+                seed: Field,
+            ) -> Result<RecordedCircuitResult<Private, (Field, Field)>, CompactError>
             where
                 W: super::TryWitnesses<Private>,
             {
@@ -450,12 +430,9 @@ pub mod ledger_contract {
             }
             pub fn nested_secret<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                seed: runtime::Field,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, runtime::Field>,
-                runtime::CompactError,
-            >
+                context: CircuitContext<Private>,
+                seed: Field,
+            ) -> Result<RecordedCircuitResult<Private, Field>, CompactError>
             where
                 W: super::TryWitnesses<Private>,
             {
@@ -485,12 +462,9 @@ pub mod ledger_contract {
             }
             pub fn local_secret<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                seed: runtime::Field,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, runtime::Field>,
-                runtime::CompactError,
-            >
+                context: CircuitContext<Private>,
+                seed: Field,
+            ) -> Result<RecordedCircuitResult<Private, Field>, CompactError>
             where
                 W: super::TryWitnesses<Private>,
             {
@@ -545,11 +519,11 @@ pub mod ledger_contract {
     impl<W> Contract<W> {
         pub fn choose_secret<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             flag: bool,
-            left: runtime::Field,
-            right: runtime::Field,
-        ) -> Result<runtime::context::CircuitResult<Private, runtime::Field>, runtime::CompactError>
+            left: Field,
+            right: Field,
+        ) -> Result<CircuitResult<Private, Field>, CompactError>
         where
             W: TryWitnesses<Private>,
         {
@@ -557,12 +531,9 @@ pub mod ledger_contract {
         }
         pub fn pair_secret<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-            seed: runtime::Field,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, (runtime::Field, runtime::Field)>,
-            runtime::CompactError,
-        >
+            context: CircuitContext<Private>,
+            seed: Field,
+        ) -> Result<CircuitResult<Private, (Field, Field)>, CompactError>
         where
             W: TryWitnesses<Private>,
         {
@@ -570,9 +541,9 @@ pub mod ledger_contract {
         }
         pub fn nested_secret<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-            seed: runtime::Field,
-        ) -> Result<runtime::context::CircuitResult<Private, runtime::Field>, runtime::CompactError>
+            context: CircuitContext<Private>,
+            seed: Field,
+        ) -> Result<CircuitResult<Private, Field>, CompactError>
         where
             W: TryWitnesses<Private>,
         {
@@ -580,9 +551,9 @@ pub mod ledger_contract {
         }
         pub fn local_secret<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-            seed: runtime::Field,
-        ) -> Result<runtime::context::CircuitResult<Private, runtime::Field>, runtime::CompactError>
+            context: CircuitContext<Private>,
+            seed: Field,
+        ) -> Result<CircuitResult<Private, Field>, CompactError>
         where
             W: TryWitnesses<Private>,
         {

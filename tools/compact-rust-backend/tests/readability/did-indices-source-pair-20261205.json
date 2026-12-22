@@ -1,0 +1,477 @@
+{
+  "schema": 1,
+  "kind": "reviewed-did-indices-functional-source-pair-successors",
+  "status": "QUALIFIED_LOCAL_SOURCE_SNAPSHOT_SUCCESSOR",
+  "authority": "Evidence index only; not compiler, capability, artifact or proof authority.",
+  "source_epoch": "351716f72eaf78b2317305987ee6509da85f0ecb",
+  "fixtures": [
+    {
+      "fixture": "did-functional-lifecycle",
+      "source": {
+        "path": "examples/rust_backend/third_party/did_functional_lifecycle/packages/contract/src/did.compact",
+        "sha256": "632f34af543924edb185fe9c8eda54aa4ca0503b0b9e8ee3ff06ec470f6d7456"
+      },
+      "golden": {
+        "path": "tests-rust-backend/did-functional-lifecycle-source/lib.rs",
+        "predecessor_sha256": "43320781231224f9726177c1c9ac686d1ff5fcc35cd43a4d22acffe99e1365df",
+        "successor_sha256": "a7ed5795eba35512edec908dc9cc77409905578050a5c4ea9e18a4087890a618",
+        "before_bytes": 4056694,
+        "after_bytes": 3858673,
+        "byte_delta": -198021
+      },
+      "actual_original_owner_shared_runtime_raw_lib_sha256": "c9128941251b8e34fcd3bc428ea665d7b24e910f265e920124ff5d0b4cb3e14a",
+      "formatted_snapshot_custody": "next-did-indices-source-pair-v1/qualified-comparison-output-v1/did/formatted.rs",
+      "generation": {
+        "path": "did-lifecycle-original-owner-v1/generation-result-v1.json",
+        "sha256": "c870a0e423f7a03a490b7a31a2ce3eb20e8f91fdb7f773a6df332a741ab3f7f1"
+      },
+      "generation_review": {
+        "path": "did-lifecycle-original-owner-v1/independent-generation-review-v1.json",
+        "sha256": "036d960385d24ac7a605ffe485bc69ad2a3a69cd2e24d823fc6331b5f91be65b"
+      },
+      "source_products_and_full_diff_review": {
+        "path": "did-lifecycle-original-owner-v1/independent-source-products-and-diff-review-v1.json",
+        "sha256": "2cf948f363df3d989d2c14e93bd6d70d8e2cd3815b810f3fbc16ab5140815871"
+      },
+      "unchanged_complete_checked_programs": [
+        {
+          "name": "program-0.json",
+          "retained_path": "tests-rust-backend/did-functional-lifecycle-source/checked-programs/program-0.json",
+          "retained_sha256": "a235711c66863a7176b56f4d9e8e284392fa6b4b6561c12895f17a4ca11ac6b2",
+          "actual_raw_sha256": "a235711c66863a7176b56f4d9e8e284392fa6b4b6561c12895f17a4ca11ac6b2",
+          "byte_identical": true
+        },
+        {
+          "name": "program-1.json",
+          "retained_path": "tests-rust-backend/did-functional-lifecycle-source/checked-programs/program-1.json",
+          "retained_sha256": "6341fb94fc6c356714d0986c8923ae954e270c5d9e5923c4118ec2e26436e4cb",
+          "actual_raw_sha256": "6341fb94fc6c356714d0986c8923ae954e270c5d9e5923c4118ec2e26436e4cb",
+          "byte_identical": true
+        },
+        {
+          "name": "program-10.json",
+          "retained_path": "tests-rust-backend/did-functional-lifecycle-source/checked-programs/program-10.json",
+          "retained_sha256": "24077c7ece219b6c09ab34de27ba902b5d5aa39e0f2b69577798ee97539d5b54",
+          "actual_raw_sha256": "24077c7ece219b6c09ab34de27ba902b5d5aa39e0f2b69577798ee97539d5b54",
+          "byte_identical": true
+        },
+        {
+          "name": "program-11.json",
+          "retained_path": "tests-rust-backend/did-functional-lifecycle-source/checked-programs/program-11.json",
+          "retained_sha256": "b99143d26fd83b14b563e33d32548c461653477d6c393af4eb3784495a895817",
+          "actual_raw_sha256": "b99143d26fd83b14b563e33d32548c461653477d6c393af4eb3784495a895817",
+          "byte_identical": true
+        },
+        {
+          "name": "program-2.json",
+          "retained_path": "tests-rust-backend/did-functional-lifecycle-source/checked-programs/program-2.json",
+          "retained_sha256": "1621afa9c9f827ab60e6c1831a91492f976edb18660d7f229efb11560f4cff94",
+          "actual_raw_sha256": "1621afa9c9f827ab60e6c1831a91492f976edb18660d7f229efb11560f4cff94",
+          "byte_identical": true
+        },
+        {
+          "name": "program-3.json",
+          "retained_path": "tests-rust-backend/did-functional-lifecycle-source/checked-programs/program-3.json",
+          "retained_sha256": "36449e5d93d3e45baa8fce0ceea94e8a5113fa710031a3d177ef4759f406188b",
+          "actual_raw_sha256": "36449e5d93d3e45baa8fce0ceea94e8a5113fa710031a3d177ef4759f406188b",
+          "byte_identical": true
+        },
+        {
+          "name": "program-4.json",
+          "retained_path": "tests-rust-backend/did-functional-lifecycle-source/checked-programs/program-4.json",
+          "retained_sha256": "fcf592970936d75a8cc06fd6bde82ed83ef106d8ba6375fba6080ac471770736",
+          "actual_raw_sha256": "fcf592970936d75a8cc06fd6bde82ed83ef106d8ba6375fba6080ac471770736",
+          "byte_identical": true
+        },
+        {
+          "name": "program-5.json",
+          "retained_path": "tests-rust-backend/did-functional-lifecycle-source/checked-programs/program-5.json",
+          "retained_sha256": "1f661d490319004848a0b10234e92c85a9429ae3868340c3cc2424fbaf70a6e6",
+          "actual_raw_sha256": "1f661d490319004848a0b10234e92c85a9429ae3868340c3cc2424fbaf70a6e6",
+          "byte_identical": true
+        },
+        {
+          "name": "program-6.json",
+          "retained_path": "tests-rust-backend/did-functional-lifecycle-source/checked-programs/program-6.json",
+          "retained_sha256": "f3d8523a232be0f6d679bfae531e6bbffe26ecdbe24f47b02b336f34b74e1930",
+          "actual_raw_sha256": "f3d8523a232be0f6d679bfae531e6bbffe26ecdbe24f47b02b336f34b74e1930",
+          "byte_identical": true
+        },
+        {
+          "name": "program-7.json",
+          "retained_path": "tests-rust-backend/did-functional-lifecycle-source/checked-programs/program-7.json",
+          "retained_sha256": "59760ddd02df7dfefefe23e9fc1bef09b3adb18759fea57cbb8535ad039fb696",
+          "actual_raw_sha256": "59760ddd02df7dfefefe23e9fc1bef09b3adb18759fea57cbb8535ad039fb696",
+          "byte_identical": true
+        },
+        {
+          "name": "program-8.json",
+          "retained_path": "tests-rust-backend/did-functional-lifecycle-source/checked-programs/program-8.json",
+          "retained_sha256": "5cdaf6d1a6310dcddd65100d060e12eb97fa4edae5f16257867b491ab01ff62e",
+          "actual_raw_sha256": "5cdaf6d1a6310dcddd65100d060e12eb97fa4edae5f16257867b491ab01ff62e",
+          "byte_identical": true
+        },
+        {
+          "name": "program-9.json",
+          "retained_path": "tests-rust-backend/did-functional-lifecycle-source/checked-programs/program-9.json",
+          "retained_sha256": "72b85ca6d77c53ff9ffcdf7460a49926980764b93c0b1bfc12cb814b2e73aab4",
+          "actual_raw_sha256": "72b85ca6d77c53ff9ffcdf7460a49926980764b93c0b1bfc12cb814b2e73aab4",
+          "byte_identical": true
+        }
+      ],
+      "retained_companions": {
+        "original-ir.json": {
+          "retained_present": true,
+          "actual_sha256": "ad65ff16c41f6dcb129a5f2a9bf42cab746d64657217912c8b4b954176caa4eb",
+          "retained_sha256": "ad65ff16c41f6dcb129a5f2a9bf42cab746d64657217912c8b4b954176caa4eb",
+          "byte_equal": true
+        },
+        "compact-rust-origins.raw.json": {
+          "retained_present": true,
+          "actual_sha256": "1b3a7a90e90e4806a6c3057f08206cd6909082dcea485d335aea1901cb00b4d2",
+          "retained_sha256": "1b3a7a90e90e4806a6c3057f08206cd6909082dcea485d335aea1901cb00b4d2",
+          "byte_equal": true
+        },
+        "rust-capabilities.json": {
+          "retained_present": true,
+          "actual_sha256": "5892af4a3ddd03f41cb7728d26fef8f17971cbd2d57fa0afea907da104d04228",
+          "retained_sha256": "5892af4a3ddd03f41cb7728d26fef8f17971cbd2d57fa0afea907da104d04228",
+          "byte_equal": true
+        }
+      },
+      "observed_functional_body_selection": "Existing recorded Circuit begin/bind/finish fallback preserved; no new flat execution or native-frame qualification."
+    },
+    {
+      "fixture": "constant-valued-vector-indices",
+      "source": {
+        "path": "examples/rust_backend/constant_valued_vector_indices.compact",
+        "sha256": "299cc0462b10dc7f7a25f4586437fa3c4f6ada26bd136691cb2949e0044949e6"
+      },
+      "golden": {
+        "path": "tests-rust-backend/constant-valued-vector-indices-source/lib.rs",
+        "predecessor_sha256": "6f70efbceccc753b8b4f200261ee16a9babcaa3686e8c5c9978899b0901c2d9f",
+        "successor_sha256": "b3e1dcd97b25cdb72bf4db46fc52fb14137d409e922a1a40ee85224f445b72bc",
+        "before_bytes": 140607,
+        "after_bytes": 132435,
+        "byte_delta": -8172
+      },
+      "actual_original_owner_shared_runtime_raw_lib_sha256": "c16584e07feb047bd0bbcd19f10c6e4d194e35e5295ad61a3d8b0a580ef05040",
+      "formatted_snapshot_custody": "next-did-indices-source-pair-v1/qualified-comparison-output-v1/indices/formatted.rs",
+      "generation": {
+        "path": "vector-indices-original-owner-v1/generation-result-v1.json",
+        "sha256": "019c508296c71ac04b20a293527024347a0613ab25db4de33bf947becf944753"
+      },
+      "generation_review": {
+        "path": "vector-indices-original-owner-v1/independent-generation-review-v1.json",
+        "sha256": "d79aefb51724f1385733c790a5d156815f93dfb385962f9229ff4ced3e0a337e"
+      },
+      "source_products_and_full_diff_review": {
+        "path": "vector-indices-original-owner-v1/independent-source-products-and-diff-review-v1.json",
+        "sha256": "2ed45deb91e674011af979d593000a0385d9aa1e42a2da8a53a0f0d4b96dde6e"
+      },
+      "unchanged_complete_checked_programs": [
+        {
+          "name": "program-0.json",
+          "retained_path": "tests-rust-backend/constant-valued-vector-indices-source/checked-programs/program-0.json",
+          "retained_sha256": "87349698fca8b06516d965e007fc58a765859c55a31cf73782a3a8baaf7ea03a",
+          "actual_raw_sha256": "87349698fca8b06516d965e007fc58a765859c55a31cf73782a3a8baaf7ea03a",
+          "byte_identical": true
+        },
+        {
+          "name": "program-1.json",
+          "retained_path": "tests-rust-backend/constant-valued-vector-indices-source/checked-programs/program-1.json",
+          "retained_sha256": "33cf2b8c686f7bafe38ecf6f71f378da5a5186fc13167af6ee0f15ab721fffff",
+          "actual_raw_sha256": "33cf2b8c686f7bafe38ecf6f71f378da5a5186fc13167af6ee0f15ab721fffff",
+          "byte_identical": true
+        },
+        {
+          "name": "program-2.json",
+          "retained_path": "tests-rust-backend/constant-valued-vector-indices-source/checked-programs/program-2.json",
+          "retained_sha256": "b982ec2f969cf7d6bcf7079171274cf4071495a9f3d4d0b61c71024968ad9b40",
+          "actual_raw_sha256": "b982ec2f969cf7d6bcf7079171274cf4071495a9f3d4d0b61c71024968ad9b40",
+          "byte_identical": true
+        },
+        {
+          "name": "program-3.json",
+          "retained_path": "tests-rust-backend/constant-valued-vector-indices-source/checked-programs/program-3.json",
+          "retained_sha256": "b62f7a6c703acdbd73fb70d9438c999341c97c5dd580cf4f2b1b5840776fa628",
+          "actual_raw_sha256": "b62f7a6c703acdbd73fb70d9438c999341c97c5dd580cf4f2b1b5840776fa628",
+          "byte_identical": true
+        },
+        {
+          "name": "program-4.json",
+          "retained_path": "tests-rust-backend/constant-valued-vector-indices-source/checked-programs/program-4.json",
+          "retained_sha256": "c54c66ab702fb52f2c0d37f6649efc26bef1499aae53cbf5aeaf8e90bb8b288f",
+          "actual_raw_sha256": "c54c66ab702fb52f2c0d37f6649efc26bef1499aae53cbf5aeaf8e90bb8b288f",
+          "byte_identical": true
+        }
+      ],
+      "retained_companions": {
+        "original-ir.json": {
+          "retained_present": true,
+          "actual_sha256": "84cf74e63838952a99f7190a8c4fd7ee04bf0b9d822f23e2c650367987381011",
+          "retained_sha256": "84cf74e63838952a99f7190a8c4fd7ee04bf0b9d822f23e2c650367987381011",
+          "byte_equal": true
+        },
+        "compact-rust-origins.raw.json": {
+          "retained_present": false,
+          "actual_sha256": "10112f18683e3afd91a5b5a51b30f4cc08a133795ce116f2df70b35601bfd5c3",
+          "retained_sha256": null,
+          "byte_equal": null
+        },
+        "rust-capabilities.json": {
+          "retained_present": false,
+          "actual_sha256": "02e2ac0438013f455f462cb0b7f58bf91862ad85c90395208ae4e0bdcae3ffe3",
+          "retained_sha256": null,
+          "byte_equal": null
+        }
+      },
+      "observed_functional_body_selection": "Existing recorded Circuit begin/bind/finish fallback preserved; no new flat execution or native-frame qualification."
+    }
+  ],
+  "original_owner_generation": {
+    "mode": "Original relative MAIN dual Rust/TS --rust-functional-ledger9 --rust-runtime-root ROOT --skip-zk; existing read-only ROOT mapping /work, generated Cargo unchanged.",
+    "comparison": {
+      "path": "next-did-indices-source-pair-v1/source-products-comparison-result-v1.json",
+      "sha256": "b923f673ee99cacbf7a5db5c9a972a7d57042406fbbe5c721fe49b46fbbd6b26"
+    },
+    "complete_programs_unchanged": 17,
+    "raw_and_formatted": "Raw compiler manifests authenticate raw trees only; formatted snapshots have separate hashes and are not manifest-valid replacement packages.",
+    "default_bundled_registry_qualification_claimed": false,
+    "monolithic_owner_script_execution_claimed": false
+  },
+  "semantic_owners": {
+    "DID": {
+      "status": "All original acceptance predicates accounted through independently reviewed bounded actual phases; canonical seven-test postrefresh execution also passed.",
+      "positive_result": {
+        "path": "did-lifecycle-original-owner-v1/main-semantic-result-v1.json",
+        "sha256": "f6fa0fe171dd61d268649950bcb0db9857312a186d873d0302dd792b3fd72306"
+      },
+      "positive_review": {
+        "path": "did-lifecycle-original-owner-v1/independent-semantic-review-v1.json",
+        "sha256": "5f518469b3866385b7e7351d71a591037538ad6ae9d481f86431d729229da05f"
+      },
+      "counts": {
+        "Rust_tests": 7,
+        "integration_target_tests": {
+          "functional_lifecycle": 4,
+          "lifecycle": 3
+        },
+        "registered_library_unit_tests": 0,
+        "live_TS_rows": 24,
+        "crypto_TS_rows": 12,
+        "DID_TS_rows": 12,
+        "DID_TS_successes": 2,
+        "DID_TS_refusals": 10,
+        "original_selected_success_routes": 8,
+        "original_selected_refusal_routes": 40,
+        "route_count_scope": "Original owner selection declaration; not an instrumented total for every constructor/journal test or all12 roots."
+      },
+      "live_TS": {
+        "result": {
+          "path": "did-lifecycle-original-owner-v1/live-ts-source-v1/capture-result-v1.json",
+          "sha256": "07d65869f34a462bb60588310b3dfd2d8db5ed1b7ae6a0cfa617bdb12c3d0ad8"
+        },
+        "capture_sha256": "66bd9618dee7ec01d988d4a27b9b1c9275c5157fde7156404e6ab7d1556ca8d2",
+        "retained_oracle_runtime": "0.17.0",
+        "live_runtime": "0.18.0",
+        "oracle": "Exact original DID v2 source-manifest-bound12rows; source assertions unchanged.",
+        "crypto_mode": "Original relative TS-only crypto control, skip-zk.",
+        "library_injection_controls_required": false
+      },
+      "API_refusals": {
+        "actual_acceptance": {
+          "path": "did-lifecycle-original-owner-v1/final-gates-source-v2/api-refusal-acceptance-v1.json",
+          "sha256": "478dc60031c35088d96d48ca2e43c8d610c0aed756ccb44252baab79bfa49f4e"
+        },
+        "actual_resolution": {
+          "path": "did-lifecycle-original-owner-v1/final-gates-source-v2/api-resolution-acceptance-v1.json",
+          "sha256": "2fce3daaffb15feeb8cf842c0a3268100fbc7358fb3bd90549ac6308231f894f"
+        },
+        "expected_codes": {
+          "wrong_ordinary_version": [
+            "E0308"
+          ],
+          "wrong_signature": [
+            "E0308"
+          ],
+          "consumed_program": [
+            "E0382"
+          ]
+        },
+        "rule": "Original code sets only; no primary-span predicate invented.",
+        "emitted_API_patch_entries": 17,
+        "root_patch_entries": 13,
+        "original_prover_patch_entries": 4,
+        "patch_policy": "Original emitted API17 are root13 plus four original prover patches; source guard correction preserved this original distinction.",
+        "independent_final_audit": {
+          "path": "did-lifecycle-original-owner-v1/independent-final-original-gates-review-v1.json",
+          "sha256": "80386a61c81e9767303f949c9b7ccd40d70e685f2dad9c2b322b9af8ab73b976"
+        },
+        "active_metadata_external_packages": 394,
+        "resolved_child_lock_external_packages": 394,
+        "local_manifests": 4
+      },
+      "strict_Clippy": {
+        "required": true,
+        "actual_version_receipt": {
+          "path": "linux-did-owner-clippy-version-v1.json",
+          "sha256": "57c81e7d89eeab4aa6d9e82036b64677c8cd4e29ffafdf6832e6cd63ee98139b"
+        },
+        "actual_strict_receipt": {
+          "path": "linux-did-owner-clippy-strict-v1.json",
+          "sha256": "901b1aead9061edcf93402ac526d62565508828862831402e8da894586a5e060"
+        },
+        "actual_exit": 0,
+        "seconds": 6.288,
+        "original_command": "cargo clippy --locked --offline --manifest-path MANIFEST -p compact-rust-did-functional-lifecycle-source-fixture --all-targets -- -D warnings",
+        "independent_final_audit": {
+          "path": "did-lifecycle-original-owner-v1/independent-final-original-gates-review-v1.json",
+          "sha256": "80386a61c81e9767303f949c9b7ccd40d70e685f2dad9c2b322b9af8ab73b976"
+        }
+      },
+      "failed_preparation_preserved": {
+        "path": "did-lifecycle-original-owner-v1/final-gates-source-v1/api-staging-failure-v1.json",
+        "scope": "Earlier helper stopped before target/Cargo on incorrect17-emitted-versus13-root patch guard; corrected and reviewedV2 preserves original emitted17 policy."
+      },
+      "final_original_owner_audit": {
+        "path": "did-lifecycle-original-owner-v1/independent-final-original-gates-review-v1.json",
+        "sha256": "80386a61c81e9767303f949c9b7ccd40d70e685f2dad9c2b322b9af8ab73b976"
+      },
+      "all_original_owner_qualification": {
+        "path": "did-lifecycle-original-owner-v1/all-original-qualified-result-v1.json",
+        "sha256": "a5c929335c6421ef0934f299cedca3a5cf074d63442fc0cd12276ebabf3262eb"
+      }
+    },
+    "Indices": {
+      "status": "All original selected-source owner predicates accounted through independently reviewed bounded actual phases.",
+      "positive_result": {
+        "path": "vector-indices-original-owner-v1/main-semantic-result-v1.json",
+        "sha256": "b735b8a0be2fd04e315e7a6383ea88a88dca8303497709de95a91696bb1cb15f"
+      },
+      "positive_review": {
+        "path": "vector-indices-original-owner-v1/independent-semantic-review-v1.json",
+        "sha256": "4828bfc031b7c953528617a862f91b7d3b2098f63c3864b6f52a850d4914cab0"
+      },
+      "final_original_owner_audit": {
+        "path": "vector-indices-original-owner-v1/independent-final-original-gates-review-v1.json",
+        "sha256": "0a39cdc1cbfb97a879cc6d684f2ac8d76b16b3b38eb385c71dcc0cf2089d42c1"
+      },
+      "counts": {
+        "Rust_tests": 17,
+        "main_tests": 8,
+        "numeric_tests": 5,
+        "guard_tests": 4,
+        "fresh_TS_captures": 3,
+        "source_bounds_refusals": 2,
+        "API_refusals_with_exact_sole_marker_and_all_primary_spans": 4,
+        "copied_choose_first_atom42_rejected": true,
+        "known_library_names": 2,
+        "unknown_library_rejected": true
+      },
+      "API_codes": {
+        "wrong_length": [
+          "E0308"
+        ],
+        "wrong_type": [
+          "E0308"
+        ],
+        "double_execute": [
+          "E0382"
+        ],
+        "double_context": [
+          "E0382"
+        ]
+      },
+      "API_rule": "Every error must have expected code and original exact intended primary source spans/text at the sole expected-error marker.",
+      "auxiliary_reuse": "Four prior genuine auxiliary raw trees have unchanged source/runtime/compiler-core lineage; fresh5numeric+4guard tests executed with actual new indices MAIN linkage. No historical17test pass transferred or duplicated.",
+      "guard_scope": "Original guard TS self-assertions and four Rust tests are separate; no invented JSON comparison.",
+      "Clippy_required_by_original_owner": false,
+      "all_original_owner_qualification": {
+        "path": "vector-indices-original-owner-v1/all-original-qualified-result-v1.json",
+        "sha256": "317b263ac59afd5fa9d95476d5cfb9601e2199468a6d44f526d928b1767d8a2e"
+      }
+    }
+  },
+  "measurement": {
+    "two_golden_bytes_saved": 206193,
+    "per_file_saved_bytes": [
+      198021,
+      8172
+    ],
+    "two_golden_lines_saved": 1230,
+    "performance_claim": false,
+    "presentation_examples": {
+      "schnorrVerify_source_arguments": [
+        "msg",
+        "signature",
+        "pk"
+      ],
+      "DID_exact_fixed_byte_literals": 13,
+      "source_parameter_binding": "Existing original IR argument positions/names preserved with readable source names.",
+      "type_imports": "Scoped imports resolve to the original qualified nominal/runtime types.",
+      "new_flat_or_native_frame_claim": false
+    }
+  },
+  "common_runtime_qualification": {
+    "TS_runtime": "0.18.0",
+    "one_shared_runtime_and_macro_crate_per_owner": true,
+    "root_external_roster": 524,
+    "DID": {
+      "active_metadata_external_packages": 394,
+      "resolved_child_lock_external_packages": 405,
+      "local_manifests": 4,
+      "testkit_preserved": true,
+      "resolution": {
+        "path": "did-lifecycle-original-owner-v1/consumer-resolution-v2.json",
+        "sha256": "b00a9a79bd0a8c1830dc4e5cfb769d24304f77a685b13e99b36c74af25c65ac9"
+      }
+    },
+    "Indices": {
+      "active_metadata_external_packages": 394,
+      "resolved_child_lock_external_packages": 394,
+      "local_manifests": 8,
+      "resolution": {
+        "path": "vector-indices-original-owner-v1/consumer-resolution-v1.json",
+        "sha256": "370b4cb3e71709550e4fe609e94400597954213e0846e02ba75553b4faf0c013"
+      }
+    },
+    "packaging_boundary": "Direct shared-runtime original-owner qualification does not establish default-bundled registry package execution.",
+    "platform": "Host Python/Chez/Node plus offline Docker Desktop Linux ARM64 VM; not bare/native Linux frontend or Node.",
+    "preservation": "Original source, tests/assertions/refusals, IR/origins/capabilities/complete programs and historical proof identities unchanged."
+  },
+  "registered_snapshot_checks": {
+    "status": "PASS_POSTREFRESH_CANONICAL_DID7_AND_INDICES_COMPILE_ONLY0",
+    "DID_original_tests_passed": 7,
+    "Indices_canonical_library_compile_only": true,
+    "Indices_registered_semantic_tests": 0,
+    "raw_Indices_main8_execution_is_separate_owner_evidence": true,
+    "snapshot_application": {
+      "path": "did-indices-source-pair-refresh-v1/snapshot-application-v1.json",
+      "sha256": "8fda5d17ffb6ea718ecdeaf7cc7f0d5d369bbc88675533202e866b5cacd0f94d"
+    },
+    "receipts": {
+      "DID": {
+        "path": "linux-did-refreshed-registered-v1.json",
+        "sha256": "12d064647eed4c728bdcce6e47a03248f830ceba5f663eae0ea48b689a871505",
+        "log_sha256": "c731928bf38e1d6483c000e10cd3fd1d690a7eeacfd03e4334839b2013bce39f",
+        "seconds": 14.645
+      },
+      "Indices": {
+        "path": "linux-indices-refreshed-library-v1.json",
+        "sha256": "853844826822eceaffa7cf04d4126f5fadda67ae7e67edc1e5b6b67d3955b3e4",
+        "log_sha256": "3810fd5284e793b9b160bcac3009c3d0f7bc6465183bd106a408b233b4c7cf81",
+        "seconds": 2.194
+      }
+    }
+  },
+  "open_gates": [
+    "Full retained-source corpus, unit initializers, wide-zero multiplication, full Fold/integrated owners.",
+    "Applicable exact-source fresh proofs, funded strict application/transaction replay; held EntryPoint and real two-contract invocation.",
+    "Bare/native Linux integration, native Mac executable recovery, CI/publication."
+  ],
+  "current_source_binding": {
+    "path": "next-did-indices-source-pair-v1/current-cli-binding-v1.json",
+    "sha256": "ba24a2732febeb23f71060597b109c841548bd4439ca4d88d09439805ff47390"
+  }
+}

@@ -204,7 +204,18 @@ class ProductionD2CaptureDomainControls(unittest.TestCase):
             p=root/path;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(raw);p.chmod(0o644)
             result=h.pin(path,raw);pins[path]=result;return result
         def observation(name,value):return put(gate.PREFIX+'observations/'+name+'.json',value)
-        roles=json.loads((repo/'.github/d2-fixture/expected-roles.json').read_bytes())
+        # Explicit pre-bridge132 unitgraph; never infer legacy input from livepolicy.
+        # Exact c5 metadata is fixturedata, not current signature/native authority.
+        frozen=repo/'tools/compact-rust-backend/tests/source430-d2-pre-bridge-v1'
+        historical={}
+        for name,size,digest in (
+            ('delegation.json',14469,'7b5da5a0b7120303c322f0063237d46650c52995e102a233d37fcce3d245cffd'),
+            ('expected-roles.json',7581,'eb067a09b92ae7db51abe23fda09b2e4cf0b95386e8fe5d1d3b463e3eefd6c51'),
+        ):
+            raw=(frozen/name).read_bytes()
+            self.assertEqual((len(raw),hashlib.sha256(raw).hexdigest()),(size,digest))
+            historical[name]=raw
+        roles=json.loads(historical['expected-roles.json'])
         context=dict(repository='betsudo/compact',source_sha='a'*40,system='x86_64-linux',run_id='2',run_attempt='1',producer_attempt='1',artifact_id='3')
         source69=h.digest(h.canonical([]))
         source=observation('source69',dict(commit=gate.SOURCE_HEAD,rows=[]))
@@ -243,9 +254,9 @@ class ProductionD2CaptureDomainControls(unittest.TestCase):
             prefixData=dict(sha256=sha),suffixData=dict(sha256=sha)))
         wrapper=put(gate.PREFIX+'evidence/runtime-wrapper.json',dict(roles={},compiledRust=dict(owned_calls=sha,owned_values=sha),ir=dict(owned_calls=sha,owned_values=sha)))
         current=put(h.FUTURE[5],{})
-        subject=json.loads((repo/'.github/d2-fixture/delegation.json').read_bytes())
+        subject=json.loads(historical['delegation.json'])
         subject['inputs'].update(captureIndex=index,runtimeWrapper=wrapper,sidecar=sidecar)
-        roster=put(subject['inputs']['expectedRoles']['path'],(repo/subject['inputs']['expectedRoles']['path']).read_bytes())
+        roster=put(subject['inputs']['expectedRoles']['path'],historical['expected-roles.json'])
         for p in h.D2_PREDECESSOR.values():put(p['path'],(repo/p['path']).read_bytes())
         subject_pin=put('.github/d2-fixture/delegation.json',subject)
         signature=put('.github/d2-fixture/delegation.json.asc',b'SYNTHETIC UNIT SIGNATURE; no GPG verification')
@@ -308,7 +319,7 @@ class ProductionD2CaptureDomainControls(unittest.TestCase):
                 self.assertEqual(len(bindings),75)
                 snap=json.loads(next(iter(bindings.values())).snapshot.pins)
                 self.assertEqual({p['path']:p for p in snap if p['path']in h.D2_PREDECESSOR_ROLES},{p['path']:p for p in h.D2_PREDECESSOR.values()})
-                self.assertEqual(len(f['roles']),130);self.assertFalse(set(h.D2_PREDECESSOR_ROLES)&set(f['roles']))
+                self.assertEqual(len(f['roles']),132);self.assertFalse(set(h.D2_PREDECESSOR_ROLES)&set(f['roles']))
                 self.assertFalse(gate.finish_batch(bindings)['qualified'])
                 (root/h.D2_PREDECESSOR['subject']['path']).chmod(0o600)
                 with self.assertRaisesRegex(ValueError,'Source430 final identity changed'):gate.finish_batch(bindings)

@@ -1,0 +1,120 @@
+{
+  "schema": 1,
+  "kind": "reviewed-qualified-coin-Cell-source-successors",
+  "authority": "Evidence index only; not compiler/capability/artifact/proof authority.",
+  "source_epoch": "cc2aee282f8338a6c159e1a1afa74bb2674f08f2",
+  "fixtures": [
+    {
+      "fixture": "canonical-output-order",
+      "source": {
+        "path": "examples/rust_backend/canonical_output_order_oracle.compact",
+        "sha256": "fd311ffc5a52563f8f303517cc5200128ef4fa48f87d11b26a6b2c09150d58b7"
+      },
+      "retained_ir": {
+        "path": "tools/compact-rust-backend/tests/canonical-output-order-schema20-ir.json",
+        "sha256": "8fc13a49b822381d422e4807a604fb151af2b9758a94c749599a73ef018f7682"
+      },
+      "golden": {
+        "path": "tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/canonical_output_order_oracle.rs",
+        "predecessor_sha256": "3f28216c94d5a5664feb8fc596c3c8a0f9c89dd284edd5044e6dc06472e75620",
+        "successor_sha256": "7c94db8c4ba003b902c40b3c86883b2158d18352c9eda99dd45ff16a0f0acdb0",
+        "before_bytes": 24543,
+        "after_bytes": 23612,
+        "before_lines": 577,
+        "after_lines": 561
+      },
+      "actual_raw_lib_sha256": "f09107b20d31fcb65941643d83681387603b4f291f53f7aea79ed02dc7a4128c",
+      "registered_executed_OUT_DIR_sha256": "f09107b20d31fcb65941643d83681387603b4f291f53f7aea79ed02dc7a4128c",
+      "original_test_ids": [
+        "two_provisional_outputs_match_independent_typescript"
+      ]
+    },
+    {
+      "fixture": "qualified-coin-cell",
+      "source": {
+        "path": "examples/rust_backend/qualified_coin_cell_oracle.compact",
+        "sha256": "15d52e2ae5d8febc9285aff0f0a0934292afd32ac9e37cb1981a63eff198f416"
+      },
+      "retained_ir": {
+        "path": "tools/compact-rust-backend/tests/qualified-coin-cell-schema20-ir.json",
+        "sha256": "f5847a47c7d0be4153388735a05e5d08bd7849038e659965f20b3825c028a4fb"
+      },
+      "golden": {
+        "path": "tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/qualified_coin_cell_oracle.rs",
+        "predecessor_sha256": "8ea939490b744b61a6c51d52da2cf7507204a35a9533a34c439408d951fb8579",
+        "successor_sha256": "3937f3421a499c81361f5ca01f67e81c13054abfeff14f9d5146fd9d6489e2d2",
+        "before_bytes": 14438,
+        "after_bytes": 13788,
+        "before_lines": 360,
+        "after_lines": 342
+      },
+      "actual_raw_lib_sha256": "60843da083156f8750c552b21a5f3e90120b71d9d4b1045faf802aa46f6f2e0e",
+      "registered_executed_OUT_DIR_sha256": "60843da083156f8750c552b21a5f3e90120b71d9d4b1045faf802aa46f6f2e0e",
+      "original_test_ids": [
+        "qualified_cell_write_matches_typescript_allocation_and_replacement",
+        "qualified_cell_parent_path_matches_independent_chunked_typescript",
+        "missing_allocation_preflight_is_distinct_from_vm_rejection",
+        "current_generated_qualified_write_and_read_match_manual_frame_at_numeric_boundaries",
+        "current_generated_qualified_write_failures_match_manual_and_preserve_held_state"
+      ]
+    }
+  ],
+  "qualification": {
+    "path": "next-counter-cell-source-pair-v1/qualification-result-v1.json",
+    "sha256": "1f5aca7cbae7a7ec91477bd18b3c7ebd5bff3791fdf0340fcca4d6a54d2d4d1e",
+    "original_frontend_flags": [],
+    "packaging": "Original default bundled runtime-rs; emitted Cargo/source/runtime/raw manifests unchanged.",
+    "original_comparisons": "Two stale goldens before deliberate update, no assertion failures; no post-update checker rerun claimed.",
+    "unique_original_test_IDs": 6,
+    "variants": [
+      "Registered retainedIR OUT_DIR/canonical SDK",
+      "Actual genuine raw emitted package/bundled SDK"
+    ],
+    "exact_source_OUT_DIR_join": true,
+    "runtime_bundle_file_count": 122,
+    "root_external_identities": 524,
+    "selected_exact_external_identities_per_fresh_consumer": 405,
+    "one_runtime_and_macro_crate_per_consumer": true,
+    "frozen_source_payloads": 574,
+    "frozen_consumer_input_files": 31,
+    "platform": "Docker Desktop LinuxARM64VM plus live host Chez source frontend and trusted hostformatter",
+    "source_preflight_history": "First dispatch stopped before compilation: full9972 CLI binding exceeds existing1MiB checker guard. Supported separate858B/sixfile checker binding corrected commands; guards/assertions unchanged; failure retained.",
+    "raw_manifest_binding": "Onlyrawtrees authenticated by rawcompiler manifests; formattedsnapshot bytes independently bound."
+  },
+  "reviews": {
+    "independent-generation-and-diff-review-v1.json": "b9261f0e2f5edaf884d5892e5c90585055492844797b09bb4674e233c6594790",
+    "independent-registered-consumer-review-v1.json": "67c64c84dd77679aaf5bc10279e3503bcc102ea87e9ad956764572260c4637aa",
+    "independent-fresh-bundled-consumer-review-v1.json": "4de91d37f44b2b1f1b608df3393f0b931584fbfbc655404f53ba5f6e21da9a09",
+    "correction-source-review-v2.json": "61b74104b6cfa18af2d30c9769d0714d61bd19fcb86b1070f5fee88cc585be3b"
+  },
+  "original_scenario_distinctions": {
+    "canonical": {
+      "retained_TS_distribute_rows": 2,
+      "provisional_output_order": "Exact public query program, both output/input plans, commitment-index lookup, gas sum/private outputs/state, original set-like spend-claim normalization",
+      "action_free_read": "Original test exercises native read_coin after each distribute; no new recorded-read assertion is fabricated."
+    },
+    "qualified_Cell": {
+      "ordinary_TS_successes": 4,
+      "ordinary_missing_wrong_recipient_refusals": 2,
+      "ordinary_alignment_refusals": "native and recorded runtime CellSlot<bool> checks, in existing first test",
+      "chunked_runtime_slot_TS_successes": 4,
+      "chunked_fixtures_unused_negative_keys": "Original chunked JSON also retains missing/wrongRecipient/malformed; second test executes only four success rows. Do not claim all7 chunked rows executed.",
+      "preflight_VM_depth_test": "Original third test preserves missing-allocation preflight vs wrong-shaped VM state and excessive VM dup-depth refusals.",
+      "numeric_boundary_manual_comparisons": 8,
+      "held_query_snapshot_allocation_refusals": 3,
+      "warning": "These are static original loop descriptions, not distinct newly executed case IDs or acceptance results."
+    }
+  },
+  "measurement": {
+    "two_file_byte_delta": -1581,
+    "two_file_line_delta": -34,
+    "performance_claim": false
+  },
+  "preservation": "Originalsource/IR/origins/caps/programs/tests/oracles/refusal/heldstate assertions/historicalproofs unchanged. Each read_coin nowusesone existing CircuitFrame Cell read; write/distribute effectorder retained.",
+  "open_gates": [
+    "Full retainedsource/functional corpus and original Fold gates/Clippy prerequisite",
+    "Require-recording/proof-required owners, chunked actual frontend emission and applicablefresh proofs/fundedstrictapplication/replay remain separate",
+    "NativeMac startup, bare/nativeLinux and integration/CI qualification",
+    "Session2 heldEntryPoint/real2contract/publication gates"
+  ]
+}

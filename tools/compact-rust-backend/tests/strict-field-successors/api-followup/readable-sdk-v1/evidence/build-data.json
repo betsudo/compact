@@ -1,0 +1,163 @@
+{
+  "schema": "pr828-independent-vm-target-build-data-review/v1",
+  "verdict": "ACCEPT_VM_TARGET_CONTEXT_BUILD_DATA_ONLY",
+  "buildReceipt": {
+    "path": "/Users/ysh/.codex/local-evidence/ledger9-pr828-serial-stabilization-20261221/current75-successor-build-v2/actual/receipt.json",
+    "bytes": 524288,
+    "sha256": "eff48c14767beeec3f01d32c6a9ecad1f8033d62bbbcfe26235be3ac41d78668"
+  },
+  "source": {
+    "head": "5dda645704506aab8a669d8ba5ece6d4eb0f58bc",
+    "tree": "9e9ab1f3370f6158d3a3f21de5d9c16601ba54d4",
+    "snapshotIdentity": "74e11577555f97924e0d7159c725974cc992431c14fbf19d684225211ca1a89c",
+    "beforePin": {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr828-serial-stabilization-20261221/current75-successor-build-v2/actual/source-before.json",
+      "bytes": 4270428,
+      "sha256": "aea5dd70f72d976330a060982fcf65d89ab420d7d579507237ebfb85b54048ad"
+    },
+    "afterPin": {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr828-serial-stabilization-20261221/current75-successor-build-v2/actual/source-after.json",
+      "bytes": 4270428,
+      "sha256": "aea5dd70f72d976330a060982fcf65d89ab420d7d579507237ebfb85b54048ad"
+    },
+    "wholeTrackedFiles": 13688,
+    "wholeTrackedBytes": 171784405,
+    "allCurrentAndSnapshotBodiesModesAndGitBlobsVerified": true
+  },
+  "artifacts": {
+    "compactc": {
+      "path": "/Users/ysh/.codex/local-targets/pr828-vm-local-build-v2/selected-artifacts/compactc",
+      "bytes": 25949448,
+      "sha256": "1bbbb7571dcb1344b2a677fa8173cd65924314622ac47dd67246c9c03b775d8d",
+      "mode": 493
+    },
+    "compact-rust-backend": {
+      "path": "/Users/ysh/.codex/local-targets/pr828-vm-local-build-v2/selected-artifacts/compact-rust-backend",
+      "bytes": 19100152,
+      "sha256": "de96309c6d2e5a218665db598d273eff3a08e59c248aa298686c70006fc8492a",
+      "mode": 493
+    }
+  },
+  "buildContext": {
+    "imageID": "sha256:59a1dc64fb43c0111c4acc48fda26a19806d0425d65786cbd59192ba9f99a790",
+    "platform": "Docker Desktop Linux ARM64 VM",
+    "storage": "exclusive VM overlay Cargo target",
+    "writableRootfs": true,
+    "init": true,
+    "guestTarget": "/tmp/pr828-vm-target",
+    "owner": "pr828-vm-local-build-v2",
+    "workSeconds": 113.20596662501339,
+    "cleanupSeconds": 1.1989613749319687,
+    "actualCargoExecExit": 0,
+    "serviceExit": 143,
+    "noOOM": true,
+    "ownedCID": "2f38e766b74efc558bc42f57b1353d2155eed5200ac096f560581e1308fb5e21",
+    "containerRemoved": true
+  },
+  "scope": "Only exactH8 VM-target context build data; no compiler invocation/capture/SDK/nativeX64/proof/original-envelope qualification",
+  "checks": {
+    "typedCargoLibraryAndTwoBinaryRecords": true,
+    "profileAndPackageTargetOwners": true,
+    "ELFARM64": true,
+    "directSourceDepinfoJoins": {
+      "compactc": {
+        "depfile": {
+          "path": "/Users/ysh/.codex/local-targets/pr828-vm-local-build-v2/selected-artifacts/compactc.d",
+          "bytes": 15846,
+          "sha256": "81c5e5655f1ffa4d1d37bae204e26ca9becbcdceb1995fd25dbc9a6a08079815",
+          "mode": 420
+        },
+        "directSourceInputs": 232,
+        "bindingPin": {
+          "path": "/Users/ysh/.codex/local-evidence/ledger9-pr828-serial-stabilization-20261221/current75-successor-build-v2/actual/compactc-depinfo-binding.json",
+          "bytes": 31950,
+          "sha256": "4419976f1ca3ed8df407a1ce0650a1ac2d373130463f03ac3fa2beed47be12fa"
+        },
+        "compilerInputCompleteness": false
+      },
+      "compact-rust-backend": {
+        "depfile": {
+          "path": "/Users/ysh/.codex/local-targets/pr828-vm-local-build-v2/selected-artifacts/compact-rust-backend.d",
+          "bytes": 15509,
+          "sha256": "e606bad520415a18ffc0dba9e1b09f92551055ca289d4b209fbc4a765aa75c9f",
+          "mode": 420
+        },
+        "directSourceInputs": 227,
+        "bindingPin": {
+          "path": "/Users/ysh/.codex/local-evidence/ledger9-pr828-serial-stabilization-20261221/current75-successor-build-v2/actual/compact-rust-backend-depinfo-binding.json",
+          "bytes": 31268,
+          "sha256": "3142759647f593740cf0c258c863d2d48574b424a8ec80a9a300c218008afe89"
+        },
+        "compilerInputCompleteness": false
+      }
+    },
+    "sourcePrePostEqual": true,
+    "toolObservations": {
+      "argv": [
+        "/Applications/Docker.app/Contents/Resources/bin/docker",
+        "exec",
+        "--user",
+        "501:20",
+        "2f38e766b74efc558bc42f57b1353d2155eed5200ac096f560581e1308fb5e21",
+        "/bin/sh",
+        "-c",
+        "for tool in cargo rustc; do p=\"$(rustup which \"$tool\")\" || exit 1; printf \"%s %s\\n\" \"$tool\" \"$p\"; sha256sum \"$p\" || exit 1; \"$p\" --version --verbose || exit 1; done"
+      ],
+      "exit": 0,
+      "stdout": "cargo /usr/local/rustup/toolchains/1.99.0-aarch64-unknown-linux-gnu/bin/cargo\na7a2b55d440156ac2c83b4cda27a25a7d100b8e69c6ac62232ebeb643859ae8a  /usr/local/rustup/toolchains/1.99.0-aarch64-unknown-linux-gnu/bin/cargo\ncargo 1.99.0 (5f94df478 2026-08-27)\nrelease: 1.99.0\ncommit-hash: 5f94df4789f005f9a352888e8355ffc645b7ed0e\ncommit-date: 2026-08-27\nhost: aarch64-unknown-linux-gnu\nlibgit2: 1.9.6 (sys:0.21.0 vendored)\nlibcurl: 8.21.0-DEV (sys:0.4.90+curl-8.21.0 vendored ssl:OpenSSL/3.6.3)\nssl: OpenSSL 3.6.3 9 Jun 2026\nos: Debian 12.0.0 (bookworm) [64-bit]\nrustc /usr/local/rustup/toolchains/1.99.0-aarch64-unknown-linux-gnu/bin/rustc\nb3a6b57674bb153f842dbed5de751b35fe9464768cb986f469451b6480b1ba5f  /usr/local/rustup/toolchains/1.99.0-aarch64-unknown-linux-gnu/bin/rustc\nrustc 1.99.0 (b940084d7 2026-09-28)\nbinary: rustc\ncommit-hash: b940084d7eb6a299eb4bfeb8e34901bc051e7ac4\ncommit-date: 2026-09-28\nhost: aarch64-unknown-linux-gnu\nrelease: 1.99.0\nLLVM version: 23.1.1\n",
+      "stderr": ""
+    },
+    "maximumCombinedBytesIncludingReserve": 1196019712,
+    "combinedCapBytes": 9126805504,
+    "minimumFreeBytes": 82301870080,
+    "earlyFloorBytes": 33285996544,
+    "hardFloorBytes": 32212254720,
+    "sampledRows": 40,
+    "duObservations": 36,
+    "selectedCopies6": true,
+    "retentionComplete": true,
+    "safetyErrors": [],
+    "originalAndSelectedDepfileBytesEqual": true
+  },
+  "rawLogPins": {
+    "cargo.stdout.jsonl": {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr828-serial-stabilization-20261221/current75-successor-build-v2/actual/cargo.stdout.jsonl",
+      "bytes": 226664,
+      "sha256": "6441642c0e79deeab1976358e092619a86c9f06ada33c98bee8a501126f21b70"
+    },
+    "cargo.stderr.log": {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr828-serial-stabilization-20261221/current75-successor-build-v2/actual/cargo.stderr.log",
+      "bytes": 289673,
+      "sha256": "6383e167fa6382498a501a4eca53d656f86c394c0b6a5032c0dd158f0fdc7c3b"
+    }
+  },
+  "typewitComparison": {
+    "old": {
+      "path": "/Users/ysh/.codex/local-targets/pr828-current75-successor-build-v1/build/target/debug/deps/libtypewit-0e27a2c4a439b591.rmeta",
+      "bytes": 1163076,
+      "sha256": "2560e3e64ac25127195676e0b4b481def2ca0d2fd60fd4ef4aa4197a0c9aa6ac"
+    },
+    "new": {
+      "path": "/Users/ysh/.codex/local-targets/pr828-vm-local-build-v2/selected-artifacts/libtypewit-0e27a2c4a439b591.rmeta",
+      "bytes": 1163076,
+      "sha256": "705b176b192f44335f3af58b4fe4d7d569d56eb2e56fd9a63b9c18992ce7aa70"
+    },
+    "zeroIntervalStartInclusive": 8192,
+    "zeroIntervalEndExclusive": 1088649,
+    "zeroIntervalBytes": 1080457,
+    "oldSpanAllZero": true,
+    "newNonzeroBytesSameSpan": 661959,
+    "prefixByteIdentical": true,
+    "suffixByteIdentical": true,
+    "ODHTOffset": 1088649,
+    "oldAllocatedBytes": 1163264,
+    "newAllocatedBytes": 1163264,
+    "originalTypewitMetadataSaltKnown": false,
+    "v2TypewitMetadataSalt": "276fbb68a1b6d944"
+  },
+  "metadataClassification": "The original retained metadata contains a1080457-byte zero-filled region where v2contains661959 nonzero bytes, with byte-identical prefix/suffix. This is concrete differing retained metadata data, not proof of filesystem culpability; original producer-Cmetadata is not known.",
+  "qualified": false,
+  "nativeX64Qualified": false,
+  "proofQualified": false,
+  "originalEnvelopeQualified": false
+}

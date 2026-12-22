@@ -138,34 +138,34 @@ pub mod types {
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod pure_circuits {
+    use self::runtime::CompactError;
+    use self::runtime::FixedBytes;
+    use crate::types::ContractAddress;
+    use crate::types::Either;
+    use crate::types::Maybe;
+    use crate::types::ShieldedCoinInfo;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
-    pub(crate) fn some(
-        value: crate::types::ShieldedCoinInfo,
-    ) -> Result<crate::types::Maybe, runtime::CompactError> {
+    pub(crate) fn some(value: ShieldedCoinInfo) -> Result<Maybe, CompactError> {
         Ok(crate::types::Maybe {
             is_some: true,
             value: value.clone(),
         })
     }
-    pub(crate) fn none() -> Result<crate::types::Maybe, runtime::CompactError> {
+    pub(crate) fn none() -> Result<Maybe, CompactError> {
         Ok(crate::types::Maybe {
             is_some: false,
             value: <crate::types::ShieldedCoinInfo as Default>::default(),
         })
     }
-    pub(crate) fn left(
-        value: crate::types::ZswapCoinPublicKey,
-    ) -> Result<crate::types::Either, runtime::CompactError> {
+    pub(crate) fn left(value: crate::types::ZswapCoinPublicKey) -> Result<Either, CompactError> {
         Ok(crate::types::Either {
             is_left: true,
             left: value.clone(),
             right: <crate::types::ContractAddress as Default>::default(),
         })
     }
-    pub(crate) fn right(
-        value: crate::types::ContractAddress,
-    ) -> Result<crate::types::Either, runtime::CompactError> {
+    pub(crate) fn right(value: ContractAddress) -> Result<Either, CompactError> {
         Ok(crate::types::Either {
             is_left: false,
             left: <crate::types::ZswapCoinPublicKey as Default>::default(),
@@ -174,7 +174,7 @@ pub mod pure_circuits {
     }
     pub(crate) fn downcastQualifiedCoin(
         coin: crate::types::QualifiedShieldedCoinInfo,
-    ) -> Result<crate::types::ShieldedCoinInfo, runtime::CompactError> {
+    ) -> Result<ShieldedCoinInfo, CompactError> {
         Ok(crate::types::ShieldedCoinInfo {
             nonce: (coin.clone()).nonce,
             color: (coin.clone()).color,
@@ -182,14 +182,11 @@ pub mod pure_circuits {
         })
     }
     pub(crate) fn coinCommitment(
-        coin: crate::types::ShieldedCoinInfo,
-        recipient: crate::types::Either,
-    ) -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
+        coin: ShieldedCoinInfo,
+        recipient: Either,
+    ) -> Result<FixedBytes<32>, CompactError> {
         Ok(runtime::persistent_hash(crate::types::CoinPreimage {
-            domain_sep: runtime::FixedBytes::new([
-                109u8, 105u8, 100u8, 110u8, 105u8, 103u8, 104u8, 116u8, 58u8, 122u8, 115u8, 119u8,
-                97u8, 112u8, 45u8, 99u8, 99u8, 91u8, 118u8, 49u8, 93u8,
-            ]),
+            domain_sep: runtime::FixedBytes::new(*b"midnight:zswap-cc[v1]"),
             info: coin.clone(),
             dataType: (recipient.clone()).is_left,
             data: if (recipient.clone()).is_left {
@@ -200,14 +197,11 @@ pub mod pure_circuits {
         }))
     }
     pub(crate) fn coinNullifier(
-        coin: crate::types::ShieldedCoinInfo,
-        addr: crate::types::ContractAddress,
-    ) -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
+        coin: ShieldedCoinInfo,
+        addr: ContractAddress,
+    ) -> Result<FixedBytes<32>, CompactError> {
         Ok(runtime::persistent_hash(crate::types::CoinPreimage {
-            domain_sep: runtime::FixedBytes::new([
-                109u8, 105u8, 100u8, 110u8, 105u8, 103u8, 104u8, 116u8, 58u8, 122u8, 115u8, 119u8,
-                97u8, 112u8, 45u8, 99u8, 110u8, 91u8, 118u8, 49u8, 93u8,
-            ]),
+            domain_sep: runtime::FixedBytes::new(*b"midnight:zswap-cn[v1]"),
             info: coin.clone(),
             dataType: false,
             data: (addr.clone()).bytes,
@@ -216,6 +210,11 @@ pub mod pure_circuits {
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod ledger_contract {
+    use self::runtime::BoundedUint;
+    use self::runtime::CompactError;
+    use self::runtime::FixedBytes;
+    use self::runtime::context::CircuitContext;
+    use self::runtime::context::CircuitResult;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub struct LedgerView<'a> {
@@ -230,7 +229,7 @@ pub mod ledger_contract {
     pub trait Witnesses<Private> {}
     pub fn initial_state<Private>(
         __compact_context: runtime::context::ConstructorContext<Private>,
-    ) -> Result<runtime::context::ConstructorResult<Private>, runtime::CompactError> {
+    ) -> Result<runtime::context::ConstructorResult<Private>, CompactError> {
         let state = runtime::ledger::contract_state(vec![]);
         Ok(runtime::context::ConstructorResult::new(
             __compact_context,
@@ -238,14 +237,11 @@ pub mod ledger_contract {
         ))
     }
     pub(crate) fn sendShielded<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: crate::types::QualifiedShieldedCoinInfo,
-        __compact_param_1: crate::types::Either,
-        __compact_param_2: runtime::BoundedUint<340282366920938463463374607431768211455>,
-    ) -> Result<
-        runtime::context::CircuitResult<Private, crate::types::ShieldedSendResult>,
-        runtime::CompactError,
-    > {
+        context: CircuitContext<Private>,
+        input: crate::types::QualifiedShieldedCoinInfo,
+        recipient: crate::types::Either,
+        value: BoundedUint<340282366920938463463374607431768211455>,
+    ) -> Result<CircuitResult<Private, crate::types::ShieldedSendResult>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
@@ -256,7 +252,7 @@ pub mod ledger_contract {
             crate::types::ContractAddress {
                 bytes: runtime::ledger::contract_address_bytes(&__compact_query_0.result),
             };
-        let __compact_zswap_coin_2 = __compact_param_0.clone();
+        let __compact_zswap_coin_2 = input.clone();
         context.create_zswap_input(
             (runtime::ledger::coin_info_from_compact(
                 __compact_zswap_coin_2.nonce,
@@ -266,47 +262,43 @@ pub mod ledger_contract {
             .qualify(__compact_zswap_coin_2.mt_index.value() as u64),
         );
         private_transcript_outputs.push(runtime::fab::AlignedValue::from(()));
-        let __compact_call_argument_3 = __compact_param_0.clone();
+        let __compact_call_argument_3 = input.clone();
         let __compact_call_argument_4 =
             crate::pure_circuits::downcastQualifiedCoin(__compact_call_argument_3)?;
         let __compact_call_argument_5 = __compact_expression_local_1.clone();
-        let __compact_expression_local_6: runtime::FixedBytes<32> =
-            crate::pure_circuits::coinNullifier(
-                __compact_call_argument_4,
-                __compact_call_argument_5,
-            )?;
+        let __compact_expression_local_6: FixedBytes<32> = crate::pure_circuits::coinNullifier(
+            __compact_call_argument_4,
+            __compact_call_argument_5,
+        )?;
         let __compact_kernel_arg_7 = __compact_expression_local_6;
         let step = context.kernel_claim_zswap_nullifier(runtime::ledger::CoinNullifier(
             runtime::ledger::HashOutput(__compact_kernel_arg_7.into_array()),
         ))?;
         context = step.context;
         total_cost += step.gas_cost;
-        let __compact_expression_local_8: runtime::BoundedUint<
-            340282366920938463463374607431768211455,
-        > = (__compact_param_0.clone()).value;
+        let __compact_expression_local_8: BoundedUint<340282366920938463463374607431768211455> =
+            (input.clone()).value;
         let __compact_value_9 = __compact_expression_local_8;
-        let __compact_value_10 = __compact_param_2;
-        let __compact_expression_local_11: runtime::BoundedUint<
-            340282366920938463463374607431768211455,
-        > = runtime::subtract_unsigned::<
-            340282366920938463463374607431768211455,
-            340282366920938463463374607431768211455,
-            340282366920938463463374607431768211455,
-        >(__compact_value_9, __compact_value_10)?;
+        let __compact_value_10 = value;
+        let __compact_expression_local_11: BoundedUint<340282366920938463463374607431768211455> =
+            runtime::subtract_unsigned::<
+                340282366920938463463374607431768211455,
+                340282366920938463463374607431768211455,
+                340282366920938463463374607431768211455,
+            >(__compact_value_9, __compact_value_10)?;
         let __compact_element_12 = runtime::Field::from_le_bytes(&[
             109u8, 105u8, 100u8, 110u8, 105u8, 103u8, 104u8, 116u8, 58u8, 107u8, 101u8, 114u8,
             110u8, 101u8, 108u8, 58u8, 110u8, 111u8, 110u8, 99u8, 101u8, 95u8, 101u8, 118u8, 111u8,
             108u8, 118u8, 101u8, 0u8, 0u8, 0u8, 0u8,
         ])
         .expect("validated Compact Field literal");
-        let __compact_element_13 = runtime::degrade_to_transient((__compact_param_0.clone()).nonce);
-        let __compact_struct_member_14: runtime::FixedBytes<32> = runtime::upgrade_from_transient(
+        let __compact_element_13 = runtime::degrade_to_transient((input.clone()).nonce);
+        let __compact_struct_member_14: FixedBytes<32> = runtime::upgrade_from_transient(
             runtime::transient_hash((__compact_element_12, __compact_element_13)),
         );
-        let __compact_struct_member_15: runtime::FixedBytes<32> = (__compact_param_0.clone()).color;
-        let __compact_struct_member_16: runtime::BoundedUint<
-            340282366920938463463374607431768211455,
-        > = __compact_param_2;
+        let __compact_struct_member_15: FixedBytes<32> = (input.clone()).color;
+        let __compact_struct_member_16: BoundedUint<340282366920938463463374607431768211455> =
+            value;
         let __compact_expression_local_17: crate::types::ShieldedCoinInfo =
             crate::types::ShieldedCoinInfo {
                 nonce: __compact_struct_member_14,
@@ -314,7 +306,7 @@ pub mod ledger_contract {
                 value: __compact_struct_member_16,
             };
         let __compact_zswap_coin_18 = __compact_expression_local_17.clone();
-        let __compact_zswap_recipient_19 = __compact_param_1.clone();
+        let __compact_zswap_recipient_19 = recipient.clone();
         context.create_zswap_output(
             runtime::ledger::coin_info_from_compact(
                 __compact_zswap_coin_18.nonce,
@@ -329,12 +321,11 @@ pub mod ledger_contract {
         )?;
         private_transcript_outputs.push(runtime::fab::AlignedValue::from(()));
         let __compact_call_argument_20 = __compact_expression_local_17.clone();
-        let __compact_call_argument_21 = __compact_param_1.clone();
-        let __compact_expression_local_22: runtime::FixedBytes<32> =
-            crate::pure_circuits::coinCommitment(
-                __compact_call_argument_20,
-                __compact_call_argument_21,
-            )?;
+        let __compact_call_argument_21 = recipient.clone();
+        let __compact_expression_local_22: FixedBytes<32> = crate::pure_circuits::coinCommitment(
+            __compact_call_argument_20,
+            __compact_call_argument_21,
+        )?;
         let __compact_kernel_arg_23 = __compact_expression_local_22;
         let step = context.kernel_claim_zswap_coin_spend(runtime::ledger::CoinCommitment(
             runtime::ledger::HashOutput(__compact_kernel_arg_23.into_array()),
@@ -346,42 +337,38 @@ pub mod ledger_contract {
             fn __compact_query_branch<C, T>(
                 context: C,
                 body: impl FnOnce(C) -> Result<(C, T), runtime::CompactError>,
-            ) -> Result<(C, T), runtime::CompactError> {
+            ) -> Result<(C, T), CompactError> {
                 body(context)
             }
             let (__compact_next_context, __compact_branch_value) =
-                if if !((__compact_param_1.clone()).is_left) {
-                    let __compact_value_24 = (((__compact_param_1.clone()).right).clone()).bytes;
+                if if !((recipient.clone()).is_left) {
+                    let __compact_value_24 = (((recipient.clone()).right).clone()).bytes;
                     __compact_value_24 == (__compact_expression_local_1.clone()).bytes
                 } else {
                     false
                 } {
-                    __compact_query_branch(
-                        context,
-                        |mut context| -> Result<_, runtime::CompactError> {
-                            let __compact_call_argument_25 = __compact_expression_local_17.clone();
-                            let __compact_call_argument_26 = __compact_param_1.clone();
-                            let __compact_expression_local_27: runtime::FixedBytes<32> =
-                                crate::pure_circuits::coinCommitment(
-                                    __compact_call_argument_25,
-                                    __compact_call_argument_26,
-                                )?;
-                            let __compact_kernel_arg_28 = __compact_expression_local_27;
-                            let step = context.kernel_claim_zswap_coin_receive(
-                                runtime::ledger::CoinCommitment(runtime::ledger::HashOutput(
-                                    __compact_kernel_arg_28.into_array(),
-                                )),
+                    __compact_query_branch(context, |mut context| -> Result<_, CompactError> {
+                        let __compact_call_argument_25 = __compact_expression_local_17.clone();
+                        let __compact_call_argument_26 = recipient.clone();
+                        let __compact_expression_local_27: FixedBytes<32> =
+                            crate::pure_circuits::coinCommitment(
+                                __compact_call_argument_25,
+                                __compact_call_argument_26,
                             )?;
-                            context = step.context;
-                            total_cost += step.gas_cost;
-                            Ok((context, ()))
-                        },
-                    )?
+                        let __compact_kernel_arg_28 = __compact_expression_local_27;
+                        let step = context.kernel_claim_zswap_coin_receive(
+                            runtime::ledger::CoinCommitment(runtime::ledger::HashOutput(
+                                __compact_kernel_arg_28.into_array(),
+                            )),
+                        )?;
+                        context = step.context;
+                        total_cost += step.gas_cost;
+                        Ok((context, ()))
+                    })?
                 } else {
-                    __compact_query_branch(
-                        context,
-                        |mut context| -> Result<_, runtime::CompactError> { Ok((context, ())) },
-                    )?
+                    __compact_query_branch(context, |mut context| -> Result<_, CompactError> {
+                        Ok((context, ()))
+                    })?
                 };
             context = __compact_next_context;
             __compact_branch_value
@@ -392,110 +379,100 @@ pub mod ledger_contract {
             fn __compact_query_branch<C, T>(
                 context: C,
                 body: impl FnOnce(C) -> Result<(C, T), runtime::CompactError>,
-            ) -> Result<(C, T), runtime::CompactError> {
+            ) -> Result<(C, T), CompactError> {
                 body(context)
             }
             let (__compact_next_context, __compact_branch_value) = if __compact_value_29
                 == runtime::BoundedUint::<340282366920938463463374607431768211455>::new(0u128)
                     .expect("Compact Uint literal fits its maximum")
             {
-                __compact_query_branch(
-                    context,
-                    |mut context| -> Result<_, runtime::CompactError> {
-                        let __compact_struct_member_30: crate::types::Maybe =
-                            crate::pure_circuits::none()?;
-                        let __compact_struct_member_31: crate::types::ShieldedCoinInfo =
-                            __compact_expression_local_17.clone();
-                        let __compact_branch_value = crate::types::ShieldedSendResult {
-                            change: __compact_struct_member_30,
-                            sent: __compact_struct_member_31,
-                        };
-                        Ok((context, __compact_branch_value))
-                    },
-                )?
+                __compact_query_branch(context, |mut context| -> Result<_, CompactError> {
+                    let __compact_struct_member_30: crate::types::Maybe =
+                        crate::pure_circuits::none()?;
+                    let __compact_struct_member_31: crate::types::ShieldedCoinInfo =
+                        __compact_expression_local_17.clone();
+                    let __compact_branch_value = crate::types::ShieldedSendResult {
+                        change: __compact_struct_member_30,
+                        sent: __compact_struct_member_31,
+                    };
+                    Ok((context, __compact_branch_value))
+                })?
             } else {
-                __compact_query_branch(
-                    context,
-                    |mut context| -> Result<_, runtime::CompactError> {
-                        let __compact_element_32 = runtime::Field::from_le_bytes(&[
-                            109u8, 105u8, 100u8, 110u8, 105u8, 103u8, 104u8, 116u8, 58u8, 107u8,
-                            101u8, 114u8, 110u8, 101u8, 108u8, 58u8, 110u8, 111u8, 110u8, 99u8,
-                            101u8, 95u8, 101u8, 118u8, 111u8, 108u8, 118u8, 101u8, 47u8, 50u8, 0u8,
-                            0u8,
-                        ])
-                        .expect("validated Compact Field literal");
-                        let __compact_element_33 =
-                            runtime::degrade_to_transient((__compact_param_0.clone()).nonce);
-                        let __compact_struct_member_34: runtime::FixedBytes<32> =
-                            runtime::upgrade_from_transient(runtime::transient_hash((
-                                __compact_element_32,
-                                __compact_element_33,
-                            )));
-                        let __compact_struct_member_35: runtime::FixedBytes<32> =
-                            (__compact_param_0.clone()).color;
-                        let __compact_struct_member_36: runtime::BoundedUint<
-                            340282366920938463463374607431768211455,
-                        > = __compact_expression_local_11;
-                        let __compact_expression_local_37: crate::types::ShieldedCoinInfo =
-                            crate::types::ShieldedCoinInfo {
-                                nonce: __compact_struct_member_34,
-                                color: __compact_struct_member_35,
-                                value: __compact_struct_member_36,
-                            };
-                        let __compact_zswap_coin_38 = __compact_expression_local_37.clone();
-                        let __compact_call_argument_39 = __compact_expression_local_1.clone();
-                        let __compact_zswap_recipient_40 =
-                            crate::pure_circuits::right(__compact_call_argument_39)?;
-                        context.create_zswap_output(
-                            runtime::ledger::coin_info_from_compact(
-                                __compact_zswap_coin_38.nonce,
-                                __compact_zswap_coin_38.color,
-                                __compact_zswap_coin_38.value.value(),
-                            ),
-                            runtime::ledger::coin_recipient_from_compact(
-                                __compact_zswap_recipient_40.is_left,
-                                __compact_zswap_recipient_40.left.bytes,
-                                __compact_zswap_recipient_40.right.bytes,
-                            ),
-                        )?;
-                        private_transcript_outputs.push(runtime::fab::AlignedValue::from(()));
-                        let __compact_call_argument_41 = __compact_expression_local_37.clone();
-                        let __compact_call_argument_42 = __compact_expression_local_1.clone();
-                        let __compact_call_argument_43 =
-                            crate::pure_circuits::right(__compact_call_argument_42)?;
-                        let __compact_expression_local_44: runtime::FixedBytes<32> =
-                            crate::pure_circuits::coinCommitment(
-                                __compact_call_argument_41,
-                                __compact_call_argument_43,
-                            )?;
-                        let __compact_kernel_arg_45 = __compact_expression_local_44;
-                        let step = context.kernel_claim_zswap_coin_spend(
-                            runtime::ledger::CoinCommitment(runtime::ledger::HashOutput(
-                                __compact_kernel_arg_45.into_array(),
-                            )),
-                        )?;
-                        context = step.context;
-                        total_cost += step.gas_cost;
-                        let __compact_kernel_arg_46 = __compact_expression_local_44;
-                        let step = context.kernel_claim_zswap_coin_receive(
-                            runtime::ledger::CoinCommitment(runtime::ledger::HashOutput(
-                                __compact_kernel_arg_46.into_array(),
-                            )),
-                        )?;
-                        context = step.context;
-                        total_cost += step.gas_cost;
-                        let __compact_call_argument_47 = __compact_expression_local_37.clone();
-                        let __compact_struct_member_48: crate::types::Maybe =
-                            crate::pure_circuits::some(__compact_call_argument_47)?;
-                        let __compact_struct_member_49: crate::types::ShieldedCoinInfo =
-                            __compact_expression_local_17.clone();
-                        let __compact_branch_value = crate::types::ShieldedSendResult {
-                            change: __compact_struct_member_48,
-                            sent: __compact_struct_member_49,
+                __compact_query_branch(context, |mut context| -> Result<_, CompactError> {
+                    let __compact_element_32 = runtime::Field::from_le_bytes(&[
+                        109u8, 105u8, 100u8, 110u8, 105u8, 103u8, 104u8, 116u8, 58u8, 107u8, 101u8,
+                        114u8, 110u8, 101u8, 108u8, 58u8, 110u8, 111u8, 110u8, 99u8, 101u8, 95u8,
+                        101u8, 118u8, 111u8, 108u8, 118u8, 101u8, 47u8, 50u8, 0u8, 0u8,
+                    ])
+                    .expect("validated Compact Field literal");
+                    let __compact_element_33 = runtime::degrade_to_transient((input.clone()).nonce);
+                    let __compact_struct_member_34: FixedBytes<32> =
+                        runtime::upgrade_from_transient(runtime::transient_hash((
+                            __compact_element_32,
+                            __compact_element_33,
+                        )));
+                    let __compact_struct_member_35: FixedBytes<32> = (input.clone()).color;
+                    let __compact_struct_member_36: BoundedUint<
+                        340282366920938463463374607431768211455,
+                    > = __compact_expression_local_11;
+                    let __compact_expression_local_37: crate::types::ShieldedCoinInfo =
+                        crate::types::ShieldedCoinInfo {
+                            nonce: __compact_struct_member_34,
+                            color: __compact_struct_member_35,
+                            value: __compact_struct_member_36,
                         };
-                        Ok((context, __compact_branch_value))
-                    },
-                )?
+                    let __compact_zswap_coin_38 = __compact_expression_local_37.clone();
+                    let __compact_call_argument_39 = __compact_expression_local_1.clone();
+                    let __compact_zswap_recipient_40 =
+                        crate::pure_circuits::right(__compact_call_argument_39)?;
+                    context.create_zswap_output(
+                        runtime::ledger::coin_info_from_compact(
+                            __compact_zswap_coin_38.nonce,
+                            __compact_zswap_coin_38.color,
+                            __compact_zswap_coin_38.value.value(),
+                        ),
+                        runtime::ledger::coin_recipient_from_compact(
+                            __compact_zswap_recipient_40.is_left,
+                            __compact_zswap_recipient_40.left.bytes,
+                            __compact_zswap_recipient_40.right.bytes,
+                        ),
+                    )?;
+                    private_transcript_outputs.push(runtime::fab::AlignedValue::from(()));
+                    let __compact_call_argument_41 = __compact_expression_local_37.clone();
+                    let __compact_call_argument_42 = __compact_expression_local_1.clone();
+                    let __compact_call_argument_43 =
+                        crate::pure_circuits::right(__compact_call_argument_42)?;
+                    let __compact_expression_local_44: FixedBytes<32> =
+                        crate::pure_circuits::coinCommitment(
+                            __compact_call_argument_41,
+                            __compact_call_argument_43,
+                        )?;
+                    let __compact_kernel_arg_45 = __compact_expression_local_44;
+                    let step =
+                        context.kernel_claim_zswap_coin_spend(runtime::ledger::CoinCommitment(
+                            runtime::ledger::HashOutput(__compact_kernel_arg_45.into_array()),
+                        ))?;
+                    context = step.context;
+                    total_cost += step.gas_cost;
+                    let __compact_kernel_arg_46 = __compact_expression_local_44;
+                    let step = context.kernel_claim_zswap_coin_receive(
+                        runtime::ledger::CoinCommitment(runtime::ledger::HashOutput(
+                            __compact_kernel_arg_46.into_array(),
+                        )),
+                    )?;
+                    context = step.context;
+                    total_cost += step.gas_cost;
+                    let __compact_call_argument_47 = __compact_expression_local_37.clone();
+                    let __compact_struct_member_48: crate::types::Maybe =
+                        crate::pure_circuits::some(__compact_call_argument_47)?;
+                    let __compact_struct_member_49: crate::types::ShieldedCoinInfo =
+                        __compact_expression_local_17.clone();
+                    let __compact_branch_value = crate::types::ShieldedSendResult {
+                        change: __compact_struct_member_48,
+                        sent: __compact_struct_member_49,
+                    };
+                    Ok((context, __compact_branch_value))
+                })?
             };
             context = __compact_next_context;
             __compact_branch_value
@@ -508,17 +485,14 @@ pub mod ledger_contract {
         })
     }
     pub fn send_to_self<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: crate::types::QualifiedShieldedCoinInfo,
-        __compact_param_1: runtime::BoundedUint<340282366920938463463374607431768211455>,
-    ) -> Result<
-        runtime::context::CircuitResult<Private, crate::types::ShieldedSendResult>,
-        runtime::CompactError,
-    > {
+        context: CircuitContext<Private>,
+        input: crate::types::QualifiedShieldedCoinInfo,
+        value: BoundedUint<340282366920938463463374607431768211455>,
+    ) -> Result<CircuitResult<Private, crate::types::ShieldedSendResult>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_call_argument_0 = __compact_param_0.clone();
+        let __compact_call_argument_0 = input.clone();
         let __compact_query_1 = context.kernel_self()?;
         context = __compact_query_1.context;
         total_cost += __compact_query_1.gas_cost;
@@ -526,7 +500,7 @@ pub mod ledger_contract {
             bytes: runtime::ledger::contract_address_bytes(&__compact_query_1.result),
         };
         let __compact_call_argument_3 = crate::pure_circuits::right(__compact_call_argument_2)?;
-        let __compact_call_argument_4 = __compact_param_1;
+        let __compact_call_argument_4 = value;
         let __compact_call_5 = sendShielded(
             context,
             __compact_call_argument_0,
@@ -545,21 +519,18 @@ pub mod ledger_contract {
         })
     }
     pub fn send_to_user<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: crate::types::QualifiedShieldedCoinInfo,
-        __compact_param_1: crate::types::ZswapCoinPublicKey,
-        __compact_param_2: runtime::BoundedUint<340282366920938463463374607431768211455>,
-    ) -> Result<
-        runtime::context::CircuitResult<Private, crate::types::ShieldedSendResult>,
-        runtime::CompactError,
-    > {
+        context: CircuitContext<Private>,
+        input: crate::types::QualifiedShieldedCoinInfo,
+        publicKey: crate::types::ZswapCoinPublicKey,
+        value: BoundedUint<340282366920938463463374607431768211455>,
+    ) -> Result<CircuitResult<Private, crate::types::ShieldedSendResult>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_call_argument_0 = __compact_param_0.clone();
-        let __compact_call_argument_1 = __compact_param_1.clone();
+        let __compact_call_argument_0 = input.clone();
+        let __compact_call_argument_1 = publicKey.clone();
         let __compact_call_argument_2 = crate::pure_circuits::left(__compact_call_argument_1)?;
-        let __compact_call_argument_3 = __compact_param_2;
+        let __compact_call_argument_3 = value;
         let __compact_call_4 = sendShielded(
             context,
             __compact_call_argument_0,
@@ -578,21 +549,18 @@ pub mod ledger_contract {
         })
     }
     pub fn send_to_contract<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: crate::types::QualifiedShieldedCoinInfo,
-        __compact_param_1: crate::types::ContractAddress,
-        __compact_param_2: runtime::BoundedUint<340282366920938463463374607431768211455>,
-    ) -> Result<
-        runtime::context::CircuitResult<Private, crate::types::ShieldedSendResult>,
-        runtime::CompactError,
-    > {
+        context: CircuitContext<Private>,
+        input: crate::types::QualifiedShieldedCoinInfo,
+        address: crate::types::ContractAddress,
+        value: BoundedUint<340282366920938463463374607431768211455>,
+    ) -> Result<CircuitResult<Private, crate::types::ShieldedSendResult>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_call_argument_0 = __compact_param_0.clone();
-        let __compact_call_argument_1 = __compact_param_1.clone();
+        let __compact_call_argument_0 = input.clone();
+        let __compact_call_argument_1 = address.clone();
         let __compact_call_argument_2 = crate::pure_circuits::right(__compact_call_argument_1)?;
-        let __compact_call_argument_3 = __compact_param_2;
+        let __compact_call_argument_3 = value;
         let __compact_call_4 = sendShielded(
             context,
             __compact_call_argument_0,
@@ -611,20 +579,17 @@ pub mod ledger_contract {
         })
     }
     pub fn send_forward<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: crate::types::QualifiedShieldedCoinInfo,
-        __compact_param_1: crate::types::Either,
-        __compact_param_2: runtime::BoundedUint<340282366920938463463374607431768211455>,
-    ) -> Result<
-        runtime::context::CircuitResult<Private, crate::types::ShieldedSendResult>,
-        runtime::CompactError,
-    > {
+        context: CircuitContext<Private>,
+        input: crate::types::QualifiedShieldedCoinInfo,
+        recipient: crate::types::Either,
+        value: BoundedUint<340282366920938463463374607431768211455>,
+    ) -> Result<CircuitResult<Private, crate::types::ShieldedSendResult>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_call_argument_0 = __compact_param_0.clone();
-        let __compact_call_argument_1 = __compact_param_1.clone();
-        let __compact_call_argument_2 = __compact_param_2;
+        let __compact_call_argument_0 = input.clone();
+        let __compact_call_argument_1 = recipient.clone();
+        let __compact_call_argument_2 = value;
         let __compact_call_3 = sendShielded(
             context,
             __compact_call_argument_0,
@@ -644,37 +609,44 @@ pub mod ledger_contract {
     }
     /// Circuits with a replayable ordered ledger program.
     pub mod recorded {
+        use self::runtime::BoundedUint;
+        use self::runtime::CompactError;
+        use self::runtime::Field;
+        use self::runtime::FixedBytes;
+        use self::runtime::context::CircuitContext;
+        use self::runtime::recording::RecordedCircuitResult;
+        use crate::types::ContractAddress;
+        use crate::types::Either;
+        use crate::types::Maybe;
+        use crate::types::QualifiedShieldedCoinInfo;
+        use crate::types::ShieldedCoinInfo;
+        use crate::types::ShieldedSendResult;
+        use crate::types::ZswapCoinPublicKey;
         use midnight_compact_runtime as runtime;
         pub fn send_to_self<Private>(
-            context: runtime::context::CircuitContext<Private>,
-            __compact_param_0: crate::types::QualifiedShieldedCoinInfo,
-            __compact_param_1: runtime::BoundedUint<340282366920938463463374607431768211455>,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, crate::types::ShieldedSendResult>,
-            runtime::CompactError,
-        > {
+            context: CircuitContext<Private>,
+            __compact_param_0: QualifiedShieldedCoinInfo,
+            __compact_param_1: BoundedUint<340282366920938463463374607431768211455>,
+        ) -> Result<RecordedCircuitResult<Private, ShieldedSendResult>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: crate::types::QualifiedShieldedCoinInfo = __compact_param_0;
-            let __compact_effect_1: runtime::BoundedUint<340282366920938463463374607431768211455> =
+            let __compact_effect_0: QualifiedShieldedCoinInfo = __compact_param_0;
+            let __compact_effect_1: BoundedUint<340282366920938463463374607431768211455> =
                 __compact_param_1;
             let (frame, __compact_effect_address_2) = frame.kernel_self()?;
-            let __compact_effect_2: crate::types::ContractAddress = crate::types::ContractAddress {
+            let __compact_effect_2: ContractAddress = crate::types::ContractAddress {
                 bytes: runtime::ledger::contract_address_bytes(&__compact_effect_address_2),
             };
-            let __compact_effect_3: crate::types::Either =
+            let __compact_effect_3: Either =
                 crate::pure_circuits::right((__compact_effect_2).clone())?;
-            let (frame, __compact_effect_60): (_, crate::types::ShieldedSendResult) = {
-                let __compact_effect_4: crate::types::QualifiedShieldedCoinInfo =
-                    (__compact_effect_0).clone();
-                let __compact_effect_5: crate::types::Either = (__compact_effect_3).clone();
-                let __compact_effect_6: runtime::BoundedUint<
-                    340282366920938463463374607431768211455,
-                > = __compact_effect_1;
+            let (frame, __compact_effect_60): (_, ShieldedSendResult) = {
+                let __compact_effect_4: QualifiedShieldedCoinInfo = (__compact_effect_0).clone();
+                let __compact_effect_5: Either = (__compact_effect_3).clone();
+                let __compact_effect_6: BoundedUint<340282366920938463463374607431768211455> =
+                    __compact_effect_1;
                 let (frame, __compact_effect_address_7) = frame.kernel_self()?;
-                let __compact_effect_7: crate::types::ContractAddress =
-                    crate::types::ContractAddress {
-                        bytes: runtime::ledger::contract_address_bytes(&__compact_effect_address_7),
-                    };
+                let __compact_effect_7: ContractAddress = crate::types::ContractAddress {
+                    bytes: runtime::ledger::contract_address_bytes(&__compact_effect_address_7),
+                };
                 let frame = frame.create_zswap_input(
                     runtime::ledger::coin_info_from_compact(
                         __compact_effect_4.nonce,
@@ -683,50 +655,44 @@ pub mod ledger_contract {
                     )
                     .qualify(__compact_effect_4.mt_index.value() as u64),
                 );
-                let __compact_effect_9: crate::types::ShieldedCoinInfo =
+                let __compact_effect_9: ShieldedCoinInfo =
                     crate::pure_circuits::downcastQualifiedCoin((__compact_effect_4).clone())?;
-                let __compact_effect_10: runtime::FixedBytes<32> =
-                    crate::pure_circuits::coinNullifier(
-                        (__compact_effect_9).clone(),
-                        (__compact_effect_7).clone(),
-                    )?;
+                let __compact_effect_10: FixedBytes<32> = crate::pure_circuits::coinNullifier(
+                    (__compact_effect_9).clone(),
+                    (__compact_effect_7).clone(),
+                )?;
                 let frame = frame.kernel_claim(runtime::ledger::KernelClaim::Nullifier(
                     runtime::ledger::CoinNullifier(runtime::ledger::HashOutput(
                         (__compact_effect_10).into_array(),
                     )),
                 ))?;
-                let __compact_effect_12: runtime::BoundedUint<
-                    340282366920938463463374607431768211455,
-                > = __compact_effect_4.value;
-                let __compact_effect_13: runtime::BoundedUint<
-                    340282366920938463463374607431768211455,
-                > = runtime::subtract_unsigned::<
-                    340282366920938463463374607431768211455,
-                    340282366920938463463374607431768211455,
-                    340282366920938463463374607431768211455,
-                >(__compact_effect_12, __compact_effect_6)?;
-                let __compact_effect_14: runtime::Field = runtime::Field::from_le_bytes(&[
+                let __compact_effect_12: BoundedUint<340282366920938463463374607431768211455> =
+                    __compact_effect_4.value;
+                let __compact_effect_13: BoundedUint<340282366920938463463374607431768211455> =
+                    runtime::subtract_unsigned::<
+                        340282366920938463463374607431768211455,
+                        340282366920938463463374607431768211455,
+                        340282366920938463463374607431768211455,
+                    >(__compact_effect_12, __compact_effect_6)?;
+                let __compact_effect_14: Field = runtime::Field::from_le_bytes(&[
                     109u8, 105u8, 100u8, 110u8, 105u8, 103u8, 104u8, 116u8, 58u8, 107u8, 101u8,
                     114u8, 110u8, 101u8, 108u8, 58u8, 110u8, 111u8, 110u8, 99u8, 101u8, 95u8,
                     101u8, 118u8, 111u8, 108u8, 118u8, 101u8, 0u8, 0u8, 0u8, 0u8,
                 ])
                 .expect("validated Compact Field literal");
-                let __compact_effect_15: runtime::FixedBytes<32> = __compact_effect_4.nonce;
-                let __compact_effect_16: runtime::Field =
-                    runtime::degrade_to_transient(__compact_effect_15);
-                let __compact_effect_17: (runtime::Field, runtime::Field) =
+                let __compact_effect_15: FixedBytes<32> = __compact_effect_4.nonce;
+                let __compact_effect_16: Field = runtime::degrade_to_transient(__compact_effect_15);
+                let __compact_effect_17: (Field, Field) =
                     (__compact_effect_14, __compact_effect_16);
-                let __compact_effect_18: runtime::Field =
-                    runtime::transient_hash(__compact_effect_17);
-                let __compact_effect_19: runtime::FixedBytes<32> =
+                let __compact_effect_18: Field = runtime::transient_hash(__compact_effect_17);
+                let __compact_effect_19: FixedBytes<32> =
                     runtime::upgrade_from_transient(__compact_effect_18);
-                let __compact_effect_20: runtime::FixedBytes<32> = __compact_effect_4.color;
-                let __compact_effect_21: crate::types::ShieldedCoinInfo =
-                    crate::types::ShieldedCoinInfo {
-                        nonce: __compact_effect_19,
-                        color: __compact_effect_20,
-                        value: __compact_effect_6,
-                    };
+                let __compact_effect_20: FixedBytes<32> = __compact_effect_4.color;
+                let __compact_effect_21: ShieldedCoinInfo = crate::types::ShieldedCoinInfo {
+                    nonce: __compact_effect_19,
+                    color: __compact_effect_20,
+                    value: __compact_effect_6,
+                };
                 let frame = frame.create_zswap_output(
                     runtime::ledger::coin_info_from_compact(
                         __compact_effect_21.nonce,
@@ -739,11 +705,10 @@ pub mod ledger_contract {
                         __compact_effect_5.right.bytes,
                     ),
                 )?;
-                let __compact_effect_23: runtime::FixedBytes<32> =
-                    crate::pure_circuits::coinCommitment(
-                        (__compact_effect_21).clone(),
-                        (__compact_effect_5).clone(),
-                    )?;
+                let __compact_effect_23: FixedBytes<32> = crate::pure_circuits::coinCommitment(
+                    (__compact_effect_21).clone(),
+                    (__compact_effect_5).clone(),
+                )?;
                 let frame = frame.kernel_claim(runtime::ledger::KernelClaim::CoinSpend(
                     runtime::ledger::CoinCommitment(runtime::ledger::HashOutput(
                         (__compact_effect_23).into_array(),
@@ -758,10 +723,9 @@ pub mod ledger_contract {
                     (frame, __compact_effect_27)
                 };
                 let (frame, __compact_effect_34): (_, bool) = if __compact_effect_28 {
-                    let __compact_effect_29: crate::types::ContractAddress =
-                        (__compact_effect_5.right).clone();
-                    let __compact_effect_30: runtime::FixedBytes<32> = __compact_effect_29.bytes;
-                    let __compact_effect_31: runtime::FixedBytes<32> = __compact_effect_7.bytes;
+                    let __compact_effect_29: ContractAddress = (__compact_effect_5.right).clone();
+                    let __compact_effect_30: FixedBytes<32> = __compact_effect_29.bytes;
+                    let __compact_effect_31: FixedBytes<32> = __compact_effect_7.bytes;
                     let __compact_effect_32: bool = __compact_effect_30 == __compact_effect_31;
                     (frame, __compact_effect_32)
                 } else {
@@ -773,11 +737,10 @@ pub mod ledger_contract {
                     reason = "uniform Unit frames preserve ordered recording steps"
                 )]
                 let frame = if __compact_effect_34 {
-                    let __compact_effect_35: runtime::FixedBytes<32> =
-                        crate::pure_circuits::coinCommitment(
-                            (__compact_effect_21).clone(),
-                            (__compact_effect_5).clone(),
-                        )?;
+                    let __compact_effect_35: FixedBytes<32> = crate::pure_circuits::coinCommitment(
+                        (__compact_effect_21).clone(),
+                        (__compact_effect_5).clone(),
+                    )?;
                     let frame = frame.kernel_claim(runtime::ledger::KernelClaim::CoinReceive(
                         runtime::ledger::CoinCommitment(runtime::ledger::HashOutput(
                             (__compact_effect_35).into_array(),
@@ -787,117 +750,103 @@ pub mod ledger_contract {
                 } else {
                     frame
                 };
-                let __compact_effect_39: runtime::BoundedUint<
-                    340282366920938463463374607431768211455,
-                > = <runtime::BoundedUint<340282366920938463463374607431768211455>>::new(0u128)?;
+                let __compact_effect_39: BoundedUint<340282366920938463463374607431768211455> =
+                    <runtime::BoundedUint<340282366920938463463374607431768211455>>::new(0u128)?;
                 let __compact_effect_40: bool = __compact_effect_13 == __compact_effect_39;
-                let (frame, __compact_effect_59): (_, crate::types::ShieldedSendResult) =
-                    if __compact_effect_40 {
-                        let __compact_effect_41: crate::types::Maybe =
-                            crate::pure_circuits::none()?;
-                        let __compact_effect_42: crate::types::ShieldedSendResult =
-                            crate::types::ShieldedSendResult {
-                                change: (__compact_effect_41).clone(),
-                                sent: (__compact_effect_21).clone(),
-                            };
-                        (frame, (__compact_effect_42).clone())
-                    } else {
-                        let __compact_effect_43: runtime::Field = runtime::Field::from_le_bytes(&[
-                            109u8, 105u8, 100u8, 110u8, 105u8, 103u8, 104u8, 116u8, 58u8, 107u8,
-                            101u8, 114u8, 110u8, 101u8, 108u8, 58u8, 110u8, 111u8, 110u8, 99u8,
-                            101u8, 95u8, 101u8, 118u8, 111u8, 108u8, 118u8, 101u8, 47u8, 50u8, 0u8,
-                            0u8,
-                        ])
-                        .expect("validated Compact Field literal");
-                        let __compact_effect_44: runtime::FixedBytes<32> = __compact_effect_4.nonce;
-                        let __compact_effect_45: runtime::Field =
-                            runtime::degrade_to_transient(__compact_effect_44);
-                        let __compact_effect_46: (runtime::Field, runtime::Field) =
-                            (__compact_effect_43, __compact_effect_45);
-                        let __compact_effect_47: runtime::Field =
-                            runtime::transient_hash(__compact_effect_46);
-                        let __compact_effect_48: runtime::FixedBytes<32> =
-                            runtime::upgrade_from_transient(__compact_effect_47);
-                        let __compact_effect_49: runtime::FixedBytes<32> = __compact_effect_4.color;
-                        let __compact_effect_50: crate::types::ShieldedCoinInfo =
-                            crate::types::ShieldedCoinInfo {
-                                nonce: __compact_effect_48,
-                                color: __compact_effect_49,
-                                value: __compact_effect_13,
-                            };
-                        let __compact_effect_51: crate::types::Either =
-                            crate::pure_circuits::right((__compact_effect_7).clone())?;
-                        let frame = frame.create_zswap_output(
-                            runtime::ledger::coin_info_from_compact(
-                                __compact_effect_50.nonce,
-                                __compact_effect_50.color,
-                                __compact_effect_50.value.value(),
-                            ),
-                            runtime::ledger::coin_recipient_from_compact(
-                                __compact_effect_51.is_left,
-                                __compact_effect_51.left.bytes,
-                                __compact_effect_51.right.bytes,
-                            ),
-                        )?;
-                        let __compact_effect_53: crate::types::Either =
-                            crate::pure_circuits::right((__compact_effect_7).clone())?;
-                        let __compact_effect_54: runtime::FixedBytes<32> =
-                            crate::pure_circuits::coinCommitment(
-                                (__compact_effect_50).clone(),
-                                (__compact_effect_53).clone(),
-                            )?;
-                        let frame = frame.kernel_claim(runtime::ledger::KernelClaim::CoinSpend(
-                            runtime::ledger::CoinCommitment(runtime::ledger::HashOutput(
-                                (__compact_effect_54).into_array(),
-                            )),
-                        ))?;
-                        let frame =
-                            frame.kernel_claim(runtime::ledger::KernelClaim::CoinReceive(
-                                runtime::ledger::CoinCommitment(runtime::ledger::HashOutput(
-                                    (__compact_effect_54).into_array(),
-                                )),
-                            ))?;
-                        let __compact_effect_57: crate::types::Maybe =
-                            crate::pure_circuits::some((__compact_effect_50).clone())?;
-                        let __compact_effect_58: crate::types::ShieldedSendResult =
-                            crate::types::ShieldedSendResult {
-                                change: (__compact_effect_57).clone(),
-                                sent: (__compact_effect_21).clone(),
-                            };
-                        (frame, (__compact_effect_58).clone())
+                let (frame, __compact_effect_59): (_, ShieldedSendResult) = if __compact_effect_40 {
+                    let __compact_effect_41: Maybe = crate::pure_circuits::none()?;
+                    let __compact_effect_42: ShieldedSendResult =
+                        crate::types::ShieldedSendResult {
+                            change: (__compact_effect_41).clone(),
+                            sent: (__compact_effect_21).clone(),
+                        };
+                    (frame, (__compact_effect_42).clone())
+                } else {
+                    let __compact_effect_43: Field = runtime::Field::from_le_bytes(&[
+                        109u8, 105u8, 100u8, 110u8, 105u8, 103u8, 104u8, 116u8, 58u8, 107u8, 101u8,
+                        114u8, 110u8, 101u8, 108u8, 58u8, 110u8, 111u8, 110u8, 99u8, 101u8, 95u8,
+                        101u8, 118u8, 111u8, 108u8, 118u8, 101u8, 47u8, 50u8, 0u8, 0u8,
+                    ])
+                    .expect("validated Compact Field literal");
+                    let __compact_effect_44: FixedBytes<32> = __compact_effect_4.nonce;
+                    let __compact_effect_45: Field =
+                        runtime::degrade_to_transient(__compact_effect_44);
+                    let __compact_effect_46: (Field, Field) =
+                        (__compact_effect_43, __compact_effect_45);
+                    let __compact_effect_47: Field = runtime::transient_hash(__compact_effect_46);
+                    let __compact_effect_48: FixedBytes<32> =
+                        runtime::upgrade_from_transient(__compact_effect_47);
+                    let __compact_effect_49: FixedBytes<32> = __compact_effect_4.color;
+                    let __compact_effect_50: ShieldedCoinInfo = crate::types::ShieldedCoinInfo {
+                        nonce: __compact_effect_48,
+                        color: __compact_effect_49,
+                        value: __compact_effect_13,
                     };
+                    let __compact_effect_51: Either =
+                        crate::pure_circuits::right((__compact_effect_7).clone())?;
+                    let frame = frame.create_zswap_output(
+                        runtime::ledger::coin_info_from_compact(
+                            __compact_effect_50.nonce,
+                            __compact_effect_50.color,
+                            __compact_effect_50.value.value(),
+                        ),
+                        runtime::ledger::coin_recipient_from_compact(
+                            __compact_effect_51.is_left,
+                            __compact_effect_51.left.bytes,
+                            __compact_effect_51.right.bytes,
+                        ),
+                    )?;
+                    let __compact_effect_53: Either =
+                        crate::pure_circuits::right((__compact_effect_7).clone())?;
+                    let __compact_effect_54: FixedBytes<32> = crate::pure_circuits::coinCommitment(
+                        (__compact_effect_50).clone(),
+                        (__compact_effect_53).clone(),
+                    )?;
+                    let frame = frame.kernel_claim(runtime::ledger::KernelClaim::CoinSpend(
+                        runtime::ledger::CoinCommitment(runtime::ledger::HashOutput(
+                            (__compact_effect_54).into_array(),
+                        )),
+                    ))?;
+                    let frame = frame.kernel_claim(runtime::ledger::KernelClaim::CoinReceive(
+                        runtime::ledger::CoinCommitment(runtime::ledger::HashOutput(
+                            (__compact_effect_54).into_array(),
+                        )),
+                    ))?;
+                    let __compact_effect_57: Maybe =
+                        crate::pure_circuits::some((__compact_effect_50).clone())?;
+                    let __compact_effect_58: ShieldedSendResult =
+                        crate::types::ShieldedSendResult {
+                            change: (__compact_effect_57).clone(),
+                            sent: (__compact_effect_21).clone(),
+                        };
+                    (frame, (__compact_effect_58).clone())
+                };
                 (frame, (__compact_effect_59).clone())
             };
             Ok(frame.finish((__compact_effect_60).clone()))
         }
         pub fn send_to_user<Private>(
-            context: runtime::context::CircuitContext<Private>,
-            __compact_param_0: crate::types::QualifiedShieldedCoinInfo,
-            __compact_param_1: crate::types::ZswapCoinPublicKey,
-            __compact_param_2: runtime::BoundedUint<340282366920938463463374607431768211455>,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, crate::types::ShieldedSendResult>,
-            runtime::CompactError,
-        > {
+            context: CircuitContext<Private>,
+            __compact_param_0: QualifiedShieldedCoinInfo,
+            __compact_param_1: ZswapCoinPublicKey,
+            __compact_param_2: BoundedUint<340282366920938463463374607431768211455>,
+        ) -> Result<RecordedCircuitResult<Private, ShieldedSendResult>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: crate::types::QualifiedShieldedCoinInfo = __compact_param_0;
-            let __compact_effect_1: crate::types::ZswapCoinPublicKey = __compact_param_1;
-            let __compact_effect_2: runtime::BoundedUint<340282366920938463463374607431768211455> =
+            let __compact_effect_0: QualifiedShieldedCoinInfo = __compact_param_0;
+            let __compact_effect_1: ZswapCoinPublicKey = __compact_param_1;
+            let __compact_effect_2: BoundedUint<340282366920938463463374607431768211455> =
                 __compact_param_2;
-            let __compact_effect_3: crate::types::Either =
+            let __compact_effect_3: Either =
                 crate::pure_circuits::left((__compact_effect_1).clone())?;
-            let (frame, __compact_effect_60): (_, crate::types::ShieldedSendResult) = {
-                let __compact_effect_4: crate::types::QualifiedShieldedCoinInfo =
-                    (__compact_effect_0).clone();
-                let __compact_effect_5: crate::types::Either = (__compact_effect_3).clone();
-                let __compact_effect_6: runtime::BoundedUint<
-                    340282366920938463463374607431768211455,
-                > = __compact_effect_2;
+            let (frame, __compact_effect_60): (_, ShieldedSendResult) = {
+                let __compact_effect_4: QualifiedShieldedCoinInfo = (__compact_effect_0).clone();
+                let __compact_effect_5: Either = (__compact_effect_3).clone();
+                let __compact_effect_6: BoundedUint<340282366920938463463374607431768211455> =
+                    __compact_effect_2;
                 let (frame, __compact_effect_address_7) = frame.kernel_self()?;
-                let __compact_effect_7: crate::types::ContractAddress =
-                    crate::types::ContractAddress {
-                        bytes: runtime::ledger::contract_address_bytes(&__compact_effect_address_7),
-                    };
+                let __compact_effect_7: ContractAddress = crate::types::ContractAddress {
+                    bytes: runtime::ledger::contract_address_bytes(&__compact_effect_address_7),
+                };
                 let frame = frame.create_zswap_input(
                     runtime::ledger::coin_info_from_compact(
                         __compact_effect_4.nonce,
@@ -906,50 +855,44 @@ pub mod ledger_contract {
                     )
                     .qualify(__compact_effect_4.mt_index.value() as u64),
                 );
-                let __compact_effect_9: crate::types::ShieldedCoinInfo =
+                let __compact_effect_9: ShieldedCoinInfo =
                     crate::pure_circuits::downcastQualifiedCoin((__compact_effect_4).clone())?;
-                let __compact_effect_10: runtime::FixedBytes<32> =
-                    crate::pure_circuits::coinNullifier(
-                        (__compact_effect_9).clone(),
-                        (__compact_effect_7).clone(),
-                    )?;
+                let __compact_effect_10: FixedBytes<32> = crate::pure_circuits::coinNullifier(
+                    (__compact_effect_9).clone(),
+                    (__compact_effect_7).clone(),
+                )?;
                 let frame = frame.kernel_claim(runtime::ledger::KernelClaim::Nullifier(
                     runtime::ledger::CoinNullifier(runtime::ledger::HashOutput(
                         (__compact_effect_10).into_array(),
                     )),
                 ))?;
-                let __compact_effect_12: runtime::BoundedUint<
-                    340282366920938463463374607431768211455,
-                > = __compact_effect_4.value;
-                let __compact_effect_13: runtime::BoundedUint<
-                    340282366920938463463374607431768211455,
-                > = runtime::subtract_unsigned::<
-                    340282366920938463463374607431768211455,
-                    340282366920938463463374607431768211455,
-                    340282366920938463463374607431768211455,
-                >(__compact_effect_12, __compact_effect_6)?;
-                let __compact_effect_14: runtime::Field = runtime::Field::from_le_bytes(&[
+                let __compact_effect_12: BoundedUint<340282366920938463463374607431768211455> =
+                    __compact_effect_4.value;
+                let __compact_effect_13: BoundedUint<340282366920938463463374607431768211455> =
+                    runtime::subtract_unsigned::<
+                        340282366920938463463374607431768211455,
+                        340282366920938463463374607431768211455,
+                        340282366920938463463374607431768211455,
+                    >(__compact_effect_12, __compact_effect_6)?;
+                let __compact_effect_14: Field = runtime::Field::from_le_bytes(&[
                     109u8, 105u8, 100u8, 110u8, 105u8, 103u8, 104u8, 116u8, 58u8, 107u8, 101u8,
                     114u8, 110u8, 101u8, 108u8, 58u8, 110u8, 111u8, 110u8, 99u8, 101u8, 95u8,
                     101u8, 118u8, 111u8, 108u8, 118u8, 101u8, 0u8, 0u8, 0u8, 0u8,
                 ])
                 .expect("validated Compact Field literal");
-                let __compact_effect_15: runtime::FixedBytes<32> = __compact_effect_4.nonce;
-                let __compact_effect_16: runtime::Field =
-                    runtime::degrade_to_transient(__compact_effect_15);
-                let __compact_effect_17: (runtime::Field, runtime::Field) =
+                let __compact_effect_15: FixedBytes<32> = __compact_effect_4.nonce;
+                let __compact_effect_16: Field = runtime::degrade_to_transient(__compact_effect_15);
+                let __compact_effect_17: (Field, Field) =
                     (__compact_effect_14, __compact_effect_16);
-                let __compact_effect_18: runtime::Field =
-                    runtime::transient_hash(__compact_effect_17);
-                let __compact_effect_19: runtime::FixedBytes<32> =
+                let __compact_effect_18: Field = runtime::transient_hash(__compact_effect_17);
+                let __compact_effect_19: FixedBytes<32> =
                     runtime::upgrade_from_transient(__compact_effect_18);
-                let __compact_effect_20: runtime::FixedBytes<32> = __compact_effect_4.color;
-                let __compact_effect_21: crate::types::ShieldedCoinInfo =
-                    crate::types::ShieldedCoinInfo {
-                        nonce: __compact_effect_19,
-                        color: __compact_effect_20,
-                        value: __compact_effect_6,
-                    };
+                let __compact_effect_20: FixedBytes<32> = __compact_effect_4.color;
+                let __compact_effect_21: ShieldedCoinInfo = crate::types::ShieldedCoinInfo {
+                    nonce: __compact_effect_19,
+                    color: __compact_effect_20,
+                    value: __compact_effect_6,
+                };
                 let frame = frame.create_zswap_output(
                     runtime::ledger::coin_info_from_compact(
                         __compact_effect_21.nonce,
@@ -962,11 +905,10 @@ pub mod ledger_contract {
                         __compact_effect_5.right.bytes,
                     ),
                 )?;
-                let __compact_effect_23: runtime::FixedBytes<32> =
-                    crate::pure_circuits::coinCommitment(
-                        (__compact_effect_21).clone(),
-                        (__compact_effect_5).clone(),
-                    )?;
+                let __compact_effect_23: FixedBytes<32> = crate::pure_circuits::coinCommitment(
+                    (__compact_effect_21).clone(),
+                    (__compact_effect_5).clone(),
+                )?;
                 let frame = frame.kernel_claim(runtime::ledger::KernelClaim::CoinSpend(
                     runtime::ledger::CoinCommitment(runtime::ledger::HashOutput(
                         (__compact_effect_23).into_array(),
@@ -981,10 +923,9 @@ pub mod ledger_contract {
                     (frame, __compact_effect_27)
                 };
                 let (frame, __compact_effect_34): (_, bool) = if __compact_effect_28 {
-                    let __compact_effect_29: crate::types::ContractAddress =
-                        (__compact_effect_5.right).clone();
-                    let __compact_effect_30: runtime::FixedBytes<32> = __compact_effect_29.bytes;
-                    let __compact_effect_31: runtime::FixedBytes<32> = __compact_effect_7.bytes;
+                    let __compact_effect_29: ContractAddress = (__compact_effect_5.right).clone();
+                    let __compact_effect_30: FixedBytes<32> = __compact_effect_29.bytes;
+                    let __compact_effect_31: FixedBytes<32> = __compact_effect_7.bytes;
                     let __compact_effect_32: bool = __compact_effect_30 == __compact_effect_31;
                     (frame, __compact_effect_32)
                 } else {
@@ -996,11 +937,10 @@ pub mod ledger_contract {
                     reason = "uniform Unit frames preserve ordered recording steps"
                 )]
                 let frame = if __compact_effect_34 {
-                    let __compact_effect_35: runtime::FixedBytes<32> =
-                        crate::pure_circuits::coinCommitment(
-                            (__compact_effect_21).clone(),
-                            (__compact_effect_5).clone(),
-                        )?;
+                    let __compact_effect_35: FixedBytes<32> = crate::pure_circuits::coinCommitment(
+                        (__compact_effect_21).clone(),
+                        (__compact_effect_5).clone(),
+                    )?;
                     let frame = frame.kernel_claim(runtime::ledger::KernelClaim::CoinReceive(
                         runtime::ledger::CoinCommitment(runtime::ledger::HashOutput(
                             (__compact_effect_35).into_array(),
@@ -1010,117 +950,103 @@ pub mod ledger_contract {
                 } else {
                     frame
                 };
-                let __compact_effect_39: runtime::BoundedUint<
-                    340282366920938463463374607431768211455,
-                > = <runtime::BoundedUint<340282366920938463463374607431768211455>>::new(0u128)?;
+                let __compact_effect_39: BoundedUint<340282366920938463463374607431768211455> =
+                    <runtime::BoundedUint<340282366920938463463374607431768211455>>::new(0u128)?;
                 let __compact_effect_40: bool = __compact_effect_13 == __compact_effect_39;
-                let (frame, __compact_effect_59): (_, crate::types::ShieldedSendResult) =
-                    if __compact_effect_40 {
-                        let __compact_effect_41: crate::types::Maybe =
-                            crate::pure_circuits::none()?;
-                        let __compact_effect_42: crate::types::ShieldedSendResult =
-                            crate::types::ShieldedSendResult {
-                                change: (__compact_effect_41).clone(),
-                                sent: (__compact_effect_21).clone(),
-                            };
-                        (frame, (__compact_effect_42).clone())
-                    } else {
-                        let __compact_effect_43: runtime::Field = runtime::Field::from_le_bytes(&[
-                            109u8, 105u8, 100u8, 110u8, 105u8, 103u8, 104u8, 116u8, 58u8, 107u8,
-                            101u8, 114u8, 110u8, 101u8, 108u8, 58u8, 110u8, 111u8, 110u8, 99u8,
-                            101u8, 95u8, 101u8, 118u8, 111u8, 108u8, 118u8, 101u8, 47u8, 50u8, 0u8,
-                            0u8,
-                        ])
-                        .expect("validated Compact Field literal");
-                        let __compact_effect_44: runtime::FixedBytes<32> = __compact_effect_4.nonce;
-                        let __compact_effect_45: runtime::Field =
-                            runtime::degrade_to_transient(__compact_effect_44);
-                        let __compact_effect_46: (runtime::Field, runtime::Field) =
-                            (__compact_effect_43, __compact_effect_45);
-                        let __compact_effect_47: runtime::Field =
-                            runtime::transient_hash(__compact_effect_46);
-                        let __compact_effect_48: runtime::FixedBytes<32> =
-                            runtime::upgrade_from_transient(__compact_effect_47);
-                        let __compact_effect_49: runtime::FixedBytes<32> = __compact_effect_4.color;
-                        let __compact_effect_50: crate::types::ShieldedCoinInfo =
-                            crate::types::ShieldedCoinInfo {
-                                nonce: __compact_effect_48,
-                                color: __compact_effect_49,
-                                value: __compact_effect_13,
-                            };
-                        let __compact_effect_51: crate::types::Either =
-                            crate::pure_circuits::right((__compact_effect_7).clone())?;
-                        let frame = frame.create_zswap_output(
-                            runtime::ledger::coin_info_from_compact(
-                                __compact_effect_50.nonce,
-                                __compact_effect_50.color,
-                                __compact_effect_50.value.value(),
-                            ),
-                            runtime::ledger::coin_recipient_from_compact(
-                                __compact_effect_51.is_left,
-                                __compact_effect_51.left.bytes,
-                                __compact_effect_51.right.bytes,
-                            ),
-                        )?;
-                        let __compact_effect_53: crate::types::Either =
-                            crate::pure_circuits::right((__compact_effect_7).clone())?;
-                        let __compact_effect_54: runtime::FixedBytes<32> =
-                            crate::pure_circuits::coinCommitment(
-                                (__compact_effect_50).clone(),
-                                (__compact_effect_53).clone(),
-                            )?;
-                        let frame = frame.kernel_claim(runtime::ledger::KernelClaim::CoinSpend(
-                            runtime::ledger::CoinCommitment(runtime::ledger::HashOutput(
-                                (__compact_effect_54).into_array(),
-                            )),
-                        ))?;
-                        let frame =
-                            frame.kernel_claim(runtime::ledger::KernelClaim::CoinReceive(
-                                runtime::ledger::CoinCommitment(runtime::ledger::HashOutput(
-                                    (__compact_effect_54).into_array(),
-                                )),
-                            ))?;
-                        let __compact_effect_57: crate::types::Maybe =
-                            crate::pure_circuits::some((__compact_effect_50).clone())?;
-                        let __compact_effect_58: crate::types::ShieldedSendResult =
-                            crate::types::ShieldedSendResult {
-                                change: (__compact_effect_57).clone(),
-                                sent: (__compact_effect_21).clone(),
-                            };
-                        (frame, (__compact_effect_58).clone())
+                let (frame, __compact_effect_59): (_, ShieldedSendResult) = if __compact_effect_40 {
+                    let __compact_effect_41: Maybe = crate::pure_circuits::none()?;
+                    let __compact_effect_42: ShieldedSendResult =
+                        crate::types::ShieldedSendResult {
+                            change: (__compact_effect_41).clone(),
+                            sent: (__compact_effect_21).clone(),
+                        };
+                    (frame, (__compact_effect_42).clone())
+                } else {
+                    let __compact_effect_43: Field = runtime::Field::from_le_bytes(&[
+                        109u8, 105u8, 100u8, 110u8, 105u8, 103u8, 104u8, 116u8, 58u8, 107u8, 101u8,
+                        114u8, 110u8, 101u8, 108u8, 58u8, 110u8, 111u8, 110u8, 99u8, 101u8, 95u8,
+                        101u8, 118u8, 111u8, 108u8, 118u8, 101u8, 47u8, 50u8, 0u8, 0u8,
+                    ])
+                    .expect("validated Compact Field literal");
+                    let __compact_effect_44: FixedBytes<32> = __compact_effect_4.nonce;
+                    let __compact_effect_45: Field =
+                        runtime::degrade_to_transient(__compact_effect_44);
+                    let __compact_effect_46: (Field, Field) =
+                        (__compact_effect_43, __compact_effect_45);
+                    let __compact_effect_47: Field = runtime::transient_hash(__compact_effect_46);
+                    let __compact_effect_48: FixedBytes<32> =
+                        runtime::upgrade_from_transient(__compact_effect_47);
+                    let __compact_effect_49: FixedBytes<32> = __compact_effect_4.color;
+                    let __compact_effect_50: ShieldedCoinInfo = crate::types::ShieldedCoinInfo {
+                        nonce: __compact_effect_48,
+                        color: __compact_effect_49,
+                        value: __compact_effect_13,
                     };
+                    let __compact_effect_51: Either =
+                        crate::pure_circuits::right((__compact_effect_7).clone())?;
+                    let frame = frame.create_zswap_output(
+                        runtime::ledger::coin_info_from_compact(
+                            __compact_effect_50.nonce,
+                            __compact_effect_50.color,
+                            __compact_effect_50.value.value(),
+                        ),
+                        runtime::ledger::coin_recipient_from_compact(
+                            __compact_effect_51.is_left,
+                            __compact_effect_51.left.bytes,
+                            __compact_effect_51.right.bytes,
+                        ),
+                    )?;
+                    let __compact_effect_53: Either =
+                        crate::pure_circuits::right((__compact_effect_7).clone())?;
+                    let __compact_effect_54: FixedBytes<32> = crate::pure_circuits::coinCommitment(
+                        (__compact_effect_50).clone(),
+                        (__compact_effect_53).clone(),
+                    )?;
+                    let frame = frame.kernel_claim(runtime::ledger::KernelClaim::CoinSpend(
+                        runtime::ledger::CoinCommitment(runtime::ledger::HashOutput(
+                            (__compact_effect_54).into_array(),
+                        )),
+                    ))?;
+                    let frame = frame.kernel_claim(runtime::ledger::KernelClaim::CoinReceive(
+                        runtime::ledger::CoinCommitment(runtime::ledger::HashOutput(
+                            (__compact_effect_54).into_array(),
+                        )),
+                    ))?;
+                    let __compact_effect_57: Maybe =
+                        crate::pure_circuits::some((__compact_effect_50).clone())?;
+                    let __compact_effect_58: ShieldedSendResult =
+                        crate::types::ShieldedSendResult {
+                            change: (__compact_effect_57).clone(),
+                            sent: (__compact_effect_21).clone(),
+                        };
+                    (frame, (__compact_effect_58).clone())
+                };
                 (frame, (__compact_effect_59).clone())
             };
             Ok(frame.finish((__compact_effect_60).clone()))
         }
         pub fn send_to_contract<Private>(
-            context: runtime::context::CircuitContext<Private>,
-            __compact_param_0: crate::types::QualifiedShieldedCoinInfo,
-            __compact_param_1: crate::types::ContractAddress,
-            __compact_param_2: runtime::BoundedUint<340282366920938463463374607431768211455>,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, crate::types::ShieldedSendResult>,
-            runtime::CompactError,
-        > {
+            context: CircuitContext<Private>,
+            __compact_param_0: QualifiedShieldedCoinInfo,
+            __compact_param_1: ContractAddress,
+            __compact_param_2: BoundedUint<340282366920938463463374607431768211455>,
+        ) -> Result<RecordedCircuitResult<Private, ShieldedSendResult>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: crate::types::QualifiedShieldedCoinInfo = __compact_param_0;
-            let __compact_effect_1: crate::types::ContractAddress = __compact_param_1;
-            let __compact_effect_2: runtime::BoundedUint<340282366920938463463374607431768211455> =
+            let __compact_effect_0: QualifiedShieldedCoinInfo = __compact_param_0;
+            let __compact_effect_1: ContractAddress = __compact_param_1;
+            let __compact_effect_2: BoundedUint<340282366920938463463374607431768211455> =
                 __compact_param_2;
-            let __compact_effect_3: crate::types::Either =
+            let __compact_effect_3: Either =
                 crate::pure_circuits::right((__compact_effect_1).clone())?;
-            let (frame, __compact_effect_60): (_, crate::types::ShieldedSendResult) = {
-                let __compact_effect_4: crate::types::QualifiedShieldedCoinInfo =
-                    (__compact_effect_0).clone();
-                let __compact_effect_5: crate::types::Either = (__compact_effect_3).clone();
-                let __compact_effect_6: runtime::BoundedUint<
-                    340282366920938463463374607431768211455,
-                > = __compact_effect_2;
+            let (frame, __compact_effect_60): (_, ShieldedSendResult) = {
+                let __compact_effect_4: QualifiedShieldedCoinInfo = (__compact_effect_0).clone();
+                let __compact_effect_5: Either = (__compact_effect_3).clone();
+                let __compact_effect_6: BoundedUint<340282366920938463463374607431768211455> =
+                    __compact_effect_2;
                 let (frame, __compact_effect_address_7) = frame.kernel_self()?;
-                let __compact_effect_7: crate::types::ContractAddress =
-                    crate::types::ContractAddress {
-                        bytes: runtime::ledger::contract_address_bytes(&__compact_effect_address_7),
-                    };
+                let __compact_effect_7: ContractAddress = crate::types::ContractAddress {
+                    bytes: runtime::ledger::contract_address_bytes(&__compact_effect_address_7),
+                };
                 let frame = frame.create_zswap_input(
                     runtime::ledger::coin_info_from_compact(
                         __compact_effect_4.nonce,
@@ -1129,50 +1055,44 @@ pub mod ledger_contract {
                     )
                     .qualify(__compact_effect_4.mt_index.value() as u64),
                 );
-                let __compact_effect_9: crate::types::ShieldedCoinInfo =
+                let __compact_effect_9: ShieldedCoinInfo =
                     crate::pure_circuits::downcastQualifiedCoin((__compact_effect_4).clone())?;
-                let __compact_effect_10: runtime::FixedBytes<32> =
-                    crate::pure_circuits::coinNullifier(
-                        (__compact_effect_9).clone(),
-                        (__compact_effect_7).clone(),
-                    )?;
+                let __compact_effect_10: FixedBytes<32> = crate::pure_circuits::coinNullifier(
+                    (__compact_effect_9).clone(),
+                    (__compact_effect_7).clone(),
+                )?;
                 let frame = frame.kernel_claim(runtime::ledger::KernelClaim::Nullifier(
                     runtime::ledger::CoinNullifier(runtime::ledger::HashOutput(
                         (__compact_effect_10).into_array(),
                     )),
                 ))?;
-                let __compact_effect_12: runtime::BoundedUint<
-                    340282366920938463463374607431768211455,
-                > = __compact_effect_4.value;
-                let __compact_effect_13: runtime::BoundedUint<
-                    340282366920938463463374607431768211455,
-                > = runtime::subtract_unsigned::<
-                    340282366920938463463374607431768211455,
-                    340282366920938463463374607431768211455,
-                    340282366920938463463374607431768211455,
-                >(__compact_effect_12, __compact_effect_6)?;
-                let __compact_effect_14: runtime::Field = runtime::Field::from_le_bytes(&[
+                let __compact_effect_12: BoundedUint<340282366920938463463374607431768211455> =
+                    __compact_effect_4.value;
+                let __compact_effect_13: BoundedUint<340282366920938463463374607431768211455> =
+                    runtime::subtract_unsigned::<
+                        340282366920938463463374607431768211455,
+                        340282366920938463463374607431768211455,
+                        340282366920938463463374607431768211455,
+                    >(__compact_effect_12, __compact_effect_6)?;
+                let __compact_effect_14: Field = runtime::Field::from_le_bytes(&[
                     109u8, 105u8, 100u8, 110u8, 105u8, 103u8, 104u8, 116u8, 58u8, 107u8, 101u8,
                     114u8, 110u8, 101u8, 108u8, 58u8, 110u8, 111u8, 110u8, 99u8, 101u8, 95u8,
                     101u8, 118u8, 111u8, 108u8, 118u8, 101u8, 0u8, 0u8, 0u8, 0u8,
                 ])
                 .expect("validated Compact Field literal");
-                let __compact_effect_15: runtime::FixedBytes<32> = __compact_effect_4.nonce;
-                let __compact_effect_16: runtime::Field =
-                    runtime::degrade_to_transient(__compact_effect_15);
-                let __compact_effect_17: (runtime::Field, runtime::Field) =
+                let __compact_effect_15: FixedBytes<32> = __compact_effect_4.nonce;
+                let __compact_effect_16: Field = runtime::degrade_to_transient(__compact_effect_15);
+                let __compact_effect_17: (Field, Field) =
                     (__compact_effect_14, __compact_effect_16);
-                let __compact_effect_18: runtime::Field =
-                    runtime::transient_hash(__compact_effect_17);
-                let __compact_effect_19: runtime::FixedBytes<32> =
+                let __compact_effect_18: Field = runtime::transient_hash(__compact_effect_17);
+                let __compact_effect_19: FixedBytes<32> =
                     runtime::upgrade_from_transient(__compact_effect_18);
-                let __compact_effect_20: runtime::FixedBytes<32> = __compact_effect_4.color;
-                let __compact_effect_21: crate::types::ShieldedCoinInfo =
-                    crate::types::ShieldedCoinInfo {
-                        nonce: __compact_effect_19,
-                        color: __compact_effect_20,
-                        value: __compact_effect_6,
-                    };
+                let __compact_effect_20: FixedBytes<32> = __compact_effect_4.color;
+                let __compact_effect_21: ShieldedCoinInfo = crate::types::ShieldedCoinInfo {
+                    nonce: __compact_effect_19,
+                    color: __compact_effect_20,
+                    value: __compact_effect_6,
+                };
                 let frame = frame.create_zswap_output(
                     runtime::ledger::coin_info_from_compact(
                         __compact_effect_21.nonce,
@@ -1185,11 +1105,10 @@ pub mod ledger_contract {
                         __compact_effect_5.right.bytes,
                     ),
                 )?;
-                let __compact_effect_23: runtime::FixedBytes<32> =
-                    crate::pure_circuits::coinCommitment(
-                        (__compact_effect_21).clone(),
-                        (__compact_effect_5).clone(),
-                    )?;
+                let __compact_effect_23: FixedBytes<32> = crate::pure_circuits::coinCommitment(
+                    (__compact_effect_21).clone(),
+                    (__compact_effect_5).clone(),
+                )?;
                 let frame = frame.kernel_claim(runtime::ledger::KernelClaim::CoinSpend(
                     runtime::ledger::CoinCommitment(runtime::ledger::HashOutput(
                         (__compact_effect_23).into_array(),
@@ -1204,10 +1123,9 @@ pub mod ledger_contract {
                     (frame, __compact_effect_27)
                 };
                 let (frame, __compact_effect_34): (_, bool) = if __compact_effect_28 {
-                    let __compact_effect_29: crate::types::ContractAddress =
-                        (__compact_effect_5.right).clone();
-                    let __compact_effect_30: runtime::FixedBytes<32> = __compact_effect_29.bytes;
-                    let __compact_effect_31: runtime::FixedBytes<32> = __compact_effect_7.bytes;
+                    let __compact_effect_29: ContractAddress = (__compact_effect_5.right).clone();
+                    let __compact_effect_30: FixedBytes<32> = __compact_effect_29.bytes;
+                    let __compact_effect_31: FixedBytes<32> = __compact_effect_7.bytes;
                     let __compact_effect_32: bool = __compact_effect_30 == __compact_effect_31;
                     (frame, __compact_effect_32)
                 } else {
@@ -1219,11 +1137,10 @@ pub mod ledger_contract {
                     reason = "uniform Unit frames preserve ordered recording steps"
                 )]
                 let frame = if __compact_effect_34 {
-                    let __compact_effect_35: runtime::FixedBytes<32> =
-                        crate::pure_circuits::coinCommitment(
-                            (__compact_effect_21).clone(),
-                            (__compact_effect_5).clone(),
-                        )?;
+                    let __compact_effect_35: FixedBytes<32> = crate::pure_circuits::coinCommitment(
+                        (__compact_effect_21).clone(),
+                        (__compact_effect_5).clone(),
+                    )?;
                     let frame = frame.kernel_claim(runtime::ledger::KernelClaim::CoinReceive(
                         runtime::ledger::CoinCommitment(runtime::ledger::HashOutput(
                             (__compact_effect_35).into_array(),
@@ -1233,115 +1150,101 @@ pub mod ledger_contract {
                 } else {
                     frame
                 };
-                let __compact_effect_39: runtime::BoundedUint<
-                    340282366920938463463374607431768211455,
-                > = <runtime::BoundedUint<340282366920938463463374607431768211455>>::new(0u128)?;
+                let __compact_effect_39: BoundedUint<340282366920938463463374607431768211455> =
+                    <runtime::BoundedUint<340282366920938463463374607431768211455>>::new(0u128)?;
                 let __compact_effect_40: bool = __compact_effect_13 == __compact_effect_39;
-                let (frame, __compact_effect_59): (_, crate::types::ShieldedSendResult) =
-                    if __compact_effect_40 {
-                        let __compact_effect_41: crate::types::Maybe =
-                            crate::pure_circuits::none()?;
-                        let __compact_effect_42: crate::types::ShieldedSendResult =
-                            crate::types::ShieldedSendResult {
-                                change: (__compact_effect_41).clone(),
-                                sent: (__compact_effect_21).clone(),
-                            };
-                        (frame, (__compact_effect_42).clone())
-                    } else {
-                        let __compact_effect_43: runtime::Field = runtime::Field::from_le_bytes(&[
-                            109u8, 105u8, 100u8, 110u8, 105u8, 103u8, 104u8, 116u8, 58u8, 107u8,
-                            101u8, 114u8, 110u8, 101u8, 108u8, 58u8, 110u8, 111u8, 110u8, 99u8,
-                            101u8, 95u8, 101u8, 118u8, 111u8, 108u8, 118u8, 101u8, 47u8, 50u8, 0u8,
-                            0u8,
-                        ])
-                        .expect("validated Compact Field literal");
-                        let __compact_effect_44: runtime::FixedBytes<32> = __compact_effect_4.nonce;
-                        let __compact_effect_45: runtime::Field =
-                            runtime::degrade_to_transient(__compact_effect_44);
-                        let __compact_effect_46: (runtime::Field, runtime::Field) =
-                            (__compact_effect_43, __compact_effect_45);
-                        let __compact_effect_47: runtime::Field =
-                            runtime::transient_hash(__compact_effect_46);
-                        let __compact_effect_48: runtime::FixedBytes<32> =
-                            runtime::upgrade_from_transient(__compact_effect_47);
-                        let __compact_effect_49: runtime::FixedBytes<32> = __compact_effect_4.color;
-                        let __compact_effect_50: crate::types::ShieldedCoinInfo =
-                            crate::types::ShieldedCoinInfo {
-                                nonce: __compact_effect_48,
-                                color: __compact_effect_49,
-                                value: __compact_effect_13,
-                            };
-                        let __compact_effect_51: crate::types::Either =
-                            crate::pure_circuits::right((__compact_effect_7).clone())?;
-                        let frame = frame.create_zswap_output(
-                            runtime::ledger::coin_info_from_compact(
-                                __compact_effect_50.nonce,
-                                __compact_effect_50.color,
-                                __compact_effect_50.value.value(),
-                            ),
-                            runtime::ledger::coin_recipient_from_compact(
-                                __compact_effect_51.is_left,
-                                __compact_effect_51.left.bytes,
-                                __compact_effect_51.right.bytes,
-                            ),
-                        )?;
-                        let __compact_effect_53: crate::types::Either =
-                            crate::pure_circuits::right((__compact_effect_7).clone())?;
-                        let __compact_effect_54: runtime::FixedBytes<32> =
-                            crate::pure_circuits::coinCommitment(
-                                (__compact_effect_50).clone(),
-                                (__compact_effect_53).clone(),
-                            )?;
-                        let frame = frame.kernel_claim(runtime::ledger::KernelClaim::CoinSpend(
-                            runtime::ledger::CoinCommitment(runtime::ledger::HashOutput(
-                                (__compact_effect_54).into_array(),
-                            )),
-                        ))?;
-                        let frame =
-                            frame.kernel_claim(runtime::ledger::KernelClaim::CoinReceive(
-                                runtime::ledger::CoinCommitment(runtime::ledger::HashOutput(
-                                    (__compact_effect_54).into_array(),
-                                )),
-                            ))?;
-                        let __compact_effect_57: crate::types::Maybe =
-                            crate::pure_circuits::some((__compact_effect_50).clone())?;
-                        let __compact_effect_58: crate::types::ShieldedSendResult =
-                            crate::types::ShieldedSendResult {
-                                change: (__compact_effect_57).clone(),
-                                sent: (__compact_effect_21).clone(),
-                            };
-                        (frame, (__compact_effect_58).clone())
+                let (frame, __compact_effect_59): (_, ShieldedSendResult) = if __compact_effect_40 {
+                    let __compact_effect_41: Maybe = crate::pure_circuits::none()?;
+                    let __compact_effect_42: ShieldedSendResult =
+                        crate::types::ShieldedSendResult {
+                            change: (__compact_effect_41).clone(),
+                            sent: (__compact_effect_21).clone(),
+                        };
+                    (frame, (__compact_effect_42).clone())
+                } else {
+                    let __compact_effect_43: Field = runtime::Field::from_le_bytes(&[
+                        109u8, 105u8, 100u8, 110u8, 105u8, 103u8, 104u8, 116u8, 58u8, 107u8, 101u8,
+                        114u8, 110u8, 101u8, 108u8, 58u8, 110u8, 111u8, 110u8, 99u8, 101u8, 95u8,
+                        101u8, 118u8, 111u8, 108u8, 118u8, 101u8, 47u8, 50u8, 0u8, 0u8,
+                    ])
+                    .expect("validated Compact Field literal");
+                    let __compact_effect_44: FixedBytes<32> = __compact_effect_4.nonce;
+                    let __compact_effect_45: Field =
+                        runtime::degrade_to_transient(__compact_effect_44);
+                    let __compact_effect_46: (Field, Field) =
+                        (__compact_effect_43, __compact_effect_45);
+                    let __compact_effect_47: Field = runtime::transient_hash(__compact_effect_46);
+                    let __compact_effect_48: FixedBytes<32> =
+                        runtime::upgrade_from_transient(__compact_effect_47);
+                    let __compact_effect_49: FixedBytes<32> = __compact_effect_4.color;
+                    let __compact_effect_50: ShieldedCoinInfo = crate::types::ShieldedCoinInfo {
+                        nonce: __compact_effect_48,
+                        color: __compact_effect_49,
+                        value: __compact_effect_13,
                     };
+                    let __compact_effect_51: Either =
+                        crate::pure_circuits::right((__compact_effect_7).clone())?;
+                    let frame = frame.create_zswap_output(
+                        runtime::ledger::coin_info_from_compact(
+                            __compact_effect_50.nonce,
+                            __compact_effect_50.color,
+                            __compact_effect_50.value.value(),
+                        ),
+                        runtime::ledger::coin_recipient_from_compact(
+                            __compact_effect_51.is_left,
+                            __compact_effect_51.left.bytes,
+                            __compact_effect_51.right.bytes,
+                        ),
+                    )?;
+                    let __compact_effect_53: Either =
+                        crate::pure_circuits::right((__compact_effect_7).clone())?;
+                    let __compact_effect_54: FixedBytes<32> = crate::pure_circuits::coinCommitment(
+                        (__compact_effect_50).clone(),
+                        (__compact_effect_53).clone(),
+                    )?;
+                    let frame = frame.kernel_claim(runtime::ledger::KernelClaim::CoinSpend(
+                        runtime::ledger::CoinCommitment(runtime::ledger::HashOutput(
+                            (__compact_effect_54).into_array(),
+                        )),
+                    ))?;
+                    let frame = frame.kernel_claim(runtime::ledger::KernelClaim::CoinReceive(
+                        runtime::ledger::CoinCommitment(runtime::ledger::HashOutput(
+                            (__compact_effect_54).into_array(),
+                        )),
+                    ))?;
+                    let __compact_effect_57: Maybe =
+                        crate::pure_circuits::some((__compact_effect_50).clone())?;
+                    let __compact_effect_58: ShieldedSendResult =
+                        crate::types::ShieldedSendResult {
+                            change: (__compact_effect_57).clone(),
+                            sent: (__compact_effect_21).clone(),
+                        };
+                    (frame, (__compact_effect_58).clone())
+                };
                 (frame, (__compact_effect_59).clone())
             };
             Ok(frame.finish((__compact_effect_60).clone()))
         }
         pub fn send_forward<Private>(
-            context: runtime::context::CircuitContext<Private>,
-            __compact_param_0: crate::types::QualifiedShieldedCoinInfo,
-            __compact_param_1: crate::types::Either,
-            __compact_param_2: runtime::BoundedUint<340282366920938463463374607431768211455>,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, crate::types::ShieldedSendResult>,
-            runtime::CompactError,
-        > {
+            context: CircuitContext<Private>,
+            __compact_param_0: QualifiedShieldedCoinInfo,
+            __compact_param_1: Either,
+            __compact_param_2: BoundedUint<340282366920938463463374607431768211455>,
+        ) -> Result<RecordedCircuitResult<Private, ShieldedSendResult>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: crate::types::QualifiedShieldedCoinInfo = __compact_param_0;
-            let __compact_effect_1: crate::types::Either = __compact_param_1;
-            let __compact_effect_2: runtime::BoundedUint<340282366920938463463374607431768211455> =
+            let __compact_effect_0: QualifiedShieldedCoinInfo = __compact_param_0;
+            let __compact_effect_1: Either = __compact_param_1;
+            let __compact_effect_2: BoundedUint<340282366920938463463374607431768211455> =
                 __compact_param_2;
-            let (frame, __compact_effect_59): (_, crate::types::ShieldedSendResult) = {
-                let __compact_effect_3: crate::types::QualifiedShieldedCoinInfo =
-                    (__compact_effect_0).clone();
-                let __compact_effect_4: crate::types::Either = (__compact_effect_1).clone();
-                let __compact_effect_5: runtime::BoundedUint<
-                    340282366920938463463374607431768211455,
-                > = __compact_effect_2;
+            let (frame, __compact_effect_59): (_, ShieldedSendResult) = {
+                let __compact_effect_3: QualifiedShieldedCoinInfo = (__compact_effect_0).clone();
+                let __compact_effect_4: Either = (__compact_effect_1).clone();
+                let __compact_effect_5: BoundedUint<340282366920938463463374607431768211455> =
+                    __compact_effect_2;
                 let (frame, __compact_effect_address_6) = frame.kernel_self()?;
-                let __compact_effect_6: crate::types::ContractAddress =
-                    crate::types::ContractAddress {
-                        bytes: runtime::ledger::contract_address_bytes(&__compact_effect_address_6),
-                    };
+                let __compact_effect_6: ContractAddress = crate::types::ContractAddress {
+                    bytes: runtime::ledger::contract_address_bytes(&__compact_effect_address_6),
+                };
                 let frame = frame.create_zswap_input(
                     runtime::ledger::coin_info_from_compact(
                         __compact_effect_3.nonce,
@@ -1350,50 +1253,44 @@ pub mod ledger_contract {
                     )
                     .qualify(__compact_effect_3.mt_index.value() as u64),
                 );
-                let __compact_effect_8: crate::types::ShieldedCoinInfo =
+                let __compact_effect_8: ShieldedCoinInfo =
                     crate::pure_circuits::downcastQualifiedCoin((__compact_effect_3).clone())?;
-                let __compact_effect_9: runtime::FixedBytes<32> =
-                    crate::pure_circuits::coinNullifier(
-                        (__compact_effect_8).clone(),
-                        (__compact_effect_6).clone(),
-                    )?;
+                let __compact_effect_9: FixedBytes<32> = crate::pure_circuits::coinNullifier(
+                    (__compact_effect_8).clone(),
+                    (__compact_effect_6).clone(),
+                )?;
                 let frame = frame.kernel_claim(runtime::ledger::KernelClaim::Nullifier(
                     runtime::ledger::CoinNullifier(runtime::ledger::HashOutput(
                         (__compact_effect_9).into_array(),
                     )),
                 ))?;
-                let __compact_effect_11: runtime::BoundedUint<
-                    340282366920938463463374607431768211455,
-                > = __compact_effect_3.value;
-                let __compact_effect_12: runtime::BoundedUint<
-                    340282366920938463463374607431768211455,
-                > = runtime::subtract_unsigned::<
-                    340282366920938463463374607431768211455,
-                    340282366920938463463374607431768211455,
-                    340282366920938463463374607431768211455,
-                >(__compact_effect_11, __compact_effect_5)?;
-                let __compact_effect_13: runtime::Field = runtime::Field::from_le_bytes(&[
+                let __compact_effect_11: BoundedUint<340282366920938463463374607431768211455> =
+                    __compact_effect_3.value;
+                let __compact_effect_12: BoundedUint<340282366920938463463374607431768211455> =
+                    runtime::subtract_unsigned::<
+                        340282366920938463463374607431768211455,
+                        340282366920938463463374607431768211455,
+                        340282366920938463463374607431768211455,
+                    >(__compact_effect_11, __compact_effect_5)?;
+                let __compact_effect_13: Field = runtime::Field::from_le_bytes(&[
                     109u8, 105u8, 100u8, 110u8, 105u8, 103u8, 104u8, 116u8, 58u8, 107u8, 101u8,
                     114u8, 110u8, 101u8, 108u8, 58u8, 110u8, 111u8, 110u8, 99u8, 101u8, 95u8,
                     101u8, 118u8, 111u8, 108u8, 118u8, 101u8, 0u8, 0u8, 0u8, 0u8,
                 ])
                 .expect("validated Compact Field literal");
-                let __compact_effect_14: runtime::FixedBytes<32> = __compact_effect_3.nonce;
-                let __compact_effect_15: runtime::Field =
-                    runtime::degrade_to_transient(__compact_effect_14);
-                let __compact_effect_16: (runtime::Field, runtime::Field) =
+                let __compact_effect_14: FixedBytes<32> = __compact_effect_3.nonce;
+                let __compact_effect_15: Field = runtime::degrade_to_transient(__compact_effect_14);
+                let __compact_effect_16: (Field, Field) =
                     (__compact_effect_13, __compact_effect_15);
-                let __compact_effect_17: runtime::Field =
-                    runtime::transient_hash(__compact_effect_16);
-                let __compact_effect_18: runtime::FixedBytes<32> =
+                let __compact_effect_17: Field = runtime::transient_hash(__compact_effect_16);
+                let __compact_effect_18: FixedBytes<32> =
                     runtime::upgrade_from_transient(__compact_effect_17);
-                let __compact_effect_19: runtime::FixedBytes<32> = __compact_effect_3.color;
-                let __compact_effect_20: crate::types::ShieldedCoinInfo =
-                    crate::types::ShieldedCoinInfo {
-                        nonce: __compact_effect_18,
-                        color: __compact_effect_19,
-                        value: __compact_effect_5,
-                    };
+                let __compact_effect_19: FixedBytes<32> = __compact_effect_3.color;
+                let __compact_effect_20: ShieldedCoinInfo = crate::types::ShieldedCoinInfo {
+                    nonce: __compact_effect_18,
+                    color: __compact_effect_19,
+                    value: __compact_effect_5,
+                };
                 let frame = frame.create_zswap_output(
                     runtime::ledger::coin_info_from_compact(
                         __compact_effect_20.nonce,
@@ -1406,11 +1303,10 @@ pub mod ledger_contract {
                         __compact_effect_4.right.bytes,
                     ),
                 )?;
-                let __compact_effect_22: runtime::FixedBytes<32> =
-                    crate::pure_circuits::coinCommitment(
-                        (__compact_effect_20).clone(),
-                        (__compact_effect_4).clone(),
-                    )?;
+                let __compact_effect_22: FixedBytes<32> = crate::pure_circuits::coinCommitment(
+                    (__compact_effect_20).clone(),
+                    (__compact_effect_4).clone(),
+                )?;
                 let frame = frame.kernel_claim(runtime::ledger::KernelClaim::CoinSpend(
                     runtime::ledger::CoinCommitment(runtime::ledger::HashOutput(
                         (__compact_effect_22).into_array(),
@@ -1425,10 +1321,9 @@ pub mod ledger_contract {
                     (frame, __compact_effect_26)
                 };
                 let (frame, __compact_effect_33): (_, bool) = if __compact_effect_27 {
-                    let __compact_effect_28: crate::types::ContractAddress =
-                        (__compact_effect_4.right).clone();
-                    let __compact_effect_29: runtime::FixedBytes<32> = __compact_effect_28.bytes;
-                    let __compact_effect_30: runtime::FixedBytes<32> = __compact_effect_6.bytes;
+                    let __compact_effect_28: ContractAddress = (__compact_effect_4.right).clone();
+                    let __compact_effect_29: FixedBytes<32> = __compact_effect_28.bytes;
+                    let __compact_effect_30: FixedBytes<32> = __compact_effect_6.bytes;
                     let __compact_effect_31: bool = __compact_effect_29 == __compact_effect_30;
                     (frame, __compact_effect_31)
                 } else {
@@ -1440,11 +1335,10 @@ pub mod ledger_contract {
                     reason = "uniform Unit frames preserve ordered recording steps"
                 )]
                 let frame = if __compact_effect_33 {
-                    let __compact_effect_34: runtime::FixedBytes<32> =
-                        crate::pure_circuits::coinCommitment(
-                            (__compact_effect_20).clone(),
-                            (__compact_effect_4).clone(),
-                        )?;
+                    let __compact_effect_34: FixedBytes<32> = crate::pure_circuits::coinCommitment(
+                        (__compact_effect_20).clone(),
+                        (__compact_effect_4).clone(),
+                    )?;
                     let frame = frame.kernel_claim(runtime::ledger::KernelClaim::CoinReceive(
                         runtime::ledger::CoinCommitment(runtime::ledger::HashOutput(
                             (__compact_effect_34).into_array(),
@@ -1454,85 +1348,77 @@ pub mod ledger_contract {
                 } else {
                     frame
                 };
-                let __compact_effect_38: runtime::BoundedUint<
-                    340282366920938463463374607431768211455,
-                > = <runtime::BoundedUint<340282366920938463463374607431768211455>>::new(0u128)?;
+                let __compact_effect_38: BoundedUint<340282366920938463463374607431768211455> =
+                    <runtime::BoundedUint<340282366920938463463374607431768211455>>::new(0u128)?;
                 let __compact_effect_39: bool = __compact_effect_12 == __compact_effect_38;
-                let (frame, __compact_effect_58): (_, crate::types::ShieldedSendResult) =
-                    if __compact_effect_39 {
-                        let __compact_effect_40: crate::types::Maybe =
-                            crate::pure_circuits::none()?;
-                        let __compact_effect_41: crate::types::ShieldedSendResult =
-                            crate::types::ShieldedSendResult {
-                                change: (__compact_effect_40).clone(),
-                                sent: (__compact_effect_20).clone(),
-                            };
-                        (frame, (__compact_effect_41).clone())
-                    } else {
-                        let __compact_effect_42: runtime::Field = runtime::Field::from_le_bytes(&[
-                            109u8, 105u8, 100u8, 110u8, 105u8, 103u8, 104u8, 116u8, 58u8, 107u8,
-                            101u8, 114u8, 110u8, 101u8, 108u8, 58u8, 110u8, 111u8, 110u8, 99u8,
-                            101u8, 95u8, 101u8, 118u8, 111u8, 108u8, 118u8, 101u8, 47u8, 50u8, 0u8,
-                            0u8,
-                        ])
-                        .expect("validated Compact Field literal");
-                        let __compact_effect_43: runtime::FixedBytes<32> = __compact_effect_3.nonce;
-                        let __compact_effect_44: runtime::Field =
-                            runtime::degrade_to_transient(__compact_effect_43);
-                        let __compact_effect_45: (runtime::Field, runtime::Field) =
-                            (__compact_effect_42, __compact_effect_44);
-                        let __compact_effect_46: runtime::Field =
-                            runtime::transient_hash(__compact_effect_45);
-                        let __compact_effect_47: runtime::FixedBytes<32> =
-                            runtime::upgrade_from_transient(__compact_effect_46);
-                        let __compact_effect_48: runtime::FixedBytes<32> = __compact_effect_3.color;
-                        let __compact_effect_49: crate::types::ShieldedCoinInfo =
-                            crate::types::ShieldedCoinInfo {
-                                nonce: __compact_effect_47,
-                                color: __compact_effect_48,
-                                value: __compact_effect_12,
-                            };
-                        let __compact_effect_50: crate::types::Either =
-                            crate::pure_circuits::right((__compact_effect_6).clone())?;
-                        let frame = frame.create_zswap_output(
-                            runtime::ledger::coin_info_from_compact(
-                                __compact_effect_49.nonce,
-                                __compact_effect_49.color,
-                                __compact_effect_49.value.value(),
-                            ),
-                            runtime::ledger::coin_recipient_from_compact(
-                                __compact_effect_50.is_left,
-                                __compact_effect_50.left.bytes,
-                                __compact_effect_50.right.bytes,
-                            ),
-                        )?;
-                        let __compact_effect_52: crate::types::Either =
-                            crate::pure_circuits::right((__compact_effect_6).clone())?;
-                        let __compact_effect_53: runtime::FixedBytes<32> =
-                            crate::pure_circuits::coinCommitment(
-                                (__compact_effect_49).clone(),
-                                (__compact_effect_52).clone(),
-                            )?;
-                        let frame = frame.kernel_claim(runtime::ledger::KernelClaim::CoinSpend(
-                            runtime::ledger::CoinCommitment(runtime::ledger::HashOutput(
-                                (__compact_effect_53).into_array(),
-                            )),
-                        ))?;
-                        let frame =
-                            frame.kernel_claim(runtime::ledger::KernelClaim::CoinReceive(
-                                runtime::ledger::CoinCommitment(runtime::ledger::HashOutput(
-                                    (__compact_effect_53).into_array(),
-                                )),
-                            ))?;
-                        let __compact_effect_56: crate::types::Maybe =
-                            crate::pure_circuits::some((__compact_effect_49).clone())?;
-                        let __compact_effect_57: crate::types::ShieldedSendResult =
-                            crate::types::ShieldedSendResult {
-                                change: (__compact_effect_56).clone(),
-                                sent: (__compact_effect_20).clone(),
-                            };
-                        (frame, (__compact_effect_57).clone())
+                let (frame, __compact_effect_58): (_, ShieldedSendResult) = if __compact_effect_39 {
+                    let __compact_effect_40: Maybe = crate::pure_circuits::none()?;
+                    let __compact_effect_41: ShieldedSendResult =
+                        crate::types::ShieldedSendResult {
+                            change: (__compact_effect_40).clone(),
+                            sent: (__compact_effect_20).clone(),
+                        };
+                    (frame, (__compact_effect_41).clone())
+                } else {
+                    let __compact_effect_42: Field = runtime::Field::from_le_bytes(&[
+                        109u8, 105u8, 100u8, 110u8, 105u8, 103u8, 104u8, 116u8, 58u8, 107u8, 101u8,
+                        114u8, 110u8, 101u8, 108u8, 58u8, 110u8, 111u8, 110u8, 99u8, 101u8, 95u8,
+                        101u8, 118u8, 111u8, 108u8, 118u8, 101u8, 47u8, 50u8, 0u8, 0u8,
+                    ])
+                    .expect("validated Compact Field literal");
+                    let __compact_effect_43: FixedBytes<32> = __compact_effect_3.nonce;
+                    let __compact_effect_44: Field =
+                        runtime::degrade_to_transient(__compact_effect_43);
+                    let __compact_effect_45: (Field, Field) =
+                        (__compact_effect_42, __compact_effect_44);
+                    let __compact_effect_46: Field = runtime::transient_hash(__compact_effect_45);
+                    let __compact_effect_47: FixedBytes<32> =
+                        runtime::upgrade_from_transient(__compact_effect_46);
+                    let __compact_effect_48: FixedBytes<32> = __compact_effect_3.color;
+                    let __compact_effect_49: ShieldedCoinInfo = crate::types::ShieldedCoinInfo {
+                        nonce: __compact_effect_47,
+                        color: __compact_effect_48,
+                        value: __compact_effect_12,
                     };
+                    let __compact_effect_50: Either =
+                        crate::pure_circuits::right((__compact_effect_6).clone())?;
+                    let frame = frame.create_zswap_output(
+                        runtime::ledger::coin_info_from_compact(
+                            __compact_effect_49.nonce,
+                            __compact_effect_49.color,
+                            __compact_effect_49.value.value(),
+                        ),
+                        runtime::ledger::coin_recipient_from_compact(
+                            __compact_effect_50.is_left,
+                            __compact_effect_50.left.bytes,
+                            __compact_effect_50.right.bytes,
+                        ),
+                    )?;
+                    let __compact_effect_52: Either =
+                        crate::pure_circuits::right((__compact_effect_6).clone())?;
+                    let __compact_effect_53: FixedBytes<32> = crate::pure_circuits::coinCommitment(
+                        (__compact_effect_49).clone(),
+                        (__compact_effect_52).clone(),
+                    )?;
+                    let frame = frame.kernel_claim(runtime::ledger::KernelClaim::CoinSpend(
+                        runtime::ledger::CoinCommitment(runtime::ledger::HashOutput(
+                            (__compact_effect_53).into_array(),
+                        )),
+                    ))?;
+                    let frame = frame.kernel_claim(runtime::ledger::KernelClaim::CoinReceive(
+                        runtime::ledger::CoinCommitment(runtime::ledger::HashOutput(
+                            (__compact_effect_53).into_array(),
+                        )),
+                    ))?;
+                    let __compact_effect_56: Maybe =
+                        crate::pure_circuits::some((__compact_effect_49).clone())?;
+                    let __compact_effect_57: ShieldedSendResult =
+                        crate::types::ShieldedSendResult {
+                            change: (__compact_effect_56).clone(),
+                            sent: (__compact_effect_20).clone(),
+                        };
+                    (frame, (__compact_effect_57).clone())
+                };
                 (frame, (__compact_effect_58).clone())
             };
             Ok(frame.finish((__compact_effect_59).clone()))
@@ -1542,16 +1428,11 @@ pub mod ledger_contract {
         impl Contract {
             pub fn send_to_self<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                __compact_param_0: crate::types::QualifiedShieldedCoinInfo,
-                value: runtime::BoundedUint<340282366920938463463374607431768211455>,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<
-                    Private,
-                    crate::types::ShieldedSendResult,
-                >,
-                runtime::CompactError,
-            > {
+                context: CircuitContext<Private>,
+                __compact_param_0: QualifiedShieldedCoinInfo,
+                value: BoundedUint<340282366920938463463374607431768211455>,
+            ) -> Result<RecordedCircuitResult<Private, ShieldedSendResult>, CompactError>
+            {
                 crate::ledger_contract::recorded::send_to_self(context, __compact_param_0, value)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -1584,17 +1465,12 @@ pub mod ledger_contract {
             }
             pub fn send_to_user<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                __compact_param_0: crate::types::QualifiedShieldedCoinInfo,
-                publicKey: crate::types::ZswapCoinPublicKey,
-                value: runtime::BoundedUint<340282366920938463463374607431768211455>,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<
-                    Private,
-                    crate::types::ShieldedSendResult,
-                >,
-                runtime::CompactError,
-            > {
+                context: CircuitContext<Private>,
+                __compact_param_0: QualifiedShieldedCoinInfo,
+                publicKey: ZswapCoinPublicKey,
+                value: BoundedUint<340282366920938463463374607431768211455>,
+            ) -> Result<RecordedCircuitResult<Private, ShieldedSendResult>, CompactError>
+            {
                 crate::ledger_contract::recorded::send_to_user(
                     context,
                     __compact_param_0,
@@ -1638,17 +1514,12 @@ pub mod ledger_contract {
             }
             pub fn send_to_contract<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                __compact_param_0: crate::types::QualifiedShieldedCoinInfo,
-                address: crate::types::ContractAddress,
-                value: runtime::BoundedUint<340282366920938463463374607431768211455>,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<
-                    Private,
-                    crate::types::ShieldedSendResult,
-                >,
-                runtime::CompactError,
-            > {
+                context: CircuitContext<Private>,
+                __compact_param_0: QualifiedShieldedCoinInfo,
+                address: ContractAddress,
+                value: BoundedUint<340282366920938463463374607431768211455>,
+            ) -> Result<RecordedCircuitResult<Private, ShieldedSendResult>, CompactError>
+            {
                 crate::ledger_contract::recorded::send_to_contract(
                     context,
                     __compact_param_0,
@@ -1692,17 +1563,12 @@ pub mod ledger_contract {
             }
             pub fn send_forward<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                __compact_param_0: crate::types::QualifiedShieldedCoinInfo,
-                recipient: crate::types::Either,
-                value: runtime::BoundedUint<340282366920938463463374607431768211455>,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<
-                    Private,
-                    crate::types::ShieldedSendResult,
-                >,
-                runtime::CompactError,
-            > {
+                context: CircuitContext<Private>,
+                __compact_param_0: QualifiedShieldedCoinInfo,
+                recipient: Either,
+                value: BoundedUint<340282366920938463463374607431768211455>,
+            ) -> Result<RecordedCircuitResult<Private, ShieldedSendResult>, CompactError>
+            {
                 crate::ledger_contract::recorded::send_forward(
                     context,
                     __compact_param_0,
@@ -1771,49 +1637,41 @@ pub mod ledger_contract {
     impl<W> Contract<W> {
         pub fn send_to_self<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             __compact_param_0: crate::types::QualifiedShieldedCoinInfo,
-            value: runtime::BoundedUint<340282366920938463463374607431768211455>,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, crate::types::ShieldedSendResult>,
-            runtime::CompactError,
-        > {
+            value: BoundedUint<340282366920938463463374607431768211455>,
+        ) -> Result<CircuitResult<Private, crate::types::ShieldedSendResult>, CompactError>
+        {
             crate::ledger_contract::send_to_self(context, __compact_param_0, value)
         }
         pub fn send_to_user<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             __compact_param_0: crate::types::QualifiedShieldedCoinInfo,
             publicKey: crate::types::ZswapCoinPublicKey,
-            value: runtime::BoundedUint<340282366920938463463374607431768211455>,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, crate::types::ShieldedSendResult>,
-            runtime::CompactError,
-        > {
+            value: BoundedUint<340282366920938463463374607431768211455>,
+        ) -> Result<CircuitResult<Private, crate::types::ShieldedSendResult>, CompactError>
+        {
             crate::ledger_contract::send_to_user(context, __compact_param_0, publicKey, value)
         }
         pub fn send_to_contract<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             __compact_param_0: crate::types::QualifiedShieldedCoinInfo,
             address: crate::types::ContractAddress,
-            value: runtime::BoundedUint<340282366920938463463374607431768211455>,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, crate::types::ShieldedSendResult>,
-            runtime::CompactError,
-        > {
+            value: BoundedUint<340282366920938463463374607431768211455>,
+        ) -> Result<CircuitResult<Private, crate::types::ShieldedSendResult>, CompactError>
+        {
             crate::ledger_contract::send_to_contract(context, __compact_param_0, address, value)
         }
         pub fn send_forward<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             __compact_param_0: crate::types::QualifiedShieldedCoinInfo,
             recipient: crate::types::Either,
-            value: runtime::BoundedUint<340282366920938463463374607431768211455>,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, crate::types::ShieldedSendResult>,
-            runtime::CompactError,
-        > {
+            value: BoundedUint<340282366920938463463374607431768211455>,
+        ) -> Result<CircuitResult<Private, crate::types::ShieldedSendResult>, CompactError>
+        {
             crate::ledger_contract::send_forward(context, __compact_param_0, recipient, value)
         }
         /// Access replayable circuit calls for this contract.

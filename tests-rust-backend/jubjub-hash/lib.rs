@@ -19,20 +19,21 @@
 pub use midnight_compact_runtime as runtime;
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod pure_circuits {
+    use self::runtime::CompactError;
+    use self::runtime::Field;
+    use self::runtime::JubjubPoint;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
-    pub fn point(value: runtime::Field) -> Result<runtime::JubjubPoint, runtime::CompactError> {
+    pub fn point(value: Field) -> Result<JubjubPoint, CompactError> {
         Ok(runtime::hash_to_curve(value))
     }
-    pub fn point_x(value: runtime::Field) -> Result<runtime::Field, runtime::CompactError> {
+    pub fn point_x(value: Field) -> Result<Field, CompactError> {
         Ok(runtime::jubjub_point_x(runtime::hash_to_curve(value)))
     }
-    pub fn point_y(value: runtime::Field) -> Result<runtime::Field, runtime::CompactError> {
+    pub fn point_y(value: Field) -> Result<Field, CompactError> {
         Ok(runtime::jubjub_point_y(runtime::hash_to_curve(value)))
     }
-    pub fn pair_point(
-        value: runtime::FixedVector<runtime::Field, 2>,
-    ) -> Result<runtime::JubjubPoint, runtime::CompactError> {
+    pub fn pair_point(value: runtime::FixedVector<Field, 2>) -> Result<JubjubPoint, CompactError> {
         Ok(runtime::hash_to_curve(value.clone()))
     }
 }

@@ -1,0 +1,324 @@
+#!/usr/bin/env python3
+
+# This file is part of Compact.
+# Copyright (C) 2026 Midnight Foundation
+# SPDX-License-Identifier: Apache-2.0
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#  	http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+"""Finite current RAW-library expectation selection; historical defaults stay exact.
+
+Table and body pins bind independently reviewed actual generation observations.
+This selection grants no proof, native platform, or complete-owner qualification.
+"""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import stat
+
+ROOT = Path(__file__).resolve().parents[2]
+TABLE = ROOT / "tools/compact-rust-backend/tests/current-readable-raw-v1/manifest.json"
+TABLE_SHA256 = "e7cd697a6c882b83753ef0c433742f3c9486c7205db12e75ce155e7156e0a883"
+MARKER = "COMPACT_CURRENT_READABLE_RAW_EPOCH"
+_FIRST = object()
+_UNSET = _FIRST
+
+
+def _sha(body):
+    return hashlib.sha256(body).hexdigest()
+
+
+def _physical(pin):
+    """Authenticate one ordinary repository file and all physical ancestors."""
+    relative = Path(pin["path"])
+    if relative.is_absolute() or not relative.parts or ".." in relative.parts:
+        raise ValueError("invalid current RAW pin path")
+    path = ROOT
+    for part in relative.parts[:-1]:
+        path /= part
+        if not stat.S_ISDIR(path.lstat().st_mode):
+            raise ValueError("physical current RAW pin ancestors required")
+    path /= relative.name
+    info = path.lstat()
+    if (not stat.S_ISREG(info.st_mode) or info.st_size != pin["bytes"]
+            or info.st_size > 32 * 1024 * 1024
+            or ("100755" if info.st_mode & 0o111 else "100644") != pin["mode"]):
+        raise ValueError("physical current RAW pin identity differs")
+    def stamp(value):
+        return (value.st_dev, value.st_ino, value.st_mode, value.st_nlink,
+                value.st_size, value.st_mtime_ns, value.st_ctime_ns)
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+    try:
+        if stamp(os.fstat(fd)) != stamp(info):
+            raise ValueError("current RAW pin rebound before read")
+        with os.fdopen(fd, "rb", closefd=False) as stream:
+            body = stream.read(info.st_size + 1)
+        if (len(body) != info.st_size or _sha(body) != pin["sha256"]
+                or stamp(os.fstat(fd)) != stamp(info)
+                or stamp(path.lstat()) != stamp(info)):
+            raise ValueError("current RAW pinned bytes changed")
+    finally:
+        os.close(fd)
+    return body
+
+
+def _table():
+    if TABLE_SHA256 is None:
+        raise ValueError("current RAW capture authority is unsealed")
+    relative = str(TABLE.relative_to(ROOT))
+    # Fixed size is installed together with the accepted Data seal.
+    body = _physical({"path": relative, "bytes": TABLE_BYTES,
+                      "sha256": TABLE_SHA256, "mode": "100644"})
+    data = json.loads(body)
+    if (data["schema"] != "current-readable-raw-byte-authority/v1"
+            or data["sealState"] != "ACCEPTED_ACTUAL_CAPTURE_DATA"
+            or tuple(row["id"] for row in data["sources"]) != SOURCE_IDS
+            or tuple(row["id"] for row in data["owners"]) != OWNER_IDS):
+        raise ValueError("complete finite current RAW cohort required")
+    for pin in data["contextPins"]:
+        _physical(pin)
+    source_ids = set(SOURCE_IDS)
+    for row in data["sources"]:
+        for pin in [row["sourcePin"], *row["originalPins"], *row["irPins"], *row["programPins"]]:
+            _physical(pin)
+        for key in ("currentRaw", "currentFormatted"):
+            if row.get(key) is not None:
+                _physical(row[key])
+    for row in data["owners"]:
+        if row["sourceID"] not in source_ids:
+            raise ValueError("unknown current RAW source owner")
+        for pin in [row["baseline"], *row["authorityPins"]]:
+            _physical(pin)
+    family = data["familySDK"]
+    if (family["baseTableSHA256"] != "4ccb963a493e6761c6ec1d8dfe461f79d0ad746e0d148b4f88256f00aa7d17c3"
+            or family["baseTable"]["sha256"] != family["baseTableSHA256"]
+            or tuple(row["id"] for row in family["entries"]) != FAMILY_IDS
+            or len(family["positiveDefinitions"]) != 2):
+        raise ValueError("complete original positive family56 SDK authority required")
+    _physical(family["baseTable"])
+    for pin in family["positiveDefinitions"]:
+        _physical(pin)
+    for row in family["entries"]:
+        for pin in [row["original"], row["current"], row["sourcePin"], row["currentRaw"],
+                    *row["originalMemberPins"].values()]:
+            _physical(pin)
+        if row["current"] != row["sourcePin"]:
+            raise ValueError("family current Source role differs")
+        if row["originalMemberPins"]["contract/lib.rs"]["sha256"] != row["historicalLibrarySHA256"]:
+            raise ValueError("family historical SDK library role differs")
+    metadata = family["sharedMetadata"]
+    body = _physical(metadata["current"])
+    report = json.loads(body)
+    runtime = {pin["path"]: pin["sha256"] for pin in metadata["runtimePins"]}
+    if (len(runtime) != len(metadata["runtimePins"])
+            or report["source_sha256"] != runtime
+            or report["distribution"] != metadata["distribution"]
+            or metadata["distribution"] != "shared-source"
+            or report["compiler"]["compact"] != metadata["compilerVersion"]):
+        raise ValueError("exact current shared runtime metadata context required")
+    for pin in metadata["runtimePins"]:
+        _physical(pin)
+    return data
+
+
+def selected():
+    """Cache the exact marker, refusing absent/changed/mixed compiled selection."""
+    global _FIRST
+    marker = os.environ.get(MARKER)
+    if _FIRST is _UNSET:
+        _FIRST = marker
+    elif marker != _FIRST:
+        raise ValueError("current RAW marker changed during execution")
+    if marker is None:
+        return False
+    if TABLE_SHA256 is None or marker != TABLE_SHA256:
+        raise ValueError("unknown current RAW immutable epoch")
+    _table()
+    return True
+
+
+def activate(enabled, environment):
+    """Only the owning explicit CLI flag may arm a new current RAW subprocess."""
+    if not enabled:
+        if MARKER in environment:
+            raise ValueError("explicit --current-readable-raw required")
+        return
+    _table()
+    if MARKER in environment and environment[MARKER] != TABLE_SHA256:
+        raise ValueError("inherited current RAW epoch differs")
+    environment[MARKER] = TABLE_SHA256
+
+
+def _owner(owner, baseline):
+    data = _table()
+    row = next((row for row in data["owners"] if row["id"] == owner), None)
+    if row is None or _sha(baseline) != row["baseline"]["sha256"]:
+        raise ValueError("current RAW owner or original descriptor differs")
+    source = next(source for source in data["sources"] if source["id"] == row["sourceID"])
+    return row, source
+
+
+def expected_artifacts(owner, baseline, artifacts):
+    """Return a fresh exact expected map, replacing only the declared library pin."""
+    if not selected():
+        return artifacts
+    row, source = _owner(owner, baseline)
+    if artifacts.get("contract/lib.rs") != row["historicalLibrarySHA256"]:
+        raise ValueError("original RAW library descriptor differs")
+    return dict(artifacts, **{"contract/lib.rs": source["currentRaw"]["sha256"]})
+
+
+def expected_library(owner, historical):
+    if not selected():
+        return historical
+    row, source = _owner(owner, historical)
+    if _sha(historical) != row["historicalLibrarySHA256"]:
+        raise ValueError("original whole RAW library differs")
+    return _physical(source["currentRaw"])
+
+
+def expected_formatted(owner, baseline, historical_pin):
+    """Keep the old flat artifact authenticated even when selecting new formatted bytes."""
+    old = _physical(historical_pin)
+    if not selected():
+        return old
+    _, source = _owner(owner, baseline)
+    if source["currentFormatted"] is None:
+        raise ValueError("current formatted library authority absent")
+    return _physical(source["currentFormatted"])
+
+
+
+
+def inputs():
+    """Complete finite selected physical input set for original pre/post snapshots."""
+    if not selected():
+        return []
+    data = _table()
+    paths = {TABLE, Path(__file__)}
+    def collect(value):
+        if isinstance(value, dict):
+            if {"path", "bytes", "sha256", "mode"} <= value.keys():
+                _physical(value)
+                paths.add(ROOT / value["path"])
+            for child in value.values():
+                collect(child)
+        elif isinstance(value, list):
+            for child in value:
+                collect(child)
+    collect(data)
+    return sorted(paths)
+
+
+def expected_sdk_member(path, relative, captured, compiler_version, *, projected=None):
+    """Original whole member plus separate fixed current SDK domain; no normalization."""
+    fallback = captured if projected is None else projected
+    if not selected():
+        return fallback
+    family = _table()["familySDK"]
+    path = Path(path)
+    if not path.is_absolute() or not path.is_relative_to(ROOT):
+        raise ValueError("exact original family Source path required")
+    original = path.relative_to(ROOT).as_posix()
+    matches = [row for row in family["entries"] if row["original"]["path"] == original]
+    if len(matches) != 1:
+        raise ValueError("Source outside exact current positive family56 SDK cohort")
+    row = matches[0]
+    baseline = row["originalMemberPins"].get(relative)
+    if baseline is None or _physical(baseline) != captured:
+        raise ValueError("original complete captured SDK member differs")
+    if relative == "contract/lib.rs":
+        return _physical(row["currentRaw"])
+    if relative == "compiler/rust-compatibility.json":
+        metadata = family["sharedMetadata"]
+        if (baseline["sha256"] != metadata["historicalSHA256"]
+                or compiler_version != metadata["compilerVersion"]):
+            raise ValueError("original or current SDK metadata version context differs")
+        return _physical(metadata["current"])
+    return fallback
+
+def cargo_command(arguments, environment):
+    """Expose the inert Cargo feature only on explicit proof-package commands."""
+    args = list(map(str, arguments))
+    marker = environment.get(MARKER)
+    if marker is None:
+        return args
+    if TABLE_SHA256 is None or marker != TABLE_SHA256:
+        raise ValueError("unknown current RAW Cargo epoch")
+    _table()
+    if not args or Path(args[0]).name != "cargo":
+        return args
+    verb = 2 if len(args) > 1 and args[1].startswith("+") else 1
+    if len(args) <= verb or args[verb] not in {"build", "check", "clippy", "run"}:
+        return args
+    boundary = args.index("--") if "--" in args else len(args)
+    options = args[verb + 1:boundary]
+    packages = [options[i + 1] for i, item in enumerate(options[:-1])
+                if item in {"-p", "--package"}]
+    if packages != ["compact-rust-proof-smoke"]:
+        return args
+    return args[:boundary] + ["--features", "current-readable-raw"] + args[boundary:]
+
+
+def owner_command(arguments, environment):
+    """Explicitly pass the selection into either existing complete API child."""
+    args = list(map(str, arguments))
+    if environment.get(MARKER) is None:
+        return args
+    allowed = {"check_stateful_product_vector_widening.py",
+               "check_direct_stateful_vector_literal_returns.py"}
+    if len(args) > 1 and Path(args[1]).name in allowed:
+        if "--current-readable-raw" not in args:
+            args.append("--current-readable-raw")
+    return cargo_command(args, environment)
+
+def emit_rust():
+    if not selected():
+        raise ValueError("explicit current RAW build marker required")
+    data = _table()
+    # Literal byte arrays, never runtime file rendering or output-derived authority.
+    print("const CURRENT_RAW_BINDINGS: &[RawBinding] = &[")
+    for row in data["owners"]:
+        source = next(s for s in data["sources"] if s["id"] == row["sourceID"])
+        _physical(source["currentRaw"])
+        print("RawBinding { owner: %s, baseline: %s, historical: %s, current: include_bytes!(%s) }," % (
+            json.dumps(row["id"]), json.dumps(row["baseline"]["sha256"]),
+            json.dumps(row["historicalLibrarySHA256"]), json.dumps(str(ROOT / source["currentRaw"]["path"]))))
+    print("];")
+    print("#[cfg(compact_vector_family_current)]")
+    print("const CURRENT_RAW_SDK_BINDINGS: &[RawSdkBinding] = &[")
+    for row in data["familySDK"]["entries"]:
+        _physical(row["currentRaw"])
+        print("RawSdkBinding { owner: %s, historical: %s, current: include_bytes!(%s) }," % (
+            json.dumps(row["id"]), json.dumps(row["historicalLibrarySHA256"]),
+            json.dumps(str(ROOT / row["currentRaw"]["path"]))))
+    print("];")
+    metadata = data["familySDK"]["sharedMetadata"]
+    print("#[cfg(compact_vector_family_current)]")
+    print("const CURRENT_RAW_SDK_METADATA_OLD: &str = %s;" % json.dumps(metadata["historicalSHA256"]))
+    print("#[cfg(compact_vector_family_current)]")
+    print("const CURRENT_RAW_SDK_METADATA: &[u8] = include_bytes!(%s);" %
+          json.dumps(str(ROOT / metadata["current"]["path"])))
+
+
+TABLE_BYTES = 424163
+SOURCE_IDS = ('aggregate_literal_projection_widening-helper', 'current75-03', 'current75-52', 'current75-53', 'current75-55', 'current75-64', 'current75-72', 'current75-73', 'direct_stateful_vector_literal_returns-direct_branch_proofs', 'fold_vector_result_widening-helper', 'nested-inner_product_single', 'nested-nested_component_products', 'nested-witness_after', 'nested-witness_before', 'outer-checked_helper', 'outer-helper', 'outer-proof_candidate', 'stateful_local_vector_widening-proofs', 'stateful_product_vector_widening-proofs', 'stateful_vector_value_widening-proofs', 'struct_member_literal_widening-helper', 'vector_alias_source_widening-helper')
+FAMILY_IDS = ('direct_stateful_vector_literal_returns/alias', 'direct_stateful_vector_literal_returns/alias_identity', 'direct_stateful_vector_literal_returns/checked', 'direct_stateful_vector_literal_returns/conditional_disclosed', 'direct_stateful_vector_literal_returns/direct_branch_proofs', 'direct_stateful_vector_literal_returns/direct_proofs', 'direct_stateful_vector_literal_returns/empty', 'direct_stateful_vector_literal_returns/guarded_after', 'direct_stateful_vector_literal_returns/guarded_before', 'direct_stateful_vector_literal_returns/helper_control', 'direct_stateful_vector_literal_returns/heterogeneous', 'direct_stateful_vector_literal_returns/ledger_read_literal', 'direct_stateful_vector_literal_returns/local', 'direct_stateful_vector_literal_returns/mixed_helper', 'direct_stateful_vector_literal_returns/mixed_parameter', 'direct_stateful_vector_literal_returns/nested', 'direct_stateful_vector_literal_returns/nonmutating', 'direct_stateful_vector_literal_returns/source_checked', 'direct_stateful_vector_literal_returns/state_condition', 'direct_stateful_vector_literal_returns/struct_explicit', 'direct_stateful_vector_literal_returns/struct_field', 'direct_stateful_vector_literal_returns/struct_identity', 'direct_stateful_vector_literal_returns/struct_unsigned', 'direct_stateful_vector_literal_returns/vector_explicit', 'direct_stateful_vector_literal_returns/vector_field', 'direct_stateful_vector_literal_returns/vector_identity', 'direct_stateful_vector_literal_returns/vector_thirteen', 'direct_stateful_vector_literal_returns/vector_unsigned', 'direct_stateful_vector_literal_returns/wide_struct', 'direct_stateful_vector_literal_returns/wide_vector', 'direct_stateful_vector_literal_returns/witness_literal', 'stateful_product_vector_widening/aliases', 'stateful_product_vector_widening/boolean_component', 'stateful_product_vector_widening/checked_helper', 'stateful_product_vector_widening/empty_product', 'stateful_product_vector_widening/field_product', 'stateful_product_vector_widening/helper', 'stateful_product_vector_widening/identity_control', 'stateful_product_vector_widening/local_field', 'stateful_product_vector_widening/local_product', 'stateful_product_vector_widening/local_scalar_control', 'stateful_product_vector_widening/multiple_local', 'stateful_product_vector_widening/nested_product', 'stateful_product_vector_widening/parameter', 'stateful_product_vector_widening/proofs', 'stateful_product_vector_widening/pure_control', 'stateful_product_vector_widening/read_only', 'stateful_product_vector_widening/scalar_result', 'stateful_product_vector_widening/stateful_helper', 'stateful_product_vector_widening/triple_product', 'stateful_product_vector_widening/unit_result', 'stateful_product_vector_widening/wide_local', 'stateful_product_vector_widening/witness_after', 'stateful_product_vector_widening/witness_before', 'stateful_product_vector_widening/witness_nested_after', 'stateful_product_vector_widening/witness_nested_before')
+OWNER_IDS = ('family:direct_stateful_vector_literal_returns/direct_branch_proofs', 'family:stateful_product_vector_widening/proofs', 'nested:nested-component-products-family', 'nested:vector-component-products-inner-product-single', 'nested:vector-component-products-witness-after', 'nested:vector-component-products-witness-before', 'typed:call-arg', 'typed:coracle-concede', 'typed:coracle-guess', 'typed:coracle-start', 'typed:coracle-withdraw', 'typed:effectful-return', 'typed:field-observation', 'typed:inline-type-scope', 'typed:ternary-cond', 'typed:witness-vector-action', 'vector:aggregate_literal_projection_widening/helper', 'vector:fold_vector_result_widening/helper', 'vector:stateful_local_vector_widening/proofs', 'vector:stateful_vector_product_elements/checked_helper', 'vector:stateful_vector_product_elements/helper', 'vector:stateful_vector_product_elements/proof_candidate', 'vector:stateful_vector_value_widening/proofs', 'vector:struct_member_literal_widening/helper', 'vector:vector_alias_source_widening/helper')
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--emit-rust", action="store_true", required=True)
+    parser.parse_args()
+    emit_rust()

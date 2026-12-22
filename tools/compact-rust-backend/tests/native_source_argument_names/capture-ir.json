@@ -1,0 +1,671 @@
+{
+  "schema_version": 20,
+  "type_aliases": [],
+  "constructor": null,
+  "witnesses": [],
+  "ledger_fields": [],
+  "circuits": [
+    {
+      "name": "pure_pack",
+      "parameters": [
+        {
+          "name": "Ok",
+          "ty": {
+            "kind": "field"
+          }
+        },
+        {
+          "name": "r#Err",
+          "ty": {
+            "kind": "field"
+          }
+        },
+        {
+          "name": "Some",
+          "ty": {
+            "kind": "field"
+          }
+        },
+        {
+          "name": "None",
+          "ty": {
+            "kind": "field"
+          }
+        },
+        {
+          "name": "é",
+          "ty": {
+            "kind": "field"
+          }
+        },
+        {
+          "name": "é",
+          "ty": {
+            "kind": "field"
+          }
+        },
+        {
+          "name": "type",
+          "ty": {
+            "kind": "field"
+          }
+        },
+        {
+          "name": "r#type",
+          "ty": {
+            "kind": "field"
+          }
+        },
+        {
+          "name": "$value",
+          "ty": {
+            "kind": "field"
+          }
+        },
+        {
+          "name": "_value",
+          "ty": {
+            "kind": "field"
+          }
+        },
+        {
+          "name": "__compact_param_0",
+          "ty": {
+            "kind": "field"
+          }
+        },
+        {
+          "name": "readable",
+          "ty": {
+            "kind": "field"
+          }
+        }
+      ],
+      "result": {
+        "kind": "vector",
+        "element": {
+          "kind": "field"
+        },
+        "length": 12
+      },
+      "body": {
+        "kind": "vector",
+        "element": {
+          "kind": "field"
+        },
+        "elements": [
+          {
+            "kind": "parameter",
+            "name": "Ok"
+          },
+          {
+            "kind": "parameter",
+            "name": "r#Err"
+          },
+          {
+            "kind": "parameter",
+            "name": "Some"
+          },
+          {
+            "kind": "parameter",
+            "name": "None"
+          },
+          {
+            "kind": "parameter",
+            "name": "é"
+          },
+          {
+            "kind": "parameter",
+            "name": "é"
+          },
+          {
+            "kind": "parameter",
+            "name": "type"
+          },
+          {
+            "kind": "parameter",
+            "name": "r#type"
+          },
+          {
+            "kind": "parameter",
+            "name": "$value"
+          },
+          {
+            "kind": "parameter",
+            "name": "_value"
+          },
+          {
+            "kind": "parameter",
+            "name": "__compact_param_0"
+          },
+          {
+            "kind": "parameter",
+            "name": "readable"
+          }
+        ]
+      }
+    }
+  ],
+  "stateful_circuits": [
+    {
+      "name": "reserved_pack",
+      "parameters": [
+        {
+          "name": "context",
+          "ty": {
+            "kind": "field"
+          }
+        },
+        {
+          "name": "witnesses",
+          "ty": {
+            "kind": "field"
+          }
+        },
+        {
+          "name": "frame",
+          "ty": {
+            "kind": "field"
+          }
+        },
+        {
+          "name": "result",
+          "ty": {
+            "kind": "field"
+          }
+        },
+        {
+          "name": "read_step",
+          "ty": {
+            "kind": "field"
+          }
+        },
+        {
+          "name": "step",
+          "ty": {
+            "kind": "field"
+          }
+        },
+        {
+          "name": "Ok",
+          "ty": {
+            "kind": "field"
+          }
+        },
+        {
+          "name": "Vec",
+          "ty": {
+            "kind": "field"
+          }
+        },
+        {
+          "name": "runtime",
+          "ty": {
+            "kind": "field"
+          }
+        },
+        {
+          "name": "__compact_query_0",
+          "ty": {
+            "kind": "field"
+          }
+        },
+        {
+          "name": "é",
+          "ty": {
+            "kind": "field"
+          }
+        },
+        {
+          "name": "é",
+          "ty": {
+            "kind": "field"
+          }
+        }
+      ],
+      "result": {
+        "kind": "vector",
+        "element": {
+          "kind": "field"
+        },
+        "length": 12
+      },
+      "actions": [],
+      "return_value": {
+        "kind": "expression",
+        "value": {
+          "kind": "vector",
+          "element": {
+            "kind": "field"
+          },
+          "elements": [
+            {
+              "kind": "parameter",
+              "name": "context"
+            },
+            {
+              "kind": "parameter",
+              "name": "witnesses"
+            },
+            {
+              "kind": "parameter",
+              "name": "frame"
+            },
+            {
+              "kind": "parameter",
+              "name": "result"
+            },
+            {
+              "kind": "parameter",
+              "name": "read_step"
+            },
+            {
+              "kind": "parameter",
+              "name": "step"
+            },
+            {
+              "kind": "parameter",
+              "name": "Ok"
+            },
+            {
+              "kind": "parameter",
+              "name": "Vec"
+            },
+            {
+              "kind": "parameter",
+              "name": "runtime"
+            },
+            {
+              "kind": "parameter",
+              "name": "__compact_query_0"
+            },
+            {
+              "kind": "parameter",
+              "name": "é"
+            },
+            {
+              "kind": "parameter",
+              "name": "é"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "raw_pack",
+      "parameters": [
+        {
+          "name": "type",
+          "ty": {
+            "kind": "field"
+          }
+        },
+        {
+          "name": "r#type",
+          "ty": {
+            "kind": "field"
+          }
+        },
+        {
+          "name": "$value",
+          "ty": {
+            "kind": "field"
+          }
+        },
+        {
+          "name": "_value",
+          "ty": {
+            "kind": "field"
+          }
+        },
+        {
+          "name": "gen",
+          "ty": {
+            "kind": "field"
+          }
+        },
+        {
+          "name": "alpha",
+          "ty": {
+            "kind": "field"
+          }
+        },
+        {
+          "name": "beta",
+          "ty": {
+            "kind": "field"
+          }
+        },
+        {
+          "name": "gamma",
+          "ty": {
+            "kind": "field"
+          }
+        },
+        {
+          "name": "delta",
+          "ty": {
+            "kind": "field"
+          }
+        },
+        {
+          "name": "epsilon",
+          "ty": {
+            "kind": "field"
+          }
+        },
+        {
+          "name": "zeta",
+          "ty": {
+            "kind": "field"
+          }
+        },
+        {
+          "name": "eta",
+          "ty": {
+            "kind": "field"
+          }
+        }
+      ],
+      "result": {
+        "kind": "vector",
+        "element": {
+          "kind": "field"
+        },
+        "length": 12
+      },
+      "actions": [],
+      "return_value": {
+        "kind": "expression",
+        "value": {
+          "kind": "vector",
+          "element": {
+            "kind": "field"
+          },
+          "elements": [
+            {
+              "kind": "parameter",
+              "name": "type"
+            },
+            {
+              "kind": "parameter",
+              "name": "r#type"
+            },
+            {
+              "kind": "parameter",
+              "name": "$value"
+            },
+            {
+              "kind": "parameter",
+              "name": "_value"
+            },
+            {
+              "kind": "parameter",
+              "name": "gen"
+            },
+            {
+              "kind": "parameter",
+              "name": "alpha"
+            },
+            {
+              "kind": "parameter",
+              "name": "beta"
+            },
+            {
+              "kind": "parameter",
+              "name": "gamma"
+            },
+            {
+              "kind": "parameter",
+              "name": "delta"
+            },
+            {
+              "kind": "parameter",
+              "name": "epsilon"
+            },
+            {
+              "kind": "parameter",
+              "name": "zeta"
+            },
+            {
+              "kind": "parameter",
+              "name": "eta"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "helper",
+      "parameters": [
+        {
+          "name": "value",
+          "ty": {
+            "kind": "field"
+          }
+        }
+      ],
+      "result": {
+        "kind": "field"
+      },
+      "actions": [],
+      "return_value": {
+        "kind": "expression",
+        "value": {
+          "kind": "parameter",
+          "name": "value"
+        }
+      }
+    },
+    {
+      "name": "unused",
+      "parameters": [
+        {
+          "name": "value",
+          "ty": {
+            "kind": "field"
+          }
+        }
+      ],
+      "result": {
+        "kind": "field"
+      },
+      "actions": [],
+      "return_value": {
+        "kind": "expression",
+        "value": {
+          "kind": "parameter",
+          "name": "value"
+        }
+      }
+    },
+    {
+      "name": "caller",
+      "parameters": [
+        {
+          "name": "helper",
+          "ty": {
+            "kind": "field"
+          }
+        },
+        {
+          "name": "unused",
+          "ty": {
+            "kind": "field"
+          }
+        }
+      ],
+      "result": {
+        "kind": "field"
+      },
+      "actions": [],
+      "return_value": {
+        "kind": "expression",
+        "value": {
+          "kind": "call",
+          "name": "helper",
+          "arguments": [
+            {
+              "kind": "parameter",
+              "name": "helper"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "__compact_param_0",
+      "parameters": [
+        {
+          "name": "value",
+          "ty": {
+            "kind": "field"
+          }
+        }
+      ],
+      "result": {
+        "kind": "field"
+      },
+      "actions": [],
+      "return_value": {
+        "kind": "expression",
+        "value": {
+          "kind": "parameter",
+          "name": "value"
+        }
+      }
+    },
+    {
+      "name": "ordinal_caller",
+      "parameters": [
+        {
+          "name": "context",
+          "ty": {
+            "kind": "field"
+          }
+        }
+      ],
+      "result": {
+        "kind": "field"
+      },
+      "actions": [],
+      "return_value": {
+        "kind": "expression",
+        "value": {
+          "kind": "call",
+          "name": "__compact_param_0",
+          "arguments": [
+            {
+              "kind": "parameter",
+              "name": "context"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "variant_pack",
+      "parameters": [
+        {
+          "name": "Ok",
+          "ty": {
+            "kind": "field"
+          }
+        },
+        {
+          "name": "r#Ok",
+          "ty": {
+            "kind": "field"
+          }
+        },
+        {
+          "name": "Err",
+          "ty": {
+            "kind": "field"
+          }
+        },
+        {
+          "name": "r#Err",
+          "ty": {
+            "kind": "field"
+          }
+        },
+        {
+          "name": "Some",
+          "ty": {
+            "kind": "field"
+          }
+        },
+        {
+          "name": "r#Some",
+          "ty": {
+            "kind": "field"
+          }
+        },
+        {
+          "name": "None",
+          "ty": {
+            "kind": "field"
+          }
+        },
+        {
+          "name": "r#None",
+          "ty": {
+            "kind": "field"
+          }
+        }
+      ],
+      "result": {
+        "kind": "vector",
+        "element": {
+          "kind": "field"
+        },
+        "length": 8
+      },
+      "actions": [],
+      "return_value": {
+        "kind": "expression",
+        "value": {
+          "kind": "vector",
+          "element": {
+            "kind": "field"
+          },
+          "elements": [
+            {
+              "kind": "parameter",
+              "name": "Ok"
+            },
+            {
+              "kind": "parameter",
+              "name": "r#Ok"
+            },
+            {
+              "kind": "parameter",
+              "name": "Err"
+            },
+            {
+              "kind": "parameter",
+              "name": "r#Err"
+            },
+            {
+              "kind": "parameter",
+              "name": "Some"
+            },
+            {
+              "kind": "parameter",
+              "name": "r#Some"
+            },
+            {
+              "kind": "parameter",
+              "name": "None"
+            },
+            {
+              "kind": "parameter",
+              "name": "r#None"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

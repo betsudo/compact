@@ -369,6 +369,12 @@ fn emits_a_pure_field_circuit_as_parseable_rust() {
     syn::parse_file(&source).unwrap();
     assert!(source.contains("pub use midnight_compact_runtime as runtime;"));
     assert!(source.contains("pub fn identity("));
-    assert!(source.contains("value: runtime::Field"));
+    super::support::assert_type_import(
+        &source,
+        &["pure_circuits"],
+        "Field",
+        "self::runtime::Field",
+    );
+    assert!(source.contains("value: Field"));
     assert!(source.contains("Ok(value)"));
 }

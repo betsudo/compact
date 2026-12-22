@@ -52,7 +52,7 @@ fn main() {
     assert!(circuit.recorded && circuit.observed_call);
     assert_eq!(
         format!("{:x}", Sha256::digest(rendered.source.as_bytes())),
-        "d82cbc9fa4bf03b2a6e80d5bbff76a540899a34ec5d9ae691d1ccc0657315960"
+        "e0b90c28ed4968341124b0bc52e773edc1d0af68af5865a5709fd18edba18755"
     );
     let output = std::path::PathBuf::from(std::env::var_os("OUT_DIR").unwrap());
     std::fs::write(output.join("contract.rs"), rendered.source).unwrap();

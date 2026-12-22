@@ -18,6 +18,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+import current_fixture_test_support as current_mock
 from unittest.mock import patch
 
 import did_digest_reducer_gate as gate
@@ -56,7 +57,11 @@ class ReducerGateTests(unittest.TestCase):
         self.static_patch = patch.object(gate.ledger_static, "FIXTURE_HASHES", {"spend.bzkir": digest})
         self.static_patch.start()
         self.addCleanup(self.static_patch.stop)
-        put(self.root / gate.FIXTURE, "fresh fixture")
+        expected = current_mock.fixture_data(self.root, str(gate.FIXTURE_ROOT),
+            str(gate.SOURCE), gate.PACKAGE, "full IR")
+        mock = patch.dict(gate.reducer.CURRENT_FIXTURES, {str(gate.FIXTURE_ROOT): expected})
+        mock.start()
+        self.addCleanup(mock.stop)
         self.env = {"MIDNIGHT_PP": str(self.root / "pp"),
                     "MIDNIGHT_LEDGER_TEST_STATIC_DIR": str(self.root / "static"),
                     "PATH": str(self.root / "tools")}
@@ -76,6 +81,7 @@ class ReducerGateTests(unittest.TestCase):
                 "observed_call": True, "recording_status": "available"}]})
             put(output / "compiler/contract-info.json", {"circuits": [{"name": "verify", "proof": True}]})
             put(output / "compiler/contract-manifest.json", "manifest")
+            put(output / "compiler/rust-compatibility.json", {"compatibility": {"runtime_abi": 50}})
             put(output / "zkir/verify.zkir", "source IR")
             put(output / "contract/compact-rust-ir.json", "full IR")
         elif label == "zkir-version":
@@ -87,6 +93,7 @@ class ReducerGateTests(unittest.TestCase):
             runner = self.target / "proof-checks/compact-rust-proof-smoke"
             put(runner, "#!/bin/sh\nexit 0\n")
             runner.chmod(0o755)
+            current_mock.put_cargo_events(stdout_path, self.target, [receipt["current_fixture_binding"]])
         elif label == "prepare-proof-material":
             put(self.root / "pp/parameter7", "parameter material")
             self.assertEqual(argv[-2:], ["--parameter-k", "7"])
@@ -153,6 +160,24 @@ class ReducerGateTests(unittest.TestCase):
         self.corrupt = "replay"
         self.assertIn("replay bytes differ", self.run_gate()["error"])
 
+
+    def test_current_and_historical_roles_and_normal_units_are_distinct(self):
+        result = self.run_gate()
+        self.assertEqual(result["status"], "passed", result.get("error"))
+        binding = result["current_fixture_binding"]
+        self.assertNotEqual(binding["source_hashes"][binding["current_source"]],
+                            binding["source_hashes"][binding["historical_source"]])
+        self.assertEqual(set(result["current_fixture_compiled_units"]),
+                         {binding["current_source"], binding["SDK_source"]})
+        self.assertIn(str((self.root / "run/proof-runner-cargo.jsonl").resolve()), result["current_fixture_artifact_hashes"])
+
+    def test_historical_cargo_selection_refuses_before_commands(self):
+        manifest = self.root / gate.FIXTURE_ROOT / "Cargo.toml"
+        manifest.write_text(manifest.read_text().replace('path="current_generated.rs"', 'path="lib.rs"'))
+        result = self.run_gate()
+        self.assertEqual(result["status"], "failed")
+        self.assertIn("Cargo library must select", result["error"])
+        self.assertEqual(self.calls, [])
 
 if __name__ == "__main__":
     unittest.main()

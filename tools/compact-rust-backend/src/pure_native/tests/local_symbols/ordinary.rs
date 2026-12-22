@@ -1,6 +1,17 @@
 // This file is part of Compact.
 // Copyright (C) 2026 Midnight Foundation
 // SPDX-License-Identifier: Apache-2.0
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//  	http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
 use super::*;
 
 #[test]
@@ -23,9 +34,10 @@ fn ordinary_names_same_key_shadows_and_unit_views_match_frozen_output() {
             assertion(reference("flag")),
         ),
     ] {
-        assert_eq!(
-            observe(&source, &HashMap::new(), &HashMap::new()),
-            old_oracle::observe(&source, &HashMap::new(), &HashMap::new())
+        byte_literal_presentation::assert_matches_old(
+            &observe(&source, &HashMap::new(), &HashMap::new()),
+            &old_oracle::observe(&source, &HashMap::new(), &HashMap::new()),
+            &format!("{source:?}"),
         );
     }
     let outer = Type::Boolean;
@@ -36,8 +48,9 @@ fn ordinary_names_same_key_shadows_and_unit_views_match_frozen_output() {
             reference("x"),
         ],
     };
-    assert_eq!(
-        observe(&source, &parameters, &HashMap::new()),
-        old_oracle::observe(&source, &parameters, &HashMap::new())
+    byte_literal_presentation::assert_matches_old(
+        &observe(&source, &parameters, &HashMap::new()),
+        &old_oracle::observe(&source, &parameters, &HashMap::new()),
+        &format!("{source:?}"),
     );
 }

@@ -185,8 +185,8 @@ fn stateful_parameters_are_checked_before_cell_writes() {
     };
     let source = render(&contract).unwrap();
     syn::parse_file(&source).unwrap();
-    assert!(source.contains("__compact_param_0: bool"));
-    assert!(source.contains("crate::ledger_slots::flag.write(context, __compact_param_0)?"));
+    assert!(source.contains("value: bool"));
+    assert!(source.contains("crate::ledger_slots::flag.write(context, value)?"));
 
     contract.stateful_circuits[0].parameters[0].ty = Type::Field;
     assert_eq!(
@@ -243,10 +243,10 @@ fn counter_parameter_requires_uint16_and_a_known_name() {
         }],
     };
     let source = render(&contract).unwrap();
-    assert!(source.contains("__compact_param_0.value() as u16"));
+    assert!(source.contains("amount.value() as u16"));
     assert!(source.contains("pub fn increment_by_call<'observed, Private>("));
     assert!(source.contains("let input = runtime::fab::AlignedValue::from(amount);"));
-    assert_eq!(source.matches("amount:").count(), 3);
+    assert_eq!(source.matches("amount:").count(), 4);
 
     let mut two_parameters = contract.clone();
     two_parameters.stateful_circuits[0]
@@ -383,9 +383,8 @@ fn counter_parameter_requires_uint16_and_a_known_name() {
     );
 }
 
-#[test]
-fn ledger_read_return_must_match_the_declared_cell() {
-    let mut contract = Contract {
+fn cell_read_contract(ty: Type) -> Contract {
+    Contract {
         schema_version: SCHEMA_VERSION,
         type_aliases: vec![],
         constructor: None,
@@ -395,7 +394,7 @@ fn ledger_read_return_must_match_the_declared_cell() {
             id: "flag".into(),
             index: 0,
             path: vec![],
-            declaration: LedgerFieldKind::Cell { ty: Type::Boolean },
+            declaration: LedgerFieldKind::Cell { ty: ty.clone() },
         }],
         circuits: vec![],
         stateful_circuits: vec![StatefulCircuit {
@@ -404,16 +403,28 @@ fn ledger_read_return_must_match_the_declared_cell() {
             name: "read_flag".into(),
             parameters: vec![],
             actions: vec![],
-            result: Type::Boolean,
+            result: ty,
             return_value: StateReturn::CellRead {
                 field: "flag".into(),
                 index: 0,
             },
         }],
-    };
+    }
+}
+
+#[test]
+fn ledger_read_return_must_match_the_declared_cell() {
+    let mut contract = cell_read_contract(Type::Boolean);
     let source = render(&contract).unwrap();
-    assert!(source.contains("crate::ledger_slots::flag.read(context)?"));
-    assert!(source.contains("let result = read_step.result"));
+    let native = native_body(&source, "read_flag");
+    assert!(native.contains("CircuitFrame :: new (context)"));
+    assert!(native.contains("frame . apply"));
+    assert_eq!(native.matches("flag . read (context)").count(), 1);
+    assert!(native.contains("let result = read_value"));
+    assert!(native.contains("frame . finish (result)"));
+    assert!(!native.contains("total_cost"));
+    assert!(!native.contains("private_transcript_outputs"));
+    assert!(source.contains(".record_read(frame)?"));
 
     contract.stateful_circuits[0].result = Type::Field;
     assert_eq!(
@@ -434,9 +445,8 @@ fn ledger_read_return_must_match_the_declared_cell() {
     );
 }
 
-#[test]
-fn counter_read_returns_uint64() {
-    let mut contract = Contract {
+fn counter_read_contract() -> Contract {
+    Contract {
         schema_version: SCHEMA_VERSION,
         type_aliases: vec![],
         constructor: None,
@@ -463,9 +473,111 @@ fn counter_read_returns_uint64() {
                 index: 0,
             },
         }],
+    }
+}
+
+fn native_body(source: &str, name: &str) -> String {
+    use quote::ToTokens;
+    let file = syn::parse_file(source).unwrap();
+    let module = file
+        .items
+        .iter()
+        .find_map(|item| match item {
+            syn::Item::Mod(module) if module.ident == "ledger_contract" => Some(module),
+            _ => None,
+        })
+        .unwrap();
+    let function = module
+        .content
+        .as_ref()
+        .unwrap()
+        .1
+        .iter()
+        .find_map(|item| match item {
+            syn::Item::Fn(function) if function.sig.ident == name => Some(function),
+            _ => None,
+        })
+        .unwrap();
+    function.block.to_token_stream().to_string()
+}
+
+fn counter_native_body(source: &str) -> String {
+    native_body(source, "read_round")
+}
+
+#[test]
+fn specialized_cell_read_frames_keep_declared_carriers_without_conversion_or_clone() {
+    for ty in [
+        Type::Boolean,
+        Type::Field,
+        Type::Bytes { length: 32 },
+        Type::OpaqueString,
+        Type::OpaqueBytes,
+    ] {
+        let source = render(&cell_read_contract(ty)).unwrap();
+        let native = native_body(&source, "read_flag");
+        assert!(native.contains("CircuitFrame :: new (context)"));
+        assert_eq!(native.matches("flag . read (context)").count(), 1);
+        assert!(native.contains("let result = read_value"));
+        assert!(native.contains("frame . finish (result)"));
+        assert!(!native.contains("BoundedUint"));
+        assert!(!native.contains("clone"));
+        assert!(!native.contains("total_cost"));
+    }
+}
+
+#[test]
+fn actionful_cell_read_returns_keep_prior_actions_and_the_accumulator_layout() {
+    for action in [
+        StateAction::Sequence { actions: vec![] },
+        StateAction::CellWrite {
+            field: "flag".into(),
+            index: 0,
+            value: Expr::Boolean { value: true },
+        },
+    ] {
+        let mut contract = cell_read_contract(Type::Boolean);
+        contract.stateful_circuits[0].actions.push(action);
+        let native = native_body(&render(&contract).unwrap(), "read_flag");
+        assert!(!native.contains("CircuitFrame"));
+        assert!(native.contains("RunningCost :: default"));
+        assert!(native.contains("total_cost += read_step . gas_cost"));
+        assert_eq!(native.matches("flag . read (context)").count(), 1);
+        if matches!(
+            contract.stateful_circuits[0].actions[0],
+            StateAction::CellWrite { .. }
+        ) {
+            assert!(native.find("flag . write").unwrap() < native.find("flag . read").unwrap());
+        }
+    }
+}
+
+#[test]
+fn expression_form_cell_read_keeps_its_existing_lowering_owner() {
+    let mut contract = cell_read_contract(Type::Boolean);
+    contract.stateful_circuits[0].return_value = StateReturn::Expression {
+        value: Expr::CellRead {
+            field: "flag".into(),
+            index: 0,
+        },
     };
+    let native = native_body(&render(&contract).unwrap(), "read_flag");
+    assert!(!native.contains("CircuitFrame"));
+    assert!(native.contains("RunningCost :: default"));
+    assert_eq!(native.matches("flag . read (context)").count(), 1);
+}
+
+#[test]
+fn counter_read_returns_uint64() {
+    let mut contract = counter_read_contract();
     let source = render(&contract).unwrap();
-    assert!(source.contains("crate::ledger_slots::round.read(context)?"));
+    let native = counter_native_body(&source);
+    assert!(native.contains("CircuitFrame :: new (context)"));
+    assert!(native.contains("frame . apply"));
+    assert_eq!(native.matches("round . read (context)").count(), 1);
+    assert!(native.contains("frame . finish (result)"));
+    assert!(!native.contains("total_cost"));
+    assert!(!native.contains("private_transcript_outputs"));
     assert!(source.contains("crate::ledger_slots::round"));
     assert!(source.contains(".record_read(frame)?"));
     assert!(source.contains("pub struct Contract<W>"));
@@ -481,6 +593,49 @@ fn counter_read_returns_uint64() {
             actual: Type::Boolean,
         })
     );
+}
+
+#[test]
+fn actionful_counter_returns_keep_the_existing_accumulator_layout() {
+    for action in [
+        StateAction::Sequence { actions: vec![] },
+        StateAction::CounterIncrement {
+            field: "round".into(),
+            index: 0,
+            amount: CounterAmount::Literal { value: 2 },
+        },
+    ] {
+        let mut contract = counter_read_contract();
+        contract.stateful_circuits[0].actions.push(action);
+        let native = counter_native_body(&render(&contract).unwrap());
+        assert!(!native.contains("CircuitFrame"));
+        assert!(native.contains("RunningCost :: default"));
+        assert!(native.contains("total_cost += read_step . gas_cost"));
+        assert_eq!(native.matches("round . read (context)").count(), 1);
+        if matches!(
+            contract.stateful_circuits[0].actions[0],
+            StateAction::CounterIncrement { .. }
+        ) {
+            assert!(
+                native.find("round . increment").unwrap() < native.find("round . read").unwrap()
+            );
+        }
+    }
+}
+
+#[test]
+fn expression_form_counter_read_keeps_its_existing_lowering_owner() {
+    let mut contract = counter_read_contract();
+    contract.stateful_circuits[0].return_value = StateReturn::Expression {
+        value: Expr::CounterRead {
+            field: "round".into(),
+            index: 0,
+        },
+    };
+    let native = counter_native_body(&render(&contract).unwrap());
+    assert!(!native.contains("CircuitFrame"));
+    assert!(native.contains("RunningCost :: default"));
+    assert_eq!(native.matches("round . read (context)").count(), 1);
 }
 
 #[test]
@@ -606,7 +761,7 @@ fn pure_call_action_checks_arguments_and_discards_result() {
     assert!(
         render(&contract)
             .unwrap()
-            .contains("crate::pure_circuits::identity(__compact_param_0)?;")
+            .contains("crate::pure_circuits::identity(seed)?;")
     );
     contract.stateful_circuits[0].actions = vec![StateAction::PureCall {
         name: "identity".into(),

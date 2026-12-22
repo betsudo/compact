@@ -726,30 +726,26 @@ pub mod pure_circuits {
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub fn noSchemaFamilyResolverHint() -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
-        Ok(runtime::FixedBytes::new([
-            109u8, 105u8, 100u8, 110u8, 105u8, 103u8, 104u8, 116u8, 58u8, 118u8, 99u8, 58u8, 115u8,
-            99u8, 104u8, 101u8, 109u8, 97u8, 58u8, 110u8, 111u8, 45u8, 104u8, 105u8, 110u8, 116u8,
-            0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-        ]))
+        Ok(runtime::FixedBytes::new(
+            *b"midnight:vc:schema:no-hint\0\0\0\0\0\0",
+        ))
     }
     pub fn assertValidSchemaRef(
         schema: crate::types::SchemaRef,
     ) -> Result<(), runtime::CompactError> {
         if !((schema.clone()).packageId
-            != runtime::FixedBytes::new([
-                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            ]))
+            != runtime::FixedBytes::new(
+                *b"\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+            ))
         {
             return Err(runtime::CompactError::AssertionFailed(
                 "Schema package id must be set".to_owned(),
             ));
         }
         if !((schema.clone()).schemaId
-            != runtime::FixedBytes::new([
-                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            ]))
+            != runtime::FixedBytes::new(
+                *b"\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+            ))
         {
             return Err(runtime::CompactError::AssertionFailed(
                 "Schema id must be set".to_owned(),
@@ -787,11 +783,9 @@ pub mod pure_circuits {
                     ));
                 }
                 if !((hint.clone()).resolverHint
-                    != runtime::FixedBytes::new([
-                        0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                        0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                        0u8, 0u8,
-                    ]))
+                    != runtime::FixedBytes::new(
+                        *b"\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+                    ))
                 {
                     return Err(runtime::CompactError::AssertionFailed(
                         "Schema resolver hint must not be empty".to_owned(),
@@ -889,18 +883,14 @@ pub mod pure_circuits {
         })
     }
     pub fn issuanceContextTag() -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
-        Ok(runtime::FixedBytes::new([
-            109u8, 105u8, 100u8, 110u8, 105u8, 103u8, 104u8, 116u8, 58u8, 118u8, 99u8, 58u8, 105u8,
-            115u8, 115u8, 117u8, 97u8, 110u8, 99u8, 101u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            0u8, 0u8, 0u8, 0u8,
-        ]))
+        Ok(runtime::FixedBytes::new(
+            *b"midnight:vc:issuance\0\0\0\0\0\0\0\0\0\0\0\0",
+        ))
     }
     pub fn presentationContextTag() -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
-        Ok(runtime::FixedBytes::new([
-            109u8, 105u8, 100u8, 110u8, 105u8, 103u8, 104u8, 116u8, 58u8, 118u8, 99u8, 58u8, 112u8,
-            114u8, 101u8, 115u8, 101u8, 110u8, 116u8, 97u8, 116u8, 105u8, 111u8, 110u8, 0u8, 0u8,
-            0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-        ]))
+        Ok(runtime::FixedBytes::new(
+            *b"midnight:vc:presentation\0\0\0\0\0\0\0\0",
+        ))
     }
     pub(crate) fn proofPayloadRootForContext(
         bodyRoot: runtime::FixedBytes<32>,
@@ -1133,20 +1123,18 @@ pub mod pure_circuits {
         if !((((((binding.clone()).holderVerificationMethodRef).clone()).didContractAddress)
             .clone())
         .bytes
-            != runtime::FixedBytes::new([
-                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            ]))
+            != runtime::FixedBytes::new(
+                *b"\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+            ))
         {
             return Err(runtime::CompactError::AssertionFailed(
                 "Explicit holder binding DID contract address must be set".to_owned(),
             ));
         }
         if !((((binding.clone()).holderVerificationMethodRef).clone()).methodId
-            != runtime::FixedBytes::new([
-                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            ]))
+            != runtime::FixedBytes::new(
+                *b"\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+            ))
         {
             return Err(runtime::CompactError::AssertionFailed(
                 "Explicit holder binding method reference must be set".to_owned(),
@@ -1259,20 +1247,18 @@ pub mod pure_circuits {
         binding: crate::types::OffchainMidnightHolderBinding,
     ) -> Result<(), runtime::CompactError> {
         if !((binding.clone()).holderDidStateHash
-            != runtime::FixedBytes::new([
-                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            ]))
+            != runtime::FixedBytes::new(
+                *b"\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+            ))
         {
             return Err(runtime::CompactError::AssertionFailed(
                 "Offchain Midnight holder state hash must be set".to_owned(),
             ));
         }
         if !((binding.clone()).holderMethodId
-            != runtime::FixedBytes::new([
-                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            ]))
+            != runtime::FixedBytes::new(
+                *b"\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+            ))
         {
             return Err(runtime::CompactError::AssertionFailed(
                 "Offchain Midnight holder method id must be set".to_owned(),
@@ -1345,11 +1331,9 @@ pub mod pure_circuits {
     }
     pub fn noSecretHolderChallengeResponse()
     -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
-        Ok(runtime::FixedBytes::new([
-            109u8, 105u8, 100u8, 110u8, 105u8, 103u8, 104u8, 116u8, 58u8, 118u8, 99u8, 58u8, 110u8,
-            111u8, 45u8, 104u8, 111u8, 108u8, 100u8, 101u8, 114u8, 45u8, 114u8, 101u8, 115u8,
-            112u8, 111u8, 110u8, 115u8, 101u8, 0u8, 0u8,
-        ]))
+        Ok(runtime::FixedBytes::new(
+            *b"midnight:vc:no-holder-response\0\0",
+        ))
     }
     pub fn secretHolderBindingCommitment(
         holderSecret: runtime::FixedBytes<32>,
@@ -1362,11 +1346,7 @@ pub mod pure_circuits {
         verifierChallengeHash: runtime::FixedBytes<32>,
     ) -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
         Ok(runtime::persistent_hash((
-            runtime::FixedBytes::new([
-                109u8, 105u8, 100u8, 110u8, 105u8, 103u8, 104u8, 116u8, 58u8, 118u8, 99u8, 58u8,
-                104u8, 111u8, 108u8, 100u8, 101u8, 114u8, 45u8, 99u8, 104u8, 97u8, 108u8, 108u8,
-                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            ]),
+            runtime::FixedBytes::new(*b"midnight:vc:holder-chall\0\0\0\0\0\0\0\0"),
             holderSecret,
             verifierChallengeHash,
         )))
@@ -1376,11 +1356,7 @@ pub mod pure_circuits {
         verifierDomainHash: runtime::FixedBytes<32>,
     ) -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
         Ok(runtime::persistent_hash((
-            runtime::FixedBytes::new([
-                109u8, 105u8, 100u8, 110u8, 105u8, 103u8, 104u8, 116u8, 58u8, 118u8, 99u8, 58u8,
-                104u8, 111u8, 108u8, 100u8, 101u8, 114u8, 45u8, 112u8, 115u8, 101u8, 117u8, 100u8,
-                111u8, 110u8, 121u8, 109u8, 0u8, 0u8, 0u8, 0u8,
-            ]),
+            runtime::FixedBytes::new(*b"midnight:vc:holder-pseudonym\0\0\0\0"),
             holderSecret,
             verifierDomainHash,
         )))
@@ -1406,11 +1382,7 @@ pub mod pure_circuits {
         blindingFactor: runtime::FixedBytes<32>,
     ) -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
         Ok(runtime::persistent_hash((
-            runtime::FixedBytes::new([
-                109u8, 105u8, 100u8, 110u8, 105u8, 103u8, 104u8, 116u8, 58u8, 118u8, 99u8, 58u8,
-                98u8, 108u8, 105u8, 110u8, 100u8, 45u8, 104u8, 111u8, 108u8, 100u8, 101u8, 114u8,
-                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            ]),
+            runtime::FixedBytes::new(*b"midnight:vc:blind-holder\0\0\0\0\0\0\0\0"),
             holderSecretCommitment,
             issuerNonce,
             blindingFactor,
@@ -1584,20 +1556,17 @@ pub mod pure_circuits {
         Ok(())
     }
     pub fn noProtocolResponseReference() -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
-        Ok(runtime::FixedBytes::new([
-            109u8, 105u8, 100u8, 110u8, 105u8, 103u8, 104u8, 116u8, 58u8, 118u8, 99u8, 58u8, 112u8,
-            114u8, 111u8, 116u8, 111u8, 99u8, 111u8, 108u8, 58u8, 110u8, 111u8, 110u8, 101u8, 0u8,
-            0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-        ]))
+        Ok(runtime::FixedBytes::new(
+            *b"midnight:vc:protocol:none\0\0\0\0\0\0\0",
+        ))
     }
     pub fn assertValidVerificationMethodRef(
         verificationMethodRef: crate::types::VerificationMethodRef,
     ) -> Result<(), runtime::CompactError> {
         if !((verificationMethodRef.clone()).methodId
-            != runtime::FixedBytes::new([
-                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            ]))
+            != runtime::FixedBytes::new(
+                *b"\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+            ))
         {
             return Err(runtime::CompactError::AssertionFailed(
                 "Verification method reference must be set".to_owned(),
@@ -1935,10 +1904,9 @@ pub mod pure_circuits {
         registryRef: crate::types::StatusRegistryRef,
     ) -> Result<(), runtime::CompactError> {
         if !((registryRef.clone()).registryId
-            != runtime::FixedBytes::new([
-                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            ]))
+            != runtime::FixedBytes::new(
+                *b"\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+            ))
         {
             return Err(runtime::CompactError::AssertionFailed(
                 "Status registry id must be set".to_owned(),
@@ -1966,10 +1934,9 @@ pub mod pure_circuits {
             ((binding.clone()).registryRef).clone(),
         )?;
         if !((binding.clone()).statusHandleCommitment
-            != runtime::FixedBytes::new([
-                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            ]))
+            != runtime::FixedBytes::new(
+                *b"\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+            ))
         {
             return Err(runtime::CompactError::AssertionFailed(
                 "Status handle commitment must be set".to_owned(),
@@ -1989,11 +1956,7 @@ pub mod pure_circuits {
         commitments: crate::types::DigitalPassportClaimCommitments,
     ) -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
         Ok(runtime::persistent_hash((
-            runtime::FixedBytes::new([
-                109u8, 105u8, 100u8, 110u8, 105u8, 103u8, 104u8, 116u8, 58u8, 118u8, 99u8, 58u8,
-                100u8, 105u8, 103u8, 105u8, 116u8, 97u8, 108u8, 45u8, 112u8, 97u8, 115u8, 115u8,
-                112u8, 111u8, 114u8, 116u8, 58u8, 118u8, 49u8, 0u8,
-            ]),
+            runtime::FixedBytes::new(*b"midnight:vc:digital-passport:v1\0"),
             (commitments.clone()).firstNameCommitment,
             (commitments.clone()).lastNameCommitment,
             (commitments.clone()).dateOfBirthCommitment,
@@ -2034,16 +1997,8 @@ pub mod pure_circuits {
     pub fn documentNumberNullCommitment() -> Result<runtime::FixedBytes<32>, runtime::CompactError>
     {
         Ok(runtime::persistent_hash((
-            runtime::FixedBytes::new([
-                109u8, 105u8, 100u8, 110u8, 105u8, 103u8, 104u8, 116u8, 58u8, 118u8, 99u8, 58u8,
-                100u8, 105u8, 103u8, 105u8, 116u8, 97u8, 108u8, 45u8, 112u8, 97u8, 115u8, 115u8,
-                112u8, 111u8, 114u8, 116u8, 58u8, 110u8, 105u8, 108u8,
-            ]),
-            runtime::FixedBytes::new([
-                100u8, 111u8, 99u8, 117u8, 109u8, 101u8, 110u8, 116u8, 45u8, 110u8, 117u8, 109u8,
-                98u8, 101u8, 114u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                0u8, 0u8, 0u8, 0u8, 0u8,
-            ]),
+            runtime::FixedBytes::new(*b"midnight:vc:digital-passport:nil"),
+            runtime::FixedBytes::new(*b"document-number\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"),
         )))
     }
     pub fn assertValidDigitalPassportCredentialPrivateParts(
@@ -2082,10 +2037,9 @@ pub mod pure_circuits {
             == crate::pure_circuits::documentNumberNullCommitment()?
         {
             if !((((privateParts.clone()).claimValues).clone()).documentNumberValue
-                == runtime::FixedBytes::new([
-                    0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                    0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                ]))
+                == runtime::FixedBytes::new(
+                    *b"\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+                ))
             {
                 return Err(
                     runtime::CompactError::AssertionFailed(
@@ -2095,10 +2049,9 @@ pub mod pure_circuits {
                 );
             }
             if !((((privateParts.clone()).openings).clone()).documentNumberOpening
-                == runtime::FixedBytes::new([
-                    0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                    0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                ]))
+                == runtime::FixedBytes::new(
+                    *b"\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+                ))
             {
                 return Err(
                     runtime::CompactError::AssertionFailed(
@@ -2155,22 +2108,14 @@ pub mod pure_circuits {
         schema: crate::types::SchemaRef,
     ) -> Result<(), runtime::CompactError> {
         if !((schema.clone()).packageId
-            == runtime::FixedBytes::new([
-                109u8, 105u8, 100u8, 110u8, 105u8, 103u8, 104u8, 116u8, 58u8, 118u8, 99u8, 58u8,
-                100u8, 105u8, 103u8, 105u8, 116u8, 97u8, 108u8, 45u8, 112u8, 97u8, 115u8, 115u8,
-                112u8, 111u8, 114u8, 116u8, 0u8, 0u8, 0u8, 0u8,
-            ]))
+            == runtime::FixedBytes::new(*b"midnight:vc:digital-passport\0\0\0\0"))
         {
             return Err(runtime::CompactError::AssertionFailed(
                 "Digital-passport package identifier mismatch".to_owned(),
             ));
         }
         if !((schema.clone()).schemaId
-            == runtime::FixedBytes::new([
-                100u8, 105u8, 103u8, 105u8, 116u8, 97u8, 108u8, 45u8, 112u8, 97u8, 115u8, 115u8,
-                112u8, 111u8, 114u8, 116u8, 58u8, 118u8, 49u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            ]))
+            == runtime::FixedBytes::new(*b"digital-passport:v1\0\0\0\0\0\0\0\0\0\0\0\0\0"))
         {
             return Err(runtime::CompactError::AssertionFailed(
                 "Digital-passport schema identifier mismatch".to_owned(),
@@ -2236,10 +2181,9 @@ pub mod pure_circuits {
             }
         }
         if !((request.clone()).verifierChallengeHash
-            != runtime::FixedBytes::new([
-                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            ]))
+            != runtime::FixedBytes::new(
+                *b"\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+            ))
         {
             return Err(runtime::CompactError::AssertionFailed(
                 "Digital-passport verifier challenge must be set".to_owned(),

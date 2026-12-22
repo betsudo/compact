@@ -1,0 +1,138 @@
+{
+  "schema": 1,
+  "kind": "reviewed-default-bundled-readability-source-successors",
+  "authority": "Evidence index only; not compiler, capability, artifact or proof authority.",
+  "source_epoch": "5955be84f0d2130cc50a98e23a0b7072fc873ed1",
+  "fixtures": [
+    {
+      "fixture": "nested-map-remove",
+      "source": {
+        "path": "examples/rust_backend/effect_plan_nested_map_remove.compact",
+        "sha256": "beb069da80aa6f1a0cbef10a456ce02874c15c97aacea340b1678920356cbdad"
+      },
+      "retained_ir": {
+        "path": "tools/compact-rust-backend/tests/effect-plan-nested-map-remove-schema20-ir.json",
+        "sha256": "55a97a40f23fa6b69c3d90abff8bae2b7bdacbaa77cf50a86b24f3621ebc9add"
+      },
+      "golden": {
+        "path": "tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/effect_plan_nested_map_remove.rs",
+        "predecessor_sha256": "2a1e16f16ca4febc1be88bc3476e05f4da9730ea58cc63278a61131bc76f0b43",
+        "successor_sha256": "fc6791eb7645ada6a481444d6f87a1d63ee18df9d2219c66ac4021ce5c43f37a",
+        "before_bytes": 6156,
+        "after_bytes": 6232,
+        "before_lines": 151,
+        "after_lines": 158
+      },
+      "actual_raw_lib_sha256": "cfe4e6f14ee7d901eb71f39f6174cf46c6de362ff12b939bebf9b8b6cf4d5730",
+      "registered_executed_OUT_DIR_sha256": "cfe4e6f14ee7d901eb71f39f6174cf46c6de362ff12b939bebf9b8b6cf4d5730",
+      "fresh_source_packaging": "Original default bundled runtime-rs; unmodified raw manifest/tree; separate formatted comparison snapshot.",
+      "original_test_ids": [
+        "removal::source_generated_removal_matches_typescript_and_preserves_nested_siblings"
+      ]
+    },
+    {
+      "fixture": "field-observation",
+      "source": {
+        "path": "examples/rust_backend/field_observation_oracle.compact",
+        "sha256": "2a6f8804d4fff23769588d838d2225c7dfb1db82278c6f535ad2946e2f6c9f4c"
+      },
+      "retained_ir": {
+        "path": "tools/compact-rust-backend/tests/field-observation-schema20-ir.json",
+        "sha256": "a96fd00c8f0130c4db6b50a1f6e0d784626b62b2eb29c35aa2aaff7fb87d3feb"
+      },
+      "golden": {
+        "path": "tools/compact-rust-backend/tests/generated-snapshots/examples/rust_backend/field_observation_oracle.rs",
+        "predecessor_sha256": "12650f74b4153836e5aaa0a85c6efea73bdcd97470116f69e12f2e28e61787d7",
+        "successor_sha256": "d2d63de85a4a22d56f7cce0cbde7c7531233cf624e25ec1ea853218e1d4c543b",
+        "before_bytes": 34410,
+        "after_bytes": 31080,
+        "before_lines": 793,
+        "after_lines": 693
+      },
+      "actual_raw_lib_sha256": "4357100d49f814de287e15b5b8ea8a14feb7528beee29f3e6207b384c47cc2f2",
+      "registered_executed_OUT_DIR_sha256": "4357100d49f814de287e15b5b8ea8a14feb7528beee29f3e6207b384c47cc2f2",
+      "fresh_source_packaging": "Original default bundled runtime-rs; unmodified raw manifest/tree; separate formatted comparison snapshot.",
+      "original_test_ids": [
+        "field_observation::direct_composite_helpers_order_and_selected_reads_match_typescript"
+      ]
+    },
+    {
+      "fixture": "coracle",
+      "source": {
+        "path": "test-center/test-contracts/coracle.compact",
+        "sha256": "10ced7203dddacb0f8f72fb7b8cd77601ce48e27d44e1629404971c9500a919f"
+      },
+      "retained_ir": {
+        "path": "tools/compact-rust-backend/tests/coracle-source-schema20-ir.json",
+        "sha256": "6af56bd824b7c9f97753b56a79e2dde501051f3c5aa074832079e0e403ae8630"
+      },
+      "golden": {
+        "path": "tools/compact-rust-backend/tests/generated-snapshots/test-center/test-contracts/coracle.rs",
+        "predecessor_sha256": "217c702d86fd5b59c72a00c0bbe056b5061667a2432579e3ce8d97baceba524c",
+        "successor_sha256": "4f73d5b236b3c7d4e91063f1be317c02abe1a0bcd4fab033115a06515b96383d",
+        "before_bytes": 292797,
+        "after_bytes": 271110,
+        "before_lines": 5326,
+        "after_lines": 5006
+      },
+      "actual_raw_lib_sha256": "5f120cdd37fe262f4810f3e0232bb1388b538c58877dc68890fb098700d4cc3c",
+      "registered_executed_OUT_DIR_sha256": "5f120cdd37fe262f4810f3e0232bb1388b538c58877dc68890fb098700d4cc3c",
+      "fresh_source_packaging": "Original default bundled runtime-rs; unmodified raw manifest/tree; separate formatted comparison snapshot.",
+      "original_test_ids": [
+        "concede::original_concede_native_matches_corrected_ts_on_seeded_game",
+        "direct_exports::color_predicates_match_captured_player_keys_and_reject_other_roles",
+        "direct_exports::alive_predicate_checks_position_without_interpreting_the_opening",
+        "guess::original_guess_native_recorded_matches_ts",
+        "recording_stack::stack_child",
+        "recording_stack::original_withdraw_fits_normal_and_explicit_two_mib_workers",
+        "start::original_start_native_matches_corrected_ts_from_seeded_prestates",
+        "withdraw::original_withdraw_native_recorded_matches_independent_ts"
+      ]
+    }
+  ],
+  "qualification": {
+    "path": "genuine-source-triple-v1/qualification-result-v1.json",
+    "sha256": "f645e156a7b807f5266ed31ea0f0c9fe74956d1b01ec4a4d77539ba19afc81b3",
+    "live_original_frontend_and_public_cli": true,
+    "frontend_flags": [],
+    "original_checker_result": "Three expected stale comparisons before deliberate successor update; no assertion failures. No post-update checker rerun claimed.",
+    "variants": [
+      "Original registered OUT_DIR/canonical SDK",
+      "Actual unchanged emitted package/bundled SDK"
+    ],
+    "unique_original_test_ids": 10,
+    "retained_oracle_rows": {
+      "success": 42,
+      "expected_refusal": 90,
+      "total": 132
+    },
+    "exact_raw_OUT_DIR_join": true,
+    "bundled_runtime_file_count": 122,
+    "root_external_identity_count": 524,
+    "selected_exact_external_identity_count_per_fresh_consumer": 405,
+    "one_runtime_and_macro_crate_per_consumer": true,
+    "frozen_source_payloads": 879,
+    "frozen_consumer_input_files": 67,
+    "platform": "Docker Desktop Linux ARM64 VM; host Chez original frontend and host formatter.",
+    "raw_manifest_binding": "Only raw tree is authenticated by raw compiler manifest; formatted snapshots have independent byte bindings and are not rewritten authenticated packages."
+  },
+  "reviews": {
+    "independent-generation-and-diff-review-v1.json": "4d9c6c46e1df31e17ac78a5c65098beb15ea788300f606b534339ce8a7fb1663",
+    "independent-registered-consumer-review-v1.json": "9c4d0e72ee16f80b01570b3130d482b768f5480cec2e331b2b4e8a9090100524",
+    "independent-fresh-bundled-consumer-review-v1.json": "0316ae1a82cf3205523076f6e7f529d8ade2fc59bf8cbb985eda69b3c6f40b2f"
+  },
+  "measurement": {
+    "three_file_byte_delta": -24941,
+    "three_file_line_delta": -413,
+    "no_monotonic_size_requirement": true,
+    "no_performance_claim": true
+  },
+  "preservation": "Original source, IR, origins, capabilities, programs, test/support/oracle/refusal assertions and historical proof evidence remain unchanged. Coracle original stack parent and four self-test children preserved.",
+  "open_gates": [
+    "Full retained source corpus and functional assets/consumers",
+    "Full original Fold script, legacy/library/sensitivity controls and Clippy tool prerequisite",
+    "Exact current source/proof successor and funded strict application/replay where applicable",
+    "Native macOS launch, required bare/native Linux, integration and CI",
+    "Session2 held EntryPoint and real two-contract qualification; local publication hold"
+  ]
+}

@@ -1,6 +1,17 @@
 // This file is part of Compact.
 // Copyright (C) 2026 Midnight Foundation
 // SPDX-License-Identifier: Apache-2.0
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//  	http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
 
 //! Native leaf syntax from already checked literal, name and ownership facts.
 use crate::{
@@ -48,8 +59,8 @@ impl LeafSink for NativeLeafSink {
                 syn::parse_quote!(runtime::Field::from_le_bytes(&[#(#bytes),*]).expect("validated Compact Field literal"))
             }
             CheckedLeaf::Bytes(bytes) => {
-                let values = byte_literals(bytes);
-                syn::parse_quote!(runtime::FixedBytes::new([#(#values),*]))
+                let literal = syn::LitByteStr::new(bytes, Span::call_site());
+                syn::parse_quote!(runtime::FixedBytes::new(*#literal))
             }
             CheckedLeaf::Unsigned(facts) => match facts.maximum() {
                 UnsignedMaximum::Small(_) => {

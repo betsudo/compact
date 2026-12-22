@@ -66,12 +66,19 @@ pub(super) fn run(root: &Path, verify: bool) -> Result<(), Box<dyn Error>> {
         &std::fs::read(root.join("contract/compact-rust-ir.json"))?,
         retained_ir,
     )?;
-    let descriptor: serde_json::Value = serde_json::from_str(include_str!(
+    let descriptor_bytes = include_str!(
         "../../compact-rust-backend/tests/effectful-return-current-typed-ledger9-artifacts.json"
-    ))?;
+    );
+    let descriptor: serde_json::Value = serde_json::from_str(descriptor_bytes)?;
     let artifacts: std::collections::BTreeMap<String, String> =
         serde_json::from_value(descriptor["artifacts"].clone())?;
     for (path, expected) in artifacts {
+        let expected = super::current_readable_raw::expected_digest(
+            "typed:effectful-return",
+            descriptor_bytes.as_bytes(),
+            &path,
+            &expected,
+        )?;
         let bytes = std::fs::read(root.join(&path))?;
         if hex::encode(midnight_base_crypto::hash::persistent_hash(&bytes).0) != expected {
             return Err(format!("effectful current source artifact differs: {path}").into());

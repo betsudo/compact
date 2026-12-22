@@ -25,14 +25,18 @@ pub mod pure_circuits {
 /// Typed descriptors for Compact ledger declarations.
 #[allow(non_upper_case_globals)]
 pub mod ledger_slots {
+    use self::runtime::Field;
     use midnight_compact_runtime as runtime;
-    pub const table: runtime::slots::MapSlot<bool, runtime::Field> =
-        runtime::slots::MapSlot::new(&[0u8]);
-    pub const history: runtime::slots::MapSlot<bool, runtime::Field> =
-        runtime::slots::MapSlot::new(&[1u8]);
+    pub const table: runtime::slots::MapSlot<bool, Field> = runtime::slots::MapSlot::new(&[0u8]);
+    pub const history: runtime::slots::MapSlot<bool, Field> = runtime::slots::MapSlot::new(&[1u8]);
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod ledger_contract {
+    use self::runtime::BoundedUint;
+    use self::runtime::CompactError;
+    use self::runtime::Field;
+    use self::runtime::context::CircuitContext;
+    use self::runtime::context::CircuitResult;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub struct LedgerView<'a> {
@@ -48,17 +52,13 @@ pub mod ledger_contract {
     }
     impl<'a, D: runtime::ledger::DB> PublicStateView<'a, D> {
         /// Inspect this declared Map in the borrowed public state.
-        pub fn table(
-            &self,
-        ) -> Result<runtime::ledger::MapView<'a, bool, runtime::Field, D>, runtime::CompactError>
-        {
+        pub fn table(&self) -> Result<runtime::ledger::MapView<'a, bool, Field, D>, CompactError> {
             crate::ledger_slots::table.inspect(self.state)
         }
         /// Inspect this declared Map in the borrowed public state.
         pub fn history(
             &self,
-        ) -> Result<runtime::ledger::MapView<'a, bool, runtime::Field, D>, runtime::CompactError>
-        {
+        ) -> Result<runtime::ledger::MapView<'a, bool, Field, D>, CompactError> {
             crate::ledger_slots::history.inspect(self.state)
         }
     }
@@ -76,7 +76,7 @@ pub mod ledger_contract {
     pub trait Witnesses<Private> {}
     pub fn initial_state<Private>(
         __compact_context: runtime::context::ConstructorContext<Private>,
-    ) -> Result<runtime::context::ConstructorResult<Private>, runtime::CompactError> {
+    ) -> Result<runtime::context::ConstructorResult<Private>, CompactError> {
         let state = runtime::ledger::contract_state(vec![
             runtime::ledger::constructor_map(),
             runtime::ledger::constructor_map(),
@@ -85,15 +85,15 @@ pub mod ledger_contract {
             let mut context = runtime::context::ConstructorResult::new(__compact_context, state)
                 .into_circuit_context(runtime::ledger::ContractAddress::default());
             let mut total_cost = runtime::context::RunningCost::default();
-            let __compact_constructor_local_0: runtime::Field = runtime::Field::from(1u128);
+            let __compact_constructor_local_0: Field = runtime::Field::from(1u128);
             let step = context.insert_map(0, true, __compact_constructor_local_0)?;
             context = step.context;
-            let __compact_constructor_local_1: runtime::Field = runtime::Field::from(2u128);
+            let __compact_constructor_local_1: Field = runtime::Field::from(2u128);
             let step = context.insert_map(0, false, __compact_constructor_local_1)?;
             context = step.context;
             let step = context.remove_map(0, false)?;
             context = step.context;
-            let __compact_constructor_local_2: runtime::Field = runtime::Field::from(3u128);
+            let __compact_constructor_local_2: Field = runtime::Field::from(3u128);
             let step = context.insert_map(1, true, __compact_constructor_local_2)?;
             context = step.context;
             let step = context.reset_map(1)?;
@@ -105,11 +105,8 @@ pub mod ledger_contract {
         }
     }
     pub fn table_size<Private>(
-        context: runtime::context::CircuitContext<Private>,
-    ) -> Result<
-        runtime::context::CircuitResult<Private, runtime::BoundedUint<18446744073709551615>>,
-        runtime::CompactError,
-    > {
+        context: CircuitContext<Private>,
+    ) -> Result<CircuitResult<Private, BoundedUint<18446744073709551615>>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let read_step = crate::ledger_slots::table.size(context)?;
@@ -125,11 +122,8 @@ pub mod ledger_contract {
         })
     }
     pub fn history_size<Private>(
-        context: runtime::context::CircuitContext<Private>,
-    ) -> Result<
-        runtime::context::CircuitResult<Private, runtime::BoundedUint<18446744073709551615>>,
-        runtime::CompactError,
-    > {
+        context: CircuitContext<Private>,
+    ) -> Result<CircuitResult<Private, BoundedUint<18446744073709551615>>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let read_step = crate::ledger_slots::history.size(context)?;
@@ -145,9 +139,8 @@ pub mod ledger_contract {
         })
     }
     pub fn get_true<Private>(
-        context: runtime::context::CircuitContext<Private>,
-    ) -> Result<runtime::context::CircuitResult<Private, runtime::Field>, runtime::CompactError>
-    {
+        context: CircuitContext<Private>,
+    ) -> Result<CircuitResult<Private, Field>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let read_step = crate::ledger_slots::table.lookup(context, true)?;
@@ -162,9 +155,8 @@ pub mod ledger_contract {
         })
     }
     pub fn get_false_history<Private>(
-        context: runtime::context::CircuitContext<Private>,
-    ) -> Result<runtime::context::CircuitResult<Private, runtime::Field>, runtime::CompactError>
-    {
+        context: CircuitContext<Private>,
+    ) -> Result<CircuitResult<Private, Field>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let read_step = crate::ledger_slots::history.lookup(context, false)?;
@@ -180,58 +172,47 @@ pub mod ledger_contract {
     }
     /// Circuits with a replayable ordered ledger program.
     pub mod recorded {
+        use self::runtime::BoundedUint;
+        use self::runtime::CompactError;
+        use self::runtime::Field;
+        use self::runtime::context::CircuitContext;
+        use self::runtime::recording::RecordedCircuitResult;
         use midnight_compact_runtime as runtime;
         pub fn table_size<Private>(
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<
-                Private,
-                runtime::BoundedUint<18446744073709551615>,
-            >,
-            runtime::CompactError,
-        > {
+            context: CircuitContext<Private>,
+        ) -> Result<RecordedCircuitResult<Private, BoundedUint<18446744073709551615>>, CompactError>
+        {
             let frame = runtime::recording::RecordingFrame::new(context);
             let (frame, __compact_map_size_0) = crate::ledger_slots::table.record_size(frame)?;
-            let __compact_effect_0: runtime::BoundedUint<18446744073709551615> =
+            let __compact_effect_0: BoundedUint<18446744073709551615> =
                 <runtime::BoundedUint<18446744073709551615>>::new(__compact_map_size_0 as u128)?;
             Ok(frame.finish(__compact_effect_0))
         }
         pub fn history_size<Private>(
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<
-                Private,
-                runtime::BoundedUint<18446744073709551615>,
-            >,
-            runtime::CompactError,
-        > {
+            context: CircuitContext<Private>,
+        ) -> Result<RecordedCircuitResult<Private, BoundedUint<18446744073709551615>>, CompactError>
+        {
             let frame = runtime::recording::RecordingFrame::new(context);
             let (frame, __compact_map_size_0) = crate::ledger_slots::history.record_size(frame)?;
-            let __compact_effect_0: runtime::BoundedUint<18446744073709551615> =
+            let __compact_effect_0: BoundedUint<18446744073709551615> =
                 <runtime::BoundedUint<18446744073709551615>>::new(__compact_map_size_0 as u128)?;
             Ok(frame.finish(__compact_effect_0))
         }
         pub fn get_true<Private>(
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, runtime::Field>,
-            runtime::CompactError,
-        > {
+            context: CircuitContext<Private>,
+        ) -> Result<RecordedCircuitResult<Private, Field>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let __compact_effect_0: bool = true;
-            let (frame, __compact_effect_1): (_, runtime::Field) =
+            let (frame, __compact_effect_1): (_, Field) =
                 crate::ledger_slots::table.record_lookup(frame, __compact_effect_0)?;
             Ok(frame.finish(__compact_effect_1))
         }
         pub fn get_false_history<Private>(
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, runtime::Field>,
-            runtime::CompactError,
-        > {
+            context: CircuitContext<Private>,
+        ) -> Result<RecordedCircuitResult<Private, Field>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let __compact_effect_0: bool = false;
-            let (frame, __compact_effect_1): (_, runtime::Field) =
+            let (frame, __compact_effect_1): (_, Field) =
                 crate::ledger_slots::history.record_lookup(frame, __compact_effect_0)?;
             Ok(frame.finish(__compact_effect_1))
         }
@@ -240,13 +221,10 @@ pub mod ledger_contract {
         impl Contract {
             pub fn table_size<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
+                context: CircuitContext<Private>,
             ) -> Result<
-                runtime::recording::RecordedCircuitResult<
-                    Private,
-                    runtime::BoundedUint<18446744073709551615>,
-                >,
-                runtime::CompactError,
+                RecordedCircuitResult<Private, BoundedUint<18446744073709551615>>,
+                CompactError,
             > {
                 crate::ledger_contract::recorded::table_size(context)
             }
@@ -274,13 +252,10 @@ pub mod ledger_contract {
             }
             pub fn history_size<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
+                context: CircuitContext<Private>,
             ) -> Result<
-                runtime::recording::RecordedCircuitResult<
-                    Private,
-                    runtime::BoundedUint<18446744073709551615>,
-                >,
-                runtime::CompactError,
+                RecordedCircuitResult<Private, BoundedUint<18446744073709551615>>,
+                CompactError,
             > {
                 crate::ledger_contract::recorded::history_size(context)
             }
@@ -308,11 +283,8 @@ pub mod ledger_contract {
             }
             pub fn get_true<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, runtime::Field>,
-                runtime::CompactError,
-            > {
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, Field>, CompactError> {
                 crate::ledger_contract::recorded::get_true(context)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -332,11 +304,8 @@ pub mod ledger_contract {
             }
             pub fn get_false_history<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, runtime::Field>,
-                runtime::CompactError,
-            > {
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, Field>, CompactError> {
                 crate::ledger_contract::recorded::get_false_history(context)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -384,34 +353,28 @@ pub mod ledger_contract {
     impl<W> Contract<W> {
         pub fn table_size<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, runtime::BoundedUint<18446744073709551615>>,
-            runtime::CompactError,
-        > {
+            context: CircuitContext<Private>,
+        ) -> Result<CircuitResult<Private, BoundedUint<18446744073709551615>>, CompactError>
+        {
             crate::ledger_contract::table_size(context)
         }
         pub fn history_size<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, runtime::BoundedUint<18446744073709551615>>,
-            runtime::CompactError,
-        > {
+            context: CircuitContext<Private>,
+        ) -> Result<CircuitResult<Private, BoundedUint<18446744073709551615>>, CompactError>
+        {
             crate::ledger_contract::history_size(context)
         }
         pub fn get_true<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::context::CircuitResult<Private, runtime::Field>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+        ) -> Result<CircuitResult<Private, Field>, CompactError> {
             crate::ledger_contract::get_true(context)
         }
         pub fn get_false_history<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::context::CircuitResult<Private, runtime::Field>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+        ) -> Result<CircuitResult<Private, Field>, CompactError> {
             crate::ledger_contract::get_false_history(context)
         }
         /// Access replayable circuit calls for this contract.

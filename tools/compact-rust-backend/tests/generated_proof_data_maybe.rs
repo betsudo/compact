@@ -20,6 +20,9 @@ use compact_rust_backend::{
 };
 use serde_json::{Value, json};
 
+#[path = "support/type_imports.rs"]
+mod type_imports;
+
 fn original() -> Value {
     serde_json::from_str(include_str!(
         "../fixtures/upstream-672/tiny-get/compact-rust-ir.json"
@@ -141,6 +144,12 @@ fn genuine_get_returns_actual_concrete_maybe_and_captures_before_one_call() {
             .count(),
         3 // getter and the separately admitted authenticated clear/set mutations
     );
+    type_imports::assert_type_import(
+        &out.source,
+        &["ledger_contract", "recorded"],
+        "Maybe",
+        "crate::types::Maybe",
+    );
     let method = owned_method(&out.source, "get_proof_data").unwrap();
     assert_eq!(method.sig.inputs.len(), 2); // self + context; no public/private/witness argument
     let syn::ReturnType::Type(_, result) = &method.sig.output else {
@@ -170,10 +179,7 @@ fn genuine_get_returns_actual_concrete_maybe_and_captures_before_one_call() {
     let syn::GenericArgument::Type(output) = arguments.args.iter().nth(1).unwrap() else {
         panic!("typed actual result")
     };
-    assert_eq!(
-        quote::quote!(#output).to_string(),
-        "crate :: types :: Maybe"
-    );
+    assert_eq!(quote::quote!(#output).to_string(), "Maybe");
     assert_eq!(method.block.stmts.len(), 4);
     let syn::Stmt::Item(syn::Item::Const(guard)) = &method.block.stmts[0] else {
         panic!("macro-free API guard")
@@ -363,13 +369,15 @@ fn concrete_compiler_maybe_instantiation_name_is_preserved_in_output_type() {
     let mut value = original();
     replace_strings(&mut value, "Maybe", "MaybeCompact1");
     let out = render(value);
+    type_imports::assert_type_import(
+        &out.source,
+        &["ledger_contract", "recorded"],
+        "MaybeCompact1",
+        "crate::types::MaybeCompact1",
+    );
     let method = owned_method(&out.source, "get_proof_data").unwrap();
     let output = &method.sig.output;
-    assert!(
-        quote::quote!(#output)
-            .to_string()
-            .contains("crate :: types :: MaybeCompact1")
-    );
+    assert!(quote::quote!(#output).to_string().contains("MaybeCompact1"));
 }
 
 #[test]

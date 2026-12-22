@@ -1,0 +1,114 @@
+{
+  "schema": "generated-readability-source-excerpts/v1",
+  "status": "FINAL_ASSEMBLY_DRAFT_PATHS_NOT_YET_QUALIFIED",
+  "generation_epoch": "1c7cf9b0e9831e4d375932ceec507ce9bfd5be79",
+  "prior_qualified_backend_source": "3d13966cfd71f67a734b78376f9eba6ff4d2d775",
+  "final_assembly_source": null,
+  "scope": "Exact slices of complete generated current siblings and preserved historical DID source; not standalone consumer programs or alternate bodies.",
+  "libraries": [
+    {
+      "case": "did-row0000",
+      "registry_id": "examples/rust_backend/did_adoption/packages/contract/src/did.compact",
+      "flags": [],
+      "historical_path": "tests-rust-backend/did-adoption/lib.rs",
+      "historical_sha256": "4a2f3e9a0f022dcc10fe66822ec6acef45282a1dc1b65f66df829b2d5a45bc5a",
+      "current_path": "tests-rust-backend/did-adoption/current_generated.rs",
+      "current_sha256": "e5a9ed1c4f03458e854eb2038c4e962410df2ce457db2cbd53c28027c9b63a02",
+      "bytes": 407221,
+      "lines": 7907,
+      "manifest": "tests-rust-backend/did-adoption/Cargo.toml",
+      "source_sha256": "632f34af543924edb185fe9c8eda54aa4ca0503b0b9e8ee3ff06ec470f6d7456"
+    },
+    {
+      "case": "digital-passport-row0001",
+      "registry_id": "examples/rust_backend/vc_passport_adoption/src/digital-passport-credential.compact",
+      "flags": [],
+      "historical_path": "tests-rust-backend/vc-passport-adoption/lib.rs",
+      "historical_sha256": "aa87431e9778970a739221f88fbb83970412576e1a72819d7183613db2621009",
+      "current_path": "tests-rust-backend/vc-passport-adoption/current_generated.rs",
+      "current_sha256": "2476a4e7aee40e2f4c7ad7f326c2870b1100b477c3fa821c25e9f01b19f6b4fe",
+      "bytes": 167553,
+      "lines": 3508,
+      "manifest": "tests-rust-backend/vc-passport-adoption/Cargo.toml",
+      "source_sha256": "c2db910878fa3b8e86d2fd1be129401e42db9100ccfa3c229acb9b59b4241624"
+    }
+  ],
+  "excerpts": [
+    {
+      "label": "historical-did-digest",
+      "path": "tests-rust-backend/did-adoption/lib.rs",
+      "whole_sha256": "4a2f3e9a0f022dcc10fe66822ec6acef45282a1dc1b65f66df829b2d5a45bc5a",
+      "first_line": 448,
+      "last_line": 469,
+      "slice_sha256": "a13bdc9e3a72800b4ee0ab21098f84f7dfa93907b70bbebf90745b00e475b58c",
+      "slice_bytes": 1041,
+      "standalone_compilable_claim": false
+    },
+    {
+      "label": "current-did-digest",
+      "path": "tests-rust-backend/did-adoption/current_generated.rs",
+      "whole_sha256": "e5a9ed1c4f03458e854eb2038c4e962410df2ce457db2cbd53c28027c9b63a02",
+      "first_line": 457,
+      "last_line": 474,
+      "slice_sha256": "acd05c632deb1c7e40871fea167038c754b50f056782fbc8a7a4a90c812247a9",
+      "slice_bytes": 736,
+      "standalone_compilable_claim": false
+    },
+    {
+      "label": "current-vc-context-tag",
+      "path": "tests-rust-backend/vc-passport-adoption/current_generated.rs",
+      "whole_sha256": "2476a4e7aee40e2f4c7ad7f326c2870b1100b477c3fa821c25e9f01b19f6b4fe",
+      "first_line": 893,
+      "last_line": 897,
+      "slice_sha256": "38c9e80af4a73112c8abfa501f7da23547a191f295ae1923a28e2a272e97254d",
+      "slice_bytes": 190,
+      "standalone_compilable_claim": false
+    },
+    {
+      "label": "current-did-scoped-imports",
+      "path": "tests-rust-backend/did-adoption/current_generated.rs",
+      "whole_sha256": "e5a9ed1c4f03458e854eb2038c4e962410df2ce457db2cbd53c28027c9b63a02",
+      "first_line": 428,
+      "last_line": 439,
+      "slice_sha256": "131d33403050b0999c4d103895d49e4255061c9b9e9b1df59e8e456e52c2d33b",
+      "slice_bytes": 458,
+      "standalone_compilable_claim": false
+    },
+    {
+      "label": "historical-did-Schnorr-signature",
+      "path": "tests-rust-backend/did-adoption/lib.rs",
+      "whole_sha256": "4a2f3e9a0f022dcc10fe66822ec6acef45282a1dc1b65f66df829b2d5a45bc5a",
+      "first_line": 1295,
+      "last_line": 1301,
+      "slice_sha256": "f0b1f698501fbe669177ca20b11e00effdbd48155a82e098b311f34c4d702a92",
+      "slice_bytes": 414,
+      "standalone_compilable_claim": false
+    },
+    {
+      "label": "current-did-Schnorr-signature",
+      "path": "tests-rust-backend/did-adoption/current_generated.rs",
+      "whole_sha256": "e5a9ed1c4f03458e854eb2038c4e962410df2ce457db2cbd53c28027c9b63a02",
+      "first_line": 1254,
+      "last_line": 1260,
+      "slice_sha256": "f66e1a7efc8164f382ec636a6552f832f5994871e8b432af4be805bc35dfe4d4",
+      "slice_bytes": 314,
+      "standalone_compilable_claim": false
+    },
+    {
+      "label": "current-did-ordered-call-and-accounting",
+      "path": "tests-rust-backend/did-adoption/current_generated.rs",
+      "whole_sha256": "e5a9ed1c4f03458e854eb2038c4e962410df2ce457db2cbd53c28027c9b63a02",
+      "first_line": 1368,
+      "last_line": 1380,
+      "slice_sha256": "59def2a7cec9c38fed372fb27161bbd1b3359bd620fe36eb988a9a442d260d12",
+      "slice_bytes": 535,
+      "standalone_compilable_claim": false
+    }
+  ],
+  "pending_final_gates": [
+    "Exact final-source metadata/lock/dependency/CargoJSON/depinfo/ELF and original66tests join for these repository paths",
+    "Independent full patch/application review",
+    "Final catalogue/host/corpus/proof-applicability gates remain distinct"
+  ],
+  "old_proof_or_ArtifactIdentity_retagged": false
+}

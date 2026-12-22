@@ -43,7 +43,7 @@ fn run_case(root: &Path, observation_policy: bool) -> Result<(), Box<dyn Error>>
     for (path, expected) in [
         (
             "contract/lib.rs",
-            "4ee769974c7896ed75aa78f9092e5c776a6ec6ebd12efbc6676e71aee7d2e465",
+            "19cabaf624ae820208ffaba9785f5e4ee4295514929e4fee2363eaf7f86720c0",
         ),
         (
             "zkir/send_to_self.zkir",

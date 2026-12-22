@@ -20,6 +20,7 @@ entrypoint does not issue Source69, arm a proof epoch, or authorize a workflow.
 Whole target/output bytes are deferred for independent Data and owned cleanup.
 """
 import argparse
+import ast
 import ctypes
 import hashlib
 import importlib.util
@@ -44,6 +45,11 @@ GLOBAL_SECONDS = 1800
 TARGET_CAP = 4*1024**3
 OUTPUT_CAP = 512*1024**2
 HOME_CAP = 1024**3
+
+PREFIX = "tools/compact-rust-backend/tests/vector-family-current/legacy-harness/"
+# Versioned current-v3 transition only; all frozen 4ccb authority stays exact.
+CURRENT_OWNER_PREINVERSE = {'tools/compact-rust-backend/check_stateful_product_vector_widening.py': {'currentBytes': 32171, 'currentSHA256': '6d36e81998cc9acaadc583a9e18db6b7095626d5caef91f8d8b5813b669a3559', 'priorBytes': 31832, 'priorSHA256': 'b8a3a1499e150c9d94f9e1777901631a6bafeee0de054f7fef4906277b565adb'}, 'tools/compact-rust-backend/check_direct_stateful_vector_literal_returns.py': {'currentBytes': 28906, 'currentSHA256': '72a5aae26470e2d2f379f5ae8d48f63e075053b818371a35226a135bb27a350f', 'priorBytes': 28567, 'priorSHA256': '315c1ed4e71ac2af9771f6df4df8309464e6a10f49fba5b70c53452409bc44ad'}}
+CURRENT_OWNER_OPTIN = b'    parser.add_argument("--current-readable-raw", action="store_true")\n    args = parser.parse_args()\n    if args.current_readable_raw:\n        import current_readable_raw\n        current_readable_raw.activate(True, os.environ)\n    else:\n        require("COMPACT_CURRENT_READABLE_RAW_EPOCH" not in os.environ,\n                "explicit --current-readable-raw required")\n'
 
 
 def need(ok, message):
@@ -479,7 +485,7 @@ def main(argv=None):
         tmp_probe=out/'tmp/executable-probe';tmp_probe.write_text('#!/bin/sh\nexit 0\n');tmp_probe.chmod(0o700)
         phases.run('tmp-executable',[tmp_probe],10)
         harness = out/'harness'
-        phases.run('materialize',[sys.executable,'-B',str(root/GENERATOR),'--source-root',root,'--expected-head',config['head'],'--expected-tree',config['tree'],'--output',harness,'--current-tool-context-v3'],120)
+        phases.run('materialize',[sys.executable,'-B',str(root/'.github/scripts/native_vector_legacy.py'),'--prepare-current-harness','--source-root',root,'--expected-head',config['head'],'--expected-tree',config['tree'],'--output',harness],120)
         # Private metadata may adapt the copied workspace lock; every external identity stays authoritative.
         shutil.copyfile(root/'Cargo.lock',harness/'build/Cargo.lock')
         manifest = harness/'build/Cargo.toml'
@@ -554,5 +560,190 @@ def main(argv=None):
     return 0 if result['status']=='BOTH_ORIGINAL_SCOPE76_OWNERS_PASSED_NOT_ADMITTED' else 1
 
 
+def current_owner_before_raw(actual, source):
+    """One reviewed two-owner transition, before the immutable routing inverse."""
+    row = CURRENT_OWNER_PREINVERSE.get(source)
+    need(row is not None, "Source outside exact two-owner current-v3 preinverse")
+    need(type(actual) is bytes and len(actual) == row["currentBytes"]
+            and hashlib.sha256(actual).hexdigest() == row["currentSHA256"],
+            "whole current-v3 owner body differs from preinverse authority")
+    need(actual.count(CURRENT_OWNER_OPTIN) == 1, "exact current-v3 owner opt-in block required")
+    prior = actual.replace(CURRENT_OWNER_OPTIN, b"    args = parser.parse_args()\n", 1)
+    need(len(prior) == row["priorBytes"]
+            and hashlib.sha256(prior).hexdigest() == row["priorSHA256"],
+            "whole prior-routing owner differs after exact opt-in preinverse")
+    return prior
+
+
+def _frozen_legacy_kernel(root, hold):
+    """Load only the unchanged whole-byte pinned derivation kernel as a library."""
+    generator = Path(root) / PREFIX / "prepare_legacy_harness.py"
+    pin, body = hold.file(generator, dict(path=str(generator), bytes=10065,
+        sha256="ff8d7cf27446740abefc2e52992668158c762e4671223f487505f6b467f5be7c", mode=0o644), body=True)
+    data_path = generator.with_name("derivation.json")
+    data_pin, data_body = hold.file(data_path, dict(path=str(data_path), bytes=207878,
+        sha256="7cbd29f7fae2067d45665ca84b81071f76cceac43738c1b13e5d8e01b5254128", mode=0o644), body=True)
+    namespace = {"__name__": "scope76_frozen_derivation_kernel", "__file__": str(generator)}
+    exec(compile(body, str(generator), "exec", dont_inherit=True), namespace)
+    need(namespace["DATA_SHA256"] == data_pin["sha256"], "frozen kernel/data authority differs")
+    data = json.loads(data_body)
+    need(data["schema"] == "finite-source-derived-legacy-vector-harness/v1"
+            and len(data["specs"]) == 3 and len(data["scope"]["entries"]) == 76,
+            "complete unchanged legacy derivation/scope required")
+    return data, namespace["derive"], data_pin
+
+
+
+def _frozen_current_context(root):
+    """Read the one unchanged 4ccb helper with a bounded descriptor before execution."""
+    path = physical(Path(root) / "tools/compact-rust-backend/scope76_current_context.py")
+    before = path.lstat()
+    stamp = lambda value: (value.st_dev, value.st_ino, value.st_mode, value.st_nlink,
+                           value.st_size, value.st_mtime_ns, value.st_ctime_ns)
+    need(before.st_size == 18437 and stat.S_IMODE(before.st_mode) == 0o644,
+         "unchanged whole 4ccb current-context helper required before loading")
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+    try:
+        need(stamp(os.fstat(fd)) == stamp(before), "frozen context helper rebound")
+        chunks, count = [], 0
+        while chunk := os.read(fd, min(65536, 18438 - count)):
+            count += len(chunk)
+            need(count <= 18437, "frozen context helper grew during read")
+            chunks.append(chunk)
+        body = b"".join(chunks)
+        need(count == 18437 and stamp(os.fstat(fd)) == stamp(path.lstat()) == stamp(before),
+             "frozen context helper changed during read")
+    finally:
+        os.close(fd)
+    need(hashlib.sha256(body).hexdigest() == "d4824da00e1a705d31f9cdec4025221ac436340164684dbb1559e2f16c46decc",
+         "unchanged whole 4ccb current-context helper required before loading")
+    spec = importlib.util.spec_from_file_location("scope76_frozen_current_context", path)
+    context = importlib.util.module_from_spec(spec)
+    exec(compile(body, str(path), "exec", dont_inherit=True), context.__dict__)
+    return context
+
+
+def _prepare_current_bodies(root, output, hold):
+    """Finite read-only construction; no Git identity or native admission is issued."""
+    data, derive, data_pin = _frozen_legacy_kernel(root, hold)
+    prepared, receipts = {}, []
+    def read(path):
+        return hold.file(path, body=True)[1]
+    for spec in data["specs"]:
+        actual = read(root / spec["source"])
+        original = actual
+        inverse = data["currentRoutingInverse"].get(spec["source"])
+        transition = None
+        if inverse is not None:
+            original = current_owner_before_raw(actual, spec["source"])
+            transition = dict(schema="scope76-current-owner-preinverse/v1",
+                              **CURRENT_OWNER_PREINVERSE[spec["source"]])
+            need(hashlib.sha256(original).hexdigest() == inverse["currentSHA256"],
+                    "prior owner routing differs from exact frozen inverse authority")
+            text = original.decode()
+            for edit in reversed(inverse["edits"]):
+                need(text[edit["start"]:edit["end"]] == edit["old"], "current-routing inverse premise differs")
+                text = text[:edit["start"]] + edit["new"] + text[edit["end"]:]
+            original = text.encode()
+            need(hashlib.sha256(original).hexdigest() == inverse["canonicalSHA256"],
+                    "canonical whole original owner inverse differs")
+        template = derive(original, spec)
+        text = template.replace("@@BIN_SUPPORT@@", str(root / "tools/compact-rust-backend/src/bin_support").replace("\\", "\\\\").replace('"', '\\"'))
+        text = text.replace("@@ROOT_PY@@", repr(str(root))).replace("@@PYROOT_PY@@", repr(str(root / "tools/compact-rust-backend")))
+        need("@@" not in text, "unexpanded private harness path")
+        if spec["kind"] == "owner":
+            ast.parse(text)
+        prepared[spec["output"]] = text.encode()
+        receipts.append(dict(source=spec["source"], wholeSHA256=hashlib.sha256(original).hexdigest(),
+            templateSHA256=hashlib.sha256(template.encode()).hexdigest(), output=spec["output"],
+            materializedSHA256=hashlib.sha256(text.encode()).hexdigest(), wholeInverseExact=True,
+            actualOwnerSHA256=hashlib.sha256(actual).hexdigest(), currentRoutingInverseExact=inverse is not None,
+            currentOwnerPreinverse=transition))
+    scope = data["materializedScopeBytes"].encode()
+    need(hashlib.sha256(scope).hexdigest() == data["scopeSHA256"] and json.loads(scope) == data["scope"],
+            "fixed76 scope changed")
+    for row in data["scope"]["entries"]:
+        if row["kind"] not in ("original", "frontend-refusal"):
+            continue
+        actual = read(root / row["path"])
+        need(len(actual) == row["bytes"] and hashlib.sha256(actual).hexdigest() == row["sha256"],
+                "original legacy source changed")
+        if row["kind"] == "original":
+            ir = root / "tools/compact-rust-backend/tests" / row["family"] / "goldens" / row["name"] / "source-ir.json"
+            need(hashlib.sha256(read(ir)).hexdigest() == row["irSHA256"], "original whole legacy IR changed")
+        elif "historicalLicense" in row:
+            license = row["historicalLicense"]
+            raw = read(root / license["rawPath"])
+            need(hashlib.sha256(raw).hexdigest() == license["historicalSHA256"] and actual.startswith(raw)
+                    and hashlib.sha256(actual[len(raw):]).hexdigest() == license["suffixSHA256"],
+                    "exact original negative raw/license transport changed")
+            need(hashlib.sha256(read(root / license["manifestPath"])).hexdigest() == license["manifestSHA256"]
+                    and hashlib.sha256(read(root / license["helperPath"])).hexdigest() == license["helperSHA256"],
+                    "original negative license law context changed")
+    prepared["bridge/scope.json"] = scope
+    cargo = data["bridgeCargoTemplate"].replace('ROOT/tools/compact-rust-backend/tests/vector-family-current/legacy-bridge/main.rs', str(output / "bridge/main.rs")).replace("ROOT/tools/compact-rust-backend", str(root / "tools/compact-rust-backend"))
+    need("ROOT/" not in cargo, "unexpanded private Cargo path")
+    prepared["build/Cargo.toml"] = cargo.encode()
+    return prepared, receipts, data_pin
+
+
+def prepare_current_harness(root, head, tree, output):
+    """Explicit current-v3 materialization; defaults retain the frozen generator."""
+    need(__debug__, "qualification preparation requires assertions enabled")
+    root, output = Path(root).absolute(), Path(output).absolute()
+    need(root.resolve(strict=True) == root and not output.exists() and not output.is_symlink()
+            and output.parent.resolve(strict=True) == output.parent,
+            "physical source and new exclusive private output required")
+    if output.is_relative_to(root):
+        prefix = root / "target/current-vector-qualification"
+        relative = output.relative_to(prefix) if output.is_relative_to(prefix) else None
+        need(relative is not None and len(relative.parts) == 2 and relative.parts[-1] == "harness"
+                and subprocess.run(["git", "-C", str(root), "check-ignore", "-q", str(output)]).returncode == 0,
+                "only explicit v3 ignored target invocation/harness may be inside source")
+    context = _frozen_current_context(root)
+    identity = context.identity
+    hold = context.Snapshot()
+    context_path = root / "tools/compact-rust-backend/scope76_current_context.py"
+    hold.file(context_path, dict(path=str(context_path), bytes=18437,
+              sha256="d4824da00e1a705d31f9cdec4025221ac436340164684dbb1559e2f16c46decc", mode=0o644))
+    adapter = root / ".github/scripts/native_vector_legacy.py"
+    need(Path(__file__).resolve(strict=True) == adapter, "actual current Root adapter required")
+    adapter_pin = hold.file(adapter)
+    need(identity(root) == (head, tree), "actual bound clean source HEAD/tree required")
+    prepared, receipts, data_pin = _prepare_current_bodies(root, output, hold)
+    hold.final()
+    need(identity(root) == (head, tree), "actual clean source changed before materialization")
+    output.mkdir()
+    for relative, payload in prepared.items():
+        path = output / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("xb") as stream:
+            stream.write(payload)
+    receipt = dict(schema="private-source-derived-legacy-harness/v1", status="MATERIALIZED_ONLY_NOT_BUILT_OR_EXECUTED",
+        sourceHead=head, sourceTree=tree, sourceRoot=str(root), harnessRoot=str(output), derivationSHA256=data_pin["sha256"],
+        inverses=receipts, files={p: dict(bytes=len(b), sha256=hashlib.sha256(b).hexdigest()) for p,b in prepared.items()},
+        currentMaterializer=dict(schema="scope76-current-owner-preinverse/v1", adapter=adapter_pin),
+        scope="Genuine current production source-derived legacy originalAST tool; no public CLI/profile/Source/SDK/runtime/proof qualification.")
+    with (output / "derivation-receipt.json").open("x") as stream:
+        stream.write(json.dumps(receipt, indent=2) + "\n")
+    hold.final()
+    need(identity(root) == (head, tree), "product source changed during harness preparation; preserve evidence")
+    return receipt
+
+
+def _prepare_current_main(argv):
+    parser = argparse.ArgumentParser(description="Explicit versioned current-v3 Scope76 materialization")
+    parser.add_argument("--source-root", type=Path, required=True)
+    parser.add_argument("--expected-head", required=True)
+    parser.add_argument("--expected-tree", required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args(argv)
+    receipt = prepare_current_harness(args.source_root, args.expected_head, args.expected_tree, args.output)
+    print(json.dumps(dict(status=receipt["status"], files=len(receipt["files"]))))
+    return 0
+
+
 if __name__ == '__main__':
+    if sys.argv[1:2] == ['--prepare-current-harness']:
+        raise SystemExit(_prepare_current_main(sys.argv[2:]))
     raise SystemExit(main())

@@ -167,11 +167,10 @@ pub mod types {
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod pure_circuits {
+    use crate::types::Names;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
-    pub fn round_trip(
-        value: crate::types::Names,
-    ) -> Result<crate::types::Names, runtime::CompactError> {
+    pub fn round_trip(value: Names) -> Result<Names, runtime::CompactError> {
         Ok(value.clone())
     }
 }

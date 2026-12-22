@@ -59,6 +59,10 @@ pub mod ledger_slots {
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod ledger_contract {
+    use self::runtime::BoundedUint;
+    use self::runtime::CompactError;
+    use self::runtime::context::CircuitContext;
+    use self::runtime::context::CircuitResult;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub struct LedgerView<'a> {
@@ -68,9 +72,7 @@ pub mod ledger_contract {
         meter: &'a runtime::context::WitnessReadMeter<'a>,
     }
     impl<'a> LedgerView<'a> {
-        pub fn calls(
-            &self,
-        ) -> Result<runtime::BoundedUint<18446744073709551615>, runtime::CompactError> {
+        pub fn calls(&self) -> Result<BoundedUint<18446744073709551615>, CompactError> {
             let value = crate::ledger_slots::calls.witness_read(self.meter)?;
             runtime::BoundedUint::<18446744073709551615>::new(value as u128)
         }
@@ -81,9 +83,7 @@ pub mod ledger_contract {
     }
     impl<'a, D: runtime::ledger::DB> PublicStateView<'a, D> {
         /// Decode this declared Counter as Compact Uint<64>.
-        pub fn calls(
-            &self,
-        ) -> Result<runtime::BoundedUint<{ u64::MAX as u128 }>, runtime::CompactError> {
+        pub fn calls(&self) -> Result<BoundedUint<{ u64::MAX as u128 }>, CompactError> {
             let value = crate::ledger_slots::calls.inspect(self.state)?;
             Ok(
                 runtime::BoundedUint::<{ u64::MAX as u128 }>::new(value as u128)
@@ -110,7 +110,7 @@ pub mod ledger_contract {
     }
     pub fn initial_state<Private>(
         __compact_context: runtime::context::ConstructorContext<Private>,
-    ) -> Result<runtime::context::ConstructorResult<Private>, runtime::CompactError> {
+    ) -> Result<runtime::context::ConstructorResult<Private>, CompactError> {
         let state = runtime::ledger::contract_state(vec![runtime::ledger::constructor_counter()]);
         Ok(runtime::context::ConstructorResult::new(
             __compact_context,
@@ -118,12 +118,12 @@ pub mod ledger_contract {
         ))
     }
     pub(crate) fn touch<Private, W: TryWitnesses<Private>>(
-        context: runtime::context::CircuitContext<Private>,
+        context: CircuitContext<Private>,
         witnesses: &W,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
-        let __compact_action_local_0: runtime::BoundedUint<65535> =
+        let __compact_action_local_0: BoundedUint<65535> =
             runtime::BoundedUint::<65535>::new(1u128)
                 .expect("Compact Uint literal fits its maximum");
         let step = crate::ledger_slots::calls
@@ -154,10 +154,10 @@ pub mod ledger_contract {
         })
     }
     pub fn accept<Private, W: TryWitnesses<Private>>(
-        context: runtime::context::CircuitContext<Private>,
+        context: CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: crate::types::Outer,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        input: crate::types::Outer,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let call_step = touch(context, witnesses)?;
@@ -174,15 +174,18 @@ pub mod ledger_contract {
     }
     /// Circuits with a replayable ordered ledger program.
     pub mod recorded {
+        use self::runtime::CompactError;
+        use self::runtime::context::CircuitContext;
+        use self::runtime::recording::RecordedCircuitResult;
+        use crate::types::Outer;
         use midnight_compact_runtime as runtime;
         pub fn accept<Private, W: super::TryWitnesses<Private>>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             witnesses: &W,
-            __compact_param_0: crate::types::Outer,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            __compact_param_0: Outer,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: crate::types::Outer = __compact_param_0;
+            let __compact_effect_0: Outer = __compact_param_0;
             #[allow(
                 clippy::let_and_return,
                 reason = "uniform Unit frames preserve ordered recording steps"
@@ -218,9 +221,9 @@ pub mod ledger_contract {
         impl<W> BorrowedContract<'_, W> {
             pub fn accept<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                __compact_param_0: crate::types::Outer,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
+                context: CircuitContext<Private>,
+                __compact_param_0: Outer,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError>
             where
                 W: super::TryWitnesses<Private>,
             {
@@ -274,9 +277,9 @@ pub mod ledger_contract {
     impl<W> Contract<W> {
         pub fn accept<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             __compact_param_0: crate::types::Outer,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError>
+        ) -> Result<CircuitResult<Private, ()>, CompactError>
         where
             W: TryWitnesses<Private>,
         {

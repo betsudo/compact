@@ -50,6 +50,9 @@ pub mod ledger_slots {
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod ledger_contract {
+    use self::runtime::CompactError;
+    use self::runtime::context::CircuitContext;
+    use self::runtime::context::CircuitResult;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub struct LedgerView<'a> {
@@ -65,11 +68,11 @@ pub mod ledger_contract {
     }
     impl<'a, D: runtime::ledger::DB> PublicStateView<'a, D> {
         /// Decode this declared Cell from the borrowed public state.
-        pub fn point(&self) -> Result<runtime::JubjubPoint, runtime::CompactError> {
+        pub fn point(&self) -> Result<runtime::JubjubPoint, CompactError> {
             crate::ledger_slots::point.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn boxed(&self) -> Result<crate::types::PointBox, runtime::CompactError> {
+        pub fn boxed(&self) -> Result<crate::types::PointBox, CompactError> {
             crate::ledger_slots::boxed.inspect(self.state)
         }
     }
@@ -87,7 +90,7 @@ pub mod ledger_contract {
     pub trait Witnesses<Private> {}
     pub fn initial_state<Private>(
         __compact_context: runtime::context::ConstructorContext<Private>,
-    ) -> Result<runtime::context::ConstructorResult<Private>, runtime::CompactError> {
+    ) -> Result<runtime::context::ConstructorResult<Private>, CompactError> {
         let state = runtime::ledger::contract_state(vec![
             runtime::ledger::try_constructor_cell::<
                 runtime::JubjubPoint,
@@ -104,12 +107,12 @@ pub mod ledger_contract {
         ))
     }
     pub fn set_point<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::JubjubPoint,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        value: runtime::JubjubPoint,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let step = crate::ledger_slots::point.write(context, __compact_param_0)?;
+        let step = crate::ledger_slots::point.write(context, value)?;
         let context = step.context;
         total_cost += step.gas_cost;
         let result = ();
@@ -121,29 +124,21 @@ pub mod ledger_contract {
         })
     }
     pub fn read_point<Private>(
-        context: runtime::context::CircuitContext<Private>,
-    ) -> Result<runtime::context::CircuitResult<Private, runtime::JubjubPoint>, runtime::CompactError>
-    {
-        let mut total_cost = runtime::context::RunningCost::default();
-        let private_transcript_outputs = Vec::new();
-        let read_step = crate::ledger_slots::point.read(context)?;
-        let context = read_step.context;
-        total_cost += read_step.gas_cost;
-        let result = read_step.result;
-        Ok(runtime::context::CircuitResult {
-            context,
-            result,
-            gas_cost: total_cost,
-            private_transcript_outputs,
-        })
+        context: CircuitContext<Private>,
+    ) -> Result<CircuitResult<Private, runtime::JubjubPoint>, CompactError> {
+        let frame = runtime::context::CircuitFrame::new(context);
+        let (frame, read_value) =
+            frame.apply(|context| crate::ledger_slots::point.read(context))?;
+        let result = read_value;
+        Ok(frame.finish(result))
     }
     pub fn set_box<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: crate::types::PointBox,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        value: crate::types::PointBox,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let step = crate::ledger_slots::boxed.write(context, __compact_param_0.clone())?;
+        let step = crate::ledger_slots::boxed.write(context, value.clone())?;
         let context = step.context;
         total_cost += step.gas_cost;
         let result = ();
@@ -155,67 +150,54 @@ pub mod ledger_contract {
         })
     }
     pub fn read_box<Private>(
-        context: runtime::context::CircuitContext<Private>,
-    ) -> Result<
-        runtime::context::CircuitResult<Private, crate::types::PointBox>,
-        runtime::CompactError,
-    > {
-        let mut total_cost = runtime::context::RunningCost::default();
-        let private_transcript_outputs = Vec::new();
-        let read_step = crate::ledger_slots::boxed.read(context)?;
-        let context = read_step.context;
-        total_cost += read_step.gas_cost;
-        let result = read_step.result;
-        Ok(runtime::context::CircuitResult {
-            context,
-            result,
-            gas_cost: total_cost,
-            private_transcript_outputs,
-        })
+        context: CircuitContext<Private>,
+    ) -> Result<CircuitResult<Private, crate::types::PointBox>, CompactError> {
+        let frame = runtime::context::CircuitFrame::new(context);
+        let (frame, read_value) =
+            frame.apply(|context| crate::ledger_slots::boxed.read(context))?;
+        let result = read_value;
+        Ok(frame.finish(result))
     }
     /// Circuits with a replayable ordered ledger program.
     pub mod recorded {
+        use self::runtime::CompactError;
+        use self::runtime::JubjubPoint;
+        use self::runtime::context::CircuitContext;
+        use self::runtime::recording::RecordedCircuitResult;
+        use crate::types::PointBox;
         use midnight_compact_runtime as runtime;
         pub fn set_point<Private>(
-            context: runtime::context::CircuitContext<Private>,
-            __compact_param_0: runtime::JubjubPoint,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+            __compact_param_0: JubjubPoint,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: runtime::JubjubPoint = __compact_param_0;
+            let __compact_effect_0: JubjubPoint = __compact_param_0;
             let frame = crate::ledger_slots::point.record_write(frame, __compact_effect_0)?;
             Ok(frame.finish(()))
         }
         pub fn read_point<Private>(
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, runtime::JubjubPoint>,
-            runtime::CompactError,
-        > {
+            context: CircuitContext<Private>,
+        ) -> Result<RecordedCircuitResult<Private, JubjubPoint>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let (frame, __compact_effect_0): (_, runtime::JubjubPoint) =
+            let (frame, __compact_effect_0): (_, JubjubPoint) =
                 crate::ledger_slots::point.record_read(frame)?;
             Ok(frame.finish(__compact_effect_0))
         }
         pub fn set_box<Private>(
-            context: runtime::context::CircuitContext<Private>,
-            __compact_param_0: crate::types::PointBox,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+            __compact_param_0: PointBox,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: crate::types::PointBox = __compact_param_0;
+            let __compact_effect_0: PointBox = __compact_param_0;
             let frame =
                 crate::ledger_slots::boxed.record_write(frame, (__compact_effect_0).clone())?;
             Ok(frame.finish(()))
         }
         pub fn read_box<Private>(
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, crate::types::PointBox>,
-            runtime::CompactError,
-        > {
+            context: CircuitContext<Private>,
+        ) -> Result<RecordedCircuitResult<Private, PointBox>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let (frame, __compact_effect_0): (_, crate::types::PointBox) =
+            let (frame, __compact_effect_0): (_, PointBox) =
                 crate::ledger_slots::boxed.record_read(frame)?;
             Ok(frame.finish((__compact_effect_0).clone()))
         }
@@ -224,10 +206,9 @@ pub mod ledger_contract {
         impl Contract {
             pub fn set_point<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                value: runtime::JubjubPoint,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+                value: JubjubPoint,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::set_point(context, value)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -251,11 +232,8 @@ pub mod ledger_contract {
             }
             pub fn read_point<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, runtime::JubjubPoint>,
-                runtime::CompactError,
-            > {
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, JubjubPoint>, CompactError> {
                 crate::ledger_contract::recorded::read_point(context)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -278,10 +256,9 @@ pub mod ledger_contract {
             }
             pub fn set_box<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                value: crate::types::PointBox,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+                value: PointBox,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::set_box(context, value)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -302,11 +279,8 @@ pub mod ledger_contract {
             }
             pub fn read_box<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, crate::types::PointBox>,
-                runtime::CompactError,
-            > {
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, PointBox>, CompactError> {
                 crate::ledger_contract::recorded::read_box(context)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -351,34 +325,28 @@ pub mod ledger_contract {
     impl<W> Contract<W> {
         pub fn set_point<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             value: runtime::JubjubPoint,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::set_point(context, value)
         }
         pub fn read_point<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, runtime::JubjubPoint>,
-            runtime::CompactError,
-        > {
+            context: CircuitContext<Private>,
+        ) -> Result<CircuitResult<Private, runtime::JubjubPoint>, CompactError> {
             crate::ledger_contract::read_point(context)
         }
         pub fn set_box<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             value: crate::types::PointBox,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::set_box(context, value)
         }
         pub fn read_box<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, crate::types::PointBox>,
-            runtime::CompactError,
-        > {
+            context: CircuitContext<Private>,
+        ) -> Result<CircuitResult<Private, crate::types::PointBox>, CompactError> {
             crate::ledger_contract::read_box(context)
         }
         /// Access replayable circuit calls for this contract.

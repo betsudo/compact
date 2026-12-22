@@ -466,6 +466,201 @@ class PassportControlTests(unittest.TestCase):
                     except ProcessLookupError:
                         pass
 
+
+class CurrentPassportRoleTests(unittest.TestCase):
+    """Toy source/metadata/artifacts only; no frontend, Cargo or proof execution."""
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name).resolve()
+        self.fixture = self.root / "fixture"
+        self.source = self.root / "source"
+        self.oracle = self.fixture / "oracle"
+        self.reviewed = self.oracle / "ledger9-runtime0.18.0"
+        self.contract = self.root / "generated/contract"
+        self.formatted = self.root / "formatted.rs"
+        self.runtime_package = self.root / "runtime/package.json"
+        self.target = self.root / "target"
+        def put(path, value):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(value if isinstance(value, str) else json.dumps(value))
+        self.put = put
+        put(self.fixture / "lib.rs", "historical Rust")
+        put(self.fixture / "current_generated.rs", "current Rust")
+        put(self.formatted, "current Rust")
+        put(self.fixture / "generated-rust.json", {"historical": "unchanged ledger8 record"})
+        put(self.source / "source-manifest.json", {"files": []})
+        put(self.runtime_package, {"version": "0.18.0"})
+        put(self.fixture / "Cargo.toml", '[package]\nname="compact-rust-vc-passport-adoption-fixture"\n[lib]\npath="current_generated.rs"\n[dependencies.midnight-compact-runtime]\npath="../runtime-rs"\n')
+        put(self.root / "runtime-rs/Cargo.toml", '[package]\nname="midnight-compact-runtime"\nversion="0.2.0"\n')
+        put(self.root / "runtime-rs/compatibility.json", {"runtime_abi": 50})
+        put(self.root / "runtime-rs-macros/Cargo.toml", '[package]\nname="midnight-compact-runtime-macros"\nversion="0.2.0"\n')
+        put(self.contract / "Cargo.toml", '[package]\nname="compact-contract-digital-passport-credential"\nversion="0.1.0"\n[lib]\npath="lib.rs"\n[dependencies.midnight-compact-runtime]\npath="runtime-rs"\n')
+        put(self.contract / "lib.rs", "raw current Rust")
+        put(self.contract / "index.js", "shared exact reviewed JavaScript")
+        put(self.contract / "compact-rust-ir.json", {"circuits": []})
+        put(self.contract.parent / "compiler/rust-compatibility.json", {"compatibility": {"runtime_abi": 50}})
+        for directory, name in [("runtime-rs", "midnight-compact-runtime"), ("runtime-rs-macros", "midnight-compact-runtime-macros")]:
+            put(self.contract / directory / "Cargo.toml", f'[package]\nname="{name}"\nversion="0.2.0"\n')
+            put(self.contract / directory / "src/lib.rs", name + " source")
+        captures = {}
+        for family in gate.FAMILIES:
+            name = f"branch-{family}-capture.json"
+            put(self.reviewed / name, {"profile": "historical", "rows": []})
+            captures[name] = gate.digest(self.reviewed / name)
+        binding = {"format": "compact-passport-ledger9-capture-binding/v2", "compact_runtime": "0.18.0",
+            "onchain_runtime": gate.ONCHAIN_VERSION, "runtime_package_sha256": gate.digest(self.runtime_package),
+            "source_manifest_sha256": gate.digest(self.source / "source-manifest.json"),
+            "generated_rust_sha256": gate.digest(self.fixture / "lib.rs"),
+            "generated_javascript_sha256": gate.digest(self.contract / "index.js"),
+            "generated_rust_ir_sha256": gate.digest(self.contract / "compact-rust-ir.json"),
+            "ledger8_generated_rust_record_sha256": gate.digest(self.fixture / "generated-rust.json"), "captures": captures}
+        put(self.reviewed / "binding.json", binding)
+        for name, value in (("ROOT", self.root), ("FIXTURE", self.fixture), ("SOURCE", self.source), ("ORACLE", self.oracle),
+                ("CURRENT_RUST_SHA256", gate.digest(self.fixture / "current_generated.rs")),
+                ("HISTORICAL_RUST_SHA256", gate.digest(self.fixture / "lib.rs")),
+                ("CURRENT_IR_SHA256", gate.digest(self.contract / "compact-rust-ir.json")),
+                ("HISTORICAL_LEDGER8_RECORD_SHA256", gate.digest(self.fixture / "generated-rust.json")),
+                ("HISTORICAL_LEDGER9_BINDING_SHA256", gate.digest(self.reviewed / "binding.json")),
+                ("SOURCE_MANIFEST_SHA256", gate.digest(self.source / "source-manifest.json"))):
+            mock = patch.object(gate, name, value)
+            mock.start()
+            self.addCleanup(mock.stop)
+
+    def historical(self, rust=None):
+        return gate.reviewed_capture_binding(self.reviewed, self.runtime_package,
+            self.source / "source-manifest.json", self.contract,
+            rust or self.fixture / "lib.rs", self.fixture / "generated-rust.json", "0.18.0")
+
+    def metadata(self):
+        packages = []; nodes = []
+        for directory, name, kind in [(self.contract, "compact-contract-digital-passport-credential", ["lib"]),
+                (self.contract / "runtime-rs", "midnight-compact-runtime", ["lib"]),
+                (self.contract / "runtime-rs-macros", "midnight-compact-runtime-macros", ["proc-macro"])]:
+            source = directory / ("lib.rs" if directory == self.contract else "src/lib.rs")
+            identity = "path+" + directory.as_uri() + "#" + name
+            packages.append({"id": identity, "name": name, "version": "0.1.0" if directory == self.contract else "0.2.0",
+                "source": None, "manifest_path": str(directory / "Cargo.toml"),
+                "targets": [{"src_path": str(source), "name": name.replace("-", "_"), "kind": kind, "crate_types": kind}]})
+            nodes.append({"id": identity, "features": [], "deps": []})
+        nodes[0]["deps"] = [{"name": "midnight_compact_runtime", "pkg": packages[1]["id"]}]
+        nodes[1]["deps"] = [{"name": "midnight_compact_runtime_macros", "pkg": packages[2]["id"]}]
+        return {"packages": packages, "resolve": {"nodes": nodes}}
+
+    def events(self, expected):
+        events = []
+        for index, (source, unit) in enumerate(expected.items()):
+            path = self.target / f"normal{index}.artifact"
+            self.put(path, "non-executable toy normal artifact " + str(index))
+            events.append({"reason": "compiler-artifact", "package_id": unit["package_id"],
+                "manifest_path": unit["manifest_path"], "target": unit["target"],
+                "profile": {"test": False, "opt_level": "0", "debug_assertions": True, "overflow_checks": True, "debuginfo": 0}, "features": unit["features"],
+                "fresh": False, "filenames": [str(path)]})
+        return [*events, {"reason": "build-finished", "success": True}]
+
+    def test_current_and_historical_roles_bind_without_capture_retag(self):
+        source = gate.current_profile_source_binding()
+        self.assertNotEqual(source["current_formatted_source"], source["historical_formatted_source"])
+        hashes = gate.current_profile_generated_binding(self.contract, self.formatted, source)
+        self.assertIn(str(self.contract / "lib.rs"), hashes)
+        self.assertEqual(self.historical(), gate.digest(self.reviewed / "binding.json"))
+        with self.assertRaisesRegex(ValueError, "source/artifact binding differs"):
+            self.historical(self.formatted)
+
+    def test_alias_or_current_historical_record_and_binding_tamper_refuse(self):
+        for path in (self.fixture / "current_generated.rs", self.fixture / "lib.rs",
+                     self.fixture / "generated-rust.json", self.reviewed / "binding.json"):
+            original = path.read_bytes()
+            with self.subTest(path=path):
+                path.write_bytes(b"changed")
+                with self.assertRaises(ValueError):
+                    gate.current_profile_source_binding()
+                path.write_bytes(original)
+        current = self.fixture / "current_generated.rs"
+        current.unlink()
+        current.hardlink_to(self.fixture / "lib.rs")
+        with self.assertRaisesRegex(ValueError, "distinct files"):
+            gate.current_profile_source_binding()
+
+    def test_wrong_golden_cargo_selection_and_source_sdk_refuse(self):
+        path = self.fixture / "Cargo.toml"
+        original = path.read_text()
+        for changed in (original.replace('path="current_generated.rs"', 'path="lib.rs"'),
+                        original.replace('path="../runtime-rs"', 'path="../other-sdk"')):
+            path.write_text(changed)
+            with self.subTest(changed=changed), self.assertRaisesRegex(ValueError, "golden Cargo"):
+                gate.current_profile_source_binding()
+        path.write_text(original)
+
+    def test_new_rust_ir_and_sdk_metadata_are_separately_required(self):
+        binding = gate.current_profile_source_binding()
+        for path in (self.formatted, self.contract / "compact-rust-ir.json",
+                     self.contract.parent / "compiler/rust-compatibility.json"):
+            original = path.read_bytes()
+            with self.subTest(path=path):
+                self.put(path, {"compatibility": {"runtime_abi": 49}} if path.name == "rust-compatibility.json" else "changed")
+                with self.assertRaises(ValueError):
+                    gate.current_profile_generated_binding(self.contract, self.formatted, binding)
+                path.write_bytes(original)
+
+    def test_historical_js_ir_runtime_source_and_record_drift_still_refuse(self):
+        for path in (self.contract / "index.js", self.contract / "compact-rust-ir.json", self.runtime_package,
+                     self.source / "source-manifest.json", self.fixture / "generated-rust.json"):
+            original = path.read_bytes()
+            with self.subTest(path=path):
+                path.write_bytes(b"changed")
+                with self.assertRaisesRegex(ValueError, "source/artifact binding differs"):
+                    self.historical()
+                path.write_bytes(original)
+
+    def test_isolated_sdk_metadata_selects_raw_current_and_exact_runtime_macro(self):
+        metadata = self.metadata()
+        expected = gate.current_sdk_metadata_binding(self.contract, metadata)
+        self.assertEqual(len(expected), 3)
+        self.assertIn(str(self.contract / "lib.rs"), expected)
+        for change in ("runtime-path", "macro-path", "raw-source", "macro-edge", "duplicate-id"):
+            value = copy.deepcopy(metadata)
+            if change == "runtime-path": value["packages"][1]["manifest_path"] = str(self.root / "runtime-rs/Cargo.toml")
+            elif change == "macro-path": value["packages"][2]["manifest_path"] = str(self.root / "runtime-rs-macros/Cargo.toml")
+            elif change == "raw-source": value["packages"][0]["targets"][0]["src_path"] = str(self.fixture / "lib.rs")
+            elif change == "macro-edge": value["resolve"]["nodes"][1]["deps"][0]["pkg"] = "foreign-macro"
+            else: value["packages"][2]["id"] = value["packages"][1]["id"]
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                gate.current_sdk_metadata_binding(self.contract, value)
+
+    def test_actual_normal_sdk_unit_source_profile_features_and_artifacts_bind(self):
+        expected = gate.current_sdk_metadata_binding(self.contract, self.metadata())
+        events = self.events(expected)
+        units = gate.current_sdk_normal_binding("\n".join(json.dumps(row) for row in events), expected, self.target)
+        self.assertEqual(set(units), set(expected))
+        self.assertTrue(all(unit["artifact_hashes"] for unit in units.values()))
+        for change in ("old-source", "test-profile", "opt-level", "assertions", "overflow", "debug-bool", "features", "feature-shape", "missing", "shared", "success-int"):
+            value = copy.deepcopy(events)
+            if change == "old-source": value[0]["target"]["src_path"] = str(self.fixture / "lib.rs")
+            elif change == "test-profile": value[0]["profile"]["test"] = True
+            elif change == "opt-level": value[0]["profile"]["opt_level"] = "3"
+            elif change == "assertions": value[0]["profile"]["debug_assertions"] = False
+            elif change == "overflow": value[0]["profile"]["overflow_checks"] = False
+            elif change == "debug-bool": value[0]["profile"]["debuginfo"] = False
+            elif change == "features": value[0]["features"] = ["foreign-feature"]
+            elif change == "feature-shape": value[0]["features"] = ""
+            elif change == "missing": value.pop(0)
+            elif change == "shared": value[1]["filenames"] = value[0]["filenames"]
+            else: value[-1]["success"] = 1
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                gate.current_sdk_normal_binding("\n".join(json.dumps(row) for row in value), expected, self.target)
+
+    def test_generated_manifest_cannot_select_historical_or_external_runtime(self):
+        source = gate.current_profile_source_binding()
+        path = self.contract / "Cargo.toml"
+        original = path.read_text()
+        for changed in (original.replace('path="lib.rs"', 'path="../../fixture/lib.rs"'),
+                        original.replace('path="runtime-rs"', 'path="../../runtime-rs"')):
+            path.write_text(changed)
+            with self.subTest(changed=changed), self.assertRaisesRegex(ValueError, "generated package"):
+                gate.current_profile_generated_binding(self.contract, self.formatted, source)
+        path.write_text(original)
+
 if __name__ == "__main__":
     unittest.main()
 

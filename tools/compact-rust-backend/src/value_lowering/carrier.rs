@@ -91,6 +91,14 @@ impl CarrierSink for NativeCarrierSink {
 
     fn vector(&mut self, element: syn::Type, length: usize) -> syn::Type {
         let length = syn::LitInt::new(&length.to_string(), Span::call_site());
-        syn::parse_quote!(runtime::FixedVector<#element, #length>)
+        // Move the checked child into a shallow shell; reparsing its descendants
+        // would retain recursive carrier frames during tokenization and parsing.
+        let mut vector: syn::TypePath = syn::parse_quote!(runtime::FixedVector<(), #length>);
+        let syn::PathArguments::AngleBracketed(arguments) = &mut vector.path.segments[1].arguments
+        else {
+            unreachable!("fixed vector carrier skeleton has angle arguments");
+        };
+        arguments.args[0] = syn::GenericArgument::Type(element);
+        syn::Type::Path(vector)
     }
 }

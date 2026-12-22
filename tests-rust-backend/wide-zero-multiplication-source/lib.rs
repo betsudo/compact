@@ -298,7 +298,7 @@ pub mod ledger_contract {
     }
     pub fn multiplyRight<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::WideUint<
+        x: runtime::WideUint<
             4722366482869645213695u128,
             340282366920938463463374607431768211455u128,
         >,
@@ -315,7 +315,7 @@ pub mod ledger_contract {
             .increment(context, __compact_action_local_0.value() as u16)?;
         let context = step.context;
         total_cost += step.gas_cost;
-        let __compact_value_0 = __compact_param_0;
+        let __compact_value_0 = x;
         let __compact_value_1 =
             runtime::BoundedUint::<0>::new(0u128).expect("Compact Uint literal fits its maximum");
         let result = runtime::cast_unsigned::<1, 255>({
@@ -332,7 +332,7 @@ pub mod ledger_contract {
     }
     pub fn multiplyLeft<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::WideUint<
+        x: runtime::WideUint<
             4722366482869645213695u128,
             340282366920938463463374607431768211455u128,
         >,
@@ -351,7 +351,7 @@ pub mod ledger_contract {
         total_cost += step.gas_cost;
         let __compact_value_0 =
             runtime::BoundedUint::<0>::new(0u128).expect("Compact Uint literal fits its maximum");
-        let __compact_value_1 = __compact_param_0;
+        let __compact_value_1 = x;
         let result = runtime::cast_unsigned::<1, 255>({
             let _ = __compact_value_0;
             let _ = __compact_value_1;

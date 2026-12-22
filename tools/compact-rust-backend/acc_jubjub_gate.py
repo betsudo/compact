@@ -38,6 +38,8 @@ SOURCE = Path("examples/rust_backend/jubjub_scalar_cell.compact")
 IR = Path("tools/compact-rust-backend/tests/jubjub-scalar-cell-schema20-ir.json")
 FIXTURE_ROOT = Path("tests-rust-backend/jubjub-scalar-cell")
 FIXTURE = FIXTURE_ROOT / "lib.rs"
+CURRENT_FIXTURE = FIXTURE_ROOT / "current_generated.rs"
+PACKAGE = "compact-rust-jubjub-scalar-cell-fixture"
 REFERENCE = FIXTURE_ROOT / "oracle/cases.json"
 CURRENT_CAPTURE = FIXTURE_ROOT / "oracle/cases-ledger9.json"
 BOUNDARIES = FIXTURE_ROOT / "oracle/boundaries.json"
@@ -67,6 +69,10 @@ def source_inventory():
                    FIXTURE_ROOT):
         files.extend(path for path in (ROOT / folder).rglob("*")
                      if path.suffix in (".rs", ".json", ".toml", ".compact", ".mjs"))
+    files.extend(Path(reducer.__file__).with_name(name) for name in
+                 ("test_did_reducer_proof.py", "current_fixture_test_support.py"))
+    files.extend([Path(reducer.normal_units.__file__),
+                  Path(reducer.normal_units.__file__).with_name("test_normal_unit_identity.py")])
     return hashes(files)
 
 
@@ -125,7 +131,11 @@ def run_gate(directory, compiler, scheme, target, environment=None, *, command=c
                 "ACC Jubjub requires the current Compact TypeScript runtime")
         receipt["typescript_runtime"] = {"directory": str(runtime_root), "version": runtime_package["version"]}
         receipt["source_hashes"] = source_inventory()
+        receipt["normal_unit_identity_module"] = {"path": str(Path(reducer.normal_units.__file__).resolve()),
+            "sha256": common.sha256(Path(reducer.normal_units.__file__))}
         receipt["git_head"] = common.git_head()
+        receipt["current_fixture_binding"] = reducer.current_fixture_binding(
+            ROOT, str(FIXTURE_ROOT), str(SOURCE), PACKAGE)
         (directory / "bin").mkdir()
         components = receipt["components"] = {}
         formatter_selection = directory / "rustfmt-path.txt"
@@ -187,7 +197,9 @@ def run_gate(directory, compiler, scheme, target, environment=None, *, command=c
                 "compare-formatted-fixture")
         require(common.sha256(output / "contract/lib.rs") == generated_source_hash,
                 "formatter changed compiler-generated source")
-        require(formatted.read_bytes() == (ROOT / FIXTURE).read_bytes(), "generated Jubjub fixture differs")
+        require(formatted.read_bytes() == (ROOT / CURRENT_FIXTURE).read_bytes(), "generated Jubjub fixture differs")
+        receipt["current_fixture_generated_hashes"] = reducer.current_output_binding(
+            ROOT, output, receipt["current_fixture_binding"])
         require(read_json(output / "contract/compact-rust-ir.json") == read_json(ROOT / IR),
                 "maintained Jubjub IR differs")
         report = read_json(output / "contract/rust-capabilities.json")
@@ -229,8 +241,15 @@ def run_gate(directory, compiler, scheme, target, environment=None, *, command=c
                                  node_libraries, version])
         execute(["cargo", "+1.99.0", "test", "--locked", "--offline", "-j4", "-p",
                  "compact-rust-jubjub-scalar-cell-fixture", "--all-features"], "test-jubjub-behavior")
+        cargo_json = directory / "proof-runner-cargo.jsonl"
         execute(["cargo", "+1.99.0", "build", "--profile", "proof-checks", "--locked", "--offline", "-j4", "-p",
-                 "compact-rust-proof-smoke"], "build-proof-runner")
+                 "compact-rust-proof-smoke", "--message-format=json"], "build-proof-runner", cargo_json)
+        receipt["current_fixture_compiled_units"] = reducer.compiled_fixture_binding(
+            cargo_json, [receipt["current_fixture_binding"]], target)
+        receipt["current_fixture_artifact_hashes"] = {
+            name: digest for unit in receipt["current_fixture_compiled_units"].values()
+            for name, digest in unit["artifact_hashes"].items()}
+        receipt["current_fixture_artifact_hashes"].update(hashes([cargo_json]))
         components["proof-runner"] = snapshot(target.resolve() / "proof-checks/compact-rust-proof-smoke",
                                                directory / "bin/compact-rust-proof-smoke")
         runner = components["proof-runner"]["snapshot"]
@@ -261,7 +280,9 @@ def run_gate(directory, compiler, scheme, target, environment=None, *, command=c
         require(source_inventory() == receipt["source_hashes"] and common.git_head() == receipt["git_head"],
                 "source inventory or HEAD changed during gate")
         check_hashes(input_hashes, "capture inputs changed during gate")
-        for field in ("generated_hashes", "ts_runtime_hashes", "dust_fixture_hashes",
+        check_hashes(receipt["current_fixture_binding"]["source_hashes"], "current fixture inputs changed")
+        for field in ("current_fixture_artifact_hashes", "current_fixture_generated_hashes",
+                      "generated_hashes", "ts_runtime_hashes", "dust_fixture_hashes",
                       "parameter_hashes", "artifact_hashes", "result_hashes"):
             check_hashes(receipt[field], f"{field} changed during gate")
         require(all(Path(row["snapshot"]).is_file() and common.sha256(Path(row["snapshot"])) == row["sha256"]

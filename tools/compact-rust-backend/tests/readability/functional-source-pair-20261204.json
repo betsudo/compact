@@ -1,0 +1,253 @@
+{
+  "schema": 1,
+  "kind": "reviewed-functional-source-pair-successors",
+  "authority": "Evidence index only; not compiler, capability, artifact or proof authority.",
+  "source_epoch": "7ef47031b017b54e41403466d433de24d6ce1ee1",
+  "fixtures": [
+    {
+      "fixture": "field-return-wrappers",
+      "source": {
+        "path": "examples/rust_backend/field_return_wrappers.compact",
+        "sha256": "73fcc511791bed375eea1d7354703bb47db9646ee08816e2f516d20ada64f1e1"
+      },
+      "golden": {
+        "path": "tests-rust-backend/field-return-wrappers-source/lib.rs",
+        "predecessor_sha256": "2dc8e416ba1597b9080d57d1bdaae6c9cb676fe18872eadaf1d9704fd669844f",
+        "successor_sha256": "db5a9416d074ea94e9b1535bc6869f7e97bfb4cb5c41bdbaae5948519fe36763",
+        "before_bytes": 158346,
+        "after_bytes": 149397,
+        "byte_delta": -8949
+      },
+      "actual_default_bundled_raw_lib_sha256": "a225844bdec3b520f6c82198e74ab93a489673fdfef6763b4f1d7f9bbf28e372",
+      "formatted_snapshot_custody": "functional-source-pair-v1/qualified-output-v1/field-return-wrappers/audit/0000/final/contract/lib.rs",
+      "unchanged_complete_checked_programs": [
+        {
+          "name": "program-0.json",
+          "retained_path": "tests-rust-backend/field-return-wrappers-source/checked-programs/program-0.json",
+          "retained_sha256": "956df29111c4f70f02dab317aac3cd93f8a276cc7fbe4561fa9348a77fef4ed5",
+          "actual_raw_sha256": "956df29111c4f70f02dab317aac3cd93f8a276cc7fbe4561fa9348a77fef4ed5",
+          "byte_identical": true
+        },
+        {
+          "name": "program-1.json",
+          "retained_path": "tests-rust-backend/field-return-wrappers-source/checked-programs/program-1.json",
+          "retained_sha256": "7681c2bccef5bde85fa9d12a087631704f4e4b42d7520a3c05d56008df737f98",
+          "actual_raw_sha256": "7681c2bccef5bde85fa9d12a087631704f4e4b42d7520a3c05d56008df737f98",
+          "byte_identical": true
+        },
+        {
+          "name": "program-2.json",
+          "retained_path": "tests-rust-backend/field-return-wrappers-source/checked-programs/program-2.json",
+          "retained_sha256": "8cc3a596b53c9faddad4771e66439112e8b109fa802f3cac86e3a1266a8465a1",
+          "actual_raw_sha256": "8cc3a596b53c9faddad4771e66439112e8b109fa802f3cac86e3a1266a8465a1",
+          "byte_identical": true
+        },
+        {
+          "name": "program-3.json",
+          "retained_path": "tests-rust-backend/field-return-wrappers-source/checked-programs/program-3.json",
+          "retained_sha256": "31132225503102b4f37182994cea9d4c1ad94e4fce927a0a0b5140aaaecb1569",
+          "actual_raw_sha256": "31132225503102b4f37182994cea9d4c1ad94e4fce927a0a0b5140aaaecb1569",
+          "byte_identical": true
+        },
+        {
+          "name": "program-4.json",
+          "retained_path": "tests-rust-backend/field-return-wrappers-source/checked-programs/program-4.json",
+          "retained_sha256": "e4ab521f0cb4cf0cc2ad8495086978e9e5113fd9e583e44423ca75d6c3851d75",
+          "actual_raw_sha256": "e4ab521f0cb4cf0cc2ad8495086978e9e5113fd9e583e44423ca75d6c3851d75",
+          "byte_identical": true
+        }
+      ]
+    },
+    {
+      "fixture": "constant-vector-projection",
+      "source": {
+        "path": "examples/rust_backend/constant_vector_projection.compact",
+        "sha256": "bc6dd0694faeb5f88ed6baa2f170f77cdb147093ad061ccb6a22b06f76f3b082"
+      },
+      "golden": {
+        "path": "tests-rust-backend/constant-vector-projection-source/lib.rs",
+        "predecessor_sha256": "3b6a065ab7fa5bec3a8c1c8e1537b870b222625898457e6db604535f31e490dd",
+        "successor_sha256": "ac67709685ac7901df11c0fa5a8e675885ac19e166b807f2bbb8bac7bb4a62a9",
+        "before_bytes": 99752,
+        "after_bytes": 93377,
+        "byte_delta": -6375
+      },
+      "actual_default_bundled_raw_lib_sha256": "efb172ae01006c2ecf02eeb31ccb6cadd5eda76aead650991f7fefb584cc93f9",
+      "formatted_snapshot_custody": "functional-source-pair-v1/qualified-output-v1/constant-vector-projection/audit/0000/final/contract/lib.rs",
+      "unchanged_complete_checked_programs": [
+        {
+          "name": "program-0.json",
+          "retained_path": "tests-rust-backend/constant-vector-projection-source/checked-programs/program-0.json",
+          "retained_sha256": "68594be36e61be6dee81f75a895ada45190982991b3532f178f00e36fdd87fd3",
+          "actual_raw_sha256": "68594be36e61be6dee81f75a895ada45190982991b3532f178f00e36fdd87fd3",
+          "byte_identical": true
+        },
+        {
+          "name": "program-1.json",
+          "retained_path": "tests-rust-backend/constant-vector-projection-source/checked-programs/program-1.json",
+          "retained_sha256": "271f721461bd5fbba59cf3025cf4bddd98f08b5b4ad29ab2b88742f9d4d26fec",
+          "actual_raw_sha256": "271f721461bd5fbba59cf3025cf4bddd98f08b5b4ad29ab2b88742f9d4d26fec",
+          "byte_identical": true
+        },
+        {
+          "name": "program-2.json",
+          "retained_path": "tests-rust-backend/constant-vector-projection-source/checked-programs/program-2.json",
+          "retained_sha256": "98410f5c4b4324af62299f577c06733852f17ddd26ece81d5d37878ac6023f74",
+          "actual_raw_sha256": "98410f5c4b4324af62299f577c06733852f17ddd26ece81d5d37878ac6023f74",
+          "byte_identical": true
+        },
+        {
+          "name": "program-3.json",
+          "retained_path": "tests-rust-backend/constant-vector-projection-source/checked-programs/program-3.json",
+          "retained_sha256": "04abec8fa60f22a1c06277f97e19b50dab928acc4f714f680ddce7576093366b",
+          "actual_raw_sha256": "04abec8fa60f22a1c06277f97e19b50dab928acc4f714f680ddce7576093366b",
+          "byte_identical": true
+        },
+        {
+          "name": "program-4.json",
+          "retained_path": "tests-rust-backend/constant-vector-projection-source/checked-programs/program-4.json",
+          "retained_sha256": "cc16d718c9fe5d12d12b8d671c6f070d3bf03ebb42940c772f7e6aeb127cf965",
+          "actual_raw_sha256": "cc16d718c9fe5d12d12b8d671c6f070d3bf03ebb42940c772f7e6aeb127cf965",
+          "byte_identical": true
+        }
+      ]
+    }
+  ],
+  "registry_generation": {
+    "path": "functional-source-pair-v1/source-generation-result-v1.json",
+    "sha256": "ffd23c150d8d004acf4020f8199db4724b66e48ed451b565ff74959596fbf12c",
+    "review": {
+      "path": "functional-source-pair-v1/independent-generation-and-diff-review-v1.json",
+      "sha256": "b061543be1feca610c556647fd9ade55ae588555d100b6503fcd8ad45d6a89ee"
+    },
+    "mode": "Original relative Rust-only --rust-functional-ledger9 registry commands, default bundled runtime122files.",
+    "original_comparisons": "Only two expected stale libraries; no other checker failures.",
+    "complete_programs_unchanged": 10,
+    "raw_and_formatted": "Raw compiler manifests authenticate raw trees only; formatted snapshots have separate hashes and are not manifest-valid replacement packages.",
+    "default_bundled_consumer_qualification_claimed": false
+  },
+  "semantic_owners": {
+    "Field": {
+      "qualification": {
+        "path": "functional-field-owner-v2/all-original-owner-fragments-result-v1.json",
+        "sha256": "d4418947bfdbbb5dd0b4594fccaa068cd68d26451512832dbcc45ee539e2a98d"
+      },
+      "final_recorded_review": {
+        "path": "functional-field-owner-v2/bounded-owner-qualified-v1/independent-aggregate-review-v1.json",
+        "sha256": "8025e649f2489e3f22057716e18c8e63cc3e88f9010871fbcee6d787f05e8d22"
+      },
+      "counts": {
+        "live_TS_cases": 36,
+        "TS_success": 31,
+        "TS_runtime_refusals": 5,
+        "Rust_tests": 1,
+        "Rust_cases": 36,
+        "Rust_routes": 135,
+        "successful_VM_query_replays": 56,
+        "API_refusals": 2,
+        "source_refusals": 4,
+        "sensitivity_inferred_0_atom42_rejected": true,
+        "known_library_names": 2,
+        "unknown_library_rejected": true
+      },
+      "strict_Clippy": {
+        "actual_exit": 0,
+        "seconds": 4.182,
+        "original_command": "cargo clippy --locked --offline --manifest-path MANIFEST --test field_wrappers -- -D warnings",
+        "Cargo_unused_patch_notices_retained": true
+      },
+      "source_mode": "Actual fresh original dual Rust/TS functional/shared /work runtime generation; one unchanged original Rust test, not36unit tests."
+    },
+    "Vector": {
+      "qualification": {
+        "path": "functional-vector-owner-v1/all-original-owner-fragments-result-v1.json",
+        "sha256": "6e0ace36f5d2c8a35bfbd228ecec27bd7c7c2ee646bfee29bdf037741bcaf2d3"
+      },
+      "final_recorded_review": {
+        "path": "functional-vector-owner-v1/independent-all-owner-fragments-review-v1.json",
+        "sha256": "b17e55f24dc4f1e186dd5b20fcb325853cebdd05b42a24145f5e0c521c9deb2d"
+      },
+      "counts": {
+        "Rust_tests": 17,
+        "main_tests": 8,
+        "numeric_tests": 5,
+        "guard_tests": 4,
+        "TS_main_pure": 5,
+        "TS_main_stateful": 7,
+        "TS_main_refusals": 3,
+        "TS_capture_scripts": 3,
+        "source_refusals": 2,
+        "API_refusals_with_original_code_and_primary_span": 4,
+        "copied_choose_first_atom42_rejected": true,
+        "known_kernel_names": 2,
+        "unknown_library_refused": true
+      },
+      "Rust_test_split": [
+        8,
+        5,
+        4
+      ],
+      "API_codes": {
+        "wrong_length": [
+          "E0308"
+        ],
+        "wrong_type": [
+          "E0308"
+        ],
+        "double_execute": [
+          "E0382"
+        ],
+        "double_context": [
+          "E0382"
+        ]
+      },
+      "API_primary_spans": "All four original expected codes and sole intended marker primary span/text verified.",
+      "sensitivity": "Only copied choose-first output atom42; original capture unchanged, exact original test rejects it.",
+      "source_mode": "Fresh original main dualTS/functional/relative plus numeric dualTS/nonfunctional/absolute and three dualTS/functional/absolute guard packages, all shared /work runtime.",
+      "guard_TS_boundary": "Original six-group guardTS selfassertions and four Rust guardtests remain separate; no guard JSON-to-Rust comparison is claimed.",
+      "Clippy_required_by_original_Vector_owner": false,
+      "raw_count": {
+        "main": 21,
+        "numeric": 11,
+        "guard_fixture": 15,
+        "guard_constructor_known": 13,
+        "guard_constructor_unknown": 13,
+        "total_each_raw_or_custody_side": 73,
+        "arithmetic_correction": "Prior74total/53extra prose corrected; original per-case maps always complete. No artifact or guard change."
+      }
+    }
+  },
+  "common_runtime_qualification": {
+    "TS_runtime": "0.18.0",
+    "one_shared_runtime_and_macro_crate_per_owner": true,
+    "root_exact_external_identities_per_owner": 394,
+    "root_external_roster": 524,
+    "packaging_boundary": "Shared-runtime semantic owner execution does not qualify execution of default-bundled registry packages.",
+    "qualification_form": "All original acceptance predicates via separately bounded serial phases, not unmodified monolithic300s scripts.",
+    "platform": "Host Python/Chez/Node plus offline Docker Desktop Linux ARM64VM Rust/Cargo; not bare/native Linux frontend or Node.",
+    "preservation": "Original sources/tests/assertions/refusals/IR/origins/capabilities/checked programs/locks and archived proof identities unchanged."
+  },
+  "measurement": {
+    "two_golden_bytes_saved": 15324,
+    "per_file_saved_bytes": [
+      8949,
+      6375
+    ],
+    "performance_claim": false
+  },
+  "root_integration": "Only the two listed formatted lib.rs successors, documentation and evidence indices; registeredVector8 and Fieldcompile passed after snapshot update. Compiler/runtime/source/program/original test inputs remain unchanged.",
+  "open_gates": [
+    "Full retained-source corpus and remaining original functional owners/fullFold integrated gates.",
+    "Applicable exact-source freshproofs,funded default-strict application/transactionreplay,held EntryPoint invocation and realtwo-contract qualification.",
+    "Bare/nativeLinux integration,CI/publication and nativeMac executable recovery."
+  ],
+  "registered_snapshot_checks": {
+    "status": "PASS_UPDATED_REGISTERED_VECTOR_ORIGINAL8_AND_FIELD_COMPILE_ONLY",
+    "registered_Vector_original_tests": 8,
+    "registered_Field_compile_only": true,
+    "registered_Field_semantic_tests": 0,
+    "source_epoch": "Parent7ef47031b017b54e41403466d433de24d6ce1ee1 plus exactly two formatted derivedRust snapshots; separate from historical genuineCLI qualification.",
+    "evidence_path": "/Users/ysh/.codex/local-evidence/rust-ast-readability-implementation-20261204/functional-source-pair-v1/registered-updated-snapshot-result-v1.json",
+    "evidence_sha256": "c41acec0d44ed990c24042d7d7814f85153dede8234bf1a9176dafe52c0499aa"
+  }
+}

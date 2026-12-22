@@ -4,9 +4,9 @@
     "ADMIT_COMPLETED_NATIVE_VECTOR_SERVICE_PINS"
   ],
   "bootstrap": {
-    "bytes": 17818,
+    "bytes": 17547,
     "path": ".github/scripts/native_vector_entry.py",
-    "sha256": "03434335acff87138f49f3e0db4ce44667ff2b9a83d5a8639c105b53d181615f"
+    "sha256": "6165a0ba41560555cf127791371d9fb84286eaa1fdf62cf2f4ecce68b1c67aab"
   },
   "caller": {
     "bytes": 29968,
@@ -40,9 +40,9 @@
       "sha256": "ee11d2fdb68d15fb14f69bca816f48f9eb2f68a7314bea39a9376882c12a2297"
     },
     ".github/scripts/native_vector_legacy.py": {
-      "bytes": 32808,
+      "bytes": 45697,
       "path": ".github/scripts/native_vector_legacy.py",
-      "sha256": "e985d03fd29c08e11336004077a3b6005be82fedbb47ebccd5e056b12cf3d18d"
+      "sha256": "21287f4698f7498c3934201711182b120ae98c5bb3209d8888d52b04019b0615"
     },
     ".github/scripts/stage_current_emission_ci.py": {
       "bytes": 13622,
@@ -50,29 +50,29 @@
       "sha256": "256a736a2d05accf38c24769fe4907e48e465d287fc58efd0a5cddca9c9cb64e"
     },
     "tools/compact-rust-backend/check_direct_stateful_vector_literal_returns.py": {
-      "bytes": 28567,
+      "bytes": 28906,
       "path": "tools/compact-rust-backend/check_direct_stateful_vector_literal_returns.py",
-      "sha256": "315c1ed4e71ac2af9771f6df4df8309464e6a10f49fba5b70c53452409bc44ad"
+      "sha256": "72a5aae26470e2d2f379f5ae8d48f63e075053b818371a35226a135bb27a350f"
     },
     "tools/compact-rust-backend/check_stateful_product_vector_widening.py": {
-      "bytes": 31832,
+      "bytes": 32171,
       "path": "tools/compact-rust-backend/check_stateful_product_vector_widening.py",
-      "sha256": "b8a3a1499e150c9d94f9e1777901631a6bafeee0de054f7fef4906277b565adb"
+      "sha256": "6d36e81998cc9acaadc583a9e18db6b7095626d5caef91f8d8b5813b669a3559"
     },
     "tools/compact-rust-backend/current_artifact_gate.py": {
-      "bytes": 33315,
+      "bytes": 33522,
       "path": "tools/compact-rust-backend/current_artifact_gate.py",
-      "sha256": "4aa783f6eb1ab3243f5558959080859a27055ae6f4b1ca06d6384d97a9304480"
+      "sha256": "97a513dfe0c89db5b3bc7e08c841c4bbe9bdccadf464b82881d9d864a7c6bd2a"
     },
     "tools/compact-rust-backend/current_emission_derived_gate.py": {
-      "bytes": 49674,
+      "bytes": 54156,
       "path": "tools/compact-rust-backend/current_emission_derived_gate.py",
-      "sha256": "36225a1d3798ce187dd51df961920d7f82ca4c1a35efb23a3f111e7d18a2531c"
+      "sha256": "cfe18929fbbcb6869ccb16fdca4830cfad13da056813bf34414b92190f7f09f6"
     },
     "tools/compact-rust-backend/current_emission_gate.py": {
-      "bytes": 14397,
+      "bytes": 14604,
       "path": "tools/compact-rust-backend/current_emission_gate.py",
-      "sha256": "9668370689e570c6e5e518bae954ab8ebd27eb471357ae8a5ce0c3a3db6b57d0"
+      "sha256": "abb87f25f793932cbffdaf33a03bce2a3218594e6ab6d4db6fd8a5802a3a5575"
     },
     "tools/compact-rust-backend/current_strict_sources.py": {
       "bytes": 5879,
@@ -80,9 +80,9 @@
       "sha256": "70d821599713c9f3e47455d0cabd60098d8ec35f5872aaf50a7aedac5f3686d1"
     },
     "tools/compact-rust-backend/current_vector_family_sources.py": {
-      "bytes": 23459,
+      "bytes": 24411,
       "path": "tools/compact-rust-backend/current_vector_family_sources.py",
-      "sha256": "7698636714ce3ebbb01ba38a9b6bb1dddfada2f65fdf86f2555bef17f1696eab"
+      "sha256": "d8c7bbebfec59b46489ad8cae8f3e3ece52e8866fa9428f904c4a40b8510740e"
     },
     "tools/compact-rust-backend/current_vector_qualification.py": {
       "bytes": 51831,
@@ -95,9 +95,14 @@
       "sha256": "d8a3b3e18f583225c2d308ed9a95f78fdd9873ee7de620e177488ebc89366654"
     },
     "tools/compact-rust-backend/fixture_inventory.py": {
-      "bytes": 27064,
+      "bytes": 27232,
       "path": "tools/compact-rust-backend/fixture_inventory.py",
-      "sha256": "eb9eefaa24d70f371b6da678d5d0d8a37f9e30acc26bfc77ec4afb16050ab055"
+      "sha256": "0aeb61de4d8c978fa2f864144116c4d3c7e2628c9d63f11f54632768a120a86b"
+    },
+    "tools/compact-rust-backend/host_placement.py": {
+      "bytes": 6830,
+      "path": "tools/compact-rust-backend/host_placement.py",
+      "sha256": "f542ec68e75964a9d404d4e0640daef4a5377c3f3078981b7d545c75103fe112"
     },
     "tools/compact-rust-backend/normal_unit_identity.py": {
       "bytes": 9157,
@@ -115,14 +120,14 @@
       "sha256": "d4824da00e1a705d31f9cdec4025221ac436340164684dbb1559e2f16c46decc"
     },
     "tools/compact-rust-backend/source430_v2_evidence.py": {
-      "bytes": 20600,
+      "bytes": 22276,
       "path": "tools/compact-rust-backend/source430_v2_evidence.py",
-      "sha256": "1e26fa47f97b4d7ff5929dd34f864737d97daf761820ffbe372937ef568620cf"
+      "sha256": "c87d878893c968ae0da2c62bfa73df2c89f491eee03140c9c26e69ec42f44492"
     },
     "tools/compact-rust-backend/source_consumer_gate.py": {
-      "bytes": 8948,
+      "bytes": 9000,
       "path": "tools/compact-rust-backend/source_consumer_gate.py",
-      "sha256": "e6f28cb3f8cf336a63ed9184cef003b0d088d488d2c1721bd3ddfa6613924a77"
+      "sha256": "68c83a5be35f301a91d507ffc504fcebe9a13d459e8b4c72d8a7b96fe631b17f"
     },
     "tools/compact-rust-backend/tests/direct_stateful_vector_literal_returns/capture.mjs": {
       "bytes": 9008,
@@ -149,12 +154,12 @@
     "actorPeer": {
       "bytes": 337,
       "path": ".github/vector-native/actor-source.json",
-      "sha256": "5a05d2449ef5a2e3dffa7a5a9c0d53fbaa53e81f12d730075c7e3e1672ad0c18"
+      "sha256": "980c3a24957881dbbcb2d20ae3f410fe92564dee3fffabbd763d66ef167e72bf"
     },
     "actorPlan": {
-      "bytes": 7130,
+      "bytes": 7357,
       "path": ".github/vector-native/actor-plan.json",
-      "sha256": "0ca727996694380c99a12232b790e8aea032edf0e95b5ced320a0cb5ab36bfb8"
+      "sha256": "3640c276bd232cd653df7244f155328da455e49c95cd1c513e5bb9c9a00cf25a"
     },
     "runtime": {
       "bytes": 84542,
@@ -214,8 +219,8 @@
     "gpgv": "/usr/bin/gpgv"
   },
   "workflow": {
-    "bytes": 192383,
+    "bytes": 193138,
     "path": ".github/workflows/build-compiler.yml",
-    "sha256": "44aadc835c418a11a0a597df182b56a1bf7fae68f8a95a438e68443a305934df"
+    "sha256": "f12bdbbaf9d7584c1edfc3d23754748fe3cd1e3b783de62e30929a278bfa6c89"
   }
 }

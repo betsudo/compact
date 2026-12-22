@@ -1,0 +1,96 @@
+{
+  "schema": "original-readable-sdk-workflow-command-authority/v1",
+  "sourceCommit": "0c4051f499b123f9ea391caa3f5c2bb6153ba4d2",
+  "workflowSHA256": "fd6d23c660fc1e9f3fde65978a5b9776f7b5d946e4402d6d3a189146eb5d8a6c",
+  "otherCommands": [
+    "run: python3 tools/compact-rust-backend/check_compactc_target.py --consumer",
+    "env -u LD_LIBRARY_PATH nix develop .#compiler --command env COMPACTC=compactc python3 -X faulthandler -u tools/compact-rust-backend/check_rejections.py",
+    "CARGO_TARGET_DIR=\"$RUNNER_TEMP/compact-constructor-vector-target\" env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_constructor_vector_proof.py --compiler-receipt \"$RUNNER_TEMP/compact-constructor-vector-recipe/receipt.json\" --ts-runtime \"$TS_RUNTIME\" --zkir \"$ZKIR\" --output \"$RUNNER_TEMP/compact-constructor-vector-proof\"",
+    "run: python3 tools/compact-rust-backend/check_oracle_acceptance.py",
+    "env -u LD_LIBRARY_PATH nix develop .#compiler --command env COMPACTC=compactc python3 -X faulthandler -u tools/compact-rust-backend/check_rejections.py",
+    "env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_source_map_publication.py --compiler-receipt \"$RUNNER_TEMP/compact-source-map-recipe/receipt.json\" --output \"$RUNNER_TEMP/compact-source-map-publication\"",
+    "env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_functional_effects.py --compiler \"$COMPACTC\" --output \"$RUNNER_TEMP/compact-functional-consumer\" --report \"$RUNNER_TEMP/compact-functional-consumer.json\"",
+    "env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_wide_zero_multiplication.py --compiler \"$GITHUB_WORKSPACE/result/bin/compactc\" --output \"$RUNNER_TEMP/compact-wide-zero\" --report \"$RUNNER_TEMP/compact-wide-zero.json\" --ts-runtime \"$TS_RUNTIME\"",
+    "env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_did_functional_lifecycle.py --compiler \"$GITHUB_WORKSPACE/result/bin/compactc\" --output \"$RUNNER_TEMP/compact-did-functional\" --ts-runtime \"$TS_RUNTIME\"",
+    "env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_passport_current_profile.py --compiler \"$GITHUB_WORKSPACE/result/bin/compactc\" --output \"$RUNNER_TEMP/compact-passport-current\" --ts-runtime \"$TS_RUNTIME\"",
+    "python3 tools/compact-rust-backend/check_release_packages.py --manifest target/rust-runtime-release.json",
+    "python3 tools/compact-rust-backend/check_release_packages.py --verify-manifest target/rust-runtime-release.json",
+    "env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_archive_consumer.py --manifest target/rust-runtime-release.json",
+    "env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_constructor_tuple_equality_scope.py --compiler-receipt \"$RUNNER_TEMP/compact-constructor-equality-recipe/receipt.json\" --output \"$RUNNER_TEMP/compact-constructor-tuple-scope\"",
+    "CARGO_TARGET_DIR=\"$RUNNER_TEMP/compact-constructor-equality-target\" env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_constructor_equality_proof.py --compiler-receipt \"$RUNNER_TEMP/compact-constructor-equality-recipe/receipt.json\" --ts-runtime \"$TS_RUNTIME\" --zkir \"$ZKIR\" --output \"$RUNNER_TEMP/compact-constructor-equality-proof\"",
+    "CARGO_TARGET_DIR=\"$RUNNER_TEMP/compact-constructor-equality-target\" env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_constructor_equality_boundaries_proof.py --compiler-receipt \"$RUNNER_TEMP/compact-constructor-boundaries-recipe/receipt.json\" --ts-runtime \"$TS_RUNTIME\" --zkir \"$ZKIR\" --output \"$RUNNER_TEMP/compact-constructor-boundaries-proof\"",
+    "CARGO_TARGET_DIR=\"$RUNNER_TEMP/compact-constructor-equality-target\" env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_constructor_tuple_equality_proof.py --compiler-receipt \"$RUNNER_TEMP/compact-constructor-tuple-guards-recipe/receipt.json\" --ts-runtime \"$TS_RUNTIME\" --zkir \"$ZKIR\" --output \"$RUNNER_TEMP/compact-constructor-tuple-guards-proof\"",
+    "env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_functional_source_sdk.py --compiler \"$GITHUB_WORKSPACE/result/bin/compactc\" --material-runner \"$CARGO_TARGET_DIR/proof-checks/compact-rust-proof-smoke\" --output \"$RUNNER_TEMP/compact-functional-source-sdk\"",
+    "env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_wide_zero_multiplication_proof.py --compiler \"$GITHUB_WORKSPACE/result/bin/compactc\" --zkir \"$ZKIR\" --output \"$RUNNER_TEMP/compact-wide-zero-proof\"",
+    "env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_did_functional_lifecycle_proof.py --compiler \"$GITHUB_WORKSPACE/result/bin/compactc\" --output \"$RUNNER_TEMP/compact-did-functional-proof\"",
+    "env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_did_functional_lifecycle_proof.py --compiler \"$COMPACTC\" --case did/timestamp-zero --output \"$RUNNER_TEMP/compact-did-zero-timestamp-proof\"",
+    "env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_nested_product_request_field.py --compiler-receipt \"$RUNNER_TEMP/compact-nested-request-field-recipe/receipt.json\" --output \"$RUNNER_TEMP/compact-nested-request-field\"",
+    "env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_vector_component_products_proof.py --compiler-receipt \"$RUNNER_TEMP/compact-vector-component-products-recipe/receipt.json\" --ts-runtime \"$TS_RUNTIME\" --zkir \"$ZKIR\" --output \"$RUNNER_TEMP/compact-vector-component-products-proof\"",
+    "env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_nested_component_products_proof.py --compiler-receipt \"$RUNNER_TEMP/compact-nested-component-products-recipe/receipt.json\" --ts-runtime \"$TS_RUNTIME\" --zkir \"$ZKIR\" --output \"$RUNNER_TEMP/compact-nested-component-products-proof\"",
+    "env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_component_product_vector_proof.py --compiler-receipt \"$RUNNER_TEMP/compact-component-product-vector-recipe/receipt.json\" --ts-runtime \"$TS_RUNTIME\" --zkir \"$ZKIR\" --output \"$RUNNER_TEMP/compact-component-product-vector-proof\"",
+    "env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_outer_vector_product_proof.py --compiler-receipt \"$RUNNER_TEMP/compact-outer-vector-product-recipe/receipt.json\" --ts-runtime \"$TS_RUNTIME\" --zkir \"$ZKIR\" --output \"$RUNNER_TEMP/compact-outer-vector-product-proof\"",
+    "python3 -X faulthandler -u tools/compact-rust-backend/check_compactc_target.py \\",
+    "run: bash tools/compact-rust-backend/check_native_ci.sh --wallet-only"
+  ],
+  "currentRawCommandChanges": [
+    {
+      "index": 22,
+      "before": "env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_vector_component_products_proof.py --compiler-receipt \"$RUNNER_TEMP/compact-vector-component-products-recipe/receipt.json\" --ts-runtime \"$TS_RUNTIME\" --zkir \"$ZKIR\" --output \"$RUNNER_TEMP/compact-vector-component-products-proof\"",
+      "after": "env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_vector_component_products_proof.py --compiler-receipt \"$RUNNER_TEMP/compact-vector-component-products-recipe/receipt.json\" --ts-runtime \"$TS_RUNTIME\" --zkir \"$ZKIR\" --output \"$RUNNER_TEMP/compact-vector-component-products-proof\" --current-readable-raw"
+    },
+    {
+      "index": 23,
+      "before": "env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_nested_component_products_proof.py --compiler-receipt \"$RUNNER_TEMP/compact-nested-component-products-recipe/receipt.json\" --ts-runtime \"$TS_RUNTIME\" --zkir \"$ZKIR\" --output \"$RUNNER_TEMP/compact-nested-component-products-proof\"",
+      "after": "env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_nested_component_products_proof.py --compiler-receipt \"$RUNNER_TEMP/compact-nested-component-products-recipe/receipt.json\" --ts-runtime \"$TS_RUNTIME\" --zkir \"$ZKIR\" --output \"$RUNNER_TEMP/compact-nested-component-products-proof\" --current-readable-raw"
+    },
+    {
+      "index": 27,
+      "before": "run: bash tools/compact-rust-backend/check_native_ci.sh --wallet-only",
+      "after": "run: bash tools/compact-rust-backend/check_native_ci.sh --wallet-only --current-readable-raw"
+    }
+  ],
+  "currentRawRoutes": [
+    {
+      "job": "product-proofs",
+      "step": "Qualify complete nested-product APIs and selected proofs",
+      "beforeBody": "        id: vector_component_products\n        run: |\n          python3 tools/compact-rust-backend/record_compiler_recipe.py --compiler \"$COMPACTC\" --output \"$RUNNER_TEMP/compact-vector-component-products-recipe\"\n          ZKIR=\"$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir\"\n          TS_RUNTIME=\"$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime\"\n          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_vector_component_products_proof.py --compiler-receipt \"$RUNNER_TEMP/compact-vector-component-products-recipe/receipt.json\" --ts-runtime \"$TS_RUNTIME\" --zkir \"$ZKIR\" --output \"$RUNNER_TEMP/compact-vector-component-products-proof\"\n\n",
+      "flagLine": "          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_vector_component_products_proof.py --compiler-receipt \"$RUNNER_TEMP/compact-vector-component-products-recipe/receipt.json\" --ts-runtime \"$TS_RUNTIME\" --zkir \"$ZKIR\" --output \"$RUNNER_TEMP/compact-vector-component-products-proof\"\n"
+    },
+    {
+      "job": "product-proofs",
+      "step": "Qualify nested component product APIs and four selected proofs",
+      "beforeBody": "        id: nested_component_products\n        run: |\n          python3 tools/compact-rust-backend/record_compiler_recipe.py --compiler \"$COMPACTC\" --output \"$RUNNER_TEMP/compact-nested-component-products-recipe\"\n          ZKIR=\"$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir\"\n          TS_RUNTIME=\"$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime\"\n          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_nested_component_products_proof.py --compiler-receipt \"$RUNNER_TEMP/compact-nested-component-products-recipe/receipt.json\" --ts-runtime \"$TS_RUNTIME\" --zkir \"$ZKIR\" --output \"$RUNNER_TEMP/compact-nested-component-products-proof\"\n\n",
+      "flagLine": "          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_nested_component_products_proof.py --compiler-receipt \"$RUNNER_TEMP/compact-nested-component-products-recipe/receipt.json\" --ts-runtime \"$TS_RUNTIME\" --zkir \"$ZKIR\" --output \"$RUNNER_TEMP/compact-nested-component-products-proof\"\n"
+    },
+    {
+      "job": "product-proofs",
+      "step": "Qualify migrated Ledger 9 Vector proofs",
+      "beforeBody": "        run: |\n          ZKIR=\"$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir\"\n          TS_RUNTIME=\"$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime\"\n          for gate in stateful_local_vector_widening stateful_vector_value_widening; do\n            env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u \"tools/compact-rust-backend/check_${gate}_proof.py\" \\\n              --compiler-receipt \"$RUNNER_TEMP/compact-nested-component-products-recipe/receipt.json\" --ts-runtime \"$TS_RUNTIME\" --zkir \"$ZKIR\" \\\n              --output \"$RUNNER_TEMP/compact-ledger9-vector-proofs/$gate\"\n          done\n\n",
+      "flagLine": "              --output \"$RUNNER_TEMP/compact-ledger9-vector-proofs/$gate\"\n"
+    },
+    {
+      "job": "component-vector-proof",
+      "step": "Qualify migrated Ledger 9 Vector proofs",
+      "beforeBody": "        run: |\n          ZKIR=\"$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir\"\n          TS_RUNTIME=\"$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime\"\n          python3 tools/compact-rust-backend/record_compiler_recipe.py --compiler \"$COMPACTC\" --output \"$RUNNER_TEMP/compact-nested-component-products-recipe\"\n          for gate in stateful_product_vector_widening direct_stateful_vector_literal_returns fold_vector_result_widening vector_alias_source_widening; do\n            receipt=\"$RUNNER_TEMP/compact-component-product-vector-recipe/receipt.json\"\n            if [ \"$gate\" = stateful_product_vector_widening ]; then receipt=\"$RUNNER_TEMP/compact-nested-component-products-recipe/receipt.json\"; fi\n            COMPACT_VECTOR_QUALIFICATION_CONTEXT=\"$VECTOR_ADMISSION\" COMPACT_VECTOR_QUALIFICATION_CONTEXT_SHA256=\"$VECTOR_ADMISSION_SHA256\" \\\n            COMPACT_VECTOR_QUALIFICATION_VIEW=\"$VECTOR_VIEW\" COMPACT_VECTOR_QUALIFICATION_VIEW_SHA256=\"$VECTOR_VIEW_SHA256\" \\\n            env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u \"tools/compact-rust-backend/check_${gate}_proof.py\" \\\n              --compiler-receipt \"$receipt\" --ts-runtime \"$TS_RUNTIME\" --zkir \"$ZKIR\" \\\n              --output \"$RUNNER_TEMP/compact-ledger9-vector-proofs/$gate\"\n          done\n\n",
+      "flagLine": "              --output \"$RUNNER_TEMP/compact-ledger9-vector-proofs/$gate\"\n"
+    },
+    {
+      "job": "outer-vector-proof",
+      "step": "Qualify migrated Ledger 9 Vector proofs",
+      "beforeBody": "        run: |\n          ZKIR=\"$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir\"\n          TS_RUNTIME=\"$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime\"\n          for gate in vector_product_elements aggregate_literal_projection_widening struct_member_literal_widening; do\n            env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u \"tools/compact-rust-backend/check_${gate}_proof.py\" \\\n              --compiler-receipt \"$RUNNER_TEMP/compact-outer-vector-product-recipe/receipt.json\" --ts-runtime \"$TS_RUNTIME\" --zkir \"$ZKIR\" \\\n              --output \"$RUNNER_TEMP/compact-ledger9-vector-proofs/$gate\"\n          done\n\n",
+      "flagLine": "              --output \"$RUNNER_TEMP/compact-ledger9-vector-proofs/$gate\"\n"
+    },
+    {
+      "job": "native-scenarios",
+      "step": "Run assigned named native scenarios with proofs",
+      "beforeBody": "        env:\n          SHARD: ${{ matrix.shard }}\n        run: |\n          env -u LD_LIBRARY_PATH nix develop .#compiler --command env \\\n            COMPACTC=\"$COMPACTC\" \\\n            COMPACT_RUST_WALLET_HANDOFF=\"$RUNNER_TEMP/compact-counter-wallet-handoff.bin\" \\\n            COMPACT_RUST_DEPLOY_HANDOFF=\"$RUNNER_TEMP/compact-counter-deploy-handoff.bin\" \\\n            python3 -X faulthandler -u tools/compact-rust-backend/check_compactc_target.py \\\n            --proof --scenario-shard \"$SHARD\"\n\n",
+      "flagLine": "            --proof --scenario-shard \"$SHARD\"\n"
+    },
+    {
+      "job": "native-backend",
+      "step": "Check and test native Rust backend",
+      "beforeBody": "        run: bash tools/compact-rust-backend/check_native_ci.sh --wallet-only\n\n\n",
+      "flagLine": "        run: bash tools/compact-rust-backend/check_native_ci.sh --wallet-only\n"
+    }
+  ]
+}

@@ -56,6 +56,21 @@ class GateError(Exception):
     pass
 
 
+_RAW_AUTHORITY = None
+
+
+def _current_raw_authority():
+    """Default closed historical graph does not import the current overlay."""
+    global _RAW_AUTHORITY
+    if _RAW_AUTHORITY is None:
+        if "COMPACT_CURRENT_READABLE_RAW_EPOCH" not in os.environ:
+            return None
+        import current_readable_raw
+        _RAW_AUTHORITY = current_readable_raw
+    _RAW_AUTHORITY.selected()  # Refuse marker removal/mutation after selection.
+    return _RAW_AUTHORITY
+
+
 def sha256(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as file:
@@ -99,9 +114,13 @@ def pin_runner_worktree_inputs(paths, root, target_dir, source_hashes, generated
     return source_inputs, generated_inputs
 
 
-def validate_pinned_zkir_artifacts(generated: Path, manifest: Path) -> None:
+def validate_pinned_zkir_artifacts(generated: Path, manifest: Path, *, current_raw_owner=None) -> None:
     """Bind the raw circuit roster and emitted library before external key generation."""
-    pins = json.loads(manifest.read_text())
+    baseline = manifest.read_bytes()
+    pins = json.loads(baseline)
+    authority = _current_raw_authority()
+    if current_raw_owner is not None and authority is not None:
+        pins = authority.expected_artifacts(current_raw_owner, baseline, pins)
     if "contract/lib.rs" not in pins:
         raise GateError(f"Ledger 9 generated library pin is absent from {manifest}")
     expected = {name for name in pins if name.startswith("zkir/") and name.endswith(".zkir")}
@@ -415,6 +434,9 @@ def finish_build_input_receipt(receipt: dict, environment: dict[str, str],
 
 def run(command: list[str], label: str, directory: Path, receipt: dict,
         *, env: dict[str, str] | None = None, stdout_path: Path | None = None) -> None:
+    authority = _current_raw_authority()
+    if authority is not None:
+        command = authority.owner_command(command, os.environ if env is None else env)
     log = directory / "logs" / f"{len(receipt['commands']):03d}-{label}.log"
     log.parent.mkdir(parents=True, exist_ok=True)
     started = time.monotonic()
@@ -496,7 +518,7 @@ def fixture_output(directory: Path, source: Path) -> Path:
 
 
 def run_required_proof_gates(directory: Path, snapshot: Path, environment: dict, receipt: dict,
-                            *, command=None) -> None:
+                            *, command=None, readable_sdk=False) -> None:
     """Run every maintained proof gate; hash only successful typed receipts."""
     command = run if command is None else command
     gates = (
@@ -526,6 +548,11 @@ def run_required_proof_gates(directory: Path, snapshot: Path, environment: dict,
         scheme = str(directory / "bin/compactc-scheme")
         arguments = [sys.executable, str(ROOT / "tools/compact-rust-backend" / script),
                      "--compiler", str(snapshot)]
+        if readable_sdk and script in {
+            "check_constant_vector_projection_proof.py",
+            "check_map_size_expression_proof.py", "check_direct_fold_proof.py",
+        }:
+            arguments += ["--readable-sdk"]
         if label == "constant-valued-vector-index-proofs":
             arguments += ["--constant-valued-indices"]
         if target_flag != "--target-dir":
@@ -551,6 +578,8 @@ def run_required_proof_gates(directory: Path, snapshot: Path, environment: dict,
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--readable-sdk", action="store_true",
+                        help="Forward fixed readable SDK selection to its supported extended proof owners")
     parser.add_argument("--source", action="append", default=[],
                         help="fixture source stem or repository-relative .compact path; repeatable")
     parser.add_argument("--full", action="store_true",
@@ -788,7 +817,7 @@ def main() -> int:
             run([sys.executable, str(ROOT / "tools/compact-rust-backend/check_compactc_target.py"),
                  "--consumer", "--proof"], "consumer-proof-ledger", directory, receipt,
                 env=environment)
-            run_required_proof_gates(directory, snapshot, environment, receipt)
+            run_required_proof_gates(directory, snapshot, environment, receipt, readable_sdk=args.readable_sdk)
         elif not args.skip_cargo:
             if packages:
                 messages = directory / "selected-cargo-tests-messages.jsonl"

@@ -90,8 +90,8 @@ pub mod ledger_contract {
     pub fn compose<Private, W: TryWitnesses<Private>>(
         context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: bool,
-        __compact_param_1: runtime::FixedBytes<32>,
+        selected: bool,
+        value: runtime::FixedBytes<32>,
     ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
@@ -100,14 +100,14 @@ pub mod ledger_contract {
         let context = step.context;
         total_cost += step.gas_cost;
         let mut context = context;
-        let __compact_kernel_arg_0 = __compact_param_1;
+        let __compact_kernel_arg_0 = value;
         let step = context.kernel_claim_zswap_nullifier(runtime::ledger::CoinNullifier(
             runtime::ledger::HashOutput(__compact_kernel_arg_0.into_array()),
         ))?;
         context = step.context;
         total_cost += step.gas_cost;
         let mut context = context;
-        context = if __compact_param_0 {
+        context = if selected {
             #[allow(unused_mut)]
             let mut context = context;
             let mut context = context;
@@ -146,7 +146,7 @@ pub mod ledger_contract {
             #[allow(unused_mut)]
             let mut context = context;
             let mut context = context;
-            let __compact_kernel_arg_4 = __compact_param_1;
+            let __compact_kernel_arg_4 = value;
             let step = context.kernel_claim_zswap_coin_receive(runtime::ledger::CoinCommitment(
                 runtime::ledger::HashOutput(__compact_kernel_arg_4.into_array()),
             ))?;

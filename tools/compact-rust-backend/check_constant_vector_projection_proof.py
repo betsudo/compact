@@ -127,10 +127,11 @@ def changed_projection_ir(original):
 
 
 def run(args):
+    readable_sdk = bool(getattr(args, "readable_sdk", False))
     constant_indices = getattr(args, "constant_valued_indices", False)
     original_source = ROOT / "examples/rust_backend/constant_valued_vector_indices.compact" if constant_indices else SOURCE
     source = extended_source(original_source)
-    golden_root, golden_programs = extended_goldens(source)
+    golden_root, golden_programs = extended_goldens(source, readable_sdk=readable_sdk)
     fixture = ROOT / "tests-rust-backend/constant-valued-vector-indices-source" if constant_indices else FIXTURE
     selector = "--constant-valued-vector-indices" if constant_indices else "--constant-vector-projection"
     source_label = "constant-valued-vector-indices" if constant_indices else "literal-vector-projection"
@@ -142,7 +143,7 @@ def run(args):
                "scope": "two source-bound functional-derived call proofs and default-strict funded local transactions",
                "constructor_execution_proved": False, "full_integration_acceptance": "OPEN"}
     env = dict(os.environ, RUSTUP_TOOLCHAIN="1.99.0", CARGO_INCREMENTAL="0", PYTHONDONTWRITEBYTECODE="1")
-    extended_environment(env)
+    extended_environment(env, readable_sdk=readable_sdk)
     try:
         require("MIDNIGHT_PROOF_SERVER" not in env, "Ledger 9 Vector proof requires local proving")
         receipt["source_head"] = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
@@ -156,7 +157,7 @@ def run(args):
                  Path(common.__file__), Path(ledger_static.__file__),
                  ROOT / "tools/compact-rust-backend/did_proof_gate.py",
                  ROOT / "tools/compact-rust-backend/Cargo.toml"]
-        paths.extend(extended_inputs())
+        paths.extend(extended_inputs(readable_sdk=readable_sdk))
         for directory in ["runtime-rs", "runtime-rs-macros", "tools/compact-rust-backend/src",
                           "tools/compact-rust-proof-smoke", "tests-rust-backend"]:
             paths += [p for p in (ROOT / directory).rglob("*") if p.suffix in {".rs", ".toml", ".json"}]
@@ -182,7 +183,7 @@ def run(args):
         env["MIDNIGHT_LEDGER_TEST_STATIC_DIR"] = str(static)
         receipt["ledger_static"] = ledger
         receipt["dust_fixture_hashes"] = dust_fixture_inventory(static)
-        execute(["cargo", "build", "--profile", "proof-checks", "--locked", "--offline", "-p", "compact-rust-proof-smoke", "--features", "extended-current-api"], "build-runner")
+        execute(["cargo", "build", "--profile", "proof-checks", "--locked", "--offline", "-p", "compact-rust-proof-smoke", "--features", "extended-readable-api" if readable_sdk else "extended-current-api"], "build-runner")
         components["runner"] = common.stable_copy(target / "proof-checks/compact-rust-proof-smoke", output / "bin/proof-runner")
         runner = components["runner"]["snapshot"]
         generated = output / "generated"
@@ -313,6 +314,7 @@ def run(args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--readable-sdk", action="store_true", help="Select the fixed authenticated readable16 SDK epoch")
     parser.add_argument("--compiler", type=Path, required=True)
     parser.add_argument("--zkir", type=Path)
     parser.add_argument("--target-dir", type=Path, default=Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target")))

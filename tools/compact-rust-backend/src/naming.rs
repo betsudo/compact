@@ -132,6 +132,11 @@ pub(crate) fn parameter_idents(
 ) -> Vec<syn::Ident> {
     let mut used = std::collections::HashSet::<String>::new();
     used.extend(reserved.iter().map(|name| (*name).to_owned()));
+    // Rust rejects parameter bindings that shadow prelude enum variants, even
+    // when the body qualifies its constructors. Non-ASCII source keys retain
+    // their identity but use ASCII ingress until binding normalization has one
+    // owner: Rust otherwise merges canonically equivalent Unicode spellings.
+    used.extend(["Ok", "Err", "Some", "None"].map(str::to_owned));
     parameters
         .iter()
         .enumerate()
@@ -139,6 +144,7 @@ pub(crate) fn parameter_idents(
             let candidate = ident(&parameter.name).ok().filter(|name| {
                 let spelling = name.to_string();
                 spelling != "_"
+                    && spelling.is_ascii()
                     && !used.contains(&spelling)
                     && !used.contains(spelling.strip_prefix("r#").unwrap_or(&spelling))
             });
@@ -158,6 +164,9 @@ pub(crate) fn parameter_idents(
         })
         .collect()
 }
+
+mod native_parameters;
+pub(crate) use native_parameters::idents as native_parameter_idents;
 
 #[cfg(test)]
 mod tests;

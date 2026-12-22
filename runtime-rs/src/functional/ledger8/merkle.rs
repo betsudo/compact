@@ -35,11 +35,7 @@ macro_rules! native_merkle {
                 let slot = self.bindings.merkle(tree)?;
                 let (frame, value) = self.frame.apply(|context| slot.is_full(context))?;
                 Ok((
-                    Self {
-                        frame,
-                        bindings: self.bindings,
-                        witnesses: self.witnesses,
-                    },
+                    Self::from_frame(frame, self.bindings, self.witnesses),
                     value,
                 ))
             }
@@ -55,11 +51,7 @@ macro_rules! native_merkle {
                 let slot = self.bindings.merkle(tree)?;
                 let (frame, value) = self.frame.apply(|context| slot.check_root(context, root))?;
                 Ok((
-                    Self {
-                        frame,
-                        bindings: self.bindings,
-                        witnesses: self.witnesses,
-                    },
+                    Self::from_frame(frame, self.bindings, self.witnesses),
                     value,
                 ))
             }
@@ -74,11 +66,7 @@ macro_rules! native_merkle {
             ) -> Result<Self, CompactError> {
                 let slot = self.bindings.merkle(tree)?;
                 let (frame, ()) = self.frame.apply(|context| slot.insert(context, value))?;
-                Ok(Self {
-                    frame,
-                    bindings: self.bindings,
-                    witnesses: self.witnesses,
-                })
+                Ok(Self::from_frame(frame, self.bindings, self.witnesses))
             }
             fn merkle_insert_index(
                 self,
@@ -90,11 +78,7 @@ macro_rules! native_merkle {
                 let (frame, ()) = self
                     .frame
                     .apply(|context| slot.insert_index(context, value, index))?;
-                Ok(Self {
-                    frame,
-                    bindings: self.bindings,
-                    witnesses: self.witnesses,
-                })
+                Ok(Self::from_frame(frame, self.bindings, self.witnesses))
             }
             fn merkle_insert_default(
                 self,
@@ -108,11 +92,7 @@ macro_rules! native_merkle {
                 let (frame, ()) = self
                     .frame
                     .apply(|context| slot.insert_index_default(context, index))?;
-                Ok(Self {
-                    frame,
-                    bindings: self.bindings,
-                    witnesses: self.witnesses,
-                })
+                Ok(Self::from_frame(frame, self.bindings, self.witnesses))
             }
         }
         impl<Private, D: DB, W, T: CellValue, const DEPTH: u8> MerkleInsertHash<T, DEPTH, $historic>
@@ -127,11 +107,7 @@ macro_rules! native_merkle {
                 let (frame, ()) = self
                     .frame
                     .apply(|context| slot.insert_hash(context, hash))?;
-                Ok(Self {
-                    frame,
-                    bindings: self.bindings,
-                    witnesses: self.witnesses,
-                })
+                Ok(Self::from_frame(frame, self.bindings, self.witnesses))
             }
             fn merkle_insert_hash_index(
                 self,
@@ -143,11 +119,7 @@ macro_rules! native_merkle {
                 let (frame, ()) = self
                     .frame
                     .apply(|context| slot.insert_hash_index(context, hash, index))?;
-                Ok(Self {
-                    frame,
-                    bindings: self.bindings,
-                    witnesses: self.witnesses,
-                })
+                Ok(Self::from_frame(frame, self.bindings, self.witnesses))
             }
         }
         impl<Private, D: DB, W, T: CellValue, const DEPTH: u8> MerkleReset<T, DEPTH, $historic>
@@ -156,11 +128,7 @@ macro_rules! native_merkle {
             fn merkle_reset(self, tree: Merkle<T, DEPTH, $historic>) -> Result<Self, CompactError> {
                 let slot = self.bindings.merkle(tree)?;
                 let (frame, ()) = self.frame.apply(|context| slot.reset_to_default(context))?;
-                Ok(Self {
-                    frame,
-                    bindings: self.bindings,
-                    witnesses: self.witnesses,
-                })
+                Ok(Self::from_frame(frame, self.bindings, self.witnesses))
             }
         }
     };
@@ -173,11 +141,7 @@ impl<Private, D: DB, W, T: CellValue, const DEPTH: u8> MerkleResetHistory<T, DEP
     fn merkle_reset_history(self, tree: Merkle<T, DEPTH, true>) -> Result<Self, CompactError> {
         let slot = self.bindings.merkle(tree)?;
         let (frame, ()) = self.frame.apply(|context| slot.reset_history(context))?;
-        Ok(Self {
-            frame,
-            bindings: self.bindings,
-            witnesses: self.witnesses,
-        })
+        Ok(Self::from_frame(frame, self.bindings, self.witnesses))
     }
 }
 macro_rules! recorded_merkle {
@@ -192,11 +156,7 @@ macro_rules! recorded_merkle {
                 let slot = self.bindings.merkle(tree)?;
                 let (frame, value) = slot.record_is_full(self.frame)?;
                 Ok((
-                    Self {
-                        frame,
-                        bindings: self.bindings,
-                        witnesses: self.witnesses,
-                    },
+                    Self::from_frame(frame, self.bindings, self.witnesses),
                     value,
                 ))
             }
@@ -212,11 +172,7 @@ macro_rules! recorded_merkle {
                 let slot = self.bindings.merkle(tree)?;
                 let (frame, value) = slot.record_check_root(self.frame, root)?;
                 Ok((
-                    Self {
-                        frame,
-                        bindings: self.bindings,
-                        witnesses: self.witnesses,
-                    },
+                    Self::from_frame(frame, self.bindings, self.witnesses),
                     value,
                 ))
             }
@@ -231,11 +187,7 @@ macro_rules! recorded_merkle {
             ) -> Result<Self, CompactError> {
                 let slot = self.bindings.merkle(tree)?;
                 let frame = slot.record_insert(self.frame, value)?;
-                Ok(Self {
-                    frame,
-                    bindings: self.bindings,
-                    witnesses: self.witnesses,
-                })
+                Ok(Self::from_frame(frame, self.bindings, self.witnesses))
             }
             fn merkle_insert_index(
                 self,
@@ -245,11 +197,7 @@ macro_rules! recorded_merkle {
             ) -> Result<Self, CompactError> {
                 let slot = self.bindings.merkle(tree)?;
                 let frame = slot.record_insert_index(self.frame, value, index)?;
-                Ok(Self {
-                    frame,
-                    bindings: self.bindings,
-                    witnesses: self.witnesses,
-                })
+                Ok(Self::from_frame(frame, self.bindings, self.witnesses))
             }
             fn merkle_insert_default(
                 self,
@@ -261,11 +209,7 @@ macro_rules! recorded_merkle {
             {
                 let slot = self.bindings.merkle(tree)?;
                 let frame = slot.record_insert_index_default(self.frame, index)?;
-                Ok(Self {
-                    frame,
-                    bindings: self.bindings,
-                    witnesses: self.witnesses,
-                })
+                Ok(Self::from_frame(frame, self.bindings, self.witnesses))
             }
         }
         impl<Private, D: DB, W, T: CellValue, const DEPTH: u8> MerkleInsertHash<T, DEPTH, $historic>
@@ -278,11 +222,7 @@ macro_rules! recorded_merkle {
             ) -> Result<Self, CompactError> {
                 let slot = self.bindings.merkle(tree)?;
                 let frame = slot.record_insert_hash(self.frame, hash)?;
-                Ok(Self {
-                    frame,
-                    bindings: self.bindings,
-                    witnesses: self.witnesses,
-                })
+                Ok(Self::from_frame(frame, self.bindings, self.witnesses))
             }
             fn merkle_insert_hash_index(
                 self,
@@ -292,11 +232,7 @@ macro_rules! recorded_merkle {
             ) -> Result<Self, CompactError> {
                 let slot = self.bindings.merkle(tree)?;
                 let frame = slot.record_insert_hash_index(self.frame, hash, index)?;
-                Ok(Self {
-                    frame,
-                    bindings: self.bindings,
-                    witnesses: self.witnesses,
-                })
+                Ok(Self::from_frame(frame, self.bindings, self.witnesses))
             }
         }
         impl<Private, D: DB, W, T: CellValue, const DEPTH: u8> MerkleReset<T, DEPTH, $historic>
@@ -305,11 +241,7 @@ macro_rules! recorded_merkle {
             fn merkle_reset(self, tree: Merkle<T, DEPTH, $historic>) -> Result<Self, CompactError> {
                 let slot = self.bindings.merkle(tree)?;
                 let frame = slot.record_reset_to_default(self.frame)?;
-                Ok(Self {
-                    frame,
-                    bindings: self.bindings,
-                    witnesses: self.witnesses,
-                })
+                Ok(Self::from_frame(frame, self.bindings, self.witnesses))
             }
         }
     };
@@ -322,10 +254,6 @@ impl<Private, D: DB, W, T: CellValue, const DEPTH: u8> MerkleResetHistory<T, DEP
     fn merkle_reset_history(self, tree: Merkle<T, DEPTH, true>) -> Result<Self, CompactError> {
         let slot = self.bindings.merkle(tree)?;
         let frame = slot.record_reset_history(self.frame)?;
-        Ok(Self {
-            frame,
-            bindings: self.bindings,
-            witnesses: self.witnesses,
-        })
+        Ok(Self::from_frame(frame, self.bindings, self.witnesses))
     }
 }

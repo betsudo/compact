@@ -84,9 +84,9 @@ def check(args,result,issuance=None,bodies=None):
         expected_roles=result['expected_roles'],bodies=bodies or provenance(args,result))
 
 class DelegatedHydrationControls(unittest.TestCase):
-    def test_exact130_current_rows_accept_and131_refuse_in_both_consumers(self):
-        self.assertEqual(h.v2.MAX_CURRENT_ROLES,130)
-        for count in (130,131):
+    def test_exact132_current_rows_accept_and133_refuse_in_both_consumers(self):
+        self.assertEqual(h.v2.MAX_CURRENT_ROLES,132)
+        for count in (132,133):
             args=fixture();roles=json.loads(args['expected_roles'][1]);manifest=json.loads(args['current_sources'][1])
             for i in range(count-len(roles)):
                 path='unit-extra-%03d.py'%i;roles[path]='verifier'
@@ -98,7 +98,7 @@ class DelegatedHydrationControls(unittest.TestCase):
                 for key in ('expected_roles','delegation_policy'):
                     if row['path']==args[key][0]['path']:row.update(bytes=args[key][0]['bytes'],sha256=args[key][0]['sha256'])
             args['current_sources']=pair(h.FUTURE[5],manifest)
-            if count==130:self.assertEqual(len(h.render_hydration(**args)['expected_roles']),130)
+            if count==132:self.assertEqual(len(h.render_hydration(**args)['expected_roles']),132)
             else:
                 with self.assertRaises(ValueError):h.render_hydration(**args)
             archived=[dict(path='compiler/%03d'%i,bytes=1,sha256=h.digest(b'x'),state=[0,0,0,0,stat.S_IFREG|0o644])for i in range(239)]
@@ -110,7 +110,7 @@ class DelegatedHydrationControls(unittest.TestCase):
             raw=buffer.getvalue();archive=dict(path='unit.zip',bytes=len(raw),sha256=h.digest(raw))
             with mock.patch.multiple(h.v2,ARCHIVE239_SHA=archive['sha256'],ARCHIVE239_BYTES=archive['bytes'],SOURCE69=h.digest(h.canonical(compiler))):
                 call=lambda:h.v2.source_boundary(archive,lambda p,reader:reader(io.BytesIO(raw)),compiler,manifest,'c'*40,roles)
-                if count==130:self.assertEqual(len(call()[0]),130)
+                if count==132:self.assertEqual(len(call()[0]),132)
                 else:
                     with self.assertRaises(ValueError):call()
 

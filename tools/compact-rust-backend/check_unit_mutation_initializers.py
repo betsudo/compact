@@ -27,6 +27,7 @@ import json
 import os
 from pathlib import Path
 from current_extended_sources import source as extended_source, inputs as extended_inputs
+from current_extended_sources import goldens as extended_goldens, current_environment as extended_environment
 from current_api_auxiliary_sources import source as auxiliary_source, inputs as auxiliary_inputs
 
 from consumer_cargo import with_pinned_patches
@@ -82,11 +83,13 @@ def validate_consumer_lock(metadata, child_lock, allowed_local, locked):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--readable-sdk", action="store_true", help="Select the fixed authenticated readable16 SDK epoch")
     parser.add_argument("--compiler", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--report", type=Path, required=True)
     parser.add_argument("--ts-runtime", type=Path, required=True, help="Execute pinned TS parity using this existing package")
     args = parser.parse_args()
+    readable_sdk = bool(getattr(args, "readable_sdk", False))
     selected_source = extended_source(SOURCE)
     output, report_path = args.output.absolute(), args.report.absolute()
     for path in [output, report_path]:
@@ -94,12 +97,13 @@ def main():
             parser.error(f"destination must be absent: {path}")
     compiler = args.compiler.resolve(strict=True)
     environment = dict(os.environ)
+    extended_environment(environment, readable_sdk=readable_sdk)
     environment.setdefault("RUSTUP_TOOLCHAIN", "1.99.0")
     scheme = scheme_compiler(compiler, environment)
     environment["COMPACTC_SCHEME"] = str(scheme)
     premises = [selected_source, Path(__file__), ROOT / "Cargo.lock", ROOT / "runtime-rs/Cargo.toml",
                 ROOT / "runtime-rs/compatibility.json", ROOT / "runtime-rs-macros/Cargo.toml"]
-    premises.extend(extended_inputs())
+    premises.extend(extended_inputs(readable_sdk=readable_sdk))
     for directory in [ROOT / "runtime-rs/src", ROOT / "runtime-rs-macros/src",
                       ROOT / "tools/compact-rust-backend/src", FIXTURES]:
         premises.extend(sorted(directory.rglob("*.rs")))
@@ -140,6 +144,10 @@ def main():
         run("generate", [compiler, "--target", "rust", "--target", "ts", "--rust-functional-ledger9",
                          "--rust-runtime-root", ROOT, "--skip-zk", selected_source.relative_to(ROOT), generated])
         report["generated"] = generated_manifest_snapshot(generated)
+        if readable_sdk:
+            golden_root, _ = extended_goldens(selected_source, readable_sdk=True)
+            if (generated / "contract/lib.rs").read_bytes() != (golden_root / "lib.raw.rs").read_bytes():
+                raise ValueError("readable whole Rust library differs")
         runtime = args.ts_runtime.resolve(strict=True)
         modules = output / "node_modules/@midnight-ntwrk"
         modules.mkdir(parents=True)

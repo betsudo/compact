@@ -43,4 +43,8 @@ def command(arguments, environment):
     if any(item in ("--release", "-r", "--profile") or item.startswith("--profile=")
            for item in options):
         raise ValueError("proof commands select their profile with COMPACT_RUST_PROOF_PROFILE")
-    return args[:boundary] + ["--profile", selected] + args[boundary:]
+    command = args[:boundary] + ["--profile", selected] + args[boundary:]
+    if "COMPACT_CURRENT_READABLE_RAW_EPOCH" in environment:
+        import current_readable_raw
+        return current_readable_raw.cargo_command(command, environment)
+    return command

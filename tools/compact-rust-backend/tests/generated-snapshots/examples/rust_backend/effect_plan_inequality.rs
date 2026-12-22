@@ -74,6 +74,11 @@ pub mod ledger_slots {
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod ledger_contract {
+    use self::runtime::BoundedUint;
+    use self::runtime::CompactError;
+    use self::runtime::context::CircuitContext;
+    use self::runtime::context::CircuitResult;
+    use self::runtime::context::WitnessContext;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub struct LedgerView<'a> {
@@ -83,9 +88,7 @@ pub mod ledger_contract {
         meter: &'a runtime::context::WitnessReadMeter<'a>,
     }
     impl<'a> LedgerView<'a> {
-        pub fn calls(
-            &self,
-        ) -> Result<runtime::BoundedUint<18446744073709551615>, runtime::CompactError> {
+        pub fn calls(&self) -> Result<BoundedUint<18446744073709551615>, CompactError> {
             let value = crate::ledger_slots::calls.witness_read(self.meter)?;
             runtime::BoundedUint::<18446744073709551615>::new(value as u128)
         }
@@ -96,9 +99,7 @@ pub mod ledger_contract {
     }
     impl<'a, D: runtime::ledger::DB> PublicStateView<'a, D> {
         /// Decode this declared Counter as Compact Uint<64>.
-        pub fn calls(
-            &self,
-        ) -> Result<runtime::BoundedUint<{ u64::MAX as u128 }>, runtime::CompactError> {
+        pub fn calls(&self) -> Result<BoundedUint<{ u64::MAX as u128 }>, CompactError> {
             let value = crate::ledger_slots::calls.inspect(self.state)?;
             Ok(
                 runtime::BoundedUint::<{ u64::MAX as u128 }>::new(value as u128)
@@ -120,16 +121,16 @@ pub mod ledger_contract {
     pub trait Witnesses<Private> {
         fn left(
             &self,
-            context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
-        ) -> (Private, runtime::BoundedUint<18446744073709551615>);
+            context: WitnessContext<'_, Private, LedgerView<'_>>,
+        ) -> (Private, BoundedUint<18446744073709551615>);
         fn right(
             &self,
-            context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
-        ) -> (Private, runtime::BoundedUint<18446744073709551615>);
+            context: WitnessContext<'_, Private, LedgerView<'_>>,
+        ) -> (Private, BoundedUint<18446744073709551615>);
     }
     pub fn initial_state<Private>(
         __compact_context: runtime::context::ConstructorContext<Private>,
-    ) -> Result<runtime::context::ConstructorResult<Private>, runtime::CompactError> {
+    ) -> Result<runtime::context::ConstructorResult<Private>, CompactError> {
         let state = runtime::ledger::contract_state(vec![runtime::ledger::constructor_counter()]);
         Ok(runtime::context::ConstructorResult::new(
             __compact_context,
@@ -137,24 +138,21 @@ pub mod ledger_contract {
         ))
     }
     pub fn compare<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::BoundedUint<18446744073709551615>,
-        __compact_param_1: runtime::BoundedUint<18446744073709551615>,
-    ) -> Result<
-        runtime::context::CircuitResult<Private, crate::types::Outcome>,
-        runtime::CompactError,
-    > {
+        context: CircuitContext<Private>,
+        a: BoundedUint<18446744073709551615>,
+        b: BoundedUint<18446744073709551615>,
+    ) -> Result<CircuitResult<Private, crate::types::Outcome>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let __compact_action_local_0: runtime::BoundedUint<65535> =
+        let __compact_action_local_0: BoundedUint<65535> =
             runtime::BoundedUint::<65535>::new(1u128)
                 .expect("Compact Uint literal fits its maximum");
         let step = crate::ledger_slots::calls
             .increment(context, __compact_action_local_0.value() as u16)?;
         let context = step.context;
         total_cost += step.gas_cost;
-        let __compact_value_0 = __compact_param_0;
-        let __compact_struct_member_1: bool = __compact_value_0 != __compact_param_1;
+        let __compact_value_0 = a;
+        let __compact_struct_member_1: bool = __compact_value_0 != b;
         let result = crate::types::Outcome {
             different: __compact_struct_member_1,
         };
@@ -166,16 +164,13 @@ pub mod ledger_contract {
         })
     }
     pub fn witnessed<Private, W: TryWitnesses<Private>>(
-        context: runtime::context::CircuitContext<Private>,
+        context: CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: bool,
-    ) -> Result<
-        runtime::context::CircuitResult<Private, crate::types::Outcome>,
-        runtime::CompactError,
-    > {
+        selected: bool,
+    ) -> Result<CircuitResult<Private, crate::types::Outcome>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
-        let __compact_action_local_0: runtime::BoundedUint<65535> =
+        let __compact_action_local_0: BoundedUint<65535> =
             runtime::BoundedUint::<65535>::new(1u128)
                 .expect("Compact Uint literal fits its maximum");
         let step = crate::ledger_slots::calls
@@ -183,7 +178,7 @@ pub mod ledger_contract {
         let context = step.context;
         total_cost += step.gas_cost;
         let mut context = context;
-        let __compact_expression_local_3: bool = if __compact_param_0 {
+        let __compact_expression_local_3: bool = if selected {
             let __compact_witness_meter_0 = runtime::context::WitnessReadMeter::new(&context);
             let (__compact_next_private_0, __compact_witness_0) =
                 witnesses.left(context.witness_context_with(LedgerView {
@@ -219,26 +214,23 @@ pub mod ledger_contract {
         })
     }
     pub fn owned<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: crate::types::Payload,
-        __compact_param_1: crate::types::Payload,
-    ) -> Result<
-        runtime::context::CircuitResult<Private, crate::types::OwnedResult>,
-        runtime::CompactError,
-    > {
+        context: CircuitContext<Private>,
+        a: crate::types::Payload,
+        b: crate::types::Payload,
+    ) -> Result<CircuitResult<Private, crate::types::OwnedResult>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let __compact_action_local_0: runtime::BoundedUint<65535> =
+        let __compact_action_local_0: BoundedUint<65535> =
             runtime::BoundedUint::<65535>::new(1u128)
                 .expect("Compact Uint literal fits its maximum");
         let step = crate::ledger_slots::calls
             .increment(context, __compact_action_local_0.value() as u16)?;
         let context = step.context;
         total_cost += step.gas_cost;
-        let __compact_value_0 = __compact_param_0.clone();
-        let __compact_expression_local_1: bool = __compact_value_0 != __compact_param_1.clone();
+        let __compact_value_0 = a.clone();
+        let __compact_expression_local_1: bool = __compact_value_0 != b.clone();
         let __compact_struct_member_2: bool = __compact_expression_local_1;
-        let __compact_struct_member_3: crate::types::Payload = __compact_param_0.clone();
+        let __compact_struct_member_3: crate::types::Payload = a.clone();
         let result = crate::types::OwnedResult {
             different: __compact_struct_member_2,
             original: __compact_struct_member_3,
@@ -252,52 +244,51 @@ pub mod ledger_contract {
     }
     /// Circuits with a replayable ordered ledger program.
     pub mod recorded {
+        use self::runtime::BoundedUint;
+        use self::runtime::CompactError;
+        use self::runtime::context::CircuitContext;
+        use self::runtime::recording::RecordedCircuitResult;
+        use crate::types::Outcome;
+        use crate::types::OwnedResult;
+        use crate::types::Payload;
         use midnight_compact_runtime as runtime;
         pub fn compare<Private>(
-            context: runtime::context::CircuitContext<Private>,
-            __compact_param_0: runtime::BoundedUint<18446744073709551615>,
-            __compact_param_1: runtime::BoundedUint<18446744073709551615>,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, crate::types::Outcome>,
-            runtime::CompactError,
-        > {
+            context: CircuitContext<Private>,
+            __compact_param_0: BoundedUint<18446744073709551615>,
+            __compact_param_1: BoundedUint<18446744073709551615>,
+        ) -> Result<RecordedCircuitResult<Private, Outcome>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: runtime::BoundedUint<18446744073709551615> = __compact_param_0;
-            let __compact_effect_1: runtime::BoundedUint<18446744073709551615> = __compact_param_1;
-            let __compact_effect_2: runtime::BoundedUint<65535> =
-                <runtime::BoundedUint<65535>>::new(1u128)?;
+            let __compact_effect_0: BoundedUint<18446744073709551615> = __compact_param_0;
+            let __compact_effect_1: BoundedUint<18446744073709551615> = __compact_param_1;
+            let __compact_effect_2: BoundedUint<65535> = <runtime::BoundedUint<65535>>::new(1u128)?;
             let frame = crate::ledger_slots::calls
                 .record_increment(frame, (__compact_effect_2).value() as u16)?;
             let __compact_effect_4: bool = __compact_effect_0 != __compact_effect_1;
-            let __compact_effect_5: crate::types::Outcome = crate::types::Outcome {
+            let __compact_effect_5: Outcome = crate::types::Outcome {
                 different: __compact_effect_4,
             };
             Ok(frame.finish((__compact_effect_5).clone()))
         }
         pub fn witnessed<Private, W: super::TryWitnesses<Private>>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             witnesses: &W,
             __compact_param_0: bool,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, crate::types::Outcome>,
-            runtime::CompactError,
-        > {
+        ) -> Result<RecordedCircuitResult<Private, Outcome>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let __compact_effect_0: bool = __compact_param_0;
-            let __compact_effect_1: runtime::BoundedUint<65535> =
-                <runtime::BoundedUint<65535>>::new(1u128)?;
+            let __compact_effect_1: BoundedUint<65535> = <runtime::BoundedUint<65535>>::new(1u128)?;
             let frame = crate::ledger_slots::calls
                 .record_increment(frame, (__compact_effect_1).value() as u16)?;
             let (frame, __compact_effect_7): (_, bool) = if __compact_effect_0 {
-                let (frame, __compact_effect_3): (_, runtime::BoundedUint<18446744073709551615>) =
-                    frame.try_witness_metered(|context, meter| {
+                let (frame, __compact_effect_3): (_, BoundedUint<18446744073709551615>) = frame
+                    .try_witness_metered(|context, meter| {
                         witnesses.left(context.witness_context_with(super::LedgerView {
                             state: context.query.state.get_ref(),
                             meter,
                         }))
                     })?;
-                let (frame, __compact_effect_4): (_, runtime::BoundedUint<18446744073709551615>) =
-                    frame.try_witness_metered(|context, meter| {
+                let (frame, __compact_effect_4): (_, BoundedUint<18446744073709551615>) = frame
+                    .try_witness_metered(|context, meter| {
                         witnesses.right(context.witness_context_with(super::LedgerView {
                             state: context.query.state.get_ref(),
                             meter,
@@ -309,29 +300,25 @@ pub mod ledger_contract {
                 let __compact_effect_6: bool = false;
                 (frame, __compact_effect_6)
             };
-            let __compact_effect_8: crate::types::Outcome = crate::types::Outcome {
+            let __compact_effect_8: Outcome = crate::types::Outcome {
                 different: __compact_effect_7,
             };
             Ok(frame.finish((__compact_effect_8).clone()))
         }
         pub fn owned<Private>(
-            context: runtime::context::CircuitContext<Private>,
-            __compact_param_0: crate::types::Payload,
-            __compact_param_1: crate::types::Payload,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, crate::types::OwnedResult>,
-            runtime::CompactError,
-        > {
+            context: CircuitContext<Private>,
+            __compact_param_0: Payload,
+            __compact_param_1: Payload,
+        ) -> Result<RecordedCircuitResult<Private, OwnedResult>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: crate::types::Payload = __compact_param_0;
-            let __compact_effect_1: crate::types::Payload = __compact_param_1;
-            let __compact_effect_2: runtime::BoundedUint<65535> =
-                <runtime::BoundedUint<65535>>::new(1u128)?;
+            let __compact_effect_0: Payload = __compact_param_0;
+            let __compact_effect_1: Payload = __compact_param_1;
+            let __compact_effect_2: BoundedUint<65535> = <runtime::BoundedUint<65535>>::new(1u128)?;
             let frame = crate::ledger_slots::calls
                 .record_increment(frame, (__compact_effect_2).value() as u16)?;
             let __compact_effect_4: bool =
                 (__compact_effect_0).clone() != (__compact_effect_1).clone();
-            let __compact_effect_5: crate::types::OwnedResult = crate::types::OwnedResult {
+            let __compact_effect_5: OwnedResult = crate::types::OwnedResult {
                 different: __compact_effect_4,
                 original: (__compact_effect_0).clone(),
             };
@@ -342,13 +329,10 @@ pub mod ledger_contract {
         impl Contract {
             pub fn compare<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                a: runtime::BoundedUint<18446744073709551615>,
-                b: runtime::BoundedUint<18446744073709551615>,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, crate::types::Outcome>,
-                runtime::CompactError,
-            > {
+                context: CircuitContext<Private>,
+                a: BoundedUint<18446744073709551615>,
+                b: BoundedUint<18446744073709551615>,
+            ) -> Result<RecordedCircuitResult<Private, Outcome>, CompactError> {
                 crate::ledger_contract::recorded::compare(context, a, b)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -370,13 +354,10 @@ pub mod ledger_contract {
             }
             pub fn owned<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                a: crate::types::Payload,
-                b: crate::types::Payload,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, crate::types::OwnedResult>,
-                runtime::CompactError,
-            > {
+                context: CircuitContext<Private>,
+                a: Payload,
+                b: Payload,
+            ) -> Result<RecordedCircuitResult<Private, OwnedResult>, CompactError> {
                 crate::ledger_contract::recorded::owned(context, a, b)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -414,13 +395,10 @@ pub mod ledger_contract {
         impl<W> BorrowedContract<'_, W> {
             pub fn compare<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                a: runtime::BoundedUint<18446744073709551615>,
-                b: runtime::BoundedUint<18446744073709551615>,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, crate::types::Outcome>,
-                runtime::CompactError,
-            > {
+                context: CircuitContext<Private>,
+                a: BoundedUint<18446744073709551615>,
+                b: BoundedUint<18446744073709551615>,
+            ) -> Result<RecordedCircuitResult<Private, Outcome>, CompactError> {
                 compare(context, a, b)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -442,12 +420,9 @@ pub mod ledger_contract {
             }
             pub fn witnessed<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
+                context: CircuitContext<Private>,
                 selected: bool,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, crate::types::Outcome>,
-                runtime::CompactError,
-            >
+            ) -> Result<RecordedCircuitResult<Private, Outcome>, CompactError>
             where
                 W: super::TryWitnesses<Private>,
             {
@@ -477,13 +452,10 @@ pub mod ledger_contract {
             }
             pub fn owned<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                a: crate::types::Payload,
-                b: crate::types::Payload,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, crate::types::OwnedResult>,
-                runtime::CompactError,
-            > {
+                context: CircuitContext<Private>,
+                a: Payload,
+                b: Payload,
+            ) -> Result<RecordedCircuitResult<Private, OwnedResult>, CompactError> {
                 owned(context, a, b)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -540,23 +512,17 @@ pub mod ledger_contract {
     impl<W> Contract<W> {
         pub fn compare<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-            a: runtime::BoundedUint<18446744073709551615>,
-            b: runtime::BoundedUint<18446744073709551615>,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, crate::types::Outcome>,
-            runtime::CompactError,
-        > {
+            context: CircuitContext<Private>,
+            a: BoundedUint<18446744073709551615>,
+            b: BoundedUint<18446744073709551615>,
+        ) -> Result<CircuitResult<Private, crate::types::Outcome>, CompactError> {
             crate::ledger_contract::compare(context, a, b)
         }
         pub fn witnessed<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             selected: bool,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, crate::types::Outcome>,
-            runtime::CompactError,
-        >
+        ) -> Result<CircuitResult<Private, crate::types::Outcome>, CompactError>
         where
             W: TryWitnesses<Private>,
         {
@@ -564,13 +530,10 @@ pub mod ledger_contract {
         }
         pub fn owned<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             a: crate::types::Payload,
             b: crate::types::Payload,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, crate::types::OwnedResult>,
-            runtime::CompactError,
-        > {
+        ) -> Result<CircuitResult<Private, crate::types::OwnedResult>, CompactError> {
             crate::ledger_contract::owned(context, a, b)
         }
         /// Borrow the contract's witnesses for a replayable circuit call.

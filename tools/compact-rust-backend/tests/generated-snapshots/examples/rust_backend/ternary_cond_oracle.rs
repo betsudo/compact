@@ -65,40 +65,40 @@ pub mod types {
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod pure_circuits {
+    use self::runtime::BoundedUint;
+    use self::runtime::CompactError;
+    use self::runtime::Field;
+    use crate::types::Box;
+    use crate::types::Maybe;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
-    pub(crate) fn some(
-        value: runtime::Field,
-    ) -> Result<crate::types::Maybe, runtime::CompactError> {
+    pub(crate) fn some(value: Field) -> Result<Maybe, CompactError> {
         Ok(crate::types::Maybe {
             is_some: true,
             value,
         })
     }
-    pub fn idf(x: runtime::Field) -> Result<runtime::Field, runtime::CompactError> {
+    pub fn idf(x: Field) -> Result<Field, CompactError> {
         Ok(x)
     }
-    pub fn constAnnotatedBothLiteral(
-        c: bool,
-    ) -> Result<runtime::BoundedUint<255>, runtime::CompactError> {
+    pub fn constAnnotatedBothLiteral(c: bool) -> Result<BoundedUint<255>, CompactError> {
         Ok({
-            let __compact_local_x: runtime::BoundedUint<255> =
-                runtime::cast_unsigned::<2, 255>(if c {
-                    runtime::BoundedUint::<2>::new(1u128)
-                        .expect("Compact Uint literal fits its maximum")
-                } else {
-                    runtime::BoundedUint::<2>::new(2u128)
-                        .expect("Compact Uint literal fits its maximum")
-                })?;
+            let __compact_local_x: BoundedUint<255> = runtime::cast_unsigned::<2, 255>(if c {
+                runtime::BoundedUint::<2>::new(1u128)
+                    .expect("Compact Uint literal fits its maximum")
+            } else {
+                runtime::BoundedUint::<2>::new(2u128)
+                    .expect("Compact Uint literal fits its maximum")
+            })?;
             __compact_local_x
         })
     }
     pub fn constUnannotatedSeqLifted(
         c: bool,
-        a: runtime::BoundedUint<255>,
-    ) -> Result<runtime::BoundedUint<255>, runtime::CompactError> {
+        a: BoundedUint<255>,
+    ) -> Result<BoundedUint<255>, CompactError> {
         Ok({
-            let __compact_local_x: runtime::BoundedUint<255> = if c {
+            let __compact_local_x: BoundedUint<255> = if c {
                 runtime::subtract_unsigned::<255, 255, 255>(
                     a,
                     runtime::BoundedUint::<255>::new(1u128)
@@ -110,20 +110,14 @@ pub mod pure_circuits {
             __compact_local_x
         })
     }
-    pub fn returnTailMixed(
-        c: bool,
-        x: runtime::BoundedUint<255>,
-    ) -> Result<runtime::BoundedUint<255>, runtime::CompactError> {
+    pub fn returnTailMixed(c: bool, x: BoundedUint<255>) -> Result<BoundedUint<255>, CompactError> {
         Ok(if c {
             runtime::BoundedUint::<255>::new(5u128).expect("Compact Uint literal fits its maximum")
         } else {
             x
         })
     }
-    pub fn returnTailNested(
-        c: bool,
-        d: bool,
-    ) -> Result<runtime::BoundedUint<255>, runtime::CompactError> {
+    pub fn returnTailNested(c: bool, d: bool) -> Result<BoundedUint<255>, CompactError> {
         runtime::cast_unsigned::<4, 255>(if c {
             runtime::cast_unsigned::<2, 4>(if d {
                 runtime::BoundedUint::<2>::new(1u128)
@@ -142,7 +136,7 @@ pub mod pure_circuits {
             }
         })
     }
-    pub fn assertArg(c: bool, x: runtime::BoundedUint<255>) -> Result<(), runtime::CompactError> {
+    pub fn assertArg(c: bool, x: BoundedUint<255>) -> Result<(), CompactError> {
         if !(if c {
             x.value()
                 > runtime::BoundedUint::<255>::new(1u128)
@@ -162,8 +156,8 @@ pub mod pure_circuits {
     }
     pub fn arithOperand(
         c: bool,
-        n: runtime::BoundedUint<255>,
-    ) -> Result<runtime::BoundedUint<18446744073709551615>, runtime::CompactError> {
+        n: BoundedUint<255>,
+    ) -> Result<BoundedUint<18446744073709551615>, CompactError> {
         runtime::cast_unsigned::<256, 18446744073709551615>(runtime::add_unsigned::<256, 256, 256>(
             runtime::cast_unsigned::<255, 256>(n)?,
             runtime::cast_unsigned::<1, 256>(if c {
@@ -175,31 +169,20 @@ pub mod pure_circuits {
             })?,
         )?)
     }
-    pub fn cmpOperand(
-        c: bool,
-        x: runtime::BoundedUint<255>,
-    ) -> Result<bool, runtime::CompactError> {
+    pub fn cmpOperand(c: bool, x: BoundedUint<255>) -> Result<bool, CompactError> {
         Ok(x == runtime::cast_unsigned::<1, 255>(if c {
             runtime::BoundedUint::<1>::new(1u128).expect("Compact Uint literal fits its maximum")
         } else {
             runtime::BoundedUint::<1>::new(0u128).expect("Compact Uint literal fits its maximum")
         })?)
     }
-    pub fn callArgPure(
-        c: bool,
-        a: runtime::Field,
-        b: runtime::Field,
-    ) -> Result<runtime::Field, runtime::CompactError> {
+    pub fn callArgPure(c: bool, a: Field, b: Field) -> Result<Field, CompactError> {
         crate::pure_circuits::idf(if c { a } else { b })
     }
-    pub fn callArgCtor(
-        c: bool,
-        a: runtime::Field,
-        b: runtime::Field,
-    ) -> Result<crate::types::Maybe, runtime::CompactError> {
+    pub fn callArgCtor(c: bool, a: Field, b: Field) -> Result<Maybe, CompactError> {
         crate::pure_circuits::some(if c { a } else { b })
     }
-    pub fn structMember(c: bool) -> Result<crate::types::Box, runtime::CompactError> {
+    pub fn structMember(c: bool) -> Result<Box, CompactError> {
         Ok(crate::types::Box {
             f: runtime::Field::from(
                 (if c {
@@ -213,16 +196,10 @@ pub mod pure_circuits {
             ),
         })
     }
-    pub fn structValuedArms(
-        c: bool,
-        s1: crate::types::Box,
-        s2: crate::types::Box,
-    ) -> Result<crate::types::Box, runtime::CompactError> {
+    pub fn structValuedArms(c: bool, s1: Box, s2: Box) -> Result<Box, CompactError> {
         Ok(if c { s1.clone() } else { s2.clone() })
     }
-    pub fn vectorElement(
-        c: bool,
-    ) -> Result<runtime::FixedVector<runtime::Field, 2>, runtime::CompactError> {
+    pub fn vectorElement(c: bool) -> Result<runtime::FixedVector<Field, 2>, CompactError> {
         Ok(runtime::FixedVector::new([
             if c {
                 runtime::Field::from(
@@ -244,32 +221,22 @@ pub mod pure_circuits {
             },
         ]))
     }
-    pub fn nativeArg(
-        c: bool,
-        a: runtime::Field,
-        b: runtime::Field,
-    ) -> Result<runtime::JubjubPoint, runtime::CompactError> {
+    pub fn nativeArg(c: bool, a: Field, b: Field) -> Result<runtime::JubjubPoint, CompactError> {
         Ok(runtime::hash_to_curve(if c { a } else { b }))
     }
-    pub fn fieldTypedArms(
-        c: bool,
-        f1: runtime::Field,
-        f2: runtime::Field,
-    ) -> Result<runtime::Field, runtime::CompactError> {
+    pub fn fieldTypedArms(c: bool, f1: Field, f2: Field) -> Result<Field, CompactError> {
         Ok(if c { f1 } else { f2 })
     }
-    pub fn enumValued(c: bool) -> Result<crate::types::Color, runtime::CompactError> {
+    pub fn enumValued(c: bool) -> Result<crate::types::Color, CompactError> {
         Ok(if c {
             crate::types::Color::red
         } else {
             crate::types::Color::green
         })
     }
-    pub fn literalAboveI32(
-        c: bool,
-    ) -> Result<runtime::BoundedUint<18446744073709551615>, runtime::CompactError> {
+    pub fn literalAboveI32(c: bool) -> Result<BoundedUint<18446744073709551615>, CompactError> {
         Ok({
-            let __compact_local_x: runtime::BoundedUint<18446744073709551615> =
+            let __compact_local_x: BoundedUint<18446744073709551615> =
                 runtime::cast_unsigned::<3000000000, 18446744073709551615>(if c {
                     runtime::BoundedUint::<3000000000>::new(3000000000u128)
                         .expect("Compact Uint literal fits its maximum")
@@ -282,27 +249,25 @@ pub mod pure_circuits {
     }
     pub fn literalAboveU64(
         c: bool,
-    ) -> Result<runtime::BoundedUint<340282366920938463463374607431768211455>, runtime::CompactError>
-    {
+    ) -> Result<BoundedUint<340282366920938463463374607431768211455>, CompactError> {
         Ok({
-            let __compact_local_x: runtime::BoundedUint<340282366920938463463374607431768211455> =
-                if c {
-                    runtime::BoundedUint::<340282366920938463463374607431768211455>::new(
-                        340282366920938463463374607431768211455u128,
-                    )
+            let __compact_local_x: BoundedUint<340282366920938463463374607431768211455> = if c {
+                runtime::BoundedUint::<340282366920938463463374607431768211455>::new(
+                    340282366920938463463374607431768211455u128,
+                )
+                .expect("Compact Uint literal fits its maximum")
+            } else {
+                runtime::BoundedUint::<340282366920938463463374607431768211455>::new(0u128)
                     .expect("Compact Uint literal fits its maximum")
-                } else {
-                    runtime::BoundedUint::<340282366920938463463374607431768211455>::new(0u128)
-                        .expect("Compact Uint literal fits its maximum")
-                };
+            };
             __compact_local_x
         })
     }
     pub fn differingUintWidths(
         c: bool,
-        a: runtime::BoundedUint<255>,
-        b: runtime::BoundedUint<4294967295>,
-    ) -> Result<runtime::BoundedUint<4294967295>, runtime::CompactError> {
+        a: BoundedUint<255>,
+        b: BoundedUint<4294967295>,
+    ) -> Result<BoundedUint<4294967295>, CompactError> {
         Ok(if c {
             runtime::cast_unsigned::<255, 4294967295>(a)?
         } else {
@@ -311,14 +276,12 @@ pub mod pure_circuits {
     }
     pub fn uintArmIntoField(
         c: bool,
-        a: runtime::BoundedUint<255>,
-        b: runtime::BoundedUint<255>,
-    ) -> Result<runtime::Field, runtime::CompactError> {
+        a: BoundedUint<255>,
+        b: BoundedUint<255>,
+    ) -> Result<Field, CompactError> {
         Ok(runtime::Field::from((if c { a } else { b }).value()))
     }
-    pub fn pick(
-        c: runtime::BoundedUint<255>,
-    ) -> Result<runtime::BoundedUint<255>, runtime::CompactError> {
+    pub fn pick(c: BoundedUint<255>) -> Result<BoundedUint<255>, CompactError> {
         Ok(
             if c.value()
                 > runtime::BoundedUint::<255>::new(5u128)
@@ -335,7 +298,7 @@ pub mod pure_circuits {
             },
         )
     }
-    pub fn walkerReturnTail(c: bool) -> Result<runtime::Field, runtime::CompactError> {
+    pub fn walkerReturnTail(c: bool) -> Result<Field, CompactError> {
         Ok(runtime::Field::from(
             (if c {
                 runtime::BoundedUint::<2>::new(1u128)
@@ -347,7 +310,7 @@ pub mod pure_circuits {
             .value(),
         ))
     }
-    pub fn walkerCallCtor(c: bool) -> Result<crate::types::Maybe, runtime::CompactError> {
+    pub fn walkerCallCtor(c: bool) -> Result<Maybe, CompactError> {
         crate::pure_circuits::some(runtime::Field::from(
             (if c {
                 runtime::BoundedUint::<2>::new(1u128)
@@ -359,9 +322,7 @@ pub mod pure_circuits {
             .value(),
         ))
     }
-    pub fn nativeVectorElemTernary(
-        c: bool,
-    ) -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
+    pub fn nativeVectorElemTernary(c: bool) -> Result<runtime::FixedBytes<32>, CompactError> {
         Ok(runtime::persistent_hash(runtime::FixedVector::new([
             if c {
                 runtime::Field::from(1u128)
@@ -377,9 +338,8 @@ pub mod pure_circuits {
     }
     pub fn largeLiteralArithOperand(
         c: bool,
-        n: runtime::BoundedUint<18446744073709551615>,
-    ) -> Result<runtime::BoundedUint<340282366920938463463374607431768211455>, runtime::CompactError>
-    {
+        n: BoundedUint<18446744073709551615>,
+    ) -> Result<BoundedUint<340282366920938463463374607431768211455>, CompactError> {
         runtime::cast_unsigned::<18446744076709551615, 340282366920938463463374607431768211455>(
             runtime::add_unsigned::<
                 18446744076709551615,
@@ -398,18 +358,22 @@ pub mod pure_circuits {
 /// Typed descriptors for Compact ledger declarations.
 #[allow(non_upper_case_globals)]
 pub mod ledger_slots {
+    use self::runtime::Field;
     use midnight_compact_runtime as runtime;
     pub const flag: runtime::slots::CellSlot<bool> = runtime::slots::CellSlot::new(&[0u8]);
-    pub const fieldCell: runtime::slots::CellSlot<runtime::Field> =
-        runtime::slots::CellSlot::new(&[1u8]);
+    pub const fieldCell: runtime::slots::CellSlot<Field> = runtime::slots::CellSlot::new(&[1u8]);
     pub const wideCell: runtime::slots::CellSlot<runtime::BoundedUint<18446744073709551615>> =
         runtime::slots::CellSlot::new(&[2u8]);
-    pub const vecCell: runtime::slots::CellSlot<runtime::FixedVector<runtime::Field, 2>> =
+    pub const vecCell: runtime::slots::CellSlot<runtime::FixedVector<Field, 2>> =
         runtime::slots::CellSlot::new(&[3u8]);
     pub const ops: runtime::slots::CounterSlot = runtime::slots::CounterSlot::new(&[4u8]);
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod ledger_contract {
+    use self::runtime::CompactError;
+    use self::runtime::JubjubPoint;
+    use self::runtime::context::CircuitContext;
+    use self::runtime::context::CircuitResult;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub struct LedgerView<'a> {
@@ -419,25 +383,19 @@ pub mod ledger_contract {
         meter: &'a runtime::context::WitnessReadMeter<'a>,
     }
     impl<'a> LedgerView<'a> {
-        pub fn flag(&self) -> Result<bool, runtime::CompactError> {
+        pub fn flag(&self) -> Result<bool, CompactError> {
             crate::ledger_slots::flag.witness_read(self.meter)
         }
-        pub fn fieldCell(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn fieldCell(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::fieldCell.witness_read(self.meter)
         }
-        pub fn wideCell(
-            &self,
-        ) -> Result<runtime::BoundedUint<18446744073709551615>, runtime::CompactError> {
+        pub fn wideCell(&self) -> Result<runtime::BoundedUint<18446744073709551615>, CompactError> {
             crate::ledger_slots::wideCell.witness_read(self.meter)
         }
-        pub fn vecCell(
-            &self,
-        ) -> Result<runtime::FixedVector<runtime::Field, 2>, runtime::CompactError> {
+        pub fn vecCell(&self) -> Result<runtime::FixedVector<runtime::Field, 2>, CompactError> {
             crate::ledger_slots::vecCell.witness_read(self.meter)
         }
-        pub fn ops(
-            &self,
-        ) -> Result<runtime::BoundedUint<18446744073709551615>, runtime::CompactError> {
+        pub fn ops(&self) -> Result<runtime::BoundedUint<18446744073709551615>, CompactError> {
             let value = crate::ledger_slots::ops.witness_read(self.meter)?;
             runtime::BoundedUint::<18446744073709551615>::new(value as u128)
         }
@@ -448,29 +406,23 @@ pub mod ledger_contract {
     }
     impl<'a, D: runtime::ledger::DB> PublicStateView<'a, D> {
         /// Decode this declared Cell from the borrowed public state.
-        pub fn flag(&self) -> Result<bool, runtime::CompactError> {
+        pub fn flag(&self) -> Result<bool, CompactError> {
             crate::ledger_slots::flag.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn fieldCell(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn fieldCell(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::fieldCell.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn wideCell(
-            &self,
-        ) -> Result<runtime::BoundedUint<18446744073709551615>, runtime::CompactError> {
+        pub fn wideCell(&self) -> Result<runtime::BoundedUint<18446744073709551615>, CompactError> {
             crate::ledger_slots::wideCell.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn vecCell(
-            &self,
-        ) -> Result<runtime::FixedVector<runtime::Field, 2>, runtime::CompactError> {
+        pub fn vecCell(&self) -> Result<runtime::FixedVector<runtime::Field, 2>, CompactError> {
             crate::ledger_slots::vecCell.inspect(self.state)
         }
         /// Decode this declared Counter as Compact Uint<64>.
-        pub fn ops(
-            &self,
-        ) -> Result<runtime::BoundedUint<{ u64::MAX as u128 }>, runtime::CompactError> {
+        pub fn ops(&self) -> Result<runtime::BoundedUint<{ u64::MAX as u128 }>, CompactError> {
             let value = crate::ledger_slots::ops.inspect(self.state)?;
             Ok(
                 runtime::BoundedUint::<{ u64::MAX as u128 }>::new(value as u128)
@@ -493,7 +445,7 @@ pub mod ledger_contract {
         fn echoField(
             &self,
             context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
-            __compact_param_0: runtime::Field,
+            x: runtime::Field,
         ) -> (Private, runtime::Field);
     }
     pub fn initial_state<Private>(
@@ -501,7 +453,7 @@ pub mod ledger_contract {
         __compact_constructor_param_0: bool,
         __compact_constructor_param_1: bool,
         __compact_constructor_param_2: runtime::Field,
-    ) -> Result<runtime::context::ConstructorResult<Private>, runtime::CompactError> {
+    ) -> Result<runtime::context::ConstructorResult<Private>, CompactError> {
         let state = runtime::ledger::contract_state(vec![
             runtime::ledger::try_constructor_cell::<bool, runtime::ledger::DefaultDB>(
                 Default::default(),
@@ -567,7 +519,7 @@ pub mod ledger_contract {
                             .expect("Compact Uint literal fits its maximum")
                     }
                 };
-            let __compact_constructor_local_5: runtime::JubjubPoint =
+            let __compact_constructor_local_5: JubjubPoint =
                 runtime::hash_to_curve(runtime::Field::from(
                     (if __compact_constructor_param_0 {
                         runtime::BoundedUint::<4>::new(3u128)
@@ -671,13 +623,13 @@ pub mod ledger_contract {
         }
     }
     pub fn walkerConstAnnotated<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: bool,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        c: bool,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let __compact_action_local_0: runtime::BoundedUint<255> =
-            runtime::cast_unsigned::<2, 255>(if __compact_param_0 {
+            runtime::cast_unsigned::<2, 255>(if c {
                 runtime::BoundedUint::<2>::new(1u128)
                     .expect("Compact Uint literal fits its maximum")
             } else {
@@ -698,15 +650,15 @@ pub mod ledger_contract {
         })
     }
     pub fn walkerCompareEq<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: bool,
-        __compact_param_1: runtime::BoundedUint<255>,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        c: bool,
+        x: runtime::BoundedUint<255>,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let __compact_value_0 = __compact_param_1;
+        let __compact_value_0 = x;
         let __compact_action_local_0: bool = __compact_value_0
-            == runtime::cast_unsigned::<1, 255>(if __compact_param_0 {
+            == runtime::cast_unsigned::<1, 255>(if c {
                 runtime::BoundedUint::<1>::new(1u128)
                     .expect("Compact Uint literal fits its maximum")
             } else {
@@ -730,13 +682,13 @@ pub mod ledger_contract {
         })
     }
     pub fn walkerCallPure<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: bool,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        c: bool,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let __compact_call_argument_0 = runtime::Field::from(
-            (if __compact_param_0 {
+            (if c {
                 runtime::BoundedUint::<2>::new(1u128)
                     .expect("Compact Uint literal fits its maximum")
             } else {
@@ -759,13 +711,13 @@ pub mod ledger_contract {
         })
     }
     pub fn walkerStructMember<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: bool,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        c: bool,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let __compact_struct_member_0: runtime::Field = runtime::Field::from(
-            (if __compact_param_0 {
+            (if c {
                 runtime::BoundedUint::<2>::new(1u128)
                     .expect("Compact Uint literal fits its maximum")
             } else {
@@ -790,17 +742,14 @@ pub mod ledger_contract {
         })
     }
     pub fn walkerWrite<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: bool,
-        __compact_param_1: runtime::Field,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        c: bool,
+        x: runtime::Field,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let __compact_action_local_0: runtime::Field = if __compact_param_0 {
-            __compact_param_1
-        } else {
-            runtime::Field::from(0u128)
-        };
+        let __compact_action_local_0: runtime::Field =
+            if c { x } else { runtime::Field::from(0u128) };
         let step = crate::ledger_slots::fieldCell.write(context, __compact_action_local_0)?;
         let context = step.context;
         total_cost += step.gas_cost;
@@ -813,15 +762,15 @@ pub mod ledger_contract {
         })
     }
     pub fn witnessArg<Private, W: TryWitnesses<Private>>(
-        context: runtime::context::CircuitContext<Private>,
+        context: CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: bool,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        c: bool,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
         let __compact_argument_0 = runtime::Field::from(
-            (if __compact_param_0 {
+            (if c {
                 runtime::BoundedUint::<2>::new(1u128)
                     .expect("Compact Uint literal fits its maximum")
             } else {
@@ -854,8 +803,8 @@ pub mod ledger_contract {
         })
     }
     pub fn streamIncrement<Private>(
-        context: runtime::context::CircuitContext<Private>,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
@@ -895,8 +844,8 @@ pub mod ledger_contract {
         })
     }
     pub fn streamCompareEq<Private>(
-        context: runtime::context::CircuitContext<Private>,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
@@ -931,25 +880,25 @@ pub mod ledger_contract {
         })
     }
     pub fn streamWrite<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: bool,
-        __compact_param_1: runtime::Field,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        c: bool,
+        x: runtime::Field,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let __compact_action_local_0: runtime::BoundedUint<65535> =
-            runtime::cast_unsigned::<2, 65535>(if __compact_param_0 {
-                runtime::BoundedUint::<2>::new(1u128)
-                    .expect("Compact Uint literal fits its maximum")
-            } else {
-                runtime::BoundedUint::<2>::new(2u128)
-                    .expect("Compact Uint literal fits its maximum")
-            })?;
+        let __compact_action_local_0: runtime::BoundedUint<65535> = runtime::cast_unsigned::<
+            2,
+            65535,
+        >(if c {
+            runtime::BoundedUint::<2>::new(1u128).expect("Compact Uint literal fits its maximum")
+        } else {
+            runtime::BoundedUint::<2>::new(2u128).expect("Compact Uint literal fits its maximum")
+        })?;
         let step =
             crate::ledger_slots::ops.increment(context, __compact_action_local_0.value() as u16)?;
         let context = step.context;
         total_cost += step.gas_cost;
-        let step = crate::ledger_slots::fieldCell.write(context, __compact_param_1)?;
+        let step = crate::ledger_slots::fieldCell.write(context, x)?;
         let context = step.context;
         total_cost += step.gas_cost;
         let result = ();
@@ -961,14 +910,14 @@ pub mod ledger_contract {
         })
     }
     pub fn walkerVectorElement<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: bool,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        c: bool,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let __compact_action_local_0: runtime::FixedVector<runtime::Field, 2> =
             runtime::FixedVector::new([
-                if __compact_param_0 {
+                if c {
                     runtime::Field::from(
                         (runtime::BoundedUint::<2>::new(1u128)
                             .expect("Compact Uint literal fits its maximum"))
@@ -977,7 +926,7 @@ pub mod ledger_contract {
                 } else {
                     runtime::Field::from(2u128)
                 },
-                if __compact_param_0 {
+                if c {
                     runtime::Field::from(
                         (runtime::BoundedUint::<4>::new(3u128)
                             .expect("Compact Uint literal fits its maximum"))
@@ -999,22 +948,21 @@ pub mod ledger_contract {
         })
     }
     pub fn walkerNativeArg<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: bool,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        c: bool,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let __compact_action_local_0: runtime::JubjubPoint =
-            runtime::hash_to_curve(runtime::Field::from(
-                (if __compact_param_0 {
-                    runtime::BoundedUint::<2>::new(1u128)
-                        .expect("Compact Uint literal fits its maximum")
-                } else {
-                    runtime::BoundedUint::<2>::new(2u128)
-                        .expect("Compact Uint literal fits its maximum")
-                })
-                .value(),
-            ));
+        let __compact_action_local_0: JubjubPoint = runtime::hash_to_curve(runtime::Field::from(
+            (if c {
+                runtime::BoundedUint::<2>::new(1u128)
+                    .expect("Compact Uint literal fits its maximum")
+            } else {
+                runtime::BoundedUint::<2>::new(2u128)
+                    .expect("Compact Uint literal fits its maximum")
+            })
+            .value(),
+        ));
         let __compact_action_local_1: runtime::Field =
             runtime::jubjub_point_x(__compact_action_local_0);
         let step = crate::ledger_slots::fieldCell.write(context, __compact_action_local_1)?;
@@ -1029,14 +977,14 @@ pub mod ledger_contract {
         })
     }
     pub fn walkerNestedIf<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: bool,
-        __compact_param_1: bool,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        c: bool,
+        d: bool,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let __compact_action_local_0: runtime::BoundedUint<4> = if __compact_param_0 {
-            runtime::cast_unsigned::<2, 4>(if __compact_param_1 {
+        let __compact_action_local_0: runtime::BoundedUint<4> = if c {
+            runtime::cast_unsigned::<2, 4>(if d {
                 runtime::BoundedUint::<2>::new(1u128)
                     .expect("Compact Uint literal fits its maximum")
             } else {
@@ -1044,7 +992,7 @@ pub mod ledger_contract {
                     .expect("Compact Uint literal fits its maximum")
             })?
         } else {
-            if __compact_param_1 {
+            if d {
                 runtime::BoundedUint::<4>::new(3u128)
                     .expect("Compact Uint literal fits its maximum")
             } else {
@@ -1066,19 +1014,19 @@ pub mod ledger_contract {
         })
     }
     pub fn walkerInlineWrite<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: bool,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        c: bool,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let __compact_action_local_0: runtime::BoundedUint<65535> =
-            runtime::cast_unsigned::<2, 65535>(if __compact_param_0 {
-                runtime::BoundedUint::<2>::new(1u128)
-                    .expect("Compact Uint literal fits its maximum")
-            } else {
-                runtime::BoundedUint::<2>::new(2u128)
-                    .expect("Compact Uint literal fits its maximum")
-            })?;
+        let __compact_action_local_0: runtime::BoundedUint<65535> = runtime::cast_unsigned::<
+            2,
+            65535,
+        >(if c {
+            runtime::BoundedUint::<2>::new(1u128).expect("Compact Uint literal fits its maximum")
+        } else {
+            runtime::BoundedUint::<2>::new(2u128).expect("Compact Uint literal fits its maximum")
+        })?;
         let step =
             crate::ledger_slots::ops.increment(context, __compact_action_local_0.value() as u16)?;
         let context = step.context;
@@ -1092,8 +1040,8 @@ pub mod ledger_contract {
         })
     }
     pub fn streamCallPure<Private>(
-        context: runtime::context::CircuitContext<Private>,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
@@ -1125,8 +1073,8 @@ pub mod ledger_contract {
         })
     }
     pub fn streamVectorElement<Private>(
-        context: runtime::context::CircuitContext<Private>,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
@@ -1167,8 +1115,8 @@ pub mod ledger_contract {
         })
     }
     pub fn streamNativeArg<Private>(
-        context: runtime::context::CircuitContext<Private>,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
@@ -1176,17 +1124,16 @@ pub mod ledger_contract {
         context = __compact_query_0.context;
         total_cost += __compact_query_0.gas_cost;
         let __compact_action_local_0: bool = __compact_query_0.result;
-        let __compact_action_local_1: runtime::JubjubPoint =
-            runtime::hash_to_curve(runtime::Field::from(
-                (if __compact_action_local_0 {
-                    runtime::BoundedUint::<2>::new(1u128)
-                        .expect("Compact Uint literal fits its maximum")
-                } else {
-                    runtime::BoundedUint::<2>::new(2u128)
-                        .expect("Compact Uint literal fits its maximum")
-                })
-                .value(),
-            ));
+        let __compact_action_local_1: JubjubPoint = runtime::hash_to_curve(runtime::Field::from(
+            (if __compact_action_local_0 {
+                runtime::BoundedUint::<2>::new(1u128)
+                    .expect("Compact Uint literal fits its maximum")
+            } else {
+                runtime::BoundedUint::<2>::new(2u128)
+                    .expect("Compact Uint literal fits its maximum")
+            })
+            .value(),
+        ));
         let __compact_action_local_2: runtime::Field =
             runtime::jubjub_point_x(__compact_action_local_1);
         let step = crate::ledger_slots::fieldCell.write(context, __compact_action_local_2)?;
@@ -1201,8 +1148,8 @@ pub mod ledger_contract {
         })
     }
     pub fn streamStructMember<Private>(
-        context: runtime::context::CircuitContext<Private>,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
@@ -1236,9 +1183,9 @@ pub mod ledger_contract {
         })
     }
     pub fn streamCallWitness<Private, W: TryWitnesses<Private>>(
-        context: runtime::context::CircuitContext<Private>,
+        context: CircuitContext<Private>,
         witnesses: &W,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
@@ -1281,8 +1228,8 @@ pub mod ledger_contract {
         })
     }
     pub fn streamConstAnnotated<Private>(
-        context: runtime::context::CircuitContext<Private>,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
@@ -1315,8 +1262,8 @@ pub mod ledger_contract {
         })
     }
     pub fn streamAssertEq<Private>(
-        context: runtime::context::CircuitContext<Private>,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
@@ -1354,8 +1301,8 @@ pub mod ledger_contract {
         })
     }
     pub fn streamNestedIf<Private>(
-        context: runtime::context::CircuitContext<Private>,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
@@ -1402,60 +1349,61 @@ pub mod ledger_contract {
     }
     /// Circuits with a replayable ordered ledger program.
     pub mod recorded {
+        use self::runtime::BoundedUint;
+        use self::runtime::CompactError;
+        use self::runtime::Field;
+        use self::runtime::FixedVector;
+        use self::runtime::JubjubPoint;
+        use self::runtime::context::CircuitContext;
+        use self::runtime::recording::RecordedCircuitResult;
+        use crate::types::Box;
         use midnight_compact_runtime as runtime;
         pub fn walkerConstAnnotated<Private>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             __compact_param_0: bool,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let __compact_effect_0: bool = __compact_param_0;
-            let (frame, __compact_effect_3): (_, runtime::BoundedUint<2>) = if __compact_effect_0 {
-                let __compact_effect_1: runtime::BoundedUint<2> =
-                    <runtime::BoundedUint<2>>::new(1u128)?;
+            let (frame, __compact_effect_3): (_, BoundedUint<2>) = if __compact_effect_0 {
+                let __compact_effect_1: BoundedUint<2> = <runtime::BoundedUint<2>>::new(1u128)?;
                 (frame, __compact_effect_1)
             } else {
-                let __compact_effect_2: runtime::BoundedUint<2> =
-                    <runtime::BoundedUint<2>>::new(2u128)?;
+                let __compact_effect_2: BoundedUint<2> = <runtime::BoundedUint<2>>::new(2u128)?;
                 (frame, __compact_effect_2)
             };
-            let __compact_effect_4: runtime::BoundedUint<255> =
+            let __compact_effect_4: BoundedUint<255> =
                 runtime::cast_unsigned::<2, 255>(__compact_effect_3)?;
-            let __compact_effect_5: runtime::Field =
-                runtime::Field::from((__compact_effect_4).value());
+            let __compact_effect_5: Field = runtime::Field::from((__compact_effect_4).value());
             let frame = crate::ledger_slots::fieldCell.record_write(frame, __compact_effect_5)?;
             Ok(frame.finish(()))
         }
         pub fn walkerCompareEq<Private>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             __compact_param_0: bool,
-            __compact_param_1: runtime::BoundedUint<255>,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            __compact_param_1: BoundedUint<255>,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let __compact_effect_0: bool = __compact_param_0;
-            let __compact_effect_1: runtime::BoundedUint<255> = __compact_param_1;
-            let (frame, __compact_effect_4): (_, runtime::BoundedUint<1>) = if __compact_effect_0 {
-                let __compact_effect_2: runtime::BoundedUint<1> =
-                    <runtime::BoundedUint<1>>::new(1u128)?;
+            let __compact_effect_1: BoundedUint<255> = __compact_param_1;
+            let (frame, __compact_effect_4): (_, BoundedUint<1>) = if __compact_effect_0 {
+                let __compact_effect_2: BoundedUint<1> = <runtime::BoundedUint<1>>::new(1u128)?;
                 (frame, __compact_effect_2)
             } else {
-                let __compact_effect_3: runtime::BoundedUint<1> =
-                    <runtime::BoundedUint<1>>::new(0u128)?;
+                let __compact_effect_3: BoundedUint<1> = <runtime::BoundedUint<1>>::new(0u128)?;
                 (frame, __compact_effect_3)
             };
-            let __compact_effect_5: runtime::BoundedUint<255> =
+            let __compact_effect_5: BoundedUint<255> =
                 runtime::cast_unsigned::<1, 255>(__compact_effect_4)?;
             let __compact_effect_6: bool = __compact_effect_1 == __compact_effect_5;
-            let (frame, __compact_effect_9): (_, runtime::Field) = if __compact_effect_6 {
-                let __compact_effect_7: runtime::Field = runtime::Field::from_le_bytes(&[
+            let (frame, __compact_effect_9): (_, Field) = if __compact_effect_6 {
+                let __compact_effect_7: Field = runtime::Field::from_le_bytes(&[
                     1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                     0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 ])
                 .expect("validated Compact Field literal");
                 (frame, __compact_effect_7)
             } else {
-                let __compact_effect_8: runtime::Field = runtime::Field::from_le_bytes(&[
+                let __compact_effect_8: Field = runtime::Field::from_le_bytes(&[
                     0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                     0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 ])
@@ -1466,65 +1414,56 @@ pub mod ledger_contract {
             Ok(frame.finish(()))
         }
         pub fn walkerCallPure<Private>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             __compact_param_0: bool,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let __compact_effect_0: bool = __compact_param_0;
-            let (frame, __compact_effect_3): (_, runtime::BoundedUint<2>) = if __compact_effect_0 {
-                let __compact_effect_1: runtime::BoundedUint<2> =
-                    <runtime::BoundedUint<2>>::new(1u128)?;
+            let (frame, __compact_effect_3): (_, BoundedUint<2>) = if __compact_effect_0 {
+                let __compact_effect_1: BoundedUint<2> = <runtime::BoundedUint<2>>::new(1u128)?;
                 (frame, __compact_effect_1)
             } else {
-                let __compact_effect_2: runtime::BoundedUint<2> =
-                    <runtime::BoundedUint<2>>::new(2u128)?;
+                let __compact_effect_2: BoundedUint<2> = <runtime::BoundedUint<2>>::new(2u128)?;
                 (frame, __compact_effect_2)
             };
-            let __compact_effect_4: runtime::Field =
-                runtime::Field::from((__compact_effect_3).value());
-            let __compact_effect_5: runtime::Field = crate::pure_circuits::idf(__compact_effect_4)?;
+            let __compact_effect_4: Field = runtime::Field::from((__compact_effect_3).value());
+            let __compact_effect_5: Field = crate::pure_circuits::idf(__compact_effect_4)?;
             let frame = crate::ledger_slots::fieldCell.record_write(frame, __compact_effect_5)?;
             Ok(frame.finish(()))
         }
         pub fn walkerStructMember<Private>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             __compact_param_0: bool,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let __compact_effect_0: bool = __compact_param_0;
-            let (frame, __compact_effect_3): (_, runtime::BoundedUint<2>) = if __compact_effect_0 {
-                let __compact_effect_1: runtime::BoundedUint<2> =
-                    <runtime::BoundedUint<2>>::new(1u128)?;
+            let (frame, __compact_effect_3): (_, BoundedUint<2>) = if __compact_effect_0 {
+                let __compact_effect_1: BoundedUint<2> = <runtime::BoundedUint<2>>::new(1u128)?;
                 (frame, __compact_effect_1)
             } else {
-                let __compact_effect_2: runtime::BoundedUint<2> =
-                    <runtime::BoundedUint<2>>::new(2u128)?;
+                let __compact_effect_2: BoundedUint<2> = <runtime::BoundedUint<2>>::new(2u128)?;
                 (frame, __compact_effect_2)
             };
-            let __compact_effect_4: runtime::Field =
-                runtime::Field::from((__compact_effect_3).value());
-            let __compact_effect_5: crate::types::Box = crate::types::Box {
+            let __compact_effect_4: Field = runtime::Field::from((__compact_effect_3).value());
+            let __compact_effect_5: Box = crate::types::Box {
                 f: __compact_effect_4,
             };
-            let __compact_effect_6: runtime::Field = __compact_effect_5.f;
+            let __compact_effect_6: Field = __compact_effect_5.f;
             let frame = crate::ledger_slots::fieldCell.record_write(frame, __compact_effect_6)?;
             Ok(frame.finish(()))
         }
         pub fn walkerWrite<Private>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             __compact_param_0: bool,
-            __compact_param_1: runtime::Field,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            __compact_param_1: Field,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let __compact_effect_0: bool = __compact_param_0;
-            let __compact_effect_1: runtime::Field = __compact_param_1;
-            let (frame, __compact_effect_3): (_, runtime::Field) = if __compact_effect_0 {
+            let __compact_effect_1: Field = __compact_param_1;
+            let (frame, __compact_effect_3): (_, Field) = if __compact_effect_0 {
                 (frame, __compact_effect_1)
             } else {
-                let __compact_effect_2: runtime::Field = runtime::Field::from_le_bytes(&[
+                let __compact_effect_2: Field = runtime::Field::from_le_bytes(&[
                     0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                     0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 ])
@@ -1535,25 +1474,21 @@ pub mod ledger_contract {
             Ok(frame.finish(()))
         }
         pub fn witnessArg<Private, W: super::TryWitnesses<Private>>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             witnesses: &W,
             __compact_param_0: bool,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let __compact_effect_0: bool = __compact_param_0;
-            let (frame, __compact_effect_3): (_, runtime::BoundedUint<2>) = if __compact_effect_0 {
-                let __compact_effect_1: runtime::BoundedUint<2> =
-                    <runtime::BoundedUint<2>>::new(1u128)?;
+            let (frame, __compact_effect_3): (_, BoundedUint<2>) = if __compact_effect_0 {
+                let __compact_effect_1: BoundedUint<2> = <runtime::BoundedUint<2>>::new(1u128)?;
                 (frame, __compact_effect_1)
             } else {
-                let __compact_effect_2: runtime::BoundedUint<2> =
-                    <runtime::BoundedUint<2>>::new(2u128)?;
+                let __compact_effect_2: BoundedUint<2> = <runtime::BoundedUint<2>>::new(2u128)?;
                 (frame, __compact_effect_2)
             };
-            let __compact_effect_4: runtime::Field =
-                runtime::Field::from((__compact_effect_3).value());
-            let (frame, __compact_effect_5): (_, runtime::Field) =
+            let __compact_effect_4: Field = runtime::Field::from((__compact_effect_3).value());
+            let (frame, __compact_effect_5): (_, Field) =
                 frame.try_witness_metered(|context, meter| {
                     witnesses.echoField(
                         context.witness_context_with(super::LedgerView {
@@ -1567,67 +1502,58 @@ pub mod ledger_contract {
             Ok(frame.finish(()))
         }
         pub fn streamIncrement<Private>(
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let (frame, __compact_effect_0): (_, bool) =
                 crate::ledger_slots::flag.record_read(frame)?;
-            let (frame, __compact_effect_3): (_, runtime::BoundedUint<4>) = if __compact_effect_0 {
-                let __compact_effect_1: runtime::BoundedUint<4> =
-                    <runtime::BoundedUint<4>>::new(3u128)?;
+            let (frame, __compact_effect_3): (_, BoundedUint<4>) = if __compact_effect_0 {
+                let __compact_effect_1: BoundedUint<4> = <runtime::BoundedUint<4>>::new(3u128)?;
                 (frame, __compact_effect_1)
             } else {
-                let __compact_effect_2: runtime::BoundedUint<4> =
-                    <runtime::BoundedUint<4>>::new(4u128)?;
+                let __compact_effect_2: BoundedUint<4> = <runtime::BoundedUint<4>>::new(4u128)?;
                 (frame, __compact_effect_2)
             };
-            let __compact_effect_4: runtime::BoundedUint<65535> =
+            let __compact_effect_4: BoundedUint<65535> =
                 runtime::cast_unsigned::<4, 65535>(__compact_effect_3)?;
             let frame = crate::ledger_slots::ops
                 .record_increment(frame, (__compact_effect_4).value() as u16)?;
-            let (frame, __compact_effect_8): (_, runtime::BoundedUint<20>) = if __compact_effect_0 {
-                let __compact_effect_6: runtime::BoundedUint<20> =
-                    <runtime::BoundedUint<20>>::new(10u128)?;
+            let (frame, __compact_effect_8): (_, BoundedUint<20>) = if __compact_effect_0 {
+                let __compact_effect_6: BoundedUint<20> = <runtime::BoundedUint<20>>::new(10u128)?;
                 (frame, __compact_effect_6)
             } else {
-                let __compact_effect_7: runtime::BoundedUint<20> =
-                    <runtime::BoundedUint<20>>::new(20u128)?;
+                let __compact_effect_7: BoundedUint<20> = <runtime::BoundedUint<20>>::new(20u128)?;
                 (frame, __compact_effect_7)
             };
-            let __compact_effect_9: runtime::BoundedUint<18446744073709551615> =
+            let __compact_effect_9: BoundedUint<18446744073709551615> =
                 runtime::cast_unsigned::<20, 18446744073709551615>(__compact_effect_8)?;
             let frame = crate::ledger_slots::wideCell.record_write(frame, __compact_effect_9)?;
             Ok(frame.finish(()))
         }
         pub fn streamCompareEq<Private>(
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let (frame, __compact_effect_0): (_, bool) =
                 crate::ledger_slots::flag.record_read(frame)?;
-            let __compact_effect_1: runtime::BoundedUint<1> =
-                <runtime::BoundedUint<1>>::new(1u128)?;
-            let (frame, __compact_effect_4): (_, runtime::BoundedUint<1>) = if __compact_effect_0 {
-                let __compact_effect_2: runtime::BoundedUint<1> =
-                    <runtime::BoundedUint<1>>::new(1u128)?;
+            let __compact_effect_1: BoundedUint<1> = <runtime::BoundedUint<1>>::new(1u128)?;
+            let (frame, __compact_effect_4): (_, BoundedUint<1>) = if __compact_effect_0 {
+                let __compact_effect_2: BoundedUint<1> = <runtime::BoundedUint<1>>::new(1u128)?;
                 (frame, __compact_effect_2)
             } else {
-                let __compact_effect_3: runtime::BoundedUint<1> =
-                    <runtime::BoundedUint<1>>::new(0u128)?;
+                let __compact_effect_3: BoundedUint<1> = <runtime::BoundedUint<1>>::new(0u128)?;
                 (frame, __compact_effect_3)
             };
             let __compact_effect_5: bool = __compact_effect_1 == __compact_effect_4;
-            let (frame, __compact_effect_8): (_, runtime::Field) = if __compact_effect_5 {
-                let __compact_effect_6: runtime::Field = runtime::Field::from_le_bytes(&[
+            let (frame, __compact_effect_8): (_, Field) = if __compact_effect_5 {
+                let __compact_effect_6: Field = runtime::Field::from_le_bytes(&[
                     1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                     0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 ])
                 .expect("validated Compact Field literal");
                 (frame, __compact_effect_6)
             } else {
-                let __compact_effect_7: runtime::Field = runtime::Field::from_le_bytes(&[
+                let __compact_effect_7: Field = runtime::Field::from_le_bytes(&[
                     0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                     0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 ])
@@ -1638,24 +1564,21 @@ pub mod ledger_contract {
             Ok(frame.finish(()))
         }
         pub fn streamWrite<Private>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             __compact_param_0: bool,
-            __compact_param_1: runtime::Field,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            __compact_param_1: Field,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let __compact_effect_0: bool = __compact_param_0;
-            let __compact_effect_1: runtime::Field = __compact_param_1;
-            let (frame, __compact_effect_4): (_, runtime::BoundedUint<2>) = if __compact_effect_0 {
-                let __compact_effect_2: runtime::BoundedUint<2> =
-                    <runtime::BoundedUint<2>>::new(1u128)?;
+            let __compact_effect_1: Field = __compact_param_1;
+            let (frame, __compact_effect_4): (_, BoundedUint<2>) = if __compact_effect_0 {
+                let __compact_effect_2: BoundedUint<2> = <runtime::BoundedUint<2>>::new(1u128)?;
                 (frame, __compact_effect_2)
             } else {
-                let __compact_effect_3: runtime::BoundedUint<2> =
-                    <runtime::BoundedUint<2>>::new(2u128)?;
+                let __compact_effect_3: BoundedUint<2> = <runtime::BoundedUint<2>>::new(2u128)?;
                 (frame, __compact_effect_3)
             };
-            let __compact_effect_5: runtime::BoundedUint<65535> =
+            let __compact_effect_5: BoundedUint<65535> =
                 runtime::cast_unsigned::<2, 65535>(__compact_effect_4)?;
             let frame = crate::ledger_slots::ops
                 .record_increment(frame, (__compact_effect_5).value() as u16)?;
@@ -1663,265 +1586,222 @@ pub mod ledger_contract {
             Ok(frame.finish(()))
         }
         pub fn walkerVectorElement<Private>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             __compact_param_0: bool,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let __compact_effect_0: bool = __compact_param_0;
-            let (frame, __compact_effect_4): (_, runtime::Field) = if __compact_effect_0 {
-                let __compact_effect_1: runtime::BoundedUint<2> =
-                    <runtime::BoundedUint<2>>::new(1u128)?;
-                let __compact_effect_2: runtime::Field =
-                    runtime::Field::from((__compact_effect_1).value());
+            let (frame, __compact_effect_4): (_, Field) = if __compact_effect_0 {
+                let __compact_effect_1: BoundedUint<2> = <runtime::BoundedUint<2>>::new(1u128)?;
+                let __compact_effect_2: Field = runtime::Field::from((__compact_effect_1).value());
                 (frame, __compact_effect_2)
             } else {
-                let __compact_effect_3: runtime::Field = runtime::Field::from_le_bytes(&[
+                let __compact_effect_3: Field = runtime::Field::from_le_bytes(&[
                     2u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                     0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 ])
                 .expect("validated Compact Field literal");
                 (frame, __compact_effect_3)
             };
-            let (frame, __compact_effect_8): (_, runtime::Field) = if __compact_effect_0 {
-                let __compact_effect_5: runtime::BoundedUint<4> =
-                    <runtime::BoundedUint<4>>::new(3u128)?;
-                let __compact_effect_6: runtime::Field =
-                    runtime::Field::from((__compact_effect_5).value());
+            let (frame, __compact_effect_8): (_, Field) = if __compact_effect_0 {
+                let __compact_effect_5: BoundedUint<4> = <runtime::BoundedUint<4>>::new(3u128)?;
+                let __compact_effect_6: Field = runtime::Field::from((__compact_effect_5).value());
                 (frame, __compact_effect_6)
             } else {
-                let __compact_effect_7: runtime::Field = runtime::Field::from_le_bytes(&[
+                let __compact_effect_7: Field = runtime::Field::from_le_bytes(&[
                     4u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                     0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 ])
                 .expect("validated Compact Field literal");
                 (frame, __compact_effect_7)
             };
-            let __compact_effect_9: runtime::FixedVector<runtime::Field, 2> =
+            let __compact_effect_9: FixedVector<Field, 2> =
                 runtime::FixedVector::new([__compact_effect_4, __compact_effect_8]);
             let frame =
                 crate::ledger_slots::vecCell.record_write(frame, (__compact_effect_9).clone())?;
             Ok(frame.finish(()))
         }
         pub fn walkerNativeArg<Private>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             __compact_param_0: bool,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let __compact_effect_0: bool = __compact_param_0;
-            let (frame, __compact_effect_3): (_, runtime::BoundedUint<2>) = if __compact_effect_0 {
-                let __compact_effect_1: runtime::BoundedUint<2> =
-                    <runtime::BoundedUint<2>>::new(1u128)?;
+            let (frame, __compact_effect_3): (_, BoundedUint<2>) = if __compact_effect_0 {
+                let __compact_effect_1: BoundedUint<2> = <runtime::BoundedUint<2>>::new(1u128)?;
                 (frame, __compact_effect_1)
             } else {
-                let __compact_effect_2: runtime::BoundedUint<2> =
-                    <runtime::BoundedUint<2>>::new(2u128)?;
+                let __compact_effect_2: BoundedUint<2> = <runtime::BoundedUint<2>>::new(2u128)?;
                 (frame, __compact_effect_2)
             };
-            let __compact_effect_4: runtime::Field =
-                runtime::Field::from((__compact_effect_3).value());
-            let __compact_effect_5: runtime::JubjubPoint =
-                runtime::hash_to_curve(__compact_effect_4);
-            let __compact_effect_6: runtime::Field = runtime::jubjub_point_x(__compact_effect_5);
+            let __compact_effect_4: Field = runtime::Field::from((__compact_effect_3).value());
+            let __compact_effect_5: JubjubPoint = runtime::hash_to_curve(__compact_effect_4);
+            let __compact_effect_6: Field = runtime::jubjub_point_x(__compact_effect_5);
             let frame = crate::ledger_slots::fieldCell.record_write(frame, __compact_effect_6)?;
             Ok(frame.finish(()))
         }
         pub fn walkerNestedIf<Private>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             __compact_param_0: bool,
             __compact_param_1: bool,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let __compact_effect_0: bool = __compact_param_0;
             let __compact_effect_1: bool = __compact_param_1;
-            let (frame, __compact_effect_9): (_, runtime::BoundedUint<4>) = if __compact_effect_0 {
-                let (frame, __compact_effect_4): (_, runtime::BoundedUint<2>) =
-                    if __compact_effect_1 {
-                        let __compact_effect_2: runtime::BoundedUint<2> =
-                            <runtime::BoundedUint<2>>::new(1u128)?;
-                        (frame, __compact_effect_2)
-                    } else {
-                        let __compact_effect_3: runtime::BoundedUint<2> =
-                            <runtime::BoundedUint<2>>::new(2u128)?;
-                        (frame, __compact_effect_3)
-                    };
-                let __compact_effect_5: runtime::BoundedUint<4> =
+            let (frame, __compact_effect_9): (_, BoundedUint<4>) = if __compact_effect_0 {
+                let (frame, __compact_effect_4): (_, BoundedUint<2>) = if __compact_effect_1 {
+                    let __compact_effect_2: BoundedUint<2> = <runtime::BoundedUint<2>>::new(1u128)?;
+                    (frame, __compact_effect_2)
+                } else {
+                    let __compact_effect_3: BoundedUint<2> = <runtime::BoundedUint<2>>::new(2u128)?;
+                    (frame, __compact_effect_3)
+                };
+                let __compact_effect_5: BoundedUint<4> =
                     runtime::cast_unsigned::<2, 4>(__compact_effect_4)?;
                 (frame, __compact_effect_5)
             } else {
-                let (frame, __compact_effect_8): (_, runtime::BoundedUint<4>) =
-                    if __compact_effect_1 {
-                        let __compact_effect_6: runtime::BoundedUint<4> =
-                            <runtime::BoundedUint<4>>::new(3u128)?;
-                        (frame, __compact_effect_6)
-                    } else {
-                        let __compact_effect_7: runtime::BoundedUint<4> =
-                            <runtime::BoundedUint<4>>::new(4u128)?;
-                        (frame, __compact_effect_7)
-                    };
+                let (frame, __compact_effect_8): (_, BoundedUint<4>) = if __compact_effect_1 {
+                    let __compact_effect_6: BoundedUint<4> = <runtime::BoundedUint<4>>::new(3u128)?;
+                    (frame, __compact_effect_6)
+                } else {
+                    let __compact_effect_7: BoundedUint<4> = <runtime::BoundedUint<4>>::new(4u128)?;
+                    (frame, __compact_effect_7)
+                };
                 (frame, __compact_effect_8)
             };
-            let __compact_effect_10: runtime::Field =
-                runtime::Field::from((__compact_effect_9).value());
+            let __compact_effect_10: Field = runtime::Field::from((__compact_effect_9).value());
             let frame = crate::ledger_slots::fieldCell.record_write(frame, __compact_effect_10)?;
             Ok(frame.finish(()))
         }
         pub fn walkerInlineWrite<Private>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             __compact_param_0: bool,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let __compact_effect_0: bool = __compact_param_0;
-            let (frame, __compact_effect_3): (_, runtime::BoundedUint<2>) = if __compact_effect_0 {
-                let __compact_effect_1: runtime::BoundedUint<2> =
-                    <runtime::BoundedUint<2>>::new(1u128)?;
+            let (frame, __compact_effect_3): (_, BoundedUint<2>) = if __compact_effect_0 {
+                let __compact_effect_1: BoundedUint<2> = <runtime::BoundedUint<2>>::new(1u128)?;
                 (frame, __compact_effect_1)
             } else {
-                let __compact_effect_2: runtime::BoundedUint<2> =
-                    <runtime::BoundedUint<2>>::new(2u128)?;
+                let __compact_effect_2: BoundedUint<2> = <runtime::BoundedUint<2>>::new(2u128)?;
                 (frame, __compact_effect_2)
             };
-            let __compact_effect_4: runtime::BoundedUint<65535> =
+            let __compact_effect_4: BoundedUint<65535> =
                 runtime::cast_unsigned::<2, 65535>(__compact_effect_3)?;
             let frame = crate::ledger_slots::ops
                 .record_increment(frame, (__compact_effect_4).value() as u16)?;
             Ok(frame.finish(()))
         }
         pub fn streamCallPure<Private>(
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let (frame, __compact_effect_0): (_, bool) =
                 crate::ledger_slots::flag.record_read(frame)?;
-            let (frame, __compact_effect_3): (_, runtime::BoundedUint<2>) = if __compact_effect_0 {
-                let __compact_effect_1: runtime::BoundedUint<2> =
-                    <runtime::BoundedUint<2>>::new(1u128)?;
+            let (frame, __compact_effect_3): (_, BoundedUint<2>) = if __compact_effect_0 {
+                let __compact_effect_1: BoundedUint<2> = <runtime::BoundedUint<2>>::new(1u128)?;
                 (frame, __compact_effect_1)
             } else {
-                let __compact_effect_2: runtime::BoundedUint<2> =
-                    <runtime::BoundedUint<2>>::new(2u128)?;
+                let __compact_effect_2: BoundedUint<2> = <runtime::BoundedUint<2>>::new(2u128)?;
                 (frame, __compact_effect_2)
             };
-            let __compact_effect_4: runtime::Field =
-                runtime::Field::from((__compact_effect_3).value());
-            let __compact_effect_5: runtime::Field = crate::pure_circuits::idf(__compact_effect_4)?;
+            let __compact_effect_4: Field = runtime::Field::from((__compact_effect_3).value());
+            let __compact_effect_5: Field = crate::pure_circuits::idf(__compact_effect_4)?;
             let frame = crate::ledger_slots::fieldCell.record_write(frame, __compact_effect_5)?;
             Ok(frame.finish(()))
         }
         pub fn streamVectorElement<Private>(
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let (frame, __compact_effect_0): (_, bool) =
                 crate::ledger_slots::flag.record_read(frame)?;
-            let (frame, __compact_effect_4): (_, runtime::Field) = if __compact_effect_0 {
-                let __compact_effect_1: runtime::BoundedUint<2> =
-                    <runtime::BoundedUint<2>>::new(1u128)?;
-                let __compact_effect_2: runtime::Field =
-                    runtime::Field::from((__compact_effect_1).value());
+            let (frame, __compact_effect_4): (_, Field) = if __compact_effect_0 {
+                let __compact_effect_1: BoundedUint<2> = <runtime::BoundedUint<2>>::new(1u128)?;
+                let __compact_effect_2: Field = runtime::Field::from((__compact_effect_1).value());
                 (frame, __compact_effect_2)
             } else {
-                let __compact_effect_3: runtime::Field = runtime::Field::from_le_bytes(&[
+                let __compact_effect_3: Field = runtime::Field::from_le_bytes(&[
                     2u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                     0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 ])
                 .expect("validated Compact Field literal");
                 (frame, __compact_effect_3)
             };
-            let (frame, __compact_effect_8): (_, runtime::Field) = if __compact_effect_0 {
-                let __compact_effect_5: runtime::BoundedUint<4> =
-                    <runtime::BoundedUint<4>>::new(3u128)?;
-                let __compact_effect_6: runtime::Field =
-                    runtime::Field::from((__compact_effect_5).value());
+            let (frame, __compact_effect_8): (_, Field) = if __compact_effect_0 {
+                let __compact_effect_5: BoundedUint<4> = <runtime::BoundedUint<4>>::new(3u128)?;
+                let __compact_effect_6: Field = runtime::Field::from((__compact_effect_5).value());
                 (frame, __compact_effect_6)
             } else {
-                let __compact_effect_7: runtime::Field = runtime::Field::from_le_bytes(&[
+                let __compact_effect_7: Field = runtime::Field::from_le_bytes(&[
                     4u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                     0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 ])
                 .expect("validated Compact Field literal");
                 (frame, __compact_effect_7)
             };
-            let __compact_effect_9: runtime::FixedVector<runtime::Field, 2> =
+            let __compact_effect_9: FixedVector<Field, 2> =
                 runtime::FixedVector::new([__compact_effect_4, __compact_effect_8]);
             let frame =
                 crate::ledger_slots::vecCell.record_write(frame, (__compact_effect_9).clone())?;
             Ok(frame.finish(()))
         }
         pub fn streamNativeArg<Private>(
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let (frame, __compact_effect_0): (_, bool) =
                 crate::ledger_slots::flag.record_read(frame)?;
-            let (frame, __compact_effect_3): (_, runtime::BoundedUint<2>) = if __compact_effect_0 {
-                let __compact_effect_1: runtime::BoundedUint<2> =
-                    <runtime::BoundedUint<2>>::new(1u128)?;
+            let (frame, __compact_effect_3): (_, BoundedUint<2>) = if __compact_effect_0 {
+                let __compact_effect_1: BoundedUint<2> = <runtime::BoundedUint<2>>::new(1u128)?;
                 (frame, __compact_effect_1)
             } else {
-                let __compact_effect_2: runtime::BoundedUint<2> =
-                    <runtime::BoundedUint<2>>::new(2u128)?;
+                let __compact_effect_2: BoundedUint<2> = <runtime::BoundedUint<2>>::new(2u128)?;
                 (frame, __compact_effect_2)
             };
-            let __compact_effect_4: runtime::Field =
-                runtime::Field::from((__compact_effect_3).value());
-            let __compact_effect_5: runtime::JubjubPoint =
-                runtime::hash_to_curve(__compact_effect_4);
-            let __compact_effect_6: runtime::Field = runtime::jubjub_point_x(__compact_effect_5);
+            let __compact_effect_4: Field = runtime::Field::from((__compact_effect_3).value());
+            let __compact_effect_5: JubjubPoint = runtime::hash_to_curve(__compact_effect_4);
+            let __compact_effect_6: Field = runtime::jubjub_point_x(__compact_effect_5);
             let frame = crate::ledger_slots::fieldCell.record_write(frame, __compact_effect_6)?;
             Ok(frame.finish(()))
         }
         pub fn streamStructMember<Private>(
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let (frame, __compact_effect_0): (_, bool) =
                 crate::ledger_slots::flag.record_read(frame)?;
-            let (frame, __compact_effect_3): (_, runtime::BoundedUint<2>) = if __compact_effect_0 {
-                let __compact_effect_1: runtime::BoundedUint<2> =
-                    <runtime::BoundedUint<2>>::new(1u128)?;
+            let (frame, __compact_effect_3): (_, BoundedUint<2>) = if __compact_effect_0 {
+                let __compact_effect_1: BoundedUint<2> = <runtime::BoundedUint<2>>::new(1u128)?;
                 (frame, __compact_effect_1)
             } else {
-                let __compact_effect_2: runtime::BoundedUint<2> =
-                    <runtime::BoundedUint<2>>::new(2u128)?;
+                let __compact_effect_2: BoundedUint<2> = <runtime::BoundedUint<2>>::new(2u128)?;
                 (frame, __compact_effect_2)
             };
-            let __compact_effect_4: runtime::Field =
-                runtime::Field::from((__compact_effect_3).value());
-            let __compact_effect_5: crate::types::Box = crate::types::Box {
+            let __compact_effect_4: Field = runtime::Field::from((__compact_effect_3).value());
+            let __compact_effect_5: Box = crate::types::Box {
                 f: __compact_effect_4,
             };
-            let __compact_effect_6: runtime::Field = __compact_effect_5.f;
+            let __compact_effect_6: Field = __compact_effect_5.f;
             let frame = crate::ledger_slots::fieldCell.record_write(frame, __compact_effect_6)?;
             Ok(frame.finish(()))
         }
         pub fn streamCallWitness<Private, W: super::TryWitnesses<Private>>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             witnesses: &W,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let (frame, __compact_effect_0): (_, bool) =
                 crate::ledger_slots::flag.record_read(frame)?;
-            let (frame, __compact_effect_3): (_, runtime::BoundedUint<2>) = if __compact_effect_0 {
-                let __compact_effect_1: runtime::BoundedUint<2> =
-                    <runtime::BoundedUint<2>>::new(1u128)?;
+            let (frame, __compact_effect_3): (_, BoundedUint<2>) = if __compact_effect_0 {
+                let __compact_effect_1: BoundedUint<2> = <runtime::BoundedUint<2>>::new(1u128)?;
                 (frame, __compact_effect_1)
             } else {
-                let __compact_effect_2: runtime::BoundedUint<2> =
-                    <runtime::BoundedUint<2>>::new(2u128)?;
+                let __compact_effect_2: BoundedUint<2> = <runtime::BoundedUint<2>>::new(2u128)?;
                 (frame, __compact_effect_2)
             };
-            let __compact_effect_4: runtime::Field =
-                runtime::Field::from((__compact_effect_3).value());
-            let (frame, __compact_effect_5): (_, runtime::Field) =
+            let __compact_effect_4: Field = runtime::Field::from((__compact_effect_3).value());
+            let (frame, __compact_effect_5): (_, Field) =
                 frame.try_witness_metered(|context, meter| {
                     witnesses.echoField(
                         context.witness_context_with(super::LedgerView {
@@ -1935,26 +1815,23 @@ pub mod ledger_contract {
             Ok(frame.finish(()))
         }
         pub fn streamConstAnnotated<Private>(
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let (frame, __compact_effect_0): (_, bool) =
                 crate::ledger_slots::flag.record_read(frame)?;
-            let (frame, __compact_effect_3): (_, runtime::BoundedUint<2>) = if __compact_effect_0 {
-                let __compact_effect_1: runtime::BoundedUint<2> =
-                    <runtime::BoundedUint<2>>::new(1u128)?;
+            let (frame, __compact_effect_3): (_, BoundedUint<2>) = if __compact_effect_0 {
+                let __compact_effect_1: BoundedUint<2> = <runtime::BoundedUint<2>>::new(1u128)?;
                 (frame, __compact_effect_1)
             } else {
-                let __compact_effect_2: runtime::BoundedUint<2> =
-                    <runtime::BoundedUint<2>>::new(2u128)?;
+                let __compact_effect_2: BoundedUint<2> = <runtime::BoundedUint<2>>::new(2u128)?;
                 (frame, __compact_effect_2)
             };
-            let __compact_effect_4: runtime::BoundedUint<65535> =
+            let __compact_effect_4: BoundedUint<65535> =
                 runtime::cast_unsigned::<2, 65535>(__compact_effect_3)?;
             let frame = crate::ledger_slots::ops
                 .record_increment(frame, (__compact_effect_4).value() as u16)?;
-            let __compact_effect_6: runtime::Field = runtime::Field::from_le_bytes(&[
+            let __compact_effect_6: Field = runtime::Field::from_le_bytes(&[
                 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
             ])
@@ -1963,24 +1840,19 @@ pub mod ledger_contract {
             Ok(frame.finish(()))
         }
         pub fn streamAssertEq<Private>(
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let (frame, __compact_effect_0): (_, bool) =
                 crate::ledger_slots::flag.record_read(frame)?;
             let (frame, __compact_effect_7): (_, bool) = if __compact_effect_0 {
-                let __compact_effect_1: runtime::BoundedUint<1> =
-                    <runtime::BoundedUint<1>>::new(1u128)?;
-                let __compact_effect_2: runtime::BoundedUint<1> =
-                    <runtime::BoundedUint<1>>::new(1u128)?;
+                let __compact_effect_1: BoundedUint<1> = <runtime::BoundedUint<1>>::new(1u128)?;
+                let __compact_effect_2: BoundedUint<1> = <runtime::BoundedUint<1>>::new(1u128)?;
                 let __compact_effect_3: bool = __compact_effect_1 == __compact_effect_2;
                 (frame, __compact_effect_3)
             } else {
-                let __compact_effect_4: runtime::BoundedUint<2> =
-                    <runtime::BoundedUint<2>>::new(2u128)?;
-                let __compact_effect_5: runtime::BoundedUint<2> =
-                    <runtime::BoundedUint<2>>::new(2u128)?;
+                let __compact_effect_4: BoundedUint<2> = <runtime::BoundedUint<2>>::new(2u128)?;
+                let __compact_effect_5: BoundedUint<2> = <runtime::BoundedUint<2>>::new(2u128)?;
                 let __compact_effect_6: bool = __compact_effect_4 == __compact_effect_5;
                 (frame, __compact_effect_6)
             };
@@ -1989,7 +1861,7 @@ pub mod ledger_contract {
                     "stream ternary assert".to_owned(),
                 ));
             }
-            let __compact_effect_9: runtime::Field = runtime::Field::from_le_bytes(&[
+            let __compact_effect_9: Field = runtime::Field::from_le_bytes(&[
                 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
                 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
             ])
@@ -1998,43 +1870,35 @@ pub mod ledger_contract {
             Ok(frame.finish(()))
         }
         pub fn streamNestedIf<Private>(
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let (frame, __compact_effect_0): (_, bool) =
                 crate::ledger_slots::flag.record_read(frame)?;
-            let (frame, __compact_effect_8): (_, runtime::BoundedUint<4>) = if __compact_effect_0 {
-                let (frame, __compact_effect_3): (_, runtime::BoundedUint<2>) =
-                    if __compact_effect_0 {
-                        let __compact_effect_1: runtime::BoundedUint<2> =
-                            <runtime::BoundedUint<2>>::new(1u128)?;
-                        (frame, __compact_effect_1)
-                    } else {
-                        let __compact_effect_2: runtime::BoundedUint<2> =
-                            <runtime::BoundedUint<2>>::new(2u128)?;
-                        (frame, __compact_effect_2)
-                    };
-                let __compact_effect_4: runtime::BoundedUint<4> =
+            let (frame, __compact_effect_8): (_, BoundedUint<4>) = if __compact_effect_0 {
+                let (frame, __compact_effect_3): (_, BoundedUint<2>) = if __compact_effect_0 {
+                    let __compact_effect_1: BoundedUint<2> = <runtime::BoundedUint<2>>::new(1u128)?;
+                    (frame, __compact_effect_1)
+                } else {
+                    let __compact_effect_2: BoundedUint<2> = <runtime::BoundedUint<2>>::new(2u128)?;
+                    (frame, __compact_effect_2)
+                };
+                let __compact_effect_4: BoundedUint<4> =
                     runtime::cast_unsigned::<2, 4>(__compact_effect_3)?;
                 (frame, __compact_effect_4)
             } else {
-                let (frame, __compact_effect_7): (_, runtime::BoundedUint<4>) =
-                    if __compact_effect_0 {
-                        let __compact_effect_5: runtime::BoundedUint<4> =
-                            <runtime::BoundedUint<4>>::new(3u128)?;
-                        (frame, __compact_effect_5)
-                    } else {
-                        let __compact_effect_6: runtime::BoundedUint<4> =
-                            <runtime::BoundedUint<4>>::new(4u128)?;
-                        (frame, __compact_effect_6)
-                    };
+                let (frame, __compact_effect_7): (_, BoundedUint<4>) = if __compact_effect_0 {
+                    let __compact_effect_5: BoundedUint<4> = <runtime::BoundedUint<4>>::new(3u128)?;
+                    (frame, __compact_effect_5)
+                } else {
+                    let __compact_effect_6: BoundedUint<4> = <runtime::BoundedUint<4>>::new(4u128)?;
+                    (frame, __compact_effect_6)
+                };
                 (frame, __compact_effect_7)
             };
-            let __compact_effect_9: runtime::Field =
-                runtime::Field::from((__compact_effect_8).value());
+            let __compact_effect_9: Field = runtime::Field::from((__compact_effect_8).value());
             let frame = crate::ledger_slots::fieldCell.record_write(frame, __compact_effect_9)?;
-            let __compact_effect_11: runtime::BoundedUint<65535> =
+            let __compact_effect_11: BoundedUint<65535> =
                 <runtime::BoundedUint<65535>>::new(1u128)?;
             let frame = crate::ledger_slots::ops
                 .record_increment(frame, (__compact_effect_11).value() as u16)?;
@@ -2045,10 +1909,9 @@ pub mod ledger_contract {
         impl Contract {
             pub fn walkerConstAnnotated<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
+                context: CircuitContext<Private>,
                 c: bool,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::walkerConstAnnotated(context, c)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -2073,11 +1936,10 @@ pub mod ledger_contract {
             }
             pub fn walkerCompareEq<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
+                context: CircuitContext<Private>,
                 c: bool,
-                x: runtime::BoundedUint<255>,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                x: BoundedUint<255>,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::walkerCompareEq(context, c, x)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -2103,10 +1965,9 @@ pub mod ledger_contract {
             }
             pub fn walkerCallPure<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
+                context: CircuitContext<Private>,
                 c: bool,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::walkerCallPure(context, c)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -2130,10 +1991,9 @@ pub mod ledger_contract {
             }
             pub fn walkerStructMember<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
+                context: CircuitContext<Private>,
                 c: bool,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::walkerStructMember(context, c)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -2158,11 +2018,10 @@ pub mod ledger_contract {
             }
             pub fn walkerWrite<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
+                context: CircuitContext<Private>,
                 c: bool,
-                x: runtime::Field,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                x: Field,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::walkerWrite(context, c, x)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -2187,9 +2046,8 @@ pub mod ledger_contract {
             }
             pub fn streamIncrement<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::streamIncrement(context)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -2212,9 +2070,8 @@ pub mod ledger_contract {
             }
             pub fn streamCompareEq<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::streamCompareEq(context)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -2237,11 +2094,10 @@ pub mod ledger_contract {
             }
             pub fn streamWrite<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
+                context: CircuitContext<Private>,
                 c: bool,
-                x: runtime::Field,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                x: Field,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::streamWrite(context, c, x)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -2266,10 +2122,9 @@ pub mod ledger_contract {
             }
             pub fn walkerVectorElement<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
+                context: CircuitContext<Private>,
                 c: bool,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::walkerVectorElement(context, c)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -2294,10 +2149,9 @@ pub mod ledger_contract {
             }
             pub fn walkerNativeArg<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
+                context: CircuitContext<Private>,
                 c: bool,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::walkerNativeArg(context, c)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -2321,11 +2175,10 @@ pub mod ledger_contract {
             }
             pub fn walkerNestedIf<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
+                context: CircuitContext<Private>,
                 c: bool,
                 d: bool,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::walkerNestedIf(context, c, d)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -2351,10 +2204,9 @@ pub mod ledger_contract {
             }
             pub fn walkerInlineWrite<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
+                context: CircuitContext<Private>,
                 c: bool,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::walkerInlineWrite(context, c)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -2379,9 +2231,8 @@ pub mod ledger_contract {
             }
             pub fn streamCallPure<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::streamCallPure(context)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -2404,9 +2255,8 @@ pub mod ledger_contract {
             }
             pub fn streamVectorElement<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::streamVectorElement(context)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -2429,9 +2279,8 @@ pub mod ledger_contract {
             }
             pub fn streamNativeArg<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::streamNativeArg(context)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -2454,9 +2303,8 @@ pub mod ledger_contract {
             }
             pub fn streamStructMember<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::streamStructMember(context)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -2479,9 +2327,8 @@ pub mod ledger_contract {
             }
             pub fn streamConstAnnotated<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::streamConstAnnotated(context)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -2505,9 +2352,8 @@ pub mod ledger_contract {
             }
             pub fn streamAssertEq<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::streamAssertEq(context)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -2530,9 +2376,8 @@ pub mod ledger_contract {
             }
             pub fn streamNestedIf<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::streamNestedIf(context)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -2561,10 +2406,9 @@ pub mod ledger_contract {
         impl<W> BorrowedContract<'_, W> {
             pub fn walkerConstAnnotated<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
+                context: CircuitContext<Private>,
                 c: bool,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 walkerConstAnnotated(context, c)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -2589,11 +2433,10 @@ pub mod ledger_contract {
             }
             pub fn walkerCompareEq<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
+                context: CircuitContext<Private>,
                 c: bool,
-                x: runtime::BoundedUint<255>,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                x: BoundedUint<255>,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 walkerCompareEq(context, c, x)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -2619,10 +2462,9 @@ pub mod ledger_contract {
             }
             pub fn walkerCallPure<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
+                context: CircuitContext<Private>,
                 c: bool,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 walkerCallPure(context, c)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -2646,10 +2488,9 @@ pub mod ledger_contract {
             }
             pub fn walkerStructMember<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
+                context: CircuitContext<Private>,
                 c: bool,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 walkerStructMember(context, c)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -2674,11 +2515,10 @@ pub mod ledger_contract {
             }
             pub fn walkerWrite<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
+                context: CircuitContext<Private>,
                 c: bool,
-                x: runtime::Field,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                x: Field,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 walkerWrite(context, c, x)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -2703,9 +2543,9 @@ pub mod ledger_contract {
             }
             pub fn witnessArg<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
+                context: CircuitContext<Private>,
                 c: bool,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError>
             where
                 W: super::TryWitnesses<Private>,
             {
@@ -2735,9 +2575,8 @@ pub mod ledger_contract {
             }
             pub fn streamIncrement<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 streamIncrement(context)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -2760,9 +2599,8 @@ pub mod ledger_contract {
             }
             pub fn streamCompareEq<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 streamCompareEq(context)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -2785,11 +2623,10 @@ pub mod ledger_contract {
             }
             pub fn streamWrite<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
+                context: CircuitContext<Private>,
                 c: bool,
-                x: runtime::Field,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                x: Field,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 streamWrite(context, c, x)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -2814,10 +2651,9 @@ pub mod ledger_contract {
             }
             pub fn walkerVectorElement<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
+                context: CircuitContext<Private>,
                 c: bool,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 walkerVectorElement(context, c)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -2842,10 +2678,9 @@ pub mod ledger_contract {
             }
             pub fn walkerNativeArg<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
+                context: CircuitContext<Private>,
                 c: bool,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 walkerNativeArg(context, c)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -2869,11 +2704,10 @@ pub mod ledger_contract {
             }
             pub fn walkerNestedIf<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
+                context: CircuitContext<Private>,
                 c: bool,
                 d: bool,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 walkerNestedIf(context, c, d)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -2899,10 +2733,9 @@ pub mod ledger_contract {
             }
             pub fn walkerInlineWrite<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
+                context: CircuitContext<Private>,
                 c: bool,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 walkerInlineWrite(context, c)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -2927,9 +2760,8 @@ pub mod ledger_contract {
             }
             pub fn streamCallPure<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 streamCallPure(context)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -2952,9 +2784,8 @@ pub mod ledger_contract {
             }
             pub fn streamVectorElement<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 streamVectorElement(context)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -2977,9 +2808,8 @@ pub mod ledger_contract {
             }
             pub fn streamNativeArg<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 streamNativeArg(context)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -3002,9 +2832,8 @@ pub mod ledger_contract {
             }
             pub fn streamStructMember<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 streamStructMember(context)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -3027,8 +2856,8 @@ pub mod ledger_contract {
             }
             pub fn streamCallWitness<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError>
             where
                 W: super::TryWitnesses<Private>,
             {
@@ -3057,9 +2886,8 @@ pub mod ledger_contract {
             }
             pub fn streamConstAnnotated<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 streamConstAnnotated(context)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -3083,9 +2911,8 @@ pub mod ledger_contract {
             }
             pub fn streamAssertEq<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 streamAssertEq(context)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -3108,9 +2935,8 @@ pub mod ledger_contract {
             }
             pub fn streamNestedIf<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 streamNestedIf(context)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -3158,46 +2984,46 @@ pub mod ledger_contract {
     impl<W> Contract<W> {
         pub fn walkerConstAnnotated<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             c: bool,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::walkerConstAnnotated(context, c)
         }
         pub fn walkerCompareEq<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             c: bool,
             x: runtime::BoundedUint<255>,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::walkerCompareEq(context, c, x)
         }
         pub fn walkerCallPure<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             c: bool,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::walkerCallPure(context, c)
         }
         pub fn walkerStructMember<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             c: bool,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::walkerStructMember(context, c)
         }
         pub fn walkerWrite<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             c: bool,
             x: runtime::Field,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::walkerWrite(context, c, x)
         }
         pub fn witnessArg<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             c: bool,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError>
+        ) -> Result<CircuitResult<Private, ()>, CompactError>
         where
             W: TryWitnesses<Private>,
         {
@@ -3205,81 +3031,81 @@ pub mod ledger_contract {
         }
         pub fn streamIncrement<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+            context: CircuitContext<Private>,
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::streamIncrement(context)
         }
         pub fn streamCompareEq<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+            context: CircuitContext<Private>,
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::streamCompareEq(context)
         }
         pub fn streamWrite<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             c: bool,
             x: runtime::Field,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::streamWrite(context, c, x)
         }
         pub fn walkerVectorElement<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             c: bool,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::walkerVectorElement(context, c)
         }
         pub fn walkerNativeArg<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             c: bool,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::walkerNativeArg(context, c)
         }
         pub fn walkerNestedIf<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             c: bool,
             d: bool,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::walkerNestedIf(context, c, d)
         }
         pub fn walkerInlineWrite<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             c: bool,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::walkerInlineWrite(context, c)
         }
         pub fn streamCallPure<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+            context: CircuitContext<Private>,
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::streamCallPure(context)
         }
         pub fn streamVectorElement<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+            context: CircuitContext<Private>,
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::streamVectorElement(context)
         }
         pub fn streamNativeArg<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+            context: CircuitContext<Private>,
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::streamNativeArg(context)
         }
         pub fn streamStructMember<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+            context: CircuitContext<Private>,
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::streamStructMember(context)
         }
         pub fn streamCallWitness<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError>
+            context: CircuitContext<Private>,
+        ) -> Result<CircuitResult<Private, ()>, CompactError>
         where
             W: TryWitnesses<Private>,
         {
@@ -3287,20 +3113,20 @@ pub mod ledger_contract {
         }
         pub fn streamConstAnnotated<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+            context: CircuitContext<Private>,
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::streamConstAnnotated(context)
         }
         pub fn streamAssertEq<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+            context: CircuitContext<Private>,
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::streamAssertEq(context)
         }
         pub fn streamNestedIf<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+            context: CircuitContext<Private>,
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::streamNestedIf(context)
         }
         /// Borrow the contract's witnesses for a replayable circuit call.

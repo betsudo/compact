@@ -19,38 +19,29 @@
 pub use midnight_compact_runtime as runtime;
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod pure_circuits {
+    use self::runtime::CompactError;
+    use self::runtime::Field;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
-    pub fn choose(
-        flag: bool,
-        left: runtime::Field,
-        right: runtime::Field,
-    ) -> Result<runtime::Field, runtime::CompactError> {
+    pub fn choose(flag: bool, left: Field, right: Field) -> Result<Field, CompactError> {
         Ok(if flag { left } else { right })
     }
-    pub fn sum_with_local(
-        left: runtime::Field,
-        right: runtime::Field,
-    ) -> Result<runtime::Field, runtime::CompactError> {
+    pub fn sum_with_local(left: Field, right: Field) -> Result<Field, CompactError> {
         Ok({
-            let __compact_local_total: runtime::Field = left + right;
+            let __compact_local_total: Field = left + right;
             {
-                let __compact_local_doubled: runtime::Field =
-                    __compact_local_total + __compact_local_total;
+                let __compact_local_doubled: Field = __compact_local_total + __compact_local_total;
                 __compact_local_doubled
             }
         })
     }
-    pub fn call_sum(
-        left: runtime::Field,
-        right: runtime::Field,
-    ) -> Result<runtime::Field, runtime::CompactError> {
+    pub fn call_sum(left: Field, right: Field) -> Result<Field, CompactError> {
         crate::pure_circuits::sum_with_local(left, right)
     }
-    pub fn answer() -> Result<runtime::Field, runtime::CompactError> {
+    pub fn answer() -> Result<Field, CompactError> {
         Ok(runtime::Field::from(42u128))
     }
-    pub fn wide_constant() -> Result<runtime::Field, runtime::CompactError> {
+    pub fn wide_constant() -> Result<Field, CompactError> {
         Ok(runtime::Field::from(18446744073709551616u128))
     }
 }

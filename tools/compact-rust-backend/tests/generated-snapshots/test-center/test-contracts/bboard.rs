@@ -51,32 +51,29 @@ pub mod types {
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod pure_circuits {
+    use self::runtime::CompactError;
+    use self::runtime::FixedBytes;
+    use crate::types::Maybe;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
-    pub(crate) fn some(
-        value: runtime::OpaqueString,
-    ) -> Result<crate::types::Maybe, runtime::CompactError> {
+    pub(crate) fn some(value: runtime::OpaqueString) -> Result<Maybe, CompactError> {
         Ok(crate::types::Maybe {
             is_some: true,
             value: value.clone(),
         })
     }
-    pub(crate) fn none() -> Result<crate::types::Maybe, runtime::CompactError> {
+    pub(crate) fn none() -> Result<Maybe, CompactError> {
         Ok(crate::types::Maybe {
             is_some: false,
             value: <runtime::OpaqueString as Default>::default(),
         })
     }
     pub fn public_key(
-        sk: runtime::FixedBytes<32>,
-        instance: runtime::FixedBytes<32>,
-    ) -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
+        sk: FixedBytes<32>,
+        instance: FixedBytes<32>,
+    ) -> Result<FixedBytes<32>, CompactError> {
         Ok(runtime::persistent_hash((
-            runtime::FixedBytes::new([
-                98u8, 98u8, 111u8, 97u8, 114u8, 100u8, 58u8, 112u8, 107u8, 58u8, 0u8, 0u8, 0u8,
-                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                0u8, 0u8, 0u8,
-            ]),
+            runtime::FixedBytes::new(*b"bboard:pk:\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"),
             instance,
             sk,
         )))
@@ -96,6 +93,11 @@ pub mod ledger_slots {
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod ledger_contract {
+    use self::runtime::BoundedUint;
+    use self::runtime::CompactError;
+    use self::runtime::OpaqueString;
+    use self::runtime::context::CircuitContext;
+    use self::runtime::context::CircuitResult;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub struct LedgerView<'a> {
@@ -105,19 +107,17 @@ pub mod ledger_contract {
         meter: &'a runtime::context::WitnessReadMeter<'a>,
     }
     impl<'a> LedgerView<'a> {
-        pub fn state(&self) -> Result<crate::types::STATE, runtime::CompactError> {
+        pub fn state(&self) -> Result<crate::types::STATE, CompactError> {
             crate::ledger_slots::state.witness_read(self.meter)
         }
-        pub fn message(&self) -> Result<crate::types::Maybe, runtime::CompactError> {
+        pub fn message(&self) -> Result<crate::types::Maybe, CompactError> {
             crate::ledger_slots::message.witness_read(self.meter)
         }
-        pub fn instance(
-            &self,
-        ) -> Result<runtime::BoundedUint<18446744073709551615>, runtime::CompactError> {
+        pub fn instance(&self) -> Result<BoundedUint<18446744073709551615>, CompactError> {
             let value = crate::ledger_slots::instance.witness_read(self.meter)?;
             runtime::BoundedUint::<18446744073709551615>::new(value as u128)
         }
-        pub fn poster(&self) -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
+        pub fn poster(&self) -> Result<runtime::FixedBytes<32>, CompactError> {
             crate::ledger_slots::poster.witness_read(self.meter)
         }
     }
@@ -127,17 +127,15 @@ pub mod ledger_contract {
     }
     impl<'a, D: runtime::ledger::DB> PublicStateView<'a, D> {
         /// Decode this declared Cell from the borrowed public state.
-        pub fn state(&self) -> Result<crate::types::STATE, runtime::CompactError> {
+        pub fn state(&self) -> Result<crate::types::STATE, CompactError> {
             crate::ledger_slots::state.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn message(&self) -> Result<crate::types::Maybe, runtime::CompactError> {
+        pub fn message(&self) -> Result<crate::types::Maybe, CompactError> {
             crate::ledger_slots::message.inspect(self.state)
         }
         /// Decode this declared Counter as Compact Uint<64>.
-        pub fn instance(
-            &self,
-        ) -> Result<runtime::BoundedUint<{ u64::MAX as u128 }>, runtime::CompactError> {
+        pub fn instance(&self) -> Result<BoundedUint<{ u64::MAX as u128 }>, CompactError> {
             let value = crate::ledger_slots::instance.inspect(self.state)?;
             Ok(
                 runtime::BoundedUint::<{ u64::MAX as u128 }>::new(value as u128)
@@ -145,7 +143,7 @@ pub mod ledger_contract {
             )
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn poster(&self) -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
+        pub fn poster(&self) -> Result<runtime::FixedBytes<32>, CompactError> {
             crate::ledger_slots::poster.inspect(self.state)
         }
     }
@@ -168,7 +166,7 @@ pub mod ledger_contract {
     }
     pub fn initial_state<Private>(
         __compact_context: runtime::context::ConstructorContext<Private>,
-    ) -> Result<runtime::context::ConstructorResult<Private>, runtime::CompactError> {
+    ) -> Result<runtime::context::ConstructorResult<Private>, CompactError> {
         let state = runtime::ledger::contract_state(vec![
             runtime::ledger::try_constructor_cell::<crate::types::STATE, runtime::ledger::DefaultDB>(
                 Default::default(),
@@ -191,7 +189,7 @@ pub mod ledger_contract {
             let __compact_constructor_local_0: crate::types::Maybe = crate::pure_circuits::none()?;
             let step = context.write_cell(1, (__compact_constructor_local_0.clone()).clone())?;
             context = step.context;
-            let __compact_constructor_local_1: runtime::BoundedUint<65535> =
+            let __compact_constructor_local_1: BoundedUint<65535> =
                 runtime::BoundedUint::<65535>::new(1u128)
                     .expect("Compact Uint literal fits its maximum");
             let step = context.increment_counter(2, 1u16)?;
@@ -201,10 +199,10 @@ pub mod ledger_contract {
         }
     }
     pub fn post<Private, W: TryWitnesses<Private>>(
-        context: runtime::context::CircuitContext<Private>,
+        context: CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: runtime::OpaqueString,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        new_message: OpaqueString,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
@@ -248,7 +246,7 @@ pub mod ledger_contract {
         let step = crate::ledger_slots::poster.write(context, __compact_action_local_0)?;
         let context = step.context;
         total_cost += step.gas_cost;
-        let __compact_call_argument_6 = __compact_param_0.clone();
+        let __compact_call_argument_6 = new_message.clone();
         let __compact_action_local_1: crate::types::Maybe =
             crate::pure_circuits::some(__compact_call_argument_6)?;
         let step = crate::ledger_slots::message.write(context, __compact_action_local_1.clone())?;
@@ -266,12 +264,9 @@ pub mod ledger_contract {
         })
     }
     pub fn take_down<Private, W: TryWitnesses<Private>>(
-        context: runtime::context::CircuitContext<Private>,
+        context: CircuitContext<Private>,
         witnesses: &W,
-    ) -> Result<
-        runtime::context::CircuitResult<Private, runtime::OpaqueString>,
-        runtime::CompactError,
-    > {
+    ) -> Result<CircuitResult<Private, OpaqueString>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
@@ -328,12 +323,11 @@ pub mod ledger_contract {
         let __compact_query_8 = crate::ledger_slots::message.read(context)?;
         context = __compact_query_8.context;
         total_cost += __compact_query_8.gas_cost;
-        let __compact_action_local_0: runtime::OpaqueString =
-            ((__compact_query_8.result).value).clone();
+        let __compact_action_local_0: OpaqueString = ((__compact_query_8.result).value).clone();
         let step = crate::ledger_slots::state.write(context, crate::types::STATE::vacant)?;
         let context = step.context;
         total_cost += step.gas_cost;
-        let __compact_action_local_1: runtime::BoundedUint<65535> =
+        let __compact_action_local_1: BoundedUint<65535> =
             runtime::BoundedUint::<65535>::new(1u128)
                 .expect("Compact Uint literal fits its maximum");
         let step = crate::ledger_slots::instance
@@ -354,26 +348,34 @@ pub mod ledger_contract {
     }
     /// Circuits with a replayable ordered ledger program.
     pub mod recorded {
+        use self::runtime::BoundedUint;
+        use self::runtime::CompactError;
+        use self::runtime::Field;
+        use self::runtime::FixedBytes;
+        use self::runtime::OpaqueString;
+        use self::runtime::context::CircuitContext;
+        use self::runtime::recording::RecordedCircuitResult;
+        use crate::types::Maybe;
+        use crate::types::STATE;
         use midnight_compact_runtime as runtime;
         pub fn post<Private, W: super::TryWitnesses<Private>>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             witnesses: &W,
-            __compact_param_0: runtime::OpaqueString,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            __compact_param_0: OpaqueString,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: runtime::OpaqueString = __compact_param_0;
-            let (frame, __compact_effect_1): (_, crate::types::STATE) =
+            let __compact_effect_0: OpaqueString = __compact_param_0;
+            let (frame, __compact_effect_1): (_, STATE) =
                 crate::ledger_slots::state.record_read(frame)?;
-            let __compact_effect_2: crate::types::STATE = crate::types::STATE::vacant;
+            let __compact_effect_2: STATE = crate::types::STATE::vacant;
             let __compact_effect_3: bool = __compact_effect_1 == __compact_effect_2;
             if !__compact_effect_3 {
                 return Err(runtime::CompactError::AssertionFailed(
                     "Attempted to post to an occupied board".to_owned(),
                 ));
             }
-            let (frame, __compact_effect_5): (_, runtime::FixedBytes<32>) = frame
-                .try_witness_metered(|context, meter| {
+            let (frame, __compact_effect_5): (_, FixedBytes<32>) =
+                frame.try_witness_metered(|context, meter| {
                     witnesses.local_secret_key(context.witness_context_with(super::LedgerView {
                         state: context.query.state.get_ref(),
                         meter,
@@ -381,48 +383,44 @@ pub mod ledger_contract {
                 })?;
             let (frame, __compact_effect_raw_6) =
                 crate::ledger_slots::instance.record_read(frame)?;
-            let __compact_effect_6: runtime::BoundedUint<18446744073709551615> =
+            let __compact_effect_6: BoundedUint<18446744073709551615> =
                 <runtime::BoundedUint<18446744073709551615>>::new(__compact_effect_raw_6 as u128)?;
-            let __compact_effect_7: runtime::Field =
-                runtime::Field::from((__compact_effect_6).value());
-            let __compact_effect_8: runtime::FixedBytes<32> = runtime::FixedBytes::<32>::new(
+            let __compact_effect_7: Field = runtime::Field::from((__compact_effect_6).value());
+            let __compact_effect_8: FixedBytes<32> = runtime::FixedBytes::<32>::new(
                 (__compact_effect_7)
                     .as_le_bytes()
                     .try_into()
                     .expect("canonical Field is 32 bytes"),
             );
-            let __compact_effect_9: runtime::FixedBytes<32> =
+            let __compact_effect_9: FixedBytes<32> =
                 crate::pure_circuits::public_key(__compact_effect_5, __compact_effect_8)?;
             let frame = crate::ledger_slots::poster.record_write(frame, __compact_effect_9)?;
-            let __compact_effect_11: crate::types::Maybe =
+            let __compact_effect_11: Maybe =
                 crate::pure_circuits::some((__compact_effect_0).clone())?;
             let frame =
                 crate::ledger_slots::message.record_write(frame, (__compact_effect_11).clone())?;
-            let __compact_effect_13: crate::types::STATE = crate::types::STATE::occupied;
+            let __compact_effect_13: STATE = crate::types::STATE::occupied;
             let frame = crate::ledger_slots::state.record_write(frame, __compact_effect_13)?;
             Ok(frame.finish(()))
         }
         pub fn take_down<Private, W: super::TryWitnesses<Private>>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             witnesses: &W,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, runtime::OpaqueString>,
-            runtime::CompactError,
-        > {
+        ) -> Result<RecordedCircuitResult<Private, OpaqueString>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let (frame, __compact_effect_0): (_, crate::types::STATE) =
+            let (frame, __compact_effect_0): (_, STATE) =
                 crate::ledger_slots::state.record_read(frame)?;
-            let __compact_effect_1: crate::types::STATE = crate::types::STATE::occupied;
+            let __compact_effect_1: STATE = crate::types::STATE::occupied;
             let __compact_effect_2: bool = __compact_effect_0 == __compact_effect_1;
             if !__compact_effect_2 {
                 return Err(runtime::CompactError::AssertionFailed(
                     "Attempted to take down post from an empty board".to_owned(),
                 ));
             }
-            let (frame, __compact_effect_4): (_, runtime::FixedBytes<32>) =
+            let (frame, __compact_effect_4): (_, FixedBytes<32>) =
                 crate::ledger_slots::poster.record_read(frame)?;
-            let (frame, __compact_effect_5): (_, runtime::FixedBytes<32>) = frame
-                .try_witness_metered(|context, meter| {
+            let (frame, __compact_effect_5): (_, FixedBytes<32>) =
+                frame.try_witness_metered(|context, meter| {
                     witnesses.local_secret_key(context.witness_context_with(super::LedgerView {
                         state: context.query.state.get_ref(),
                         meter,
@@ -430,17 +428,16 @@ pub mod ledger_contract {
                 })?;
             let (frame, __compact_effect_raw_6) =
                 crate::ledger_slots::instance.record_read(frame)?;
-            let __compact_effect_6: runtime::BoundedUint<18446744073709551615> =
+            let __compact_effect_6: BoundedUint<18446744073709551615> =
                 <runtime::BoundedUint<18446744073709551615>>::new(__compact_effect_raw_6 as u128)?;
-            let __compact_effect_7: runtime::Field =
-                runtime::Field::from((__compact_effect_6).value());
-            let __compact_effect_8: runtime::FixedBytes<32> = runtime::FixedBytes::<32>::new(
+            let __compact_effect_7: Field = runtime::Field::from((__compact_effect_6).value());
+            let __compact_effect_8: FixedBytes<32> = runtime::FixedBytes::<32>::new(
                 (__compact_effect_7)
                     .as_le_bytes()
                     .try_into()
                     .expect("canonical Field is 32 bytes"),
             );
-            let __compact_effect_9: runtime::FixedBytes<32> =
+            let __compact_effect_9: FixedBytes<32> =
                 crate::pure_circuits::public_key(__compact_effect_5, __compact_effect_8)?;
             let __compact_effect_10: bool = __compact_effect_4 == __compact_effect_9;
             if !__compact_effect_10 {
@@ -448,16 +445,16 @@ pub mod ledger_contract {
                     "Attempted to take down post, but not the current poster".to_owned(),
                 ));
             }
-            let (frame, __compact_effect_12): (_, crate::types::Maybe) =
+            let (frame, __compact_effect_12): (_, Maybe) =
                 crate::ledger_slots::message.record_read(frame)?;
-            let __compact_effect_13: runtime::OpaqueString = (__compact_effect_12.value).clone();
-            let __compact_effect_14: crate::types::STATE = crate::types::STATE::vacant;
+            let __compact_effect_13: OpaqueString = (__compact_effect_12.value).clone();
+            let __compact_effect_14: STATE = crate::types::STATE::vacant;
             let frame = crate::ledger_slots::state.record_write(frame, __compact_effect_14)?;
-            let __compact_effect_16: runtime::BoundedUint<65535> =
+            let __compact_effect_16: BoundedUint<65535> =
                 <runtime::BoundedUint<65535>>::new(1u128)?;
             let frame = crate::ledger_slots::instance
                 .record_increment(frame, (__compact_effect_16).value() as u16)?;
-            let __compact_effect_18: crate::types::Maybe = crate::pure_circuits::none()?;
+            let __compact_effect_18: Maybe = crate::pure_circuits::none()?;
             let frame =
                 crate::ledger_slots::message.record_write(frame, (__compact_effect_18).clone())?;
             Ok(frame.finish((__compact_effect_13).clone()))
@@ -472,9 +469,9 @@ pub mod ledger_contract {
         impl<W> BorrowedContract<'_, W> {
             pub fn post<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                new_message: runtime::OpaqueString,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
+                context: CircuitContext<Private>,
+                new_message: OpaqueString,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError>
             where
                 W: super::TryWitnesses<Private>,
             {
@@ -502,11 +499,8 @@ pub mod ledger_contract {
             }
             pub fn take_down<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, runtime::OpaqueString>,
-                runtime::CompactError,
-            >
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, OpaqueString>, CompactError>
             where
                 W: super::TryWitnesses<Private>,
             {
@@ -561,9 +555,9 @@ pub mod ledger_contract {
     impl<W> Contract<W> {
         pub fn post<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-            new_message: runtime::OpaqueString,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError>
+            context: CircuitContext<Private>,
+            new_message: OpaqueString,
+        ) -> Result<CircuitResult<Private, ()>, CompactError>
         where
             W: TryWitnesses<Private>,
         {
@@ -571,11 +565,8 @@ pub mod ledger_contract {
         }
         pub fn take_down<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, runtime::OpaqueString>,
-            runtime::CompactError,
-        >
+            context: CircuitContext<Private>,
+        ) -> Result<CircuitResult<Private, OpaqueString>, CompactError>
         where
             W: TryWitnesses<Private>,
         {

@@ -101,14 +101,14 @@ pub mod ledger_contract {
     }
     pub fn run<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::Field,
-        __compact_param_1: runtime::FixedVector<runtime::Field, 2>,
+        seed: runtime::Field,
+        values: runtime::FixedVector<runtime::Field, 2>,
     ) -> Result<runtime::context::CircuitResult<Private, runtime::Field>, runtime::CompactError>
     {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let __compact_call_argument_0 = __compact_param_0;
-        let __compact_call_argument_1 = __compact_param_1.clone();
+        let __compact_call_argument_0 = seed;
+        let __compact_call_argument_1 = values.clone();
         let __compact_action_local_0: runtime::Field =
             crate::pure_circuits::total(__compact_call_argument_0, __compact_call_argument_1)?;
         let step = crate::ledger_slots::stored.write(context, __compact_action_local_0)?;

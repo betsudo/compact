@@ -42,17 +42,23 @@ pub mod pure_circuits {
 /// Typed descriptors for Compact ledger declarations.
 #[allow(non_upper_case_globals)]
 pub mod ledger_slots {
+    use self::runtime::Field;
     use midnight_compact_runtime as runtime;
-    pub const vectorKeys: runtime::slots::SetSlot<runtime::FixedVector<runtime::Field, 2>> =
+    pub const vectorKeys: runtime::slots::SetSlot<runtime::FixedVector<Field, 2>> =
         runtime::slots::SetSlot::new(&[0u8]);
-    pub const tupleKeys: runtime::slots::SetSlot<(runtime::Field, bool)> =
+    pub const tupleKeys: runtime::slots::SetSlot<(Field, bool)> =
         runtime::slots::SetSlot::new(&[1u8]);
     pub const structKeys: runtime::slots::SetSlot<crate::types::CompositeKey> =
         runtime::slots::SetSlot::new(&[2u8]);
-    pub const sums: runtime::slots::SetSlot<runtime::Field> = runtime::slots::SetSlot::new(&[3u8]);
+    pub const sums: runtime::slots::SetSlot<Field> = runtime::slots::SetSlot::new(&[3u8]);
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod ledger_contract {
+    use self::runtime::CompactError;
+    use self::runtime::Field;
+    use self::runtime::FixedVector;
+    use self::runtime::context::CircuitContext;
+    use self::runtime::context::CircuitResult;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub struct LedgerView<'a> {
@@ -70,33 +76,24 @@ pub mod ledger_contract {
         /// Inspect this declared Set in the borrowed public state.
         pub fn vectorKeys(
             &self,
-        ) -> Result<
-            runtime::ledger::SetView<'a, runtime::FixedVector<runtime::Field, 2>, D>,
-            runtime::CompactError,
-        > {
+        ) -> Result<runtime::ledger::SetView<'a, FixedVector<Field, 2>, D>, CompactError> {
             crate::ledger_slots::vectorKeys.inspect(self.state)
         }
         /// Inspect this declared Set in the borrowed public state.
         pub fn tupleKeys(
             &self,
-        ) -> Result<runtime::ledger::SetView<'a, (runtime::Field, bool), D>, runtime::CompactError>
-        {
+        ) -> Result<runtime::ledger::SetView<'a, (Field, bool), D>, CompactError> {
             crate::ledger_slots::tupleKeys.inspect(self.state)
         }
         /// Inspect this declared Set in the borrowed public state.
         pub fn structKeys(
             &self,
-        ) -> Result<
-            runtime::ledger::SetView<'a, crate::types::CompositeKey, D>,
-            runtime::CompactError,
-        > {
+        ) -> Result<runtime::ledger::SetView<'a, crate::types::CompositeKey, D>, CompactError>
+        {
             crate::ledger_slots::structKeys.inspect(self.state)
         }
         /// Inspect this declared Set in the borrowed public state.
-        pub fn sums(
-            &self,
-        ) -> Result<runtime::ledger::SetView<'a, runtime::Field, D>, runtime::CompactError>
-        {
+        pub fn sums(&self) -> Result<runtime::ledger::SetView<'a, Field, D>, CompactError> {
             crate::ledger_slots::sums.inspect(self.state)
         }
     }
@@ -114,7 +111,7 @@ pub mod ledger_contract {
     pub trait Witnesses<Private> {}
     pub fn initial_state<Private>(
         __compact_context: runtime::context::ConstructorContext<Private>,
-    ) -> Result<runtime::context::ConstructorResult<Private>, runtime::CompactError> {
+    ) -> Result<runtime::context::ConstructorResult<Private>, CompactError> {
         let state = runtime::ledger::contract_state(vec![
             runtime::ledger::constructor_set(),
             runtime::ledger::constructor_set(),
@@ -127,12 +124,12 @@ pub mod ledger_contract {
         ))
     }
     pub fn insert_vector<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::FixedVector<runtime::Field, 2>,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        key: FixedVector<Field, 2>,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let step = crate::ledger_slots::vectorKeys.insert(context, __compact_param_0.clone())?;
+        let step = crate::ledger_slots::vectorKeys.insert(context, key.clone())?;
         let context = step.context;
         total_cost += step.gas_cost;
         let result = ();
@@ -144,12 +141,12 @@ pub mod ledger_contract {
         })
     }
     pub fn insert_tuple<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: (runtime::Field, bool),
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        key: (Field, bool),
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let step = crate::ledger_slots::tupleKeys.insert(context, __compact_param_0)?;
+        let step = crate::ledger_slots::tupleKeys.insert(context, key)?;
         let context = step.context;
         total_cost += step.gas_cost;
         let result = ();
@@ -161,12 +158,12 @@ pub mod ledger_contract {
         })
     }
     pub fn insert_struct<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: crate::types::CompositeKey,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        key: crate::types::CompositeKey,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let step = crate::ledger_slots::structKeys.insert(context, __compact_param_0.clone())?;
+        let step = crate::ledger_slots::structKeys.insert(context, key.clone())?;
         let context = step.context;
         total_cost += step.gas_cost;
         let result = ();
@@ -178,18 +175,18 @@ pub mod ledger_contract {
         })
     }
     pub fn roundtrip_tuple<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: (runtime::Field, bool),
-    ) -> Result<runtime::context::CircuitResult<Private, bool>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        key: (Field, bool),
+    ) -> Result<CircuitResult<Private, bool>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let step = crate::ledger_slots::tupleKeys.insert(context, __compact_param_0)?;
+        let step = crate::ledger_slots::tupleKeys.insert(context, key)?;
         let context = step.context;
         total_cost += step.gas_cost;
-        let step = crate::ledger_slots::tupleKeys.remove(context, __compact_param_0)?;
+        let step = crate::ledger_slots::tupleKeys.remove(context, key)?;
         let context = step.context;
         total_cost += step.gas_cost;
-        let read_step = crate::ledger_slots::tupleKeys.member(context, __compact_param_0)?;
+        let read_step = crate::ledger_slots::tupleKeys.member(context, key)?;
         let context = read_step.context;
         total_cost += read_step.gas_cost;
         let result = read_step.result;
@@ -201,19 +198,18 @@ pub mod ledger_contract {
         })
     }
     pub fn roundtrip_struct<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: crate::types::CompositeKey,
-    ) -> Result<runtime::context::CircuitResult<Private, bool>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        key: crate::types::CompositeKey,
+    ) -> Result<CircuitResult<Private, bool>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let step = crate::ledger_slots::structKeys.insert(context, __compact_param_0.clone())?;
+        let step = crate::ledger_slots::structKeys.insert(context, key.clone())?;
         let context = step.context;
         total_cost += step.gas_cost;
-        let step = crate::ledger_slots::structKeys.remove(context, __compact_param_0.clone())?;
+        let step = crate::ledger_slots::structKeys.remove(context, key.clone())?;
         let context = step.context;
         total_cost += step.gas_cost;
-        let read_step =
-            crate::ledger_slots::structKeys.member(context, __compact_param_0.clone())?;
+        let read_step = crate::ledger_slots::structKeys.member(context, key.clone())?;
         let context = read_step.context;
         total_cost += read_step.gas_cost;
         let result = read_step.result;
@@ -229,45 +225,45 @@ pub mod ledger_contract {
         reason = "preserves the declared Compact circuit signature"
     )]
     pub fn record_twelve<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::Field,
-        __compact_param_1: runtime::Field,
-        __compact_param_2: runtime::Field,
-        __compact_param_3: runtime::Field,
-        __compact_param_4: runtime::Field,
-        __compact_param_5: runtime::Field,
-        __compact_param_6: runtime::Field,
-        __compact_param_7: runtime::Field,
-        __compact_param_8: runtime::Field,
-        __compact_param_9: runtime::Field,
-        __compact_param_10: runtime::Field,
-        __compact_param_11: runtime::Field,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        a: Field,
+        b: Field,
+        c: Field,
+        d: Field,
+        e: Field,
+        f: Field,
+        g: Field,
+        h: Field,
+        i: Field,
+        j: Field,
+        k: Field,
+        l: Field,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let __compact_value_0 = __compact_param_0;
-        let __compact_value_1 = __compact_param_1;
+        let __compact_value_0 = a;
+        let __compact_value_1 = b;
         let __compact_value_2 = __compact_value_0 + __compact_value_1;
-        let __compact_value_3 = __compact_param_2;
+        let __compact_value_3 = c;
         let __compact_value_4 = __compact_value_2 + __compact_value_3;
-        let __compact_value_5 = __compact_param_3;
+        let __compact_value_5 = d;
         let __compact_value_6 = __compact_value_4 + __compact_value_5;
-        let __compact_value_7 = __compact_param_4;
+        let __compact_value_7 = e;
         let __compact_value_8 = __compact_value_6 + __compact_value_7;
-        let __compact_value_9 = __compact_param_5;
+        let __compact_value_9 = f;
         let __compact_value_10 = __compact_value_8 + __compact_value_9;
-        let __compact_value_11 = __compact_param_6;
+        let __compact_value_11 = g;
         let __compact_value_12 = __compact_value_10 + __compact_value_11;
-        let __compact_value_13 = __compact_param_7;
+        let __compact_value_13 = h;
         let __compact_value_14 = __compact_value_12 + __compact_value_13;
-        let __compact_value_15 = __compact_param_8;
+        let __compact_value_15 = i;
         let __compact_value_16 = __compact_value_14 + __compact_value_15;
-        let __compact_value_17 = __compact_param_9;
+        let __compact_value_17 = j;
         let __compact_value_18 = __compact_value_16 + __compact_value_17;
-        let __compact_value_19 = __compact_param_10;
+        let __compact_value_19 = k;
         let __compact_value_20 = __compact_value_18 + __compact_value_19;
-        let __compact_value_21 = __compact_param_11;
-        let __compact_action_local_0: runtime::Field = __compact_value_20 + __compact_value_21;
+        let __compact_value_21 = l;
+        let __compact_action_local_0: Field = __compact_value_20 + __compact_value_21;
         let step = crate::ledger_slots::sums.insert(context, __compact_action_local_0)?;
         let context = step.context;
         total_cost += step.gas_cost;
@@ -281,46 +277,48 @@ pub mod ledger_contract {
     }
     /// Circuits with a replayable ordered ledger program.
     pub mod recorded {
+        use self::runtime::CompactError;
+        use self::runtime::Field;
+        use self::runtime::FixedVector;
+        use self::runtime::context::CircuitContext;
+        use self::runtime::recording::RecordedCircuitResult;
+        use crate::types::CompositeKey;
         use midnight_compact_runtime as runtime;
         pub fn insert_vector<Private>(
-            context: runtime::context::CircuitContext<Private>,
-            __compact_param_0: runtime::FixedVector<runtime::Field, 2>,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+            __compact_param_0: FixedVector<Field, 2>,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: runtime::FixedVector<runtime::Field, 2> = __compact_param_0;
+            let __compact_effect_0: FixedVector<Field, 2> = __compact_param_0;
             let frame = crate::ledger_slots::vectorKeys
                 .record_insert(frame, (__compact_effect_0).clone())?;
             Ok(frame.finish(()))
         }
         pub fn insert_tuple<Private>(
-            context: runtime::context::CircuitContext<Private>,
-            __compact_param_0: (runtime::Field, bool),
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+            __compact_param_0: (Field, bool),
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: (runtime::Field, bool) = __compact_param_0;
+            let __compact_effect_0: (Field, bool) = __compact_param_0;
             let frame = crate::ledger_slots::tupleKeys.record_insert(frame, __compact_effect_0)?;
             Ok(frame.finish(()))
         }
         pub fn insert_struct<Private>(
-            context: runtime::context::CircuitContext<Private>,
-            __compact_param_0: crate::types::CompositeKey,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+            __compact_param_0: CompositeKey,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: crate::types::CompositeKey = __compact_param_0;
+            let __compact_effect_0: CompositeKey = __compact_param_0;
             let frame = crate::ledger_slots::structKeys
                 .record_insert(frame, (__compact_effect_0).clone())?;
             Ok(frame.finish(()))
         }
         pub fn roundtrip_tuple<Private>(
-            context: runtime::context::CircuitContext<Private>,
-            __compact_param_0: (runtime::Field, bool),
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, bool>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+            __compact_param_0: (Field, bool),
+        ) -> Result<RecordedCircuitResult<Private, bool>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: (runtime::Field, bool) = __compact_param_0;
+            let __compact_effect_0: (Field, bool) = __compact_param_0;
             let frame = crate::ledger_slots::tupleKeys.record_insert(frame, __compact_effect_0)?;
             let frame = crate::ledger_slots::tupleKeys.record_remove(frame, __compact_effect_0)?;
             let (frame, __compact_effect_3): (_, bool) =
@@ -328,12 +326,11 @@ pub mod ledger_contract {
             Ok(frame.finish(__compact_effect_3))
         }
         pub fn roundtrip_struct<Private>(
-            context: runtime::context::CircuitContext<Private>,
-            __compact_param_0: crate::types::CompositeKey,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, bool>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+            __compact_param_0: CompositeKey,
+        ) -> Result<RecordedCircuitResult<Private, bool>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: crate::types::CompositeKey = __compact_param_0;
+            let __compact_effect_0: CompositeKey = __compact_param_0;
             let frame = crate::ledger_slots::structKeys
                 .record_insert(frame, (__compact_effect_0).clone())?;
             let frame = crate::ledger_slots::structKeys
@@ -347,45 +344,44 @@ pub mod ledger_contract {
             reason = "preserves the declared Compact circuit signature"
         )]
         pub fn record_twelve<Private>(
-            context: runtime::context::CircuitContext<Private>,
-            __compact_param_0: runtime::Field,
-            __compact_param_1: runtime::Field,
-            __compact_param_2: runtime::Field,
-            __compact_param_3: runtime::Field,
-            __compact_param_4: runtime::Field,
-            __compact_param_5: runtime::Field,
-            __compact_param_6: runtime::Field,
-            __compact_param_7: runtime::Field,
-            __compact_param_8: runtime::Field,
-            __compact_param_9: runtime::Field,
-            __compact_param_10: runtime::Field,
-            __compact_param_11: runtime::Field,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+            __compact_param_0: Field,
+            __compact_param_1: Field,
+            __compact_param_2: Field,
+            __compact_param_3: Field,
+            __compact_param_4: Field,
+            __compact_param_5: Field,
+            __compact_param_6: Field,
+            __compact_param_7: Field,
+            __compact_param_8: Field,
+            __compact_param_9: Field,
+            __compact_param_10: Field,
+            __compact_param_11: Field,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: runtime::Field = __compact_param_0;
-            let __compact_effect_1: runtime::Field = __compact_param_1;
-            let __compact_effect_2: runtime::Field = __compact_param_2;
-            let __compact_effect_3: runtime::Field = __compact_param_3;
-            let __compact_effect_4: runtime::Field = __compact_param_4;
-            let __compact_effect_5: runtime::Field = __compact_param_5;
-            let __compact_effect_6: runtime::Field = __compact_param_6;
-            let __compact_effect_7: runtime::Field = __compact_param_7;
-            let __compact_effect_8: runtime::Field = __compact_param_8;
-            let __compact_effect_9: runtime::Field = __compact_param_9;
-            let __compact_effect_10: runtime::Field = __compact_param_10;
-            let __compact_effect_11: runtime::Field = __compact_param_11;
-            let __compact_effect_12: runtime::Field = __compact_effect_0 + __compact_effect_1;
-            let __compact_effect_13: runtime::Field = __compact_effect_12 + __compact_effect_2;
-            let __compact_effect_14: runtime::Field = __compact_effect_13 + __compact_effect_3;
-            let __compact_effect_15: runtime::Field = __compact_effect_14 + __compact_effect_4;
-            let __compact_effect_16: runtime::Field = __compact_effect_15 + __compact_effect_5;
-            let __compact_effect_17: runtime::Field = __compact_effect_16 + __compact_effect_6;
-            let __compact_effect_18: runtime::Field = __compact_effect_17 + __compact_effect_7;
-            let __compact_effect_19: runtime::Field = __compact_effect_18 + __compact_effect_8;
-            let __compact_effect_20: runtime::Field = __compact_effect_19 + __compact_effect_9;
-            let __compact_effect_21: runtime::Field = __compact_effect_20 + __compact_effect_10;
-            let __compact_effect_22: runtime::Field = __compact_effect_21 + __compact_effect_11;
+            let __compact_effect_0: Field = __compact_param_0;
+            let __compact_effect_1: Field = __compact_param_1;
+            let __compact_effect_2: Field = __compact_param_2;
+            let __compact_effect_3: Field = __compact_param_3;
+            let __compact_effect_4: Field = __compact_param_4;
+            let __compact_effect_5: Field = __compact_param_5;
+            let __compact_effect_6: Field = __compact_param_6;
+            let __compact_effect_7: Field = __compact_param_7;
+            let __compact_effect_8: Field = __compact_param_8;
+            let __compact_effect_9: Field = __compact_param_9;
+            let __compact_effect_10: Field = __compact_param_10;
+            let __compact_effect_11: Field = __compact_param_11;
+            let __compact_effect_12: Field = __compact_effect_0 + __compact_effect_1;
+            let __compact_effect_13: Field = __compact_effect_12 + __compact_effect_2;
+            let __compact_effect_14: Field = __compact_effect_13 + __compact_effect_3;
+            let __compact_effect_15: Field = __compact_effect_14 + __compact_effect_4;
+            let __compact_effect_16: Field = __compact_effect_15 + __compact_effect_5;
+            let __compact_effect_17: Field = __compact_effect_16 + __compact_effect_6;
+            let __compact_effect_18: Field = __compact_effect_17 + __compact_effect_7;
+            let __compact_effect_19: Field = __compact_effect_18 + __compact_effect_8;
+            let __compact_effect_20: Field = __compact_effect_19 + __compact_effect_9;
+            let __compact_effect_21: Field = __compact_effect_20 + __compact_effect_10;
+            let __compact_effect_22: Field = __compact_effect_21 + __compact_effect_11;
             let frame = crate::ledger_slots::sums.record_insert(frame, __compact_effect_22)?;
             Ok(frame.finish(()))
         }
@@ -394,10 +390,9 @@ pub mod ledger_contract {
         impl Contract {
             pub fn insert_vector<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                key: runtime::FixedVector<runtime::Field, 2>,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+                key: FixedVector<Field, 2>,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::insert_vector(context, key)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -421,10 +416,9 @@ pub mod ledger_contract {
             }
             pub fn insert_tuple<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                key: (runtime::Field, bool),
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+                key: (Field, bool),
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::insert_tuple(context, key)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -448,10 +442,9 @@ pub mod ledger_contract {
             }
             pub fn insert_struct<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                key: crate::types::CompositeKey,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+                key: CompositeKey,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::insert_struct(context, key)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -475,12 +468,9 @@ pub mod ledger_contract {
             }
             pub fn roundtrip_tuple<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                key: (runtime::Field, bool),
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, bool>,
-                runtime::CompactError,
-            > {
+                context: CircuitContext<Private>,
+                key: (Field, bool),
+            ) -> Result<RecordedCircuitResult<Private, bool>, CompactError> {
                 crate::ledger_contract::recorded::roundtrip_tuple(context, key)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -505,12 +495,9 @@ pub mod ledger_contract {
             }
             pub fn roundtrip_struct<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                key: crate::types::CompositeKey,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, bool>,
-                runtime::CompactError,
-            > {
+                context: CircuitContext<Private>,
+                key: CompositeKey,
+            ) -> Result<RecordedCircuitResult<Private, bool>, CompactError> {
                 crate::ledger_contract::recorded::roundtrip_struct(context, key)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -539,21 +526,20 @@ pub mod ledger_contract {
             )]
             pub fn record_twelve<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                a: runtime::Field,
-                b: runtime::Field,
-                c: runtime::Field,
-                d: runtime::Field,
-                e: runtime::Field,
-                f: runtime::Field,
-                g: runtime::Field,
-                h: runtime::Field,
-                i: runtime::Field,
-                j: runtime::Field,
-                k: runtime::Field,
-                l: runtime::Field,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+                a: Field,
+                b: Field,
+                c: Field,
+                d: Field,
+                e: Field,
+                f: Field,
+                g: Field,
+                h: Field,
+                i: Field,
+                j: Field,
+                k: Field,
+                l: Field,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::record_twelve(
                     context, a, b, c, d, e, f, g, h, i, j, k, l,
                 )
@@ -646,37 +632,37 @@ pub mod ledger_contract {
     impl<W> Contract<W> {
         pub fn insert_vector<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-            key: runtime::FixedVector<runtime::Field, 2>,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+            context: CircuitContext<Private>,
+            key: FixedVector<Field, 2>,
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::insert_vector(context, key)
         }
         pub fn insert_tuple<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-            key: (runtime::Field, bool),
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+            context: CircuitContext<Private>,
+            key: (Field, bool),
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::insert_tuple(context, key)
         }
         pub fn insert_struct<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             key: crate::types::CompositeKey,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::insert_struct(context, key)
         }
         pub fn roundtrip_tuple<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-            key: (runtime::Field, bool),
-        ) -> Result<runtime::context::CircuitResult<Private, bool>, runtime::CompactError> {
+            context: CircuitContext<Private>,
+            key: (Field, bool),
+        ) -> Result<CircuitResult<Private, bool>, CompactError> {
             crate::ledger_contract::roundtrip_tuple(context, key)
         }
         pub fn roundtrip_struct<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             key: crate::types::CompositeKey,
-        ) -> Result<runtime::context::CircuitResult<Private, bool>, runtime::CompactError> {
+        ) -> Result<CircuitResult<Private, bool>, CompactError> {
             crate::ledger_contract::roundtrip_struct(context, key)
         }
         #[allow(
@@ -685,20 +671,20 @@ pub mod ledger_contract {
         )]
         pub fn record_twelve<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-            a: runtime::Field,
-            b: runtime::Field,
-            c: runtime::Field,
-            d: runtime::Field,
-            e: runtime::Field,
-            f: runtime::Field,
-            g: runtime::Field,
-            h: runtime::Field,
-            i: runtime::Field,
-            j: runtime::Field,
-            k: runtime::Field,
-            l: runtime::Field,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+            context: CircuitContext<Private>,
+            a: Field,
+            b: Field,
+            c: Field,
+            d: Field,
+            e: Field,
+            f: Field,
+            g: Field,
+            h: Field,
+            i: Field,
+            j: Field,
+            k: Field,
+            l: Field,
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::record_twelve(context, a, b, c, d, e, f, g, h, i, j, k, l)
         }
         /// Access replayable circuit calls for this contract.

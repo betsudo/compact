@@ -26,6 +26,7 @@ use crate::{
 use quote::ToTokens;
 use std::collections::HashMap;
 
+mod byte_literal_presentation;
 mod control_fold;
 mod differential;
 mod execution;

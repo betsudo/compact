@@ -19,7 +19,9 @@ from pathlib import Path
 import shutil
 import tempfile
 import unittest
+from unittest.mock import Mock
 
+import check_direct_fold as api
 import check_direct_fold_proof as gate
 
 
@@ -82,6 +84,94 @@ class DirectFoldProofBindingTests(unittest.TestCase):
                     path.write_bytes(path.read_bytes() + b" ")
                 with self.assertRaisesRegex(gate.common.GateError, message):
                     exec(code, namespace)
+
+
+def api_readable_binding_block():
+    """Exercise the actual API comparison/route, without generating a contract."""
+    tree = ast.parse(Path(api.__file__).read_text())
+    main = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "main")
+    attempt = next(n for n in main.body if isinstance(n, ast.Try))
+    loop = next(n for n in attempt.body if isinstance(n, ast.For)
+                and isinstance(n.iter, ast.Name) and n.iter.id == "DEFINITIONS")
+    block = next(n for n in loop.body if isinstance(n, ast.If)
+                 and any(isinstance(child, ast.Constant)
+                         and child.value == " readable whole Rust library differs"
+                         for child in ast.walk(n)))
+    return compile(ast.Module(body=[block], type_ignores=[]), str(api.__file__), "exec")
+
+
+class DirectFoldReadableOwnerRouteTests(unittest.TestCase):
+    def cohorts(self):
+        names = [row["source"] for row in api.DEFINITIONS]
+        self.assertEqual(len(names), 21)
+        self.assertEqual(len(set(names)), 21)
+        self.assertEqual(len(api.AUXILIARY_SOURCE_NAMES), 11)
+        self.assertEqual(len(gate.CASES), 10)
+        self.assertEqual(len(set(gate.CASES)), 10)
+        self.assertFalse(api.AUXILIARY_SOURCE_NAMES & set(gate.CASES))
+        self.assertEqual(set(names), api.AUXILIARY_SOURCE_NAMES | set(gate.CASES))
+        return names
+
+    def namespace(self, name, generated, *, readable):
+        original = api.SOURCES / (name + ".compact")
+        source = api.selected_source(name)
+        expected = (api.auxiliary_source(original) if name in api.AUXILIARY_SOURCE_NAMES
+                    else api.extended_source(original))
+        self.assertEqual(source, expected)
+        selected = Mock(wraps=api.extended_goldens)
+        return dict(name=name, source=source, generated=generated, readable_sdk=readable,
+                    AUXILIARY_SOURCE_NAMES=api.AUXILIARY_SOURCE_NAMES,
+                    extended_goldens=selected), selected
+
+    def test_all_twenty_one_api_routes_and_ten_proof_routes_keep_fixed_goldens(self):
+        code = api_readable_binding_block()
+        with tempfile.TemporaryDirectory() as directory:
+            generated = Path(directory)
+            for name in self.cohorts():
+                with self.subTest(source=name):
+                    namespace, selected = self.namespace(name, generated, readable=True)
+                    if name not in api.AUXILIARY_SOURCE_NAMES:
+                        golden, _ = api.extended_goldens(namespace["source"], readable_sdk=True)
+                        contract = generated / name / "contract"
+                        contract.mkdir(parents=True)
+                        shutil.copyfile(golden / "lib.raw.rs", contract / "lib.rs")
+                    # Auxiliary routes intentionally have no generated file here:
+                    # the readable16 comparison must neither consult nor read it.
+                    exec(code, namespace)
+                    if name in api.AUXILIARY_SOURCE_NAMES:
+                        selected.assert_not_called()
+                    else:
+                        selected.assert_called_once_with(namespace["source"], readable_sdk=True)
+
+    def test_default_routes_do_not_gain_readable_comparison_and_changed_new_body_refuses(self):
+        code = api_readable_binding_block()
+        with tempfile.TemporaryDirectory() as directory:
+            generated = Path(directory)
+            for name in self.cohorts():
+                with self.subTest(source=name, mode="original-default"):
+                    namespace, selected = self.namespace(name, generated, readable=False)
+                    exec(code, namespace)
+                    selected.assert_not_called()
+            for name in gate.CASES:
+                with self.subTest(source=name, mode="changed-readable-body"):
+                    namespace, selected = self.namespace(name, generated, readable=True)
+                    golden, _ = api.extended_goldens(namespace["source"], readable_sdk=True)
+                    contract = generated / name / "contract"
+                    contract.mkdir(parents=True)
+                    (contract / "lib.rs").write_bytes((golden / "lib.raw.rs").read_bytes() + b" ")
+                    with self.assertRaisesRegex(ValueError, name + " readable whole Rust library differs"):
+                        exec(code, namespace)
+                    selected.assert_called_once_with(namespace["source"], readable_sdk=True)
+
+    def test_unknown_names_and_auxiliary_sources_keep_fixed_cohort_refusals(self):
+        self.cohorts()
+        with self.assertRaisesRegex(ValueError, "outside the fixed extended current cohort"):
+            api.selected_source("unknown-direct-fold-source")
+        with self.assertRaisesRegex(ValueError, "outside fixed readable16"):
+            api.extended_goldens(api.SOURCES / "unknown-direct-fold-source.compact", readable_sdk=True)
+        for name in api.AUXILIARY_SOURCE_NAMES:
+            with self.subTest(source=name), self.assertRaisesRegex(ValueError, "outside fixed readable16"):
+                api.extended_goldens(api.selected_source(name), readable_sdk=True)
 
 
 if __name__ == "__main__":

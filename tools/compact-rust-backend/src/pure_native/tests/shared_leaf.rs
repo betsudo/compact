@@ -1,6 +1,17 @@
 // This file is part of Compact.
 // Copyright (C) 2026 Midnight Foundation
 // SPDX-License-Identifier: Apache-2.0
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//  	http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
 
 //! Compare shared leaf decisions with the authenticated old complete family.
 use super::*;
@@ -42,7 +53,7 @@ fn leaf_source(expr: &Expr) -> LeafSource<'_> {
 fn compare(source: &Expr, params: &HashMap<&str, (&Type, syn::Ident)>) {
     let current = observe(source, params, &HashMap::new());
     let old = old_oracle::observe(source, params, &HashMap::new());
-    assert_eq!(current, old, "{source:?}");
+    byte_literal_presentation::assert_matches_old(&current, &old, &format!("{source:?}"));
     let check_params: HashMap<&str, (&Type, ())> = params
         .iter()
         .map(|(name, (ty, _))| (*name, (*ty, ())))
@@ -61,7 +72,7 @@ fn compare(source: &Expr, params: &HashMap<&str, (&Type, syn::Ident)>) {
 }
 
 #[test]
-fn shared_leaf_consumers_match_old_types_errors_and_exact_literal_spelling() {
+fn shared_leaf_consumers_match_old_types_errors_and_byte_presentation_successor() {
     const TWO_128: &str = "340282366920938463463374607431768211456";
     const MAX_248: &str =
         "452312848583266388373324160190187140051835877600158453279131187530910662655";

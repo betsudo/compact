@@ -1,0 +1,392 @@
+{
+  "schema": 1,
+  "kind": "reviewed-map-tuple-functional-source-pair-successors",
+  "authority": "Evidence index only; not compiler, capability, artifact or proof authority.",
+  "source_epoch": "3722fc8517a3be79218554cf24f1807bf44ca874",
+  "fixtures": [
+    {
+      "fixture": "map-size-expression",
+      "source": {
+        "path": "examples/rust_backend/map_size_expression.compact",
+        "sha256": "4d37416240bda28b644bbed7471281e64dbf8e547bc4bb2736a2f1b7c82d796c"
+      },
+      "golden": {
+        "path": "tests-rust-backend/map-size-expression-source/lib.rs",
+        "predecessor_sha256": "60aecb872453b5f95667ca7d43be95516f1f18ad90b1d2f9475a54d5d7b807b1",
+        "successor_sha256": "a7d72a1d6ba24b7ff9055666e1850879349bbea2bfd7b15de18f6129d213eab3",
+        "before_bytes": 149930,
+        "after_bytes": 140954,
+        "byte_delta": -8976
+      },
+      "actual_default_bundled_raw_lib_sha256": "9dd8f2ecd5595107396702b1410e27e6fd137782010a571ce595368c8d4ecd4c",
+      "formatted_snapshot_custody": "next-map-tuple-source-pair-v1/qualified-output-v1/map-size-expression/audit/0000/final/contract/lib.rs",
+      "unchanged_complete_checked_programs": [
+        {
+          "name": "program-0.json",
+          "retained_path": "tests-rust-backend/map-size-expression-source/checked-programs/program-0.json",
+          "retained_sha256": "a2eb85842d463551a94890c28ca6a9c3ac4087ecc64bb6311196f5f95c5204f6",
+          "actual_raw_sha256": "a2eb85842d463551a94890c28ca6a9c3ac4087ecc64bb6311196f5f95c5204f6",
+          "byte_identical": true
+        },
+        {
+          "name": "program-1.json",
+          "retained_path": "tests-rust-backend/map-size-expression-source/checked-programs/program-1.json",
+          "retained_sha256": "94a80025e1cce10dfd116929aa1d265b8fe5accd62477bcbf00fd85a70b53abd",
+          "actual_raw_sha256": "94a80025e1cce10dfd116929aa1d265b8fe5accd62477bcbf00fd85a70b53abd",
+          "byte_identical": true
+        },
+        {
+          "name": "program-2.json",
+          "retained_path": "tests-rust-backend/map-size-expression-source/checked-programs/program-2.json",
+          "retained_sha256": "e5e101c4885d587db392c397187632391807dabc6f66b5f4162f763036876092",
+          "actual_raw_sha256": "e5e101c4885d587db392c397187632391807dabc6f66b5f4162f763036876092",
+          "byte_identical": true
+        },
+        {
+          "name": "program-3.json",
+          "retained_path": "tests-rust-backend/map-size-expression-source/checked-programs/program-3.json",
+          "retained_sha256": "85e515a1f0684edfd44df9172b250bf6621336651e850297d4a9743c89852ed4",
+          "actual_raw_sha256": "85e515a1f0684edfd44df9172b250bf6621336651e850297d4a9743c89852ed4",
+          "byte_identical": true
+        },
+        {
+          "name": "program-4.json",
+          "retained_path": "tests-rust-backend/map-size-expression-source/checked-programs/program-4.json",
+          "retained_sha256": "cb1a240d4b9e3bcf8704c856b02af3cbe0e45f6f2f40ccc2f76e363a23901c3f",
+          "actual_raw_sha256": "cb1a240d4b9e3bcf8704c856b02af3cbe0e45f6f2f40ccc2f76e363a23901c3f",
+          "byte_identical": true
+        },
+        {
+          "name": "program-5.json",
+          "retained_path": "tests-rust-backend/map-size-expression-source/checked-programs/program-5.json",
+          "retained_sha256": "c674338282fd6987ca2ad648578ae3326b9d16dcc5dae5f60d47deccf39a42db",
+          "actual_raw_sha256": "c674338282fd6987ca2ad648578ae3326b9d16dcc5dae5f60d47deccf39a42db",
+          "byte_identical": true
+        },
+        {
+          "name": "program-6.json",
+          "retained_path": "tests-rust-backend/map-size-expression-source/checked-programs/program-6.json",
+          "retained_sha256": "a406b80c659cb07949a3c238fb6631ca1de699b17a0a9f75e5b5211a00158a80",
+          "actual_raw_sha256": "a406b80c659cb07949a3c238fb6631ca1de699b17a0a9f75e5b5211a00158a80",
+          "byte_identical": true
+        },
+        {
+          "name": "program-7.json",
+          "retained_path": "tests-rust-backend/map-size-expression-source/checked-programs/program-7.json",
+          "retained_sha256": "1188bfedb63bf3a5152e75f919c83964227073b7adc7c1589d62c490690cc5ef",
+          "actual_raw_sha256": "1188bfedb63bf3a5152e75f919c83964227073b7adc7c1589d62c490690cc5ef",
+          "byte_identical": true
+        }
+      ],
+      "retained_companions": {
+        "original-ir.json": {
+          "retained_present": true,
+          "actual_sha256": "619d035e819751d266a31b6ea64baee1ebd3cfd6cbfaf54d021cbbc0493e3893",
+          "retained_sha256": "619d035e819751d266a31b6ea64baee1ebd3cfd6cbfaf54d021cbbc0493e3893",
+          "byte_equal": true
+        },
+        "compact-rust-origins.raw.json": {
+          "retained_present": false,
+          "actual_sha256": "28b838719434a11bdad5665085b06f6b9e406b4b6bffa512a69278b92846b313",
+          "retained_sha256": null,
+          "byte_equal": null
+        },
+        "rust-capabilities.json": {
+          "retained_present": false,
+          "actual_sha256": "49103b67b095328b6df647c8a8aa6445b0081aaca12ba720f4c0b12f4dd3b3e2",
+          "retained_sha256": null,
+          "byte_equal": null
+        }
+      },
+      "observed_functional_body_selection": "All eight roots remain existing Circuit begin/bind/finish fallback; no new flat execution or native-frame qualification."
+    },
+    {
+      "fixture": "tuple-return-wrappers",
+      "source": {
+        "path": "examples/rust_backend/tuple_return_wrappers.compact",
+        "sha256": "79f63acf61479c9d3cf0a90839687aab4e3b976875753041071d341bd1e1ce98"
+      },
+      "golden": {
+        "path": "tests-rust-backend/tuple-return-wrappers-source/lib.rs",
+        "predecessor_sha256": "c6cb0d131bf70b5c1c7214e71bae0cae438cd775380fe50b616c513ead6e7e12",
+        "successor_sha256": "bdebe23c1885b11a4159a54a75f4ac15f271a0ad90be823356fb593b0a77ba87",
+        "before_bytes": 375384,
+        "after_bytes": 346247,
+        "byte_delta": -29137
+      },
+      "actual_default_bundled_raw_lib_sha256": "eb18feeacd10c4aff45189a412d4e43aa0cb698d57a045799a7e909c21be0e2b",
+      "formatted_snapshot_custody": "next-map-tuple-source-pair-v1/qualified-output-v1/tuple-return-wrappers/audit/0000/final/contract/lib.rs",
+      "unchanged_complete_checked_programs": [
+        {
+          "name": "program-0.json",
+          "retained_path": "tests-rust-backend/tuple-return-wrappers-source/checked-programs/program-0.json",
+          "retained_sha256": "ccacb35a51bfb1986b463792adf4800a87baffe97ed91df8938f850a1f7e8a94",
+          "actual_raw_sha256": "ccacb35a51bfb1986b463792adf4800a87baffe97ed91df8938f850a1f7e8a94",
+          "byte_identical": true
+        },
+        {
+          "name": "program-1.json",
+          "retained_path": "tests-rust-backend/tuple-return-wrappers-source/checked-programs/program-1.json",
+          "retained_sha256": "2a953e4b611f5a111c86f4633e955580537411bc001122357be68f61c4f4a18a",
+          "actual_raw_sha256": "2a953e4b611f5a111c86f4633e955580537411bc001122357be68f61c4f4a18a",
+          "byte_identical": true
+        },
+        {
+          "name": "program-2.json",
+          "retained_path": "tests-rust-backend/tuple-return-wrappers-source/checked-programs/program-2.json",
+          "retained_sha256": "22985a1ef9fdddc1bd405d9d20ba0430d108877f9ef0e55c9db84119414f5a4b",
+          "actual_raw_sha256": "22985a1ef9fdddc1bd405d9d20ba0430d108877f9ef0e55c9db84119414f5a4b",
+          "byte_identical": true
+        },
+        {
+          "name": "program-3.json",
+          "retained_path": "tests-rust-backend/tuple-return-wrappers-source/checked-programs/program-3.json",
+          "retained_sha256": "e5fc4ad995436862c4619f8073bde989236a75eb6445b40613824dc1468b76e6",
+          "actual_raw_sha256": "e5fc4ad995436862c4619f8073bde989236a75eb6445b40613824dc1468b76e6",
+          "byte_identical": true
+        },
+        {
+          "name": "program-4.json",
+          "retained_path": "tests-rust-backend/tuple-return-wrappers-source/checked-programs/program-4.json",
+          "retained_sha256": "6b84b347328185acfe95b2f547672dc16cf4131896e7d1df9707083be05343c9",
+          "actual_raw_sha256": "6b84b347328185acfe95b2f547672dc16cf4131896e7d1df9707083be05343c9",
+          "byte_identical": true
+        },
+        {
+          "name": "program-5.json",
+          "retained_path": "tests-rust-backend/tuple-return-wrappers-source/checked-programs/program-5.json",
+          "retained_sha256": "0b63f2612d76e3e6546e182b9cfba266a054452b31e497b6062cfc213eb77568",
+          "actual_raw_sha256": "0b63f2612d76e3e6546e182b9cfba266a054452b31e497b6062cfc213eb77568",
+          "byte_identical": true
+        },
+        {
+          "name": "program-6.json",
+          "retained_path": "tests-rust-backend/tuple-return-wrappers-source/checked-programs/program-6.json",
+          "retained_sha256": "64ff0d64367cb6f8e4b8919a7cc5e99a8327ba16db7852f8fd04ea074c4b54cf",
+          "actual_raw_sha256": "64ff0d64367cb6f8e4b8919a7cc5e99a8327ba16db7852f8fd04ea074c4b54cf",
+          "byte_identical": true
+        },
+        {
+          "name": "program-7.json",
+          "retained_path": "tests-rust-backend/tuple-return-wrappers-source/checked-programs/program-7.json",
+          "retained_sha256": "f610d3e5747b2447dc5db65e9b8d0cd320a3824ae689095d160c3d3635a63698",
+          "actual_raw_sha256": "f610d3e5747b2447dc5db65e9b8d0cd320a3824ae689095d160c3d3635a63698",
+          "byte_identical": true
+        }
+      ],
+      "retained_companions": {
+        "original-ir.json": {
+          "retained_present": true,
+          "actual_sha256": "c944ea990a4c6ae723713e1719b4bbc8d9a831400162fa87781f9ef0ada750b4",
+          "retained_sha256": "c944ea990a4c6ae723713e1719b4bbc8d9a831400162fa87781f9ef0ada750b4",
+          "byte_equal": true
+        },
+        "compact-rust-origins.raw.json": {
+          "retained_present": true,
+          "actual_sha256": "34420040243d40515a02588bb6e66ceb4b17a8c2d909b9c0e5a5c46b6b6ba4cb",
+          "retained_sha256": "34420040243d40515a02588bb6e66ceb4b17a8c2d909b9c0e5a5c46b6b6ba4cb",
+          "byte_equal": true
+        },
+        "rust-capabilities.json": {
+          "retained_present": true,
+          "actual_sha256": "a856e5e8bab7d7f9b34e48b3b4f185376e2fa0c4944742709d2baab4626c981a",
+          "retained_sha256": "a856e5e8bab7d7f9b34e48b3b4f185376e2fa0c4944742709d2baab4626c981a",
+          "byte_equal": true
+        }
+      },
+      "observed_functional_body_selection": "All eight roots remain existing Circuit begin/bind/finish fallback; no new flat execution or native-frame qualification."
+    }
+  ],
+  "registry_generation": {
+    "path": "next-map-tuple-source-pair-v1/source-generation-result-v1.json",
+    "sha256": "e1fc554d43fe2ce96dd832822b6d838ab46719180171fda8b5df05a122fc8fa8",
+    "review": {
+      "path": "next-map-tuple-source-pair-v1/independent-generation-and-diff-review-v1.json",
+      "sha256": "e16961f6c6cddb9b719806b62525751184f10b9d33615cb14132e91e45566a3a"
+    },
+    "mode": "Original relative Rust-only --rust-functional-ledger9 registry commands, default bundled runtime packaging.",
+    "original_comparisons": "Only two expected stale libraries; no other checker failures.",
+    "complete_programs_unchanged": 16,
+    "raw_and_formatted": "Raw compiler manifests authenticate raw trees only; formatted snapshots have separate hashes and are not manifest-valid replacement packages.",
+    "default_bundled_consumer_qualification_claimed": false
+  },
+  "semantic_owners": {
+    "Map": {
+      "review": {
+        "path": "map-size-original-owner-v1/independent-negative-controls-review-v1.json",
+        "sha256": "c6ea8bb573e81f59dedfd51c871e70283ec38040f58466a8ef97842c1cdc5148"
+      },
+      "status": "All original acceptance predicates accounted through bounded phases, not a monolithic owner-script invocation.",
+      "counts": {
+        "Rust_tests": 8,
+        "live_TS_cases": 19,
+        "live_TS_boundaries": 2,
+        "live_TS_refusals": 4,
+        "API_code_set_refusals": 2,
+        "source_refusals": 2,
+        "copied_put2_atom42_rejected": true,
+        "known_library_names": 2,
+        "unknown_library_rejected": true
+      },
+      "Clippy_required_by_original_owner": false
+    },
+    "Tuple": {
+      "positive_review": {
+        "path": "tuple-return-original-owner-v1/independent-semantic-review-v1.json",
+        "sha256": "38705f908105b5f62883e83d688304d8a7c851d35a3fbc3177e5cd187794bc9b"
+      },
+      "status": "All original acceptance predicates accounted through independently reviewed bounded phases, not a monolithic owner-script invocation.",
+      "counts": {
+        "Rust_tests": 1,
+        "Rust_cases": 42,
+        "Rust_routes": 159,
+        "successful_VM_query_replays": 68,
+        "live_TS_cases": 42,
+        "TS_success": 37,
+        "TS_runtime_refusals": 5,
+        "known_library_names": 2,
+        "unknown_library_rejected": true,
+        "source_refusals": 8,
+        "API_code_set_refusals": 5,
+        "copied_inferred0_components_rejected": [
+          0,
+          1
+        ]
+      },
+      "source_refusals": {
+        "qualification": {
+          "path": "tuple-return-original-source-refusals-v1/qualification-result-v1.json",
+          "sha256": "d312faa52fb29f3778ddb37741a158e48320b448c762fa11f1df4fdd08ed1e4e"
+        },
+        "review": {
+          "path": "tuple-return-original-source-refusals-v1/independent-qualification-review-v1.json",
+          "sha256": "bcc21d1c2152f685b335d0b53b7703eac0bc8488db442d4db465f55343c7e40e"
+        },
+        "targets": [
+          "rust",
+          "ts"
+        ],
+        "original_sources": [
+          "arity",
+          "narrow",
+          "pure_effect",
+          "missing_disclose"
+        ],
+        "distinct_original_predicates": 8
+      },
+      "API_and_sensitivity": {
+        "review": {
+          "path": "tuple-return-original-owner-v1/independent-negative-controls-review-v1.json",
+          "sha256": "5357bccd8f56177133ac9c6c09472fd1fb6dadecd21ee2f650cc6f0c48da8d66"
+        },
+        "recorded_API_acceptance": {
+          "path": "tuple-return-original-owner-v1/negative-controls-source-v1/recorded-api-acceptance-v1.json",
+          "sha256": "33ccc43456902e5927c3ad5d6121f15b985f041c6c8d401b4c1629d27f2be4fd"
+        },
+        "recorded_sensitivity_acceptance": {
+          "path": "tuple-return-original-owner-v1/negative-controls-source-v1/recorded-sensitivity-acceptance-v1.json",
+          "sha256": "aa6a0e66f4caec67d8bf6bb5256d44035c22defda7de95b130173e3bf2ce88bf"
+        },
+        "API_codes": {
+          "wrong_type": [
+            "E0308"
+          ],
+          "wrong_result": [
+            "E0308"
+          ],
+          "wrong_mixed_result": [
+            "E0308"
+          ],
+          "wrong_fold_vector": [
+            "E0308"
+          ],
+          "double_execute": [
+            "E0382"
+          ]
+        },
+        "API_rule": "Original code sets only; no primary-span predicate invented.",
+        "sensitivity": "Two exclusive copied captures; inferred-0 component0/1->[42]; exact original failed-test summary and mismatch text, same positive ELF. Original capture unchanged."
+      },
+      "strict_Clippy": {
+        "review": {
+          "path": "tuple-return-original-owner-v1/independent-clippy-review-generated-v1.json",
+          "sha256": "ec19547156336c1d3c12b7545c85e39fcce368ede9bb403a24178b79d58d8a2e"
+        },
+        "actual_version_receipt": {
+          "path": "linux-tuple-owner-clippy-version-v1.json",
+          "sha256": "b31c33b95c690c20f4cc536b76afed70b7abaa06b0687517885e57d06a30c00e"
+        },
+        "actual_strict_receipt": {
+          "path": "linux-tuple-owner-clippy-strict-v1.json",
+          "sha256": "40698929efd9f7f8a68f3cf647ec4e956bb5275b1b17def31d1fea21d5261ba5"
+        },
+        "actual_exit": 0,
+        "seconds": 2.166,
+        "original_command": "cargo clippy --locked --offline --manifest-path MANIFEST --test tuple_wrappers -- -D warnings",
+        "matching_Rust_Clippy_commit": "b940084d7eb6a299eb4bfeb8e34901bc051e7ac4",
+        "Cargo_unused_patch_notices_retained": true
+      },
+      "qualification": {
+        "path": "tuple-return-original-owner-v1/all-original-owner-fragments-qualified-v2.json",
+        "sha256": "d55429ba6c5969c37164a3c81eef47be2986401ccfacaa14a1c50f5fdf34cb15"
+      }
+    }
+  },
+  "measurement": {
+    "two_golden_bytes_saved": 38113,
+    "per_file_saved_bytes": [
+      8976,
+      29137
+    ],
+    "two_golden_lines_saved": 628,
+    "performance_claim": false
+  },
+  "common_runtime_qualification": {
+    "TS_runtime": "0.18.0",
+    "one_shared_runtime_and_macro_crate_per_owner": true,
+    "root_exact_external_identities_per_owner": 394,
+    "root_external_roster": 524,
+    "packaging_boundary": "Shared-runtime semantic owner execution does not qualify execution of default-bundled registry packages.",
+    "platform": "Host Python/Chez/Node plus offline Docker Desktop Linux ARM64 VM; not bare/native Linux frontend or Node.",
+    "preservation": "Original source, tests/assertions/refusals, IR/origins/capabilities/complete programs and historical proof identities unchanged."
+  },
+  "registered_snapshot_checks": {
+    "status": "PASS_POSTREFRESH_REGISTERED_MAP8_AND_TUPLE_COMPILE_ONLY",
+    "Map_original_tests_passed": 8,
+    "Tuple_compile_only": true,
+    "Tuple_registered_semantic_tests": 0,
+    "snapshot_application": {
+      "path": "map-tuple-source-pair-refresh-v1/snapshot-application-v1.json",
+      "sha256": "ddd6f5aadce6a42dc1ce0b8e36900f70dae257a167e10b46ac061d66526cd031"
+    },
+    "receipts": {
+      "Map": {
+        "path": "linux-map-refreshed-registered-v1.json",
+        "sha256": "c90d8f743d3adbf3e6e0e29044fce783c363457d1959d3eb73de5de87bbb46ca",
+        "log_sha256": "6a16881c1601aa022cbdbfa0701496c6964e6285942025e3e2b4a3c322c3896e",
+        "seconds": 6.192
+      },
+      "Tuple": {
+        "path": "linux-tuple-refreshed-library-v1.json",
+        "sha256": "cee677d150f71015a2dc883eda34b216d602adef908fa237cbdd15df696023eb",
+        "log_sha256": "30867dbbef05c1e4e4392591c27b669817f0ce82104af5c04f80a7d92285083a",
+        "seconds": 2.338
+      }
+    }
+  },
+  "open_gates": [
+    "Full retained-source corpus, other functional owners/full Fold integrated gates.",
+    "Applicable exact-source fresh proofs, funded strict application/transaction replay; held EntryPoint and real two-contract invocation.",
+    "Bare/native Linux integration, native Mac executable recovery, CI/publication."
+  ],
+  "current_source_binding": {
+    "path": "next-map-tuple-source-pair-v1/current-cli-binding-v1.json",
+    "sha256": "abe2fc7eab0ac386085dc871865849aa001f7d9b5a977cd1c296f360eb48b801"
+  },
+  "checker_source_binding": {
+    "path": "next-map-tuple-source-pair-v1/checker-source-binding-v1.json",
+    "sha256": "df5c3551f55dfc618b90207ffacaa8af853665781c0d033028947c7b01d3eb1f"
+  },
+  "root_integration": "Two exact qualified formatted libraries, this evidence index and plan append only. Updated registered Map8 passed with fresh TS reference; Tuple compiled with zero registered semantic tests. Original sources/assertions/refusals/companions/programs/historical proof identities preserved.",
+  "status": "QUALIFIED_LOCAL_SOURCE_SNAPSHOT_SUCCESSOR"
+}

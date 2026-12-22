@@ -1,0 +1,305 @@
+#!/usr/bin/env python3
+# This file is part of Compact.
+# Copyright (C) 2026 Midnight Foundation
+# SPDX-License-Identifier: Apache-2.0
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+"""Explicit readable SDK selection and fixed companion/body refusal coverage."""
+import hashlib
+import json
+import os
+import re
+import shlex
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+import current_extended_sources as gate
+
+
+class ReadableSdkSelectionTests(unittest.TestCase):
+    def table(self):
+        return json.loads(gate.READABLE_TABLE.read_bytes())
+
+    def changed_table(self, change):
+        data = self.table()
+        change(data)
+        body = json.dumps(data).encode()
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        table = Path(temporary.name) / "sources.json"
+        table.write_bytes(body)
+        # Only the temporary table path is outside the checkout; every source/artifact
+        # pin still uses the real strict physical-file verifier.
+        check = gate._file_stat
+        return patch.multiple(gate, READABLE_TABLE=table,
+                              READABLE_TABLE_SHA256=hashlib.sha256(body).hexdigest(),
+                              _file_stat=lambda p: p.stat() if p == table else check(p))
+
+    def test_original_default_never_selects_readable(self):
+        with patch.object(gate, "_readable_rows", side_effect=AssertionError("implicit readable selection")):
+            environment = {}
+            self.assertEqual(gate.current_environment(environment), gate.TABLE_SHA256)
+            self.assertEqual(environment, {"COMPACT_EXTENDED_API_SOURCE_EPOCH": gate.TABLE_SHA256})
+
+    def test_explicit_selection_binds_both_epochs(self):
+        environment = {}
+        gate.current_environment(environment, readable_sdk=True)
+        self.assertEqual(environment, {"COMPACT_EXTENDED_API_SOURCE_EPOCH": gate.TABLE_SHA256,
+                                      "COMPACT_EXTENDED_READABLE_SDK_EPOCH": gate.READABLE_TABLE_SHA256})
+        gate.current_environment(environment, readable_sdk=True)
+        self.assertEqual(len(gate._readable_rows()["entries"]), 16)
+
+    def test_marker_without_explicit_selection_refused(self):
+        for value in ("", "historical", gate.READABLE_TABLE_SHA256):
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "explicit readable"):
+                gate.current_environment({"COMPACT_EXTENDED_READABLE_SDK_EPOCH": value})
+
+    def test_stale_readable_and_source_markers_refused(self):
+        for key in ("COMPACT_EXTENDED_READABLE_SDK_EPOCH", "COMPACT_EXTENDED_API_SOURCE_EPOCH"):
+            for value in ("", "old-epoch", "0" * 64):
+                with self.subTest(key=key, value=value), self.assertRaisesRegex(ValueError, "conflicting inherited"):
+                    gate.current_environment({key: value}, readable_sdk=True)
+
+    def test_complete_golden_roots_and_nonrust_bytes_preserved(self):
+        for row in self.table()["entries"]:
+            root, programs = gate.goldens(gate.ROOT / row["currentSource"]["path"], readable_sdk=True)
+            self.assertEqual(root, gate.ROOT / row["root"])
+            self.assertEqual(programs, root / "checked-programs")
+            for pair in row["artifacts"]:
+                if not pair["changed"]:
+                    self.assertEqual((gate.ROOT / pair["original"]["path"]).read_bytes(),
+                                     (gate.ROOT / pair["readable"]["path"]).read_bytes())
+
+    def test_nested_old_four_do_not_gain_readable_sdk_scope(self):
+        source = next(g["currentSource"]["path"] for g in gate._rows()["goldens"]
+                      if "/goldens/nested/" in g["artifacts"][0]["current"]["path"])
+        old, _ = gate.goldens(gate.ROOT / source)
+        self.assertIn("/goldens/nested/", str(old) + "/")
+        with self.assertRaisesRegex(ValueError, "outside fixed readable16"):
+            gate.goldens(gate.ROOT / source, readable_sdk=True)
+
+    def test_missing_owner_and_duplicate_owner_refused(self):
+        for change in (lambda d: d["entries"].pop(),
+                       lambda d: d["entries"][0].update(owner=d["entries"][1]["owner"])):
+            with self.changed_table(change), self.assertRaisesRegex(ValueError, "cohort|membership"):
+                gate._readable_rows()
+
+    def test_stale_sdk_and_companion_pin_refused(self):
+        changes = (lambda d: d["entries"][0]["sdkLibrary"].update(sha256="0" * 64),
+                   lambda d: d["entries"][0]["artifacts"][0]["readable"].update(sha256="0" * 64))
+        for change in changes:
+            with self.changed_table(change), self.assertRaisesRegex(ValueError, "source changed"):
+                gate._readable_rows()
+
+    def test_changed_nonrust_declaration_and_stale_capture_source_refused(self):
+        changes = (lambda d: d["entries"][0]["artifacts"][0].update(changed=True),
+                   lambda d: d["entries"][0]["captureSource"].update(sha256="0" * 64))
+        for change in changes:
+            with self.changed_table(change), self.assertRaisesRegex(ValueError, "whole Rust|source mismatch"):
+                gate._readable_rows()
+
+
+class ReadableSdkWorkflowTests(unittest.TestCase):
+    def retained_workflow_commands(self):
+        path = gate.ROOT / "tools/compact-rust-backend/tests/readable-sdk-workflow-other-commands-0c405.json"
+        body = path.read_bytes()
+        self.assertEqual(hashlib.sha256(body).hexdigest(), "dd992adc149584f346e32b6f7fa1c86303e7baeed21fe2aeb13c494029a70a86")
+        data = json.loads(body)
+        self.assertEqual(data["schema"], "original-readable-sdk-workflow-command-authority/v1")
+        self.assertEqual(data["sourceCommit"], "0c4051f499b123f9ea391caa3f5c2bb6153ba4d2")
+        return data
+
+    def workflow_step(self, workflow, job, step):
+        header = "  " + job + ":\n"
+        self.assertEqual(workflow.count(header), 1)
+        body = re.split(r"^  [a-z][a-z0-9-]*:\n", workflow.split(header, 1)[1],
+                        maxsplit=1, flags=re.M)[0]
+        header = "      - name: " + step + "\n"
+        self.assertEqual(body.count(header), 1)
+        return re.split(r"^      - name: ", body.split(header, 1)[1], maxsplit=1, flags=re.M)[0]
+
+    def assert_other_workflow_commands(self, workflow, scripts):
+        data = self.retained_workflow_commands()
+        # Keep the exact old whole-command identity; no stripped-flag projection.
+        baseline = data["otherCommands"]
+        digest = lambda rows: hashlib.sha256(json.dumps(rows, separators=(",", ":")).encode()).hexdigest()
+        self.assertEqual(digest(baseline),
+                         "332e220ee3af505adc300a307702c192ed9014d7827362ad11d27d0c99460d37")
+        expected = list(baseline)
+        self.assertEqual([row["index"] for row in data["currentRawCommandChanges"]], [22, 23, 27])
+        for row in data["currentRawCommandChanges"]:
+            self.assertEqual(expected[row["index"]], row["before"])
+            self.assertEqual(row["after"], row["before"] + " --current-readable-raw")
+            expected[row["index"]] = row["after"]
+        actual = [line.strip() for line in workflow.splitlines()
+                  if " tools/compact-rust-backend/check_" in line
+                  and not any(script in line for script in scripts)]
+        self.assertEqual(actual, expected)
+        self.assertEqual(digest(actual),
+                         "907d82df6df52f320d383c74a5eb77ae674ed72acc36c98c27ce4ad8d6db2f2a")
+        expected_routes = (
+            ("product-proofs", "Qualify complete nested-product APIs and selected proofs"),
+            ("product-proofs", "Qualify nested component product APIs and four selected proofs"),
+            ("product-proofs", "Qualify migrated Ledger 9 Vector proofs"),
+            ("component-vector-proof", "Qualify migrated Ledger 9 Vector proofs"),
+            ("outer-vector-proof", "Qualify migrated Ledger 9 Vector proofs"),
+            ("native-scenarios", "Run assigned named native scenarios with proofs"),
+            ("native-backend", "Check and test native Rust backend"),
+        )
+        self.assertEqual([(row["job"], row["step"]) for row in data["currentRawRoutes"]],
+                         list(expected_routes))
+        # Four changed continuation lines are outside the original command-line parser.
+        # Check all seven complete step bodies independently, including those lines.
+        for row in data["currentRawRoutes"]:
+            before, line = row["beforeBody"], row["flagLine"]
+            self.assertEqual(before.count(line), 1)
+            self.assertNotIn("--current-readable-raw", before)
+            after = before.replace(line, line.removesuffix("\n") + " --current-readable-raw\n", 1)
+            self.assertEqual(self.workflow_step(workflow, row["job"], row["step"]), after)
+
+    def assert_selected_workflow_routes(self, workflow):
+        # Freeze the original CI modes and argv; explicit routing adds one flag.
+        # The old current/default SDK helper and historical fixture paths stay intact.
+        families = (
+            ("constant_vector_projection", "vector-projection", None),
+            ("constant_vector_projection", "constant-valued-vector", "constant"),
+            ("map_size_expression", "map-size-expression", None),
+            ("direct_fold", "direct-fold", None),
+            ("field_return_wrappers", "field-wrappers", None),
+            ("tuple_return_wrappers", "tuple-wrappers", None),
+            ("unit_mutation_initializers", "unit-initializers", None),
+        )
+        prefix = ["env", "-u", "LD_LIBRARY_PATH", "nix", "develop", ".#compiler",
+                  "--command", "python3", "-X", "faulthandler", "-u"]
+        scripts = {"tools/compact-rust-backend/check_" + owner + suffix + ".py"
+                   for owner, _, _ in families for suffix in ("", "_proof")}
+        selected_lines = []
+        for proof, job in ((False, "generated-api"), (True, "build")):
+            body = workflow.split("  " + job + ":\n", 1)[1]
+            body = body.split("  build:\n" if not proof else "  e2e-tests:\n", 1)[0]
+            actual = [shlex.split(line.strip()) for line in body.splitlines()
+                      if any(script in line for script in scripts)]
+            expected = []
+            for owner, output, mode in families:
+                suffix = "_proof" if proof else ""
+                argv = prefix + ["tools/compact-rust-backend/check_" + owner + suffix + ".py"]
+                if proof and mode == "constant":
+                    argv += ["--constant-valued-indices"]
+                argv += ["--compiler", "$GITHUB_WORKSPACE/result/bin/compactc"]
+                if not proof and mode == "constant":
+                    argv += ["--source", "examples/rust_backend/constant_valued_vector_indices.compact"]
+                if proof and owner in {"direct_fold", "field_return_wrappers",
+                                        "tuple_return_wrappers", "unit_mutation_initializers"}:
+                    argv += ["--zkir", "$ZKIR"]
+                destination = "$RUNNER_TEMP/compact-" + output + ("-proof" if proof else "")
+                argv += ["--output", destination]
+                if not proof:
+                    argv += ["--report", destination + ".json", "--ts-runtime", "$TS_RUNTIME"]
+                expected.append(argv + ["--readable-sdk"])
+            self.assertEqual(actual, expected)
+            selected_lines.extend(line for line in body.splitlines()
+                                  if any(script in line for script in scripts))
+        self.assertEqual(len(selected_lines), 14)
+        self.assertEqual([line.strip() for line in workflow.splitlines() if "--readable-sdk" in line],
+                         [line.strip() for line in selected_lines])
+        self.assert_other_workflow_commands(workflow, scripts)
+        self.assertNotIn("COMPACT_EXTENDED_READABLE_SDK_EPOCH:", workflow)
+
+    def test_live_ci_uses_explicit_readable_sdk_for_exact_fourteen_original_modes(self):
+        workflow = (gate.ROOT / ".github/workflows/build-compiler.yml").read_text()
+        self.assert_selected_workflow_routes(workflow)
+
+    def test_ci_routing_refuses_missing_extra_or_changed_original_arguments(self):
+        workflow = (gate.ROOT / ".github/workflows/build-compiler.yml").read_text()
+        mutations = (
+            workflow.replace(" --readable-sdk", "", 1),
+            workflow.replace("--source examples/rust_backend/constant_valued_vector_indices.compact",
+                             "--source examples/rust_backend/constant_vector_projection.compact", 1),
+            workflow.replace("--constant-valued-indices", "--unselected-mode", 1),
+            workflow.replace("--case did/timestamp-zero", "--case did/timestamp-zero --readable-sdk", 1),
+        )
+        for changed in mutations:
+            self.assertNotEqual(changed, workflow)
+            with self.subTest(changed=hashlib.sha256(changed.encode()).hexdigest()), self.assertRaises(AssertionError):
+                self.assert_selected_workflow_routes(changed)
+
+
+    def test_current_raw_command_authority_refuses_missing_extra_or_unrelated_changes(self):
+        workflow = (gate.ROOT / ".github/workflows/build-compiler.yml").read_text()
+        routes = self.retained_workflow_commands()["currentRawRoutes"]
+        line = routes[2]["flagLine"].removesuffix("\n") + " --current-readable-raw\n"
+        unsupported = next(line for line in workflow.splitlines()
+                           if "check_component_product_vector_proof.py --compiler-receipt" in line)
+        mutations = (
+            workflow.replace(line, routes[2]["flagLine"], 1),
+            workflow.replace(line, line.removesuffix("\n") + " --current-readable-raw\n", 1),
+            workflow.replace(unsupported, unsupported + " --current-readable-raw", 1),
+            workflow.replace("check_oracle_acceptance.py", "check_oracle_acceptance.py --unexpected", 1),
+        )
+        for changed in mutations:
+            self.assertNotEqual(changed, workflow)
+            with self.subTest(changed=hashlib.sha256(changed.encode()).hexdigest()), self.assertRaises(AssertionError):
+                self.assert_selected_workflow_routes(changed)
+
+
+class ReadableGoldenNamespaceTests(unittest.TestCase):
+    def ordinary_root(self, directory):
+        root = Path(directory)
+        golden = root / "goldens"
+        (golden / "checked-programs").mkdir(parents=True)
+        (golden / "source-ir.json").write_text("{}")
+        (golden / "checked-programs/program-0.json").write_text("{}")
+        return root, golden
+
+    def test_ordinary_nested_files_have_exact_namespace(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root, golden = self.ordinary_root(directory)
+            with patch.object(gate, "ROOT", root):
+                self.assertEqual(gate._readable_members(golden),
+                                 {"source-ir.json", "checked-programs/program-0.json"})
+
+    def test_extra_directory_alias_refused(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root, golden = self.ordinary_root(directory)
+            (golden / "extra-alias").symlink_to(golden / "checked-programs", target_is_directory=True)
+            with patch.object(gate, "ROOT", root), self.assertRaisesRegex(ValueError, "directory alias"):
+                gate._readable_members(golden)
+
+    def test_extra_file_and_dangling_aliases_refused(self):
+        for destination in ("source-ir.json", "missing.json"):
+            with self.subTest(destination=destination), tempfile.TemporaryDirectory() as directory:
+                root, golden = self.ordinary_root(directory)
+                (golden / "extra-alias").symlink_to(golden / destination)
+                with patch.object(gate, "ROOT", root), self.assertRaisesRegex(ValueError, "file alias"):
+                    gate._readable_members(golden)
+
+    def test_golden_root_directory_alias_refused(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root, golden = self.ordinary_root(directory)
+            alias = root / "alias"
+            alias.symlink_to(golden, target_is_directory=True)
+            with patch.object(gate, "ROOT", root), self.assertRaisesRegex(ValueError, "directory alias"):
+                gate._readable_members(alias)
+
+    @unittest.skipUnless(hasattr(os, "mkfifo"), "requires FIFO support")
+    def test_special_member_refused(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root, golden = self.ordinary_root(directory)
+            os.mkfifo(golden / "extra-fifo")
+            with patch.object(gate, "ROOT", root), self.assertRaisesRegex(ValueError, "special member"):
+                gate._readable_members(golden)
+
+
+if __name__ == "__main__":
+    unittest.main()

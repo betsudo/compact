@@ -372,24 +372,25 @@ pub(crate) fn render_if_supported_observed(
     {
         return Ok(None);
     }
-    let mut bindings = HashMap::new();
-    let mut args = Vec::<syn::FnArg>::new();
-    for (index, parameter) in circuit.parameters.iter().enumerate() {
+    let mut seen_parameters = HashSet::new();
+    for parameter in &circuit.parameters {
         ident(&parameter.name).inspect_err(|_| {
             if let Some(observer) = environment.observer {
                 observer.refused(RefusalSite::field(Owner::Parameter(parameter), "name"));
             }
         })?;
-        let name = syn::Ident::new(&format!("__compact_param_{index}"), Span::call_site());
-        if bindings
-            .insert(parameter.name.clone(), name.clone())
-            .is_some()
-        {
+        if !seen_parameters.insert(parameter.name.as_str()) {
             if let Some(observer) = environment.observer {
                 observer.refused(RefusalSite::field(Owner::Parameter(parameter), "name"));
             }
             return Err(RenderError::DuplicateParameter(parameter.name.clone()));
         }
+    }
+    let names = crate::naming::native_parameter_idents(circuit, circuits);
+    let mut bindings = HashMap::new();
+    let mut args = Vec::<syn::FnArg>::new();
+    for (parameter, name) in circuit.parameters.iter().zip(names) {
+        bindings.insert(parameter.name.clone(), name.clone());
         args.push(syn::parse_quote!(#name: runtime::Field));
     }
     let mut steps = Vec::new();

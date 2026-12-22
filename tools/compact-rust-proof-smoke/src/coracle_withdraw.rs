@@ -43,11 +43,12 @@ fn run_order(root: &Path, red: bool, reversed: bool) -> Result<(), Box<dyn Error
             "../../compact-rust-backend/tests/current-typed-scenarios/coracle/compact-rust-ir.json"
         ),
     )?;
-    v3::validate_pinned_artifacts(
+    v3::validate_pinned_artifacts_current(
         root,
         include_str!(
             "../../compact-rust-backend/tests/coracle-withdraw-current-typed-ledger9-artifacts.json"
         ),
+        "typed:coracle-withdraw",
     )?;
     const NAME: &str = "withdraw";
     let stem = format!("coracle-withdraw-{}", if red { "red" } else { "blue" });

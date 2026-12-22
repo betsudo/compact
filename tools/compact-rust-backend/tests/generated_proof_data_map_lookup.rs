@@ -39,21 +39,36 @@ fn single() -> Value {
     value["stateful_circuits"] = json!([read]);
     value
 }
-fn recorded_methods(source: &str, owner: &str) -> Vec<syn::ImplItemFn> {
-    fn module(items: &[syn::Item], name: &str) -> Vec<syn::Item> {
-        items
-            .iter()
-            .find_map(|i| match i {
-                syn::Item::Mod(m) if m.ident == name => {
-                    m.content.as_ref().map(|(_, items)| items.clone())
-                }
-                _ => None,
-            })
-            .unwrap()
-    }
-    let file = syn::parse_file(source).unwrap();
-    let items = module(&module(&file.items, "ledger_contract"), "recorded");
+fn module(items: &[syn::Item], name: &str) -> Vec<syn::Item> {
     items
+        .iter()
+        .find_map(|i| match i {
+            syn::Item::Mod(m) if m.ident == name => {
+                m.content.as_ref().map(|(_, items)| items.clone())
+            }
+            _ => None,
+        })
+        .unwrap()
+}
+
+fn recorded_items(source: &str) -> Vec<syn::Item> {
+    let file = syn::parse_file(source).unwrap();
+    module(&module(&file.items, "ledger_contract"), "recorded")
+}
+
+fn assert_recorded_field_import(source: &str) {
+    let expected: syn::ItemUse = syn::parse_quote!(
+        use self::runtime::Field;
+    );
+    assert!(recorded_items(source).iter().any(|item| matches!(
+        item,
+        syn::Item::Use(actual)
+            if actual.to_token_stream().to_string() == expected.to_token_stream().to_string()
+    )));
+}
+
+fn recorded_methods(source: &str, owner: &str) -> Vec<syn::ImplItemFn> {
+    recorded_items(source)
         .into_iter()
         .filter_map(|item| match item {
             syn::Item::Impl(i) => {
@@ -76,7 +91,7 @@ fn assert_capture_signature_and_order(method: &syn::ImplItemFn, name: &str, key:
     assert!(method.sig.generics.where_clause.is_none()); // no witnesses or Private: Clone
     let result = method.sig.output.to_token_stream().to_string();
     assert!(
-        result.contains("RecordedProofData < Private , runtime :: Field >"),
+        result.contains("RecordedProofData < Private , Field >"),
         "{result}"
     );
     let body = method.block.to_token_stream().to_string();
@@ -116,6 +131,7 @@ fn full_original_keeps_eight_apis_and_four_opt_in_map_read_families() {
     let contract: Contract = serde_json::from_value(value).unwrap();
     let plain = render(&contract).unwrap();
     let out = render_with_standalone_proof_data(&contract).unwrap();
+    assert_recorded_field_import(&out.source);
     assert_eq!(out.capabilities.circuits.len(), 8);
     let methods = recorded_methods(&out.source, "Contract");
     for row in &out.capabilities.circuits {
@@ -183,6 +199,7 @@ fn borrowed_and_renamed_expression_reads_capture_the_actual_declared_field_once(
         "name":"witnessed","parameters":[],"actions":[],"result":{"kind":"field"},
         "return_value":{"kind":"expression","value":{"kind":"witness_call","name":"ask","arguments":[]}}}));
     let out = render_with_standalone_proof_data(&serde_json::from_value(value).unwrap()).unwrap();
+    assert_recorded_field_import(&out.source);
     let methods = recorded_methods(&out.source, "BorrowedContract");
     let method = methods
         .iter()

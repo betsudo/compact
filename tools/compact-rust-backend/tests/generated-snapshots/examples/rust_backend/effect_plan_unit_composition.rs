@@ -57,6 +57,12 @@ pub mod ledger_slots {
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod ledger_contract {
+    use self::runtime::BoundedUint;
+    use self::runtime::CompactError;
+    use self::runtime::OpaqueString;
+    use self::runtime::context::CircuitContext;
+    use self::runtime::context::CircuitResult;
+    use self::runtime::context::WitnessContext;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub struct LedgerView<'a> {
@@ -71,21 +77,19 @@ pub mod ledger_contract {
         ) -> Result<
             runtime::ledger::MeteredMapView<
                 'a,
-                runtime::OpaqueString,
+                OpaqueString,
                 crate::types::Entry,
                 runtime::ledger::DefaultDB,
             >,
-            runtime::CompactError,
+            CompactError,
         > {
             crate::ledger_slots::entries.witness_view(self.meter)
         }
-        pub fn calls(
-            &self,
-        ) -> Result<runtime::BoundedUint<18446744073709551615>, runtime::CompactError> {
+        pub fn calls(&self) -> Result<BoundedUint<18446744073709551615>, CompactError> {
             let value = crate::ledger_slots::calls.witness_read(self.meter)?;
             runtime::BoundedUint::<18446744073709551615>::new(value as u128)
         }
-        pub fn done(&self) -> Result<bool, runtime::CompactError> {
+        pub fn done(&self) -> Result<bool, CompactError> {
             crate::ledger_slots::done.witness_read(self.meter)
         }
     }
@@ -97,16 +101,12 @@ pub mod ledger_contract {
         /// Inspect this declared Map in the borrowed public state.
         pub fn entries(
             &self,
-        ) -> Result<
-            runtime::ledger::MapView<'a, runtime::OpaqueString, crate::types::Entry, D>,
-            runtime::CompactError,
-        > {
+        ) -> Result<runtime::ledger::MapView<'a, OpaqueString, crate::types::Entry, D>, CompactError>
+        {
             crate::ledger_slots::entries.inspect(self.state)
         }
         /// Decode this declared Counter as Compact Uint<64>.
-        pub fn calls(
-            &self,
-        ) -> Result<runtime::BoundedUint<{ u64::MAX as u128 }>, runtime::CompactError> {
+        pub fn calls(&self) -> Result<BoundedUint<{ u64::MAX as u128 }>, CompactError> {
             let value = crate::ledger_slots::calls.inspect(self.state)?;
             Ok(
                 runtime::BoundedUint::<{ u64::MAX as u128 }>::new(value as u128)
@@ -114,7 +114,7 @@ pub mod ledger_contract {
             )
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn done(&self) -> Result<bool, runtime::CompactError> {
+        pub fn done(&self) -> Result<bool, CompactError> {
             crate::ledger_slots::done.inspect(self.state)
         }
     }
@@ -130,19 +130,13 @@ pub mod ledger_contract {
     /// Implement for infallible callbacks; use TryWitnesses for fallible ledger reads.
     #[runtime::compact_witness_bridge]
     pub trait Witnesses<Private> {
-        fn first(
-            &self,
-            context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
-        ) -> (Private, bool);
-        fn second(
-            &self,
-            context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
-        ) -> (Private, bool);
+        fn first(&self, context: WitnessContext<'_, Private, LedgerView<'_>>) -> (Private, bool);
+        fn second(&self, context: WitnessContext<'_, Private, LedgerView<'_>>) -> (Private, bool);
     }
     pub fn initial_state<Private>(
         __compact_context: runtime::context::ConstructorContext<Private>,
-        __compact_constructor_param_0: runtime::OpaqueString,
-    ) -> Result<runtime::context::ConstructorResult<Private>, runtime::CompactError> {
+        __compact_constructor_param_0: OpaqueString,
+    ) -> Result<runtime::context::ConstructorResult<Private>, CompactError> {
         let state = runtime::ledger::contract_state(vec![
             runtime::ledger::constructor_map(),
             runtime::ledger::constructor_counter(),
@@ -154,8 +148,7 @@ pub mod ledger_contract {
             let mut context = runtime::context::ConstructorResult::new(__compact_context, state)
                 .into_circuit_context(runtime::ledger::ContractAddress::default());
             let mut total_cost = runtime::context::RunningCost::default();
-            let __compact_struct_member_0: runtime::OpaqueString =
-                __compact_constructor_param_0.clone();
+            let __compact_struct_member_0: OpaqueString = __compact_constructor_param_0.clone();
             let __compact_constructor_local_1: crate::types::Entry = crate::types::Entry {
                 label: __compact_struct_member_0,
             };
@@ -170,9 +163,9 @@ pub mod ledger_contract {
         }
     }
     pub(crate) fn bump<Private>(
-        context: runtime::context::CircuitContext<Private>,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
-        let __compact_action_local_0: runtime::BoundedUint<65535> =
+        context: CircuitContext<Private>,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
+        let __compact_action_local_0: BoundedUint<65535> =
             runtime::BoundedUint::<65535>::new(1u128)
                 .expect("Compact Uint literal fits its maximum");
         let frame = runtime::context::CircuitFrame::new(context);
@@ -182,17 +175,17 @@ pub mod ledger_contract {
         Ok(frame.finish(()))
     }
     pub fn run<Private, W: TryWitnesses<Private>>(
-        context: runtime::context::CircuitContext<Private>,
+        context: CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: runtime::OpaqueString,
-        __compact_param_1: bool,
-        __compact_param_2: bool,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        key: OpaqueString,
+        enabled: bool,
+        selected: bool,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
-        crate::pure_circuits::require_enabled(__compact_param_1)?;
+        crate::pure_circuits::require_enabled(enabled)?;
         let mut context = context;
-        context = if __compact_param_2 {
+        context = if selected {
             #[allow(unused_mut)]
             let mut context = context;
             let mut context = context;
@@ -213,13 +206,13 @@ pub mod ledger_contract {
             let call_step = bump(context)?;
             let context = call_step.context;
             total_cost += call_step.gas_cost;
-            let __compact_struct_member_1: runtime::OpaqueString = __compact_param_0.clone();
+            let __compact_struct_member_1: OpaqueString = key.clone();
             let __compact_action_local_0: crate::types::Entry = crate::types::Entry {
                 label: __compact_struct_member_1,
             };
             let step = crate::ledger_slots::entries.insert(
                 context,
-                __compact_param_0.clone(),
+                key.clone(),
                 __compact_action_local_0.clone(),
             )?;
             let context = step.context;
@@ -261,17 +254,21 @@ pub mod ledger_contract {
     }
     /// Circuits with a replayable ordered ledger program.
     pub mod recorded {
+        use self::runtime::BoundedUint;
+        use self::runtime::CompactError;
+        use self::runtime::OpaqueString;
+        use self::runtime::context::CircuitContext;
+        use self::runtime::recording::RecordedCircuitResult;
         use midnight_compact_runtime as runtime;
         pub fn run<Private, W: super::TryWitnesses<Private>>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             witnesses: &W,
-            __compact_param_0: runtime::OpaqueString,
+            __compact_param_0: OpaqueString,
             __compact_param_1: bool,
             __compact_param_2: bool,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: runtime::OpaqueString = __compact_param_0;
+            let __compact_effect_0: OpaqueString = __compact_param_0;
             let __compact_effect_1: bool = __compact_param_1;
             let __compact_effect_2: bool = __compact_param_2;
             let __compact_effect_3: () = crate::pure_circuits::require_enabled(__compact_effect_1)?;
@@ -297,7 +294,7 @@ pub mod ledger_contract {
                     reason = "uniform Unit frames preserve ordered recording steps"
                 )]
                 let frame = {
-                    let __compact_effect_6: runtime::BoundedUint<65535> =
+                    let __compact_effect_6: BoundedUint<65535> =
                         <runtime::BoundedUint<65535>>::new(1u128)?;
                     let frame = crate::ledger_slots::calls
                         .record_increment(frame, (__compact_effect_6).value() as u16)?;
@@ -328,7 +325,7 @@ pub mod ledger_contract {
                     reason = "uniform Unit frames preserve ordered recording steps"
                 )]
                 let frame = {
-                    let __compact_effect_14: runtime::BoundedUint<65535> =
+                    let __compact_effect_14: BoundedUint<65535> =
                         <runtime::BoundedUint<65535>>::new(1u128)?;
                     let frame = crate::ledger_slots::calls
                         .record_increment(frame, (__compact_effect_14).value() as u16)?;
@@ -352,11 +349,11 @@ pub mod ledger_contract {
         impl<W> BorrowedContract<'_, W> {
             pub fn run<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                key: runtime::OpaqueString,
+                context: CircuitContext<Private>,
+                key: OpaqueString,
                 enabled: bool,
                 selected: bool,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError>
             where
                 W: super::TryWitnesses<Private>,
             {
@@ -420,11 +417,11 @@ pub mod ledger_contract {
     impl<W> Contract<W> {
         pub fn run<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-            key: runtime::OpaqueString,
+            context: CircuitContext<Private>,
+            key: OpaqueString,
             enabled: bool,
             selected: bool,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError>
+        ) -> Result<CircuitResult<Private, ()>, CompactError>
         where
             W: TryWitnesses<Private>,
         {

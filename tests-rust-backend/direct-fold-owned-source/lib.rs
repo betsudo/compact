@@ -82,14 +82,14 @@ pub mod ledger_contract {
     }
     pub fn run<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::OpaqueString,
-        __compact_param_1: runtime::FixedVector<runtime::Field, 2>,
+        seed: runtime::OpaqueString,
+        values: runtime::FixedVector<runtime::Field, 2>,
     ) -> Result<runtime::context::CircuitResult<Private, bool>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_fold_value_0 = __compact_param_0.clone();
-        let __compact_fold_value_1 = __compact_param_1.clone();
+        let __compact_fold_value_0 = seed.clone();
+        let __compact_fold_value_1 = values.clone();
         let __compact_action_local_0: runtime::OpaqueString = {
             let (mut __compact_fold_value_5, mut __compact_fold_value_2, __compact_fold_value_6) = (
                 context,
@@ -114,7 +114,7 @@ pub mod ledger_contract {
         let context = step.context;
         total_cost += step.gas_cost;
         let __compact_value_9 = __compact_action_local_0.clone();
-        let result = __compact_value_9 == __compact_param_0.clone();
+        let result = __compact_value_9 == seed.clone();
         Ok(runtime::context::CircuitResult {
             context,
             result,

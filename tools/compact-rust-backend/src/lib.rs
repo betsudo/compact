@@ -31,7 +31,13 @@ pub use capabilities::{
     RUST_CAPABILITY_SCHEMA_VERSION, RecordingStatus, RustCapabilityReport, RustCircuitCapability,
 };
 mod constructor_vm;
+mod contract_admission;
+#[cfg(test)]
+use contract_admission::expected_ledger_paths;
 mod hash_input;
+mod host_placement;
+#[doc(hidden)]
+pub use host_placement::place_generated_source_in_module;
 mod implicit_types;
 mod jubjub_value;
 mod naming;
@@ -2903,32 +2909,6 @@ fn render_constructor_vm_steps_observed<'a>(
     Ok(actions)
 }
 
-/// Mirror the compiler's 15-wide public-ledger batching, including the
-/// leading remainder group used when the field count is not divisible by 15.
-fn expected_ledger_paths(field_count: usize) -> Vec<Vec<u8>> {
-    const SEGMENT: usize = 15;
-    if field_count <= SEGMENT {
-        return (0..field_count).map(|index| vec![index as u8]).collect();
-    }
-    let remainder = field_count % SEGMENT;
-    let mut group_sizes = Vec::new();
-    if remainder != 0 {
-        group_sizes.push(remainder);
-    }
-    group_sizes.extend(std::iter::repeat_n(SEGMENT, field_count / SEGMENT));
-    expected_ledger_paths(group_sizes.len())
-        .into_iter()
-        .zip(group_sizes)
-        .flat_map(|(prefix, size)| {
-            (0..size).map(move |index| {
-                let mut path = prefix.clone();
-                path.push(index as u8);
-                path
-            })
-        })
-        .collect()
-}
-
 /// The compiler gives distinct instantiations of a Compact struct names such
 /// as `MerkleTreePath` and `MerkleTreePathCompact1`.
 fn is_compact_struct_instantiation(name: &str, source_name: &str) -> bool {
@@ -2993,7 +2973,14 @@ pub fn render_with_standalone_proof_data(
     contract: &Contract,
 ) -> Result<StandaloneProofDataRender, RenderError> {
     let mut report = Vec::new();
-    let rendered = render_selected_with_refusals(contract, None, None, None, Some(&mut report))?;
+    let rendered = render_selected_with_refusals(
+        contract,
+        None,
+        None,
+        None,
+        Some(&mut report),
+        generated_imports::Presentation::ScopedImports,
+    )?;
     let capabilities = StandaloneProofDataReport::new(&rendered.capabilities, report);
     Ok(StandaloneProofDataRender {
         rendered,
@@ -3021,6 +3008,7 @@ fn render_with_refusals(
         observer,
         recording_observer,
         None,
+        generated_imports::Presentation::ScopedImports,
     )
 }
 
@@ -3030,6 +3018,7 @@ fn render_selected_with_refusals(
     observer: Option<&dyn RefusalObserver>,
     recording_observer: Option<&dyn source_diagnostics::RefusalObserver>,
     mut standalone_report: Option<&mut Vec<standalone_proof_data::ProofDataInfo>>,
+    presentation: generated_imports::Presentation,
 ) -> Result<RenderedContract, RenderError> {
     if contract.schema_version != SCHEMA_VERSION {
         return Err(RenderError::SchemaVersion(contract.schema_version));
@@ -3267,53 +3256,8 @@ fn render_selected_with_refusals(
             LedgerFieldKind::Counter => {}
         }
     }
-    let mut ledger_fields = HashMap::new();
-    let mut ordered_fields = contract.ledger_fields.iter().collect::<Vec<_>>();
-    ordered_fields.sort_by_key(|field| field.physical_path());
-    for (expected_path, field) in expected_ledger_paths(ordered_fields.len())
-        .iter()
-        .zip(&ordered_fields)
-    {
-        let path = field.physical_path();
-        if &path != expected_path || path.first() != Some(&field.index) {
-            if field.path.is_empty() {
-                if let Some(observer) = observer {
-                    observer.refused(RefusalSite::field(Owner::Ledger(field), "index"));
-                }
-                return Err(RenderError::InvalidLedgerIndex(field.index).at(field.source.as_ref()));
-            }
-            if let Some(observer) = observer {
-                observer.refused(RefusalSite::node(Owner::Ledger(field)));
-            }
-            return Err(RenderError::InvalidLedgerPath(path).at(field.source.as_ref()));
-        }
-        if path.len() > 2 {
-            if let Some(observer) = observer {
-                observer.refused(RefusalSite::field(Owner::Ledger(field), "path"));
-            }
-            return Err(RenderError::UnsupportedLedgerPath(path).at(field.source.as_ref()));
-        }
-        if let LedgerFieldKind::MerkleTree { depth, .. }
-        | LedgerFieldKind::HistoricMerkleTree { depth, .. } = field.declaration
-            && !(2..=32).contains(&depth)
-        {
-            if let Some(observer) = observer {
-                observer.refused(RefusalSite::field(
-                    Owner::LedgerKind(&field.declaration),
-                    "depth",
-                ));
-            }
-            return Err(RenderError::InvalidMerkleTreeDepth(depth).at(field.source.as_ref()));
-        }
-        if ledger_fields.insert(field.id.as_str(), *field).is_some() {
-            if let Some(observer) = observer {
-                observer.refused(RefusalSite::field(Owner::Ledger(field), "id"));
-            }
-            return Err(
-                RenderError::DuplicateLedgerField(field.id.clone()).at(field.source.as_ref())
-            );
-        }
-    }
+    let (ordered_fields, ledger_fields) =
+        contract_admission::validate_ledger_layout(&contract.ledger_fields, observer)?;
     let callable_circuits: HashMap<&str, &PureCircuit> = contract
         .circuits
         .iter()
@@ -4082,7 +4026,7 @@ fn render_selected_with_refusals(
     {
         None
     } else {
-        Some(syn::parse_quote! {
+        let mut module: syn::ItemMod = syn::parse_quote! {
             #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
             pub mod ledger_contract {
                     use midnight_compact_runtime as runtime;
@@ -4103,8 +4047,6 @@ fn render_selected_with_refusals(
                     #(#witness_methods)*
                 }
                 #initial_state
-                #(#stateful_items)*
-                #recorded_module
                 /// Groups the contract's exported circuits for Rust consumers.
                 pub struct Contract<W> {
                     #[allow(dead_code)]
@@ -4126,7 +4068,26 @@ fn render_selected_with_refusals(
                     #recording_method
                 }
             }
-        })
+        };
+        let (_, module_items) = module
+            .content
+            .as_mut()
+            .expect("generated ledger module body");
+        let contract_index = module_items
+            .iter()
+            .position(|item| matches!(item, syn::Item::Struct(item) if item.ident == "Contract"))
+            .expect("generated Contract struct");
+        assert!(matches!(
+            contract_index.checked_sub(1).and_then(|index| module_items.get(index)),
+            Some(syn::Item::Fn(item)) if item.sig.ident == "initial_state"
+        ));
+        // These completed items can contain deeply nested expressions. Move
+        // them after initial_state, before Contract, without re-quoting them.
+        module_items.splice(
+            contract_index..contract_index,
+            stateful_items.into_iter().chain(recorded_module),
+        );
+        Some(syn::Item::Mod(module))
     };
     // Preserve existing semantic diagnostics before refusing private-IR pure
     // recursion. This consumes facts from the bounded preflight, not a new walk.
@@ -4144,7 +4105,7 @@ fn render_selected_with_refusals(
     Ok(RenderedContract {
         source: format!(
             "{GENERATED_HEADER}// Generated by compactc. Do not edit.\n\n{}",
-            prettyplease::unparse(&file)
+            presentation.render(file)
         ),
         capabilities: RustCapabilityReport {
             // The compiler finalizes the report from contract-info.json before publication.
@@ -4156,6 +4117,8 @@ fn render_selected_with_refusals(
 
 #[cfg(test)]
 mod constructor_cell_observer_tests;
+
+mod generated_imports;
 
 #[cfg(test)]
 mod constructor_prepass;

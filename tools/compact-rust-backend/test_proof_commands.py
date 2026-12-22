@@ -128,6 +128,89 @@ class ProofCommands(unittest.TestCase):
             run.assert_not_called()
             native.assert_called_once()
 
+    def test_current_raw_self_fanout_preserves_all_modes_and_default_argv(self):
+        import current_readable_raw as raw
+        class StopAfterFanout(Exception):
+            pass
+        for current in (False, True):
+            for proof in (False, True):
+                for shard in (None, 0, 1, 2):
+                    with self.subTest(current=current, proof=proof, shard=shard), \
+                         patch.dict(os.environ), patch.object(raw, "_FIRST", raw._UNSET), \
+                         patch.object(cli, "run") as run, \
+                         patch.object(cli, "check_complete_ir_binding"), \
+                         patch.object(cli.native_targets, "check", side_effect=StopAfterFanout) as native:
+                        os.environ.pop(raw.MARKER, None)
+                        argv = [str(Path(cli.__file__).resolve())]
+                        if proof:
+                            argv.append("--proof")
+                        if shard is not None:
+                            argv += ["--scenario-shard", str(shard)]
+                        if current:
+                            argv.append("--current-readable-raw")
+                        with patch.object(cli.sys, "argv", argv):
+                            if shard is None:
+                                with self.assertRaises(StopAfterFanout):
+                                    cli.main()
+                                native.assert_called_once()
+                            else:
+                                cli.main()
+                                native.assert_not_called()
+                        calls = run.call_args_list
+                        if proof:
+                            self.assertEqual(calls[0].args[1:4], ("--target", "rust", "--skip-zk"))
+                            self.assertNotIn("--current-readable-raw", calls[0].args)
+                            calls = calls[1:]
+                        scenarios = cli.NATIVE_SCENARIOS if shard is None else cli.select_native_scenario_shard(shard)
+                        expected = [(sys.executable, str(Path(cli.__file__).resolve()), selector,
+                                     *(("--proof",) if proof and supports_proof else ()),
+                                     *(("--current-readable-raw",) if current else ()))
+                                    for selector, supports_proof in scenarios]
+                        self.assertEqual([call.args for call in calls], expected)
+
+    def test_real_parent_child_current_marker_admission_stops_before_compiler(self):
+        import current_readable_raw as raw
+        class ChildParserStopped(Exception):
+            pass
+        children = []
+        def guarded_run(*arguments, **kwargs):
+            if len(arguments) > 1 and Path(arguments[1]).resolve() == Path(cli.__file__).resolve():
+                # Preserve the actual parent argv; use the original incompatible-option
+                # refusal solely to stop the real child before compiler/proof work.
+                command = list(arguments) + ["--core-only", "--scenario-shard", "0"]
+                result = subprocess.run(command, cwd=ROOT, env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"),
+                                        capture_output=True, text=True, timeout=30)
+                children.append((command, result))
+                raise ChildParserStopped
+            self.assertEqual(arguments[0], "compiler-must-not-run")
+            self.assertEqual(arguments[1:4], ("--target", "rust", "--skip-zk"))
+        with tempfile.TemporaryDirectory() as temporary, patch.dict(os.environ), \
+             patch.object(raw, "_FIRST", raw._UNSET), patch.object(cli, "run", side_effect=guarded_run), \
+             patch.object(cli, "check_complete_ir_binding"), \
+             patch.object(cli.native_targets, "check", side_effect=AssertionError("native compiler ran")):
+            os.environ.pop(raw.MARKER, None)
+            target = Path(temporary) / "never-created-target"
+            os.environ.update(COMPACTC="compiler-must-not-run", CARGO_TARGET_DIR=str(target))
+            with patch.object(cli.sys, "argv", [str(Path(cli.__file__).resolve()), "--proof",
+                                                 "--scenario-shard", "2", "--current-readable-raw"]), \
+                 self.assertRaises(ChildParserStopped):
+                cli.main()
+            self.assertEqual(len(children), 1)
+            command, result = children[0]
+            self.assertEqual(result.returncode, 2, result.stderr)
+            self.assertEqual(command[2:-3], ["--shielded-merge", "--proof", "--current-readable-raw"])
+            self.assertIn("--core-only and --scenario-shard are mutually exclusive", result.stderr)
+            self.assertNotIn("explicit --current-readable-raw required", result.stderr)
+            # The same inherited epoch without explicit child intent must still refuse.
+            missing_flag = [sys.executable, str(Path(cli.__file__).resolve()), "--shielded-merge", "--proof",
+                            "--core-only", "--scenario-shard", "0"]
+            refused = subprocess.run(missing_flag, cwd=ROOT,
+                                     env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"),
+                                     capture_output=True, text=True, timeout=30)
+            self.assertEqual(refused.returncode, 1, refused.stderr)
+            self.assertIn("explicit --current-readable-raw required", refused.stderr)
+            self.assertFalse(target.exists())
+
     def test_repository_proof_profile_preserves_checked_workspace_code(self):
         manifest = tomllib.loads((ROOT / "Cargo.toml").read_text())
         profile = manifest["profile"]["proof-checks"]
@@ -283,7 +366,7 @@ class ProofCommands(unittest.TestCase):
         workspace = workflow.split("  workspace-rust:\n", 1)[1].split("  generated-api:\n", 1)[0]
         native = workflow.split("  native-backend:\n", 1)[1].split("  e2e-tests:\n", 1)[0]
         self.assertIn("run: cargo test --workspace --exclude compact --locked", workspace)
-        self.assertIn("run: bash tools/compact-rust-backend/check_native_ci.sh --wallet-only", native)
+        self.assertIn("run: bash tools/compact-rust-backend/check_native_ci.sh --wallet-only --current-readable-raw", native)
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             bin_dir = root / "bin"
@@ -297,19 +380,48 @@ class ProofCommands(unittest.TestCase):
                        GITHUB_WORKSPACE=str(ROOT), CARGO_TARGET_DIR=str(root / "target"),
                        RUNNER_TEMP=str(root), COMPACTC="/mock/compactc")
             script = ROOT / "tools/compact-rust-backend/check_native_ci.sh"
-            for arguments, full in ((["--wallet-only"], False), ([], True)):
-                log = root / ("full.log" if full else "wallet.log")
+            modes = ((["--wallet-only"], False, False), ([], True, False),
+                     (["--current-readable-raw"], True, True),
+                     (["--wallet-only", "--current-readable-raw"], False, True),
+                     (["--current-readable-raw", "--wallet-only"], False, True))
+            for index, (arguments, full, current) in enumerate(modes):
+                log = root / (str(index) + ".log")
                 env["TEST_LOG"] = str(log)
                 subprocess.run(["bash", str(script), *arguments], cwd=ROOT,
                                env=env, check=True, capture_output=True, text=True)
                 calls = log.read_text()
                 self.assertIn("check_compactc_target.py --consumer --proof", calls)
                 self.assertEqual("--core-only" in calls, not full)
+                self.assertEqual("--current-readable-raw" in calls, current)
+                self.assertEqual(calls.count("--current-readable-raw"), int(current))
                 self.assertIn("check_wallet_handoff.mjs", calls)
                 self.assertIn("check_oracle_acceptance.py", calls)
                 self.assertEqual("check_rejections.py" in calls, full)
                 self.assertEqual("cargo test --workspace --exclude compact --locked" in calls, full)
                 self.assertEqual("cargo clippy --workspace --exclude compact" in calls, full)
+            for arguments in (["--unknown"], ["--wallet-only", "--wallet-only"],
+                              ["--current-readable-raw", "--current-readable-raw"],
+                              ["--wallet-only", "--current-readable-raw", "--unexpected"]):
+                log = root / "refused.log"
+                env["TEST_LOG"] = str(log)
+                result = subprocess.run(["bash", str(script), *arguments], cwd=ROOT,
+                                        env=env, capture_output=True, text=True)
+                self.assertEqual(result.returncode, 2, result.stderr)
+                self.assertIn("usage:", result.stderr)
+                self.assertFalse(log.exists())  # Refuse before any qualification tool.
+
+    def test_current_raw_workflow_flags_match_supported_original_owners(self):
+        workflow = (ROOT / ".github/workflows/build-compiler.yml").read_text()
+        for name in ("vector_component_products", "nested_component_products"):
+            command = next(line for line in workflow.splitlines()
+                           if "tools/compact-rust-backend/check_" + name + "_proof.py --compiler-receipt" in line)
+            self.assertEqual(command.count("--current-readable-raw"), 1)
+        for name in ("component_product_vector", "outer_vector_product"):
+            command = next(line for line in workflow.splitlines()
+                           if "tools/compact-rust-backend/check_" + name + "_proof.py --compiler-receipt" in line)
+            self.assertNotIn("--current-readable-raw", command)
+        named = next(line for line in workflow.splitlines() if '--proof --scenario-shard "$SHARD"' in line)
+        self.assertEqual(named.count("--current-readable-raw"), 1)
 
     def test_passport_failure_receipts_do_not_wait_for_runtime_package_success(self):
         workflow = (ROOT / ".github/workflows/build-compiler.yml").read_text().split("  generated-api:\n", 1)[1].split("  build:\n", 1)[0]

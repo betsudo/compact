@@ -32,11 +32,11 @@ fn compare(
     circuits: &HashMap<&str, &PureCircuit>,
 ) -> Result<Type, RenderError> {
     let current = observe(source, parameters, circuits);
-    assert_eq!(
-        current,
-        old_oracle::observe(source, parameters, circuits)
-            .map(|(expression, statements, ty)| { (fold::successor(&expression), statements, ty) }),
-        "{source:?}"
+    byte_literal_presentation::assert_matches_old(
+        &current,
+        &old_oracle::observe(source, parameters, circuits)
+            .map(|(expression, statements, ty)| (fold::successor(&expression), statements, ty)),
+        &format!("{source:?}"),
     );
     let bindings = parameters
         .iter()
@@ -85,7 +85,11 @@ fn compare_map_views(
             syn::visit_mut::VisitMut::visit_expr_mut(&mut map::LegacyMapTemplate, &mut expression);
             (expression.to_token_stream().to_string(), statements, ty)
         });
-    assert_eq!(current, retained, "exact Map template successor {source:?}");
+    byte_literal_presentation::assert_matches_old(
+        &current,
+        &retained,
+        &format!("exact Map template successor {source:?}"),
+    );
     current.map(|(_, _, ty)| ty)
 }
 fn field(value: &str) -> Expr {

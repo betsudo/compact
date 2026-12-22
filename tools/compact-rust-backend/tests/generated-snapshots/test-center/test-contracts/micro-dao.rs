@@ -372,9 +372,7 @@ pub mod pure_circuits {
                 let __compact_fold_source = ((path.clone()).path).clone();
                 let __compact_fold_accumulator = runtime::degrade_to_transient(
                     runtime::persistent_hash(crate::types::LeafPreimage {
-                        domain_sep: runtime::FixedBytes::new([
-                            109u8, 100u8, 110u8, 58u8, 108u8, 104u8,
-                        ]),
+                        domain_sep: runtime::FixedBytes::new(*b"mdn:lh"),
                         data: (path.clone()).leaf,
                     }),
                 );
@@ -406,10 +404,9 @@ pub mod pure_circuits {
         })
     }
     pub(crate) fn nativeToken() -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
-        Ok(runtime::FixedBytes::new([
-            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-        ]))
+        Ok(runtime::FixedBytes::new(
+            *b"\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+        ))
     }
     pub(crate) fn tokenType(
         domain_sep: runtime::FixedBytes<32>,
@@ -417,11 +414,7 @@ pub mod pure_circuits {
     ) -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
         Ok(runtime::persistent_commit(
             (domain_sep, (contractAddress.clone()).bytes),
-            runtime::FixedBytes::new([
-                109u8, 105u8, 100u8, 110u8, 105u8, 103u8, 104u8, 116u8, 58u8, 100u8, 101u8, 114u8,
-                105u8, 118u8, 101u8, 95u8, 116u8, 111u8, 107u8, 101u8, 110u8, 0u8, 0u8, 0u8, 0u8,
-                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            ]),
+            runtime::FixedBytes::new(*b"midnight:derive_token\0\0\0\0\0\0\0\0\0\0\0"),
         ))
     }
     pub(crate) fn evolveNonce(
@@ -464,10 +457,7 @@ pub mod pure_circuits {
         recipient: crate::types::Either,
     ) -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
         Ok(runtime::persistent_hash(crate::types::CoinPreimage {
-            domain_sep: runtime::FixedBytes::new([
-                109u8, 105u8, 100u8, 110u8, 105u8, 103u8, 104u8, 116u8, 58u8, 122u8, 115u8, 119u8,
-                97u8, 112u8, 45u8, 99u8, 99u8, 91u8, 118u8, 49u8, 93u8,
-            ]),
+            domain_sep: runtime::FixedBytes::new(*b"midnight:zswap-cc[v1]"),
             info: coin.clone(),
             dataType: (recipient.clone()).is_left,
             data: if (recipient.clone()).is_left {
@@ -482,10 +472,7 @@ pub mod pure_circuits {
         addr: crate::types::ContractAddress,
     ) -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
         Ok(runtime::persistent_hash(crate::types::CoinPreimage {
-            domain_sep: runtime::FixedBytes::new([
-                109u8, 105u8, 100u8, 110u8, 105u8, 103u8, 104u8, 116u8, 58u8, 122u8, 115u8, 119u8,
-                97u8, 112u8, 45u8, 99u8, 110u8, 91u8, 118u8, 49u8, 93u8,
-            ]),
+            domain_sep: runtime::FixedBytes::new(*b"midnight:zswap-cn[v1]"),
             info: coin.clone(),
             dataType: false,
             data: (addr.clone()).bytes,
@@ -508,11 +495,7 @@ pub mod pure_circuits {
         sk: runtime::FixedBytes<32>,
     ) -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
         Ok(runtime::persistent_hash((
-            runtime::FixedBytes::new([
-                108u8, 97u8, 114u8, 101u8, 115u8, 58u8, 117u8, 100u8, 97u8, 111u8, 58u8, 112u8,
-                107u8, 58u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                0u8, 0u8, 0u8, 0u8,
-            ]),
+            runtime::FixedBytes::new(*b"lares:udao:pk:\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"),
             sk,
         )))
     }
@@ -522,11 +505,9 @@ pub mod pure_circuits {
         crate::pure_circuits::merkleTreePathRoot(path.clone())
     }
     pub fn dao_token_domain_separator() -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
-        Ok(runtime::FixedBytes::new([
-            100u8, 97u8, 111u8, 95u8, 118u8, 111u8, 116u8, 105u8, 110u8, 103u8, 95u8, 116u8, 111u8,
-            107u8, 101u8, 110u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            0u8, 0u8, 0u8,
-        ]))
+        Ok(runtime::FixedBytes::new(
+            *b"dao_voting_token\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+        ))
     }
     pub fn tdust() -> Result<runtime::BoundedUint<18446744073709551615>, runtime::CompactError> {
         Ok(
@@ -767,7 +748,7 @@ pub mod ledger_contract {
         fn local_record_vote(
             &self,
             context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
-            __compact_param_0: bool,
+            vote: bool,
         ) -> (Private, ());
         fn local_vote_cast(
             &self,
@@ -776,7 +757,7 @@ pub mod ledger_contract {
         fn local_path_of_cm(
             &self,
             context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
-            __compact_param_0: runtime::FixedBytes<32>,
+            cm: runtime::FixedBytes<32>,
         ) -> (Private, crate::types::MaybeCompact2);
     }
     pub fn initial_state<Private>(
@@ -836,10 +817,10 @@ pub mod ledger_contract {
     }
     pub(crate) fn mintShieldedToken<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::FixedBytes<32>,
-        __compact_param_1: runtime::BoundedUint<18446744073709551615>,
-        __compact_param_2: runtime::FixedBytes<32>,
-        __compact_param_3: crate::types::Either,
+        domain_sep: runtime::FixedBytes<32>,
+        value: runtime::BoundedUint<18446744073709551615>,
+        nonce: runtime::FixedBytes<32>,
+        recipient: crate::types::Either,
     ) -> Result<
         runtime::context::CircuitResult<Private, crate::types::ShieldedCoinInfo>,
         runtime::CompactError,
@@ -847,8 +828,8 @@ pub mod ledger_contract {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_struct_member_0: runtime::FixedBytes<32> = __compact_param_2;
-        let __compact_call_argument_1 = __compact_param_0;
+        let __compact_struct_member_0: runtime::FixedBytes<32> = nonce;
+        let __compact_call_argument_1 = domain_sep;
         let __compact_query_2 = context.kernel_self()?;
         context = __compact_query_2.context;
         total_cost += __compact_query_2.gas_cost;
@@ -860,7 +841,7 @@ pub mod ledger_contract {
         let __compact_struct_member_5: runtime::BoundedUint<
             340282366920938463463374607431768211455,
         > = runtime::cast_unsigned::<18446744073709551615, 340282366920938463463374607431768211455>(
-            __compact_param_1,
+            value,
         )?;
         let __compact_expression_local_6: crate::types::ShieldedCoinInfo =
             crate::types::ShieldedCoinInfo {
@@ -868,15 +849,15 @@ pub mod ledger_contract {
                 color: __compact_struct_member_4,
                 value: __compact_struct_member_5,
             };
-        let __compact_kernel_arg_7 = __compact_param_0;
+        let __compact_kernel_arg_7 = domain_sep;
         let step = context.kernel_mint_shielded(
             runtime::ledger::HashOutput(__compact_kernel_arg_7.into_array()),
-            (__compact_param_1).value() as u64,
+            (value).value() as u64,
         )?;
         context = step.context;
         total_cost += step.gas_cost;
         let __compact_zswap_coin_8 = __compact_expression_local_6.clone();
-        let __compact_zswap_recipient_9 = __compact_param_3.clone();
+        let __compact_zswap_recipient_9 = recipient.clone();
         context.create_zswap_output(
             runtime::ledger::coin_info_from_compact(
                 __compact_zswap_coin_8.nonce,
@@ -891,7 +872,7 @@ pub mod ledger_contract {
         )?;
         private_transcript_outputs.push(runtime::fab::AlignedValue::from(()));
         let __compact_call_argument_10 = __compact_expression_local_6.clone();
-        let __compact_call_argument_11 = __compact_param_3.clone();
+        let __compact_call_argument_11 = recipient.clone();
         let __compact_expression_local_12: runtime::FixedBytes<32> =
             crate::pure_circuits::coinCommitment(
                 __compact_call_argument_10,
@@ -919,35 +900,35 @@ pub mod ledger_contract {
                 ) -> Result<(C, T), runtime::CompactError> {
                     body(context)
                 }
-                let (__compact_next_context, __compact_branch_value) =
-                    if !((__compact_param_3.clone()).is_left) {
-                        __compact_query_branch(
-                            context,
-                            |mut context| -> Result<_, runtime::CompactError> {
-                                let __compact_value_14 =
-                                    (((__compact_param_3.clone()).right).clone()).bytes;
-                                let __compact_query_15 = context.kernel_self()?;
-                                context = __compact_query_15.context;
-                                total_cost += __compact_query_15.gas_cost;
-                                let __compact_branch_value = __compact_value_14
-                                    == (crate::types::ContractAddress {
-                                        bytes: runtime::ledger::contract_address_bytes(
-                                            &__compact_query_15.result,
-                                        ),
-                                    })
-                                    .bytes;
-                                Ok((context, __compact_branch_value))
-                            },
-                        )?
-                    } else {
-                        __compact_query_branch(
-                            context,
-                            |mut context| -> Result<_, runtime::CompactError> {
-                                let __compact_branch_value = false;
-                                Ok((context, __compact_branch_value))
-                            },
-                        )?
-                    };
+                let (__compact_next_context, __compact_branch_value) = if !((recipient.clone())
+                    .is_left)
+                {
+                    __compact_query_branch(
+                        context,
+                        |mut context| -> Result<_, runtime::CompactError> {
+                            let __compact_value_14 = (((recipient.clone()).right).clone()).bytes;
+                            let __compact_query_15 = context.kernel_self()?;
+                            context = __compact_query_15.context;
+                            total_cost += __compact_query_15.gas_cost;
+                            let __compact_branch_value = __compact_value_14
+                                == (crate::types::ContractAddress {
+                                    bytes: runtime::ledger::contract_address_bytes(
+                                        &__compact_query_15.result,
+                                    ),
+                                })
+                                .bytes;
+                            Ok((context, __compact_branch_value))
+                        },
+                    )?
+                } else {
+                    __compact_query_branch(
+                        context,
+                        |mut context| -> Result<_, runtime::CompactError> {
+                            let __compact_branch_value = false;
+                            Ok((context, __compact_branch_value))
+                        },
+                    )?
+                };
                 context = __compact_next_context;
                 __compact_branch_value
             };
@@ -985,7 +966,7 @@ pub mod ledger_contract {
     }
     pub(crate) fn receiveShielded<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: crate::types::ShieldedCoinInfo,
+        coin: crate::types::ShieldedCoinInfo,
     ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
@@ -999,7 +980,7 @@ pub mod ledger_contract {
         let __compact_action_local_0: crate::types::Either =
             crate::pure_circuits::right(__compact_call_argument_1)?;
         let mut context = context;
-        let __compact_zswap_coin_2 = __compact_param_0.clone();
+        let __compact_zswap_coin_2 = coin.clone();
         let __compact_zswap_recipient_3 = __compact_action_local_0.clone();
         context.create_zswap_output(
             runtime::ledger::coin_info_from_compact(
@@ -1014,7 +995,7 @@ pub mod ledger_contract {
             ),
         )?;
         private_transcript_outputs.push(runtime::fab::AlignedValue::from(()));
-        let __compact_call_argument_4 = __compact_param_0.clone();
+        let __compact_call_argument_4 = coin.clone();
         let __compact_call_argument_5 = __compact_action_local_0.clone();
         let __compact_action_local_1: runtime::FixedBytes<32> =
             crate::pure_circuits::coinCommitment(
@@ -1038,9 +1019,9 @@ pub mod ledger_contract {
     }
     pub(crate) fn sendShielded<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: crate::types::QualifiedShieldedCoinInfo,
-        __compact_param_1: crate::types::Either,
-        __compact_param_2: runtime::BoundedUint<340282366920938463463374607431768211455>,
+        input: crate::types::QualifiedShieldedCoinInfo,
+        recipient: crate::types::Either,
+        value: runtime::BoundedUint<340282366920938463463374607431768211455>,
     ) -> Result<
         runtime::context::CircuitResult<Private, crate::types::ShieldedSendResult>,
         runtime::CompactError,
@@ -1055,7 +1036,7 @@ pub mod ledger_contract {
             crate::types::ContractAddress {
                 bytes: runtime::ledger::contract_address_bytes(&__compact_query_0.result),
             };
-        let __compact_zswap_coin_2 = __compact_param_0.clone();
+        let __compact_zswap_coin_2 = input.clone();
         context.create_zswap_input(
             (runtime::ledger::coin_info_from_compact(
                 __compact_zswap_coin_2.nonce,
@@ -1065,7 +1046,7 @@ pub mod ledger_contract {
             .qualify(__compact_zswap_coin_2.mt_index.value() as u64),
         );
         private_transcript_outputs.push(runtime::fab::AlignedValue::from(()));
-        let __compact_call_argument_3 = __compact_param_0.clone();
+        let __compact_call_argument_3 = input.clone();
         let __compact_call_argument_4 =
             crate::pure_circuits::downcastQualifiedCoin(__compact_call_argument_3)?;
         let __compact_call_argument_5 = __compact_expression_local_1.clone();
@@ -1082,9 +1063,9 @@ pub mod ledger_contract {
         total_cost += step.gas_cost;
         let __compact_expression_local_8: runtime::BoundedUint<
             340282366920938463463374607431768211455,
-        > = (__compact_param_0.clone()).value;
+        > = (input.clone()).value;
         let __compact_value_9 = __compact_expression_local_8;
-        let __compact_value_10 = __compact_param_2;
+        let __compact_value_10 = value;
         let __compact_expression_local_11: runtime::BoundedUint<
             340282366920938463463374607431768211455,
         > = runtime::subtract_unsigned::<
@@ -1098,14 +1079,14 @@ pub mod ledger_contract {
             108u8, 118u8, 101u8, 0u8, 0u8, 0u8, 0u8,
         ])
         .expect("validated Compact Field literal");
-        let __compact_element_13 = runtime::degrade_to_transient((__compact_param_0.clone()).nonce);
+        let __compact_element_13 = runtime::degrade_to_transient((input.clone()).nonce);
         let __compact_struct_member_14: runtime::FixedBytes<32> = runtime::upgrade_from_transient(
             runtime::transient_hash((__compact_element_12, __compact_element_13)),
         );
-        let __compact_struct_member_15: runtime::FixedBytes<32> = (__compact_param_0.clone()).color;
+        let __compact_struct_member_15: runtime::FixedBytes<32> = (input.clone()).color;
         let __compact_struct_member_16: runtime::BoundedUint<
             340282366920938463463374607431768211455,
-        > = __compact_param_2;
+        > = value;
         let __compact_expression_local_17: crate::types::ShieldedCoinInfo =
             crate::types::ShieldedCoinInfo {
                 nonce: __compact_struct_member_14,
@@ -1113,7 +1094,7 @@ pub mod ledger_contract {
                 value: __compact_struct_member_16,
             };
         let __compact_zswap_coin_18 = __compact_expression_local_17.clone();
-        let __compact_zswap_recipient_19 = __compact_param_1.clone();
+        let __compact_zswap_recipient_19 = recipient.clone();
         context.create_zswap_output(
             runtime::ledger::coin_info_from_compact(
                 __compact_zswap_coin_18.nonce,
@@ -1128,7 +1109,7 @@ pub mod ledger_contract {
         )?;
         private_transcript_outputs.push(runtime::fab::AlignedValue::from(()));
         let __compact_call_argument_20 = __compact_expression_local_17.clone();
-        let __compact_call_argument_21 = __compact_param_1.clone();
+        let __compact_call_argument_21 = recipient.clone();
         let __compact_expression_local_22: runtime::FixedBytes<32> =
             crate::pure_circuits::coinCommitment(
                 __compact_call_argument_20,
@@ -1149,8 +1130,8 @@ pub mod ledger_contract {
                 body(context)
             }
             let (__compact_next_context, __compact_branch_value) =
-                if if !((__compact_param_1.clone()).is_left) {
-                    let __compact_value_24 = (((__compact_param_1.clone()).right).clone()).bytes;
+                if if !((recipient.clone()).is_left) {
+                    let __compact_value_24 = (((recipient.clone()).right).clone()).bytes;
                     __compact_value_24 == (__compact_expression_local_1.clone()).bytes
                 } else {
                     false
@@ -1159,7 +1140,7 @@ pub mod ledger_contract {
                         context,
                         |mut context| -> Result<_, runtime::CompactError> {
                             let __compact_call_argument_25 = __compact_expression_local_17.clone();
-                            let __compact_call_argument_26 = __compact_param_1.clone();
+                            let __compact_call_argument_26 = recipient.clone();
                             let __compact_expression_local_27: runtime::FixedBytes<32> =
                                 crate::pure_circuits::coinCommitment(
                                     __compact_call_argument_25,
@@ -1224,14 +1205,14 @@ pub mod ledger_contract {
                         ])
                         .expect("validated Compact Field literal");
                         let __compact_element_33 =
-                            runtime::degrade_to_transient((__compact_param_0.clone()).nonce);
+                            runtime::degrade_to_transient((input.clone()).nonce);
                         let __compact_struct_member_34: runtime::FixedBytes<32> =
                             runtime::upgrade_from_transient(runtime::transient_hash((
                                 __compact_element_32,
                                 __compact_element_33,
                             )));
                         let __compact_struct_member_35: runtime::FixedBytes<32> =
-                            (__compact_param_0.clone()).color;
+                            (input.clone()).color;
                         let __compact_struct_member_36: runtime::BoundedUint<
                             340282366920938463463374607431768211455,
                         > = __compact_expression_local_11;
@@ -1310,9 +1291,9 @@ pub mod ledger_contract {
     }
     pub(crate) fn sendImmediateShielded<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: crate::types::ShieldedCoinInfo,
-        __compact_param_1: crate::types::Either,
-        __compact_param_2: runtime::BoundedUint<340282366920938463463374607431768211455>,
+        input: crate::types::ShieldedCoinInfo,
+        target: crate::types::Either,
+        value: runtime::BoundedUint<340282366920938463463374607431768211455>,
     ) -> Result<
         runtime::context::CircuitResult<Private, crate::types::ShieldedSendResult>,
         runtime::CompactError,
@@ -1320,11 +1301,11 @@ pub mod ledger_contract {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_call_argument_0 = __compact_param_0.clone();
+        let __compact_call_argument_0 = input.clone();
         let __compact_call_argument_1 =
             crate::pure_circuits::upcastQualifiedCoin(__compact_call_argument_0)?;
-        let __compact_call_argument_2 = __compact_param_1.clone();
-        let __compact_call_argument_3 = __compact_param_2;
+        let __compact_call_argument_2 = target.clone();
+        let __compact_call_argument_3 = value;
         let __compact_call_4 = sendShielded(
             context,
             __compact_call_argument_1,
@@ -1344,8 +1325,8 @@ pub mod ledger_contract {
     }
     pub(crate) fn mergeCoin<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: crate::types::QualifiedShieldedCoinInfo,
-        __compact_param_1: crate::types::QualifiedShieldedCoinInfo,
+        a: crate::types::QualifiedShieldedCoinInfo,
+        b: crate::types::QualifiedShieldedCoinInfo,
     ) -> Result<
         runtime::context::CircuitResult<Private, crate::types::ShieldedCoinInfo>,
         runtime::CompactError,
@@ -1360,7 +1341,7 @@ pub mod ledger_contract {
             crate::types::ContractAddress {
                 bytes: runtime::ledger::contract_address_bytes(&__compact_query_0.result),
             };
-        let __compact_zswap_coin_2 = __compact_param_0.clone();
+        let __compact_zswap_coin_2 = a.clone();
         context.create_zswap_input(
             (runtime::ledger::coin_info_from_compact(
                 __compact_zswap_coin_2.nonce,
@@ -1370,7 +1351,7 @@ pub mod ledger_contract {
             .qualify(__compact_zswap_coin_2.mt_index.value() as u64),
         );
         private_transcript_outputs.push(runtime::fab::AlignedValue::from(()));
-        let __compact_call_argument_3 = __compact_param_0.clone();
+        let __compact_call_argument_3 = a.clone();
         let __compact_call_argument_4 =
             crate::pure_circuits::downcastQualifiedCoin(__compact_call_argument_3)?;
         let __compact_call_argument_5 = __compact_expression_local_1.clone();
@@ -1385,7 +1366,7 @@ pub mod ledger_contract {
         ))?;
         context = step.context;
         total_cost += step.gas_cost;
-        let __compact_zswap_coin_8 = __compact_param_1.clone();
+        let __compact_zswap_coin_8 = b.clone();
         context.create_zswap_input(
             (runtime::ledger::coin_info_from_compact(
                 __compact_zswap_coin_8.nonce,
@@ -1395,7 +1376,7 @@ pub mod ledger_contract {
             .qualify(__compact_zswap_coin_8.mt_index.value() as u64),
         );
         private_transcript_outputs.push(runtime::fab::AlignedValue::from(()));
-        let __compact_call_argument_9 = __compact_param_1.clone();
+        let __compact_call_argument_9 = b.clone();
         let __compact_call_argument_10 =
             crate::pure_circuits::downcastQualifiedCoin(__compact_call_argument_9)?;
         let __compact_call_argument_11 = __compact_expression_local_1.clone();
@@ -1410,8 +1391,8 @@ pub mod ledger_contract {
         ))?;
         context = step.context;
         total_cost += step.gas_cost;
-        let __compact_value_14 = (__compact_param_0.clone()).color;
-        if !(__compact_value_14 == (__compact_param_1.clone()).color) {
+        let __compact_value_14 = (a.clone()).color;
+        if !(__compact_value_14 == (b.clone()).color) {
             return Err(runtime::CompactError::AssertionFailed(
                 "Can only merge coins of the same color".to_owned(),
             ));
@@ -1422,18 +1403,18 @@ pub mod ledger_contract {
             108u8, 118u8, 101u8, 0u8, 0u8, 0u8, 0u8,
         ])
         .expect("validated Compact Field literal");
-        let __compact_element_16 = runtime::degrade_to_transient((__compact_param_0.clone()).nonce);
+        let __compact_element_16 = runtime::degrade_to_transient((a.clone()).nonce);
         let __compact_struct_member_17: runtime::FixedBytes<32> = runtime::upgrade_from_transient(
             runtime::transient_hash((__compact_element_15, __compact_element_16)),
         );
-        let __compact_struct_member_18: runtime::FixedBytes<32> = (__compact_param_0.clone()).color;
+        let __compact_struct_member_18: runtime::FixedBytes<32> = (a.clone()).color;
         let __compact_value_19 =
             <runtime::WideUint<1u128, 340282366920938463463374607431768211454u128>>::from_le_bytes(
-                &((__compact_param_0.clone()).value).value().to_le_bytes(),
+                &((a.clone()).value).value().to_le_bytes(),
             )?;
         let __compact_value_20 =
             <runtime::WideUint<1u128, 340282366920938463463374607431768211454u128>>::from_le_bytes(
-                &((__compact_param_1.clone()).value).value().to_le_bytes(),
+                &((b.clone()).value).value().to_le_bytes(),
             )?;
         let __compact_struct_member_21: runtime::BoundedUint<
             340282366920938463463374607431768211455,
@@ -1499,8 +1480,8 @@ pub mod ledger_contract {
     }
     pub(crate) fn mergeCoinImmediate<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: crate::types::QualifiedShieldedCoinInfo,
-        __compact_param_1: crate::types::ShieldedCoinInfo,
+        a: crate::types::QualifiedShieldedCoinInfo,
+        b: crate::types::ShieldedCoinInfo,
     ) -> Result<
         runtime::context::CircuitResult<Private, crate::types::ShieldedCoinInfo>,
         runtime::CompactError,
@@ -1508,8 +1489,8 @@ pub mod ledger_contract {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_call_argument_0 = __compact_param_0.clone();
-        let __compact_call_argument_1 = __compact_param_1.clone();
+        let __compact_call_argument_0 = a.clone();
+        let __compact_call_argument_1 = b.clone();
         let __compact_call_argument_2 =
             crate::pure_circuits::upcastQualifiedCoin(__compact_call_argument_1)?;
         let __compact_call_3 = mergeCoin(
@@ -1531,8 +1512,8 @@ pub mod ledger_contract {
     pub fn vote_commit<Private, W: TryWitnesses<Private>>(
         context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: bool,
-        __compact_param_1: crate::types::ShieldedCoinInfo,
+        ballot: bool,
+        votingCoin: crate::types::ShieldedCoinInfo,
     ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
@@ -1561,7 +1542,7 @@ pub mod ledger_contract {
             ));
         }
         let mut context = context;
-        let __compact_value_4 = (__compact_param_1.clone()).color;
+        let __compact_value_4 = (votingCoin.clone()).color;
         let __compact_call_5 = dao_voting_token(context)?;
         context = __compact_call_5.context;
         total_cost += __compact_call_5.gas_cost;
@@ -1570,7 +1551,7 @@ pub mod ledger_contract {
                 "Expected own voting token to provided".to_owned(),
             ));
         }
-        let __compact_value_6 = (__compact_param_1.clone()).value;
+        let __compact_value_6 = (votingCoin.clone()).value;
         if !(__compact_value_6
             == runtime::BoundedUint::<340282366920938463463374607431768211455>::new(1u128)
                 .expect("Compact Uint literal fits its maximum"))
@@ -1606,16 +1587,15 @@ pub mod ledger_contract {
                 "Attempted to double commit a vote".to_owned(),
             ));
         }
-        let __compact_call_argument_11 = __compact_param_1.clone();
+        let __compact_call_argument_11 = votingCoin.clone();
         let call_step = receiveShielded(context, __compact_call_argument_11)?;
         private_transcript_outputs.extend(call_step.private_transcript_outputs);
         let context = call_step.context;
         total_cost += call_step.gas_cost;
-        let __compact_call_argument_12 = __compact_param_1.clone();
-        let __compact_struct_member_13: runtime::FixedBytes<32> = runtime::FixedBytes::new([
-            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-        ]);
+        let __compact_call_argument_12 = votingCoin.clone();
+        let __compact_struct_member_13: runtime::FixedBytes<32> = runtime::FixedBytes::new(
+            *b"\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+        );
         let __compact_call_argument_14 = crate::types::ZswapCoinPublicKey {
             bytes: __compact_struct_member_13,
         };
@@ -1633,7 +1613,7 @@ pub mod ledger_contract {
         let context = call_step.context;
         total_cost += call_step.gas_cost;
         let mut context = context;
-        let __compact_argument_17 = __compact_param_0;
+        let __compact_argument_17 = ballot;
         let __compact_witness_meter_18 = runtime::context::WitnessReadMeter::new(&context);
         let (__compact_next_private_18, __compact_witness_18) = witnesses.local_record_vote(
             context.witness_context_with(LedgerView {
@@ -1646,17 +1626,14 @@ pub mod ledger_contract {
         context.private_state = __compact_next_private_18;
         private_transcript_outputs.push(runtime::fab::AlignedValue::from(__compact_witness_18));
         let mut context = context;
-        let __compact_call_argument_19 = if __compact_param_0 {
-            runtime::FixedBytes::new([
-                121u8, 101u8, 115u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                0u8,
-            ])
+        let __compact_call_argument_19 = if ballot {
+            runtime::FixedBytes::new(
+                *b"yes\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+            )
         } else {
-            runtime::FixedBytes::new([
-                110u8, 111u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            ])
+            runtime::FixedBytes::new(
+                *b"no\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+            )
         };
         let __compact_call_argument_20 = __compact_action_local_0;
         let __compact_call_21 = commit_with_sk(
@@ -1770,16 +1747,13 @@ pub mod ledger_contract {
         }
         let mut context = context;
         let __compact_call_argument_9 = if (__compact_action_local_2.clone()).value {
-            runtime::FixedBytes::new([
-                121u8, 101u8, 115u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                0u8,
-            ])
+            runtime::FixedBytes::new(
+                *b"yes\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+            )
         } else {
-            runtime::FixedBytes::new([
-                110u8, 111u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-                0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            ])
+            runtime::FixedBytes::new(
+                *b"no\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+            )
         };
         let __compact_call_argument_10 = __compact_action_local_0;
         let __compact_call_11 = commit_with_sk(
@@ -2011,14 +1985,14 @@ pub mod ledger_contract {
     pub fn set_topic<Private, W: TryWitnesses<Private>>(
         context: runtime::context::CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: runtime::OpaqueString,
-        __compact_param_1: crate::types::ZswapCoinPublicKey,
-        __compact_param_2: crate::types::ShieldedCoinInfo,
+        topic_param: runtime::OpaqueString,
+        beneficiary_param: crate::types::ZswapCoinPublicKey,
+        seedCoin: crate::types::ShieldedCoinInfo,
     ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_value_0 = (__compact_param_2.clone()).value;
+        let __compact_value_0 = (seedCoin.clone()).value;
         let __compact_query_1 = crate::ledger_slots::costs.read(context)?;
         context = __compact_query_1.context;
         total_cost += __compact_query_1.gas_cost;
@@ -2028,7 +2002,7 @@ pub mod ledger_contract {
                 340282366920938463463374607431768211455,
             >((__compact_query_1.result).seed_dust)?
         {
-            let __compact_value_2 = (__compact_param_2.clone()).color;
+            let __compact_value_2 = (seedCoin.clone()).color;
             __compact_value_2 == crate::pure_circuits::nativeToken()?
         } else {
             false
@@ -2071,7 +2045,7 @@ pub mod ledger_contract {
                 "Attempted to set topic after setup phase".to_owned(),
             ));
         }
-        let __compact_call_argument_9 = __compact_param_2.clone();
+        let __compact_call_argument_9 = seedCoin.clone();
         let call_step = receiveShielded(context, __compact_call_argument_9)?;
         private_transcript_outputs.extend(call_step.private_transcript_outputs);
         let context = call_step.context;
@@ -2092,7 +2066,7 @@ pub mod ledger_contract {
             };
             let __compact_action_local_2: crate::types::Either =
                 crate::pure_circuits::right(__compact_call_argument_12)?;
-            let __compact_coin_13 = __compact_param_2.clone();
+            let __compact_coin_13 = seedCoin.clone();
             let __compact_recipient_14 = __compact_action_local_2.clone();
             let step = crate::ledger_slots::pot.write_coin(
                 context,
@@ -2121,7 +2095,7 @@ pub mod ledger_contract {
             context = __compact_query_15.context;
             total_cost += __compact_query_15.gas_cost;
             let __compact_call_argument_16 = __compact_query_15.result;
-            let __compact_call_argument_17 = __compact_param_2.clone();
+            let __compact_call_argument_17 = seedCoin.clone();
             let __compact_call_18 = mergeCoinImmediate(
                 context,
                 __compact_call_argument_16,
@@ -2159,13 +2133,13 @@ pub mod ledger_contract {
             total_cost += step.gas_cost;
             context
         };
-        let __compact_call_argument_23 = __compact_param_0.clone();
+        let __compact_call_argument_23 = topic_param.clone();
         let __compact_action_local_5: crate::types::Maybe =
             crate::pure_circuits::__compact_function_some_179(__compact_call_argument_23)?;
         let step = crate::ledger_slots::topic.write(context, __compact_action_local_5.clone())?;
         let context = step.context;
         total_cost += step.gas_cost;
-        let __compact_call_argument_24 = __compact_param_1.clone();
+        let __compact_call_argument_24 = beneficiary_param.clone();
         let __compact_action_local_6: crate::types::MaybeCompact1 =
             crate::pure_circuits::__compact_function_some_180(__compact_call_argument_24)?;
         let step =
@@ -2185,15 +2159,15 @@ pub mod ledger_contract {
     }
     pub fn buy_in<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: crate::types::ShieldedCoinInfo,
-        __compact_param_1: runtime::BoundedUint<18446744073709551615>,
+        coin: crate::types::ShieldedCoinInfo,
+        amount: runtime::BoundedUint<18446744073709551615>,
     ) -> Result<
         runtime::context::CircuitResult<Private, crate::types::ShieldedCoinInfo>,
         runtime::CompactError,
     > {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
-        let __compact_value_0 = __compact_param_1;
+        let __compact_value_0 = amount;
         if !(__compact_value_0
             != runtime::BoundedUint::<18446744073709551615>::new(0u128)
                 .expect("Compact Uint literal fits its maximum"))
@@ -2203,7 +2177,7 @@ pub mod ledger_contract {
             ));
         }
         let mut context = context;
-        let __compact_value_1 = (__compact_param_0.clone()).value;
+        let __compact_value_1 = (coin.clone()).value;
         let __compact_query_2 = crate::ledger_slots::costs.read(context)?;
         context = __compact_query_2.context;
         total_cost += __compact_query_2.gas_cost;
@@ -2214,7 +2188,7 @@ pub mod ledger_contract {
         let __compact_value_4 = runtime::cast_unsigned::<
             18446744073709551615,
             340282366920938463426481119284349108225,
-        >(__compact_param_1)?;
+        >(amount)?;
         if !(if __compact_value_1
             == runtime::cast_unsigned::<
                 340282366920938463426481119284349108225,
@@ -2225,7 +2199,7 @@ pub mod ledger_contract {
                 340282366920938463426481119284349108225,
             >(__compact_value_3, __compact_value_4)?)?
         {
-            let __compact_value_5 = (__compact_param_0.clone()).color;
+            let __compact_value_5 = (coin.clone()).color;
             __compact_value_5 == crate::pure_circuits::nativeToken()?
         } else {
             false
@@ -2234,7 +2208,7 @@ pub mod ledger_contract {
                 "Invalid buy-in, expected configured buy_in for each voting token".to_owned(),
             ));
         }
-        let __compact_call_argument_6 = __compact_param_0.clone();
+        let __compact_call_argument_6 = coin.clone();
         let call_step = receiveShielded(context, __compact_call_argument_6)?;
         private_transcript_outputs.extend(call_step.private_transcript_outputs);
         let context = call_step.context;
@@ -2255,7 +2229,7 @@ pub mod ledger_contract {
             };
             let __compact_action_local_0: crate::types::Either =
                 crate::pure_circuits::right(__compact_call_argument_9)?;
-            let __compact_coin_10 = __compact_param_0.clone();
+            let __compact_coin_10 = coin.clone();
             let __compact_recipient_11 = __compact_action_local_0.clone();
             let step = crate::ledger_slots::pot.write_coin(
                 context,
@@ -2284,7 +2258,7 @@ pub mod ledger_contract {
             context = __compact_query_12.context;
             total_cost += __compact_query_12.gas_cost;
             let __compact_call_argument_13 = __compact_query_12.result;
-            let __compact_call_argument_14 = __compact_param_0.clone();
+            let __compact_call_argument_14 = coin.clone();
             let __compact_call_15 = mergeCoinImmediate(
                 context,
                 __compact_call_argument_13,
@@ -2324,11 +2298,11 @@ pub mod ledger_contract {
         };
         let mut context = context;
         let __compact_call_argument_20 = crate::pure_circuits::dao_token_domain_separator()?;
-        let __compact_call_argument_21 = __compact_param_1;
+        let __compact_call_argument_21 = amount;
         let __compact_call_argument_22 =
             runtime::BoundedUint::<340282366920938463463374607431768211455>::new(0u128)
                 .expect("Compact Uint literal fits its maximum");
-        let __compact_call_argument_23 = (__compact_param_0.clone()).nonce;
+        let __compact_call_argument_23 = (coin.clone()).nonce;
         let __compact_call_argument_24 = crate::pure_circuits::evolveNonce(
             __compact_call_argument_22,
             __compact_call_argument_23,
@@ -2526,7 +2500,7 @@ pub mod ledger_contract {
     }
     pub(crate) fn reset_state<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: bool,
+        reset_pot: bool,
     ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
@@ -2567,7 +2541,7 @@ pub mod ledger_contract {
         let context = step.context;
         total_cost += step.gas_cost;
         let mut context = context;
-        context = if __compact_param_0 {
+        context = if reset_pot {
             #[allow(unused_mut)]
             let mut context = context;
             let __compact_action_local_3: crate::types::QualifiedShieldedCoinInfo =
@@ -2594,7 +2568,7 @@ pub mod ledger_contract {
     }
     pub(crate) fn commitment_nullifier<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::FixedBytes<32>,
+        sk: runtime::FixedBytes<32>,
     ) -> Result<
         runtime::context::CircuitResult<Private, runtime::FixedBytes<32>>,
         runtime::CompactError,
@@ -2602,11 +2576,8 @@ pub mod ledger_contract {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_element_0 = runtime::FixedBytes::new([
-            108u8, 97u8, 114u8, 101u8, 115u8, 58u8, 117u8, 100u8, 97u8, 111u8, 58u8, 99u8, 109u8,
-            45u8, 110u8, 117u8, 108u8, 58u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            0u8, 0u8, 0u8,
-        ]);
+        let __compact_element_0 =
+            runtime::FixedBytes::new(*b"lares:udao:cm-nul:\0\0\0\0\0\0\0\0\0\0\0\0\0\0");
         let __compact_query_1 = crate::ledger_slots::round.read(context)?;
         context = __compact_query_1.context;
         total_cost += __compact_query_1.gas_cost;
@@ -2622,7 +2593,7 @@ pub mod ledger_contract {
             .try_into()
             .expect("canonical Field is 32 bytes"),
         );
-        let __compact_element_3 = __compact_param_0;
+        let __compact_element_3 = sk;
         let result = runtime::persistent_hash((
             __compact_element_0,
             __compact_element_2,
@@ -2637,7 +2608,7 @@ pub mod ledger_contract {
     }
     pub(crate) fn reveal_nullifier<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::FixedBytes<32>,
+        sk: runtime::FixedBytes<32>,
     ) -> Result<
         runtime::context::CircuitResult<Private, runtime::FixedBytes<32>>,
         runtime::CompactError,
@@ -2645,11 +2616,8 @@ pub mod ledger_contract {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_element_0 = runtime::FixedBytes::new([
-            108u8, 97u8, 114u8, 101u8, 115u8, 58u8, 117u8, 100u8, 97u8, 111u8, 58u8, 114u8, 118u8,
-            45u8, 110u8, 117u8, 108u8, 58u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8,
-            0u8, 0u8, 0u8,
-        ]);
+        let __compact_element_0 =
+            runtime::FixedBytes::new(*b"lares:udao:rv-nul:\0\0\0\0\0\0\0\0\0\0\0\0\0\0");
         let __compact_query_1 = crate::ledger_slots::round.read(context)?;
         context = __compact_query_1.context;
         total_cost += __compact_query_1.gas_cost;
@@ -2665,7 +2633,7 @@ pub mod ledger_contract {
             .try_into()
             .expect("canonical Field is 32 bytes"),
         );
-        let __compact_element_3 = __compact_param_0;
+        let __compact_element_3 = sk;
         let result = runtime::persistent_hash((
             __compact_element_0,
             __compact_element_2,
@@ -2680,8 +2648,8 @@ pub mod ledger_contract {
     }
     pub(crate) fn commit_with_sk<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::FixedBytes<32>,
-        __compact_param_1: runtime::FixedBytes<32>,
+        ballot: runtime::FixedBytes<32>,
+        sk: runtime::FixedBytes<32>,
     ) -> Result<
         runtime::context::CircuitResult<Private, runtime::FixedBytes<32>>,
         runtime::CompactError,
@@ -2689,7 +2657,7 @@ pub mod ledger_contract {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_element_0 = __compact_param_0;
+        let __compact_element_0 = ballot;
         let __compact_query_1 = crate::ledger_slots::round.read(context)?;
         context = __compact_query_1.context;
         total_cost += __compact_query_1.gas_cost;
@@ -2705,7 +2673,7 @@ pub mod ledger_contract {
             .try_into()
             .expect("canonical Field is 32 bytes"),
         );
-        let __compact_element_3 = __compact_param_1;
+        let __compact_element_3 = sk;
         let result = runtime::persistent_hash((
             __compact_element_0,
             __compact_element_2,

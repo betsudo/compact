@@ -209,17 +209,13 @@ pub mod ledger_contract {
     }
     pub fn recordFreshEnough<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: crate::types::VerifierPolicy,
-        __compact_param_1: crate::types::Attestation,
-        __compact_param_2: runtime::BoundedUint<18446744073709551615>,
+        policy: crate::types::VerifierPolicy,
+        attestation: crate::types::Attestation,
+        currentTime: runtime::BoundedUint<18446744073709551615>,
     ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        crate::pure_circuits::assertFreshEnough(
-            __compact_param_0.clone(),
-            __compact_param_1.clone(),
-            __compact_param_2,
-        )?;
+        crate::pure_circuits::assertFreshEnough(policy.clone(), attestation.clone(), currentTime)?;
         let __compact_action_local_0: runtime::BoundedUint<65535> =
             runtime::BoundedUint::<65535>::new(1u128)
                 .expect("Compact Uint literal fits its maximum");

@@ -188,7 +188,11 @@ pub(super) fn run(root: &Path) -> Result<(), Box<dyn Error>> {
     } else {
         ARTIFACTS
     };
-    v3::validate_pinned_artifacts(root, artifacts)?;
+    v3::validate_pinned_artifacts_current(
+        root,
+        artifacts,
+        "family:stateful_product_vector_widening/proofs",
+    )?;
     if root
         .join("stateful-product-vector-proof-result.json")
         .exists()

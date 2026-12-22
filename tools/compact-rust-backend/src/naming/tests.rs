@@ -131,6 +131,43 @@ fn parameter_fallbacks_preserve_one_namespace_for_reserved_raw_and_dollar_names(
 }
 
 #[test]
+fn native_parameter_names_reserve_declared_callee_collisions() {
+    let mut circuit = helper("unit_result");
+    circuit.parameters.push(Parameter {
+        name: "selected".into(),
+        ty: Type::Boolean,
+    });
+    let declarations = [circuit.clone()];
+    let circuits = declarations
+        .iter()
+        .map(|value| (value.name.as_str(), value))
+        .collect();
+    assert_eq!(
+        native_parameter_idents(&circuit, &circuits)[0].to_string(),
+        "selected"
+    );
+
+    let declarations = [circuit.clone(), helper("selected")];
+    let circuits = declarations
+        .iter()
+        .map(|value| (value.name.as_str(), value))
+        .collect();
+    assert_eq!(
+        native_parameter_idents(&circuit, &circuits)[0].to_string(),
+        "selected"
+    );
+
+    circuit.actions.push(StateAction::CircuitCall {
+        name: "selected".into(),
+        arguments: vec![],
+    });
+    assert_eq!(
+        native_parameter_idents(&circuit, &circuits)[0].to_string(),
+        "__compact_param_0"
+    );
+}
+
+#[test]
 fn normalized_public_circuit_collisions_refuse_instead_of_aliasing() {
     for names in [["a$b", "a_b"], ["type", "r#type"], ["foo", "r#foo"]] {
         assert!(matches!(
@@ -202,4 +239,43 @@ fn repeated_rendering_ignores_source_location_metadata_for_internal_names() {
     assert_eq!(names, internal_names(&after));
     assert!(!after.contains("secret-path-sentinel"));
     assert_eq!(before, after);
+}
+
+#[test]
+fn shared_ingress_reserves_prelude_variants_and_normalization_sensitive_keys() {
+    let source_names = ["Ok", "r#Err", "Some", "None", "é", "e\u{301}", "readable"];
+    let parameters = source_names.map(|name| Parameter {
+        name: name.into(),
+        ty: Type::Field,
+    });
+    let names = parameter_idents(&parameters, &[])
+        .iter()
+        .map(ToString::to_string)
+        .collect::<Vec<_>>();
+    assert_eq!(
+        names,
+        [
+            "__compact_param_0",
+            "__compact_param_1",
+            "__compact_param_2",
+            "__compact_param_3",
+            "__compact_param_4",
+            "__compact_param_5",
+            "readable",
+        ]
+    );
+    assert_eq!(
+        parameters
+            .iter()
+            .map(|p| p.name.as_str())
+            .collect::<Vec<_>>(),
+        source_names
+    );
+    assert_eq!(
+        names
+            .iter()
+            .collect::<std::collections::BTreeSet<_>>()
+            .len(),
+        names.len()
+    );
 }

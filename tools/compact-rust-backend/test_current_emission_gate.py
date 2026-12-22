@@ -98,6 +98,8 @@ class CurrentEmissionTests(unittest.TestCase):
                                   str(self.root/self.admission['compilerExecutable']))
 
     def test_positive_all75_exact_original_and_current_identities(self):
+        # Both independently selected current readers must freeze the same registry.
+        self.assertEqual(gate.ORIGINAL_FIELDS_SHA256, gate.safe.ORIGINAL_FIELDS_SHA256)
         bindings=self.load()
         self.assertEqual(len(bindings),75)
         self.assertEqual(set(bindings),{self.root/r['original'] for r in self.cohort})

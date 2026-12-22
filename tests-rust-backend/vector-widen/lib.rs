@@ -19,11 +19,17 @@
 pub use midnight_compact_runtime as runtime;
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod pure_circuits {
+    use self::runtime::BoundedUint;
+    use self::runtime::CompactError;
+    use self::runtime::Field;
+    use self::runtime::FixedBytes;
+    use self::runtime::FixedVector;
+    use self::runtime::WideUint;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub fn widen(
-        values: runtime::FixedVector<runtime::BoundedUint<255>, 2>,
-    ) -> Result<runtime::FixedVector<runtime::Field, 2>, runtime::CompactError> {
+        values: FixedVector<BoundedUint<255>, 2>,
+    ) -> Result<FixedVector<Field, 2>, CompactError> {
         Ok({
             let __compact_cast_source_0 = values.clone();
             runtime::FixedVector::new(
@@ -36,16 +42,16 @@ pub mod pure_circuits {
         })
     }
     pub fn widen_elements(
-        value: runtime::BoundedUint<4294967295>,
-    ) -> Result<runtime::FixedVector<runtime::Field, 2>, runtime::CompactError> {
+        value: BoundedUint<4294967295>,
+    ) -> Result<FixedVector<Field, 2>, CompactError> {
         Ok(runtime::FixedVector::new([
             runtime::Field::from((value).value()),
             runtime::Field::from((value).value()),
         ]))
     }
     pub fn hash_widened(
-        values: runtime::FixedVector<runtime::BoundedUint<255>, 2>,
-    ) -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
+        values: FixedVector<BoundedUint<255>, 2>,
+    ) -> Result<FixedBytes<32>, CompactError> {
         Ok(runtime::persistent_hash({
             let __compact_cast_source_0 = values.clone();
             runtime::FixedVector::new(
@@ -58,8 +64,8 @@ pub mod pure_circuits {
         }))
     }
     pub fn hash_nested(
-        values: runtime::FixedVector<runtime::BoundedUint<255>, 2>,
-    ) -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
+        values: FixedVector<BoundedUint<255>, 2>,
+    ) -> Result<FixedBytes<32>, CompactError> {
         Ok(runtime::persistent_hash(runtime::FixedVector::new([{
             let __compact_cast_source_0 = values.clone();
             runtime::FixedVector::new(
@@ -72,8 +78,8 @@ pub mod pure_circuits {
         }])))
     }
     pub fn widen_unsigned(
-        values: runtime::FixedVector<runtime::BoundedUint<255>, 2>,
-    ) -> Result<runtime::FixedVector<runtime::BoundedUint<65535>, 2>, runtime::CompactError> {
+        values: FixedVector<BoundedUint<255>, 2>,
+    ) -> Result<FixedVector<BoundedUint<65535>, 2>, CompactError> {
         Ok({
             let __compact_cast_source_0 = values.clone();
             let mut __compact_cast_values_0 = ::std::vec::Vec::with_capacity(2);
@@ -88,11 +94,8 @@ pub mod pure_circuits {
         })
     }
     pub fn widen_unsigned_nested(
-        values: runtime::FixedVector<runtime::FixedVector<runtime::BoundedUint<255>, 2>, 2>,
-    ) -> Result<
-        runtime::FixedVector<runtime::FixedVector<runtime::BoundedUint<65535>, 2>, 2>,
-        runtime::CompactError,
-    > {
+        values: FixedVector<FixedVector<BoundedUint<255>, 2>, 2>,
+    ) -> Result<FixedVector<FixedVector<BoundedUint<65535>, 2>, 2>, CompactError> {
         Ok({
             let __compact_cast_source_0 = values.clone();
             let mut __compact_cast_values_0 = ::std::vec::Vec::with_capacity(2);
@@ -117,17 +120,8 @@ pub mod pure_circuits {
         })
     }
     pub fn widen_unsigned_tuple(
-        values: runtime::FixedVector<(runtime::BoundedUint<255>, runtime::BoundedUint<65535>), 2>,
-    ) -> Result<
-        runtime::FixedVector<
-            (
-                runtime::BoundedUint<65535>,
-                runtime::BoundedUint<4294967295>,
-            ),
-            2,
-        >,
-        runtime::CompactError,
-    > {
+        values: FixedVector<(BoundedUint<255>, BoundedUint<65535>), 2>,
+    ) -> Result<FixedVector<(BoundedUint<65535>, BoundedUint<4294967295>), 2>, CompactError> {
         Ok({
             let __compact_cast_source_0 = values.clone();
             let mut __compact_cast_values_0 = ::std::vec::Vec::with_capacity(2);
@@ -149,13 +143,10 @@ pub mod pure_circuits {
         })
     }
     pub fn widen_unsigned_to_wide(
-        values: runtime::FixedVector<runtime::BoundedUint<255>, 2>,
+        values: FixedVector<BoundedUint<255>, 2>,
     ) -> Result<
-        runtime::FixedVector<
-            runtime::WideUint<1u128, 340282366920938463463374607431768211455u128>,
-            2,
-        >,
-        runtime::CompactError,
+        FixedVector<WideUint<1u128, 340282366920938463463374607431768211455u128>, 2>,
+        CompactError,
     > {
         Ok({
             let __compact_cast_source_0 = values.clone();
@@ -175,19 +166,16 @@ pub mod pure_circuits {
         })
     }
     pub fn widen_wide_unsigned(
-        values: runtime::FixedVector<
-            runtime::WideUint<1u128, 340282366920938463463374607431768211455u128>,
-            2,
-        >,
+        values: FixedVector<WideUint<1u128, 340282366920938463463374607431768211455u128>, 2>,
     ) -> Result<
-        runtime::FixedVector<
-            runtime::WideUint<
+        FixedVector<
+            WideUint<
                 1329227995784915872903807060280344575u128,
                 340282366920938463463374607431768211455u128,
             >,
             2,
         >,
-        runtime::CompactError,
+        CompactError,
     > {
         Ok({
             let __compact_cast_source_0 = values.clone();
@@ -207,8 +195,8 @@ pub mod pure_circuits {
         })
     }
     pub fn widen_empty_unsigned(
-        values: runtime::FixedVector<runtime::BoundedUint<255>, 0>,
-    ) -> Result<runtime::FixedVector<runtime::BoundedUint<65535>, 0>, runtime::CompactError> {
+        values: FixedVector<BoundedUint<255>, 0>,
+    ) -> Result<FixedVector<BoundedUint<65535>, 0>, CompactError> {
         Ok({
             let __compact_cast_source_0 = values.clone();
             let mut __compact_cast_values_0 = ::std::vec::Vec::with_capacity(0);
@@ -223,8 +211,8 @@ pub mod pure_circuits {
         })
     }
     pub fn map_unsigned(
-        values: runtime::FixedVector<runtime::BoundedUint<255>, 2>,
-    ) -> Result<runtime::FixedVector<runtime::BoundedUint<65535>, 2>, runtime::CompactError> {
+        values: FixedVector<BoundedUint<255>, 2>,
+    ) -> Result<FixedVector<BoundedUint<65535>, 2>, CompactError> {
         ({
             let __compact_cast_source_0 = values.clone();
             let mut __compact_cast_values_0 = ::std::vec::Vec::with_capacity(2);
@@ -237,17 +225,17 @@ pub mod pure_circuits {
                     .expect("Vector coercion preserves its length"),
             )
         })
-        .try_map(|value| -> Result<_, runtime::CompactError> { Ok(value) })
+        .try_map(|value| -> Result<_, CompactError> { Ok(value) })
     }
     pub(crate) fn last_unsigned(
-        accumulator: runtime::BoundedUint<65535>,
-        item: runtime::BoundedUint<65535>,
-    ) -> Result<runtime::BoundedUint<65535>, runtime::CompactError> {
+        accumulator: BoundedUint<65535>,
+        item: BoundedUint<65535>,
+    ) -> Result<BoundedUint<65535>, CompactError> {
         Ok(item)
     }
     pub fn fold_unsigned(
-        values: runtime::FixedVector<runtime::BoundedUint<255>, 2>,
-    ) -> Result<runtime::BoundedUint<65535>, runtime::CompactError> {
+        values: FixedVector<BoundedUint<255>, 2>,
+    ) -> Result<BoundedUint<65535>, CompactError> {
         Ok({
             let __compact_fold_source = {
                 let __compact_cast_source_0 = values.clone();
@@ -270,8 +258,8 @@ pub mod pure_circuits {
         })
     }
     pub fn fold_mapped_unsigned(
-        values: runtime::FixedVector<runtime::BoundedUint<255>, 2>,
-    ) -> Result<runtime::BoundedUint<65535>, runtime::CompactError> {
+        values: FixedVector<BoundedUint<255>, 2>,
+    ) -> Result<BoundedUint<65535>, CompactError> {
         Ok({
             let __compact_fold_source = ({
                 let __compact_cast_source_0 = values.clone();
@@ -285,7 +273,7 @@ pub mod pure_circuits {
                         .expect("Vector coercion preserves its length"),
                 )
             })
-            .try_map(|value| -> Result<_, runtime::CompactError> { Ok(value) })?;
+            .try_map(|value| -> Result<_, CompactError> { Ok(value) })?;
             let __compact_fold_accumulator = runtime::BoundedUint::<65535>::new(0u128)
                 .expect("Compact Uint literal fits its maximum");
             __compact_fold_source.into_array().into_iter().try_fold(
@@ -295,19 +283,19 @@ pub mod pure_circuits {
         })
     }
     pub fn map_empty_fields(
-        values: runtime::FixedVector<runtime::Field, 2>,
-    ) -> Result<runtime::FixedVector<runtime::Field, 2>, runtime::CompactError> {
-        ((values.clone()).try_map(|value| -> Result<_, runtime::CompactError> {
+        values: FixedVector<Field, 2>,
+    ) -> Result<FixedVector<Field, 2>, CompactError> {
+        ((values.clone()).try_map(|value| -> Result<_, CompactError> {
             Ok(runtime::FixedVector::<runtime::Field, 0>::new([]))
         })?)
-        .try_map(|ignored| -> Result<_, runtime::CompactError> { Ok(runtime::Field::from(1u128)) })
+        .try_map(|ignored| -> Result<_, CompactError> { Ok(runtime::Field::from(1u128)) })
     }
     pub fn map_empty_booleans(
-        values: runtime::FixedVector<bool, 2>,
-    ) -> Result<runtime::FixedVector<bool, 2>, runtime::CompactError> {
-        ((values.clone()).try_map(|value| -> Result<_, runtime::CompactError> {
+        values: FixedVector<bool, 2>,
+    ) -> Result<FixedVector<bool, 2>, CompactError> {
+        ((values.clone()).try_map(|value| -> Result<_, CompactError> {
             Ok(runtime::FixedVector::<bool, 0>::new([]))
         })?)
-        .try_map(|ignored| -> Result<_, runtime::CompactError> { Ok(true) })
+        .try_map(|ignored| -> Result<_, CompactError> { Ok(true) })
     }
 }

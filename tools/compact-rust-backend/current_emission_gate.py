@@ -38,7 +38,10 @@ COHORT = TOOLS+'current_emission_cohort.json'
 COHORT_SHA256 = 'dedb6c20823e16d3707f7e4df156c71d24e3bcd4c368242fb18af1d6f1e44377'
 SIDECAR = TOOLS+'current_emission_fixtures.json'
 GOLDENS = TOOLS+'tests/current-emission'
-ORIGINAL_FIELDS_SHA256 = '507b073a484c357fcd64c528eff22f6c047a3f377915be14b3cc0d6a421d1b7e'
+# original291/readability-v1; exact reviewed ownership/consumer revision.
+# Historical original291/delivery-v1 remains evidence, never a fallback.
+# See doc/rust/qualification/original291-readability-v1.md.
+ORIGINAL_FIELDS_SHA256 = '58358d42081dcbd96bc52eda0c0c344a85cf3aa7564b149cdffb9e19102b5991'
 ROW_KEYS = {'original','currentSHA256','outputPrefix','rust','programs'}
 STATUS_KEYS = {'exit','limitError','postcheckError','survivingGroupPids'}
 require = safe.require

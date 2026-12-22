@@ -17,7 +17,7 @@
 //! This grants no authenticated key/prover or execution qualification.
 use std::{error::Error, path::Path};
 
-fn validate(root: &Path, descriptor: &str) -> Result<(), Box<dyn Error>> {
+fn validate(root: &Path, descriptor: &str, owner: &str) -> Result<(), Box<dyn Error>> {
     let value: serde_json::Value = serde_json::from_str(descriptor)?;
     if value["schema"] != "compact-current-typed-native-pair-artifacts/v1" {
         return Err("current native pair descriptor schema differs".into());
@@ -25,6 +25,12 @@ fn validate(root: &Path, descriptor: &str) -> Result<(), Box<dyn Error>> {
     let artifacts: std::collections::BTreeMap<String, String> =
         serde_json::from_value(value["artifacts"].clone())?;
     for (path, expected) in artifacts {
+        let expected = super::current_readable_raw::expected_digest(
+            owner,
+            descriptor.as_bytes(),
+            &path,
+            &expected,
+        )?;
         let bytes = std::fs::read(root.join(&path))?;
         if hex::encode(midnight_base_crypto::hash::persistent_hash(&bytes).0) != expected {
             return Err(format!("current native pair artifact differs: {path}").into());
@@ -39,6 +45,7 @@ pub(super) fn call_arg(root: &Path) -> Result<(), Box<dyn Error>> {
         include_str!(
             "../../compact-rust-backend/tests/call-arg-current-typed-native-artifacts.json"
         ),
+        "typed:call-arg",
     )
 }
 
@@ -48,6 +55,7 @@ pub(super) fn witness_vector(root: &Path) -> Result<(), Box<dyn Error>> {
         include_str!(
             "../../compact-rust-backend/tests/witness-vector-action-current-typed-native-artifacts.json"
         ),
+        "typed:witness-vector-action",
     )
 }
 
@@ -57,6 +65,7 @@ pub(super) fn inline_type_scope(root: &Path) -> Result<(), Box<dyn Error>> {
         include_str!(
             "../../compact-rust-backend/tests/inline-type-scope-current-typed-native-artifacts.json"
         ),
+        "typed:inline-type-scope",
     )
 }
 
@@ -66,6 +75,7 @@ pub(super) fn ternary(root: &Path) -> Result<(), Box<dyn Error>> {
         include_str!(
             "../../compact-rust-backend/tests/ternary-cond-current-typed-native-artifacts.json"
         ),
+        "typed:ternary-cond",
     )
 }
 

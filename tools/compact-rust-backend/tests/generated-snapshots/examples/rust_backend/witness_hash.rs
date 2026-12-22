@@ -24,6 +24,12 @@ pub mod pure_circuits {
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod ledger_contract {
+    use self::runtime::CompactError;
+    use self::runtime::Field;
+    use self::runtime::FixedBytes;
+    use self::runtime::context::CircuitContext;
+    use self::runtime::context::CircuitResult;
+    use self::runtime::context::WitnessContext;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub struct LedgerView<'a> {
@@ -38,18 +44,18 @@ pub mod ledger_contract {
     pub trait Witnesses<Private> {
         fn echo(
             &self,
-            context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
-            __compact_param_0: runtime::Field,
-        ) -> (Private, runtime::Field);
+            context: WitnessContext<'_, Private, LedgerView<'_>>,
+            value: Field,
+        ) -> (Private, Field);
         fn echo_bytes(
             &self,
-            context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
-            __compact_param_0: runtime::FixedBytes<32>,
-        ) -> (Private, runtime::FixedBytes<32>);
+            context: WitnessContext<'_, Private, LedgerView<'_>>,
+            value: FixedBytes<32>,
+        ) -> (Private, FixedBytes<32>);
     }
     pub fn initial_state<Private>(
         __compact_context: runtime::context::ConstructorContext<Private>,
-    ) -> Result<runtime::context::ConstructorResult<Private>, runtime::CompactError> {
+    ) -> Result<runtime::context::ConstructorResult<Private>, CompactError> {
         let state = runtime::ledger::contract_state(vec![]);
         Ok(runtime::context::ConstructorResult::new(
             __compact_context,
@@ -57,15 +63,14 @@ pub mod ledger_contract {
         ))
     }
     pub fn hash_echo<Private, W: TryWitnesses<Private>>(
-        context: runtime::context::CircuitContext<Private>,
+        context: CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: runtime::Field,
-    ) -> Result<runtime::context::CircuitResult<Private, runtime::Field>, runtime::CompactError>
-    {
+        value: Field,
+    ) -> Result<CircuitResult<Private, Field>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_argument_0 = __compact_param_0;
+        let __compact_argument_0 = value;
         let __compact_witness_meter_1 = runtime::context::WitnessReadMeter::new(&context);
         let (__compact_next_private_1, __compact_witness_1) = witnesses.echo(
             context.witness_context_with(LedgerView {
@@ -86,15 +91,14 @@ pub mod ledger_contract {
         })
     }
     pub fn commit_echo<Private, W: TryWitnesses<Private>>(
-        context: runtime::context::CircuitContext<Private>,
+        context: CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: runtime::Field,
-    ) -> Result<runtime::context::CircuitResult<Private, runtime::Field>, runtime::CompactError>
-    {
+        value: Field,
+    ) -> Result<CircuitResult<Private, Field>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_argument_0 = __compact_param_0;
+        let __compact_argument_0 = value;
         let __compact_witness_meter_1 = runtime::context::WitnessReadMeter::new(&context);
         let (__compact_next_private_1, __compact_witness_1) = witnesses.echo(
             context.witness_context_with(LedgerView {
@@ -107,7 +111,7 @@ pub mod ledger_contract {
         context.private_state = __compact_next_private_1;
         private_transcript_outputs.push(runtime::fab::AlignedValue::from(__compact_witness_1));
         let __compact_value_2 = __compact_witness_1;
-        let __compact_argument_3 = __compact_param_0;
+        let __compact_argument_3 = value;
         let __compact_witness_meter_4 = runtime::context::WitnessReadMeter::new(&context);
         let (__compact_next_private_4, __compact_witness_4) = witnesses.echo(
             context.witness_context_with(LedgerView {
@@ -128,17 +132,14 @@ pub mod ledger_contract {
         })
     }
     pub fn persistent_hash_echo<Private, W: TryWitnesses<Private>>(
-        context: runtime::context::CircuitContext<Private>,
+        context: CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: runtime::Field,
-    ) -> Result<
-        runtime::context::CircuitResult<Private, runtime::FixedBytes<32>>,
-        runtime::CompactError,
-    > {
+        value: Field,
+    ) -> Result<CircuitResult<Private, FixedBytes<32>>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_argument_0 = __compact_param_0;
+        let __compact_argument_0 = value;
         let __compact_witness_meter_1 = runtime::context::WitnessReadMeter::new(&context);
         let (__compact_next_private_1, __compact_witness_1) = witnesses.echo(
             context.witness_context_with(LedgerView {
@@ -159,15 +160,14 @@ pub mod ledger_contract {
         })
     }
     pub fn degrade_hash_echo<Private, W: TryWitnesses<Private>>(
-        context: runtime::context::CircuitContext<Private>,
+        context: CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: runtime::Field,
-    ) -> Result<runtime::context::CircuitResult<Private, runtime::Field>, runtime::CompactError>
-    {
+        value: Field,
+    ) -> Result<CircuitResult<Private, Field>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_argument_0 = __compact_param_0;
+        let __compact_argument_0 = value;
         let __compact_witness_meter_1 = runtime::context::WitnessReadMeter::new(&context);
         let (__compact_next_private_1, __compact_witness_1) = witnesses.echo(
             context.witness_context_with(LedgerView {
@@ -188,17 +188,14 @@ pub mod ledger_contract {
         })
     }
     pub fn upgrade_echo<Private, W: TryWitnesses<Private>>(
-        context: runtime::context::CircuitContext<Private>,
+        context: CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: runtime::Field,
-    ) -> Result<
-        runtime::context::CircuitResult<Private, runtime::FixedBytes<32>>,
-        runtime::CompactError,
-    > {
+        value: Field,
+    ) -> Result<CircuitResult<Private, FixedBytes<32>>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_argument_0 = __compact_param_0;
+        let __compact_argument_0 = value;
         let __compact_witness_meter_1 = runtime::context::WitnessReadMeter::new(&context);
         let (__compact_next_private_1, __compact_witness_1) = witnesses.echo(
             context.witness_context_with(LedgerView {
@@ -219,18 +216,15 @@ pub mod ledger_contract {
         })
     }
     pub fn persistent_commit_echo<Private, W: TryWitnesses<Private>>(
-        context: runtime::context::CircuitContext<Private>,
+        context: CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: runtime::Field,
-        __compact_param_1: runtime::FixedBytes<32>,
-    ) -> Result<
-        runtime::context::CircuitResult<Private, runtime::FixedBytes<32>>,
-        runtime::CompactError,
-    > {
+        value: Field,
+        opening: FixedBytes<32>,
+    ) -> Result<CircuitResult<Private, FixedBytes<32>>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_argument_0 = __compact_param_0;
+        let __compact_argument_0 = value;
         let __compact_witness_meter_1 = runtime::context::WitnessReadMeter::new(&context);
         let (__compact_next_private_1, __compact_witness_1) = witnesses.echo(
             context.witness_context_with(LedgerView {
@@ -243,7 +237,7 @@ pub mod ledger_contract {
         context.private_state = __compact_next_private_1;
         private_transcript_outputs.push(runtime::fab::AlignedValue::from(__compact_witness_1));
         let __compact_value_2 = __compact_witness_1;
-        let __compact_argument_3 = __compact_param_1;
+        let __compact_argument_3 = opening;
         let __compact_witness_meter_4 = runtime::context::WitnessReadMeter::new(&context);
         let (__compact_next_private_4, __compact_witness_4) = witnesses.echo_bytes(
             context.witness_context_with(LedgerView {
@@ -265,18 +259,20 @@ pub mod ledger_contract {
     }
     /// Circuits with a replayable ordered ledger program.
     pub mod recorded {
+        use self::runtime::CompactError;
+        use self::runtime::Field;
+        use self::runtime::FixedBytes;
+        use self::runtime::context::CircuitContext;
+        use self::runtime::recording::RecordedCircuitResult;
         use midnight_compact_runtime as runtime;
         pub fn hash_echo<Private, W: super::TryWitnesses<Private>>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             witnesses: &W,
-            __compact_param_0: runtime::Field,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, runtime::Field>,
-            runtime::CompactError,
-        > {
+            __compact_param_0: Field,
+        ) -> Result<RecordedCircuitResult<Private, Field>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: runtime::Field = __compact_param_0;
-            let (frame, __compact_effect_1): (_, runtime::Field) =
+            let __compact_effect_0: Field = __compact_param_0;
+            let (frame, __compact_effect_1): (_, Field) =
                 frame.try_witness_metered(|context, meter| {
                     witnesses.echo(
                         context.witness_context_with(super::LedgerView {
@@ -286,20 +282,17 @@ pub mod ledger_contract {
                         __compact_effect_0,
                     )
                 })?;
-            let __compact_effect_2: runtime::Field = runtime::transient_hash(__compact_effect_1);
+            let __compact_effect_2: Field = runtime::transient_hash(__compact_effect_1);
             Ok(frame.finish(__compact_effect_2))
         }
         pub fn commit_echo<Private, W: super::TryWitnesses<Private>>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             witnesses: &W,
-            __compact_param_0: runtime::Field,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, runtime::Field>,
-            runtime::CompactError,
-        > {
+            __compact_param_0: Field,
+        ) -> Result<RecordedCircuitResult<Private, Field>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: runtime::Field = __compact_param_0;
-            let (frame, __compact_effect_1): (_, runtime::Field) =
+            let __compact_effect_0: Field = __compact_param_0;
+            let (frame, __compact_effect_1): (_, Field) =
                 frame.try_witness_metered(|context, meter| {
                     witnesses.echo(
                         context.witness_context_with(super::LedgerView {
@@ -309,7 +302,7 @@ pub mod ledger_contract {
                         __compact_effect_0,
                     )
                 })?;
-            let (frame, __compact_effect_2): (_, runtime::Field) =
+            let (frame, __compact_effect_2): (_, Field) =
                 frame.try_witness_metered(|context, meter| {
                     witnesses.echo(
                         context.witness_context_with(super::LedgerView {
@@ -319,21 +312,18 @@ pub mod ledger_contract {
                         __compact_effect_0,
                     )
                 })?;
-            let __compact_effect_3: runtime::Field =
+            let __compact_effect_3: Field =
                 runtime::transient_commit(__compact_effect_1, __compact_effect_2);
             Ok(frame.finish(__compact_effect_3))
         }
         pub fn persistent_hash_echo<Private, W: super::TryWitnesses<Private>>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             witnesses: &W,
-            __compact_param_0: runtime::Field,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, runtime::FixedBytes<32>>,
-            runtime::CompactError,
-        > {
+            __compact_param_0: Field,
+        ) -> Result<RecordedCircuitResult<Private, FixedBytes<32>>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: runtime::Field = __compact_param_0;
-            let (frame, __compact_effect_1): (_, runtime::Field) =
+            let __compact_effect_0: Field = __compact_param_0;
+            let (frame, __compact_effect_1): (_, Field) =
                 frame.try_witness_metered(|context, meter| {
                     witnesses.echo(
                         context.witness_context_with(super::LedgerView {
@@ -343,21 +333,17 @@ pub mod ledger_contract {
                         __compact_effect_0,
                     )
                 })?;
-            let __compact_effect_2: runtime::FixedBytes<32> =
-                runtime::persistent_hash(__compact_effect_1);
+            let __compact_effect_2: FixedBytes<32> = runtime::persistent_hash(__compact_effect_1);
             Ok(frame.finish(__compact_effect_2))
         }
         pub fn degrade_hash_echo<Private, W: super::TryWitnesses<Private>>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             witnesses: &W,
-            __compact_param_0: runtime::Field,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, runtime::Field>,
-            runtime::CompactError,
-        > {
+            __compact_param_0: Field,
+        ) -> Result<RecordedCircuitResult<Private, Field>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: runtime::Field = __compact_param_0;
-            let (frame, __compact_effect_1): (_, runtime::Field) =
+            let __compact_effect_0: Field = __compact_param_0;
+            let (frame, __compact_effect_1): (_, Field) =
                 frame.try_witness_metered(|context, meter| {
                     witnesses.echo(
                         context.witness_context_with(super::LedgerView {
@@ -367,23 +353,18 @@ pub mod ledger_contract {
                         __compact_effect_0,
                     )
                 })?;
-            let __compact_effect_2: runtime::FixedBytes<32> =
-                runtime::persistent_hash(__compact_effect_1);
-            let __compact_effect_3: runtime::Field =
-                runtime::degrade_to_transient(__compact_effect_2);
+            let __compact_effect_2: FixedBytes<32> = runtime::persistent_hash(__compact_effect_1);
+            let __compact_effect_3: Field = runtime::degrade_to_transient(__compact_effect_2);
             Ok(frame.finish(__compact_effect_3))
         }
         pub fn upgrade_echo<Private, W: super::TryWitnesses<Private>>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             witnesses: &W,
-            __compact_param_0: runtime::Field,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, runtime::FixedBytes<32>>,
-            runtime::CompactError,
-        > {
+            __compact_param_0: Field,
+        ) -> Result<RecordedCircuitResult<Private, FixedBytes<32>>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: runtime::Field = __compact_param_0;
-            let (frame, __compact_effect_1): (_, runtime::Field) =
+            let __compact_effect_0: Field = __compact_param_0;
+            let (frame, __compact_effect_1): (_, Field) =
                 frame.try_witness_metered(|context, meter| {
                     witnesses.echo(
                         context.witness_context_with(super::LedgerView {
@@ -393,23 +374,20 @@ pub mod ledger_contract {
                         __compact_effect_0,
                     )
                 })?;
-            let __compact_effect_2: runtime::FixedBytes<32> =
+            let __compact_effect_2: FixedBytes<32> =
                 runtime::upgrade_from_transient(__compact_effect_1);
             Ok(frame.finish(__compact_effect_2))
         }
         pub fn persistent_commit_echo<Private, W: super::TryWitnesses<Private>>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             witnesses: &W,
-            __compact_param_0: runtime::Field,
-            __compact_param_1: runtime::FixedBytes<32>,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, runtime::FixedBytes<32>>,
-            runtime::CompactError,
-        > {
+            __compact_param_0: Field,
+            __compact_param_1: FixedBytes<32>,
+        ) -> Result<RecordedCircuitResult<Private, FixedBytes<32>>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: runtime::Field = __compact_param_0;
-            let __compact_effect_1: runtime::FixedBytes<32> = __compact_param_1;
-            let (frame, __compact_effect_2): (_, runtime::Field) =
+            let __compact_effect_0: Field = __compact_param_0;
+            let __compact_effect_1: FixedBytes<32> = __compact_param_1;
+            let (frame, __compact_effect_2): (_, Field) =
                 frame.try_witness_metered(|context, meter| {
                     witnesses.echo(
                         context.witness_context_with(super::LedgerView {
@@ -419,8 +397,8 @@ pub mod ledger_contract {
                         __compact_effect_0,
                     )
                 })?;
-            let (frame, __compact_effect_3): (_, runtime::FixedBytes<32>) = frame
-                .try_witness_metered(|context, meter| {
+            let (frame, __compact_effect_3): (_, FixedBytes<32>) =
+                frame.try_witness_metered(|context, meter| {
                     witnesses.echo_bytes(
                         context.witness_context_with(super::LedgerView {
                             state: context.query.state.get_ref(),
@@ -429,7 +407,7 @@ pub mod ledger_contract {
                         __compact_effect_1,
                     )
                 })?;
-            let __compact_effect_4: runtime::FixedBytes<32> =
+            let __compact_effect_4: FixedBytes<32> =
                 runtime::persistent_commit(__compact_effect_2, __compact_effect_3);
             Ok(frame.finish(__compact_effect_4))
         }
@@ -443,12 +421,9 @@ pub mod ledger_contract {
         impl<W> BorrowedContract<'_, W> {
             pub fn hash_echo<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                value: runtime::Field,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, runtime::Field>,
-                runtime::CompactError,
-            >
+                context: CircuitContext<Private>,
+                value: Field,
+            ) -> Result<RecordedCircuitResult<Private, Field>, CompactError>
             where
                 W: super::TryWitnesses<Private>,
             {
@@ -478,12 +453,9 @@ pub mod ledger_contract {
             }
             pub fn commit_echo<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                value: runtime::Field,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, runtime::Field>,
-                runtime::CompactError,
-            >
+                context: CircuitContext<Private>,
+                value: Field,
+            ) -> Result<RecordedCircuitResult<Private, Field>, CompactError>
             where
                 W: super::TryWitnesses<Private>,
             {
@@ -513,12 +485,9 @@ pub mod ledger_contract {
             }
             pub fn persistent_hash_echo<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                value: runtime::Field,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, runtime::FixedBytes<32>>,
-                runtime::CompactError,
-            >
+                context: CircuitContext<Private>,
+                value: Field,
+            ) -> Result<RecordedCircuitResult<Private, FixedBytes<32>>, CompactError>
             where
                 W: super::TryWitnesses<Private>,
             {
@@ -549,12 +518,9 @@ pub mod ledger_contract {
             }
             pub fn degrade_hash_echo<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                value: runtime::Field,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, runtime::Field>,
-                runtime::CompactError,
-            >
+                context: CircuitContext<Private>,
+                value: Field,
+            ) -> Result<RecordedCircuitResult<Private, Field>, CompactError>
             where
                 W: super::TryWitnesses<Private>,
             {
@@ -585,12 +551,9 @@ pub mod ledger_contract {
             }
             pub fn upgrade_echo<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                value: runtime::Field,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, runtime::FixedBytes<32>>,
-                runtime::CompactError,
-            >
+                context: CircuitContext<Private>,
+                value: Field,
+            ) -> Result<RecordedCircuitResult<Private, FixedBytes<32>>, CompactError>
             where
                 W: super::TryWitnesses<Private>,
             {
@@ -620,13 +583,10 @@ pub mod ledger_contract {
             }
             pub fn persistent_commit_echo<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                value: runtime::Field,
-                opening: runtime::FixedBytes<32>,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, runtime::FixedBytes<32>>,
-                runtime::CompactError,
-            >
+                context: CircuitContext<Private>,
+                value: Field,
+                opening: FixedBytes<32>,
+            ) -> Result<RecordedCircuitResult<Private, FixedBytes<32>>, CompactError>
             where
                 W: super::TryWitnesses<Private>,
             {
@@ -686,9 +646,9 @@ pub mod ledger_contract {
     impl<W> Contract<W> {
         pub fn hash_echo<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-            value: runtime::Field,
-        ) -> Result<runtime::context::CircuitResult<Private, runtime::Field>, runtime::CompactError>
+            context: CircuitContext<Private>,
+            value: Field,
+        ) -> Result<CircuitResult<Private, Field>, CompactError>
         where
             W: TryWitnesses<Private>,
         {
@@ -696,9 +656,9 @@ pub mod ledger_contract {
         }
         pub fn commit_echo<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-            value: runtime::Field,
-        ) -> Result<runtime::context::CircuitResult<Private, runtime::Field>, runtime::CompactError>
+            context: CircuitContext<Private>,
+            value: Field,
+        ) -> Result<CircuitResult<Private, Field>, CompactError>
         where
             W: TryWitnesses<Private>,
         {
@@ -706,12 +666,9 @@ pub mod ledger_contract {
         }
         pub fn persistent_hash_echo<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-            value: runtime::Field,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, runtime::FixedBytes<32>>,
-            runtime::CompactError,
-        >
+            context: CircuitContext<Private>,
+            value: Field,
+        ) -> Result<CircuitResult<Private, FixedBytes<32>>, CompactError>
         where
             W: TryWitnesses<Private>,
         {
@@ -719,9 +676,9 @@ pub mod ledger_contract {
         }
         pub fn degrade_hash_echo<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-            value: runtime::Field,
-        ) -> Result<runtime::context::CircuitResult<Private, runtime::Field>, runtime::CompactError>
+            context: CircuitContext<Private>,
+            value: Field,
+        ) -> Result<CircuitResult<Private, Field>, CompactError>
         where
             W: TryWitnesses<Private>,
         {
@@ -729,12 +686,9 @@ pub mod ledger_contract {
         }
         pub fn upgrade_echo<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-            value: runtime::Field,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, runtime::FixedBytes<32>>,
-            runtime::CompactError,
-        >
+            context: CircuitContext<Private>,
+            value: Field,
+        ) -> Result<CircuitResult<Private, FixedBytes<32>>, CompactError>
         where
             W: TryWitnesses<Private>,
         {
@@ -742,13 +696,10 @@ pub mod ledger_contract {
         }
         pub fn persistent_commit_echo<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-            value: runtime::Field,
-            opening: runtime::FixedBytes<32>,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, runtime::FixedBytes<32>>,
-            runtime::CompactError,
-        >
+            context: CircuitContext<Private>,
+            value: Field,
+            opening: FixedBytes<32>,
+        ) -> Result<CircuitResult<Private, FixedBytes<32>>, CompactError>
         where
             W: TryWitnesses<Private>,
         {

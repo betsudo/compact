@@ -19,39 +19,30 @@
 pub use midnight_compact_runtime as runtime;
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod pure_circuits {
+    use self::runtime::CompactError;
+    use self::runtime::Field;
+    use self::runtime::JubjubPoint;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
-    pub fn add_points(
-        left: runtime::Field,
-        right: runtime::Field,
-    ) -> Result<runtime::JubjubPoint, runtime::CompactError> {
+    pub fn add_points(left: Field, right: Field) -> Result<JubjubPoint, CompactError> {
         Ok(runtime::ec_add(
             runtime::hash_to_curve(left),
             runtime::hash_to_curve(right),
         ))
     }
-    pub fn negate_point(
-        value: runtime::Field,
-    ) -> Result<runtime::JubjubPoint, runtime::CompactError> {
+    pub fn negate_point(value: Field) -> Result<JubjubPoint, CompactError> {
         Ok(runtime::ec_neg(runtime::hash_to_curve(value)))
     }
-    pub fn multiply_point(
-        value: runtime::Field,
-        scalar: runtime::Field,
-    ) -> Result<runtime::JubjubPoint, runtime::CompactError> {
+    pub fn multiply_point(value: Field, scalar: Field) -> Result<JubjubPoint, CompactError> {
         runtime::ec_mul(runtime::hash_to_curve(value), scalar)
     }
-    pub fn generator_point(
-        scalar: runtime::Field,
-    ) -> Result<runtime::JubjubPoint, runtime::CompactError> {
+    pub fn generator_point(scalar: Field) -> Result<JubjubPoint, CompactError> {
         runtime::ec_mul_generator(scalar)
     }
-    pub fn reduce_scalar(value: runtime::Field) -> Result<runtime::Field, runtime::CompactError> {
+    pub fn reduce_scalar(value: Field) -> Result<Field, CompactError> {
         Ok(runtime::jubjub_scalar_from_native(value))
     }
-    pub fn generator_reduced(
-        value: runtime::Field,
-    ) -> Result<runtime::JubjubPoint, runtime::CompactError> {
+    pub fn generator_reduced(value: Field) -> Result<JubjubPoint, CompactError> {
         runtime::ec_mul_generator(runtime::jubjub_scalar_from_native(value))
     }
 }

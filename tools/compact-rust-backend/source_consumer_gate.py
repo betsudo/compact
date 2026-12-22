@@ -24,6 +24,8 @@ import hashlib
 import json
 from pathlib import Path
 
+from host_placement import place_generated_source_in_module
+
 
 def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -130,7 +132,7 @@ def place_in_host(source: bytes, namespace: str | None) -> bytes:
     """Apply only the registry's explicit multi-contract test-host placement."""
     if namespace is None:
         return source
-    return source.replace(b"crate::", f"crate::{namespace}::".encode())
+    return place_generated_source_in_module(source, namespace)
 
 
 def check_current_source_contract(registration) -> None:

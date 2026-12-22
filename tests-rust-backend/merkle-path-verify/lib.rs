@@ -90,9 +90,7 @@ pub mod pure_circuits {
                 let __compact_fold_source = ((path.clone()).path).clone();
                 let __compact_fold_accumulator = runtime::degrade_to_transient(
                     runtime::persistent_hash(crate::types::LeafPreimage {
-                        domain_sep: runtime::FixedBytes::new([
-                            109u8, 100u8, 110u8, 58u8, 108u8, 104u8,
-                        ]),
+                        domain_sep: runtime::FixedBytes::new(*b"mdn:lh"),
                         data: (path.clone()).leaf,
                     }),
                 );
@@ -199,11 +197,11 @@ pub mod ledger_contract {
     }
     pub fn append<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::BoundedUint<255>,
+        value: runtime::BoundedUint<255>,
     ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let step = crate::ledger_slots::t.insert(context, __compact_param_0)?;
+        let step = crate::ledger_slots::t.insert(context, value)?;
         let context = step.context;
         total_cost += step.gas_cost;
         let result = ();
@@ -216,18 +214,14 @@ pub mod ledger_contract {
     }
     pub fn replace<Private>(
         context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::BoundedUint<255>,
+        value: runtime::BoundedUint<255>,
     ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let __compact_action_local_0: runtime::BoundedUint<18446744073709551615> =
             runtime::BoundedUint::<18446744073709551615>::new(0u128)
                 .expect("Compact Uint literal fits its maximum");
-        let step = crate::ledger_slots::t.insert_index(
-            context,
-            __compact_param_0,
-            __compact_action_local_0,
-        )?;
+        let step = crate::ledger_slots::t.insert_index(context, value, __compact_action_local_0)?;
         let context = step.context;
         total_cost += step.gas_cost;
         let result = ();

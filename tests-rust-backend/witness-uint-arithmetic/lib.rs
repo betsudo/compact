@@ -24,6 +24,10 @@ pub mod pure_circuits {
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod ledger_contract {
+    use self::runtime::BoundedUint;
+    use self::runtime::CompactError;
+    use self::runtime::context::CircuitContext;
+    use self::runtime::context::CircuitResult;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub struct LedgerView<'a> {
@@ -39,12 +43,12 @@ pub mod ledger_contract {
         fn echo(
             &self,
             context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
-            __compact_param_0: runtime::BoundedUint<65535>,
-        ) -> (Private, runtime::BoundedUint<65535>);
+            value: BoundedUint<65535>,
+        ) -> (Private, BoundedUint<65535>);
     }
     pub fn initial_state<Private>(
         __compact_context: runtime::context::ConstructorContext<Private>,
-    ) -> Result<runtime::context::ConstructorResult<Private>, runtime::CompactError> {
+    ) -> Result<runtime::context::ConstructorResult<Private>, CompactError> {
         let state = runtime::ledger::contract_state(vec![]);
         Ok(runtime::context::ConstructorResult::new(
             __compact_context,
@@ -52,17 +56,14 @@ pub mod ledger_contract {
         ))
     }
     pub fn add_echo<Private, W: TryWitnesses<Private>>(
-        context: runtime::context::CircuitContext<Private>,
+        context: CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: runtime::BoundedUint<65535>,
-    ) -> Result<
-        runtime::context::CircuitResult<Private, runtime::BoundedUint<65535>>,
-        runtime::CompactError,
-    > {
+        value: BoundedUint<65535>,
+    ) -> Result<CircuitResult<Private, BoundedUint<65535>>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_argument_0 = __compact_param_0;
+        let __compact_argument_0 = value;
         let __compact_witness_meter_1 = runtime::context::WitnessReadMeter::new(&context);
         let (__compact_next_private_1, __compact_witness_1) = witnesses.echo(
             context.witness_context_with(LedgerView {
@@ -92,17 +93,14 @@ pub mod ledger_contract {
         })
     }
     pub fn subtract_echo<Private, W: TryWitnesses<Private>>(
-        context: runtime::context::CircuitContext<Private>,
+        context: CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: runtime::BoundedUint<65535>,
-    ) -> Result<
-        runtime::context::CircuitResult<Private, runtime::BoundedUint<65535>>,
-        runtime::CompactError,
-    > {
+        value: BoundedUint<65535>,
+    ) -> Result<CircuitResult<Private, BoundedUint<65535>>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_argument_0 = __compact_param_0;
+        let __compact_argument_0 = value;
         let __compact_witness_meter_1 = runtime::context::WitnessReadMeter::new(&context);
         let (__compact_next_private_1, __compact_witness_1) = witnesses.echo(
             context.witness_context_with(LedgerView {
@@ -114,7 +112,7 @@ pub mod ledger_contract {
         total_cost += __compact_witness_meter_1.gas_cost();
         context.private_state = __compact_next_private_1;
         private_transcript_outputs.push(runtime::fab::AlignedValue::from(__compact_witness_1));
-        let __compact_expression_local_2: runtime::BoundedUint<65535> = __compact_witness_1;
+        let __compact_expression_local_2: BoundedUint<65535> = __compact_witness_1;
         let __compact_value_3 = __compact_expression_local_2;
         let __compact_value_4 = runtime::BoundedUint::<65535>::new(1u128)
             .expect("Compact Uint literal fits its maximum");
@@ -130,17 +128,14 @@ pub mod ledger_contract {
         })
     }
     pub fn multiply_echo<Private, W: TryWitnesses<Private>>(
-        context: runtime::context::CircuitContext<Private>,
+        context: CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: runtime::BoundedUint<65535>,
-    ) -> Result<
-        runtime::context::CircuitResult<Private, runtime::BoundedUint<65535>>,
-        runtime::CompactError,
-    > {
+        value: BoundedUint<65535>,
+    ) -> Result<CircuitResult<Private, BoundedUint<65535>>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_argument_0 = __compact_param_0;
+        let __compact_argument_0 = value;
         let __compact_witness_meter_1 = runtime::context::WitnessReadMeter::new(&context);
         let (__compact_next_private_1, __compact_witness_1) = witnesses.echo(
             context.witness_context_with(LedgerView {
@@ -172,19 +167,20 @@ pub mod ledger_contract {
     }
     /// Circuits with a replayable ordered ledger program.
     pub mod recorded {
+        use self::runtime::BoundedUint;
+        use self::runtime::CompactError;
+        use self::runtime::context::CircuitContext;
+        use self::runtime::recording::RecordedCircuitResult;
         use midnight_compact_runtime as runtime;
         pub fn add_echo<Private, W: super::TryWitnesses<Private>>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             witnesses: &W,
-            __compact_param_0: runtime::BoundedUint<65535>,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, runtime::BoundedUint<65535>>,
-            runtime::CompactError,
-        > {
+            __compact_param_0: BoundedUint<65535>,
+        ) -> Result<RecordedCircuitResult<Private, BoundedUint<65535>>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: runtime::BoundedUint<65535> = __compact_param_0;
-            let (frame, __compact_effect_1): (_, runtime::BoundedUint<65535>) = frame
-                .try_witness_metered(|context, meter| {
+            let __compact_effect_0: BoundedUint<65535> = __compact_param_0;
+            let (frame, __compact_effect_1): (_, BoundedUint<65535>) =
+                frame.try_witness_metered(|context, meter| {
                     witnesses.echo(
                         context.witness_context_with(super::LedgerView {
                             state: context.query.state.get_ref(),
@@ -193,31 +189,27 @@ pub mod ledger_contract {
                         __compact_effect_0,
                     )
                 })?;
-            let __compact_effect_2: runtime::BoundedUint<65536> =
+            let __compact_effect_2: BoundedUint<65536> =
                 runtime::cast_unsigned::<65535, 65536>(__compact_effect_1)?;
-            let __compact_effect_3: runtime::BoundedUint<65536> =
-                <runtime::BoundedUint<65536>>::new(1u128)?;
-            let __compact_effect_4: runtime::BoundedUint<131071> =
+            let __compact_effect_3: BoundedUint<65536> = <runtime::BoundedUint<65536>>::new(1u128)?;
+            let __compact_effect_4: BoundedUint<131071> =
                 runtime::add_unsigned::<65536, 65536, 131071>(
                     __compact_effect_2,
                     __compact_effect_3,
                 )?;
-            let __compact_effect_5: runtime::BoundedUint<65535> =
+            let __compact_effect_5: BoundedUint<65535> =
                 runtime::cast_unsigned::<131071, 65535>(__compact_effect_4)?;
             Ok(frame.finish(__compact_effect_5))
         }
         pub fn subtract_echo<Private, W: super::TryWitnesses<Private>>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             witnesses: &W,
-            __compact_param_0: runtime::BoundedUint<65535>,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, runtime::BoundedUint<65535>>,
-            runtime::CompactError,
-        > {
+            __compact_param_0: BoundedUint<65535>,
+        ) -> Result<RecordedCircuitResult<Private, BoundedUint<65535>>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: runtime::BoundedUint<65535> = __compact_param_0;
-            let (frame, __compact_effect_1): (_, runtime::BoundedUint<65535>) = frame
-                .try_witness_metered(|context, meter| {
+            let __compact_effect_0: BoundedUint<65535> = __compact_param_0;
+            let (frame, __compact_effect_1): (_, BoundedUint<65535>) =
+                frame.try_witness_metered(|context, meter| {
                     witnesses.echo(
                         context.witness_context_with(super::LedgerView {
                             state: context.query.state.get_ref(),
@@ -226,9 +218,8 @@ pub mod ledger_contract {
                         __compact_effect_0,
                     )
                 })?;
-            let __compact_effect_2: runtime::BoundedUint<65535> =
-                <runtime::BoundedUint<65535>>::new(1u128)?;
-            let __compact_effect_3: runtime::BoundedUint<65535> =
+            let __compact_effect_2: BoundedUint<65535> = <runtime::BoundedUint<65535>>::new(1u128)?;
+            let __compact_effect_3: BoundedUint<65535> =
                 runtime::subtract_unsigned::<65535, 65535, 65535>(
                     __compact_effect_1,
                     __compact_effect_2,
@@ -236,17 +227,14 @@ pub mod ledger_contract {
             Ok(frame.finish(__compact_effect_3))
         }
         pub fn multiply_echo<Private, W: super::TryWitnesses<Private>>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             witnesses: &W,
-            __compact_param_0: runtime::BoundedUint<65535>,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, runtime::BoundedUint<65535>>,
-            runtime::CompactError,
-        > {
+            __compact_param_0: BoundedUint<65535>,
+        ) -> Result<RecordedCircuitResult<Private, BoundedUint<65535>>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: runtime::BoundedUint<65535> = __compact_param_0;
-            let (frame, __compact_effect_1): (_, runtime::BoundedUint<65535>) = frame
-                .try_witness_metered(|context, meter| {
+            let __compact_effect_0: BoundedUint<65535> = __compact_param_0;
+            let (frame, __compact_effect_1): (_, BoundedUint<65535>) =
+                frame.try_witness_metered(|context, meter| {
                     witnesses.echo(
                         context.witness_context_with(super::LedgerView {
                             state: context.query.state.get_ref(),
@@ -255,16 +243,16 @@ pub mod ledger_contract {
                         __compact_effect_0,
                     )
                 })?;
-            let __compact_effect_2: runtime::BoundedUint<131070> =
+            let __compact_effect_2: BoundedUint<131070> =
                 runtime::cast_unsigned::<65535, 131070>(__compact_effect_1)?;
-            let __compact_effect_3: runtime::BoundedUint<131070> =
+            let __compact_effect_3: BoundedUint<131070> =
                 <runtime::BoundedUint<131070>>::new(2u128)?;
-            let __compact_effect_4: runtime::BoundedUint<131071> =
+            let __compact_effect_4: BoundedUint<131071> =
                 runtime::multiply_unsigned::<131070, 131070, 131071>(
                     __compact_effect_2,
                     __compact_effect_3,
                 )?;
-            let __compact_effect_5: runtime::BoundedUint<65535> =
+            let __compact_effect_5: BoundedUint<65535> =
                 runtime::cast_unsigned::<131071, 65535>(__compact_effect_4)?;
             Ok(frame.finish(__compact_effect_5))
         }
@@ -278,12 +266,9 @@ pub mod ledger_contract {
         impl<W> BorrowedContract<'_, W> {
             pub fn add_echo<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                value: runtime::BoundedUint<65535>,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, runtime::BoundedUint<65535>>,
-                runtime::CompactError,
-            >
+                context: CircuitContext<Private>,
+                value: BoundedUint<65535>,
+            ) -> Result<RecordedCircuitResult<Private, BoundedUint<65535>>, CompactError>
             where
                 W: super::TryWitnesses<Private>,
             {
@@ -310,12 +295,9 @@ pub mod ledger_contract {
             }
             pub fn subtract_echo<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                value: runtime::BoundedUint<65535>,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, runtime::BoundedUint<65535>>,
-                runtime::CompactError,
-            >
+                context: CircuitContext<Private>,
+                value: BoundedUint<65535>,
+            ) -> Result<RecordedCircuitResult<Private, BoundedUint<65535>>, CompactError>
             where
                 W: super::TryWitnesses<Private>,
             {
@@ -346,12 +328,9 @@ pub mod ledger_contract {
             }
             pub fn multiply_echo<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                value: runtime::BoundedUint<65535>,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, runtime::BoundedUint<65535>>,
-                runtime::CompactError,
-            >
+                context: CircuitContext<Private>,
+                value: BoundedUint<65535>,
+            ) -> Result<RecordedCircuitResult<Private, BoundedUint<65535>>, CompactError>
             where
                 W: super::TryWitnesses<Private>,
             {
@@ -407,12 +386,9 @@ pub mod ledger_contract {
     impl<W> Contract<W> {
         pub fn add_echo<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-            value: runtime::BoundedUint<65535>,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, runtime::BoundedUint<65535>>,
-            runtime::CompactError,
-        >
+            context: CircuitContext<Private>,
+            value: BoundedUint<65535>,
+        ) -> Result<CircuitResult<Private, BoundedUint<65535>>, CompactError>
         where
             W: TryWitnesses<Private>,
         {
@@ -420,12 +396,9 @@ pub mod ledger_contract {
         }
         pub fn subtract_echo<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-            value: runtime::BoundedUint<65535>,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, runtime::BoundedUint<65535>>,
-            runtime::CompactError,
-        >
+            context: CircuitContext<Private>,
+            value: BoundedUint<65535>,
+        ) -> Result<CircuitResult<Private, BoundedUint<65535>>, CompactError>
         where
             W: TryWitnesses<Private>,
         {
@@ -433,12 +406,9 @@ pub mod ledger_contract {
         }
         pub fn multiply_echo<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-            value: runtime::BoundedUint<65535>,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, runtime::BoundedUint<65535>>,
-            runtime::CompactError,
-        >
+            context: CircuitContext<Private>,
+            value: BoundedUint<65535>,
+        ) -> Result<CircuitResult<Private, BoundedUint<65535>>, CompactError>
         where
             W: TryWitnesses<Private>,
         {

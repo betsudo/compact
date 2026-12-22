@@ -25,42 +25,47 @@ pub mod pure_circuits {
 /// Typed descriptors for Compact ledger declarations.
 #[allow(non_upper_case_globals)]
 pub mod ledger_slots {
+    use self::runtime::BoundedUint;
     use midnight_compact_runtime as runtime;
-    pub const f00: runtime::slots::CellSlot<runtime::BoundedUint<18446744073709551615>> =
+    pub const f00: runtime::slots::CellSlot<BoundedUint<18446744073709551615>> =
         runtime::slots::CellSlot::new(&[0u8, 0u8]);
-    pub const f01: runtime::slots::CellSlot<runtime::BoundedUint<18446744073709551615>> =
+    pub const f01: runtime::slots::CellSlot<BoundedUint<18446744073709551615>> =
         runtime::slots::CellSlot::new(&[1u8, 0u8]);
-    pub const f02: runtime::slots::CellSlot<runtime::BoundedUint<18446744073709551615>> =
+    pub const f02: runtime::slots::CellSlot<BoundedUint<18446744073709551615>> =
         runtime::slots::CellSlot::new(&[1u8, 1u8]);
-    pub const f03: runtime::slots::CellSlot<runtime::BoundedUint<18446744073709551615>> =
+    pub const f03: runtime::slots::CellSlot<BoundedUint<18446744073709551615>> =
         runtime::slots::CellSlot::new(&[1u8, 2u8]);
-    pub const f04: runtime::slots::CellSlot<runtime::BoundedUint<18446744073709551615>> =
+    pub const f04: runtime::slots::CellSlot<BoundedUint<18446744073709551615>> =
         runtime::slots::CellSlot::new(&[1u8, 3u8]);
-    pub const f05: runtime::slots::CellSlot<runtime::BoundedUint<18446744073709551615>> =
+    pub const f05: runtime::slots::CellSlot<BoundedUint<18446744073709551615>> =
         runtime::slots::CellSlot::new(&[1u8, 4u8]);
-    pub const f06: runtime::slots::CellSlot<runtime::BoundedUint<18446744073709551615>> =
+    pub const f06: runtime::slots::CellSlot<BoundedUint<18446744073709551615>> =
         runtime::slots::CellSlot::new(&[1u8, 5u8]);
-    pub const f07: runtime::slots::CellSlot<runtime::BoundedUint<18446744073709551615>> =
+    pub const f07: runtime::slots::CellSlot<BoundedUint<18446744073709551615>> =
         runtime::slots::CellSlot::new(&[1u8, 6u8]);
-    pub const f08: runtime::slots::CellSlot<runtime::BoundedUint<18446744073709551615>> =
+    pub const f08: runtime::slots::CellSlot<BoundedUint<18446744073709551615>> =
         runtime::slots::CellSlot::new(&[1u8, 7u8]);
-    pub const f09: runtime::slots::CellSlot<runtime::BoundedUint<18446744073709551615>> =
+    pub const f09: runtime::slots::CellSlot<BoundedUint<18446744073709551615>> =
         runtime::slots::CellSlot::new(&[1u8, 8u8]);
-    pub const f10: runtime::slots::CellSlot<runtime::BoundedUint<18446744073709551615>> =
+    pub const f10: runtime::slots::CellSlot<BoundedUint<18446744073709551615>> =
         runtime::slots::CellSlot::new(&[1u8, 9u8]);
-    pub const f11: runtime::slots::CellSlot<runtime::BoundedUint<18446744073709551615>> =
+    pub const f11: runtime::slots::CellSlot<BoundedUint<18446744073709551615>> =
         runtime::slots::CellSlot::new(&[1u8, 10u8]);
-    pub const f12: runtime::slots::CellSlot<runtime::BoundedUint<18446744073709551615>> =
+    pub const f12: runtime::slots::CellSlot<BoundedUint<18446744073709551615>> =
         runtime::slots::CellSlot::new(&[1u8, 11u8]);
-    pub const f13: runtime::slots::CellSlot<runtime::BoundedUint<18446744073709551615>> =
+    pub const f13: runtime::slots::CellSlot<BoundedUint<18446744073709551615>> =
         runtime::slots::CellSlot::new(&[1u8, 12u8]);
-    pub const f14: runtime::slots::CellSlot<runtime::BoundedUint<18446744073709551615>> =
+    pub const f14: runtime::slots::CellSlot<BoundedUint<18446744073709551615>> =
         runtime::slots::CellSlot::new(&[1u8, 13u8]);
     pub const table: runtime::slots::MapSlot<bool, runtime::Field> =
         runtime::slots::MapSlot::new(&[1u8, 14u8]);
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod ledger_contract {
+    use self::runtime::CompactError;
+    use self::runtime::Field;
+    use self::runtime::context::CircuitContext;
+    use self::runtime::context::CircuitResult;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub struct LedgerView<'a> {
@@ -76,100 +81,67 @@ pub mod ledger_contract {
     }
     impl<'a, D: runtime::ledger::DB> PublicStateView<'a, D> {
         /// Decode this declared Cell from the borrowed public state.
-        pub fn f00(
-            &self,
-        ) -> Result<runtime::BoundedUint<18446744073709551615>, runtime::CompactError> {
+        pub fn f00(&self) -> Result<runtime::BoundedUint<18446744073709551615>, CompactError> {
             crate::ledger_slots::f00.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn f01(
-            &self,
-        ) -> Result<runtime::BoundedUint<18446744073709551615>, runtime::CompactError> {
+        pub fn f01(&self) -> Result<runtime::BoundedUint<18446744073709551615>, CompactError> {
             crate::ledger_slots::f01.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn f02(
-            &self,
-        ) -> Result<runtime::BoundedUint<18446744073709551615>, runtime::CompactError> {
+        pub fn f02(&self) -> Result<runtime::BoundedUint<18446744073709551615>, CompactError> {
             crate::ledger_slots::f02.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn f03(
-            &self,
-        ) -> Result<runtime::BoundedUint<18446744073709551615>, runtime::CompactError> {
+        pub fn f03(&self) -> Result<runtime::BoundedUint<18446744073709551615>, CompactError> {
             crate::ledger_slots::f03.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn f04(
-            &self,
-        ) -> Result<runtime::BoundedUint<18446744073709551615>, runtime::CompactError> {
+        pub fn f04(&self) -> Result<runtime::BoundedUint<18446744073709551615>, CompactError> {
             crate::ledger_slots::f04.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn f05(
-            &self,
-        ) -> Result<runtime::BoundedUint<18446744073709551615>, runtime::CompactError> {
+        pub fn f05(&self) -> Result<runtime::BoundedUint<18446744073709551615>, CompactError> {
             crate::ledger_slots::f05.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn f06(
-            &self,
-        ) -> Result<runtime::BoundedUint<18446744073709551615>, runtime::CompactError> {
+        pub fn f06(&self) -> Result<runtime::BoundedUint<18446744073709551615>, CompactError> {
             crate::ledger_slots::f06.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn f07(
-            &self,
-        ) -> Result<runtime::BoundedUint<18446744073709551615>, runtime::CompactError> {
+        pub fn f07(&self) -> Result<runtime::BoundedUint<18446744073709551615>, CompactError> {
             crate::ledger_slots::f07.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn f08(
-            &self,
-        ) -> Result<runtime::BoundedUint<18446744073709551615>, runtime::CompactError> {
+        pub fn f08(&self) -> Result<runtime::BoundedUint<18446744073709551615>, CompactError> {
             crate::ledger_slots::f08.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn f09(
-            &self,
-        ) -> Result<runtime::BoundedUint<18446744073709551615>, runtime::CompactError> {
+        pub fn f09(&self) -> Result<runtime::BoundedUint<18446744073709551615>, CompactError> {
             crate::ledger_slots::f09.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn f10(
-            &self,
-        ) -> Result<runtime::BoundedUint<18446744073709551615>, runtime::CompactError> {
+        pub fn f10(&self) -> Result<runtime::BoundedUint<18446744073709551615>, CompactError> {
             crate::ledger_slots::f10.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn f11(
-            &self,
-        ) -> Result<runtime::BoundedUint<18446744073709551615>, runtime::CompactError> {
+        pub fn f11(&self) -> Result<runtime::BoundedUint<18446744073709551615>, CompactError> {
             crate::ledger_slots::f11.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn f12(
-            &self,
-        ) -> Result<runtime::BoundedUint<18446744073709551615>, runtime::CompactError> {
+        pub fn f12(&self) -> Result<runtime::BoundedUint<18446744073709551615>, CompactError> {
             crate::ledger_slots::f12.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn f13(
-            &self,
-        ) -> Result<runtime::BoundedUint<18446744073709551615>, runtime::CompactError> {
+        pub fn f13(&self) -> Result<runtime::BoundedUint<18446744073709551615>, CompactError> {
             crate::ledger_slots::f13.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn f14(
-            &self,
-        ) -> Result<runtime::BoundedUint<18446744073709551615>, runtime::CompactError> {
+        pub fn f14(&self) -> Result<runtime::BoundedUint<18446744073709551615>, CompactError> {
             crate::ledger_slots::f14.inspect(self.state)
         }
         /// Inspect this declared Map in the borrowed public state.
-        pub fn table(
-            &self,
-        ) -> Result<runtime::ledger::MapView<'a, bool, runtime::Field, D>, runtime::CompactError>
-        {
+        pub fn table(&self) -> Result<runtime::ledger::MapView<'a, bool, Field, D>, CompactError> {
             crate::ledger_slots::table.inspect(self.state)
         }
     }
@@ -187,7 +159,7 @@ pub mod ledger_contract {
     pub trait Witnesses<Private> {}
     pub fn initial_state<Private>(
         __compact_context: runtime::context::ConstructorContext<Private>,
-    ) -> Result<runtime::context::ConstructorResult<Private>, runtime::CompactError> {
+    ) -> Result<runtime::context::ConstructorResult<Private>, CompactError> {
         let state = runtime::ledger::contract_state(vec![
             runtime::ledger::try_constructor_cell::<
                 runtime::BoundedUint<18446744073709551615>,
@@ -255,7 +227,7 @@ pub mod ledger_contract {
             let mut context = runtime::context::ConstructorResult::new(__compact_context, state)
                 .into_circuit_context(runtime::ledger::ContractAddress::default());
             let mut total_cost = runtime::context::RunningCost::default();
-            let __compact_constructor_local_0: runtime::Field = runtime::Field::from(1u128);
+            let __compact_constructor_local_0: Field = runtime::Field::from(1u128);
             let step = context.insert_map(&[1, 14], true, __compact_constructor_local_0)?;
             context = step.context;
             let _ = total_cost;
@@ -263,14 +235,13 @@ pub mod ledger_contract {
         }
     }
     pub fn put<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: bool,
-        __compact_param_1: runtime::Field,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        key: bool,
+        value: Field,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let step =
-            crate::ledger_slots::table.insert(context, __compact_param_0, __compact_param_1)?;
+        let step = crate::ledger_slots::table.insert(context, key, value)?;
         let context = step.context;
         total_cost += step.gas_cost;
         let result = ();
@@ -282,19 +253,17 @@ pub mod ledger_contract {
         })
     }
     pub fn put_pair<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: bool,
-        __compact_param_1: bool,
-        __compact_param_2: runtime::Field,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        left: bool,
+        right: bool,
+        value: Field,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let step =
-            crate::ledger_slots::table.insert(context, __compact_param_0, __compact_param_2)?;
+        let step = crate::ledger_slots::table.insert(context, left, value)?;
         let context = step.context;
         total_cost += step.gas_cost;
-        let step =
-            crate::ledger_slots::table.insert(context, __compact_param_1, __compact_param_2)?;
+        let step = crate::ledger_slots::table.insert(context, right, value)?;
         let context = step.context;
         total_cost += step.gas_cost;
         let result = ();
@@ -306,12 +275,12 @@ pub mod ledger_contract {
         })
     }
     pub fn put_default<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: bool,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        key: bool,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let step = crate::ledger_slots::table.insert_default(context, __compact_param_0)?;
+        let step = crate::ledger_slots::table.insert_default(context, key)?;
         let context = step.context;
         total_cost += step.gas_cost;
         let result = ();
@@ -323,12 +292,12 @@ pub mod ledger_contract {
         })
     }
     pub fn has<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: bool,
-    ) -> Result<runtime::context::CircuitResult<Private, bool>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        key: bool,
+    ) -> Result<CircuitResult<Private, bool>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let read_step = crate::ledger_slots::table.member(context, __compact_param_0)?;
+        let read_step = crate::ledger_slots::table.member(context, key)?;
         let context = read_step.context;
         total_cost += read_step.gas_cost;
         let result = read_step.result;
@@ -340,13 +309,12 @@ pub mod ledger_contract {
         })
     }
     pub fn get<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: bool,
-    ) -> Result<runtime::context::CircuitResult<Private, runtime::Field>, runtime::CompactError>
-    {
+        context: CircuitContext<Private>,
+        key: bool,
+    ) -> Result<CircuitResult<Private, Field>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let read_step = crate::ledger_slots::table.lookup(context, __compact_param_0)?;
+        let read_step = crate::ledger_slots::table.lookup(context, key)?;
         let context = read_step.context;
         total_cost += read_step.gas_cost;
         let result = read_step.result;
@@ -358,12 +326,12 @@ pub mod ledger_contract {
         })
     }
     pub fn remove_key<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: bool,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        key: bool,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let step = crate::ledger_slots::table.remove(context, __compact_param_0)?;
+        let step = crate::ledger_slots::table.remove(context, key)?;
         let context = step.context;
         total_cost += step.gas_cost;
         let result = ();
@@ -375,11 +343,9 @@ pub mod ledger_contract {
         })
     }
     pub fn table_size<Private>(
-        context: runtime::context::CircuitContext<Private>,
-    ) -> Result<
-        runtime::context::CircuitResult<Private, runtime::BoundedUint<18446744073709551615>>,
-        runtime::CompactError,
-    > {
+        context: CircuitContext<Private>,
+    ) -> Result<CircuitResult<Private, runtime::BoundedUint<18446744073709551615>>, CompactError>
+    {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let read_step = crate::ledger_slots::table.size(context)?;
@@ -395,8 +361,8 @@ pub mod ledger_contract {
         })
     }
     pub fn table_is_empty<Private>(
-        context: runtime::context::CircuitContext<Private>,
-    ) -> Result<runtime::context::CircuitResult<Private, bool>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+    ) -> Result<CircuitResult<Private, bool>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let read_step = crate::ledger_slots::table.is_empty(context)?;
@@ -411,8 +377,8 @@ pub mod ledger_contract {
         })
     }
     pub fn reset_table<Private>(
-        context: runtime::context::CircuitContext<Private>,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let step = crate::ledger_slots::table.reset(context)?;
@@ -428,16 +394,20 @@ pub mod ledger_contract {
     }
     /// Circuits with a replayable ordered ledger program.
     pub mod recorded {
+        use self::runtime::BoundedUint;
+        use self::runtime::CompactError;
+        use self::runtime::Field;
+        use self::runtime::context::CircuitContext;
+        use self::runtime::recording::RecordedCircuitResult;
         use midnight_compact_runtime as runtime;
         pub fn put<Private>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             __compact_param_0: bool,
-            __compact_param_1: runtime::Field,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            __compact_param_1: Field,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let __compact_effect_0: bool = __compact_param_0;
-            let __compact_effect_1: runtime::Field = __compact_param_1;
+            let __compact_effect_1: Field = __compact_param_1;
             let frame = crate::ledger_slots::table.record_insert(
                 frame,
                 __compact_effect_0,
@@ -446,16 +416,15 @@ pub mod ledger_contract {
             Ok(frame.finish(()))
         }
         pub fn put_pair<Private>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             __compact_param_0: bool,
             __compact_param_1: bool,
-            __compact_param_2: runtime::Field,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            __compact_param_2: Field,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let __compact_effect_0: bool = __compact_param_0;
             let __compact_effect_1: bool = __compact_param_1;
-            let __compact_effect_2: runtime::Field = __compact_param_2;
+            let __compact_effect_2: Field = __compact_param_2;
             let frame = crate::ledger_slots::table.record_insert(
                 frame,
                 __compact_effect_0,
@@ -469,10 +438,9 @@ pub mod ledger_contract {
             Ok(frame.finish(()))
         }
         pub fn put_default<Private>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             __compact_param_0: bool,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let __compact_effect_0: bool = __compact_param_0;
             let frame =
@@ -480,10 +448,9 @@ pub mod ledger_contract {
             Ok(frame.finish(()))
         }
         pub fn has<Private>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             __compact_param_0: bool,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, bool>, runtime::CompactError>
-        {
+        ) -> Result<RecordedCircuitResult<Private, bool>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let __compact_effect_0: bool = __compact_param_0;
             let (frame, __compact_effect_1): (_, bool) =
@@ -491,56 +458,45 @@ pub mod ledger_contract {
             Ok(frame.finish(__compact_effect_1))
         }
         pub fn get<Private>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             __compact_param_0: bool,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, runtime::Field>,
-            runtime::CompactError,
-        > {
+        ) -> Result<RecordedCircuitResult<Private, Field>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let __compact_effect_0: bool = __compact_param_0;
-            let (frame, __compact_effect_1): (_, runtime::Field) =
+            let (frame, __compact_effect_1): (_, Field) =
                 crate::ledger_slots::table.record_lookup(frame, __compact_effect_0)?;
             Ok(frame.finish(__compact_effect_1))
         }
         pub fn remove_key<Private>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             __compact_param_0: bool,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let __compact_effect_0: bool = __compact_param_0;
             let frame = crate::ledger_slots::table.record_remove(frame, __compact_effect_0)?;
             Ok(frame.finish(()))
         }
         pub fn table_size<Private>(
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<
-                Private,
-                runtime::BoundedUint<18446744073709551615>,
-            >,
-            runtime::CompactError,
-        > {
+            context: CircuitContext<Private>,
+        ) -> Result<RecordedCircuitResult<Private, BoundedUint<18446744073709551615>>, CompactError>
+        {
             let frame = runtime::recording::RecordingFrame::new(context);
             let (frame, __compact_map_size_0) = crate::ledger_slots::table.record_size(frame)?;
-            let __compact_effect_0: runtime::BoundedUint<18446744073709551615> =
+            let __compact_effect_0: BoundedUint<18446744073709551615> =
                 <runtime::BoundedUint<18446744073709551615>>::new(__compact_map_size_0 as u128)?;
             Ok(frame.finish(__compact_effect_0))
         }
         pub fn table_is_empty<Private>(
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, bool>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+        ) -> Result<RecordedCircuitResult<Private, bool>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let (frame, __compact_effect_0): (_, bool) =
                 crate::ledger_slots::table.record_is_empty(frame)?;
             Ok(frame.finish(__compact_effect_0))
         }
         pub fn reset_table<Private>(
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let frame = crate::ledger_slots::table.record_reset(frame)?;
             Ok(frame.finish(()))
@@ -550,11 +506,10 @@ pub mod ledger_contract {
         impl Contract {
             pub fn put<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
+                context: CircuitContext<Private>,
                 key: bool,
-                value: runtime::Field,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                value: Field,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::put(context, key, value)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -576,12 +531,11 @@ pub mod ledger_contract {
             }
             pub fn put_pair<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
+                context: CircuitContext<Private>,
                 left: bool,
                 right: bool,
-                value: runtime::Field,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                value: Field,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::put_pair(context, left, right, value)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -609,10 +563,9 @@ pub mod ledger_contract {
             }
             pub fn put_default<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
+                context: CircuitContext<Private>,
                 key: bool,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::put_default(context, key)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -636,12 +589,9 @@ pub mod ledger_contract {
             }
             pub fn has<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
+                context: CircuitContext<Private>,
                 key: bool,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, bool>,
-                runtime::CompactError,
-            > {
+            ) -> Result<RecordedCircuitResult<Private, bool>, CompactError> {
                 crate::ledger_contract::recorded::has(context, key)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -662,12 +612,9 @@ pub mod ledger_contract {
             }
             pub fn get<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
+                context: CircuitContext<Private>,
                 key: bool,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, runtime::Field>,
-                runtime::CompactError,
-            > {
+            ) -> Result<RecordedCircuitResult<Private, Field>, CompactError> {
                 crate::ledger_contract::recorded::get(context, key)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -688,10 +635,9 @@ pub mod ledger_contract {
             }
             pub fn remove_key<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
+                context: CircuitContext<Private>,
                 key: bool,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::remove_key(context, key)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -715,13 +661,10 @@ pub mod ledger_contract {
             }
             pub fn table_size<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
+                context: CircuitContext<Private>,
             ) -> Result<
-                runtime::recording::RecordedCircuitResult<
-                    Private,
-                    runtime::BoundedUint<18446744073709551615>,
-                >,
-                runtime::CompactError,
+                RecordedCircuitResult<Private, BoundedUint<18446744073709551615>>,
+                CompactError,
             > {
                 crate::ledger_contract::recorded::table_size(context)
             }
@@ -749,11 +692,8 @@ pub mod ledger_contract {
             }
             pub fn table_is_empty<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, bool>,
-                runtime::CompactError,
-            > {
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, bool>, CompactError> {
                 crate::ledger_contract::recorded::table_is_empty(context)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -776,9 +716,8 @@ pub mod ledger_contract {
             }
             pub fn reset_table<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::reset_table(context)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -826,69 +765,66 @@ pub mod ledger_contract {
     impl<W> Contract<W> {
         pub fn put<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             key: bool,
-            value: runtime::Field,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+            value: Field,
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::put(context, key, value)
         }
         pub fn put_pair<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             left: bool,
             right: bool,
-            value: runtime::Field,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+            value: Field,
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::put_pair(context, left, right, value)
         }
         pub fn put_default<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             key: bool,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::put_default(context, key)
         }
         pub fn has<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             key: bool,
-        ) -> Result<runtime::context::CircuitResult<Private, bool>, runtime::CompactError> {
+        ) -> Result<CircuitResult<Private, bool>, CompactError> {
             crate::ledger_contract::has(context, key)
         }
         pub fn get<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             key: bool,
-        ) -> Result<runtime::context::CircuitResult<Private, runtime::Field>, runtime::CompactError>
-        {
+        ) -> Result<CircuitResult<Private, Field>, CompactError> {
             crate::ledger_contract::get(context, key)
         }
         pub fn remove_key<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             key: bool,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::remove_key(context, key)
         }
         pub fn table_size<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<
-            runtime::context::CircuitResult<Private, runtime::BoundedUint<18446744073709551615>>,
-            runtime::CompactError,
-        > {
+            context: CircuitContext<Private>,
+        ) -> Result<CircuitResult<Private, runtime::BoundedUint<18446744073709551615>>, CompactError>
+        {
             crate::ledger_contract::table_size(context)
         }
         pub fn table_is_empty<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::context::CircuitResult<Private, bool>, runtime::CompactError> {
+            context: CircuitContext<Private>,
+        ) -> Result<CircuitResult<Private, bool>, CompactError> {
             crate::ledger_contract::table_is_empty(context)
         }
         pub fn reset_table<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+            context: CircuitContext<Private>,
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::reset_table(context)
         }
         /// Access replayable circuit calls for this contract.

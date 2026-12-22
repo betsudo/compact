@@ -81,7 +81,13 @@ fn compact_dollar_names_and_rust_reserved_names_render_as_identifiers() {
     contract.circuits[0].parameters[0].name = "final".into();
     let source = render(&contract).unwrap();
     assert!(source.contains("pub fn vote_commit"), "{source}");
-    assert!(source.contains("r#final: runtime::Field"), "{source}");
+    super::support::assert_type_import(
+        &source,
+        &["pure_circuits"],
+        "Field",
+        "self::runtime::Field",
+    );
+    assert!(source.contains("r#final: Field"), "{source}");
 }
 
 #[test]
@@ -408,7 +414,7 @@ fn byte_literals_keep_their_exact_length() {
     assert!(
         render(&contract)
             .unwrap()
-            .contains("runtime::FixedBytes::new([1u8, 2u8, 0u8])")
+            .contains("runtime::FixedBytes::new(*b\"\\x01\\x02\\0\")")
     );
     contract.circuits[0].result = Type::Bytes { length: 2 };
     assert_eq!(

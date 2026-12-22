@@ -1,5 +1,228 @@
 # Ledger 9 upstream compatibility
 
+## Explicit current RAW and SDK metadata references — 21 December 2026
+
+Published `0c4051f4` passes native current75 (75 Rust bodies and 67 Programs),
+Rust checks, generated API/package controls and the constructor and separate Rust
+proof jobs. Compiler qualification remains failed at seven downstream owners:
+those routes select historical whole RAW libraries or captured SDK metadata.
+Their original failures remain recorded.
+
+The local successor selects separately authenticated current references through
+an explicit CLI flag and an immutable compiled/runtime epoch. Its primary scope
+is 22 Sources and 25 existing proof/native owners. A companion covers the existing
+56 positive family SDK definitions, including complete model inventories. Original
+132/137-role routes, historical descriptors, the 16-SDK selection table, defaults,
+fixtures and all proof/application/refusal assertions remain unchanged. Current
+metadata binds the compiler version and all 118 actual runtime source hashes;
+it does not ignore fields or relabel historical runtime bodies.
+
+Actual current compiler captures cover all 56 positives and retain the two distinct
+original refusal inputs. Every checked IR, Program and ZKIR identity/roster matches;
+49 family libraries change and seven remain identical. Independent Data reviews
+accept these generation observations only. A subsequent local Docker test of the
+repaired pure predicates passes all 56 SDK guards, eight pre-key guards and twelve
+paired refusals. It uses retained SDK bytes, ARM tools and x86 compiler material;
+it is not full recipe/API admission, a fresh proof run or native qualification.
+Earlier observer and installer failures remain failed and retained.
+
+Local Docker preflight also caught two integration faults before publication: a
+Cargo-only JSON dependency in standalone build-script controls, and changed owner
+offsets at the frozen Scope76 materializer. Compile-time feature isolation restores
+all six original standalone controls. A versioned transition in the existing
+Vector driver authenticates both current owner bodies before the unchanged frozen
+inverse and derivation; all five materialized bodies retain whole-byte checks.
+The frozen generator, derivation, 4ccb context and 27-role boundary stay intact.
+All 23 context controls pass, including the original sixteen. The failed full run
+remains recorded and grants no qualification credit.
+
+Focused selector, original lane/isolation, wrapper and authority controls pass.
+Darwin arm64 current-RAW Cargo check and both Rust selection controls pass; the
+native-gated family branch is not granted compile or execution credit from them.
+Local ALL, final signed-candidate review and fresh exact-head native owners/aggregate
+remain required before merge. The queue remains #828 then
+#831; feature work is paused. The released Compact 0.36.0 / Ledger 9.1.0.1 matrix,
+constructor initialization, public EntryPoint and real secure two-contract holds
+remain open. Successful current API evidence uses Ledger 9.1.0.2 Git dependencies;
+its guarded Passport pure-consumer step was excluded.
+
+Earlier dated sections retain their original qualification epochs.
+
+## Current75 readable Rust ownership — 21 December 2026
+
+At published `7f884b71`, native full75 reaches comparison and reports 73 stale
+Rust outputs and zero failed fixtures. Its historical expected Rust differs from
+the accepted readable current75 set at exactly those 73 paths; all 67 Program
+oracles remain byte-exact. The same native x86 compiler artifact, run locally
+under emulation for one case, produces raw Rust equal to the earlier D0 capture
+and formatted Rust equal to the readable oracle, rather than the historical one.
+Independent Data review `45de79f6` accepts that one-case diagnostic only.
+
+The local repair adds explicit D2 readable75 selection with a complete 75-body
+input manifest bound by the signed D2 delegation. Historical Source430/F12 evidence, original defaults,
+fixtures and all 67 Programs remain intact; the existing admission map and role
+limits are unchanged. Separate policy/delegation bindings and initial, per-case
+and final physical/body barriers remain mandatory. All 147 focused controls pass
+(26 history, 34 derived, 17 Source430, 15 D2, 9 authority, 7 hydration, 22 route
+and 17 readable/permission/finalization), as do Scheme identity and both current signature
+checks. These are local controls, not successor native qualification.
+
+The exact 7f compiler package also passed all 75 Rust and 67 Program comparisons
+in a 1,159-second local Docker functional diagnostic. This uses ARM64 Python/rustfmt
+and x86 compiler emulation; independent full75 Data audit is separate. Candidate
+Docker/native D2 and required downstream evidence remain required before merge;
+7f's earlier native failure is preserved. Feature work stays paused on #828, with #831
+next. Released-matrix, constructor-init/full-integration, public EntryPoint and
+secure two-contract holds remain open.
+
+## Payload helper custody across D2 processes — 21 December 2026
+
+At signed candidate `a7c63028`, native D2 hydration passes, along with the original
+B4 76 and modern213 routes. Its separate full75 consumer then refuses before
+compilation because the payload helper is unavailable on the tools-only import
+path. The failure is reproduced in fresh processes for both reference-view
+reading and projection building. The local repair authenticates the exact payload
+helper bytes in a private module and retains its physical custody checks through
+case and final barriers. It removes the test's masking script-path insertion.
+Both original tools-only regressions pass, as do 26 archive/import/refusal controls,
+66 original derived/Source430/D2 controls and the affected 32/22 script owners.
+These local results grant no native full75 qualification. Fresh Docker and native
+qualification remain required before merge. A7's native Rust Data review accepts
+3,068 passes/nine ignored and 1,199 public methods; its job named MSRV used Rust
+1.99. A7's separate Vector proof job passes, with full artifact Data audit pending.
+All historical evidence retains its epoch; feature work stays paused.
+
+## Current #828: explicit historical D2 inputs — 21 December 2026
+
+Published `c5efa861` passed native modern213 and original B4 76 comparisons with
+zero stale or failed outputs. Compiler then refused D2 hydration because an unchanged
+historical runtime pin was read against the current checkout; its aggregate failed.
+The native Rust and Constructor receipts remain scoped to c5. The latter covers
+17 selected later-entrypoint proof cases; it grants no successor or constructor-init credit.
+
+The private repair keeps frozen F12 Code (14 bodies) and its historical 11,352-file
+view physically separate from the actual current source, compiler import and root.
+The 1,001 historical source bodies match their original
+`d9a08e13` / `f1e05e08` Git epochs. All historical descriptors, signatures and source labels remain intact;
+current runtime source stays current. The extended 137-role route requires exact signed
+D2 activation, the complete original 132-role authority and five fixed verifier additions.
+Default 132-role acceptance and 133-role refusal remain unchanged.
+
+Combined focused local controls passed 89 tests. The affected Source430, Vector
+and workflow owners also pass (32, 23 and 22 tests). These local controls provide
+no native-wrapper or proof qualification. The current Vector metadata has fresh
+independent actor-source approval and renewed policy signatures. A merge requires
+full Docker preflight and fresh exact-head native D2/dependent gates.
+Constructor initialization, deployment, wallet, all-export and full integration coverage,
+the complete Compact 0.36.0 / Ledger 9.1.0.1 matrix, public EntryPoint and real secure
+two-contract finalization remain open. The 15 runtime failures and four legacy JavaScript
+diagnostics remain unwaived. Feature work stays paused; #831 follows #828.
+
+## Original B4 oracles and current75 qualification — 21 December 2026
+
+Signed local repair `d0eebd53` separates original B4 oracles from unchanged current Rust
+consumers and readable SDKs. The explicit B4-only route binds all 76 originals, 53 exact
+base `34816fa8` Rust copies and 9 exact Program copies; it adds no emitter/runtime feature.
+The genuine local original76 comparison passed with zero stale/failed outputs and empty
+stderr (197.719 seconds). Complete local Docker preflight passed eleven stages and 1,176
+public methods, 1,157 fully exercised, with the original 19 skipped parents/20 events and
+zero failures/errors. The full current75 comparison also passed: 75 fresh compiler calls,
+75 formatting calls, all 67 Programs, complete raw/final bodies, zero stale/failed outputs
+and empty stderr (1,012.956 seconds). Independent actual Data review `592ac212` accepted every retained body and command. The first local75
+wrapper remains FAILED_RETAINED after an unlabelled monitor assertion at 31 clean records;
+its cause is unconfirmed. The successful observability-only retry kept identical limits,
+Source and inputs; it does not explain or relabel that failure. Current75 uses fresh d0
+code with separately pinned historical H8 Software/oracles and one declared data-sidecar
+substitution, never retagged native issuance. These local ARM64 Rust/Python/Rustfmt results
+use x86 Scheme emulation and grant no native D2 or integration credit. At published H12,
+Rust and Changelog pass; Compiler failed only its B4 leaf and aggregate, skipping dependent
+jobs. The native job named Constructor Vector passed with independent artifact Data review
+`e84c3bfd`: 28 fresh key pairs, 34 proof bodies, 17 separate verification commands and 17
+funded default-strict applications/refusal controls. Those are selected later-entrypoint
+cases at H12 only, not constructor initialization, deployment or wallet qualification.
+Require fresh exact-head native gates before merge; retain every historical receipt's own
+epoch. Constructor/all-export coverage, full integration, the complete Compact 0.36.0 /
+Ledger 9.1.0.1 matrix, public EntryPoint and real two-contract finalization remain open.
+Fifteen runtime failures and four legacy JavaScript diagnostics remain unwaived. Feature
+work stays paused; #831 follows #828.
+
+## Serial adoption and local proof-owner receipts — 21 December 2026
+
+Qualified #829 delivery `34816fa827775834c22689633af39b662de10e49` and public
+draft #828 `56a37f9d` are ancestors of the private H11 candidate `32b10299`.
+The public draft is not relabelled as the local candidate. Original 291 source
+registrations, 75 current source pairs, historical SDKs and defaults are
+preserved; the readable SDK route remains explicit for its fixed sixteen owners.
+The portable 75-emission/75-formatter capture and unchanged admission retain
+their independent 10,011 SDK-body and 24,767-file custody scopes, with the 75
+compiler control locks separate.
+All seven paired readable API owners have accepted actual local Data.
+Projection and Unit ran at H10 `ced826d8`; the other five ran at H11 `32b10299`.
+The sealed prerequisite `ea9432d4` explicitly accepts unchanged H10 inputs at
+H11: only the Fold Python owner and its test changed. Original complete generated
+Rust/TypeScript checks and refusals remain; no fresh H11 projection/Unit run is
+invented. The original default workspace Rust command passed at H10 with 4,021
+passed, nine ignored and zero failed or filtered. Its enclosing failed run stays
+failed. Separate H11 all-target/all-feature Clippy with `-D warnings` passed;
+the accepted tests were not repeated. H11 Docker preflight passes all eleven
+stages: 1,168 public methods, 1,149 fully exercised, the same nineteen skipped
+parents/twenty skip events, and zero failures or errors.
+
+All seven original readable proof owners now have observed passing command
+receipts at H11. The first literal projection has independent Data acceptance
+(`5edd`), including its four fresh standalone/transaction proofs. The six-owner
+tail completed every original owner with exit zero and passed receipts:
+
+| Original proof owner | Receipt command records |
+| --- | ---: |
+| Literal projection | 10 |
+| Constant-valued indices | 10 |
+| Map.size | 10 |
+| Direct Fold, all ten cases without filtering | 64 |
+| Field wrappers | 14 |
+| Tuple wrappers | 19 |
+| Unit mutation initializers | 23 |
+
+The tail wrapper remains `FAILED_RETAINED`: its final custody observer failed
+after all six owners finished. Complete result and output archives are retained;
+independent review `b3b97de2` accepts the six original owner command Data,
+including all 140 command logs, 18 fresh PK/VK pairs and 50 proof bodies across
+25 call recipes. Bounded stopped-container Source/tool checks close the observer
+custody gap. Final runtime/compiler/cache/parameter and first-output equality is
+supported by successful Source-enforced guards; no missing post-snapshot is
+invented. The failed wrapper remains failed, and no proof was rerun. Together
+with the first owner, these runs retain 54 proofs across 27 call recipes.
+
+The original receipts retain fresh key/proof output, source/golden bindings,
+funded default-strict application, replay and corruption/public-input refusal
+controls. Verification is a separate invocation of the same optimized runner,
+not a different verifier implementation. The tail reuses only same-H11 compiled
+code/dependency cache; first-proof outputs are unchanged. Constructor execution
+remains unproved (`constructor_execution_proved: false`), and
+`fullIntegrationAcceptance` stays `OPEN`.
+
+Completed owned API and workspace containers/targets and all four obsolete
+portable containers were removed after custody review and fresh ownership,
+stopped-state and active-use guards. Source snapshots, receipts, archives, shared
+donors, proof/PK/VK/SRS/store evidence, Ledger 8 and Forge remain preserved. The
+finished proof container and rebuildable optimized target/cache were also
+removed after independent acceptance and fresh ownership/stopped-state guards.
+All complete first and tail proof, key, transaction and ledger archives remain;
+small historical host controls and staging inputs stay retained for provenance.
+
+These are local Docker Linux ARM64 results on Darwin, with recorded x86 Scheme
+and ZKIR emulation. No native x86 or required exact-head Linux CI result follows.
+Final-candidate preflight, native original-owner/proof jobs and their aggregates,
+and independent readiness still precede #828 integration. Earlier #828/#829 CI
+does not qualify this candidate. #828 remains the sole active draft; #831 follows
+after it, with feature work paused. This adds no new unique-original coverage:
+all original cases, assertions and refusals retain their scopes. The full
+released Compact 0.36.0 / Ledger 9.1.0.1 matrix, held public EntryPoint invocation
+and real secure two-contract joint finalization remain open. Fifteen upstream
+runtime failures and four legacy JavaScript diagnostics remain unwaived; the
+broader milestone is incomplete. Older dated entries retain their checkpoint
+scope.
+
 ## Serial stabilization after #824 — 17 December 2026
 
 The owner merged #824 at `ae21587ae5c43be4dac472bc6980791cff39e82c`

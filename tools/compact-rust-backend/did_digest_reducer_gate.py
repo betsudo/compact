@@ -31,6 +31,8 @@ ROOT = common.ROOT
 SOURCE = Path("examples/rust_backend/did_digest_read_reducer/contract.compact")
 FIXTURE = Path("tests-rust-backend/did-digest-read-reducer/lib.rs")
 FIXTURE_ROOT = Path("tests-rust-backend/did-digest-read-reducer")
+CURRENT_FIXTURE = FIXTURE_ROOT / "current_generated.rs"
+PACKAGE = "compact-rust-did-digest-read-reducer-fixture"
 NAME = "verify"
 GEOMETRY = {NAME: (7, 112)}
 
@@ -55,10 +57,15 @@ def source_inventory():
              ROOT / "tools/compact-rust-proof-smoke/Cargo.toml", Path(__file__),
              Path(common.__file__), Path(ledger_static.__file__), Path(did.__file__),
              Path(reducer.__file__)]
-    for folder in ("runtime-rs", "tools/compact-rust-backend/src",
+    for folder in ("runtime-rs", "runtime-rs-macros", "testkit-rs", "tools/compact-rust-backend/src",
                    "tools/compact-rust-proof-smoke/src", FIXTURE_ROOT):
         paths.extend(path for path in (ROOT / folder).rglob("*")
                      if path.suffix in (".rs", ".json", ".toml", ".mjs"))
+    paths.extend(Path(reducer.__file__).with_name(name) for name in
+                 ("test_did_reducer_proof.py", "current_fixture_test_support.py"))
+    paths.extend([Path(reducer.normal_units.__file__),
+                  Path(reducer.normal_units.__file__).with_name("test_normal_unit_identity.py")])
+    paths.append(Path(__file__).with_name("test_did_digest_reducer_gate.py"))
     return hashes(paths)
 
 
@@ -103,6 +110,8 @@ def run_gate(directory, compiler, scheme, target, environment=None, *, command=c
             dust_paths += [path, declaration]
         receipt["dust_fixture_hashes"] = hashes(dust_paths)
         receipt["source_hashes"] = source_inventory()
+        receipt["normal_unit_identity_module"] = {"path": str(Path(reducer.normal_units.__file__).resolve()),
+            "sha256": common.sha256(Path(reducer.normal_units.__file__))}
         receipt["git_head"] = common.git_head()
         (directory / "bin").mkdir()
         components = receipt["components"] = {}
@@ -118,12 +127,16 @@ def run_gate(directory, compiler, scheme, target, environment=None, *, command=c
         def execute(argv, label, stdout_path=None):
             command([str(arg) for arg in argv], label, directory, receipt, env=env,
                     stdout_path=stdout_path)
+        receipt["current_fixture_binding"] = reducer.current_fixture_binding(
+            ROOT, str(FIXTURE_ROOT), str(SOURCE), PACKAGE)
         output = directory / "reducer"
         execute([components["compactc"]["snapshot"], "--target", "rust", "--feature-zkir-v3", "--skip-zk",
                  "--rust-runtime-root", ROOT, ROOT / SOURCE, output], "compile-reducer")
         execute(["rustfmt", "--edition", "2024", output / "contract/lib.rs"], "format-reducer")
-        require((output / "contract/lib.rs").read_bytes() == (ROOT / FIXTURE).read_bytes(),
+        require((output / "contract/lib.rs").read_bytes() == (ROOT / CURRENT_FIXTURE).read_bytes(),
                 "fresh reducer fixture differs")
+        receipt["current_fixture_generated_hashes"] = reducer.current_output_binding(
+            ROOT, output, receipt["current_fixture_binding"])
         report = read_json(output / "contract/rust-capabilities.json")
         common.validate_report(report, ROOT / SOURCE)
         rows = common.proof_cross_tab(report, read_json(output / "compiler/contract-info.json"),
@@ -137,8 +150,15 @@ def run_gate(directory, compiler, scheme, target, environment=None, *, command=c
         model = reducer.model(execute, receipt, zkir, output, GEOMETRY)
         execute(["cargo", "+1.99.0", "test", "--locked", "--offline", "-p",
                  "compact-rust-did-digest-read-reducer-fixture"], "test-reducer-behavior")
+        cargo_json = directory / "proof-runner-cargo.jsonl"
         execute(["cargo", "+1.99.0", "build", "--profile", "proof-checks", "--locked", "--offline", "-p",
-                 "compact-rust-proof-smoke"], "build-proof-runner")
+                 "compact-rust-proof-smoke", "--message-format=json"], "build-proof-runner", cargo_json)
+        receipt["current_fixture_compiled_units"] = reducer.compiled_fixture_binding(
+            cargo_json, [receipt["current_fixture_binding"]], target)
+        receipt["current_fixture_artifact_hashes"] = {
+            name: digest for unit in receipt["current_fixture_compiled_units"].values()
+            for name, digest in unit["artifact_hashes"].items()}
+        receipt["current_fixture_artifact_hashes"].update(hashes([cargo_json]))
         components["proof-runner"] = snapshot(target.resolve() / "proof-checks/compact-rust-proof-smoke",
                                                directory / "bin/compact-rust-proof-smoke")
         runner = components["proof-runner"]["snapshot"]
@@ -162,7 +182,9 @@ def run_gate(directory, compiler, scheme, target, environment=None, *, command=c
         ])
         require(source_inventory() == receipt["source_hashes"] and common.git_head() == receipt["git_head"],
                 "source inventory or HEAD changed during reducer gate")
-        for field in ("artifact_hashes", "result_hashes", "generated_hashes",
+        did.unchanged(receipt["current_fixture_binding"]["source_hashes"])
+        for field in ("current_fixture_artifact_hashes", "current_fixture_generated_hashes",
+                      "artifact_hashes", "result_hashes", "generated_hashes",
                       "parameter_hashes", "dust_fixture_hashes"):
             did.unchanged(receipt[field])
         require(all(Path(row["snapshot"]).is_file() and

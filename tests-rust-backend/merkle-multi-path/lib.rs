@@ -105,9 +105,7 @@ pub mod pure_circuits {
                 let __compact_fold_source = ((path.clone()).path).clone();
                 let __compact_fold_accumulator = runtime::degrade_to_transient(
                     runtime::persistent_hash(crate::types::LeafPreimage {
-                        domain_sep: runtime::FixedBytes::new([
-                            109u8, 100u8, 110u8, 58u8, 108u8, 104u8,
-                        ]),
+                        domain_sep: runtime::FixedBytes::new(*b"mdn:lh"),
                         data: (path.clone()).leaf,
                     }),
                 );

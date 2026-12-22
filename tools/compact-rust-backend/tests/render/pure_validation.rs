@@ -107,7 +107,13 @@ fn local_binding_checks_declared_type_and_scope() {
     };
     bindings[0].ty = Type::Field;
     let source = render(&contract).unwrap();
-    assert!(source.contains("let __compact_local_saved: runtime::Field = value;"));
+    super::support::assert_type_import(
+        &source,
+        &["pure_circuits"],
+        "Field",
+        "self::runtime::Field",
+    );
+    assert!(source.contains("let __compact_local_saved: Field = value;"));
     assert!(source.contains("Ok({"));
 }
 

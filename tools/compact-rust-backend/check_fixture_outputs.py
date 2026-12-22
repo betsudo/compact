@@ -22,8 +22,10 @@ stale generated fixture libraries after reviewing the backend changes.
 """
 
 import argparse
+import hashlib
 import json
 import os
+import stat
 from pathlib import Path
 import subprocess
 import sys
@@ -35,6 +37,7 @@ SOURCES = ROOT / "examples" / "rust_backend"
 FIXTURES = ROOT / "tests-rust-backend"
 BACKEND = ROOT / "target" / "debug" / "compact-rustc"
 import fixture_inventory
+from fixture_output_audit import FixtureOutputAudit
 import source_consumer_gate
 import current_emission_gate
 import current_emission_derived_gate
@@ -49,14 +52,103 @@ def run(command: list[str], *, cwd: Path = ROOT) -> subprocess.CompletedProcess[
     return subprocess.run(command, cwd=cwd, capture_output=True, text=True, check=False)
 
 
+
+# The original B4 package has its own immutable whole-output oracles. These are
+# separate from current Cargo libraries and independently admitted current75.
+B4_ORACLES = ".github/scripts/original_b4_fixture_oracles.json"
+B4_ORACLES_SHA256 = "85d06d1806d7a9cbb7b4292124d00295a53d2129c966a6414486e2a18867cf27"
+
+
+def original_b4_fixtures(registrations, selected):
+    """Validate the fixed full76 original/B4 view, never a missing-file fallback."""
+    def need(value, message):
+        if not value:
+            raise ValueError("original B4 oracle: " + message)
+
+    def read(relative):
+        need(isinstance(relative, str) and relative and not relative.startswith("/")
+             and all(p not in ("", ".", "..") for p in relative.split("/")), "relative ordinary path required")
+        current = ROOT
+        need(stat.S_ISDIR(current.lstat().st_mode), "ordinary root required")
+        for i, part in enumerate(relative.split("/")):
+            current = current / part
+            st = current.lstat()
+            need(stat.S_ISDIR(st.st_mode) if i < len(relative.split("/")) - 1
+                 else stat.S_ISREG(st.st_mode) and st.st_nlink == 1,
+                 "aliased or special input refused: " + relative)
+        return current.read_bytes()
+
+    def checked(value):
+        need(isinstance(value, dict) and set(value) == {"path", "bytes", "sha256"}, "exact body pin required")
+        raw = read(value["path"])
+        need(type(value["bytes"]) is int and value["bytes"] == len(raw)
+             and isinstance(value["sha256"], str)
+             and hashlib.sha256(raw).hexdigest() == value["sha256"], "body changed: " + value["path"])
+        return ROOT / value["path"]
+
+    raw = read(B4_ORACLES)
+    need(hashlib.sha256(raw).hexdigest() == B4_ORACLES_SHA256, "fixed manifest changed")
+    data = json.loads(raw)
+    need(set(data) == {"schema", "b4Source", "oracleBase", "routes", "entries"}
+         and data["schema"] == "compact-original-b4-fixture-oracles/v1"
+         and data["b4Source"] == "b4fe21fade2818ea77798033e206a6d03ca5e631"
+         and data["oracleBase"] == "34816fa827775834c22689633af39b662de10e49", "fixed manifest epoch required")
+    need(data["routes"]["path"] == ".github/scripts/original_fixture_routes.json", "fixed route role required")
+    routes = json.loads(checked(data["routes"]).read_bytes())
+    entries = data["entries"]
+    need(isinstance(entries, list) and len(entries) == 76, "complete76 manifest required")
+    sources = [entry["source"]["path"] for entry in entries]
+    need(sources == routes["routes"]["b4"] and len(set(sources)) == 76, "exact B4 route domain required")
+    need(len(selected) == 76 and {source.relative_to(ROOT).as_posix() for source, _ in selected} == set(sources),
+         "full76 selection required")
+    expected = dict(selected)
+    result = []
+    program_paths = set()
+    for entry in entries:
+        need(set(entry) == {"source", "currentSource", "frontendFlags", "currentFixture", "originalFixture", "baseFixturePath", "programs"},
+             "exact original row required")
+        source = checked(entry["source"])
+        row = registrations[source]
+        need(entry["source"]["sha256"] == row.source_sha256 and entry["frontendFlags"] == list(row.frontend_flags),
+             "original source/flags changed")
+        if row.current_source is None:
+            need(entry["currentSource"] is None, "unexpected current source")
+        else:
+            need(checked(entry["currentSource"]) == row.current_source
+                 and entry["currentSource"]["sha256"] == row.current_source_sha256, "current source pair changed")
+        need(checked(entry["currentFixture"]) == expected[source], "current fixture role changed")
+        original = checked(entry["originalFixture"])
+        programs = entry["programs"]
+        need(isinstance(programs, list), "complete Program list required")
+        names = set()
+        for program in programs:
+            path = checked(program)
+            need(path.parent == original.parent / "checked-programs" and path.suffix == ".json"
+                 and path.name not in names and path not in program_paths, "Program role/duplicate changed")
+            names.add(path.name)
+            program_paths.add(path)
+        actual = original.parent / "checked-programs"
+        if actual.exists() or actual.is_symlink():
+            need(stat.S_ISDIR(actual.lstat().st_mode), "aliased or special Program directory refused")
+            need({p.name for p in actual.iterdir()} == names, "complete Program namespace changed")
+        else:
+            need(not names, "complete Program namespace missing")
+        result.append((source, original))
+    need(len(program_paths) == 67, "complete B4 Program67 required")
+    return result
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--update", action="store_true", help="write fresh generated fixtures")
+    parser.add_argument("--original-b4-oracles", action="store_true",
+                        help="explicit immutable original/B4 full76 oracle view")
     parser.add_argument("--only", action="append", default=[],
                         help="check a source basename or exact repository-relative source path (repeatable)")
     parser.add_argument("--current-emission-admission", help="explicit repository-relative current-golden admission")
     parser.add_argument("--current-emission-admission-sha256", help="independently authenticated admission SHA256")
     parser.add_argument("--current-emission-schema", choices=("legacy-v1", "derived-audit-v2", "corpus-epoch-v1", "corpus-source430-v1", "corpus-source430-v2", "corpus-e08-v2", "corpus-d2-v2"), default="legacy-v1")
+    parser.add_argument("--current-readable75", action="store_true", help="explicit signed current D2 readable Rust75 comparison; Programs remain historical")
     parser.add_argument("--current-emission-v2-map", help="explicit repository-relative Root-authenticated v2 input map")
     parser.add_argument("--current-emission-v2-map-sha256", help="independently authenticated whole v2 map SHA256")
     parser.add_argument("--current-emission-reproduction-admission")
@@ -64,13 +156,35 @@ def main() -> int:
     parser.add_argument("--current-emission-compiler-import-context", help="independent same-run native import context JSON; never inferred from an admission")
     parser.add_argument("--fixture-source", choices=("registered", "original", "current"), default="registered",
                         help="explicit original retained lane or admitted current-only lane; registered preserves existing default")
+    parser.add_argument("--retain-output", type=Path,
+                        help="retain compiler/formatter output and results in a new absolute directory")
+    parser.add_argument("--compiler-launcher", type=Path,
+                        help="invoke the compiler through this interpreter (one executable path)")
+    parser.add_argument("--rustfmt", type=Path, default=Path("rustfmt"),
+                        help="formatter executable (default: rustfmt from PATH)")
     args = parser.parse_args()
+
+    with FixtureOutputAudit(args.retain_output, ROOT, update=args.update) as audit:
+        return check(args, audit, parser)
+
+
+def check(args, audit: FixtureOutputAudit, parser) -> int:
     current_requested = args.current_emission_admission is not None
+    original_b4 = getattr(args, "original_b4_oracles", False)
+    if original_b4 and (args.fixture_source != "original" or args.update or current_requested):
+        parser.error("original B4 oracles require the explicit read-only original lane")
+    if original_b4 and not os.environ.get("COMPACTC"):
+        parser.error("original B4 oracles require explicit COMPACTC")
     if current_requested != (args.current_emission_admission_sha256 is not None):
         parser.error("current admission path and independent SHA256 are required together")
+    if current_requested and args.compiler_launcher is not None:
+        parser.error("current emission admission forbids an unbound compiler launcher")
 
     e08_v2 = args.current_emission_schema == "corpus-e08-v2"
     d2_v2 = args.current_emission_schema == "corpus-d2-v2"
+    readable75=getattr(args,"current_readable75",False)
+    if readable75 and (not d2_v2 or args.fixture_source!="current" or args.update or args.only or not current_requested):
+        parser.error("readable75 requires complete explicit read-only D2 current lane")
     source430_v2 = args.current_emission_schema in ("corpus-source430-v2", "corpus-e08-v2", "corpus-d2-v2")
     if (e08_v2 or d2_v2) and args.only:
         parser.error("explicit e08 fixture audience requires the full75 cohort")
@@ -107,12 +221,15 @@ def main() -> int:
 
     compiler = os.environ.get("COMPACTC")
     if current_requested and compiler is None:
-        print("FAIL current emission requires explicitly admitted COMPACTC", file=sys.stderr)
+        failure = "current emission requires explicitly admitted COMPACTC"
+        print(f"FAIL {failure}", file=sys.stderr)
+        audit.finish(1, checked=0, changed=[], failures=[failure])
         return 1
     if compiler is None:
         build = run(["cargo", "build", "-q", "-p", "compact-rust-backend", "--bin", "compact-rustc"])
         if build.returncode:
             sys.stderr.write(build.stderr)
+            audit.finish(build.returncode, checked=0, changed=[], failures=[build.stderr])
             return build.returncode
 
     checked = 0
@@ -133,6 +250,15 @@ def main() -> int:
                               for selector in (source.name, source.relative_to(ROOT).as_posix())}
         if missing:
             raise SystemExit(f"unknown fixture source selector(s): {sorted(missing)}")
+    original_b4_selection = list(source_fixtures)
+    if original_b4:
+        try:
+            source_fixtures = original_b4_fixtures(registrations, original_b4_selection)
+        except (ValueError, OSError, KeyError, TypeError) as error:
+            failure = f"original B4 oracle binding: {error}"
+            print(f"FAIL {failure}", file=sys.stderr)
+            audit.finish(1, checked=0, changed=[], failures=[failure])
+            return 1
     current_bindings = {}
     if current_requested and not args.update and (source430_v2 or any(registrations[source].current_source is not None
                                                       for source, _ in source_fixtures)):
@@ -161,17 +287,27 @@ def main() -> int:
             else:
                 current_bindings = current_reader.load_bindings(
                     ROOT, args.current_emission_admission, args.current_emission_admission_sha256, compiler)
+            if readable75:
+                import current_emission_history_bridge as bridge
+                try:
+                    readable_reader=bridge.Readable75Reader(ROOT,current_reader,current_bindings,args.current_emission_v2_map,args.current_emission_v2_map_sha256)
+                except BaseException:
+                    current_reader.finish_batch(current_bindings)
+                    raise
+                current_reader=readable_reader
+                current_bindings=current_reader.wrapped
             # load_bindings checked this exact file; never hand a basename to PATH.
             compiler = str(Path(compiler) if Path(compiler).is_absolute() else ROOT / compiler)
         except (ValueError, OSError, KeyError, TypeError) as error:
-            print(f"FAIL current emission admission: {error}", file=sys.stderr)
+            failure = f"current emission admission: {error}"
+            print(f"FAIL {failure}", file=sys.stderr)
+            audit.finish(1, checked=0, changed=[], failures=[failure])
             return 1
     try:
         if derived_requested and args.fixture_source == "current" and not args.only:
             if {source for source, _ in source_fixtures} != set(current_bindings):
                 failures.append("current lane does not cover the complete admitted75 cohort")
-                return 1
-        for source, fixture in sorted(source_fixtures):
+        for source, fixture in sorted(source_fixtures) if not failures else []:
             registration = registrations[source]
             if args.update and registration.current_source is not None:
                 failures.append(f"{source.name}: current source cannot update an original oracle")
@@ -182,114 +318,124 @@ def main() -> int:
             if not fixture.exists() and not args.update:
                 failures.append(f"{source.name}: missing {fixture.relative_to(ROOT)}")
                 continue
-            with tempfile.TemporaryDirectory(prefix="compact-rust-fixture-") as output:
+            with tempfile.TemporaryDirectory(prefix="compact-rust-fixture-") as temporary_output:
                 # Resolve this newly owned root once. Readers still refuse aliases
-                # within it; producer and formatter receive the same canonical root.
-                output = str(Path(output).resolve(strict=True))
-                if compiler is None and registrations[source].frontend_flags:
-                    failures.append(f"{source.name}: set COMPACTC to pass registered frontend flags")
-                    continue
-                functional = "--rust-functional-ledger9" in registrations[source].frontend_flags
-                # Keep source labels portable in the complete, unmodified checked
-                # program assets. Passing a relative source path is a compiler input,
-                # not post-generation metadata rewriting.
-                current = registration.source if args.fixture_source == "original" else registration.compile_source
-                source_argument = str(current.relative_to(ROOT) if functional or source in current_bindings else current)
-                compile_command = (
-                    [compiler, "--target", "rust", "--skip-zk",
-                     *(["--feature-zkir-v3"] if source in current_bindings else []),
-                     *registrations[source].frontend_flags, source_argument, output]
-                    if compiler is not None
-                    else [str(BACKEND), str(current), output]
-                )
-                try:
-                    source_consumer_gate.check_input_fingerprints([registration])
-                    if source in current_bindings:
-                        current_reader.unchanged(current_bindings[source])
-                    compile_result = run(compile_command)
-                    source_consumer_gate.check_input_fingerprints([registration])
-                    if source in current_bindings:
-                        current_reader.unchanged(current_bindings[source])
-                except ValueError as error:
-                    failures.append(f"{source.name}: {error}")
-                    continue
-                if compile_result.returncode:
-                    failures.append(f"{source.name}: {compile_result.stderr.strip()}")
-                    continue
-                report = json.loads((Path(output) / "contract/rust-capabilities.json").read_text())
-                if report["schema_version"] != 3:
-                    failures.append(f"{source.name}: wrong capability report schema")
-                    continue
-                for capability in report["circuits"]:
-                    proof = capability.get("proof_required")
-                    expected_status = ("not_applicable" if proof is False else
-                                       "available" if capability["recorded"] and capability["observed_call"] else
-                                       "unavailable")
-                    if not isinstance(proof, bool) or capability.get("recording_status") != expected_status:
-                        failures.append(f"{source.name}.{capability['name']}: proof applicability invariant failed")
-                    for available, unavailable in (("recorded", "recording_unavailable"),
-                                                   ("observed_call", "observed_call_unavailable")):
-                        gap = capability.get(unavailable)
-                        if capability[available] == (gap is not None):
-                            failures.append(f"{source.name}.{capability['name']}: {available} reason invariant failed")
-                        elif gap is not None and not all(gap.get(key) for key in ("code", "ir_node", "path", "detail")):
-                            failures.append(f"{source.name}.{capability['name']}: incomplete {unavailable}")
-                generated = Path(output) / "contract" / "lib.rs"
-                format_result = run(["rustfmt", "--edition", "2024", str(generated)])
-                if format_result.returncode:
-                    failures.append(f"{source.name}: {format_result.stderr.strip()}")
-                    continue
-                try:
-                    source_consumer_gate.check_input_fingerprints([registration])
-                    if source in current_bindings:
-                        current_reader.unchanged(current_bindings[source])
-                except ValueError as error:
-                    failures.append(f"{source.name}: {error}")
-                    continue
-                checked += 1
-                fresh = generated.read_bytes()
-                current_expected = None
-                if source in current_bindings:
+                # within it; producer, audit and formatter receive the same canonical root.
+                output = str(Path(temporary_output).resolve(strict=True))
+                with audit.fixture(source, fixture, Path(output), failures, changed) as capture:
+                    if compiler is None and registrations[source].frontend_flags:
+                        failures.append(f"{source.name}: set COMPACTC to pass registered frontend flags")
+                        continue
+                    functional = "--rust-functional-ledger9" in registrations[source].frontend_flags
+                    # Keep source labels portable in the complete, unmodified checked
+                    # program assets. Passing a relative source path is a compiler input,
+                    # not post-generation metadata rewriting.
+                    current = registration.source if args.fixture_source == "original" else registration.compile_source
+                    source_argument = str(current.relative_to(ROOT) if functional or source in current_bindings else current)
+                    compile_command = (
+                        [compiler, "--target", "rust", "--skip-zk",
+                         *(["--feature-zkir-v3"] if source in current_bindings else []),
+                         *registrations[source].frontend_flags, source_argument, output]
+                        if compiler is not None
+                        else [str(BACKEND), str(current), output]
+                    )
+                    if args.compiler_launcher is not None:
+                        compile_command.insert(0, str(args.compiler_launcher))
                     try:
-                        current_expected = current_reader.expected_outputs(current_bindings[source])
-                        if not functional and current_emission_gate.fresh_programs(Path(output)):
-                            raise ValueError("unexpected programs for ordinary current output")
-                    except (ValueError, OSError) as error:
+                        source_consumer_gate.check_input_fingerprints([registration])
+                        if source in current_bindings:
+                            current_reader.unchanged(current_bindings[source])
+                        compile_result = capture.run("compiler", compile_command, run)
+                        capture.snapshot_raw()
+                        source_consumer_gate.check_input_fingerprints([registration])
+                        if source in current_bindings:
+                            current_reader.unchanged(current_bindings[source])
+                    except ValueError as error:
                         failures.append(f"{source.name}: {error}")
                         continue
-                programs_changed = False
-                if functional:
+                    if compile_result.returncode:
+                        failures.append(f"{source.name}: {compile_result.stderr.strip()}")
+                        continue
+                    report = json.loads((Path(output) / "contract/rust-capabilities.json").read_text())
+                    if report["schema_version"] != 3:
+                        failures.append(f"{source.name}: wrong capability report schema")
+                        continue
+                    for capability in report["circuits"]:
+                        proof = capability.get("proof_required")
+                        expected_status = ("not_applicable" if proof is False else
+                                           "available" if capability["recorded"] and capability["observed_call"] else
+                                           "unavailable")
+                        if not isinstance(proof, bool) or capability.get("recording_status") != expected_status:
+                            failures.append(f"{source.name}.{capability['name']}: proof applicability invariant failed")
+                        for available, unavailable in (("recorded", "recording_unavailable"),
+                                                       ("observed_call", "observed_call_unavailable")):
+                            gap = capability.get(unavailable)
+                            if capability[available] == (gap is not None):
+                                failures.append(f"{source.name}.{capability['name']}: {available} reason invariant failed")
+                            elif gap is not None and not all(gap.get(key) for key in ("code", "ir_node", "path", "detail")):
+                                failures.append(f"{source.name}.{capability['name']}: incomplete {unavailable}")
+                    generated = Path(output) / "contract" / "lib.rs"
+                    format_result = capture.run("formatter", [str(args.rustfmt), "--edition", "2024", str(generated)], run)
+                    capture.snapshot_final()
+                    if format_result.returncode:
+                        failures.append(f"{source.name}: {format_result.stderr.strip()}")
+                        continue
                     try:
-                        fresh_programs = (current_emission_gate.fresh_programs(Path(output)) if current_expected is not None
-                            else {p.name: p.read_bytes() for p in (Path(output) / "contract/checked-programs").glob("*.json")})
-                    except (ValueError, OSError) as error:
+                        source_consumer_gate.check_input_fingerprints([registration])
+                        if source in current_bindings:
+                            current_reader.unchanged(current_bindings[source])
+                    except ValueError as error:
                         failures.append(f"{source.name}: {error}")
                         continue
-                    program_directory = fixture.parent / "checked-programs"
-                    retained_programs = (current_expected[1] if current_expected is not None
-                        else {p.name: p.read_bytes() for p in program_directory.glob("*.json")})
-                    if not fresh_programs:
-                        failures.append(f"{source.name}: fresh functional checked programs are missing")
-                        continue
-                    programs_changed = fresh_programs != retained_programs
-                    if programs_changed:
+                    checked += 1
+                    fresh = generated.read_bytes()
+                    current_expected = None
+                    if source in current_bindings:
+                        try:
+                            current_expected = current_reader.expected_outputs(current_bindings[source])
+                            if not functional and current_emission_gate.fresh_programs(Path(output)):
+                                raise ValueError("unexpected programs for ordinary current output")
+                        except (ValueError, OSError) as error:
+                            failures.append(f"{source.name}: {error}")
+                            continue
+                    programs_changed = False
+                    if functional:
+                        try:
+                            fresh_programs = (current_emission_gate.fresh_programs(Path(output)) if current_expected is not None
+                                else {p.name: p.read_bytes() for p in (Path(output) / "contract/checked-programs").glob("*.json")})
+                        except (ValueError, OSError) as error:
+                            failures.append(f"{source.name}: {error}")
+                            continue
+                        program_directory = fixture.parent / "checked-programs"
+                        retained_programs = (current_expected[1] if current_expected is not None
+                            else {p.name: p.read_bytes() for p in program_directory.glob("*.json")})
+                        if not fresh_programs:
+                            failures.append(f"{source.name}: fresh functional checked programs are missing")
+                            continue
+                        programs_changed = fresh_programs != retained_programs
+                        if programs_changed:
+                            if args.update:
+                                program_directory.mkdir(parents=True, exist_ok=True)
+                                for name, contents in fresh_programs.items():
+                                    (program_directory / name).write_bytes(contents)
+                                for name in retained_programs.keys() - fresh_programs.keys():
+                                    (program_directory / name).unlink()
+                            else:
+                                failures.append(f"{source.name}: complete functional checked programs differ")
+                    if not fixture.is_file() or fresh != (current_expected[0] if current_expected is not None else fixture.read_bytes()):
+                        changed.append(str(fixture.relative_to(ROOT)))
                         if args.update:
-                            program_directory.mkdir(parents=True, exist_ok=True)
-                            for name, contents in fresh_programs.items():
-                                (program_directory / name).write_bytes(contents)
-                            for name in retained_programs.keys() - fresh_programs.keys():
-                                (program_directory / name).unlink()
-                        else:
-                            failures.append(f"{source.name}: complete functional checked programs differ")
-                if not fixture.is_file() or fresh != (current_expected[0] if current_expected is not None else fixture.read_bytes()):
-                    changed.append(str(fixture.relative_to(ROOT)))
-                    if args.update:
-                        fixture.parent.mkdir(parents=True, exist_ok=True)
-                        fixture.write_bytes(fresh)
-                elif programs_changed:
-                    changed.append(str(fixture.relative_to(ROOT)))
+                            fixture.parent.mkdir(parents=True, exist_ok=True)
+                            fixture.write_bytes(fresh)
+                    elif programs_changed:
+                        changed.append(str(fixture.relative_to(ROOT)))
 
     finally:
+        if original_b4:
+            try:
+                original_b4_fixtures(registrations, original_b4_selection)
+            except (ValueError, OSError, KeyError, TypeError) as error:
+                failures.append(f"final original B4 snapshot barrier: {error}")
         if derived_requested and current_bindings:
             try:
                 current_reader.finish_batch(current_bindings)
@@ -301,7 +447,9 @@ def main() -> int:
     for path in changed:
         print(f"{'UPDATED' if args.update else 'STALE'} {path}")
     print(f"Checked {checked} fixtures; {len(changed)} {'updated' if args.update else 'stale'}; {len(failures)} failed")
-    return 1 if failures or (changed and not args.update) else 0
+    result = 1 if failures or (changed and not args.update) else 0
+    audit.finish(result, checked=checked, changed=changed, failures=failures)
+    return result
 
 
 if __name__ == "__main__":

@@ -6,6 +6,41 @@ This is the canonical published **Rust engineering decision collection** for `Me
 
 These are implementation decisions on this branch. Their status does **not** imply upstream LFDT/TSC acceptance, a CoIP number or a released language feature. The separate [CoIP process](../../../coips/coip-0001.md) and [CoIP register](../../../coips/README.md) retain their own governance and numbering.
 
+## Current readability and architecture proposals — 2026-12-04
+
+The following unnumbered proposals assess published Rust AST revision
+`0c8075019a21cd08538cdb8d2a4f7aa571cc6e66`. They are **proposed for owner review**,
+without acceptance or qualification implied. The linked local integration plan
+records partial source work and open checks. They reserve no historical ADR IDs
+and do not change the published-record counts or historical manifests above.
+
+- [Readable fixed-byte literals](readable-fixed-byte-literals-proposal.md): expose exact bytes as readable Rust byte strings while preserving UTF-8, NUL and padding semantics.
+- [Scoped type imports](scoped-type-imports-proposal.md): shorten generated execution signatures with deterministic collision-safe imports and qualified hygiene fallbacks.
+- [Linear generated execution](linear-generated-execution-proposal.md): extend consuming frames and probe flatter functional sequencing from the existing checked graph.
+- [Runtime reuse and cohesive domain boundaries](runtime-reuse-and-domain-boundaries-proposal.md): document shared mechanism ownership, bounded compiler extractions and measurement/qualification gates.
+
+The [local integration plan](../plans/generated-rust-readability.md) tracks
+implementation in [#810](https://github.com/betsudo/compact/issues/810) for one
+eventual PR. Two additional owner-requested research proposals evaluate
+[an optional multi-file crate layout](generated-rust-module-layout-proposal.md)
+([#816](https://github.com/betsudo/compact/issues/816)) and
+[generated tests with independent expected behavior](generated-contract-test-cases-proposal.md)
+([#817](https://github.com/betsudo/compact/issues/817)). These are pending design
+decisions, not automatic first-PR implementation requirements or new published
+historical records.
+
+[Runtime-owned execution context](runtime-owned-execution-context-proposal.md)
+([#818](https://github.com/betsudo/compact/issues/818)) is a further owner-requested
+research proposal. It maps residual generated bookkeeping to existing frames
+and executors, primarily informing #813/#814. It does not introduce a new public
+context/session API or expand the active implementation slice automatically.
+
+[Readable free-function arguments](source-argument-names-proposal.md)
+([#819](https://github.com/betsudo/compact/issues/819)) continues ADR0067's deferred
+free/internal naming scope. It proposes reuse of the existing allocator with
+body-aware reservations and deterministic fallback; no naming implementation or
+expanded identifier acceptance is implied.
+
 ## Recording-effect decision publication
 
 The next reviewed publication batch consists of **133 assigned vault records, 0367–0499**, with source fingerprints and explicit historical amendments. The original 360 published records and manifests remain unchanged. Add the new batch register and publication manifest only after final root review; this draft does not assert those records are already published or the initiative is closed.

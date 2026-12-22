@@ -68,8 +68,29 @@ fn default_counter_output_has_no_helper_or_extra_capability_fields() {
         assert!(circuit.get("standalone_proof_data").is_none());
         assert!(circuit.get("standalone_proof_data_unavailable").is_none());
     }
-    struct StripHelpers;
+    struct StripHelpers {
+        removed_helper_imports: usize,
+    }
     impl VisitMut for StripHelpers {
+        fn visit_item_mod_mut(&mut self, module: &mut syn::ItemMod) {
+            if let Some((_, items)) = module.content.as_mut() {
+                items.retain(|item| {
+                    let syn::Item::Use(import) = item else {
+                        return true;
+                    };
+                    let path = import.tree.to_token_stream().to_string();
+                    let helper_only = matches!(
+                        path.as_str(),
+                        "self :: runtime :: proof_data :: ProofDataError"
+                            | "self :: runtime :: proof_data :: RecordedProofData"
+                    );
+                    self.removed_helper_imports += usize::from(helper_only);
+                    !helper_only
+                });
+            }
+            syn::visit_mut::visit_item_mod_mut(self, module);
+        }
+
         fn visit_item_impl_mut(&mut self, item: &mut syn::ItemImpl) {
             item.items.retain(|item| {
                 !matches!(item, syn::ImplItem::Fn(method)
@@ -80,7 +101,11 @@ fn default_counter_output_has_no_helper_or_extra_capability_fields() {
     }
     let default = syn::parse_file(&default.source).unwrap();
     let mut opted = syn::parse_file(&opted.source).unwrap();
-    StripHelpers.visit_file_mut(&mut opted);
+    let mut strip = StripHelpers {
+        removed_helper_imports: 0,
+    };
+    strip.visit_file_mut(&mut opted);
+    assert_eq!(strip.removed_helper_imports, 2);
     assert_eq!(
         default.to_token_stream().to_string(),
         opted.to_token_stream().to_string()

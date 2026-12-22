@@ -242,10 +242,19 @@ def provenance_pins(issuance,*,fixed_profile='source430'):
          and copied['path']==FUTURE[4]and subject['path']!=KEY['path'],'distinct real signed subject and copied signature roles')
     return [subject,original,copied,{k:KEY[k]for k in ('path','bytes','sha256')},*(D2_PREDECESSOR.values()if profile=='d2'else())]
 
-def delegation_subject(raw,expected_roles,*,fixed_profile='source430'):
+def delegation_subject(raw,expected_roles,*,fixed_profile='source430',history_bridge=False):
     profile=require_fixed_profile(fixed_profile)
     need(len(raw)<=65536,'delegation64KiB bound');subject=decode(raw)
     fields=SUBJECT_FIELDS|{'semanticBridge','historicalSignedSubject','predecessor'}if profile=='d2'else SUBJECT_FIELDS|{'semanticBridge','historicalSignedSubject'}if profile=='e08'else SUBJECT_FIELDS
+    if history_bridge:
+        import current_emission_history_bridge as bridge
+        need(profile=='d2','history bridge is D2 only');fields=fields|{'historyBridge'}
+        need(subject.get('historyBridge')==bridge.activation(),'signed fixed history authority differs')
+        need(all(expected_roles.get(p['path'])=='verifier'for p in bridge.AUTHORITY_PINS),'history authorities must be explicit current verifier roles')
+    if 'currentReadableRust75' in subject:
+        import current_emission_history_bridge as bridge
+        need(profile=='d2' and history_bridge and subject['currentReadableRust75']==bridge.readable75_contract(),'explicit current D2 readable75 contract required')
+        fields=fields|{'currentReadableRust75'}
     need(type(subject)is dict and set(subject)==fields
          and subject['schema']==(D2_SUBJECT_SCHEMA if profile=='d2'else E08_SUBJECT_SCHEMA if profile=='e08'else SUBJECT_SCHEMA)
          and subject['purpose']=='CURRENT75_BYTE_EQUALITY_INPUTS_HYDRATION_ONLY'
@@ -270,7 +279,7 @@ def delegation_subject(raw,expected_roles,*,fixed_profile='source430'):
         need(expected_roles.get(value['path'])=='verifier','role-domain provenance must be a declared verifier')
     return subject
 
-def check_delegated_issuance(issuance,*,policy_sha,raw_roster_sha,rust75_sha,expected_roles,bodies,fixed_profile='source430'):
+def check_delegated_issuance(issuance,*,policy_sha,raw_roster_sha,rust75_sha,expected_roles,bodies,fixed_profile='source430',history_bridge=False):
     profile=require_fixed_profile(fixed_profile)
     pins=provenance_pins(issuance,fixed_profile=profile)
     need((issuance['policySHA256'],issuance['source69'],issuance['sourceHead'],issuance['admittedRawRosterSHA256'],issuance['expectedRust75SHA256'])
@@ -279,7 +288,7 @@ def check_delegated_issuance(issuance,*,policy_sha,raw_roster_sha,rust75_sha,exp
     for value in pins:body(value,bodies[value['path']],65536)
     for value in (pins[0],pins[1],pins[3]):need(expected_roles.get(value['path'])=='verifier','delegation provenance outside declared verifier roles')
     need(bodies[pins[1]['path']]==bodies[pins[2]['path']],'copied bytes are not original delegation signature')
-    subject=delegation_subject(bodies[pins[0]['path']],expected_roles,fixed_profile=profile);roster=subject['inputs']['expectedRoles']
+    subject=delegation_subject(bodies[pins[0]['path']],expected_roles,fixed_profile=profile,history_bridge=history_bridge);roster=subject['inputs']['expectedRoles']
     if profile=='d2':
         d2_predecessor(bodies,D2_PREDECESSOR_ROLES)
         need({k:issuance[k]for k in D2_FIELDS}==d2_bridge_contract(subject['semanticBridge']),'d2 issuance bridge differs')
@@ -290,7 +299,7 @@ def check_delegated_issuance(issuance,*,policy_sha,raw_roster_sha,rust75_sha,exp
 
 def render_hydration(*,root_identity,history_admission,native_source_v2,current_context,current_sources,
                      expected_roles,archived_capture,static_template,sidecar,capture_index,runtime_wrapper,
-                     delegation_policy,delegation_signature,key,fixed_profile='source430',predecessor=None):
+                     delegation_policy,delegation_signature,key,fixed_profile='source430',predecessor=None,history_bridge=None):
     """Return seven UNQUALIFIED candidate bodies. All authentication is external.
 
     Body roles are (whole portable pin,bytes); root_identity/context are data and
@@ -316,7 +325,11 @@ def render_hydration(*,root_identity,history_admission,native_source_v2,current_
     need(type(current)is dict and set(current)=={'schema','executionCommit','trackedSourceClean','rows'}
          and current['schema']=='original7-current-source/v1'and current['executionCommit']==current_context['source_sha']
          and current['trackedSourceClean']is True and current_pin['path']==FUTURE[5],'current manifest/context role differs')
-    need(type(current['rows'])is list and 0<len(current['rows'])<=v2.MAX_CURRENT_ROLES and len({r['path']for r in current['rows']})==len(current['rows'])
+    limit=v2.MAX_CURRENT_ROLES
+    if history_bridge is not None:
+        subject_for_roles=delegation_subject(delegation_policy[1],roles,fixed_profile=profile,history_bridge=True)
+        limit=v2.current_role_limit(roles,history_bridge=subject_for_roles['historyBridge'])
+    need(type(current['rows'])is list and 0<len(current['rows'])<=limit and len({r['path']for r in current['rows']})==len(current['rows'])
          and {r['path']:r['role']for r in current['rows']}==roles,'current roster differs')
     for row in current['rows']:
         need(type(row)is dict and set(row)=={'path','bytes','sha256','mode','role'}and type(row['mode'])is int
@@ -342,7 +355,7 @@ def render_hydration(*,root_identity,history_admission,native_source_v2,current_
     policy_pin,subject=unpack(delegation_policy,65536);sig_pin,sig_raw=delegation_signature;key_pin,key_raw=key
     body(sig_pin,sig_raw,65536);body(key_pin,key_raw,65536)
     need(key_pin=={k:KEY[k]for k in ('path','bytes','sha256')},'fixed key bytes required')
-    delegation_subject(delegation_policy[1],roles,fixed_profile=profile)
+    delegation_subject(delegation_policy[1],roles,fixed_profile=profile,history_bridge=history_bridge is not None)
     if profile=='d2':d2_predecessor(predecessor,D2_PREDECESSOR_ROLES)
     attestation=d2_bridge_contract(subject['semanticBridge'])if profile=='d2'else e08_bridge_contract(subject['semanticBridge'])if profile=='e08'else{}
     current_rows={r['path']:{k:r[k]for k in ('path','bytes','sha256')}for r in current['rows']}
@@ -355,6 +368,9 @@ def render_hydration(*,root_identity,history_admission,native_source_v2,current_
         originalSevenAuditSHA256=wrapper_pin['sha256'],archivedEvidenceRoles=wrapper['roles'],currentInvocationContext=copy.deepcopy(current_context),
         archivedCapture=archived_capture,currentConsumerSources=current_pin,currentConsumerRolesSHA256=digest(canonical(roles)))
     if profile=='d2':policy.update(schema='root-d2-current75-input-policy/v1',**attestation)
+    if history_bridge is not None:
+        import current_emission_history_bridge as bridge
+        need(profile=='d2','history bridge is D2 only');policy['historyBridge']=bridge.activation()
     if profile=='e08':policy.update(schema='root-e08-current75-input-policy/v1',**attestation)
     bodies={FUTURE[5]:current_sources[1],FUTURE[4]:sig_raw,FUTURE[2]:data(policy)};policy_out=pin(FUTURE[2],bodies[FUTURE[2]])
     issuance=dict(schema=ISSUANCE_SCHEMA,policySHA256=policy_out['sha256'],source69=v2.SOURCE69,sourceHead=v2.REFERENCE_HEAD,
@@ -364,13 +380,14 @@ def render_hydration(*,root_identity,history_admission,native_source_v2,current_
     if profile=='e08':issuance.update(schema=E08_ISSUANCE_SCHEMA,**attestation)
     provenance={policy_pin['path']:delegation_policy[1],sig_pin['path']:sig_raw,key_pin['path']:key_raw,roles_pin['path']:expected_roles[1],FUTURE[4]:sig_raw}
     if profile=='d2':provenance.update(predecessor)
-    check_delegated_issuance(issuance,policy_sha=policy_out['sha256'],raw_roster_sha=issuance['admittedRawRosterSHA256'],rust75_sha=issuance['expectedRust75SHA256'],expected_roles=roles,bodies=provenance,fixed_profile=profile)
+    check_delegated_issuance(issuance,policy_sha=policy_out['sha256'],raw_roster_sha=issuance['admittedRawRosterSHA256'],rust75_sha=issuance['expectedRust75SHA256'],expected_roles=roles,bodies=provenance,fixed_profile=profile,history_bridge=history_bridge is not None)
     bodies[FUTURE[3]]=data(issuance);q=dict(originalSeven=wrapper_pin,nativeSourceV2=native_pin,rootPolicy=policy_out,issuance=pin(FUTURE[3],bodies[FUTURE[3]]))
     admission=copy.deepcopy(template);admission.update(rootIdentity=list(root_identity),historyAdmission=history_admission,qualification=q)
     if profile=='d2':admission.update(schema='compact-current-emission-d2-corpus/v1',fixedProfile='d2')
     if profile=='e08':admission.update(schema='compact-current-emission-e08-corpus/v1',fixedProfile='e08')
     bodies[FUTURE[0]]=data(admission);bodies[FUTURE[1]]=data(dict(schema=('compact-current-emission-d2-reproduction/v1'if profile=='d2'else'compact-current-emission-e08-reproduction/v1'if profile=='e08'else'compact-current-emission-source430-reproduction/v1'),admissionSHA256=digest(bodies[FUTURE[0]]),historyReproduction=native_pin,context=current_context))
     bodies[FUTURE[6]]=data(dict(schema=('d2-explicit-v2-input-map/v1'if profile=='d2'else'e08-explicit-v2-input-map/v1'if profile=='e08'else'source430-explicit-v2-input-map/v1'),current_sources=current_pin,expected_roles=roles,archived_capture=archived_capture,qualification_pins=q))
+    if history_bridge is not None:bodies[FUTURE[6]]=data(bridge.wrap_input_map(decode(bodies[FUTURE[6]]),history_bridge))
     need(set(bodies)==set(FUTURE),'exactly seven output bodies')
     need(len(bodies[FUTURE[6]])<=1024**2 and all(len(raw)<=4*1024**2 for raw in bodies.values()),'reader map/metadata output bounds')
     pins={name:pin(name,raw)for name,raw in bodies.items()}

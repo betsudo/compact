@@ -289,9 +289,10 @@ fn equal_nested_arms_check_both_source_occurrences_once_before_output_coalescing
     let probe = pure("probe", Type::Boolean);
     let circuits = HashMap::from([("probe", &probe)]);
     let (outcome, visits) = visitation::observe(|| observe(&source, &HashMap::new(), &circuits));
-    assert_eq!(
-        outcome,
-        old_oracle::observe(&source, &HashMap::new(), &circuits)
+    byte_literal_presentation::assert_matches_old(
+        &outcome,
+        &old_oracle::observe(&source, &HashMap::new(), &circuits),
+        "equal nested arms",
     );
     let Expr::If {
         condition,
@@ -466,9 +467,10 @@ fn inferred_unit_parameter_projections_calls_and_coercions_keep_statement_fallba
     ];
     for source in cases {
         let (outcome, visits) = visitation::observe(|| observe(&source, &parameters, &circuits));
-        assert_eq!(
-            outcome,
-            old_oracle::observe(&source, &parameters, &circuits)
+        byte_literal_presentation::assert_matches_old(
+            &outcome,
+            &old_oracle::observe(&source, &parameters, &circuits),
+            &format!("{source:?}"),
         );
         let (_, statements, ty) = outcome.unwrap();
         assert_eq!(ty, Type::Unit);

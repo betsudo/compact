@@ -21,6 +21,7 @@ fixtures. No tool/owner execution or real Root admission is created here.
 import ast
 import copy
 import hashlib
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -31,6 +32,13 @@ from unittest.mock import patch
 
 BASE=Path(__file__).resolve().parent
 DATA=BASE/"tests/vector-family-current/legacy-harness/derivation.json"
+
+
+def native_materializer():
+    path=BASE.parents[1]/".github/scripts/native_vector_legacy.py"
+    spec=importlib.util.spec_from_file_location("scope76_current_materializer_unit",path)
+    driver=importlib.util.module_from_spec(spec);spec.loader.exec_module(driver)
+    return driver
 
 def sha(raw):return hashlib.sha256(raw).hexdigest()
 def canon(value):return sha(json.dumps(value,sort_keys=True,separators=(",",":")).encode())
@@ -60,10 +68,13 @@ def materialized_guards(root,return_texts=False):
     materialization=compile(ast.Module(body=loop.body[start:start+4],type_ignores=[]),str(generator),"exec")
     functions=[];texts=[]
     for spec in data["specs"][1:]:
-        source=(BASE.parents[1]/spec["source"]).read_text()
+        actual=(BASE.parents[1]/spec["source"]).read_bytes()
+        source=native_materializer().current_owner_before_raw(actual,spec["source"]).decode()
+        assert sha(source.encode())==data["currentRoutingInverse"][spec["source"]]["currentSHA256"]
         for edit in reversed(data["currentRoutingInverse"][spec["source"]]["edits"]):
             assert source[edit["start"]:edit["end"]]==edit["old"]
             source=source[:edit["start"]]+edit["new"]+source[edit["end"]:]
+        assert sha(source.encode())==data["currentRoutingInverse"][spec["source"]]["canonicalSHA256"]
         namespace={"template":space["derive"](source.encode(),spec),"root":root,"spec":spec,"ast":ast}
         exec(materialization,namespace)
         assert "@@"not in namespace["text"]
@@ -334,5 +345,121 @@ class CargoMetadataBudgetTests(unittest.TestCase):
             path.write_bytes(b"{}")
             with patch.object(current.os,"read",return_value=b"{}x"),self.assertRaisesRegex(ValueError,"grew during read"):
                 current.Snapshot().obj(path)
+
+
+class CurrentOwnerPreinverseTests(unittest.TestCase):
+    """Real Source bytes and frozen kernel; no compiler or native admission."""
+    def test_exact_two_current_to_prior_to_frozen_templates(self):
+        current=native_materializer()
+        import scope76_current_context as frozen
+        hold=frozen.Snapshot()
+        data,derive,pin=current._frozen_legacy_kernel(BASE.parents[1],hold)
+        self.assertEqual(pin["sha256"],"7cbd29f7fae2067d45665ca84b81071f76cceac43738c1b13e5d8e01b5254128")
+        self.assertEqual(set(current.CURRENT_OWNER_PREINVERSE),{s["source"]for s in data["specs"][1:]})
+        for spec in data["specs"][1:]:
+            actual=(BASE.parents[1]/spec["source"]).read_bytes()
+            prior=current.current_owner_before_raw(actual,spec["source"])
+            inverse=data["currentRoutingInverse"][spec["source"]]
+            self.assertEqual(sha(actual),current.CURRENT_OWNER_PREINVERSE[spec["source"]]["currentSHA256"])
+            self.assertEqual(sha(prior),inverse["currentSHA256"])
+            text=prior.decode()
+            for edit in reversed(inverse["edits"]):
+                self.assertEqual(text[edit["start"]:edit["end"]],edit["old"])
+                text=text[:edit["start"]]+edit["new"]+text[edit["end"]:]
+            self.assertEqual(sha(text.encode()),spec["wholeSourceSHA256"])
+            self.assertEqual(sha(derive(text.encode(),spec).encode()),spec["templateSHA256"])
+        hold.final()
+
+    def test_old_body_or_mutated_current_body_cannot_use_new_transition(self):
+        current=native_materializer()
+        for source in current.CURRENT_OWNER_PREINVERSE:
+            actual=(BASE.parents[1]/source).read_bytes()
+            prior=current.current_owner_before_raw(actual,source)
+            for body in (prior,actual+b"\n",actual.replace(current.CURRENT_OWNER_OPTIN,b"",1),
+                         actual.replace(current.CURRENT_OWNER_OPTIN,current.CURRENT_OWNER_OPTIN*2,1)):
+                with self.subTest(source=source,sha256=sha(body)),self.assertRaisesRegex(ValueError,"whole current-v3 owner"):
+                    current.current_owner_before_raw(body,source)
+
+    def test_other_owner_cannot_enter_finite_transition(self):
+        current=native_materializer()
+        source=next(iter(current.CURRENT_OWNER_PREINVERSE))
+        with self.assertRaisesRegex(ValueError,"exact two-owner"):
+            current.current_owner_before_raw((BASE.parents[1]/source).read_bytes(),"tools/compact-rust-backend/unlisted.py")
+
+    def test_changed_frozen_kernel_or_data_refuses_before_loading(self):
+        import scope76_current_context as frozen
+        current=native_materializer()
+        for changed in ("prepare_legacy_harness.py","derivation.json"):
+            with self.subTest(changed=changed),tempfile.TemporaryDirectory() as directory:
+                root=Path(directory).resolve()
+                for name in ("prepare_legacy_harness.py","derivation.json"):
+                    path=root/current.PREFIX/name;path.parent.mkdir(parents=True,exist_ok=True)
+                    path.write_bytes((DATA.parent/name).read_bytes()+(b" "if name==changed else b""));path.chmod(0o644)
+                with self.assertRaisesRegex(ValueError,"pin/body/mode"):
+                    current._frozen_legacy_kernel(root,frozen.Snapshot())
+
+    def test_aliased_frozen_kernel_refuses_before_loading(self):
+        import scope76_current_context as frozen
+        current=native_materializer()
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory).resolve();path=root/current.PREFIX/"prepare_legacy_harness.py"
+            path.parent.mkdir(parents=True);path.symlink_to(DATA.with_name("prepare_legacy_harness.py"))
+            with self.assertRaisesRegex(ValueError,"canonical current-tool"):
+                current._frozen_legacy_kernel(root,frozen.Snapshot())
+
+    def test_frozen_current_context_body_and_alias_refuse_before_loading(self):
+        driver=native_materializer()
+        name="tools/compact-rust-backend/scope76_current_context.py"
+        for kind in ("body","alias"):
+            with self.subTest(kind=kind),tempfile.TemporaryDirectory() as directory:
+                root=Path(directory).resolve();path=root/name;path.parent.mkdir(parents=True)
+                if kind=="body":
+                    body=(BASE.parents[1]/name).read_bytes()
+                    path.write_bytes(body[:-1]+bytes([body[-1]^1]));path.chmod(0o644)
+                else:path.symlink_to(BASE.parents[1]/name)
+                with self.assertRaises(ValueError):driver._frozen_current_context(root)
+
+    def test_all_five_bodies_equal_original_frozen_materialization(self):
+        import scope76_current_context as frozen
+        driver=native_materializer();root=BASE.parents[1]
+        with tempfile.TemporaryDirectory() as directory:
+            output=Path(directory).resolve()/"harness"
+            hold=frozen.Snapshot()
+            actual,receipts,data_pin=driver._prepare_current_bodies(root,output,hold)
+            self.assertFalse(output.exists())  # Read-only seam never bypasses actual CLI identity/output guards.
+            data,derive,_=driver._frozen_legacy_kernel(root,hold)
+            generator=DATA.with_name("prepare_legacy_harness.py")
+            tree=ast.parse(generator.read_bytes())
+            main=next(node for node in tree.body if isinstance(node,ast.FunctionDef)and node.name=="main")
+            loop=next(node for node in main.body if isinstance(node,ast.For)and isinstance(node.target,ast.Name)and node.target.id=="spec")
+            start=next(i for i,node in enumerate(loop.body)if isinstance(node,ast.Assign)and any(isinstance(t,ast.Name)and t.id=="text"for t in node.targets))
+            materialization=compile(ast.Module(body=loop.body[start:start+4],type_ignores=[]),str(generator),"exec")
+            expected={}
+            for spec,row in zip(data["specs"],receipts):
+                source=(root/spec["source"]).read_bytes();original=source
+                inverse=data["currentRoutingInverse"].get(spec["source"])
+                if inverse is not None:
+                    text=driver.current_owner_before_raw(source,spec["source"]).decode()
+                    for edit in reversed(inverse["edits"]):
+                        self.assertEqual(text[edit["start"]:edit["end"]],edit["old"])
+                        text=text[:edit["start"]]+edit["new"]+text[edit["end"]:]
+                    original=text.encode()
+                    self.assertEqual(row["currentOwnerPreinverse"]["currentSHA256"],sha(source))
+                else:self.assertIsNone(row["currentOwnerPreinverse"])
+                self.assertEqual(row["actualOwnerSHA256"],sha(source))
+                self.assertEqual(row["wholeSHA256"],spec["wholeSourceSHA256"])
+                namespace=dict(template=derive(original,spec),root=root,spec=spec,ast=ast)
+                exec(materialization,namespace)
+                expected[spec["output"]]=namespace["text"].encode()
+            scope=data["materializedScopeBytes"].encode()
+            start=next(i for i,node in enumerate(main.body)if isinstance(node,ast.Assign)
+                       and any(isinstance(t,ast.Subscript)and isinstance(t.value,ast.Name)and t.value.id=="prepared"
+                               and isinstance(t.slice,ast.Constant)and t.slice.value=="bridge/scope.json"for t in node.targets))
+            namespace=dict(prepared=expected,scope=scope,data=data,root=root,output=output)
+            exec(compile(ast.Module(body=main.body[start:start+4],type_ignores=[]),str(generator),"exec"),namespace)
+            self.assertEqual(set(actual),{"bridge/main.rs","owners/product.py","owners/literal.py","bridge/scope.json","build/Cargo.toml"})
+            self.assertEqual(actual,expected)  # Exact whole bodies, not hashes alone or reconstructed guesses.
+            hold.final()
+
 
 if __name__=="__main__":unittest.main()

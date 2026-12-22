@@ -47,6 +47,11 @@ pub mod ledger_slots {
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod ledger_contract {
+    use self::runtime::BoundedUint;
+    use self::runtime::CompactError;
+    use self::runtime::FixedBytes;
+    use self::runtime::context::CircuitContext;
+    use self::runtime::context::CircuitResult;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub struct LedgerView<'a> {
@@ -65,8 +70,8 @@ pub mod ledger_contract {
         pub fn t(
             &self,
         ) -> Result<
-            runtime::slots::HistoricMerkleStateView<'a, runtime::BoundedUint<255>, 3u8, D>,
-            runtime::CompactError,
+            runtime::slots::HistoricMerkleStateView<'a, BoundedUint<255>, 3u8, D>,
+            CompactError,
         > {
             crate::ledger_slots::t.inspect(self.state)
         }
@@ -85,7 +90,7 @@ pub mod ledger_contract {
     pub trait Witnesses<Private> {}
     pub fn initial_state<Private>(
         __compact_context: runtime::context::ConstructorContext<Private>,
-    ) -> Result<runtime::context::ConstructorResult<Private>, runtime::CompactError> {
+    ) -> Result<runtime::context::ConstructorResult<Private>, CompactError> {
         let state = runtime::ledger::contract_state(vec![
             runtime::ledger::constructor_historic_merkle_tree(3u8),
         ]);
@@ -95,12 +100,12 @@ pub mod ledger_contract {
         ))
     }
     pub fn append<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::BoundedUint<255>,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        value: BoundedUint<255>,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let step = crate::ledger_slots::t.insert(context, __compact_param_0)?;
+        let step = crate::ledger_slots::t.insert(context, value)?;
         let context = step.context;
         total_cost += step.gas_cost;
         let result = ();
@@ -112,14 +117,13 @@ pub mod ledger_contract {
         })
     }
     pub fn place<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::BoundedUint<255>,
-        __compact_param_1: runtime::BoundedUint<18446744073709551615>,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        value: BoundedUint<255>,
+        index: BoundedUint<18446744073709551615>,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let step =
-            crate::ledger_slots::t.insert_index(context, __compact_param_0, __compact_param_1)?;
+        let step = crate::ledger_slots::t.insert_index(context, value, index)?;
         let context = step.context;
         total_cost += step.gas_cost;
         let result = ();
@@ -131,12 +135,12 @@ pub mod ledger_contract {
         })
     }
     pub fn append_hash<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::FixedBytes<32>,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        hash: FixedBytes<32>,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let step = crate::ledger_slots::t.insert_hash(context, __compact_param_0)?;
+        let step = crate::ledger_slots::t.insert_hash(context, hash)?;
         let context = step.context;
         total_cost += step.gas_cost;
         let result = ();
@@ -148,17 +152,13 @@ pub mod ledger_contract {
         })
     }
     pub fn place_hash<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::FixedBytes<32>,
-        __compact_param_1: runtime::BoundedUint<18446744073709551615>,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        hash: FixedBytes<32>,
+        index: BoundedUint<18446744073709551615>,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let step = crate::ledger_slots::t.insert_hash_index(
-            context,
-            __compact_param_0,
-            __compact_param_1,
-        )?;
+        let step = crate::ledger_slots::t.insert_hash_index(context, hash, index)?;
         let context = step.context;
         total_cost += step.gas_cost;
         let result = ();
@@ -170,8 +170,8 @@ pub mod ledger_contract {
         })
     }
     pub fn forget_history<Private>(
-        context: runtime::context::CircuitContext<Private>,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let step = crate::ledger_slots::t.reset_history(context)?;
@@ -186,8 +186,8 @@ pub mod ledger_contract {
         })
     }
     pub fn reset_tree<Private>(
-        context: runtime::context::CircuitContext<Private>,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let step = crate::ledger_slots::t.reset_to_default(context)?;
@@ -202,8 +202,8 @@ pub mod ledger_contract {
         })
     }
     pub fn full<Private>(
-        context: runtime::context::CircuitContext<Private>,
-    ) -> Result<runtime::context::CircuitResult<Private, bool>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+    ) -> Result<CircuitResult<Private, bool>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let read_step = crate::ledger_slots::t.is_full(context)?;
@@ -218,12 +218,12 @@ pub mod ledger_contract {
         })
     }
     pub fn known<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: crate::types::MerkleTreeDigest,
-    ) -> Result<runtime::context::CircuitResult<Private, bool>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        root: crate::types::MerkleTreeDigest,
+    ) -> Result<CircuitResult<Private, bool>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let read_step = crate::ledger_slots::t.check_root(context, __compact_param_0.clone())?;
+        let read_step = crate::ledger_slots::t.check_root(context, root.clone())?;
         let context = read_step.context;
         total_cost += read_step.gas_cost;
         let result = read_step.result;
@@ -236,26 +236,30 @@ pub mod ledger_contract {
     }
     /// Circuits with a replayable ordered ledger program.
     pub mod recorded {
+        use self::runtime::BoundedUint;
+        use self::runtime::CompactError;
+        use self::runtime::FixedBytes;
+        use self::runtime::context::CircuitContext;
+        use self::runtime::recording::RecordedCircuitResult;
+        use crate::types::MerkleTreeDigest;
         use midnight_compact_runtime as runtime;
         pub fn append<Private>(
-            context: runtime::context::CircuitContext<Private>,
-            __compact_param_0: runtime::BoundedUint<255>,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+            __compact_param_0: BoundedUint<255>,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: runtime::BoundedUint<255> = __compact_param_0;
+            let __compact_effect_0: BoundedUint<255> = __compact_param_0;
             let frame = crate::ledger_slots::t.record_insert(frame, __compact_effect_0)?;
             Ok(frame.finish(()))
         }
         pub fn place<Private>(
-            context: runtime::context::CircuitContext<Private>,
-            __compact_param_0: runtime::BoundedUint<255>,
-            __compact_param_1: runtime::BoundedUint<18446744073709551615>,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+            __compact_param_0: BoundedUint<255>,
+            __compact_param_1: BoundedUint<18446744073709551615>,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: runtime::BoundedUint<255> = __compact_param_0;
-            let __compact_effect_1: runtime::BoundedUint<18446744073709551615> = __compact_param_1;
+            let __compact_effect_0: BoundedUint<255> = __compact_param_0;
+            let __compact_effect_1: BoundedUint<18446744073709551615> = __compact_param_1;
             let frame = crate::ledger_slots::t.record_insert_index(
                 frame,
                 __compact_effect_0,
@@ -264,24 +268,22 @@ pub mod ledger_contract {
             Ok(frame.finish(()))
         }
         pub fn append_hash<Private>(
-            context: runtime::context::CircuitContext<Private>,
-            __compact_param_0: runtime::FixedBytes<32>,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+            __compact_param_0: FixedBytes<32>,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: runtime::FixedBytes<32> = __compact_param_0;
+            let __compact_effect_0: FixedBytes<32> = __compact_param_0;
             let frame = crate::ledger_slots::t.record_insert_hash(frame, __compact_effect_0)?;
             Ok(frame.finish(()))
         }
         pub fn place_hash<Private>(
-            context: runtime::context::CircuitContext<Private>,
-            __compact_param_0: runtime::FixedBytes<32>,
-            __compact_param_1: runtime::BoundedUint<18446744073709551615>,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+            __compact_param_0: FixedBytes<32>,
+            __compact_param_1: BoundedUint<18446744073709551615>,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: runtime::FixedBytes<32> = __compact_param_0;
-            let __compact_effect_1: runtime::BoundedUint<18446744073709551615> = __compact_param_1;
+            let __compact_effect_0: FixedBytes<32> = __compact_param_0;
+            let __compact_effect_1: BoundedUint<18446744073709551615> = __compact_param_1;
             let frame = crate::ledger_slots::t.record_insert_hash_index(
                 frame,
                 __compact_effect_0,
@@ -290,37 +292,33 @@ pub mod ledger_contract {
             Ok(frame.finish(()))
         }
         pub fn forget_history<Private>(
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let frame = crate::ledger_slots::t.record_reset_history(frame)?;
             Ok(frame.finish(()))
         }
         pub fn reset_tree<Private>(
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let frame = crate::ledger_slots::t.record_reset_to_default(frame)?;
             Ok(frame.finish(()))
         }
         pub fn full<Private>(
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, bool>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+        ) -> Result<RecordedCircuitResult<Private, bool>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let (frame, __compact_effect_0): (_, bool) =
                 crate::ledger_slots::t.record_is_full(frame)?;
             Ok(frame.finish(__compact_effect_0))
         }
         pub fn known<Private>(
-            context: runtime::context::CircuitContext<Private>,
-            __compact_param_0: crate::types::MerkleTreeDigest,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, bool>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+            __compact_param_0: MerkleTreeDigest,
+        ) -> Result<RecordedCircuitResult<Private, bool>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: crate::types::MerkleTreeDigest = __compact_param_0;
+            let __compact_effect_0: MerkleTreeDigest = __compact_param_0;
             let (frame, __compact_effect_1): (_, bool) =
                 crate::ledger_slots::t.record_check_root(frame, (__compact_effect_0).clone())?;
             Ok(frame.finish(__compact_effect_1))
@@ -330,10 +328,9 @@ pub mod ledger_contract {
         impl Contract {
             pub fn append<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                value: runtime::BoundedUint<255>,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+                value: BoundedUint<255>,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::append(context, value)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -354,11 +351,10 @@ pub mod ledger_contract {
             }
             pub fn place<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                value: runtime::BoundedUint<255>,
-                index: runtime::BoundedUint<18446744073709551615>,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+                value: BoundedUint<255>,
+                index: BoundedUint<18446744073709551615>,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::place(context, value, index)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -380,10 +376,9 @@ pub mod ledger_contract {
             }
             pub fn append_hash<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                hash: runtime::FixedBytes<32>,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+                hash: FixedBytes<32>,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::append_hash(context, hash)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -407,11 +402,10 @@ pub mod ledger_contract {
             }
             pub fn place_hash<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                hash: runtime::FixedBytes<32>,
-                index: runtime::BoundedUint<18446744073709551615>,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+                hash: FixedBytes<32>,
+                index: BoundedUint<18446744073709551615>,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::place_hash(context, hash, index)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -437,9 +431,8 @@ pub mod ledger_contract {
             }
             pub fn forget_history<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::forget_history(context)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -462,9 +455,8 @@ pub mod ledger_contract {
             }
             pub fn reset_tree<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::reset_tree(context)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -487,11 +479,8 @@ pub mod ledger_contract {
             }
             pub fn full<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, bool>,
-                runtime::CompactError,
-            > {
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, bool>, CompactError> {
                 crate::ledger_contract::recorded::full(context)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -511,12 +500,9 @@ pub mod ledger_contract {
             }
             pub fn known<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                root: crate::types::MerkleTreeDigest,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, bool>,
-                runtime::CompactError,
-            > {
+                context: CircuitContext<Private>,
+                root: MerkleTreeDigest,
+            ) -> Result<RecordedCircuitResult<Private, bool>, CompactError> {
                 crate::ledger_contract::recorded::known(context, root)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -562,57 +548,57 @@ pub mod ledger_contract {
     impl<W> Contract<W> {
         pub fn append<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-            value: runtime::BoundedUint<255>,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+            context: CircuitContext<Private>,
+            value: BoundedUint<255>,
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::append(context, value)
         }
         pub fn place<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-            value: runtime::BoundedUint<255>,
-            index: runtime::BoundedUint<18446744073709551615>,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+            context: CircuitContext<Private>,
+            value: BoundedUint<255>,
+            index: BoundedUint<18446744073709551615>,
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::place(context, value, index)
         }
         pub fn append_hash<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-            hash: runtime::FixedBytes<32>,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+            context: CircuitContext<Private>,
+            hash: FixedBytes<32>,
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::append_hash(context, hash)
         }
         pub fn place_hash<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-            hash: runtime::FixedBytes<32>,
-            index: runtime::BoundedUint<18446744073709551615>,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+            context: CircuitContext<Private>,
+            hash: FixedBytes<32>,
+            index: BoundedUint<18446744073709551615>,
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::place_hash(context, hash, index)
         }
         pub fn forget_history<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+            context: CircuitContext<Private>,
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::forget_history(context)
         }
         pub fn reset_tree<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+            context: CircuitContext<Private>,
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::reset_tree(context)
         }
         pub fn full<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::context::CircuitResult<Private, bool>, runtime::CompactError> {
+            context: CircuitContext<Private>,
+        ) -> Result<CircuitResult<Private, bool>, CompactError> {
             crate::ledger_contract::full(context)
         }
         pub fn known<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             root: crate::types::MerkleTreeDigest,
-        ) -> Result<runtime::context::CircuitResult<Private, bool>, runtime::CompactError> {
+        ) -> Result<CircuitResult<Private, bool>, CompactError> {
             crate::ledger_contract::known(context, root)
         }
         /// Access replayable circuit calls for this contract.

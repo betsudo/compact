@@ -71,6 +71,23 @@ class AuthorityTests(unittest.TestCase):
         self.assertEqual(commands,[expected,expected],'both native run/completed pins must match the whole entry body')
         self.assertNotIn('3d53e42a72b0050029e52561e964d85f40bf1fe4617306c56373c2d307f679b3  .github/scripts/native_vector_entry.py',workflow)
 
+    def test_checked_in_actor_plan_reaches_actual_source_contract(self):
+        # Source/configuration only: no eligible native context or service admission.
+        entry=CALLER.with_name('native_vector_entry.py');body=entry.read_bytes()
+        assignment=next(node for node in ast.parse(body).body if isinstance(node,ast.Assign)
+                        and any(isinstance(target,ast.Name)and target.id=='PINS'for target in node.targets))
+        code=ast.literal_eval(assignment.value)
+        plan_body=(ROOT/'.github/vector-native/actor-plan.json').read_bytes()
+        plan=json.loads(plan_body);peer=json.loads((ROOT/'.github/vector-native/actor-source.json').read_bytes())
+        boot=SimpleNamespace(code_pins=lambda:code,entry_pin=dict(path='.github/scripts/native_vector_entry.py',
+                             bytes=len(body),sha256=hashlib.sha256(body).hexdigest()))
+        pins=dict(actorPlan=dict(sha256=hashlib.sha256(plan_body).hexdigest()))
+        with patch.dict(NAMESPACE,_boot=boot):
+            NAMESPACE['actor_contract'](plan,peer,pins)
+            stale=copy.deepcopy(plan);stale['driver']['sha256']='0'*64
+            with self.assertRaisesRegex(ValueError,'exact independently reviewed head-free native actor plan'):
+                NAMESPACE['actor_contract'](stale,peer,pins)
+
     def test_runtime437_and_actor437_keep_exact_signed_count_and_namespace(self):
         # Structural UNIT-only helper invocation: software resolution/ELF input
         # boundaries are explicit mocks. This is not a native-positive fixture.

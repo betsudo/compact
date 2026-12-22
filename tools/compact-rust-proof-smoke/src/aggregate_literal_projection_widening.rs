@@ -104,7 +104,11 @@ pub(super) fn models(root: &Path) -> Result<(), Box<dyn Error>> {
 
 pub(super) fn run(root: &Path) -> Result<(), Box<dyn Error>> {
     validate_bindings(root)?;
-    v3::validate_pinned_artifacts(root, ARTIFACTS)?;
+    v3::validate_pinned_artifacts_current(
+        root,
+        ARTIFACTS,
+        "vector:aggregate_literal_projection_widening/helper",
+    )?;
     if root
         .join("aggregate-literal-projection-proof-result.json")
         .exists()

@@ -75,6 +75,11 @@ def validate_summary(summary, generated):
 
 
 def run(args):
+    if getattr(args, "current_readable_raw", False):
+        import current_readable_raw
+        current_readable_raw.activate(True, os.environ)
+    elif "COMPACT_CURRENT_READABLE_RAW_EPOCH" in os.environ:
+        raise ValueError("explicit --current-readable-raw required")
     output = args.output.absolute()
     require(not output.exists() and not output.is_symlink(), "proof output must be a new destination")
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
@@ -104,7 +109,8 @@ def run(args):
         generated = output / "protocol/generated/helper"
         current_ir, current_programs = current_widening.goldens(main_gate.SOURCES / "helper.compact")
         common.validate_pinned_zkir_artifacts(
-            generated, current_widening.artifacts(main_gate.SOURCES / "helper.compact"))
+            generated, current_widening.artifacts(main_gate.SOURCES / "helper.compact"),
+            current_raw_owner="vector:struct_member_literal_widening/helper")
         env["COMPACT_STRUCT_MEMBER_LITERAL_GENERATED"] = str(generated)
         report["generated_sdk"] = str(generated)
         report["generated_before"] = before = main_gate.inventory(generated)
@@ -300,6 +306,7 @@ if __name__ == "__main__":
     for name in ["ts-runtime", "compiler-receipt", "zkir", "output"]:
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument("--prepare-only", action="store_true", help="compile and verify bindings/material only; no keys/proofs/application")
+    parser.add_argument("--current-readable-raw", action="store_true", help="select the fixed current RAW byte authority")
     run(parser.parse_args())
 
 # This file is part of Compact.

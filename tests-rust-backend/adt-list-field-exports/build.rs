@@ -64,7 +64,7 @@ fn main() {
     }
     assert_eq!(
         format!("{:x}", Sha256::digest(rendered.source.as_bytes())),
-        "68e455d4a132f5bb57d40ba4d2fec86db34830933d0eebb47099c978960c0e37"
+        "dbdca481bcedd61361cb04295152d80df3326ca87ac08fa3ad6bce89811b8568"
     );
     let output = std::path::PathBuf::from(std::env::var_os("OUT_DIR").unwrap());
     std::fs::write(output.join("contract.rs"), rendered.source).unwrap();

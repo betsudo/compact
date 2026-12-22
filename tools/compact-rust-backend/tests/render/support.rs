@@ -45,3 +45,24 @@ mod recording_refusal;
 pub(super) use recording_refusal::{
     assert_admitted_and_malformed_refused, fold_control_input, register_fold_control,
 };
+
+#[path = "../support/type_imports.rs"]
+mod imports;
+
+/// Assert the exact origin and provider of a presentation-shortened type.
+pub(super) fn assert_type_import(source: &str, module_path: &[&str], leaf: &str, origin: &str) {
+    imports::assert_type_import(source, module_path, leaf, origin);
+}
+
+#[test]
+fn current_renderer_type_import_has_the_actual_runtime_origin() {
+    use compact_rust_backend::ir::{Expr, Type};
+    let contract = identity(
+        Type::Field,
+        Expr::Parameter {
+            name: "value".into(),
+        },
+    );
+    let source = compact_rust_backend::render(&contract).unwrap();
+    assert_type_import(&source, &["pure_circuits"], "Field", "self::runtime::Field");
+}

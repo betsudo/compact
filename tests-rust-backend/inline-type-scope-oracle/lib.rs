@@ -33,6 +33,9 @@ pub mod ledger_slots {
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod ledger_contract {
+    use self::runtime::CompactError;
+    use self::runtime::context::CircuitContext;
+    use self::runtime::context::CircuitResult;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub struct LedgerView<'a> {
@@ -48,13 +51,11 @@ pub mod ledger_contract {
     }
     impl<'a, D: runtime::ledger::DB> PublicStateView<'a, D> {
         /// Decode this declared Cell from the borrowed public state.
-        pub fn fieldVec(
-            &self,
-        ) -> Result<runtime::FixedVector<runtime::Field, 2>, runtime::CompactError> {
+        pub fn fieldVec(&self) -> Result<runtime::FixedVector<runtime::Field, 2>, CompactError> {
             crate::ledger_slots::fieldVec.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn hashCell(&self) -> Result<runtime::FixedBytes<32>, runtime::CompactError> {
+        pub fn hashCell(&self) -> Result<runtime::FixedBytes<32>, CompactError> {
             crate::ledger_slots::hashCell.inspect(self.state)
         }
     }
@@ -72,7 +73,7 @@ pub mod ledger_contract {
     pub trait Witnesses<Private> {}
     pub fn initial_state<Private>(
         __compact_context: runtime::context::ConstructorContext<Private>,
-    ) -> Result<runtime::context::ConstructorResult<Private>, runtime::CompactError> {
+    ) -> Result<runtime::context::ConstructorResult<Private>, CompactError> {
         let state = runtime::ledger::contract_state(vec![
             runtime::ledger::try_constructor_cell::<
                 runtime::FixedVector<runtime::Field, 2>,
@@ -106,13 +107,13 @@ pub mod ledger_contract {
         }
     }
     pub(crate) fn scalarHelper<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::Field,
-    ) -> Result<runtime::context::CircuitResult<Private, bool>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        v: runtime::Field,
+    ) -> Result<CircuitResult<Private, bool>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_value_0 = runtime::persistent_hash(__compact_param_0);
+        let __compact_value_0 = runtime::persistent_hash(v);
         let __compact_query_1 = crate::ledger_slots::hashCell.read(context)?;
         context = __compact_query_1.context;
         total_cost += __compact_query_1.gas_cost;
@@ -125,13 +126,13 @@ pub mod ledger_contract {
         })
     }
     pub(crate) fn aggHelper<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::FixedVector<runtime::Field, 4>,
-    ) -> Result<runtime::context::CircuitResult<Private, bool>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        w: runtime::FixedVector<runtime::Field, 4>,
+    ) -> Result<CircuitResult<Private, bool>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_value_0 = runtime::persistent_hash(__compact_param_0.clone());
+        let __compact_value_0 = runtime::persistent_hash(w.clone());
         let __compact_query_1 = crate::ledger_slots::hashCell.read(context)?;
         context = __compact_query_1.context;
         total_cost += __compact_query_1.gas_cost;
@@ -144,13 +145,13 @@ pub mod ledger_contract {
         })
     }
     pub(crate) fn noCollisionHelper<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::FixedVector<runtime::Field, 2>,
-    ) -> Result<runtime::context::CircuitResult<Private, bool>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        w: runtime::FixedVector<runtime::Field, 2>,
+    ) -> Result<CircuitResult<Private, bool>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_value_0 = runtime::persistent_hash(__compact_param_0.clone());
+        let __compact_value_0 = runtime::persistent_hash(w.clone());
         let __compact_query_1 = crate::ledger_slots::hashCell.read(context)?;
         context = __compact_query_1.context;
         total_cost += __compact_query_1.gas_cost;
@@ -163,12 +164,12 @@ pub mod ledger_contract {
         })
     }
     pub fn setHash<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::FixedBytes<32>,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        h: runtime::FixedBytes<32>,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let step = crate::ledger_slots::hashCell.write(context, __compact_param_0)?;
+        let step = crate::ledger_slots::hashCell.write(context, h)?;
         let context = step.context;
         total_cost += step.gas_cost;
         let result = ();
@@ -180,14 +181,14 @@ pub mod ledger_contract {
         })
     }
     pub fn checkScalarScope<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::FixedVector<runtime::Field, 2>,
-        __compact_param_1: runtime::Field,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        v: runtime::FixedVector<runtime::Field, 2>,
+        x: runtime::Field,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_call_argument_0 = __compact_param_1;
+        let __compact_call_argument_0 = x;
         let __compact_call_1 = scalarHelper(context, __compact_call_argument_0)?;
         context = __compact_call_1.context;
         total_cost += __compact_call_1.gas_cost;
@@ -196,7 +197,7 @@ pub mod ledger_contract {
                 "scalar helper formal took the caller's vector type".to_owned(),
             ));
         }
-        let step = crate::ledger_slots::fieldVec.write(context, __compact_param_0.clone())?;
+        let step = crate::ledger_slots::fieldVec.write(context, v.clone())?;
         let context = step.context;
         total_cost += step.gas_cost;
         let result = ();
@@ -208,14 +209,14 @@ pub mod ledger_contract {
         })
     }
     pub fn checkAggScope<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::FixedVector<runtime::Field, 2>,
-        __compact_param_1: runtime::FixedVector<runtime::Field, 4>,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        w: runtime::FixedVector<runtime::Field, 2>,
+        z: runtime::FixedVector<runtime::Field, 4>,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_call_argument_0 = __compact_param_1.clone();
+        let __compact_call_argument_0 = z.clone();
         let __compact_call_1 = aggHelper(context, __compact_call_argument_0)?;
         context = __compact_call_1.context;
         total_cost += __compact_call_1.gas_cost;
@@ -224,7 +225,7 @@ pub mod ledger_contract {
                 "aggregate helper formal took the caller's shorter vector type".to_owned(),
             ));
         }
-        let step = crate::ledger_slots::fieldVec.write(context, __compact_param_0.clone())?;
+        let step = crate::ledger_slots::fieldVec.write(context, w.clone())?;
         let context = step.context;
         total_cost += step.gas_cost;
         let result = ();
@@ -236,13 +237,13 @@ pub mod ledger_contract {
         })
     }
     pub fn checkNoCollisionScope<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::FixedVector<runtime::Field, 2>,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        v: runtime::FixedVector<runtime::Field, 2>,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_call_argument_0 = __compact_param_0.clone();
+        let __compact_call_argument_0 = v.clone();
         let __compact_call_1 = noCollisionHelper(context, __compact_call_argument_0)?;
         context = __compact_call_1.context;
         total_cost += __compact_call_1.gas_cost;
@@ -251,7 +252,7 @@ pub mod ledger_contract {
                 "aggregate helper formal was not recovered".to_owned(),
             ));
         }
-        let step = crate::ledger_slots::fieldVec.write(context, __compact_param_0.clone())?;
+        let step = crate::ledger_slots::fieldVec.write(context, v.clone())?;
         let context = step.context;
         total_cost += step.gas_cost;
         let result = ();
@@ -264,31 +265,35 @@ pub mod ledger_contract {
     }
     /// Circuits with a replayable ordered ledger program.
     pub mod recorded {
+        use self::runtime::CompactError;
+        use self::runtime::Field;
+        use self::runtime::FixedBytes;
+        use self::runtime::FixedVector;
+        use self::runtime::context::CircuitContext;
+        use self::runtime::recording::RecordedCircuitResult;
         use midnight_compact_runtime as runtime;
         pub fn setHash<Private>(
-            context: runtime::context::CircuitContext<Private>,
-            __compact_param_0: runtime::FixedBytes<32>,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+            __compact_param_0: FixedBytes<32>,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: runtime::FixedBytes<32> = __compact_param_0;
+            let __compact_effect_0: FixedBytes<32> = __compact_param_0;
             let frame = crate::ledger_slots::hashCell.record_write(frame, __compact_effect_0)?;
             Ok(frame.finish(()))
         }
         pub fn checkScalarScope<Private>(
-            context: runtime::context::CircuitContext<Private>,
-            __compact_param_0: runtime::FixedVector<runtime::Field, 2>,
-            __compact_param_1: runtime::Field,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+            __compact_param_0: FixedVector<Field, 2>,
+            __compact_param_1: Field,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: runtime::FixedVector<runtime::Field, 2> = __compact_param_0;
-            let __compact_effect_1: runtime::Field = __compact_param_1;
+            let __compact_effect_0: FixedVector<Field, 2> = __compact_param_0;
+            let __compact_effect_1: Field = __compact_param_1;
             let (frame, __compact_effect_6): (_, bool) = {
-                let __compact_effect_2: runtime::Field = __compact_effect_1;
-                let __compact_effect_3: runtime::FixedBytes<32> =
+                let __compact_effect_2: Field = __compact_effect_1;
+                let __compact_effect_3: FixedBytes<32> =
                     runtime::persistent_hash(__compact_effect_2);
-                let (frame, __compact_effect_4): (_, runtime::FixedBytes<32>) =
+                let (frame, __compact_effect_4): (_, FixedBytes<32>) =
                     crate::ledger_slots::hashCell.record_read(frame)?;
                 let __compact_effect_5: bool = __compact_effect_3 == __compact_effect_4;
                 (frame, __compact_effect_5)
@@ -303,20 +308,18 @@ pub mod ledger_contract {
             Ok(frame.finish(()))
         }
         pub fn checkAggScope<Private>(
-            context: runtime::context::CircuitContext<Private>,
-            __compact_param_0: runtime::FixedVector<runtime::Field, 2>,
-            __compact_param_1: runtime::FixedVector<runtime::Field, 4>,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+            __compact_param_0: FixedVector<Field, 2>,
+            __compact_param_1: FixedVector<Field, 4>,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: runtime::FixedVector<runtime::Field, 2> = __compact_param_0;
-            let __compact_effect_1: runtime::FixedVector<runtime::Field, 4> = __compact_param_1;
+            let __compact_effect_0: FixedVector<Field, 2> = __compact_param_0;
+            let __compact_effect_1: FixedVector<Field, 4> = __compact_param_1;
             let (frame, __compact_effect_6): (_, bool) = {
-                let __compact_effect_2: runtime::FixedVector<runtime::Field, 4> =
-                    (__compact_effect_1).clone();
-                let __compact_effect_3: runtime::FixedBytes<32> =
+                let __compact_effect_2: FixedVector<Field, 4> = (__compact_effect_1).clone();
+                let __compact_effect_3: FixedBytes<32> =
                     runtime::persistent_hash((__compact_effect_2).clone());
-                let (frame, __compact_effect_4): (_, runtime::FixedBytes<32>) =
+                let (frame, __compact_effect_4): (_, FixedBytes<32>) =
                     crate::ledger_slots::hashCell.record_read(frame)?;
                 let __compact_effect_5: bool = __compact_effect_3 == __compact_effect_4;
                 (frame, __compact_effect_5)
@@ -331,18 +334,16 @@ pub mod ledger_contract {
             Ok(frame.finish(()))
         }
         pub fn checkNoCollisionScope<Private>(
-            context: runtime::context::CircuitContext<Private>,
-            __compact_param_0: runtime::FixedVector<runtime::Field, 2>,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+            __compact_param_0: FixedVector<Field, 2>,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: runtime::FixedVector<runtime::Field, 2> = __compact_param_0;
+            let __compact_effect_0: FixedVector<Field, 2> = __compact_param_0;
             let (frame, __compact_effect_5): (_, bool) = {
-                let __compact_effect_1: runtime::FixedVector<runtime::Field, 2> =
-                    (__compact_effect_0).clone();
-                let __compact_effect_2: runtime::FixedBytes<32> =
+                let __compact_effect_1: FixedVector<Field, 2> = (__compact_effect_0).clone();
+                let __compact_effect_2: FixedBytes<32> =
                     runtime::persistent_hash((__compact_effect_1).clone());
-                let (frame, __compact_effect_3): (_, runtime::FixedBytes<32>) =
+                let (frame, __compact_effect_3): (_, FixedBytes<32>) =
                     crate::ledger_slots::hashCell.record_read(frame)?;
                 let __compact_effect_4: bool = __compact_effect_2 == __compact_effect_3;
                 (frame, __compact_effect_4)
@@ -361,10 +362,9 @@ pub mod ledger_contract {
         impl Contract {
             pub fn setHash<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                h: runtime::FixedBytes<32>,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+                h: FixedBytes<32>,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::setHash(context, h)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -385,11 +385,10 @@ pub mod ledger_contract {
             }
             pub fn checkScalarScope<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                v: runtime::FixedVector<runtime::Field, 2>,
-                x: runtime::Field,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+                v: FixedVector<Field, 2>,
+                x: Field,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::checkScalarScope(context, v, x)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -415,11 +414,10 @@ pub mod ledger_contract {
             }
             pub fn checkAggScope<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                w: runtime::FixedVector<runtime::Field, 2>,
-                z: runtime::FixedVector<runtime::Field, 4>,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+                w: FixedVector<Field, 2>,
+                z: FixedVector<Field, 4>,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::checkAggScope(context, w, z)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -444,10 +442,9 @@ pub mod ledger_contract {
             }
             pub fn checkNoCollisionScope<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                v: runtime::FixedVector<runtime::Field, 2>,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+                v: FixedVector<Field, 2>,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::checkNoCollisionScope(context, v)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -497,32 +494,32 @@ pub mod ledger_contract {
     impl<W> Contract<W> {
         pub fn setHash<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             h: runtime::FixedBytes<32>,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::setHash(context, h)
         }
         pub fn checkScalarScope<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             v: runtime::FixedVector<runtime::Field, 2>,
             x: runtime::Field,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::checkScalarScope(context, v, x)
         }
         pub fn checkAggScope<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             w: runtime::FixedVector<runtime::Field, 2>,
             z: runtime::FixedVector<runtime::Field, 4>,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::checkAggScope(context, w, z)
         }
         pub fn checkNoCollisionScope<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             v: runtime::FixedVector<runtime::Field, 2>,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::checkNoCollisionScope(context, v)
         }
         /// Access replayable circuit calls for this contract.

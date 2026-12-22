@@ -1,6 +1,17 @@
 // This file is part of Compact.
 // Copyright (C) 2026 Midnight Foundation
 // SPDX-License-Identifier: Apache-2.0
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//  	http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
 
 //! Real neutral crypto/leaf owners, no syntax or native fallback in the consumer.
 //! This is a deliberately limited test protocol, not production body admission.
@@ -57,10 +68,10 @@ pub(super) fn compare(
     parameters: &HashMap<&str, (&Type, syn::Ident)>,
 ) -> Result<Type, RenderError> {
     let current = observe(source, parameters, &HashMap::new());
-    assert_eq!(
-        current,
-        old_oracle::observe(source, parameters, &HashMap::new()),
-        "{source:?}"
+    byte_literal_presentation::assert_matches_old(
+        &current,
+        &old_oracle::observe(source, parameters, &HashMap::new()),
+        &format!("{source:?}"),
     );
     // Old crypto retains helper entrypoints; separate exact helper-oracle tests
     // below independently prevent a changed helper from masking checker drift.

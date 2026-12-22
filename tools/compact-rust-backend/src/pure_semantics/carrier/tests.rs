@@ -356,3 +356,238 @@ fn observed_carrier_keeps_default_boundary_on_two_mib_worker() {
         .join()
         .unwrap();
 }
+
+// Retained comparison controls for #823. The adapter retains the old vector
+// quote/parse operation; it does not copy the proposed shallow construction.
+mod vector_construction_equivalence {
+    use super::*;
+
+    struct RetainedVectorAdapter;
+    impl CarrierSink for RetainedVectorAdapter {
+        type Value = syn::Type;
+        type Tuple = syn::TypeTuple;
+        fn leaf(&mut self, leaf: Leaf<'_>) -> syn::Type {
+            NativeCarrierSink.leaf(leaf)
+        }
+        fn tuple(&mut self) -> syn::TypeTuple {
+            NativeCarrierSink.tuple()
+        }
+        fn element(&mut self, tuple: &mut syn::TypeTuple, value: syn::Type) {
+            NativeCarrierSink.element(tuple, value);
+        }
+        fn finish_tuple(&mut self, tuple: syn::TypeTuple) -> syn::Type {
+            NativeCarrierSink.finish_tuple(tuple)
+        }
+        fn vector(&mut self, element: syn::Type, length: usize) -> syn::Type {
+            let length = syn::LitInt::new(&length.to_string(), proc_macro2::Span::call_site());
+            syn::parse_quote!(runtime::FixedVector<#element, #length>)
+        }
+    }
+
+    fn views(ty: &syn::Type) -> (String, String) {
+        let file: syn::File = syn::parse_quote!(type RetainedCarrier = #ty;);
+        (
+            ty.to_token_stream().to_string(),
+            prettyplease::unparse(&file),
+        )
+    }
+
+    fn vector(child: Type, length: usize) -> Type {
+        Type::Vector {
+            element: Box::new(child),
+            length,
+        }
+    }
+
+    fn shapes(leaf: Type) -> Vec<Type> {
+        vec![
+            vector(leaf.clone(), 0),
+            vector(leaf.clone(), 1),
+            vector(vector(leaf.clone(), 1), 0),
+            vector(Type::Tuple { elements: vec![] }, 1),
+            vector(
+                Type::Tuple {
+                    elements: vec![leaf.clone()],
+                },
+                1,
+            ),
+            Type::Tuple {
+                elements: vec![Type::Unit, vector(leaf.clone(), 7), leaf.clone()],
+            },
+            vector(
+                Type::Tuple {
+                    elements: vec![Type::Unit, leaf],
+                },
+                usize::MAX,
+            ),
+        ]
+    }
+
+    #[test]
+    fn original_vector_adapter_and_frozen_owner_keep_exact_tokens_and_pretty_bytes() {
+        // Independent frozen owner remains authoritative for its original
+        // admitted leaf domain, including raw/Unicode named types.
+        for leaf in [
+            Type::Unit,
+            Type::Boolean,
+            Type::Field,
+            Type::JubjubPoint,
+            Type::OpaqueString,
+            Type::OpaqueBytes,
+            Type::Bytes { length: 0 },
+            Type::Bytes { length: 32 },
+            unsigned("255"),
+            unsigned("340282366920938463463374607431768211456"),
+            Type::Struct {
+                name: "λ".into(),
+                fields: vec![],
+            },
+            Type::Struct {
+                name: "r#match".into(),
+                fields: vec![],
+            },
+            Type::Enum {
+                name: "Choice".into(),
+                variants: vec!["First".into()],
+            },
+        ] {
+            for ty in shapes(leaf) {
+                let frozen = reference::rust_type(&ty).unwrap();
+                let old_vector = fold_carrier(&ty, &mut RetainedVectorAdapter).unwrap();
+                let proposed = fold_carrier(&ty, &mut NativeCarrierSink).unwrap();
+                assert_eq!(
+                    views(&old_vector),
+                    views(&frozen),
+                    "retained adapter: {ty:?}"
+                );
+                assert_eq!(views(&proposed), views(&frozen), "proposed carrier: {ty:?}");
+            }
+        }
+        // Frozen807 owner intentionally refuses these later runtime carriers.
+        // Exact independent expected leaf spelling plus the retained VECTOR
+        // operation covers them without pretending the frozen domain expanded.
+        for (leaf, expected) in [
+            (Type::JubjubScalar, "runtime :: JubjubScalar"),
+            (Type::Secp256k1Base, "runtime :: Secp256k1Base"),
+            (Type::Secp256k1Scalar, "runtime :: Secp256k1Scalar"),
+            (Type::Secp256k1Point, "runtime :: Secp256k1Point"),
+            (Type::Secp256r1Base, "runtime :: Secp256r1Base"),
+            (Type::Secp256r1Scalar, "runtime :: Secp256r1Scalar"),
+            (Type::Secp256r1Point, "runtime :: Secp256r1Point"),
+            (Type::Curve25519Base, "runtime :: Curve25519Base"),
+            (Type::Curve25519Scalar, "runtime :: Curve25519Scalar"),
+            (Type::Curve25519Point, "runtime :: Curve25519Point"),
+        ] {
+            assert_eq!(emitted(&leaf).unwrap(), expected);
+            for ty in shapes(leaf) {
+                let old_vector = fold_carrier(&ty, &mut RetainedVectorAdapter).unwrap();
+                let proposed = fold_carrier(&ty, &mut NativeCarrierSink).unwrap();
+                assert_eq!(
+                    views(&proposed),
+                    views(&old_vector),
+                    "later carrier: {ty:?}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn original_first_refusal_and_observer_occurrence_survive_nested_vector_construction() {
+        use crate::source_diagnostics::{Owner, RefusalObserver, RefusalSite, Slot};
+        use std::cell::Cell;
+        struct First<'a> {
+            expected: &'a Type,
+            calls: Cell<usize>,
+        }
+        impl RefusalObserver for First<'_> {
+            fn refused(&self, site: RefusalSite<'_>) {
+                let Some(Owner::Type(actual)) = site.owner else {
+                    panic!("original type owner")
+                };
+                assert!(
+                    std::ptr::eq(actual, self.expected),
+                    "original occurrence, not equal clone"
+                );
+                assert_eq!(site.slot, Slot::Field("max"));
+                self.calls.set(self.calls.get() + 1);
+            }
+        }
+        for length in [0, 1, 7] {
+            let ty = Type::Tuple {
+                elements: vec![
+                    vector(unsigned("bad first"), length),
+                    Type::Struct {
+                        name: "bad later name".into(),
+                        fields: vec![],
+                    },
+                ],
+            };
+            let Type::Tuple { elements } = &ty else {
+                unreachable!()
+            };
+            let Type::Vector { element, .. } = &elements[0] else {
+                unreachable!()
+            };
+            let capture = First {
+                expected: element,
+                calls: Cell::new(0),
+            };
+            let expected = reference::rust_type(&ty).err().unwrap();
+            assert_eq!(
+                fold_carrier(&ty, &mut RetainedVectorAdapter).err().unwrap(),
+                expected
+            );
+            assert_eq!(
+                fold_carrier_observed(&ty, &mut NativeCarrierSink, Some(&capture))
+                    .err()
+                    .unwrap(),
+                expected
+            );
+            assert_eq!(capture.calls.get(), 1);
+        }
+    }
+
+    #[test]
+    fn moved_named_child_keeps_token_locations_and_does_not_change_parameter_names() {
+        // Span has no stable Eq/hygiene identity API. These ranges are a narrow
+        // preservation contract for the moved compiler-owned child, not proof
+        // that old parser-created aggregate delimiter metadata is identical.
+        fn token_locations(
+            tokens: proc_macro2::TokenStream,
+        ) -> Vec<(String, std::ops::Range<usize>)> {
+            tokens
+                .into_iter()
+                .map(|token| (token.to_string(), token.span().byte_range()))
+                .collect()
+        }
+        let named = Type::Struct {
+            name: "λ".into(),
+            fields: vec![],
+        };
+        let child = fold_carrier(&named, &mut NativeCarrierSink).unwrap();
+        let locations = token_locations(child.to_token_stream());
+        let wrapped = NativeCarrierSink.vector(child, 1);
+        let syn::Type::Path(path) = wrapped else {
+            panic!("vector type")
+        };
+        let syn::PathArguments::AngleBracketed(args) =
+            &path.path.segments.last().unwrap().arguments
+        else {
+            panic!("vector arguments")
+        };
+        let syn::GenericArgument::Type(moved) = &args.args[0] else {
+            panic!("child type")
+        };
+        assert_eq!(token_locations(moved.to_token_stream()), locations);
+        let parameters = [crate::ir::Parameter {
+            name: "challengeHash".into(),
+            ty: named,
+        }];
+        let before = crate::naming::parameter_idents(&parameters, &["context"]);
+        let _ = fold_carrier(&vector(parameters[0].ty.clone(), 0), &mut NativeCarrierSink).unwrap();
+        let after = crate::naming::parameter_idents(&parameters, &["context"]);
+        assert_eq!(before[0].to_string(), "challengeHash");
+        assert_eq!(before[0].to_string(), after[0].to_string());
+        assert_eq!(before[0].span().byte_range(), after[0].span().byte_range());
+    }
+}

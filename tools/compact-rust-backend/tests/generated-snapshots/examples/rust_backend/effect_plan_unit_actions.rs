@@ -25,42 +25,30 @@ pub mod pure_circuits {
 /// Typed descriptors for Compact ledger declarations.
 #[allow(non_upper_case_globals)]
 pub mod ledger_slots {
+    use self::runtime::Field;
     use midnight_compact_runtime as runtime;
-    pub const stored: runtime::slots::CellSlot<runtime::Field> =
-        runtime::slots::CellSlot::new(&[0u8, 0u8]);
-    pub const pad01: runtime::slots::CellSlot<runtime::Field> =
-        runtime::slots::CellSlot::new(&[1u8, 0u8]);
-    pub const pad02: runtime::slots::CellSlot<runtime::Field> =
-        runtime::slots::CellSlot::new(&[1u8, 1u8]);
-    pub const pad03: runtime::slots::CellSlot<runtime::Field> =
-        runtime::slots::CellSlot::new(&[1u8, 2u8]);
-    pub const pad04: runtime::slots::CellSlot<runtime::Field> =
-        runtime::slots::CellSlot::new(&[1u8, 3u8]);
-    pub const pad05: runtime::slots::CellSlot<runtime::Field> =
-        runtime::slots::CellSlot::new(&[1u8, 4u8]);
-    pub const pad06: runtime::slots::CellSlot<runtime::Field> =
-        runtime::slots::CellSlot::new(&[1u8, 5u8]);
-    pub const pad07: runtime::slots::CellSlot<runtime::Field> =
-        runtime::slots::CellSlot::new(&[1u8, 6u8]);
-    pub const pad08: runtime::slots::CellSlot<runtime::Field> =
-        runtime::slots::CellSlot::new(&[1u8, 7u8]);
-    pub const pad09: runtime::slots::CellSlot<runtime::Field> =
-        runtime::slots::CellSlot::new(&[1u8, 8u8]);
-    pub const pad10: runtime::slots::CellSlot<runtime::Field> =
-        runtime::slots::CellSlot::new(&[1u8, 9u8]);
-    pub const pad11: runtime::slots::CellSlot<runtime::Field> =
-        runtime::slots::CellSlot::new(&[1u8, 10u8]);
-    pub const pad12: runtime::slots::CellSlot<runtime::Field> =
-        runtime::slots::CellSlot::new(&[1u8, 11u8]);
-    pub const pad13: runtime::slots::CellSlot<runtime::Field> =
-        runtime::slots::CellSlot::new(&[1u8, 12u8]);
-    pub const pad14: runtime::slots::CellSlot<runtime::Field> =
-        runtime::slots::CellSlot::new(&[1u8, 13u8]);
-    pub const pad15: runtime::slots::CellSlot<runtime::Field> =
-        runtime::slots::CellSlot::new(&[1u8, 14u8]);
+    pub const stored: runtime::slots::CellSlot<Field> = runtime::slots::CellSlot::new(&[0u8, 0u8]);
+    pub const pad01: runtime::slots::CellSlot<Field> = runtime::slots::CellSlot::new(&[1u8, 0u8]);
+    pub const pad02: runtime::slots::CellSlot<Field> = runtime::slots::CellSlot::new(&[1u8, 1u8]);
+    pub const pad03: runtime::slots::CellSlot<Field> = runtime::slots::CellSlot::new(&[1u8, 2u8]);
+    pub const pad04: runtime::slots::CellSlot<Field> = runtime::slots::CellSlot::new(&[1u8, 3u8]);
+    pub const pad05: runtime::slots::CellSlot<Field> = runtime::slots::CellSlot::new(&[1u8, 4u8]);
+    pub const pad06: runtime::slots::CellSlot<Field> = runtime::slots::CellSlot::new(&[1u8, 5u8]);
+    pub const pad07: runtime::slots::CellSlot<Field> = runtime::slots::CellSlot::new(&[1u8, 6u8]);
+    pub const pad08: runtime::slots::CellSlot<Field> = runtime::slots::CellSlot::new(&[1u8, 7u8]);
+    pub const pad09: runtime::slots::CellSlot<Field> = runtime::slots::CellSlot::new(&[1u8, 8u8]);
+    pub const pad10: runtime::slots::CellSlot<Field> = runtime::slots::CellSlot::new(&[1u8, 9u8]);
+    pub const pad11: runtime::slots::CellSlot<Field> = runtime::slots::CellSlot::new(&[1u8, 10u8]);
+    pub const pad12: runtime::slots::CellSlot<Field> = runtime::slots::CellSlot::new(&[1u8, 11u8]);
+    pub const pad13: runtime::slots::CellSlot<Field> = runtime::slots::CellSlot::new(&[1u8, 12u8]);
+    pub const pad14: runtime::slots::CellSlot<Field> = runtime::slots::CellSlot::new(&[1u8, 13u8]);
+    pub const pad15: runtime::slots::CellSlot<Field> = runtime::slots::CellSlot::new(&[1u8, 14u8]);
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod ledger_contract {
+    use self::runtime::CompactError;
+    use self::runtime::context::CircuitContext;
+    use self::runtime::context::CircuitResult;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub struct LedgerView<'a> {
@@ -70,52 +58,52 @@ pub mod ledger_contract {
         meter: &'a runtime::context::WitnessReadMeter<'a>,
     }
     impl<'a> LedgerView<'a> {
-        pub fn stored(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn stored(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::stored.witness_read(self.meter)
         }
-        pub fn pad01(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn pad01(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::pad01.witness_read(self.meter)
         }
-        pub fn pad02(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn pad02(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::pad02.witness_read(self.meter)
         }
-        pub fn pad03(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn pad03(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::pad03.witness_read(self.meter)
         }
-        pub fn pad04(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn pad04(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::pad04.witness_read(self.meter)
         }
-        pub fn pad05(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn pad05(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::pad05.witness_read(self.meter)
         }
-        pub fn pad06(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn pad06(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::pad06.witness_read(self.meter)
         }
-        pub fn pad07(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn pad07(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::pad07.witness_read(self.meter)
         }
-        pub fn pad08(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn pad08(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::pad08.witness_read(self.meter)
         }
-        pub fn pad09(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn pad09(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::pad09.witness_read(self.meter)
         }
-        pub fn pad10(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn pad10(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::pad10.witness_read(self.meter)
         }
-        pub fn pad11(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn pad11(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::pad11.witness_read(self.meter)
         }
-        pub fn pad12(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn pad12(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::pad12.witness_read(self.meter)
         }
-        pub fn pad13(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn pad13(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::pad13.witness_read(self.meter)
         }
-        pub fn pad14(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn pad14(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::pad14.witness_read(self.meter)
         }
-        pub fn pad15(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn pad15(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::pad15.witness_read(self.meter)
         }
     }
@@ -125,67 +113,67 @@ pub mod ledger_contract {
     }
     impl<'a, D: runtime::ledger::DB> PublicStateView<'a, D> {
         /// Decode this declared Cell from the borrowed public state.
-        pub fn stored(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn stored(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::stored.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn pad01(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn pad01(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::pad01.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn pad02(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn pad02(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::pad02.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn pad03(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn pad03(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::pad03.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn pad04(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn pad04(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::pad04.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn pad05(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn pad05(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::pad05.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn pad06(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn pad06(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::pad06.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn pad07(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn pad07(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::pad07.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn pad08(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn pad08(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::pad08.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn pad09(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn pad09(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::pad09.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn pad10(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn pad10(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::pad10.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn pad11(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn pad11(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::pad11.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn pad12(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn pad12(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::pad12.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn pad13(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn pad13(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::pad13.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn pad14(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn pad14(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::pad14.inspect(self.state)
         }
         /// Decode this declared Cell from the borrowed public state.
-        pub fn pad15(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn pad15(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::pad15.inspect(self.state)
         }
     }
@@ -208,7 +196,7 @@ pub mod ledger_contract {
     }
     pub fn initial_state<Private>(
         __compact_context: runtime::context::ConstructorContext<Private>,
-    ) -> Result<runtime::context::ConstructorResult<Private>, runtime::CompactError> {
+    ) -> Result<runtime::context::ConstructorResult<Private>, CompactError> {
         let state = runtime::ledger::contract_state(vec![
             runtime::ledger::try_constructor_cell::<runtime::Field, runtime::ledger::DefaultDB>(
                 Default::default(),
@@ -265,9 +253,9 @@ pub mod ledger_contract {
         ))
     }
     pub(crate) fn check<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::Field,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        value: runtime::Field,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
@@ -275,7 +263,7 @@ pub mod ledger_contract {
         context = __compact_query_0.context;
         total_cost += __compact_query_0.gas_cost;
         let __compact_value_1 = __compact_query_0.result;
-        if !(__compact_value_1 == __compact_param_0) {
+        if !(__compact_value_1 == value) {
             return Err(runtime::CompactError::AssertionFailed(
                 "stored value differs".to_owned(),
             ));
@@ -289,13 +277,13 @@ pub mod ledger_contract {
         })
     }
     pub fn verify<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::Field,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        value: runtime::Field,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_call_argument_0 = __compact_param_0;
+        let __compact_call_argument_0 = value;
         let __compact_call_1 = check(context, __compact_call_argument_0)?;
         context = __compact_call_1.context;
         total_cost += __compact_call_1.gas_cost;
@@ -307,9 +295,9 @@ pub mod ledger_contract {
         })
     }
     pub fn no_helper<Private, W: TryWitnesses<Private>>(
-        context: runtime::context::CircuitContext<Private>,
+        context: CircuitContext<Private>,
         witnesses: &W,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
@@ -331,21 +319,24 @@ pub mod ledger_contract {
     }
     /// Circuits with a replayable ordered ledger program.
     pub mod recorded {
+        use self::runtime::CompactError;
+        use self::runtime::Field;
+        use self::runtime::context::CircuitContext;
+        use self::runtime::recording::RecordedCircuitResult;
         use midnight_compact_runtime as runtime;
         pub fn verify<Private>(
-            context: runtime::context::CircuitContext<Private>,
-            __compact_param_0: runtime::Field,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+            __compact_param_0: Field,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: runtime::Field = __compact_param_0;
+            let __compact_effect_0: Field = __compact_param_0;
             #[allow(
                 clippy::let_and_return,
                 reason = "uniform Unit frames preserve ordered recording steps"
             )]
             let frame = {
-                let __compact_effect_1: runtime::Field = __compact_effect_0;
-                let (frame, __compact_effect_2): (_, runtime::Field) =
+                let __compact_effect_1: Field = __compact_effect_0;
+                let (frame, __compact_effect_2): (_, Field) =
                     crate::ledger_slots::stored.record_read(frame)?;
                 let __compact_effect_3: bool = __compact_effect_2 == __compact_effect_1;
                 if !__compact_effect_3 {
@@ -358,10 +349,9 @@ pub mod ledger_contract {
             Ok(frame.finish(()))
         }
         pub fn no_helper<Private, W: super::TryWitnesses<Private>>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             witnesses: &W,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let (frame, __compact_effect_0): (_, ()) =
                 frame.try_witness_metered(|context, meter| {
@@ -377,10 +367,9 @@ pub mod ledger_contract {
         impl Contract {
             pub fn verify<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                value: runtime::Field,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+                value: Field,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::verify(context, value)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -407,10 +396,9 @@ pub mod ledger_contract {
         impl<W> BorrowedContract<'_, W> {
             pub fn verify<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                value: runtime::Field,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+                value: Field,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 verify(context, value)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -431,8 +419,8 @@ pub mod ledger_contract {
             }
             pub fn no_helper<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError>
             where
                 W: super::TryWitnesses<Private>,
             {
@@ -486,15 +474,15 @@ pub mod ledger_contract {
     impl<W> Contract<W> {
         pub fn verify<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             value: runtime::Field,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::verify(context, value)
         }
         pub fn no_helper<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError>
+            context: CircuitContext<Private>,
+        ) -> Result<CircuitResult<Private, ()>, CompactError>
         where
             W: TryWitnesses<Private>,
         {

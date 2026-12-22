@@ -31,6 +31,9 @@ pub mod ledger_slots {
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod ledger_contract {
+    use self::runtime::CompactError;
+    use self::runtime::context::CircuitContext;
+    use self::runtime::context::CircuitResult;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub struct LedgerView<'a> {
@@ -40,7 +43,7 @@ pub mod ledger_contract {
         meter: &'a runtime::context::WitnessReadMeter<'a>,
     }
     impl<'a> LedgerView<'a> {
-        pub fn cell(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn cell(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::cell.witness_read(self.meter)
         }
     }
@@ -50,7 +53,7 @@ pub mod ledger_contract {
     }
     impl<'a, D: runtime::ledger::DB> PublicStateView<'a, D> {
         /// Decode this declared Cell from the borrowed public state.
-        pub fn cell(&self) -> Result<runtime::Field, runtime::CompactError> {
+        pub fn cell(&self) -> Result<runtime::Field, CompactError> {
             crate::ledger_slots::cell.inspect(self.state)
         }
     }
@@ -69,12 +72,12 @@ pub mod ledger_contract {
         fn echo(
             &self,
             context: runtime::context::WitnessContext<'_, Private, LedgerView<'_>>,
-            __compact_param_0: bool,
+            flag: bool,
         ) -> (Private, bool);
     }
     pub fn initial_state<Private>(
         __compact_context: runtime::context::ConstructorContext<Private>,
-    ) -> Result<runtime::context::ConstructorResult<Private>, runtime::CompactError> {
+    ) -> Result<runtime::context::ConstructorResult<Private>, CompactError> {
         let state = runtime::ledger::contract_state(vec![runtime::ledger::try_constructor_cell::<
             runtime::Field,
             runtime::ledger::DefaultDB,
@@ -85,17 +88,16 @@ pub mod ledger_contract {
         ))
     }
     pub fn checked_value<Private, W: TryWitnesses<Private>>(
-        context: runtime::context::CircuitContext<Private>,
+        context: CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: bool,
-        __compact_param_1: bool,
-        __compact_param_2: runtime::Field,
-    ) -> Result<runtime::context::CircuitResult<Private, runtime::Field>, runtime::CompactError>
-    {
+        first: bool,
+        second: bool,
+        value: runtime::Field,
+    ) -> Result<CircuitResult<Private, runtime::Field>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_argument_0 = __compact_param_0;
+        let __compact_argument_0 = first;
         let __compact_witness_meter_1 = runtime::context::WitnessReadMeter::new(&context);
         let (__compact_next_private_1, __compact_witness_1) = witnesses.echo(
             context.witness_context_with(LedgerView {
@@ -113,7 +115,7 @@ pub mod ledger_contract {
             ));
         }
         let mut context = context;
-        let __compact_argument_2 = __compact_param_1;
+        let __compact_argument_2 = second;
         let __compact_witness_meter_3 = runtime::context::WitnessReadMeter::new(&context);
         let (__compact_next_private_3, __compact_witness_3) = witnesses.echo(
             context.witness_context_with(LedgerView {
@@ -130,7 +132,7 @@ pub mod ledger_contract {
                 "second witness failed".to_owned(),
             ));
         }
-        let result = __compact_param_2;
+        let result = value;
         Ok(runtime::context::CircuitResult {
             context,
             result,
@@ -139,15 +141,15 @@ pub mod ledger_contract {
         })
     }
     pub fn checked_write<Private, W: TryWitnesses<Private>>(
-        context: runtime::context::CircuitContext<Private>,
+        context: CircuitContext<Private>,
         witnesses: &W,
-        __compact_param_0: bool,
-        __compact_param_1: runtime::Field,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        flag: bool,
+        value: runtime::Field,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let mut private_transcript_outputs = Vec::new();
         let mut context = context;
-        let __compact_argument_0 = __compact_param_0;
+        let __compact_argument_0 = flag;
         let __compact_witness_meter_1 = runtime::context::WitnessReadMeter::new(&context);
         let (__compact_next_private_1, __compact_witness_1) = witnesses.echo(
             context.witness_context_with(LedgerView {
@@ -164,7 +166,7 @@ pub mod ledger_contract {
                 "write denied".to_owned(),
             ));
         }
-        let step = crate::ledger_slots::cell.write(context, __compact_param_1)?;
+        let step = crate::ledger_slots::cell.write(context, value)?;
         let context = step.context;
         total_cost += step.gas_cost;
         let result = ();
@@ -176,39 +178,31 @@ pub mod ledger_contract {
         })
     }
     pub fn read_cell<Private>(
-        context: runtime::context::CircuitContext<Private>,
-    ) -> Result<runtime::context::CircuitResult<Private, runtime::Field>, runtime::CompactError>
-    {
-        let mut total_cost = runtime::context::RunningCost::default();
-        let private_transcript_outputs = Vec::new();
-        let read_step = crate::ledger_slots::cell.read(context)?;
-        let context = read_step.context;
-        total_cost += read_step.gas_cost;
-        let result = read_step.result;
-        Ok(runtime::context::CircuitResult {
-            context,
-            result,
-            gas_cost: total_cost,
-            private_transcript_outputs,
-        })
+        context: CircuitContext<Private>,
+    ) -> Result<CircuitResult<Private, runtime::Field>, CompactError> {
+        let frame = runtime::context::CircuitFrame::new(context);
+        let (frame, read_value) = frame.apply(|context| crate::ledger_slots::cell.read(context))?;
+        let result = read_value;
+        Ok(frame.finish(result))
     }
     /// Circuits with a replayable ordered ledger program.
     pub mod recorded {
+        use self::runtime::CompactError;
+        use self::runtime::Field;
+        use self::runtime::context::CircuitContext;
+        use self::runtime::recording::RecordedCircuitResult;
         use midnight_compact_runtime as runtime;
         pub fn checked_value<Private, W: super::TryWitnesses<Private>>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             witnesses: &W,
             __compact_param_0: bool,
             __compact_param_1: bool,
-            __compact_param_2: runtime::Field,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, runtime::Field>,
-            runtime::CompactError,
-        > {
+            __compact_param_2: Field,
+        ) -> Result<RecordedCircuitResult<Private, Field>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let __compact_effect_0: bool = __compact_param_0;
             let __compact_effect_1: bool = __compact_param_1;
-            let __compact_effect_2: runtime::Field = __compact_param_2;
+            let __compact_effect_2: Field = __compact_param_2;
             let (frame, __compact_effect_3): (_, bool) =
                 frame.try_witness_metered(|context, meter| {
                     witnesses.echo(
@@ -242,15 +236,14 @@ pub mod ledger_contract {
             Ok(frame.finish(__compact_effect_2))
         }
         pub fn checked_write<Private, W: super::TryWitnesses<Private>>(
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             witnesses: &W,
             __compact_param_0: bool,
-            __compact_param_1: runtime::Field,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            __compact_param_1: Field,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
             let __compact_effect_0: bool = __compact_param_0;
-            let __compact_effect_1: runtime::Field = __compact_param_1;
+            let __compact_effect_1: Field = __compact_param_1;
             let (frame, __compact_effect_2): (_, bool) =
                 frame.try_witness_metered(|context, meter| {
                     witnesses.echo(
@@ -270,13 +263,10 @@ pub mod ledger_contract {
             Ok(frame.finish(()))
         }
         pub fn read_cell<Private>(
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<
-            runtime::recording::RecordedCircuitResult<Private, runtime::Field>,
-            runtime::CompactError,
-        > {
+            context: CircuitContext<Private>,
+        ) -> Result<RecordedCircuitResult<Private, Field>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let (frame, __compact_effect_0): (_, runtime::Field) =
+            let (frame, __compact_effect_0): (_, Field) =
                 crate::ledger_slots::cell.record_read(frame)?;
             Ok(frame.finish(__compact_effect_0))
         }
@@ -285,11 +275,8 @@ pub mod ledger_contract {
         impl Contract {
             pub fn read_cell<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, runtime::Field>,
-                runtime::CompactError,
-            > {
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, Field>, CompactError> {
                 crate::ledger_contract::recorded::read_cell(context)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -318,14 +305,11 @@ pub mod ledger_contract {
         impl<W> BorrowedContract<'_, W> {
             pub fn checked_value<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
+                context: CircuitContext<Private>,
                 first: bool,
                 second: bool,
-                value: runtime::Field,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, runtime::Field>,
-                runtime::CompactError,
-            >
+                value: Field,
+            ) -> Result<RecordedCircuitResult<Private, Field>, CompactError>
             where
                 W: super::TryWitnesses<Private>,
             {
@@ -366,10 +350,10 @@ pub mod ledger_contract {
             }
             pub fn checked_write<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
+                context: CircuitContext<Private>,
                 flag: bool,
-                value: runtime::Field,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
+                value: Field,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError>
             where
                 W: super::TryWitnesses<Private>,
             {
@@ -401,11 +385,8 @@ pub mod ledger_contract {
             }
             pub fn read_cell<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-            ) -> Result<
-                runtime::recording::RecordedCircuitResult<Private, runtime::Field>,
-                runtime::CompactError,
-            > {
+                context: CircuitContext<Private>,
+            ) -> Result<RecordedCircuitResult<Private, Field>, CompactError> {
                 read_cell(context)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -453,11 +434,11 @@ pub mod ledger_contract {
     impl<W> Contract<W> {
         pub fn checked_value<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             first: bool,
             second: bool,
             value: runtime::Field,
-        ) -> Result<runtime::context::CircuitResult<Private, runtime::Field>, runtime::CompactError>
+        ) -> Result<CircuitResult<Private, runtime::Field>, CompactError>
         where
             W: TryWitnesses<Private>,
         {
@@ -465,10 +446,10 @@ pub mod ledger_contract {
         }
         pub fn checked_write<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             flag: bool,
             value: runtime::Field,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError>
+        ) -> Result<CircuitResult<Private, ()>, CompactError>
         where
             W: TryWitnesses<Private>,
         {
@@ -476,9 +457,8 @@ pub mod ledger_contract {
         }
         pub fn read_cell<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
-        ) -> Result<runtime::context::CircuitResult<Private, runtime::Field>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+        ) -> Result<CircuitResult<Private, runtime::Field>, CompactError> {
             crate::ledger_contract::read_cell(context)
         }
         /// Borrow the contract's witnesses for a replayable circuit call.

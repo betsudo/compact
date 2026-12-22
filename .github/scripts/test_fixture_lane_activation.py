@@ -22,6 +22,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import subprocess
 import tarfile
 import tempfile
 import sys
@@ -30,6 +31,35 @@ import unittest
 from unittest import mock
 
 HERE=Path(__file__).parent
+
+def historical_current75_code(raw):
+    # Exact Git34816/F12 blobs keep the f70 lane testable in shallow checkouts.
+    # This data is historical source, never current delegation or output credit.
+    if len(raw)!=66501 or hashlib.sha256(raw).hexdigest()!='ce48d6265fb4dfbd46d3aec368f1e8fe3addaa0bfdb79b64297bdac28d3a675f':
+        raise ValueError('historical current75 Code archive whole bytes differ')
+    expected={
+        '.github/current75-corpus/delegation.json',
+        '.github/current75-corpus/delegation.json.asc',
+        '.github/scripts/authorize_current_emission_corpus.py',
+        '.github/scripts/current75_native_entry.py',
+        '.github/scripts/current_emission_corpus_transport.py',
+        '.github/scripts/current_emission_payload.py',
+        '.github/scripts/stage_current_emission_ci.py',
+        'tools/compact-rust-backend/current_artifact_gate.py',
+        'tools/compact-rust-backend/current_emission_corpus_epoch_gate.py',
+        'tools/compact-rust-backend/current_emission_derived_gate.py',
+        'tools/compact-rust-backend/current_emission_gate.py',
+        'tools/compact-rust-backend/fixture_inventory.py',
+        'tools/compact-rust-backend/normal_unit_identity.py',
+        'tools/compact-rust-backend/source_consumer_gate.py',
+    }
+    with tarfile.open(fileobj=io.BytesIO(raw),mode='r:gz')as archive:
+        members=archive.getmembers()
+        if len(members)!=14 or {m.name for m in members}!=expected or sum(m.size for m in members)>1024**2:
+            raise ValueError('historical current75 Code archive complete bounded namespace required')
+        if not all(m.isfile()and m.mode==0o444 and not m.name.startswith('/')and '..'not in Path(m.name).parts for m in members):
+            raise ValueError('historical current75 Code archive ordinary exact members required')
+        return {m.name:archive.extractfile(m).read()for m in members}
 
 def historical_e08_code(raw):
     # Genuine whole Git9c bodies; never compare this historical policy to live Code.
@@ -99,6 +129,16 @@ class FixtureLaneActivationTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError,'produced CI metadata rebound'):stage.write_new(root,stage.STAGE,b'{}\n')
                 self.assertEqual(saved.read_bytes(),b'{}\n');self.assertEqual(path.read_bytes(),b'{}\n')
             finally:root.close()
+
+    def test_only_b4_owner_adds_explicit_original_oracle_choice(self):
+        # Inspect the actual owner command expression without dispatching a compiler.
+        module = ast.parse((HERE / 'check_original_fixture_routes.py').read_text())
+        main = next(n for n in module.body if isinstance(n, ast.FunctionDef) and n.name == 'main')
+        assignment = next(n for n in main.body if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == 'command' for t in n.targets))
+        branch = next(n.value for n in assignment.value.elts if isinstance(n, ast.Starred) and isinstance(n.value, ast.IfExp))
+        code = compile(ast.Expression(branch), '<actual original route choice>', 'eval')
+        self.assertEqual(eval(code, {'args': type('Args', (), {'route': 'b4'})()}), ['--original-b4-oracles'])
+        self.assertEqual(eval(code, {'args': type('Args', (), {'route': 'modern'})()}), [])
 
     def test_actual_fixed_routes_cover_original289_without_overlap_or_basename(self):
         value=json.loads(routes.ROUTES.read_text());selected=routes.validated_routes(value)
@@ -195,21 +235,32 @@ class FixtureLaneActivationTests(unittest.TestCase):
 
     def test_current_d2_subject_is_separate_and_whole_live_pinned(self):
         root=stage.ROOT;path=root/'.github/d2-fixture/delegation.json'
-        if not path.is_file():self.skipTest('D2 final closed pins and detached signature are pending Root finalization')
+        self.assertTrue(path.is_file(),'the current D2 delegation must be present')
         live=json.loads(path.read_bytes());old=json.loads((root/'.github/e08-fixture/delegation.json').read_bytes())
         self.assertEqual(live['schema'],'root-delegated-d2-rust-programs-hydration-policy/v1')
         for field in ('events','purpose','qualifiedFor','notQualifiedFor','source69SHA256','key','authorizedActions','python','systemTools'):
             self.assertEqual(live[field],old[field])
         self.assertEqual((live['workflow']['path'],live['workflow']['job']),('.github/workflows/build-compiler.yml','fixture-freshness'))
-        pins=[live['workflow'],live['inputs']['expectedRoles'],live['bootstrap'],live['caller'],*live['code'].values()]
+        self.assertEqual(live['historyBridge']['schema'],'d2-history-domains/v1')
+        self.assertEqual([p['path']for p in live['historyBridge']['authorities']],['.github/scripts/test-data/current75-historical-code-f12.tar.gz','tools/compact-rust-backend/tests/current-emission-history-v1/source-data.tar.gz','tools/compact-rust-backend/tests/current-emission-history-v1/source-data.json'])
+        pins=[live['workflow'],live['inputs']['expectedRoles'],live['bootstrap'],live['caller'],*live['code'].values(),*live['historyBridge']['authorities']]
         for pin in pins:
             raw=(root/pin['path']).read_bytes();self.assertEqual(len(raw),pin['bytes']);self.assertEqual(hashlib.sha256(raw).hexdigest(),pin['sha256'])
         self.assertIn(b'BEGIN PGP SIGNATURE',(root/'.github/d2-fixture/delegation.json.asc').read_bytes())
         oldroles=json.loads((root/old['inputs']['expectedRoles']['path']).read_bytes());expected=dict(oldroles)
         for name in ('delegation.json','delegation.json.asc','expected-roles.json'):
             expected['.github/d2-fixture/'+name]=expected.pop('.github/e08-fixture/'+name)
+        helpers={'tools/compact-rust-backend/host_placement.py',
+                 'tools/compact-rust-backend/fixture_output_audit.py',
+                 'tools/compact-rust-backend/current_emission_history_bridge.py',
+                 'tools/compact-rust-backend/test_current_emission_history_bridge.py',
+                 '.github/scripts/test-data/current75-historical-code-f12.tar.gz',
+                 'tools/compact-rust-backend/tests/current-emission-history-v1/source-data.tar.gz',
+                 'tools/compact-rust-backend/tests/current-emission-history-v1/source-data.json'}
+        expected.update(dict.fromkeys(helpers,'verifier'))
         roles=json.loads((root/live['inputs']['expectedRoles']['path']).read_bytes())
-        self.assertEqual(roles,expected);self.assertEqual(len(roles),130)
+        self.assertEqual(roles,expected);self.assertEqual(len(roles),137)
+        self.assertEqual(set(roles)-set(oldroles),helpers|set('.github/d2-fixture/'+n for n in ('delegation.json','delegation.json.asc','expected-roles.json')))
         self.assertEqual({k for k,v in roles.items()if v=='consumer'},{k for k,v in oldroles.items()if v=='consumer'})
         self.assertEqual(live['semanticBridge']['profile'],'d2')
         self.assertEqual(live['semanticBridge']['historicalOracleSource69'],old['source69SHA256'])
@@ -228,6 +279,7 @@ class FixtureLaneActivationTests(unittest.TestCase):
         with self.assertRaises(ValueError):historical_e08_code(raw+b'extra')
 
     def test_actual_d2_receipt_predicates_accept_current_and_refuse_stale_or_unverified(self):
+        import current_emission_history_bridge as readable_bridge
         workflow=(stage.ROOT/'.github/workflows/build-compiler.yml').read_text()
         final=workflow.split('      - name: Check full75 current fixtures with independent native import context\n',1)[1].split('      - name:',1)[0]
         # Execute the ACTUAL workflow prefix through every receipt assertion, before fixture outputs/subprocess work.
@@ -236,6 +288,7 @@ class FixtureLaneActivationTests(unittest.TestCase):
         context=dict(source_sha='a'*40,run_id='2')
         receipt=dict(schema='root-delegated-d2-hydration-caller-receipt/v1',scope='BYTE_INPUT_CONSISTENCY_ONLY',
             fixedProfile='d2',oraclePurpose='RUST_PROGRAMS_BYTE_EQUALITY_ONLY',
+            currentReadableRust75=readable_bridge.readable75_contract(),
             historicalOracleSource69='430ddb7bc3113f3a028e2099c531ac75e222bb16e588743306b8e6bae7ed15e8',
             currentCompilerSource69='d2ea6bf0e0cf3ca193da57f176fec353d739d2ee37583009ae7cf6325f5f216f',
             predecessorCompilerSource69='e08eca55e8c772d47b15fb8e074dbcd69ed2039bb2178c53ebaa579a2b79a24a',
@@ -257,12 +310,17 @@ class FixtureLaneActivationTests(unittest.TestCase):
                 (('oraclePurpose',),'PROOF'),(('qualified',),True),(('source69Issued',),True),
                 (('context',),{}),(('scope',),'NATIVE')]
             mutations += [(('predecessorDelegation',key),'unverified')for key in receipt['predecessorDelegation']]
+            mutations += [(('currentReadableRust75','purpose'),'PROOF'),
+                (('currentReadableRust75','manifest','sha256'),'0'*64),
+                (('currentReadableRust75','archive','sha256'),'0'*64)]
             for keys,value in mutations:
                 changed=copy.deepcopy(receipt);target=changed
                 for key in keys[:-1]:target=target[key]
                 target[keys[-1]]=value
                 with self.subTest(keys=keys),self.assertRaises(AssertionError):run(changed)
             changed=copy.deepcopy(receipt);del changed['predecessorDelegation']
+            with self.assertRaises(KeyError):run(changed)
+            changed=copy.deepcopy(receipt);del changed['currentReadableRust75']
             with self.assertRaises(KeyError):run(changed)
 
     def test_published_input_fetch_refuses_draft_and_preserves_partial_failure(self):
@@ -309,7 +367,10 @@ class FixtureLaneActivationTests(unittest.TestCase):
 
     def test_final_native75_policy_joins_exact_source_python_and_archive_inputs(self):
         root=stage.ROOT
+        historical=historical_current75_code((HERE/'test-data/current75-historical-code-f12.tar.gz').read_bytes())
         policy=json.loads((root/'.github/current75-corpus/delegation.json').read_text())
+        for path in ('.github/current75-corpus/delegation.json','.github/current75-corpus/delegation.json.asc'):
+            self.assertEqual((root/path).read_bytes(),historical[path])
         self.assertEqual(policy['schema'],'root-delegated-current75-hydration-policy/v1')
         self.assertEqual(policy['purpose'],'CURRENT75_BYTE_EQUALITY_INPUTS_HYDRATION_ONLY')
         self.assertEqual(policy['repository'],'betsudo/compact')
@@ -321,13 +382,13 @@ class FixtureLaneActivationTests(unittest.TestCase):
         self.assertEqual(policy['python']['platformTrust'],'ROOT_ADMITTED_NON_JOB_WRITABLE_ISOLATED_PYTHON_STDLIB_BOUNDARY')
         self.assertEqual(policy['python']['flags'],dict(isolated=1,noSite=1,ignoreEnvironment=1,noUserSite=1,safePath=True,bytecodeOff=True,optimize=0))
         def pinned(pin):
-            raw=(root/pin['path']).read_bytes()
+            raw=historical[pin['path']]if pin['path']in historical else(root/pin['path']).read_bytes()
             self.assertEqual(len(raw),pin['bytes']);self.assertEqual(hashlib.sha256(raw).hexdigest(),pin['sha256'])
         pinned(policy['caller']);pinned(policy['bootstrap'])
         workflow=policy['workflow'];self.assertEqual(workflow['path'],'.github/workflows/build-compiler.yml');self.assertEqual(workflow['job'],'fixture-freshness')
         # Frozen f70/8a delegation remains historical, not authority for this new workflow.
         self.assertEqual({key:workflow[key] for key in ('path','bytes','sha256')}, {'path': '.github/workflows/build-compiler.yml', 'bytes': 184151, 'sha256': '940a9fd27488eb8cdc049cd5a3f67c8df94319cef4abf780a20bfc93075b5d55'})
-        tree=ast.parse((root/'.github/scripts/authorize_current_emission_corpus.py').read_bytes())
+        tree=ast.parse(historical['.github/scripts/authorize_current_emission_corpus.py'])
         declaration=next(node for node in tree.body if isinstance(node,ast.Assign) and any(isinstance(target,ast.Name) and target.id=='CODE_PINS' for target in node.targets))
         self.assertEqual(policy['code'],ast.literal_eval(declaration.value));self.assertEqual(len(policy['code']),10)
         for pin in policy['code'].values():pinned(pin)
@@ -347,8 +408,9 @@ class FixtureLaneActivationTests(unittest.TestCase):
 
     def test_old_f70_8a_codepins_close_inner_transport_and_outer_entry_without_430_authority(self):
         root=stage.ROOT
+        historical=historical_current75_code((HERE/'test-data/current75-historical-code-f12.tar.gz').read_bytes())
         def literal(path,name):
-            tree=ast.parse((root/path).read_bytes())
+            tree=ast.parse(historical[path])
             row=next(n for n in tree.body if isinstance(n,ast.Assign)and any(isinstance(t,ast.Name)and t.id==name for t in n.targets))
             return ast.literal_eval(row.value)
         caller='.github/scripts/authorize_current_emission_corpus.py'
@@ -356,29 +418,45 @@ class FixtureLaneActivationTests(unittest.TestCase):
         code=literal(caller,'CODE_PINS');entry=literal('.github/scripts/current75_native_entry.py','PINS')
         policy=json.loads((root/'.github/current75-corpus/delegation.json').read_bytes())
         self.assertEqual(entry,{**code,caller:policy['caller']});self.assertEqual(policy['code'],code)
-        tree=ast.parse((root/transport_path).read_bytes())
+        tree=ast.parse(historical[transport_path])
         guard=next(n for n in tree.body if isinstance(n,ast.For)and isinstance(n.target,ast.Tuple)
             and [t.id for t in n.target.elts]==['name','expected'])
         guards=dict(ast.literal_eval(guard.iter))
         self.assertEqual(set(guards),{'current_emission_payload.py','stage_current_emission_ci.py'})
         for name,expected in guards.items():
-            path='.github/scripts/'+name;body=(root/path).read_bytes()
+            path='.github/scripts/'+name;body=historical[path]
             self.assertEqual(hashlib.sha256(body).hexdigest(),expected)
             self.assertEqual(code[path],dict(path=path,bytes=len(body),sha256=expected))
         # Import executes the real inner guards, which an outer-table-only test missed.
-        actual=load('current_emission_corpus_transport')
-        self.assertEqual(actual.epoch.SOURCE69,policy['source69SHA256'])
-        self.assertEqual(actual.PREFIX,'tools/compact-rust-backend/tests/current-emission-corpus-8a75/')
+        with tempfile.TemporaryDirectory()as directory:
+            frozen=Path(directory)
+            for path,body in historical.items():
+                destination=frozen/path;destination.parent.mkdir(parents=True,exist_ok=True)
+                destination.write_bytes(body);destination.chmod(0o444)
+            checked=subprocess.run([sys.executable,'-I','-S','-B','-c',
+                "import sys;sys.path.insert(0,sys.argv[1]);import current_emission_corpus_transport as actual;"
+                "assert actual.epoch.SOURCE69==sys.argv[2];assert actual.PREFIX==sys.argv[3]",
+                str(frozen/'.github/scripts'),policy['source69SHA256'],
+                'tools/compact-rust-backend/tests/current-emission-corpus-8a75/'],
+                cwd=frozen,capture_output=True,timeout=30)
+            self.assertEqual(checked.returncode,0,checked.stderr.decode())
         self.assertNotIn('tools/compact-rust-backend/current_emission_source430_gate.py',entry)
         self.assertNotIn('tools/compact-rust-backend/source430_v2_evidence.py',entry)
         local={Path(p).stem for p in entry}
         # All module-level imports of the supported old lane stay inside its11-code closure.
         for path in entry:
-            for node in ast.parse((root/path).read_bytes()).body:
+            for node in ast.parse(historical[path]).body:
                 imports=[n.name.split('.')[0]for n in node.names]if isinstance(node,ast.Import)else [node.module.split('.')[0]]if isinstance(node,ast.ImportFrom)and node.module else []
                 for name in imports:
-                    candidates=[root/'.github/scripts'/(name+'.py'),root/'tools/compact-rust-backend'/(name+'.py')]
-                    if any(p.is_file()for p in candidates):self.assertIn(name,local)
+                    candidates=['.github/scripts/'+name+'.py','tools/compact-rust-backend/'+name+'.py']
+                    if any(p in historical or(root/p).is_file()for p in candidates):self.assertIn(name,local)
+
+    def test_historical_current75_code_whole_archive_refuses_tampering(self):
+        raw=(HERE/'test-data/current75-historical-code-f12.tar.gz').read_bytes()
+        self.assertEqual(len(historical_current75_code(raw)),14)
+        for changed in (raw+b'\n',raw[:-1],b'not an archive'):
+            with self.subTest(bytes=len(changed)),self.assertRaisesRegex(ValueError,'whole bytes'):
+                historical_current75_code(changed)
 
     def test_actual_payload_shell_passes_an_absolute_archive_to_reader_boundary(self):
         workflow=(stage.ROOT/'.github/workflows/build-compiler.yml').read_text()

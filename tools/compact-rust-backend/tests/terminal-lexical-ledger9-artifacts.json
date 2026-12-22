@@ -1,6 +1,6 @@
 {
   "contract/compact-rust-ir.json": "fa3476507d60d9a438527fb075996b2ab5fcc7e53110ae864e111073b302e19f",
-  "contract/lib.rs": "f903401b4ac68d272d8fcd98237f1567fd8fa51e8ebed226ce3740f31f98756b",
+  "contract/lib.rs": "35027022381c097f5f7aa653a3ed594ec951544d7080f7a69806fa153d6fb1bb",
   "zkir/echo.zkir": "65e57dbeca8856eee2ef1b70f6672d0cb3175d267539bbe69610aeae5723af23",
   "zkir/nested.zkir": "75155de529736140c718d255c42fbfaa1474db90f2bf78d08dd4f020bd9ff53d",
   "zkir/observed.zkir": "7246b6db03fa86cc6ef07a11a803bb7202e81c1129770c0c606ee4beffa6a381",

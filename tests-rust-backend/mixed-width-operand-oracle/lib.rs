@@ -19,14 +19,16 @@
 pub use midnight_compact_runtime as runtime;
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod pure_circuits {
+    use self::runtime::BoundedUint;
+    use self::runtime::CompactError;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub fn assertProductLE(
-        q: runtime::BoundedUint<4294967295>,
-        y: runtime::BoundedUint<4294967295>,
-    ) -> Result<(), runtime::CompactError> {
+        q: BoundedUint<4294967295>,
+        y: BoundedUint<4294967295>,
+    ) -> Result<(), CompactError> {
         let __compact_condition: bool = {
-            let __compact_local_t_13: runtime::BoundedUint<17179869180> =
+            let __compact_local_t_13: BoundedUint<17179869180> =
                 runtime::multiply_unsigned::<17179869180, 17179869180, 17179869180>(
                     runtime::cast_unsigned::<4294967295, 17179869180>(q)?,
                     runtime::BoundedUint::<17179869180>::new(4u128)
@@ -43,11 +45,11 @@ pub mod pure_circuits {
         Ok(())
     }
     pub fn assertProductLT(
-        q: runtime::BoundedUint<4294967295>,
-        y: runtime::BoundedUint<4294967295>,
-    ) -> Result<(), runtime::CompactError> {
+        q: BoundedUint<4294967295>,
+        y: BoundedUint<4294967295>,
+    ) -> Result<(), CompactError> {
         let __compact_condition: bool = {
-            let __compact_local_t_12: runtime::BoundedUint<17179869180> =
+            let __compact_local_t_12: BoundedUint<17179869180> =
                 runtime::multiply_unsigned::<17179869180, 17179869180, 17179869180>(
                     runtime::cast_unsigned::<4294967295, 17179869180>(q)?,
                     runtime::BoundedUint::<17179869180>::new(4u128)
@@ -64,11 +66,11 @@ pub mod pure_circuits {
         Ok(())
     }
     pub fn assertProductGT(
-        q: runtime::BoundedUint<4294967295>,
-        y: runtime::BoundedUint<4294967295>,
-    ) -> Result<(), runtime::CompactError> {
+        q: BoundedUint<4294967295>,
+        y: BoundedUint<4294967295>,
+    ) -> Result<(), CompactError> {
         let __compact_condition: bool = {
-            let __compact_local_t_11: runtime::BoundedUint<17179869180> =
+            let __compact_local_t_11: BoundedUint<17179869180> =
                 runtime::multiply_unsigned::<17179869180, 17179869180, 17179869180>(
                     runtime::cast_unsigned::<4294967295, 17179869180>(q)?,
                     runtime::BoundedUint::<17179869180>::new(4u128)
@@ -85,11 +87,11 @@ pub mod pure_circuits {
         Ok(())
     }
     pub fn assertProductGE(
-        q: runtime::BoundedUint<4294967295>,
-        y: runtime::BoundedUint<4294967295>,
-    ) -> Result<(), runtime::CompactError> {
+        q: BoundedUint<4294967295>,
+        y: BoundedUint<4294967295>,
+    ) -> Result<(), CompactError> {
         let __compact_condition: bool = {
-            let __compact_local_t_10: runtime::BoundedUint<17179869180> =
+            let __compact_local_t_10: BoundedUint<17179869180> =
                 runtime::multiply_unsigned::<17179869180, 17179869180, 17179869180>(
                     runtime::cast_unsigned::<4294967295, 17179869180>(q)?,
                     runtime::BoundedUint::<17179869180>::new(4u128)
@@ -106,9 +108,9 @@ pub mod pure_circuits {
         Ok(())
     }
     pub fn assertProductEQ(
-        q: runtime::BoundedUint<4294967295>,
-        y: runtime::BoundedUint<4294967295>,
-    ) -> Result<(), runtime::CompactError> {
+        q: BoundedUint<4294967295>,
+        y: BoundedUint<4294967295>,
+    ) -> Result<(), CompactError> {
         if !(runtime::multiply_unsigned::<17179869180, 17179869180, 17179869180>(
             runtime::cast_unsigned::<4294967295, 17179869180>(q)?,
             runtime::BoundedUint::<17179869180>::new(4u128)
@@ -122,9 +124,9 @@ pub mod pure_circuits {
         Ok(())
     }
     pub fn assertProductNE(
-        q: runtime::BoundedUint<4294967295>,
-        y: runtime::BoundedUint<4294967295>,
-    ) -> Result<(), runtime::CompactError> {
+        q: BoundedUint<4294967295>,
+        y: BoundedUint<4294967295>,
+    ) -> Result<(), CompactError> {
         if !(runtime::multiply_unsigned::<17179869180, 17179869180, 17179869180>(
             runtime::cast_unsigned::<4294967295, 17179869180>(q)?,
             runtime::BoundedUint::<17179869180>::new(4u128)
@@ -138,9 +140,9 @@ pub mod pure_circuits {
         Ok(())
     }
     pub fn sumMixed(
-        q: runtime::BoundedUint<4294967295>,
-        n: runtime::BoundedUint<255>,
-    ) -> Result<runtime::BoundedUint<18446744073709551615>, runtime::CompactError> {
+        q: BoundedUint<4294967295>,
+        n: BoundedUint<255>,
+    ) -> Result<BoundedUint<18446744073709551615>, CompactError> {
         runtime::cast_unsigned::<4294967550, 18446744073709551615>(runtime::add_unsigned::<
             4294967550,
             4294967550,
@@ -151,9 +153,9 @@ pub mod pure_circuits {
         )?)
     }
     pub fn productMixed(
-        q: runtime::BoundedUint<4294967295>,
-        m: runtime::BoundedUint<255>,
-    ) -> Result<runtime::BoundedUint<18446744073709551615>, runtime::CompactError> {
+        q: BoundedUint<4294967295>,
+        m: BoundedUint<255>,
+    ) -> Result<BoundedUint<18446744073709551615>, CompactError> {
         runtime::cast_unsigned::<1095216660225, 18446744073709551615>(runtime::multiply_unsigned::<
             1095216660225,
             1095216660225,
@@ -164,11 +166,11 @@ pub mod pure_circuits {
         )?)
     }
     pub fn guardedDiff(
-        y: runtime::BoundedUint<4294967295>,
-        q: runtime::BoundedUint<4294967295>,
-    ) -> Result<runtime::BoundedUint<4294967295>, runtime::CompactError> {
+        y: BoundedUint<4294967295>,
+        q: BoundedUint<4294967295>,
+    ) -> Result<BoundedUint<4294967295>, CompactError> {
         Ok({
-            let __compact_local_t_9: runtime::BoundedUint<17179869180> =
+            let __compact_local_t_9: BoundedUint<17179869180> =
                 runtime::multiply_unsigned::<17179869180, 17179869180, 17179869180>(
                     runtime::cast_unsigned::<4294967295, 17179869180>(q)?,
                     runtime::BoundedUint::<17179869180>::new(4u128)
@@ -200,6 +202,9 @@ pub mod ledger_slots {
 }
 #[allow(non_snake_case, non_camel_case_types, unused_mut, unused_variables)]
 pub mod ledger_contract {
+    use self::runtime::CompactError;
+    use self::runtime::context::CircuitContext;
+    use self::runtime::context::CircuitResult;
     use midnight_compact_runtime as runtime;
     const _: () = assert!(runtime::RUST_RUNTIME_ABI == 54);
     pub struct LedgerView<'a> {
@@ -215,13 +220,11 @@ pub mod ledger_contract {
     }
     impl<'a, D: runtime::ledger::DB> PublicStateView<'a, D> {
         /// Decode this declared Cell from the borrowed public state.
-        pub fn lastDiff(&self) -> Result<runtime::BoundedUint<4294967295>, runtime::CompactError> {
+        pub fn lastDiff(&self) -> Result<runtime::BoundedUint<4294967295>, CompactError> {
             crate::ledger_slots::lastDiff.inspect(self.state)
         }
         /// Decode this declared Counter as Compact Uint<64>.
-        pub fn mixedOps(
-            &self,
-        ) -> Result<runtime::BoundedUint<{ u64::MAX as u128 }>, runtime::CompactError> {
+        pub fn mixedOps(&self) -> Result<runtime::BoundedUint<{ u64::MAX as u128 }>, CompactError> {
             let value = crate::ledger_slots::mixedOps.inspect(self.state)?;
             Ok(
                 runtime::BoundedUint::<{ u64::MAX as u128 }>::new(value as u128)
@@ -245,7 +248,7 @@ pub mod ledger_contract {
         __compact_context: runtime::context::ConstructorContext<Private>,
         __compact_constructor_param_0: runtime::BoundedUint<4294967295>,
         __compact_constructor_param_1: runtime::BoundedUint<4294967295>,
-    ) -> Result<runtime::context::ConstructorResult<Private>, runtime::CompactError> {
+    ) -> Result<runtime::context::ConstructorResult<Private>, CompactError> {
         let state = runtime::ledger::contract_state(vec![
             runtime::ledger::try_constructor_cell::<
                 runtime::BoundedUint<4294967295>,
@@ -287,13 +290,13 @@ pub mod ledger_contract {
         }
     }
     pub fn recordPinned<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::BoundedUint<4294967295>,
-        __compact_param_1: runtime::BoundedUint<4294967295>,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        q: runtime::BoundedUint<4294967295>,
+        y: runtime::BoundedUint<4294967295>,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        crate::pure_circuits::assertProductLE(__compact_param_0, __compact_param_1)?;
+        crate::pure_circuits::assertProductLE(q, y)?;
         let __compact_action_local_0: runtime::BoundedUint<65535> =
             runtime::BoundedUint::<65535>::new(1u128)
                 .expect("Compact Uint literal fits its maximum");
@@ -310,14 +313,14 @@ pub mod ledger_contract {
         })
     }
     pub fn recordMatching<Private>(
-        context: runtime::context::CircuitContext<Private>,
-        __compact_param_0: runtime::BoundedUint<255>,
-        __compact_param_1: runtime::BoundedUint<4294967295>,
-    ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        context: CircuitContext<Private>,
+        small: runtime::BoundedUint<255>,
+        big: runtime::BoundedUint<4294967295>,
+    ) -> Result<CircuitResult<Private, ()>, CompactError> {
         let mut total_cost = runtime::context::RunningCost::default();
         let private_transcript_outputs = Vec::new();
-        let __compact_value_0 = runtime::cast_unsigned::<255, 4294967295>(__compact_param_0)?;
-        if !(__compact_value_0 == __compact_param_1) {
+        let __compact_value_0 = runtime::cast_unsigned::<255, 4294967295>(small)?;
+        if !(__compact_value_0 == big) {
             return Err(runtime::CompactError::AssertionFailed(
                 "values must match across widths".to_owned(),
             ));
@@ -339,34 +342,35 @@ pub mod ledger_contract {
     }
     /// Circuits with a replayable ordered ledger program.
     pub mod recorded {
+        use self::runtime::BoundedUint;
+        use self::runtime::CompactError;
+        use self::runtime::context::CircuitContext;
+        use self::runtime::recording::RecordedCircuitResult;
         use midnight_compact_runtime as runtime;
         pub fn recordPinned<Private>(
-            context: runtime::context::CircuitContext<Private>,
-            __compact_param_0: runtime::BoundedUint<4294967295>,
-            __compact_param_1: runtime::BoundedUint<4294967295>,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+            __compact_param_0: BoundedUint<4294967295>,
+            __compact_param_1: BoundedUint<4294967295>,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: runtime::BoundedUint<4294967295> = __compact_param_0;
-            let __compact_effect_1: runtime::BoundedUint<4294967295> = __compact_param_1;
+            let __compact_effect_0: BoundedUint<4294967295> = __compact_param_0;
+            let __compact_effect_1: BoundedUint<4294967295> = __compact_param_1;
             let __compact_effect_2: () =
                 crate::pure_circuits::assertProductLE(__compact_effect_0, __compact_effect_1)?;
-            let __compact_effect_3: runtime::BoundedUint<65535> =
-                <runtime::BoundedUint<65535>>::new(1u128)?;
+            let __compact_effect_3: BoundedUint<65535> = <runtime::BoundedUint<65535>>::new(1u128)?;
             let frame = crate::ledger_slots::mixedOps
                 .record_increment(frame, (__compact_effect_3).value() as u16)?;
             Ok(frame.finish(()))
         }
         pub fn recordMatching<Private>(
-            context: runtime::context::CircuitContext<Private>,
-            __compact_param_0: runtime::BoundedUint<255>,
-            __compact_param_1: runtime::BoundedUint<4294967295>,
-        ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-        {
+            context: CircuitContext<Private>,
+            __compact_param_0: BoundedUint<255>,
+            __compact_param_1: BoundedUint<4294967295>,
+        ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
             let frame = runtime::recording::RecordingFrame::new(context);
-            let __compact_effect_0: runtime::BoundedUint<255> = __compact_param_0;
-            let __compact_effect_1: runtime::BoundedUint<4294967295> = __compact_param_1;
-            let __compact_effect_2: runtime::BoundedUint<4294967295> =
+            let __compact_effect_0: BoundedUint<255> = __compact_param_0;
+            let __compact_effect_1: BoundedUint<4294967295> = __compact_param_1;
+            let __compact_effect_2: BoundedUint<4294967295> =
                 runtime::cast_unsigned::<255, 4294967295>(__compact_effect_0)?;
             let __compact_effect_3: bool = __compact_effect_2 == __compact_effect_1;
             if !__compact_effect_3 {
@@ -374,8 +378,7 @@ pub mod ledger_contract {
                     "values must match across widths".to_owned(),
                 ));
             }
-            let __compact_effect_5: runtime::BoundedUint<65535> =
-                <runtime::BoundedUint<65535>>::new(1u128)?;
+            let __compact_effect_5: BoundedUint<65535> = <runtime::BoundedUint<65535>>::new(1u128)?;
             let frame = crate::ledger_slots::mixedOps
                 .record_increment(frame, (__compact_effect_5).value() as u16)?;
             Ok(frame.finish(()))
@@ -385,11 +388,10 @@ pub mod ledger_contract {
         impl Contract {
             pub fn recordPinned<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                q: runtime::BoundedUint<4294967295>,
-                y: runtime::BoundedUint<4294967295>,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+                q: BoundedUint<4294967295>,
+                y: BoundedUint<4294967295>,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::recordPinned(context, q, y)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -414,11 +416,10 @@ pub mod ledger_contract {
             }
             pub fn recordMatching<Private>(
                 &self,
-                context: runtime::context::CircuitContext<Private>,
-                small: runtime::BoundedUint<255>,
-                big: runtime::BoundedUint<4294967295>,
-            ) -> Result<runtime::recording::RecordedCircuitResult<Private, ()>, runtime::CompactError>
-            {
+                context: CircuitContext<Private>,
+                small: BoundedUint<255>,
+                big: BoundedUint<4294967295>,
+            ) -> Result<RecordedCircuitResult<Private, ()>, CompactError> {
                 crate::ledger_contract::recorded::recordMatching(context, small, big)
             }
             #[cfg(feature = "ledger-transaction")]
@@ -469,18 +470,18 @@ pub mod ledger_contract {
     impl<W> Contract<W> {
         pub fn recordPinned<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             q: runtime::BoundedUint<4294967295>,
             y: runtime::BoundedUint<4294967295>,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::recordPinned(context, q, y)
         }
         pub fn recordMatching<Private>(
             &self,
-            context: runtime::context::CircuitContext<Private>,
+            context: CircuitContext<Private>,
             small: runtime::BoundedUint<255>,
             big: runtime::BoundedUint<4294967295>,
-        ) -> Result<runtime::context::CircuitResult<Private, ()>, runtime::CompactError> {
+        ) -> Result<CircuitResult<Private, ()>, CompactError> {
             crate::ledger_contract::recordMatching(context, small, big)
         }
         /// Access replayable circuit calls for this contract.

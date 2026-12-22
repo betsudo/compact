@@ -15,7 +15,7 @@
 
 //! Declared ledger slots, public views, and witness view generation.
 
-use super::support::identity;
+use super::support::{assert_type_import, identity};
 use compact_rust_backend::ir::{
     Contract, Expr, LedgerField, LedgerFieldKind, Parameter, SCHEMA_VERSION, StateAction,
     StateReturn, StatefulCircuit, Type, WitnessDeclaration,
@@ -186,11 +186,32 @@ fn native_merkle_calls_use_declared_typed_slots() {
         },
     ];
     let source = render(&contract).unwrap();
-    assert!(source.contains(
-        "pub const plain: runtime::slots::MerkleSlot<runtime::BoundedUint<255>, 3u8, false>"
-    ));
-    assert!(source.contains("pub const historic: runtime::slots::MerkleSlot<"));
-    assert!(source.contains("4u8,\n        true,"));
+    assert_type_import(
+        &source,
+        &["ledger_slots"],
+        "BoundedUint",
+        "self::runtime::BoundedUint",
+    );
+    // Shorter type spelling can reflow generic arguments. Preserve both exact
+    // declared slot types, including bounds, depths and historic flags.
+    let syntax = syn::parse_file(&source).unwrap();
+    let tokens = quote::quote!(#syntax).to_string();
+    assert!(
+        tokens.contains(
+            &quote::quote!(
+                pub const plain: runtime::slots::MerkleSlot<BoundedUint<255>, 3u8, false>
+            )
+            .to_string()
+        )
+    );
+    assert!(
+        tokens.contains(
+            &quote::quote!(
+                pub const historic: runtime::slots::MerkleSlot<BoundedUint<255>, 4u8, true>
+            )
+            .to_string()
+        )
+    );
     assert!(source.contains("pub struct PublicStateView<'a, D:"));
     assert!(source.contains("pub fn plain("));
     assert!(source.contains("pub fn historic("));
@@ -198,7 +219,7 @@ fn native_merkle_calls_use_declared_typed_slots() {
     assert!(source.contains("runtime::slots::HistoricMerkleStateView<"));
     assert!(source.contains("crate::ledger_slots::plain.inspect(self.state)"));
     assert!(source.contains("crate::ledger_slots::historic.inspect(self.state)"));
-    assert!(source.contains("crate::ledger_slots::plain.insert(context, __compact_param_0)?"));
+    assert!(source.contains("crate::ledger_slots::plain.insert(context, value)?"));
     assert!(source.contains("crate::ledger_slots::plain.is_full(context)?"));
     assert!(source.contains("crate::ledger_slots::historic.reset_history(context)?"));
     assert!(source.contains("crate::ledger_slots::historic.is_full(context)?"));
