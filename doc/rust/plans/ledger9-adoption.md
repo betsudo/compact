@@ -1,35 +1,42 @@
 # Ledger 9 adoption on the Rust AST line
 
-## #831 cohort integration: local Rust and generation checks pass — 22 December 2026
+## #831 cohort: local functional checks complete; native admission pending — 22 December 2026
 
-The local successor adopts the complete unmerged RustCrypto cohort and both
-#831 fixes on merged #828: Ledger `054aaad9`, ZK `33b39fa7`, ZKIR `13b5770a`,
-ecdsa 0.17.1 and P-256 0.14.0. All three lockfiles and the standard SEC1 API
-adapter are reconciled. Legitimate Ledger 8 dependency versions remain.
+The local successor adopts the complete RustCrypto cohort on merged #828:
+Ledger `054aaad9`, ZK `33b39fa7`, ZKIR `13b5770a`, ecdsa 0.17.1 and P-256
+0.14.0. All three locks and the standard SEC1 adapter are reconciled. Ledger 8
+and historical source, fixture and qualification domains remain preserved.
 
-Independent review accepts the original local Linux arm64 Rust owners at
-signed Source `526ff0c0`: 274 default, 3,068 core and 4,023 workspace tests pass;
-the latter two retain nine original ignores. Counts overlap. Workspace Clippy
-passes with warnings denied. Earlier fixture, observer-timeout and target-cap
-failures retain their original evidence and status.
+Independent review accepts local Linux arm64 Rust results at signed Source
+`526ff0c0`: 274 default, 3,068 core and 4,023 workspace tests pass, with nine
+original ignores in the latter two; counts overlap. Workspace Clippy passes.
+At signed `448f75b2`, both complete original Darwin arm64 API owners pass 366
+commands across 56 SDK roots and 82 matching Rust/TypeScript cases, including
+all original refusal and mutation controls. These are local functional results.
 
-The genuine Darwin arm64 Nix compiler produced all 76 positive SDK captures
-and both original profile refusals. Complete 1,906-file inventories, 22 formatting
-copies, unchanged IR/Program/ZKIR namespaces, whole metadata and the exact Cargo
-cohort were independently checked. The explicit current-context successor
-preserves historical references and complete manifest comparisons. Its original
-67 control methods and all 56 pure SDK data predicates pass. Fresh actual
-captures of all 14 typed refusals preserve the original purpose, stdout and
-complete stderr. These data checks do not qualify complete generated APIs.
+All 150 original compiler observations and 75 actual formatting processes pass
+the complete 75 Rust and 67 Program comparisons. Independent raw and formatting
+reviews (`be763253`, `9b9ce129`) verify complete namespaces, modes, source/tool
+custody and the expected runtime/metadata cohort changes. Library, IR, Program
+and ZKIR bodies retain their original identities. The generation batch remains
+failed after its comparison map omitted 75 existing sibling lock files; its
+successful observations and separate formatting continuation are recorded
+separately. No compiler call was repeated to repair that bookkeeping failure.
 
-#831 remains draft and is not merge-ready. Full original generated-API owners,
-the current source/fixture and native-owner admission transitions, fresh proofs
-and exact-head native Linux CI remain required. Local Darwin generation and Linux
-arm64 tests grant no native x86 proof qualification. Existing authentic packages,
-RAW captures, keys and evidence are retained; the completed owned Rust build
-container and target are removed after archiving. No #828 proof execution is
-retagged as this successor. Feature work stays paused; the released baseline
-matrix and broader limitations below remain open.
+The new fixture profile uses an explicit 142-role roster that retains all
+original 137 roles and the original 132-role law. Its 15 hydration tests pass;
+the two complete historical D2 owners pass 15 and 17 tests using pinned original
+source rows, with every original assertion and refusal preserved. Code-entry
+pins, workflow routing, signed subjects and native activation remain unissued
+pending the complete actor/activation source slice and independent review.
+
+#831 remains draft and is not merge-ready. Complete local Docker/public checks,
+fresh proof/native Linux qualification and exact-head CI remain required before
+publication and merge. Local Darwin data grants no native x86 or proof credit.
+Finished exclusive build and generation targets are removed after preserving
+complete outputs and receipts. Feature work stays paused. The released baseline
+matrix, public EntryPoint, real two-contract finalization and broader limitations
+below remain open.
 
 ## #828 merged with exact-head native qualification — 22 December 2026
 

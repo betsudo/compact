@@ -195,6 +195,18 @@ class ProductionD2CaptureDomainControls(unittest.TestCase):
     physical pin reads, typed D2 predecessor and Source430 barriers stay real.
     No giant fixture, compiler, artifact generation or external evidence is used.
     """
+    def historical_d2_rows(self,repo):
+        # Fixed retained D2 input; live current.json belongs to the PR831 source domain.
+        raw=(repo/'tools/compact-rust-backend/tests/d2-historical-source69.json').read_bytes()
+        self.assertEqual((len(raw),hashlib.sha256(raw).hexdigest()),(12788,'20be92f37ec8d300ac1e0685e85b73093f1df2c1389d430c1f894a22bec3f563'))
+        rows=json.loads(raw)['source69']
+        self.assertEqual(len(rows),69)
+        self.assertTrue(all(set(row)=={'path','bytes','sha256','mode'}and row['mode']in (0o644,0o755)for row in rows))
+        native=[{key:row[key]for key in ('path','bytes','sha256')}for row in rows]
+        self.assertEqual(hashlib.sha256(json.dumps(sorted(native,key=lambda row:row['path']),sort_keys=True,separators=(',',':')).encode()).hexdigest(),
+                         'd2ea6bf0e0cf3ca193da57f176fec353d739d2ee37583009ae7cf6325f5f216f')
+        return rows
+
     def fixture(self,root):
         import types
         h=gate.hydration;repo=Path(h.__file__).resolve().parents[2];sha=hashlib.sha256(b'x').hexdigest()
@@ -219,7 +231,7 @@ class ProductionD2CaptureDomainControls(unittest.TestCase):
         context=dict(repository='betsudo/compact',source_sha='a'*40,system='x86_64-linux',run_id='2',run_attempt='1',producer_attempt='1',artifact_id='3')
         source69=h.digest(h.canonical([]))
         source=observation('source69',dict(commit=gate.SOURCE_HEAD,rows=[]))
-        compiler=json.loads((repo/'.github/scheme-ci/current.json').read_bytes())['source69']
+        compiler=self.historical_d2_rows(repo)
         native=put(h.v2.TOOLS+'tests/current-emission-native/ci-reproduction.json',dict(schema=gate.history.NIX_SOURCE_REPRODUCTION,
             compilerBuildCommit=context['source_sha'],compilerSource=[{k:r[k]for k in ('path','bytes','sha256')}for r in compiler]))
         history=put(h.v2.TOOLS+'tests/current-emission-native/ci-staging-admission.json',{})

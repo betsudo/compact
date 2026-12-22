@@ -14,6 +14,7 @@
 # limitations under the License.
 """Finite pure d2 controls; synthetic repins never grant actual Data authority."""
 import copy
+import hashlib
 import json
 from pathlib import Path
 import unittest
@@ -21,6 +22,18 @@ from unittest import mock
 import source430_hydration as h
 
 class D2BridgeControls(unittest.TestCase):
+    def historical_d2_rows(self,repo):
+        # Fixed retained D2 input; live current.json belongs to the PR831 source domain.
+        raw=(repo/'tools/compact-rust-backend/tests/d2-historical-source69.json').read_bytes()
+        self.assertEqual((len(raw),hashlib.sha256(raw).hexdigest()),(12788,'20be92f37ec8d300ac1e0685e85b73093f1df2c1389d430c1f894a22bec3f563'))
+        rows=json.loads(raw)['source69']
+        self.assertEqual(len(rows),69)
+        self.assertTrue(all(set(row)=={'path','bytes','sha256','mode'}and row['mode']in (0o644,0o755)for row in rows))
+        native=[{key:row[key]for key in ('path','bytes','sha256')}for row in rows]
+        self.assertEqual(hashlib.sha256(json.dumps(sorted(native,key=lambda row:row['path']),sort_keys=True,separators=(',',':')).encode()).hexdigest(),
+                         'd2ea6bf0e0cf3ca193da57f176fec353d739d2ee37583009ae7cf6325f5f216f')
+        return rows
+
     def facts(self):
         return dict(sourceHead=h.D2_CAPTURE_HEAD,currentSource69=h.D2_SOURCE69,predecessorSource69=h.E08_SOURCE69,
             commands=150,zeroExit=150,cases=75,outputFilePairs=10580,Programs=67,
@@ -157,7 +170,7 @@ class D2BridgeControls(unittest.TestCase):
         root=Path(h.v2.__file__).resolve().parents[2]
         spec=importlib.util.spec_from_file_location('d2_shared_historical_fixture',root/'.github/scripts/test_source430_hydration.py')
         module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);args=module.fixture()
-        rows=json.loads((root/'.github/scheme-ci/current.json').read_bytes())['source69']
+        rows=self.historical_d2_rows(root)
         native=json.loads(args['native_source_v2'][1]);native['compilerSource']=[{k:r[k]for k in ('path','bytes','sha256')}for r in rows]
         args['native_source_v2']=module.pair(args['native_source_v2'][0]['path'],native)
         # Synthetic renderer fixture uses the actual accepted compact Data body.
@@ -186,7 +199,7 @@ class D2BridgeControls(unittest.TestCase):
     def test_actual_consumer_dispatch_accepts_d2_without_historical_fallthrough(self):
         import current_emission_source430_gate as gate
         root=Path(h.v2.__file__).resolve().parents[2]
-        recipe=json.loads((root/'.github/scheme-ci/current.json').read_bytes())
+        recipe=dict(source69=self.historical_d2_rows(root))
         rows=[{k:r[k]for k in ('path','bytes','sha256')}for r in recipe['source69']]
         context=dict(repository='betsudo/compact',source_sha='a'*40,system='x86_64-linux',run_id='2',run_attempt='1',producer_attempt='1',artifact_id='3')
         native=dict(schema='compact-current-emission-nix-forwarder-reproduction/v2',compilerBuildCommit='a'*40,compilerSource=rows)

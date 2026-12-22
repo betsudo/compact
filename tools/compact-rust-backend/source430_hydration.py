@@ -69,6 +69,23 @@ D2_PREDECESSOR={
 
 D2_PREDECESSOR_ROLES={r['path']:'verifier'for r in D2_PREDECESSOR.values()}
 
+
+# Fixed PR831 successor: accepted RAW observations are separate from pending formats.
+PR831_PROFILE='pr831-cohort-v1'
+PR831_SOURCE69='352ee3b73bef8ba3db222b60b9693f49d7413980df407077e5295eb61ba1ecfc'
+PR831_CAPTURE_HEAD='448f75b2b816db9557e029147afad21dc79877ae'
+PR831_CAPTURE_TREE='95c8c9533ba757fb6cc84e2e4b9bbfef0b0ab715'
+PR831_SUBJECT_SCHEMA='root-delegated-pr831-cohort-rust-programs-hydration-policy/v1'
+PR831_ISSUANCE_SCHEMA='root-pr831-cohort-current75-delegated-input-issuance/v2'
+PR831_RAW_DATA_REVIEW=(12646,'be763253574e853ebfa03c1dd0fb35196a07ebe04b5f386e7d1216130c7ed1fd')
+# Independently accepted fresh75 formatter/final-validator Data; no native/proof authority.
+PR831_FORMATTER_DATA_REVIEW=(10313,'9b9ce1294fda081ea301c43152a56e29d7ab2d9ec28d8d2f1c34fc47fe2a1794')
+PR831_PREDECESSOR={
+ 'subject':{'path':'.github/d2-fixture/delegation.json','bytes':15997,'sha256':'d628221e27ed9ced4b66a4a399bc18f34667767cbd0a831f86c947305fa368e9'},
+ 'signature':{'path':'.github/d2-fixture/delegation.json.asc','bytes':870,'sha256':'237cffc37f954f63f87a4d4da28942c90cb6155c255b3ce652a4264bef2e405f'},
+}
+PR831_PREDECESSOR_ROLES={r['path']:'verifier'for r in PR831_PREDECESSOR.values()}
+
 ISSUANCE_FIELDS={'schema','policySHA256','source69','sourceHead','admittedRawRosterSHA256','expectedRust75SHA256',
                  'signaturePurpose','signedSubject','delegationSignature','key','signature','qualifiedFor','notQualifiedFor'}
 
@@ -95,7 +112,7 @@ def unpack(pair,limit=4*1024**2):
 
 
 def require_fixed_profile(value):
-    need(type(value)is str and value in ('source430','e08','d2'),'explicit fixed Source430/e08 profile required')
+    need(type(value)is str and value in ('source430','e08','d2',PR831_PROFILE),'explicit fixed Source430/e08/d2/pr831 profile required')
     return value
 
 def e08_current_source(native,context):
@@ -231,37 +248,135 @@ def d2_bridge_contract(bridge):
         currentCompilerSource69=D2_SOURCE69,semanticBridgeSHA256=digest(canonical(bridge)),
         oraclePurpose='RUST_PROGRAMS_BYTE_EQUALITY_ONLY',rawRosterScope='HISTORICAL_SOURCE430_ORACLE_NOT_CURRENT_METADATA')
 
+def require_profile_data(profile):
+    if profile==PR831_PROFILE:
+        need(PR831_FORMATTER_DATA_REVIEW is not None,'UNARMED pr831: actual independently accepted format75 Data is NULL')
+
+
+def pr831_current_source(native,context):
+    v2.current_context(context,context.get('source_sha')if type(context)is dict else None)
+    need(type(native)is dict and native.get('schema')=='compact-current-emission-nix-forwarder-reproduction/v2'
+         and native.get('compilerBuildCommit')==context['source_sha'],'pr831 requires genuine same-run native Source-v2')
+    rows=native.get('compilerSource')
+    need(type(rows)is list and len(rows)==69 and all(type(r)is dict and set(r)=={'path','bytes','sha256'}for r in rows)
+         and len({r['path']for r in rows})==69,'pr831 exact current compiler69 rows required')
+    need(digest(canonical(sorted(rows,key=lambda r:r['path'])))==PR831_SOURCE69,'pr831 current compiler69 differs')
+    return rows
+
+
+def pr831_raw_contract(value):
+    review=e08_inline_report(value,PR831_RAW_DATA_REVIEW)
+    need(review['schema']=='independent-scoped-actual-raw-data-review/v1'
+         and review['verdict']=='ACCEPT_EXACT_448_ABC150_RAW_DATA_ONLY_WITH_FAILED_BATCH_RETAINED'
+         and review['findings']==[] and review['head']==PR831_CAPTURE_HEAD and review['tree']==PR831_CAPTURE_TREE
+         and review['rawOnly']is True and review['originalBatchStatus']=='FAILED_RETAINED'
+         and review['originalBatchFailurePreserved']is True,'pr831 accepted raw-only Data differs')
+    raw=review['actualSourceSoftwareCommandsRetention'];namespace=review['wholeHistoricalNamespaceAndContext']
+    need(raw['status']=='PASS_RAW_ONLY' and raw['source69MeasuredNotIssued']==PR831_SOURCE69
+         and {k:raw[k]for k in ('compilerCommands','preValidators','postInputValidators','wholeNamespaceFiles','formattedCases')}
+         ==dict(compilerCommands=150,preValidators=75,postInputValidators=75,wholeNamespaceFiles=10580,formattedCases=0),
+         'pr831 actual150/raw namespace census differs')
+    need(namespace['oldAndCurrentFiles']==10580 and namespace['siblingLockFiles']==75
+         and namespace['siblingLocksIdenticalEmptyMode100644']is True and namespace['changedWholeBodies']==450
+         and namespace['SDKsWithExactlySixExpectedWholeBodyChanges']==75 and namespace['unrelatedChangedBodies']==0
+         and namespace['IRPairsEqual']==75 and namespace['formatterExecuted']is False
+         and namespace['changedPathsPerSDK']==['compiler/contract-manifest.json','compiler/rust-compatibility.json',
+             'contract/Cargo.toml','contract/runtime-rs/Cargo.toml','contract/runtime-rs/compatibility.json',
+             'contract/runtime-rs/src/secp256r1_recovery.rs'],'pr831 exact reviewed whole-body delta differs')
+    need(review['grants']['format75']is False and review['grants']['finalProgram67Assertions']is False
+         and review['grants']['semanticBridge']is False,'raw observations cannot become formatter/bridge authority')
+    return review
+
+
+def pr831_bridge_contract(value):
+    require_profile_data(PR831_PROFILE)
+    need(type(value)is dict and set(value)=={'profile','purpose','historicalOracleSource69',
+         'predecessorCompilerSource69','currentCompilerSource69','rawDataReview','formatterDataReview'},
+         'explicit finite pr831 bridge required')
+    need(value['profile']==PR831_PROFILE and value['purpose']=='RUST_PROGRAMS_BYTE_EQUALITY_ONLY'
+         and value['historicalOracleSource69']==v2.SOURCE69 and value['predecessorCompilerSource69']==D2_SOURCE69
+         and value['currentCompilerSource69']==PR831_SOURCE69,'pr831 bridge source/profile/purpose differs')
+    pr831_raw_contract(value['rawDataReview'])
+    # The eventual independent formatter join must explicitly retain fresh execution.
+    review=e08_inline_report(value['formatterDataReview'],PR831_FORMATTER_DATA_REVIEW)
+    need(review['schema']=='independent-scoped-actual-format-data-review/v1' and review['findings']==[]
+         and review['verdict']=='ACCEPT_EXACT_448_DARWIN_RAW150_FORMAT75_DATA_ONLY'
+         and review['head']==PR831_CAPTURE_HEAD and review['tree']==PR831_CAPTURE_TREE
+         and review['rawReviewSHA256']==PR831_RAW_DATA_REVIEW[1] and review['originalV2BatchStillFailed']is True,
+         'pr831 actual independent format75 review differs')
+    facts=review['actual']
+    need(facts['status']=='PASS_SCOPED_ACTUAL_FORMAT75_COMPOSED_WITH_ACCEPTED_RAW150'
+         and facts['head']==PR831_CAPTURE_HEAD and facts['tree']==PR831_CAPTURE_TREE
+         and {k:facts[k]for k in ('commands','compilerAndNixCommands','formats','originalFinalValidators',
+                                 'originalProgramBodies','rawNamespaceFiles','rawSiblingLocks')}
+         ==dict(commands=153,compilerAndNixCommands=0,formats=75,originalFinalValidators=75,
+                 originalProgramBodies=67,rawNamespaceFiles=10580,rawSiblingLocks=75)
+         and facts['counts']['formattedLibraries']==75 and facts['counts']['Programs']==67
+         and facts['rawFailureUnchanged']is True and facts['fullSourceRawSoftwareCustodyJoined']is True,
+         'pr831 fresh75 formatter/final-validator/custody predicates differ')
+    need(facts['formatter']==dict(path='/Users/ysh/.rustup/toolchains/1.99.0-aarch64-apple-darwin/bin/rustfmt',
+         bytes=4473176,sha256='5f552ee4d89172baa898b816c56dd5448f4060436d979ba8690d6007833996dd'),
+         'pr831 actual Darwin formatter body differs')
+    grants=review['grants']
+    need(grants['DarwinRaw150Format75Data']is True and grants['finalOriginalRust75Program67Comparisons']is True
+         and all(value is False for key,value in grants.items()if key not in
+                 ('DarwinRaw150Format75Data','finalOriginalRust75Program67Comparisons')),
+         'pr831 formatter Data remains observational')
+    return dict(fixedProfile=PR831_PROFILE,historicalOracleSource69=v2.SOURCE69,
+        predecessorCompilerSource69=D2_SOURCE69,currentCompilerSource69=PR831_SOURCE69,
+        semanticBridgeSHA256=digest(canonical(value)),oraclePurpose='RUST_PROGRAMS_BYTE_EQUALITY_ONLY',
+        rawRosterScope='HISTORICAL_SOURCE430_ORACLE_NOT_CURRENT_METADATA')
+
+
+def pr831_predecessor(bodies,historical_roles):
+    need(type(bodies)is dict and historical_roles==PR831_PREDECESSOR_ROLES,'pr831 separate fixed predecessor verifier roles required')
+    for value in PR831_PREDECESSOR.values():
+        need(value['path']in bodies and historical_roles.get(value['path'])=='verifier','pr831 predecessor absent/outside verifier roles')
+        body(value,bodies[value['path']],65536)
+    raw=bodies[PR831_PREDECESSOR['subject']['path']]
+    archived_roles=dict(historical_roles);archived_roles[decode(raw)['inputs']['expectedRoles']['path']]='verifier'
+    import current_emission_history_bridge as bridge
+    archived_roles.update({p['path']:'verifier'for p in bridge.AUTHORITY_PINS})
+    old=delegation_subject(raw,archived_roles,fixed_profile='d2',history_bridge=True)
+    d2_bridge_contract(old['semanticBridge'])
+    return old
+
+
 def provenance_pins(issuance,*,fixed_profile='source430'):
-    profile=require_fixed_profile(fixed_profile)
-    need(type(issuance)is dict and set(issuance)==(ISSUANCE_FIELDS|D2_FIELDS if profile=='d2'else ISSUANCE_FIELDS|E08_FIELDS if profile=='e08'else ISSUANCE_FIELDS)
-         and issuance['schema']==(D2_ISSUANCE_SCHEMA if profile=='d2'else E08_ISSUANCE_SCHEMA if profile=='e08'else ISSUANCE_SCHEMA)
+    profile=require_fixed_profile(fixed_profile);require_profile_data(profile)
+    need(type(issuance)is dict and set(issuance)==(ISSUANCE_FIELDS|D2_FIELDS if profile in ('d2',PR831_PROFILE)else ISSUANCE_FIELDS|E08_FIELDS if profile=='e08'else ISSUANCE_FIELDS)
+         and issuance['schema']==(PR831_ISSUANCE_SCHEMA if profile==PR831_PROFILE else D2_ISSUANCE_SCHEMA if profile=='d2'else E08_ISSUANCE_SCHEMA if profile=='e08'else ISSUANCE_SCHEMA)
          and issuance['signaturePurpose']=='ROOT_DELEGATION'and issuance['key']==KEY
          and issuance['qualifiedFor']==QUALIFIED and issuance['notQualifiedFor']==EXCLUDED,'typed delegated issuance only')
     subject=whole(issuance['signedSubject']);original=whole(issuance['delegationSignature']);copied=whole(issuance['signature'])
     need(not subject['path'].startswith(PREFIX)and original['path']==subject['path']+'.asc'
          and copied['path']==FUTURE[4]and subject['path']!=KEY['path'],'distinct real signed subject and copied signature roles')
-    return [subject,original,copied,{k:KEY[k]for k in ('path','bytes','sha256')},*(D2_PREDECESSOR.values()if profile=='d2'else())]
+    return [subject,original,copied,{k:KEY[k]for k in ('path','bytes','sha256')},*(PR831_PREDECESSOR.values()if profile==PR831_PROFILE else D2_PREDECESSOR.values()if profile=='d2'else())]
 
 def delegation_subject(raw,expected_roles,*,fixed_profile='source430',history_bridge=False):
-    profile=require_fixed_profile(fixed_profile)
+    profile=require_fixed_profile(fixed_profile);require_profile_data(profile)
     need(len(raw)<=65536,'delegation64KiB bound');subject=decode(raw)
-    fields=SUBJECT_FIELDS|{'semanticBridge','historicalSignedSubject','predecessor'}if profile=='d2'else SUBJECT_FIELDS|{'semanticBridge','historicalSignedSubject'}if profile=='e08'else SUBJECT_FIELDS
+    fields=SUBJECT_FIELDS|{'semanticBridge','historicalSignedSubject','predecessor'}if profile in ('d2',PR831_PROFILE)else SUBJECT_FIELDS|{'semanticBridge','historicalSignedSubject'}if profile=='e08'else SUBJECT_FIELDS
     if history_bridge:
         import current_emission_history_bridge as bridge
-        need(profile=='d2','history bridge is D2 only');fields=fields|{'historyBridge'}
+        need(profile in ('d2',PR831_PROFILE),'history bridge requires fixed d2/pr831 profile');fields=fields|{'historyBridge'}
         need(subject.get('historyBridge')==bridge.activation(),'signed fixed history authority differs')
         need(all(expected_roles.get(p['path'])=='verifier'for p in bridge.AUTHORITY_PINS),'history authorities must be explicit current verifier roles')
     if 'currentReadableRust75' in subject:
         import current_emission_history_bridge as bridge
-        need(profile=='d2' and history_bridge and subject['currentReadableRust75']==bridge.readable75_contract(),'explicit current D2 readable75 contract required')
+        need(profile in ('d2',PR831_PROFILE) and history_bridge and subject['currentReadableRust75']==bridge.readable75_contract(),'explicit current D2 readable75 contract required')
         fields=fields|{'currentReadableRust75'}
     need(type(subject)is dict and set(subject)==fields
-         and subject['schema']==(D2_SUBJECT_SCHEMA if profile=='d2'else E08_SUBJECT_SCHEMA if profile=='e08'else SUBJECT_SCHEMA)
+         and subject['schema']==(PR831_SUBJECT_SCHEMA if profile==PR831_PROFILE else D2_SUBJECT_SCHEMA if profile=='d2'else E08_SUBJECT_SCHEMA if profile=='e08'else SUBJECT_SCHEMA)
          and subject['purpose']=='CURRENT75_BYTE_EQUALITY_INPUTS_HYDRATION_ONLY'
          and subject['qualifiedFor']==QUALIFIED and subject['notQualifiedFor']==EXCLUDED
          and subject['authorizedActions']==['AUTHORIZE_EXACT_INPUT_CONSISTENCY_DIGESTS']
          and subject['source69SHA256']==v2.SOURCE69 and subject['key']==KEY
          and subject['repository']=='betsudo/compact','delegation scope/key differs')
+    if profile==PR831_PROFILE:
+        need(history_bridge and 'currentReadableRust75'in subject and subject['historicalSignedSubject']==E08_HISTORICAL_SUBJECT and subject['predecessor']==PR831_PREDECESSOR,'pr831 fixed predecessor/history differs')
+        pr831_bridge_contract(subject['semanticBridge'])
+        v2.fixed_current_role_limit(expected_roles,history_bridge=subject['historyBridge'],fixed_profile=profile)
     if profile=='d2':
         need(subject['historicalSignedSubject']==E08_HISTORICAL_SUBJECT and subject['predecessor']==D2_PREDECESSOR,'d2 fixed predecessor differs')
         d2_bridge_contract(subject['semanticBridge'])
@@ -280,7 +395,7 @@ def delegation_subject(raw,expected_roles,*,fixed_profile='source430',history_br
     return subject
 
 def check_delegated_issuance(issuance,*,policy_sha,raw_roster_sha,rust75_sha,expected_roles,bodies,fixed_profile='source430',history_bridge=False):
-    profile=require_fixed_profile(fixed_profile)
+    profile=require_fixed_profile(fixed_profile);require_profile_data(profile)
     pins=provenance_pins(issuance,fixed_profile=profile)
     need((issuance['policySHA256'],issuance['source69'],issuance['sourceHead'],issuance['admittedRawRosterSHA256'],issuance['expectedRust75SHA256'])
          ==(policy_sha,v2.SOURCE69,v2.REFERENCE_HEAD,raw_roster_sha,rust75_sha),'existing policy/source/roster/Rust75 joins differ')
@@ -289,6 +404,9 @@ def check_delegated_issuance(issuance,*,policy_sha,raw_roster_sha,rust75_sha,exp
     for value in (pins[0],pins[1],pins[3]):need(expected_roles.get(value['path'])=='verifier','delegation provenance outside declared verifier roles')
     need(bodies[pins[1]['path']]==bodies[pins[2]['path']],'copied bytes are not original delegation signature')
     subject=delegation_subject(bodies[pins[0]['path']],expected_roles,fixed_profile=profile,history_bridge=history_bridge);roster=subject['inputs']['expectedRoles']
+    if profile==PR831_PROFILE:
+        pr831_predecessor(bodies,PR831_PREDECESSOR_ROLES)
+        need({k:issuance[k]for k in D2_FIELDS}==pr831_bridge_contract(subject['semanticBridge']),'pr831 issuance bridge differs')
     if profile=='d2':
         d2_predecessor(bodies,D2_PREDECESSOR_ROLES)
         need({k:issuance[k]for k in D2_FIELDS}==d2_bridge_contract(subject['semanticBridge']),'d2 issuance bridge differs')
@@ -305,7 +423,7 @@ def render_hydration(*,root_identity,history_admission,native_source_v2,current_
     Body roles are (whole portable pin,bytes); root_identity/context are data and
     history_admission/archived_capture are pins. No files are read or written.
     """
-    profile=require_fixed_profile(fixed_profile)
+    profile=require_fixed_profile(fixed_profile);require_profile_data(profile)
     need(type(root_identity)is list and len(root_identity)==4 and all(type(x)is int for x in root_identity)
          and stat.S_ISDIR(root_identity[3]),'independently authenticated Root identity')
     v2.current_context(current_context,current_context.get('source_sha')if type(current_context)is dict else None)
@@ -316,6 +434,7 @@ def render_hydration(*,root_identity,history_admission,native_source_v2,current_
     need(native_pin['path']==v2.TOOLS+'tests/current-emission-native/ci-reproduction.json'
          and native['schema']=='compact-current-emission-nix-forwarder-reproduction/v2'
          and native['compilerBuildCommit']==current_context['source_sha'],'genuine current native Source-v2 role required')
+    if profile==PR831_PROFILE:pr831_current_source(native,current_context)
     if profile=='d2':d2_current_source(native,current_context)
     if profile=='e08':e08_current_source(native,current_context)
     template_pin,template=unpack(static_template);side_pin,side=unpack(sidecar);index_pin,index=unpack(capture_index)
@@ -328,7 +447,7 @@ def render_hydration(*,root_identity,history_admission,native_source_v2,current_
     limit=v2.MAX_CURRENT_ROLES
     if history_bridge is not None:
         subject_for_roles=delegation_subject(delegation_policy[1],roles,fixed_profile=profile,history_bridge=True)
-        limit=v2.current_role_limit(roles,history_bridge=subject_for_roles['historyBridge'])
+        limit=v2.fixed_current_role_limit(roles,history_bridge=subject_for_roles['historyBridge'],fixed_profile=profile)
     need(type(current['rows'])is list and 0<len(current['rows'])<=limit and len({r['path']for r in current['rows']})==len(current['rows'])
          and {r['path']:r['role']for r in current['rows']}==roles,'current roster differs')
     for row in current['rows']:
@@ -356,8 +475,9 @@ def render_hydration(*,root_identity,history_admission,native_source_v2,current_
     body(sig_pin,sig_raw,65536);body(key_pin,key_raw,65536)
     need(key_pin=={k:KEY[k]for k in ('path','bytes','sha256')},'fixed key bytes required')
     delegation_subject(delegation_policy[1],roles,fixed_profile=profile,history_bridge=history_bridge is not None)
+    if profile==PR831_PROFILE:pr831_predecessor(predecessor,PR831_PREDECESSOR_ROLES)
     if profile=='d2':d2_predecessor(predecessor,D2_PREDECESSOR_ROLES)
-    attestation=d2_bridge_contract(subject['semanticBridge'])if profile=='d2'else e08_bridge_contract(subject['semanticBridge'])if profile=='e08'else{}
+    attestation=pr831_bridge_contract(subject['semanticBridge'])if profile==PR831_PROFILE else d2_bridge_contract(subject['semanticBridge'])if profile=='d2'else e08_bridge_contract(subject['semanticBridge'])if profile=='e08'else{}
     current_rows={r['path']:{k:r[k]for k in ('path','bytes','sha256')}for r in current['rows']}
     for value in (policy_pin,sig_pin,key_pin,roles_pin):
         need(current_rows.get(value['path'])==value and roles[value['path']]=='verifier','current manifest provenance differs')
@@ -367,31 +487,34 @@ def render_hydration(*,root_identity,history_admission,native_source_v2,current_
         qualifiedFor=QUALIFIED,notQualifiedFor=EXCLUDED,captureIndexSHA256=index_pin['sha256'],formatterAuditSHA256=template['formatterAudit']['sha256'],
         originalSevenAuditSHA256=wrapper_pin['sha256'],archivedEvidenceRoles=wrapper['roles'],currentInvocationContext=copy.deepcopy(current_context),
         archivedCapture=archived_capture,currentConsumerSources=current_pin,currentConsumerRolesSHA256=digest(canonical(roles)))
+    if profile==PR831_PROFILE:policy.update(schema='root-pr831-cohort-current75-input-policy/v1',**attestation)
     if profile=='d2':policy.update(schema='root-d2-current75-input-policy/v1',**attestation)
     if history_bridge is not None:
         import current_emission_history_bridge as bridge
-        need(profile=='d2','history bridge is D2 only');policy['historyBridge']=bridge.activation()
+        need(profile in ('d2',PR831_PROFILE),'history bridge requires fixed d2/pr831 profile');policy['historyBridge']=bridge.activation()
     if profile=='e08':policy.update(schema='root-e08-current75-input-policy/v1',**attestation)
     bodies={FUTURE[5]:current_sources[1],FUTURE[4]:sig_raw,FUTURE[2]:data(policy)};policy_out=pin(FUTURE[2],bodies[FUTURE[2]])
     issuance=dict(schema=ISSUANCE_SCHEMA,policySHA256=policy_out['sha256'],source69=v2.SOURCE69,sourceHead=v2.REFERENCE_HEAD,
         admittedRawRosterSHA256=digest(canonical(index['freshFiles'])),expectedRust75SHA256=digest(canonical(rust)),
         signaturePurpose='ROOT_DELEGATION',signedSubject=policy_pin,delegationSignature=sig_pin,key=KEY,signature=pin(FUTURE[4],sig_raw),qualifiedFor=QUALIFIED,notQualifiedFor=EXCLUDED)
+    if profile==PR831_PROFILE:issuance.update(schema=PR831_ISSUANCE_SCHEMA,**attestation)
     if profile=='d2':issuance.update(schema=D2_ISSUANCE_SCHEMA,**attestation)
     if profile=='e08':issuance.update(schema=E08_ISSUANCE_SCHEMA,**attestation)
     provenance={policy_pin['path']:delegation_policy[1],sig_pin['path']:sig_raw,key_pin['path']:key_raw,roles_pin['path']:expected_roles[1],FUTURE[4]:sig_raw}
-    if profile=='d2':provenance.update(predecessor)
+    if profile in ('d2',PR831_PROFILE):provenance.update(predecessor)
     check_delegated_issuance(issuance,policy_sha=policy_out['sha256'],raw_roster_sha=issuance['admittedRawRosterSHA256'],rust75_sha=issuance['expectedRust75SHA256'],expected_roles=roles,bodies=provenance,fixed_profile=profile,history_bridge=history_bridge is not None)
     bodies[FUTURE[3]]=data(issuance);q=dict(originalSeven=wrapper_pin,nativeSourceV2=native_pin,rootPolicy=policy_out,issuance=pin(FUTURE[3],bodies[FUTURE[3]]))
     admission=copy.deepcopy(template);admission.update(rootIdentity=list(root_identity),historyAdmission=history_admission,qualification=q)
+    if profile==PR831_PROFILE:admission.update(schema='compact-current-emission-pr831-cohort-corpus/v1',fixedProfile=PR831_PROFILE)
     if profile=='d2':admission.update(schema='compact-current-emission-d2-corpus/v1',fixedProfile='d2')
     if profile=='e08':admission.update(schema='compact-current-emission-e08-corpus/v1',fixedProfile='e08')
-    bodies[FUTURE[0]]=data(admission);bodies[FUTURE[1]]=data(dict(schema=('compact-current-emission-d2-reproduction/v1'if profile=='d2'else'compact-current-emission-e08-reproduction/v1'if profile=='e08'else'compact-current-emission-source430-reproduction/v1'),admissionSHA256=digest(bodies[FUTURE[0]]),historyReproduction=native_pin,context=current_context))
-    bodies[FUTURE[6]]=data(dict(schema=('d2-explicit-v2-input-map/v1'if profile=='d2'else'e08-explicit-v2-input-map/v1'if profile=='e08'else'source430-explicit-v2-input-map/v1'),current_sources=current_pin,expected_roles=roles,archived_capture=archived_capture,qualification_pins=q))
-    if history_bridge is not None:bodies[FUTURE[6]]=data(bridge.wrap_input_map(decode(bodies[FUTURE[6]]),history_bridge))
+    bodies[FUTURE[0]]=data(admission);bodies[FUTURE[1]]=data(dict(schema=('compact-current-emission-pr831-cohort-reproduction/v1'if profile==PR831_PROFILE else'compact-current-emission-d2-reproduction/v1'if profile=='d2'else'compact-current-emission-e08-reproduction/v1'if profile=='e08'else'compact-current-emission-source430-reproduction/v1'),admissionSHA256=digest(bodies[FUTURE[0]]),historyReproduction=native_pin,context=current_context))
+    bodies[FUTURE[6]]=data(dict(schema=('pr831-cohort-explicit-v2-input-map/v1'if profile==PR831_PROFILE else'd2-explicit-v2-input-map/v1'if profile=='d2'else'e08-explicit-v2-input-map/v1'if profile=='e08'else'source430-explicit-v2-input-map/v1'),current_sources=current_pin,expected_roles=roles,archived_capture=archived_capture,qualification_pins=q))
+    if history_bridge is not None:bodies[FUTURE[6]]=data(bridge.wrap_input_map(decode(bodies[FUTURE[6]]),history_bridge,fixed_profile=profile))
     need(set(bodies)==set(FUTURE),'exactly seven output bodies')
     need(len(bodies[FUTURE[6]])<=1024**2 and all(len(raw)<=4*1024**2 for raw in bodies.values()),'reader map/metadata output bounds')
     pins={name:pin(name,raw)for name,raw in bodies.items()}
     result=dict(status='UNQUALIFIED_CANDIDATE_BYTES_ONLY',bodies=bodies,pins=pins,qualification_pins=q,authority_map=pins[FUTURE[6]],
                 current_sources=current_pin,expected_roles=roles,cryptographicVerificationPerformed=False)
-    if profile in ('e08','d2'):result['profileAttestation']=attestation
+    if profile in ('e08','d2',PR831_PROFILE):result['profileAttestation']=attestation
     return copy.deepcopy(result)

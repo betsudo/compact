@@ -289,8 +289,15 @@ def load_versioned(live,root,admission_path,admission_sha256,compiler,*,reproduc
 
 
 def activation():return dict(schema=SCHEMA,authorities=AUTHORITY_PINS)
-def wrap_input_map(base,descriptor):
- need(type(base)is dict and base.get('schema')=='d2-explicit-v2-input-map/v1','D2 base map required');need(descriptor.get('schema')==SCHEMA,'explicit history descriptor required');return dict(schema=MAP_SCHEMA,base=base,historyBridge=descriptor)
+def wrap_input_map(base,descriptor,*,fixed_profile='d2'):
+ need(fixed_profile in ('d2','pr831-cohort-v1'),'fixed d2/pr831 history profile required')
+ current=fixed_profile=='pr831-cohort-v1'
+ if current:
+  import source430_hydration as hydration
+  hydration.require_profile_data(fixed_profile)
+ need(type(base)is dict and base.get('schema')==('pr831-cohort-explicit-v2-input-map/v1'if current else'd2-explicit-v2-input-map/v1'),'fixed profile base map required')
+ need(descriptor.get('schema')==SCHEMA,'explicit history descriptor required')
+ return dict(schema='pr831-cohort-history-domain-input-map/v1'if current else MAP_SCHEMA,base=base,historyBridge=descriptor)
 
 
 # Explicit current-readable comparison data; never historical reference authority.
@@ -347,17 +354,22 @@ class Readable75Binding:
  def fixture(self):return self.owner.root/self.row['readableRust']['path']
 
 class Readable75Reader:
- def __init__(self,root,base,bindings,map_path,map_sha):
+ def __init__(self,root,base,bindings,map_path,map_sha,*,fixed_profile='d2'):
+  need(fixed_profile in ('d2','pr831-cohort-v1'),'fixed readable75 profile required')
+  current=fixed_profile=='pr831-cohort-v1'
+  if current:
+   import source430_hydration as hydration
+   hydration.require_profile_data(fixed_profile)
   self.root=Path(root);self.base=base;self.bindings=bindings
   need(len(bindings)==75,'complete underlying D2 history75 required')
   # The caller separately authenticates this same map before invoking this adapter.
   raw=base.safe.read(self.root,map_path);self.map_pin=dict(path=map_path,bytes=len(raw),sha256=map_sha);value=obj(pin_bytes(self.root,self.map_pin))
-  need(set(value)=={'schema','base','historyBridge'} and value['schema']==MAP_SCHEMA,'readable75 requires actual D2 history map')
+  need(set(value)=={'schema','base','historyBridge'} and value['schema']==('pr831-cohort-history-domain-input-map/v1'if current else MAP_SCHEMA),'readable75 requires actual fixed-profile history map')
   q=value['base']['qualification_pins'];issuance=obj(pin_bytes(self.root,q['issuance']));subject_pin=issuance['signedSubject'];subject=obj(pin_bytes(self.root,subject_pin))
   need(subject.get('currentReadableRust75')==readable75_contract(),'explicit signed readable75 input absent/different')
   root_policy_pin=q['rootPolicy'];root_policy=obj(pin_bytes(self.root,root_policy_pin))
   need(root_policy_pin['sha256']==issuance['policySHA256'],'readable75 rootPolicy/issuance authority differs')
-  need(root_policy_pin['path']!=subject_pin['path'] and root_policy_pin['sha256']!=subject_pin['sha256'] and root_policy.get('schema')=='root-d2-current75-input-policy/v1','readable75 generated policy and delegation domains differ')
+  need(root_policy_pin['path']!=subject_pin['path'] and root_policy_pin['sha256']!=subject_pin['sha256'] and root_policy.get('schema')==('root-pr831-cohort-current75-input-policy/v1'if current else'root-d2-current75-input-policy/v1'),'readable75 generated policy and delegation domains differ')
   # The original loader validated the complete rootPolicy and signedSubject
   # separately. Keep that exact current-source pin join, without retagging either.
   need(root_policy['currentConsumerSources']==value['base']['current_sources'] and root_policy['historyBridge']==activation(),'readable75 current policy/map source differs')

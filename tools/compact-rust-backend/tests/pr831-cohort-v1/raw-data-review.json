@@ -1,0 +1,247 @@
+{
+  "schema": "independent-scoped-actual-raw-data-review/v1",
+  "reviewer": "Codex independent subagent /root/pr828_final_closeout",
+  "utc": "2026-12-22T14:05:47.948287+00:00",
+  "verdict": "ACCEPT_EXACT_448_ABC150_RAW_DATA_ONLY_WITH_FAILED_BATCH_RETAINED",
+  "findings": [],
+  "head": "448f75b2b816db9557e029147afad21dc79877ae",
+  "tree": "95c8c9533ba757fb6cc84e2e4b9bbfef0b0ab715",
+  "originalBatchStatus": "FAILED_RETAINED",
+  "originalBatchFailure": "Comparison mapping omitted75 sibling lock files, all present in actual and retained namespaces",
+  "originalBatchFailurePreserved": true,
+  "rawOnly": true,
+  "sourceAndRetentionSnapshotJoinedBeforeSafeUnlock": true,
+  "actualSourceSoftwareCommandsRetention": {
+    "status": "PASS_RAW_ONLY",
+    "head": "448f75b2b816db9557e029147afad21dc79877ae",
+    "tree": "95c8c9533ba757fb6cc84e2e4b9bbfef0b0ab715",
+    "sourceFiles": 13986,
+    "softwareRoots": 8,
+    "softwareFiles": 3522,
+    "commands": 304,
+    "compilerCommands": 150,
+    "preValidators": 75,
+    "postInputValidators": 75,
+    "rawAndRetainedWholeNamespaceEntries": 12327,
+    "wholeNamespaceFiles": 10580,
+    "bodyBytes": 94322665,
+    "allocatedBytes": 115433472,
+    "formattedCases": 0,
+    "source69MeasuredNotIssued": "352ee3b73bef8ba3db222b60b9693f49d7413980df407077e5295eb61ba1ecfc",
+    "originalFailurePreserved": {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-abc150-plan-v2/actual/result.json",
+      "bytes": 1130,
+      "sha256": "f973bfe590e777aaaac58d31192f0f6d80f9be637a8b3cb4a460b323ab4f5ea9"
+    },
+    "sha256Joins": 14939
+  },
+  "wholeHistoricalNamespaceAndContext": {
+    "status": "PASS_RAW_ONLY",
+    "oldAndCurrentFiles": 10580,
+    "oldAndCurrentDirectoriesExcludingThreeRoots": 1744,
+    "siblingLockFiles": 75,
+    "siblingLocksIdenticalEmptyMode100644": true,
+    "changedWholeBodies": 450,
+    "changedPathsPerSDK": [
+      "compiler/contract-manifest.json",
+      "compiler/rust-compatibility.json",
+      "contract/Cargo.toml",
+      "contract/runtime-rs/Cargo.toml",
+      "contract/runtime-rs/compatibility.json",
+      "contract/runtime-rs/src/secp256r1_recovery.rs"
+    ],
+    "SDKsWithExactlySixExpectedWholeBodyChanges": 75,
+    "unrelatedChangedBodies": 0,
+    "metadataRuntimePins": 118,
+    "changedRuntimeSourcePaths": [
+      "runtime-rs/Cargo.toml",
+      "runtime-rs/compatibility.json",
+      "runtime-rs/src/secp256r1_recovery.rs"
+    ],
+    "currentCargoPatchCrates": 17,
+    "wholeBundledMetadataSHA256": "52842737f0593f66f8139be6e585afc699869f1c92c27c968da1dd5cb96ffaa1",
+    "IRPairsEqual": 75,
+    "unchangedLibraryProgramZkirBodies": 486,
+    "formatterExecuted": false,
+    "originalBatchStatusRemains": "FAILED_RETAINED",
+    "sha256Joins": 32789,
+    "auditSeconds": 6.030036124997423
+  },
+  "independentManifestAndCapabilities": {
+    "status": "PASS_RAW_ARTIFACT_CHECKS_ONLY",
+    "SDKs": 75,
+    "fullManifestsMatchActualNamespacesAndAssets": true,
+    "allManifestDifferencesExactlyFiveAssetBindings": true,
+    "completeOriginalNamedCapabilitiesMatch": true,
+    "counts": {
+      "retainedSDKPrograms": 67,
+      "retainedSDKZkir": 194,
+      "SDKLibraryBodies": 75,
+      "manifestAssets": 9936,
+      "manifestDirectories": 1373,
+      "capabilityCircuits": 197
+    },
+    "unexecutedFinalValidatorPredicatesRemainUnexecuted": true,
+    "formattedRustCompared": false,
+    "originalBatchStillFailed": true
+  },
+  "limitations": [
+    "Original v2 terminal status remains FAILED_RETAINED with AssertionError; this independent raw-data acceptance does not relabel it as a successful whole batch.",
+    "All150 compiler calls and75 pre plus75 post-compile validators exited0. Those validator phases checked registry/source input fingerprints; their final-phase whole formatted Rust, Program and capability predicates were not executed. Separate read-only artifact comparisons here do not change that execution history.",
+    "No formatter ran: formattedCases0,Programs0 in the original terminal result, newFormatterExecutedfalse. The retained67 raw SDK Program bodies are not67 completed final formatter/Program assertions. All75 fresh formatting/final predicates remain pending.",
+    "Execution is native Darwin arm64; old producer source526ff0c and fresh original-recipe source448f75b2 are distinct and explicitly bound. No native/emulated Linux, native x86, MSRV1.88, releasedCompact0.36.0/Ledger9.1.0.1 matrix, SDK runtime/application or proof qualification follows.",
+    "Source69 is measured352ee3b73bef8ba3db222b60b9693f49d7413980df407077e5295eb61ba1ecfc and remains unissued. No Source/Code/native admission signature or policy update, semantic bridge, public EntryPoint, two-contract or broad integration grant follows. Prior native/source control failures and historical epochs remain unwaived.",
+    "The exact full raw namespace is retained both live and copied with ordinary separate files. Software closure files and source bodies were locally read and hash-joined; their snapshots are metadata/hash records, not an independently copied archive of every external tool/store body.",
+    "This reviewer launched no workload, changed no repository/checkpoint/vault/GitHub/reference and deleted no resource. Root owns the target and any later format-only continuation must be separately reviewed."
+  ],
+  "artifacts": [
+    {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/abc150-raw-independent-data-v1/REPORT.md",
+      "bytes": 3761,
+      "sha256": "eebff41fdbf2a142470e1c9fd3e1c24c9630341de227e7411998ddd4bb621586"
+    },
+    {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/abc150-raw-independent-data-v1/audit.py",
+      "bytes": 15226,
+      "sha256": "0dc76427b7b3803dd52cbde8951cc1afd36009757afb1e3f50a844d43dd9d180"
+    },
+    {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/abc150-raw-independent-data-v1/manifest-audit.py",
+      "bytes": 3639,
+      "sha256": "dd661280df9d30e675b84e3a21b318268aa7b69a654b7f372c58621413b5bb63"
+    },
+    {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/abc150-raw-independent-data-v1/source-software-command-retention-join.json",
+      "bytes": 867,
+      "sha256": "306b526123906e31ae6efe880ece76738b8edbd14e014c56941222807a827009"
+    },
+    {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/abc150-raw-independent-data-v1/whole-file-comparisons.json",
+      "bytes": 3751796,
+      "sha256": "e5c7db32a3b59602db0bc930ac8980ee3023bbc13cb58bab6dde7f4e1a0af32b"
+    },
+    {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/abc150-raw-independent-data-v1/whole-namespace-and-context-summary.json",
+      "bytes": 1095,
+      "sha256": "2d2429ec61cb5e5cf3430ac7a7d1636b5a350cfbce431a12ff5b1ce4485a5f61"
+    },
+    {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/abc150-raw-independent-data-v1/manifest-and-capability-checks.json",
+      "bytes": 29487,
+      "sha256": "ac459bfdb3ffe17434ca329c3b19df30658a201925c0d3186cfe9785ca3fd5e2"
+    },
+    {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-abc150-plan-v2/actual/binding.json",
+      "bytes": 699,
+      "sha256": "fdb96bdb2ce657f74b17a3da476c58a6fc8282d4eff07b807532cdc333381819"
+    },
+    {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-abc150-plan-v2/actual/result.json",
+      "bytes": 1130,
+      "sha256": "f973bfe590e777aaaac58d31192f0f6d80f9be637a8b3cb4a460b323ab4f5ea9"
+    },
+    {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-abc150-plan-v2/actual/commands.json",
+      "bytes": 925795,
+      "sha256": "261c7ada46ff1ebbb40864a328312d187a2391a456f4c2d3f6dce9db5d134584"
+    },
+    {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-abc150-plan-v2/actual/generated.json",
+      "bytes": 2718444,
+      "sha256": "158126e6090444daafd8bc3ed6d7669158232117ce74cef820a7ffc981e76653"
+    },
+    {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-abc150-plan-v2/actual/retained-output-inventory.json",
+      "bytes": 2428021,
+      "sha256": "57a50405a0078f3b5e0dfab857763bb31c84f47f31210bc62138ec112f90a5e0"
+    },
+    {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-abc150-plan-v2/actual/source-before.json",
+      "bytes": 3213073,
+      "sha256": "4d9291846bcb4f645efcf1a93ccdd6b6c6eaf26be509ad4bceef41101e9c5273"
+    },
+    {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-abc150-plan-v2/actual/source-after.json",
+      "bytes": 3213073,
+      "sha256": "4d9291846bcb4f645efcf1a93ccdd6b6c6eaf26be509ad4bceef41101e9c5273"
+    },
+    {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-abc150-plan-v2/actual/software-before.json",
+      "bytes": 955513,
+      "sha256": "7288630e5969a66bc31610825ca4ec9cb6577a454a0c3042f9124425d2d89ec6"
+    },
+    {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-abc150-plan-v2/actual/software-after.json",
+      "bytes": 955513,
+      "sha256": "7288630e5969a66bc31610825ca4ec9cb6577a454a0c3042f9124425d2d89ec6"
+    },
+    {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-abc150-plan-v2/actual/recipe/receipt.json",
+      "bytes": 4690,
+      "sha256": "0725bb99758c6e648ac5cbaca4ccb5601b222a5960252f8e985aa2fd820b437f"
+    },
+    {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-abc150-plan-v2/source-manifest.json",
+      "bytes": 24972,
+      "sha256": "693998a81857548b46c3d9ac4169dab310373fd3b677ce182a597fc079ae74b3"
+    },
+    {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-abc150-plan-v2/spec.json",
+      "bytes": 45095,
+      "sha256": "daba13936c09490d5837f1311940a17efdb99033169cc9e85c0ea8bd0ed99be8"
+    },
+    {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-abc150-plan-v2/run.py",
+      "bytes": 22092,
+      "sha256": "de05b5e4e52563172471e1d8155321191212e906c4aa136604b01837a61aaa05"
+    },
+    {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-abc150-plan-v2/policies.json",
+      "bytes": 76987,
+      "sha256": "65cd6020fb561db5c54cf50ee518e57d8bc66573052425431ded7d6b90e9e336"
+    },
+    {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-abc150-plan-v2/cases.json",
+      "bytes": 56628,
+      "sha256": "8df319307a8d4717c4417865a218d606a4beaf42d7836ada979db32325cdc064"
+    },
+    {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-abc150-plan-v2/mapping75.json",
+      "bytes": 128845,
+      "sha256": "ffc5317bc46a48ccf8045d6ad84d499eb6e48a7002b9da98f5f337212befe812"
+    },
+    {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-abc150-plan-v2/validate_case.py",
+      "bytes": 2873,
+      "sha256": "d43b7c177eb77b37d26b7af761783a32e4cd3fca18d8866aaae0afc9a918bf12"
+    },
+    {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/abc150-v2-failure-analysis-v1/summary.json",
+      "bytes": 1417,
+      "sha256": "c3c2f0f66d3b9df9327b8b630f30ac3ef412f62bf663e2e3e3b6116081ac42c6"
+    }
+  ],
+  "grants": {
+    "raw150CompilerObservations": true,
+    "rawRetentionAndWholeNamespace": true,
+    "format75": false,
+    "finalProgram67Assertions": false,
+    "fullBatchSuccess": false,
+    "source69Issued": false,
+    "nativeLinux": false,
+    "nativeX86": false,
+    "emulatedLinux": false,
+    "proof": false,
+    "SDKRuntimeApplication": false,
+    "sourceAdmission": false,
+    "nativePolicy": false,
+    "signature": false,
+    "MSRV": false,
+    "released036Ledger9101Matrix": false,
+    "semanticBridge": false,
+    "fullIntegration": false
+  },
+  "workloadsExecutedByReviewer": 0,
+  "mutations": "Review artifacts only under abc150-raw-independent-data-v1",
+  "resourceCleanupAuthorized": false
+}

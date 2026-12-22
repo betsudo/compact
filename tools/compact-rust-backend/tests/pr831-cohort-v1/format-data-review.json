@@ -1,0 +1,208 @@
+{
+  "schema": "independent-scoped-actual-format-data-review/v1",
+  "reviewer": "Codex independent subagent /root/pr828_final_closeout",
+  "utc": "2026-12-22T14:22:13.263344+00:00",
+  "verdict": "ACCEPT_EXACT_448_DARWIN_RAW150_FORMAT75_DATA_ONLY",
+  "findings": [],
+  "scope": "Actual native Darwin150 raw observations plus75 genuine fresh formats/75 original final validators/67 whole Program comparisons",
+  "head": "448f75b2b816db9557e029147afad21dc79877ae",
+  "tree": "95c8c9533ba757fb6cc84e2e4b9bbfef0b0ab715",
+  "actual": {
+    "status": "PASS_SCOPED_ACTUAL_FORMAT75_COMPOSED_WITH_ACCEPTED_RAW150",
+    "head": "448f75b2b816db9557e029147afad21dc79877ae",
+    "tree": "95c8c9533ba757fb6cc84e2e4b9bbfef0b0ab715",
+    "result": {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-format75-v3/actual/result.json",
+      "bytes": 959,
+      "sha256": "af2fd25508b6e6170b9ae59df79b3f8f142dd85bd8444857089fae58901d2d4d"
+    },
+    "sourceFiles": 13986,
+    "softwareRoots": 8,
+    "rawNamespaceEntries": 12327,
+    "rawNamespaceFiles": 10580,
+    "rawSiblingLocks": 75,
+    "newRetainedEntries": 11461,
+    "newRetainedFiles": 10012,
+    "commands": 153,
+    "compilerAndNixCommands": 0,
+    "formats": 75,
+    "originalFinalValidators": 75,
+    "originalProgramBodies": 67,
+    "wholeSeconds": 122.43968637500075,
+    "formatter": {
+      "path": "/Users/ysh/.rustup/toolchains/1.99.0-aarch64-apple-darwin/bin/rustfmt",
+      "bytes": 4473176,
+      "sha256": "5f552ee4d89172baa898b816c56dd5448f4060436d979ba8690d6007833996dd"
+    },
+    "effectiveConfig": {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-format75-v3/actual/logs/effective-formatter-config.stdout",
+      "bytes": 2260,
+      "sha256": "275a7876e47795a3a6a7a3b1883cc29d74576f43cc8be2bf92780e068440529d"
+    },
+    "uniqueConfigPaths": 314,
+    "counts": {
+      "configAbsenceObservations": 1350,
+      "formattedLibraries": 75,
+      "Programs": 67,
+      "changedLibraryBodies": 75,
+      "unchangedOtherEntries": 11309
+    },
+    "targetAllocatedBytes": 109264896,
+    "targetBodyBytes": 89434381,
+    "evidenceBytes": 108023577,
+    "sha256Joins": 14917,
+    "rawFailureUnchanged": true,
+    "fullSourceRawSoftwareCustodyJoined": true,
+    "sourceAndTargetsSafeToUnlockForOwner": true,
+    "auditSeconds": 7.050536667011329
+  },
+  "rawReviewSHA256": "be763253574e853ebfa03c1dd0fb35196a07ebe04b5f386e7d1216130c7ed1fd",
+  "sourceReviewSHA256": "d31adcf58af3415fe8a565a0fd0045b34c7db7d620cef51b0923439f9b195426",
+  "originalV2BatchStillFailed": true,
+  "custodySnapshotCompleteBeforeSafeUnlock": true,
+  "sourceAndOwnerTargetsSafeUnlockSent": true,
+  "limitations": [
+    "Native Darwin arm64 generation/format/final-predicate Data only; no compiler or Nix dispatch occurred in v3.",
+    "Original v2 remains FAILED_RETAINED; its accepted150 compiler observations and450 whole body differences are not normalized or relabelled.",
+    "Formatted disposable copies retain raw contract manifests; this review claims original readable Rust/Program comparisons and copied-artifact custody, not newly valid formatted-SDK manifests.",
+    "New profile fixture/format binding is UNBOUND; Source69/native/source/signature admission is not issued and known red native source controls remain unwaived.",
+    "No Linux/x86/MSRV/released Compact0.36.0/Ledger9.1.0.1 matrix, runtime application/proof/integration/semantic bridge/public EntryPoint/two-contract grant.",
+    "Tool/software records are local read/hash custody, not independent copied bodies for every external runtime/store dependency.",
+    "Root owns all targets and cleanup. SAFEUNLOCK releases the review freeze for owner follow-up; it authorizes no deletion."
+  ],
+  "artifacts": [
+    {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-format75-independent-data-v3/REPORT.md",
+      "bytes": 3903,
+      "sha256": "2078eb82d8af1d99466016e52366f48089ff96fc5adcec25852a9fe493731be7"
+    },
+    {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-format75-independent-data-v3/audit.py",
+      "bytes": 11834,
+      "sha256": "57aa7339282e1dde478b245da7f38ebdec6925aa61a5c0354bbc1396672d1756"
+    },
+    {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-format75-independent-data-v3/actual-audit.json",
+      "bytes": 1788,
+      "sha256": "6d34120f21c61257aa76fab45b7ec5445950256a0349c171ce8a701dd529c570"
+    },
+    {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-format75-independent-data-v3/case-joins.json",
+      "bytes": 34789,
+      "sha256": "733b2d1bfe202d1b5ce2980f0cf60bc41a0f5163e5fd8493c0420d963120ec67"
+    },
+    {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-format75-independent-data-v3/command-stream-bindings.json",
+      "bytes": 51638,
+      "sha256": "943ed0397c0e6f40c40faaf4a1e37905151942107a8197792260d0f69408933a"
+    },
+    {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-format75-independent-data-v3/config-path-joins.json",
+      "bytes": 30432,
+      "sha256": "356ee97a5c642bfed1eb2e493e5b77f6ed056485813cc6f165b6a9529b98cc45"
+    },
+    {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-format75-v3/actual/result.json",
+      "bytes": 959,
+      "sha256": "af2fd25508b6e6170b9ae59df79b3f8f142dd85bd8444857089fae58901d2d4d"
+    },
+    {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-format75-v3/actual/binding.json",
+      "bytes": 699,
+      "sha256": "246ee993a88b44dc9043c07d8b92ca37fb119ac65a10cb0681381c066b750a40"
+    },
+    {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-format75-v3/actual/commands.json",
+      "bytes": 440918,
+      "sha256": "360a6d055ed09000b6b7d16757bbe49df8b7479edfb6f50e2d59a73017d12072"
+    },
+    {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-format75-v3/actual/formatted.json",
+      "bytes": 2514264,
+      "sha256": "103d6621b074717f1bc5f35349e7249405829509bb518c67e0c3561a3216303a"
+    },
+    {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-format75-v3/actual/retained-output-inventory.json",
+      "bytes": 2339162,
+      "sha256": "77b92cd5cc3d118b6f15021a3f5f9a8009a282df2e100a5d6331feacfb4a0fad"
+    },
+    {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-format75-v3/actual/formatter-before.json",
+      "bytes": 186,
+      "sha256": "b9ee751956616018c42f87143f909cc526a4e47c2f889de532b2f11b1e8eda15"
+    },
+    {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-format75-v3/actual/formatter-after.json",
+      "bytes": 186,
+      "sha256": "b9ee751956616018c42f87143f909cc526a4e47c2f889de532b2f11b1e8eda15"
+    },
+    {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-format75-v3/actual/source-before.json",
+      "bytes": 3213073,
+      "sha256": "4d9291846bcb4f645efcf1a93ccdd6b6c6eaf26be509ad4bceef41101e9c5273"
+    },
+    {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-format75-v3/actual/source-after.json",
+      "bytes": 3213073,
+      "sha256": "4d9291846bcb4f645efcf1a93ccdd6b6c6eaf26be509ad4bceef41101e9c5273"
+    },
+    {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-format75-v3/actual/raw-before.json",
+      "bytes": 2428021,
+      "sha256": "57a50405a0078f3b5e0dfab857763bb31c84f47f31210bc62138ec112f90a5e0"
+    },
+    {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-format75-v3/actual/raw-after.json",
+      "bytes": 2428021,
+      "sha256": "57a50405a0078f3b5e0dfab857763bb31c84f47f31210bc62138ec112f90a5e0"
+    },
+    {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-format75-v3/actual/software-before.json",
+      "bytes": 955513,
+      "sha256": "7288630e5969a66bc31610825ca4ec9cb6577a454a0c3042f9124425d2d89ec6"
+    },
+    {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-format75-v3/actual/software-after.json",
+      "bytes": 955513,
+      "sha256": "7288630e5969a66bc31610825ca4ec9cb6577a454a0c3042f9124425d2d89ec6"
+    },
+    {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-format75-v3/actual/raw-composition.json",
+      "bytes": 311,
+      "sha256": "a9703141f8e9a7a2acf7e3066bba5904ddb76180bdd5cd1e147999a34a4bf38e"
+    },
+    {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/abc150-raw-independent-data-v1/review.json",
+      "bytes": 12646,
+      "sha256": "be763253574e853ebfa03c1dd0fb35196a07ebe04b5f386e7d1216130c7ed1fd"
+    },
+    {
+      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-format75-independent-source-v3/review.json",
+      "bytes": 5966,
+      "sha256": "d31adcf58af3415fe8a565a0fd0045b34c7db7d620cef51b0923439f9b195426"
+    }
+  ],
+  "grants": {
+    "DarwinRaw150Format75Data": true,
+    "finalOriginalRust75Program67Comparisons": true,
+    "sourceAdmission": false,
+    "nativePolicy": false,
+    "signature": false,
+    "source69Issued": false,
+    "newFixtureOrFormatBinding": false,
+    "nativeLinux": false,
+    "nativeX86": false,
+    "emulatedLinux": false,
+    "MSRV": false,
+    "released036Ledger9101Matrix": false,
+    "SDKRuntimeApplication": false,
+    "proof": false,
+    "semanticBridge": false,
+    "publicEntryPoint": false,
+    "realTwoContract": false,
+    "fullIntegration": false
+  },
+  "reviewerWorkloads": 0,
+  "sourceOrStateMutations": false,
+  "cleanupAuthorized": false
+}
