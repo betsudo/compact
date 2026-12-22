@@ -479,5 +479,139 @@ class Pr831SelectionContracts(unittest.TestCase):
             with self.assertRaises(ValueError):q.cohort_authority(e,dict(profile=q.PR831_PROFILE,cohortContext=None),self.view()['cohortContext'])
 
 
+class Pr831EvidenceBudgetTests(unittest.TestCase):
+    """Resource-only real-file controls; not a signed/native-positive fixture."""
+    def ordinary(self, root, name):
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(("UNIT resource body " + name).encode())
+        path.chmod(0o644)
+        return pin(root, path)
+
+    def partition_fixture(self, root):
+        # Independent finite roster law: Code27 union Code21 is37 (11 shared),
+        # plus14 fixed key/context/data/entry/subject/signature identities =51.
+        rows = [self.ordinary(root, "UNIT/cohort/" + str(i)) for i in range(51)]
+        e = q.Evidence(root)
+        for p in rows:
+            e.read(p)
+        names = ('baseTable', 'currentRefusalTable', 'currentReadableRaw',
+                 *q.PR831_DATA, 'allCurrentAfterimageCodeClosure')
+        v = dict(zip(names, rows[2:10]))
+        c = dict(bootstrap=rows[10], code={str(i): p for i, p in enumerate(rows[11:38])},
+                 fixtureBootstrap=rows[38],
+                 fixtureCode={str(i): p for i, p in enumerate(rows[11:22] + rows[39:49])})
+        a = dict(subject=rows[49], signature=rows[50])
+        return e, dict(e=e, key_pin=rows[0], pin=rows[1], v=v, c=c, a=a)
+
+    def install_validated_postlude(self, namespace):
+        # Execute the actual production POST-authentication budget block only.
+        # No signature/native success is invented by this counter-only fixture.
+        node = next(n for n in ast.parse(Path(q.__file__).read_bytes()).body
+                    if isinstance(n, ast.FunctionDef) and n.name == 'cohort_authority')
+        start = next(i for i, n in enumerate(node.body) if isinstance(n, ast.Assign)
+                     and any(isinstance(t, ast.Name) and t.id == 'budget_pins' for t in n.targets))
+        namespace.update(require=q.require, PR831_DATA=q.PR831_DATA)
+        exec(compile(ast.Module(body=node.body[start:-1], type_ignores=[]), str(q.__file__), 'exec'), namespace)
+
+    def test_default128_and_profile_marker_alone_cannot_expand(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            rows = [self.ordinary(root, 'UNIT/default/' + str(i)) for i in range(129)]
+            with patch.dict(q.os.environ, COMPACT_VECTOR_QUALIFICATION_PROFILE=q.PR831_PROFILE):
+                e = q.Evidence(root)
+                for p in rows[:128]: e.read(p)
+                self.assertIsNone(e._pr831_cohort_budget)
+                with self.assertRaisesRegex(ValueError, 'pin-count limit'): e.read(rows[128])
+                e.final()
+            with self.assertRaises(TypeError): q.Evidence(root, fixed_profile=q.PR831_PROFILE)
+            with self.assertRaises(TypeError): q.Evidence(root, max_pins=138)
+            for profile in ('d2', q.PR831_PROFILE, 'unknown'):
+                e = q.Evidence(root)
+                with self.assertRaises(ValueError):
+                    q.cohort_authority(e, dict(profile=profile, cohortContext=None), rows[0])
+                self.assertIsNone(e._pr831_cohort_budget)
+
+    def test_validated_postlude_real51_plus86_issue_and_private1_activation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve(); e, namespace = self.partition_fixture(root)
+            self.install_validated_postlude(namespace)
+            self.assertEqual(len(e._pr831_cohort_budget), 51)
+            extra = [self.ordinary(root, 'UNIT/material/' + str(i)) for i in range(88)]
+            for p in extra[:86]: e.read(p)
+            self.assertEqual(len(e.pins), 137)
+            e.final()
+            self.install_validated_postlude(namespace)  # Same authenticated set is idempotent.
+            e.read(extra[86])  # Historical private binding adds one activation dependency.
+            self.assertEqual(len(e.pins), 138)
+            self.assertEqual(len(set(e.pins) - e._pr831_cohort_budget.keys()), 87)
+            e.final()
+            with self.assertRaisesRegex(ValueError, 'pin-count limit'): e.read(extra[87])
+            self.assertEqual(len(e.pins), 138)
+            e.final()
+
+    def test_partition_unread_missing_extra_mixed_conflict_and_regrant_refuse(self):
+        for change in ('missing', 'extra', 'unread', 'mixed', 'conflict', 'regrant'):
+            with self.subTest(change=change), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory).resolve(); e, namespace = self.partition_fixture(root)
+                if change == 'missing': namespace['c']['code'].pop('26')
+                elif change == 'extra': namespace['c']['code']['extra'] = self.ordinary(root, 'UNIT/extra')
+                elif change == 'unread': e.pins.pop(namespace['key_pin']['path'])
+                elif change == 'mixed': namespace['a']['subject'] = self.ordinary(root, 'UNIT/mixed-subject')
+                elif change == 'conflict': namespace['c']['fixtureCode']['0'] = dict(namespace['c']['code']['0'], sha256='0' * 64)
+                else:
+                    self.install_validated_postlude(namespace)
+                    e._pr831_cohort_budget = dict(e._pr831_cohort_budget, unexpected=namespace['key_pin'])
+                with self.assertRaisesRegex(ValueError, 'fixed51|conflicting fixed|budget rebound'):
+                    self.install_validated_postlude(namespace)
+                if change != 'regrant': self.assertIsNone(e._pr831_cohort_budget)
+
+    def test_current_budget_preserves_byte_deadline_alias_conflict_and_final_guards(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve(); e, namespace = self.partition_fixture(root)
+            self.install_validated_postlude(namespace)
+            row = self.ordinary(root, 'UNIT/ordinary')
+            for archive, size in ((False, 4 * 1024**2 + 1), (True, 128 * 1024**2 + 1)):
+                with self.assertRaisesRegex(ValueError, 'bounded qualification pin'):
+                    e.read(dict(row, bytes=size), archive=archive)
+            with self.assertRaisesRegex(ValueError, 'canonical qualification path'):
+                e.read(dict(row, path='../escaped'))
+            alias = root / 'UNIT/alias'; alias.symlink_to(root / row['path'])
+            with self.assertRaisesRegex(ValueError, 'ordinary single-link'):
+                e.read(dict(row, path='UNIT/alias'))
+            e.read(row)
+            path = root / row['path']; path.chmod(0o600)
+            with self.assertRaisesRegex(ValueError, 'exact-mode'): e.final()
+            path.chmod(0o644); path.write_bytes(b'changed')
+            with self.assertRaisesRegex(ValueError, 'conflicting qualification role pin'):
+                e.read(pin(root, path))
+            with self.assertRaisesRegex(ValueError, 'body differs'): e.final()
+            e.deadline = q.time.monotonic() - 1
+            with self.assertRaisesRegex(ValueError, '120-second budget'): e.read(row)
+
+    def test_only_existing_authenticated_cohort_authority_installs_budget(self):
+        tree = ast.parse(Path(q.__file__).read_bytes())
+        assignments = [(owner.name, n.lineno) for owner in tree.body
+                       if isinstance(owner, ast.FunctionDef) for n in ast.walk(owner)
+                       if isinstance(n, ast.Assign) and any(isinstance(t, ast.Attribute)
+                       and t.attr == '_pr831_cohort_budget' for t in n.targets)]
+        self.assertEqual([name for name, _ in assignments], ['cohort_authority'])
+        authority = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == 'cohort_authority')
+        require_lines = {n.args[1].value: n.lineno for n in ast.walk(authority)
+                         if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == 'require'
+                         and len(n.args) == 2 and isinstance(n.args[1], ast.Constant)}
+        for message in ('signed-input cohort differs from external invocation', 'native GPGV provenance differs',
+                        'signed cohort/Code/bootstrap/workflow differ'):
+            self.assertLess(require_lines[message], assignments[0][1])
+        calls = {n.name: {c.func.id for c in ast.walk(n) if isinstance(c, ast.Call)
+                         and isinstance(c.func, ast.Name)} for n in tree.body if isinstance(n, ast.FunctionDef)}
+        self.assertIn('cohort_inputs', calls['cohort_authority'])
+        self.assertIn('cohort_authority', calls['native_workflow'])
+        self.assertIn('check_records', calls['issue_pair'])
+        self.assertIn('check_records', calls['validate_activation'])
+        self.assertIn('native_workflow', calls['check_records'])
+        self.assertIn('cohort_authority', calls['selected_effective_selection'])
+        self.assertIn('validate_activation', calls['selected_effective_selection'])
+
 if __name__ == "__main__":
     unittest.main()

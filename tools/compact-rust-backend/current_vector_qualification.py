@@ -110,6 +110,7 @@ class Evidence:
         require(self.root.is_absolute() and self.root.resolve(strict=True) == self.root,
                 "canonical qualification root required")
         self.states, self.pins, self.dependencies = {}, {}, set()
+        self._pr831_cohort_budget = None
         self.deadline = time.monotonic() + 120
 
     def read(self, pin, *, archive=False):
@@ -149,7 +150,13 @@ class Evidence:
             os.close(fd)
         require(count == pin["bytes"] and sha.hexdigest() == pin["sha256"], "qualification body differs")
         require(name not in self.pins or self.pins[name] == pin, "conflicting qualification role pin")
-        require(len(self.pins) < 128 or name in self.pins, "qualification pin-count limit")
+        prospective = set(self.pins) | {name}
+        if self._pr831_cohort_budget is None:
+            require(len(prospective) <= 128, "qualification pin-count limit")
+        else:
+            require(len(prospective) <= 138
+                    and len(prospective - self._pr831_cohort_budget.keys()) <= 128,
+                    "qualification pin-count limit")
         self.pins[name], self.states[name] = pin, stamp(before)
         return b"".join(chunks)
 
@@ -727,13 +734,25 @@ def cohort_authority(e,inputs,pin):
     # Provenance is joined to externally authenticated COMPLETED service pins.
     # The closed native caller actually executes GPGV; this is not a new signature verifier.
     require(inputs.get('profile')==PR831_PROFILE and inputs.get('cohortContext')==pin,'signed-input cohort differs from external invocation')
-    e.read(dict(path='.github/keys/ledger9-vector-source-signing.asc',bytes=1704,sha256='b0805d6781792f7cc9d49a864315af1511c5a246975c8415073182061f59cf62',mode='100644'))
+    key_pin=dict(path='.github/keys/ledger9-vector-source-signing.asc',bytes=1704,sha256='b0805d6781792f7cc9d49a864315af1511c5a246975c8415073182061f59cf62',mode='100644')
+    e.read(key_pin)
     v,c=cohort_inputs(e,pin);a=inputs.get('cohortAuthority');require(type(a)is dict and set(a)=={'subject','signature','verification'},'signed caller provenance required')
     s=e.obj(a['subject']);e.read(a['signature']);verified=a['verification']
     require(a['subject']['path']=='.github/vector-native-pr831-v1/delegation.json' and a['signature']['path']==a['subject']['path']+'.asc' and s.get('schema')=='root-delegated-native-vector-pr831-policy/v1' and s.get('profile')==PR831_PROFILE,'fixed sibling native policy required')
     require(type(verified)is dict and set(verified)=={'policySHA256','signatureSHA256','statusSHA256','verificationMethod','fingerprint','keySHA256'} and verified['policySHA256']==a['subject']['sha256'] and verified['signatureSHA256']==a['signature']['sha256'] and verified['verificationMethod']=='GPGV_EXACT_PINNED_PUBLIC_KEYRING' and verified['fingerprint']=='F8851C118C66BF98DB9B1B5DB75A9FB8C6327844' and verified['keySHA256']=='b0805d6781792f7cc9d49a864315af1511c5a246975c8415073182061f59cf62' and re.fullmatch('[0-9a-f]{64}',verified['statusSHA256']),'native GPGV provenance differs')
     plain=lambda p:{k:p[k]for k in ('path','bytes','sha256')}
     require(s.get('inputs',{}).get('cohortContext')==plain(pin) and s.get('bootstrap')==plain(c['bootstrap']) and s.get('workflow')==plain(c['workflow']) and s.get('caller')==plain(c['code']['.github/scripts/authorize_native_vector.py']) and s.get('code')=={n:plain(p)for n,p in c['code'].items()if n!='.github/scripts/authorize_native_vector.py'},'signed cohort/Code/bootstrap/workflow differ')
+    # All cohort/key/subject/Code checks above must succeed before this finite
+    # resource allowance exists. Never select it from a profile string alone.
+    budget_pins=[key_pin,pin,*[v[name]for name in ('baseTable','currentRefusalTable','currentReadableRaw',*PR831_DATA,'allCurrentAfterimageCodeClosure')],c['bootstrap'],*c['code'].values(),c['fixtureBootstrap'],*c['fixtureCode'].values(),a['subject'],a['signature']]
+    partition={}
+    for body_pin in budget_pins:
+        name=body_pin['path']
+        require(name not in partition or partition[name]==body_pin,'conflicting fixed cohort budget pin')
+        partition[name]=dict(body_pin)
+    require(len(partition)==51 and all(e.pins.get(name)==p for name,p in partition.items()),'complete already-authenticated fixed51 cohort budget required')
+    require(e._pr831_cohort_budget is None or e._pr831_cohort_budget==partition,'fixed cohort budget rebound')
+    e._pr831_cohort_budget=partition
     return v
 
 def pr831_view_shape(v,sha):
