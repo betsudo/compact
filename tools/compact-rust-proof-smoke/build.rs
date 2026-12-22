@@ -1519,10 +1519,25 @@ fn configure_vector_family_epoch() {
         .expect("explicit pinned activation view required");
     let view_sha = std::env::var_os("COMPACT_VECTOR_QUALIFICATION_VIEW_SHA256")
         .expect("activation view digest required");
-    let result = std::process::Command::new("python3")
-        .args(["-E", "-s", "-B"])
-        .arg(&validator)
-        .arg("check")
+    // Cargo must rebuild when the explicit delegated cohort changes.
+    fn vector_qualification_command(
+        validator: &std::path::Path,
+        profile: Option<&std::ffi::OsStr>,
+    ) -> std::process::Command {
+        println!("cargo::rerun-if-env-changed=COMPACT_VECTOR_QUALIFICATION_PROFILE");
+        let mut command = std::process::Command::new("python3");
+        command.args(["-E", "-s", "-B"]).arg(validator).arg("check");
+        match profile {
+            None => {}
+            Some(value) if value == std::ffi::OsStr::new("pr831-cohort-v1") => {
+                command.args(["--fixed-profile", "pr831-cohort-v1"]);
+            }
+            Some(_) => panic!("unknown/empty/nonUnicode vector qualification profile"),
+        }
+        command
+    }
+    let profile = std::env::var_os("COMPACT_VECTOR_QUALIFICATION_PROFILE");
+    let result = vector_qualification_command(&validator, profile.as_deref())
         .arg("--context")
         .arg(context)
         .arg("--context-sha256")

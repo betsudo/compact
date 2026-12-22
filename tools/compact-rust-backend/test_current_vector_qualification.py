@@ -410,6 +410,66 @@ class QualificationTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"exact original compile_fail"):
                 q.owner_commands(invalid,role,q.ROOT)
 
+    def test_rust_profile_command_executes_actual_validator_boundary(self):
+        import os
+        # Compile only the actual std-only constructor and complete child call.
+        # No context is fabricated: successful forwarding must still refuse the
+        # absent UNISSUED input, never claim native admission or SDK success.
+        build = Path(__file__).absolute().parents[2] / "tools/compact-rust-proof-smoke/build.rs"
+        text = build.read_text()
+        start = text.index("    fn vector_qualification_command(")
+        end = text.index('    assert!(', start)
+        production = text[start:end]
+        split = production.index('    let profile = ')
+        helper, call = production[:split], production[split:]
+        prefix = r'''use std::path::PathBuf;
+fn main() {
+ let root=PathBuf::from(std::env::args_os().nth(1).unwrap());
+ let validator=root.join("tools/compact-rust-backend/current_vector_qualification.py");
+ let context=root.join("target/UNISSUED-vector-profile-boundary.json");
+ let view=root.join("target/UNISSUED-vector-view.json");
+ let context_sha="0".repeat(64); let view_sha="0".repeat(64); let base_epoch="0".repeat(64);
+'''
+        preview = r'''let preview=vector_qualification_command(&validator,std::env::var_os("COMPACT_VECTOR_QUALIFICATION_PROFILE").as_deref());
+ println!("ACTUAL_ARGV={:?}",preview.get_args().collect::<Vec<_>>());
+'''
+        suffix = r'''println!("CHILD_STATUS={}",result.status);
+ print!("{}",String::from_utf8_lossy(&result.stderr));
+ assert!(!result.status.success(),"unissued context must never grant admission");
+}
+'''
+        self.assertFalse((q.ROOT/"target/UNISSUED-vector-profile-boundary.json").exists())
+        with tempfile.TemporaryDirectory(prefix="vector-profile-command-") as directory:
+            root=Path(directory);src=root/"boundary.rs";binary=root/"boundary"
+            src.write_text(prefix+helper+preview+call+suffix)
+            built=subprocess.run(["rustc","--edition=2021",str(src),"-o",str(binary)],capture_output=True,text=True,timeout=30)
+            self.assertEqual(built.returncode,0,built.stderr)
+            clean=dict(os.environ);clean.pop("COMPACT_VECTOR_QUALIFICATION_PROFILE",None)
+            for value in (None,"pr831-cohort-v1","","unknown"):
+                with self.subTest(profile=value):
+                    env=dict(clean)
+                    if value is not None:env["COMPACT_VECTOR_QUALIFICATION_PROFILE"]=value
+                    result=subprocess.run([str(binary),str(q.ROOT)],env=env,capture_output=True,text=True,timeout=20)
+                    self.assertIn("cargo::rerun-if-env-changed=COMPACT_VECTOR_QUALIFICATION_PROFILE",result.stdout)
+                    if value in (None,"pr831-cohort-v1"):
+                        self.assertEqual(result.returncode,0,result.stderr)
+                        self.assertIn("CHILD_STATUS=",result.stdout)
+                        self.assertIn("UNISSUED-vector-profile-boundary.json",result.stdout)
+                        self.assertNotIn("inherited profile requires",result.stdout)
+                        argv=next(x for x in result.stdout.splitlines()if x.startswith("ACTUAL_ARGV="))
+                        self.assertEqual('--fixed-profile' in argv,value is not None)
+                    else:
+                        self.assertNotEqual(result.returncode,0)
+                        self.assertNotIn("CHILD_STATUS=",result.stdout)
+            if os.name=="posix":
+                env={os.fsencode(k):os.fsencode(v)for k,v in clean.items()};env[b"COMPACT_VECTOR_QUALIFICATION_PROFILE"]=b"\xff"
+                result=subprocess.run([str(binary),str(q.ROOT)],env=env,capture_output=True,timeout=20)
+                self.assertNotEqual(result.returncode,0);self.assertNotIn(b"CHILD_STATUS=",result.stdout)
+            # The real CLI still refuses inherited-only and mixed authority.
+            for marker,cli in (("pr831-cohort-v1",[]),("unknown",["--fixed-profile","pr831-cohort-v1"]),("pr831-cohort-v1",["--fixed-profile","d2"])):
+                result=subprocess.run([sys.executable,"-E","-s","-B",str(Path(q.__file__)),"check",*cli],env=dict(clean,COMPACT_VECTOR_QUALIFICATION_PROFILE=marker),capture_output=True,text=True,timeout=20)
+                self.assertNotEqual(result.returncode,0);self.assertIn("inherited profile requires explicit matching CLI opt-in",result.stderr)
+
     def test_rust_default_and_no_epoch_paths_precede_shared_validator(self):
         text=(q.ROOT/"tools/compact-rust-proof-smoke/build.rs").read_text()
         before,feature=text.split('#[cfg(feature = "vector-family-current-api")]\nfn configure_vector_family_epoch()',1)
