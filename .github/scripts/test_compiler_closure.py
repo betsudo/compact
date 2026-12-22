@@ -1384,8 +1384,8 @@ class RunnerResourceControls(unittest.TestCase):
         self.assertIn('be9a2a5eada8c89c1c399fdfb8397179e877c20d8db0739c802f726d4d0e69fd  /usr/bin/python3.14',step)
         self.assertIn('/usr/bin/sha256sum --check --strict',step)
         self.assertIn('/usr/bin/timeout --signal=TERM --kill-after=5s 60s',step)
-        self.assertIn('/usr/bin/python3.14 -I -S -B .github/scripts/source430_native_entry.py hydrate --fixed-profile d2 --help',step)
-        self.assertIn('the f70 entry and delegation stay historical',step)
+        self.assertIn('/usr/bin/python3.14 -I -S -B .github/scripts/source430_native_entry.py hydrate --fixed-profile pr831-cohort-v1 --help',step)
+        self.assertIn('D2/f70 subjects remain historical',step)
         self.assertLess(step.index('/usr/bin/sha256sum'),step.index('/usr/bin/timeout'))
         for token in ('--policy ', '--policy-signature ', '--context ', 'current75_native_entry.py', 'nix ', 'compactc ', 'continue-on-error', 'if:'):
             self.assertNotIn(token,step)
