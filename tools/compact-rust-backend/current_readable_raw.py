@@ -29,7 +29,7 @@ import stat
 
 ROOT = Path(__file__).resolve().parents[2]
 TABLE = ROOT / "tools/compact-rust-backend/tests/current-readable-raw-v1/manifest.json"
-TABLE_SHA256 = "e7cd697a6c882b83753ef0c433742f3c9486c7205db12e75ce155e7156e0a883"
+TABLE_SHA256 = "eafdcd207786236179f27a4f51e6778ed341ef16e8163e10d9b07d8f0665c222"
 MARKER = "COMPACT_CURRENT_READABLE_RAW_EPOCH"
 _FIRST = object()
 _UNSET = _FIRST
@@ -129,6 +129,17 @@ def _table():
         raise ValueError("exact current shared runtime metadata context required")
     for pin in metadata["runtimePins"]:
         _physical(pin)
+    bundled = metadata["bundled"]
+    body = bundled["utf8"].encode()
+    if (len(body) != bundled["bytes"] or _sha(body) != bundled["sha256"]
+            or json.loads(body) != dict(report, distribution="bundled-source")):
+        raise ValueError("exact whole bundled runtime metadata context required")
+    cargo = family["cargoPatch"]
+    if (set(cargo) != {"historical", "current"}
+            or any(set(cargo[k]) != {"crates-io"} for k in cargo)
+            or set(cargo["historical"]["crates-io"]) != set(cargo["current"]["crates-io"])
+            or len(cargo["current"]["crates-io"]) != 17):
+        raise ValueError("complete captured Cargo patch cohort required")
     return data
 
 
@@ -248,6 +259,16 @@ def expected_sdk_member(path, relative, captured, compiler_version, *, projected
         return _physical(metadata["current"])
     return fallback
 
+def expected_cargo_patch(captured):
+    """Select the complete captured patch object; every other Cargo field stays original."""
+    if not selected():
+        return captured
+    cargo = _table()["familySDK"]["cargoPatch"]
+    if captured != cargo["historical"]:
+        raise ValueError("original complete captured Cargo patch table differs")
+    return json.loads(json.dumps(cargo["current"]))
+
+
 def cargo_command(arguments, environment):
     """Expose the inert Cargo feature only on explicit proof-package commands."""
     args = list(map(str, arguments))
@@ -312,7 +333,7 @@ def emit_rust():
           json.dumps(str(ROOT / metadata["current"]["path"])))
 
 
-TABLE_BYTES = 424163
+TABLE_BYTES = 453184
 SOURCE_IDS = ('aggregate_literal_projection_widening-helper', 'current75-03', 'current75-52', 'current75-53', 'current75-55', 'current75-64', 'current75-72', 'current75-73', 'direct_stateful_vector_literal_returns-direct_branch_proofs', 'fold_vector_result_widening-helper', 'nested-inner_product_single', 'nested-nested_component_products', 'nested-witness_after', 'nested-witness_before', 'outer-checked_helper', 'outer-helper', 'outer-proof_candidate', 'stateful_local_vector_widening-proofs', 'stateful_product_vector_widening-proofs', 'stateful_vector_value_widening-proofs', 'struct_member_literal_widening-helper', 'vector_alias_source_widening-helper')
 FAMILY_IDS = ('direct_stateful_vector_literal_returns/alias', 'direct_stateful_vector_literal_returns/alias_identity', 'direct_stateful_vector_literal_returns/checked', 'direct_stateful_vector_literal_returns/conditional_disclosed', 'direct_stateful_vector_literal_returns/direct_branch_proofs', 'direct_stateful_vector_literal_returns/direct_proofs', 'direct_stateful_vector_literal_returns/empty', 'direct_stateful_vector_literal_returns/guarded_after', 'direct_stateful_vector_literal_returns/guarded_before', 'direct_stateful_vector_literal_returns/helper_control', 'direct_stateful_vector_literal_returns/heterogeneous', 'direct_stateful_vector_literal_returns/ledger_read_literal', 'direct_stateful_vector_literal_returns/local', 'direct_stateful_vector_literal_returns/mixed_helper', 'direct_stateful_vector_literal_returns/mixed_parameter', 'direct_stateful_vector_literal_returns/nested', 'direct_stateful_vector_literal_returns/nonmutating', 'direct_stateful_vector_literal_returns/source_checked', 'direct_stateful_vector_literal_returns/state_condition', 'direct_stateful_vector_literal_returns/struct_explicit', 'direct_stateful_vector_literal_returns/struct_field', 'direct_stateful_vector_literal_returns/struct_identity', 'direct_stateful_vector_literal_returns/struct_unsigned', 'direct_stateful_vector_literal_returns/vector_explicit', 'direct_stateful_vector_literal_returns/vector_field', 'direct_stateful_vector_literal_returns/vector_identity', 'direct_stateful_vector_literal_returns/vector_thirteen', 'direct_stateful_vector_literal_returns/vector_unsigned', 'direct_stateful_vector_literal_returns/wide_struct', 'direct_stateful_vector_literal_returns/wide_vector', 'direct_stateful_vector_literal_returns/witness_literal', 'stateful_product_vector_widening/aliases', 'stateful_product_vector_widening/boolean_component', 'stateful_product_vector_widening/checked_helper', 'stateful_product_vector_widening/empty_product', 'stateful_product_vector_widening/field_product', 'stateful_product_vector_widening/helper', 'stateful_product_vector_widening/identity_control', 'stateful_product_vector_widening/local_field', 'stateful_product_vector_widening/local_product', 'stateful_product_vector_widening/local_scalar_control', 'stateful_product_vector_widening/multiple_local', 'stateful_product_vector_widening/nested_product', 'stateful_product_vector_widening/parameter', 'stateful_product_vector_widening/proofs', 'stateful_product_vector_widening/pure_control', 'stateful_product_vector_widening/read_only', 'stateful_product_vector_widening/scalar_result', 'stateful_product_vector_widening/stateful_helper', 'stateful_product_vector_widening/triple_product', 'stateful_product_vector_widening/unit_result', 'stateful_product_vector_widening/wide_local', 'stateful_product_vector_widening/witness_after', 'stateful_product_vector_widening/witness_before', 'stateful_product_vector_widening/witness_nested_after', 'stateful_product_vector_widening/witness_nested_before')
 OWNER_IDS = ('family:direct_stateful_vector_literal_returns/direct_branch_proofs', 'family:stateful_product_vector_widening/proofs', 'nested:nested-component-products-family', 'nested:vector-component-products-inner-product-single', 'nested:vector-component-products-witness-after', 'nested:vector-component-products-witness-before', 'typed:call-arg', 'typed:coracle-concede', 'typed:coracle-guess', 'typed:coracle-start', 'typed:coracle-withdraw', 'typed:effectful-return', 'typed:field-observation', 'typed:inline-type-scope', 'typed:ternary-cond', 'typed:witness-vector-action', 'vector:aggregate_literal_projection_widening/helper', 'vector:fold_vector_result_widening/helper', 'vector:stateful_local_vector_widening/proofs', 'vector:stateful_vector_product_elements/checked_helper', 'vector:stateful_vector_product_elements/helper', 'vector:stateful_vector_product_elements/proof_candidate', 'vector:stateful_vector_value_widening/proofs', 'vector:struct_member_literal_widening/helper', 'vector:vector_alias_source_widening/helper')

@@ -10583,10 +10583,10 @@
       "sha256": "e71bb5fc8f478b80e528f368b526f7bab24bcfa6d15009553ee45e3d91d56083"
     },
     {
-      "bytes": 36092,
+      "bytes": 36281,
       "mode": 420,
       "path": "flake.nix",
-      "sha256": "d7a2afff3ff7aab2302a6995604ff8fc949f4ebbe798bc9191d425000c1e21e5"
+      "sha256": "c76640ced6b6283d929ab43f91ea6b7ec1322ad175eacdb6eedd4903ace1d9cd"
     },
     {
       "bytes": 929,

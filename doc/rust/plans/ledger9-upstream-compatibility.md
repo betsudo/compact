@@ -1,36 +1,35 @@
 # Ledger 9 upstream compatibility
 
-## #831 cohort integration: local checks passed, full qualification pending — 22 December 2026
+## #831 cohort integration: local Rust and generation checks pass — 22 December 2026
 
 The local successor adopts the complete unmerged RustCrypto cohort and both
-#831 fixes on merged #828, rather than publishing an isolated ecdsa pin.
-Ledger `054aaad9`, ZK `33b39fa7` and ZKIR `13b5770a` accompany ecdsa 0.17.1
-and P-256 0.14.0. The standard SEC1 API adapter and all three lockfiles are
-reconciled; the strict standalone graph check and legitimate legacy versions
-remain intact.
+#831 fixes on merged #828: Ledger `054aaad9`, ZK `33b39fa7`, ZKIR `13b5770a`,
+ecdsa 0.17.1 and P-256 0.14.0. All three lockfiles and the standard SEC1 API
+adapter are reconciled. Legitimate Ledger 8 dependency versions remain.
 
-Local Linux arm64 Docker passed the original five P-256 and three secp256k1
-recovery tests, copied standalone all-features compilation, and all 24 runtime
-compatibility tests. The earlier full Rust run passed 274 default tests, then
-stopped at one stale positive fixture; its 2,188 passes, one failure and nine
-original ignores remain partial failed evidence. Workspace tests and Clippy
-still require completion. Six explicit revision substitutions repair only
-current test inputs; release's eight tests and Passport's thirty tests pass
-without changing assertions, refusals or Passport's published 9.1.0.1 cohort.
-The strict static-fixture resolver also passes its nine original tests and
-three actual old/mixed-source refusals, with unchanged fixture digests.
+Independent review accepts the original local Linux arm64 Rust owners at
+signed Source `526ff0c0`: 274 default, 3,068 core and 4,023 workspace tests pass;
+the latter two retain nine original ignores. Counts overlap. Workspace Clippy
+passes with warnings denied. Earlier fixture, observer-timeout and target-cap
+failures retain their original evidence and status.
 
-Both native Darwin arm64 Nix packages built successfully: the Rust CLI and
-published ZKIR 3.2.0. All 836 packaged runtime/macro files match their source.
-These results do not qualify Linux packaging or proofs. Fresh no-lock resolution
-fails on the unmerged cohort's yanked 0.17.0 pin and succeeds with 0.17.1; the
-already-delivered base resolves too. Fresh-consumer compilation is not claimed.
+The genuine Darwin arm64 Nix compiler produced all 76 positive SDK captures
+and both original profile refusals. Complete 1,906-file inventories, 22 formatting
+copies, unchanged IR/Program/ZKIR namespaces, whole metadata and the exact Cargo
+cohort were independently checked. The explicit current-context successor
+preserves historical references and complete manifest comparisons. Its original
+67 control methods and all 56 pure SDK data predicates pass. Fresh actual
+captures of all 14 typed refusals preserve the original purpose, stdout and
+complete stderr. These data checks do not qualify complete generated APIs.
 
-Draft #831 is not merge-ready. Genuine current-source compiler generation is
-still required for the stale artifact context and changed SDK Cargo cohort,
-followed by original full gates, fresh proof/native qualification and exact-head
-CI. No #828 execution is retagged as this successor. Feature work stays paused;
-the released baseline matrix and all broader limitations below remain open.
+#831 remains draft and is not merge-ready. Full original generated-API owners,
+the current source/fixture and native-owner admission transitions, fresh proofs
+and exact-head native Linux CI remain required. Local Darwin generation and Linux
+arm64 tests grant no native x86 proof qualification. Existing authentic packages,
+RAW captures, keys and evidence are retained; the completed owned Rust build
+container and target are removed after archiving. No #828 proof execution is
+retagged as this successor. Feature work stays paused; the released baseline
+matrix and broader limitations below remain open.
 
 ## #828 merged with exact-head native qualification — 22 December 2026
 
