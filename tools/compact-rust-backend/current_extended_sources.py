@@ -80,14 +80,16 @@ def definitions(rows):
     return result
 
 
-def inputs(*, readable_sdk=False):
+def inputs(*, readable_sdk=False, readable_profile=None):
+    profile = readable_sdk_profile(readable_sdk, readable_profile)
     rows = _rows()
     _file_stat(Path(__file__))
-    extra = _readable_inputs() if readable_sdk else []
+    extra = _readable_inputs(profile) if readable_sdk else []
     return list(dict.fromkeys([*extra, TABLE, Path(__file__), _checked(GUARD), *[_checked(r[k]) for r in rows["entries"] for k in ("original", "current")], *[_checked(pair[k]) for group in rows["goldens"] for pair in group["artifacts"] for k in ("original", "current")], *[_checked(group["rawRust"]) for group in rows["goldens"] if "rawRust" in group]]))
 
 
-def goldens(path, *, readable_sdk=False):
+def goldens(path, *, readable_sdk=False, readable_profile=None):
+    readable_sdk_profile(readable_sdk, readable_profile)
     if readable_sdk:
         return _readable_goldens(path)
     relative = Path(path).absolute().relative_to(ROOT).as_posix()
@@ -107,14 +109,19 @@ def goldens(path, *, readable_sdk=False):
     return ir.parent, programs
 
 
-def current_environment(environment, *, readable_sdk=False):
+def current_environment(environment, *, readable_sdk=False, readable_profile=None):
+    profile = readable_sdk_profile(readable_sdk, readable_profile)
     _rows()
     key = "COMPACT_EXTENDED_API_SOURCE_EPOCH"
     if key in environment and environment[key] != TABLE_SHA256:
         raise ValueError("conflicting inherited extended current source epoch")
     readable_key = "COMPACT_EXTENDED_READABLE_SDK_EPOCH"
+    if PROFILE_MARKER in environment and (profile is None or environment[PROFILE_MARKER] != profile):
+        raise ValueError("conflicting inherited readable SDK profile; explicit profile required")
     if readable_sdk:
         _readable_rows()
+        if profile is not None:
+            _readable_inputs(profile)
         if readable_key in environment and environment[readable_key] != READABLE_TABLE_SHA256:
             raise ValueError("conflicting inherited readable SDK epoch")
     elif readable_key in environment:
@@ -122,6 +129,8 @@ def current_environment(environment, *, readable_sdk=False):
     environment[key] = TABLE_SHA256
     if readable_sdk:
         environment[readable_key] = READABLE_TABLE_SHA256
+    if profile is not None:
+        environment[PROFILE_MARKER] = profile
     return TABLE_SHA256
 
 
@@ -175,9 +184,74 @@ def _readable_rows():
     return data
 
 
-def _readable_inputs():
+PR831_PROFILE = "pr831-cohort-v1"
+PROFILE_MARKER = "COMPACT_EXTENDED_READABLE_SDK_PROFILE"
+PR831_AUTHORITY = {
+    "path": "tools/compact-rust-backend/tests/current-readable-raw-v1/manifest.json",
+    "bytes": 453184, "mode": "100644",
+    "sha256": "eafdcd207786236179f27a4f51e6778ed341ef16e8163e10d9b07d8f0665c222",
+}
+PR831_HELPER = {
+    "path": "tools/compact-rust-backend/current_readable_raw.py",
+    "bytes": 19585, "mode": "100644",
+    "sha256": "8852859f449f42723f45baf4141e9cf0adc50fa248a0749e1c4560907518ae12",
+}
+PR831_RUNTIME_SUCCESSORS = frozenset((
+    "runtime-rs/Cargo.toml", "runtime-rs/compatibility.json",
+    "runtime-rs/src/secp256r1_recovery.rs",
+))
+
+
+def readable_sdk_profile(readable_sdk, profile=None):
+    if profile is not None and profile != PR831_PROFILE:
+        raise ValueError("unknown explicit readable SDK profile")
+    if profile is not None and not readable_sdk:
+        raise ValueError("readable SDK profile requires explicit readable SDK selection")
+    return profile
+
+
+def _pr831_runtime(data):
+    # Reuse the existing sealed current shared-runtime authority; never render
+    # new pin expectations from the live runtime or alter the historical table.
+    authority = _checked(PR831_AUTHORITY)
+    helper = _checked(PR831_HELPER)
+    import current_readable_raw as raw
+    if (Path(raw.__file__) != helper or raw.TABLE != authority
+            or raw.TABLE_SHA256 != PR831_AUTHORITY["sha256"]):
+        raise ValueError("fixed pr831 current readable authority differs")
+    captured = raw._table()
+    runtime = captured["familySDK"]["sharedMetadata"]["runtimePins"]
+    current = {pin["path"]: pin for pin in runtime}
+    historical = {pin["path"]: pin for pin in data["runtime"]}
+    if len(current) != 118 or len(historical) != 836 or not set(current) <= set(historical):
+        raise ValueError("complete fixed pr831 runtime contexts required")
+    changed = {path for path, pin in current.items() if pin != historical[path]}
+    if changed != PR831_RUNTIME_SUCCESSORS:
+        raise ValueError("only exact three pr831 runtime pin successors permitted")
+    # Retain all physical authority premises, using the same complete pin walk
+    # as current_readable_raw.inputs, without selecting its unrelated RAW lane.
+    premises = {authority, helper}
+    def collect(value):
+        if isinstance(value, dict):
+            if {"path", "bytes", "sha256", "mode"} <= value.keys():
+                premises.add(_checked(value))
+            for child in value.values():
+                collect(child)
+        elif isinstance(value, list):
+            for child in value:
+                collect(child)
+    collect(captured)
+    selected = [current[pin["path"]] if pin["path"] in PR831_RUNTIME_SUCCESSORS else pin
+                for pin in data["runtime"]]
+    return selected, sorted(premises)
+
+
+def _readable_inputs(profile=None):
+    readable_sdk_profile(True, profile)
     data = _readable_rows()
-    return [READABLE_TABLE, *[_checked(p) for key in ("runtime", "provenance") for p in data[key]],
+    runtime, authority = _pr831_runtime(data) if profile is not None else (data["runtime"], [])
+    return [READABLE_TABLE, *authority, *[_checked(pin) for pin in runtime],
+            *[_checked(pin) for pin in data["provenance"]],
             *[_checked(r[k]) for r in data["entries"] for k in ("sdkManifest", "sdkLibrary")],
             *[_checked(p[k]) for r in data["entries"] for p in r["artifacts"] for k in ("original", "readable")]]
 

@@ -728,13 +728,18 @@ fn main() {
 fn configure_current_extended_epoch() {
     println!("cargo::rustc-check-cfg=cfg(compact_extended_current_api)");
     println!("cargo::rustc-check-cfg=cfg(compact_extended_readable_api)");
+    println!("cargo::rustc-check-cfg=cfg(compact_extended_pr831_readable_api)");
+    println!("cargo::rerun-if-env-changed=COMPACT_EXTENDED_READABLE_SDK_PROFILE");
+    println!("cargo::rustc-env=COMPACT_EXTENDED_READABLE_COMPILED_PROFILE=");
+    println!("cargo::rustc-env=COMPACT_EXTENDED_READABLE_COMPILED_AUTHORITY=");
     println!("cargo::rerun-if-env-changed=COMPACT_EXTENDED_READABLE_SDK_EPOCH");
     println!("cargo::rustc-env=COMPACT_EXTENDED_READABLE_COMPILED_EPOCH=");
     println!("cargo::rerun-if-env-changed=COMPACT_EXTENDED_API_SOURCE_EPOCH");
     println!("cargo::rustc-env=COMPACT_EXTENDED_COMPILED_EPOCH=");
     assert!(
         std::env::var_os("COMPACT_EXTENDED_API_SOURCE_EPOCH").is_none()
-            && std::env::var_os("COMPACT_EXTENDED_READABLE_SDK_EPOCH").is_none(),
+            && std::env::var_os("COMPACT_EXTENDED_READABLE_SDK_EPOCH").is_none()
+            && std::env::var_os("COMPACT_EXTENDED_READABLE_SDK_PROFILE").is_none(),
         "extended epoch requires compile-time extended-current-api SDK feature"
     );
     // Cargo needs the disabled includes; standalone std-only admission has no OUT_DIR.
@@ -808,6 +813,10 @@ fn configure_current_extended_epoch() {
     }
     println!("cargo::rustc-check-cfg=cfg(compact_extended_current_api)");
     println!("cargo::rustc-check-cfg=cfg(compact_extended_readable_api)");
+    println!("cargo::rustc-check-cfg=cfg(compact_extended_pr831_readable_api)");
+    println!("cargo::rerun-if-env-changed=COMPACT_EXTENDED_READABLE_SDK_PROFILE");
+    println!("cargo::rustc-env=COMPACT_EXTENDED_READABLE_COMPILED_PROFILE=");
+    println!("cargo::rustc-env=COMPACT_EXTENDED_READABLE_COMPILED_AUTHORITY=");
     println!("cargo::rerun-if-env-changed=COMPACT_EXTENDED_READABLE_SDK_EPOCH");
     println!("cargo::rustc-env=COMPACT_EXTENDED_READABLE_COMPILED_EPOCH=");
     println!("cargo::rerun-if-env-changed=COMPACT_EXTENDED_API_SOURCE_EPOCH");
@@ -820,9 +829,21 @@ fn configure_current_extended_epoch() {
     )
     .unwrap();
     let readable_marker = std::env::var_os("COMPACT_EXTENDED_READABLE_SDK_EPOCH");
+    let profile_marker = std::env::var_os("COMPACT_EXTENDED_READABLE_SDK_PROFILE");
+    let pr831 = match profile_marker.as_deref() {
+        None => false,
+        Some(value) if value == std::ffi::OsStr::new("pr831-cohort-v1") => {
+            assert!(
+                readable_marker.is_some(),
+                "profile requires explicit readable SDK epoch"
+            );
+            true
+        }
+        _ => panic!("unknown/empty/nonUnicode readable SDK profile"),
+    };
     let Some(marker) = std::env::var_os("COMPACT_EXTENDED_API_SOURCE_EPOCH") else {
         assert!(
-            readable_marker.is_none(),
+            readable_marker.is_none() && profile_marker.is_none(),
             "readable SDK epoch requires retained extended source epoch"
         );
         return; // Feature availability alone preserves historical selection, including --all-features.
@@ -1069,6 +1090,114 @@ fn configure_current_extended_epoch() {
         "tuple-return-wrappers-source",
         "unit-mutation-initializers-source",
     ];
+    fn pr831_runtime(
+        root: &Path,
+        historical: &serde_json::Value,
+        inputs: &mut BTreeMap<String, PathBuf>,
+    ) -> BTreeMap<String, serde_json::Value> {
+        const AUTHORITY: &str =
+            "tools/compact-rust-backend/tests/current-readable-raw-v1/manifest.json";
+        const AUTHORITY_SHA: &str =
+            "eafdcd207786236179f27a4f51e6778ed341ef16e8163e10d9b07d8f0665c222";
+        bind(
+            root,
+            &serde_json::json!({"path": AUTHORITY, "bytes": 453184,
+            "sha256": AUTHORITY_SHA, "mode": "100644"}),
+            inputs,
+        );
+        bind(
+            root,
+            &serde_json::json!({"path": "tools/compact-rust-backend/current_readable_raw.py",
+            "bytes": 19585, "sha256": "8852859f449f42723f45baf4141e9cf0adc50fa248a0749e1c4560907518ae12",
+            "mode": "100644"}),
+            inputs,
+        );
+        let body = std::fs::read(root.join(AUTHORITY)).expect("fixed pr831 readable authority");
+        assert_eq!(
+            digest(&body),
+            AUTHORITY_SHA,
+            "pr831 authority rebound during read"
+        );
+        let authority: serde_json::Value =
+            serde_json::from_slice(&body).expect("pr831 authority JSON");
+        fn collect(value: &serde_json::Value, pins: &mut BTreeMap<String, serde_json::Value>) {
+            match value {
+                serde_json::Value::Object(object) => {
+                    if ["path", "bytes", "sha256", "mode"]
+                        .iter()
+                        .all(|key| object.contains_key(*key))
+                    {
+                        let name = value["path"]
+                            .as_str()
+                            .expect("pr831 premise path")
+                            .to_owned();
+                        let pin = serde_json::json!({"path": name.clone(), "bytes": value["bytes"],
+                            "sha256": value["sha256"], "mode": value["mode"]});
+                        if let Some(previous) = pins.insert(name, pin.clone()) {
+                            assert_eq!(previous, pin, "conflicting pr831 physical premise");
+                        }
+                    }
+                    for child in object.values() {
+                        collect(child, pins);
+                    }
+                }
+                serde_json::Value::Array(rows) => {
+                    for child in rows {
+                        collect(child, pins);
+                    }
+                }
+                _ => {}
+            }
+        }
+        let mut premises = BTreeMap::new();
+        collect(&authority, &mut premises);
+        assert_eq!(
+            premises.len(),
+            1048,
+            "complete sealed pr831 physical premises required"
+        );
+        for pin in premises.values() {
+            bind(root, pin, inputs);
+        }
+        let old_rows = historical["runtime"]
+            .as_array()
+            .expect("historical runtime836");
+        let current_rows = authority["familySDK"]["sharedMetadata"]["runtimePins"]
+            .as_array()
+            .expect("current runtime118");
+        let old = old_rows
+            .iter()
+            .map(|pin| (pin["path"].as_str().unwrap(), pin))
+            .collect::<BTreeMap<_, _>>();
+        let current = current_rows
+            .iter()
+            .map(|pin| (pin["path"].as_str().unwrap().to_owned(), pin.clone()))
+            .collect::<BTreeMap<_, _>>();
+        assert_eq!(
+            (old_rows.len(), old.len(), current_rows.len(), current.len()),
+            (836, 836, 118, 118)
+        );
+        let changed = current
+            .iter()
+            .filter_map(|(name, pin)| {
+                let previous = old
+                    .get(name.as_str())
+                    .expect("current runtime outside historical836");
+                (*previous != pin).then_some(name.as_str())
+            })
+            .collect::<std::collections::BTreeSet<_>>();
+        assert_eq!(
+            changed,
+            std::collections::BTreeSet::from([
+                "runtime-rs/Cargo.toml",
+                "runtime-rs/compatibility.json",
+                "runtime-rs/src/secp256r1_recovery.rs",
+            ]),
+            "only exact three pr831 runtime successors permitted"
+        );
+        current
+    }
+    let mut profile_authority = None;
     let mut readable_table = None;
     if readable {
         assert_eq!(
@@ -1169,10 +1298,38 @@ fn configure_current_extended_epoch() {
             bind(&root, &row["sdkManifest"], &mut inputs);
             bind(&root, &row["sdkLibrary"], &mut inputs);
         }
+        let current_runtime = pr831.then(|| pr831_runtime(&root, &value, &mut inputs));
         for key in ["runtime", "provenance"] {
             for pin in value[key].as_array().expect("complete readable input pins") {
-                bind(&root, pin, &mut inputs);
+                let name = pin["path"].as_str().expect("readable runtime path");
+                let selected = if key == "runtime"
+                    && pr831
+                    && matches!(
+                        name,
+                        "runtime-rs/Cargo.toml"
+                            | "runtime-rs/compatibility.json"
+                            | "runtime-rs/src/secp256r1_recovery.rs"
+                    ) {
+                    current_runtime
+                        .as_ref()
+                        .unwrap()
+                        .get(name)
+                        .expect("fixed runtime successor")
+                } else {
+                    pin
+                };
+                bind(&root, selected, &mut inputs);
             }
+        }
+        if pr831 {
+            profile_authority = Some(
+                root.join("tools/compact-rust-backend/tests/current-readable-raw-v1/manifest.json"),
+            );
+            println!("cargo::rustc-env=COMPACT_EXTENDED_READABLE_COMPILED_PROFILE=pr831-cohort-v1");
+            println!(
+                "cargo::rustc-env=COMPACT_EXTENDED_READABLE_COMPILED_AUTHORITY=eafdcd207786236179f27a4f51e6778ed341ef16e8163e10d9b07d8f0665c222"
+            );
+            println!("cargo::rustc-cfg=compact_extended_pr831_readable_api");
         }
         println!("cargo::rustc-env=COMPACT_EXTENDED_READABLE_COMPILED_EPOCH={READABLE_SHA}");
         readable_table = Some(readable_path);
@@ -1189,6 +1346,13 @@ fn configure_current_extended_epoch() {
         writeln!(
             &mut code,
             "const EXTENDED_READABLE_TABLE: &[u8] = include_bytes!({path:?});"
+        )
+        .unwrap();
+    }
+    if let Some(path) = profile_authority {
+        writeln!(
+            &mut code,
+            "const EXTENDED_READABLE_PROFILE_AUTHORITY: &[u8] = include_bytes!({path:?});"
         )
         .unwrap();
     }
