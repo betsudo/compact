@@ -1,0 +1,52 @@
+{
+  "allCurrentAfterimageCodeClosure": null,
+  "baseTable": {
+    "bytes": 544468,
+    "mode": "100644",
+    "path": "tools/compact-rust-backend/tests/vector-family-current/sources.json",
+    "sha256": "4ccb963a493e6761c6ec1d8dfe461f79d0ad746e0d148b4f88256f00aa7d17c3"
+  },
+  "captureData": {
+    "bytes": 1130,
+    "mode": "100644",
+    "path": ".github/vector-native-pr831-v1/data/raw-capture-result.json",
+    "sha256": "f973bfe590e777aaaac58d31192f0f6d80f9be637a8b3cb4a460b323ab4f5ea9"
+  },
+  "currentCompilerSource69": "352ee3b73bef8ba3db222b60b9693f49d7413980df407077e5295eb61ba1ecfc",
+  "currentReadableRaw": {
+    "bytes": 453184,
+    "mode": "100644",
+    "path": "tools/compact-rust-backend/tests/current-readable-raw-v1/manifest.json",
+    "sha256": "eafdcd207786236179f27a4f51e6778ed341ef16e8163e10d9b07d8f0665c222"
+  },
+  "currentRefusalTable": {
+    "bytes": 41303,
+    "mode": "100644",
+    "path": "tools/compact-rust-backend/tests/vector-family-current/refusals/refusals-current-v2.json",
+    "sha256": "efcd8edaffd69998e34316aca9f4a1784b26bbb4ad849f2cf4fd648dc3a83066"
+  },
+  "fixtureProfile": "pr831-cohort-v1",
+  "formatterData": {
+    "bytes": 959,
+    "mode": "100644",
+    "path": ".github/vector-native-pr831-v1/data/format-result.json",
+    "sha256": "af2fd25508b6e6170b9ae59df79b3f8f142dd85bd8444857089fae58901d2d4d"
+  },
+  "formatterReview": {
+    "bytes": 10313,
+    "mode": "100644",
+    "path": "tools/compact-rust-backend/tests/pr831-cohort-v1/format-data-review.json",
+    "sha256": "9b9ce1294fda081ea301c43152a56e29d7ab2d9ec28d8d2f1c34fc47fe2a1794"
+  },
+  "independentDataReview": {
+    "bytes": 12646,
+    "mode": "100644",
+    "path": "tools/compact-rust-backend/tests/pr831-cohort-v1/raw-data-review.json",
+    "sha256": "be763253574e853ebfa03c1dd0fb35196a07ebe04b5f386e7d1216130c7ed1fd"
+  },
+  "predecessorCompilerSource69": "d2ea6bf0e0cf3ca193da57f176fec353d739d2ee37583009ae7cf6325f5f216f",
+  "profile": "pr831-cohort-v1",
+  "schema": "fixed-pr831-cohort-context/v1",
+  "scope": "Exact current cohort input roles only; no native/proof/platform/service qualification",
+  "state": "UNBOUND_PENDING_FINAL_CODE_ENTRY_POLICY_COMPOSITION"
+}

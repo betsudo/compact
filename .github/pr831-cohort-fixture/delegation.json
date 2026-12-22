@@ -1,0 +1,288 @@
+{
+  "authorizedActions": [
+    "AUTHORIZE_EXACT_INPUT_CONSISTENCY_DIGESTS"
+  ],
+  "bootstrap": {
+    "bytes": 15432,
+    "path": ".github/scripts/source430_native_entry.py",
+    "sha256": "65b93966cbeb17d6d69ab0c0d2f14178b4c500604cabf1da29267e62a9317387"
+  },
+  "caller": {
+    "bytes": 25005,
+    "path": ".github/scripts/authorize_source430_inputs.py",
+    "sha256": "1d1517e1b1967621a2b5ca8e6e3615f8911f2a223396475da4efabf9f2818053"
+  },
+  "code": {
+    ".github/scripts/assemble_source430_byte_inputs.py": {
+      "bytes": 15852,
+      "path": ".github/scripts/assemble_source430_byte_inputs.py",
+      "sha256": "e1412db45438e4835b22d91e8732dbcde779abdf8fb599e4653e448296362043"
+    },
+    ".github/scripts/authorize_current_emission_corpus.py": {
+      "bytes": 20940,
+      "path": ".github/scripts/authorize_current_emission_corpus.py",
+      "sha256": "27e2ec3b112843dbd995fdfc9cf017ddea1a0e1603f438c41e2db73d281e97af"
+    },
+    ".github/scripts/build_source430_byte_evidence.py": {
+      "bytes": 21663,
+      "path": ".github/scripts/build_source430_byte_evidence.py",
+      "sha256": "a25dd4ddd42ead0dc5d768c89875cea1e7b09ab00d1558645444c1688761f157"
+    },
+    ".github/scripts/current_emission_payload.py": {
+      "bytes": 15722,
+      "path": ".github/scripts/current_emission_payload.py",
+      "sha256": "3fb8414523835c85c4d398c4f2a26bbe125667123d8bfc9dcb11498a558dcf63"
+    },
+    ".github/scripts/source430_static_transport.py": {
+      "bytes": 16324,
+      "path": ".github/scripts/source430_static_transport.py",
+      "sha256": "ef8ba6ac0c578ddbd41a80424d2b179e4e3ff78f1bbc983b1b1c8362b5e36c54"
+    },
+    ".github/scripts/stage_current_emission_ci.py": {
+      "bytes": 13622,
+      "path": ".github/scripts/stage_current_emission_ci.py",
+      "sha256": "256a736a2d05accf38c24769fe4907e48e465d287fc58efd0a5cddca9c9cb64e"
+    },
+    "tools/compact-rust-backend/current_artifact_composite_gate.py": {
+      "bytes": 24262,
+      "path": "tools/compact-rust-backend/current_artifact_composite_gate.py",
+      "sha256": "22a4fdc9d6869d34ba6aaff0a477d5bb8ab3f63cc9c09c8132690e81fd36eaf6"
+    },
+    "tools/compact-rust-backend/current_artifact_gate.py": {
+      "bytes": 33522,
+      "path": "tools/compact-rust-backend/current_artifact_gate.py",
+      "sha256": "97a513dfe0c89db5b3bc7e08c841c4bbe9bdccadf464b82881d9d864a7c6bd2a"
+    },
+    "tools/compact-rust-backend/current_emission_corpus_epoch_gate.py": {
+      "bytes": 23835,
+      "path": "tools/compact-rust-backend/current_emission_corpus_epoch_gate.py",
+      "sha256": "550a8d4743bfc8b1e392363745cba119d57e7eb65548059f75b90852f07a60d4"
+    },
+    "tools/compact-rust-backend/current_emission_derived_gate.py": {
+      "bytes": 54156,
+      "path": "tools/compact-rust-backend/current_emission_derived_gate.py",
+      "sha256": "cfe18929fbbcb6869ccb16fdca4830cfad13da056813bf34414b92190f7f09f6"
+    },
+    "tools/compact-rust-backend/current_emission_gate.py": {
+      "bytes": 14604,
+      "path": "tools/compact-rust-backend/current_emission_gate.py",
+      "sha256": "abb87f25f793932cbffdaf33a03bce2a3218594e6ab6d4db6fd8a5802a3a5575"
+    },
+    "tools/compact-rust-backend/current_emission_history_bridge.py": {
+      "bytes": 32848,
+      "path": "tools/compact-rust-backend/current_emission_history_bridge.py",
+      "sha256": "409840d1e155d8d4e40085c4e94e67111ed82c2de6a9e9b5ef45f46f6f7b85d6"
+    },
+    "tools/compact-rust-backend/current_emission_source430_gate.py": {
+      "bytes": 37384,
+      "path": "tools/compact-rust-backend/current_emission_source430_gate.py",
+      "sha256": "f90f9da45403ab05632e37703fa7429134b3ee2c6a2df97a14ed573e182b3a00"
+    },
+    "tools/compact-rust-backend/fixture_inventory.py": {
+      "bytes": 27232,
+      "path": "tools/compact-rust-backend/fixture_inventory.py",
+      "sha256": "0aeb61de4d8c978fa2f864144116c4d3c7e2628c9d63f11f54632768a120a86b"
+    },
+    "tools/compact-rust-backend/host_placement.py": {
+      "bytes": 6830,
+      "path": "tools/compact-rust-backend/host_placement.py",
+      "sha256": "f542ec68e75964a9d404d4e0640daef4a5377c3f3078981b7d545c75103fe112"
+    },
+    "tools/compact-rust-backend/normal_unit_identity.py": {
+      "bytes": 9157,
+      "path": "tools/compact-rust-backend/normal_unit_identity.py",
+      "sha256": "354dea171bebd9bd920d938313b21460f5d6c648f9c397dc0ab9d471e59fb15e"
+    },
+    "tools/compact-rust-backend/parity_inventory.py": {
+      "bytes": 34308,
+      "path": "tools/compact-rust-backend/parity_inventory.py",
+      "sha256": "ffdea6f796420951b579fc393646bd9baf46b7ffb17d69eaa40b90a95cfb100b"
+    },
+    "tools/compact-rust-backend/source430_hydration.py": {
+      "bytes": 43136,
+      "path": "tools/compact-rust-backend/source430_hydration.py",
+      "sha256": "c2684960046f25967d77177ac367f8e2e4237d30deb7436324aaa28794ae49fd"
+    },
+    "tools/compact-rust-backend/source430_v2_evidence.py": {
+      "bytes": 24801,
+      "path": "tools/compact-rust-backend/source430_v2_evidence.py",
+      "sha256": "a709d88a384c032349e2d3067c9ee101f3fdb0fb77a91b1e320439a9095d6131"
+    },
+    "tools/compact-rust-backend/source_consumer_gate.py": {
+      "bytes": 9000,
+      "path": "tools/compact-rust-backend/source_consumer_gate.py",
+      "sha256": "68c83a5be35f301a91d507ffc504fcebe9a13d459e8b4c72d8a7b96fe631b17f"
+    }
+  },
+  "currentReadableRust75": {
+    "archive": {
+      "bytes": 232165,
+      "path": "tools/compact-rust-backend/tests/current-readable75-v1/bodies.tar.gz",
+      "sha256": "50b7d14c58ac642854452aefe0154bdef653a1c279861b66196d6a65e9e7ea43"
+    },
+    "manifest": {
+      "bytes": 79586,
+      "path": "tools/compact-rust-backend/tests/current-readable75-v1/manifest.json",
+      "sha256": "f5df93046e0de046e0f5eeab643bf54de906461ebfce3107d67c937a0cd2349d"
+    },
+    "purpose": "READABLE_RUST_BYTE_EQUALITY_ONLY"
+  },
+  "events": [
+    "pull_request",
+    "schedule",
+    "workflow_dispatch"
+  ],
+  "historicalSignedSubject": {
+    "bytes": 8374,
+    "path": ".github/source430-fixture/delegation.json",
+    "sha256": "14015b93e9941eb9c5e29d91a3dc4a482d98e2d9c20740a33db2edc3ed5e27a8"
+  },
+  "historyBridge": {
+    "authorities": [
+      {
+        "bytes": 66501,
+        "path": ".github/scripts/test-data/current75-historical-code-f12.tar.gz",
+        "sha256": "ce48d6265fb4dfbd46d3aec368f1e8fe3addaa0bfdb79b64297bdac28d3a675f"
+      },
+      {
+        "bytes": 1785736,
+        "path": "tools/compact-rust-backend/tests/current-emission-history-v1/source-data.tar.gz",
+        "sha256": "42ee38393a49d9b6dad3b9e20250b1530b5270c7a5d0588f2f6dca083c3640c8"
+      },
+      {
+        "bytes": 513314,
+        "path": "tools/compact-rust-backend/tests/current-emission-history-v1/source-data.json",
+        "sha256": "f53db3c59e87287b3a537246e59550981934e2ffdd2865efff72f34875f3c8dd"
+      }
+    ],
+    "schema": "d2-history-domains/v1"
+  },
+  "inputs": {
+    "archivedCapture": {
+      "bytes": 69945406,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-source430/evidence/archived239.zip",
+      "sha256": "edfd32ea95d8bd93b7b72321e6d2b6b28a85fa14ad1aa72f10325d0f3e1257fd"
+    },
+    "captureIndex": {
+      "bytes": 1391888,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-source430/observations/captureIndex.json",
+      "sha256": "98e01196cf15b0a4b45c498860f5d58658651ac67bbfe8a1125402c291ac81c6"
+    },
+    "expectedRoles": {
+      "bytes": 8387,
+      "path": ".github/pr831-cohort-fixture/expected-roles.json",
+      "sha256": "5cefd6fc1d05d5ccb3dd7107abea7cfaa37ec8aff2eb3611efa821c6c5bf8fc5"
+    },
+    "runtimeWrapper": {
+      "bytes": 26960,
+      "path": "tools/compact-rust-backend/tests/current-emission-corpus-source430/evidence/runtime-wrapper.UNARMED.json",
+      "sha256": "b09de2f8830502a3aedd1efc4cec9f805e4777463cd95b938ac3bc0dfbfe4ff4"
+    },
+    "sidecar": {
+      "bytes": 54886,
+      "path": "tools/compact-rust-backend/current_emission_source430_fixtures.json",
+      "sha256": "d4b1f71f274ead78023868c04ea65044bfec0c15b9822f47081215ac42b48437"
+    },
+    "staticArchive": {
+      "bytes": 84456454,
+      "path": "source430-static.tar.gz",
+      "sha256": "b6dd3cf95c691910324331682bd0640cc4c0446a70c491edb1d244d365bb6b14"
+    },
+    "staticIndex": {
+      "bytes": 28725,
+      "path": "source430-static-index.json",
+      "sha256": "67289fbe394acf1c1a3fbba7c648ae794bb1511cd76eab00ed0d001cddf07773"
+    },
+    "staticTemplate": {
+      "bytes": 3128,
+      "path": "controls/source430-admission-template.UNARMED.json",
+      "sha256": "6040b255d3f689cb72034deb126492bdf8f18f2a396728f37d158133b38848d9"
+    }
+  },
+  "key": {
+    "bytes": 1704,
+    "fingerprint": "F8851C118C66BF98DB9B1B5DB75A9FB8C6327844",
+    "path": ".github/keys/ledger9-vector-source-signing.asc",
+    "sha256": "b0805d6781792f7cc9d49a864315af1511c5a246975c8415073182061f59cf62"
+  },
+  "notQualifiedFor": [
+    "PROOF",
+    "SDK_MATRIX",
+    "NATIVE_LINUX_RESULT",
+    "CI_RESULT",
+    "MERGE",
+    "FULL_DEFAULT_NIX_SUITE"
+  ],
+  "predecessor": {
+    "signature": {
+      "bytes": 870,
+      "path": ".github/d2-fixture/delegation.json.asc",
+      "sha256": "237cffc37f954f63f87a4d4da28942c90cb6155c255b3ce652a4264bef2e405f"
+    },
+    "subject": {
+      "bytes": 15997,
+      "path": ".github/d2-fixture/delegation.json",
+      "sha256": "d628221e27ed9ced4b66a4a399bc18f34667767cbd0a831f86c947305fa368e9"
+    }
+  },
+  "purpose": "CURRENT75_BYTE_EQUALITY_INPUTS_HYDRATION_ONLY",
+  "python": {
+    "basePrefix": "/usr",
+    "executable": {
+      "bytes": 7468968,
+      "path": "/usr/bin/python3.14",
+      "sha256": "be9a2a5eada8c89c1c399fdfb8397179e877c20d8db0739c802f726d4d0e69fd"
+    },
+    "flags": {
+      "bytecodeOff": true,
+      "ignoreEnvironment": 1,
+      "isolated": 1,
+      "noSite": 1,
+      "noUserSite": 1,
+      "optimize": 0,
+      "safePath": true
+    },
+    "implementation": "cpython",
+    "initialSearchPath": [
+      "/usr/lib/python314.zip",
+      "/usr/lib/python3.14",
+      "/usr/lib/python3.14/lib-dynload"
+    ],
+    "platformTrust": "ROOT_ADMITTED_NON_JOB_WRITABLE_ISOLATED_PYTHON_STDLIB_BOUNDARY",
+    "version": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]"
+  },
+  "qualifiedFor": [
+    "CURRENT75_BYTE_EQUALITY_INPUTS"
+  ],
+  "repository": "betsudo/compact",
+  "schema": "root-delegated-pr831-cohort-rust-programs-hydration-policy/v1",
+  "semanticBridge": {
+    "currentCompilerSource69": "352ee3b73bef8ba3db222b60b9693f49d7413980df407077e5295eb61ba1ecfc",
+    "formatterDataReview": {
+      "bytes": 10313,
+      "sha256": "9b9ce1294fda081ea301c43152a56e29d7ab2d9ec28d8d2f1c34fc47fe2a1794",
+      "utf8": "{\n  \"schema\": \"independent-scoped-actual-format-data-review/v1\",\n  \"reviewer\": \"Codex independent subagent /root/pr828_final_closeout\",\n  \"utc\": \"2026-12-22T14:22:13.263344+00:00\",\n  \"verdict\": \"ACCEPT_EXACT_448_DARWIN_RAW150_FORMAT75_DATA_ONLY\",\n  \"findings\": [],\n  \"scope\": \"Actual native Darwin150 raw observations plus75 genuine fresh formats/75 original final validators/67 whole Program comparisons\",\n  \"head\": \"448f75b2b816db9557e029147afad21dc79877ae\",\n  \"tree\": \"95c8c9533ba757fb6cc84e2e4b9bbfef0b0ab715\",\n  \"actual\": {\n    \"status\": \"PASS_SCOPED_ACTUAL_FORMAT75_COMPOSED_WITH_ACCEPTED_RAW150\",\n    \"head\": \"448f75b2b816db9557e029147afad21dc79877ae\",\n    \"tree\": \"95c8c9533ba757fb6cc84e2e4b9bbfef0b0ab715\",\n    \"result\": {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-format75-v3/actual/result.json\",\n      \"bytes\": 959,\n      \"sha256\": \"af2fd25508b6e6170b9ae59df79b3f8f142dd85bd8444857089fae58901d2d4d\"\n    },\n    \"sourceFiles\": 13986,\n    \"softwareRoots\": 8,\n    \"rawNamespaceEntries\": 12327,\n    \"rawNamespaceFiles\": 10580,\n    \"rawSiblingLocks\": 75,\n    \"newRetainedEntries\": 11461,\n    \"newRetainedFiles\": 10012,\n    \"commands\": 153,\n    \"compilerAndNixCommands\": 0,\n    \"formats\": 75,\n    \"originalFinalValidators\": 75,\n    \"originalProgramBodies\": 67,\n    \"wholeSeconds\": 122.43968637500075,\n    \"formatter\": {\n      \"path\": \"/Users/ysh/.rustup/toolchains/1.99.0-aarch64-apple-darwin/bin/rustfmt\",\n      \"bytes\": 4473176,\n      \"sha256\": \"5f552ee4d89172baa898b816c56dd5448f4060436d979ba8690d6007833996dd\"\n    },\n    \"effectiveConfig\": {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-format75-v3/actual/logs/effective-formatter-config.stdout\",\n      \"bytes\": 2260,\n      \"sha256\": \"275a7876e47795a3a6a7a3b1883cc29d74576f43cc8be2bf92780e068440529d\"\n    },\n    \"uniqueConfigPaths\": 314,\n    \"counts\": {\n      \"configAbsenceObservations\": 1350,\n      \"formattedLibraries\": 75,\n      \"Programs\": 67,\n      \"changedLibraryBodies\": 75,\n      \"unchangedOtherEntries\": 11309\n    },\n    \"targetAllocatedBytes\": 109264896,\n    \"targetBodyBytes\": 89434381,\n    \"evidenceBytes\": 108023577,\n    \"sha256Joins\": 14917,\n    \"rawFailureUnchanged\": true,\n    \"fullSourceRawSoftwareCustodyJoined\": true,\n    \"sourceAndTargetsSafeToUnlockForOwner\": true,\n    \"auditSeconds\": 7.050536667011329\n  },\n  \"rawReviewSHA256\": \"be763253574e853ebfa03c1dd0fb35196a07ebe04b5f386e7d1216130c7ed1fd\",\n  \"sourceReviewSHA256\": \"d31adcf58af3415fe8a565a0fd0045b34c7db7d620cef51b0923439f9b195426\",\n  \"originalV2BatchStillFailed\": true,\n  \"custodySnapshotCompleteBeforeSafeUnlock\": true,\n  \"sourceAndOwnerTargetsSafeUnlockSent\": true,\n  \"limitations\": [\n    \"Native Darwin arm64 generation/format/final-predicate Data only; no compiler or Nix dispatch occurred in v3.\",\n    \"Original v2 remains FAILED_RETAINED; its accepted150 compiler observations and450 whole body differences are not normalized or relabelled.\",\n    \"Formatted disposable copies retain raw contract manifests; this review claims original readable Rust/Program comparisons and copied-artifact custody, not newly valid formatted-SDK manifests.\",\n    \"New profile fixture/format binding is UNBOUND; Source69/native/source/signature admission is not issued and known red native source controls remain unwaived.\",\n    \"No Linux/x86/MSRV/released Compact0.36.0/Ledger9.1.0.1 matrix, runtime application/proof/integration/semantic bridge/public EntryPoint/two-contract grant.\",\n    \"Tool/software records are local read/hash custody, not independent copied bodies for every external runtime/store dependency.\",\n    \"Root owns all targets and cleanup. SAFEUNLOCK releases the review freeze for owner follow-up; it authorizes no deletion.\"\n  ],\n  \"artifacts\": [\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-format75-independent-data-v3/REPORT.md\",\n      \"bytes\": 3903,\n      \"sha256\": \"2078eb82d8af1d99466016e52366f48089ff96fc5adcec25852a9fe493731be7\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-format75-independent-data-v3/audit.py\",\n      \"bytes\": 11834,\n      \"sha256\": \"57aa7339282e1dde478b245da7f38ebdec6925aa61a5c0354bbc1396672d1756\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-format75-independent-data-v3/actual-audit.json\",\n      \"bytes\": 1788,\n      \"sha256\": \"6d34120f21c61257aa76fab45b7ec5445950256a0349c171ce8a701dd529c570\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-format75-independent-data-v3/case-joins.json\",\n      \"bytes\": 34789,\n      \"sha256\": \"733b2d1bfe202d1b5ce2980f0cf60bc41a0f5163e5fd8493c0420d963120ec67\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-format75-independent-data-v3/command-stream-bindings.json\",\n      \"bytes\": 51638,\n      \"sha256\": \"943ed0397c0e6f40c40faaf4a1e37905151942107a8197792260d0f69408933a\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-format75-independent-data-v3/config-path-joins.json\",\n      \"bytes\": 30432,\n      \"sha256\": \"356ee97a5c642bfed1eb2e493e5b77f6ed056485813cc6f165b6a9529b98cc45\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-format75-v3/actual/result.json\",\n      \"bytes\": 959,\n      \"sha256\": \"af2fd25508b6e6170b9ae59df79b3f8f142dd85bd8444857089fae58901d2d4d\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-format75-v3/actual/binding.json\",\n      \"bytes\": 699,\n      \"sha256\": \"246ee993a88b44dc9043c07d8b92ca37fb119ac65a10cb0681381c066b750a40\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-format75-v3/actual/commands.json\",\n      \"bytes\": 440918,\n      \"sha256\": \"360a6d055ed09000b6b7d16757bbe49df8b7479edfb6f50e2d59a73017d12072\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-format75-v3/actual/formatted.json\",\n      \"bytes\": 2514264,\n      \"sha256\": \"103d6621b074717f1bc5f35349e7249405829509bb518c67e0c3561a3216303a\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-format75-v3/actual/retained-output-inventory.json\",\n      \"bytes\": 2339162,\n      \"sha256\": \"77b92cd5cc3d118b6f15021a3f5f9a8009a282df2e100a5d6331feacfb4a0fad\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-format75-v3/actual/formatter-before.json\",\n      \"bytes\": 186,\n      \"sha256\": \"b9ee751956616018c42f87143f909cc526a4e47c2f889de532b2f11b1e8eda15\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-format75-v3/actual/formatter-after.json\",\n      \"bytes\": 186,\n      \"sha256\": \"b9ee751956616018c42f87143f909cc526a4e47c2f889de532b2f11b1e8eda15\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-format75-v3/actual/source-before.json\",\n      \"bytes\": 3213073,\n      \"sha256\": \"4d9291846bcb4f645efcf1a93ccdd6b6c6eaf26be509ad4bceef41101e9c5273\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-format75-v3/actual/source-after.json\",\n      \"bytes\": 3213073,\n      \"sha256\": \"4d9291846bcb4f645efcf1a93ccdd6b6c6eaf26be509ad4bceef41101e9c5273\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-format75-v3/actual/raw-before.json\",\n      \"bytes\": 2428021,\n      \"sha256\": \"57a50405a0078f3b5e0dfab857763bb31c84f47f31210bc62138ec112f90a5e0\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-format75-v3/actual/raw-after.json\",\n      \"bytes\": 2428021,\n      \"sha256\": \"57a50405a0078f3b5e0dfab857763bb31c84f47f31210bc62138ec112f90a5e0\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-format75-v3/actual/software-before.json\",\n      \"bytes\": 955513,\n      \"sha256\": \"7288630e5969a66bc31610825ca4ec9cb6577a454a0c3042f9124425d2d89ec6\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-format75-v3/actual/software-after.json\",\n      \"bytes\": 955513,\n      \"sha256\": \"7288630e5969a66bc31610825ca4ec9cb6577a454a0c3042f9124425d2d89ec6\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-format75-v3/actual/raw-composition.json\",\n      \"bytes\": 311,\n      \"sha256\": \"a9703141f8e9a7a2acf7e3066bba5904ddb76180bdd5cd1e147999a34a4bf38e\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/abc150-raw-independent-data-v1/review.json\",\n      \"bytes\": 12646,\n      \"sha256\": \"be763253574e853ebfa03c1dd0fb35196a07ebe04b5f386e7d1216130c7ed1fd\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-format75-independent-source-v3/review.json\",\n      \"bytes\": 5966,\n      \"sha256\": \"d31adcf58af3415fe8a565a0fd0045b34c7db7d620cef51b0923439f9b195426\"\n    }\n  ],\n  \"grants\": {\n    \"DarwinRaw150Format75Data\": true,\n    \"finalOriginalRust75Program67Comparisons\": true,\n    \"sourceAdmission\": false,\n    \"nativePolicy\": false,\n    \"signature\": false,\n    \"source69Issued\": false,\n    \"newFixtureOrFormatBinding\": false,\n    \"nativeLinux\": false,\n    \"nativeX86\": false,\n    \"emulatedLinux\": false,\n    \"MSRV\": false,\n    \"released036Ledger9101Matrix\": false,\n    \"SDKRuntimeApplication\": false,\n    \"proof\": false,\n    \"semanticBridge\": false,\n    \"publicEntryPoint\": false,\n    \"realTwoContract\": false,\n    \"fullIntegration\": false\n  },\n  \"reviewerWorkloads\": 0,\n  \"sourceOrStateMutations\": false,\n  \"cleanupAuthorized\": false\n}\n"
+    },
+    "historicalOracleSource69": "430ddb7bc3113f3a028e2099c531ac75e222bb16e588743306b8e6bae7ed15e8",
+    "predecessorCompilerSource69": "d2ea6bf0e0cf3ca193da57f176fec353d739d2ee37583009ae7cf6325f5f216f",
+    "profile": "pr831-cohort-v1",
+    "purpose": "RUST_PROGRAMS_BYTE_EQUALITY_ONLY",
+    "rawDataReview": {
+      "bytes": 12646,
+      "sha256": "be763253574e853ebfa03c1dd0fb35196a07ebe04b5f386e7d1216130c7ed1fd",
+      "utf8": "{\n  \"schema\": \"independent-scoped-actual-raw-data-review/v1\",\n  \"reviewer\": \"Codex independent subagent /root/pr828_final_closeout\",\n  \"utc\": \"2026-12-22T14:05:47.948287+00:00\",\n  \"verdict\": \"ACCEPT_EXACT_448_ABC150_RAW_DATA_ONLY_WITH_FAILED_BATCH_RETAINED\",\n  \"findings\": [],\n  \"head\": \"448f75b2b816db9557e029147afad21dc79877ae\",\n  \"tree\": \"95c8c9533ba757fb6cc84e2e4b9bbfef0b0ab715\",\n  \"originalBatchStatus\": \"FAILED_RETAINED\",\n  \"originalBatchFailure\": \"Comparison mapping omitted75 sibling lock files, all present in actual and retained namespaces\",\n  \"originalBatchFailurePreserved\": true,\n  \"rawOnly\": true,\n  \"sourceAndRetentionSnapshotJoinedBeforeSafeUnlock\": true,\n  \"actualSourceSoftwareCommandsRetention\": {\n    \"status\": \"PASS_RAW_ONLY\",\n    \"head\": \"448f75b2b816db9557e029147afad21dc79877ae\",\n    \"tree\": \"95c8c9533ba757fb6cc84e2e4b9bbfef0b0ab715\",\n    \"sourceFiles\": 13986,\n    \"softwareRoots\": 8,\n    \"softwareFiles\": 3522,\n    \"commands\": 304,\n    \"compilerCommands\": 150,\n    \"preValidators\": 75,\n    \"postInputValidators\": 75,\n    \"rawAndRetainedWholeNamespaceEntries\": 12327,\n    \"wholeNamespaceFiles\": 10580,\n    \"bodyBytes\": 94322665,\n    \"allocatedBytes\": 115433472,\n    \"formattedCases\": 0,\n    \"source69MeasuredNotIssued\": \"352ee3b73bef8ba3db222b60b9693f49d7413980df407077e5295eb61ba1ecfc\",\n    \"originalFailurePreserved\": {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-abc150-plan-v2/actual/result.json\",\n      \"bytes\": 1130,\n      \"sha256\": \"f973bfe590e777aaaac58d31192f0f6d80f9be637a8b3cb4a460b323ab4f5ea9\"\n    },\n    \"sha256Joins\": 14939\n  },\n  \"wholeHistoricalNamespaceAndContext\": {\n    \"status\": \"PASS_RAW_ONLY\",\n    \"oldAndCurrentFiles\": 10580,\n    \"oldAndCurrentDirectoriesExcludingThreeRoots\": 1744,\n    \"siblingLockFiles\": 75,\n    \"siblingLocksIdenticalEmptyMode100644\": true,\n    \"changedWholeBodies\": 450,\n    \"changedPathsPerSDK\": [\n      \"compiler/contract-manifest.json\",\n      \"compiler/rust-compatibility.json\",\n      \"contract/Cargo.toml\",\n      \"contract/runtime-rs/Cargo.toml\",\n      \"contract/runtime-rs/compatibility.json\",\n      \"contract/runtime-rs/src/secp256r1_recovery.rs\"\n    ],\n    \"SDKsWithExactlySixExpectedWholeBodyChanges\": 75,\n    \"unrelatedChangedBodies\": 0,\n    \"metadataRuntimePins\": 118,\n    \"changedRuntimeSourcePaths\": [\n      \"runtime-rs/Cargo.toml\",\n      \"runtime-rs/compatibility.json\",\n      \"runtime-rs/src/secp256r1_recovery.rs\"\n    ],\n    \"currentCargoPatchCrates\": 17,\n    \"wholeBundledMetadataSHA256\": \"52842737f0593f66f8139be6e585afc699869f1c92c27c968da1dd5cb96ffaa1\",\n    \"IRPairsEqual\": 75,\n    \"unchangedLibraryProgramZkirBodies\": 486,\n    \"formatterExecuted\": false,\n    \"originalBatchStatusRemains\": \"FAILED_RETAINED\",\n    \"sha256Joins\": 32789,\n    \"auditSeconds\": 6.030036124997423\n  },\n  \"independentManifestAndCapabilities\": {\n    \"status\": \"PASS_RAW_ARTIFACT_CHECKS_ONLY\",\n    \"SDKs\": 75,\n    \"fullManifestsMatchActualNamespacesAndAssets\": true,\n    \"allManifestDifferencesExactlyFiveAssetBindings\": true,\n    \"completeOriginalNamedCapabilitiesMatch\": true,\n    \"counts\": {\n      \"retainedSDKPrograms\": 67,\n      \"retainedSDKZkir\": 194,\n      \"SDKLibraryBodies\": 75,\n      \"manifestAssets\": 9936,\n      \"manifestDirectories\": 1373,\n      \"capabilityCircuits\": 197\n    },\n    \"unexecutedFinalValidatorPredicatesRemainUnexecuted\": true,\n    \"formattedRustCompared\": false,\n    \"originalBatchStillFailed\": true\n  },\n  \"limitations\": [\n    \"Original v2 terminal status remains FAILED_RETAINED with AssertionError; this independent raw-data acceptance does not relabel it as a successful whole batch.\",\n    \"All150 compiler calls and75 pre plus75 post-compile validators exited0. Those validator phases checked registry/source input fingerprints; their final-phase whole formatted Rust, Program and capability predicates were not executed. Separate read-only artifact comparisons here do not change that execution history.\",\n    \"No formatter ran: formattedCases0,Programs0 in the original terminal result, newFormatterExecutedfalse. The retained67 raw SDK Program bodies are not67 completed final formatter/Program assertions. All75 fresh formatting/final predicates remain pending.\",\n    \"Execution is native Darwin arm64; old producer source526ff0c and fresh original-recipe source448f75b2 are distinct and explicitly bound. No native/emulated Linux, native x86, MSRV1.88, releasedCompact0.36.0/Ledger9.1.0.1 matrix, SDK runtime/application or proof qualification follows.\",\n    \"Source69 is measured352ee3b73bef8ba3db222b60b9693f49d7413980df407077e5295eb61ba1ecfc and remains unissued. No Source/Code/native admission signature or policy update, semantic bridge, public EntryPoint, two-contract or broad integration grant follows. Prior native/source control failures and historical epochs remain unwaived.\",\n    \"The exact full raw namespace is retained both live and copied with ordinary separate files. Software closure files and source bodies were locally read and hash-joined; their snapshots are metadata/hash records, not an independently copied archive of every external tool/store body.\",\n    \"This reviewer launched no workload, changed no repository/checkpoint/vault/GitHub/reference and deleted no resource. Root owns the target and any later format-only continuation must be separately reviewed.\"\n  ],\n  \"artifacts\": [\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/abc150-raw-independent-data-v1/REPORT.md\",\n      \"bytes\": 3761,\n      \"sha256\": \"eebff41fdbf2a142470e1c9fd3e1c24c9630341de227e7411998ddd4bb621586\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/abc150-raw-independent-data-v1/audit.py\",\n      \"bytes\": 15226,\n      \"sha256\": \"0dc76427b7b3803dd52cbde8951cc1afd36009757afb1e3f50a844d43dd9d180\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/abc150-raw-independent-data-v1/manifest-audit.py\",\n      \"bytes\": 3639,\n      \"sha256\": \"dd661280df9d30e675b84e3a21b318268aa7b69a654b7f372c58621413b5bb63\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/abc150-raw-independent-data-v1/source-software-command-retention-join.json\",\n      \"bytes\": 867,\n      \"sha256\": \"306b526123906e31ae6efe880ece76738b8edbd14e014c56941222807a827009\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/abc150-raw-independent-data-v1/whole-file-comparisons.json\",\n      \"bytes\": 3751796,\n      \"sha256\": \"e5c7db32a3b59602db0bc930ac8980ee3023bbc13cb58bab6dde7f4e1a0af32b\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/abc150-raw-independent-data-v1/whole-namespace-and-context-summary.json\",\n      \"bytes\": 1095,\n      \"sha256\": \"2d2429ec61cb5e5cf3430ac7a7d1636b5a350cfbce431a12ff5b1ce4485a5f61\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/abc150-raw-independent-data-v1/manifest-and-capability-checks.json\",\n      \"bytes\": 29487,\n      \"sha256\": \"ac459bfdb3ffe17434ca329c3b19df30658a201925c0d3186cfe9785ca3fd5e2\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-abc150-plan-v2/actual/binding.json\",\n      \"bytes\": 699,\n      \"sha256\": \"fdb96bdb2ce657f74b17a3da476c58a6fc8282d4eff07b807532cdc333381819\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-abc150-plan-v2/actual/result.json\",\n      \"bytes\": 1130,\n      \"sha256\": \"f973bfe590e777aaaac58d31192f0f6d80f9be637a8b3cb4a460b323ab4f5ea9\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-abc150-plan-v2/actual/commands.json\",\n      \"bytes\": 925795,\n      \"sha256\": \"261c7ada46ff1ebbb40864a328312d187a2391a456f4c2d3f6dce9db5d134584\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-abc150-plan-v2/actual/generated.json\",\n      \"bytes\": 2718444,\n      \"sha256\": \"158126e6090444daafd8bc3ed6d7669158232117ce74cef820a7ffc981e76653\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-abc150-plan-v2/actual/retained-output-inventory.json\",\n      \"bytes\": 2428021,\n      \"sha256\": \"57a50405a0078f3b5e0dfab857763bb31c84f47f31210bc62138ec112f90a5e0\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-abc150-plan-v2/actual/source-before.json\",\n      \"bytes\": 3213073,\n      \"sha256\": \"4d9291846bcb4f645efcf1a93ccdd6b6c6eaf26be509ad4bceef41101e9c5273\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-abc150-plan-v2/actual/source-after.json\",\n      \"bytes\": 3213073,\n      \"sha256\": \"4d9291846bcb4f645efcf1a93ccdd6b6c6eaf26be509ad4bceef41101e9c5273\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-abc150-plan-v2/actual/software-before.json\",\n      \"bytes\": 955513,\n      \"sha256\": \"7288630e5969a66bc31610825ca4ec9cb6577a454a0c3042f9124425d2d89ec6\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-abc150-plan-v2/actual/software-after.json\",\n      \"bytes\": 955513,\n      \"sha256\": \"7288630e5969a66bc31610825ca4ec9cb6577a454a0c3042f9124425d2d89ec6\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-abc150-plan-v2/actual/recipe/receipt.json\",\n      \"bytes\": 4690,\n      \"sha256\": \"0725bb99758c6e648ac5cbaca4ccb5601b222a5960252f8e985aa2fd820b437f\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-abc150-plan-v2/source-manifest.json\",\n      \"bytes\": 24972,\n      \"sha256\": \"693998a81857548b46c3d9ac4169dab310373fd3b677ce182a597fc079ae74b3\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-abc150-plan-v2/spec.json\",\n      \"bytes\": 45095,\n      \"sha256\": \"daba13936c09490d5837f1311940a17efdb99033169cc9e85c0ea8bd0ed99be8\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-abc150-plan-v2/run.py\",\n      \"bytes\": 22092,\n      \"sha256\": \"de05b5e4e52563172471e1d8155321191212e906c4aa136604b01837a61aaa05\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-abc150-plan-v2/policies.json\",\n      \"bytes\": 76987,\n      \"sha256\": \"65cd6020fb561db5c54cf50ee518e57d8bc66573052425431ded7d6b90e9e336\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-abc150-plan-v2/cases.json\",\n      \"bytes\": 56628,\n      \"sha256\": \"8df319307a8d4717c4417865a218d606a4beaf42d7836ada979db32325cdc064\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-abc150-plan-v2/mapping75.json\",\n      \"bytes\": 128845,\n      \"sha256\": \"ffc5317bc46a48ccf8045d6ad84d499eb6e48a7002b9da98f5f337212befe812\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-abc150-plan-v2/validate_case.py\",\n      \"bytes\": 2873,\n      \"sha256\": \"d43b7c177eb77b37d26b7af761783a32e4cd3fca18d8866aaae0afc9a918bf12\"\n    },\n    {\n      \"path\": \"/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/abc150-v2-failure-analysis-v1/summary.json\",\n      \"bytes\": 1417,\n      \"sha256\": \"c3c2f0f66d3b9df9327b8b630f30ac3ef412f62bf663e2e3e3b6116081ac42c6\"\n    }\n  ],\n  \"grants\": {\n    \"raw150CompilerObservations\": true,\n    \"rawRetentionAndWholeNamespace\": true,\n    \"format75\": false,\n    \"finalProgram67Assertions\": false,\n    \"fullBatchSuccess\": false,\n    \"source69Issued\": false,\n    \"nativeLinux\": false,\n    \"nativeX86\": false,\n    \"emulatedLinux\": false,\n    \"proof\": false,\n    \"SDKRuntimeApplication\": false,\n    \"sourceAdmission\": false,\n    \"nativePolicy\": false,\n    \"signature\": false,\n    \"MSRV\": false,\n    \"released036Ledger9101Matrix\": false,\n    \"semanticBridge\": false,\n    \"fullIntegration\": false\n  },\n  \"workloadsExecutedByReviewer\": 0,\n  \"mutations\": \"Review artifacts only under abc150-raw-independent-data-v1\",\n  \"resourceCleanupAuthorized\": false\n}\n"
+    }
+  },
+  "source69SHA256": "430ddb7bc3113f3a028e2099c531ac75e222bb16e588743306b8e6bae7ed15e8",
+  "systemTools": {
+    "git": "/usr/bin/git",
+    "gpg": "/usr/bin/gpg",
+    "gpgv": "/usr/bin/gpgv"
+  },
+  "workflow": {
+    "bytes": 193905,
+    "job": "fixture-freshness",
+    "path": ".github/workflows/build-compiler.yml",
+    "sha256": "5152446eb357d86479966f1ad126979dd76c25c48d9ec1e7951b46a765b1226b"
+  }
+}

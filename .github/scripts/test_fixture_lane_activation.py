@@ -73,6 +73,18 @@ def historical_e08_code(raw):
             raise ValueError('historical E08 Code archive ordinary exact members required')
         return {m.name:archive.extractfile(m).read()for m in members}
 
+def historical_d2_code(raw):
+    # Exact ff77 Git bodies; old D2 signature/Code/workflow are historical data.
+    if len(raw)!=161603 or hashlib.sha256(raw).hexdigest()!='af92f782233f4ede06252b6c81f8929dd2dba49b0f102bb264b85314a3763ba5':
+        raise ValueError('historical D2 Code archive whole bytes differ')
+    with tarfile.open(fileobj=io.BytesIO(raw),mode='r:gz')as archive:
+        members=archive.getmembers()
+        if len(members)!=23 or len({m.name for m in members})!=23 or sum(m.size for m in members)!=696293:
+            raise ValueError('historical D2 Code archive complete bounded namespace required')
+        if not all(m.isfile()and m.mode==0o444 and not m.name.startswith('/')and '..'not in Path(m.name).parts for m in members):
+            raise ValueError('historical D2 Code archive ordinary exact members required')
+        return {m.name:archive.extractfile(m).read()for m in members}
+
 def load(name):
     spec=importlib.util.spec_from_file_location(name,HERE/(name+'.py'));value=importlib.util.module_from_spec(spec);spec.loader.exec_module(value);return value
 
@@ -174,13 +186,13 @@ class FixtureLaneActivationTests(unittest.TestCase):
         activation=job.split('      - name: Prepare current Rust and Program fixture inputs\n',1)[1].split('      - name:',1)[0]
         final=job.split('      - name: Check full75 current fixtures with independent native import context\n',1)[1].split('      - name:',1)[0]
         self.assertIn('/usr/bin/python3.14 -I -S -B .github/scripts/source430_native_entry.py hydrate',activation)
-        self.assertIn('--fixed-profile d2',activation)
-        self.assertIn('--policy .github/d2-fixture/delegation.json',activation)
-        self.assertIn('--policy-signature .github/d2-fixture/delegation.json.asc',activation)
+        self.assertIn('--fixed-profile pr831-cohort-v1',activation)
+        self.assertIn('--policy .github/pr831-cohort-fixture/delegation.json',activation)
+        self.assertIn('--policy-signature .github/pr831-cohort-fixture/delegation.json.asc',activation)
         self.assertIn('--context "$CURRENT_IMPORT_CONTEXT"',activation)
         self.assertNotIn('current75_native_entry.py',activation)
         self.assertNotIn('current-emission-corpus-8a75',job)
-        self.assertIn("'--current-emission-schema','corpus-d2-v2'",final)
+        self.assertIn("'--current-emission-schema','corpus-pr831-cohort-v2'",final)
         self.assertIn("'--current-emission-v2-map'",final)
         self.assertIn("receipt['context']==json.loads(os.environ['CURRENT_IMPORT_CONTEXT'])",final)
         self.assertIn("b'Checked 75 fixtures; 0 stale; 0 failed'",final)
@@ -244,8 +256,10 @@ class FixtureLaneActivationTests(unittest.TestCase):
         self.assertEqual(live['historyBridge']['schema'],'d2-history-domains/v1')
         self.assertEqual([p['path']for p in live['historyBridge']['authorities']],['.github/scripts/test-data/current75-historical-code-f12.tar.gz','tools/compact-rust-backend/tests/current-emission-history-v1/source-data.tar.gz','tools/compact-rust-backend/tests/current-emission-history-v1/source-data.json'])
         pins=[live['workflow'],live['inputs']['expectedRoles'],live['bootstrap'],live['caller'],*live['code'].values(),*live['historyBridge']['authorities']]
+        historical=historical_d2_code((root/'.github/scripts/test-data/d2-historical-code-ff77.tar.gz').read_bytes())
+        self.assertEqual((len(path.read_bytes()),hashlib.sha256(path.read_bytes()).hexdigest()),(15997,'d628221e27ed9ced4b66a4a399bc18f34667767cbd0a831f86c947305fa368e9'))
         for pin in pins:
-            raw=(root/pin['path']).read_bytes();self.assertEqual(len(raw),pin['bytes']);self.assertEqual(hashlib.sha256(raw).hexdigest(),pin['sha256'])
+            raw=historical[pin['path']]if pin['path']in historical else(root/pin['path']).read_bytes();self.assertEqual(len(raw),pin['bytes']);self.assertEqual(hashlib.sha256(raw).hexdigest(),pin['sha256'])
         self.assertIn(b'BEGIN PGP SIGNATURE',(root/'.github/d2-fixture/delegation.json.asc').read_bytes())
         oldroles=json.loads((root/old['inputs']['expectedRoles']['path']).read_bytes());expected=dict(oldroles)
         for name in ('delegation.json','delegation.json.asc','expected-roles.json'):
@@ -271,6 +285,37 @@ class FixtureLaneActivationTests(unittest.TestCase):
             self.assertEqual(pin['path'],'.github/e08-fixture/delegation.json'+('.asc'if name=='signature'else''))
             self.assertEqual(len(raw),pin['bytes']);self.assertEqual(hashlib.sha256(raw).hexdigest(),pin['sha256'])
 
+    def test_pr831_subject_binds_exact_current_closed_source_and_keeps_old_domains(self):
+        root=stage.ROOT;live=json.loads((root/'.github/pr831-cohort-fixture/delegation.json').read_bytes())
+        old=json.loads((root/'.github/d2-fixture/delegation.json').read_bytes())
+        self.assertEqual(live['schema'],'root-delegated-pr831-cohort-rust-programs-hydration-policy/v1')
+        for field in ('events','purpose','qualifiedFor','notQualifiedFor','source69SHA256','key','authorizedActions','python','systemTools'):
+            self.assertEqual(live[field],old[field])
+        for pin in [live['workflow'],live['bootstrap'],live['caller'],live['inputs']['expectedRoles'],*live['code'].values(),*live['historyBridge']['authorities']]:
+            raw=(root/pin['path']).read_bytes();self.assertEqual((len(raw),hashlib.sha256(raw).hexdigest()),(pin['bytes'],pin['sha256']))
+        self.assertEqual(live['historyBridge'],old['historyBridge'])
+        bridge=live['semanticBridge'];self.assertEqual(bridge['profile'],'pr831-cohort-v1')
+        self.assertEqual(bridge['currentCompilerSource69'],'352ee3b73bef8ba3db222b60b9693f49d7413980df407077e5295eb61ba1ecfc')
+        self.assertEqual(bridge['predecessorCompilerSource69'],old['semanticBridge']['currentCompilerSource69'])
+        self.assertEqual(bridge['historicalOracleSource69'],old['semanticBridge']['historicalOracleSource69'])
+        for kind in ('subject','signature'):
+            pin=live['predecessor'][kind];raw=(root/pin['path']).read_bytes()
+            self.assertEqual(pin['path'],'.github/d2-fixture/delegation.json'+('.asc'if kind=='signature'else''))
+            self.assertEqual((len(raw),hashlib.sha256(raw).hexdigest()),(pin['bytes'],pin['sha256']))
+        roles=json.loads((root/live['inputs']['expectedRoles']['path']).read_bytes())
+        oldroles=json.loads((root/old['inputs']['expectedRoles']['path']).read_bytes())
+        additions={'.github/pr831-cohort-fixture/delegation.json','.github/pr831-cohort-fixture/delegation.json.asc',
+            '.github/pr831-cohort-fixture/expected-roles.json','tools/compact-rust-backend/tests/pr831-cohort-v1/raw-data-review.json',
+            'tools/compact-rust-backend/tests/pr831-cohort-v1/format-data-review.json'}
+        self.assertEqual(len(roles),142);self.assertEqual({n:r for n,r in roles.items()if n not in additions},oldroles)
+        self.assertTrue(all(roles[n]=='verifier'for n in additions))
+        # This is unsigned Source/data inspection, never GPGV or native admission.
+
+    def test_historical_d2_code_archive_refuses_tampering(self):
+        raw=(stage.ROOT/'.github/scripts/test-data/d2-historical-code-ff77.tar.gz').read_bytes()
+        self.assertEqual(len(historical_d2_code(raw)),23)
+        with self.assertRaisesRegex(ValueError,'whole bytes differ'):historical_d2_code(raw+b'extra')
+
     def test_historical_e08_code_whole_archive_refuses_tampering(self):
         raw=(stage.ROOT/'.github/scripts/test-data/e08-historical-code-9c.tar.gz').read_bytes()
         self.assertEqual(len(historical_e08_code(raw)),22)
@@ -280,7 +325,7 @@ class FixtureLaneActivationTests(unittest.TestCase):
 
     def test_actual_d2_receipt_predicates_accept_current_and_refuse_stale_or_unverified(self):
         import current_emission_history_bridge as readable_bridge
-        workflow=(stage.ROOT/'.github/workflows/build-compiler.yml').read_text()
+        workflow=historical_d2_code((stage.ROOT/'.github/scripts/test-data/d2-historical-code-ff77.tar.gz').read_bytes())['.github/workflows/build-compiler.yml'].decode()
         final=workflow.split('      - name: Check full75 current fixtures with independent native import context\n',1)[1].split('      - name:',1)[0]
         # Execute the ACTUAL workflow prefix through every receipt assertion, before fixture outputs/subprocess work.
         prefix=final.split("          import hashlib, json, os, pathlib, subprocess, sys\n",1)[1].split("          prefix='tools/compact-rust-backend/",1)[0]
@@ -304,6 +349,51 @@ class FixtureLaneActivationTests(unittest.TestCase):
                 with mock.patch.dict(os.environ,dict(GITHUB_WORKSPACE=str(stage.ROOT),RUNNER_TEMP=tmp,CURRENT_IMPORT_CONTEXT=json.dumps(context)),clear=True):exec(compile(program,'actual-workflow-d2-receipt','exec'),{})
             run(receipt)
             mutations=[(('schema',),'root-delegated-e08-hydration-caller-receipt/v1'),(('fixedProfile',),'e08'),
+                (('currentCompilerSource69',),receipt['predecessorCompilerSource69']),
+                (('historicalOracleSource69',),receipt['currentCompilerSource69']),
+                (('predecessorCompilerSource69',),receipt['currentCompilerSource69']),
+                (('oraclePurpose',),'PROOF'),(('qualified',),True),(('source69Issued',),True),
+                (('context',),{}),(('scope',),'NATIVE')]
+            mutations += [(('predecessorDelegation',key),'unverified')for key in receipt['predecessorDelegation']]
+            mutations += [(('currentReadableRust75','purpose'),'PROOF'),
+                (('currentReadableRust75','manifest','sha256'),'0'*64),
+                (('currentReadableRust75','archive','sha256'),'0'*64)]
+            for keys,value in mutations:
+                changed=copy.deepcopy(receipt);target=changed
+                for key in keys[:-1]:target=target[key]
+                target[keys[-1]]=value
+                with self.subTest(keys=keys),self.assertRaises(AssertionError):run(changed)
+            changed=copy.deepcopy(receipt);del changed['predecessorDelegation']
+            with self.assertRaises(KeyError):run(changed)
+            changed=copy.deepcopy(receipt);del changed['currentReadableRust75']
+            with self.assertRaises(KeyError):run(changed)
+
+    def test_actual_pr831_receipt_predicates_accept_current_and_refuse_stale_or_unverified(self):
+        import current_emission_history_bridge as readable_bridge
+        workflow=(stage.ROOT/'.github/workflows/build-compiler.yml').read_text()
+        final=workflow.split('      - name: Check full75 current fixtures with independent native import context\n',1)[1].split('      - name:',1)[0]
+        # Execute the ACTUAL workflow prefix through every receipt assertion, before fixture outputs/subprocess work.
+        prefix=final.split("          import hashlib, json, os, pathlib, subprocess, sys\n",1)[1].split("          prefix='tools/compact-rust-backend/",1)[0]
+        program="import hashlib, json, os, pathlib, subprocess, sys\n"+textwrap.dedent(prefix)
+        context=dict(source_sha='a'*40,run_id='2')
+        receipt=dict(schema='root-delegated-pr831-cohort-hydration-caller-receipt/v1',scope='BYTE_INPUT_CONSISTENCY_ONLY',
+            fixedProfile='pr831-cohort-v1',oraclePurpose='RUST_PROGRAMS_BYTE_EQUALITY_ONLY',
+            currentReadableRust75=readable_bridge.readable75_contract(),
+            historicalOracleSource69='430ddb7bc3113f3a028e2099c531ac75e222bb16e588743306b8e6bae7ed15e8',
+            currentCompilerSource69='352ee3b73bef8ba3db222b60b9693f49d7413980df407077e5295eb61ba1ecfc',
+            predecessorCompilerSource69='d2ea6bf0e0cf3ca193da57f176fec353d739d2ee37583009ae7cf6325f5f216f',
+            predecessorDelegation=dict(verificationMethod='GPGV_EXACT_PINNED_PUBLIC_KEYRING',fingerprint='F8851C118C66BF98DB9B1B5DB75A9FB8C6327844',
+                policySHA256='d628221e27ed9ced4b66a4a399bc18f34667767cbd0a831f86c947305fa368e9',
+                signatureSHA256='237cffc37f954f63f87a4d4da28942c90cb6155c255b3ce652a4264bef2e405f',
+                keySHA256='b0805d6781792f7cc9d49a864315af1511c5a246975c8415073182061f59cf62'),
+            context=context,qualified=False,source69Issued=False)
+        with tempfile.TemporaryDirectory()as tmp:
+            path=Path(tmp)/'current-source430-authority';path.mkdir()
+            def run(value):
+                (path/'caller-receipt.json').write_text(json.dumps(value))
+                with mock.patch.dict(os.environ,dict(GITHUB_WORKSPACE=str(stage.ROOT),RUNNER_TEMP=tmp,CURRENT_IMPORT_CONTEXT=json.dumps(context)),clear=True):exec(compile(program,'actual-workflow-d2-receipt','exec'),{})
+            run(receipt)
+            mutations=[(('schema',),'root-delegated-d2-hydration-caller-receipt/v1'),(('fixedProfile',),'d2'),(('schema',),'root-delegated-e08-hydration-caller-receipt/v1'),(('fixedProfile',),'e08'),
                 (('currentCompilerSource69',),receipt['predecessorCompilerSource69']),
                 (('historicalOracleSource69',),receipt['currentCompilerSource69']),
                 (('predecessorCompilerSource69',),receipt['currentCompilerSource69']),
