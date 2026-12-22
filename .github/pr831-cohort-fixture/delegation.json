@@ -5,7 +5,7 @@
   "bootstrap": {
     "bytes": 15432,
     "path": ".github/scripts/source430_native_entry.py",
-    "sha256": "65b93966cbeb17d6d69ab0c0d2f14178b4c500604cabf1da29267e62a9317387"
+    "sha256": "96699cf7cc7ba34c790f038f813b8403599c40016b1e1068e0ff28a3ff61a8df"
   },
   "caller": {
     "bytes": 25005,
@@ -74,9 +74,9 @@
       "sha256": "409840d1e155d8d4e40085c4e94e67111ed82c2de6a9e9b5ef45f46f6f7b85d6"
     },
     "tools/compact-rust-backend/current_emission_source430_gate.py": {
-      "bytes": 37384,
+      "bytes": 38062,
       "path": "tools/compact-rust-backend/current_emission_source430_gate.py",
-      "sha256": "f90f9da45403ab05632e37703fa7429134b3ee2c6a2df97a14ed573e182b3a00"
+      "sha256": "3015d2e4ebe2200df406a190f5addb03ee15c0fbf8710e3877a333631726be16"
     },
     "tools/compact-rust-backend/fixture_inventory.py": {
       "bytes": 27232,
@@ -283,6 +283,6 @@
     "bytes": 193905,
     "job": "fixture-freshness",
     "path": ".github/workflows/build-compiler.yml",
-    "sha256": "5152446eb357d86479966f1ad126979dd76c25c48d9ec1e7951b46a765b1226b"
+    "sha256": "dee2ff63ac0e956a0528599f20423aa9032b5e423776d4978b8a333d0db9246b"
   }
 }
