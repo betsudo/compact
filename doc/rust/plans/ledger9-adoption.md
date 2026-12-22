@@ -1,5 +1,23 @@
 # Ledger 9 adoption on the Rust AST line
 
+## PR831 fixture pin budget: closed current domain — 22 December 2026
+
+The native fixture job at `306165f4` authenticated the original 213 modern and
+76 B4 fixtures, then refused the final copied delegation signature during
+current75 hydration. Its exact current 142-role roster plus 115 Source430 paths
+requires 257 unique pins; the legacy ceiling is 256. Actual cached metadata is
+10,173,688 bytes, below the unchanged 32 MiB limit. The failure was reproduced
+locally through the original capture guard using all retained physical inputs.
+
+The reviewed successor preserves the 256-pin ceiling for historical profiles.
+It permits 257 only after current PR831 Source authentication and the exact
+115-path namespace, and requires the final complete 142-plus-115 union. Whole
+hashes, identities, bulk limits, the byte budget and final barriers remain.
+The complete capture owner passes 22 tests, retaining all 17 original methods.
+These are scoped metadata controls. Closed entry/workflow/subject composition,
+fresh native hydration, the full 75 Rust/67 Program checks and remaining proof,
+strict application/replay and exact-head gates remain required for integration.
+
 ## #831 cohort: local functional checks complete; native admission pending — 22 December 2026
 
 The local successor adopts the complete RustCrypto cohort on merged #828:

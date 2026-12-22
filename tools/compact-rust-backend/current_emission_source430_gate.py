@@ -237,6 +237,7 @@ def load_bindings(root,admission_path,admission_sha256,compiler,*,reproduction_p
     if _v2_inputs is None:activation_required() # Unchanged v1 NULL/fallback law.
     else:v2_qualification_pins(_v2_inputs['qualification_pins'])
     root=Path(root);pins={};states={};cache={};cached=0;bulk_paths=set();bulk_bytes=0;old_bindings=None;successful=False
+    metadata_pin_limit=256
     is_v2=_v2_inputs is not None
     bulk_limit=v2.V2_BULK_FILE_BYTES if is_v2 else 64*1024**2
     bulk_budget=v2.V2_BULK_BYTES if is_v2 else 64*1024**2
@@ -259,7 +260,7 @@ def load_bindings(root,admission_path,admission_sha256,compiler,*,reproduction_p
             body=safe.pin(root,pin);cache[path]=body;cached+=len(body)
         require(history.file_state(root,pin)==before,'Source430 rebound during read')
         pins[path]=dict(pin);states[path]=before
-        require(len(pins)<=256 and cached<=32*1024**2,'finite Source430 metadata budget exceeded');return body
+        require(len(pins)<=metadata_pin_limit and cached<=32*1024**2,'finite Source430 metadata budget exceeded');return body
     def obj(pin):
         value=json.loads(capture(pin));require(isinstance(value,dict),'Source430 metadata object required');return value
     def external(path,digest):
@@ -371,6 +372,12 @@ def load_bindings(root,admission_path,admission_sha256,compiler,*,reproduction_p
             rows,_=v2.source_boundary(_v2_inputs['archived_capture'],streamed,source['rows'],manifest,
                 compiler_import_context['source_sha'],_v2_inputs['expected_roles'],history_bridge=role_authority,fixed_profile=profile)
             v2.authenticate_current(root,manifest,compiler_import_context['source_sha'],history_overlay=True,fixed_profile=profile,expected_roles=_v2_inputs['expected_roles'],history_bridge=role_authority)
+            if profile==hydration.PR831_PROFILE:
+                # source_boundary authenticated the exact142-role sibling; the
+                # unchanged static108 plus seven invocation files need257 pins.
+                require(len(history.legacy.directory_files(root,PREFIX.rstrip('/')))==115,
+                        'exact pr831115 Source430 namespace required')
+                metadata_pin_limit=257
             require(compiler_import_context['run_id']!=v2.ARCHIVED_RUN,'archived capture cannot become current invocation')
             for row in rows:
                 capture({k:row[k]for k in ('path','bytes','sha256')})
@@ -422,6 +429,9 @@ def load_bindings(root,admission_path,admission_sha256,compiler,*,reproduction_p
             capture(issuance['signature']) # V1 signature law is unchanged.
         namespace=set(history.legacy.directory_files(root,PREFIX.rstrip('/')))
         require(namespace=={p for p in pins if p.startswith(PREFIX)},'Source430 namespace has missing/extra evidence')
+        if profile==hydration.PR831_PROFILE:
+            require(len(namespace)==115 and set(pins)==namespace|set(_v2_inputs['expected_roles']),
+                    'exact pr831142 current and115 Source430 pin union required')
         snap=Snapshot(canonical(list(pins.values())),canonical(states),canonical(sorted(namespace)),old_bindings,canonical(sorted(bulk_paths)),bulk_limit);bindings={}
         for ordinal,(row,base,entry)in selected.items():
             case=[p for p in admission['overrides'].values()if '/fixture-%02d/'%ordinal in p['path']]
