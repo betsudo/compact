@@ -1,0 +1,45 @@
+{
+  "schema": "pr831-native-darwin-abc150-format75-observations/v1",
+  "status": "FAILED_RETAINED",
+  "errors": [
+    "AssertionError()"
+  ],
+  "head": "448f75b2b816db9557e029147afad21dc79877ae",
+  "tree": "95c8c9533ba757fb6cc84e2e4b9bbfef0b0ab715",
+  "source69Measured": "352ee3b73bef8ba3db222b60b9693f49d7413980df407077e5295eb61ba1ecfc",
+  "compilerCommands": 150,
+  "phases": [
+    {
+      "phase": "A",
+      "commands": 50,
+      "zeroExit": 50,
+      "sourceSoftwareUnchanged": true
+    },
+    {
+      "phase": "B",
+      "commands": 50,
+      "zeroExit": 50,
+      "sourceSoftwareUnchanged": true
+    },
+    {
+      "phase": "C",
+      "commands": 50,
+      "zeroExit": 50,
+      "sourceSoftwareUnchanged": true
+    }
+  ],
+  "formattedCases": 0,
+  "Programs": 0,
+  "newFormatterExecuted": false,
+  "freshFormatterCompleted75": false,
+  "retentionComplete": true,
+  "sourceUnchanged": true,
+  "qualified": false,
+  "source69Issued": false,
+  "nativeLinux": false,
+  "nativeX86": false,
+  "proofQualification": false,
+  "semanticBridgeAccepted": false,
+  "architecture": "Darwin arm64",
+  "wholeSeconds": 134.1558981249982
+}

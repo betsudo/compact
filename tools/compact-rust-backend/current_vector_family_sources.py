@@ -113,7 +113,7 @@ def _group(path):
 
 def _active(environment=None):
     import current_vector_qualification
-    data, selected_epoch, dependencies = current_vector_qualification.effective_selection(
+    data, selected_epoch, dependencies = current_vector_qualification.selected_effective_selection(
         _rows(), root=ROOT, environment=environment)
     if data["armState"] != "BOUND_FRESH_PRODUCER_CAPTURES_RUST_AND_NATIVE_LEGACY_BINDINGS":
         raise ValueError("current vector-family captures and Rust/proof bindings are unbound")
@@ -258,7 +258,7 @@ def original_current_refusals(directory):
 def epoch(environment=None):
     import current_vector_qualification
     environment = os.environ if environment is None else environment
-    _, selected, _ = current_vector_qualification.effective_selection(
+    _, selected, _ = current_vector_qualification.selected_effective_selection(
         _rows(), root=ROOT, environment=environment, qualify=False)
     key = "COMPACT_VECTOR_FAMILY_SOURCE_EPOCH"
     if key in environment and environment[key] != selected:

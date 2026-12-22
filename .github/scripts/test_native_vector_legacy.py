@@ -15,6 +15,8 @@
 
 """UNIT-only driver refusals and process policy; no Cargo or owner execution."""
 import ast
+import hashlib
+from contextlib import contextmanager
 import copy
 import ctypes
 import os
@@ -33,11 +35,50 @@ spec = importlib.util.spec_from_file_location('native_vector_legacy', Path(__fil
 driver = importlib.util.module_from_spec(spec); spec.loader.exec_module(driver)
 
 
+
+@contextmanager
+def historical_d2_source_root():
+    """Retained original physical69 fixture; no runtime Git/network/epoch patch."""
+    live=Path(__file__).absolute().parents[2]
+    raw=(live/'tools/compact-rust-backend/tests/d2-historical-source69.json').read_bytes()
+    assert hashlib.sha256(raw).hexdigest()=='20be92f37ec8d300ac1e0685e85b73093f1df2c1389d430c1f894a22bec3f563'
+    value=json.loads(raw);rows=value['source69']
+    assert value['schema']=='retained-d2-source69-test-fixture/v1' and len(rows)==69
+    assert value['nativeSource69SHA256']==driver.SOURCE69
+    with tempfile.TemporaryDirectory(prefix='scope76-original-d2-source69-')as directory:
+        root=Path(directory).resolve()
+        for row in rows:
+            relative=Path(row['path'])
+            assert not relative.is_absolute() and '..'not in relative.parts
+            source=(live/'tools/compact-rust-backend/tests/d2-historical-flake.nix')if row['path']=='flake.nix'else live/relative
+            assert source.is_file() and not source.is_symlink() and source.stat().st_mode&0o777==row['mode']
+            body=source.read_bytes();assert len(body)==row['bytes']and hashlib.sha256(body).hexdigest()==row['sha256']
+            target=root/relative;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(body);target.chmod(row['mode'])
+        recipe=root/'.github/scheme-ci/current.json';recipe.parent.mkdir(parents=True,exist_ok=True)
+        recipe.write_text(json.dumps(dict(source69=rows))+'\n')
+        yield root
+
+
 class DriverTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix='scope76-driver-unit-')
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name).resolve()
+
+    def test_explicit_pr831_source69_never_changes_default_d2(self):
+        rows=[]
+        for i in range(69):
+            name='compiler/UNIT-PR831-%02d.ss'%i;p=self.root/name;p.parent.mkdir(exist_ok=True);p.write_text('UNIT '+str(i));p.chmod(0o644)
+            rows.append(dict(path=name,bytes=p.stat().st_size,sha256=driver.sha(p),mode=0o644))
+        recipe=self.root/'.github/scheme-ci/current.json';recipe.parent.mkdir(parents=True);recipe.write_text(json.dumps(dict(source69=rows)))
+        digest=driver.canonical([{k:r[k]for k in ('path','bytes','sha256')}for r in rows])
+        with patch.object(driver,'PR831_SOURCE69',digest):
+            self.assertEqual(len(driver.source69(self.root,fixed_profile='pr831-cohort-v1')),69)
+            with self.assertRaises(ValueError):driver.source69(self.root)
+            with self.assertRaises(ValueError):driver.source69(self.root,fixed_profile='unknown')
+            (self.root/rows[0]['path']).write_text('changed')
+            with self.assertRaises(ValueError):driver.source69(self.root,fixed_profile='pr831-cohort-v1')
+        self.assertEqual(driver.SOURCE69,'d2ea6bf0e0cf3ca193da57f176fec353d739d2ee37583009ae7cf6325f5f216f')
 
     def test_fixed_d2_source69_keeps_membership_body_mode_and_alias_refusals(self):
         self.assertEqual(driver.SOURCE69, 'd2ea6bf0e0cf3ca193da57f176fec353d739d2ee37583009ae7cf6325f5f216f')
@@ -69,14 +110,14 @@ class DriverTests(unittest.TestCase):
             with self.assertRaises(ValueError):driver.source69(self.root)
 
     def test_actual_current_source69_bodies_and_modes(self):
-        # Read the actual checkout bodies without patching the fixed epoch.
-        root = Path(__file__).absolute().parents[2]
-        rows = driver.source69(root)
-        self.assertEqual(len(rows), 69)
-        self.assertEqual(driver.canonical(sorted(rows, key=lambda row: row['path'])),
-                         driver.SOURCE69)
-        self.assertNotEqual(driver.SOURCE69, 'e08eca55e8c772d47b15fb8e074dbcd69ed2039bb2178c53ebaa579a2b79a24a')
-        self.assertNotEqual(driver.SOURCE69, '0'*64)
+        # Keep the original fixed d2 physical body/mode law on its own snapshot.
+        with historical_d2_source_root() as root:
+            rows = driver.source69(root)
+            self.assertEqual(len(rows), 69)
+            self.assertEqual(driver.canonical(sorted(rows, key=lambda row: row['path'])),
+                             driver.SOURCE69)
+            self.assertNotEqual(driver.SOURCE69, 'e08eca55e8c772d47b15fb8e074dbcd69ed2039bb2178c53ebaa579a2b79a24a')
+            self.assertNotEqual(driver.SOURCE69, '0'*64)
 
     def test_runtime_count_requires437_not_old_or_neighbor_counts(self):
         node=next(n for n in ast.walk(ast.parse(Path(driver.__file__).read_text()))

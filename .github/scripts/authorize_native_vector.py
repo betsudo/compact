@@ -56,9 +56,10 @@ def obj(raw):return q.decode(raw)
 def rel(name):return source_v2.relative(name)
 def numeric(value):return type(value)is str and re.fullmatch('[1-9][0-9]*',value)is not None
 
-def policy_contract(p,key,env,read):
-    need(set(p)=={'schema','actions','repository','workflow','events','caller','code','bootstrap','python','key','systemTools','inputs','notQualifiedFor'}
-        and p['schema']==SCHEMA and p['actions']==ACTIONS and p['notQualifiedFor']==EXCLUDED,'finite Vector execution/service delegation required')
+def policy_contract(p,key,env,read,*,fixed_profile="d2"):
+    fixed_profile=q.fixed_profile_value(fixed_profile);current=fixed_profile==q.PR831_PROFILE
+    need(set(p)==({'profile'}if current else set())|{'schema','actions','repository','workflow','events','caller','code','bootstrap','python','key','systemTools','inputs','notQualifiedFor'}
+        and p['schema']==('root-delegated-native-vector-pr831-policy/v1'if current else SCHEMA) and (not current or p['profile']==q.PR831_PROFILE) and p['actions']==ACTIONS and p['notQualifiedFor']==EXCLUDED,'finite Vector execution/service delegation required')
     need(p['repository']=='betsudo/compact'and p['events']==['pull_request','schedule','workflow_dispatch'],'fixed Vector repository/events required')
     need(p['caller']==_boot.code_pins()[SELF]and p['code']=={k:v for k,v in _boot.code_pins().items()if k!=SELF}
         and p['bootstrap']==_boot.entry_pin and p['python']==_boot.python_contract(),'exact reviewed Vector code/bootstrap/Python required')
@@ -66,14 +67,17 @@ def policy_contract(p,key,env,read):
         and p['systemTools']==trust.TOOLS and sha(key)==trust.KEY_SHA,'fixed Root key/system-tool boundary required')
     need(type(p['workflow'])is dict and set(p['workflow'])=={'path','bytes','sha256'}and p['workflow']['path']==WORKFLOW,'fixed workflow required')
     for pin in [p['workflow'],p['caller'],*p['code'].values()]:read(pin)
-    need(set(p['inputs'])=={'actorPlan','actorPeer','software','runtime'},'four externally signed actor/software/runtime inputs required')
+    need(set(p['inputs'])==({'cohortContext'}if current else set())|{'actorPlan','actorPeer','software','runtime'},'four externally signed actor/software/runtime inputs required')
     need(env.get('GITHUB_ACTIONS')=='true'and env.get('GITHUB_REPOSITORY')==p['repository']
         and env.get('GITHUB_EVENT_NAME')in p['events']and env.get('GITHUB_WORKFLOW_REF')==p['repository']+'/'+WORKFLOW+'@'+env.get('GITHUB_REF',''),
         'actual Vector workflow audience differs')
+    if current:
+        need(p['inputs']['cohortContext']['path']=='.github/vector-native-pr831-v1/cohort-context.json' and p['inputs']['actorPlan']['path']=='.github/vector-native-pr831-v1/actor-plan.json','fixed sibling context/actor input paths required')
 
-def actor_contract(plan,peer,pins):
-    need(set(plan)=={'driver','code','bootstrap','mode','sourceSystem','runtimeCount','rustVersion','limits'}
-        and plan['mode']=='native-linux-x64'and plan['sourceSystem']=='x86_64-linux'and plan['runtimeCount']==437
+def actor_contract(plan,peer,pins,*,fixed_profile="d2"):
+    fixed_profile=q.fixed_profile_value(fixed_profile);current=fixed_profile==q.PR831_PROFILE
+    need(set(plan)==({'profile'}if current else set())|{'driver','code','bootstrap','mode','sourceSystem','runtimeCount','rustVersion','limits'}
+        and (not current or plan['profile']==q.PR831_PROFILE)and plan['mode']=='native-linux-x64'and plan['sourceSystem']=='x86_64-linux'and plan['runtimeCount']==437
         and plan['code']==_boot.code_pins()and plan['bootstrap']==_boot.entry_pin
         and plan['rustVersion']=='1.99.0'and plan['driver']==_boot.code_pins()['.github/scripts/native_vector_legacy.py']
         and plan['limits']==dict(seconds=1800,targetBytes=4*1024**3,outputBytes=512*1024**2,cargoHomeBytes=1024**3,liveGiB=30),
@@ -258,9 +262,9 @@ def compiler_archive(session,name,ctx,materials,metadata):
         for d in reversed(opened):os.close(d)
 
 
-def run_native(session,policy,ctx,request,authority,verified,token):
+def run_native(session,policy,ctx,request,authority,verified,token,*,fixed_profile="d2",cohort_authority=None):
     need(set(request)=={'materials','runtimeRoot','compilerZIP'},'exact native material/runtime request required')
-    inputs=policy['inputs'];plan=obj(session.read(inputs['actorPlan']));peer=obj(session.read(inputs['actorPeer']));actor_contract(plan,peer,inputs)
+    inputs=policy['inputs'];plan=obj(session.read(inputs['actorPlan']));peer=obj(session.read(inputs['actorPeer']));actor_contract(plan,peer,inputs,fixed_profile=fixed_profile)
     software=obj(session.read(inputs['software']));runtime=obj(session.read(inputs['runtime']));runtime_root=ROOT/rel(request['runtimeRoot']);software_contract(software,runtime,runtime_root)
     materials=request['materials'];need(set(materials)==q.MATERIALS,'complete seven actual producer roles required')
     compiler_service=api('repos/betsudo/compact/actions/artifacts/'+ctx['artifact_id'],token,session.check)
@@ -275,15 +279,18 @@ def run_native(session,policy,ctx,request,authority,verified,token):
     scheme=driver.pin(Path(recipe['compactc-scheme']['path']))
     need(scheme['sha256']==recipe['compactc-scheme']['sha256']and scheme['path']==recipe['store']+'/bin/compactc-scheme','physical Scheme must match genuine recorder/package role')
     admission=dict(rootGO=True,sourceHead=ctx['source_sha'],sourceTree=tree,planSHA256=inputs['actorPlan']['sha256'],actorSourceAcceptedSHA256=inputs['actorPeer']['sha256'],delegation=verified)
+    if fixed_profile==q.PR831_PROFILE:
+        admission.update(profile=fixed_profile,cohortContext=dict(path=str(ROOT/inputs['cohortContext']['path']),bytes=inputs['cohortContext']['bytes'],sha256=inputs['cohortContext']['sha256']))
     admission_pin=session.write(authority+'/owner-admission.json',admission)
     def absolute(p):return dict(path=str(ROOT/p['path']),bytes=p['bytes'],sha256=p['sha256'])
     config=dict(schema='current-private-scope76-driver-inputs/v1',head=ctx['source_sha'],tree=tree,mode='native-linux-x64',scheme=scheme,publicRecipe=absolute(materials['recipe']),tsRuntime=str(runtime_root),software=software['rows'],cargoHome=software['cargoHome'],actorPeer=absolute(inputs['actorPeer']),admission=absolute(admission_pin),planSHA256=inputs['actorPlan']['sha256'],toolPath=software['toolPath'],rustupHome=software['rustupHome'])
+    if fixed_profile==q.PR831_PROFILE:config.update(schema='pr831-private-scope76-driver-inputs/v1',profile=fixed_profile,cohortContext=absolute(inputs['cohortContext']))
     driver_pin=session.write(authority+'/driver-inputs.json',config);session.finish_metadata();captured.final()
     # The signed policy explicitly delegates this action; no unsigned helper manufactures trusted GO.
     previous=dict(os.environ);os.environ['PATH']=software['toolPath']
     output=ROOT/q.RUNTIME_PREFIX/('native-owners-'+ctx['run_id']+'-'+ctx['run_attempt'])
     try:
-        code=driver.main(['--source-root',str(ROOT),'--inputs',str(ROOT/driver_pin['path']),'--inputs-sha256',driver_pin['sha256'],'--output',str(output),'--deadline-unix',str(time.time()+max(0,1800-(time.monotonic()-session.started)))])
+        code=driver.main((['--fixed-profile',fixed_profile]if fixed_profile==q.PR831_PROFILE else[])+['--source-root',str(ROOT),'--inputs',str(ROOT/driver_pin['path']),'--inputs-sha256',driver_pin['sha256'],'--output',str(output),'--deadline-unix',str(time.time()+max(0,1800-(time.monotonic()-session.started)))])
     finally:os.environ.clear();os.environ.update(previous)
     need(code==0,'native original-owner driver failed; preserve every byte')
     after=q.Evidence(ROOT);_,_,finish_material=q.producer_material(after,value,ctx);finish_material();after.final()
@@ -291,6 +298,7 @@ def run_native(session,policy,ctx,request,authority,verified,token):
     for family,pin in owners.items():
         evidence=q.Evidence(ROOT);value=evidence.obj(pin);finish=owner_finish(ROOT,pin,value,family,ctx);evidence.dependencies.update(finish.paths);finish();evidence.final()
     body=dict(schema='finite-current-vector-native-job-inputs/v1',context=ctx,source69SHA256=source69,recipe=materials['recipe'],owners=owners,workflowSHA256=policy['workflow']['sha256'],jobID=job['id'])
+    if fixed_profile==q.PR831_PROFILE:body.update(schema='finite-pr831-vector-native-job-inputs/v1',profile=fixed_profile,cohortContext=dict(inputs['cohortContext'],mode='100644'),cohortAuthority=cohort_authority)
     return dict(status='NATIVE_OWNERS_OBSERVED_NOT_SERVICE_ADMITTED',inputs=session.write(authority+'/native-job-inputs.json',body),qualified=False)
 
 
@@ -302,23 +310,27 @@ def owner_finish(root,pin,value,family,ctx):
 def qualified_pin(path):
     path=driver.physical(path);s=path.stat();return dict(path=path.relative_to(ROOT).as_posix(),bytes=s.st_size,sha256=driver.sha(path),mode='100'+format(stat.S_IMODE(s.st_mode),'03o'))
 
-def completed(session,policy,ctx,request,authority,token):
+def completed(session,policy,ctx,request,authority,token,*,fixed_profile="d2"):
     need(set(request)=={'nativeArtifactID','nativeArtifactZIP'},'exact completed native artifact request required');need(numeric(request['nativeArtifactID']),'actual artifactID required')
     run,jobs=service(ctx,token,session.check);head=q.workflow_run_identity(run,ctx,WORKFLOW,root=ROOT);job=native_job(jobs,ctx,head,True)
     metadata=api('repos/betsudo/compact/actions/artifacts/'+request['nativeArtifactID'],token,session.check)
     need(str(metadata.get('id'))==request['nativeArtifactID'],'actual artifact ID differs')
     inputs,archive=archive_inputs(session,request['nativeArtifactZIP'],metadata,ctx)
-    need(set(inputs)=={'schema','context','source69SHA256','recipe','owners','workflowSHA256','jobID'}and inputs['schema']=='finite-current-vector-native-job-inputs/v1'
+    need(set(inputs)==({'profile','cohortContext','cohortAuthority'}if fixed_profile==q.PR831_PROFILE else set())|{'schema','context','source69SHA256','recipe','owners','workflowSHA256','jobID'}and inputs['schema']==('finite-pr831-vector-native-job-inputs/v1'if fixed_profile==q.PR831_PROFILE else'finite-current-vector-native-job-inputs/v1')
         and inputs['context']==ctx and str(inputs['jobID'])==str(job['id'])and inputs['workflowSHA256']==policy['workflow']['sha256'],'artifact/native job/context inputs differ')
     pins={name:session.write(authority+'/'+name+'.json',body)for name,body in dict(run=run,jobs=jobs,inputs=inputs).items()}
     workflow=dict(source=dict(policy['workflow'],mode='100644'),**{k:dict(p,mode='100444')for k,p in pins.items()})
     admission=dict(context=ctx,workflow={k:workflow[k]for k in('run','jobs','inputs')})
-    evidence=q.Evidence(ROOT);q.native_workflow(evidence,workflow,ctx,inputs['owners'],inputs['source69SHA256'],inputs['recipe'],admission=admission);evidence.final()
+    if fixed_profile==q.PR831_PROFILE:
+        need(inputs['profile']==fixed_profile and inputs['cohortContext']==dict(policy['inputs']['cohortContext'],mode='100644'),'completed signed cohort differs')
+        admission['cohortContext']=inputs['cohortContext']
+    evidence=q.Evidence(ROOT);q.native_workflow(evidence,workflow,ctx,inputs['owners'],inputs['source69SHA256'],inputs['recipe'],admission=admission,fixed_profile=fixed_profile);evidence.final()
     return dict(status='COMPLETED_NATIVE_SERVICE_PINS_ADMITTED_NOT_QUALIFIED',admission=session.write(authority+'/invocation-admission.json',admission),archive=archive,qualified=False)
 
 
 def main():
     ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('action',choices=AUDIENCES)
+    ap.add_argument('--fixed-profile',choices=('d2',q.PR831_PROFILE),default='d2')
     for name in('policy','policy-signature','context','context-sha256','request','request-sha256'):ap.add_argument('--'+name,required=True)
     args=ap.parse_args();session=Session(1800 if args.action=='run'else 600);result=None
     try:
@@ -345,13 +357,17 @@ def main():
         before_tools=trust.tools()
         try:verified=trust.verify_policy(SimpleNamespace(write=writer),gpg_root,key,subject,signature)
         finally:gpg_root.close();home.close()
-        policy=obj(subject);policy_contract(policy,key,env,session.read)
+        policy=obj(subject);policy_contract(policy,key,env,session.read,fixed_profile=args.fixed_profile)
+        if args.fixed_profile==q.PR831_PROFILE:
+            need(args.policy=='.github/vector-native-pr831-v1/delegation.json','fixed sibling native policy path required')
+            e=q.Evidence(ROOT);q.cohort_inputs(e,dict(policy['inputs']['cohortContext'],mode='100644'));e.final()
         for pin in [policy['workflow'],policy['caller'],*policy['code'].values(),_boot.entry_pin]:
             need(session.git('show',ctx['source_sha']+':'+pin['path'])==session.read(pin),'delegated code/workflow differs from actual execution Git body')
         for pin in policy['inputs'].values():session.read(pin)
         request=obj(session.read(dict(session.file(args.request),sha256=args.request_sha256)))
         token=env.get('GH_TOKEN')or env.get('GITHUB_TOKEN');need(token,'read-only service token required')
-        result=run_native(session,policy,ctx,request,authority,verified,token)if args.action=='run'else completed(session,policy,ctx,request,authority,token)
+        native_authority=dict(subject=dict(policy_pin,mode='100644'),signature=dict(session.file(args.policy_signature),mode='100644'),verification=verified)
+        result=run_native(session,policy,ctx,request,authority,verified,token,fixed_profile=args.fixed_profile,cohort_authority=native_authority)if args.action=='run'else completed(session,policy,ctx,request,authority,token,fixed_profile=args.fixed_profile)
         need(trust.tools()==before_tools,'Root system tool identity changed');session.finish_metadata();result['delegation']=verified
         text=data(result).decode();sys.stdout.write(text);sys.stdout.flush();session.check()
     finally:session.close()

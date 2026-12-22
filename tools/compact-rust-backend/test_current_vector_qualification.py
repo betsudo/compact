@@ -420,5 +420,64 @@ class QualificationTests(unittest.TestCase):
         self.assertIn("independent pinned native qualification context",feature)
 
 
+
+class Pr831SelectionContracts(unittest.TestCase):
+    """UNIT-only shapes/projection. No fake signed/native-positive fixture."""
+    def cohort(self):
+        pin=lambda name,n,h:dict(path='UNIT/'+name,bytes=n,sha256=h,mode='100644')
+        v=dict(schema='fixed-pr831-cohort-context/v1',state='BOUND_EXACT_CURRENT_COHORT_INPUTS',profile=q.PR831_PROFILE,baseTable=dict(q.PR831_BASE),currentCompilerSource69=q.PR831_SOURCE69,predecessorCompilerSource69='d2ea6bf0e0cf3ca193da57f176fec353d739d2ee37583009ae7cf6325f5f216f',currentRefusalTable=dict(q.PR831_REFUSAL),currentReadableRaw=dict(q.PR831_RAW),fixtureProfile=q.PR831_PROFILE,allCurrentAfterimageCodeClosure=pin('UNAUTHENTICATED-code.json',1,'0'*64),scope=q.PR831_SCOPE)
+        for name,(n,h)in q.PR831_DATA.items():v[name]=pin(name,n,h)
+        return v
+    def view(self):
+        p=dict(path='UNIT/unqualified.json',bytes=1,sha256='0'*64,mode='100444')
+        return dict(schema=q.PR831_VIEW_SCHEMA,profile=q.PR831_PROFILE,baseTableSHA256=q.PR831_BASE['sha256'],cohortContext=p,invocationAdmissionSHA256='a'*64,slots=dict(freshProducerDescriptor=p,freshSource69Epoch=q.PR831_SOURCE69,nativeLegacyWorkflowBinding=p))
+    def test_exact_shape_and_only_refusal_overlay_is_hashed_without_mutating_base(self):
+        c=self.cohort();self.assertIs(q.cohort_shape(c),c)
+        base=family._rows();original=copy.deepcopy(base);view=self.view();v,epoch=q.pr831_effective_data(base,view,c,'a'*64)
+        self.assertEqual(base,original);self.assertEqual(set(view['slots']),q.SLOTS)
+        allowed=set(q.SLOTS)|{'currentRefusalTable'}
+        for name,value in base['activation'].items():
+            if name not in allowed:self.assertEqual(v['activation'][name],value)
+        self.assertEqual(v['activation']['currentRefusalTable'],q.PR831_REFUSAL)
+        self.assertEqual(epoch,q.digest(json.dumps(v,sort_keys=True,separators=(',',':')).encode()))
+        self.assertNotEqual(epoch,family.TABLE_SHA256)
+    def test_missing_extra_old_mixed_and_unbound_context_refuse(self):
+        for mutation in ('missing','extra','old-source','old-refusal','old-marker','unbound','missing-code'):
+            c=self.cohort()
+            if mutation=='missing':c.pop('formatterReview')
+            elif mutation=='extra':c['RootGO']=True
+            elif mutation=='old-source':c['currentCompilerSource69']=c['predecessorCompilerSource69']
+            elif mutation=='old-refusal':c['currentRefusalTable']['sha256']='0'*64
+            elif mutation=='old-marker':c['currentReadableRaw']['sha256']='0'*64
+            elif mutation=='unbound':c['state']='UNBOUND'
+            else:c['allCurrentAfterimageCodeClosure']=None
+            with self.subTest(mutation=mutation),self.assertRaises(ValueError):q.cohort_shape(c)
+    def test_view_exact_three_slots_profile_epoch_and_external_invocation_refusals(self):
+        for mutation in ('missing','extra-slot','old-profile','old-source','invocation','extra-field'):
+            v=self.view()
+            if mutation=='missing':v['slots'].pop('nativeLegacyWorkflowBinding')
+            elif mutation=='extra-slot':v['slots']['currentRefusalTable']=q.PR831_REFUSAL
+            elif mutation=='old-profile':v['profile']='d2'
+            elif mutation=='old-source':v['slots']['freshSource69Epoch']='d2ea6bf0e0cf3ca193da57f176fec353d739d2ee37583009ae7cf6325f5f216f'
+            elif mutation=='invocation':v['invocationAdmissionSHA256']='b'*64
+            else:v['qualified']=True
+            with self.subTest(mutation=mutation),self.assertRaises(ValueError):q.pr831_view_shape(v,'a'*64)
+    def test_context_role_never_replaces_old_admission_contract(self):
+        old=dict(context=CONTEXT,workflow={n:dict(path='UNIT/'+n,bytes=1,sha256='0'*64,mode='100444')for n in ('run','jobs','inputs')})
+        self.assertIs(q.admission_shape(old),old)
+        new=dict(old,cohortContext=self.view()['cohortContext']);self.assertIs(q.pr831_admission_shape(new),new)
+        with self.assertRaises(ValueError):q.admission_shape(new)
+        with self.assertRaises(ValueError):q.pr831_admission_shape(old)
+        with self.assertRaises(ValueError):q.pr831_admission_shape(dict(new,profile=q.PR831_PROFILE))
+    def test_profile_marker_partial_unknown_and_argument_mismatch_cannot_select(self):
+        base=family._rows()
+        for env,arg in [({'COMPACT_VECTOR_QUALIFICATION_PROFILE':'unknown'},None),({'COMPACT_VECTOR_QUALIFICATION_PROFILE':q.PR831_PROFILE},None),({'COMPACT_VECTOR_QUALIFICATION_PROFILE':q.PR831_PROFILE},'d2'),({},q.PR831_PROFILE)]:
+            with self.subTest(environment=env,argument=arg),self.assertRaises(ValueError):q.selected_effective_selection(base,environment=env,fixed_profile=arg,qualify=False)
+    def test_unsigned_shape_is_not_native_or_service_authority(self):
+        with tempfile.TemporaryDirectory()as directory:
+            root=Path(directory).resolve();e=q.Evidence(root)
+            with self.assertRaises(ValueError):q.cohort_authority(e,dict(profile=q.PR831_PROFILE,cohortContext=None),self.view()['cohortContext'])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -39,6 +39,8 @@ import tomllib
 import traceback
 
 SOURCE69 = 'd2ea6bf0e0cf3ca193da57f176fec353d739d2ee37583009ae7cf6325f5f216f'
+PR831_PROFILE='pr831-cohort-v1'
+PR831_SOURCE69='352ee3b73bef8ba3db222b60b9693f49d7413980df407077e5295eb61ba1ecfc'
 GENERATOR = 'tools/compact-rust-backend/tests/vector-family-current/legacy-harness/prepare_legacy_harness.py'
 EXPECTED = {'product': (25, 32, 1, 124), 'literal': (31, 50, 0, 200)}
 GLOBAL_SECONDS = 1800
@@ -132,7 +134,8 @@ def commit_parents(raw):
     return parents
 
 
-def source69(root):
+def source69(root,*,fixed_profile="d2"):
+    need(fixed_profile in ("d2",PR831_PROFILE),"explicit fixed native source profile required")
     listed = json.loads(physical(root/'.github/scheme-ci/current.json').read_bytes())['source69']
     need(len(listed) == 69 and len({row['path'] for row in listed}) == 69, 'exact69 compiler source domain')
     rows = []
@@ -142,7 +145,7 @@ def source69(root):
         path = physical(root/name)
         need(stat.S_IMODE(path.stat().st_mode) == row['mode'], 'compiler source mode differs')
         rows.append(dict(path=name, bytes=path.stat().st_size, sha256=sha(path)))
-    need(canonical(sorted(rows,key=lambda row:row['path'])) == SOURCE69, 'actual69 compiler bodies d2 required')
+    need(canonical(sorted(rows,key=lambda row:row['path'])) == (PR831_SOURCE69 if fixed_profile==PR831_PROFILE else SOURCE69), 'actual69 compiler bodies fixed profile required')
     return rows
 
 
@@ -379,6 +382,7 @@ def main(argv=None):
     need(__debug__, 'optimized Python refused')
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--source-root', required=True, type=Path)
+    ap.add_argument('--fixed-profile',choices=('d2',PR831_PROFILE),default='d2')
     ap.add_argument('--inputs', required=True, type=Path)
     ap.add_argument('--inputs-sha256', required=True)
     ap.add_argument('--output', required=True, type=Path)
@@ -389,8 +393,13 @@ def main(argv=None):
     inputs_path = physical(args.inputs)
     need(inputs_path.stat().st_size <= 4*1024**2 and sha(inputs_path) == args.inputs_sha256, 'bounded externally pinned inputs required')
     config = json.loads(inputs_path.read_bytes())
-    need(set(config) == {'schema','head','tree','mode','scheme','publicRecipe','tsRuntime','software','cargoHome','actorPeer','admission','planSHA256','toolPath','rustupHome'}, 'exact driver inputs required')
-    need(config['schema'] == 'current-private-scope76-driver-inputs/v1', 'explicit driver input schema')
+    current=args.fixed_profile==PR831_PROFILE
+    need(set(config) == ({'profile','cohortContext'}if current else set())|{'schema','head','tree','mode','scheme','publicRecipe','tsRuntime','software','cargoHome','actorPeer','admission','planSHA256','toolPath','rustupHome'}, 'exact driver inputs required')
+    need(config['schema'] == ('pr831-private-scope76-driver-inputs/v1'if current else'current-private-scope76-driver-inputs/v1'), 'explicit driver input schema')
+    if current:
+        need(config['profile']==PR831_PROFILE and config['mode']=='native-linux-x64','explicit native successor profile required')
+        context_path=pinned(config['cohortContext']);cohort=json.loads(context_path.read_bytes());admitted=json.loads(pinned(config['admission']).read_bytes())
+        need(cohort.get('state')=='BOUND_EXACT_CURRENT_COHORT_INPUTS' and cohort.get('profile')==PR831_PROFILE and cohort.get('currentCompilerSource69')==PR831_SOURCE69 and admitted.get('profile')==PR831_PROFILE and admitted.get('cohortContext')==config['cohortContext'],'native driver context differs from verified parent admission')
     need(re.fullmatch('[0-9a-f]{40}',config['tree']) is not None and re.fullmatch('[0-9a-f]{64}',config['planSHA256']) is not None, 'exact tree/externally admitted plan required')
     event_pin=None;event=None
     if config['mode']=='native-linux-x64':
@@ -453,7 +462,7 @@ def main(argv=None):
         record('defer')
         return 1
     try:
-        before_source = source(); before_runtime = tree(runtime); before_compiler_source = source69(root)
+        before_source = source(); before_runtime = tree(runtime); before_compiler_source = source69(root,fixed_profile=args.fixed_profile)
         need(len(before_runtime)==437,'complete authenticated437-file TypeScript runtime required')
     except BaseException as ex:
         (evidence/'preparation-failure.json').write_text(json.dumps(dict(error=repr(ex),status='FAILED_RETAINED',qualified=False))+'\n')
@@ -476,6 +485,7 @@ def main(argv=None):
                   sourceHead=config['head'],sourceTree=config['tree'],eventPayload=event_pin,staging=staging.receipt,error=None, ownerResults=[])
     try:
         phases.save('source-before.json',before_source); phases.save('runtime-before.json',before_runtime)
+        if current:result.update(profile=PR831_PROFILE,cohortContext=config['cohortContext'])
         phases.save('source69-before.json',before_compiler_source); phases.save('software-before.json',config['software'])
         rust_version=phases.run('rustc-version',['rustc','+1.99.0','-vV'],30).read_text()
         cargo_version=phases.run('cargo-version',['cargo','+1.99.0','--version'],30).read_text()
