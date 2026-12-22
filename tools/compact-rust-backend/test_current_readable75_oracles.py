@@ -15,6 +15,8 @@
 
 """Real fixed75 readable data and physical refusal controls; no compiler/proofs."""
 import json
+import io
+import tarfile
 import ast
 import copy
 import importlib.util
@@ -149,20 +151,44 @@ class Readable75OracleTests(unittest.TestCase):
 
  def _actual_permission_boundary(self):
   raw=(ROOT/'.github/d2-fixture/delegation.json').read_bytes();subject=json.loads(raw)
+  signature=(ROOT/'.github/d2-fixture/delegation.json.asc').read_bytes()
+  self.assertEqual((len(raw),hashlib.sha256(raw).hexdigest()),(15997,'d628221e27ed9ced4b66a4a399bc18f34667767cbd0a831f86c947305fa368e9'))
+  self.assertEqual((len(signature),hashlib.sha256(signature).hexdigest()),(870,'237cffc37f954f63f87a4d4da28942c90cb6155c255b3ce652a4264bef2e405f'))
+  # D2 is a historical signed domain, separate from live PR831 Code/entry.
+  archive=(ROOT/'.github/scripts/test-data/d2-historical-code-ff77.tar.gz').read_bytes()
+  self.assertEqual((len(archive),hashlib.sha256(archive).hexdigest()),(161603,'af92f782233f4ede06252b6c81f8929dd2dba49b0f102bb264b85314a3763ba5'))
+  with tarfile.open(fileobj=io.BytesIO(archive),mode='r:gz')as source:
+   members=source.getmembers()
+   self.assertEqual((len(members),len({m.name for m in members}),sum(m.size for m in members)),(23,23,696293))
+   self.assertTrue(all(m.isfile()and m.mode==0o444 and not m.name.startswith('/')and '..'not in Path(m.name).parts for m in members))
+   historical={m.name:source.extractfile(m).read()for m in members}
+  code_domain={p['path']for p in [subject['bootstrap'],subject['caller'],subject['workflow'],*subject['code'].values()]}
+  self.assertEqual(set(historical),code_domain)
+  data_domain={pin['path']for pin in [*bridge.READABLE75_PINS.values(),*bridge.AUTHORITY_PINS]}
+  self.assertFalse(code_domain&data_domain)
   roles=json.loads((ROOT/subject['inputs']['expectedRoles']['path']).read_bytes())
   # Reuse the existing pure unit-authority function loader. Only its runner/
   # bootstrap objects are unit stubs; all subject, Code and data pins are real.
   path=ROOT/'.github/scripts/test_source430_native_authority.py'
   spec=importlib.util.spec_from_file_location('_readable75_authority_test_support',path)
   support=importlib.util.module_from_spec(spec);spec.loader.exec_module(support)
-  namespace=support.caller_functions();pins=support.assignments(support.ENTRY)['PINS']
-  entry=(ROOT/'.github/scripts/source430_native_entry.py').read_bytes()
+  namespace=support.caller_functions()
+  entry=historical['.github/scripts/source430_native_entry.py']
+  assignment=next(node for node in ast.parse(entry).body if isinstance(node,ast.Assign)
+                  and any(isinstance(target,ast.Name)and target.id=='PINS'for target in node.targets))
+  pins=ast.literal_eval(assignment.value)
   entry_pin=dict(path='.github/scripts/source430_native_entry.py',bytes=len(entry),sha256=hashlib.sha256(entry).hexdigest())
   namespace['_boot']=SimpleNamespace(entry_pin=entry_pin,code_pins=lambda:pins,python_contract=lambda:namespace['PYTHON'])
   namespace['legacy']=SimpleNamespace(TOOLS=subject['systemTools'])
   key=(ROOT/'.github/keys/ledger9-vector-source-signing.asc').read_bytes();reads=[]
   def read(pin):
-   body=(ROOT/pin['path']).read_bytes();self.assertEqual((len(body),hashlib.sha256(body).hexdigest()),(pin['bytes'],pin['sha256']));reads.append(pin['path']);return body
+   # Closed historical Code has no fallback to a live body; shared immutable
+   # readable/f12 data stays in its original separately pinned physical domain.
+   if pin['path']in code_domain:body=historical[pin['path']]
+   else:
+    self.assertIn(pin['path'],data_domain)
+    body=(ROOT/pin['path']).read_bytes()
+   self.assertEqual((len(body),hashlib.sha256(body).hexdigest()),(pin['bytes'],pin['sha256']));reads.append(pin['path']);return body
   ref='refs/pull/828/merge'
   env=dict(GITHUB_ACTIONS='true',GITHUB_REPOSITORY=subject['repository'],GITHUB_JOB=subject['workflow']['job'],GITHUB_EVENT_NAME='pull_request',GITHUB_REF=ref,GITHUB_WORKFLOW_REF=subject['repository']+'/'+subject['workflow']['path']+'@'+ref)
   def caller(value,profile='d2',history=True):
@@ -193,7 +219,7 @@ class Readable75OracleTests(unittest.TestCase):
    with self.subTest(contract=name,validator='delegation'),self.assertRaises(ValueError):
     hydration.delegation_subject(json.dumps(changed).encode(),roles,fixed_profile='d2',history_bridge=True)
    with self.subTest(contract=name,validator='caller'),self.assertRaises(ValueError):caller(changed)
-  for profile,history in [('source430',False),('e08',False),('d2',False),('e08',True)]:
+  for profile,history in [('source430',False),('e08',False),('d2',False),('e08',True),('pr831-cohort-v1',True)]:
    with self.subTest(profile=profile,history=history,validator='delegation'),self.assertRaises(ValueError):
     hydration.delegation_subject(raw,roles,fixed_profile=profile,history_bridge=history)
    with self.subTest(profile=profile,history=history,validator='caller'),self.assertRaises(ValueError):caller(subject,profile,history)

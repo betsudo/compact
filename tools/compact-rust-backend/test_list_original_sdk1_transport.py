@@ -2,12 +2,24 @@
 # SPDX-License-Identifier: Apache-2.0
 """Pure source/metadata controls. No SDK, key, context or vector construction."""
 import unittest
+import hashlib
 import tomllib
 
 from list_original_sdk1_transport import (
     API_PACKAGE, ROOT, SDK1, RUNTIME_NAMES, TransportError,
     original_source_binding, release_metadata, runtime_manifest,
 )
+
+
+HISTORICAL_RUNTIME = ROOT / "tools/compact-rust-backend/tests/list-original-sdk1-transport/f11-runtime-Cargo.toml"
+HISTORICAL_RUNTIME_SHA256 = "8379871eb16d6d20fb94ce0d04d5b3d4807b8c29153d07973a9ec17d2fc909e9"
+
+
+def historical_runtime():
+    body = HISTORICAL_RUNTIME.read_bytes()
+    if hashlib.sha256(body).hexdigest() != HISTORICAL_RUNTIME_SHA256:
+        raise AssertionError("exact f11 runtime Cargo fixture required")
+    return body.decode()
 
 
 def graph():
@@ -43,7 +55,7 @@ class SourceTransportTests(unittest.TestCase):
             original_source_binding(body.replace(b"Size should be 2", b"Size should be 3", 1))
 
     def test_runtime_transport_retains_features_and_non_sdk_inputs(self):
-        before = (ROOT / "runtime-rs/Cargo.toml").read_text()
+        before = historical_runtime()
         after, changes = runtime_manifest(before)
         parsed = tomllib.loads(after)
         self.assertTrue(parsed["dependencies"]["midnight-ledger-v9"]["optional"])
@@ -54,11 +66,57 @@ class SourceTransportTests(unittest.TestCase):
         self.assertEqual({x["name"] for x in changes}, RUNTIME_NAMES)
 
     def test_unreviewed_current_header_or_new_sdk_owner_refuses(self):
-        body = (ROOT / "runtime-rs/Cargo.toml").read_text()
+        body = historical_runtime()
         for changed in [body.replace("=0.8.2", "=0.8.4"), body.replace("1791bde2615462be3674a6f0e66d2346355a777e", "0" * 40),
                         body.replace("[dependencies]\n", '[dependencies]\nmidnight-unreviewed = "1"\n') ]:
+            self.assertNotEqual(changed, body)
             with self.assertRaises(TransportError):
                 runtime_manifest(changed)
+
+    def test_explicit_pr831_runtime_transport_retains_features_and_non_sdk_inputs(self):
+        before = (ROOT / "runtime-rs/Cargo.toml").read_text()
+        after, changes = runtime_manifest(before, source_profile="pr831-cohort-v1")
+        parsed = tomllib.loads(after)
+        self.assertTrue(parsed["dependencies"]["midnight-ledger-v9"]["optional"])
+        self.assertEqual(parsed["dependencies"]["midnight-proofs"]["version"], "=0.8.3")
+        self.assertNotIn("git", parsed["dependencies"]["midnight-storage"])
+        self.assertEqual(parsed["dependencies"]["midnight-storage"]["version"], "=3.0.0")
+        self.assertEqual(parsed["features"], tomllib.loads(before)["features"])
+        self.assertEqual({x["name"] for x in changes}, RUNTIME_NAMES)
+        for section in ("dependencies", "dev-dependencies"):
+            for name, value in tomllib.loads(before)[section].items():
+                if name not in RUNTIME_NAMES:
+                    self.assertEqual(parsed[section][name], value)
+
+    def test_explicit_pr831_refuses_changed_revisions_versions_repositories_or_roster(self):
+        body = (ROOT / "runtime-rs/Cargo.toml").read_text()
+        for changed in [
+            body.replace("=0.8.2", "=0.8.4"),
+            body.replace("054aaad9a514bc2716fbf19649d4831395608738", "0" * 40, 1),
+            body.replace("33b39fa72b806bb398f499fcd9f761b526c9aae6", "0" * 40, 1),
+            body.replace("054aaad9a514bc2716fbf19649d4831395608738",
+                         "1791bde2615462be3674a6f0e66d2346355a777e", 1),
+            body.replace("33b39fa72b806bb398f499fcd9f761b526c9aae6",
+                         "96834aaca24b561053343bf50b4fc1743ddc26ef", 1),
+            body.replace("https://github.com/betsudo/midnight-ledger",
+                         "https://github.com/unreviewed/midnight-ledger", 1),
+            body.replace("[dependencies]\n", '[dependencies]\nmidnight-unreviewed = "1"\n'),
+        ]:
+            self.assertNotEqual(changed, body)
+            with self.assertRaisesRegex(TransportError,
+                                        "UNEXPECTED_CURRENT_RUNTIME_SDK_HEADER|RUNTIME_SDK_ROSTER_CHANGED"):
+                runtime_manifest(changed, source_profile="pr831-cohort-v1")
+
+    def test_fixed_profiles_refuse_cross_epoch_and_unknown_selection(self):
+        current = (ROOT / "runtime-rs/Cargo.toml").read_text()
+        historical = historical_runtime()
+        with self.assertRaisesRegex(TransportError, "UNEXPECTED_CURRENT_RUNTIME_SDK_HEADER"):
+            runtime_manifest(current)
+        with self.assertRaisesRegex(TransportError, "UNEXPECTED_CURRENT_RUNTIME_SDK_HEADER"):
+            runtime_manifest(historical, source_profile="pr831-cohort-v1")
+        for profile in ("", "current", "pr831-cohort-v2", None, []):
+            with self.assertRaisesRegex(TransportError, "UNKNOWN_RUNTIME_SOURCE_PROFILE"):
+                runtime_manifest(current, source_profile=profile)
 
     def test_legacy_presence_is_not_a_global_single_version_refusal(self):
         data = graph()

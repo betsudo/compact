@@ -166,6 +166,14 @@ class ReadableSdkWorkflowTests(unittest.TestCase):
             self.assertEqual(before.count(line), 1)
             self.assertNotIn("--current-readable-raw", before)
             after = before.replace(line, line.removesuffix("\n") + " --current-readable-raw\n", 1)
+            if (row["job"], row["step"]) == (
+                    "component-vector-proof", "Qualify migrated Ledger 9 Vector proofs"):
+                # One separately reviewed current-profile route; every other byte stays exact.
+                context_line = '            COMPACT_VECTOR_QUALIFICATION_CONTEXT="$VECTOR_ADMISSION" COMPACT_VECTOR_QUALIFICATION_CONTEXT_SHA256="$VECTOR_ADMISSION_SHA256" \\\n'
+                profile_line = '            COMPACT_VECTOR_QUALIFICATION_PROFILE=pr831-cohort-v1 \\\n'
+                self.assertEqual(after.count(context_line), 1)
+                self.assertNotIn(profile_line, after)
+                after = after.replace(context_line, profile_line + context_line, 1)
             self.assertEqual(self.workflow_step(workflow, row["job"], row["step"]), after)
 
     def assert_selected_workflow_routes(self, workflow):
@@ -241,7 +249,11 @@ class ReadableSdkWorkflowTests(unittest.TestCase):
         line = routes[2]["flagLine"].removesuffix("\n") + " --current-readable-raw\n"
         unsupported = next(line for line in workflow.splitlines()
                            if "check_component_product_vector_proof.py --compiler-receipt" in line)
+        profile_line = '            COMPACT_VECTOR_QUALIFICATION_PROFILE=pr831-cohort-v1 \\\n'
         mutations = (
+            workflow.replace(profile_line, "", 1),
+            workflow.replace(profile_line, profile_line.replace("pr831-cohort-v1", "d2"), 1),
+            workflow.replace(profile_line, profile_line + profile_line, 1),
             workflow.replace(line, routes[2]["flagLine"], 1),
             workflow.replace(line, line.removesuffix("\n") + " --current-readable-raw\n", 1),
             workflow.replace(unsupported, unsupported + " --current-readable-raw", 1),
