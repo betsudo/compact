@@ -1,6 +1,31 @@
 # Ledger 9 upstream compatibility
 
-## PR831 fixture pin budget: closed current domain — 22 December 2026
+## #831 current status: local repairs; native requalification pending — 22 December 2026
+
+Signed local Source `60b1977b` contains the reviewed qualification-budget repair.
+Published `22408877` CI remains failed at stale historical readable16 runtime
+pins and the shared 128-pin qualification ceiling. Successful native Rust,
+fixture/current75 and original Vector-owner results retain their exact earlier
+Source epochs; they do not qualify the local successor.
+
+Independent Data review `6db68188` accepts all 14 original readable SDK modes
+and 27 fresh selected proof calls on Darwin arm64, with independent verification,
+funded default-strict application and unchanged-serialization replay refusal.
+The first six API results retain their earlier dirty-Source snapshots with the
+same 19 adopted bodies; the unit API and seven proof owners ran at clean
+`54fb1fab`. These local results grant no native Linux/x86 qualification.
+
+Source review `be4272dc` accepts the three-path budget repair: the default limit
+stays 128; only the authenticated exact 51-pin current cohort can use the hard
+138-pin total. All 30 qualification controls and the header check pass after
+adoption. Independent review `431afc5c` accepts the refreshed closure and actor
+Source only. Independent binding review `a0ec66c2` accepts the exact five JSON
+inputs, and both fresh Root delegation signatures verify against the pinned key.
+Focused Docker checks and fresh exact-head CI remain pending. #831 stays draft. Feature work stays paused, and
+the broad compatibility milestone is incomplete. The released
+baseline matrix, public EntryPoint and real two-contract finalization stay open.
+
+## PR831 fixture pin budget: original failure and native follow-up — 22 December 2026
 
 The native fixture job at `306165f4` authenticated the original 213 modern and
 76 B4 fixtures, then refused the final copied delegation signature during
@@ -14,11 +39,18 @@ It permits 257 only after current PR831 Source authentication and the exact
 115-path namespace, and requires the final complete 142-plus-115 union. Whole
 hashes, identities, bulk limits, the byte budget and final barriers remain.
 The complete capture owner passes 22 tests, retaining all 17 original methods.
-These are scoped metadata controls. Closed entry/workflow/subject composition,
-fresh native hydration, the full 75 Rust/67 Program checks and remaining proof,
-strict application/replay and exact-head gates remain required for integration.
+Independent native Data review `7b0c7f82` subsequently accepts published
+`22408877` / actual checkout `1665f82d`: original 213 modern and 76 B4 fixtures,
+four stateful-carrier controls, current hydration and the full 75 Rust/67 Program
+comparisons all pass. Fresh per-fixture temporary outputs were not retained for
+an independent whole-body reread. This closes that fixture follow-up only;
+the original `306165f4` failure remains preserved. It grants no native Vector
+admission, SDK/proof or local `60b1977b` qualification.
 
-## #831 cohort: local functional checks complete; native admission pending — 22 December 2026
+## Earlier #831 local cohort checkpoint — 22 December 2026
+
+This dated checkpoint retains its original Source epochs; the current status
+above supersedes its pending publication and qualification statements.
 
 The local successor adopts the complete RustCrypto cohort on merged #828:
 Ledger `054aaad9`, ZK `33b39fa7`, ZKIR `13b5770a`, ecdsa 0.17.1 and P-256
