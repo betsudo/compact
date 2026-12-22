@@ -1,5 +1,10 @@
 {
-  "allCurrentAfterimageCodeClosure": null,
+  "allCurrentAfterimageCodeClosure": {
+    "bytes": 13843,
+    "mode": "100644",
+    "path": ".github/vector-native-pr831-v1/code-closure.json",
+    "sha256": "07b98dc43d8b9a798ac896cb35e41caadf9184b3981c392fa16629e6aed6a589"
+  },
   "baseTable": {
     "bytes": 544468,
     "mode": "100644",
@@ -48,5 +53,5 @@
   "profile": "pr831-cohort-v1",
   "schema": "fixed-pr831-cohort-context/v1",
   "scope": "Exact current cohort input roles only; no native/proof/platform/service qualification",
-  "state": "UNBOUND_PENDING_FINAL_CODE_ENTRY_POLICY_COMPOSITION"
+  "state": "BOUND_EXACT_CURRENT_COHORT_INPUTS"
 }

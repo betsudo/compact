@@ -151,16 +151,20 @@
     "workflow_dispatch"
   ],
   "inputs": {
-    "actorPeer": null,
+    "actorPeer": {
+      "bytes": 13918,
+      "path": ".github/vector-native-pr831-v1/actor-source.json",
+      "sha256": "0c5758ffb438922b43b9e85f68152610fcd2ccdef9af7eaab64a346912e437f3"
+    },
     "actorPlan": {
       "bytes": 7389,
       "path": ".github/vector-native-pr831-v1/actor-plan.json",
       "sha256": "a3deb51fb136b1fd147f886cac123cf8e841ad98328abbd8daaf272a204e222a"
     },
     "cohortContext": {
-      "bytes": 2174,
+      "bytes": 2344,
       "path": ".github/vector-native-pr831-v1/cohort-context.json",
-      "sha256": "23d3b18ae26ffda6810b008fcd5083e3a984573a199905bc87742d27a342c565"
+      "sha256": "a6a4fac2565af833b48eee6292ddf680f1e3b98159bdc1e4f526f9756e2d3295"
     },
     "runtime": {
       "bytes": 84542,

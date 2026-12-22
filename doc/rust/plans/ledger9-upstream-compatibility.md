@@ -26,9 +26,13 @@ separately. No compiler call was repeated to repair that bookkeeping failure.
 The new fixture profile uses an explicit 142-role roster that retains all
 original 137 roles and the original 132-role law. Its 15 hydration tests pass;
 the two complete historical D2 owners pass 15 and 17 tests using pinned original
-source rows, with every original assertion and refusal preserved. Code-entry
-pins, workflow routing, signed subjects and native activation remain unissued
-pending the complete actor/activation source slice and independent review.
+source rows, with every original assertion and refusal preserved. The explicit
+native/activation route passes 25 qualification and 22 driver controls. Exact
+Code21/Code27 entries, workflow routing, actual independent actor review and
+current context bindings are composed. Both new Root delegation signatures
+verify against the pinned public key; the two current authority suites each
+pass 25 tests. Historical policies and their complete Code bodies remain.
+These are source/control results, with no native execution or proof grant.
 
 #831 remains draft and is not merge-ready. Complete local Docker/public checks,
 fresh proof/native Linux qualification and exact-head CI remain required before
