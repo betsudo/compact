@@ -1,5 +1,27 @@
 # Ledger 9 upstream compatibility
 
+## Current delivery and next slice — 23 December 2026
+
+PRs #820, #821, #822, #824, #829, #828 and #831 are merged. Delivery commit
+`5dae553680f10dc4263e0334f301a7c43d0c31b9` has the reviewed tree
+`8691ad6f671b7c3fcca8f8c61afc99c16321f6bf`; its automatic post-merge Rust check
+passed. Rust **1.99** is the supported qualification baseline. The owner retired
+Rust 1.88 qualification; no Rust 1.88 pass is claimed.
+
+The next bounded slice provides [compact review indexes and finite resumable
+artifact downloads](../ci-artifact-review.md). These are standalone tooling and
+public behavioral controls; existing semantic/proof/admission gates are unchanged.
+Validate locally and in Docker before hosted CI, keep one PR active and freeze
+the reviewed candidate while CI runs. After this delivery, resume Ledger 9 parity
+rather than a broad readability refactor.
+
+The released Compact 0.36.0 / Ledger 9.1.0.1 matrix, remaining coverage/semantic
+follow-ups including #833, public generic EntryPoint invocation and real secure
+two-contract joint finalization remain open. Existing admission holds stay in
+force until qualified and explicitly released. The broad milestone is incomplete.
+Earlier dated checkpoints below retain their original source epochs and limitations.
+
+
 ## #831 current status: local repairs; native requalification pending — 22 December 2026
 
 Signed local Source `60b1977b` contains the reviewed qualification-budget repair.
