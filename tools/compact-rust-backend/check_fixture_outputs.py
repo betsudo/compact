@@ -147,7 +147,7 @@ def main() -> int:
                         help="check a source basename or exact repository-relative source path (repeatable)")
     parser.add_argument("--current-emission-admission", help="explicit repository-relative current-golden admission")
     parser.add_argument("--current-emission-admission-sha256", help="independently authenticated admission SHA256")
-    parser.add_argument("--current-emission-schema", choices=("legacy-v1", "derived-audit-v2", "corpus-epoch-v1", "corpus-source430-v1", "corpus-source430-v2", "corpus-e08-v2", "corpus-d2-v2"), default="legacy-v1")
+    parser.add_argument("--current-emission-schema", choices=("legacy-v1", "derived-audit-v2", "corpus-epoch-v1", "corpus-source430-v1", "corpus-source430-v2", "corpus-e08-v2", "corpus-d2-v2", "corpus-pr831-cohort-v2"), default="legacy-v1")
     parser.add_argument("--current-readable75", action="store_true", help="explicit signed current D2 readable Rust75 comparison; Programs remain historical")
     parser.add_argument("--current-emission-v2-map", help="explicit repository-relative Root-authenticated v2 input map")
     parser.add_argument("--current-emission-v2-map-sha256", help="independently authenticated whole v2 map SHA256")
@@ -182,18 +182,21 @@ def check(args, audit: FixtureOutputAudit, parser) -> int:
 
     e08_v2 = args.current_emission_schema == "corpus-e08-v2"
     d2_v2 = args.current_emission_schema == "corpus-d2-v2"
+    pr831_v2 = args.current_emission_schema == "corpus-pr831-cohort-v2"
     readable75=getattr(args,"current_readable75",False)
-    if readable75 and (not d2_v2 or args.fixture_source!="current" or args.update or args.only or not current_requested):
+    if pr831_v2 and not readable75:
+        parser.error("pr831 requires explicit complete current-readable75 comparison")
+    if readable75 and (not (d2_v2 or pr831_v2) or args.fixture_source!="current" or args.update or args.only or not current_requested):
         parser.error("readable75 requires complete explicit read-only D2 current lane")
-    source430_v2 = args.current_emission_schema in ("corpus-source430-v2", "corpus-e08-v2", "corpus-d2-v2")
-    if (e08_v2 or d2_v2) and args.only:
+    source430_v2 = args.current_emission_schema in ("corpus-source430-v2", "corpus-e08-v2", "corpus-d2-v2", "corpus-pr831-cohort-v2")
+    if (e08_v2 or d2_v2 or pr831_v2) and args.only:
         parser.error("explicit e08 fixture audience requires the full75 cohort")
     v2_map_present = args.current_emission_v2_map is not None
     if v2_map_present != (args.current_emission_v2_map_sha256 is not None) or source430_v2 != v2_map_present:
         parser.error("explicit Source430 v2 requires its independent map path/SHA256 pair; other routes forbid it")
-    source430_requested = args.current_emission_schema in ("corpus-source430-v1", "corpus-source430-v2", "corpus-e08-v2", "corpus-d2-v2")
-    epoch_requested = args.current_emission_schema in ("corpus-epoch-v1", "corpus-source430-v1", "corpus-source430-v2", "corpus-e08-v2", "corpus-d2-v2")
-    derived_requested = args.current_emission_schema in ("derived-audit-v2", "corpus-epoch-v1", "corpus-source430-v1", "corpus-source430-v2", "corpus-e08-v2", "corpus-d2-v2")
+    source430_requested = args.current_emission_schema in ("corpus-source430-v1", "corpus-source430-v2", "corpus-e08-v2", "corpus-d2-v2", "corpus-pr831-cohort-v2")
+    epoch_requested = args.current_emission_schema in ("corpus-epoch-v1", "corpus-source430-v1", "corpus-source430-v2", "corpus-e08-v2", "corpus-d2-v2", "corpus-pr831-cohort-v2")
+    derived_requested = args.current_emission_schema in ("derived-audit-v2", "corpus-epoch-v1", "corpus-source430-v1", "corpus-source430-v2", "corpus-e08-v2", "corpus-d2-v2", "corpus-pr831-cohort-v2")
     compiler_import_context = None
     if args.current_emission_compiler_import_context is not None:
         if not derived_requested or args.fixture_source != "current" or args.update:
@@ -271,7 +274,7 @@ def check(args, audit: FixtureOutputAudit, parser) -> int:
                     compiler_import_context=compiler_import_context,
                     authority_map_path=args.current_emission_v2_map,
                     authority_map_sha256=args.current_emission_v2_map_sha256,
-                    fixed_profile="d2" if d2_v2 else "e08" if e08_v2 else "source430")
+                    fixed_profile="pr831-cohort-v1" if pr831_v2 else "d2" if d2_v2 else "e08" if e08_v2 else "source430")
             elif derived_requested:
                 if compiler_import_context is None:
                     current_bindings = current_reader.load_bindings(
@@ -290,7 +293,7 @@ def check(args, audit: FixtureOutputAudit, parser) -> int:
             if readable75:
                 import current_emission_history_bridge as bridge
                 try:
-                    readable_reader=bridge.Readable75Reader(ROOT,current_reader,current_bindings,args.current_emission_v2_map,args.current_emission_v2_map_sha256)
+                    readable_reader=bridge.Readable75Reader(ROOT,current_reader,current_bindings,args.current_emission_v2_map,args.current_emission_v2_map_sha256,fixed_profile="pr831-cohort-v1" if pr831_v2 else "d2")
                 except BaseException:
                     current_reader.finish_batch(current_bindings)
                     raise

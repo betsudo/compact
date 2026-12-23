@@ -219,6 +219,7 @@ def finish_batch(bindings):
 def current_compiler_source(profile,native,context,historical_rows):
     """The actual consumer's mutually exclusive current/historical identity boundary."""
     hydration.require_fixed_profile(profile)
+    if profile==hydration.PR831_PROFILE:return hydration.pr831_current_source(native,context)
     if profile=='d2':return hydration.d2_current_source(native,context)
     elif profile=='e08':return hydration.e08_current_source(native,context)
     else:
@@ -228,7 +229,7 @@ def current_compiler_source(profile,native,context,historical_rows):
 
 def load_bindings(root,admission_path,admission_sha256,compiler,*,reproduction_path,
                   reproduction_sha256,compiler_import_context=None,_v2_inputs=None,fixed_profile='source430'):
-    profile=hydration.require_fixed_profile(fixed_profile)
+    profile=hydration.require_fixed_profile(fixed_profile);hydration.require_profile_data(profile)
     require(profile=='source430'or _v2_inputs is not None,'e08 requires explicit v2 authority')
     require(admission_path==ADMISSION and reproduction_path==REPRODUCTION,'explicit Source430 roles required')
     require(all(isinstance(x,str)and re.fullmatch('[0-9a-f]{64}',x)for x in [admission_sha256,reproduction_sha256]),
@@ -236,6 +237,7 @@ def load_bindings(root,admission_path,admission_sha256,compiler,*,reproduction_p
     if _v2_inputs is None:activation_required() # Unchanged v1 NULL/fallback law.
     else:v2_qualification_pins(_v2_inputs['qualification_pins'])
     root=Path(root);pins={};states={};cache={};cached=0;bulk_paths=set();bulk_bytes=0;old_bindings=None;successful=False
+    metadata_pin_limit=256
     is_v2=_v2_inputs is not None
     bulk_limit=v2.V2_BULK_FILE_BYTES if is_v2 else 64*1024**2
     bulk_budget=v2.V2_BULK_BYTES if is_v2 else 64*1024**2
@@ -244,7 +246,7 @@ def load_bindings(root,admission_path,admission_sha256,compiler,*,reproduction_p
         nonlocal cached,bulk_bytes
         require(isinstance(pin,dict)and set(pin)=={'path','bytes','sha256'},'whole finite Source430 pin required')
         path=history.legacy.relative(pin['path'])
-        historical_d2_pin=profile=='d2'and pin in hydration.D2_PREDECESSOR.values()
+        historical_d2_pin=(profile=='d2'and pin in hydration.D2_PREDECESSOR.values())or(profile==hydration.PR831_PROFILE and pin in hydration.PR831_PREDECESSOR.values())
         require(path.startswith(PREFIX)or path==SIDECAR or path in live_roles or historical_d2_pin,'Source430 pin outside domain')
         before=history.file_state(root,pin)
         if path in pins:
@@ -258,7 +260,7 @@ def load_bindings(root,admission_path,admission_sha256,compiler,*,reproduction_p
             body=safe.pin(root,pin);cache[path]=body;cached+=len(body)
         require(history.file_state(root,pin)==before,'Source430 rebound during read')
         pins[path]=dict(pin);states[path]=before
-        require(len(pins)<=256 and cached<=32*1024**2,'finite Source430 metadata budget exceeded');return body
+        require(len(pins)<=metadata_pin_limit and cached<=32*1024**2,'finite Source430 metadata budget exceeded');return body
     def obj(pin):
         value=json.loads(capture(pin));require(isinstance(value,dict),'Source430 metadata object required');return value
     def external(path,digest):
@@ -267,14 +269,14 @@ def load_bindings(root,admission_path,admission_sha256,compiler,*,reproduction_p
         if is_v2 and _v2_inputs.get('authority_map')is not None:
             capture(_v2_inputs['authority_map']) # Held map participates in exact namespace and final barriers.
         admission=external(admission_path,admission_sha256)
-        require(set(admission)==({'fixedProfile'}if profile in ('e08','d2')else set())|{'schema','rootIdentity','historyAdmission','captureIndex','captureAudit','comparisonAudit',
+        require(set(admission)==({'fixedProfile'}if profile in ('e08','d2',hydration.PR831_PROFILE)else set())|{'schema','rootIdentity','historyAdmission','captureIndex','captureAudit','comparisonAudit',
             'source69','overrides','formatterAudit','formatterRows','sidecar','qualification'}
-            and admission['schema']==('compact-current-emission-d2-corpus/v1'if profile=='d2'else'compact-current-emission-e08-corpus/v1'if profile=='e08'else SCHEMA)
+            and admission['schema']==('compact-current-emission-pr831-cohort-corpus/v1'if profile==hydration.PR831_PROFILE else'compact-current-emission-d2-corpus/v1'if profile=='d2'else'compact-current-emission-e08-corpus/v1'if profile=='e08'else SCHEMA)
             and (profile=='source430'or admission['fixedProfile']==profile),
             'explicit Source430 admission schema required')
         s=root.lstat();require(admission['rootIdentity']==[s.st_dev,s.st_ino,s.st_uid,s.st_mode],'Source430 Root UNARMED/differs')
         reproduction=external(reproduction_path,reproduction_sha256)
-        require(set(reproduction)=={'schema','admissionSHA256','historyReproduction','context'}and reproduction['schema']==('compact-current-emission-d2-reproduction/v1'if profile=='d2'else'compact-current-emission-e08-reproduction/v1'if profile=='e08'else REPRO_SCHEMA)
+        require(set(reproduction)=={'schema','admissionSHA256','historyReproduction','context'}and reproduction['schema']==('compact-current-emission-pr831-cohort-reproduction/v1'if profile==hydration.PR831_PROFILE else'compact-current-emission-d2-reproduction/v1'if profile=='d2'else'compact-current-emission-e08-reproduction/v1'if profile=='e08'else REPRO_SCHEMA)
             and reproduction['admissionSHA256']==admission_sha256 and compiler_import_context is not None
             and reproduction['context']==compiler_import_context,'Source430 independent same-run context required')
         expected_q=_v2_inputs['qualification_pins']if is_v2 else ACTIVATION
@@ -289,7 +291,7 @@ def load_bindings(root,admission_path,admission_sha256,compiler,*,reproduction_p
         # Unchanged history validates all old raw/golden/Program72+3/Source/tool/barrier laws.
         history_descriptor=_v2_inputs.get('history_bridge')if is_v2 else None
         if history_descriptor is not None:
-            require(profile=='d2','history-domain adapter is D2 only')
+            require(profile in ('d2',hydration.PR831_PROFILE),'history-domain adapter requires fixed d2/pr831 profile')
             old_bindings=history.load_d2_history_bridge(root,old_admission['path'],old_admission['sha256'],compiler,
                 reproduction_path=native['path'],reproduction_sha256=native['sha256'],compiler_import_context=compiler_import_context,descriptor=history_descriptor)
         else:
@@ -368,8 +370,14 @@ def load_bindings(root,admission_path,admission_sha256,compiler,*,reproduction_p
                     fixed_profile=profile,history_bridge=True)
                 role_authority=role_subject['historyBridge']
             rows,_=v2.source_boundary(_v2_inputs['archived_capture'],streamed,source['rows'],manifest,
-                compiler_import_context['source_sha'],_v2_inputs['expected_roles'],history_bridge=role_authority)
-            v2.authenticate_current(root,manifest,compiler_import_context['source_sha'],history_overlay=True)
+                compiler_import_context['source_sha'],_v2_inputs['expected_roles'],history_bridge=role_authority,fixed_profile=profile)
+            v2.authenticate_current(root,manifest,compiler_import_context['source_sha'],history_overlay=True,fixed_profile=profile,expected_roles=_v2_inputs['expected_roles'],history_bridge=role_authority)
+            if profile==hydration.PR831_PROFILE:
+                # source_boundary authenticated the exact142-role sibling; the
+                # unchanged static108 plus seven invocation files need257 pins.
+                require(len(history.legacy.directory_files(root,PREFIX.rstrip('/')))==115,
+                        'exact pr831115 Source430 namespace required')
+                metadata_pin_limit=257
             require(compiler_import_context['run_id']!=v2.ARCHIVED_RUN,'archived capture cannot become current invocation')
             for row in rows:
                 capture({k:row[k]for k in ('path','bytes','sha256')})
@@ -381,6 +389,14 @@ def load_bindings(root,admission_path,admission_sha256,compiler,*,reproduction_p
             expected_policy.update(archivedEvidenceRoles=runtime['roles'],currentInvocationContext=compiler_import_context,
                 archivedCapture=_v2_inputs['archived_capture'],currentConsumerSources=_v2_inputs['current_sources'],
                 currentConsumerRolesSHA256=hashlib.sha256(canonical(_v2_inputs['expected_roles'])).hexdigest())
+        if profile==hydration.PR831_PROFILE:
+            subject_pin=hydration.provenance_pins(issuance,fixed_profile=profile)[0]
+            current_subject=hydration.delegation_subject(capture(subject_pin),_v2_inputs['expected_roles'],fixed_profile=profile,history_bridge=history_descriptor is not None)
+            hydration.pr831_predecessor({r['path']:capture(r)for r in hydration.PR831_PREDECESSOR.values()},hydration.PR831_PREDECESSOR_ROLES)
+            expected_policy.update(schema='root-pr831-cohort-current75-input-policy/v1',**hydration.pr831_bridge_contract(current_subject['semanticBridge']))
+            require(history_descriptor is not None,'pr831 requires explicit fixed f12 history projection')
+            import current_emission_history_bridge as bridge
+            expected_policy['historyBridge']=bridge.activation()
         if profile=='d2':
             subject_pin=hydration.provenance_pins(issuance,fixed_profile=profile)[0]
             d2_subject=hydration.delegation_subject(capture(subject_pin),_v2_inputs['expected_roles'],fixed_profile=profile,history_bridge=history_descriptor is not None)
@@ -413,6 +429,9 @@ def load_bindings(root,admission_path,admission_sha256,compiler,*,reproduction_p
             capture(issuance['signature']) # V1 signature law is unchanged.
         namespace=set(history.legacy.directory_files(root,PREFIX.rstrip('/')))
         require(namespace=={p for p in pins if p.startswith(PREFIX)},'Source430 namespace has missing/extra evidence')
+        if profile==hydration.PR831_PROFILE:
+            require(len(namespace)==115 and set(pins)==namespace|set(_v2_inputs['expected_roles']),
+                    'exact pr831142 current and115 Source430 pin union required')
         snap=Snapshot(canonical(list(pins.values())),canonical(states),canonical(sorted(namespace)),old_bindings,canonical(sorted(bulk_paths)),bulk_limit);bindings={}
         for ordinal,(row,base,entry)in selected.items():
             case=[p for p in admission['overrides'].values()if '/fixture-%02d/'%ordinal in p['path']]
@@ -438,7 +457,7 @@ def load_bindings_v2(root,admission_path,admission_sha256,compiler,*,reproductio
     and genuine archived239 pin. The independent four-pin map is mandatory
     invocation data; it is never populated from admission or embedded in Code.
     """
-    profile=hydration.require_fixed_profile(fixed_profile)
+    profile=hydration.require_fixed_profile(fixed_profile);hydration.require_profile_data(profile)
     qualification_pins=v2_qualification_pins(qualification_pins)
     require(type(expected_roles)is dict and expected_roles and set(expected_roles.values())=={'consumer','verifier'},
             'independent complete current consumer/verifier roster required')
@@ -448,7 +467,7 @@ def load_bindings_v2(root,admission_path,admission_sha256,compiler,*,reproductio
     v2_inputs=dict(current_sources=current_sources,expected_roles=expected_roles,archived_capture=archived_capture,qualification_pins=qualification_pins)
     if _authority_map is not None:v2_inputs['authority_map']=_authority_map
     if _history_bridge is not None:
-        require(profile=='d2','history-domain map is D2 only');v2_inputs['history_bridge']=_history_bridge
+        require(profile in ('d2',hydration.PR831_PROFILE),'history-domain map requires fixed d2/pr831 profile');v2_inputs['history_bridge']=_history_bridge
     return load_bindings(root,admission_path,admission_sha256,compiler,reproduction_path=reproduction_path,
         reproduction_sha256=reproduction_sha256,compiler_import_context=compiler_import_context,_v2_inputs=v2_inputs,fixed_profile=profile)
 
@@ -460,7 +479,7 @@ def load_bindings_v2_map(root,admission_path,admission_sha256,compiler,*,reprodu
     Root's caller supplies the independent digest. The map is kept in the corpus
     namespace/snapshot without adding its hash to a policy which it itself pins.
     """
-    profile=hydration.require_fixed_profile(fixed_profile)
+    profile=hydration.require_fixed_profile(fixed_profile);hydration.require_profile_data(profile)
     require(type(authority_map_path)is str and authority_map_path.startswith(PREFIX)
         and type(authority_map_sha256)is str and re.fullmatch('[a-f0-9]{64}',authority_map_sha256),
         'explicit Source430 v2 map path and independent SHA256 required')
@@ -479,10 +498,10 @@ def load_bindings_v2_map(root,admission_path,admission_sha256,compiler,*,reprodu
     try:
         bulk_pin(root,pin,limit=1024**2,reader=parse)
         value=values[0];history_descriptor=None
-        if profile=='d2'and type(value)is dict and value.get('schema')=='d2-history-domain-input-map/v1':
+        if profile in ('d2',hydration.PR831_PROFILE)and type(value)is dict and value.get('schema')==('pr831-cohort-history-domain-input-map/v1'if profile==hydration.PR831_PROFILE else'd2-history-domain-input-map/v1'):
             require(set(value)=={'schema','base','historyBridge'},'complete explicit history-domain map required');history_descriptor=value['historyBridge'];value=value['base']
         require(type(value)is dict and set(value)=={'schema','current_sources','expected_roles','archived_capture','qualification_pins'}
-            and value['schema']==('d2-explicit-v2-input-map/v1'if profile=='d2'else'e08-explicit-v2-input-map/v1'if profile=='e08'else'source430-explicit-v2-input-map/v1'),'complete explicit Source430 v2 map required')
+            and value['schema']==('pr831-cohort-explicit-v2-input-map/v1'if profile==hydration.PR831_PROFILE else'd2-explicit-v2-input-map/v1'if profile=='d2'else'e08-explicit-v2-input-map/v1'if profile=='e08'else'source430-explicit-v2-input-map/v1'),'complete explicit Source430 v2 map required')
         return load_bindings_v2(root,admission_path,admission_sha256,compiler,
             reproduction_path=reproduction_path,reproduction_sha256=reproduction_sha256,
             compiler_import_context=compiler_import_context,current_sources=value['current_sources'],

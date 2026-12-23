@@ -15,6 +15,8 @@
 
 """UNIT-only driver refusals and process policy; no Cargo or owner execution."""
 import ast
+import hashlib
+from contextlib import contextmanager
 import copy
 import ctypes
 import os
@@ -33,11 +35,123 @@ spec = importlib.util.spec_from_file_location('native_vector_legacy', Path(__fil
 driver = importlib.util.module_from_spec(spec); spec.loader.exec_module(driver)
 
 
+
+@contextmanager
+def historical_d2_source_root():
+    """Retained original physical69 fixture; no runtime Git/network/epoch patch."""
+    live=Path(__file__).absolute().parents[2]
+    raw=(live/'tools/compact-rust-backend/tests/d2-historical-source69.json').read_bytes()
+    assert hashlib.sha256(raw).hexdigest()=='20be92f37ec8d300ac1e0685e85b73093f1df2c1389d430c1f894a22bec3f563'
+    value=json.loads(raw);rows=value['source69']
+    assert value['schema']=='retained-d2-source69-test-fixture/v1' and len(rows)==69
+    assert value['nativeSource69SHA256']==driver.SOURCE69
+    with tempfile.TemporaryDirectory(prefix='scope76-original-d2-source69-')as directory:
+        root=Path(directory).resolve()
+        for row in rows:
+            relative=Path(row['path'])
+            assert not relative.is_absolute() and '..'not in relative.parts
+            source=(live/'tools/compact-rust-backend/tests/d2-historical-flake.nix')if row['path']=='flake.nix'else live/relative
+            assert source.is_file() and not source.is_symlink() and source.stat().st_mode&0o777==row['mode']
+            body=source.read_bytes();assert len(body)==row['bytes']and hashlib.sha256(body).hexdigest()==row['sha256']
+            target=root/relative;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(body);target.chmod(row['mode'])
+        recipe=root/'.github/scheme-ci/current.json';recipe.parent.mkdir(parents=True,exist_ok=True)
+        recipe.write_text(json.dumps(dict(source69=rows))+'\n')
+        yield root
+
+
 class DriverTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix='scope76-driver-unit-')
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name).resolve()
+
+    def child_helper_fixture(self):
+        import current_emission_payload as payload
+        from types import SimpleNamespace
+        rows={}
+        for index,name in enumerate(driver.PR831_CHILD_HELPERS):
+            path=self.root/name;path.parent.mkdir(parents=True,exist_ok=True)
+            body=('UNIT child helper '+str(index)).encode();path.write_bytes(body);path.chmod(0o644)
+            rows[name]=dict(bytes=len(body),sha256=hashlib.sha256(body).hexdigest(),mode=0o644)
+        root=payload.Root(self.root);self.addCleanup(root.close)
+        return SimpleNamespace(root=root),rows
+
+    def test_current_child_helpers_bind_before_launch_and_keep_default_d2(self):
+        stage,rows=self.child_helper_fixture()
+        with patch.object(driver,'PR831_CHILD_HELPERS',rows):
+            held=driver.CurrentChildHelpers(stage,fixed_profile=driver.PR831_PROFILE)
+            try:
+                self.assertEqual(len(held.held),2);held.check()
+                descriptors=[row[1]for row in held.held]
+            finally:held.close()
+            for fd in descriptors:
+                with self.assertRaises(OSError):os.fstat(fd)
+            path=self.root/next(iter(rows));path.write_text('changed before launch')
+            with self.assertRaisesRegex(ValueError,'reviewed current child helper differs'):
+                driver.CurrentChildHelpers(stage,fixed_profile=driver.PR831_PROFILE)
+            # Default historical mode must not inspect or select current helpers.
+            with patch.object(stage.root,'parent',side_effect=AssertionError('D2 must not read current helpers')):
+                default=driver.CurrentChildHelpers(stage);default.check();default.close()
+            with self.assertRaises(ValueError):driver.CurrentChildHelpers(stage,fixed_profile='unknown')
+            with patch.object(driver,'PR831_CHILD_HELPERS',dict(rows,unexpected={})):
+                with self.assertRaisesRegex(ValueError,'exact two'):
+                    driver.CurrentChildHelpers(stage,fixed_profile=driver.PR831_PROFILE)
+
+    def test_current_child_helpers_refuse_mode_alias_and_partial_open(self):
+        stage,rows=self.child_helper_fixture();names=list(rows)
+        path=self.root/names[-1]
+        with patch.object(driver,'PR831_CHILD_HELPERS',rows):
+            path.chmod(0o755)
+            with self.assertRaisesRegex(ValueError,'reviewed current child helper differs'):
+                driver.CurrentChildHelpers(stage,fixed_profile=driver.PR831_PROFILE)
+            path.chmod(0o644);other=path.with_suffix('.retained');path.rename(other);path.symlink_to(other)
+            with self.assertRaises(OSError):driver.CurrentChildHelpers(stage,fixed_profile=driver.PR831_PROFILE)
+
+    def test_current_child_helpers_final_guard_refuses_body_and_inode_mutation(self):
+        for mutation in ('body','inode','ancestor'):
+            with self.subTest(mutation=mutation):
+                stage,rows=self.child_helper_fixture()
+                with patch.object(driver,'PR831_CHILD_HELPERS',rows):
+                    held=driver.CurrentChildHelpers(stage,fixed_profile=driver.PR831_PROFILE)
+                    try:
+                        path=self.root/next(iter(rows))
+                        if mutation=='body':path.write_bytes(b'X'*path.stat().st_size)
+                        elif mutation=='inode':
+                            body=path.read_bytes();path.unlink();path.write_bytes(body);path.chmod(0o644)
+                        else:
+                            parent=path.parent;retained=parent.with_name(parent.name+'-retained');parent.rename(retained);parent.symlink_to(retained,target_is_directory=True)
+                        with self.assertRaises((ValueError,OSError)):held.check()
+                        phases=driver.Phases(self.root,self.root/'UNUSED-evidence',self.root/'UNUSED-target',self.root/'UNUSED-home',{},held.check)
+                        with patch.object(driver.subprocess,'Popen',side_effect=AssertionError('must refuse before launch'))as launch:
+                            with self.assertRaises((ValueError,OSError)):phases.run('product-owner',['UNEXECUTED'],1)
+                            launch.assert_not_called()
+                    finally:held.close()
+                    if mutation=='ancestor':parent.unlink();retained.rename(parent)
+
+    def test_actual_current_child_binding_precedes_phase_launch_and_reaches_final_guard(self):
+        function=next(n for n in ast.parse(Path(driver.__file__).read_bytes()).body if isinstance(n,ast.FunctionDef)and n.name=='main')
+        calls=[n for n in ast.walk(function)if isinstance(n,ast.Call)]
+        binding=next(n for n in calls if isinstance(n.func,ast.Name)and n.func.id=='CurrentChildHelpers')
+        runs=[n for n in calls if isinstance(n.func,ast.Attribute)and isinstance(n.func.value,ast.Name)and n.func.value.id=='phases'and n.func.attr=='run']
+        self.assertTrue(runs);self.assertTrue(all(binding.lineno<n.lineno for n in runs))
+        guard=next(n for n in function.body if isinstance(n,ast.FunctionDef)and n.name=='guard')
+        self.assertTrue(any(isinstance(n,ast.Call)and isinstance(n.func,ast.Attribute)and isinstance(n.func.value,ast.Name)and n.func.value.id=='child_helpers'and n.func.attr=='check'for n in ast.walk(guard)))
+        self.assertTrue(any(isinstance(n,ast.Call)and isinstance(n.func,ast.Attribute)and isinstance(n.func.value,ast.Name)and n.func.value.id=='child_helpers'and n.func.attr=='close'for n in ast.walk(function)))
+
+    def test_explicit_pr831_source69_never_changes_default_d2(self):
+        rows=[]
+        for i in range(69):
+            name='compiler/UNIT-PR831-%02d.ss'%i;p=self.root/name;p.parent.mkdir(exist_ok=True);p.write_text('UNIT '+str(i));p.chmod(0o644)
+            rows.append(dict(path=name,bytes=p.stat().st_size,sha256=driver.sha(p),mode=0o644))
+        recipe=self.root/'.github/scheme-ci/current.json';recipe.parent.mkdir(parents=True);recipe.write_text(json.dumps(dict(source69=rows)))
+        digest=driver.canonical([{k:r[k]for k in ('path','bytes','sha256')}for r in rows])
+        with patch.object(driver,'PR831_SOURCE69',digest):
+            self.assertEqual(len(driver.source69(self.root,fixed_profile='pr831-cohort-v1')),69)
+            with self.assertRaises(ValueError):driver.source69(self.root)
+            with self.assertRaises(ValueError):driver.source69(self.root,fixed_profile='unknown')
+            (self.root/rows[0]['path']).write_text('changed')
+            with self.assertRaises(ValueError):driver.source69(self.root,fixed_profile='pr831-cohort-v1')
+        self.assertEqual(driver.SOURCE69,'d2ea6bf0e0cf3ca193da57f176fec353d739d2ee37583009ae7cf6325f5f216f')
 
     def test_fixed_d2_source69_keeps_membership_body_mode_and_alias_refusals(self):
         self.assertEqual(driver.SOURCE69, 'd2ea6bf0e0cf3ca193da57f176fec353d739d2ee37583009ae7cf6325f5f216f')
@@ -69,14 +183,14 @@ class DriverTests(unittest.TestCase):
             with self.assertRaises(ValueError):driver.source69(self.root)
 
     def test_actual_current_source69_bodies_and_modes(self):
-        # Read the actual checkout bodies without patching the fixed epoch.
-        root = Path(__file__).absolute().parents[2]
-        rows = driver.source69(root)
-        self.assertEqual(len(rows), 69)
-        self.assertEqual(driver.canonical(sorted(rows, key=lambda row: row['path'])),
-                         driver.SOURCE69)
-        self.assertNotEqual(driver.SOURCE69, 'e08eca55e8c772d47b15fb8e074dbcd69ed2039bb2178c53ebaa579a2b79a24a')
-        self.assertNotEqual(driver.SOURCE69, '0'*64)
+        # Keep the original fixed d2 physical body/mode law on its own snapshot.
+        with historical_d2_source_root() as root:
+            rows = driver.source69(root)
+            self.assertEqual(len(rows), 69)
+            self.assertEqual(driver.canonical(sorted(rows, key=lambda row: row['path'])),
+                             driver.SOURCE69)
+            self.assertNotEqual(driver.SOURCE69, 'e08eca55e8c772d47b15fb8e074dbcd69ed2039bb2178c53ebaa579a2b79a24a')
+            self.assertNotEqual(driver.SOURCE69, '0'*64)
 
     def test_runtime_count_requires437_not_old_or_neighbor_counts(self):
         node=next(n for n in ast.walk(ast.parse(Path(driver.__file__).read_text()))

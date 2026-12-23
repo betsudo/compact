@@ -20,8 +20,8 @@ from pathlib import Path, PurePosixPath
 import re
 
 ROOT = Path(__file__).resolve().parents[2]
-TABLE = "tools/compact-rust-backend/tests/vector-family-current/refusals/refusals.json"
-TABLE_SHA256 = "30c5070ec6e5223aa89700b7ff045f407f45ed1f9132e263762e91e239b0831e"
+TABLE = "tools/compact-rust-backend/tests/vector-family-current/refusals/refusals-current-v2.json"
+TABLE_SHA256 = "efcd8edaffd69998e34316aca9f4a1784b26bbb4ad849f2cf4fd648dc3a83066"
 PROFILE_FLAGS = ["--target", "rust", "--skip-zk", "--rust-runtime-root", "SOURCE_ROOT"]
 
 def _sha(body):

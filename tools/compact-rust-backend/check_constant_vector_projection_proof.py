@@ -27,6 +27,7 @@ import os
 from pathlib import Path
 from current_extended_sources import source as extended_source, inputs as extended_inputs
 from current_extended_sources import goldens as extended_goldens, current_environment as extended_environment
+from current_extended_sources import readable_sdk_profile as extended_readable_profile
 import re
 import shutil
 import subprocess
@@ -128,10 +129,11 @@ def changed_projection_ir(original):
 
 def run(args):
     readable_sdk = bool(getattr(args, "readable_sdk", False))
+    readable_profile = extended_readable_profile(readable_sdk, getattr(args, "readable_sdk_profile", None))
     constant_indices = getattr(args, "constant_valued_indices", False)
     original_source = ROOT / "examples/rust_backend/constant_valued_vector_indices.compact" if constant_indices else SOURCE
     source = extended_source(original_source)
-    golden_root, golden_programs = extended_goldens(source, readable_sdk=readable_sdk)
+    golden_root, golden_programs = extended_goldens(source, readable_sdk=readable_sdk, readable_profile=readable_profile)
     fixture = ROOT / "tests-rust-backend/constant-valued-vector-indices-source" if constant_indices else FIXTURE
     selector = "--constant-valued-vector-indices" if constant_indices else "--constant-vector-projection"
     source_label = "constant-valued-vector-indices" if constant_indices else "literal-vector-projection"
@@ -143,7 +145,7 @@ def run(args):
                "scope": "two source-bound functional-derived call proofs and default-strict funded local transactions",
                "constructor_execution_proved": False, "full_integration_acceptance": "OPEN"}
     env = dict(os.environ, RUSTUP_TOOLCHAIN="1.99.0", CARGO_INCREMENTAL="0", PYTHONDONTWRITEBYTECODE="1")
-    extended_environment(env, readable_sdk=readable_sdk)
+    extended_environment(env, readable_sdk=readable_sdk, readable_profile=readable_profile)
     try:
         require("MIDNIGHT_PROOF_SERVER" not in env, "Ledger 9 Vector proof requires local proving")
         receipt["source_head"] = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
@@ -157,7 +159,7 @@ def run(args):
                  Path(common.__file__), Path(ledger_static.__file__),
                  ROOT / "tools/compact-rust-backend/did_proof_gate.py",
                  ROOT / "tools/compact-rust-backend/Cargo.toml"]
-        paths.extend(extended_inputs(readable_sdk=readable_sdk))
+        paths.extend(extended_inputs(readable_sdk=readable_sdk, readable_profile=readable_profile))
         for directory in ["runtime-rs", "runtime-rs-macros", "tools/compact-rust-backend/src",
                           "tools/compact-rust-proof-smoke", "tests-rust-backend"]:
             paths += [p for p in (ROOT / directory).rglob("*") if p.suffix in {".rs", ".toml", ".json"}]
@@ -315,6 +317,7 @@ def run(args):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--readable-sdk", action="store_true", help="Select the fixed authenticated readable16 SDK epoch")
+    parser.add_argument("--readable-sdk-profile", choices=("pr831-cohort-v1",), help="Explicit current runtime cohort; requires --readable-sdk")
     parser.add_argument("--compiler", type=Path, required=True)
     parser.add_argument("--zkir", type=Path)
     parser.add_argument("--target-dir", type=Path, default=Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target")))

@@ -1,16 +1,20 @@
 {
-  "acceptedCaptureSource": "0c4051f499b123f9ea391caa3f5c2bb6153ba4d2",
+  "acceptedCaptureSource": "526ff0c0bdfc5b1f746cdf70e5374952bec94bfb",
   "captureContext": {
-    "capture22ResultSHA256": "3012a4e165155e59fc2135aaad6b63c48dd999a71f4ad2edbde27e70516ac370",
-    "independentCapture22DataSHA256": "dd87d3dfbeaa8eed280b1ac62f062e7761eb3c870400641261d33beef6967c63",
-    "independentDataReview": null,
-    "independentFamily53DataSHA256": "2a74a90c8a2f1e6fdcd930393d292344c2a133e85ac3ead424cfab03eaea85ec",
+    "formatOnlyContinuationSHA256": "9cd0c8231f3c2ebdb51ace3c0f5c867fd7272b38a0e3f5a2c8e18aa3a4c4d7fd",
+    "independentDataReviewSHA256": "f7601210c2098f79146780abe2cc75c5c6317b13561519513888c1e67724eab8",
+    "measuredSource69SHA256": "352ee3b73bef8ba3db222b60b9693f49d7413980df407077e5295eb61ba1ecfc",
+    "originalFailedCaptureResultSHA256": "1f31f957b6c3a160ad4df49d21d0c21f13bde45181021229456901a2f1ddec64",
+    "originalFailedCaptureStatus": "FAILED_RETAINED_FORMATTER_INVOCATION",
+    "originalProfileRefusals": 2,
+    "positiveCommands": 76,
+    "predecessorManifestSHA256": "e7cd697a6c882b83753ef0c433742f3c9486c7205db12e75ce155e7156e0a883",
     "qualified": false,
-    "scope": "LOCAL_LINUX_ARM64_TOOLS_WITH_EMULATED_X86_NATIVE_COMPILER_PACKAGE",
+    "scope": "NATIVE_DARWIN_ARM64_GENERATION_AND_DISPOSABLE_FORMAT_DATA_ONLY",
     "sharedRuntimeSourceFingerprintRows": 118,
     "sourceCompilerRows": 69,
-    "sourceHead": "0c4051f499b123f9ea391caa3f5c2bb6153ba4d2",
-    "sourceTree": "9a51a722fec3f00d76dbf83ed978527d0bea64fd"
+    "sourceHead": "526ff0c0bdfc5b1f746cdf70e5374952bec94bfb",
+    "sourceTree": "d90d0fbc66b4fa9f41ec7f99b6a31fbe1e0ee3d0"
   },
   "contextPins": [
     {
@@ -338,10 +342,10 @@
       "sha256": "e71bb5fc8f478b80e528f368b526f7bab24bcfa6d15009553ee45e3d91d56083"
     },
     {
-      "bytes": 36092,
+      "bytes": 36281,
       "mode": "100644",
       "path": "flake.nix",
-      "sha256": "d7a2afff3ff7aab2302a6995604ff8fc949f4ebbe798bc9191d425000c1e21e5"
+      "sha256": "c76640ced6b6283d929ab43f91ea6b7ec1322ad175eacdb6eedd4903ace1d9cd"
     },
     {
       "bytes": 1164,
@@ -407,13 +411,13 @@
       "bytes": 4128,
       "mode": "100644",
       "path": "runtime-rs/Cargo.toml",
-      "sha256": "8379871eb16d6d20fb94ce0d04d5b3d4807b8c29153d07973a9ec17d2fc909e9"
+      "sha256": "54df94983b21ce5162b4be094cdb680011b7b467f341e2448f19af42ba4145df"
     },
     {
       "bytes": 3627,
       "mode": "100644",
       "path": "runtime-rs/compatibility.json",
-      "sha256": "f707ddfb6b9b7b6392f8c192242f38e23fa647b0666e6bd7fde7b6cff83da422"
+      "sha256": "eaa220e91e0ca62525ab5b12946c4c723331cdef59614556e80117e960b83c07"
     },
     {
       "bytes": 16334,
@@ -944,10 +948,10 @@
       "sha256": "36284e5fa9a8dc902b4f95cdc2f12485d9e54b2e80c35bdf9b1670a7ac3a0f26"
     },
     {
-      "bytes": 1918,
+      "bytes": 2386,
       "mode": "100644",
       "path": "runtime-rs/src/secp256r1_recovery.rs",
-      "sha256": "bd83a924dd2fe5f98d57726c3823847b4c25d5c30c72c7017d3c0e85a5ffd2be"
+      "sha256": "b40627071ff5fa20d0ef581f3622e1633f59c25b030a67440bc5a62048e08a96"
     },
     {
       "bytes": 1324,
@@ -1144,6 +1148,162 @@
       "sha256": "4ccb963a493e6761c6ec1d8dfe461f79d0ad746e0d148b4f88256f00aa7d17c3"
     },
     "baseTableSHA256": "4ccb963a493e6761c6ec1d8dfe461f79d0ad746e0d148b4f88256f00aa7d17c3",
+    "cargoPatch": {
+      "current": {
+        "crates-io": {
+          "midnight-base-crypto": {
+            "git": "https://github.com/betsudo/midnight-ledger",
+            "rev": "054aaad9a514bc2716fbf19649d4831395608738"
+          },
+          "midnight-circuits": {
+            "git": "https://github.com/betsudo/midnight-zk",
+            "rev": "33b39fa72b806bb398f499fcd9f761b526c9aae6"
+          },
+          "midnight-coin-structure": {
+            "git": "https://github.com/betsudo/midnight-ledger",
+            "rev": "054aaad9a514bc2716fbf19649d4831395608738"
+          },
+          "midnight-curves": {
+            "git": "https://github.com/betsudo/midnight-zk",
+            "rev": "33b39fa72b806bb398f499fcd9f761b526c9aae6"
+          },
+          "midnight-ledger-v9": {
+            "git": "https://github.com/betsudo/midnight-ledger",
+            "rev": "054aaad9a514bc2716fbf19649d4831395608738"
+          },
+          "midnight-onchain-runtime": {
+            "git": "https://github.com/betsudo/midnight-ledger",
+            "rev": "054aaad9a514bc2716fbf19649d4831395608738"
+          },
+          "midnight-onchain-state": {
+            "git": "https://github.com/betsudo/midnight-ledger",
+            "rev": "054aaad9a514bc2716fbf19649d4831395608738"
+          },
+          "midnight-onchain-vm": {
+            "git": "https://github.com/betsudo/midnight-ledger",
+            "rev": "054aaad9a514bc2716fbf19649d4831395608738"
+          },
+          "midnight-proofs": {
+            "git": "https://github.com/betsudo/midnight-zk",
+            "rev": "33b39fa72b806bb398f499fcd9f761b526c9aae6"
+          },
+          "midnight-serialize": {
+            "git": "https://github.com/betsudo/midnight-ledger",
+            "rev": "054aaad9a514bc2716fbf19649d4831395608738"
+          },
+          "midnight-storage": {
+            "git": "https://github.com/betsudo/midnight-ledger",
+            "rev": "054aaad9a514bc2716fbf19649d4831395608738"
+          },
+          "midnight-storage-core": {
+            "git": "https://github.com/betsudo/midnight-ledger",
+            "rev": "054aaad9a514bc2716fbf19649d4831395608738"
+          },
+          "midnight-transient-crypto": {
+            "git": "https://github.com/betsudo/midnight-ledger",
+            "rev": "054aaad9a514bc2716fbf19649d4831395608738",
+            "version": "=3.1.0"
+          },
+          "midnight-zk-stdlib": {
+            "git": "https://github.com/betsudo/midnight-zk",
+            "rev": "33b39fa72b806bb398f499fcd9f761b526c9aae6"
+          },
+          "midnight-zkir-v2": {
+            "git": "https://github.com/betsudo/midnight-ledger",
+            "package": "midnight-zkir",
+            "rev": "054aaad9a514bc2716fbf19649d4831395608738",
+            "version": "=2.2.0"
+          },
+          "midnight-zkir-v3": {
+            "git": "https://github.com/betsudo/midnight-zkir",
+            "package": "midnight-zkir",
+            "rev": "13b5770a5182eb06520ded803065190e5ede3d47",
+            "version": "=3.2.1"
+          },
+          "midnight-zswap": {
+            "git": "https://github.com/betsudo/midnight-ledger",
+            "rev": "054aaad9a514bc2716fbf19649d4831395608738"
+          }
+        }
+      },
+      "historical": {
+        "crates-io": {
+          "midnight-base-crypto": {
+            "git": "https://github.com/betsudo/midnight-ledger",
+            "rev": "1791bde2615462be3674a6f0e66d2346355a777e"
+          },
+          "midnight-circuits": {
+            "git": "https://github.com/betsudo/midnight-zk",
+            "rev": "96834aaca24b561053343bf50b4fc1743ddc26ef"
+          },
+          "midnight-coin-structure": {
+            "git": "https://github.com/betsudo/midnight-ledger",
+            "rev": "1791bde2615462be3674a6f0e66d2346355a777e"
+          },
+          "midnight-curves": {
+            "git": "https://github.com/betsudo/midnight-zk",
+            "rev": "96834aaca24b561053343bf50b4fc1743ddc26ef"
+          },
+          "midnight-ledger-v9": {
+            "git": "https://github.com/betsudo/midnight-ledger",
+            "rev": "1791bde2615462be3674a6f0e66d2346355a777e"
+          },
+          "midnight-onchain-runtime": {
+            "git": "https://github.com/betsudo/midnight-ledger",
+            "rev": "1791bde2615462be3674a6f0e66d2346355a777e"
+          },
+          "midnight-onchain-state": {
+            "git": "https://github.com/betsudo/midnight-ledger",
+            "rev": "1791bde2615462be3674a6f0e66d2346355a777e"
+          },
+          "midnight-onchain-vm": {
+            "git": "https://github.com/betsudo/midnight-ledger",
+            "rev": "1791bde2615462be3674a6f0e66d2346355a777e"
+          },
+          "midnight-proofs": {
+            "git": "https://github.com/betsudo/midnight-zk",
+            "rev": "96834aaca24b561053343bf50b4fc1743ddc26ef"
+          },
+          "midnight-serialize": {
+            "git": "https://github.com/betsudo/midnight-ledger",
+            "rev": "1791bde2615462be3674a6f0e66d2346355a777e"
+          },
+          "midnight-storage": {
+            "git": "https://github.com/betsudo/midnight-ledger",
+            "rev": "1791bde2615462be3674a6f0e66d2346355a777e"
+          },
+          "midnight-storage-core": {
+            "git": "https://github.com/betsudo/midnight-ledger",
+            "rev": "1791bde2615462be3674a6f0e66d2346355a777e"
+          },
+          "midnight-transient-crypto": {
+            "git": "https://github.com/betsudo/midnight-ledger",
+            "rev": "1791bde2615462be3674a6f0e66d2346355a777e",
+            "version": "=3.1.0"
+          },
+          "midnight-zk-stdlib": {
+            "git": "https://github.com/betsudo/midnight-zk",
+            "rev": "96834aaca24b561053343bf50b4fc1743ddc26ef"
+          },
+          "midnight-zkir-v2": {
+            "git": "https://github.com/betsudo/midnight-ledger",
+            "package": "midnight-zkir",
+            "rev": "1791bde2615462be3674a6f0e66d2346355a777e",
+            "version": "=2.2.0"
+          },
+          "midnight-zkir-v3": {
+            "git": "https://github.com/betsudo/midnight-zkir",
+            "package": "midnight-zkir",
+            "rev": "8e508c2bb56811e5de9c755b8cb12f3c4450002f",
+            "version": "=3.2.1"
+          },
+          "midnight-zswap": {
+            "git": "https://github.com/betsudo/midnight-ledger",
+            "rev": "1791bde2615462be3674a6f0e66d2346355a777e"
+          }
+        }
+      }
+    },
     "entries": [
       {
         "current": {
@@ -6231,12 +6391,17 @@
       }
     ],
     "sharedMetadata": {
+      "bundled": {
+        "bytes": 17575,
+        "sha256": "52842737f0593f66f8139be6e585afc699869f1c92c27c968da1dd5cb96ffaa1",
+        "utf8": "{\n  \"assurance\": \"Developer mismatch checks and source fingerprints; not authenticated provenance or registry availability. Linked runtime ABI assertion remains required.\",\n  \"compatibility\": {\n    \"capability_schema\": 3,\n    \"ir_schema\": 20,\n    \"ledger_dependencies\": {\n      \"midnight-base-crypto\": \"=1.1.1\",\n      \"midnight-circuits\": \"=7.3.0\",\n      \"midnight-coin-structure\": \"=3.0.1\",\n      \"midnight-curves\": \"=0.3.1\",\n      \"midnight-ledger-v9\": \"=1.0.2\",\n      \"midnight-onchain-runtime\": \"=4.0.1\",\n      \"midnight-onchain-state\": \"=4.0.1\",\n      \"midnight-onchain-vm\": \"=4.0.1\",\n      \"midnight-proofs\": \"=0.8.2\",\n      \"midnight-serialize\": \"=1.2.1\",\n      \"midnight-storage\": \"=3.1.0\",\n      \"midnight-storage-core\": \"=1.2.3\",\n      \"midnight-transient-crypto\": \"=3.1.0\",\n      \"midnight-zk-stdlib\": \"=2.4.0\",\n      \"midnight-zswap\": \"=9.0.1\"\n    },\n    \"ledger_git_sources\": {\n      \"midnight-base-crypto\": {\n        \"git\": \"https://github.com/betsudo/midnight-ledger\",\n        \"rev\": \"054aaad9a514bc2716fbf19649d4831395608738\"\n      },\n      \"midnight-circuits\": {\n        \"git\": \"https://github.com/betsudo/midnight-zk\",\n        \"rev\": \"33b39fa72b806bb398f499fcd9f761b526c9aae6\"\n      },\n      \"midnight-coin-structure\": {\n        \"git\": \"https://github.com/betsudo/midnight-ledger\",\n        \"rev\": \"054aaad9a514bc2716fbf19649d4831395608738\"\n      },\n      \"midnight-curves\": {\n        \"git\": \"https://github.com/betsudo/midnight-zk\",\n        \"rev\": \"33b39fa72b806bb398f499fcd9f761b526c9aae6\"\n      },\n      \"midnight-ledger-v9\": {\n        \"git\": \"https://github.com/betsudo/midnight-ledger\",\n        \"rev\": \"054aaad9a514bc2716fbf19649d4831395608738\"\n      },\n      \"midnight-onchain-runtime\": {\n        \"git\": \"https://github.com/betsudo/midnight-ledger\",\n        \"rev\": \"054aaad9a514bc2716fbf19649d4831395608738\"\n      },\n      \"midnight-onchain-state\": {\n        \"git\": \"https://github.com/betsudo/midnight-ledger\",\n        \"rev\": \"054aaad9a514bc2716fbf19649d4831395608738\"\n      },\n      \"midnight-onchain-vm\": {\n        \"git\": \"https://github.com/betsudo/midnight-ledger\",\n        \"rev\": \"054aaad9a514bc2716fbf19649d4831395608738\"\n      },\n      \"midnight-proofs\": {\n        \"git\": \"https://github.com/betsudo/midnight-zk\",\n        \"rev\": \"33b39fa72b806bb398f499fcd9f761b526c9aae6\"\n      },\n      \"midnight-serialize\": {\n        \"git\": \"https://github.com/betsudo/midnight-ledger\",\n        \"rev\": \"054aaad9a514bc2716fbf19649d4831395608738\"\n      },\n      \"midnight-storage\": {\n        \"git\": \"https://github.com/betsudo/midnight-ledger\",\n        \"rev\": \"054aaad9a514bc2716fbf19649d4831395608738\"\n      },\n      \"midnight-storage-core\": {\n        \"git\": \"https://github.com/betsudo/midnight-ledger\",\n        \"rev\": \"054aaad9a514bc2716fbf19649d4831395608738\"\n      },\n      \"midnight-transient-crypto\": {\n        \"git\": \"https://github.com/betsudo/midnight-ledger\",\n        \"rev\": \"054aaad9a514bc2716fbf19649d4831395608738\",\n        \"version\": \"=3.1.0\"\n      },\n      \"midnight-zk-stdlib\": {\n        \"git\": \"https://github.com/betsudo/midnight-zk\",\n        \"rev\": \"33b39fa72b806bb398f499fcd9f761b526c9aae6\"\n      },\n      \"midnight-zkir-v2\": {\n        \"git\": \"https://github.com/betsudo/midnight-ledger\",\n        \"package\": \"midnight-zkir\",\n        \"rev\": \"054aaad9a514bc2716fbf19649d4831395608738\",\n        \"version\": \"=2.2.0\"\n      },\n      \"midnight-zkir-v3\": {\n        \"git\": \"https://github.com/betsudo/midnight-zkir\",\n        \"package\": \"midnight-zkir\",\n        \"rev\": \"13b5770a5182eb06520ded803065190e5ede3d47\",\n        \"version\": \"=3.2.1\"\n      },\n      \"midnight-zswap\": {\n        \"git\": \"https://github.com/betsudo/midnight-ledger\",\n        \"rev\": \"054aaad9a514bc2716fbf19649d4831395608738\"\n      }\n    },\n    \"ledger_version\": \"ledger-9.1.0.2\",\n    \"macros_package\": \"midnight-compact-runtime-macros\",\n    \"macros_version\": \"0.2.0\",\n    \"runtime_abi\": 54,\n    \"runtime_package\": \"midnight-compact-runtime\",\n    \"runtime_version\": \"0.2.0\",\n    \"rust_version\": \"1.99\",\n    \"schema_version\": 2\n  },\n  \"compiler\": {\n    \"compact\": \"0.31.227\",\n    \"language\": \"0.28.0\",\n    \"rust_backend_artifact\": \"rust-backend-v0.3.0\",\n    \"rust_backend_package\": \"0.3.0\",\n    \"typescript_runtime\": \"0.18.0\"\n  },\n  \"distribution\": \"bundled-source\",\n  \"registry_publication_verified\": false,\n  \"schema_version\": 1,\n  \"source_sha256\": {\n    \"runtime-rs-macros/Cargo.toml\": \"31f209e9339c2486ef8dbca9a5f917adbf063da357dcdd9aec786fb96658833f\",\n    \"runtime-rs-macros/src/hash_input.rs\": \"9c88c4e3bba1dad33873a1a2a294cd8310222f6f624289054d91ceb14e7588c6\",\n    \"runtime-rs-macros/src/lib.rs\": \"efb8a079d89ad42ffe6e744fcdab8f6422e3cd3330545799bf2b6227a4becc30\",\n    \"runtime-rs-macros/src/merkle.rs\": \"5ff96cf8cffc5e281df0063dd376e727fa8f5cba303b63fb83b4be6772907417\",\n    \"runtime-rs-macros/src/struct_repr.rs\": \"0aad6caa1af814dd42288aa5841c3a170c8fccb5372c261b9ed0503ef3275733\",\n    \"runtime-rs-macros/src/tests/cell_value.rs\": \"acd18d0840784eda543e71b7e6feb772b61fb42e64f49f33d7f98774cfd84f64\",\n    \"runtime-rs-macros/src/tests/merkle.rs\": \"52b2d2f92516f20464cc8a42073a3b07d06dbf989e102a8a57293e9449831e9c\",\n    \"runtime-rs-macros/src/tests/struct_repr.rs\": \"5a190e1af53f54ddf74943a0e7337c07ac9e4f837e8dc82816f63aa84c634271\",\n    \"runtime-rs-macros/src/tests/witness_bridge.rs\": \"7e52c72bbb58720bc6688bd67b21c0e5b8660bf962ec419ecb1b51e5b0cf78ce\",\n    \"runtime-rs-macros/src/witness_bridge.rs\": \"02e455920147f552d9dd5c7aae5936d1b281809e2be14ced1b59facbbc4f1e8b\",\n    \"runtime-rs/Cargo.toml\": \"54df94983b21ce5162b4be094cdb680011b7b467f341e2448f19af42ba4145df\",\n    \"runtime-rs/compatibility.json\": \"eaa220e91e0ca62525ab5b12946c4c723331cdef59614556e80117e960b83c07\",\n    \"runtime-rs/src/context.rs\": \"75d2c5eed73e5c8928df7053d4d4c520e24bdf0c2f0ee4a7f32ee948591bca4f\",\n    \"runtime-rs/src/context/balance.rs\": \"db391ebea450f23460fc3b9269d8f30e2ddb00fff32fde5a4620ac4fa4706f71\",\n    \"runtime-rs/src/context/block_time.rs\": \"7b6a8faba01fc67fdcb741f099df76df2e73da2ca7e94d4280e0e4bb5ce3cd66\",\n    \"runtime-rs/src/context/cell.rs\": \"2ef84839492221b9219c6aec08898e6de1390dd87dafa1a828dddbbca159f3ad\",\n    \"runtime-rs/src/context/counter.rs\": \"125b89ed259fba510f253cd848ee146cacab10f3d5f9c43f85f5898ba78fc3f2\",\n    \"runtime-rs/src/context/event.rs\": \"3c9ee9ed2b5726be76ec50b0b62f65bf0da25b54b070396ac563a67e2a3f1524\",\n    \"runtime-rs/src/context/frame.rs\": \"e9066ef8a5f652c13ee533b327d0cabd5f21e4b07bd664216d6d67b855146a29\",\n    \"runtime-rs/src/context/list.rs\": \"147b686be1c174d76862a82f99ceafbb88d2d32504583bc9140a98b83ff4c27f\",\n    \"runtime-rs/src/context/local_boundary.rs\": \"0e3817a2d3b6b91f2139f7ed845c4eb9d9efe0a23e3d732a64330ed21a0b6880\",\n    \"runtime-rs/src/context/map.rs\": \"6ada000db37cae4acf852bba150278c7d2038bb807c58afa6dffa1a65a7f26db\",\n    \"runtime-rs/src/context/set.rs\": \"43e7753900c0ae7d1b2d9dd4039f4d6427e9a87b2a19615bb59b00fea0d41933\",\n    \"runtime-rs/src/context/trees.rs\": \"d2e275a06f5d2e6e289115b698f3daab55033e3f8b91acb826355da072c9d5f8\",\n    \"runtime-rs/src/context/witness.rs\": \"47c44c033e60d4eed9ec0fe29b087cc48663f8e0aace06d31394577385a14f5d\",\n    \"runtime-rs/src/curve25519_point.rs\": \"ea3e2a7415c00a98d5d40aa7eacc58ed2e3dc70807c22a4cc6221103f33acaa8\",\n    \"runtime-rs/src/foreign_fields.rs\": \"986ed75fc2fc7201d3d3aa4dea053f4db7162ca9ca4ca0a0dfc391459b907268\",\n    \"runtime-rs/src/functional/circuit.rs\": \"b5cc430d26a33c7e2cd0c89f8f54036f84f574843d7cd80840aa2fd89de80555\",\n    \"runtime-rs/src/functional/circuit/counters.rs\": \"9999a5cf3f24b5c04b28bd16113a94a75fbec5aa3f551eae74a6f042a53f627a\",\n    \"runtime-rs/src/functional/circuit/ledger8_kernel.rs\": \"c974bc78e6e356afed6cbe97ef64cb59b1133ed61426709f74dc15b6f60f40a5\",\n    \"runtime-rs/src/functional/circuit/lists.rs\": \"a689f25a96ee7af9e6150186eef98f52da4564a712ba236839816c11fa7d38da\",\n    \"runtime-rs/src/functional/circuit/maps.rs\": \"b2d73b3d443dfb42e3cdbf02646183573baac0f64387e77702144e6477f2a589\",\n    \"runtime-rs/src/functional/circuit/merkle.rs\": \"16e8fe864a47031204239eb8ccc1f38c53f938c70847370492c3365b20fe0c17\",\n    \"runtime-rs/src/functional/circuit/qualified_storage.rs\": \"fa42cdc6fe7c937557899fcc30fbdf43feade0f113f1a71a72ce560f09b78a32\",\n    \"runtime-rs/src/functional/circuit/sets.rs\": \"f263bc91e6469f297d04d3b964ad63115bbb0c16a28caa42b1b1305ccd16c4a9\",\n    \"runtime-rs/src/functional/ledger8.rs\": \"2f2ec1296a4f5da6f02ba1d1503d6c40786f9b4deac15d87350dd24e23d894d7\",\n    \"runtime-rs/src/functional/ledger8/bindings.rs\": \"23de48d9f3f706715ef624f74fad6e9e3d7b78926202b2867a2729cd6d4a7009\",\n    \"runtime-rs/src/functional/ledger8/counters.rs\": \"9457e57ada4251c780d31b1b25b4df7adc8237bdb8a5b13f39ed6f28345a5efb\",\n    \"runtime-rs/src/functional/ledger8/kernel.rs\": \"32ea7908e0a7f7cf7fc4606d4716107b0d82373d9a60c0338e9071e45b13b1b0\",\n    \"runtime-rs/src/functional/ledger8/lists.rs\": \"bd0eb3c0b89223daf990403a9a902b873db6519987a7844e4e9ded5c4da6521e\",\n    \"runtime-rs/src/functional/ledger8/maps.rs\": \"5d5090b0d7863bf816dbd4e4640b06c4a4269a67dac651e2dae77cf1cb25ee7d\",\n    \"runtime-rs/src/functional/ledger8/merkle.rs\": \"7283646362604840b1133264907fa33f7cce4ea182864e6e985a5d0b898842ea\",\n    \"runtime-rs/src/functional/ledger8/native.rs\": \"81836953de4c0eab61b7ea1010ed9dbf6cc84e062184cb5811fda5e3b03dcee1\",\n    \"runtime-rs/src/functional/ledger8/qualified_storage.rs\": \"1e6c6276c28297cbd79e5347d4b5a51ffa46672b3191f975d770d882e02886e4\",\n    \"runtime-rs/src/functional/ledger8/recorded.rs\": \"84551932ccac188bacb48b6d534cb8b2db8f53f2d419127fd86a56e248ceaef0\",\n    \"runtime-rs/src/functional/ledger8/sets.rs\": \"5530c68f9363733c920770e1895819d80e805d0f6195a3f17dd2664e375017fa\",\n    \"runtime-rs/src/functional/ledger8/witness.rs\": \"3ed9d238b81caf52de7acc97623d6a626cb94da06036ac3392892bb175da719f\",\n    \"runtime-rs/src/functional/list.rs\": \"96bbf00de5cb3e0665e9799461b362fc672279231782c83e28c3d9844ce29739\",\n    \"runtime-rs/src/functional/map.rs\": \"3e94173a18bbb4c2f637c181fc34d3b2916246d2fc32a1a62cf95aa8cca1267b\",\n    \"runtime-rs/src/functional/merkle.rs\": \"7999fa5934999ce6e2605829317ba9ba1ec9d594f8fb22be7f1b2e2cba26959a\",\n    \"runtime-rs/src/functional/mod.rs\": \"7c59ae2c9ff0a3c27b886a4ed777339d8d7d222749164adf88133d99e9ed0a71\",\n    \"runtime-rs/src/functional/set.rs\": \"b4c209afff24dc1b7e870a233df48446efc7043f4bbaa784ea188c97023c59ee\",\n    \"runtime-rs/src/functional/slots.rs\": \"e3a96f984e73dd1fd3c434071f1d643dd0b2a14063bb6c759896b24d7755ac6c\",\n    \"runtime-rs/src/functional/tests.rs\": \"02487024857e3b1e7fdd31c59e14cbe7c0ce9b75f83b1483a6a534552b6f3416\",\n    \"runtime-rs/src/functional/tests/bindings.rs\": \"2fd086bf3bf9768203aa31b572924bdf7047fa294d93b8a9bcbfb682e59042fa\",\n    \"runtime-rs/src/functional/tests/counter.rs\": \"f0b1f8f7200ee28529dc63d994f8d82057848bbcf0554612294c57077c583840\",\n    \"runtime-rs/src/functional/tests/counter_more.rs\": \"e079c2d309b82f1a08348a36d512d581765e935d73360b44b31bc96364fd3387\",\n    \"runtime-rs/src/functional/tests/exact_witnesses.rs\": \"caa408c64ff00f09e3f72694ffce801087bef4eec0a8a8395bcffc5eec709c48\",\n    \"runtime-rs/src/functional/tests/kernel.rs\": \"087dac09e09df615ddbb0b1ef15b0ee0f941bd5eb0782f58ed0491dc788e6943\",\n    \"runtime-rs/src/functional/tests/ledger8.rs\": \"71da4cc5d93b0261a130dd441b82ec6c2724d5b4c1a55e3642dbfd4cdcdcc2b5\",\n    \"runtime-rs/src/functional/tests/lists.rs\": \"9a8e56e843517298192ac8330d4aa7e9c3cff91acb5fb89b5a54d6c255bdcc96\",\n    \"runtime-rs/src/functional/tests/maps.rs\": \"6b777e9645aec110c5e6046063f254a4cb72dad939387f8a2e6b92809835882f\",\n    \"runtime-rs/src/functional/tests/merkle.rs\": \"b64055aebe06608669f6ee5926f20bf70423b2ec557127b1393ff45198dbfbe5\",\n    \"runtime-rs/src/functional/tests/qualified_storage.rs\": \"8143b3da59a77be030d39ae2ee0fdaeeac6685e4b1a94b6ee1f579520c4d7213\",\n    \"runtime-rs/src/functional/tests/sequencing.rs\": \"df2257b820fab0a1506b581393ec4b9f93ce90613d9c065ee27689709018b643\",\n    \"runtime-rs/src/functional/tests/sets.rs\": \"4075bcd5aabc129d27190fd8931d46cefffb5969ee9354d39d652d82c1cd7b3c\",\n    \"runtime-rs/src/functional/tests/typed_witnesses.rs\": \"f3122cc7ab9ab5ce2a60f497decdb4f629b7bf5326264a8c5d9b2b8407c61bea\",\n    \"runtime-rs/src/functional/tests/witness.rs\": \"e3eee45dd83ee20bdf9df703d84faae30c2acfc231cacfd71599c614478ef741\",\n    \"runtime-rs/src/functional/witness.rs\": \"43267cfa1f89d3823d2ab7764bbe70fb144834406b1c92b494df61c49fa1fd87\",\n    \"runtime-rs/src/hash_input.rs\": \"61a039fbed10cc0ec7f6987334d1304d62349b3b0f600d73539f21b9a869f22c\",\n    \"runtime-rs/src/jubjub_scalar.rs\": \"c652c7da096fe37eb09f96663a63437c3b6a250bd7f985256d460e02f3311a39\",\n    \"runtime-rs/src/ledger.rs\": \"807dbcaa261aceda87f37812b8ccee661e294ddbe333de4119b7ad70b5bfc25a\",\n    \"runtime-rs/src/ledger/balance.rs\": \"efae311634fa29e4c2626b6243175ee3cbbcf2596b9677526eaf937eb3e7d8c0\",\n    \"runtime-rs/src/ledger/block_time.rs\": \"f33040b47356c5ce3be0c2614ada8af0530c43e4f2a1c69cec99979a1e859d88\",\n    \"runtime-rs/src/ledger/cell.rs\": \"90eff71efe570fedab9a5ee3eb0a3f1fc09d3cd6de4cba02c03a33a585a91874\",\n    \"runtime-rs/src/ledger/cell/input_validation.rs\": \"e01bede2100c80b9714eb02702b10c57493933052619612741f443c9a0108e87\",\n    \"runtime-rs/src/ledger/collections.rs\": \"194393b9459985f728322aa3b7b34a365c1ced969564c3b080152d9492173771\",\n    \"runtime-rs/src/ledger/collections_input_tests.rs\": \"3f74d5317c14252b19238542d5a1e00bfe8d6ee384bbe0145692ea2e494be5c7\",\n    \"runtime-rs/src/ledger/counter.rs\": \"dd8279e7c94010fe518f019d159f763dad79fdd00168287ca6dfa1063d67e650\",\n    \"runtime-rs/src/ledger/event.rs\": \"bb16343145a9dbed7fd49df49a8354e5cdf9e93dacb4a5cc99f3e59040746cd9\",\n    \"runtime-rs/src/ledger/kernel.rs\": \"eca90c5178943864e6c11ceadd5af736a8a02f50b596d9a1a9b1301f4412eaa6\",\n    \"runtime-rs/src/ledger/merkle.rs\": \"ca026bd2d7e76332c7f80573fcbc580024f90661f987896b0234ec78654374b8\",\n    \"runtime-rs/src/ledger/merkle_input_tests.rs\": \"8a01d2131472ccee9f5bfbc5902e897878f0c7b355c71c79c72a4e8708e50385\",\n    \"runtime-rs/src/ledger/program_path_tests.rs\": \"ed8ada6b9548bc4442dcfaf21eac1e0862735013ee441aeeca44a623f41d9071\",\n    \"runtime-rs/src/ledger/vm.rs\": \"407046ed839020793186a8cd1544d56f3d92f0810a8b42e33cedcf078001ed40\",\n    \"runtime-rs/src/lib.rs\": \"1a64b07a95beea8bd047a63fcf75533811f33ac63c831394af1d0540d45fdb7c\",\n    \"runtime-rs/src/natives.rs\": \"6bc24b106a3b2e5eb8619082c793b4413f1de24ccbbb437f1cb64938c8cc046b\",\n    \"runtime-rs/src/opaque.rs\": \"8bc9d528795c1fcfbdef8cc426a249b54f29226df199e88013ae1cb8f8da3021\",\n    \"runtime-rs/src/primitives.rs\": \"d3027ca8f1d12f935466316c4aad7cb7b316b65e4388df5af55a19d0eacc9f87\",\n    \"runtime-rs/src/proof_data.rs\": \"476fe9a62381c0d0c40515c28d38bc2fe1f831afcbf44e71b1378ed72c10bf44\",\n    \"runtime-rs/src/public_state.rs\": \"f66054c023f38811c5d7b9147657db25438505cd96694bd34460f778cb21eca0\",\n    \"runtime-rs/src/recording.rs\": \"ac0bc1354ce95a296e61b70b52c0ca10b34f5767719ce37a723ebb4aea54f6bd\",\n    \"runtime-rs/src/recording/balance.rs\": \"c44258bdaad5dd8b439a69fd6999808b96bc0110274ec542a5a366ccdfee456a\",\n    \"runtime-rs/src/recording/block_time.rs\": \"db5ac180c5f5da988ff75569c2bd4870f62a57138ecc2db67eca9f0ffc59f1af\",\n    \"runtime-rs/src/recording/kernel.rs\": \"6d449cc4d92e1ee9aa2968f5dedcd644c9fb43d8faad961a10a305758534b798\",\n    \"runtime-rs/src/recording/merkle.rs\": \"59afda92b49883ff0ee9d376de15a40d86f0281f9f4eb31cacbc34514525819f\",\n    \"runtime-rs/src/recording/zswap.rs\": \"e2cf3d079e95ef379b2c096a61d869891fddce3d9adbace0d92596ccdf4d127e\",\n    \"runtime-rs/src/secp256k1_point.rs\": \"5c3218c99de80af91c2751fc329a91384e7f5e0da19c987c5de4a8f90ac045bd\",\n    \"runtime-rs/src/secp256k1_recovery.rs\": \"8b92438766abc5488811f1b203f752535bc699e6756c362f06d102f83e0d62a8\",\n    \"runtime-rs/src/secp256r1_point.rs\": \"36284e5fa9a8dc902b4f95cdc2f12485d9e54b2e80c35bdf9b1670a7ac3a0f26\",\n    \"runtime-rs/src/secp256r1_recovery.rs\": \"b40627071ff5fa20d0ef581f3622e1633f59c25b030a67440bc5a62048e08a96\",\n    \"runtime-rs/src/slots.rs\": \"92eb4c05d6f02d293e38f479bcf9d55c52d325ce65d66f4f9f9d3f9d238a19ef\",\n    \"runtime-rs/src/slots/cell.rs\": \"22daafccb6a2a4564b9a070cf55dbeb5b85aec00e65e2fc0968dfd649e1ef7c7\",\n    \"runtime-rs/src/slots/counter.rs\": \"33df9f0c0c8150eac08e2aa4d670c031cda3f783fb848ab14b89b7329e0ba00a\",\n    \"runtime-rs/src/slots/list.rs\": \"dfa393ff49233570fcda0640f9ba5bdc8bf4fc6d06a7af307837c7a0e5061ea0\",\n    \"runtime-rs/src/slots/map.rs\": \"6156845285efb632f1d208c23e92c4305114694a50dd8e2845af21547ad1b170\",\n    \"runtime-rs/src/slots/merkle.rs\": \"cfa26ac2530c725e8106bd36a18e186a1498e3e012a1b783bff25867a115f2ea\",\n    \"runtime-rs/src/slots/set.rs\": \"809f3f9631ff4583987eb8b42d3b95c69ca2703d37b0615f604e7ccfed28a07b\",\n    \"runtime-rs/src/transaction.rs\": \"4f5ff6507ff3344b97ee7463fa827042695bddd47dd72849e7a1146fb711c1d2\",\n    \"runtime-rs/src/transaction/decoding.rs\": \"b326af3c62af6b6dca7a582cf6371379a40b64064fdd48b653341d9af3d6921f\",\n    \"runtime-rs/src/transaction/observation.rs\": \"9643c9096f09a8989b938397171c47d45f1de9e5edccab953283ffd28d618b20\",\n    \"runtime-rs/src/transaction/observation_tests.rs\": \"f17d4f3ddc6fa314e7dcc7c655f8fcc114b9ea93cfbbacaf59222db112f37da1\",\n    \"runtime-rs/src/transaction/pair.rs\": \"2c04ad650f38fec2be9e1841dc8e5696adb51042d5880e2e99fa579f3735e48c\",\n    \"runtime-rs/src/transaction/placement.rs\": \"a6b8ce9a5a2a971f66b81f06870b86252ee410f263d20e25052248c252301426\",\n    \"runtime-rs/src/transaction/transient_tests.rs\": \"5f9ca353e3bee760a7570acae509ae7ec99ac95ed4acc04cb6df5f040343256d\",\n    \"runtime-rs/src/transaction/transients.rs\": \"13a591805c791237d92eff23a3d0a50b9aa68175d100d94f66d9854ac8ed8225\",\n    \"runtime-rs/src/transaction/zswap_tests.rs\": \"cb34a5a935d4eca4ff7fb4a3399955103b548203def264bdcd2af17e8f63b7b1\",\n    \"runtime-rs/src/zswap.rs\": \"6b60dc95dbe5b665e6d629ad1afbadd62c51d9e3c55142caf05daef6d6aadfae\"\n  }\n}"
+      },
       "compilerVersion": "0.31.227",
       "current": {
         "bytes": 17574,
         "mode": "100644",
         "path": "tools/compact-rust-backend/tests/current-readable-raw-v1/family/rust-compatibility.json",
-        "sha256": "c55762cd3bb3ec63c11ce844d2d45e8bd68fbedfbb11c3dca41f8444f6d4c38a"
+        "sha256": "b3cc56ac9383bce99c9fb85335134eb2718965514c7dc32ba2633ea166210f99"
       },
       "distribution": "shared-source",
       "historicalSHA256": "d59fb220d99b87747d8ff364a2ab3b5b63c056c0ade90daa55fe6b2c65b447a6",
@@ -6305,13 +6470,13 @@
           "bytes": 4128,
           "mode": "100644",
           "path": "runtime-rs/Cargo.toml",
-          "sha256": "8379871eb16d6d20fb94ce0d04d5b3d4807b8c29153d07973a9ec17d2fc909e9"
+          "sha256": "54df94983b21ce5162b4be094cdb680011b7b467f341e2448f19af42ba4145df"
         },
         {
           "bytes": 3627,
           "mode": "100644",
           "path": "runtime-rs/compatibility.json",
-          "sha256": "f707ddfb6b9b7b6392f8c192242f38e23fa647b0666e6bd7fde7b6cff83da422"
+          "sha256": "eaa220e91e0ca62525ab5b12946c4c723331cdef59614556e80117e960b83c07"
         },
         {
           "bytes": 16334,
@@ -6842,10 +7007,10 @@
           "sha256": "36284e5fa9a8dc902b4f95cdc2f12485d9e54b2e80c35bdf9b1670a7ac3a0f26"
         },
         {
-          "bytes": 1918,
+          "bytes": 2386,
           "mode": "100644",
           "path": "runtime-rs/src/secp256r1_recovery.rs",
-          "sha256": "bd83a924dd2fe5f98d57726c3823847b4c25d5c30c72c7017d3c0e85a5ffd2be"
+          "sha256": "b40627071ff5fa20d0ef581f3622e1633f59c25b030a67440bc5a62048e08a96"
         },
         {
           "bytes": 1324,
@@ -7381,9 +7546,10 @@
         "$OUTPUT"
       ],
       "captureData": {
-        "case": "aggregate_literal_projection_widening-helper",
-        "resultSHA256": "3012a4e165155e59fc2135aaad6b63c48dd999a71f4ad2edbde27e70516ac370",
-        "scope": "ACTUAL_GENERATION_AND_BODY_DATA_ONLY"
+        "case": "capture22/aggregate_literal_projection_widening-helper",
+        "formatContinuationSHA256": "9cd0c8231f3c2ebdb51ace3c0f5c867fd7272b38a0e3f5a2c8e18aa3a4c4d7fd",
+        "resultSHA256": "1f31f957b6c3a160ad4df49d21d0c21f13bde45181021229456901a2f1ddec64",
+        "scope": "ACCEPTED_FINITE_GENERATION_AND_FORMAT_BODY_DATA_ONLY_ORIGINAL_RESULT_REMAINS_FAILED"
       },
       "currentFormatted": null,
       "currentRaw": {
@@ -7441,9 +7607,10 @@
         "$OUTPUT"
       ],
       "captureData": {
-        "case": "current75-03",
-        "resultSHA256": "3012a4e165155e59fc2135aaad6b63c48dd999a71f4ad2edbde27e70516ac370",
-        "scope": "ACTUAL_GENERATION_AND_BODY_DATA_ONLY"
+        "case": "capture22/current75-03",
+        "formatContinuationSHA256": "9cd0c8231f3c2ebdb51ace3c0f5c867fd7272b38a0e3f5a2c8e18aa3a4c4d7fd",
+        "resultSHA256": "1f31f957b6c3a160ad4df49d21d0c21f13bde45181021229456901a2f1ddec64",
+        "scope": "ACCEPTED_FINITE_GENERATION_AND_FORMAT_BODY_DATA_ONLY_ORIGINAL_RESULT_REMAINS_FAILED"
       },
       "currentFormatted": {
         "bytes": 93345,
@@ -7487,9 +7654,10 @@
         "$OUTPUT"
       ],
       "captureData": {
-        "case": "current75-52",
-        "resultSHA256": "3012a4e165155e59fc2135aaad6b63c48dd999a71f4ad2edbde27e70516ac370",
-        "scope": "ACTUAL_GENERATION_AND_BODY_DATA_ONLY"
+        "case": "capture22/current75-52",
+        "formatContinuationSHA256": "9cd0c8231f3c2ebdb51ace3c0f5c867fd7272b38a0e3f5a2c8e18aa3a4c4d7fd",
+        "resultSHA256": "1f31f957b6c3a160ad4df49d21d0c21f13bde45181021229456901a2f1ddec64",
+        "scope": "ACCEPTED_FINITE_GENERATION_AND_FORMAT_BODY_DATA_ONLY_ORIGINAL_RESULT_REMAINS_FAILED"
       },
       "currentFormatted": {
         "bytes": 13628,
@@ -7533,9 +7701,10 @@
         "$OUTPUT"
       ],
       "captureData": {
-        "case": "current75-53",
-        "resultSHA256": "3012a4e165155e59fc2135aaad6b63c48dd999a71f4ad2edbde27e70516ac370",
-        "scope": "ACTUAL_GENERATION_AND_BODY_DATA_ONLY"
+        "case": "capture22/current75-53",
+        "formatContinuationSHA256": "9cd0c8231f3c2ebdb51ace3c0f5c867fd7272b38a0e3f5a2c8e18aa3a4c4d7fd",
+        "resultSHA256": "1f31f957b6c3a160ad4df49d21d0c21f13bde45181021229456901a2f1ddec64",
+        "scope": "ACCEPTED_FINITE_GENERATION_AND_FORMAT_BODY_DATA_ONLY_ORIGINAL_RESULT_REMAINS_FAILED"
       },
       "currentFormatted": null,
       "currentRaw": {
@@ -7574,9 +7743,10 @@
         "$OUTPUT"
       ],
       "captureData": {
-        "case": "current75-55",
-        "resultSHA256": "3012a4e165155e59fc2135aaad6b63c48dd999a71f4ad2edbde27e70516ac370",
-        "scope": "ACTUAL_GENERATION_AND_BODY_DATA_ONLY"
+        "case": "capture22/current75-55",
+        "formatContinuationSHA256": "9cd0c8231f3c2ebdb51ace3c0f5c867fd7272b38a0e3f5a2c8e18aa3a4c4d7fd",
+        "resultSHA256": "1f31f957b6c3a160ad4df49d21d0c21f13bde45181021229456901a2f1ddec64",
+        "scope": "ACCEPTED_FINITE_GENERATION_AND_FORMAT_BODY_DATA_ONLY_ORIGINAL_RESULT_REMAINS_FAILED"
       },
       "currentFormatted": {
         "bytes": 23788,
@@ -7619,9 +7789,10 @@
         "$OUTPUT"
       ],
       "captureData": {
-        "case": "current75-64",
-        "resultSHA256": "3012a4e165155e59fc2135aaad6b63c48dd999a71f4ad2edbde27e70516ac370",
-        "scope": "ACTUAL_GENERATION_AND_BODY_DATA_ONLY"
+        "case": "capture22/current75-64",
+        "formatContinuationSHA256": "9cd0c8231f3c2ebdb51ace3c0f5c867fd7272b38a0e3f5a2c8e18aa3a4c4d7fd",
+        "resultSHA256": "1f31f957b6c3a160ad4df49d21d0c21f13bde45181021229456901a2f1ddec64",
+        "scope": "ACCEPTED_FINITE_GENERATION_AND_FORMAT_BODY_DATA_ONLY_ORIGINAL_RESULT_REMAINS_FAILED"
       },
       "currentFormatted": {
         "bytes": 142726,
@@ -7665,9 +7836,10 @@
         "$OUTPUT"
       ],
       "captureData": {
-        "case": "current75-72",
-        "resultSHA256": "3012a4e165155e59fc2135aaad6b63c48dd999a71f4ad2edbde27e70516ac370",
-        "scope": "ACTUAL_GENERATION_AND_BODY_DATA_ONLY"
+        "case": "capture22/current75-72",
+        "formatContinuationSHA256": "9cd0c8231f3c2ebdb51ace3c0f5c867fd7272b38a0e3f5a2c8e18aa3a4c4d7fd",
+        "resultSHA256": "1f31f957b6c3a160ad4df49d21d0c21f13bde45181021229456901a2f1ddec64",
+        "scope": "ACCEPTED_FINITE_GENERATION_AND_FORMAT_BODY_DATA_ONLY_ORIGINAL_RESULT_REMAINS_FAILED"
       },
       "currentFormatted": {
         "bytes": 23066,
@@ -7710,9 +7882,10 @@
         "$OUTPUT"
       ],
       "captureData": {
-        "case": "current75-73",
-        "resultSHA256": "3012a4e165155e59fc2135aaad6b63c48dd999a71f4ad2edbde27e70516ac370",
-        "scope": "ACTUAL_GENERATION_AND_BODY_DATA_ONLY"
+        "case": "capture22/current75-73",
+        "formatContinuationSHA256": "9cd0c8231f3c2ebdb51ace3c0f5c867fd7272b38a0e3f5a2c8e18aa3a4c4d7fd",
+        "resultSHA256": "1f31f957b6c3a160ad4df49d21d0c21f13bde45181021229456901a2f1ddec64",
+        "scope": "ACCEPTED_FINITE_GENERATION_AND_FORMAT_BODY_DATA_ONLY_ORIGINAL_RESULT_REMAINS_FAILED"
       },
       "currentFormatted": null,
       "currentRaw": {
@@ -7757,9 +7930,10 @@
         "$OUTPUT"
       ],
       "captureData": {
-        "case": "direct_stateful_vector_literal_returns-direct_branch_proofs",
-        "resultSHA256": "3012a4e165155e59fc2135aaad6b63c48dd999a71f4ad2edbde27e70516ac370",
-        "scope": "ACTUAL_GENERATION_AND_BODY_DATA_ONLY"
+        "case": "capture22/direct_stateful_vector_literal_returns-direct_branch_proofs",
+        "formatContinuationSHA256": "9cd0c8231f3c2ebdb51ace3c0f5c867fd7272b38a0e3f5a2c8e18aa3a4c4d7fd",
+        "resultSHA256": "1f31f957b6c3a160ad4df49d21d0c21f13bde45181021229456901a2f1ddec64",
+        "scope": "ACCEPTED_FINITE_GENERATION_AND_FORMAT_BODY_DATA_ONLY_ORIGINAL_RESULT_REMAINS_FAILED"
       },
       "currentFormatted": null,
       "currentRaw": {
@@ -7824,9 +7998,10 @@
         "$OUTPUT"
       ],
       "captureData": {
-        "case": "fold_vector_result_widening-helper",
-        "resultSHA256": "3012a4e165155e59fc2135aaad6b63c48dd999a71f4ad2edbde27e70516ac370",
-        "scope": "ACTUAL_GENERATION_AND_BODY_DATA_ONLY"
+        "case": "capture22/fold_vector_result_widening-helper",
+        "formatContinuationSHA256": "9cd0c8231f3c2ebdb51ace3c0f5c867fd7272b38a0e3f5a2c8e18aa3a4c4d7fd",
+        "resultSHA256": "1f31f957b6c3a160ad4df49d21d0c21f13bde45181021229456901a2f1ddec64",
+        "scope": "ACCEPTED_FINITE_GENERATION_AND_FORMAT_BODY_DATA_ONLY_ORIGINAL_RESULT_REMAINS_FAILED"
       },
       "currentFormatted": null,
       "currentRaw": {
@@ -7890,9 +8065,10 @@
         "$OUTPUT"
       ],
       "captureData": {
-        "case": "nested-inner_product_single",
-        "resultSHA256": "3012a4e165155e59fc2135aaad6b63c48dd999a71f4ad2edbde27e70516ac370",
-        "scope": "ACTUAL_GENERATION_AND_BODY_DATA_ONLY"
+        "case": "capture22/nested-inner_product_single",
+        "formatContinuationSHA256": "9cd0c8231f3c2ebdb51ace3c0f5c867fd7272b38a0e3f5a2c8e18aa3a4c4d7fd",
+        "resultSHA256": "1f31f957b6c3a160ad4df49d21d0c21f13bde45181021229456901a2f1ddec64",
+        "scope": "ACCEPTED_FINITE_GENERATION_AND_FORMAT_BODY_DATA_ONLY_ORIGINAL_RESULT_REMAINS_FAILED"
       },
       "currentFormatted": null,
       "currentRaw": {
@@ -7950,9 +8126,10 @@
         "$OUTPUT"
       ],
       "captureData": {
-        "case": "nested-nested_component_products",
-        "resultSHA256": "3012a4e165155e59fc2135aaad6b63c48dd999a71f4ad2edbde27e70516ac370",
-        "scope": "ACTUAL_GENERATION_AND_BODY_DATA_ONLY"
+        "case": "capture22/nested-nested_component_products",
+        "formatContinuationSHA256": "9cd0c8231f3c2ebdb51ace3c0f5c867fd7272b38a0e3f5a2c8e18aa3a4c4d7fd",
+        "resultSHA256": "1f31f957b6c3a160ad4df49d21d0c21f13bde45181021229456901a2f1ddec64",
+        "scope": "ACCEPTED_FINITE_GENERATION_AND_FORMAT_BODY_DATA_ONLY_ORIGINAL_RESULT_REMAINS_FAILED"
       },
       "currentFormatted": null,
       "currentRaw": {
@@ -8082,9 +8259,10 @@
         "$OUTPUT"
       ],
       "captureData": {
-        "case": "nested-witness_after",
-        "resultSHA256": "3012a4e165155e59fc2135aaad6b63c48dd999a71f4ad2edbde27e70516ac370",
-        "scope": "ACTUAL_GENERATION_AND_BODY_DATA_ONLY"
+        "case": "capture22/nested-witness_after",
+        "formatContinuationSHA256": "9cd0c8231f3c2ebdb51ace3c0f5c867fd7272b38a0e3f5a2c8e18aa3a4c4d7fd",
+        "resultSHA256": "1f31f957b6c3a160ad4df49d21d0c21f13bde45181021229456901a2f1ddec64",
+        "scope": "ACCEPTED_FINITE_GENERATION_AND_FORMAT_BODY_DATA_ONLY_ORIGINAL_RESULT_REMAINS_FAILED"
       },
       "currentFormatted": null,
       "currentRaw": {
@@ -8142,9 +8320,10 @@
         "$OUTPUT"
       ],
       "captureData": {
-        "case": "nested-witness_before",
-        "resultSHA256": "3012a4e165155e59fc2135aaad6b63c48dd999a71f4ad2edbde27e70516ac370",
-        "scope": "ACTUAL_GENERATION_AND_BODY_DATA_ONLY"
+        "case": "capture22/nested-witness_before",
+        "formatContinuationSHA256": "9cd0c8231f3c2ebdb51ace3c0f5c867fd7272b38a0e3f5a2c8e18aa3a4c4d7fd",
+        "resultSHA256": "1f31f957b6c3a160ad4df49d21d0c21f13bde45181021229456901a2f1ddec64",
+        "scope": "ACCEPTED_FINITE_GENERATION_AND_FORMAT_BODY_DATA_ONLY_ORIGINAL_RESULT_REMAINS_FAILED"
       },
       "currentFormatted": null,
       "currentRaw": {
@@ -8203,9 +8382,10 @@
         "$OUTPUT"
       ],
       "captureData": {
-        "case": "outer-checked_helper",
-        "resultSHA256": "3012a4e165155e59fc2135aaad6b63c48dd999a71f4ad2edbde27e70516ac370",
-        "scope": "ACTUAL_GENERATION_AND_BODY_DATA_ONLY"
+        "case": "capture22/outer-checked_helper",
+        "formatContinuationSHA256": "9cd0c8231f3c2ebdb51ace3c0f5c867fd7272b38a0e3f5a2c8e18aa3a4c4d7fd",
+        "resultSHA256": "1f31f957b6c3a160ad4df49d21d0c21f13bde45181021229456901a2f1ddec64",
+        "scope": "ACCEPTED_FINITE_GENERATION_AND_FORMAT_BODY_DATA_ONLY_ORIGINAL_RESULT_REMAINS_FAILED"
       },
       "currentFormatted": null,
       "currentRaw": {
@@ -8264,9 +8444,10 @@
         "$OUTPUT"
       ],
       "captureData": {
-        "case": "outer-helper",
-        "resultSHA256": "3012a4e165155e59fc2135aaad6b63c48dd999a71f4ad2edbde27e70516ac370",
-        "scope": "ACTUAL_GENERATION_AND_BODY_DATA_ONLY"
+        "case": "capture22/outer-helper",
+        "formatContinuationSHA256": "9cd0c8231f3c2ebdb51ace3c0f5c867fd7272b38a0e3f5a2c8e18aa3a4c4d7fd",
+        "resultSHA256": "1f31f957b6c3a160ad4df49d21d0c21f13bde45181021229456901a2f1ddec64",
+        "scope": "ACCEPTED_FINITE_GENERATION_AND_FORMAT_BODY_DATA_ONLY_ORIGINAL_RESULT_REMAINS_FAILED"
       },
       "currentFormatted": null,
       "currentRaw": {
@@ -8325,9 +8506,10 @@
         "$OUTPUT"
       ],
       "captureData": {
-        "case": "outer-proof_candidate",
-        "resultSHA256": "3012a4e165155e59fc2135aaad6b63c48dd999a71f4ad2edbde27e70516ac370",
-        "scope": "ACTUAL_GENERATION_AND_BODY_DATA_ONLY"
+        "case": "capture22/outer-proof_candidate",
+        "formatContinuationSHA256": "9cd0c8231f3c2ebdb51ace3c0f5c867fd7272b38a0e3f5a2c8e18aa3a4c4d7fd",
+        "resultSHA256": "1f31f957b6c3a160ad4df49d21d0c21f13bde45181021229456901a2f1ddec64",
+        "scope": "ACCEPTED_FINITE_GENERATION_AND_FORMAT_BODY_DATA_ONLY_ORIGINAL_RESULT_REMAINS_FAILED"
       },
       "currentFormatted": null,
       "currentRaw": {
@@ -8392,9 +8574,10 @@
         "$OUTPUT"
       ],
       "captureData": {
-        "case": "stateful_local_vector_widening-proofs",
-        "resultSHA256": "3012a4e165155e59fc2135aaad6b63c48dd999a71f4ad2edbde27e70516ac370",
-        "scope": "ACTUAL_GENERATION_AND_BODY_DATA_ONLY"
+        "case": "capture22/stateful_local_vector_widening-proofs",
+        "formatContinuationSHA256": "9cd0c8231f3c2ebdb51ace3c0f5c867fd7272b38a0e3f5a2c8e18aa3a4c4d7fd",
+        "resultSHA256": "1f31f957b6c3a160ad4df49d21d0c21f13bde45181021229456901a2f1ddec64",
+        "scope": "ACCEPTED_FINITE_GENERATION_AND_FORMAT_BODY_DATA_ONLY_ORIGINAL_RESULT_REMAINS_FAILED"
       },
       "currentFormatted": null,
       "currentRaw": {
@@ -8459,9 +8642,10 @@
         "$OUTPUT"
       ],
       "captureData": {
-        "case": "stateful_product_vector_widening-proofs",
-        "resultSHA256": "3012a4e165155e59fc2135aaad6b63c48dd999a71f4ad2edbde27e70516ac370",
-        "scope": "ACTUAL_GENERATION_AND_BODY_DATA_ONLY"
+        "case": "capture22/stateful_product_vector_widening-proofs",
+        "formatContinuationSHA256": "9cd0c8231f3c2ebdb51ace3c0f5c867fd7272b38a0e3f5a2c8e18aa3a4c4d7fd",
+        "resultSHA256": "1f31f957b6c3a160ad4df49d21d0c21f13bde45181021229456901a2f1ddec64",
+        "scope": "ACCEPTED_FINITE_GENERATION_AND_FORMAT_BODY_DATA_ONLY_ORIGINAL_RESULT_REMAINS_FAILED"
       },
       "currentFormatted": null,
       "currentRaw": {
@@ -8526,9 +8710,10 @@
         "$OUTPUT"
       ],
       "captureData": {
-        "case": "stateful_vector_value_widening-proofs",
-        "resultSHA256": "3012a4e165155e59fc2135aaad6b63c48dd999a71f4ad2edbde27e70516ac370",
-        "scope": "ACTUAL_GENERATION_AND_BODY_DATA_ONLY"
+        "case": "capture22/stateful_vector_value_widening-proofs",
+        "formatContinuationSHA256": "9cd0c8231f3c2ebdb51ace3c0f5c867fd7272b38a0e3f5a2c8e18aa3a4c4d7fd",
+        "resultSHA256": "1f31f957b6c3a160ad4df49d21d0c21f13bde45181021229456901a2f1ddec64",
+        "scope": "ACCEPTED_FINITE_GENERATION_AND_FORMAT_BODY_DATA_ONLY_ORIGINAL_RESULT_REMAINS_FAILED"
       },
       "currentFormatted": null,
       "currentRaw": {
@@ -8593,9 +8778,10 @@
         "$OUTPUT"
       ],
       "captureData": {
-        "case": "struct_member_literal_widening-helper",
-        "resultSHA256": "3012a4e165155e59fc2135aaad6b63c48dd999a71f4ad2edbde27e70516ac370",
-        "scope": "ACTUAL_GENERATION_AND_BODY_DATA_ONLY"
+        "case": "capture22/struct_member_literal_widening-helper",
+        "formatContinuationSHA256": "9cd0c8231f3c2ebdb51ace3c0f5c867fd7272b38a0e3f5a2c8e18aa3a4c4d7fd",
+        "resultSHA256": "1f31f957b6c3a160ad4df49d21d0c21f13bde45181021229456901a2f1ddec64",
+        "scope": "ACCEPTED_FINITE_GENERATION_AND_FORMAT_BODY_DATA_ONLY_ORIGINAL_RESULT_REMAINS_FAILED"
       },
       "currentFormatted": null,
       "currentRaw": {
@@ -8660,9 +8846,10 @@
         "$OUTPUT"
       ],
       "captureData": {
-        "case": "vector_alias_source_widening-helper",
-        "resultSHA256": "3012a4e165155e59fc2135aaad6b63c48dd999a71f4ad2edbde27e70516ac370",
-        "scope": "ACTUAL_GENERATION_AND_BODY_DATA_ONLY"
+        "case": "capture22/vector_alias_source_widening-helper",
+        "formatContinuationSHA256": "9cd0c8231f3c2ebdb51ace3c0f5c867fd7272b38a0e3f5a2c8e18aa3a4c4d7fd",
+        "resultSHA256": "1f31f957b6c3a160ad4df49d21d0c21f13bde45181021229456901a2f1ddec64",
+        "scope": "ACCEPTED_FINITE_GENERATION_AND_FORMAT_BODY_DATA_ONLY_ORIGINAL_RESULT_REMAINS_FAILED"
       },
       "currentFormatted": null,
       "currentRaw": {

@@ -166,6 +166,14 @@ class ReadableSdkWorkflowTests(unittest.TestCase):
             self.assertEqual(before.count(line), 1)
             self.assertNotIn("--current-readable-raw", before)
             after = before.replace(line, line.removesuffix("\n") + " --current-readable-raw\n", 1)
+            if (row["job"], row["step"]) == (
+                    "component-vector-proof", "Qualify migrated Ledger 9 Vector proofs"):
+                # One separately reviewed current-profile route; every other byte stays exact.
+                context_line = '            COMPACT_VECTOR_QUALIFICATION_CONTEXT="$VECTOR_ADMISSION" COMPACT_VECTOR_QUALIFICATION_CONTEXT_SHA256="$VECTOR_ADMISSION_SHA256" \\\n'
+                profile_line = '            COMPACT_VECTOR_QUALIFICATION_PROFILE=pr831-cohort-v1 \\\n'
+                self.assertEqual(after.count(context_line), 1)
+                self.assertNotIn(profile_line, after)
+                after = after.replace(context_line, profile_line + context_line, 1)
             self.assertEqual(self.workflow_step(workflow, row["job"], row["step"]), after)
 
     def assert_selected_workflow_routes(self, workflow):
@@ -206,7 +214,7 @@ class ReadableSdkWorkflowTests(unittest.TestCase):
                 argv += ["--output", destination]
                 if not proof:
                     argv += ["--report", destination + ".json", "--ts-runtime", "$TS_RUNTIME"]
-                expected.append(argv + ["--readable-sdk"])
+                expected.append(argv + ["--readable-sdk", "--readable-sdk-profile", "pr831-cohort-v1"])
             self.assertEqual(actual, expected)
             selected_lines.extend(line for line in body.splitlines()
                                   if any(script in line for script in scripts))
@@ -241,7 +249,11 @@ class ReadableSdkWorkflowTests(unittest.TestCase):
         line = routes[2]["flagLine"].removesuffix("\n") + " --current-readable-raw\n"
         unsupported = next(line for line in workflow.splitlines()
                            if "check_component_product_vector_proof.py --compiler-receipt" in line)
+        profile_line = '            COMPACT_VECTOR_QUALIFICATION_PROFILE=pr831-cohort-v1 \\\n'
         mutations = (
+            workflow.replace(profile_line, "", 1),
+            workflow.replace(profile_line, profile_line.replace("pr831-cohort-v1", "d2"), 1),
+            workflow.replace(profile_line, profile_line + profile_line, 1),
             workflow.replace(line, routes[2]["flagLine"], 1),
             workflow.replace(line, line.removesuffix("\n") + " --current-readable-raw\n", 1),
             workflow.replace(unsupported, unsupported + " --current-readable-raw", 1),
@@ -299,6 +311,103 @@ class ReadableGoldenNamespaceTests(unittest.TestCase):
             os.mkfifo(golden / "extra-fifo")
             with patch.object(gate, "ROOT", root), self.assertRaisesRegex(ValueError, "special member"):
                 gate._readable_members(golden)
+
+
+class CurrentReadableCohortAdmissionTests(unittest.TestCase):
+    """Real runtime/provenance admission before any compiler or Cargo workload."""
+    table = ReadableSdkSelectionTests.table
+    changed_table = ReadableSdkSelectionTests.changed_table
+    def test_pr831_real_complete_admission_and_marker_preserve_historical_goldens(self):
+        paths = gate.inputs(readable_sdk=True, readable_profile="pr831-cohort-v1")
+        data = self.table()
+        self.assertTrue({gate.ROOT / p["path"] for p in data["runtime"] + data["provenance"]} <= set(paths))
+        self.assertIn(gate.ROOT / "tools/compact-rust-backend/tests/current-readable-raw-v1/manifest.json", paths)
+        environment = {}
+        gate.current_environment(environment, readable_sdk=True, readable_profile="pr831-cohort-v1")
+        self.assertEqual(environment, {"COMPACT_EXTENDED_API_SOURCE_EPOCH": gate.TABLE_SHA256,
+                                      "COMPACT_EXTENDED_READABLE_SDK_EPOCH": gate.READABLE_TABLE_SHA256,
+                                      "COMPACT_EXTENDED_READABLE_SDK_PROFILE": "pr831-cohort-v1"})
+        self.assertNotIn("COMPACT_CURRENT_READABLE_RAW_EPOCH", environment)
+        gate.current_environment(environment, readable_sdk=True, readable_profile="pr831-cohort-v1")
+        for row in data["entries"]:
+            self.assertEqual(gate.goldens(gate.ROOT / row["currentSource"]["path"], readable_sdk=True,
+                                          readable_profile="pr831-cohort-v1"),
+                             gate.goldens(gate.ROOT / row["currentSource"]["path"], readable_sdk=True))
+
+    def test_legacy_admission_does_not_implicitly_accept_current_runtime_or_profile(self):
+        with self.assertRaisesRegex(ValueError, "source changed: runtime-rs/Cargo.toml"):
+            gate.inputs(readable_sdk=True)
+        for profile in ("", "d2", "pr831-cohort-v2"):
+            with self.subTest(profile=profile), self.assertRaisesRegex(ValueError, "unknown explicit"):
+                gate.inputs(readable_sdk=True, readable_profile=profile)
+        with self.assertRaisesRegex(ValueError, "requires explicit readable"):
+            gate.inputs(readable_profile="pr831-cohort-v1")
+        with self.assertRaisesRegex(ValueError, "requires explicit readable"):
+            gate.goldens(gate.ROOT, readable_profile="pr831-cohort-v1")
+        for selected in (None, "pr831-cohort-v1"):
+            value = "pr831-cohort-v1" if selected is None else "d2"
+            with self.subTest(selected=selected), self.assertRaisesRegex(ValueError, "conflicting inherited"):
+                gate.current_environment({"COMPACT_EXTENDED_READABLE_SDK_PROFILE": value},
+                                         readable_sdk=True, readable_profile=selected)
+
+    def test_pr831_only_three_successors_and_all_provenance_remain_mandatory(self):
+        for names in (("runtime-rs/Cargo.toml",),
+                      (*gate.PR831_RUNTIME_SUCCESSORS, "runtime-rs/src/lib.rs")):
+            with patch.object(gate, "PR831_RUNTIME_SUCCESSORS", frozenset(names)), self.assertRaisesRegex(ValueError, "exact three"):
+                gate.inputs(readable_sdk=True, readable_profile="pr831-cohort-v1")
+        bad = dict(gate.PR831_AUTHORITY, sha256="0" * 64)
+        with patch.object(gate, "PR831_AUTHORITY", bad), self.assertRaisesRegex(ValueError, "source changed"):
+            gate.inputs(readable_sdk=True, readable_profile="pr831-cohort-v1")
+        with self.changed_table(lambda d: d["provenance"][0].update(sha256="0" * 64)), self.assertRaisesRegex(ValueError, "source changed"):
+            gate.inputs(readable_sdk=True, readable_profile="pr831-cohort-v1")
+
+    def test_every_readable_cli_forwards_explicit_profile_to_all_original_guards(self):
+        import ast
+        families = ("constant_vector_projection", "map_size_expression", "direct_fold",
+                    "field_return_wrappers", "tuple_return_wrappers", "unit_mutation_initializers")
+        for family in families:
+            for suffix in ("", "_proof"):
+                path = gate.ROOT / ("tools/compact-rust-backend/check_" + family + suffix + ".py")
+                tree = ast.parse(path.read_text())
+                with self.subTest(script=path.name):
+                    profile_options = [n for n in ast.walk(tree) if isinstance(n, ast.Call)
+                                       and isinstance(n.func, ast.Attribute) and n.func.attr == "add_argument"
+                                       and n.args and isinstance(n.args[0], ast.Constant)
+                                       and n.args[0].value == "--readable-sdk-profile"]
+                    self.assertEqual(len(profile_options), 1)
+                    self.assertEqual(next(ast.literal_eval(k.value) for k in profile_options[0].keywords
+                                          if k.arg == "choices"), ("pr831-cohort-v1",))
+                    validators = [n for n in ast.walk(tree) if isinstance(n, ast.Call)
+                                  and isinstance(n.func, ast.Name) and n.func.id == "extended_readable_profile"]
+                    self.assertEqual(len(validators), 1)
+                    calls = [n for n in ast.walk(tree) if isinstance(n, ast.Call)
+                             and isinstance(n.func, ast.Name)
+                             and n.func.id in {"extended_inputs", "extended_environment", "extended_goldens"}]
+                    self.assertTrue(calls)
+                    for call in calls:
+                        selected = next((k.value for k in call.keywords if k.arg == "readable_profile"), None)
+                        self.assertIsInstance(selected, ast.Name)
+                        self.assertEqual(selected.id, "readable_profile")
+
+
+class CurrentReadableCohortWorkflowTests(unittest.TestCase):
+    retained_workflow_commands = ReadableSdkWorkflowTests.retained_workflow_commands
+    workflow_step = ReadableSdkWorkflowTests.workflow_step
+    assert_other_workflow_commands = ReadableSdkWorkflowTests.assert_other_workflow_commands
+    assert_selected_workflow_routes = ReadableSdkWorkflowTests.assert_selected_workflow_routes
+    def test_profile_workflow_mutants_and_cheap_real_admission_preflight(self):
+        workflow = (gate.ROOT / ".github/workflows/build-compiler.yml").read_text()
+        flag = " --readable-sdk-profile pr831-cohort-v1"
+        self.assertEqual(workflow.count(flag), 14)
+        step = self.workflow_step(workflow, "source-preflight",
+                                  "Check current extended readable SDK admission and original refusal controls")
+        self.assertEqual(step, "        run: python3 -B -m unittest discover -s tools/compact-rust-backend -p test_current_readable_sdk.py\n\n")
+        for after in (workflow.replace(flag, "", 1),
+                      workflow.replace(flag, " --readable-sdk-profile d2", 1),
+                      workflow.replace(flag, flag + flag, 1)):
+            self.assertNotEqual(after, workflow)
+            with self.assertRaises(AssertionError):
+                self.assert_selected_workflow_routes(after)
 
 
 if __name__ == "__main__":

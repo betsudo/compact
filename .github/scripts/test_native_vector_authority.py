@@ -77,16 +77,18 @@ class AuthorityTests(unittest.TestCase):
         assignment=next(node for node in ast.parse(body).body if isinstance(node,ast.Assign)
                         and any(isinstance(target,ast.Name)and target.id=='PINS'for target in node.targets))
         code=ast.literal_eval(assignment.value)
-        plan_body=(ROOT/'.github/vector-native/actor-plan.json').read_bytes()
-        plan=json.loads(plan_body);peer=json.loads((ROOT/'.github/vector-native/actor-source.json').read_bytes())
+        plan_body=(ROOT/'.github/vector-native-pr831-v1/actor-plan.json').read_bytes()
+        plan=json.loads(plan_body);peer=json.loads((ROOT/'.github/vector-native-pr831-v1/actor-source.json').read_bytes())
         boot=SimpleNamespace(code_pins=lambda:code,entry_pin=dict(path='.github/scripts/native_vector_entry.py',
                              bytes=len(body),sha256=hashlib.sha256(body).hexdigest()))
         pins=dict(actorPlan=dict(sha256=hashlib.sha256(plan_body).hexdigest()))
         with patch.dict(NAMESPACE,_boot=boot):
-            NAMESPACE['actor_contract'](plan,peer,pins)
+            NAMESPACE['actor_contract'](plan,peer,pins,fixed_profile=q.PR831_PROFILE)
+            with self.assertRaisesRegex(ValueError,'exact independently reviewed head-free native actor plan'):
+                NAMESPACE['actor_contract'](plan,peer,pins)
             stale=copy.deepcopy(plan);stale['driver']['sha256']='0'*64
             with self.assertRaisesRegex(ValueError,'exact independently reviewed head-free native actor plan'):
-                NAMESPACE['actor_contract'](stale,peer,pins)
+                NAMESPACE['actor_contract'](stale,peer,pins,fixed_profile=q.PR831_PROFILE)
 
     def test_runtime437_and_actor437_keep_exact_signed_count_and_namespace(self):
         # Structural UNIT-only helper invocation: software resolution/ELF input
@@ -398,5 +400,30 @@ class AuthorityTests(unittest.TestCase):
                     self.assertNotEqual(result.returncode,0);self.assertIn(b'AssertionError',result.stderr)
                     if case=='targetalias':self.assertTrue(target.is_symlink())
                     else:self.assertFalse(target.exists())
+
+
+class Pr831PolicyFrames(unittest.TestCase):
+    """UNIT source frames only, not signed/native/service acceptance."""
+    def test_explicit_successor_policy_has_one_extra_signed_input_and_keeps_exclusions(self):
+        key=b'UNIT KEY NOT AUTHORITY';pin=lambda n:dict(path=n,bytes=1,sha256='0'*64)
+        SELF='.github/scripts/authorize_native_vector.py';code={SELF:pin(SELF),'.github/scripts/native_vector_legacy.py':pin('.github/scripts/native_vector_legacy.py')}
+        boot=SimpleNamespace(code_pins=lambda:code,entry_pin=pin('.github/scripts/native_vector_entry.py'),python_contract=lambda:{'UNIT':True})
+        trust=SimpleNamespace(KEY='UNIT/key',KEY_SHA=hashlib.sha256(key).hexdigest(),SIGNER='UNIT',TOOLS={'UNIT':'tools'})
+        actions=['EXECUTE_EXACT_NATIVE_VECTOR_OWNERS','ADMIT_COMPLETED_NATIVE_VECTOR_SERVICE_PINS'];excluded=['PROOF','SDK_MATRIX','NATIVE_RESULT_WITHOUT_COMPLETED_SERVICE','SOURCE69_ISSUANCE','MERGE','ACTIVATION']
+        value=dict(schema='root-delegated-native-vector-pr831-policy/v1',profile=q.PR831_PROFILE,actions=actions,repository='betsudo/compact',workflow=pin('.github/workflows/build-compiler.yml'),events=['pull_request','schedule','workflow_dispatch'],caller=code[SELF],code={k:v for k,v in code.items()if k!=SELF},bootstrap=boot.entry_pin,python={'UNIT':True},key=dict(path=trust.KEY,bytes=len(key),sha256=trust.KEY_SHA,fingerprint='UNIT'),systemTools=trust.TOOLS,inputs={n:pin('UNIT/'+n)for n in ('actorPlan','actorPeer','software','runtime','cohortContext')},notQualifiedFor=excluded)
+        value['inputs']['actorPlan']=pin('.github/vector-native-pr831-v1/actor-plan.json');value['inputs']['cohortContext']=pin('.github/vector-native-pr831-v1/cohort-context.json')
+        env=dict(GITHUB_ACTIONS='true',GITHUB_REPOSITORY='betsudo/compact',GITHUB_EVENT_NAME='workflow_dispatch',GITHUB_REF='refs/heads/UNIT',GITHUB_WORKFLOW_REF='betsudo/compact/.github/workflows/build-compiler.yml@refs/heads/UNIT')
+        with patch.dict(NAMESPACE,dict(_boot=boot,trust=trust,SELF=SELF,ACTIONS=actions,EXCLUDED=excluded,SCHEMA='root-delegated-native-vector-policy/v1')):
+            NAMESPACE['policy_contract'](value,key,env,lambda pin:None,fixed_profile=q.PR831_PROFILE)
+            for mutation in ('missing','extra','old','wrong-path','activation'):
+                bad=copy.deepcopy(value)
+                if mutation=='missing':bad['inputs'].pop('cohortContext')
+                elif mutation=='extra':bad['inputs']['RootGO']=pin('UNIT/extra')
+                elif mutation=='old':bad['profile']='d2'
+                elif mutation=='wrong-path':bad['inputs']['cohortContext']['path']='UNIT/elsewhere'
+                else:bad['notQualifiedFor'].remove('ACTIVATION')
+                with self.subTest(mutation=mutation),self.assertRaises(ValueError):NAMESPACE['policy_contract'](bad,key,env,lambda pin:None,fixed_profile=q.PR831_PROFILE)
+            with self.assertRaises(ValueError):NAMESPACE['policy_contract'](value,key,env,lambda pin:None)
+
 
 if __name__=='__main__':unittest.main()

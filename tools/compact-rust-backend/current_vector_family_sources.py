@@ -113,7 +113,7 @@ def _group(path):
 
 def _active(environment=None):
     import current_vector_qualification
-    data, selected_epoch, dependencies = current_vector_qualification.effective_selection(
+    data, selected_epoch, dependencies = current_vector_qualification.selected_effective_selection(
         _rows(), root=ROOT, environment=environment)
     if data["armState"] != "BOUND_FRESH_PRODUCER_CAPTURES_RUST_AND_NATIVE_LEGACY_BINDINGS":
         raise ValueError("current vector-family captures and Rust/proof bindings are unbound")
@@ -258,7 +258,7 @@ def original_current_refusals(directory):
 def epoch(environment=None):
     import current_vector_qualification
     environment = os.environ if environment is None else environment
-    _, selected, _ = current_vector_qualification.effective_selection(
+    _, selected, _ = current_vector_qualification.selected_effective_selection(
         _rows(), root=ROOT, environment=environment, qualify=False)
     key = "COMPACT_VECTOR_FAMILY_SOURCE_EPOCH"
     if key in environment and environment[key] != selected:
@@ -327,6 +327,8 @@ def _validate_sdk(path, generated, *, compiler_version=None):
     actual_cargo = tomllib.loads((Path(generated) / "contract/Cargo.toml").read_text())
     actual_runtime = actual_cargo["dependencies"]["midnight-compact-runtime"].pop("path")
     captured_cargo["dependencies"]["midnight-compact-runtime"].pop("path")
+    if companion is not None:
+        captured_cargo["patch"] = companion.expected_cargo_patch(captured_cargo["patch"])
     if actual_runtime != str(ROOT / "runtime-rs") or actual_cargo != captured_cargo:
         raise ValueError("current runtime-root Cargo dependency or complete manifest structure changed")
     captured_map = json.loads(_checked(root_rows["contract/index.js.map"]["pin"]).read_bytes())

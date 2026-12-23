@@ -15,9 +15,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Resolve static fixtures from the exact published Ledger 9 crate.
+"""Resolve static fixtures from the exact audited Ledger 9 Git package.
 
-Cargo.lock, Cargo metadata, the cached crate archive and extracted fixture
+Cargo.lock, Cargo metadata, the checked-out Git commit and static fixture
 bytes must agree. Proving keys still use the official provider and
 its pinned identities; this resolver never manufactures or caches proofs.
 """
@@ -32,7 +32,7 @@ import tomllib
 
 PACKAGE = "midnight-ledger-v9"
 VERSION = "1.0.2"
-REVISION = "1791bde2615462be3674a6f0e66d2346355a777e"
+REVISION = "054aaad9a514bc2716fbf19649d4831395608738"
 REPOSITORY = "https://github.com/betsudo/midnight-ledger"
 SOURCE = f"git+{REPOSITORY}?rev={REVISION}#{REVISION}"
 FIXTURE_HASHES = {

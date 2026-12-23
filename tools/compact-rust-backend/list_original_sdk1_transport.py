@@ -1,5 +1,18 @@
-# This file is part of Compact. Copyright (C) 2026 Midnight Foundation.
+# This file is part of Compact.
+# Copyright (C) 2026 Midnight Foundation
 # SPDX-License-Identifier: Apache-2.0
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 """Source-header/graph prerequisite for original List<Names> on released SDK1.
 
 This module never invokes Cargo, a compiler, SDK code, a resolver or a material
@@ -20,6 +33,12 @@ FIXTURE_SHA256 = "f4abf4ac690c8cde0ab283f1d57e5f441f24d3dc5e08d7b165a02bc12d00ac
 API_PACKAGE = "ledger9-original-list-sdk1-funded-api"
 LEDGER_REV = "1791bde2615462be3674a6f0e66d2346355a777e"
 ZK_REV = "96834aaca24b561053343bf50b4fc1743ddc26ef"
+# Fixed source-header profiles only; neither profile grants execution authority.
+RUNTIME_SOURCE_PROFILES = {
+    "f11": (LEDGER_REV, ZK_REV),
+    "pr831-cohort-v1": ("054aaad9a514bc2716fbf19649d4831395608738",
+                       "33b39fa72b806bb398f499fcd9f761b526c9aae6"),
+}
 SDK1 = {
     "midnight-base-crypto": "1.1.1", "midnight-coin-structure": "3.0.1",
     "midnight-onchain-runtime": "4.0.1", "midnight-onchain-state": "4.0.1",
@@ -53,12 +72,18 @@ def original_source_binding(body: bytes) -> dict:
     return {"source": FIXTURE, "sha256": FIXTURE_SHA256, "bytes": len(body)}
 
 
-def runtime_manifest(body: str) -> tuple[str, list[dict]]:
-    """Transport ONLY the exact f11 midnight dependency headers to SDK1.
+def runtime_manifest(body: str, *, source_profile: str = "f11") -> tuple[str, list[dict]]:
+    """Transport ONLY one explicit fixed source-header profile to SDK1.
+
+    The f11 default remains historical. The pr831-cohort-v1 sibling requires
+    the exact reviewed current Ledger/ZK revisions; it inherits no old evidence.
 
     Return source text and explicit header deltas. Preserve optional/features and
     every non-SDK line; never alter Rust implementation, guards or workspace lock.
     """
+    require(type(source_profile) is str and source_profile in RUNTIME_SOURCE_PROFILES,
+            "UNKNOWN_RUNTIME_SOURCE_PROFILE")
+    ledger_revision, zk_revision = RUNTIME_SOURCE_PROFILES[source_profile]
     doc = tomllib.loads(body)
     require(doc["package"]["name"] == "midnight-compact-runtime"
             and doc["package"]["version"] == "0.2.0", "WRONG_RUNTIME_PACKAGE")
@@ -78,7 +103,7 @@ def runtime_manifest(body: str) -> tuple[str, list[dict]]:
             continue
         name = match[1]
         old = tomllib.loads("item = " + match[2])["item"]
-        revision = ZK_REV if name in ZK_NAMES else LEDGER_REV
+        revision = zk_revision if name in ZK_NAMES else ledger_revision
         repository = "midnight-zk" if name in ZK_NAMES else "midnight-ledger"
         require(old.get("version") == "=" + CURRENT[name]
                 and old.get("git") == "https://github.com/betsudo/" + repository
@@ -167,10 +192,14 @@ def main() -> None:
     parser.add_argument("--metadata", type=Path, help="Root's fresh locked SDK1 metadata JSON")
     parser.add_argument("--runtime-manifest-output", type=Path,
                         help="create a NEW transported source header; never overwrite")
+    parser.add_argument("--runtime-source-profile", choices=tuple(RUNTIME_SOURCE_PROFILES),
+                        default="f11", help="fixed source headers only; historical f11 is the default")
     args = parser.parse_args()
     source = original_source_binding((ROOT / FIXTURE).read_bytes())
-    transported, changes = runtime_manifest((ROOT / "runtime-rs/Cargo.toml").read_text())
-    result = {"source": source, "header_changes": changes,
+    transported, changes = runtime_manifest((ROOT / "runtime-rs/Cargo.toml").read_text(),
+                                            source_profile=args.runtime_source_profile)
+    result = {"source": source, "runtime_source_profile": args.runtime_source_profile,
+              "header_changes": changes,
               "fresh_frontend_raw_ir_model_required": True,
               "old_f148_k10_d30e_credit_transferred": False,
               "context_capture_implemented": False, "execution_authority": False}

@@ -39,6 +39,14 @@ import tomllib
 import traceback
 
 SOURCE69 = 'd2ea6bf0e0cf3ca193da57f176fec353d739d2ee37583009ae7cf6325f5f216f'
+PR831_PROFILE='pr831-cohort-v1'
+PR831_SOURCE69='352ee3b73bef8ba3db222b60b9693f49d7413980df407077e5295eb61ba1ecfc'
+# Finite child imports reached by the original product owner at module load.
+# Current profile only; their reviewed bodies are held before any child launch.
+PR831_CHILD_HELPERS = {
+    'tools/compact-rust-backend/check_constant_vector_projection.py': dict(bytes=24598, sha256='26deced7b3ecb55b98294ed4b2a9f414c281174fbd7f5cf18147d2f626f8ef44', mode=0o644),
+    'tools/compact-rust-backend/current_extended_sources.py': dict(bytes=15466, sha256='696d2a2c1847c5348e44d5c806d655a1ff6ae1c5dbe14e65a1e22c9059c1ffcd', mode=0o644),
+}
 GENERATOR = 'tools/compact-rust-backend/tests/vector-family-current/legacy-harness/prepare_legacy_harness.py'
 EXPECTED = {'product': (25, 32, 1, 124), 'literal': (31, 50, 0, 200)}
 GLOBAL_SECONDS = 1800
@@ -132,7 +140,8 @@ def commit_parents(raw):
     return parents
 
 
-def source69(root):
+def source69(root,*,fixed_profile="d2"):
+    need(fixed_profile in ("d2",PR831_PROFILE),"explicit fixed native source profile required")
     listed = json.loads(physical(root/'.github/scheme-ci/current.json').read_bytes())['source69']
     need(len(listed) == 69 and len({row['path'] for row in listed}) == 69, 'exact69 compiler source domain')
     rows = []
@@ -142,7 +151,7 @@ def source69(root):
         path = physical(root/name)
         need(stat.S_IMODE(path.stat().st_mode) == row['mode'], 'compiler source mode differs')
         rows.append(dict(path=name, bytes=path.stat().st_size, sha256=sha(path)))
-    need(canonical(sorted(rows,key=lambda row:row['path'])) == SOURCE69, 'actual69 compiler bodies d2 required')
+    need(canonical(sorted(rows,key=lambda row:row['path'])) == (PR831_SOURCE69 if fixed_profile==PR831_PROFILE else SOURCE69), 'actual69 compiler bodies fixed profile required')
     return rows
 
 
@@ -375,10 +384,62 @@ class Phases:
         return stdout
 
 
+class CurrentChildHelpers:
+    """Two exact PR831 imports, held through the original owner's final guard."""
+    @staticmethod
+    def stamp(value):
+        return (value.st_dev,value.st_ino,value.st_uid,value.st_gid,value.st_mode,
+                value.st_nlink,value.st_size,value.st_mtime_ns,value.st_ctime_ns)
+
+    def __init__(self, staging, *, fixed_profile='d2'):
+        need(fixed_profile in ('d2',PR831_PROFILE), 'explicit child-helper profile required')
+        self.root=staging.root; self.held=[]
+        if fixed_profile=='d2':return
+        need(set(PR831_CHILD_HELPERS)=={
+            'tools/compact-rust-backend/check_constant_vector_projection.py',
+            'tools/compact-rust-backend/current_extended_sources.py'}, 'exact two current child imports required')
+        try:
+            for name,pin in PR831_CHILD_HELPERS.items():
+                parent,leaf,chain,opened=self.root.parent(name)
+                fd=None
+                try:
+                    fd=os.open(leaf,os.O_RDONLY|os.O_NOFOLLOW,dir_fd=parent)
+                    observed=os.fstat(fd)
+                    need(stat.S_ISREG(observed.st_mode) and observed.st_size==pin['bytes']
+                         and stat.S_IMODE(observed.st_mode)==pin['mode'], 'reviewed current child helper differs: '+name)
+                    body,state=self.root.read(name)
+                    need(len(body)==pin['bytes'] and hashlib.sha256(body).hexdigest()==pin['sha256']
+                         and stat.S_IMODE(state[4])==pin['mode']
+                         and self.stamp(os.fstat(fd))==state, 'reviewed current child helper differs: '+name)
+                    self.held.append((name,fd,parent,leaf,chain,opened,state))
+                except BaseException:
+                    if fd is not None:os.close(fd)
+                    for value in reversed(opened):os.close(value)
+                    raise
+            self.check()
+        except BaseException:
+            self.close();raise
+
+    def check(self):
+        for name,fd,parent,leaf,chain,opened,state in self.held:
+            self.root.check_parent(chain)
+            need(self.stamp(os.fstat(fd))==self.stamp(os.stat(leaf,dir_fd=parent,follow_symlinks=False))==state,
+                 'held current child helper rebound: '+name)
+            self.root.read(name,state)
+            self.root.check_parent(chain)
+
+    def close(self):
+        for name,fd,parent,leaf,chain,opened,state in reversed(self.held):
+            os.close(fd)
+            for value in reversed(opened):os.close(value)
+        self.held=[]
+
+
 def main(argv=None):
     need(__debug__, 'optimized Python refused')
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--source-root', required=True, type=Path)
+    ap.add_argument('--fixed-profile',choices=('d2',PR831_PROFILE),default='d2')
     ap.add_argument('--inputs', required=True, type=Path)
     ap.add_argument('--inputs-sha256', required=True)
     ap.add_argument('--output', required=True, type=Path)
@@ -389,8 +450,13 @@ def main(argv=None):
     inputs_path = physical(args.inputs)
     need(inputs_path.stat().st_size <= 4*1024**2 and sha(inputs_path) == args.inputs_sha256, 'bounded externally pinned inputs required')
     config = json.loads(inputs_path.read_bytes())
-    need(set(config) == {'schema','head','tree','mode','scheme','publicRecipe','tsRuntime','software','cargoHome','actorPeer','admission','planSHA256','toolPath','rustupHome'}, 'exact driver inputs required')
-    need(config['schema'] == 'current-private-scope76-driver-inputs/v1', 'explicit driver input schema')
+    current=args.fixed_profile==PR831_PROFILE
+    need(set(config) == ({'profile','cohortContext'}if current else set())|{'schema','head','tree','mode','scheme','publicRecipe','tsRuntime','software','cargoHome','actorPeer','admission','planSHA256','toolPath','rustupHome'}, 'exact driver inputs required')
+    need(config['schema'] == ('pr831-private-scope76-driver-inputs/v1'if current else'current-private-scope76-driver-inputs/v1'), 'explicit driver input schema')
+    if current:
+        need(config['profile']==PR831_PROFILE and config['mode']=='native-linux-x64','explicit native successor profile required')
+        context_path=pinned(config['cohortContext']);cohort=json.loads(context_path.read_bytes());admitted=json.loads(pinned(config['admission']).read_bytes())
+        need(cohort.get('state')=='BOUND_EXACT_CURRENT_COHORT_INPUTS' and cohort.get('profile')==PR831_PROFILE and cohort.get('currentCompilerSource69')==PR831_SOURCE69 and admitted.get('profile')==PR831_PROFILE and admitted.get('cohortContext')==config['cohortContext'],'native driver context differs from verified parent admission')
     need(re.fullmatch('[0-9a-f]{40}',config['tree']) is not None and re.fullmatch('[0-9a-f]{64}',config['planSHA256']) is not None, 'exact tree/externally admitted plan required')
     event_pin=None;event=None
     if config['mode']=='native-linux-x64':
@@ -453,15 +519,17 @@ def main(argv=None):
         record('defer')
         return 1
     try:
-        before_source = source(); before_runtime = tree(runtime); before_compiler_source = source69(root)
+        before_source = source(); before_runtime = tree(runtime); before_compiler_source = source69(root,fixed_profile=args.fixed_profile)
         need(len(before_runtime)==437,'complete authenticated437-file TypeScript runtime required')
     except BaseException as ex:
         (evidence/'preparation-failure.json').write_text(json.dumps(dict(error=repr(ex),status='FAILED_RETAINED',qualified=False))+'\n')
         try:staging.close()
         finally:record('defer')
         return 1
+    child_helpers=None
     def guard():
         staging.check()
+        if child_helpers is not None:child_helpers.check()
         need(source() == before_source and tree(runtime) == before_runtime and sha(inputs_path) == args.inputs_sha256, 'source/runtime/inputs changed')
         if event_pin is not None:
             pinned(event_pin)
@@ -475,7 +543,11 @@ def main(argv=None):
     result = dict(status='FAILED_RETAINED', qualified=False, source69Issued=False, nativeQualification=False, execution=execution,
                   sourceHead=config['head'],sourceTree=config['tree'],eventPayload=event_pin,staging=staging.receipt,error=None, ownerResults=[])
     try:
+        if current:
+            child_helpers=CurrentChildHelpers(staging,fixed_profile=args.fixed_profile)
+            phases.save('child-helper-bindings.json',PR831_CHILD_HELPERS)
         phases.save('source-before.json',before_source); phases.save('runtime-before.json',before_runtime)
+        if current:result.update(profile=PR831_PROFILE,cohortContext=config['cohortContext'])
         phases.save('source69-before.json',before_compiler_source); phases.save('software-before.json',config['software'])
         rust_version=phases.run('rustc-version',['rustc','+1.99.0','-vV'],30).read_text()
         cargo_version=phases.run('cargo-version',['cargo','+1.99.0','--version'],30).read_text()
@@ -545,7 +617,12 @@ def main(argv=None):
             except BaseException as ex:
                 result.update(status='FAILED_RETAINED',error=repr(ex)); phases.save('result.json',result)
         try:
-            staging.close();phases.limits()
+            try:
+                if child_helpers is not None:child_helpers.check()
+            finally:
+                if child_helpers is not None:child_helpers.close()
+                staging.close()
+            phases.limits()
         except BaseException as ex:
             result.update(status='FAILED_RETAINED',error=result['error'] or repr(ex));phases.save('result.json',result)
     try:

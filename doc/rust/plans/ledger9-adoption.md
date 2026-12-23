@@ -1,5 +1,130 @@
 # Ledger 9 adoption on the Rust AST line
 
+## #831 current status: local repairs; native requalification pending — 22 December 2026
+
+Signed local Source `60b1977b` contains the reviewed qualification-budget repair.
+Published `22408877` CI remains failed at stale historical readable16 runtime
+pins and the shared 128-pin qualification ceiling. Successful native Rust,
+fixture/current75 and original Vector-owner results retain their exact earlier
+Source epochs; they do not qualify the local successor.
+
+Independent Data review `6db68188` accepts all 14 original readable SDK modes
+and 27 fresh selected proof calls on Darwin arm64, with independent verification,
+funded default-strict application and unchanged-serialization replay refusal.
+The first six API results retain their earlier dirty-Source snapshots with the
+same 19 adopted bodies; the unit API and seven proof owners ran at clean
+`54fb1fab`. These local results grant no native Linux/x86 qualification.
+
+Source review `be4272dc` accepts the three-path budget repair: the default limit
+stays 128; only the authenticated exact 51-pin current cohort can use the hard
+138-pin total. All 30 qualification controls and the header check pass after
+adoption. Independent review `431afc5c` accepts the refreshed closure and actor
+Source only. Independent binding review `a0ec66c2` accepts the exact five JSON
+inputs, and both fresh Root delegation signatures verify against the pinned key.
+Focused Docker checks and fresh exact-head CI remain pending. #831 stays draft. Feature work stays paused, and
+the broad compatibility milestone is incomplete. The released
+baseline matrix, public EntryPoint and real two-contract finalization stay open.
+
+## PR831 fixture pin budget: original failure and native follow-up — 22 December 2026
+
+The native fixture job at `306165f4` authenticated the original 213 modern and
+76 B4 fixtures, then refused the final copied delegation signature during
+current75 hydration. Its exact current 142-role roster plus 115 Source430 paths
+requires 257 unique pins; the legacy ceiling is 256. Actual cached metadata is
+10,173,688 bytes, below the unchanged 32 MiB limit. The failure was reproduced
+locally through the original capture guard using all retained physical inputs.
+
+The reviewed successor preserves the 256-pin ceiling for historical profiles.
+It permits 257 only after current PR831 Source authentication and the exact
+115-path namespace, and requires the final complete 142-plus-115 union. Whole
+hashes, identities, bulk limits, the byte budget and final barriers remain.
+The complete capture owner passes 22 tests, retaining all 17 original methods.
+Independent native Data review `7b0c7f82` subsequently accepts published
+`22408877` / actual checkout `1665f82d`: original 213 modern and 76 B4 fixtures,
+four stateful-carrier controls, current hydration and the full 75 Rust/67 Program
+comparisons all pass. Fresh per-fixture temporary outputs were not retained for
+an independent whole-body reread. This closes that fixture follow-up only;
+the original `306165f4` failure remains preserved. It grants no native Vector
+admission, SDK/proof or local `60b1977b` qualification.
+
+## Earlier #831 local cohort checkpoint — 22 December 2026
+
+This dated checkpoint retains its original Source epochs; the current status
+above supersedes its pending publication and qualification statements.
+
+The local successor adopts the complete RustCrypto cohort on merged #828:
+Ledger `054aaad9`, ZK `33b39fa7`, ZKIR `13b5770a`, ecdsa 0.17.1 and P-256
+0.14.0. All three locks and the standard SEC1 adapter are reconciled. Ledger 8
+and historical source, fixture and qualification domains remain preserved.
+
+Independent review accepts local Linux arm64 Rust results at signed Source
+`526ff0c0`: 274 default, 3,068 core and 4,023 workspace tests pass, with nine
+original ignores in the latter two; counts overlap. Workspace Clippy passes.
+At signed `448f75b2`, both complete original Darwin arm64 API owners pass 366
+commands across 56 SDK roots and 82 matching Rust/TypeScript cases, including
+all original refusal and mutation controls. These are local functional results.
+
+All 150 original compiler observations and 75 actual formatting processes pass
+the complete 75 Rust and 67 Program comparisons. Independent raw and formatting
+reviews (`be763253`, `9b9ce129`) verify complete namespaces, modes, source/tool
+custody and the expected runtime/metadata cohort changes. Library, IR, Program
+and ZKIR bodies retain their original identities. The generation batch remains
+failed after its comparison map omitted 75 existing sibling lock files; its
+successful observations and separate formatting continuation are recorded
+separately. No compiler call was repeated to repair that bookkeeping failure.
+
+The new fixture profile uses an explicit 142-role roster that retains all
+original 137 roles and the original 132-role law. Its 15 hydration tests pass;
+the two complete historical D2 owners pass 15 and 17 tests using pinned original
+source rows, with every original assertion and refusal preserved. The explicit
+native/activation route passes 25 qualification and 22 driver controls. Exact
+Code21/Code27 entries, workflow routing, actual independent actor review and
+current context bindings are composed. Both new Root delegation signatures
+verify against the pinned public key; the two current authority suites each
+pass 25 tests. Historical policies and their complete Code bodies remain.
+These are source/control results, with no native execution or proof grant.
+
+#831 remains draft and is not merge-ready. Complete local Docker/public checks,
+fresh proof/native Linux qualification and exact-head CI remain required before
+publication and merge. Local Darwin data grants no native x86 or proof credit.
+Finished exclusive build and generation targets are removed after preserving
+complete outputs and receipts. Feature work stays paused. The released baseline
+matrix, public EntryPoint, real two-contract finalization and broader limitations
+below remain open.
+
+## #828 merged with exact-head native qualification — 22 December 2026
+
+[PR #828](https://github.com/betsudo/compact/pull/828) merged into
+`codex/rust-backend-ast` as `ff77edb16d834fec2ab3baffad9db401161b46c4`.
+Its tree `fe6a9cc1` exactly matches qualified candidate `dc442fff` and tested CI
+checkout `532b3e9f`; the merge introduces no different Source or generated bytes.
+Candidate execution evidence retains its original identity.
+
+Compiler, Rust and Changelog workflows, all original required proof owners and
+the Compiler aggregate succeeded. All eight canonical artifact-owner Data
+reviews and the final independent composition passed without confirmed findings
+(final receipt `381d99cd`; [published verdict](https://github.com/betsudo/compact/pull/828#pullrequestreview-6457947817)).
+Original fixtures, assertions, refusals, historical defaults and archival evidence
+remain preserved. Transfer failures remain failures; completed archives and retry
+partials are retained, while owned duplicate download caches are removed.
+
+This is finite native Linux x86_64/Rust 1.99 qualification, separate from local
+Linux arm64 controls. Actual API evidence uses Ledger 9.1.0.2 Git dependencies;
+the guarded Passport consumer was skipped. Exported-body and external
+cache/tool/SRS omissions remain explicit, including fresh component descriptor
+pins backed by original checker execution rather than independent body custody.
+The full released Compact 0.36.0/Ledger 9.1.0.1 matrix, Rust 1.88 MSRV, general
+constructor initialization/all exports/full integration, public generic
+EntryPoint and real secure two-contract joint finalization remain open. Historic
+15 runtime failures and four JavaScript diagnostics remain unwaived.
+
+Continue serial delivery with draft #831, reconciling its unadopted RustCrypto
+cohort against `ff77edb` before qualification; an isolated ecdsa pin update is not
+the complete dependency stream. Feature work stays paused and the broad Ledger 9
+compatibility milestone remains incomplete. Earlier dated entries retain their
+original epochs and limits.
+
+
 ## Explicit current RAW and SDK metadata references — 21 December 2026
 
 Published `0c4051f4` passes native current75 (75 Rust bodies and 67 Programs),

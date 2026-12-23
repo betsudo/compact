@@ -171,4 +171,153 @@ class DelegatedHydrationControls(unittest.TestCase):
             with self.subTest(mutation=mutation),self.assertRaises(ValueError):h.render_hydration(**args)
 
 
+
+class Pr831FixedFixtureControls(unittest.TestCase):
+    """Synthetic UNIT source framing only; actual formatter authority stays NULL."""
+    def test_literal_profile_and_original_profile_selection(self):
+        for name in ('source430','e08','d2','pr831-cohort-v1'):
+            self.assertEqual(h.require_fixed_profile(name),name)
+        for name in ('pr831','pr831-cohort-v2','d2-current','',None):
+            with self.subTest(name=name),self.assertRaises(ValueError):h.require_fixed_profile(name)
+
+    def test_current69_frame_accepts_exact_new_rows_and_refuses_old_or_mixed(self):
+        recipe_rows=json.loads((ROOT/'.github/scheme-ci/current.json').read_bytes())['source69']
+        rows=[{k:r[k]for k in ('path','bytes','sha256')}for r in recipe_rows]
+        self.assertEqual(h.digest(h.canonical(sorted(rows,key=lambda r:r['path']))),
+                         '352ee3b73bef8ba3db222b60b9693f49d7413980df407077e5295eb61ba1ecfc')
+        context=fixture()['current_context']
+        native=dict(schema='compact-current-emission-nix-forwarder-reproduction/v2',
+                    compilerBuildCommit=context['source_sha'],compilerSource=rows)
+        self.assertEqual(h.pr831_current_source(native,context),rows)
+        self.assertEqual(gate.current_compiler_source('pr831-cohort-v1',native,context,[]),rows)
+        with self.assertRaises(ValueError):h.d2_current_source(native,context)
+        for mutation in ('member','duplicate','head','v1'):
+            bad=copy.deepcopy(native)
+            if mutation=='member':bad['compilerSource'][0]['bytes']+=1
+            elif mutation=='duplicate':bad['compilerSource'][-1]=bad['compilerSource'][0]
+            elif mutation=='head':bad['compilerBuildCommit']='d'*40
+            else:bad['schema']='compact-current-emission-nix-forwarder-reproduction/v1'
+            with self.subTest(mutation=mutation),self.assertRaises(ValueError):h.pr831_current_source(bad,context)
+
+    def test_accepted_raw_review_keeps_failed_batch_and_cannot_be_retagged(self):
+        raw=(ROOT/'tools/compact-rust-backend/tests/pr831-cohort-v1/raw-data-review.json').read_bytes()
+        self.assertEqual((len(raw),h.digest(raw)),
+                         (12646,'be763253574e853ebfa03c1dd0fb35196a07ebe04b5f386e7d1216130c7ed1fd'))
+        value=dict(bytes=len(raw),sha256=h.digest(raw),utf8=raw.decode())
+        result=h.pr831_raw_contract(value)
+        self.assertEqual(result['originalBatchStatus'],'FAILED_RETAINED')
+        self.assertFalse(result['grants']['format75']);self.assertFalse(result['grants']['semanticBridge'])
+        bad=copy.deepcopy(value);bad['utf8']=bad['utf8'].replace('FAILED_RETAINED','PASSED',1)
+        with self.assertRaises(ValueError):h.pr831_raw_contract(bad)
+
+    def actual_bridge(self):
+        root=ROOT/'tools/compact-rust-backend/tests/pr831-cohort-v1'
+        inline=lambda name:(root/name).read_bytes()
+        def review(name):
+            raw=inline(name);return dict(bytes=len(raw),sha256=h.digest(raw),utf8=raw.decode())
+        return dict(profile='pr831-cohort-v1',purpose='RUST_PROGRAMS_BYTE_EQUALITY_ONLY',
+            historicalOracleSource69=h.v2.SOURCE69,predecessorCompilerSource69=h.D2_SOURCE69,
+            currentCompilerSource69=h.PR831_SOURCE69,rawDataReview=review('raw-data-review.json'),
+            formatterDataReview=review('format-data-review.json'))
+
+    def test_exact142_role_profile_renders_unqualified_seven_body_unit_frame(self):
+        import current_emission_history_bridge as history
+        args=fixture();roles=json.loads((ROOT/'.github/pr831-cohort-fixture/expected-roles.json').read_bytes())
+        role_pair=pair('.github/pr831-cohort-fixture/expected-roles.json',roles)
+        subject=json.loads(args['delegation_policy'][1]);subject.update(schema=h.PR831_SUBJECT_SCHEMA,
+            historicalSignedSubject=h.E08_HISTORICAL_SUBJECT,predecessor=h.PR831_PREDECESSOR,
+            semanticBridge=self.actual_bridge(),historyBridge=history.activation(),
+            currentReadableRust75=history.readable75_contract())
+        subject['inputs']['expectedRoles']=role_pair[0]
+        policy=pair('.github/pr831-cohort-fixture/delegation.json',subject)
+        # Deliberately opaque UNIT bytes, as in fixture(); never a verified signature.
+        signature=pair(policy[0]['path']+'.asc',b'UNIT ONLY not GPGV or Root delegation')
+        args.update(delegation_policy=policy,delegation_signature=signature,expected_roles=role_pair,
+            fixed_profile='pr831-cohort-v1',history_bridge=history.activation(),
+            predecessor={p['path']:(ROOT/p['path']).read_bytes()for p in h.PR831_PREDECESSOR.values()})
+        source_bodies={name:(ROOT/name).read_bytes()for name in roles if (ROOT/name).is_file()}
+        source_bodies.update({p['path']:raw for p,raw in (policy,signature,role_pair)})
+        self.assertEqual(set(source_bodies),set(roles))
+        args['current_sources']=pair(h.FUTURE[5],dict(schema='original7-current-source/v1',
+            executionCommit=args['current_context']['source_sha'],trackedSourceClean=True,
+            rows=[dict(path=name,bytes=len(raw),sha256=h.digest(raw),mode=0o755 if (ROOT/name).is_file()
+                  and (ROOT/name).stat().st_mode&0o111 else 0o644,role=roles[name])
+                  for name,raw in source_bodies.items()]))
+        recipe_rows=json.loads((ROOT/'.github/scheme-ci/current.json').read_bytes())['source69']
+        args['native_source_v2']=pair(args['native_source_v2'][0]['path'],dict(
+            schema='compact-current-emission-nix-forwarder-reproduction/v2',
+            compilerBuildCommit=args['current_context']['source_sha'],
+            compilerSource=[{k:r[k]for k in ('path','bytes','sha256')}for r in recipe_rows]))
+        result=h.render_hydration(**args)
+        self.assertEqual(result['status'],'UNQUALIFIED_CANDIDATE_BYTES_ONLY')
+        self.assertFalse(result['cryptographicVerificationPerformed'])
+        self.assertEqual(set(result['bodies']),set(h.FUTURE))
+        self.assertEqual(result['profileAttestation']['fixedProfile'],'pr831-cohort-v1')
+        self.assertEqual(len(result['expected_roles']),142)
+        mapping=json.loads(result['bodies'][h.FUTURE[6]])
+        self.assertEqual(mapping['schema'],'pr831-cohort-history-domain-input-map/v1')
+        self.assertEqual(mapping['base']['expected_roles'],roles)
+
+    def test_actual_raw_format_bridge_accepts_data_only_and_refuses_retag(self):
+        value=self.actual_bridge()
+        self.assertEqual((value['formatterDataReview']['bytes'],value['formatterDataReview']['sha256']),
+            (10313,'9b9ce1294fda081ea301c43152a56e29d7ab2d9ec28d8d2f1c34fc47fe2a1794'))
+        result=h.pr831_bridge_contract(value)
+        self.assertEqual(result['fixedProfile'],'pr831-cohort-v1')
+        self.assertEqual(result['rawRosterScope'],'HISTORICAL_SOURCE430_ORACLE_NOT_CURRENT_METADATA')
+        self.assertEqual(result['currentCompilerSource69'],h.PR831_SOURCE69)
+        for key,new in [('profile','d2'),('predecessorCompilerSource69',h.E08_SOURCE69),
+                        ('historicalOracleSource69',h.D2_SOURCE69),('currentCompilerSource69',h.D2_SOURCE69)]:
+            bad=copy.deepcopy(value);bad[key]=new
+            with self.subTest(key=key),self.assertRaises(ValueError):h.pr831_bridge_contract(bad)
+        bad=copy.deepcopy(value);bad['formatterDataReview']['utf8']+='\n'
+        with self.assertRaises(ValueError):h.pr831_bridge_contract(bad)
+
+    def test_missing_actual_formatter_still_refuses_before_admission(self):
+        with mock.patch.object(h,'PR831_FORMATTER_DATA_REVIEW',None):
+            for value in (None,{},self.actual_bridge()):
+                with self.subTest(value=value),self.assertRaisesRegex(ValueError,'UNARMED pr831'):
+                    h.pr831_bridge_contract(value)
+            with self.assertRaisesRegex(ValueError,'UNARMED pr831'):
+                h.render_hydration(**fixture(),fixed_profile='pr831-cohort-v1')
+            with self.assertRaisesRegex(ValueError,'UNARMED pr831'):
+                h.provenance_pins({},fixed_profile='pr831-cohort-v1')
+            with self.assertRaisesRegex(ValueError,'UNARMED pr831'):
+                gate.load_bindings_v2_map(ROOT,'absent','0'*64,'absent',reproduction_path='absent',
+                    reproduction_sha256='0'*64,compiler_import_context=fixture()['current_context'],
+                    authority_map_path='absent',authority_map_sha256='0'*64,fixed_profile='pr831-cohort-v1')
+
+    def test_exact_sibling142_roster_and_old137_132_domains(self):
+        import current_emission_history_bridge as history
+        roles=json.loads((ROOT/'.github/pr831-cohort-fixture/expected-roles.json').read_bytes())
+        old=json.loads((ROOT/'.github/d2-fixture/expected-roles.json').read_bytes())
+        activation=history.activation();limit=h.v2.fixed_current_role_limit
+        self.assertEqual(len(roles),142);self.assertEqual(len(old),137)
+        self.assertEqual(h.v2.MAX_CURRENT_ROLES,132)
+        self.assertEqual(limit(roles,history_bridge=activation,fixed_profile='pr831-cohort-v1'),142)
+        self.assertEqual(limit(old,history_bridge=activation,fixed_profile='d2'),137)
+        self.assertEqual({n:r for n,r in roles.items()if n not in h.v2.PR831_ROLE_ADDITIONS},old)
+        for profile in ('source430','e08','d2','unknown','pr831-cohort-v2'):
+            with self.subTest(profile=profile),self.assertRaises(ValueError):
+                limit(roles,history_bridge=activation,fixed_profile=profile)
+        with self.assertRaises(ValueError):limit(old,history_bridge=activation,fixed_profile='pr831-cohort-v1')
+        with self.assertRaises(ValueError):limit(roles,fixed_profile='pr831-cohort-v1')
+        for mutation in ('missing','extra','wrong-role','mixed-path'):
+            bad=copy.deepcopy(roles)
+            if mutation=='missing':bad.pop('.github/pr831-cohort-fixture/delegation.json')
+            elif mutation=='extra':bad['unit-extra.py']='verifier'
+            elif mutation=='wrong-role':bad['.github/pr831-cohort-fixture/delegation.json']='consumer'
+            else:bad['.github/other-fixture/delegation.json']=bad.pop('.github/pr831-cohort-fixture/delegation.json')
+            with self.subTest(mutation=mutation),self.assertRaises(ValueError):
+                limit(bad,history_bridge=activation,fixed_profile='pr831-cohort-v1')
+
+    def test_original_d2_bridge_remains_exact_historical_data(self):
+        subject=json.loads((ROOT/'.github/d2-fixture/delegation.json').read_bytes())
+        result=h.d2_bridge_contract(subject['semanticBridge'])
+        self.assertEqual(result['fixedProfile'],'d2')
+        self.assertEqual(result['currentCompilerSource69'],
+                         'd2ea6bf0e0cf3ca193da57f176fec353d739d2ee37583009ae7cf6325f5f216f')
+        self.assertEqual(result['historicalOracleSource69'],h.v2.SOURCE69)
+
+
 if __name__=='__main__':unittest.main()

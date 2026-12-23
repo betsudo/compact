@@ -410,6 +410,124 @@ class QualificationTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"exact original compile_fail"):
                 q.owner_commands(invalid,role,q.ROOT)
 
+    def test_rust_profile_command_executes_actual_validator_boundary(self):
+        import os
+        # Compile only the actual std-only constructor and complete child call.
+        # No context is fabricated: successful forwarding must still refuse the
+        # absent UNISSUED input, never claim native admission or SDK success.
+        build = Path(__file__).absolute().parents[2] / "tools/compact-rust-proof-smoke/build.rs"
+        text = build.read_text()
+        start = text.index("    fn vector_qualification_command(")
+        end = text.index('    assert!(', start)
+        production = text[start:end]
+        split = production.index('    let profile = ')
+        helper, call = production[:split], production[split:]
+        prefix = r'''use std::path::PathBuf;
+fn main() {
+ let root=PathBuf::from(std::env::args_os().nth(1).unwrap());
+ let validator=root.join("tools/compact-rust-backend/current_vector_qualification.py");
+ let context=root.join("target/UNISSUED-vector-profile-boundary.json");
+ let view=root.join("target/UNISSUED-vector-view.json");
+ let context_sha="0".repeat(64); let view_sha="0".repeat(64); let base_epoch="0".repeat(64);
+'''
+        preview = r'''let preview=vector_qualification_command(&validator,std::env::var_os("COMPACT_VECTOR_QUALIFICATION_PROFILE").as_deref());
+ println!("ACTUAL_ARGV={:?}",preview.get_args().collect::<Vec<_>>());
+'''
+        suffix = r'''println!("CHILD_STATUS={}",result.status);
+ print!("{}",String::from_utf8_lossy(&result.stderr));
+ assert!(!result.status.success(),"unissued context must never grant admission");
+}
+'''
+        self.assertFalse((q.ROOT/"target/UNISSUED-vector-profile-boundary.json").exists())
+        with tempfile.TemporaryDirectory(prefix="vector-profile-command-") as directory:
+            root=Path(directory);src=root/"boundary.rs";binary=root/"boundary"
+            src.write_text(prefix+helper+preview+call+suffix)
+            built=subprocess.run(["rustc","--edition=2021",str(src),"-o",str(binary)],capture_output=True,text=True,timeout=30)
+            self.assertEqual(built.returncode,0,built.stderr)
+            clean=dict(os.environ);clean.pop("COMPACT_VECTOR_QUALIFICATION_PROFILE",None)
+            for value in (None,"pr831-cohort-v1","","unknown"):
+                with self.subTest(profile=value):
+                    env=dict(clean)
+                    if value is not None:env["COMPACT_VECTOR_QUALIFICATION_PROFILE"]=value
+                    result=subprocess.run([str(binary),str(q.ROOT)],env=env,capture_output=True,text=True,timeout=20)
+                    self.assertIn("cargo::rerun-if-env-changed=COMPACT_VECTOR_QUALIFICATION_PROFILE",result.stdout)
+                    if value in (None,"pr831-cohort-v1"):
+                        self.assertEqual(result.returncode,0,result.stderr)
+                        self.assertIn("CHILD_STATUS=",result.stdout)
+                        self.assertIn("UNISSUED-vector-profile-boundary.json",result.stdout)
+                        self.assertNotIn("inherited profile requires",result.stdout)
+                        argv=next(x for x in result.stdout.splitlines()if x.startswith("ACTUAL_ARGV="))
+                        self.assertEqual('--fixed-profile' in argv,value is not None)
+                    else:
+                        self.assertNotEqual(result.returncode,0)
+                        self.assertNotIn("CHILD_STATUS=",result.stdout)
+            if os.name=="posix":
+                env={os.fsencode(k):os.fsencode(v)for k,v in clean.items()};env[b"COMPACT_VECTOR_QUALIFICATION_PROFILE"]=b"\xff"
+                result=subprocess.run([str(binary),str(q.ROOT)],env=env,capture_output=True,timeout=20)
+                self.assertNotEqual(result.returncode,0);self.assertNotIn(b"CHILD_STATUS=",result.stdout)
+            # The real CLI still refuses inherited-only and mixed authority.
+            for marker,cli in (("pr831-cohort-v1",[]),("unknown",["--fixed-profile","pr831-cohort-v1"]),("pr831-cohort-v1",["--fixed-profile","d2"])):
+                result=subprocess.run([sys.executable,"-E","-s","-B",str(Path(q.__file__)),"check",*cli],env=dict(clean,COMPACT_VECTOR_QUALIFICATION_PROFILE=marker),capture_output=True,text=True,timeout=20)
+                self.assertNotEqual(result.returncode,0);self.assertIn("inherited profile requires explicit matching CLI opt-in",result.stderr)
+
+    def test_rust_refusal_path_assertion_matches_real_profile_tables(self):
+        import os
+        build = Path(__file__).absolute().parents[2] / "tools/compact-rust-proof-smoke/build.rs"
+        text = build.read_text()
+        start = text.index("    fn vector_refusal_table_path(")
+        end = text.index("    let profile = ", start)
+        helper = text[start:end]
+        start = text.index("    assert_eq!(\n        refusal_path,", end)
+        end = text.index("    let refusal: serde_json::Value", start)
+        assertion = text[start:end]
+        base_body = family.TABLE.read_bytes()
+        self.assertEqual(q.digest(base_body), family.TABLE_SHA256)
+        historical = json.loads(base_body)["activation"]["currentRefusalTable"]
+        current = dict(q.PR831_REFUSAL)
+        for pin in (historical, current):
+            path = q.ROOT / pin["path"]
+            body = path.read_bytes()
+            self.assertEqual((len(body), q.digest(body)), (pin["bytes"], pin["sha256"]))
+            self.assertEqual("100" + format(path.stat().st_mode & 0o777, "03o"), pin["mode"])
+        prefix = r'''use std::path::PathBuf;
+fn main() {
+ let root=PathBuf::from(std::env::args_os().nth(1).unwrap());
+ let refusal_path=root.join(std::env::args_os().nth(2).unwrap());
+'''
+        suffix = r''' println!("PATH_ASSERTION_ONLY_NO_QUALIFICATION");
+}
+'''
+        source = prefix + helper + '    let profile = std::env::var_os("COMPACT_VECTOR_QUALIFICATION_PROFILE");\n' + assertion + suffix
+        with tempfile.TemporaryDirectory(prefix="vector-refusal-path-") as directory:
+            directory = Path(directory)
+            rust = directory / "boundary.rs"
+            binary = directory / "boundary"
+            rust.write_text(source)
+            built = subprocess.run(["rustc", "--edition=2021", str(rust), "-o", str(binary)],
+                                   capture_output=True, text=True, timeout=30)
+            self.assertEqual(built.returncode, 0, built.stderr)
+            clean = dict(os.environ)
+            clean.pop("COMPACT_VECTOR_QUALIFICATION_PROFILE", None)
+            cases = [(None, historical, True), ("pr831-cohort-v1", current, True),
+                     (None, current, False), ("pr831-cohort-v1", historical, False),
+                     ("", current, False), ("unknown", current, False)]
+            for profile, pin, accepted in cases:
+                with self.subTest(profile=profile, path=pin["path"]):
+                    env = dict(clean)
+                    if profile is not None:
+                        env["COMPACT_VECTOR_QUALIFICATION_PROFILE"] = profile
+                    result = subprocess.run([str(binary), str(q.ROOT), pin["path"]], env=env,
+                                            capture_output=True, text=True, timeout=20)
+                    self.assertEqual(result.returncode == 0, accepted, result.stderr)
+                    self.assertEqual("PATH_ASSERTION_ONLY_NO_QUALIFICATION" in result.stdout, accepted)
+            if os.name == "posix":
+                env = {os.fsencode(k): os.fsencode(v) for k, v in clean.items()}
+                env[b"COMPACT_VECTOR_QUALIFICATION_PROFILE"] = b"\xff"
+                result = subprocess.run([str(binary), str(q.ROOT), current["path"]], env=env,
+                                        capture_output=True, timeout=20)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertNotIn(b"PATH_ASSERTION_ONLY_NO_QUALIFICATION", result.stdout)
+
     def test_rust_default_and_no_epoch_paths_precede_shared_validator(self):
         text=(q.ROOT/"tools/compact-rust-proof-smoke/build.rs").read_text()
         before,feature=text.split('#[cfg(feature = "vector-family-current-api")]\nfn configure_vector_family_epoch()',1)
@@ -419,6 +537,199 @@ class QualificationTests(unittest.TestCase):
         self.assertIn("current_vector_qualification.py",feature)
         self.assertIn("independent pinned native qualification context",feature)
 
+
+
+class Pr831SelectionContracts(unittest.TestCase):
+    """UNIT-only shapes/projection. No fake signed/native-positive fixture."""
+    def cohort(self):
+        pin=lambda name,n,h:dict(path='UNIT/'+name,bytes=n,sha256=h,mode='100644')
+        v=dict(schema='fixed-pr831-cohort-context/v1',state='BOUND_EXACT_CURRENT_COHORT_INPUTS',profile=q.PR831_PROFILE,baseTable=dict(q.PR831_BASE),currentCompilerSource69=q.PR831_SOURCE69,predecessorCompilerSource69='d2ea6bf0e0cf3ca193da57f176fec353d739d2ee37583009ae7cf6325f5f216f',currentRefusalTable=dict(q.PR831_REFUSAL),currentReadableRaw=dict(q.PR831_RAW),fixtureProfile=q.PR831_PROFILE,allCurrentAfterimageCodeClosure=pin('UNAUTHENTICATED-code.json',1,'0'*64),scope=q.PR831_SCOPE)
+        for name,(n,h)in q.PR831_DATA.items():v[name]=pin(name,n,h)
+        return v
+    def view(self):
+        p=dict(path='UNIT/unqualified.json',bytes=1,sha256='0'*64,mode='100444')
+        return dict(schema=q.PR831_VIEW_SCHEMA,profile=q.PR831_PROFILE,baseTableSHA256=q.PR831_BASE['sha256'],cohortContext=p,invocationAdmissionSHA256='a'*64,slots=dict(freshProducerDescriptor=p,freshSource69Epoch=q.PR831_SOURCE69,nativeLegacyWorkflowBinding=p))
+    def test_exact_shape_and_only_refusal_overlay_is_hashed_without_mutating_base(self):
+        c=self.cohort();self.assertIs(q.cohort_shape(c),c)
+        base=family._rows();original=copy.deepcopy(base);view=self.view();v,epoch=q.pr831_effective_data(base,view,c,'a'*64)
+        self.assertEqual(base,original);self.assertEqual(set(view['slots']),q.SLOTS)
+        allowed=set(q.SLOTS)|{'currentRefusalTable'}
+        for name,value in base['activation'].items():
+            if name not in allowed:self.assertEqual(v['activation'][name],value)
+        self.assertEqual(v['activation']['currentRefusalTable'],q.PR831_REFUSAL)
+        self.assertEqual(epoch,q.digest(json.dumps(v,sort_keys=True,separators=(',',':')).encode()))
+        self.assertNotEqual(epoch,family.TABLE_SHA256)
+    def test_missing_extra_old_mixed_and_unbound_context_refuse(self):
+        for mutation in ('missing','extra','old-source','old-refusal','old-marker','unbound','missing-code'):
+            c=self.cohort()
+            if mutation=='missing':c.pop('formatterReview')
+            elif mutation=='extra':c['RootGO']=True
+            elif mutation=='old-source':c['currentCompilerSource69']=c['predecessorCompilerSource69']
+            elif mutation=='old-refusal':c['currentRefusalTable']['sha256']='0'*64
+            elif mutation=='old-marker':c['currentReadableRaw']['sha256']='0'*64
+            elif mutation=='unbound':c['state']='UNBOUND'
+            else:c['allCurrentAfterimageCodeClosure']=None
+            with self.subTest(mutation=mutation),self.assertRaises(ValueError):q.cohort_shape(c)
+    def test_view_exact_three_slots_profile_epoch_and_external_invocation_refusals(self):
+        for mutation in ('missing','extra-slot','old-profile','old-source','invocation','extra-field'):
+            v=self.view()
+            if mutation=='missing':v['slots'].pop('nativeLegacyWorkflowBinding')
+            elif mutation=='extra-slot':v['slots']['currentRefusalTable']=q.PR831_REFUSAL
+            elif mutation=='old-profile':v['profile']='d2'
+            elif mutation=='old-source':v['slots']['freshSource69Epoch']='d2ea6bf0e0cf3ca193da57f176fec353d739d2ee37583009ae7cf6325f5f216f'
+            elif mutation=='invocation':v['invocationAdmissionSHA256']='b'*64
+            else:v['qualified']=True
+            with self.subTest(mutation=mutation),self.assertRaises(ValueError):q.pr831_view_shape(v,'a'*64)
+    def test_context_role_never_replaces_old_admission_contract(self):
+        old=dict(context=CONTEXT,workflow={n:dict(path='UNIT/'+n,bytes=1,sha256='0'*64,mode='100444')for n in ('run','jobs','inputs')})
+        self.assertIs(q.admission_shape(old),old)
+        new=dict(old,cohortContext=self.view()['cohortContext']);self.assertIs(q.pr831_admission_shape(new),new)
+        with self.assertRaises(ValueError):q.admission_shape(new)
+        with self.assertRaises(ValueError):q.pr831_admission_shape(old)
+        with self.assertRaises(ValueError):q.pr831_admission_shape(dict(new,profile=q.PR831_PROFILE))
+    def test_profile_marker_partial_unknown_and_argument_mismatch_cannot_select(self):
+        base=family._rows()
+        for env,arg in [({'COMPACT_VECTOR_QUALIFICATION_PROFILE':'unknown'},None),({'COMPACT_VECTOR_QUALIFICATION_PROFILE':q.PR831_PROFILE},None),({'COMPACT_VECTOR_QUALIFICATION_PROFILE':q.PR831_PROFILE},'d2'),({},q.PR831_PROFILE)]:
+            with self.subTest(environment=env,argument=arg),self.assertRaises(ValueError):q.selected_effective_selection(base,environment=env,fixed_profile=arg,qualify=False)
+    def test_unsigned_shape_is_not_native_or_service_authority(self):
+        with tempfile.TemporaryDirectory()as directory:
+            root=Path(directory).resolve();e=q.Evidence(root)
+            with self.assertRaises(ValueError):q.cohort_authority(e,dict(profile=q.PR831_PROFILE,cohortContext=None),self.view()['cohortContext'])
+
+
+class Pr831EvidenceBudgetTests(unittest.TestCase):
+    """Resource-only real-file controls; not a signed/native-positive fixture."""
+    def ordinary(self, root, name):
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(("UNIT resource body " + name).encode())
+        path.chmod(0o644)
+        return pin(root, path)
+
+    def partition_fixture(self, root):
+        # Independent finite roster law: Code27 union Code21 is37 (11 shared),
+        # plus14 fixed key/context/data/entry/subject/signature identities =51.
+        rows = [self.ordinary(root, "UNIT/cohort/" + str(i)) for i in range(51)]
+        e = q.Evidence(root)
+        for p in rows:
+            e.read(p)
+        names = ('baseTable', 'currentRefusalTable', 'currentReadableRaw',
+                 *q.PR831_DATA, 'allCurrentAfterimageCodeClosure')
+        v = dict(zip(names, rows[2:10]))
+        c = dict(bootstrap=rows[10], code={str(i): p for i, p in enumerate(rows[11:38])},
+                 fixtureBootstrap=rows[38],
+                 fixtureCode={str(i): p for i, p in enumerate(rows[11:22] + rows[39:49])})
+        a = dict(subject=rows[49], signature=rows[50])
+        return e, dict(e=e, key_pin=rows[0], pin=rows[1], v=v, c=c, a=a)
+
+    def install_validated_postlude(self, namespace):
+        # Execute the actual production POST-authentication budget block only.
+        # No signature/native success is invented by this counter-only fixture.
+        node = next(n for n in ast.parse(Path(q.__file__).read_bytes()).body
+                    if isinstance(n, ast.FunctionDef) and n.name == 'cohort_authority')
+        start = next(i for i, n in enumerate(node.body) if isinstance(n, ast.Assign)
+                     and any(isinstance(t, ast.Name) and t.id == 'budget_pins' for t in n.targets))
+        namespace.update(require=q.require, PR831_DATA=q.PR831_DATA)
+        exec(compile(ast.Module(body=node.body[start:-1], type_ignores=[]), str(q.__file__), 'exec'), namespace)
+
+    def test_default128_and_profile_marker_alone_cannot_expand(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            rows = [self.ordinary(root, 'UNIT/default/' + str(i)) for i in range(129)]
+            with patch.dict(q.os.environ, COMPACT_VECTOR_QUALIFICATION_PROFILE=q.PR831_PROFILE):
+                e = q.Evidence(root)
+                for p in rows[:128]: e.read(p)
+                self.assertIsNone(e._pr831_cohort_budget)
+                with self.assertRaisesRegex(ValueError, 'pin-count limit'): e.read(rows[128])
+                e.final()
+            with self.assertRaises(TypeError): q.Evidence(root, fixed_profile=q.PR831_PROFILE)
+            with self.assertRaises(TypeError): q.Evidence(root, max_pins=138)
+            for profile in ('d2', q.PR831_PROFILE, 'unknown'):
+                e = q.Evidence(root)
+                with self.assertRaises(ValueError):
+                    q.cohort_authority(e, dict(profile=profile, cohortContext=None), rows[0])
+                self.assertIsNone(e._pr831_cohort_budget)
+
+    def test_validated_postlude_real51_plus86_issue_and_private1_activation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve(); e, namespace = self.partition_fixture(root)
+            self.install_validated_postlude(namespace)
+            self.assertEqual(len(e._pr831_cohort_budget), 51)
+            extra = [self.ordinary(root, 'UNIT/material/' + str(i)) for i in range(88)]
+            for p in extra[:86]: e.read(p)
+            self.assertEqual(len(e.pins), 137)
+            e.final()
+            self.install_validated_postlude(namespace)  # Same authenticated set is idempotent.
+            e.read(extra[86])  # Historical private binding adds one activation dependency.
+            self.assertEqual(len(e.pins), 138)
+            self.assertEqual(len(set(e.pins) - e._pr831_cohort_budget.keys()), 87)
+            e.final()
+            with self.assertRaisesRegex(ValueError, 'pin-count limit'): e.read(extra[87])
+            self.assertEqual(len(e.pins), 138)
+            e.final()
+
+    def test_partition_unread_missing_extra_mixed_conflict_and_regrant_refuse(self):
+        for change in ('missing', 'extra', 'unread', 'mixed', 'conflict', 'regrant'):
+            with self.subTest(change=change), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory).resolve(); e, namespace = self.partition_fixture(root)
+                if change == 'missing': namespace['c']['code'].pop('26')
+                elif change == 'extra': namespace['c']['code']['extra'] = self.ordinary(root, 'UNIT/extra')
+                elif change == 'unread': e.pins.pop(namespace['key_pin']['path'])
+                elif change == 'mixed': namespace['a']['subject'] = self.ordinary(root, 'UNIT/mixed-subject')
+                elif change == 'conflict': namespace['c']['fixtureCode']['0'] = dict(namespace['c']['code']['0'], sha256='0' * 64)
+                else:
+                    self.install_validated_postlude(namespace)
+                    e._pr831_cohort_budget = dict(e._pr831_cohort_budget, unexpected=namespace['key_pin'])
+                with self.assertRaisesRegex(ValueError, 'fixed51|conflicting fixed|budget rebound'):
+                    self.install_validated_postlude(namespace)
+                if change != 'regrant': self.assertIsNone(e._pr831_cohort_budget)
+
+    def test_current_budget_preserves_byte_deadline_alias_conflict_and_final_guards(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve(); e, namespace = self.partition_fixture(root)
+            self.install_validated_postlude(namespace)
+            row = self.ordinary(root, 'UNIT/ordinary')
+            for archive, size in ((False, 4 * 1024**2 + 1), (True, 128 * 1024**2 + 1)):
+                with self.assertRaisesRegex(ValueError, 'bounded qualification pin'):
+                    e.read(dict(row, bytes=size), archive=archive)
+            with self.assertRaisesRegex(ValueError, 'canonical qualification path'):
+                e.read(dict(row, path='../escaped'))
+            alias = root / 'UNIT/alias'; alias.symlink_to(root / row['path'])
+            with self.assertRaisesRegex(ValueError, 'ordinary single-link'):
+                e.read(dict(row, path='UNIT/alias'))
+            e.read(row)
+            path = root / row['path']; path.chmod(0o600)
+            with self.assertRaisesRegex(ValueError, 'exact-mode'): e.final()
+            path.chmod(0o644); path.write_bytes(b'changed')
+            with self.assertRaisesRegex(ValueError, 'conflicting qualification role pin'):
+                e.read(pin(root, path))
+            with self.assertRaisesRegex(ValueError, 'body differs'): e.final()
+            e.deadline = q.time.monotonic() - 1
+            with self.assertRaisesRegex(ValueError, '120-second budget'): e.read(row)
+
+    def test_only_existing_authenticated_cohort_authority_installs_budget(self):
+        tree = ast.parse(Path(q.__file__).read_bytes())
+        assignments = [(owner.name, n.lineno) for owner in tree.body
+                       if isinstance(owner, ast.FunctionDef) for n in ast.walk(owner)
+                       if isinstance(n, ast.Assign) and any(isinstance(t, ast.Attribute)
+                       and t.attr == '_pr831_cohort_budget' for t in n.targets)]
+        self.assertEqual([name for name, _ in assignments], ['cohort_authority'])
+        authority = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == 'cohort_authority')
+        require_lines = {n.args[1].value: n.lineno for n in ast.walk(authority)
+                         if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == 'require'
+                         and len(n.args) == 2 and isinstance(n.args[1], ast.Constant)}
+        for message in ('signed-input cohort differs from external invocation', 'native GPGV provenance differs',
+                        'signed cohort/Code/bootstrap/workflow differ'):
+            self.assertLess(require_lines[message], assignments[0][1])
+        calls = {n.name: {c.func.id for c in ast.walk(n) if isinstance(c, ast.Call)
+                         and isinstance(c.func, ast.Name)} for n in tree.body if isinstance(n, ast.FunctionDef)}
+        self.assertIn('cohort_inputs', calls['cohort_authority'])
+        self.assertIn('cohort_authority', calls['native_workflow'])
+        self.assertIn('check_records', calls['issue_pair'])
+        self.assertIn('check_records', calls['validate_activation'])
+        self.assertIn('native_workflow', calls['check_records'])
+        self.assertIn('cohort_authority', calls['selected_effective_selection'])
+        self.assertIn('validate_activation', calls['selected_effective_selection'])
 
 if __name__ == "__main__":
     unittest.main()

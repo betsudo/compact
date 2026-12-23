@@ -22,7 +22,12 @@ use std::{
 };
 #[cfg(any(compact_extended_current_api, compact_extended_readable_api))]
 include!(concat!(env!("OUT_DIR"), "/current_extended_inputs.rs"));
-type Selection = (Option<OsString>, Option<OsString>, Result<bool, String>);
+type Selection = (
+    Option<OsString>,
+    Option<OsString>,
+    Option<OsString>,
+    Result<bool, String>,
+);
 static SELECTED: OnceLock<Selection> = OnceLock::new();
 fn decide(compiled: &str, marker: Option<&OsStr>) -> Result<bool, String> {
     match (compiled.is_empty(), marker) {
@@ -44,10 +49,31 @@ fn decide_pair(
     }
     Ok((active, readable))
 }
+const PR831_PROFILE: &str = "pr831-cohort-v1";
+const PR831_AUTHORITY_SHA: &str =
+    "eafdcd207786236179f27a4f51e6778ed341ef16e8163e10d9b07d8f0665c222";
+fn decide_profile(
+    compiled: &str,
+    authority: &str,
+    active: bool,
+    readable: bool,
+    marker: Option<&OsStr>,
+) -> Result<bool, String> {
+    match (compiled, authority, marker) {
+        ("", "", None) => Ok(false),
+        (PR831_PROFILE, PR831_AUTHORITY_SHA, Some(value))
+            if active && readable && value == OsStr::new(PR831_PROFILE) =>
+        {
+            Ok(true)
+        }
+        _ => Err("readable SDK profile differs from immutable compiled authority".into()),
+    }
+}
 pub(super) fn selection() -> Result<bool, Box<dyn Error>> {
     let marker = std::env::var_os("COMPACT_EXTENDED_API_SOURCE_EPOCH");
     let readable_marker = std::env::var_os("COMPACT_EXTENDED_READABLE_SDK_EPOCH");
-    let (first, first_readable, result) = SELECTED.get_or_init(|| {
+    let profile_marker = std::env::var_os("COMPACT_EXTENDED_READABLE_SDK_PROFILE");
+    let (first, first_readable, first_profile, result) = SELECTED.get_or_init(|| {
         let result = decide_pair(
             env!("COMPACT_EXTENDED_COMPILED_EPOCH"),
             env!("COMPACT_EXTENDED_READABLE_COMPILED_EPOCH"),
@@ -55,6 +81,23 @@ pub(super) fn selection() -> Result<bool, Box<dyn Error>> {
             readable_marker.as_deref(),
         )
         .and_then(|(active, readable)| {
+            let profile = decide_profile(
+                option_env!("COMPACT_EXTENDED_READABLE_COMPILED_PROFILE").unwrap_or(""),
+                option_env!("COMPACT_EXTENDED_READABLE_COMPILED_AUTHORITY").unwrap_or(""),
+                active,
+                readable,
+                profile_marker.as_deref(),
+            )?;
+            if profile != cfg!(compact_extended_pr831_readable_api) {
+                return Err("readable SDK profile cfg differs".into());
+            }
+            #[cfg(compact_extended_pr831_readable_api)]
+            if hex::encode(
+                midnight_base_crypto::hash::persistent_hash(EXTENDED_READABLE_PROFILE_AUTHORITY).0,
+            ) != PR831_AUTHORITY_SHA
+            {
+                return Err("compiled pr831 readable authority differs".into());
+            }
             if active
                 != cfg!(any(
                     compact_extended_current_api,
@@ -83,9 +126,14 @@ pub(super) fn selection() -> Result<bool, Box<dyn Error>> {
             }
             Ok(active)
         });
-        (marker.clone(), readable_marker.clone(), result)
+        (
+            marker.clone(),
+            readable_marker.clone(),
+            profile_marker.clone(),
+            result,
+        )
     });
-    if first != &marker || first_readable != &readable_marker {
+    if first != &marker || first_readable != &readable_marker || first_profile != &profile_marker {
         return Err("extended source selection changed during invocation".into());
     }
     result.clone().map_err(Into::into)
@@ -1306,6 +1354,59 @@ pub(super) fn validate(root: &Path, name: &str) -> Result<(), Box<dyn Error>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn current_readable_profile_requires_exact_compiled_authority_and_both_epochs() {
+        let selected = Some(OsStr::new(PR831_PROFILE));
+        assert_eq!(decide_profile("", "", false, false, None), Ok(false));
+        assert_eq!(decide_profile("", "", true, true, None), Ok(false));
+        assert_eq!(
+            decide_profile(PR831_PROFILE, PR831_AUTHORITY_SHA, true, true, selected),
+            Ok(true)
+        );
+        assert!(decide_profile("", "", true, true, selected).is_err());
+        assert!(decide_profile(PR831_PROFILE, PR831_AUTHORITY_SHA, true, true, None).is_err());
+        assert!(decide_profile(PR831_PROFILE, "", true, true, selected).is_err());
+        assert!(decide_profile("", PR831_AUTHORITY_SHA, true, true, None).is_err());
+        for (active, readable) in [(false, false), (true, false), (false, true)] {
+            assert!(
+                decide_profile(
+                    PR831_PROFILE,
+                    PR831_AUTHORITY_SHA,
+                    active,
+                    readable,
+                    selected
+                )
+                .is_err()
+            );
+        }
+        for bad in ["", "historical", "unknown"] {
+            assert!(
+                decide_profile(
+                    PR831_PROFILE,
+                    PR831_AUTHORITY_SHA,
+                    true,
+                    true,
+                    Some(OsStr::new(bad))
+                )
+                .is_err()
+            );
+            assert!(decide_profile(bad, PR831_AUTHORITY_SHA, true, true, selected).is_err());
+        }
+        #[cfg(unix)]
+        {
+            use std::os::unix::ffi::OsStrExt;
+            assert!(
+                decide_profile(
+                    PR831_PROFILE,
+                    PR831_AUTHORITY_SHA,
+                    true,
+                    true,
+                    Some(OsStr::from_bytes(b"\xff"))
+                )
+                .is_err()
+            );
+        }
+    }
     #[test]
     fn separate_epoch_keeps_legacy_and_requires_matching_compiled_selection() {
         assert_eq!(decide("", None), Ok(false));

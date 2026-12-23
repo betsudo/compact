@@ -10,6 +10,13 @@ custom gates and lookups. The generic proof cap remains eight.
 
 ## Isolated transport and source binding
 
+The default header profile remains the exact historical `f11` source. The
+explicit `--runtime-source-profile pr831-cohort-v1` sibling accepts only Ledger
+`054aaad9a514bc2716fbf19649d4831395608738` and ZK
+`33b39fa72b806bb398f499fcd9f761b526c9aae6` headers before the same SDK1 registry
+transport. Mixed or unreviewed revisions refuse. This source-only transport
+adds no compilation, graph, proof, funded-run or historical-evidence credit.
+
 `list_original_sdk1_transport.py` changes SDK dependency headers only. Runtime
 Rust/macros stay byte-exact to the selected source. It neither mutates the
 maintained lock nor admits material I/O. Registry pins include transient3.0.1,

@@ -112,7 +112,7 @@ class DirectFoldReadableOwnerRouteTests(unittest.TestCase):
         self.assertEqual(set(names), api.AUXILIARY_SOURCE_NAMES | set(gate.CASES))
         return names
 
-    def namespace(self, name, generated, *, readable):
+    def namespace(self, name, generated, *, readable, readable_profile=None):
         original = api.SOURCES / (name + ".compact")
         source = api.selected_source(name)
         expected = (api.auxiliary_source(original) if name in api.AUXILIARY_SOURCE_NAMES
@@ -120,6 +120,7 @@ class DirectFoldReadableOwnerRouteTests(unittest.TestCase):
         self.assertEqual(source, expected)
         selected = Mock(wraps=api.extended_goldens)
         return dict(name=name, source=source, generated=generated, readable_sdk=readable,
+                    readable_profile=readable_profile,
                     AUXILIARY_SOURCE_NAMES=api.AUXILIARY_SOURCE_NAMES,
                     extended_goldens=selected), selected
 
@@ -141,7 +142,7 @@ class DirectFoldReadableOwnerRouteTests(unittest.TestCase):
                     if name in api.AUXILIARY_SOURCE_NAMES:
                         selected.assert_not_called()
                     else:
-                        selected.assert_called_once_with(namespace["source"], readable_sdk=True)
+                        selected.assert_called_once_with(namespace["source"], readable_sdk=True, readable_profile=None)
 
     def test_default_routes_do_not_gain_readable_comparison_and_changed_new_body_refuses(self):
         code = api_readable_binding_block()
@@ -161,7 +162,30 @@ class DirectFoldReadableOwnerRouteTests(unittest.TestCase):
                     (contract / "lib.rs").write_bytes((golden / "lib.raw.rs").read_bytes() + b" ")
                     with self.assertRaisesRegex(ValueError, name + " readable whole Rust library differs"):
                         exec(code, namespace)
-                    selected.assert_called_once_with(namespace["source"], readable_sdk=True)
+                    selected.assert_called_once_with(namespace["source"], readable_sdk=True, readable_profile=None)
+
+    def test_current_profile_keeps_all_twenty_one_routes_and_exact_golden_forwarding(self):
+        code = api_readable_binding_block()
+        profile = "pr831-cohort-v1"
+        with tempfile.TemporaryDirectory() as directory:
+            generated = Path(directory)
+            for name in self.cohorts():
+                with self.subTest(source=name, profile=profile):
+                    namespace, selected = self.namespace(name, generated, readable=True,
+                                                         readable_profile=profile)
+                    if name not in api.AUXILIARY_SOURCE_NAMES:
+                        golden, _ = api.extended_goldens(namespace["source"], readable_sdk=True,
+                                                         readable_profile=profile)
+                        contract = generated / name / "contract"
+                        contract.mkdir(parents=True)
+                        shutil.copyfile(golden / "lib.raw.rs", contract / "lib.rs")
+                    exec(code, namespace)
+                    if name in api.AUXILIARY_SOURCE_NAMES:
+                        selected.assert_not_called()
+                        self.assertFalse((generated / name).exists())
+                    else:
+                        selected.assert_called_once_with(namespace["source"], readable_sdk=True,
+                                                         readable_profile=profile)
 
     def test_unknown_names_and_auxiliary_sources_keep_fixed_cohort_refusals(self):
         self.cohorts()

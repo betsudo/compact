@@ -167,7 +167,11 @@ class CurrentRawAuthorityTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 raw.expected_sdk_member(self.root / row["original"]["path"],
                     "compiler/rust-compatibility.json", old, v)
-        self.assertEqual(json.loads(actual)["compatibility"], json.loads(baseline)["compatibility"])
+        expected = json.loads(baseline)["compatibility"]
+        cohort = family["cargoPatch"]
+        self.assertEqual(expected["ledger_git_sources"], cohort["historical"]["crates-io"])
+        expected["ledger_git_sources"] = cohort["current"]["crates-io"]
+        self.assertEqual(json.loads(actual)["compatibility"], expected)
 
     def test_five_formatted_native_assertions_are_separate_from_raw(self):
         self.arm()

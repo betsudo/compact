@@ -1,0 +1,802 @@
+{
+  "schema": "finite-current-vector-refusals/v1",
+  "qualification": {
+    "captureDataSHA256": "0d3d4ffd1bb63b93124bce435df2f87cdcf12f1ec7293ccf211af5674892fc6b",
+    "independentReviewSHA256": "001a854fa94c09717a842d345b9935e5779bc8c6b35b6201e9370ec39d5c5c84",
+    "profile": "public-rust-forced-zkir-v3",
+    "publicCLISHA256": "98ecbb8ba2e13d5d630aa5a525c77439c14a1b2464432b9da02f9611df180d42",
+    "source69SHA256": "352ee3b73bef8ba3db222b60b9693f49d7413980df407077e5295eb61ba1ecfc",
+    "status": "BOUND"
+  },
+  "rows": [
+    {
+      "id": "product-negative-boolean_numeric",
+      "family": "stateful_product_vector_widening",
+      "name": "boolean_numeric",
+      "original": "tools/compact-rust-backend/tests/stateful_product_vector_widening/negative/boolean_numeric.compact",
+      "originalBytes": 942,
+      "originalSHA256": "2dabbb3dd5864a60d727a48fad76efb892c98f14e79de7b5f9e5e12bd13226ec",
+      "current": "tools/compact-rust-backend/tests/vector-family-current/refusals/stateful_product_vector_widening/boolean_numeric.compact",
+      "currentBytes": 953,
+      "currentSHA256": "2ef72e0f87b996e9110fe758116f89e3bafa75848b376478534f6c50b4d13680",
+      "edits": [
+        {
+          "start": 252,
+          "end": 259,
+          "old": "seen=1;",
+          "new": "seen=(1 as Field);"
+        }
+      ],
+      "originalOwnerLaw": {
+        "kind": "exactExitStdoutStderr",
+        "source_sha256": "94e37127fdbe8331f49014a370631e7f69fc9c58a63213d29fb7fcc0b6d19d43",
+        "exit": 255,
+        "stderr": "Exception: boolean_numeric.compact line 6 char 89:\n  mismatch between actual return type Vector<2, [Uint<8>, Boolean]> and declared return type\n  Vector<2, [Uint<16>, Field]> of circuit run\n",
+        "stdout": ""
+      },
+      "originalMask": {
+        "dataSHA256": "6ab95b151470bcf93031d1da61c698c41db0adb5de527d312d0586b6c361d14d",
+        "exit": 255,
+        "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderrSHA256": "034da62aaec576b545425d340f491188b575cdd883c0316bde079d3005bf33c5",
+        "stderr": "Exception: boolean_numeric.compact line 6 char 86:\n  expected right-hand side of = to have type Field but received Uint<1>\n",
+        "destinationAbsent": true
+      },
+      "typedDiagnostic": {
+        "sourceSHA256": "2ef72e0f87b996e9110fe758116f89e3bafa75848b376478534f6c50b4d13680",
+        "profileFlags": [
+          "--target",
+          "rust",
+          "--skip-zk",
+          "--rust-runtime-root",
+          "SOURCE_ROOT"
+        ],
+        "exit": 255,
+        "stdout": "",
+        "stderr": "Exception: boolean_numeric.compact line 6 char 100:\n  mismatch between actual return type Vector<2, [Uint<8>, Boolean]> and declared return type\n  Vector<2, [Uint<16>, Field]> of circuit run\n",
+        "outputDestinationAbsent": true
+      },
+      "historicalLicense": {
+        "rawPath": "tools/compact-rust-backend/tests/stateful_product_vector_widening/negative/boolean_numeric.compact.raw",
+        "historicalSHA256": "94e37127fdbe8331f49014a370631e7f69fc9c58a63213d29fb7fcc0b6d19d43",
+        "currentSHA256": "2dabbb3dd5864a60d727a48fad76efb892c98f14e79de7b5f9e5e12bd13226ec",
+        "suffixSHA256": "4906602aadff587ad78e2d85a644cac1f3935978d0b694f29867ee2a5bb1ba01",
+        "manifestPath": "tools/compact-rust-backend/tests/historical-source-licenses.json",
+        "manifestSHA256": "884aef49eb1e1c8abee8d4f51ecf43729d4c734583c190b95b4eaaa0ec66ddb5",
+        "helperPath": "tools/compact-rust-backend/historical_source_licenses.py",
+        "helperSHA256": "2770c680d4c34a30faebdb2a66eed90f691dc069a2f144022cc8f7cba3a4d16b"
+      },
+      "purposeSubstrings": [
+        "mismatch between actual return type Vector<2, [Uint<8>, Boolean]>",
+        "Vector<2, [Uint<16>, Field]> of circuit run"
+      ]
+    },
+    {
+      "id": "product-negative-explicit_narrow",
+      "family": "stateful_product_vector_widening",
+      "name": "explicit_narrow",
+      "original": "tools/compact-rust-backend/tests/stateful_product_vector_widening/negative/explicit_narrow.compact",
+      "originalBytes": 978,
+      "originalSHA256": "dd73c6c82166b2f35ea5f0c95d332b3f71b498dc650cef1575a984b33b32fd2a",
+      "current": "tools/compact-rust-backend/tests/vector-family-current/refusals/stateful_product_vector_widening/explicit_narrow.compact",
+      "currentBytes": 989,
+      "currentSHA256": "237e3710454b17d3169751852d3c5795e498d6000630807f1421673e67546777",
+      "edits": [
+        {
+          "start": 256,
+          "end": 263,
+          "old": "seen=1;",
+          "new": "seen=(1 as Field);"
+        }
+      ],
+      "originalOwnerLaw": {
+        "kind": "exactExitStdoutStderr",
+        "source_sha256": "ee885a2ebbfd9f9a3e718841db1dd4cf4c4285a13a05e4f00ad3f13a9918d68d",
+        "exit": 255,
+        "stderr": "Exception: explicit_narrow.compact line 6 char 100:\n  cannot cast from type Vector<2, [Uint<16>, Uint<32>]> to type Vector<2, [Uint<8>, Uint<16>]>\n",
+        "stdout": ""
+      },
+      "originalMask": {
+        "dataSHA256": "6ab95b151470bcf93031d1da61c698c41db0adb5de527d312d0586b6c361d14d",
+        "exit": 255,
+        "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderrSHA256": "eb6a53519aa0dace10eb05bdf5969d805252b63f46e9a45aea8f80bfe6c3c751",
+        "stderr": "Exception: explicit_narrow.compact line 6 char 90:\n  expected right-hand side of = to have type Field but received Uint<1>\n",
+        "destinationAbsent": true
+      },
+      "typedDiagnostic": {
+        "sourceSHA256": "237e3710454b17d3169751852d3c5795e498d6000630807f1421673e67546777",
+        "profileFlags": [
+          "--target",
+          "rust",
+          "--skip-zk",
+          "--rust-runtime-root",
+          "SOURCE_ROOT"
+        ],
+        "exit": 255,
+        "stdout": "",
+        "stderr": "Exception: explicit_narrow.compact line 6 char 111:\n  cannot cast from type Vector<2, [Uint<16>, Uint<32>]> to type Vector<2, [Uint<8>, Uint<16>]>\n",
+        "outputDestinationAbsent": true
+      },
+      "historicalLicense": {
+        "rawPath": "tools/compact-rust-backend/tests/stateful_product_vector_widening/negative/explicit_narrow.compact.raw",
+        "historicalSHA256": "ee885a2ebbfd9f9a3e718841db1dd4cf4c4285a13a05e4f00ad3f13a9918d68d",
+        "currentSHA256": "dd73c6c82166b2f35ea5f0c95d332b3f71b498dc650cef1575a984b33b32fd2a",
+        "suffixSHA256": "4906602aadff587ad78e2d85a644cac1f3935978d0b694f29867ee2a5bb1ba01",
+        "manifestPath": "tools/compact-rust-backend/tests/historical-source-licenses.json",
+        "manifestSHA256": "884aef49eb1e1c8abee8d4f51ecf43729d4c734583c190b95b4eaaa0ec66ddb5",
+        "helperPath": "tools/compact-rust-backend/historical_source_licenses.py",
+        "helperSHA256": "2770c680d4c34a30faebdb2a66eed90f691dc069a2f144022cc8f7cba3a4d16b"
+      },
+      "purposeSubstrings": [
+        "cannot cast from type Vector<2, [Uint<16>, Uint<32>]> to type Vector<2, [Uint<8>, Uint<16>]>"
+      ]
+    },
+    {
+      "id": "product-negative-nominal_implicit",
+      "family": "stateful_product_vector_widening",
+      "name": "nominal_implicit",
+      "original": "tools/compact-rust-backend/tests/stateful_product_vector_widening/negative/nominal_implicit.compact",
+      "originalBytes": 977,
+      "originalSHA256": "29e4ccc653c49434a4a672d5f9cde68ae006ce8f6235fa5017d991481f7d2751",
+      "current": "tools/compact-rust-backend/tests/vector-family-current/refusals/stateful_product_vector_widening/nominal_implicit.compact",
+      "currentBytes": 988,
+      "currentSHA256": "a2e72449467462597390bb26e907d79045e5ce0de0b0369ff8b67514e180d934",
+      "edits": [
+        {
+          "start": 287,
+          "end": 294,
+          "old": "seen=1;",
+          "new": "seen=(1 as Field);"
+        }
+      ],
+      "originalOwnerLaw": {
+        "kind": "exactExitStdoutStderr",
+        "source_sha256": "df53b3e26d647b027aa15e785989e2afc86b34b38cc028bf1c43d7ba3ebe6f4c",
+        "exit": 255,
+        "stderr": "Exception: nominal_implicit.compact line 7 char 70:\n  mismatch between actual return type Vector<2, [Uint<8>, Uint<16>]> and declared return type\n  Output of circuit run\n",
+        "stdout": ""
+      },
+      "originalMask": {
+        "dataSHA256": "6ab95b151470bcf93031d1da61c698c41db0adb5de527d312d0586b6c361d14d",
+        "exit": 255,
+        "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderrSHA256": "cd17a85261e85c38ec94febe15dc83fa492f07ea3983ae150a74a66995a165c2",
+        "stderr": "Exception: nominal_implicit.compact line 7 char 67:\n  expected right-hand side of = to have type Field but received Uint<1>\n",
+        "destinationAbsent": true
+      },
+      "typedDiagnostic": {
+        "sourceSHA256": "a2e72449467462597390bb26e907d79045e5ce0de0b0369ff8b67514e180d934",
+        "profileFlags": [
+          "--target",
+          "rust",
+          "--skip-zk",
+          "--rust-runtime-root",
+          "SOURCE_ROOT"
+        ],
+        "exit": 255,
+        "stdout": "",
+        "stderr": "Exception: nominal_implicit.compact line 7 char 81:\n  mismatch between actual return type Vector<2, [Uint<8>, Uint<16>]> and declared return type\n  Output of circuit run\n",
+        "outputDestinationAbsent": true
+      },
+      "historicalLicense": {
+        "rawPath": "tools/compact-rust-backend/tests/stateful_product_vector_widening/negative/nominal_implicit.compact.raw",
+        "historicalSHA256": "df53b3e26d647b027aa15e785989e2afc86b34b38cc028bf1c43d7ba3ebe6f4c",
+        "currentSHA256": "29e4ccc653c49434a4a672d5f9cde68ae006ce8f6235fa5017d991481f7d2751",
+        "suffixSHA256": "4906602aadff587ad78e2d85a644cac1f3935978d0b694f29867ee2a5bb1ba01",
+        "manifestPath": "tools/compact-rust-backend/tests/historical-source-licenses.json",
+        "manifestSHA256": "884aef49eb1e1c8abee8d4f51ecf43729d4c734583c190b95b4eaaa0ec66ddb5",
+        "helperPath": "tools/compact-rust-backend/historical_source_licenses.py",
+        "helperSHA256": "2770c680d4c34a30faebdb2a66eed90f691dc069a2f144022cc8f7cba3a4d16b"
+      },
+      "purposeSubstrings": [
+        "mismatch between actual return type Vector<2, [Uint<8>, Uint<16>]>",
+        "Output of circuit run"
+      ]
+    },
+    {
+      "id": "product-negative-private_condition",
+      "family": "stateful_product_vector_widening",
+      "name": "private_condition",
+      "original": "tools/compact-rust-backend/tests/stateful_product_vector_widening/negative/private_condition.compact",
+      "originalBytes": 991,
+      "originalSHA256": "bf84cab5e2143b0039c9a9c227774f354520cdd9265f7e3ded95b95c0e0a0869",
+      "current": "tools/compact-rust-backend/tests/vector-family-current/refusals/stateful_product_vector_widening/private_condition.compact",
+      "currentBytes": 1013,
+      "currentSHA256": "ef682f59c671294216ac3086314a346f9ef75fbdcbf190f7969ac3fce06717f4",
+      "edits": [
+        {
+          "start": 274,
+          "end": 281,
+          "old": "seen=1;",
+          "new": "seen=(1 as Field);"
+        },
+        {
+          "start": 300,
+          "end": 307,
+          "old": "seen=2;",
+          "new": "seen=(2 as Field);"
+        }
+      ],
+      "originalOwnerLaw": {
+        "kind": "exactExitStdoutStderr",
+        "source_sha256": "408fbb154f398f0be14df41640a685f9fff52e1f7fb29daa59e863bf6e4162a1",
+        "exit": 255,
+        "stderr": "Exception: private_condition.compact line 6 char 108:\n  potential witness-value disclosure must be declared but is not:\n    witness value potentially disclosed:\n      the value of parameter ok of exported circuit run at line 6 char 20\n    nature of the disclosure:\n      performing this ledger operation might disclose the boolean value of the witness value\n    via this path through the program:\n      the conditional branch at line 6 char 97\nException: private_condition.compact line 6 char 134:\n  potential witness-value disclosure must be declared but is not:\n    witness value potentially disclosed:\n      the value of parameter ok of exported circuit run at line 6 char 20\n    nature of the disclosure:\n      performing this ledger operation might disclose the boolean value of the witness value\n    via this path through the program:\n      the conditional branch at line 6 char 97\n",
+        "stdout": ""
+      },
+      "originalMask": {
+        "dataSHA256": "6ab95b151470bcf93031d1da61c698c41db0adb5de527d312d0586b6c361d14d",
+        "exit": 255,
+        "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderrSHA256": "97a0c4ae87861733fa0e86680bfad73ad8b0fa01edced4f6eddd7f72612d4f21",
+        "stderr": "Exception: private_condition.compact line 6 char 108:\n  expected right-hand side of = to have type Field but received Uint<1>\n",
+        "destinationAbsent": true
+      },
+      "typedDiagnostic": {
+        "sourceSHA256": "ef682f59c671294216ac3086314a346f9ef75fbdcbf190f7969ac3fce06717f4",
+        "profileFlags": [
+          "--target",
+          "rust",
+          "--skip-zk",
+          "--rust-runtime-root",
+          "SOURCE_ROOT"
+        ],
+        "exit": 255,
+        "stdout": "",
+        "stderr": "Exception: private_condition.compact line 6 char 108:\n  potential witness-value disclosure must be declared but is not:\n    witness value potentially disclosed:\n      the value of parameter ok of exported circuit run at line 6 char 20\n    nature of the disclosure:\n      performing this ledger operation might disclose the boolean value of the witness value\n    via this path through the program:\n      the conditional branch at line 6 char 97\nException: private_condition.compact line 6 char 145:\n  potential witness-value disclosure must be declared but is not:\n    witness value potentially disclosed:\n      the value of parameter ok of exported circuit run at line 6 char 20\n    nature of the disclosure:\n      performing this ledger operation might disclose the boolean value of the witness value\n    via this path through the program:\n      the conditional branch at line 6 char 97\n",
+        "outputDestinationAbsent": true
+      },
+      "historicalLicense": {
+        "rawPath": "tools/compact-rust-backend/tests/stateful_product_vector_widening/negative/private_condition.compact.raw",
+        "historicalSHA256": "408fbb154f398f0be14df41640a685f9fff52e1f7fb29daa59e863bf6e4162a1",
+        "currentSHA256": "bf84cab5e2143b0039c9a9c227774f354520cdd9265f7e3ded95b95c0e0a0869",
+        "suffixSHA256": "4906602aadff587ad78e2d85a644cac1f3935978d0b694f29867ee2a5bb1ba01",
+        "manifestPath": "tools/compact-rust-backend/tests/historical-source-licenses.json",
+        "manifestSHA256": "884aef49eb1e1c8abee8d4f51ecf43729d4c734583c190b95b4eaaa0ec66ddb5",
+        "helperPath": "tools/compact-rust-backend/historical_source_licenses.py",
+        "helperSHA256": "2770c680d4c34a30faebdb2a66eed90f691dc069a2f144022cc8f7cba3a4d16b"
+      },
+      "purposeSubstrings": [
+        "potential witness-value disclosure must be declared but is not:",
+        "the value of parameter ok of exported circuit run",
+        "performing this ledger operation might disclose the boolean value of the witness value",
+        "via this path through the program:"
+      ]
+    },
+    {
+      "id": "product-negative-refused_narrow",
+      "family": "stateful_product_vector_widening",
+      "name": "refused_narrow",
+      "original": "tools/compact-rust-backend/tests/stateful_product_vector_widening/negative/refused_narrow.compact",
+      "originalBytes": 946,
+      "originalSHA256": "5f299fe19e4f26acf87595659c2c776f203470d15c8c03bb7a525a971770cdfe",
+      "current": "tools/compact-rust-backend/tests/vector-family-current/refusals/stateful_product_vector_widening/refused_narrow.compact",
+      "currentBytes": 957,
+      "currentSHA256": "296abfe1387df7c3a6169408a43327f46a3f5e41ea0d5f258c30ff2a177866a9",
+      "edits": [
+        {
+          "start": 256,
+          "end": 263,
+          "old": "seen=1;",
+          "new": "seen=(1 as Field);"
+        }
+      ],
+      "originalOwnerLaw": {
+        "kind": "exactExitStdoutStderr",
+        "source_sha256": "57dd904ad6f2b9b41ca7c0c7862b75188b9b2d0becc981adfee16557b1f6a9a0",
+        "exit": 255,
+        "stderr": "Exception: refused_narrow.compact line 6 char 93:\n  mismatch between actual return type Vector<2, [Uint<16>, Uint<32>]> and declared return type\n  Vector<2, [Uint<8>, Uint<16>]> of circuit run\n",
+        "stdout": ""
+      },
+      "originalMask": {
+        "dataSHA256": "6ab95b151470bcf93031d1da61c698c41db0adb5de527d312d0586b6c361d14d",
+        "exit": 255,
+        "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderrSHA256": "526de83e2b1575f46b242da36a3d96818127f2f6324f20c1236dff3088f19244",
+        "stderr": "Exception: refused_narrow.compact line 6 char 90:\n  expected right-hand side of = to have type Field but received Uint<1>\n",
+        "destinationAbsent": true
+      },
+      "typedDiagnostic": {
+        "sourceSHA256": "296abfe1387df7c3a6169408a43327f46a3f5e41ea0d5f258c30ff2a177866a9",
+        "profileFlags": [
+          "--target",
+          "rust",
+          "--skip-zk",
+          "--rust-runtime-root",
+          "SOURCE_ROOT"
+        ],
+        "exit": 255,
+        "stdout": "",
+        "stderr": "Exception: refused_narrow.compact line 6 char 104:\n  mismatch between actual return type Vector<2, [Uint<16>, Uint<32>]> and declared return type\n  Vector<2, [Uint<8>, Uint<16>]> of circuit run\n",
+        "outputDestinationAbsent": true
+      },
+      "historicalLicense": {
+        "rawPath": "tools/compact-rust-backend/tests/stateful_product_vector_widening/negative/refused_narrow.compact.raw",
+        "historicalSHA256": "57dd904ad6f2b9b41ca7c0c7862b75188b9b2d0becc981adfee16557b1f6a9a0",
+        "currentSHA256": "5f299fe19e4f26acf87595659c2c776f203470d15c8c03bb7a525a971770cdfe",
+        "suffixSHA256": "4906602aadff587ad78e2d85a644cac1f3935978d0b694f29867ee2a5bb1ba01",
+        "manifestPath": "tools/compact-rust-backend/tests/historical-source-licenses.json",
+        "manifestSHA256": "884aef49eb1e1c8abee8d4f51ecf43729d4c734583c190b95b4eaaa0ec66ddb5",
+        "helperPath": "tools/compact-rust-backend/historical_source_licenses.py",
+        "helperSHA256": "2770c680d4c34a30faebdb2a66eed90f691dc069a2f144022cc8f7cba3a4d16b"
+      },
+      "purposeSubstrings": [
+        "mismatch between actual return type Vector<2, [Uint<16>, Uint<32>]>",
+        "Vector<2, [Uint<8>, Uint<16>]> of circuit run"
+      ]
+    },
+    {
+      "id": "product-negative-refused_wrong_arity",
+      "family": "stateful_product_vector_widening",
+      "name": "refused_wrong_arity",
+      "original": "tools/compact-rust-backend/tests/stateful_product_vector_widening/negative/refused_wrong_arity.compact",
+      "originalBytes": 937,
+      "originalSHA256": "94b70e4020eb22b003010ec04832d0a2e46393e0ac228d8766c808dc465a1eaa",
+      "current": "tools/compact-rust-backend/tests/vector-family-current/refusals/stateful_product_vector_widening/refused_wrong_arity.compact",
+      "currentBytes": 948,
+      "currentSHA256": "456430b12e053b18418cfa34d283cd218bed57ba93fe4add69ecd12f1d4d0980",
+      "edits": [
+        {
+          "start": 247,
+          "end": 254,
+          "old": "seen=1;",
+          "new": "seen=(1 as Field);"
+        }
+      ],
+      "originalOwnerLaw": {
+        "kind": "exactExitStdoutStderr",
+        "source_sha256": "c53936c952492c6d16831f8287000530100526e2a92ceb6975ef3d85794a689c",
+        "exit": 255,
+        "stderr": "Exception: refused_wrong_arity.compact line 6 char 84:\n  mismatch between actual return type Vector<2, [Uint<8>, Uint<16>]> and declared return type\n  Vector<2, [Uint<16>]> of circuit run\n",
+        "stdout": ""
+      },
+      "originalMask": {
+        "dataSHA256": "6ab95b151470bcf93031d1da61c698c41db0adb5de527d312d0586b6c361d14d",
+        "exit": 255,
+        "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderrSHA256": "f5afed72b532ecd9c411ce243f0d936f9ea127bd7b78d2377815b798f3e94026",
+        "stderr": "Exception: refused_wrong_arity.compact line 6 char 81:\n  expected right-hand side of = to have type Field but received Uint<1>\n",
+        "destinationAbsent": true
+      },
+      "typedDiagnostic": {
+        "sourceSHA256": "456430b12e053b18418cfa34d283cd218bed57ba93fe4add69ecd12f1d4d0980",
+        "profileFlags": [
+          "--target",
+          "rust",
+          "--skip-zk",
+          "--rust-runtime-root",
+          "SOURCE_ROOT"
+        ],
+        "exit": 255,
+        "stdout": "",
+        "stderr": "Exception: refused_wrong_arity.compact line 6 char 95:\n  mismatch between actual return type Vector<2, [Uint<8>, Uint<16>]> and declared return type\n  Vector<2, [Uint<16>]> of circuit run\n",
+        "outputDestinationAbsent": true
+      },
+      "historicalLicense": {
+        "rawPath": "tools/compact-rust-backend/tests/stateful_product_vector_widening/negative/refused_wrong_arity.compact.raw",
+        "historicalSHA256": "c53936c952492c6d16831f8287000530100526e2a92ceb6975ef3d85794a689c",
+        "currentSHA256": "94b70e4020eb22b003010ec04832d0a2e46393e0ac228d8766c808dc465a1eaa",
+        "suffixSHA256": "4906602aadff587ad78e2d85a644cac1f3935978d0b694f29867ee2a5bb1ba01",
+        "manifestPath": "tools/compact-rust-backend/tests/historical-source-licenses.json",
+        "manifestSHA256": "884aef49eb1e1c8abee8d4f51ecf43729d4c734583c190b95b4eaaa0ec66ddb5",
+        "helperPath": "tools/compact-rust-backend/historical_source_licenses.py",
+        "helperSHA256": "2770c680d4c34a30faebdb2a66eed90f691dc069a2f144022cc8f7cba3a4d16b"
+      },
+      "purposeSubstrings": [
+        "mismatch between actual return type Vector<2, [Uint<8>, Uint<16>]>",
+        "Vector<2, [Uint<16>]> of circuit run"
+      ]
+    },
+    {
+      "id": "product-negative-wrong_length",
+      "family": "stateful_product_vector_widening",
+      "name": "wrong_length",
+      "original": "tools/compact-rust-backend/tests/stateful_product_vector_widening/negative/wrong_length.compact",
+      "originalBytes": 946,
+      "originalSHA256": "355828c51ebea11c8b13aceaece950823d653f9119d9c07848e7a600cc1cdf3b",
+      "current": "tools/compact-rust-backend/tests/vector-family-current/refusals/stateful_product_vector_widening/wrong_length.compact",
+      "currentBytes": 957,
+      "currentSHA256": "7b38c501b79a6926debfe54c243fa63cba5a6967704839e0d4a883b539734a4e",
+      "edits": [
+        {
+          "start": 256,
+          "end": 263,
+          "old": "seen=1;",
+          "new": "seen=(1 as Field);"
+        }
+      ],
+      "originalOwnerLaw": {
+        "kind": "exactExitStdoutStderr",
+        "source_sha256": "2ce7b2ee4e49109d21f71e72b1e07b2925edfd1abe44569f9fcd11b48560b5a0",
+        "exit": 255,
+        "stderr": "Exception: wrong_length.compact line 6 char 93:\n  mismatch between actual return type Vector<2, [Uint<8>, Uint<16>]> and declared return type\n  Vector<3, [Uint<16>, Uint<32>]> of circuit run\n",
+        "stdout": ""
+      },
+      "originalMask": {
+        "dataSHA256": "6ab95b151470bcf93031d1da61c698c41db0adb5de527d312d0586b6c361d14d",
+        "exit": 255,
+        "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderrSHA256": "d20eaf8c9e139c31abe2845375f9168111b85c2adb9c3ececb4cd62822cd9814",
+        "stderr": "Exception: wrong_length.compact line 6 char 90:\n  expected right-hand side of = to have type Field but received Uint<1>\n",
+        "destinationAbsent": true
+      },
+      "typedDiagnostic": {
+        "sourceSHA256": "7b38c501b79a6926debfe54c243fa63cba5a6967704839e0d4a883b539734a4e",
+        "profileFlags": [
+          "--target",
+          "rust",
+          "--skip-zk",
+          "--rust-runtime-root",
+          "SOURCE_ROOT"
+        ],
+        "exit": 255,
+        "stdout": "",
+        "stderr": "Exception: wrong_length.compact line 6 char 104:\n  mismatch between actual return type Vector<2, [Uint<8>, Uint<16>]> and declared return type\n  Vector<3, [Uint<16>, Uint<32>]> of circuit run\n",
+        "outputDestinationAbsent": true
+      },
+      "historicalLicense": {
+        "rawPath": "tools/compact-rust-backend/tests/stateful_product_vector_widening/negative/wrong_length.compact.raw",
+        "historicalSHA256": "2ce7b2ee4e49109d21f71e72b1e07b2925edfd1abe44569f9fcd11b48560b5a0",
+        "currentSHA256": "355828c51ebea11c8b13aceaece950823d653f9119d9c07848e7a600cc1cdf3b",
+        "suffixSHA256": "4906602aadff587ad78e2d85a644cac1f3935978d0b694f29867ee2a5bb1ba01",
+        "manifestPath": "tools/compact-rust-backend/tests/historical-source-licenses.json",
+        "manifestSHA256": "884aef49eb1e1c8abee8d4f51ecf43729d4c734583c190b95b4eaaa0ec66ddb5",
+        "helperPath": "tools/compact-rust-backend/historical_source_licenses.py",
+        "helperSHA256": "2770c680d4c34a30faebdb2a66eed90f691dc069a2f144022cc8f7cba3a4d16b"
+      },
+      "purposeSubstrings": [
+        "mismatch between actual return type Vector<2, [Uint<8>, Uint<16>]>",
+        "Vector<3, [Uint<16>, Uint<32>]> of circuit run"
+      ]
+    },
+    {
+      "id": "literal-negative-wrong_length",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "wrong_length",
+      "original": "tools/compact-rust-backend/tests/direct_stateful_vector_literal_returns/wrong_length.compact",
+      "originalBytes": 938,
+      "originalSHA256": "02fa52a69799d427603905420299cc449fca384077e84e6dae4f26b0b95e6606",
+      "current": "tools/compact-rust-backend/tests/vector-family-current/refusals/direct_stateful_vector_literal_returns/wrong_length.compact",
+      "currentBytes": 949,
+      "currentSHA256": "205aaa29f7e88026a6370e7604095394d5cf3d5893d14b7e7b58c8fb6f26c5fa",
+      "edits": [
+        {
+          "start": 234,
+          "end": 241,
+          "old": "seen=1;",
+          "new": "seen=(1 as Field);"
+        }
+      ],
+      "originalOwnerLaw": {
+        "kind": "nonzeroExitCaseInsensitiveStderrSubstring",
+        "substring": "mismatch between actual return type"
+      },
+      "originalMask": {
+        "dataSHA256": "6ab95b151470bcf93031d1da61c698c41db0adb5de527d312d0586b6c361d14d",
+        "exit": 255,
+        "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderrSHA256": "c1ff6fcfd31bddaac010beaf28a91427d84074e5bd07c753335baa18e62e73b2",
+        "stderr": "Exception: wrong_length.compact line 6 char 68:\n  expected right-hand side of = to have type Field but received Uint<1>\n",
+        "destinationAbsent": true
+      },
+      "typedDiagnostic": {
+        "sourceSHA256": "205aaa29f7e88026a6370e7604095394d5cf3d5893d14b7e7b58c8fb6f26c5fa",
+        "profileFlags": [
+          "--target",
+          "rust",
+          "--skip-zk",
+          "--rust-runtime-root",
+          "SOURCE_ROOT"
+        ],
+        "exit": 255,
+        "stdout": "",
+        "stderr": "Exception: wrong_length.compact line 6 char 82:\n  mismatch between actual return type [Uint<8>, Uint<8>] and declared return type Vector<3,\n  Uint<16>> of circuit run\n",
+        "outputDestinationAbsent": true
+      },
+      "purposeSubstrings": [
+        "mismatch between actual return type"
+      ]
+    },
+    {
+      "id": "literal-negative-wrong_element",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "wrong_element",
+      "original": "tools/compact-rust-backend/tests/direct_stateful_vector_literal_returns/wrong_element.compact",
+      "originalBytes": 938,
+      "originalSHA256": "5c505c59123495211b198d1bdbb40d6c7902f1ebf9533dee788af62ba3b27728",
+      "current": "tools/compact-rust-backend/tests/vector-family-current/refusals/direct_stateful_vector_literal_returns/wrong_element.compact",
+      "currentBytes": 949,
+      "currentSHA256": "6247278fd0a10080cfce15023df43086b75cffa774c58212ad5e4daad95dbef7",
+      "edits": [
+        {
+          "start": 234,
+          "end": 241,
+          "old": "seen=1;",
+          "new": "seen=(1 as Field);"
+        }
+      ],
+      "originalOwnerLaw": {
+        "kind": "nonzeroExitCaseInsensitiveStderrSubstring",
+        "substring": "mismatch between actual return type"
+      },
+      "originalMask": {
+        "dataSHA256": "6ab95b151470bcf93031d1da61c698c41db0adb5de527d312d0586b6c361d14d",
+        "exit": 255,
+        "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderrSHA256": "445305f20eaab067bc6ca3a4038aacbb044c660488c5c1cd294c5043864bcd31",
+        "stderr": "Exception: wrong_element.compact line 6 char 68:\n  expected right-hand side of = to have type Field but received Uint<1>\n",
+        "destinationAbsent": true
+      },
+      "typedDiagnostic": {
+        "sourceSHA256": "6247278fd0a10080cfce15023df43086b75cffa774c58212ad5e4daad95dbef7",
+        "profileFlags": [
+          "--target",
+          "rust",
+          "--skip-zk",
+          "--rust-runtime-root",
+          "SOURCE_ROOT"
+        ],
+        "exit": 255,
+        "stdout": "",
+        "stderr": "Exception: wrong_element.compact line 6 char 82:\n  mismatch between actual return type [Boolean, Boolean] and declared return type Vector<2,\n  Uint<16>> of circuit run\n",
+        "outputDestinationAbsent": true
+      },
+      "purposeSubstrings": [
+        "mismatch between actual return type"
+      ]
+    },
+    {
+      "id": "literal-negative-narrow_implicit",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "narrow_implicit",
+      "original": "tools/compact-rust-backend/tests/direct_stateful_vector_literal_returns/narrow_implicit.compact",
+      "originalBytes": 938,
+      "originalSHA256": "93554351516eb6230bd162350cf45148a06265dd34af1fd2698c1915a15cd9c4",
+      "current": "tools/compact-rust-backend/tests/vector-family-current/refusals/direct_stateful_vector_literal_returns/narrow_implicit.compact",
+      "currentBytes": 949,
+      "currentSHA256": "67043f03268f9ba64ef4132222e6862b41ca93972cff0a3ec822d22c70036680",
+      "edits": [
+        {
+          "start": 234,
+          "end": 241,
+          "old": "seen=1;",
+          "new": "seen=(1 as Field);"
+        }
+      ],
+      "originalOwnerLaw": {
+        "kind": "nonzeroExitCaseInsensitiveStderrSubstring",
+        "substring": "mismatch between actual return type"
+      },
+      "originalMask": {
+        "dataSHA256": "6ab95b151470bcf93031d1da61c698c41db0adb5de527d312d0586b6c361d14d",
+        "exit": 255,
+        "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderrSHA256": "8efa5f00951a8dcd1c28d7a80287ac0e152c7ba1e72fad1a9b84aa4daa684889",
+        "stderr": "Exception: narrow_implicit.compact line 6 char 68:\n  expected right-hand side of = to have type Field but received Uint<1>\n",
+        "destinationAbsent": true
+      },
+      "typedDiagnostic": {
+        "sourceSHA256": "67043f03268f9ba64ef4132222e6862b41ca93972cff0a3ec822d22c70036680",
+        "profileFlags": [
+          "--target",
+          "rust",
+          "--skip-zk",
+          "--rust-runtime-root",
+          "SOURCE_ROOT"
+        ],
+        "exit": 255,
+        "stdout": "",
+        "stderr": "Exception: narrow_implicit.compact line 6 char 82:\n  mismatch between actual return type [Uint<16>, Uint<16>] and declared return type Vector<2,\n  Uint<8>> of circuit run\n",
+        "outputDestinationAbsent": true
+      },
+      "purposeSubstrings": [
+        "mismatch between actual return type"
+      ]
+    },
+    {
+      "id": "literal-negative-missing_field",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "missing_field",
+      "original": "tools/compact-rust-backend/tests/direct_stateful_vector_literal_returns/missing_field.compact",
+      "originalBytes": 982,
+      "originalSHA256": "658bbf3d156996d71116647c46eb8f1e935620f24c3d797c7de74204f1c0e780",
+      "current": "tools/compact-rust-backend/tests/vector-family-current/refusals/direct_stateful_vector_literal_returns/missing_field.compact",
+      "currentBytes": 993,
+      "currentSHA256": "35e506cff4d9a00c63d17f5222a16b7945adf849f779a218339d11a8ea496886",
+      "edits": [
+        {
+          "start": 272,
+          "end": 279,
+          "old": "seen=1;",
+          "new": "seen=(1 as Field);"
+        }
+      ],
+      "originalOwnerLaw": {
+        "kind": "nonzeroExitCaseInsensitiveStderrSubstring",
+        "substring": "structure Input has no field named absent"
+      },
+      "originalMask": {
+        "dataSHA256": "6ab95b151470bcf93031d1da61c698c41db0adb5de527d312d0586b6c361d14d",
+        "exit": 255,
+        "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderrSHA256": "d09f45d2cc01692d49aed0e5390d2aa8c921171e662e6ac14ca9b05551813e09",
+        "stderr": "Exception: missing_field.compact line 7 char 56:\n  expected right-hand side of = to have type Field but received Uint<1>\n",
+        "destinationAbsent": true
+      },
+      "typedDiagnostic": {
+        "sourceSHA256": "35e506cff4d9a00c63d17f5222a16b7945adf849f779a218339d11a8ea496886",
+        "profileFlags": [
+          "--target",
+          "rust",
+          "--skip-zk",
+          "--rust-runtime-root",
+          "SOURCE_ROOT"
+        ],
+        "exit": 255,
+        "stdout": "",
+        "stderr": "Exception: missing_field.compact line 7 char 83:\n  structure Input has no field named absent\n",
+        "outputDestinationAbsent": true
+      },
+      "purposeSubstrings": [
+        "structure Input has no field named absent"
+      ]
+    },
+    {
+      "id": "literal-negative-nominal_implicit",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "nominal_implicit",
+      "original": "tools/compact-rust-backend/tests/direct_stateful_vector_literal_returns/nominal_implicit.compact",
+      "originalBytes": 969,
+      "originalSHA256": "7358861c2948010ec95823f8d5a933959249d376c93bb875435ee18ef91e639c",
+      "current": "tools/compact-rust-backend/tests/vector-family-current/refusals/direct_stateful_vector_literal_returns/nominal_implicit.compact",
+      "currentBytes": 980,
+      "currentSHA256": "870482be536004b7b7e1aae11032ba069bfc1cdb22a7bb4f8e553d3b3f76e244",
+      "edits": [
+        {
+          "start": 265,
+          "end": 272,
+          "old": "seen=1;",
+          "new": "seen=(1 as Field);"
+        }
+      ],
+      "originalOwnerLaw": {
+        "kind": "nonzeroExitCaseInsensitiveStderrSubstring",
+        "substring": "mismatch between actual return type"
+      },
+      "originalMask": {
+        "dataSHA256": "6ab95b151470bcf93031d1da61c698c41db0adb5de527d312d0586b6c361d14d",
+        "exit": 255,
+        "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderrSHA256": "1f5c3533254a36d2f6d06d173faec6af39292af2179245bb7342a5472fb708c3",
+        "stderr": "Exception: nominal_implicit.compact line 7 char 56:\n  expected right-hand side of = to have type Field but received Uint<1>\n",
+        "destinationAbsent": true
+      },
+      "typedDiagnostic": {
+        "sourceSHA256": "870482be536004b7b7e1aae11032ba069bfc1cdb22a7bb4f8e553d3b3f76e244",
+        "profileFlags": [
+          "--target",
+          "rust",
+          "--skip-zk",
+          "--rust-runtime-root",
+          "SOURCE_ROOT"
+        ],
+        "exit": 255,
+        "stdout": "",
+        "stderr": "Exception: nominal_implicit.compact line 7 char 70:\n  mismatch between actual return type [Uint<8>, Uint<8>] and declared return type Output of\n  circuit run\n",
+        "outputDestinationAbsent": true
+      },
+      "purposeSubstrings": [
+        "mismatch between actual return type"
+      ]
+    },
+    {
+      "id": "literal-negative-conditional",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "conditional",
+      "original": "tools/compact-rust-backend/tests/direct_stateful_vector_literal_returns/conditional.compact",
+      "originalBytes": 997,
+      "originalSHA256": "0c492a8952fc08a7afdccc73991565e161a729ad98a0467f5998ac2d6648a6ef",
+      "current": "tools/compact-rust-backend/tests/vector-family-current/refusals/direct_stateful_vector_literal_returns/conditional.compact",
+      "currentBytes": 1019,
+      "currentSHA256": "877605edbd0a7631a11b5a68bbf54b0b99b712484788b74a603e22fd52bae9f1",
+      "edits": [
+        {
+          "start": 252,
+          "end": 259,
+          "old": "seen=1;",
+          "new": "seen=(1 as Field);"
+        },
+        {
+          "start": 292,
+          "end": 299,
+          "old": "seen=2;",
+          "new": "seen=(2 as Field);"
+        }
+      ],
+      "originalOwnerLaw": {
+        "kind": "nonzeroExitCaseInsensitiveStderrSubstring",
+        "substring": "potential witness-value disclosure"
+      },
+      "originalMask": {
+        "dataSHA256": "6ab95b151470bcf93031d1da61c698c41db0adb5de527d312d0586b6c361d14d",
+        "exit": 255,
+        "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderrSHA256": "258e949e08f29ffacbd4a6ab8d48b15c8393925f231fbd5a211fb34cf1d09396",
+        "stderr": "Exception: conditional.compact line 6 char 86:\n  expected right-hand side of = to have type Field but received Uint<1>\n",
+        "destinationAbsent": true
+      },
+      "typedDiagnostic": {
+        "sourceSHA256": "877605edbd0a7631a11b5a68bbf54b0b99b712484788b74a603e22fd52bae9f1",
+        "profileFlags": [
+          "--target",
+          "rust",
+          "--skip-zk",
+          "--rust-runtime-root",
+          "SOURCE_ROOT"
+        ],
+        "exit": 255,
+        "stdout": "",
+        "stderr": "Exception: conditional.compact line 6 char 86:\n  potential witness-value disclosure must be declared but is not:\n    witness value potentially disclosed:\n      the value of parameter ok of exported circuit run at line 6 char 20\n    nature of the disclosure:\n      performing this ledger operation might disclose the boolean value of the witness value\n    via this path through the program:\n      the conditional branch at line 6 char 75\nException: conditional.compact line 6 char 137:\n  potential witness-value disclosure must be declared but is not:\n    witness value potentially disclosed:\n      the value of parameter ok of exported circuit run at line 6 char 20\n    nature of the disclosure:\n      performing this ledger operation might disclose the boolean value of the witness value\n    via this path through the program:\n      the conditional branch at line 6 char 75\n",
+        "outputDestinationAbsent": true
+      },
+      "purposeSubstrings": [
+        "potential witness-value disclosure"
+      ]
+    },
+    {
+      "id": "literal-negative-intermediate_vector",
+      "family": "direct_stateful_vector_literal_returns",
+      "name": "intermediate_vector",
+      "original": "tools/compact-rust-backend/tests/direct_stateful_vector_literal_returns/intermediate_vector.compact",
+      "originalBytes": 984,
+      "originalSHA256": "f440d9e4fce986da37882011f53ffb6a5e76e3e967a309939f87923fb1142689",
+      "current": "tools/compact-rust-backend/tests/vector-family-current/refusals/direct_stateful_vector_literal_returns/intermediate_vector.compact",
+      "currentBytes": 995,
+      "currentSHA256": "eff0e4ebcbf28ee3783fef9c2b4565042bfbf841793e92f50984c364b284c304",
+      "edits": [
+        {
+          "start": 235,
+          "end": 242,
+          "old": "seen=1;",
+          "new": "seen=(1 as Field);"
+        }
+      ],
+      "originalOwnerLaw": {
+        "kind": "nonzeroExitCaseInsensitiveStderrSubstring",
+        "substring": "cannot cast"
+      },
+      "originalMask": {
+        "dataSHA256": "6ab95b151470bcf93031d1da61c698c41db0adb5de527d312d0586b6c361d14d",
+        "exit": 255,
+        "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderrSHA256": "261ca8b9ba73c844ed4483287735cd1045bfa1a9162144f13688c2bbeb65a3fd",
+        "stderr": "Exception: intermediate_vector.compact line 6 char 69:\n  expected right-hand side of = to have type Field but received Uint<1>\n",
+        "destinationAbsent": true
+      },
+      "typedDiagnostic": {
+        "sourceSHA256": "eff0e4ebcbf28ee3783fef9c2b4565042bfbf841793e92f50984c364b284c304",
+        "profileFlags": [
+          "--target",
+          "rust",
+          "--skip-zk",
+          "--rust-runtime-root",
+          "SOURCE_ROOT"
+        ],
+        "exit": 255,
+        "stdout": "",
+        "stderr": "Exception: intermediate_vector.compact line 6 char 91:\n  cannot cast from type [Uint<16>, Uint<16>] to type Vector<2, Uint<8>>\n",
+        "outputDestinationAbsent": true
+      },
+      "purposeSubstrings": [
+        "cannot cast"
+      ]
+    }
+  ],
+  "guard": "Exactly14 source inverses; fresh typed full diagnostics remain UNBOUND. No old columns copied, no normalized stderr or inherited Source95/62bridge result.",
+  "genuineCaptureEvidence": {
+    "evidencePath": "/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/ledger9-fresh4992-family-capture-c-closed-independent-data-review-20261213-v1/review.json",
+    "reviewSHA256": "c5bca693171b475e49bdb2f92e6f0d16e3f426b48585f4de4cbe67ff7b6efd67",
+    "scope": "Compiler-only14 exact typed refusals; original forced-v3 masks and original default laws remain distinct. Not a complete owner/runtime/proof admission."
+  }
+}

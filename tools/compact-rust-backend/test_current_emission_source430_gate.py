@@ -195,6 +195,18 @@ class ProductionD2CaptureDomainControls(unittest.TestCase):
     physical pin reads, typed D2 predecessor and Source430 barriers stay real.
     No giant fixture, compiler, artifact generation or external evidence is used.
     """
+    def historical_d2_rows(self,repo):
+        # Fixed retained D2 input; live current.json belongs to the PR831 source domain.
+        raw=(repo/'tools/compact-rust-backend/tests/d2-historical-source69.json').read_bytes()
+        self.assertEqual((len(raw),hashlib.sha256(raw).hexdigest()),(12788,'20be92f37ec8d300ac1e0685e85b73093f1df2c1389d430c1f894a22bec3f563'))
+        rows=json.loads(raw)['source69']
+        self.assertEqual(len(rows),69)
+        self.assertTrue(all(set(row)=={'path','bytes','sha256','mode'}and row['mode']in (0o644,0o755)for row in rows))
+        native=[{key:row[key]for key in ('path','bytes','sha256')}for row in rows]
+        self.assertEqual(hashlib.sha256(json.dumps(sorted(native,key=lambda row:row['path']),sort_keys=True,separators=(',',':')).encode()).hexdigest(),
+                         'd2ea6bf0e0cf3ca193da57f176fec353d739d2ee37583009ae7cf6325f5f216f')
+        return rows
+
     def fixture(self,root):
         import types
         h=gate.hydration;repo=Path(h.__file__).resolve().parents[2];sha=hashlib.sha256(b'x').hexdigest()
@@ -219,7 +231,7 @@ class ProductionD2CaptureDomainControls(unittest.TestCase):
         context=dict(repository='betsudo/compact',source_sha='a'*40,system='x86_64-linux',run_id='2',run_attempt='1',producer_attempt='1',artifact_id='3')
         source69=h.digest(h.canonical([]))
         source=observation('source69',dict(commit=gate.SOURCE_HEAD,rows=[]))
-        compiler=json.loads((repo/'.github/scheme-ci/current.json').read_bytes())['source69']
+        compiler=self.historical_d2_rows(repo)
         native=put(h.v2.TOOLS+'tests/current-emission-native/ci-reproduction.json',dict(schema=gate.history.NIX_SOURCE_REPRODUCTION,
             compilerBuildCommit=context['source_sha'],compilerSource=[{k:r[k]for k in ('path','bytes','sha256')}for r in compiler]))
         history=put(h.v2.TOOLS+'tests/current-emission-native/ci-staging-admission.json',{})
@@ -362,5 +374,131 @@ class ProductionD2CaptureDomainControls(unittest.TestCase):
                     if mutation=='symlink':p.symlink_to(other)
                     else:os.link(other,p)
                 with self.assertRaisesRegex(ValueError,'Software pin changed'if mutation in ('body','size')else'Software input alias'),self.invoke(root,f):pass
+
+class ProductionMetadataBudgetControls(unittest.TestCase):
+    """Small synthetic input graph through the actual nested production guards.
+
+    The full native/map/GPG prerequisites are not simulated. Extracting only
+    trusted production statements keeps these cheap boundary tests independent
+    of compiler/SDK artifacts; the retained actual257-pin replay is separate.
+    """
+    def parts(self):
+        import ast,inspect
+        source=inspect.getsource(gate.load_bindings);node=ast.parse(source).body[0]
+        def contains(n,message):return any(isinstance(x,ast.Constant)and x.value==message for x in ast.walk(n))
+        capture=next(n for n in node.body if isinstance(n,ast.FunctionDef)and n.name=='capture')
+        initial=next((n for n in node.body if isinstance(n,ast.Assign)and any(isinstance(t,ast.Name)and t.id=='metadata_pin_limit'for t in n.targets)),None)
+        transition=next((n for n in ast.walk(node)if isinstance(n,ast.If)and any(isinstance(x,ast.Expr)and contains(x,'exact pr831115 Source430 namespace required')for x in n.body)),None)
+        union=next((n for n in ast.walk(node)if isinstance(n,ast.If)and any(isinstance(x,ast.Expr)and contains(x,'exact pr831142 current and115 Source430 pin union required')for x in n.body)),None)
+        namespace=next(n for n in ast.walk(node)if isinstance(n,ast.Expr)and contains(n,'Source430 namespace has missing/extra evidence'))
+        return source,node,capture,initial,transition,namespace,union
+
+    def reader(self,root,roles,profile='pr831-cohort-v1'):
+        import ast,textwrap
+        source,_,capture,initial,transition,namespace,union=self.parts()
+        segment=lambda n:ast.get_source_segment(source,n)if n is not None else'pass'
+        # These are the actual initialization, capture, transition and final
+        # union predicates, not copied implementations or mocked safe readers.
+        code='def make(root,profile,live_roles,_v2_inputs):\n    pins={};states={};cache={};cached=0;bulk_paths=set();bulk_bytes=0;metadata_pin_limit=None\n    bulk_limit=v2.V2_BULK_FILE_BYTES;bulk_budget=v2.V2_BULK_BYTES\n'
+        code+=textwrap.indent(textwrap.dedent(segment(initial)),'    ')+'\n'
+        code+=textwrap.indent(textwrap.dedent(segment(capture)),'    ')+'\n'
+        code+='    def activate():\n        nonlocal metadata_pin_limit\n'+textwrap.indent(textwrap.dedent(segment(transition)),'        ')+'\n'
+        code+='    def finish():\n        namespace=set(history.legacy.directory_files(root,PREFIX.rstrip("/")))\n'
+        code+=textwrap.indent(textwrap.dedent(segment(namespace)),'        ')+'\n'+textwrap.indent(textwrap.dedent(segment(union)),'        ')+'\n'
+        code+='    def snapshot():return len(pins),cached,metadata_pin_limit\n    return capture,activate,finish,snapshot\n'
+        env={k:getattr(gate,k)for k in ('history','hydration','safe','require','bulk_pin','PREFIX','SIDECAR','v2')}
+        exec(compile(code,gate.__file__+':metadata-boundary-unit','exec'),env)
+        return env['make'](root,profile,set(roles)|gate.safe.COMPILER_PATHS,dict(expected_roles=roles))
+
+    def put(self,root,path,body=b'x'):
+        p=root/path;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(body)
+        return dict(path=path,bytes=len(body),sha256=hashlib.sha256(body).hexdigest())
+
+    def inputs(self,root):
+        import current_emission_history_bridge as bridge
+        repo=Path(gate.hydration.__file__).resolve().parents[2]
+        roles=json.loads((repo/'.github/pr831-cohort-fixture/expected-roles.json').read_bytes())
+        self.assertEqual(len(roles),142)
+        self.assertEqual(hashlib.sha256(gate.canonical(roles)).hexdigest(),
+                         '485948bdbc7af2da75adc92c81a7e68c9ab1b03c064f54124c8506474869caaf')
+        self.assertEqual(gate.v2.fixed_current_role_limit(roles,history_bridge=bridge.activation(),fixed_profile='pr831-cohort-v1'),142)
+        current=[self.put(root,path)for path in roles]
+        static=[self.put(root,gate.PREFIX+'unit-metadata/%03d'%i)for i in range(114)]
+        copied=self.put(root,gate.PREFIX+'authority/issuance.json.asc')
+        return roles,current,static,copied
+
+    def complete(self,root,inputs,profile='pr831-cohort-v1'):
+        roles,current,static,copied=inputs;capture,activate,finish,snapshot=self.reader(root,roles,profile)
+        for pin in static:capture(pin)
+        activate()
+        for pin in current:capture(pin)
+        self.assertEqual(snapshot()[0],256)
+        capture(copied);finish()
+        return capture,activate,finish,snapshot
+
+    def test_pr831257_accepts_exact142_plus115_and_final_union_refuses_same_count_substitution(self):
+        with tempfile.TemporaryDirectory()as tmp:
+            root=Path(tmp).resolve();inputs=self.inputs(root);capture,_,finish,snapshot=self.complete(root,inputs)
+            self.assertEqual(snapshot(),(257,257,257))
+            capture(inputs[3]);self.assertEqual(snapshot(),(257,257,257)) # repeated whole pin is counted once
+            roles=inputs[0];name=next(iter(roles));roles['different-current-path.py']=roles.pop(name)
+            with self.assertRaisesRegex(ValueError,'exact pr831142 current and115 Source430 pin union required'):finish()
+
+    def test_pr831258_and_namespace114_or116_refuse(self):
+        with tempfile.TemporaryDirectory()as tmp:
+            root=Path(tmp).resolve();inputs=self.inputs(root);capture,_,_,_=self.complete(root,inputs)
+            extra=self.put(root,gate.PREFIX+'authority/extra.json')
+            with self.assertRaisesRegex(ValueError,'finite Source430 metadata budget exceeded'):capture(extra)
+        for count in (114,116):
+            with self.subTest(count=count),tempfile.TemporaryDirectory()as tmp:
+                root=Path(tmp).resolve();inputs=self.inputs(root)
+                if count==114:(root/inputs[3]['path']).unlink()
+                else:self.put(root,gate.PREFIX+'authority/extra.json')
+                _,activate,_,_=self.reader(root,inputs[0])
+                with self.assertRaisesRegex(ValueError,'exact pr831115 Source430 namespace required'):activate()
+
+    def test_historical_profiles_keep256_and_wrong142_role_domains_refuse(self):
+        import current_emission_history_bridge as bridge
+        with tempfile.TemporaryDirectory()as tmp:
+            root=Path(tmp).resolve();inputs=self.inputs(root);roles,current,static,copied=inputs
+            for profile in ('source430','e08','d2'):
+                with self.subTest(profile=profile):
+                    capture,activate,_,snapshot=self.reader(root,roles,profile)
+                    for pin in static:capture(pin)
+                    activate()
+                    for pin in current:capture(pin)
+                    self.assertEqual(snapshot()[:2],(256,256))
+                    with self.assertRaisesRegex(ValueError,'finite Source430 metadata budget exceeded'):capture(copied)
+            for change in ('missing','extra','mixed'):
+                bad=dict(roles)
+                if change=='missing':bad.pop('.github/pr831-cohort-fixture/delegation.json')
+                elif change=='extra':bad['extra.py']='verifier'
+                else:bad['different-current-path.py']=bad.pop('.github/pr831-cohort-fixture/delegation.json')
+                with self.subTest(change=change),self.assertRaises(ValueError):
+                    gate.v2.fixed_current_role_limit(bad,history_bridge=bridge.activation(),fixed_profile='pr831-cohort-v1')
+
+    def test_metadata32MiB_bound_and_conflicting_rebound_or_outside_pins_remain_strict(self):
+        with tempfile.TemporaryDirectory()as tmp:
+            root=Path(tmp).resolve();capture,_,_,_=self.reader(root,{})
+            pin=self.put(root,gate.PREFIX+'authority/control.json');capture(pin)
+            with self.assertRaisesRegex(ValueError,'conflicting Source430 pin/role'):capture(dict(pin,sha256='0'*64))
+            path=root/pin['path'];path.unlink();path.write_bytes(b'changed')
+            with self.assertRaisesRegex(ValueError,'conflicting Source430 pin/role'):capture(pin)
+            outside=self.put(root,'outside.json')
+            with self.assertRaisesRegex(ValueError,'Source430 pin outside domain'):capture(outside)
+            big=root/(gate.PREFIX+'authority/byte-bound');big.parent.mkdir(parents=True,exist_ok=True)
+            with big.open('wb')as stream:stream.truncate(32*1024**2+1)
+            with big.open('rb')as stream:digest=hashlib.file_digest(stream,'sha256').hexdigest()
+            fresh,_,_,_=self.reader(root,{})
+            with self.assertRaisesRegex(ValueError,'finite Source430 metadata budget exceeded'):
+                fresh(dict(path=big.relative_to(root).as_posix(),bytes=32*1024**2+1,sha256=digest))
+
+    def test_budget_transition_remains_after_both_current_authentication_calls(self):
+        import ast
+        _,node,_,_,transition,_,union=self.parts()
+        self.assertIsNotNone(transition);self.assertIsNotNone(union)
+        for name in ('source_boundary','authenticate_current'):
+            calls=[n for n in ast.walk(node)if isinstance(n,ast.Call)and isinstance(n.func,ast.Attribute)and n.func.attr==name]
+            self.assertEqual(len(calls),1);self.assertLess(calls[0].lineno,transition.lineno)
 
 if __name__=='__main__':unittest.main()

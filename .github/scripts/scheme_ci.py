@@ -23,7 +23,7 @@ import stat
 import subprocess
 import os
 DATA = Path(__file__).resolve().parents[1] / 'scheme-ci'
-PINS = {'b4': '1f2bc96cf65389894a717113bc51ccd4b46789c8c4930542ee5e9ca444a5100e', 'strict3': 'bbba4addb54b5ea2bf4a3ffe5b0ef26170da939716afdfa4d13088e20b9353a1', 'current': 'a0a6528a91c9e0fc62d739e49b725973082a4420edfcb878f38b4d68dc76aea5'}
+PINS = {'b4': '1f2bc96cf65389894a717113bc51ccd4b46789c8c4930542ee5e9ca444a5100e', 'strict3': 'bbba4addb54b5ea2bf4a3ffe5b0ef26170da939716afdfa4d13088e20b9353a1', 'current': 'f04d9c96440defaa349d40bdf6b1a52c38e9dfead60320397c752559766a5066'}
 B4 = 'b4fe21fade2818ea77798033e206a6d03ca5e631'
 def digest(b): return hashlib.sha256(b).hexdigest()
 def need(ok, message):

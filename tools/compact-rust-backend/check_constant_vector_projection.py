@@ -28,6 +28,7 @@ import os
 from pathlib import Path
 from current_extended_sources import source as extended_source, inputs as extended_inputs
 from current_extended_sources import goldens as extended_goldens, current_environment as extended_environment
+from current_extended_sources import readable_sdk_profile as extended_readable_profile
 from current_api_auxiliary_sources import source as auxiliary_source, inputs as auxiliary_inputs
 
 from consumer_cargo import with_pinned_patches
@@ -81,6 +82,7 @@ def digest(path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--readable-sdk", action="store_true", help="Select the fixed authenticated readable16 SDK epoch")
+    parser.add_argument("--readable-sdk-profile", choices=("pr831-cohort-v1",), help="Explicit current runtime cohort; requires --readable-sdk")
     parser.add_argument("--compiler", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--report", type=Path, required=True)
@@ -89,6 +91,7 @@ def main():
                         help="Complete source with the maintained projection consumer API (default: #674)")
     args = parser.parse_args()
     readable_sdk = bool(getattr(args, "readable_sdk", False))
+    readable_profile = extended_readable_profile(readable_sdk, getattr(args, "readable_sdk_profile", None))
     requested_source = args.source.resolve(strict=True)
     intended = {SOURCE.resolve(strict=True), (ROOT / "examples/rust_backend/constant_valued_vector_indices.compact").resolve(strict=True)}
     using_extended_source = requested_source in intended
@@ -102,14 +105,14 @@ def main():
             parser.error(f"destination must be absent: {path}")
     compiler = args.compiler.resolve(strict=True)
     environment = dict(os.environ)
-    extended_environment(environment, readable_sdk=readable_sdk)
+    extended_environment(environment, readable_sdk=readable_sdk, readable_profile=readable_profile)
     environment.setdefault("RUSTUP_TOOLCHAIN", "1.99.0")
     scheme = scheme_compiler(compiler, environment)
     environment["COMPACTC_SCHEME"] = str(scheme)
     premises = [source, Path(__file__), ROOT / "Cargo.lock", ROOT / "runtime-rs/Cargo.toml",
                 ROOT / "runtime-rs/compatibility.json", ROOT / "runtime-rs-macros/Cargo.toml"]
     if using_extended_source:
-        premises.extend(extended_inputs(readable_sdk=readable_sdk))
+        premises.extend(extended_inputs(readable_sdk=readable_sdk, readable_profile=readable_profile))
     for directory in [ROOT / "runtime-rs/src", ROOT / "runtime-rs-macros/src",
                       ROOT / "tools/compact-rust-backend/src", FIXTURES]:
         premises.extend(sorted(directory.rglob("*.rs")))
@@ -145,7 +148,7 @@ def main():
                          "--rust-runtime-root", ROOT, "--skip-zk", source.relative_to(ROOT), generated])
         report["generated"] = generated_manifest_snapshot(generated)
         if readable_sdk:
-            golden_root, _ = extended_goldens(source, readable_sdk=True)
+            golden_root, _ = extended_goldens(source, readable_sdk=True, readable_profile=readable_profile)
             if (generated / "contract/lib.rs").read_bytes() != (golden_root / "lib.raw.rs").read_bytes():
                 raise ValueError("readable whole Rust library differs")
         if args.ts_runtime:

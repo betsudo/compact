@@ -336,11 +336,11 @@ jobs:
 
       - name: Check native current75 isolated entry startup before expensive builds
         run: |
-          # Current75 uses the D2 entry; the f70 entry and delegation stay historical.
+          # Current75 uses the explicit PR831 entry profile; D2/f70 subjects remain historical.
           printf '%s\n' 'be9a2a5eada8c89c1c399fdfb8397179e877c20d8db0739c802f726d4d0e69fd  /usr/bin/python3.14' | \
             /usr/bin/sha256sum --check --strict > "$RUNNER_TEMP/current75-entry-python.sha256.log" 2>&1
           /usr/bin/timeout --signal=TERM --kill-after=5s 60s \
-            /usr/bin/python3.14 -I -S -B .github/scripts/source430_native_entry.py hydrate --fixed-profile d2 --help \
+            /usr/bin/python3.14 -I -S -B .github/scripts/source430_native_entry.py hydrate --fixed-profile pr831-cohort-v1 --help \
             > "$RUNNER_TEMP/current75-entry-help.stdout.log" 2> "$RUNNER_TEMP/current75-entry-help.stderr.log"
           grep -Fq -- '--policy-signature' "$RUNNER_TEMP/current75-entry-help.stdout.log"
 
@@ -368,6 +368,9 @@ jobs:
           python3 -B .github/scripts/test_native_vector_authority.py
           python3 -B .github/scripts/test_native_vector_qualification_inputs.py
           python3 -B .github/scripts/test_native_vector_legacy.py
+      - name: Check current extended readable SDK admission and original refusal controls
+        run: python3 -B -m unittest discover -s tools/compact-rust-backend -p test_current_readable_sdk.py
+
       - name: Check fixed Scheme owner recipes before expensive builds
         run: |
           timeout --kill-after=5s 60s git fetch --no-tags --depth=1 origin b4fe21fade2818ea77798033e206a6d03ca5e631
@@ -606,7 +609,7 @@ jobs:
                   stderr=q.stderr;returncode=q.returncode;assert q.returncode==0 and p.stat().st_size==size
                   with p.open('rb') as f:assert hashlib.file_digest(f,'sha256').hexdigest()==sha
                   p.chmod(0o444)
-              name='.github/d2-fixture/expected-roles.json';p=root/name;p.parent.mkdir(parents=True)
+              name='.github/pr831-cohort-fixture/expected-roles.json';p=root/name;p.parent.mkdir(parents=True)
               source=pathlib.Path(name);s=source.lstat()
               assert source.resolve()==source.absolute() and stat.S_ISREG(s.st_mode) and s.st_nlink==1
               with source.open('rb') as src,p.open('xb') as dst:dst.write(src.read())
@@ -712,9 +715,10 @@ jobs:
           set -euo pipefail
           evidence="$RUNNER_TEMP/current-source430-authority"
           mkdir -m 700 "$evidence"
-          /usr/bin/python3.14 -I -S -B .github/scripts/source430_native_entry.py hydrate --fixed-profile d2 --history-bridge f12-domains-v1 \
-            --policy .github/d2-fixture/delegation.json \
-            --policy-signature .github/d2-fixture/delegation.json.asc \
+          printf '%s\n' '96699cf7cc7ba34c790f038f813b8403599c40016b1e1068e0ff28a3ff61a8df  .github/scripts/source430_native_entry.py' | /usr/bin/sha256sum --check --strict
+          /usr/bin/python3.14 -I -S -B .github/scripts/source430_native_entry.py hydrate --fixed-profile pr831-cohort-v1 --history-bridge f12-domains-v1 \
+            --policy .github/pr831-cohort-fixture/delegation.json \
+            --policy-signature .github/pr831-cohort-fixture/delegation.json.asc \
             --inputs-root "$RUNNER_TEMP/fixture-source430-inputs" \
             --source-sha "$SOURCE_SHA" --context "$CURRENT_IMPORT_CONTEXT" \
             --evidence-root "$evidence" > "$RUNNER_TEMP/current-source430-hydrate.json"
@@ -725,18 +729,18 @@ jobs:
           import hashlib, json, os, pathlib, subprocess, sys
           root=pathlib.Path(os.environ['GITHUB_WORKSPACE'])
           receipt=json.loads((pathlib.Path(os.environ['RUNNER_TEMP'])/'current-source430-authority/caller-receipt.json').read_bytes())
-          assert receipt['schema']=='root-delegated-d2-hydration-caller-receipt/v1' and receipt['scope']=='BYTE_INPUT_CONSISTENCY_ONLY'
-          assert receipt['fixedProfile']=='d2' and receipt['oraclePurpose']=='RUST_PROGRAMS_BYTE_EQUALITY_ONLY'
+          assert receipt['schema']=='root-delegated-pr831-cohort-hydration-caller-receipt/v1' and receipt['scope']=='BYTE_INPUT_CONSISTENCY_ONLY'
+          assert receipt['fixedProfile']=='pr831-cohort-v1' and receipt['oraclePurpose']=='RUST_PROGRAMS_BYTE_EQUALITY_ONLY'
           sys.path.insert(0,str(root/'tools/compact-rust-backend'))
           import current_emission_history_bridge as readable_bridge
           assert receipt['currentReadableRust75']==readable_bridge.readable75_contract()
           assert receipt['historicalOracleSource69']=='430ddb7bc3113f3a028e2099c531ac75e222bb16e588743306b8e6bae7ed15e8'
-          assert receipt['currentCompilerSource69']=='d2ea6bf0e0cf3ca193da57f176fec353d739d2ee37583009ae7cf6325f5f216f'
-          assert receipt['predecessorCompilerSource69']=='e08eca55e8c772d47b15fb8e074dbcd69ed2039bb2178c53ebaa579a2b79a24a'
+          assert receipt['currentCompilerSource69']=='352ee3b73bef8ba3db222b60b9693f49d7413980df407077e5295eb61ba1ecfc'
+          assert receipt['predecessorCompilerSource69']=='d2ea6bf0e0cf3ca193da57f176fec353d739d2ee37583009ae7cf6325f5f216f'
           predecessor=receipt['predecessorDelegation']
           assert predecessor['verificationMethod']=='GPGV_EXACT_PINNED_PUBLIC_KEYRING' and predecessor['fingerprint']=='F8851C118C66BF98DB9B1B5DB75A9FB8C6327844'
-          assert predecessor['policySHA256']=='1c9b2713f2ef1758b1d470a466714033c7f851a3463683ac70e6e5c8950186ae'
-          assert predecessor['signatureSHA256']=='459032beb89ed644a93dba1e18ee4f8276817f3352e36b31c7b6b7f98f7db187'
+          assert predecessor['policySHA256']=='d628221e27ed9ced4b66a4a399bc18f34667767cbd0a831f86c947305fa368e9'
+          assert predecessor['signatureSHA256']=='237cffc37f954f63f87a4d4da28942c90cb6155c255b3ce652a4264bef2e405f'
           assert predecessor['keySHA256']=='b0805d6781792f7cc9d49a864315af1511c5a246975c8415073182061f59cf62'
           assert receipt['context']==json.loads(os.environ['CURRENT_IMPORT_CONTEXT']) and receipt['qualified'] is False and receipt['source69Issued'] is False
           prefix='tools/compact-rust-backend/tests/current-emission-corpus-source430/'
@@ -746,7 +750,7 @@ jobs:
               raw=(root/pin['path']).read_bytes();assert len(raw)==pin['bytes'] and hashlib.sha256(raw).hexdigest()==pin['sha256']
               args += [flag,pin['path'],flag+'-sha256',pin['sha256']]
           result=subprocess.run([sys.executable,'-X','faulthandler','-u','tools/compact-rust-backend/check_fixture_outputs.py',
-              '--fixture-source','current','--current-emission-schema','corpus-d2-v2','--current-readable75',*args,
+              '--fixture-source','current','--current-emission-schema','corpus-pr831-cohort-v2','--current-readable75',*args,
               '--current-emission-compiler-import-context',os.environ['CURRENT_IMPORT_CONTEXT']],stdout=subprocess.PIPE)
           sys.stdout.buffer.write(result.stdout);sys.stdout.buffer.flush()
           if result.returncode:raise SystemExit(result.returncode)
@@ -766,6 +770,7 @@ jobs:
             ${{ runner.temp }}/current-source430-fetch-diagnostics/
             .github/source430-fixture/
             .github/d2-fixture/
+            .github/pr831-cohort-fixture/
             tools/compact-rust-backend/tests/current-emission-native/*.json
             tools/compact-rust-backend/tests/current-emission-corpus-source430/admission.json
             tools/compact-rust-backend/tests/current-emission-corpus-source430/reproduction.json
@@ -1300,28 +1305,28 @@ jobs:
       - name: Check generated constant vector projection APIs
         run: |
           TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
-          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_constant_vector_projection.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --output "$RUNNER_TEMP/compact-vector-projection" --report "$RUNNER_TEMP/compact-vector-projection.json" --ts-runtime "$TS_RUNTIME" --readable-sdk
-          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_constant_vector_projection.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --source examples/rust_backend/constant_valued_vector_indices.compact --output "$RUNNER_TEMP/compact-constant-valued-vector" --report "$RUNNER_TEMP/compact-constant-valued-vector.json" --ts-runtime "$TS_RUNTIME" --readable-sdk
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_constant_vector_projection.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --output "$RUNNER_TEMP/compact-vector-projection" --report "$RUNNER_TEMP/compact-vector-projection.json" --ts-runtime "$TS_RUNTIME" --readable-sdk --readable-sdk-profile pr831-cohort-v1
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_constant_vector_projection.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --source examples/rust_backend/constant_valued_vector_indices.compact --output "$RUNNER_TEMP/compact-constant-valued-vector" --report "$RUNNER_TEMP/compact-constant-valued-vector.json" --ts-runtime "$TS_RUNTIME" --readable-sdk --readable-sdk-profile pr831-cohort-v1
 
       - name: Check generated Map size expression APIs
         run: |
           TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
-          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_map_size_expression.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --output "$RUNNER_TEMP/compact-map-size-expression" --report "$RUNNER_TEMP/compact-map-size-expression.json" --ts-runtime "$TS_RUNTIME" --readable-sdk
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_map_size_expression.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --output "$RUNNER_TEMP/compact-map-size-expression" --report "$RUNNER_TEMP/compact-map-size-expression.json" --ts-runtime "$TS_RUNTIME" --readable-sdk --readable-sdk-profile pr831-cohort-v1
 
       - name: Check generated direct Fold source-family APIs
         run: |
           TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
-          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_direct_fold.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --output "$RUNNER_TEMP/compact-direct-fold" --report "$RUNNER_TEMP/compact-direct-fold.json" --ts-runtime "$TS_RUNTIME" --readable-sdk
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_direct_fold.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --output "$RUNNER_TEMP/compact-direct-fold" --report "$RUNNER_TEMP/compact-direct-fold.json" --ts-runtime "$TS_RUNTIME" --readable-sdk --readable-sdk-profile pr831-cohort-v1
 
       - name: Check generated Field return-wrapper APIs
         run: |
           TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
-          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_field_return_wrappers.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --output "$RUNNER_TEMP/compact-field-wrappers" --report "$RUNNER_TEMP/compact-field-wrappers.json" --ts-runtime "$TS_RUNTIME" --readable-sdk
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_field_return_wrappers.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --output "$RUNNER_TEMP/compact-field-wrappers" --report "$RUNNER_TEMP/compact-field-wrappers.json" --ts-runtime "$TS_RUNTIME" --readable-sdk --readable-sdk-profile pr831-cohort-v1
 
       - name: Check generated tuple return-wrapper APIs
         run: |
           TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
-          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_tuple_return_wrappers.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --output "$RUNNER_TEMP/compact-tuple-wrappers" --report "$RUNNER_TEMP/compact-tuple-wrappers.json" --ts-runtime "$TS_RUNTIME" --readable-sdk
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_tuple_return_wrappers.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --output "$RUNNER_TEMP/compact-tuple-wrappers" --report "$RUNNER_TEMP/compact-tuple-wrappers.json" --ts-runtime "$TS_RUNTIME" --readable-sdk --readable-sdk-profile pr831-cohort-v1
 
       - name: Check original DID functional lifecycle APIs
         run: |
@@ -1331,7 +1336,7 @@ jobs:
       - name: Check ordered Unit mutation initializer APIs
         run: |
           TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
-          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_unit_mutation_initializers.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --output "$RUNNER_TEMP/compact-unit-initializers" --report "$RUNNER_TEMP/compact-unit-initializers.json" --ts-runtime "$TS_RUNTIME" --readable-sdk
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_unit_mutation_initializers.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --output "$RUNNER_TEMP/compact-unit-initializers" --report "$RUNNER_TEMP/compact-unit-initializers.json" --ts-runtime "$TS_RUNTIME" --readable-sdk --readable-sdk-profile pr831-cohort-v1
 
       - name: Check standalone original Passport pure consumers
         id: passport_current
@@ -1641,7 +1646,7 @@ jobs:
 
       - name: Qualify constant vector projection proofs
         run: |
-          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_constant_vector_projection_proof.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --output "$RUNNER_TEMP/compact-vector-projection-proof" --readable-sdk
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_constant_vector_projection_proof.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --output "$RUNNER_TEMP/compact-vector-projection-proof" --readable-sdk --readable-sdk-profile pr831-cohort-v1
 
       - name: Qualify wide-zero multiplication proofs
         id: wide_zero_proof
@@ -1651,26 +1656,26 @@ jobs:
 
       - name: Qualify constant-valued Vector index proofs
         run: |
-          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_constant_vector_projection_proof.py --constant-valued-indices --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --output "$RUNNER_TEMP/compact-constant-valued-vector-proof" --readable-sdk
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_constant_vector_projection_proof.py --constant-valued-indices --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --output "$RUNNER_TEMP/compact-constant-valued-vector-proof" --readable-sdk --readable-sdk-profile pr831-cohort-v1
 
       - name: Qualify Map size expression proofs
         run: |
-          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_map_size_expression_proof.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --output "$RUNNER_TEMP/compact-map-size-expression-proof" --readable-sdk
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_map_size_expression_proof.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --output "$RUNNER_TEMP/compact-map-size-expression-proof" --readable-sdk --readable-sdk-profile pr831-cohort-v1
 
       - name: Qualify selected direct Fold proofs
         run: |
           ZKIR="$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir"
-          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_direct_fold_proof.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --zkir "$ZKIR" --output "$RUNNER_TEMP/compact-direct-fold-proof" --readable-sdk
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_direct_fold_proof.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --zkir "$ZKIR" --output "$RUNNER_TEMP/compact-direct-fold-proof" --readable-sdk --readable-sdk-profile pr831-cohort-v1
 
       - name: Qualify selected Field return-wrapper proofs
         run: |
           ZKIR="$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir"
-          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_field_return_wrappers_proof.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --zkir "$ZKIR" --output "$RUNNER_TEMP/compact-field-wrappers-proof" --readable-sdk
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_field_return_wrappers_proof.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --zkir "$ZKIR" --output "$RUNNER_TEMP/compact-field-wrappers-proof" --readable-sdk --readable-sdk-profile pr831-cohort-v1
 
       - name: Qualify selected tuple return-wrapper proofs
         run: |
           ZKIR="$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir"
-          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_tuple_return_wrappers_proof.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --zkir "$ZKIR" --output "$RUNNER_TEMP/compact-tuple-wrappers-proof" --readable-sdk
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_tuple_return_wrappers_proof.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --zkir "$ZKIR" --output "$RUNNER_TEMP/compact-tuple-wrappers-proof" --readable-sdk --readable-sdk-profile pr831-cohort-v1
 
       - name: Qualify selected original DID functional proof
         run: |
@@ -1699,7 +1704,7 @@ jobs:
       - name: Qualify selected Unit mutation initializer proofs
         run: |
           ZKIR="$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir"
-          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_unit_mutation_initializers_proof.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --zkir "$ZKIR" --output "$RUNNER_TEMP/compact-unit-initializers-proof" --readable-sdk
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_unit_mutation_initializers_proof.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --zkir "$ZKIR" --output "$RUNNER_TEMP/compact-unit-initializers-proof" --readable-sdk --readable-sdk-profile pr831-cohort-v1
 
       - name: Retain failed wide-zero proof diagnostics
         if: failure() && steps.wide_zero_proof.outcome == 'failure'
@@ -2261,17 +2266,17 @@ jobs:
         run: |
           set -euo pipefail
           export PATH="$VECTOR_TOOL_PATH"
-          printf '%s\n' '6165a0ba41560555cf127791371d9fb84286eaa1fdf62cf2f4ecce68b1c67aab  .github/scripts/native_vector_entry.py' | /usr/bin/sha256sum --check --strict
+          printf '%s\n' '9bf02b1253facea54551fdde626af1f1c539da7ba6f40b5adcf88cc7b67a1931  .github/scripts/native_vector_entry.py' | /usr/bin/sha256sum --check --strict
           context_sha=$(/usr/bin/sha256sum "$VECTOR_BOOTSTRAP/context.json" | cut -d' ' -f1)
           request_sha=$(/usr/bin/sha256sum "$VECTOR_BOOTSTRAP/native-request.json" | cut -d' ' -f1)
-          env -u LD_LIBRARY_PATH /usr/bin/python3.14 -I -S -B .github/scripts/native_vector_entry.py run \
-            --policy .github/vector-native/delegation.json --policy-signature .github/vector-native/delegation.json.asc \
+          env -u LD_LIBRARY_PATH /usr/bin/python3.14 -I -S -B .github/scripts/native_vector_entry.py run --fixed-profile pr831-cohort-v1 \
+            --policy .github/vector-native-pr831-v1/delegation.json --policy-signature .github/vector-native-pr831-v1/delegation.json.asc \
             --context "${VECTOR_BOOTSTRAP#"$GITHUB_WORKSPACE/"}/context.json" --context-sha256 "$context_sha" \
             --request "${VECTOR_BOOTSTRAP#"$GITHUB_WORKSPACE/"}/native-request.json" --request-sha256 "$request_sha" > "$VECTOR_BOOTSTRAP/native-entry.json"
-          /usr/bin/python3.14 -B .github/scripts/native_vector_qualification_inputs.py producer --root "$GITHUB_WORKSPACE" \
+          /usr/bin/python3.14 -B .github/scripts/native_vector_qualification_inputs.py producer --fixed-profile pr831-cohort-v1 --root "$GITHUB_WORKSPACE" \
             --context "$VECTOR_BOOTSTRAP/context.json" --context-sha256 "$context_sha" \
             --roles "$VECTOR_BOOTSTRAP/producer-roles.json" --roles-sha256 "$(sha256sum "$VECTOR_BOOTSTRAP/producer-roles.json"|cut -d' ' -f1)" --output "$VECTOR_BOOTSTRAP/producer-request.json"
-          /usr/bin/python3.14 -B tools/compact-rust-backend/current_vector_qualification.py record --role producer \
+          /usr/bin/python3.14 -B tools/compact-rust-backend/current_vector_qualification.py record --fixed-profile pr831-cohort-v1 --role producer \
             --request "$VECTOR_BOOTSTRAP/producer-request.json" --request-sha256 "$(sha256sum "$VECTOR_BOOTSTRAP/producer-request.json"|cut -d' ' -f1)" \
             --context "$VECTOR_BOOTSTRAP/context.json" --context-sha256 "$context_sha" --output "$VECTOR_BOOTSTRAP/producer.json"
       - name: Pack exact native body mode and original alias custody
@@ -2498,9 +2503,9 @@ jobs:
           PYSERVICE
           context_sha=$(sha256sum "$VECTOR_BOOTSTRAP/context.json"|cut -d' ' -f1)
           request_sha=$(sha256sum "$VECTOR_BOOTSTRAP/completed-request.json"|cut -d' ' -f1)
-          printf '%s\n' '6165a0ba41560555cf127791371d9fb84286eaa1fdf62cf2f4ecce68b1c67aab  .github/scripts/native_vector_entry.py' | /usr/bin/sha256sum --check --strict
-          env -u LD_LIBRARY_PATH /usr/bin/python3.14 -I -S -B .github/scripts/native_vector_entry.py completed \
-            --policy .github/vector-native/delegation.json --policy-signature .github/vector-native/delegation.json.asc \
+          printf '%s\n' '9bf02b1253facea54551fdde626af1f1c539da7ba6f40b5adcf88cc7b67a1931  .github/scripts/native_vector_entry.py' | /usr/bin/sha256sum --check --strict
+          env -u LD_LIBRARY_PATH /usr/bin/python3.14 -I -S -B .github/scripts/native_vector_entry.py completed --fixed-profile pr831-cohort-v1 \
+            --policy .github/vector-native-pr831-v1/delegation.json --policy-signature .github/vector-native-pr831-v1/delegation.json.asc \
             --context "${VECTOR_BOOTSTRAP#"$GITHUB_WORKSPACE/"}/context.json" --context-sha256 "$context_sha" \
             --request "${VECTOR_BOOTSTRAP#"$GITHUB_WORKSPACE/"}/completed-request.json" --request-sha256 "$request_sha" > "$VECTOR_BOOTSTRAP/completed-entry.json"
       - name: Restore only native target evidence and close component staging once
@@ -2581,10 +2586,10 @@ jobs:
           set -euo pipefail
           export PATH="$VECTOR_TOOL_PATH"
           context_sha=$(sha256sum "$VECTOR_BOOTSTRAP/context.json"|cut -d' ' -f1)
-          /usr/bin/python3.14 -B .github/scripts/native_vector_qualification_inputs.py producer --root "$GITHUB_WORKSPACE" \
+          /usr/bin/python3.14 -B .github/scripts/native_vector_qualification_inputs.py producer --fixed-profile pr831-cohort-v1 --root "$GITHUB_WORKSPACE" \
             --context "$VECTOR_BOOTSTRAP/context.json" --context-sha256 "$context_sha" --roles "$VECTOR_BOOTSTRAP/producer-roles.json" \
             --roles-sha256 "$(sha256sum "$VECTOR_BOOTSTRAP/producer-roles.json"|cut -d' ' -f1)" --output "$VECTOR_BOOTSTRAP/producer-request.json"
-          /usr/bin/python3.14 -B tools/compact-rust-backend/current_vector_qualification.py record --role producer \
+          /usr/bin/python3.14 -B tools/compact-rust-backend/current_vector_qualification.py record --fixed-profile pr831-cohort-v1 --role producer \
             --request "$VECTOR_BOOTSTRAP/producer-request.json" --request-sha256 "$(sha256sum "$VECTOR_BOOTSTRAP/producer-request.json"|cut -d' ' -f1)" \
             --context "$VECTOR_BOOTSTRAP/context.json" --context-sha256 "$context_sha" --output "$VECTOR_BOOTSTRAP/producer.json"
           /usr/bin/python3.14 - <<'PYLEGACY'
@@ -2599,10 +2604,10 @@ jobs:
           (boot/'legacy-roles.json').write_text(json.dumps(roles,sort_keys=True,indent=2)+'\n')
           with open(os.environ['GITHUB_ENV'],'a')as f:f.write('VECTOR_ADMISSION='+str(admission)+'\nVECTOR_ADMISSION_SHA256='+pin(admission)['sha256']+'\n')
           PYLEGACY
-          /usr/bin/python3.14 -B .github/scripts/native_vector_qualification_inputs.py legacy --root "$GITHUB_WORKSPACE" \
+          /usr/bin/python3.14 -B .github/scripts/native_vector_qualification_inputs.py legacy --fixed-profile pr831-cohort-v1 --root "$GITHUB_WORKSPACE" \
             --context "$VECTOR_BOOTSTRAP/context.json" --context-sha256 "$context_sha" --roles "$VECTOR_BOOTSTRAP/legacy-roles.json" \
             --roles-sha256 "$(sha256sum "$VECTOR_BOOTSTRAP/legacy-roles.json"|cut -d' ' -f1)" --output "$VECTOR_BOOTSTRAP/legacy-request.json"
-          /usr/bin/python3.14 -B tools/compact-rust-backend/current_vector_qualification.py record --role native-legacy \
+          /usr/bin/python3.14 -B tools/compact-rust-backend/current_vector_qualification.py record --fixed-profile pr831-cohort-v1 --role native-legacy \
             --request "$VECTOR_BOOTSTRAP/legacy-request.json" --request-sha256 "$(sha256sum "$VECTOR_BOOTSTRAP/legacy-request.json"|cut -d' ' -f1)" \
             --context "$VECTOR_BOOTSTRAP/context.json" --context-sha256 "$context_sha" --output "$VECTOR_BOOTSTRAP/native-legacy.json"
           /usr/bin/python3.14 - <<'PYPAIR'
@@ -2615,15 +2620,15 @@ jobs:
           service="$GITHUB_WORKSPACE/target/current-vector-qualification/native-service-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT/authority"
           admission="$service/invocation-admission.json"
           admission_sha=$(sha256sum "$admission"|cut -d' ' -f1)
-          /usr/bin/python3.14 -B .github/scripts/native_vector_qualification_inputs.py pair --root "$GITHUB_WORKSPACE" \
+          /usr/bin/python3.14 -B .github/scripts/native_vector_qualification_inputs.py pair --fixed-profile pr831-cohort-v1 --root "$GITHUB_WORKSPACE" \
             --context "$VECTOR_BOOTSTRAP/context.json" --context-sha256 "$context_sha" --roles "$VECTOR_BOOTSTRAP/pair-roles.json" \
             --roles-sha256 "$(sha256sum "$VECTOR_BOOTSTRAP/pair-roles.json"|cut -d' ' -f1)" --output "$VECTOR_BOOTSTRAP/pair-request.json"
           issued="$GITHUB_WORKSPACE/target/current-vector-qualification/component-issued-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
-          /usr/bin/python3.14 -B tools/compact-rust-backend/current_vector_qualification.py issue \
+          /usr/bin/python3.14 -B tools/compact-rust-backend/current_vector_qualification.py issue --fixed-profile pr831-cohort-v1 \
             --request "$VECTOR_BOOTSTRAP/pair-request.json" --request-sha256 "$(sha256sum "$VECTOR_BOOTSTRAP/pair-request.json"|cut -d' ' -f1)" \
             --context "$admission" --context-sha256 "$admission_sha" --output "$issued"
           view_sha=$(sha256sum "$issued/activation-view.json"|cut -d' ' -f1)
-          /usr/bin/python3.14 -B tools/compact-rust-backend/current_vector_qualification.py check \
+          /usr/bin/python3.14 -B tools/compact-rust-backend/current_vector_qualification.py check --fixed-profile pr831-cohort-v1 \
             --table-sha256 "$(sha256sum tools/compact-rust-backend/tests/vector-family-current/sources.json|cut -d' ' -f1)" \
             --view "$issued/activation-view.json" --view-sha256 "$view_sha" --context "$admission" --context-sha256 "$admission_sha"
           printf 'VECTOR_VIEW=%s/activation-view.json\nVECTOR_VIEW_SHA256=%s\n' "$issued" "$view_sha" >> "$GITHUB_ENV"
@@ -2661,6 +2666,7 @@ jobs:
           for gate in stateful_product_vector_widening direct_stateful_vector_literal_returns fold_vector_result_widening vector_alias_source_widening; do
             receipt="$RUNNER_TEMP/compact-component-product-vector-recipe/receipt.json"
             if [ "$gate" = stateful_product_vector_widening ]; then receipt="$RUNNER_TEMP/compact-nested-component-products-recipe/receipt.json"; fi
+            COMPACT_VECTOR_QUALIFICATION_PROFILE=pr831-cohort-v1 \
             COMPACT_VECTOR_QUALIFICATION_CONTEXT="$VECTOR_ADMISSION" COMPACT_VECTOR_QUALIFICATION_CONTEXT_SHA256="$VECTOR_ADMISSION_SHA256" \
             COMPACT_VECTOR_QUALIFICATION_VIEW="$VECTOR_VIEW" COMPACT_VECTOR_QUALIFICATION_VIEW_SHA256="$VECTOR_VIEW_SHA256" \
             env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u "tools/compact-rust-backend/check_${gate}_proof.py" \

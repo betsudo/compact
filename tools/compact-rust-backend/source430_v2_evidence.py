@@ -90,6 +90,32 @@ def current_role_limit(expected_roles,*,history_bridge=None):
          =='59e74b0a78bcb866518aca22122285eaef1b5e9364327013479110111f863373','original132 D2 role authority differs')
     return 137
 
+PR831_PROFILE='pr831-cohort-v1'
+PR831_ROLE_ADDITIONS={'.github/pr831-cohort-fixture/delegation.json': 'verifier', '.github/pr831-cohort-fixture/delegation.json.asc': 'verifier', '.github/pr831-cohort-fixture/expected-roles.json': 'verifier', 'tools/compact-rust-backend/tests/pr831-cohort-v1/raw-data-review.json': 'verifier', 'tools/compact-rust-backend/tests/pr831-cohort-v1/format-data-review.json': 'verifier'}
+PR831_ROLES_SHA256='485948bdbc7af2da75adc92c81a7e68c9ab1b03c064f54124c8506474869caaf'
+
+
+def pr831_current_role_limit(expected_roles,*,history_bridge):
+    """One explicit142-role sibling; old137/132 laws and ceilings stay exact."""
+    import current_emission_history_bridge as bridge
+    need(history_bridge==bridge.activation(),'pr831 requires exact authenticated f12 history activation')
+    need(type(expected_roles)is dict and len(expected_roles)==142
+         and all(expected_roles.get(name)==role for name,role in PR831_ROLE_ADDITIONS.items()),
+         'exact five pr831 sibling verifier additions required')
+    historical={name:role for name,role in expected_roles.items()if name not in PR831_ROLE_ADDITIONS}
+    need(current_role_limit(historical,history_bridge=history_bridge)==137,'exact original d2 predecessor roles required')
+    need(digest(json.dumps(expected_roles,sort_keys=True,separators=(',',':')).encode())==PR831_ROLES_SHA256,
+         'exact pr831 sibling142 role authority differs')
+    return 142
+
+
+def fixed_current_role_limit(expected_roles,*,history_bridge=None,fixed_profile='source430'):
+    need(fixed_profile in ('source430','e08','d2',PR831_PROFILE),'explicit fixed current role profile required')
+    if fixed_profile==PR831_PROFILE:
+        return pr831_current_role_limit(expected_roles,history_bridge=history_bridge)
+    return current_role_limit(expected_roles,history_bridge=history_bridge)
+
+
 def current_context(context,expected_head):
     keys={'repository','source_sha','system','run_id','run_attempt','producer_attempt','artifact_id'}
     need(type(context)is dict and set(context)==keys and all(type(v)is str for v in context.values()),'independent seven-field current context')
@@ -215,7 +241,7 @@ def runtime_contract(wrapper,obj,archive):
     return reviews
 
 
-def source_boundary(archive_pin,archive,compiler_rows,current,execution_commit,expected_roles,*,history_bridge=None):
+def source_boundary(archive_pin,archive,compiler_rows,current,execution_commit,expected_roles,*,history_bridge=None,fixed_profile='source430'):
     """Root authenticates the complete current manifest and roster independently.
 
     Archived239 is checked against its exact611 receipt; only compiler69 and
@@ -227,7 +253,7 @@ def source_boundary(archive_pin,archive,compiler_rows,current,execution_commit,e
     need(type(current)is dict and set(current)=={'schema','executionCommit','trackedSourceClean','rows'}
         and current['schema']=='original7-current-source/v1'and current['executionCommit']==execution_commit
         and current['trackedSourceClean']is True,'authenticated current clean execution manifest required')
-    limit=current_role_limit(expected_roles,history_bridge=history_bridge)
+    limit=fixed_current_role_limit(expected_roles,history_bridge=history_bridge,fixed_profile=fixed_profile)
     rows=current['rows'];need(type(rows)is list and 0<len(rows)<=limit,'bounded current role rows required')
     for r in rows:
         need(type(r)is dict and set(r)=={'path','bytes','sha256','mode','role'}and type(r['bytes'])is int and 0<=r['bytes']<=4*1024**2
@@ -255,8 +281,14 @@ def source_boundary(archive_pin,archive,compiler_rows,current,execution_commit,e
     return rows,archived
 
 
-def authenticate_current(root,current,expected_head,*,history_overlay=False):
+def authenticate_current(root,current,expected_head,*,history_overlay=False,fixed_profile='source430',expected_roles=None,history_bridge=None):
     """Check externally pinned host manifest against the actual clean tracked Git tree."""
+    if fixed_profile==PR831_PROFILE:
+        fixed_current_role_limit(expected_roles,history_bridge=history_bridge,fixed_profile=fixed_profile)
+        need(type(current)is dict and type(current.get('rows'))is list
+             and len(current['rows'])==142 and len({r['path']for r in current['rows']})==142
+             and {r['path']:r['role']for r in current['rows']}==expected_roles,'pr831 complete current142 manifest required')
+    else:need(fixed_profile in ('source430','e08','d2'),'explicit fixed current authentication profile required')
     root=Path(root);need(root.is_absolute()and root.resolve(strict=True)==root,'canonical current Source Root required')
     def git(*args):
         result=subprocess.run(['git','--no-optional-locks','-C',str(root),*args],capture_output=True,timeout=30)

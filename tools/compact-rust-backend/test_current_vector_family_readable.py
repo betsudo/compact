@@ -70,6 +70,16 @@ class FamilySdkReadableControls(unittest.TestCase):
                 before, after = json.dumps(old), json.dumps(str(family.ROOT / "runtime-rs"))
                 self.assertEqual(text.count(before), 1)
                 body = text.replace(before, after, 1).encode()
+            if current and relative == "contract/Cargo.toml":
+                text = body.decode()
+                cohort = self.companion["cargoPatch"]
+                self.assertEqual(tomllib.loads(text)["patch"], cohort["historical"])
+                revisions = {(old["rev"], cohort["current"]["crates-io"][name]["rev"])
+                             for name, old in cohort["historical"]["crates-io"].items()}
+                for before, after in revisions:
+                    text = text.replace(json.dumps(before), json.dumps(after))
+                body = text.encode()
+                self.assertEqual(tomllib.loads(text)["patch"], cohort["current"])
             if relative == "contract/index.js.map":
                 value = json.loads(body)
                 value["sourceRoot"] = str(family.ROOT) + "/"
@@ -108,6 +118,40 @@ class FamilySdkReadableControls(unittest.TestCase):
             with self.subTest(source=entry["id"]):
                 target = self.generate(entry, current=True, version="0.31.227")
                 family._validate_sdk(self.source(entry), target, compiler_version="0.31.227")
+
+    def test_current_cargo_keeps_complete_cohort_and_nonpatch_fields(self):
+        entry = self.first()
+        for mutation in ("historical-revision", "wrong-git", "missing-patch", "extra-patch",
+                         "package-name", "runtime-root"):
+            with self.subTest(mutation=mutation):
+                target = self.generate(entry, current=True, version="0.31.227")
+                path = target / "contract/Cargo.toml"
+                body = path.read_text()
+                cohort = self.companion["cargoPatch"]
+                before = cohort["current"]["crates-io"]["midnight-base-crypto"]
+                if mutation == "historical-revision":
+                    body = body.replace(before["rev"], cohort["historical"]["crates-io"]["midnight-base-crypto"]["rev"])
+                elif mutation == "wrong-git":
+                    body = body.replace(before["git"], "https://example.invalid/ledger", 1)
+                elif mutation == "missing-patch":
+                    body = "\n".join(line for line in body.splitlines() if not line.startswith("midnight-base-crypto =")) + "\n"
+                elif mutation == "extra-patch":
+                    body += '\nunexpected-package = { version = "1.0.0" }\n'
+                elif mutation == "package-name":
+                    body = body.replace('name = "', 'name = "changed-', 1)
+                else:
+                    body = body.replace(str(family.ROOT / "runtime-rs"), "/wrong/runtime-rs")
+                path.write_text(body)
+                with self.assertRaisesRegex(ValueError, "complete manifest structure changed"):
+                    family._validate_sdk(self.source(entry), target, compiler_version="0.31.227")
+
+    def test_cargo_patch_selector_keeps_default_and_authenticates_original(self):
+        with patch.object(raw, "_table", side_effect=AssertionError("default read new authority")), patch.object(raw, "_FIRST", raw._UNSET):
+            captured = {"unchanged": "historical"}
+            self.assertIs(raw.expected_cargo_patch(captured), captured)
+        self.first()
+        with self.assertRaisesRegex(ValueError, "original complete captured Cargo patch"):
+            raw.expected_cargo_patch({"crates-io": {}})
 
     def test_historical_default_never_imports_companion(self):
         table = family._rows()
