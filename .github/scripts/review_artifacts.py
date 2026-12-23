@@ -226,7 +226,7 @@ def inspect_zip(path, artifact=None, *, deadline=None):
 
 
 def add_receipts(manifest, receipts):
-    result = dict(manifest, review=[])
+    result = dict(manifest, review=list(manifest["review"]))
     for name, path in receipts:
         raw = read_regular(path, MAX_RECEIPT)
         parse_json(raw)
@@ -253,6 +253,7 @@ def main(argv=None):
     describe = sub.add_parser("describe", help="Bind supplied context to GitHub artifact metadata; no body claim")
     describe.add_argument("--context", required=True)
     describe.add_argument("--metadata", required=True)
+    describe.add_argument("--review-json", action="append", default=[], metavar="NAME=PATH")
     describe.add_argument("--output", required=True)
     create = sub.add_parser("create", help="Inspect a whole archive and embed explicitly selected JSON receipts")
     create.add_argument("--manifest", required=True)
@@ -266,10 +267,14 @@ def main(argv=None):
     verify.add_argument("--seconds", type=float, default=300)
     args = parser.parse_args(argv)
     try:
+        receipts = []
+        for value in getattr(args, "review_json", []):
+            require("=" in value, "receipt NAME=PATH required")
+            receipts.append(value.split("=", 1))
         if args.command == "describe":
             context = parse_json(read_regular(args.context, MAX_RECEIPT))
             metadata = parse_json(read_regular(args.metadata, MAX_RECEIPT))
-            write_manifest(args.output, descriptor(context, metadata))
+            write_manifest(args.output, add_receipts(descriptor(context, metadata), receipts))
         else:
             require(math.isfinite(args.seconds) and 0 < args.seconds <= 3600, "finite inspection budget")
             manifest = load_manifest(args.manifest)
@@ -277,10 +282,6 @@ def main(argv=None):
             if args.command == "verify":
                 require(manifest["body_verified"] and observed == manifest["zip"], "archive index differs")
             else:
-                receipts = []
-                for value in args.review_json:
-                    require("=" in value, "receipt NAME=PATH required")
-                    receipts.append(value.split("=", 1))
                 manifest = add_receipts(dict(manifest, body_verified=True, zip=observed), receipts)
                 write_manifest(args.output, manifest)
         print(json.dumps({"status": "SUCCESS", "qualification": "index-only"}))

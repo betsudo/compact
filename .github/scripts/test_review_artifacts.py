@@ -107,6 +107,26 @@ class ReviewArtifactTests(unittest.TestCase):
             with self.subTest(boolean_service_id=key), self.assertRaises(ValueError):
                 review.descriptor(context, metadata)
 
+    def test_producer_can_embed_receipts_without_bulk_archive_and_create_preserves_them(self):
+        context, metadata = self.root / "context.json", self.root / "metadata.json"
+        context.write_text(json.dumps(self.context))
+        metadata.write_text(json.dumps(self.metadata))
+        receipt = self.root / "receipt.json"
+        receipt.write_text('{"status":"SUCCESS","scope":"owner-only"}\n')
+        descriptor, indexed = self.root / "descriptor.json", self.root / "indexed.json"
+        result = self.cli("describe", "--context", str(context), "--metadata", str(metadata),
+                          "--review-json", "owner=" + str(receipt), "--output", str(descriptor))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        prior = review.load_manifest(descriptor)
+        self.assertFalse(prior["body_verified"])
+        self.assertEqual(prior["review"][0]["content"], receipt.read_text())
+        result = self.cli("create", "--manifest", str(descriptor), "--archive", str(self.archive),
+                          "--output", str(indexed))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        after = review.load_manifest(indexed)
+        self.assertTrue(after["body_verified"])
+        self.assertEqual(after["review"], prior["review"])
+
     def test_invalid_id_digest_or_scope_refuses(self):
         for section, key, value in [("context", "run_id", True), ("context", "tree", "short"),
                                      ("artifact", "bytes", -1), ("artifact", "sha256", "F" * 64)]:

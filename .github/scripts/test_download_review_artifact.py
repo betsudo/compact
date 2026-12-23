@@ -228,6 +228,38 @@ class DownloadTests(unittest.TestCase):
         self.assertTrue(row["whole_artifact_verified"] and row["process_group_closed"])
         self.assertFalse((self.cache / "active.lock").exists())
 
+    def test_cli_equals_mixed_and_numeric_forms_preserve_worker_configuration(self):
+        with server(self.body) as (url, state):
+            self.transfer(url)
+        self.output.unlink()
+        source = self.root / "manifest.json"
+        source.write_text(json.dumps(self.manifest))
+        # Exercise both equals-form paths independently, then all mixed/equal options.
+        for case, equals in enumerate(({"receipt"}, {"manifest"},
+                                      {"manifest", "receipt", "seconds", "attempts"},
+                                      {"manifest", "cache", "output", "receipt", "seconds",
+                                       "request-seconds", "attempts", "chunk-bytes"})):
+            with self.subTest(equals=equals):
+                receipt = self.root / ("receipt-%d.json" % case)
+                arguments = []
+                for name, value in (("manifest", source), ("cache", self.cache),
+                                    ("output", self.output), ("receipt", receipt),
+                                    ("seconds", "5"), ("request-seconds", "0.25"),
+                                    ("attempts", "3"), ("chunk-bytes", "65536")):
+                    if name in equals:
+                        arguments.append("--%s=%s" % (name, value))
+                    else:
+                        arguments.extend(("--" + name, str(value)))
+                result = subprocess.run([sys.executable, "-B", str(Path(download.__file__)),
+                                         *arguments], capture_output=True, text=True, timeout=8)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                row = json.loads(receipt.read_text())
+                self.assertTrue(row["whole_artifact_verified"] and row["process_group_closed"])
+                self.assertEqual(row["reused_ranges"], 3)
+                self.assertEqual(self.output.read_bytes(), self.body)
+                self.assertFalse((self.cache / "active.lock").exists())
+                self.output.unlink()
+
     def test_parent_freezes_manifest_before_child_reload(self):
         with server(self.body) as (url, state):
             self.transfer(url)

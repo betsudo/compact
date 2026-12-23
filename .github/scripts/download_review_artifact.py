@@ -399,11 +399,15 @@ def main(argv=None):
             stream.flush()
             os.fsync(stream.fileno())
         worker = args.cache / ("worker-%s.json" % token)
-        original = list(sys.argv[1:] if argv is None else argv)
-        command = [sys.executable, "-B", str(Path(__file__).resolve()), *original, "--_worker", "--_token", token, "--_manifest-sha", frozen_sha]
-        # Replace only the worker's receipt path, leaving the parent's permanent receipt exclusive.
-        command[command.index("--receipt") + 1] = str(worker)
-        command[command.index("--manifest") + 1] = str(frozen)
+        # Reconstruct from parsed values: argparse also permits --option=value.
+        command = [sys.executable, "-B", str(Path(__file__).resolve()),
+                   "--manifest", str(frozen), "--cache", str(args.cache),
+                   "--output", str(args.output), "--receipt", str(worker),
+                   "--seconds", str(args.seconds),
+                   "--request-seconds", str(args.request_seconds),
+                   "--attempts", str(args.attempts),
+                   "--chunk-bytes", str(args.chunk_bytes),
+                   "--_worker", "--_token", token, "--_manifest-sha", frozen_sha]
         closed = False
         code = supervise(command, args.seconds)
         closed = True

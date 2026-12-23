@@ -35,18 +35,24 @@ Do not substitute a PR head for its actual synthetic merge checkout.
 ```sh
 gh api repos/OWNER/REPO/actions/artifacts/789 > artifact-metadata.json
 python3 -B .github/scripts/review_artifacts.py describe \
-  --context context.json --metadata artifact-metadata.json --output descriptor.json
+  --context context.json --metadata artifact-metadata.json \
+  --review-json owner-result=owner-result.json --output descriptor.json
 
 python3 -B .github/scripts/review_artifacts.py create \
   --manifest descriptor.json --archive custody.zip \
-  --review-json owner-result=owner-result.json --review-json commands=commands.json \
+  --review-json commands=commands.json \
   --output review-manifest.json
 
 python3 -B .github/scripts/review_artifacts.py verify \
   --manifest review-manifest.json --archive custody.zip
 ```
 
-`describe` records metadata only, with `body_verified:false`. `create` reads the
+`describe` records service metadata and selected local receipts, with
+`body_verified:false`. A producer can emit this small index immediately after
+uploading its existing artifact, without downloading the bulk ZIP again. Its
+receipt bodies are explicit producer assertions, not verified ZIP contents.
+`create` preserves those receipt bodies, appends any additional unique receipts,
+and reads the
 whole archive, checks its original byte length and SHA-256, then streams every
 ZIP member through its CRC check without extracting files. It records the outer
 ZIP namespace and embeds the exact UTF-8 bytes of selected JSON receipts, including
