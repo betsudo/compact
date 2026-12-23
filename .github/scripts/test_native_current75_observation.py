@@ -32,6 +32,23 @@ import native_current75_observation as owner
 
 
 
+def previous_public_owner_lanes(text):
+    """Invert only the exact live lane hunk; historical workflow hashes stay exact."""
+    if '\n  public-corpus:\n' not in text:
+        return text
+    first, end = text.index('  public-python:\n'), text.index('  native-platform-inventory:\n')
+    current = text[first:end]
+    if hashlib.sha256(current.encode()).hexdigest() != '96fd95999f5f4c125b4492690404fd0747e62aaac699efc5fe6231bf36814b64':
+        raise ValueError('exact public owner-lane hunk required')
+    general = current.split('  public-corpus:\n', 1)[0]
+    general = general.replace('    outputs:\n      summary: ${{ steps.public.outputs.summary }}\n', '', 1)
+    general = general.replace('        id: public\n', '', 1).replace(' --lane general', '', 1)
+    general = general.replace('rust-public-python-general-${{ github.sha }}-attempt-${{ github.run_attempt }}',
+                              'rust-public-python-${{ github.sha }}', 1)
+    required = "  required:\n    name: Rust AST / required\n    if: ${{ always() && !(github.event_name == 'workflow_dispatch' && (inputs.current75_inventory_only == true || inputs.native_compiler_material_only == true || inputs.native_current75_observation_only == true || inputs.native_captured_consumers_only == true || inputs.source430_inputs_only == true)) }}\n    needs: [checks, public-python]\n    runs-on: ubuntu-latest\n    permissions: {}\n    timeout-minutes: 5\n    steps:\n      - name: Require every prerequisite to succeed\n        env:\n          RESULTS: ${{ toJSON(needs) }}\n        run: |\n          python3 - <<'PYTHON'\n          import json, os\n          results = json.loads(os.environ['RESULTS'])\n          assert set(results) == {'checks', 'public-python'}, 'missing prerequisite'\n          failed = {name: item['result'] for name, item in results.items()\n                    if item['result'] != 'success'}\n          assert not failed, f'Rust AST checks failed or were incomplete: {failed}'\n          PYTHON\n\n"
+    return text[:first] + general + required + text[end:]
+
+
 def previous_selected_tool_inventory(text):
     """Invert only the two metadata-step hunks for historical whole-file laws."""
     selection='          # Preserve the selected public tool environment separately from secure\n          # Python selection. No tool is installed or executed by this route.\n          tool_cargo_home="${CARGO_HOME:-$HOME/.cargo}"\n          tool_rustup_home="${RUSTUP_HOME:-$HOME/.rustup}"\n          tool_path="$tool_rustup_home/toolchains/1.99.0-x86_64-unknown-linux-gnu/bin:$tool_cargo_home/bin:/nix/var/nix/profiles/default/bin:$PATH"\n'
@@ -44,6 +61,7 @@ def previous_selected_tool_inventory(text):
 
 def previous_standard_job_names(text):
     """Restore only the three former names for exact historical graph inverses."""
+    text=previous_public_owner_lanes(text)
     prefix="${{ github.event_name == 'workflow_dispatch' && inputs.source430_inputs_only == true && 'Source430-inputs omitted / ' || github.event_name == 'workflow_dispatch' && inputs.native_captured_consumers_only == true && 'Captured-consumers omitted / ' || github.event_name == 'workflow_dispatch' && inputs.current75_inventory_only == true && 'Inventory-only omitted / ' || github.event_name == 'workflow_dispatch' && inputs.native_compiler_material_only == true && 'Material-only omitted / ' || github.event_name == 'workflow_dispatch' && inputs.native_current75_observation_only == true && 'Observation-only omitted / ' || '' }}"
     for name in ('Rust / ${{ matrix.lane }}','Rust / public Python controls','Rust AST / required'):
         line='    name: '+name+'\n'
@@ -54,6 +72,7 @@ def previous_standard_job_names(text):
 
 def previous_source430_workflow(text):
     """Finite Source430 handoff inverse for unchanged historical graph assertions."""
+    text=previous_public_owner_lanes(text)
     if 'tool_cargo_home' in text:text=previous_selected_tool_inventory(text)
     if '    name: Rust / public Python controls\n'in text:text=previous_standard_job_names(text)
     if '      source430_inputs_only:\n' not in text:return text

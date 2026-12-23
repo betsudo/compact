@@ -294,6 +294,8 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: read
+    outputs:
+      summary: ${{ steps.public.outputs.summary }}
     steps:
       - name: Checkout source
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -313,14 +315,56 @@ jobs:
           toolchain: 1.99.0
           components: clippy
       - name: Run public unit and sidecar controls
+        id: public
         run: |
           python3 -B tools/compact-rust-backend/ci_python_checks.py \
-            --receipt "$RUNNER_TEMP/public-python.json" --diagnostics
+            --receipt "$RUNNER_TEMP/public-python.json" --diagnostics --lane general
       - name: Upload public check accounting
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: rust-public-python-${{ github.sha }}
+          name: rust-public-python-general-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/public-python.json
+          if-no-files-found: error
+          retention-days: 14
+
+  public-corpus:
+    if: ${{ !(github.event_name == 'workflow_dispatch' && (inputs.current75_inventory_only == true || inputs.native_compiler_material_only == true || inputs.native_current75_observation_only == true || inputs.native_captured_consumers_only == true || inputs.source430_inputs_only == true)) }}
+    name: Rust / public corpus controls
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      summary: ${{ steps.public.outputs.summary }}
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Fetch pinned upstream comparison commit
+        run: git fetch --no-tags --depth=1 https://github.com/LFDT-Minokawa/compact.git 672bd0f226f47a7d036c5c074ce71fbe1af1925e
+      - name: Install pinned Python
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: '3.13'
+      - name: Test workflow and header controls
+        run: python3 -B -m unittest discover -s scripts -p 'test_*.py' -v
+      - name: Install pinned Rust for real Python Clippy regression
+        uses: dtolnay/rust-toolchain@631a55b12751854ce901bb631d5902ceb48146f7
+        with:
+          toolchain: 1.99.0
+          components: clippy
+      - name: Run public unit and sidecar controls
+        id: public
+        run: |
+          python3 -B tools/compact-rust-backend/ci_python_checks.py \
+            --receipt "$RUNNER_TEMP/public-python.json" --diagnostics --lane corpus
+      - name: Upload public check accounting
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: rust-public-python-corpus-${{ github.sha }}-attempt-${{ github.run_attempt }}
           path: ${{ runner.temp }}/public-python.json
           if-no-files-found: error
           retention-days: 14
@@ -328,22 +372,27 @@ jobs:
   required:
     name: Rust AST / required
     if: ${{ always() && !(github.event_name == 'workflow_dispatch' && (inputs.current75_inventory_only == true || inputs.native_compiler_material_only == true || inputs.native_current75_observation_only == true || inputs.native_captured_consumers_only == true || inputs.source430_inputs_only == true)) }}
-    needs: [checks, public-python]
+    needs: [checks, public-python, public-corpus]
     runs-on: ubuntu-latest
-    permissions: {}
+    permissions:
+      contents: read
     timeout-minutes: 5
     steps:
+      - name: Checkout source
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
       - name: Require every prerequisite to succeed
         env:
           RESULTS: ${{ toJSON(needs) }}
         run: |
           python3 - <<'PYTHON'
-          import json, os
-          results = json.loads(os.environ['RESULTS'])
-          assert set(results) == {'checks', 'public-python'}, 'missing prerequisite'
-          failed = {name: item['result'] for name, item in results.items()
-                    if item['result'] != 'success'}
-          assert not failed, f'Rust AST checks failed or were incomplete: {failed}'
+          import json, os, subprocess, sys
+          sys.path.insert(0, 'tools/compact-rust-backend')
+          from ci_python_checks import verify_lane_summaries
+          source = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          assert source == os.environ['GITHUB_SHA'], 'aggregate checkout differs'
+          verify_lane_summaries(json.loads(os.environ['RESULTS']), source)
           PYTHON
 
   native-platform-inventory:
