@@ -20,7 +20,7 @@
  */
 
 import * as ocrt from '@midnightntwrk/onchain-runtime-v4';
-import { assertLiveCircuitCall, type CircuitContext } from './circuit-context.js';
+import { assertLiveCircuitCall, type CallProofData, type CircuitContext } from './circuit-context.js';
 import { snapshotInternalMutable } from './cross-contract-call-state.js';
 import { CompactError } from './error.js';
 import type { PartialProofData } from './proof-data.js';
@@ -30,7 +30,8 @@ type Restore = () => void;
 type JournalFrame = {
   readonly context: CircuitContext;
   readonly proofData: PartialProofData;
-  readonly restores: readonly Restore[];
+  readonly restores: Restore[];
+  readonly capturedCalls: Set<CallProofData>;
 };
 
 export class InternalGeneratedContextRollbackError extends CompactError {
@@ -100,6 +101,19 @@ const captureContractState = (state: ocrt.ContractState, restores: Restore[]): v
   });
 };
 
+/** Capture one completed record without replacing any of its retained aliases. */
+const captureCallProofData = (call: CallProofData): Restore[] => {
+  const restores = [
+    snapshotInternalMutable(call.input),
+    snapshotInternalMutable(call.output),
+    snapshotInternalMutable(call.publicTranscript),
+    snapshotInternalMutable(call.privateTranscriptOutputs),
+  ];
+  if (call.commCommData !== undefined) restores.push(snapshotInternalMutable(call.commCommData));
+  restores.push(snapshotOwn(call));
+  return restores;
+};
+
 /** Capture each original alias once; container cells are rebound after values. */
 const capture = (context: CircuitContext, proofData: PartialProofData): JournalFrame => {
   assertLiveCircuitCall(context);
@@ -135,14 +149,8 @@ const capture = (context: CircuitContext, proofData: PartialProofData): JournalF
   restores.push(snapshotInternalMutable(proofData.publicTranscript));
   restores.push(snapshotInternalMutable(proofData.privateTranscriptOutputs));
 
-  for (const call of context.callProofDataTrace) {
-    restores.push(snapshotInternalMutable(call.input));
-    restores.push(snapshotInternalMutable(call.output));
-    restores.push(snapshotInternalMutable(call.publicTranscript));
-    restores.push(snapshotInternalMutable(call.privateTranscriptOutputs));
-    if (call.commCommData !== undefined) restores.push(snapshotInternalMutable(call.commCommData));
-    restores.push(snapshotOwn(call));
-  }
+  const capturedCalls = new Set(context.callProofDataTrace);
+  for (const call of capturedCalls) restores.push(...captureCallProofData(call));
   restores.push(snapshotOwn(context.callProofDataTrace));
   restores.push(snapshotOwn(context.callContext));
   restores.push(snapshotOwn(context.queryContexts));
@@ -151,7 +159,7 @@ const capture = (context: CircuitContext, proofData: PartialProofData): JournalF
   restores.push(snapshotOwn(context.contractStates));
   restores.push(snapshotOwn(proofData));
   restores.push(snapshotOwn(context));
-  return { context, proofData, restores };
+  return { context, proofData, restores, capturedCalls };
 };
 
 /**
@@ -179,6 +187,19 @@ export class InternalGeneratedContextTransaction {
       throw new CompactError('Generated context commit requires its active transaction journal');
     }
     return commit();
+  }
+
+  /** Enroll before binding writes; restore newer snapshots before older alias owners. */
+  enrollCompletedCall(context: CircuitContext, proofData: PartialProofData, call: CallProofData): void {
+    this.withActiveFrame(context, proofData, () => {
+      const frames = this.#frames.filter((frame) => !frame.capturedCalls.has(call));
+      if (frames.length === 0) return;
+      const restores = captureCallProofData(call);
+      for (const frame of frames) {
+        frame.restores.unshift(...restores);
+        frame.capturedCalls.add(call);
+      }
+    });
   }
 
   async transact<T>(context: CircuitContext, proofData: PartialProofData, callback: () => T | Promise<T>): Promise<T> {

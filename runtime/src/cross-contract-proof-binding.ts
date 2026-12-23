@@ -266,6 +266,7 @@ export const applyVerifiedCallProofBinding = (
       ) {
         throw new CompactError('Completed callee proof data differs from the sealed call binding');
       }
+      journal.enrollCompletedCall(caller, callerProofData, calleeProofData);
       calleeProofData.commCommData = { ...fresh.commCommData };
       callerProofData.privateTranscriptOutputs = callerProofData.privateTranscriptOutputs.concat(fresh.privateTranscriptOutputs);
       queryLedgerState(caller, callerProofData, fresh.claimProgram);
