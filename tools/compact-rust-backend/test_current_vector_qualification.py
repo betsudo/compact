@@ -470,6 +470,64 @@ fn main() {
                 result=subprocess.run([sys.executable,"-E","-s","-B",str(Path(q.__file__)),"check",*cli],env=dict(clean,COMPACT_VECTOR_QUALIFICATION_PROFILE=marker),capture_output=True,text=True,timeout=20)
                 self.assertNotEqual(result.returncode,0);self.assertIn("inherited profile requires explicit matching CLI opt-in",result.stderr)
 
+    def test_rust_refusal_path_assertion_matches_real_profile_tables(self):
+        import os
+        build = Path(__file__).absolute().parents[2] / "tools/compact-rust-proof-smoke/build.rs"
+        text = build.read_text()
+        start = text.index("    fn vector_refusal_table_path(")
+        end = text.index("    let profile = ", start)
+        helper = text[start:end]
+        start = text.index("    assert_eq!(\n        refusal_path,", end)
+        end = text.index("    let refusal: serde_json::Value", start)
+        assertion = text[start:end]
+        base_body = family.TABLE.read_bytes()
+        self.assertEqual(q.digest(base_body), family.TABLE_SHA256)
+        historical = json.loads(base_body)["activation"]["currentRefusalTable"]
+        current = dict(q.PR831_REFUSAL)
+        for pin in (historical, current):
+            path = q.ROOT / pin["path"]
+            body = path.read_bytes()
+            self.assertEqual((len(body), q.digest(body)), (pin["bytes"], pin["sha256"]))
+            self.assertEqual("100" + format(path.stat().st_mode & 0o777, "03o"), pin["mode"])
+        prefix = r'''use std::path::PathBuf;
+fn main() {
+ let root=PathBuf::from(std::env::args_os().nth(1).unwrap());
+ let refusal_path=root.join(std::env::args_os().nth(2).unwrap());
+'''
+        suffix = r''' println!("PATH_ASSERTION_ONLY_NO_QUALIFICATION");
+}
+'''
+        source = prefix + helper + '    let profile = std::env::var_os("COMPACT_VECTOR_QUALIFICATION_PROFILE");\n' + assertion + suffix
+        with tempfile.TemporaryDirectory(prefix="vector-refusal-path-") as directory:
+            directory = Path(directory)
+            rust = directory / "boundary.rs"
+            binary = directory / "boundary"
+            rust.write_text(source)
+            built = subprocess.run(["rustc", "--edition=2021", str(rust), "-o", str(binary)],
+                                   capture_output=True, text=True, timeout=30)
+            self.assertEqual(built.returncode, 0, built.stderr)
+            clean = dict(os.environ)
+            clean.pop("COMPACT_VECTOR_QUALIFICATION_PROFILE", None)
+            cases = [(None, historical, True), ("pr831-cohort-v1", current, True),
+                     (None, current, False), ("pr831-cohort-v1", historical, False),
+                     ("", current, False), ("unknown", current, False)]
+            for profile, pin, accepted in cases:
+                with self.subTest(profile=profile, path=pin["path"]):
+                    env = dict(clean)
+                    if profile is not None:
+                        env["COMPACT_VECTOR_QUALIFICATION_PROFILE"] = profile
+                    result = subprocess.run([str(binary), str(q.ROOT), pin["path"]], env=env,
+                                            capture_output=True, text=True, timeout=20)
+                    self.assertEqual(result.returncode == 0, accepted, result.stderr)
+                    self.assertEqual("PATH_ASSERTION_ONLY_NO_QUALIFICATION" in result.stdout, accepted)
+            if os.name == "posix":
+                env = {os.fsencode(k): os.fsencode(v) for k, v in clean.items()}
+                env[b"COMPACT_VECTOR_QUALIFICATION_PROFILE"] = b"\xff"
+                result = subprocess.run([str(binary), str(q.ROOT), current["path"]], env=env,
+                                        capture_output=True, timeout=20)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertNotIn(b"PATH_ASSERTION_ONLY_NO_QUALIFICATION", result.stdout)
+
     def test_rust_default_and_no_epoch_paths_precede_shared_validator(self):
         text=(q.ROOT/"tools/compact-rust-proof-smoke/build.rs").read_text()
         before,feature=text.split('#[cfg(feature = "vector-family-current-api")]\nfn configure_vector_family_epoch()',1)

@@ -1536,6 +1536,19 @@ fn configure_vector_family_epoch() {
         }
         command
     }
+    fn vector_refusal_table_path(
+        root: &std::path::Path,
+        profile: Option<&std::ffi::OsStr>,
+    ) -> std::path::PathBuf {
+        let relative = match profile {
+            None => "tools/compact-rust-backend/tests/vector-family-current/refusals/refusals.json",
+            Some(value) if value == std::ffi::OsStr::new("pr831-cohort-v1") => {
+                "tools/compact-rust-backend/tests/vector-family-current/refusals/refusals-current-v2.json"
+            }
+            Some(_) => panic!("unknown/empty/nonUnicode vector qualification profile"),
+        };
+        root.join(relative)
+    }
     let profile = std::env::var_os("COMPACT_VECTOR_QUALIFICATION_PROFILE");
     let result = vector_qualification_command(&validator, profile.as_deref())
         .arg("--context")
@@ -1627,7 +1640,7 @@ fn configure_vector_family_epoch() {
     let refusal_path = bind(&root, &activation["currentRefusalTable"], &mut inputs);
     assert_eq!(
         refusal_path,
-        root.join("tools/compact-rust-backend/tests/vector-family-current/refusals/refusals.json")
+        vector_refusal_table_path(&root, profile.as_deref())
     );
     let refusal: serde_json::Value =
         serde_json::from_slice(&std::fs::read(&refusal_path).unwrap()).unwrap();
