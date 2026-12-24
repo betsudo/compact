@@ -47,15 +47,19 @@
       "previous_sha256": "3e0358e9afd13fca4349b51161a7c53c4aa5877c0a911e953b4facc4a5dc264e"
     },
     "tools/compact-rust-backend/src/pure_native/tests/old_oracle/leaf.rs": {
-      "current_sha256": "ee74e23fafa824c16f37ed7c3445e74a4f64ce1e656c8df8802c3dbb12751911",
+      "current_sha256": "0edb08c269a135243977a748f5f51172e3f0dd615a323329edadf62b3f144df3",
       "predecessor_reconstruction": [
         {
           "current": "        Expr::ExternalContractCall { .. }\n        | Expr::WitnessCall { .. }\n",
           "previous": "        Expr::WitnessCall { .. }\n"
+        },
+        {
+          "current": "// Licensed under the Apache License, Version 2.0 (the \"License\");\n// you may not use this file except in compliance with the License.\n// You may obtain a copy of the License at\n//\n//     http://www.apache.org/licenses/LICENSE-2.0\n//\n// Unless required by applicable law or agreed to in writing, software\n// distributed under the License is distributed on an \"AS IS\" BASIS,\n// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n// See the License for the specific language governing permissions and\n// limitations under the License.\n",
+          "previous": ""
         }
       ],
       "previous_sha256": "77781f0436c09843767d82a4814c50a8e1a05aef5587fe2bfa7c5f7c0e9eac47"
     }
   },
-  "scope": "Exactly five new ExternalContractCall exhaustive-match arms reconstruct complete merged85c586 predecessor bytes before unchanged historical projections; no oracle authority refresh, normalization, source-policy relaxation or invocation capability."
+  "scope": "Exactly five ExternalContractCall exhaustive-match edits and the exact full-license completion on leaf.rs reconstruct complete merged85c586 predecessor bytes before unchanged historical projections; no oracle authority refresh, normalization, source-policy relaxation or invocation capability."
 }

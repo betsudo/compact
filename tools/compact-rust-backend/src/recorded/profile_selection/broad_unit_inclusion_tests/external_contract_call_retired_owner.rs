@@ -13,13 +13,13 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-//! Restore only the new enum arms before the unchanged retired-oracle chain.
+//! Restore exact enum arms and one license completion before the unchanged oracle chain.
 //! This test-only inverse grants no external invocation or oracle capability.
 
 use super::{Value, digest, legacy_source};
 
 const CHECKPOINT: &[u8] = include_bytes!("external-contract-call-retired-owner-v1.json");
-const CHECKPOINT_SHA256: &str = "18d45c31ae049499d3b6f111c21f66cdd39c457ecd5ba1133fe6de4bc68c9b4d";
+const CHECKPOINT_SHA256: &str = "6025d30d00741872b34b2e253bdd8a2bc07fb303ed5bc8dc0b6d212bbbe51f4a";
 
 fn manifest(bytes: &[u8]) -> Result<Value, String> {
     if digest(bytes) != CHECKPOINT_SHA256 {
@@ -65,7 +65,11 @@ mod tests {
                     .as_array()
                     .unwrap()
                     .len(),
-                1
+                if path.ends_with("/pure_native/tests/old_oracle/leaf.rs") {
+                    2
+                } else {
+                    1
+                }
             );
             let previous = before(path, &current).unwrap();
             assert_eq!(digest(previous.as_bytes()), owner["previous_sha256"]);
@@ -104,6 +108,42 @@ mod tests {
         }
         let untouched = "unlisted owner bytes";
         assert_eq!(before("unlisted-owner.rs", untouched).unwrap(), untouched);
+    }
+
+    #[test]
+    fn external_call_license_completion_restores_exact_prior_leaf_and_refuses_tampering() {
+        let (projection, root) = fixtures();
+        let path = "tools/compact-rust-backend/src/pure_native/tests/old_oracle/leaf.rs";
+        let current = std::fs::read_to_string(root.join(path)).unwrap();
+        let edits = projection["owners"][path]["predecessor_reconstruction"]
+            .as_array()
+            .unwrap();
+        assert_eq!(edits.len(), 2);
+        let license = edits[1]["current"].as_str().unwrap();
+        assert!(license.starts_with("// Licensed under the Apache License, Version 2.0"));
+        assert_eq!(edits[1]["previous"], "");
+        let prior_leaf = current.replacen(license, "", 1);
+        assert_eq!(
+            digest(prior_leaf.as_bytes()),
+            "ee74e23fafa824c16f37ed7c3445e74a4f64ce1e656c8df8802c3dbb12751911"
+        );
+        assert!(before(path, &prior_leaf).is_err());
+        let previous = before(path, &current).unwrap();
+        assert_eq!(
+            digest(previous.as_bytes()),
+            "77781f0436c09843767d82a4814c50a8e1a05aef5587fe2bfa7c5f7c0e9eac47"
+        );
+        let duplicate = current.clone() + license;
+        let mut forged = projection.clone();
+        forged["owners"][path]["current_sha256"] = Value::String(digest(duplicate.as_bytes()));
+        assert!(
+            legacy_source(path, &duplicate, &forged)
+                .unwrap_err()
+                .contains("nonunique")
+        );
+        assert!(manifest(&serde_json::to_vec(&forged).unwrap()).is_err());
+        let changed = current.replacen("// Licensed under", "// Changed under", 1);
+        assert!(before(path, &changed).is_err());
     }
 
     #[test]
