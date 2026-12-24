@@ -107,14 +107,18 @@ def policy_contract(p,key,env,read,*,fixed_profile='source430',history_bridge=Fa
         import current_emission_history_bridge as bridge
         need(profile in ('d2',hydration.PR831_PROFILE) and history_bridge and p['currentReadableRust75']==bridge.readable75_contract(),'explicit signed D2 readable75 contract required')
         for role in bridge.READABLE75_PINS.values():read(pin(role))
-    need(set(p)==({'currentReadableRust75'}if readable else set())|({'historyBridge'}if history_bridge else set())|({'semanticBridge','historicalSignedSubject','predecessor'}if profile in ('d2',hydration.PR831_PROFILE)else{'semanticBridge','historicalSignedSubject'}if profile=='e08'else set())|{'schema','purpose','caller','code','repository','workflow','events','inputs','systemTools','source69SHA256','key','authorizedActions','notQualifiedFor','qualifiedFor','bootstrap','python'}
+    current=profile==hydration.PR831_PROFILE and 'currentCompilerReuse'in p
+    need(set(p)==({'currentCompilerReuse'}if current else set())|({'currentReadableRust75'}if readable else set())|({'historyBridge'}if history_bridge else set())|({'semanticBridge','historicalSignedSubject','predecessor'}if profile in ('d2',hydration.PR831_PROFILE)else{'semanticBridge','historicalSignedSubject'}if profile=='e08'else set())|{'schema','purpose','caller','code','repository','workflow','events','inputs','systemTools','source69SHA256','key','authorizedActions','notQualifiedFor','qualifiedFor','bootstrap','python'}
         and p['schema']==(hydration.PR831_SUBJECT_SCHEMA if profile==hydration.PR831_PROFILE else hydration.D2_SUBJECT_SCHEMA if profile=='d2'else hydration.E08_SUBJECT_SCHEMA if profile=='e08'else SCHEMA)and p['purpose']==PURPOSE and p['source69SHA256']==SOURCE69
         and p['authorizedActions']==['AUTHORIZE_EXACT_INPUT_CONSISTENCY_DIGESTS']
         and p['qualifiedFor']==['CURRENT75_BYTE_EQUALITY_INPUTS']and p['notQualifiedFor']==EXCLUDED,'finite Source430 byte-input delegation required')
     if profile==hydration.PR831_PROFILE:
         need(readable and history_bridge and p['historicalSignedSubject']==hydration.E08_HISTORICAL_SUBJECT and p['predecessor']==hydration.PR831_PREDECESSOR,'pr831 predecessor/history differs')
-        hydration.pr831_bridge_contract(p['semanticBridge'])
-        v2.fixed_current_role_limit(obj(read(p['inputs']['expectedRoles'])),history_bridge=p['historyBridge'],fixed_profile=profile)
+        hydration.pr831_attestation(p)
+        if current:
+            hydration.current_compiler_reuse_contract(p['currentCompilerReuse'])
+            for value in hydration.compiler_reuse_pins():read(value)
+        v2.fixed_current_role_limit(obj(read(p['inputs']['expectedRoles'])),history_bridge=p['historyBridge'],fixed_profile=profile,current_compiler_reuse=current)
     if profile=='d2':
         need(p['historicalSignedSubject']==hydration.E08_HISTORICAL_SUBJECT and p['predecessor']==hydration.D2_PREDECESSOR,'d2 fixed predecessor differs')
         hydration.d2_bridge_contract(p['semanticBridge'])
@@ -143,8 +147,8 @@ def policy_contract(p,key,env,read,*,fixed_profile='source430',history_bridge=Fa
     need(p['inputs']['staticArchive']==ARCHIVE and p['inputs']['staticIndex']==INDEX,'fixed Source430 transport differs')
     need(len({p['inputs'][k]['path']for k in INPUTS})==8,'distinct input roles required')
 
-def source_manifest(root,roles,head,git,read,*,workflow_path='.github/workflows/build-compiler.yml',history_bridge=None,fixed_profile='source430'):
-    limit=v2.fixed_current_role_limit(roles,history_bridge=history_bridge,fixed_profile=fixed_profile)
+def source_manifest(root,roles,head,git,read,*,workflow_path='.github/workflows/build-compiler.yml',history_bridge=None,fixed_profile='source430',current_compiler_reuse=False):
+    limit=v2.fixed_current_role_limit(roles,history_bridge=history_bridge,fixed_profile=fixed_profile,current_compiler_reuse=current_compiler_reuse)
     need(type(roles)is dict and 0<len(roles)<=limit and set(roles.values())=={'consumer','verifier'},'complete finite current role domain required')
     mandatory=set(_boot.code_pins())|{_boot.entry_pin['path'],KEY,gate.SIDECAR,workflow_path}
     need(mandatory<=set(roles),'current manifest omits closed code/key/sidecar')
@@ -228,8 +232,8 @@ def main():
                 need(git('show','HEAD:'+role['path'])==pinned(role),'readable75 data must equal exact current Git bodies')
             readable_snapshot=bridge.install_readable75(root.path)
         current=source_manifest(root,expected,head,git,read,workflow_path=policy['workflow']['path'],
-            history_bridge=policy['historyBridge']if args.history_bridge is not None else None,fixed_profile=profile)
-        v2.authenticate_current(root.path,current,head,history_overlay=True,fixed_profile=profile,expected_roles=expected,history_bridge=policy.get('historyBridge'))
+            history_bridge=policy['historyBridge']if args.history_bridge is not None else None,fixed_profile=profile,current_compiler_reuse='currentCompilerReuse'in policy)
+        v2.authenticate_current(root.path,current,head,history_overlay=True,fixed_profile=profile,expected_roles=expected,history_bridge=policy.get('historyBridge'),current_compiler_reuse='currentCompilerReuse'in policy)
         stage=read(native.STAGE);repro=read(native.REPRODUCTION);source=read(history.NIX_SOURCE)
         need(obj(source)['schema']==history.NIX_SOURCE_CAPTURE and obj(repro)['schema']==history.NIX_SOURCE_REPRODUCTION and obj(repro)['compilerBuildCommit']==head
             and obj(source)['context']==context,'same-run current Source-v2 required')
@@ -261,7 +265,8 @@ def main():
             current_sources=(current_pin,current_raw),expected_roles=(roles['expectedRoles'],expected_raw),archived_capture=roles['archivedCapture'],
             static_template=(roles['staticTemplate'],template),sidecar=role_body('sidecar'),capture_index=role_body('captureIndex'),runtime_wrapper=role_body('runtimeWrapper'),
             delegation_policy=(dict(path=args.policy,bytes=len(subject),sha256=sha(subject)),subject),
-            delegation_signature=(dict(path=args.policy_signature,bytes=len(signature),sha256=sha(signature)),signature),key=(dict(path=KEY,bytes=len(key),sha256=KEY_SHA),key),fixed_profile=profile,predecessor=predecessor,history_bridge=descriptor)
+            delegation_signature=(dict(path=args.policy_signature,bytes=len(signature),sha256=sha(signature)),signature),key=(dict(path=KEY,bytes=len(key),sha256=KEY_SHA),key),fixed_profile=profile,predecessor=predecessor,history_bridge=descriptor,
+            compiler_reuse_inputs={p['path']:pinned(p)for p in hydration.compiler_reuse_pins()}if 'currentCompilerReuse'in policy else None)
         need(rendered['status']=='UNQUALIFIED_CANDIDATE_BYTES_ONLY'and set(rendered['bodies'])==set(transport.assembly.PER_INVOCATION),'exact seven unqualified outputs required')
         need(rendered['pins']=={name:dict(path=name,bytes=len(raw),sha256=sha(raw))for name,raw in rendered['bodies'].items()},'rendered whole pins differ')
         for name,raw in rendered['bodies'].items():write(root,name,raw,set(transport.assembly.PER_INVOCATION))
@@ -274,13 +279,13 @@ def main():
         need(root.namespace(gate.PREFIX)[0]=={p['path']for p in static.values()if p['path'].startswith(gate.PREFIX)}|set(transport.assembly.PER_INVOCATION),'exact115 Source430 namespace required')
         for name,state0 in observed.items():root.read(name,state0)
         for name,state0 in inputs_seen.items():inputs.read(name,state0)
-        v2.authenticate_current(root.path,current,head,history_overlay=True,fixed_profile=profile,expected_roles=expected,history_bridge=policy.get('historyBridge'))
+        v2.authenticate_current(root.path,current,head,history_overlay=True,fixed_profile=profile,expected_roles=expected,history_bridge=policy.get('historyBridge'),current_compiler_reuse='currentCompilerReuse'in policy)
         need(legacy.tools()==before_tools,'system tools changed');_boot.check();check_time()
         receipt=dict(schema='root-delegated-source430-hydration-caller-receipt/v1',delegation=verified,context=context,
             rootIdentity=identity(root),currentSources=current_pin,outputs=rendered['pins'],qualificationPins=rendered['qualification_pins'],
             signaturePurpose='ROOT_DELEGATION',qualified=False,source69Issued=False,scope='BYTE_INPUT_CONSISTENCY_ONLY')
         if readable_snapshot is not None:receipt['currentReadableRust75']=bridge.readable75_contract()
-        if profile==hydration.PR831_PROFILE:receipt.update(schema='root-delegated-pr831-cohort-hydration-caller-receipt/v1',predecessorDelegation=predecessor_verified,**rendered['profileAttestation'])
+        if profile==hydration.PR831_PROFILE:receipt.update(schema=hydration.CURRENT_REUSE_CALLER_SCHEMA if 'currentCompilerReuse'in policy else 'root-delegated-pr831-cohort-hydration-caller-receipt/v1',predecessorDelegation=predecessor_verified,**rendered['profileAttestation'])
         if profile=='d2':receipt.update(schema='root-delegated-d2-hydration-caller-receipt/v1',predecessorDelegation=predecessor_verified,**rendered['profileAttestation'])
         if profile=='e08':receipt.update(schema='root-delegated-e08-hydration-caller-receipt/v1',**rendered['profileAttestation'])
         write(e,'caller-receipt.json',data(receipt),{'caller-receipt.json'})

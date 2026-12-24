@@ -139,6 +139,10 @@
   "tools/compact-rust-backend/test_current_emission_history_bridge.py": "verifier",
   "tools/compact-rust-backend/tests/current-emission-history-v1/source-data.json": "verifier",
   "tools/compact-rust-backend/tests/current-emission-history-v1/source-data.tar.gz": "verifier",
+  "tools/compact-rust-backend/tests/current-readable-raw-v1/manifest.json": "verifier",
+  "tools/compact-rust-backend/tests/current-readable-raw-v2/capture-data.json": "verifier",
+  "tools/compact-rust-backend/tests/current-readable-raw-v2/data-review.json": "verifier",
+  "tools/compact-rust-backend/tests/current-readable-raw-v2/manifest.json": "verifier",
   "tools/compact-rust-backend/tests/pr831-cohort-v1/format-data-review.json": "verifier",
   "tools/compact-rust-backend/tests/pr831-cohort-v1/raw-data-review.json": "verifier"
 }

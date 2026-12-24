@@ -1,0 +1,70 @@
+{
+  "architecture": {
+    "CLI": "native-linux-aarch64",
+    "Scheme": "linux-x86_64-emulated",
+    "formatter": "native-linux-aarch64"
+  },
+  "captureIdentities": {
+    "executionReceiptSHA256": "039be666ea6de798d0023298d179df6a9d00ec822e3b2c2d7b53f4655204b130",
+    "formattedObservationsSHA256": "d628e3996f1fef1a44b0c34e4de961fb027754d359909d3b3a52666b339ef4b8",
+    "resultSHA256": "153cc8afa5fe9ed61140d75ccb163edf0c3e71bc491d353012bbe8e564955270",
+    "selectedFivePlanSHA256": "1b100aa3470d8223ea36d133ed168d6b094141b4f8aaa86a6ba9d876f92e1ad5"
+  },
+  "formatter": {
+    "actualOrdinaryIdentityBeforeAfterEqual": true,
+    "actualVersion": "rustfmt 1.10.0-stable (b940084d7e 2026-09-28)",
+    "bytes": 5057384,
+    "edition": "2024",
+    "effectiveConfigSHA256": "275a7876e47795a3a6a7a3b1883cc29d74576f43cc8be2bf92780e068440529d",
+    "mode": 493,
+    "sha256": "a5e97b054b5c2b92e832eafabaeb280f132f3afa6e3745e98e968cda57a4e3de"
+  },
+  "observations": [
+    {
+      "equal": true,
+      "expectedSHA256": "a028bd18decf3f7a46c2865236ed59ee8ee1079fedec4a008226ff8cbd91dcf1",
+      "formattedSHA256": "a028bd18decf3f7a46c2865236ed59ee8ee1079fedec4a008226ff8cbd91dcf1",
+      "rawSHA256": "e17c3f79cc15723c5eaf193b4f5a2f1e6ead96de686e1ac7fa8581c8469d6b76",
+      "sourceID": "current75-03"
+    },
+    {
+      "equal": true,
+      "expectedSHA256": "68c016d9c1aa67453896c697eb0178c7f6951ba500764a31a137186f21301cb0",
+      "formattedSHA256": "68c016d9c1aa67453896c697eb0178c7f6951ba500764a31a137186f21301cb0",
+      "rawSHA256": "668d9684a76af613bb151dbebf2cabf7fd4f18b42f1bc0aa685aa6ce592e1938",
+      "sourceID": "current75-52"
+    },
+    {
+      "equal": true,
+      "expectedSHA256": "203ec9e8aa9503193c6fbc838fa88d3cbbe8ae1f03bfafed95c38fe6b12d141f",
+      "formattedSHA256": "203ec9e8aa9503193c6fbc838fa88d3cbbe8ae1f03bfafed95c38fe6b12d141f",
+      "rawSHA256": "11334697daa50f6e99adf74911f25dbef8d4265466d2c99b351cc27c661e9d7c",
+      "sourceID": "current75-55"
+    },
+    {
+      "equal": true,
+      "expectedSHA256": "27e3e7585247116d228f8068ccb4b6fe6948e847898f2a282443e9fc9a559e13",
+      "formattedSHA256": "27e3e7585247116d228f8068ccb4b6fe6948e847898f2a282443e9fc9a559e13",
+      "rawSHA256": "5929d94f51d9ba131bb94574e8f69aa1137e3951cc6963c5aa0f20d33b0ced13",
+      "sourceID": "current75-64"
+    },
+    {
+      "equal": true,
+      "expectedSHA256": "560e7a368ee6e590cd5657ee3919dd645ce20992e8fb61c5259c74905ff7c675",
+      "formattedSHA256": "560e7a368ee6e590cd5657ee3919dd645ce20992e8fb61c5259c74905ff7c675",
+      "rawSHA256": "7b6cdcbf7af302929818cd1b2a3cbf382364156bcbdf210b06ab1429971bc37a",
+      "sourceID": "current75-72"
+    }
+  ],
+  "publicCLISHA256": "98ecbb8ba2e13d5d630aa5a525c77439c14a1b2464432b9da02f9611df180d42",
+  "qualified": false,
+  "rawOriginalsUnchanged": true,
+  "schema": "current-five-formatted-observations/v1",
+  "scope": "Exactly five fresh native Linux ARM64 disposable formatted-reference checks; no old22/75 formatter identity or broad owner/native-x86/SDK/proof admission.",
+  "source69SHA256": "8460b9a651c97b0a65f113aef16211cc3c340d6b5938400ecaa158bf1161f73c",
+  "sourceFreezeSHA256": "88eb9cb81b964b3a0e8e0ae1a60ba105edcdc33fdfaddb86aaede50b625ae8f1",
+  "sourceInstallCacheUnchanged": true,
+  "sourceManifestSHA256": "2290e6a75e612617ee50c7de738b3f2b18c990b13c39e095a168cbe0851056b5",
+  "sourceProvenance": "85+dirty immutable v5 snapshot; later d6 exact-content integration is a separate join",
+  "status": "COMPLETE_FRESH5_DATA_ONLY"
+}

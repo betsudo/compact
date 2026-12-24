@@ -20,6 +20,7 @@ The tutorial receipts below belong to milestone 0.3.0. The local Ledger 9 branch
 | Diagnose generation, types, recording and test failures | [Troubleshooting](troubleshooting.md) |
 | Reach a witnessed recording handle when a source circuit is named `recording` | [Recording accessor collisions](troubleshooting.md#when-a-circuit-is-named-recording) |
 | Understand proof preparation and trust boundaries | [Proof and ledger integration](proof-integration.md) |
+| Inspect private external-call transport and its unavailable execution boundary | [Experimental external-call IR](external-call-ir.md) |
 | See which examples were actually executed | [Snippet matrix](snippet-matrix.md) |
 
 Companion guides cover the [digital passport](passport.md), [capability reports](capabilities.md), [component ownership](ownership.md), and [static constraints and migrations](static-constraints.md). Their current text is reconciled with the accepted API; dated receipts retain their original source identities. The application-owned passport named-input recipe passes 25 independent stored cases.

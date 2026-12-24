@@ -216,10 +216,11 @@ def finish_batch(bindings):
     return {'oldAndSource430BarriersVerified':True,'pinsRehashed':len(pins),'qualified':False}
 
 
-def current_compiler_source(profile,native,context,historical_rows):
+def current_compiler_source(profile,native,context,historical_rows,*,current_compiler_reuse=None):
     """The actual consumer's mutually exclusive current/historical identity boundary."""
     hydration.require_fixed_profile(profile)
-    if profile==hydration.PR831_PROFILE:return hydration.pr831_current_source(native,context)
+    if profile==hydration.PR831_PROFILE:return hydration.pr831_current_source(native,context,current_compiler_reuse=current_compiler_reuse)
+    require(current_compiler_reuse is None,'compiler reuse is pr831 only')
     if profile=='d2':return hydration.d2_current_source(native,context)
     elif profile=='e08':return hydration.e08_current_source(native,context)
     else:
@@ -302,7 +303,15 @@ def load_bindings(root,admission_path,admission_sha256,compiler,*,reproduction_p
         old_raw={p['path'][len(prefix):]:p for p in old_pins if p['path'].startswith(prefix)}
         source=obj(admission['source69']);require(set(source)=={'commit','rows'}and source['commit']==SOURCE_HEAD
             and hashlib.sha256(canonical(source['rows'])).hexdigest()==SOURCE69,'historical Source430 compiler Source69 differs')
-        current_compiler_source(profile,native_value,compiler_import_context,source['rows'])
+        current_reuse=None
+        if is_v2 and profile==hydration.PR831_PROFILE:
+            source_issuance=obj(q['issuance']);subject_pin=hydration.provenance_pins(source_issuance,fixed_profile=profile)[0]
+            source_subject=hydration.delegation_subject(capture(subject_pin),_v2_inputs['expected_roles'],fixed_profile=profile,history_bridge=history_descriptor is not None)
+            current_reuse=source_subject.get('currentCompilerReuse')
+            if current_reuse is not None:
+                reuse_inputs={p['path']:capture(p)for p in hydration.compiler_reuse_pins()}
+                hydration.check_compiler_reuse_inputs(current_reuse,reuse_inputs)
+        current_compiler_source(profile,native_value,compiler_import_context,source['rows'],current_compiler_reuse=current_reuse)
         for key,digest in [('captureIndex',CAPTURE_INDEX),('captureAudit',CAPTURE_AUDIT),('comparisonAudit',COMPARISON_AUDIT),('formatterAudit',FORMAT_AUDIT),('formatterRows',FORMAT_ROWS)]:
             require(admission[key]['sha256']==digest,'Source430 exact independently reviewed evidence role differs')
         index=obj(admission['captureIndex']);capture_index(index)
@@ -370,14 +379,14 @@ def load_bindings(root,admission_path,admission_sha256,compiler,*,reproduction_p
                     fixed_profile=profile,history_bridge=True)
                 role_authority=role_subject['historyBridge']
             rows,_=v2.source_boundary(_v2_inputs['archived_capture'],streamed,source['rows'],manifest,
-                compiler_import_context['source_sha'],_v2_inputs['expected_roles'],history_bridge=role_authority,fixed_profile=profile)
-            v2.authenticate_current(root,manifest,compiler_import_context['source_sha'],history_overlay=True,fixed_profile=profile,expected_roles=_v2_inputs['expected_roles'],history_bridge=role_authority)
+                compiler_import_context['source_sha'],_v2_inputs['expected_roles'],history_bridge=role_authority,fixed_profile=profile,current_compiler_reuse=current_reuse is not None)
+            v2.authenticate_current(root,manifest,compiler_import_context['source_sha'],history_overlay=True,fixed_profile=profile,expected_roles=_v2_inputs['expected_roles'],history_bridge=role_authority,current_compiler_reuse=current_reuse is not None)
             if profile==hydration.PR831_PROFILE:
-                # source_boundary authenticated the exact142-role sibling; the
-                # unchanged static108 plus seven invocation files need257 pins.
+                # Keep historical142+115 exact; the explicit four-premise
+                # compiler reuse sibling alone needs146+115=261 pins.
                 require(len(history.legacy.directory_files(root,PREFIX.rstrip('/')))==115,
                         'exact pr831115 Source430 namespace required')
-                metadata_pin_limit=257
+                metadata_pin_limit=261 if current_reuse is not None else 257
             require(compiler_import_context['run_id']!=v2.ARCHIVED_RUN,'archived capture cannot become current invocation')
             for row in rows:
                 capture({k:row[k]for k in ('path','bytes','sha256')})
@@ -393,7 +402,7 @@ def load_bindings(root,admission_path,admission_sha256,compiler,*,reproduction_p
             subject_pin=hydration.provenance_pins(issuance,fixed_profile=profile)[0]
             current_subject=hydration.delegation_subject(capture(subject_pin),_v2_inputs['expected_roles'],fixed_profile=profile,history_bridge=history_descriptor is not None)
             hydration.pr831_predecessor({r['path']:capture(r)for r in hydration.PR831_PREDECESSOR.values()},hydration.PR831_PREDECESSOR_ROLES)
-            expected_policy.update(schema='root-pr831-cohort-current75-input-policy/v1',**hydration.pr831_bridge_contract(current_subject['semanticBridge']))
+            expected_policy.update(schema=hydration.pr831_policy_schema(current_subject),**hydration.pr831_attestation(current_subject))
             require(history_descriptor is not None,'pr831 requires explicit fixed f12 history projection')
             import current_emission_history_bridge as bridge
             expected_policy['historyBridge']=bridge.activation()
@@ -431,7 +440,7 @@ def load_bindings(root,admission_path,admission_sha256,compiler,*,reproduction_p
         require(namespace=={p for p in pins if p.startswith(PREFIX)},'Source430 namespace has missing/extra evidence')
         if profile==hydration.PR831_PROFILE:
             require(len(namespace)==115 and set(pins)==namespace|set(_v2_inputs['expected_roles']),
-                    'exact pr831142 current and115 Source430 pin union required')
+                    'exact pr831146 current and115 Source430 pin union required'if current_reuse is not None else'exact pr831142 current and115 Source430 pin union required')
         snap=Snapshot(canonical(list(pins.values())),canonical(states),canonical(sorted(namespace)),old_bindings,canonical(sorted(bulk_paths)),bulk_limit);bindings={}
         for ordinal,(row,base,entry)in selected.items():
             case=[p for p in admission['overrides'].values()if '/fixture-%02d/'%ordinal in p['path']]

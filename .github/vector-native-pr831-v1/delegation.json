@@ -4,9 +4,9 @@
     "ADMIT_COMPLETED_NATIVE_VECTOR_SERVICE_PINS"
   ],
   "bootstrap": {
-    "bytes": 17547,
+    "bytes": 17548,
     "path": ".github/scripts/native_vector_entry.py",
-    "sha256": "9bf02b1253facea54551fdde626af1f1c539da7ba6f40b5adcf88cc7b67a1931"
+    "sha256": "8f988cbe2a8fe3e461d22360128bd7e3e90c18638cba779d7c38b84302aad0b4"
   },
   "caller": {
     "bytes": 32647,
@@ -40,9 +40,9 @@
       "sha256": "ee11d2fdb68d15fb14f69bca816f48f9eb2f68a7314bea39a9376882c12a2297"
     },
     ".github/scripts/native_vector_legacy.py": {
-      "bytes": 50530,
+      "bytes": 53563,
       "path": ".github/scripts/native_vector_legacy.py",
-      "sha256": "f20bc8eff58ea93288857bdefca86ce7e2dedb7bf3587c8c59db97ede0c6a2d8"
+      "sha256": "34c2ac2da22f7ac254f089f11982233edc1574a36dd0b9c17c01eb66e82e77bc"
     },
     ".github/scripts/stage_current_emission_ci.py": {
       "bytes": 13622,
@@ -85,14 +85,14 @@
       "sha256": "120a24b5880a97bd2a1b10774c2e6d200067b103161eb94e1679080cb110fb83"
     },
     "tools/compact-rust-backend/current_vector_qualification.py": {
-      "bytes": 66332,
+      "bytes": 69895,
       "path": "tools/compact-rust-backend/current_vector_qualification.py",
-      "sha256": "b72e42639cc52aed34e1e902c28be74fa87003ef3c3d72aac6a45a8dc83a3c6e"
+      "sha256": "6f2d9a25aaf80c434634f62f515c12af9c472753335bfa431104eb2a6b6d5da2"
     },
     "tools/compact-rust-backend/current_vector_refusals.py": {
-      "bytes": 7851,
+      "bytes": 13272,
       "path": "tools/compact-rust-backend/current_vector_refusals.py",
-      "sha256": "d0dea8147f6e36973b7e7c568490487240ece02092f608db430f9f0d78c3e86b"
+      "sha256": "6616575bdcc714e38357340dd7ef539eb2e4738405b8d1950ca3bc489beb5d4f"
     },
     "tools/compact-rust-backend/fixture_inventory.py": {
       "bytes": 27232,
@@ -120,9 +120,9 @@
       "sha256": "d4824da00e1a705d31f9cdec4025221ac436340164684dbb1559e2f16c46decc"
     },
     "tools/compact-rust-backend/source430_v2_evidence.py": {
-      "bytes": 24801,
+      "bytes": 26381,
       "path": "tools/compact-rust-backend/source430_v2_evidence.py",
-      "sha256": "a709d88a384c032349e2d3067c9ee101f3fdb0fb77a91b1e320439a9095d6131"
+      "sha256": "6a4273153f0915d44fba22704c8ba451419fbcd123ea855b1402708e8b11a492"
     },
     "tools/compact-rust-backend/source_consumer_gate.py": {
       "bytes": 9000,
@@ -152,19 +152,19 @@
   ],
   "inputs": {
     "actorPeer": {
-      "bytes": 6347,
+      "bytes": 2309,
       "path": ".github/vector-native-pr831-v1/actor-source.json",
-      "sha256": "23c761b26965c2f2f9eace60195b0a7997ad76fe3025c1d604a742c9822dc31f"
+      "sha256": "30fb8be04315184ac3a6308752d4205ecefb993e9a9a7947e2d2a7016333b6a0"
     },
     "actorPlan": {
-      "bytes": 7389,
+      "bytes": 7390,
       "path": ".github/vector-native-pr831-v1/actor-plan.json",
-      "sha256": "b319d0845e9d4d31ed40b8dba46fb12980705e691ba9ff3fe70b56ec2e30f6c1"
+      "sha256": "a93793ab659e48099762d581452c1e032aea57a3c8e5f6741ea39efa83d30126"
     },
     "cohortContext": {
-      "bytes": 2344,
+      "bytes": 3447,
       "path": ".github/vector-native-pr831-v1/cohort-context.json",
-      "sha256": "8c07ff73264929ac139f687d5d21b27bcbd8077bceb4c9ec568696e4396910d2"
+      "sha256": "b77a147e0540493e7c036aab0ea5aeb2142acfe7c383306cea3d46760076e190"
     },
     "runtime": {
       "bytes": 84545,
@@ -225,8 +225,8 @@
     "gpgv": "/usr/bin/gpgv"
   },
   "workflow": {
-    "bytes": 194859,
+    "bytes": 195490,
     "path": ".github/workflows/build-compiler.yml",
-    "sha256": "156df35df672ea000fbbf6c83454fa8e70929c963bb9b04d8e3465a6f17b2b4a"
+    "sha256": "e82b9ec3184c14f3322fe21b3404e6c6f0d1f39104d0e680abe0c471172fa52c"
   }
 }

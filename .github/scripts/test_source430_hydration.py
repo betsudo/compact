@@ -29,6 +29,17 @@ sys.path.insert(0,str(ROOT/'tools/compact-rust-backend'))
 import source430_hydration as h
 import current_emission_source430_gate as gate
 
+def historical_pr831_roles():
+    roles=json.loads((ROOT/'.github/pr831-cohort-fixture/expected-roles.json').read_bytes())
+    return {n:r for n,r in roles.items()if n not in h.v2.CURRENT_REUSE_ROLE_ADDITIONS}
+
+def historical_pr831_compiler_rows():
+    raw=(ROOT/'tools/compact-rust-backend/tests/current-readable-raw-v1/manifest.json').read_bytes()
+    assert h.digest(raw)=='eafdcd207786236179f27a4f51e6778ed341ef16e8163e10d9b07d8f0665c222'
+    table=json.loads(raw);runtime={p['path']for p in table['familySDK']['sharedMetadata']['runtimePins']}
+    return sorted([{k:p[k]for k in ('path','bytes','sha256')}for p in table['contextPins']if p['path']not in runtime],key=lambda p:p['path'])
+
+
 def pair(path,value):
     raw=value if isinstance(value,bytes)else h.data(value)
     return h.pin(path,raw),raw
@@ -181,7 +192,7 @@ class Pr831FixedFixtureControls(unittest.TestCase):
             with self.subTest(name=name),self.assertRaises(ValueError):h.require_fixed_profile(name)
 
     def test_current69_frame_accepts_exact_new_rows_and_refuses_old_or_mixed(self):
-        recipe_rows=json.loads((ROOT/'.github/scheme-ci/current.json').read_bytes())['source69']
+        recipe_rows=historical_pr831_compiler_rows()
         rows=[{k:r[k]for k in ('path','bytes','sha256')}for r in recipe_rows]
         self.assertEqual(h.digest(h.canonical(sorted(rows,key=lambda r:r['path']))),
                          '352ee3b73bef8ba3db222b60b9693f49d7413980df407077e5295eb61ba1ecfc')
@@ -220,14 +231,16 @@ class Pr831FixedFixtureControls(unittest.TestCase):
             currentCompilerSource69=h.PR831_SOURCE69,rawDataReview=review('raw-data-review.json'),
             formatterDataReview=review('format-data-review.json'))
 
-    def test_exact142_role_profile_renders_unqualified_seven_body_unit_frame(self):
+    def pr831_args(self,*,reuse=False):
         import current_emission_history_bridge as history
-        args=fixture();roles=json.loads((ROOT/'.github/pr831-cohort-fixture/expected-roles.json').read_bytes())
+        args=fixture();roles=historical_pr831_roles()
+        if reuse:roles.update(h.v2.CURRENT_REUSE_ROLE_ADDITIONS)
         role_pair=pair('.github/pr831-cohort-fixture/expected-roles.json',roles)
         subject=json.loads(args['delegation_policy'][1]);subject.update(schema=h.PR831_SUBJECT_SCHEMA,
             historicalSignedSubject=h.E08_HISTORICAL_SUBJECT,predecessor=h.PR831_PREDECESSOR,
             semanticBridge=self.actual_bridge(),historyBridge=history.activation(),
             currentReadableRust75=history.readable75_contract())
+        if reuse:subject['currentCompilerReuse']=dict(schema='compact-pr831-compiler-reuse/v1',purpose='RUST_PROGRAMS_BYTE_EQUALITY_ONLY',previousSource69=h.PR831_SOURCE69,currentSource69=h.CURRENT_SOURCE69,**copy.deepcopy(h.CURRENT_REUSE_PINS))
         subject['inputs']['expectedRoles']=role_pair[0]
         policy=pair('.github/pr831-cohort-fixture/delegation.json',subject)
         # Deliberately opaque UNIT bytes, as in fixture(); never a verified signature.
@@ -243,12 +256,16 @@ class Pr831FixedFixtureControls(unittest.TestCase):
             rows=[dict(path=name,bytes=len(raw),sha256=h.digest(raw),mode=0o755 if (ROOT/name).is_file()
                   and (ROOT/name).stat().st_mode&0o111 else 0o644,role=roles[name])
                   for name,raw in source_bodies.items()]))
-        recipe_rows=json.loads((ROOT/'.github/scheme-ci/current.json').read_bytes())['source69']
+        if reuse:args['compiler_reuse_inputs']={p['path']:(ROOT/p['path']).read_bytes()for p in h.compiler_reuse_pins()}
+        recipe_rows=json.loads((ROOT/'.github/scheme-ci/current.json').read_bytes())['source69']if reuse else historical_pr831_compiler_rows()
         args['native_source_v2']=pair(args['native_source_v2'][0]['path'],dict(
             schema='compact-current-emission-nix-forwarder-reproduction/v2',
             compilerBuildCommit=args['current_context']['source_sha'],
             compilerSource=[{k:r[k]for k in ('path','bytes','sha256')}for r in recipe_rows]))
-        result=h.render_hydration(**args)
+        return args
+
+    def test_exact142_role_profile_renders_unqualified_seven_body_unit_frame(self):
+        args=self.pr831_args();roles=historical_pr831_roles();result=h.render_hydration(**args)
         self.assertEqual(result['status'],'UNQUALIFIED_CANDIDATE_BYTES_ONLY')
         self.assertFalse(result['cryptographicVerificationPerformed'])
         self.assertEqual(set(result['bodies']),set(h.FUTURE))
@@ -289,7 +306,7 @@ class Pr831FixedFixtureControls(unittest.TestCase):
 
     def test_exact_sibling142_roster_and_old137_132_domains(self):
         import current_emission_history_bridge as history
-        roles=json.loads((ROOT/'.github/pr831-cohort-fixture/expected-roles.json').read_bytes())
+        roles=historical_pr831_roles()
         old=json.loads((ROOT/'.github/d2-fixture/expected-roles.json').read_bytes())
         activation=history.activation();limit=h.v2.fixed_current_role_limit
         self.assertEqual(len(roles),142);self.assertEqual(len(old),137)
@@ -318,6 +335,78 @@ class Pr831FixedFixtureControls(unittest.TestCase):
         self.assertEqual(result['currentCompilerSource69'],
                          'd2ea6bf0e0cf3ca193da57f176fec353d739d2ee37583009ae7cf6325f5f216f')
         self.assertEqual(result['historicalOracleSource69'],h.v2.SOURCE69)
+
+
+class CurrentCompilerReuseControls(unittest.TestCase):
+    pr831_args=Pr831FixedFixtureControls.pr831_args
+    actual_bridge=Pr831FixedFixtureControls.actual_bridge
+    """New explicit Data reuse; old142/source352 framing remains a separate branch."""
+    def test_current_clause_is_exact_and_new_source_never_inferred(self):
+        args=self.pr831_args(reuse=True);subject=h.decode(args['delegation_policy'][1]);reuse=subject['currentCompilerReuse'];native=h.decode(args['native_source_v2'][1]);context=args['current_context']
+        with self.assertRaises(ValueError):h.pr831_current_source(native,context)
+        self.assertEqual(h.pr831_current_source(native,context,current_compiler_reuse=reuse),native['compilerSource'])
+        self.assertEqual(gate.current_compiler_source(h.PR831_PROFILE,native,context,[],current_compiler_reuse=reuse),native['compilerSource'])
+        for change in ['epoch','purpose','pin','extra','missing']:
+            bad=copy.deepcopy(reuse)
+            if change=='epoch':bad['previousSource69']=h.D2_SOURCE69
+            elif change=='purpose':bad['purpose']='PROOF'
+            elif change=='pin':bad['currentTable']['sha256']='0'*64
+            elif change=='extra':bad['qualified']=True
+            else:del bad['baseTable']
+            with self.subTest(change=change),self.assertRaises(ValueError):h.current_compiler_reuse_contract(bad)
+        with self.assertRaises(ValueError):gate.current_compiler_source('d2',native,context,[],current_compiler_reuse=reuse)
+
+    def test_exact146_roles_need_explicit_current_clause(self):
+        import current_emission_history_bridge as history
+        old=historical_pr831_roles();roles=dict(old,**h.v2.CURRENT_REUSE_ROLE_ADDITIONS);activation=history.activation();limit=h.v2.fixed_current_role_limit
+        self.assertEqual(limit(roles,history_bridge=activation,fixed_profile=h.PR831_PROFILE,current_compiler_reuse=True),146)
+        with self.assertRaises(ValueError):limit(roles,history_bridge=activation,fixed_profile=h.PR831_PROFILE)
+        with self.assertRaises(ValueError):limit(old,history_bridge=activation,fixed_profile=h.PR831_PROFILE,current_compiler_reuse=True)
+        for change in ['missing','extra','role','old-role']:
+            bad=copy.deepcopy(roles)
+            if change=='missing':bad.pop(next(iter(h.v2.CURRENT_REUSE_ROLE_ADDITIONS)))
+            elif change=='extra':bad['unit-extra.py']='verifier'
+            elif change=='role':bad[next(iter(h.v2.CURRENT_REUSE_ROLE_ADDITIONS))]='consumer'
+            else:bad[next(k for k,v in old.items()if v=='consumer')]='verifier'
+            with self.subTest(change=change),self.assertRaises(ValueError):limit(bad,history_bridge=activation,fixed_profile=h.PR831_PROFILE,current_compiler_reuse=True)
+
+    def test_current_render_preserves_history_but_uses_closed_successor_issuance(self):
+        args=self.pr831_args(reuse=True);subject=h.decode(args['delegation_policy'][1]);result=h.render_hydration(**args);att=result['profileAttestation'];issuance=h.decode(result['bodies'][h.FUTURE[3]])
+        self.assertEqual(len(result['expected_roles']),146);self.assertEqual(att['predecessorCompilerSource69'],h.PR831_SOURCE69);self.assertEqual(att['currentCompilerSource69'],h.CURRENT_SOURCE69)
+        self.assertEqual(att['semanticBridgeSHA256'],h.digest(h.canonical(subject['semanticBridge'])))
+        self.assertEqual(att['currentCompilerReuseSHA256'],h.digest(h.canonical(subject['currentCompilerReuse'])))
+        self.assertEqual(issuance['schema'],h.CURRENT_REUSE_ISSUANCE_SCHEMA);self.assertEqual(h.decode(result['bodies'][h.FUTURE[2]])['schema'],h.CURRENT_REUSE_POLICY_SCHEMA)
+        self.assertEqual(len(h.provenance_pins(issuance,fixed_profile=h.PR831_PROFILE)),10)
+        for change in ['old-schema','missing-extra','retag-source']:
+            bad=copy.deepcopy(issuance)
+            if change=='old-schema':bad['schema']=h.PR831_ISSUANCE_SCHEMA
+            elif change=='missing-extra':bad.pop('currentCompilerReuseSHA256')
+            else:bad['currentCompilerReuseSHA256']='0'*64
+            if change=='retag-source':
+                # A typed shape alone cannot authenticate a changed reuse digest.
+                provenance={p['path']:raw for p,raw in (args['delegation_policy'],args['delegation_signature'],args['expected_roles'],args['key'])}
+                provenance.update(args['predecessor']);provenance.update(args['compiler_reuse_inputs']);provenance[h.FUTURE[4]]=args['delegation_signature'][1]
+                with self.assertRaises(ValueError):h.check_delegated_issuance(bad,policy_sha=issuance['policySHA256'],raw_roster_sha=issuance['admittedRawRosterSHA256'],rust75_sha=issuance['expectedRust75SHA256'],expected_roles=result['expected_roles'],bodies=provenance,fixed_profile=h.PR831_PROFILE,history_bridge=True)
+            else:
+                with self.subTest(change=change),self.assertRaises(ValueError):h.provenance_pins(bad,fixed_profile=h.PR831_PROFILE)
+        self.assertFalse(result['cryptographicVerificationPerformed']);self.assertEqual(set(result['bodies']),set(h.FUTURE))
+
+    def test_reuse_premises_and_historical_semantic_bridge_are_not_optional(self):
+        for change in ['missing','tampered','old-source','old-bridge','no-clause','mode']:
+            args=self.pr831_args(reuse=True)
+            if change=='missing':args['compiler_reuse_inputs'].pop(next(iter(args['compiler_reuse_inputs'])))
+            elif change=='tampered':
+                name=next(iter(args['compiler_reuse_inputs']));args['compiler_reuse_inputs'][name]+=b' '
+            elif change=='mode':
+                value=h.decode(args['current_sources'][1]);next(r for r in value['rows']if r['path']==h.CURRENT_REUSE_PINS['baseTable']['path'])['mode']=0o755;args['current_sources']=pair(args['current_sources'][0]['path'],value)
+            elif change=='old-source':
+                native=h.decode(args['native_source_v2'][1]);native['compilerSource']=historical_pr831_compiler_rows();args['native_source_v2']=pair(args['native_source_v2'][0]['path'],native)
+            else:
+                subject=h.decode(args['delegation_policy'][1])
+                if change=='old-bridge':subject['semanticBridge']['currentCompilerSource69']=h.CURRENT_SOURCE69
+                else:subject.pop('currentCompilerReuse')
+                args['delegation_policy']=pair(args['delegation_policy'][0]['path'],subject)
+            with self.subTest(change=change),self.assertRaises(ValueError):h.render_hydration(**args)
 
 
 if __name__=='__main__':unittest.main()

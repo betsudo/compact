@@ -322,6 +322,9 @@ class CurrentReadableCohortAdmissionTests(unittest.TestCase):
         data = self.table()
         self.assertTrue({gate.ROOT / p["path"] for p in data["runtime"] + data["provenance"]} <= set(paths))
         self.assertIn(gate.ROOT / "tools/compact-rust-backend/tests/current-readable-raw-v1/manifest.json", paths)
+        for name in ("manifest.json", "capture-data.json", "data-review.json"):
+            self.assertIn(gate.ROOT / "tools/compact-rust-backend/tests/current-readable-raw-v2" / name,
+                          paths)
         environment = {}
         gate.current_environment(environment, readable_sdk=True, readable_profile="pr831-cohort-v1")
         self.assertEqual(environment, {"COMPACT_EXTENDED_API_SOURCE_EPOCH": gate.TABLE_SHA256,

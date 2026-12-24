@@ -187,14 +187,14 @@ def _readable_rows():
 PR831_PROFILE = "pr831-cohort-v1"
 PROFILE_MARKER = "COMPACT_EXTENDED_READABLE_SDK_PROFILE"
 PR831_AUTHORITY = {
-    "path": "tools/compact-rust-backend/tests/current-readable-raw-v1/manifest.json",
-    "bytes": 453184, "mode": "100644",
-    "sha256": "eafdcd207786236179f27a4f51e6778ed341ef16e8163e10d9b07d8f0665c222",
+    "path": "tools/compact-rust-backend/tests/current-readable-raw-v2/manifest.json",
+    "bytes": 1501, "mode": "100644",
+    "sha256": "9786b595e1372e9606d3febfb044c1a5626785842ba212e201199ce49a42662b",
 }
 PR831_HELPER = {
     "path": "tools/compact-rust-backend/current_readable_raw.py",
-    "bytes": 19585, "mode": "100644",
-    "sha256": "8852859f449f42723f45baf4141e9cf0adc50fa248a0749e1c4560907518ae12",
+    "bytes": 26937, "mode": "100644",
+    "sha256": "b0ced0859143d4e1f77948b852a0aa248b1865eb11788e991246cff490897928",
 }
 PR831_RUNTIME_SUCCESSORS = frozenset((
     "runtime-rs/Cargo.toml", "runtime-rs/compatibility.json",
@@ -230,17 +230,7 @@ def _pr831_runtime(data):
         raise ValueError("only exact three pr831 runtime pin successors permitted")
     # Retain all physical authority premises, using the same complete pin walk
     # as current_readable_raw.inputs, without selecting its unrelated RAW lane.
-    premises = {authority, helper}
-    def collect(value):
-        if isinstance(value, dict):
-            if {"path", "bytes", "sha256", "mode"} <= value.keys():
-                premises.add(_checked(value))
-            for child in value.values():
-                collect(child)
-        elif isinstance(value, list):
-            for child in value:
-                collect(child)
-    collect(captured)
+    premises = {authority, helper, *raw.authority_inputs()}
     selected = [current[pin["path"]] if pin["path"] in PR831_RUNTIME_SUCCESSORS else pin
                 for pin in data["runtime"]]
     return selected, sorted(premises)

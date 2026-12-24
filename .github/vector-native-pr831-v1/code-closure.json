@@ -1,9 +1,9 @@
 {
   "bootstrap": {
-    "bytes": 17547,
+    "bytes": 17548,
     "mode": "100644",
     "path": ".github/scripts/native_vector_entry.py",
-    "sha256": "9bf02b1253facea54551fdde626af1f1c539da7ba6f40b5adcf88cc7b67a1931"
+    "sha256": "8f988cbe2a8fe3e461d22360128bd7e3e90c18638cba779d7c38b84302aad0b4"
   },
   "code": {
     ".github/local-ci/original7/resource_ledger.py": {
@@ -43,10 +43,10 @@
       "sha256": "ee11d2fdb68d15fb14f69bca816f48f9eb2f68a7314bea39a9376882c12a2297"
     },
     ".github/scripts/native_vector_legacy.py": {
-      "bytes": 50530,
+      "bytes": 53563,
       "mode": "100644",
       "path": ".github/scripts/native_vector_legacy.py",
-      "sha256": "f20bc8eff58ea93288857bdefca86ce7e2dedb7bf3587c8c59db97ede0c6a2d8"
+      "sha256": "34c2ac2da22f7ac254f089f11982233edc1574a36dd0b9c17c01eb66e82e77bc"
     },
     ".github/scripts/stage_current_emission_ci.py": {
       "bytes": 13622,
@@ -97,16 +97,16 @@
       "sha256": "120a24b5880a97bd2a1b10774c2e6d200067b103161eb94e1679080cb110fb83"
     },
     "tools/compact-rust-backend/current_vector_qualification.py": {
-      "bytes": 66332,
+      "bytes": 69895,
       "mode": "100644",
       "path": "tools/compact-rust-backend/current_vector_qualification.py",
-      "sha256": "b72e42639cc52aed34e1e902c28be74fa87003ef3c3d72aac6a45a8dc83a3c6e"
+      "sha256": "6f2d9a25aaf80c434634f62f515c12af9c472753335bfa431104eb2a6b6d5da2"
     },
     "tools/compact-rust-backend/current_vector_refusals.py": {
-      "bytes": 7851,
+      "bytes": 13272,
       "mode": "100644",
       "path": "tools/compact-rust-backend/current_vector_refusals.py",
-      "sha256": "d0dea8147f6e36973b7e7c568490487240ece02092f608db430f9f0d78c3e86b"
+      "sha256": "6616575bdcc714e38357340dd7ef539eb2e4738405b8d1950ca3bc489beb5d4f"
     },
     "tools/compact-rust-backend/fixture_inventory.py": {
       "bytes": 27232,
@@ -139,10 +139,10 @@
       "sha256": "d4824da00e1a705d31f9cdec4025221ac436340164684dbb1559e2f16c46decc"
     },
     "tools/compact-rust-backend/source430_v2_evidence.py": {
-      "bytes": 24801,
+      "bytes": 26381,
       "mode": "100644",
       "path": "tools/compact-rust-backend/source430_v2_evidence.py",
-      "sha256": "a709d88a384c032349e2d3067c9ee101f3fdb0fb77a91b1e320439a9095d6131"
+      "sha256": "6a4273153f0915d44fba22704c8ba451419fbcd123ea855b1402708e8b11a492"
     },
     "tools/compact-rust-backend/source_consumer_gate.py": {
       "bytes": 9000,
@@ -173,7 +173,7 @@
     "bytes": 15432,
     "mode": "100644",
     "path": ".github/scripts/source430_native_entry.py",
-    "sha256": "96699cf7cc7ba34c790f038f813b8403599c40016b1e1068e0ff28a3ff61a8df"
+    "sha256": "fb06789ba5523681242424e945391bcd94e60afd2354443f9e6e269afbc38c41"
   },
   "fixtureCode": {
     ".github/scripts/assemble_source430_byte_inputs.py": {
@@ -189,10 +189,10 @@
       "sha256": "27e2ec3b112843dbd995fdfc9cf017ddea1a0e1603f438c41e2db73d281e97af"
     },
     ".github/scripts/authorize_source430_inputs.py": {
-      "bytes": 25005,
+      "bytes": 25767,
       "mode": "100644",
       "path": ".github/scripts/authorize_source430_inputs.py",
-      "sha256": "1d1517e1b1967621a2b5ca8e6e3615f8911f2a223396475da4efabf9f2818053"
+      "sha256": "054cf14896cc04ab58fd084fece725c84bb10f1a5504b6e71bc9a097ea686f0e"
     },
     ".github/scripts/build_source430_byte_evidence.py": {
       "bytes": 21663,
@@ -255,10 +255,10 @@
       "sha256": "409840d1e155d8d4e40085c4e94e67111ed82c2de6a9e9b5ef45f46f6f7b85d6"
     },
     "tools/compact-rust-backend/current_emission_source430_gate.py": {
-      "bytes": 38062,
+      "bytes": 39112,
       "mode": "100644",
       "path": "tools/compact-rust-backend/current_emission_source430_gate.py",
-      "sha256": "3015d2e4ebe2200df406a190f5addb03ee15c0fbf8710e3877a333631726be16"
+      "sha256": "4d7624ce9027f6b044c8cd3a940c7bc1e3b8f52da90ad9713e7ecc8e2d8608b0"
     },
     "tools/compact-rust-backend/fixture_inventory.py": {
       "bytes": 27232,
@@ -285,16 +285,16 @@
       "sha256": "ffdea6f796420951b579fc393646bd9baf46b7ffb17d69eaa40b90a95cfb100b"
     },
     "tools/compact-rust-backend/source430_hydration.py": {
-      "bytes": 43136,
+      "bytes": 48704,
       "mode": "100644",
       "path": "tools/compact-rust-backend/source430_hydration.py",
-      "sha256": "c2684960046f25967d77177ac367f8e2e4237d30deb7436324aaa28794ae49fd"
+      "sha256": "819444746116c3a82ee0d5ceb8906bed0eac1e3074bc1b6e94fad3a9daa372d4"
     },
     "tools/compact-rust-backend/source430_v2_evidence.py": {
-      "bytes": 24801,
+      "bytes": 26381,
       "mode": "100644",
       "path": "tools/compact-rust-backend/source430_v2_evidence.py",
-      "sha256": "a709d88a384c032349e2d3067c9ee101f3fdb0fb77a91b1e320439a9095d6131"
+      "sha256": "6a4273153f0915d44fba22704c8ba451419fbcd123ea855b1402708e8b11a492"
     },
     "tools/compact-rust-backend/source_consumer_gate.py": {
       "bytes": 9000,
@@ -304,16 +304,16 @@
     }
   },
   "fixtureProfile": {
-    "SHA256": "485948bdbc7af2da75adc92c81a7e68c9ab1b03c064f54124c8506474869caaf",
+    "SHA256": "e64ad6cf73df9e55ca061c5ac27867838b4564d626457d3134618259c272b347",
     "profile": "pr831-cohort-v1",
-    "roles": 142
+    "roles": 146
   },
   "profile": "pr831-cohort-v1",
   "schema": "fixed-pr831-afterimage-code-closure/v1",
   "workflow": {
-    "bytes": 194859,
+    "bytes": 195490,
     "mode": "100644",
     "path": ".github/workflows/build-compiler.yml",
-    "sha256": "156df35df672ea000fbbf6c83454fa8e70929c963bb9b04d8e3465a6f17b2b4a"
+    "sha256": "e82b9ec3184c14f3322fe21b3404e6c6f0d1f39104d0e680abe0c471172fa52c"
   }
 }

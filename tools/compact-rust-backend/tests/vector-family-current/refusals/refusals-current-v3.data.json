@@ -1,0 +1,482 @@
+{
+  "allClientsReapedAndContainerStopped": true,
+  "architecture": {
+    "CLI": "native-linux-aarch64",
+    "Scheme": "linux-x86_64-emulated"
+  },
+  "baseTableSHA256": "efcd8edaffd69998e34316aca9f4a1784b26bbb4ad849f2cf4fd648dc3a83066",
+  "captureIdentities": {
+    "compilerBinarySHA256": "cc37118fefa09196a7ee35d1043df5bf7f43ca17914eaa432d960c31cda2ed13",
+    "executionReceiptSHA256": "039be666ea6de798d0023298d179df6a9d00ec822e3b2c2d7b53f4655204b130",
+    "hostTerminalSHA256": "782070218e81c3f9caaa66518fd01e8d0389d0d60f819fd46691e4bcf47dadf2",
+    "resultSHA256": "153cc8afa5fe9ed61140d75ccb163edf0c3e71bc491d353012bbe8e564955270",
+    "typedObservationsSHA256": "9c0e96dc8df025790999d2c14d7ef36c5a884c5a7c58bc8bc90cbb0d67085212",
+    "workerSHA256": "dce38f796e38a02205ab04c79ff9ac0691b0707e428edf5c71597dcb4659c9d5"
+  },
+  "observations": [
+    {
+      "current": "tools/compact-rust-backend/tests/vector-family-current/refusals/stateful_product_vector_widening/boolean_numeric.compact",
+      "exit": 255,
+      "id": "product-negative-boolean_numeric",
+      "originalPurposePassed": true,
+      "outputDestinationAbsent": true,
+      "profileFlags": [
+        "--target",
+        "rust",
+        "--skip-zk",
+        "--rust-runtime-root",
+        "SOURCE_ROOT"
+      ],
+      "sourceSHA256": "2ef72e0f87b996e9110fe758116f89e3bafa75848b376478534f6c50b4d13680",
+      "stderrSHA256": "abc777986f4e843d9646c7d12087da5521d0598f556b802a5ef5f0a92c803747",
+      "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "current": "tools/compact-rust-backend/tests/vector-family-current/refusals/stateful_product_vector_widening/explicit_narrow.compact",
+      "exit": 255,
+      "id": "product-negative-explicit_narrow",
+      "originalPurposePassed": true,
+      "outputDestinationAbsent": true,
+      "profileFlags": [
+        "--target",
+        "rust",
+        "--skip-zk",
+        "--rust-runtime-root",
+        "SOURCE_ROOT"
+      ],
+      "sourceSHA256": "237e3710454b17d3169751852d3c5795e498d6000630807f1421673e67546777",
+      "stderrSHA256": "2047a3ed579368cfb5d96824a5e3c2788e74846c60a4e596856a961f11611539",
+      "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "current": "tools/compact-rust-backend/tests/vector-family-current/refusals/stateful_product_vector_widening/nominal_implicit.compact",
+      "exit": 255,
+      "id": "product-negative-nominal_implicit",
+      "originalPurposePassed": true,
+      "outputDestinationAbsent": true,
+      "profileFlags": [
+        "--target",
+        "rust",
+        "--skip-zk",
+        "--rust-runtime-root",
+        "SOURCE_ROOT"
+      ],
+      "sourceSHA256": "a2e72449467462597390bb26e907d79045e5ce0de0b0369ff8b67514e180d934",
+      "stderrSHA256": "d876fbdd75c875678e2bbb01179e2d790c823f250d988062ed54a6d81cc3273b",
+      "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "current": "tools/compact-rust-backend/tests/vector-family-current/refusals/stateful_product_vector_widening/private_condition.compact",
+      "exit": 255,
+      "id": "product-negative-private_condition",
+      "originalPurposePassed": true,
+      "outputDestinationAbsent": true,
+      "profileFlags": [
+        "--target",
+        "rust",
+        "--skip-zk",
+        "--rust-runtime-root",
+        "SOURCE_ROOT"
+      ],
+      "sourceSHA256": "ef682f59c671294216ac3086314a346f9ef75fbdcbf190f7969ac3fce06717f4",
+      "stderrSHA256": "d90bc1aeb0d47dd45abda224bf63e5e7d58e642d724f9356a493871f07047eb8",
+      "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "current": "tools/compact-rust-backend/tests/vector-family-current/refusals/stateful_product_vector_widening/refused_narrow.compact",
+      "exit": 255,
+      "id": "product-negative-refused_narrow",
+      "originalPurposePassed": true,
+      "outputDestinationAbsent": true,
+      "profileFlags": [
+        "--target",
+        "rust",
+        "--skip-zk",
+        "--rust-runtime-root",
+        "SOURCE_ROOT"
+      ],
+      "sourceSHA256": "296abfe1387df7c3a6169408a43327f46a3f5e41ea0d5f258c30ff2a177866a9",
+      "stderrSHA256": "317efcf733115e43ff07d84006c907afad386d61c01ec6796ed6925d20a88f8d",
+      "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "current": "tools/compact-rust-backend/tests/vector-family-current/refusals/stateful_product_vector_widening/refused_wrong_arity.compact",
+      "exit": 255,
+      "id": "product-negative-refused_wrong_arity",
+      "originalPurposePassed": true,
+      "outputDestinationAbsent": true,
+      "profileFlags": [
+        "--target",
+        "rust",
+        "--skip-zk",
+        "--rust-runtime-root",
+        "SOURCE_ROOT"
+      ],
+      "sourceSHA256": "456430b12e053b18418cfa34d283cd218bed57ba93fe4add69ecd12f1d4d0980",
+      "stderrSHA256": "2a81bc6f53b5d0ee97abe47406bc975918b0a4afdbea2f95f77d643cd6c6223b",
+      "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "current": "tools/compact-rust-backend/tests/vector-family-current/refusals/stateful_product_vector_widening/wrong_length.compact",
+      "exit": 255,
+      "id": "product-negative-wrong_length",
+      "originalPurposePassed": true,
+      "outputDestinationAbsent": true,
+      "profileFlags": [
+        "--target",
+        "rust",
+        "--skip-zk",
+        "--rust-runtime-root",
+        "SOURCE_ROOT"
+      ],
+      "sourceSHA256": "7b38c501b79a6926debfe54c243fa63cba5a6967704839e0d4a883b539734a4e",
+      "stderrSHA256": "18f91c8d6e1f2c89a8c6594175dcafd53d117751a8a63dbcd1ed7de89b33ebd0",
+      "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "current": "tools/compact-rust-backend/tests/vector-family-current/refusals/direct_stateful_vector_literal_returns/wrong_length.compact",
+      "exit": 255,
+      "id": "literal-negative-wrong_length",
+      "originalPurposePassed": true,
+      "outputDestinationAbsent": true,
+      "profileFlags": [
+        "--target",
+        "rust",
+        "--skip-zk",
+        "--rust-runtime-root",
+        "SOURCE_ROOT"
+      ],
+      "sourceSHA256": "205aaa29f7e88026a6370e7604095394d5cf3d5893d14b7e7b58c8fb6f26c5fa",
+      "stderrSHA256": "02eac9b96d30e3eacd172717cf75173f47080d3547e9c920dd29b38ef4585de1",
+      "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "current": "tools/compact-rust-backend/tests/vector-family-current/refusals/direct_stateful_vector_literal_returns/wrong_element.compact",
+      "exit": 255,
+      "id": "literal-negative-wrong_element",
+      "originalPurposePassed": true,
+      "outputDestinationAbsent": true,
+      "profileFlags": [
+        "--target",
+        "rust",
+        "--skip-zk",
+        "--rust-runtime-root",
+        "SOURCE_ROOT"
+      ],
+      "sourceSHA256": "6247278fd0a10080cfce15023df43086b75cffa774c58212ad5e4daad95dbef7",
+      "stderrSHA256": "35e799290155ab773b2db7612d47d36a60cafaf3c5b4e3669365936c6911d110",
+      "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "current": "tools/compact-rust-backend/tests/vector-family-current/refusals/direct_stateful_vector_literal_returns/narrow_implicit.compact",
+      "exit": 255,
+      "id": "literal-negative-narrow_implicit",
+      "originalPurposePassed": true,
+      "outputDestinationAbsent": true,
+      "profileFlags": [
+        "--target",
+        "rust",
+        "--skip-zk",
+        "--rust-runtime-root",
+        "SOURCE_ROOT"
+      ],
+      "sourceSHA256": "67043f03268f9ba64ef4132222e6862b41ca93972cff0a3ec822d22c70036680",
+      "stderrSHA256": "d108672c5c47226ecca35df5940beac36eae9ca46512e792f4c2fc8c0b4388cf",
+      "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "current": "tools/compact-rust-backend/tests/vector-family-current/refusals/direct_stateful_vector_literal_returns/missing_field.compact",
+      "exit": 255,
+      "id": "literal-negative-missing_field",
+      "originalPurposePassed": true,
+      "outputDestinationAbsent": true,
+      "profileFlags": [
+        "--target",
+        "rust",
+        "--skip-zk",
+        "--rust-runtime-root",
+        "SOURCE_ROOT"
+      ],
+      "sourceSHA256": "35e506cff4d9a00c63d17f5222a16b7945adf849f779a218339d11a8ea496886",
+      "stderrSHA256": "bdb14311941aad9266e053592fcbbe01cbf900811879f6b073ac844b6f45076b",
+      "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "current": "tools/compact-rust-backend/tests/vector-family-current/refusals/direct_stateful_vector_literal_returns/nominal_implicit.compact",
+      "exit": 255,
+      "id": "literal-negative-nominal_implicit",
+      "originalPurposePassed": true,
+      "outputDestinationAbsent": true,
+      "profileFlags": [
+        "--target",
+        "rust",
+        "--skip-zk",
+        "--rust-runtime-root",
+        "SOURCE_ROOT"
+      ],
+      "sourceSHA256": "870482be536004b7b7e1aae11032ba069bfc1cdb22a7bb4f8e553d3b3f76e244",
+      "stderrSHA256": "0ba8145e05d4b665c42f4b42423cd0c7795b914b2dccbeeb432b9080d2ac8cda",
+      "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "current": "tools/compact-rust-backend/tests/vector-family-current/refusals/direct_stateful_vector_literal_returns/conditional.compact",
+      "exit": 255,
+      "id": "literal-negative-conditional",
+      "originalPurposePassed": true,
+      "outputDestinationAbsent": true,
+      "profileFlags": [
+        "--target",
+        "rust",
+        "--skip-zk",
+        "--rust-runtime-root",
+        "SOURCE_ROOT"
+      ],
+      "sourceSHA256": "877605edbd0a7631a11b5a68bbf54b0b99b712484788b74a603e22fd52bae9f1",
+      "stderrSHA256": "d5e9084bb86ffde0318c30348ae902d36047f560d43046543ae775a1d8a5eb83",
+      "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "current": "tools/compact-rust-backend/tests/vector-family-current/refusals/direct_stateful_vector_literal_returns/intermediate_vector.compact",
+      "exit": 255,
+      "id": "literal-negative-intermediate_vector",
+      "originalPurposePassed": true,
+      "outputDestinationAbsent": true,
+      "profileFlags": [
+        "--target",
+        "rust",
+        "--skip-zk",
+        "--rust-runtime-root",
+        "SOURCE_ROOT"
+      ],
+      "sourceSHA256": "eff0e4ebcbf28ee3783fef9c2b4565042bfbf841793e92f50984c364b284c304",
+      "stderrSHA256": "67919d938cd6cdd8328cc0b70a0cafddab16b9c50c714f58459f92cf452e732a",
+      "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "publicCLISHA256": "98ecbb8ba2e13d5d630aa5a525c77439c14a1b2464432b9da02f9611df180d42",
+  "qualified": false,
+  "schema": "current-vector-refusal-observations/v1",
+  "scope": "Actual fresh14 compiler-only typed diagnostics; no old capture relabeling, normalization, complete owner, SDK, proof or native-x86 admission.",
+  "source69SHA256": "8460b9a651c97b0a65f113aef16211cc3c340d6b5938400ecaa158bf1161f73c",
+  "sourceInstallCacheUnchanged": true,
+  "sourceSnapshot": {
+    "baseCommit": "85c58641da41b5e7d8485cd7dc415df3bca4c33f",
+    "freezeSHA256": "88eb9cb81b964b3a0e8e0ae1a60ba105edcdc33fdfaddb86aaede50b625ae8f1",
+    "laterExactContentFoundationCommit": "d6a99b0af06e7deea85e7922eddd4e1f7f5b0335",
+    "manifestSHA256": "2290e6a75e612617ee50c7de738b3f2b18c990b13c39e095a168cbe0851056b5",
+    "rows": [
+      {
+        "bytes": 162682,
+        "mode": 420,
+        "path": ".github/scheme-ci/current.json",
+        "sha256": "d44d92799691d740e0d36f1a19b35665e144cab643896b395b0265a24f5f642a"
+      },
+      {
+        "bytes": 9384,
+        "mode": 420,
+        "path": ".github/scripts/scheme_ci.py",
+        "sha256": "b4f03426eeb95f968842a861d9d96b8c1c87dee88d67677f99b53623790d5ce1"
+      },
+      {
+        "bytes": 5135,
+        "mode": 420,
+        "path": ".github/scripts/test_scheme_ci.py",
+        "sha256": "42e52111455e145d3e007be83c7bc9badbd5db3572e1cc4e094a7dcf09a23d0c"
+      },
+      {
+        "bytes": 195361,
+        "mode": 420,
+        "path": ".github/workflows/build-compiler.yml",
+        "sha256": "3c00a187002c482b4413d4cf1c0d819634620b5b52791b293ead05d89c42de13"
+      },
+      {
+        "bytes": 300290,
+        "mode": 420,
+        "path": "compiler/rust-ir-passes.ss",
+        "sha256": "534ac91df138deb28889e462e2e975ad0021f4b4abc866d117b998f2872bb764"
+      },
+      {
+        "bytes": 14833,
+        "mode": 420,
+        "path": "compiler/test-rust-external-contract-call-ir.ss",
+        "sha256": "42b7961526494a618e2921300f83c04045c5e4680b9c012bd63c9e99b01ab5f8"
+      },
+      {
+        "bytes": 36473,
+        "mode": 420,
+        "path": "tools/compact-rust-backend/src/circuit_analysis.rs",
+        "sha256": "94a1e2e482d17f583f92271b711cb162a1884fa938f6567bb0e722db479a9b2a"
+      },
+      {
+        "bytes": 25375,
+        "mode": 420,
+        "path": "tools/compact-rust-backend/src/circuit_analysis/graph_diagnostics/old_reference.rs",
+        "sha256": "902ef6c3efcf630d4a8fdd9426adb2917f05d5953eae717678e63ea2856a3aff"
+      },
+      {
+        "bytes": 4609,
+        "mode": 420,
+        "path": "tools/compact-rust-backend/src/external_contract_calls.rs",
+        "sha256": "a909d6d6b90c802d4a55a486a11e5359833a2896f7b456714f709ecc9cfb1cf8"
+      },
+      {
+        "bytes": 23654,
+        "mode": 420,
+        "path": "tools/compact-rust-backend/src/external_contract_calls/tests.rs",
+        "sha256": "42209f9b500c30d2fe105ed16a8e2cf7c7bb4e91295f66e66257c09b278fdd1a"
+      },
+      {
+        "bytes": 630,
+        "mode": 420,
+        "path": "tools/compact-rust-backend/src/external_contract_calls/tests/README.md",
+        "sha256": "e26c4e798f2ae846047bdbf3d5d38a4a106affce6f3685424ea00bdac425e989"
+      },
+      {
+        "bytes": 1214,
+        "mode": 420,
+        "path": "tools/compact-rust-backend/src/external_contract_calls/tests/callee-info-v3.json",
+        "sha256": "dc8676e8310a27c6de3c642c671ec773e566d9a94b3cee1eb63dcbe9c5fbe400"
+      },
+      {
+        "bytes": 4379,
+        "mode": 420,
+        "path": "tools/compact-rust-backend/src/external_contract_calls/tests/callee-v3.json",
+        "sha256": "d47c62b263acc9c022761bf4ab6251a863197333bd91216a3a5e2824f11e53e7"
+      },
+      {
+        "bytes": 5450,
+        "mode": 420,
+        "path": "tools/compact-rust-backend/src/external_contract_calls/tests/caller-v3.json",
+        "sha256": "aa9c8f8f0388dfce25de48bd5dab1eb97867099b181d3d0d656e4951d2363da5"
+      },
+      {
+        "bytes": 25958,
+        "mode": 420,
+        "path": "tools/compact-rust-backend/src/ir.rs",
+        "sha256": "3d66af1550066908e3cdcc0ecb2caf16132c24f92620b9ab51233a23fd8be8df"
+      },
+      {
+        "bytes": 173700,
+        "mode": 420,
+        "path": "tools/compact-rust-backend/src/lib.rs",
+        "sha256": "541536ab80c296087d645dc1b7890911efd73ebcf9aea9d662a3ff648a6f6050"
+      },
+      {
+        "bytes": 11412,
+        "mode": 420,
+        "path": "tools/compact-rust-backend/src/named_collection_tests/old_reference/expressions.rs",
+        "sha256": "df0b32fce6d3253bbbb6824ba4d0c07d8d4fa8a3a774cb19350fbed6c81e9bad"
+      },
+      {
+        "bytes": 7687,
+        "mode": 420,
+        "path": "tools/compact-rust-backend/src/origins/binding/schema.rs",
+        "sha256": "5277a68a28532b2b18a6efd12d2923a858273142071ad1119daccf0289a32125"
+      },
+      {
+        "bytes": 4629,
+        "mode": 420,
+        "path": "tools/compact-rust-backend/src/origins/binding/schema/declarations.rs",
+        "sha256": "3f1c87e841e59249ff13ba55423e0565ce6d7bcc421238a534fcc5ace9a78ca5"
+      },
+      {
+        "bytes": 18570,
+        "mode": 420,
+        "path": "tools/compact-rust-backend/src/origins/binding/schema/expressions.rs",
+        "sha256": "0c20adfb3bb749c6356744e89e1ef8693123c00b2a65ea2f2e61277d2eaf5dcf"
+      },
+      {
+        "bytes": 7517,
+        "mode": 420,
+        "path": "tools/compact-rust-backend/src/pure_native/tests/old_oracle/dispatch.rs",
+        "sha256": "f19c0dddb4ac06cf19f05ab3942045e2e6befad12070e4d674481543dc927b2a"
+      },
+      {
+        "bytes": 5615,
+        "mode": 420,
+        "path": "tools/compact-rust-backend/src/pure_native/tests/old_oracle/leaf.rs",
+        "sha256": "ee74e23fafa824c16f37ed7c3445e74a4f64ce1e656c8df8802c3dbb12751911"
+      },
+      {
+        "bytes": 11666,
+        "mode": 420,
+        "path": "tools/compact-rust-backend/src/pure_semantics/expression/source.rs",
+        "sha256": "4329e761d8e6fc04c6e06ecd218ab9d80653a49379fda3e0ddaf558f617a5c1a"
+      },
+      {
+        "bytes": 16802,
+        "mode": 420,
+        "path": "tools/compact-rust-backend/src/recorded/audited_local.rs",
+        "sha256": "e7eaf8bf883a1f8bfbb825386cf8b92067a9528f660261acf007efd3f918fb7b"
+      },
+      {
+        "bytes": 8929,
+        "mode": 420,
+        "path": "tools/compact-rust-backend/src/recorded/effect_plan/lower/expressions.rs",
+        "sha256": "ed830aceb3c431648d45f007166b8bb9066f82efa55ec185a188f22b8af0ca43"
+      },
+      {
+        "bytes": 3382,
+        "mode": 420,
+        "path": "tools/compact-rust-backend/src/recorded/profile_selection/broad_unit_inclusion_tests/external-contract-call-retired-owner-v1.json",
+        "sha256": "18d45c31ae049499d3b6f111c21f66cdd39c457ecd5ba1133fe6de4bc68c9b4d"
+      },
+      {
+        "bytes": 6425,
+        "mode": 420,
+        "path": "tools/compact-rust-backend/src/recorded/profile_selection/broad_unit_inclusion_tests/external_contract_call_retired_owner.rs",
+        "sha256": "f79b579cff624f7b733076fabe49a3d23c25e63bb9c345eaf13f40bc2e1bbc11"
+      },
+      {
+        "bytes": 55241,
+        "mode": 420,
+        "path": "tools/compact-rust-backend/src/recorded/profile_selection/broad_unit_inclusion_tests/inputs.rs",
+        "sha256": "065a505732d236617ab04d0b3c892d71b7597fea1723067ad33a1f8fd4193083"
+      },
+      {
+        "bytes": 12194,
+        "mode": 420,
+        "path": "tools/compact-rust-backend/src/resource_limits.rs",
+        "sha256": "9c44e19aba573473830d515507930177d82e437d2333be74688176de5470c56f"
+      },
+      {
+        "bytes": 24249,
+        "mode": 420,
+        "path": "tools/compact-rust-backend/src/resource_limits/frames.rs",
+        "sha256": "0c83c1235ee133b4ae503db6285b54aa01efbb31caf8ccbe103fe8d26dc10c3a"
+      },
+      {
+        "bytes": 26929,
+        "mode": 420,
+        "path": "tools/compact-rust-backend/src/resource_limits/tests.rs",
+        "sha256": "dd4ae9c5c1bdbba2eb1fbce51c9056a923dcdfa67b7bb490e29a91eed3147758"
+      },
+      {
+        "bytes": 59377,
+        "mode": 420,
+        "path": "tools/compact-rust-backend/src/resource_limits/traversal.rs",
+        "sha256": "3f11b123d8779458c696da82d7f7a8539543c98af6779f25386076cf31796286"
+      },
+      {
+        "bytes": 3530,
+        "mode": 420,
+        "path": "tools/compact-rust-backend/src/source_diagnostics.rs",
+        "sha256": "a656f59edd3ca87147eb0ad6a1313d8f93bcc3dd7b4cfa11208b7a4427ef43f3"
+      },
+      {
+        "bytes": 119319,
+        "mode": 420,
+        "path": "tools/compact-rust-backend/src/stateful/expression.rs",
+        "sha256": "7e19610a9b97e2022f6a018bf8ecfd10f9844f250e2f900e938831201a44575d"
+      },
+      {
+        "bytes": 94052,
+        "mode": 420,
+        "path": "tools/compact-rust-backend/src/transient_provenance.rs",
+        "sha256": "d1ee4051dcc64db6a2562d0382f14d23954ac6daae930bc7119286287dc57378"
+      }
+    ],
+    "uncommittedAtCapture": true
+  },
+  "status": "COMPLETE_FRESH14_DATA_ONLY"
+}

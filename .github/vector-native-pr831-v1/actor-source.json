@@ -1,124 +1,50 @@
 {
-  "schema": "independent-scope76-actor-source-peer/v1",
-  "reviewer": "Codex independent subagent /root/readable16_independent_review",
-  "utc": "2026-12-22T20:34:10.950861+00:00",
-  "verdict": "ACCEPT_FRESH_SAME_SOURCE_SCOPE76_ACTOR_SOURCE_ONLY",
-  "inputPlanSHA256": "b319d0845e9d4d31ed40b8dba46fb12980705e691ba9ff3fe70b56ec2e30f6c1",
-  "findings": [],
-  "qualified": false,
-  "nativeQualification": false,
-  "scope": "Fresh independent Source review of exact new head-free PR831 actor plan and current source custody only; no runtime/service/native/proof qualification.",
-  "sourceHead": "60b1977bd17f4d4266141c54bdffd9abaf96f861",
-  "sourceTree": "03888eed037959bc9af4e40e391e9d721bd95ac3",
-  "profile": "pr831-cohort-v1",
-  "inputPlan": {
-    "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/60b-q3-closure-v1/unbound-preview/after/.github/vector-native-pr831-v1/actor-plan.json",
-    "bytes": 7389,
-    "sha256": "b319d0845e9d4d31ed40b8dba46fb12980705e691ba9ff3fe70b56ec2e30f6c1"
+  "afterimageJoin": {
+    "bytes": 1623,
+    "sha256": "c3490a70f3bad9006b2225a5493b370ddccfff2d1a63e2835d2163c5dfc45f60"
   },
-  "planRepositoryPath": ".github/vector-native-pr831-v1/actor-plan.json",
-  "basisWholeSourceReview": {
-    "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/60b-closure-actor-independent-source-v1/closure-checks.json",
-    "bytes": 3499,
-    "sha256": "648988eb295777e49335ec03856ef20d63eb0c19c22de55aed43dcbe58505870"
-  },
-  "priorFiniteSourceReviews": [
-    {
-      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/224-readable16-independent-source-review-v1/combined17-review.json",
-      "bytes": 4346,
-      "sha256": "c70d4c6e07c4c1c6b10271ad4369f31e5833c8b5019fc1c131d2bfcfcc9dfc25"
-    },
-    {
-      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/224-readable16-independent-source-review-v1/driver2-review.json",
-      "bytes": 3394,
-      "sha256": "9216521e70281f0c49d5bef41d56d0c1dc3ba1c4cfb34a92b25affafd014ce76"
-    },
-    {
-      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/224-native-qualification-cohort-budget-independent-source-v1/review.json",
-      "bytes": 6251,
-      "sha256": "be4272dcb61a0f1ac3c6c99fd01af16195220247e5094f973c321507c0d19998"
-    }
-  ],
   "assessment": {
-    "wholeCodeRosterCount": 27,
-    "all27ExactBodySizeSHAAndPhysical0644BindingsChecked": true,
-    "codeExactlyMatchesClosedEntryPINS": true,
-    "bootstrap": {
-      "bytes": 17547,
-      "path": ".github/scripts/native_vector_entry.py",
-      "sha256": "9bf02b1253facea54551fdde626af1f1c539da7ba6f40b5adcf88cc7b67a1931"
-    },
-    "driver": {
-      "bytes": 50530,
-      "path": ".github/scripts/native_vector_legacy.py",
-      "sha256": "f20bc8eff58ea93288857bdefca86ce7e2dedb7bf3587c8c59db97ede0c6a2d8"
-    },
-    "limits": {
-      "cargoHomeBytes": 1073741824,
-      "liveGiB": 30,
-      "outputBytes": 536870912,
-      "seconds": 1800,
-      "targetBytes": 4294967296
-    },
-    "sourceSystem": "x86_64-linux",
-    "mode": "native-linux-x64",
-    "runtimeCount": 437,
-    "rustVersion": "1.99.0",
-    "freshChangedDriverAndQualificationBindings": true,
-    "transitiveChangedHelpersExpectedByteHeldByReviewedDriver": true,
-    "originalCompleteProduct25AndLiteral31OwnerContractsRetained": true,
-    "legacyD2DefaultAndRefusalsPreservedInReviewedSource": true,
-    "noInventedPolicySignatureOrActivation": true
+    "actorLimitsRustVersionRuntimeCountUnchanged": true,
+    "actorPlanBootstrapDriverCodeExact": true,
+    "all48PhysicalPinsVerified": true,
+    "codeRoster": 27,
+    "currentSource69": "8460b9a651c97b0a65f113aef16211cc3c340d6b5938400ecaa158bf1161f73c",
+    "entryGuardsASTUnchanged": true,
+    "fixtureCodeRoster": 21,
+    "historicalRawV1AndRefusalV2BodiesUnchanged": true,
+    "historicalSource69": "352ee3b73bef8ba3db222b60b9693f49d7413980df407077e5295eb61ba1ecfc",
+    "oldSemanticBridgePredecessorAndActionsUnchanged": true
   },
-  "inspectedInputs": {
-    "closureChecks": {
-      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/60b-closure-actor-independent-source-v1/closure-checks.json",
-      "bytes": 3499,
-      "sha256": "648988eb295777e49335ec03856ef20d63eb0c19c22de55aed43dcbe58505870"
-    },
-    "manifest": {
-      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/60b-q3-closure-v1/unbound-preview/manifest.json",
-      "bytes": 14364,
-      "sha256": "c00bdecfd85b86ec756e90400b6c871d2e09c49e02e2964c51efb79dc2dea120"
-    },
-    "builder": {
-      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/current-cohort-final-closure-preparation-v1/prepare_closure.py",
-      "bytes": 26760,
-      "sha256": "aac9b58affb5df15cc868175b73fca8691e966268c039b99b74c45da6ce18f75"
-    },
-    "actorPlan": {
-      "path": "/Users/ysh/.codex/local-evidence/ledger9-pr831-cohort-integration-20261222/60b-q3-closure-v1/unbound-preview/after/.github/vector-native-pr831-v1/actor-plan.json",
-      "bytes": 7389,
-      "sha256": "b319d0845e9d4d31ed40b8dba46fb12980705e691ba9ff3fe70b56ec2e30f6c1"
-    },
-    "nativeDriver": {
-      "path": "/Users/ysh/.codex/worktrees/ledger9-pr831-cohort-integration-20261222/compact/.github/scripts/native_vector_legacy.py",
-      "bytes": 50530,
-      "sha256": "f20bc8eff58ea93288857bdefca86ce7e2dedb7bf3587c8c59db97ede0c6a2d8"
-    },
-    "qualificationValidator": {
-      "path": "/Users/ysh/.codex/worktrees/ledger9-pr831-cohort-integration-20261222/compact/tools/compact-rust-backend/current_vector_qualification.py",
-      "bytes": 66332,
-      "sha256": "b72e42639cc52aed34e1e902c28be74fa87003ef3c3d72aac6a45a8dc83a3c6e"
-    },
-    "inputHelper": {
-      "path": "/Users/ysh/.codex/worktrees/ledger9-pr831-cohort-integration-20261222/compact/.github/scripts/native_vector_qualification_inputs.py",
-      "bytes": 8091,
-      "sha256": "f795e4dc1ade9b0cca96b2258609ba369c0520b963f5e7e818008db22b3bffd5"
-    },
-    "nativeCaller": {
-      "path": "/Users/ysh/.codex/worktrees/ledger9-pr831-cohort-integration-20261222/compact/.github/scripts/authorize_native_vector.py",
-      "bytes": 32647,
-      "sha256": "516259a258be2384fe8bc5bceb8716e3d117ccd9c2fdca0b84d9a9b55f5a6d6d"
-    }
+  "captureBaseHead": "d6a99b0af06e7deea85e7922eddd4e1f7f5b0335",
+  "dirtyAfterimages": true,
+  "findings": [],
+  "helperSourceReview": {
+    "bytes": 5932,
+    "sha256": "fba080d48a4e0bfb209242cd1d1127a8d4446c30aee9fb7d73736778cac1bf1d"
   },
+  "inputPlan": {
+    "bytes": 7390,
+    "path": ".github/vector-native-pr831-v1/actor-plan.json",
+    "sha256": "a93793ab659e48099762d581452c1e032aea57a3c8e5f6741ea39efa83d30126"
+  },
+  "inputPlanSHA256": "a93793ab659e48099762d581452c1e032aea57a3c8e5f6741ea39efa83d30126",
   "limitations": [
-    "Fresh authored independent peer; old a3de/0c575 plan/peer was not reused or retagged.",
-    "Source19 and q3 semantic review inherited from exact earlier reviews; unchanged historical Code bodies rehashed and rebound without claiming new execution.",
-    "No actual native Linuxx86_64 owner/package/service/DAG/proof execution is established by this static peer.",
-    "Unbound context and absent subject peer in this preview require Root subsequent exact binding/review and genuine signatures; this peer grants none."
+    "No claim that capture-base Git commit contains the dirty afterimages.",
+    "No compiler, SDK, proof, native-service, funding, transaction or public-route workload ran during this source review.",
+    "Native delegation and both current signatures are pending coordinator assembly; prior independent Data reviews retain their own scope."
   ],
-  "testsOrWorkloadsExecuted": false,
+  "nativeQualification": false,
+  "profile": "pr831-cohort-v1",
+  "qualified": false,
+  "reviewedSourceManifest": {
+    "bytes": 16867,
+    "sha256": "a17df4db099ca2f636ed0d36468981ff9c31c3761a6b0b20229cfd28e0630ead"
+  },
+  "reviewer": "Codex independent subagent /root/external_ir_integration_review",
+  "schema": "independent-scope76-actor-source-peer/v1",
+  "scope": "Independent static source review of exact head-free current actor, compiler reuse, closed Code/bootstrap/workflow and reviewed dirty afterimages. No execution or signature admission.",
   "signingOrArmingPerformed": false,
-  "sourceOrStateWrites": false
+  "testsOrWorkloadsExecuted": false,
+  "utc": "2026-12-24T06:17:36.251594+00:00",
+  "verdict": "ACCEPT_FRESH_SAME_SOURCE_SCOPE76_ACTOR_SOURCE_ONLY"
 }

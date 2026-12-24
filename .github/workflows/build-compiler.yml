@@ -715,7 +715,7 @@ jobs:
           set -euo pipefail
           evidence="$RUNNER_TEMP/current-source430-authority"
           mkdir -m 700 "$evidence"
-          printf '%s\n' '96699cf7cc7ba34c790f038f813b8403599c40016b1e1068e0ff28a3ff61a8df  .github/scripts/source430_native_entry.py' | /usr/bin/sha256sum --check --strict
+          printf '%s\n' 'fb06789ba5523681242424e945391bcd94e60afd2354443f9e6e269afbc38c41  .github/scripts/source430_native_entry.py' | /usr/bin/sha256sum --check --strict
           /usr/bin/python3.14 -I -S -B .github/scripts/source430_native_entry.py hydrate --fixed-profile pr831-cohort-v1 --history-bridge f12-domains-v1 \
             --policy .github/pr831-cohort-fixture/delegation.json \
             --policy-signature .github/pr831-cohort-fixture/delegation.json.asc \
@@ -729,14 +729,15 @@ jobs:
           import hashlib, json, os, pathlib, subprocess, sys
           root=pathlib.Path(os.environ['GITHUB_WORKSPACE'])
           receipt=json.loads((pathlib.Path(os.environ['RUNNER_TEMP'])/'current-source430-authority/caller-receipt.json').read_bytes())
-          assert receipt['schema']=='root-delegated-pr831-cohort-hydration-caller-receipt/v1' and receipt['scope']=='BYTE_INPUT_CONSISTENCY_ONLY'
+          assert receipt['schema']=='root-delegated-pr831-current-compiler-reuse-caller-receipt/v1' and receipt['scope']=='BYTE_INPUT_CONSISTENCY_ONLY'
           assert receipt['fixedProfile']=='pr831-cohort-v1' and receipt['oraclePurpose']=='RUST_PROGRAMS_BYTE_EQUALITY_ONLY'
           sys.path.insert(0,str(root/'tools/compact-rust-backend'))
           import current_emission_history_bridge as readable_bridge
           assert receipt['currentReadableRust75']==readable_bridge.readable75_contract()
           assert receipt['historicalOracleSource69']=='430ddb7bc3113f3a028e2099c531ac75e222bb16e588743306b8e6bae7ed15e8'
-          assert receipt['currentCompilerSource69']=='352ee3b73bef8ba3db222b60b9693f49d7413980df407077e5295eb61ba1ecfc'
-          assert receipt['predecessorCompilerSource69']=='d2ea6bf0e0cf3ca193da57f176fec353d739d2ee37583009ae7cf6325f5f216f'
+          assert receipt['currentCompilerSource69']=='8460b9a651c97b0a65f113aef16211cc3c340d6b5938400ecaa158bf1161f73c'
+          assert receipt['predecessorCompilerSource69']=='352ee3b73bef8ba3db222b60b9693f49d7413980df407077e5295eb61ba1ecfc'
+          assert receipt['currentCompilerReuseSHA256']=='456cef2c9766d6d36aa63dcb25f09d441f3d55a22fbc58158956bd8bddb4380f'
           predecessor=receipt['predecessorDelegation']
           assert predecessor['verificationMethod']=='GPGV_EXACT_PINNED_PUBLIC_KEYRING' and predecessor['fingerprint']=='F8851C118C66BF98DB9B1B5DB75A9FB8C6327844'
           assert predecessor['policySHA256']=='d628221e27ed9ced4b66a4a399bc18f34667767cbd0a831f86c947305fa368e9'
@@ -2273,7 +2274,7 @@ jobs:
         run: |
           set -euo pipefail
           export PATH="$VECTOR_TOOL_PATH"
-          printf '%s\n' '9bf02b1253facea54551fdde626af1f1c539da7ba6f40b5adcf88cc7b67a1931  .github/scripts/native_vector_entry.py' | /usr/bin/sha256sum --check --strict
+          printf '%s\n' '8f988cbe2a8fe3e461d22360128bd7e3e90c18638cba779d7c38b84302aad0b4  .github/scripts/native_vector_entry.py' | /usr/bin/sha256sum --check --strict
           context_sha=$(/usr/bin/sha256sum "$VECTOR_BOOTSTRAP/context.json" | cut -d' ' -f1)
           request_sha=$(/usr/bin/sha256sum "$VECTOR_BOOTSTRAP/native-request.json" | cut -d' ' -f1)
           env -u LD_LIBRARY_PATH /usr/bin/python3.14 -I -S -B .github/scripts/native_vector_entry.py run --fixed-profile pr831-cohort-v1 \
@@ -2510,7 +2511,7 @@ jobs:
           PYSERVICE
           context_sha=$(sha256sum "$VECTOR_BOOTSTRAP/context.json"|cut -d' ' -f1)
           request_sha=$(sha256sum "$VECTOR_BOOTSTRAP/completed-request.json"|cut -d' ' -f1)
-          printf '%s\n' '9bf02b1253facea54551fdde626af1f1c539da7ba6f40b5adcf88cc7b67a1931  .github/scripts/native_vector_entry.py' | /usr/bin/sha256sum --check --strict
+          printf '%s\n' '8f988cbe2a8fe3e461d22360128bd7e3e90c18638cba779d7c38b84302aad0b4  .github/scripts/native_vector_entry.py' | /usr/bin/sha256sum --check --strict
           env -u LD_LIBRARY_PATH /usr/bin/python3.14 -I -S -B .github/scripts/native_vector_entry.py completed --fixed-profile pr831-cohort-v1 \
             --policy .github/vector-native-pr831-v1/delegation.json --policy-signature .github/vector-native-pr831-v1/delegation.json.asc \
             --context "${VECTOR_BOOTSTRAP#"$GITHUB_WORKSPACE/"}/context.json" --context-sha256 "$context_sha" \

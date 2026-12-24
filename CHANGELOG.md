@@ -11,6 +11,9 @@ Unreleased opt-in root lifecycle and original-call qualification (#829).
 
 ### Added
 
+- Preserve typed external-contract calls in private experimental IR 21, with
+  complete interfaces, receiver aliases and raw metadata names. Invocation stays
+  unavailable; ordinary IR 20, ABI 54 and existing package versions are unchanged.
 - Add the internal, default-off `fork-root-v1` generated-module protocol and
   runtime leases for sequential same-contract root calls. Preserve completed
   contexts and refuse overlapping calls and runtime protocol mismatches.

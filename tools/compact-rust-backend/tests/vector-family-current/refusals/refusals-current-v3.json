@@ -1,0 +1,28 @@
+{
+  "baseTable": {
+    "bytes": 41303,
+    "path": "tools/compact-rust-backend/tests/vector-family-current/refusals/refusals-current-v2.json",
+    "sha256": "efcd8edaffd69998e34316aca9f4a1784b26bbb4ad849f2cf4fd648dc3a83066"
+  },
+  "captureData": {
+    "bytes": 19701,
+    "path": "tools/compact-rust-backend/tests/vector-family-current/refusals/refusals-current-v3.data.json",
+    "sha256": "27535bac1797e58f527e805d7d7437347a16abb16bd99507777c04885eabd569"
+  },
+  "independentDataReview": {
+    "bytes": 1067,
+    "path": "tools/compact-rust-backend/tests/vector-family-current/refusals/refusals-current-v3.review.json",
+    "sha256": "92c925718ea628dfae7e3adde6c1ad7ddfb09eb280cfb2dec14e3d17e4cc1acc"
+  },
+  "qualification": {
+    "captureDataSHA256": "27535bac1797e58f527e805d7d7437347a16abb16bd99507777c04885eabd569",
+    "independentReviewSHA256": "92c925718ea628dfae7e3adde6c1ad7ddfb09eb280cfb2dec14e3d17e4cc1acc",
+    "profile": "public-rust-forced-zkir-v3",
+    "publicCLISHA256": "98ecbb8ba2e13d5d630aa5a525c77439c14a1b2464432b9da02f9611df180d42",
+    "source69SHA256": "8460b9a651c97b0a65f113aef16211cc3c340d6b5938400ecaa158bf1161f73c",
+    "status": "BOUND"
+  },
+  "schema": "current-vector-refusal-epoch-bridge/v1",
+  "scope": "Fresh current14 typed diagnostics only; no complete owner, native, SDK or proof admission.",
+  "state": "BOUND"
+}

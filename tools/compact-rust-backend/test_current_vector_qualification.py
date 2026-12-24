@@ -570,6 +570,59 @@ class Pr831SelectionContracts(unittest.TestCase):
             elif mutation=='unbound':c['state']='UNBOUND'
             else:c['allCurrentAfterimageCodeClosure']=None
             with self.subTest(mutation=mutation),self.assertRaises(ValueError):q.cohort_shape(c)
+    def current_cohort(self):
+        c = self.cohort()
+        c.update(schema=q.CURRENT_COHORT_SCHEMA,
+                 currentCompilerSource69=q.CURRENT_SOURCE69,
+                 predecessorCompilerSource69=q.PR831_SOURCE69,
+                 currentReadableRaw=copy.deepcopy(q.CURRENT_RAW),
+                 currentRefusalTable=copy.deepcopy(q.CURRENT_REFUSAL))
+        for name, value in q.CURRENT_DATA.items():
+            self.assertIsNotNone(value, 'actual reviewed current Data must be sealed')
+            n, h = value
+            c[name] = dict(path='UNIT/current/' + name, bytes=n, sha256=h, mode='100644')
+        c.update(copy.deepcopy(q.CURRENT_EXTRA))
+        return c
+
+    def test_current_cohort_retains_old_base_and_requires_each_fresh_premise(self):
+        c = self.current_cohort()
+        self.assertIs(q.cohort_shape(c), c)
+        self.assertEqual(c['baseTable'], q.PR831_BASE)
+        self.assertEqual(c['source69BridgeBase'], q.PR831_RAW)
+        self.assertEqual(c['refusalBridgeBase'], q.PR831_REFUSAL)
+        self.assertEqual(len(q.cohort_extra_fields(c)), 4)
+        for name in (*q.CURRENT_EXTRA, *q.CURRENT_DATA):
+            for mutation in ('missing', 'hash'):
+                bad = copy.deepcopy(c)
+                if mutation == 'missing':
+                    bad.pop(name)
+                else:
+                    bad[name]['sha256'] = '0' * 64
+                with self.subTest(role=name, mutation=mutation), self.assertRaises(ValueError):
+                    q.cohort_shape(bad)
+        for name, value in [('schema', 'fixed-pr831-cohort-context/v1'),
+                            ('currentCompilerSource69', q.PR831_SOURCE69),
+                            ('predecessorCompilerSource69', q.CURRENT_SOURCE69),
+                            ('currentReadableRaw', q.PR831_RAW),
+                            ('currentRefusalTable', q.PR831_REFUSAL)]:
+            bad = copy.deepcopy(c)
+            bad[name] = copy.deepcopy(value)
+            with self.subTest(mixed=name), self.assertRaises(ValueError):
+                q.cohort_shape(bad)
+
+    def test_current_projection_needs_current_source_view_and_never_mutates_base(self):
+        c, v = self.current_cohort(), self.view()
+        base = family._rows()
+        before = copy.deepcopy(base)
+        with self.assertRaises(ValueError):
+            q.pr831_effective_data(base, v, c, 'a' * 64)
+        v['slots']['freshSource69Epoch'] = q.CURRENT_SOURCE69
+        effective, epoch = q.pr831_effective_data(base, v, c, 'a' * 64)
+        self.assertEqual(base, before)
+        self.assertEqual(effective['activation']['currentRefusalTable'], q.CURRENT_REFUSAL)
+        self.assertEqual(effective['activation']['freshSource69Epoch'], q.CURRENT_SOURCE69)
+        self.assertEqual(epoch, q.digest(json.dumps(effective, sort_keys=True, separators=(',', ':')).encode()))
+
     def test_view_exact_three_slots_profile_epoch_and_external_invocation_refusals(self):
         for mutation in ('missing','extra-slot','old-profile','old-source','invocation','extra-field'):
             v=self.view()
@@ -629,8 +682,40 @@ class Pr831EvidenceBudgetTests(unittest.TestCase):
                     if isinstance(n, ast.FunctionDef) and n.name == 'cohort_authority')
         start = next(i for i, n in enumerate(node.body) if isinstance(n, ast.Assign)
                      and any(isinstance(t, ast.Name) and t.id == 'budget_pins' for t in n.targets))
-        namespace.update(require=q.require, PR831_DATA=q.PR831_DATA)
+        namespace.update(require=q.require, PR831_DATA=q.PR831_DATA,
+                         cohort_extra_fields=q.cohort_extra_fields)
         exec(compile(ast.Module(body=node.body[start:-1], type_ignores=[]), str(q.__file__), 'exec'), namespace)
+
+    def test_current_compiler_partition_requires_all_four_additive_bridge_inputs(self):
+        # Actual POST-authentication counter law only: these UNIT files invent
+        # no signed cohort, native job or Source69 issuance.
+        def fixture(root):
+            e, namespace = self.partition_fixture(root)
+            namespace['v']['schema'] = q.CURRENT_COHORT_SCHEMA
+            for name in q.CURRENT_EXTRA:
+                body = self.ordinary(root, 'UNIT/current-compiler/' + name)
+                e.read(body)
+                namespace['v'][name] = body
+            return e, namespace
+        with tempfile.TemporaryDirectory() as directory:
+            e, namespace = fixture(Path(directory).resolve())
+            self.install_validated_postlude(namespace)
+            self.assertEqual(len(e._pr831_cohort_budget), 55)
+            self.assertEqual(len(namespace['partition']), 55)
+            extra = [self.ordinary(e.root, 'UNIT/current-material/' + str(i)) for i in range(88)]
+            for body in extra[:87]:
+                e.read(body)
+            self.assertEqual(len(e.pins), 142)
+            e.final()
+            with self.assertRaisesRegex(ValueError, 'pin-count limit'):
+                e.read(extra[87])
+        for name in q.CURRENT_EXTRA:
+            with self.subTest(missing=name), tempfile.TemporaryDirectory() as directory:
+                e, namespace = fixture(Path(directory).resolve())
+                e.pins.pop(namespace['v'][name]['path'])
+                with self.assertRaisesRegex(ValueError, 'fixed55'):
+                    self.install_validated_postlude(namespace)
+                self.assertIsNone(e._pr831_cohort_budget)
 
     def test_default128_and_profile_marker_alone_cannot_expand(self):
         with tempfile.TemporaryDirectory() as directory:

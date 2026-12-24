@@ -1,9 +1,9 @@
 {
   "allCurrentAfterimageCodeClosure": {
-    "bytes": 13843,
+    "bytes": 13844,
     "mode": "100644",
     "path": ".github/vector-native-pr831-v1/code-closure.json",
-    "sha256": "0a02281c9ede2537ca5bc198590c997d84c3d111b468043be15ee2c1ff272c3f"
+    "sha256": "91d04bd4bbf24fe7649cb87686ac27d7d9fdfe33834e67d4e9531e81fe04f8f1"
   },
   "baseTable": {
     "bytes": 544468,
@@ -12,46 +12,70 @@
     "sha256": "4ccb963a493e6761c6ec1d8dfe461f79d0ad746e0d148b4f88256f00aa7d17c3"
   },
   "captureData": {
-    "bytes": 1130,
+    "bytes": 2188,
     "mode": "100644",
-    "path": ".github/vector-native-pr831-v1/data/raw-capture-result.json",
-    "sha256": "f973bfe590e777aaaac58d31192f0f6d80f9be637a8b3cb4a460b323ab4f5ea9"
+    "path": "tools/compact-rust-backend/tests/current-readable-raw-v2/capture-data.json",
+    "sha256": "a89cb6600e9d270cf2c47b3432c7f83b67ae1d8c930b3752d936711128d473f9"
   },
-  "currentCompilerSource69": "352ee3b73bef8ba3db222b60b9693f49d7413980df407077e5295eb61ba1ecfc",
+  "currentCompilerSource69": "8460b9a651c97b0a65f113aef16211cc3c340d6b5938400ecaa158bf1161f73c",
   "currentReadableRaw": {
-    "bytes": 453184,
+    "bytes": 1501,
     "mode": "100644",
-    "path": "tools/compact-rust-backend/tests/current-readable-raw-v1/manifest.json",
-    "sha256": "eafdcd207786236179f27a4f51e6778ed341ef16e8163e10d9b07d8f0665c222"
+    "path": "tools/compact-rust-backend/tests/current-readable-raw-v2/manifest.json",
+    "sha256": "9786b595e1372e9606d3febfb044c1a5626785842ba212e201199ce49a42662b"
   },
   "currentRefusalTable": {
+    "bytes": 1354,
+    "mode": "100644",
+    "path": "tools/compact-rust-backend/tests/vector-family-current/refusals/refusals-current-v3.json",
+    "sha256": "f0ee8b1f1dca6ac6704ebfd3d0d8daeea8d61e85ede00008e05c98a6e4684559"
+  },
+  "fixtureProfile": "pr831-cohort-v1",
+  "formatterData": {
+    "bytes": 3493,
+    "mode": "100644",
+    "path": "tools/compact-rust-backend/tests/vector-family-current/refusals/formatter-current-v1.data.json",
+    "sha256": "6f94f260554115d5ae4b5ff346bfa1ef33923bca0d7a56573ba660b072b29427"
+  },
+  "formatterReview": {
+    "bytes": 993,
+    "mode": "100644",
+    "path": "tools/compact-rust-backend/tests/vector-family-current/refusals/formatter-current-v1.review.json",
+    "sha256": "55d05e88d5994c10c8db3678ff0f7b6065fa78f37fdd70c09c7fac2777ca4126"
+  },
+  "independentDataReview": {
+    "bytes": 1040,
+    "mode": "100644",
+    "path": "tools/compact-rust-backend/tests/current-readable-raw-v2/data-review.json",
+    "sha256": "b19a3267e0acdf1221b06463e2657f5a7fc84f2d7a22f722d026e7c092fb4aa1"
+  },
+  "predecessorCompilerSource69": "352ee3b73bef8ba3db222b60b9693f49d7413980df407077e5295eb61ba1ecfc",
+  "profile": "pr831-cohort-v1",
+  "refusalBridgeBase": {
     "bytes": 41303,
     "mode": "100644",
     "path": "tools/compact-rust-backend/tests/vector-family-current/refusals/refusals-current-v2.json",
     "sha256": "efcd8edaffd69998e34316aca9f4a1784b26bbb4ad849f2cf4fd648dc3a83066"
   },
-  "fixtureProfile": "pr831-cohort-v1",
-  "formatterData": {
-    "bytes": 959,
+  "refusalBridgeData": {
+    "bytes": 19701,
     "mode": "100644",
-    "path": ".github/vector-native-pr831-v1/data/format-result.json",
-    "sha256": "af2fd25508b6e6170b9ae59df79b3f8f142dd85bd8444857089fae58901d2d4d"
+    "path": "tools/compact-rust-backend/tests/vector-family-current/refusals/refusals-current-v3.data.json",
+    "sha256": "27535bac1797e58f527e805d7d7437347a16abb16bd99507777c04885eabd569"
   },
-  "formatterReview": {
-    "bytes": 10313,
+  "refusalBridgeReview": {
+    "bytes": 1067,
     "mode": "100644",
-    "path": "tools/compact-rust-backend/tests/pr831-cohort-v1/format-data-review.json",
-    "sha256": "9b9ce1294fda081ea301c43152a56e29d7ab2d9ec28d8d2f1c34fc47fe2a1794"
+    "path": "tools/compact-rust-backend/tests/vector-family-current/refusals/refusals-current-v3.review.json",
+    "sha256": "92c925718ea628dfae7e3adde6c1ad7ddfb09eb280cfb2dec14e3d17e4cc1acc"
   },
-  "independentDataReview": {
-    "bytes": 12646,
-    "mode": "100644",
-    "path": "tools/compact-rust-backend/tests/pr831-cohort-v1/raw-data-review.json",
-    "sha256": "be763253574e853ebfa03c1dd0fb35196a07ebe04b5f386e7d1216130c7ed1fd"
-  },
-  "predecessorCompilerSource69": "d2ea6bf0e0cf3ca193da57f176fec353d739d2ee37583009ae7cf6325f5f216f",
-  "profile": "pr831-cohort-v1",
-  "schema": "fixed-pr831-cohort-context/v1",
+  "schema": "fixed-pr831-cohort-context/v2",
   "scope": "Exact current cohort input roles only; no native/proof/platform/service qualification",
+  "source69BridgeBase": {
+    "bytes": 453184,
+    "mode": "100644",
+    "path": "tools/compact-rust-backend/tests/current-readable-raw-v1/manifest.json",
+    "sha256": "eafdcd207786236179f27a4f51e6778ed341ef16e8163e10d9b07d8f0665c222"
+  },
   "state": "BOUND_EXACT_CURRENT_COHORT_INPUTS"
 }

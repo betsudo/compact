@@ -1,0 +1,15 @@
+{
+  "actual14DiagnosticsVerified": true,
+  "independentAuditSHA256": "81a01821ec3bd1c6208be77b8fd10ec9e0d7100b2def65215a19bf64b18e55a3",
+  "independentEvidenceSHA256": "866f2d98dd342f218d6acc3f58b1c2374803d90850eeb019888d48b085053e80",
+  "producerDataSHA256": "27535bac1797e58f527e805d7d7437347a16abb16bd99507777c04885eabd569",
+  "producerExecutionReceiptSHA256": "039be666ea6de798d0023298d179df6a9d00ec822e3b2c2d7b53f4655204b130",
+  "publicCLISHA256": "98ecbb8ba2e13d5d630aa5a525c77439c14a1b2464432b9da02f9611df180d42",
+  "qualified": false,
+  "reviewTextSHA256": "ea95a878c075f2899111a0101f4accf89bd5c1e9f90145f83d7b8c54c04bc69a",
+  "schema": "current-vector-refusal-data-review/v1",
+  "scope": "Independent retained-body acceptance of actual fresh current14 typed diagnostics only; no broader authority or old capture relabeling.",
+  "source69SHA256": "8460b9a651c97b0a65f113aef16211cc3c340d6b5938400ecaa158bf1161f73c",
+  "status": "ACCEPT_FRESH14_TYPED_DATA_ONLY",
+  "typedObservationsSHA256": "9c0e96dc8df025790999d2c14d7ef36c5a884c5a7c58bc8bc90cbb0d67085212"
+}

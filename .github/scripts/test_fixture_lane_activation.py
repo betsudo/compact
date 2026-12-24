@@ -307,7 +307,20 @@ class FixtureLaneActivationTests(unittest.TestCase):
         additions={'.github/pr831-cohort-fixture/delegation.json','.github/pr831-cohort-fixture/delegation.json.asc',
             '.github/pr831-cohort-fixture/expected-roles.json','tools/compact-rust-backend/tests/pr831-cohort-v1/raw-data-review.json',
             'tools/compact-rust-backend/tests/pr831-cohort-v1/format-data-review.json'}
-        self.assertEqual(len(roles),142);self.assertEqual({n:r for n,r in roles.items()if n not in additions},oldroles)
+        reuse_additions = {'tools/compact-rust-backend/tests/current-readable-raw-v1/manifest.json',
+            *{'tools/compact-rust-backend/tests/current-readable-raw-v2/' + n
+              for n in ('manifest.json', 'capture-data.json', 'data-review.json')}}
+        self.assertEqual(len(roles), 146)
+        self.assertTrue(all(roles[n] == 'verifier' for n in reuse_additions))
+        previous_roles = {n: r for n, r in roles.items() if n not in reuse_additions}
+        self.assertEqual(len(previous_roles),142);self.assertEqual({n:r for n,r in previous_roles.items()if n not in additions},oldroles)
+        reuse = live['currentCompilerReuse']
+        self.assertEqual(reuse['previousSource69'], bridge['currentCompilerSource69'])
+        self.assertEqual(reuse['currentSource69'], '8460b9a651c97b0a65f113aef16211cc3c340d6b5938400ecaa158bf1161f73c')
+        for name in ('baseTable', 'currentTable', 'captureData', 'dataReview'):
+            pin = reuse[name]
+            raw = (root / pin['path']).read_bytes()
+            self.assertEqual((len(raw), hashlib.sha256(raw).hexdigest()), (pin['bytes'], pin['sha256']))
         self.assertTrue(all(roles[n]=='verifier'for n in additions))
         # This is unsigned Source/data inspection, never GPGV or native admission.
 
@@ -376,12 +389,13 @@ class FixtureLaneActivationTests(unittest.TestCase):
         prefix=final.split("          import hashlib, json, os, pathlib, subprocess, sys\n",1)[1].split("          prefix='tools/compact-rust-backend/",1)[0]
         program="import hashlib, json, os, pathlib, subprocess, sys\n"+textwrap.dedent(prefix)
         context=dict(source_sha='a'*40,run_id='2')
-        receipt=dict(schema='root-delegated-pr831-cohort-hydration-caller-receipt/v1',scope='BYTE_INPUT_CONSISTENCY_ONLY',
+        receipt=dict(schema='root-delegated-pr831-current-compiler-reuse-caller-receipt/v1',scope='BYTE_INPUT_CONSISTENCY_ONLY',
             fixedProfile='pr831-cohort-v1',oraclePurpose='RUST_PROGRAMS_BYTE_EQUALITY_ONLY',
             currentReadableRust75=readable_bridge.readable75_contract(),
             historicalOracleSource69='430ddb7bc3113f3a028e2099c531ac75e222bb16e588743306b8e6bae7ed15e8',
-            currentCompilerSource69='352ee3b73bef8ba3db222b60b9693f49d7413980df407077e5295eb61ba1ecfc',
-            predecessorCompilerSource69='d2ea6bf0e0cf3ca193da57f176fec353d739d2ee37583009ae7cf6325f5f216f',
+            currentCompilerSource69='8460b9a651c97b0a65f113aef16211cc3c340d6b5938400ecaa158bf1161f73c',
+            predecessorCompilerSource69='352ee3b73bef8ba3db222b60b9693f49d7413980df407077e5295eb61ba1ecfc',
+            currentCompilerReuseSHA256='456cef2c9766d6d36aa63dcb25f09d441f3d55a22fbc58158956bd8bddb4380f',
             predecessorDelegation=dict(verificationMethod='GPGV_EXACT_PINNED_PUBLIC_KEYRING',fingerprint='F8851C118C66BF98DB9B1B5DB75A9FB8C6327844',
                 policySHA256='d628221e27ed9ced4b66a4a399bc18f34667767cbd0a831f86c947305fa368e9',
                 signatureSHA256='237cffc37f954f63f87a4d4da28942c90cb6155c255b3ce652a4264bef2e405f',
@@ -399,6 +413,8 @@ class FixtureLaneActivationTests(unittest.TestCase):
                 (('predecessorCompilerSource69',),receipt['currentCompilerSource69']),
                 (('oraclePurpose',),'PROOF'),(('qualified',),True),(('source69Issued',),True),
                 (('context',),{}),(('scope',),'NATIVE')]
+            mutations += [(('currentCompilerReuseSHA256',), '0'*64),
+                (('schema',), 'root-delegated-pr831-cohort-hydration-caller-receipt/v1')]
             mutations += [(('predecessorDelegation',key),'unverified')for key in receipt['predecessorDelegation']]
             mutations += [(('currentReadableRust75','purpose'),'PROOF'),
                 (('currentReadableRust75','manifest','sha256'),'0'*64),
@@ -411,6 +427,8 @@ class FixtureLaneActivationTests(unittest.TestCase):
             changed=copy.deepcopy(receipt);del changed['predecessorDelegation']
             with self.assertRaises(KeyError):run(changed)
             changed=copy.deepcopy(receipt);del changed['currentReadableRust75']
+            with self.assertRaises(KeyError):run(changed)
+            changed=copy.deepcopy(receipt);del changed['currentCompilerReuseSHA256']
             with self.assertRaises(KeyError):run(changed)
 
     def test_published_input_fetch_refuses_draft_and_preserves_partial_failure(self):

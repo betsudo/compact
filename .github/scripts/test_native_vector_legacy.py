@@ -35,10 +35,36 @@ spec = importlib.util.spec_from_file_location('native_vector_legacy', Path(__fil
 driver = importlib.util.module_from_spec(spec); spec.loader.exec_module(driver)
 
 
+def exact_test_predecessor(body, projection):
+    """Test-only whole-current/unique-hunk/whole-predecessor inverse."""
+    driver.need(len(body)==projection['currentBytes']
+        and hashlib.sha256(body).hexdigest()==projection['currentSHA256'], 'exact test predecessor current source required')
+    value=body.decode()
+    for edit in projection['predecessorReconstruction']:
+        driver.need(edit['current'] and value.count(edit['current'])==1, 'unique exact test predecessor edit required')
+        value=value.replace(edit['current'],edit['previous'],1)
+    previous=value.encode()
+    driver.need(len(previous)==projection['previousBytes']
+        and hashlib.sha256(previous).hexdigest()==projection['previousSHA256'], 'complete test predecessor differs')
+    return previous
+
+
+def historical_rust_ir_body(live, *, body=None, checkpoint=None):
+    fixture=Path(__file__).with_name('test-fixtures')/'native-vector-legacy/rust-ir-predecessor-v1.json'
+    checkpoint=fixture.read_bytes() if checkpoint is None else checkpoint
+    driver.need(hashlib.sha256(checkpoint).hexdigest()=='01f0518911671877ea658c6c1374df726a7f4fc4362fb1a3b03a99c3440c78c1',
+                'immutable test predecessor checkpoint required')
+    projection=json.loads(checkpoint)
+    driver.need(projection['schema']=='test-only-rust-ir-source-predecessor/v1'
+        and projection['path']=='compiler/rust-ir-passes.ss', 'exact test predecessor owner required')
+    body=(live/projection['path']).read_bytes() if body is None else body
+    return exact_test_predecessor(body,projection)
+
+
 
 @contextmanager
 def historical_d2_source_root():
-    """Retained original physical69 fixture; no runtime Git/network/epoch patch."""
+    """Retained physical69 plus one exact test inverse; no Git/network/epoch patch."""
     live=Path(__file__).absolute().parents[2]
     raw=(live/'tools/compact-rust-backend/tests/d2-historical-source69.json').read_bytes()
     assert hashlib.sha256(raw).hexdigest()=='20be92f37ec8d300ac1e0685e85b73093f1df2c1389d430c1f894a22bec3f563'
@@ -52,7 +78,8 @@ def historical_d2_source_root():
             assert not relative.is_absolute() and '..'not in relative.parts
             source=(live/'tools/compact-rust-backend/tests/d2-historical-flake.nix')if row['path']=='flake.nix'else live/relative
             assert source.is_file() and not source.is_symlink() and source.stat().st_mode&0o777==row['mode']
-            body=source.read_bytes();assert len(body)==row['bytes']and hashlib.sha256(body).hexdigest()==row['sha256']
+            body=historical_rust_ir_body(live) if row['path']=='compiler/rust-ir-passes.ss' else source.read_bytes()
+            assert len(body)==row['bytes']and hashlib.sha256(body).hexdigest()==row['sha256']
             target=root/relative;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(body);target.chmod(row['mode'])
         recipe=root/'.github/scheme-ci/current.json';recipe.parent.mkdir(parents=True,exist_ok=True)
         recipe.write_text(json.dumps(dict(source69=rows))+'\n')
@@ -153,6 +180,93 @@ class DriverTests(unittest.TestCase):
             with self.assertRaises(ValueError):driver.source69(self.root,fixed_profile='pr831-cohort-v1')
         self.assertEqual(driver.SOURCE69,'d2ea6bf0e0cf3ca193da57f176fec353d739d2ee37583009ae7cf6325f5f216f')
 
+    def test_active_source69_requires_explicit_admitted_domain_and_keeps_old_defaults(self):
+        live=Path(__file__).absolute().parents[2]
+        rows=driver.source69(live,fixed_profile=driver.PR831_PROFILE,
+                             admitted_source69=driver.CURRENT_SOURCE69)
+        self.assertEqual(len(rows),69)
+        self.assertEqual(driver.canonical(sorted(rows,key=lambda row:row['path'])),driver.CURRENT_SOURCE69)
+        with self.assertRaises(ValueError):driver.source69(live,fixed_profile=driver.PR831_PROFILE)
+        for profile,epoch in [('d2',driver.CURRENT_SOURCE69),(driver.PR831_PROFILE,'0'*64),
+                              ('unknown',driver.CURRENT_SOURCE69)]:
+            with self.subTest(profile=profile,epoch=epoch),self.assertRaises(ValueError):
+                driver.source69(live,fixed_profile=profile,admitted_source69=epoch)
+        with patch.dict(os.environ,COMPACT_VECTOR_FAMILY_SOURCE_EPOCH=driver.CURRENT_SOURCE69):
+            self.assertEqual(driver.fixed_source69('d2'),driver.SOURCE69)
+            self.assertEqual(driver.fixed_source69(driver.PR831_PROFILE),driver.PR831_SOURCE69)
+
+    @contextmanager
+    def cohort_fixture(self,current):
+        path=Path(__file__).absolute().parents[2]/'tools/compact-rust-backend/current_vector_qualification.py'
+        spec=importlib.util.spec_from_file_location('unit_closed_native_qualification',path)
+        q=importlib.util.module_from_spec(spec);spec.loader.exec_module(q)
+        def pin(name,n=1,sha='1'*64):return dict(path='UNIT/'+name,bytes=n,sha256=sha,mode='100644')
+        data={name:(value if value is not None else (1,'1'*64))for name,value in q.CURRENT_DATA.items()}
+        extras={name:(value if value is not None else pin(name+'.json'))for name,value in q.CURRENT_EXTRA.items()}
+        refusal=q.CURRENT_REFUSAL or pin('current-refusal.json')
+        with patch.multiple(q,ROOT=self.root,CURRENT_DATA=data,CURRENT_EXTRA=extras,CURRENT_REFUSAL=refusal):
+            selected=q.CURRENT_DATA if current else q.PR831_DATA
+            cohort=dict(schema=q.CURRENT_COHORT_SCHEMA if current else 'fixed-pr831-cohort-context/v1',
+                state='BOUND_EXACT_CURRENT_COHORT_INPUTS',profile=q.PR831_PROFILE,
+                baseTable=q.PR831_BASE,currentCompilerSource69=q.CURRENT_SOURCE69 if current else q.PR831_SOURCE69,
+                predecessorCompilerSource69=q.PR831_SOURCE69 if current else driver.SOURCE69,
+                currentRefusalTable=q.CURRENT_REFUSAL if current else q.PR831_REFUSAL,
+                currentReadableRaw=q.CURRENT_RAW if current else q.PR831_RAW,
+                fixtureProfile=q.PR831_PROFILE,allCurrentAfterimageCodeClosure=pin('code.json'),scope=q.PR831_SCOPE)
+            for name,(n,sha)in selected.items():cohort[name]=pin(name+'.json',n,sha)
+            if current:cohort.update(q.CURRENT_EXTRA)
+            yield q,cohort
+
+    def bound_cohort_files(self,cohort):
+        path=self.root/'cohort.json';path.write_text(json.dumps(cohort))
+        role=driver.pin(path)
+        admission=self.root/'admission.json';admission.write_text(json.dumps(dict(profile=driver.PR831_PROFILE,cohortContext=role)))
+        return role,driver.pin(admission)
+
+    def test_pinned_closed_cohort_selects_only_its_exact_old_or_active_epoch(self):
+        for current,expected in [(False,driver.PR831_SOURCE69),(True,driver.CURRENT_SOURCE69)]:
+            with self.subTest(current=current),self.cohort_fixture(current)as(q,cohort):
+                role,admission=self.bound_cohort_files(cohort)
+                self.assertEqual(driver.admitted_cohort_source69(self.root,role,admission,qualification=q),expected)
+                self.assertEqual(driver.PR831_SOURCE69,'352ee3b73bef8ba3db222b60b9693f49d7413980df407077e5295eb61ba1ecfc')
+
+    def test_pinned_cohort_refuses_mixed_raw_source_unknown_shape_and_parent(self):
+        for current in (False,True):
+            with self.cohort_fixture(current)as(q,cohort):
+                mutations=[lambda v:v.update(currentCompilerSource69=driver.PR831_SOURCE69 if current else driver.CURRENT_SOURCE69),
+                    lambda v:v.update(currentReadableRaw=q.PR831_RAW if current else q.CURRENT_RAW),
+                    lambda v:v.update(schema='fixed-pr831-cohort-context/v99'),
+                    lambda v:v.update(unknown=True)]
+                for change in mutations:
+                    bad=copy.deepcopy(cohort);change(bad);role,admission=self.bound_cohort_files(bad)
+                    with self.subTest(current=current,change=change),self.assertRaises(ValueError):
+                        driver.admitted_cohort_source69(self.root,role,admission,qualification=q)
+                role,admission=self.bound_cohort_files(cohort)
+                (self.root/'admission.json').write_text(json.dumps(dict(profile=driver.PR831_PROFILE,cohortContext=dict(role,sha256='0'*64))))
+                admission=driver.pin(self.root/'admission.json')
+                with self.assertRaisesRegex(ValueError,'verified parent admission'):
+                    driver.admitted_cohort_source69(self.root,role,admission,qualification=q)
+                role,admission=self.bound_cohort_files(cohort)
+                (self.root/'cohort.json').write_text('{}')
+                with patch.object(driver.subprocess,'Popen',side_effect=AssertionError('unadmitted cohort must not launch'))as launch:
+                    with self.assertRaises(ValueError):driver.admitted_cohort_source69(self.root,role,admission,qualification=q)
+                    launch.assert_not_called()
+
+    def test_active_child_helpers_are_separate_and_unbound_until_reviewed(self):
+        stage,rows=self.child_helper_fixture()
+        with patch.object(driver,'CURRENT_CHILD_HELPERS',{name:None for name in rows}), \
+                patch.object(stage.root,'parent',side_effect=AssertionError('UNBOUND must refuse before opening')):
+            with self.assertRaisesRegex(ValueError,'UNBOUND'):
+                driver.CurrentChildHelpers(stage,fixed_profile=driver.PR831_PROFILE,
+                                           admitted_source69=driver.CURRENT_SOURCE69)
+        with patch.object(driver,'CURRENT_CHILD_HELPERS',rows),patch.object(driver,'PR831_CHILD_HELPERS',{name:None for name in rows}):
+            held=driver.CurrentChildHelpers(stage,fixed_profile=driver.PR831_PROFILE,
+                                           admitted_source69=driver.CURRENT_SOURCE69)
+            try:self.assertEqual(held.pins,rows);held.check()
+            finally:held.close()
+            with self.assertRaisesRegex(ValueError,'UNBOUND'):
+                driver.CurrentChildHelpers(stage,fixed_profile=driver.PR831_PROFILE)
+
     def test_fixed_d2_source69_keeps_membership_body_mode_and_alias_refusals(self):
         self.assertEqual(driver.SOURCE69, 'd2ea6bf0e0cf3ca193da57f176fec353d739d2ee37583009ae7cf6325f5f216f')
         # UNIT-only synthetic rows exercise the unchanged physical guard. The
@@ -191,6 +305,35 @@ class DriverTests(unittest.TestCase):
                              driver.SOURCE69)
             self.assertNotEqual(driver.SOURCE69, 'e08eca55e8c772d47b15fb8e074dbcd69ed2039bb2178c53ebaa579a2b79a24a')
             self.assertNotEqual(driver.SOURCE69, '0'*64)
+
+    def test_testonly_inverse_restores_original_source_and_refuses_wrong_current(self):
+        live=Path(__file__).absolute().parents[2]
+        previous=historical_rust_ir_body(live)
+        self.assertEqual(len(previous),295168)
+        self.assertEqual(hashlib.sha256(previous).hexdigest(),
+                         'f1e7658013732ff0a34cca7c7fbc309ffc30445370626fdd4abd438af5809d15')
+        current=(live/'compiler/rust-ir-passes.ss').read_bytes()
+        for body in (current+b'\n// drift\n',previous):
+            with self.subTest(bytes=len(body)),self.assertRaises(ValueError):
+                historical_rust_ir_body(live,body=body)
+        with self.assertRaises(ValueError):historical_rust_ir_body(live,checkpoint=b'{}')
+
+    def test_testonly_inverse_keeps_hunk_and_whole_predecessor_guards(self):
+        live=Path(__file__).absolute().parents[2]
+        fixture=Path(__file__).with_name('test-fixtures')/'native-vector-legacy/rust-ir-predecessor-v1.json'
+        projection=json.loads(fixture.read_bytes());current=(live/'compiler/rust-ir-passes.ss').read_bytes()
+        self.assertEqual(len(projection['predecessorReconstruction']),7)
+        edit=projection['predecessorReconstruction'][0]
+        partial=current.decode().replace(edit['current'],edit['previous'],1).encode()
+        with self.assertRaises(ValueError):exact_test_predecessor(partial,projection)
+        duplicate=current+edit['current'].encode();forged=copy.deepcopy(projection)
+        forged.update(currentBytes=len(duplicate),currentSHA256=hashlib.sha256(duplicate).hexdigest())
+        with self.assertRaisesRegex(ValueError,'unique exact'):
+            exact_test_predecessor(duplicate,forged)
+        forged=copy.deepcopy(projection);forged['previousSHA256']='0'*64
+        with self.assertRaisesRegex(ValueError,'complete test predecessor'):
+            exact_test_predecessor(current,forged)
+        with self.assertRaises(ValueError):historical_rust_ir_body(live,checkpoint=json.dumps(forged).encode())
 
     def test_runtime_count_requires437_not_old_or_neighbor_counts(self):
         node=next(n for n in ast.walk(ast.parse(Path(driver.__file__).read_text()))

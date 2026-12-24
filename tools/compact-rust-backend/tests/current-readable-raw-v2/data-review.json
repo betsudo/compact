@@ -1,0 +1,23 @@
+{
+  "NixPackageRecipe": false,
+  "SDKProofNativeX86Admission": false,
+  "captureData": {
+    "bytes": 2188,
+    "mode": "100644",
+    "path": "tools/compact-rust-backend/tests/current-readable-raw-v2/capture-data.json",
+    "sha256": "a89cb6600e9d270cf2c47b3432c7f83b67ae1d8c930b3752d936711128d473f9"
+  },
+  "formatterReuseApproved": false,
+  "independentVerdict": {
+    "bytes": 3809,
+    "sha256": "5021a8fc36539492704040cc66d0c07635e206fd4037d840d0d0abca862ab8d9"
+  },
+  "newSource69": "8460b9a651c97b0a65f113aef16211cc3c340d6b5938400ecaa158bf1161f73c",
+  "oldSource69": "352ee3b73bef8ba3db222b60b9693f49d7413980df407077e5295eb61ba1ecfc",
+  "publicEntryPointRealTwoContractHoldsReleased": false,
+  "qualified": false,
+  "schema": "accepted-ordinary-raw-byte-reuse-data/v1",
+  "scope": "Independent accepted complete RAW context Data only. Historical failed/formatter captures remain factual; current formatting/refusal roles require separate qualification.",
+  "source69Issued": false,
+  "state": "ACCEPTED_COMPLETE_CONTEXT_DATA_ONLY"
+}
