@@ -442,6 +442,11 @@ fn expression_contains_with_actions<'source>(
     let visit =
         |child: &'source Expr| expression_contains_with_actions(child, predicate, action_predicate);
     match expression {
+        Expr::ExternalContractCall {
+            receiver,
+            arguments,
+            ..
+        } => visit(receiver) || arguments.iter().any(visit),
         Expr::WitnessCall { arguments, .. } | Expr::Call { arguments, .. } => {
             arguments.iter().any(visit)
         }

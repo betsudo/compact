@@ -102,6 +102,20 @@ pub(super) fn declaration(owner: Owner<'_>) -> Schema<'_> {
             s.text("name", &v.name);
             s.node("ty", Owner::Type(&v.ty));
         }
+        Owner::ExternalContractDeclaration(v) => {
+            s.text("name", &v.name);
+            s.node("reference_type", Owner::Type(&v.reference_type));
+            s.array("circuits", Slice::ExternalContractCircuit(&v.circuits));
+        }
+        Owner::ExternalContractCircuit(v) => {
+            s.text("name", &v.name);
+            s.field(
+                "declared_pure",
+                Value::Scalar(Scalar::Bool(v.declared_pure)),
+            );
+            s.array("parameter_types", Slice::Type(&v.parameter_types));
+            s.node("result_type", Owner::Type(&v.result_type));
+        }
         Owner::SourcePoint(v) => {
             s.text("file", &v.file);
             s.size("line", v.line);

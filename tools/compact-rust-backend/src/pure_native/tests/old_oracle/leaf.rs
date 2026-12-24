@@ -102,7 +102,8 @@ fn pure_leaf_expression(
             let rust_variant = ident(variant)?;
             Ok((syn::parse_quote!(#rust_ty::#rust_variant), ty.clone()))
         }
-        Expr::WitnessCall { .. }
+        Expr::ExternalContractCall { .. }
+        | Expr::WitnessCall { .. }
         | Expr::KernelClaim { .. }
         | Expr::KernelMintShielded { .. }
         | Expr::CreateZswapInput { .. }

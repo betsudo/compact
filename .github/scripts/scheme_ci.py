@@ -23,7 +23,7 @@ import stat
 import subprocess
 import os
 DATA = Path(__file__).resolve().parents[1] / 'scheme-ci'
-PINS = {'b4': '1f2bc96cf65389894a717113bc51ccd4b46789c8c4930542ee5e9ca444a5100e', 'strict3': 'bbba4addb54b5ea2bf4a3ffe5b0ef26170da939716afdfa4d13088e20b9353a1', 'current': 'f04d9c96440defaa349d40bdf6b1a52c38e9dfead60320397c752559766a5066'}
+PINS = {'b4': '1f2bc96cf65389894a717113bc51ccd4b46789c8c4930542ee5e9ca444a5100e', 'strict3': 'bbba4addb54b5ea2bf4a3ffe5b0ef26170da939716afdfa4d13088e20b9353a1', 'current': 'd44d92799691d740e0d36f1a19b35665e144cab643896b395b0265a24f5f642a'}
 B4 = 'b4fe21fade2818ea77798033e206a6d03ca5e631'
 def digest(b): return hashlib.sha256(b).hexdigest()
 def need(ok, message):
@@ -58,6 +58,31 @@ def sources(root, owner):
         mode = r['mode'] if type(r['mode']) is int else int(r['mode'], 8)
         need(st.st_mode & 0o111 == mode & 0o111, 'source executable bits: ' + r['path'])
     need(digest((root/'compiler/go').read_bytes()) == s['goSHA256'], 'canonical go pin')
+
+def external_owner(root):
+    sources(root, 'current')
+    current = spec('current')
+    owner = current['auxiliaryOwners']['external-contract-call-ir']
+    rows = [{k:r[k] for k in ('path', 'bytes', 'sha256')} for r in current['source69']]
+    need(digest(json.dumps(rows, sort_keys=True, separators=(',', ':')).encode()) == owner['source69SHA256'],
+         'external owner compiler source differs')
+    need(len(owner['inputs']) == 6 and len({r['path'] for r in owner['inputs']}) == 6,
+         'complete external owner input closure required')
+    for r in owner['inputs']:
+        p = root/r['path']; st = p.lstat()
+        need(stat.S_ISREG(st.st_mode) and not p.is_symlink(), 'ordinary external owner input required')
+        b = p.read_bytes()
+        need(len(b) == r['bytes'] and digest(b) == r['sha256'], 'external owner input pin: ' + r['path'])
+        need(st.st_mode & 0o111 == int(r['mode'], 8) & 0o111, 'external owner executable bits')
+    return owner
+
+
+def external_census(text, owner):
+    rows = re.findall(r'^External contract call IR: (\d+) checks passed; invocation/proof admission remains unavailable\.$', text, re.M)
+    need(rows == [str(owner['checks'])], 'missing/extra/failed external owner summary')
+    need(not re.search(r'^Exception:|^test \d+ failed|^failure in test-equal\?:', text, re.M),
+         'external owner failure marker')
+
 
 def fresh(path, body, mode=0o644):
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -102,8 +127,18 @@ def census(text, owner):
     return rows
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('action',choices=['check','prepare','verify']);p.add_argument('--owner',choices=['current','b4'],default='current');p.add_argument('--root',type=Path,default=Path('.'));p.add_argument('--out',type=Path);p.add_argument('--b4-root',type=Path);p.add_argument('--log',type=Path);a=p.parse_args();root=a.root.resolve()
-    if a.action=='prepare':
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('action',choices=['check','prepare','verify','check-external','verify-external']);p.add_argument('--owner',choices=['current','b4'],default='current');p.add_argument('--root',type=Path,default=Path('.'));p.add_argument('--out',type=Path);p.add_argument('--b4-root',type=Path);p.add_argument('--log',type=Path);a=p.parse_args();root=a.root.resolve()
+    if a.action in ('check-external', 'verify-external'):
+        owner = external_owner(root)
+        if a.action == 'verify-external':
+            need(a.log is not None and a.out is not None, 'external owner log/output required')
+            need(a.log.stat().st_size <= 1024*1024, 'bounded external owner log required')
+            external_census(a.log.read_text(), owner)
+            fresh(a.out/'external-result.json', (json.dumps(dict(scope=owner['scope'], checks=owner['checks'],
+                source69SHA256=owner['source69SHA256'], successful=True,
+                sourceCommit=subprocess.check_output(['git','-C',str(root),'rev-parse','HEAD'],text=True).strip(),
+                eventSHA=os.environ.get('GITHUB_SHA')), indent=2)+'\n').encode())
+    elif a.action=='prepare':
         need(a.out is not None,'fresh output required'); prepare(root,a.out.resolve(),a.owner,a.b4_root.resolve() if a.b4_root else None)
     elif a.action=='verify':
         sources(root,a.owner);s=spec(a.owner);need(digest((root/'compiler'/('.scheme-ci-'+a.owner+'.ss')).read_bytes())==s['driverSHA256'],'driver changed');rows=census(a.log.read_text(),a.owner)

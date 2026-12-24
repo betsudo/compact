@@ -368,6 +368,11 @@ pub(crate) fn expression_contains<'source>(
     }
     let visit = |child: &'source Expr| expression_contains(child, predicate);
     match expression {
+        Expr::ExternalContractCall {
+            receiver,
+            arguments,
+            ..
+        } => visit(receiver) || arguments.iter().any(visit),
         Expr::WitnessCall { arguments, .. } | Expr::Call { arguments, .. } => {
             arguments.iter().any(visit)
         }

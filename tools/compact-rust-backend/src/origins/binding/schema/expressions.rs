@@ -307,6 +307,21 @@ pub(super) fn expression(value: &Expr) -> Schema<'_> {
                 },
             );
         }
+        Expr::ExternalContractCall {
+            receiver,
+            declaration,
+            circuit,
+            arguments,
+        } => {
+            s.tag("external_contract_call");
+            s.node("receiver", Owner::Expr(receiver));
+            s.node(
+                "declaration",
+                Owner::ExternalContractDeclaration(declaration),
+            );
+            s.text("circuit", circuit);
+            s.array("arguments", Slice::Expr(arguments));
+        }
         Expr::Call { name, arguments } => {
             s.tag("call");
             s.text("name", name);

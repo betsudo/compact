@@ -1,0 +1,61 @@
+{
+  "schema": "external-contract-call-retired-owner-predecessor/v1",
+  "predecessor_git_commit": "85c58641da41b5e7d8485cd7dc415df3bca4c33f",
+  "predecessor_manifest": {
+    "path": "tools/compact-rust-backend/src/recorded/profile_selection/broad_unit_inclusion_tests/block-time-retired-owner-predecessor-v1.json",
+    "sha256": "cc3304bc49ab42cadba0b3add50645ee2b964d67677699b593986220a317aa85"
+  },
+  "owners": {
+    "tools/compact-rust-backend/src/circuit_analysis/graph_diagnostics/old_reference.rs": {
+      "current_sha256": "902ef6c3efcf630d4a8fdd9426adb2917f05d5953eae717678e63ea2856a3aff",
+      "predecessor_reconstruction": [
+        {
+          "current": "        Expr::ExternalContractCall {\n            receiver,\n            arguments,\n            ..\n        } => visit(receiver) || arguments.iter().any(visit),\n",
+          "previous": ""
+        }
+      ],
+      "previous_sha256": "c47a26a1aee1e10575529acae398b06695ab8e4a11fe4463501e4d6501216649"
+    },
+    "tools/compact-rust-backend/src/recorded/audited_local.rs": {
+      "current_sha256": "e7eaf8bf883a1f8bfbb825386cf8b92067a9528f660261acf007efd3f918fb7b",
+      "predecessor_reconstruction": [
+        {
+          "current": "        Expr::ExternalContractCall { .. } => false,\n",
+          "previous": ""
+        }
+      ],
+      "previous_sha256": "a2aab537a8a33322038d211752950d277de1478d56d9b653b3638cc8c456df92"
+    },
+    "tools/compact-rust-backend/src/named_collection_tests/old_reference/expressions.rs": {
+      "current_sha256": "df0b32fce6d3253bbbb6824ba4d0c07d8d4fa8a3a774cb19350fbed6c81e9bad",
+      "predecessor_reconstruction": [
+        {
+          "current": "        Expr::ExternalContractCall {\n            declaration,\n            circuit,\n            ..\n        } => {\n            return Err(RenderError::UnsupportedExternalInvocation {\n                contract: declaration.name.clone(),\n                circuit: circuit.clone(),\n            });\n        }\n",
+          "previous": ""
+        }
+      ],
+      "previous_sha256": "f3a1c0000284bbe81de9ab56d6c721f4aef02f59070e5acc69144aac033ed6ce"
+    },
+    "tools/compact-rust-backend/src/pure_native/tests/old_oracle/dispatch.rs": {
+      "current_sha256": "f19c0dddb4ac06cf19f05ab3942045e2e6befad12070e4d674481543dc927b2a",
+      "predecessor_reconstruction": [
+        {
+          "current": "        Expr::ExternalContractCall { .. }\n        | Expr::WitnessCall { .. }\n",
+          "previous": "        Expr::WitnessCall { .. }\n"
+        }
+      ],
+      "previous_sha256": "3e0358e9afd13fca4349b51161a7c53c4aa5877c0a911e953b4facc4a5dc264e"
+    },
+    "tools/compact-rust-backend/src/pure_native/tests/old_oracle/leaf.rs": {
+      "current_sha256": "ee74e23fafa824c16f37ed7c3445e74a4f64ce1e656c8df8802c3dbb12751911",
+      "predecessor_reconstruction": [
+        {
+          "current": "        Expr::ExternalContractCall { .. }\n        | Expr::WitnessCall { .. }\n",
+          "previous": "        Expr::WitnessCall { .. }\n"
+        }
+      ],
+      "previous_sha256": "77781f0436c09843767d82a4814c50a8e1a05aef5587fe2bfa7c5f7c0e9eac47"
+    }
+  },
+  "scope": "Exactly five new ExternalContractCall exhaustive-match arms reconstruct complete merged85c586 predecessor bytes before unchanged historical projections; no oracle authority refresh, normalization, source-policy relaxation or invocation capability."
+}

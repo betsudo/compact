@@ -852,6 +852,12 @@ jobs:
           nix develop --command ./srcMaps/test.sh
           nix develop --command scheme --compile-imported-libraries --program \
             compiler/test-rust-vector-indices.ss "$RUNNER_TEMP/vector-index-occurrences"
+          python3 -B .github/scripts/scheme_ci.py check-external --root .
+          timeout --kill-after=30s 300s nix develop --command scheme --script compiler/test-rust-external-contract-call-ir.ss \
+            "$RUNNER_TEMP/scheme-current/external-output" \
+            2>&1 | tee "$RUNNER_TEMP/scheme-current/external.log"
+          python3 -B .github/scripts/scheme_ci.py verify-external --root . \
+            --out "$RUNNER_TEMP/scheme-current" --log "$RUNNER_TEMP/scheme-current/external.log"
           test -d coverage
 
       - name: Check doc/compact-reference.mdx is consistent with compiler/go

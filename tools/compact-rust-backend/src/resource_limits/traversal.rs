@@ -40,6 +40,8 @@ pub(super) enum Node<'a> {
     StructField(&'a StructField),
     KernelClaimKind(&'a KernelClaimKind),
     Expr(&'a Expr),
+    ExternalContractDeclaration(&'a ExternalContractDeclaration),
+    ExternalContractCircuit(&'a ExternalContractCircuit),
     ComparisonOperator(&'a ComparisonOperator),
     Text(&'a str),
     AssertMessage(&'a Expr, &'a str),
@@ -61,6 +63,8 @@ impl<'a> Node<'a> {
             Self::Type(value) => Owner::Type(value),
             Self::StructField(value) => Owner::StructField(value),
             Self::Expr(value) => Owner::Expr(value),
+            Self::ExternalContractDeclaration(value) => Owner::ExternalContractDeclaration(value),
+            Self::ExternalContractCircuit(value) => Owner::ExternalContractCircuit(value),
             Self::StateAction(value) => Owner::Action(value),
             Self::StateReturn(value) => Owner::StateReturn(value),
             Self::ReturnPlan(value) => Owner::ReturnPlan(value),
@@ -131,6 +135,27 @@ pub(super) fn children<'a>(visit: Visit<'a>, scan: &mut Scan<'a>) -> Result<(), 
             for child in witnesses {
                 scan.push(Node::WitnessDeclaration(child), visit_depth + 1, owner)?;
             }
+        }
+        Node::ExternalContractDeclaration(value) => {
+            scan.push(Node::Text(&value.name), visit_depth + 1, owner)?;
+            scan.push(Node::Type(&value.reference_type), visit_depth + 1, owner)?;
+            scan.reserve(value.circuits.len())?;
+            for circuit in &value.circuits {
+                scan.push(
+                    Node::ExternalContractCircuit(circuit),
+                    visit_depth + 1,
+                    owner,
+                )?;
+            }
+        }
+        Node::ExternalContractCircuit(value) => {
+            scan.push(Node::Text(&value.name), visit_depth + 1, owner)?;
+            scan.reserve(value.parameter_types.len())?;
+            for ty in &value.parameter_types {
+                scan.push(Node::Type(ty), visit_depth + 1, owner)?;
+            }
+            scan.push(Node::Type(&value.result_type), visit_depth + 1, owner)?;
+            let _ = value.declared_pure;
         }
         Node::TypeAlias(value) => {
             let TypeAlias { source, name, ty } = value;
@@ -1177,6 +1202,41 @@ pub(super) fn children<'a>(visit: Visit<'a>, scan: &mut Scan<'a>) -> Result<(), 
                 scan.push(Node::ComparisonOperator(operator), visit_depth + 1, owner)?;
                 scan.push(Node::Expr(left), visit_depth + 1, owner)?;
                 scan.push(Node::Expr(right), visit_depth + 1, owner)?;
+            }
+            Expr::ExternalContractCall {
+                receiver,
+                declaration,
+                circuit,
+                arguments,
+            } => {
+                scan.metrics.external_calls = scan.metrics.external_calls.saturating_add(1);
+                if scan.metrics.external_invocation.is_none() {
+                    // Bound this diagnostic-only copy before allocation; text nodes below
+                    // still perform the ordinary complete string accounting exactly once.
+                    scan.check_site(
+                        super::Kind::StringBytes,
+                        scan.metrics
+                            .string_bytes
+                            .saturating_add(declaration.name.len())
+                            .saturating_add(circuit.len()),
+                        scan.limits.strings,
+                        scan.current_site,
+                    )?;
+                    scan.metrics.external_invocation =
+                        Some((declaration.name.clone(), circuit.clone()));
+                }
+                scan.push(
+                    Node::ExternalContractDeclaration(declaration),
+                    visit_depth + 1,
+                    owner,
+                )?;
+                scan.push(Node::Text(circuit), visit_depth + 1, owner)?;
+                scan.reserve(arguments.len().saturating_add(1))?;
+                // The pending stack is LIFO: receiver is visited before ordered arguments.
+                for child in arguments.iter().rev() {
+                    scan.push(Node::Expr(child), visit_depth + 1, owner)?;
+                }
+                scan.push(Node::Expr(receiver), visit_depth + 1, owner)?;
             }
             Expr::Call { name, arguments } => {
                 scan.call(owner, name, visit_depth);

@@ -23,6 +23,8 @@
 use serde::{Deserialize, Serialize};
 
 pub const SCHEMA_VERSION: u32 = 20;
+/// Private transport-only extension. Generated runtime ABI remains 54.
+pub const EXPERIMENTAL_EXTERNAL_CALL_SCHEMA_VERSION: u32 = 21;
 
 /// Canonical ledger8 address representation shared by native and recorded lowering.
 pub(crate) fn contract_address_type() -> Type {
@@ -694,6 +696,25 @@ impl KeccakEncoding {
     }
 }
 
+/// Complete source-declared contract interface, not installed-operation authority.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ExternalContractDeclaration {
+    pub name: String,
+    pub reference_type: Type,
+    pub circuits: Vec<ExternalContractCircuit>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ExternalContractCircuit {
+    pub name: String,
+    /// Raw source declaration; it does not determine exported proof applicability.
+    pub declared_pure: bool,
+    pub parameter_types: Vec<Type>,
+    pub result_type: Type,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 /// Typed backend expressions. Backend 0.3 adds typed time and requires a
@@ -1010,6 +1031,13 @@ pub enum Expr {
     },
     JubjubScalarFromNative {
         value: Box<Expr>,
+    },
+    /// Experimental schema 21 source transport. Invocation rendering is unavailable.
+    ExternalContractCall {
+        receiver: Box<Expr>,
+        declaration: ExternalContractDeclaration,
+        circuit: String,
+        arguments: Vec<Expr>,
     },
     WitnessCall {
         name: String,

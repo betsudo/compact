@@ -1791,6 +1791,27 @@ impl<'c, 'r> CircuitAnalysis<'c, 'r> {
                 self.call_stack.pop();
                 self.append(result, &format!("call_return:{}", callee.name), path)
             }
+            Expr::ExternalContractCall {
+                receiver,
+                arguments,
+                ..
+            } => {
+                self.visit(receiver, env, &child("receiver"), depth + 1);
+                for (index, argument) in arguments.iter().enumerate() {
+                    if self.nodes >= self.limits.max_nodes {
+                        self.unavailable(path, "expression node limit");
+                        break;
+                    }
+                    self.visit(
+                        argument,
+                        env,
+                        &format!("{path}.arguments[{index}]"),
+                        depth + 1,
+                    );
+                }
+                self.unavailable(path, "external invocation provenance is unavailable");
+                Origin::unknown()
+            }
             Expr::WitnessCall { arguments, .. } => {
                 self.saw_assert_or_witness = true;
                 let unavailable_before = self.report.unavailable.len();

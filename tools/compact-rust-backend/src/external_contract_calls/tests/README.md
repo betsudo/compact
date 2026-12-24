@@ -1,0 +1,3 @@
+These are complete, byte-identical outputs from the focused Scheme producer V3 on the original Caller/Callee fixtures at upstream 672bd0f226f47a7d036c5c074ce71fbe1af1925e. They are generated transport inputs, not SDK or proof qualification. Caller retains the ordered external-call let/continuation and experimental schema21; Callee retains ordinary schema20. The original Compact/TypeScript fixtures and their assertions/refusals are unchanged.
+
+Producer evidence: ledger9-external-call-ir-20261224/frontend-source-tests-v3/receipt.json. Literal hashes are in the owning evidence bundle rust-producer-capture-provenance-v1.json.

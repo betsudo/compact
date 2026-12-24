@@ -23,6 +23,8 @@ pub(crate) enum Owner<'ir> {
     ReturnPlan(&'ir ReturnPlan),
     CounterAmount(&'ir CounterAmount),
     SourcePoint(&'ir SourceLocation),
+    ExternalContractDeclaration(&'ir ExternalContractDeclaration),
+    ExternalContractCircuit(&'ir ExternalContractCircuit),
 }
 
 macro_rules! owner_identity {
@@ -39,6 +41,7 @@ owner_identity! {
     Ledger=>5, LedgerKind=>6, Pure=>7, Stateful=>8, Parameter=>9, Binding=>10,
     Type=>11, StructField=>12, Expr=>13, Action=>14, StateReturn=>15,
     ReturnPlan=>16, CounterAmount=>17, SourcePoint=>18,
+    ExternalContractDeclaration=>19, ExternalContractCircuit=>20,
 }
 impl PartialEq for Owner<'_> {
     fn eq(&self, other: &Self) -> bool {

@@ -722,3 +722,50 @@ fn block_time_bound_traversal_and_frames_accept_exact_caps_and_refuse_one_less()
         assert_eq!((failure.observed, failure.limit), (frames, frames - 1));
     }
 }
+
+#[test]
+fn external_contract_call_budgets_full_unselected_interface_types() {
+    let mut contract = crate::external_contract_calls::tests::contract();
+    let before = measure(&contract, Limits::CENSUS).unwrap();
+    assert_eq!(before.external_calls, 1);
+    assert_eq!(before.call_edges, 0);
+    assert_eq!(
+        before
+            .external_invocation
+            .as_ref()
+            .map(|(name, circuit)| (name.as_str(), circuit.as_str())),
+        Some(("Remote$Interface", "transfer"))
+    );
+    let crate::ir::StateReturn::Expression {
+        value: crate::ir::Expr::ExternalContractCall { declaration, .. },
+    } = &mut contract.stateful_circuits[0].return_value
+    else {
+        panic!()
+    };
+    declaration.circuits[1].result_type = crate::ir::Type::Struct {
+        name: "UnselectedMetadata".into(),
+        fields: vec![crate::ir::StructField {
+            name: "nested".into(),
+            ty: crate::ir::Type::Vector {
+                element: Box::new(crate::ir::Type::Unsigned {
+                    max: "18446744073709551615".into(),
+                }),
+                length: 2,
+            },
+        }],
+    };
+    let after = measure(&contract, Limits::CENSUS).unwrap();
+    assert!(after.nodes > before.nodes && after.string_bytes > before.string_bytes);
+    let mut limits = Limits::CENSUS;
+    limits.nodes = before.nodes;
+    assert_eq!(
+        measure(&contract, limits).unwrap_err().resource,
+        Kind::Nodes
+    );
+    limits = Limits::CENSUS;
+    limits.strings = before.string_bytes;
+    assert_eq!(
+        measure(&contract, limits).unwrap_err().resource,
+        Kind::StringBytes
+    );
+}

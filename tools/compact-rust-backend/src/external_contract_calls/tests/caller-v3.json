@@ -1,0 +1,229 @@
+{
+  "schema_version": 21,
+  "type_aliases": [
+  ],
+  "ledger_fields": [
+    {
+      "id": "callee",
+      "index": 0,
+      "path": [
+        0
+      ],
+      "declaration": {
+        "kind": "cell",
+        "ty": {
+          "kind": "struct",
+          "name": "Callee",
+          "fields": [
+            {
+              "name": "bytes",
+              "ty": {
+                "kind": "bytes",
+                "length": 32
+              }
+            }
+          ]
+        }
+      },
+      "source": {
+        "file": "Caller.compact",
+        "line": 25,
+        "column": 1
+      }
+    },
+    {
+      "id": "payments",
+      "index": 1,
+      "path": [
+        1
+      ],
+      "declaration": {
+        "kind": "counter"
+      },
+      "source": {
+        "file": "Caller.compact",
+        "line": 26,
+        "column": 1
+      }
+    }
+  ],
+  "witnesses": [
+  ],
+  "circuits": [
+  ],
+  "stateful_circuits": [
+    {
+      "name": "pay",
+      "parameters": [
+        {
+          "name": "amount",
+          "ty": {
+            "kind": "unsigned",
+            "max": "18446744073709551615"
+          }
+        }
+      ],
+      "result": {
+        "kind": "unsigned",
+        "max": "18446744073709551615"
+      },
+      "return_value": {
+        "kind": "effectful",
+        "body": {
+          "kind": "let",
+          "bindings": [
+            {
+              "name": "remaining",
+              "ty": {
+                "kind": "unsigned",
+                "max": "18446744073709551615"
+              },
+              "value": {
+                "kind": "external_contract_call",
+                "receiver": {
+                  "kind": "cell_read",
+                  "field": "callee",
+                  "index": 0
+                },
+                "declaration": {
+                  "name": "Callee",
+                  "reference_type": {
+                    "kind": "struct",
+                    "name": "Callee",
+                    "fields": [
+                      {
+                        "name": "bytes",
+                        "ty": {
+                          "kind": "bytes",
+                          "length": 32
+                        }
+                      }
+                    ]
+                  },
+                  "circuits": [
+                    {
+                      "name": "transfer",
+                      "declared_pure": false,
+                      "parameter_types": [
+                        {
+                          "kind": "unsigned",
+                          "max": "18446744073709551615"
+                        }
+                      ],
+                      "result_type": {
+                        "kind": "unsigned",
+                        "max": "18446744073709551615"
+                      }
+                    },
+                    {
+                      "name": "decoy",
+                      "declared_pure": false,
+                      "parameter_types": [
+                        {
+                          "kind": "unsigned",
+                          "max": "18446744073709551615"
+                        }
+                      ],
+                      "result_type": {
+                        "kind": "unsigned",
+                        "max": "18446744073709551615"
+                      }
+                    }
+                  ]
+                },
+                "circuit": "transfer",
+                "arguments": [
+                  {
+                    "kind": "parameter",
+                    "name": "amount"
+                  }
+                ]
+              }
+            }
+          ],
+          "result": {
+            "kind": "sequence",
+            "actions": [
+              {
+                "kind": "let",
+                "bindings": [
+                  {
+                    "name": "tmp_7",
+                    "ty": {
+                      "kind": "unsigned",
+                      "max": "65535"
+                    },
+                    "value": {
+                      "kind": "unsigned_literal",
+                      "value": "1",
+                      "max": "65535"
+                    }
+                  }
+                ],
+                "action": {
+                  "kind": "counter_increment",
+                  "field": "payments",
+                  "index": 1,
+                  "amount": {
+                    "kind": "parameter",
+                    "name": "tmp_7"
+                  }
+                }
+              }
+            ],
+            "result": {
+              "kind": "value",
+              "value": {
+                "kind": "parameter",
+                "name": "remaining"
+              }
+            }
+          }
+        }
+      },
+      "actions": [
+      ],
+      "source": {
+        "file": "Caller.compact",
+        "line": 32,
+        "column": 1
+      }
+    }
+  ],
+  "constructor": {
+    "parameters": [
+      {
+        "name": "c",
+        "ty": {
+          "kind": "struct",
+          "name": "Callee",
+          "fields": [
+            {
+              "name": "bytes",
+              "ty": {
+                "kind": "bytes",
+                "length": 32
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "steps": [
+      {
+        "kind": "cell_write",
+        "field": "callee",
+        "index": 0,
+        "value": {
+          "kind": "parameter",
+          "name": "c"
+        }
+      }
+    ],
+    "source": {
+      "file": "Caller.compact",
+      "line": 28,
+      "column": 1
+    }
+  }
+}

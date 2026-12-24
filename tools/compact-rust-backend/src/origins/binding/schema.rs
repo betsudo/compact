@@ -30,6 +30,7 @@ pub(crate) enum Slice<'a> {
     ConstructorStep(&'a [ConstructorStep]),
     Text(&'a [String]),
     Bytes(&'a [u8]),
+    ExternalContractCircuit(&'a [ExternalContractCircuit]),
 }
 
 #[derive(Clone, Copy)]
@@ -56,6 +57,7 @@ impl Slice<'_> {
             Self::ConstructorStep(v) => v.len(),
             Self::Text(v) => v.len(),
             Self::Bytes(v) => v.len(),
+            Self::ExternalContractCircuit(v) => v.len(),
         }
     }
 }
@@ -76,6 +78,9 @@ impl<'a> Slice<'a> {
             Self::ConstructorStep(v) => Value::Node(Owner::ConstructorStep(&v[index])),
             Self::Text(v) => Value::Scalar(Scalar::Text(&v[index])),
             Self::Bytes(v) => Value::Scalar(Scalar::Integer(u64::from(v[index]))),
+            Self::ExternalContractCircuit(v) => {
+                Value::Node(Owner::ExternalContractCircuit(&v[index]))
+            }
         }
     }
 }
@@ -162,6 +167,53 @@ pub(crate) fn describe(owner: Owner<'_>) -> Schema<'_> {
         | Owner::Parameter(_)
         | Owner::Binding(_)
         | Owner::StructField(_)
-        | Owner::SourcePoint(_) => declarations::declaration(owner),
+        | Owner::SourcePoint(_)
+        | Owner::ExternalContractDeclaration(_)
+        | Owner::ExternalContractCircuit(_) => declarations::declaration(owner),
+    }
+}
+
+#[cfg(test)]
+mod external_contract_call_tests {
+    use super::*;
+    #[test]
+    fn external_contract_call_origin_schema_keeps_all_descriptor_members() {
+        let contract = crate::external_contract_calls::tests::contract();
+        let StateReturn::Expression { value } = &contract.stateful_circuits[0].return_value else {
+            panic!()
+        };
+        let Expr::ExternalContractCall { declaration, .. } = value else {
+            panic!()
+        };
+        let expression = describe(Owner::Expr(value));
+        assert_eq!(
+            expression
+                .members
+                .iter()
+                .map(|m| m.name)
+                .collect::<Vec<_>>(),
+            ["kind", "receiver", "declaration", "circuit", "arguments"]
+        );
+        let interface = describe(Owner::ExternalContractDeclaration(declaration));
+        assert_eq!(
+            interface.members.iter().map(|m| m.name).collect::<Vec<_>>(),
+            ["name", "reference_type", "circuits"]
+        );
+        let Value::Slice(circuits) = interface.members[2].value else {
+            panic!()
+        };
+        assert_eq!(circuits.len(), 2);
+        let Value::Node(owner) = circuits.get(1) else {
+            panic!()
+        };
+        let circuit = describe(owner);
+        assert_eq!(
+            circuit.members.iter().map(|m| m.name).collect::<Vec<_>>(),
+            ["name", "declared_pure", "parameter_types", "result_type"]
+        );
+        assert!(circuit.members.iter().all(|m| !m.omission));
+        assert!(
+            matches!(interface.members[1].value, Value::Node(Owner::Type(ty)) if std::ptr::eq(ty, &declaration.reference_type))
+        );
     }
 }

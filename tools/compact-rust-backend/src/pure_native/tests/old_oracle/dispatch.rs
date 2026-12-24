@@ -58,7 +58,8 @@ fn expression_with_calls(
         Expr::EcMul { .. } => pure_crypto_expression(expr, parameters, circuits),
         Expr::EcMulGenerator { .. } => pure_crypto_expression(expr, parameters, circuits),
         Expr::JubjubScalarFromNative { .. } => pure_crypto_expression(expr, parameters, circuits),
-        Expr::WitnessCall { .. }
+        Expr::ExternalContractCall { .. }
+        | Expr::WitnessCall { .. }
         | Expr::KernelClaim { .. }
         | Expr::EmitShieldedSpend { .. }
         | Expr::EmitShieldedBurn { .. }

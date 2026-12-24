@@ -21,6 +21,7 @@ use super::*;
 
 fn local_expr(value: &Expr, witnesses: &HashMap<&str, &WitnessDeclaration>) -> bool {
     match value {
+        Expr::ExternalContractCall { .. } => false,
         Expr::Unit
         | Expr::Default { .. }
         | Expr::Boolean { .. }

@@ -35,12 +35,22 @@ pub(crate) use recording_calls::{recording_call_fact_limits, recording_call_targ
 #[must_use]
 pub(crate) struct Preflight<'a> {
     pure_cycle: Option<usize>,
+    external_calls: usize,
+    external_invocation: Option<(String, String)>,
     pure_cycle_site: Option<RefusalSite<'a>>,
     original_contract: &'a Contract,
     observer: Option<&'a dyn RefusalObserver>,
 }
 
 impl Preflight<'_> {
+    pub(crate) fn external_invocation(&self) -> Option<(&str, &str)> {
+        self.external_invocation
+            .as_ref()
+            .map(|(contract, circuit)| (contract.as_str(), circuit.as_str()))
+    }
+    pub(crate) fn external_calls(&self) -> usize {
+        self.external_calls
+    }
     pub(crate) fn finish(self, contract: &Contract) -> Result<(), crate::RenderError> {
         if let Some(index) = self.pure_cycle {
             let circuit = &contract.circuits[index];
@@ -83,6 +93,8 @@ pub(crate) fn validate_with_observer<'a>(
     measured
         .map(|metrics| Preflight {
             pure_cycle_site,
+            external_calls: metrics.external_calls,
+            external_invocation: metrics.external_invocation,
             original_contract: contract,
             observer,
             pure_cycle: match metrics.graph_status {
@@ -147,6 +159,8 @@ struct CallEdge<'a> {
 
 #[derive(Default, Debug)]
 struct Metrics {
+    external_calls: usize,
+    external_invocation: Option<(String, String)>,
     nodes: usize,
     pending_peak: usize,
     string_bytes: usize,
