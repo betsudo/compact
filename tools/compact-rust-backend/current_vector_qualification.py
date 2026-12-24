@@ -154,7 +154,10 @@ class Evidence:
         if self._pr831_cohort_budget is None:
             require(len(prospective) <= 128, "qualification pin-count limit")
         else:
-            require(len(prospective) <= 138
+            # The authenticated cohort partition adds only its exact premises;
+            # retain the original 87 non-cohort activation/material identities.
+            require(len(self._pr831_cohort_budget) in (51, 55)
+                    and len(prospective) <= len(self._pr831_cohort_budget) + 87
                     and len(prospective - self._pr831_cohort_budget.keys()) <= 128,
                     "qualification pin-count limit")
         self.pins[name], self.states[name] = pin, stamp(before)
@@ -574,8 +577,8 @@ def native_workflow(evidence, workflow, expected_context, owners, source69, reci
             and inputs["workflowSHA256"] == workflow["source"]["sha256"]
             and str(inputs["jobID"]) == str(row.get("id")), "actual native job input/owner/package roles differ")
     if fixed_profile==PR831_PROFILE:
-        require(source69==PR831_SOURCE69,"successor native source69 differs")
-        cohort_authority(evidence,inputs,admission["cohortContext"])
+        cohort = cohort_authority(evidence,inputs,admission["cohortContext"])
+        require(source69==cohort['currentCompilerSource69'],"successor native source69 differs")
 
 
 def check_records(evidence, producer, legacy, expected_context, *, qualified=False, admission=None,fixed_profile="d2"):
@@ -635,7 +638,7 @@ def validate_activation(data, *, root=ROOT, admission,fixed_profile="d2"):
     check_records(evidence, producer, legacy, expected_context, qualified=True, admission=admission,fixed_profile=fixed_profile)
     if fixed_profile==PR831_PROFILE:
         cohort,_=cohort_inputs(evidence,admission["cohortContext"])
-        require(activation["freshSource69Epoch"]==PR831_SOURCE69 and activation["currentRefusalTable"]==cohort["currentRefusalTable"],"activation cohort/source/refusal differs")
+        require(activation["freshSource69Epoch"]==cohort["currentCompilerSource69"] and activation["currentRefusalTable"]==cohort["currentRefusalTable"],"activation cohort/source/refusal differs")
         evidence.final()
     return {Path(root) / name for name in evidence.pins} | {Path(p) for p in evidence.dependencies}
 
@@ -693,16 +696,52 @@ PR831_BASE=dict(path=TABLE,bytes=544468,sha256='4ccb963a493e6761c6ec1d8dfe461f79
 PR831_DATA={'captureData':(1130,'f973bfe590e777aaaac58d31192f0f6d80f9be637a8b3cb4a460b323ab4f5ea9'),'independentDataReview':(12646,'be763253574e853ebfa03c1dd0fb35196a07ebe04b5f386e7d1216130c7ed1fd'),'formatterData':(959,'af2fd25508b6e6170b9ae59df79b3f8f142dd85bd8444857089fae58901d2d4d'),'formatterReview':(10313,'9b9ce1294fda081ea301c43152a56e29d7ab2d9ec28d8d2f1c34fc47fe2a1794')}
 PR831_SCOPE='Exact current cohort input roles only; no native/proof/platform/service qualification'
 
+# The fixture lineage stays PR831. Compiler-context v2 has separate factual Data;
+# none of the original v1 capture, formatting or Source69 roles are reissued.
+CURRENT_COHORT_SCHEMA = 'fixed-pr831-cohort-context/v2'
+CURRENT_FIXTURE_PROFILE = dict(profile=PR831_PROFILE, roles=146, SHA256='e64ad6cf73df9e55ca061c5ac27867838b4564d626457d3134618259c272b347')
+CURRENT_SOURCE69 = '8460b9a651c97b0a65f113aef16211cc3c340d6b5938400ecaa158bf1161f73c'
+CURRENT_RAW = dict(path='tools/compact-rust-backend/tests/current-readable-raw-v2/manifest.json',
+    bytes=1501, sha256='9786b595e1372e9606d3febfb044c1a5626785842ba212e201199ce49a42662b', mode='100644')
+# Sealed from the fresh fourteen-refusal/five-format execution and independent Data review.
+CURRENT_REFUSAL = {'path': 'tools/compact-rust-backend/tests/vector-family-current/refusals/refusals-current-v3.json', 'bytes': 1354, 'sha256': 'f0ee8b1f1dca6ac6704ebfd3d0d8daeea8d61e85ede00008e05c98a6e4684559', 'mode': '100644'}
+CURRENT_DATA = {
+    'captureData': (2188, 'a89cb6600e9d270cf2c47b3432c7f83b67ae1d8c930b3752d936711128d473f9'),
+    'independentDataReview': (1040, 'b19a3267e0acdf1221b06463e2657f5a7fc84f2d7a22f722d026e7c092fb4aa1'),
+    'formatterData': (3493, '6f94f260554115d5ae4b5ff346bfa1ef33923bca0d7a56573ba660b072b29427'),
+    'formatterReview': (993, '55d05e88d5994c10c8db3678ff0f7b6065fa78f37fdd70c09c7fac2777ca4126'),
+}
+CURRENT_EXTRA = {
+    'source69BridgeBase': PR831_RAW,
+    'refusalBridgeBase': PR831_REFUSAL,
+    'refusalBridgeData': {'path': 'tools/compact-rust-backend/tests/vector-family-current/refusals/refusals-current-v3.data.json', 'bytes': 19701, 'sha256': '27535bac1797e58f527e805d7d7437347a16abb16bd99507777c04885eabd569', 'mode': '100644'},
+    'refusalBridgeReview': {'path': 'tools/compact-rust-backend/tests/vector-family-current/refusals/refusals-current-v3.review.json', 'bytes': 1067, 'sha256': '92c925718ea628dfae7e3adde6c1ad7ddfb09eb280cfb2dec14e3d17e4cc1acc', 'mode': '100644'},
+}
+
+def cohort_is_current(value):
+    return type(value) is dict and value.get('schema') == CURRENT_COHORT_SCHEMA
+
+def cohort_extra_fields(value):
+    return tuple(CURRENT_EXTRA) if cohort_is_current(value) else ()
+
 def fixed_profile_value(value):
     require(type(value)is str and value in ('d2',PR831_PROFILE),'explicit fixed d2/pr831 profile required');return value
 
 def cohort_shape(v):
+    current = cohort_is_current(v)
     fields={'schema','state','profile','baseTable','currentCompilerSource69','predecessorCompilerSource69','currentRefusalTable','currentReadableRaw','fixtureProfile','captureData','independentDataReview','formatterData','formatterReview','allCurrentAfterimageCodeClosure','scope'}
-    require(type(v)is dict and set(v)==fields and v['schema']=='fixed-pr831-cohort-context/v1' and v['state']=='BOUND_EXACT_CURRENT_COHORT_INPUTS' and v['profile']==PR831_PROFILE,'UNBOUND or different fixed cohort context')
-    require(v['baseTable']==PR831_BASE and v['currentRefusalTable']==PR831_REFUSAL and v['currentReadableRaw']==PR831_RAW and v['currentCompilerSource69']==PR831_SOURCE69 and v['predecessorCompilerSource69']=='d2ea6bf0e0cf3ca193da57f176fec353d739d2ee37583009ae7cf6325f5f216f' and v['fixtureProfile']==PR831_PROFILE and v['scope']==PR831_SCOPE,'mixed cohort/base/refusal/source context')
-    for name in (*PR831_DATA,'allCurrentAfterimageCodeClosure'):
+    if current:
+        fields.update(CURRENT_EXTRA)
+        require(CURRENT_REFUSAL is not None and all(pin is not None for pin in CURRENT_DATA.values())
+                and all(pin is not None for pin in CURRENT_EXTRA.values()), 'current compiler cohort UNBOUND')
+    require(type(v)is dict and set(v)==fields and v['schema']==(CURRENT_COHORT_SCHEMA if current else 'fixed-pr831-cohort-context/v1') and v['state']=='BOUND_EXACT_CURRENT_COHORT_INPUTS' and v['profile']==PR831_PROFILE,'UNBOUND or different fixed cohort context')
+    refusal, raw, source69, previous = (CURRENT_REFUSAL, CURRENT_RAW, CURRENT_SOURCE69, PR831_SOURCE69) if current else (PR831_REFUSAL, PR831_RAW, PR831_SOURCE69, 'd2ea6bf0e0cf3ca193da57f176fec353d739d2ee37583009ae7cf6325f5f216f')
+    require(v['baseTable']==PR831_BASE and v['currentRefusalTable']==refusal and v['currentReadableRaw']==raw and v['currentCompilerSource69']==source69 and v['predecessorCompilerSource69']==previous and v['fixtureProfile']==PR831_PROFILE and v['scope']==PR831_SCOPE,'mixed cohort/base/refusal/source context')
+    data = CURRENT_DATA if current else PR831_DATA
+    for name in (*data, 'allCurrentAfterimageCodeClosure', *cohort_extra_fields(v)):
         p=v[name];require(type(p)is dict and set(p)=={'path','bytes','sha256','mode'} and p['mode']=='100644' and type(p['path'])is str and not Path(p['path']).is_absolute() and '..'not in Path(p['path']).parts and type(p['bytes'])is int and 0<p['bytes']<=MAX_METADATA and type(p['sha256'])is str and re.fullmatch('[0-9a-f]{64}',p['sha256']),'UNBOUND/malformed cohort dependency: '+name)
-        if name in PR831_DATA:require((p['bytes'],p['sha256'])==PR831_DATA[name],'different accepted Data: '+name)
+        if name in data:require((p['bytes'],p['sha256'])==data[name],'different accepted Data: '+name)
+        if name in cohort_extra_fields(v):require(p==CURRENT_EXTRA[name],'different current compiler bridge premise: '+name)
     return v
 
 def pr831_admission_shape(v):
@@ -711,9 +750,9 @@ def pr831_admission_shape(v):
 
 def cohort_inputs(e,pin):
     v=cohort_shape(e.obj(pin))
-    for name in ('baseTable','currentRefusalTable','currentReadableRaw',*PR831_DATA):e.read(v[name])
+    for name in ('baseTable','currentRefusalTable','currentReadableRaw',*PR831_DATA,*cohort_extra_fields(v)):e.read(v[name])
     c=e.obj(v['allCurrentAfterimageCodeClosure'])
-    require(type(c)is dict and set(c)=={'schema','profile','code','bootstrap','fixtureCode','fixtureBootstrap','workflow','fixtureProfile'} and c['schema']=='fixed-pr831-afterimage-code-closure/v1' and c['profile']==PR831_PROFILE and c['fixtureProfile']==dict(profile=PR831_PROFILE,roles=142,SHA256='485948bdbc7af2da75adc92c81a7e68c9ab1b03c064f54124c8506474869caaf'),'UNBOUND/different composed Code/fixture closure')
+    require(type(c)is dict and set(c)=={'schema','profile','code','bootstrap','fixtureCode','fixtureBootstrap','workflow','fixtureProfile'} and c['schema']=='fixed-pr831-afterimage-code-closure/v1' and c['profile']==PR831_PROFILE and c['fixtureProfile']==(CURRENT_FIXTURE_PROFILE if cohort_is_current(v) else dict(profile=PR831_PROFILE,roles=142,SHA256='485948bdbc7af2da75adc92c81a7e68c9ab1b03c064f54124c8506474869caaf')),'UNBOUND/different composed Code/fixture closure')
     entry=e.read(c['bootstrap']);nodes=ast.parse(entry).body
     pins=next(ast.literal_eval(n.value)for n in nodes if isinstance(n,ast.Assign)and any(isinstance(t,ast.Name)and t.id=='PINS'for t in n.targets))
     require(c['bootstrap']['path']=='.github/scripts/native_vector_entry.py' and c['workflow']['path']=='.github/workflows/build-compiler.yml' and type(c['code'])is dict and set(c['code'])==set(pins),'exact final closed entry roster required')
@@ -726,8 +765,8 @@ def cohort_inputs(e,pin):
         require({k:p[k]for k in ('path','bytes','sha256')}==fixture_pins[name] and p['mode']=='100644','final fixture entry/Code differs');e.read(p)
     e.read(c['workflow'])
     import current_vector_refusals as r
-    require(r.ROOT==e.root and r.TABLE==PR831_REFUSAL['path'] and r.TABLE_SHA256==PR831_REFUSAL['sha256'],'exact live refusal owner required');e.dependencies.update(r.inputs())
-    marker=os.environ.get('COMPACT_CURRENT_READABLE_RAW_EPOCH');require(marker is None or marker==PR831_RAW['sha256'],'current RAW/context mismatch')
+    require(r.ROOT==e.root and r.TABLE==v['currentRefusalTable']['path'] and r.TABLE_SHA256==v['currentRefusalTable']['sha256'],'exact live refusal owner required');e.dependencies.update(r.inputs())
+    marker=os.environ.get('COMPACT_CURRENT_READABLE_RAW_EPOCH');require(marker is None or marker==v['currentReadableRaw']['sha256'],'current RAW/context mismatch')
     return v,c
 
 def cohort_authority(e,inputs,pin):
@@ -744,23 +783,23 @@ def cohort_authority(e,inputs,pin):
     require(s.get('inputs',{}).get('cohortContext')==plain(pin) and s.get('bootstrap')==plain(c['bootstrap']) and s.get('workflow')==plain(c['workflow']) and s.get('caller')==plain(c['code']['.github/scripts/authorize_native_vector.py']) and s.get('code')=={n:plain(p)for n,p in c['code'].items()if n!='.github/scripts/authorize_native_vector.py'},'signed cohort/Code/bootstrap/workflow differ')
     # All cohort/key/subject/Code checks above must succeed before this finite
     # resource allowance exists. Never select it from a profile string alone.
-    budget_pins=[key_pin,pin,*[v[name]for name in ('baseTable','currentRefusalTable','currentReadableRaw',*PR831_DATA,'allCurrentAfterimageCodeClosure')],c['bootstrap'],*c['code'].values(),c['fixtureBootstrap'],*c['fixtureCode'].values(),a['subject'],a['signature']]
+    budget_pins=[key_pin,pin,*[v[name]for name in ('baseTable','currentRefusalTable','currentReadableRaw',*PR831_DATA,'allCurrentAfterimageCodeClosure',*cohort_extra_fields(v))],c['bootstrap'],*c['code'].values(),c['fixtureBootstrap'],*c['fixtureCode'].values(),a['subject'],a['signature']]
     partition={}
     for body_pin in budget_pins:
         name=body_pin['path']
         require(name not in partition or partition[name]==body_pin,'conflicting fixed cohort budget pin')
         partition[name]=dict(body_pin)
-    require(len(partition)==51 and all(e.pins.get(name)==p for name,p in partition.items()),'complete already-authenticated fixed51 cohort budget required')
+    require(len(partition)==51+len(cohort_extra_fields(v)) and all(e.pins.get(name)==p for name,p in partition.items()),f'complete already-authenticated fixed{51+len(cohort_extra_fields(v))} cohort budget required')
     require(e._pr831_cohort_budget is None or e._pr831_cohort_budget==partition,'fixed cohort budget rebound')
     e._pr831_cohort_budget=partition
     return v
 
-def pr831_view_shape(v,sha):
-    require(type(v)is dict and set(v)=={'schema','profile','baseTableSHA256','cohortContext','invocationAdmissionSHA256','slots'} and v['schema']==PR831_VIEW_SCHEMA and v['profile']==PR831_PROFILE and v['baseTableSHA256']==PR831_BASE['sha256'] and v['invocationAdmissionSHA256']==sha and type(v['slots'])is dict and set(v['slots'])==SLOTS and v['slots']['freshSource69Epoch']==PR831_SOURCE69,'exact successor view/epoch/invocation required');return v
+def pr831_view_shape(v,sha,source69=PR831_SOURCE69):
+    require(type(v)is dict and set(v)=={'schema','profile','baseTableSHA256','cohortContext','invocationAdmissionSHA256','slots'} and v['schema']==PR831_VIEW_SCHEMA and v['profile']==PR831_PROFILE and v['baseTableSHA256']==PR831_BASE['sha256'] and v['invocationAdmissionSHA256']==sha and type(v['slots'])is dict and set(v['slots'])==SLOTS and v['slots']['freshSource69Epoch']==source69,'exact successor view/epoch/invocation required');return v
 
 def pr831_effective_data(base,view,cohort,sha):
     """Pure projection AFTER authentication; never authority by itself."""
-    pr831_view_shape(view,sha);cohort_shape(cohort);require(all(base['activation'][n]is None for n in SLOTS),'immutable unbound base required')
+    cohort_shape(cohort);pr831_view_shape(view,sha,cohort['currentCompilerSource69']);require(all(base['activation'][n]is None for n in SLOTS),'immutable unbound base required')
     v=json.loads(json.dumps(base));v['armState']=BOUND;v['activation'].update(view['slots']);v['activation']['currentRefusalTable']=cohort['currentRefusalTable']
     return v,digest(json.dumps(v,sort_keys=True,separators=(',',':')).encode())
 
@@ -769,15 +808,17 @@ def selected_effective_selection(base,*,root=ROOT,environment=None,qualify=True,
     if fixed_profile is None and marker is None:return effective_selection(base,root=root,environment=env,qualify=qualify)
     require(fixed_profile in (None,PR831_PROFILE) and marker==PR831_PROFILE,'explicit matching successor profile required')
     for name in ('VIEW','VIEW_SHA256','CONTEXT','CONTEXT_SHA256'):require(env.get('COMPACT_VECTOR_QUALIFICATION_'+name)is not None,'partial inherited successor selection')
-    require(env.get('COMPACT_CURRENT_READABLE_RAW_EPOCH')in (None,PR831_RAW['sha256']),'mixed current RAW/profile environment')
     e=Evidence(root)
     def external(name,sha):
         p=Path(name);require(p.is_absolute()and p.is_relative_to(root),'invocation outside actual checkout');s=p.lstat();return e.obj(dict(path=p.relative_to(root).as_posix(),bytes=s.st_size,sha256=sha,mode='100'+format(stat.S_IMODE(s.st_mode),'03o')))
-    sha=env['COMPACT_VECTOR_QUALIFICATION_CONTEXT_SHA256'];admission=pr831_admission_shape(external(env['COMPACT_VECTOR_QUALIFICATION_CONTEXT'],sha));view=pr831_view_shape(external(env['COMPACT_VECTOR_QUALIFICATION_VIEW'],env['COMPACT_VECTOR_QUALIFICATION_VIEW_SHA256']),sha)
+    sha=env['COMPACT_VECTOR_QUALIFICATION_CONTEXT_SHA256'];admission=pr831_admission_shape(external(env['COMPACT_VECTOR_QUALIFICATION_CONTEXT'],sha))
+    cohort,c=cohort_inputs(e,admission['cohortContext'])
+    require(env.get('COMPACT_CURRENT_READABLE_RAW_EPOCH')in (None,cohort['currentReadableRaw']['sha256']),'mixed current RAW/profile environment')
+    view=pr831_view_shape(external(env['COMPACT_VECTOR_QUALIFICATION_VIEW'],env['COMPACT_VECTOR_QUALIFICATION_VIEW_SHA256']),sha,cohort['currentCompilerSource69'])
     require(view['cohortContext']==admission['cohortContext'],'view cannot choose its own authority');raw=e.read(PR831_BASE);require(decode(raw)==base,'actual immutable4ccb body required')
     e.read(base['activation']['currentRefusalTable'])  # Historical donor remains an additive dependency.
-    cohort,c=cohort_inputs(e,admission['cohortContext']);inp=e.obj(admission['workflow']['inputs']);cohort_authority(e,inp,admission['cohortContext'])
-    native_workflow(e,dict(source=c['workflow'],**admission['workflow']),admission['context'],inp['owners'],PR831_SOURCE69,inp['recipe'],admission=admission,fixed_profile=PR831_PROFILE)
+    inp=e.obj(admission['workflow']['inputs']);cohort_authority(e,inp,admission['cohortContext'])
+    native_workflow(e,dict(source=c['workflow'],**admission['workflow']),admission['context'],inp['owners'],cohort['currentCompilerSource69'],inp['recipe'],admission=admission,fixed_profile=PR831_PROFILE)
     v,epoch=pr831_effective_data(base,view,cohort,sha);paths=validate_activation(v,root=root,admission=admission,fixed_profile=PR831_PROFILE)if qualify else set();e.final()
     return v,epoch,sorted(paths|{Path(root)/n for n in e.pins}|{Path(p)for p in e.dependencies})
 
@@ -874,10 +915,10 @@ def issue_pair(request, output, *, root=ROOT, expected_context, admission=None, 
         invocationAdmissionSHA256=admission_sha256, slots=dict(freshProducerDescriptor=pin,
         freshSource69Epoch=producer["source69SHA256"], nativeLegacyWorkflowBinding=legacy_pin))
     if fixed_profile==PR831_PROFILE:
-        require(producer["source69SHA256"]==PR831_SOURCE69,"successor issued source epoch differs")
-        cohort_inputs(evidence,admission["cohortContext"])
+        cohort, _ = cohort_inputs(evidence,admission["cohortContext"])
+        require(producer["source69SHA256"]==cohort['currentCompilerSource69'],"successor issued source epoch differs")
         view.update(schema=PR831_VIEW_SCHEMA,profile=PR831_PROFILE,cohortContext=admission["cohortContext"])
-        pr831_view_shape(view,admission_sha256)
+        pr831_view_shape(view,admission_sha256,cohort['currentCompilerSource69'])
     write_packet(view, output / "activation-view.json")
     evidence.final()
     return producer, legacy, view

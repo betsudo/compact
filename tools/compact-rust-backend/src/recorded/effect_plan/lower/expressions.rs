@@ -163,6 +163,13 @@ impl Lowerer<'_> {
             Expr::UnsignedCast { .. } => Self::conversion_operation,
             Expr::Assert { .. } => Self::assertion_operation,
             Expr::WitnessCall { .. } => Self::witness_operation,
+            Expr::ExternalContractCall { .. } => {
+                return Err(self.unsupported_expression_reason(
+                    expression,
+                    path,
+                    "external invocation connection is unavailable",
+                ));
+            }
             _ => return Err(self.unsupported_expression(expression, path)),
         };
         let (operation, ty) = lower(self, expression, scope, bindings, path)

@@ -109,8 +109,28 @@ def pr831_current_role_limit(expected_roles,*,history_bridge):
     return 142
 
 
-def fixed_current_role_limit(expected_roles,*,history_bridge=None,fixed_profile='source430'):
+CURRENT_REUSE_ROLE_ADDITIONS={TOOLS+'tests/current-readable-raw-v1/manifest.json':'verifier',
+    **{TOOLS+'tests/current-readable-raw-v2/'+name:'verifier'
+       for name in ('manifest.json','capture-data.json','data-review.json')}}
+CURRENT_REUSE_ROLES_SHA256='e64ad6cf73df9e55ca061c5ac27867838b4564d626457d3134618259c272b347'
+
+def current_reuse_role_limit(expected_roles,*,history_bridge):
+    """Exactly four verifier additions; the original142/137/132 remain exact."""
+    need(type(expected_roles)is dict and len(expected_roles)==146
+         and all(expected_roles.get(n)==role for n,role in CURRENT_REUSE_ROLE_ADDITIONS.items()),
+         'exact four current RAW reuse verifier roles required')
+    previous={n:role for n,role in expected_roles.items()if n not in CURRENT_REUSE_ROLE_ADDITIONS}
+    need(pr831_current_role_limit(previous,history_bridge=history_bridge)==142,
+         'current reuse requires exact historical142 roles')
+    need(digest(json.dumps(expected_roles,sort_keys=True,separators=(',',':')).encode())==CURRENT_REUSE_ROLES_SHA256,
+         'exact current reuse146 role authority differs')
+    return 146
+
+
+def fixed_current_role_limit(expected_roles,*,history_bridge=None,fixed_profile='source430',current_compiler_reuse=False):
     need(fixed_profile in ('source430','e08','d2',PR831_PROFILE),'explicit fixed current role profile required')
+    need(type(current_compiler_reuse)is bool and (not current_compiler_reuse or fixed_profile==PR831_PROFILE),'explicit pr831 compiler reuse only')
+    if current_compiler_reuse:return current_reuse_role_limit(expected_roles,history_bridge=history_bridge)
     if fixed_profile==PR831_PROFILE:
         return pr831_current_role_limit(expected_roles,history_bridge=history_bridge)
     return current_role_limit(expected_roles,history_bridge=history_bridge)
@@ -241,7 +261,7 @@ def runtime_contract(wrapper,obj,archive):
     return reviews
 
 
-def source_boundary(archive_pin,archive,compiler_rows,current,execution_commit,expected_roles,*,history_bridge=None,fixed_profile='source430'):
+def source_boundary(archive_pin,archive,compiler_rows,current,execution_commit,expected_roles,*,history_bridge=None,fixed_profile='source430',current_compiler_reuse=False):
     """Root authenticates the complete current manifest and roster independently.
 
     Archived239 is checked against its exact611 receipt; only compiler69 and
@@ -253,7 +273,7 @@ def source_boundary(archive_pin,archive,compiler_rows,current,execution_commit,e
     need(type(current)is dict and set(current)=={'schema','executionCommit','trackedSourceClean','rows'}
         and current['schema']=='original7-current-source/v1'and current['executionCommit']==execution_commit
         and current['trackedSourceClean']is True,'authenticated current clean execution manifest required')
-    limit=fixed_current_role_limit(expected_roles,history_bridge=history_bridge,fixed_profile=fixed_profile)
+    limit=fixed_current_role_limit(expected_roles,history_bridge=history_bridge,fixed_profile=fixed_profile,current_compiler_reuse=current_compiler_reuse)
     rows=current['rows'];need(type(rows)is list and 0<len(rows)<=limit,'bounded current role rows required')
     for r in rows:
         need(type(r)is dict and set(r)=={'path','bytes','sha256','mode','role'}and type(r['bytes'])is int and 0<=r['bytes']<=4*1024**2
@@ -281,12 +301,12 @@ def source_boundary(archive_pin,archive,compiler_rows,current,execution_commit,e
     return rows,archived
 
 
-def authenticate_current(root,current,expected_head,*,history_overlay=False,fixed_profile='source430',expected_roles=None,history_bridge=None):
+def authenticate_current(root,current,expected_head,*,history_overlay=False,fixed_profile='source430',expected_roles=None,history_bridge=None,current_compiler_reuse=False):
     """Check externally pinned host manifest against the actual clean tracked Git tree."""
     if fixed_profile==PR831_PROFILE:
-        fixed_current_role_limit(expected_roles,history_bridge=history_bridge,fixed_profile=fixed_profile)
+        limit=fixed_current_role_limit(expected_roles,history_bridge=history_bridge,fixed_profile=fixed_profile,current_compiler_reuse=current_compiler_reuse)
         need(type(current)is dict and type(current.get('rows'))is list
-             and len(current['rows'])==142 and len({r['path']for r in current['rows']})==142
+             and len(current['rows'])==limit and len({r['path']for r in current['rows']})==limit
              and {r['path']:r['role']for r in current['rows']}==expected_roles,'pr831 complete current142 manifest required')
     else:need(fixed_profile in ('source430','e08','d2'),'explicit fixed current authentication profile required')
     root=Path(root);need(root.is_absolute()and root.resolve(strict=True)==root,'canonical current Source Root required')

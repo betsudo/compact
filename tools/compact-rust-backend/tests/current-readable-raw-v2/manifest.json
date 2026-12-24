@@ -1,0 +1,37 @@
+{
+  "baseTable": {
+    "bytes": 453184,
+    "mode": "100644",
+    "path": "tools/compact-rust-backend/tests/current-readable-raw-v1/manifest.json",
+    "sha256": "eafdcd207786236179f27a4f51e6778ed341ef16e8163e10d9b07d8f0665c222"
+  },
+  "compilerContextBridge": {
+    "currentSource69": "8460b9a651c97b0a65f113aef16211cc3c340d6b5938400ecaa158bf1161f73c",
+    "previousSource69": "352ee3b73bef8ba3db222b60b9693f49d7413980df407077e5295eb61ba1ecfc",
+    "replace": [
+      {
+        "current": {
+          "bytes": 300290,
+          "mode": "100644",
+          "path": "compiler/rust-ir-passes.ss",
+          "sha256": "534ac91df138deb28889e462e2e975ad0021f4b4abc866d117b998f2872bb764"
+        },
+        "previous": {
+          "bytes": 295168,
+          "mode": "100644",
+          "path": "compiler/rust-ir-passes.ss",
+          "sha256": "f1e7658013732ff0a34cca7c7fbc309ffc30445370626fdd4abd438af5809d15"
+        }
+      }
+    ]
+  },
+  "dataReview": {
+    "bytes": 1040,
+    "mode": "100644",
+    "path": "tools/compact-rust-backend/tests/current-readable-raw-v2/data-review.json",
+    "sha256": "b19a3267e0acdf1221b06463e2657f5a7fc84f2d7a22f722d026e7c092fb4aa1"
+  },
+  "schema": "current-readable-raw-byte-reuse/v2",
+  "scope": "Only one active compiler context pin changes; base captureContext and all payload identities remain historical. Default unselected; no formatter, recipe, native-x86, SDK/proof or public invocation admission.",
+  "sealState": "ACCEPTED_COMPLETE_ORDINARY_RAW_DATA_REUSE"
+}

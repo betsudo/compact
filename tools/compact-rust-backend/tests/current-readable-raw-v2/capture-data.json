@@ -1,0 +1,70 @@
+{
+  "NixPackageRecipe": false,
+  "SDKProofNativeX86Admission": false,
+  "allOriginalDescriptorOutcomesUnchanged": true,
+  "architecture": "Native Linux ARM64 CLI; AMD64-emulated Scheme. RAW generation/context Data only.",
+  "classifications": {
+    "ACTUAL_ASSET_BINDINGS_EXACT_AFTERIMAGE_FOR_DECLARED_ROOT_DELTAS": 76,
+    "EXPLICIT_FINITE_SEVEN_ABSOLUTE_SOURCE_EXACT_AFTERIMAGE": 7,
+    "ORIGINAL_EXPLICIT_RUNTIME_ROOT_EXACT_AFTERIMAGE": 69,
+    "ORIGINAL_SOURCE_MAP_ROOT_EXACT_AFTERIMAGE": 69,
+    "WHOLE_EQUAL": 1685
+  },
+  "counts": {
+    "aliases1": 1,
+    "capture22": 22,
+    "changedFiles": 221,
+    "familyJoins": 56,
+    "newBodyBytes": 17569777,
+    "oldBodyBytes": 17578626,
+    "originalRefusals": 2,
+    "positiveCommands": 76,
+    "rawOwners": 25,
+    "rawSources": 22,
+    "remaining53": 53,
+    "wholeEqualFiles": 1685
+  },
+  "evidence": {
+    "actualDataResult": {
+      "bytes": 3450,
+      "sha256": "a202497230d6bb3d325f52f26a4e1aaeb8130a7da6d225753cb5ae0529592bd1"
+    },
+    "bodyComparisons": {
+      "bytes": 1218161,
+      "sha256": "0410e11a9ebfc2716c8df0016a028fa6b627c56ac98b8e685c64d3a1741ef28a"
+    },
+    "finiteAbsoluteSourceClauseSHA256": "ecadba6273c795d627d95aa9f845ae6ddf87ea59e352650ab3e86b3beafebcee",
+    "selectedPayloads": {
+      "bytes": 43753,
+      "sha256": "9622002cfecd9843628ef1db58f10743ba54811187bee4753c5eddf6e469b6f3"
+    }
+  },
+  "formatterReuseApproved": false,
+  "historicalCaptureContextPreserved": true,
+  "newSource69": "8460b9a651c97b0a65f113aef16211cc3c340d6b5938400ecaa158bf1161f73c",
+  "oldSource69": "352ee3b73bef8ba3db222b60b9693f49d7413980df407077e5295eb61ba1ecfc",
+  "originalDescriptorRows": 364,
+  "payloads": {
+    "IR": {
+      "files": 76,
+      "wholeEqual": true
+    },
+    "Programs": {
+      "files": 91,
+      "wholeEqual": true
+    },
+    "RustLibraries": {
+      "files": 76,
+      "wholeEqual": true
+    },
+    "ZKIR": {
+      "files": 146,
+      "wholeEqual": true
+    }
+  },
+  "publicEntryPointRealTwoContractHoldsReleased": false,
+  "qualified": false,
+  "schema": "complete-ordinary-raw-capture-data/v1",
+  "source69Issued": false,
+  "state": "ACTUAL_COMPLETE_GENERATION_AND_CONTEXT_COMPARISON_DATA"
+}

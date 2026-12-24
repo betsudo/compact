@@ -24,6 +24,7 @@ pub use standalone_proof_data::{
 mod circuit_analysis;
 mod coin_shapes;
 pub mod compatibility;
+mod external_contract_calls;
 pub mod ir;
 mod resource_limits;
 pub mod transient_provenance;
@@ -214,6 +215,11 @@ pub enum RenderError {
     /// A pure call graph supplied through private IR contains a cycle.
     RecursivePureCall(String),
     UnsupportedStatefulCall(String),
+    InvalidExternalContractCall(String),
+    UnsupportedExternalInvocation {
+        contract: String,
+        circuit: String,
+    },
     ArgumentCount {
         circuit: String,
         expected: usize,
@@ -375,6 +381,13 @@ impl fmt::Display for RenderError {
             Self::RecursivePureCall(name) => {
                 write!(f, "recursive pure circuit call involving {name:?}")
             }
+            Self::InvalidExternalContractCall(detail) => {
+                write!(f, "invalid external contract call: {detail}")
+            }
+            Self::UnsupportedExternalInvocation { contract, circuit } => write!(
+                f,
+                "unsupported external invocation {contract}.{circuit}: typed invocation connection is unavailable"
+            ),
             Self::UnsupportedStatefulCall(name) => {
                 write!(f, "unsupported stateful circuit call {name:?}")
             }
@@ -869,6 +882,37 @@ fn collect_expression_types<'ir>(
         }
         Expr::MerkleCheckRoot { root, .. } | Expr::HistoricMerkleCheckRoot { root, .. } => {
             collect_expression_types(root, structs, enums, origins, observer)?
+        }
+        Expr::ExternalContractCall {
+            receiver,
+            declaration,
+            circuit,
+            arguments,
+        } => {
+            external_contract_calls::validate_signature(declaration, circuit, arguments.len())?;
+            collect_named_types_observed(
+                &declaration.reference_type,
+                structs,
+                enums,
+                observer,
+                Some(origins),
+            )?;
+            for circuit in &declaration.circuits {
+                for ty in &circuit.parameter_types {
+                    collect_named_types_observed(ty, structs, enums, observer, Some(origins))?;
+                }
+                collect_named_types_observed(
+                    &circuit.result_type,
+                    structs,
+                    enums,
+                    observer,
+                    Some(origins),
+                )?;
+            }
+            collect_expression_types(receiver, structs, enums, origins, observer)?;
+            for argument in arguments {
+                collect_expression_types(argument, structs, enums, origins, observer)?;
+            }
         }
         Expr::Call { arguments, .. } | Expr::WitnessCall { arguments, .. } => {
             for argument in arguments {
@@ -1786,7 +1830,8 @@ fn pure_leaf_expression(
         Expr::UnsignedLiteral { value, max } => LeafSource::UnsignedLiteral { value, max },
         Expr::Parameter { name } => LeafSource::Parameter(name),
         Expr::EnumVariant { ty, variant } => LeafSource::EnumVariant { ty, variant },
-        Expr::WitnessCall { .. }
+        Expr::ExternalContractCall { .. }
+        | Expr::WitnessCall { .. }
         | Expr::KernelClaim { .. }
         | Expr::EmitShieldedSpend { .. }
         | Expr::EmitShieldedBurn { .. }
@@ -3020,7 +3065,10 @@ fn render_selected_with_refusals(
     mut standalone_report: Option<&mut Vec<standalone_proof_data::ProofDataInfo>>,
     presentation: generated_imports::Presentation,
 ) -> Result<RenderedContract, RenderError> {
-    if contract.schema_version != SCHEMA_VERSION {
+    if !matches!(
+        contract.schema_version,
+        SCHEMA_VERSION | ir::EXPERIMENTAL_EXTERNAL_CALL_SCHEMA_VERSION
+    ) {
         return Err(RenderError::SchemaVersion(contract.schema_version));
     }
 
@@ -3028,6 +3076,17 @@ fn render_selected_with_refusals(
         Some(observer) => resource_limits::validate_with_observer(contract, Some(observer))?,
         None => resource_limits::validate(contract)?,
     };
+
+    if contract.schema_version == SCHEMA_VERSION && preflight.external_calls() != 0 {
+        return Err(RenderError::InvalidExternalContractCall(
+            "external call requires experimental schema 21".into(),
+        ));
+    }
+    if contract.schema_version == ir::EXPERIMENTAL_EXTERNAL_CALL_SCHEMA_VERSION
+        && preflight.external_calls() == 0
+    {
+        return Err(RenderError::SchemaVersion(contract.schema_version));
+    }
 
     // Build callable lookup maps only after checking their keys. Otherwise a
     // later declaration silently replaces an earlier one in a HashMap, and a
@@ -4091,6 +4150,14 @@ fn render_selected_with_refusals(
     };
     // Preserve existing semantic diagnostics before refusing private-IR pure
     // recursion. This consumes facts from the bounded preflight, not a new walk.
+    // A zero-length control or unused private helper must not erase an external
+    // source operation and publish an apparently supported ordinary contract.
+    if let Some((contract, circuit)) = preflight.external_invocation() {
+        return Err(RenderError::UnsupportedExternalInvocation {
+            contract: contract.into(),
+            circuit: circuit.into(),
+        });
+    }
     preflight.finish(contract)?;
     let mut file = pure_native::item::file(
         runtime_abi,

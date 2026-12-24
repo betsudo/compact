@@ -1,5 +1,36 @@
 # Ledger 9 upstream compatibility
 
+## Private external-call IR: local source/library checks — 24 December 2026
+
+On merged #835, the private producer preserves original Caller in experimental
+schema 21: full interface, alias-resolved declaration, exact nominal receiver
+carrier, raw selector and ordered continuation. Rust preserves nonempty raw
+metadata names without identifier normalization. Rendering explicitly refuses
+external invocation; ordinary schema 20, ABI 54 and compiler 0.31.227 remain.
+Ledger 8 language 0.23.105 and explicit v3/Ledger 9 language 0.28.0 are separate.
+
+Source assertions pass 45 checks; focused Rust passes 25. Full host Darwin ARM64
+and native Linux ARM64 Docker library owners each pass 2,101, with zero failures
+and nine original ignores. Nine Python source-owner controls, `check-external`,
+formatting and strict Clippy pass. Docker Scheme is AMD64 emulated. Five exact
+new-arm inverses restore immutable retired oracles before all historical pins;
+the final formatting-only delta preserves the full-owner results. Counts overlap.
+
+The ordinary RAW capture passes all 76 generations and two original refusals.
+Independent comparison covers all 1,906 files: 76 Rust libraries, 76 IRs,
+91 Programs and 146 ZKIR files are byte-exact. Only 221 explicit environment
+context afterimages differ; all 364 original descriptor outcomes stay unchanged.
+Fresh Docker execution also passes all fourteen typed refusals and five
+selected formatting comparisons; independent retained-body review accepts them.
+Current Source69/RAW authority remains separate: these observations do not reissue
+historical or native qualifications. A standalone host build-script probe passes
+current/default admission and the required feature/old-marker refusals; it builds
+no SDK graph. The changed CI readers still require local Docker validation.
+Generated invocation, released SDK1 and real secure two-contract finalization
+remain held/open. The next connection shares one frontend proof-binding owner
+and existing runtime helpers. The broad milestone is incomplete. Earlier dated
+sections below retain their original epochs and limits.
+
 ## Current delivery and next slice — 23 December 2026
 
 PRs #820, #821, #822, #824, #829, #828 and #831 are merged. Delivery commit

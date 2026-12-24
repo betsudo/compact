@@ -97,6 +97,25 @@ class Authority(unittest.TestCase):
             with self.subTest(field=field):
                 p=copy.deepcopy(self.p);p[field]=value
                 with self.assertRaises(ValueError):self.check(p)
+    def test_current_reuse_subject_requires_exact_four_physical_premises_and146_roles(self):
+        import current_emission_history_bridge as bridge
+        import test_source430_hydration as unit
+        policy=copy.deepcopy(self.p);control=unit.Pr831FixedFixtureControls();policy.update(schema=hydration.PR831_SUBJECT_SCHEMA,
+            historicalSignedSubject=hydration.E08_HISTORICAL_SUBJECT,predecessor=hydration.PR831_PREDECESSOR,
+            semanticBridge=control.actual_bridge(),historyBridge=bridge.activation(),currentReadableRust75=bridge.readable75_contract(),
+            currentCompilerReuse=dict(schema='compact-pr831-compiler-reuse/v1',purpose='RUST_PROGRAMS_BYTE_EQUALITY_ONLY',previousSource69=hydration.PR831_SOURCE69,currentSource69=hydration.CURRENT_SOURCE69,**copy.deepcopy(hydration.CURRENT_REUSE_PINS)))
+        roles=dict(unit.historical_pr831_roles(),**hydration.v2.CURRENT_REUSE_ROLE_ADDITIONS);reads=[]
+        def reader(pin):
+            reads.append(pin['path'])
+            if pin['path']==policy['inputs']['expectedRoles']['path']:return json.dumps(roles).encode()
+            return b'x' # Unit framing; outer Root caller owns physical reads/signature verification.
+        self.d['policy_contract'](policy,self.key,self.env,reader,fixed_profile=hydration.PR831_PROFILE,history_bridge=True)
+        self.assertTrue({p['path']for p in hydration.compiler_reuse_pins()}<=set(reads))
+        bad=copy.deepcopy(policy);bad['currentCompilerReuse']['purpose']='PROOF'
+        with self.assertRaises(ValueError):self.d['policy_contract'](bad,self.key,self.env,reader,fixed_profile=hydration.PR831_PROFILE,history_bridge=True)
+        missing=roles.pop(next(iter(hydration.v2.CURRENT_REUSE_ROLE_ADDITIONS)))
+        with self.assertRaises(ValueError):self.d['policy_contract'](policy,self.key,self.env,reader,fixed_profile=hydration.PR831_PROFILE,history_bridge=True)
+
     def test_actual_runner_and_fixed_transport_refusals(self):
         for field in ('GITHUB_ACTIONS','GITHUB_REPOSITORY','GITHUB_JOB','GITHUB_EVENT_NAME','GITHUB_WORKFLOW_REF'):
             with self.subTest(field=field):

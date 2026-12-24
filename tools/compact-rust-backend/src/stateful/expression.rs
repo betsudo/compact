@@ -930,6 +930,35 @@ fn render_operation_expression(
             query_effect,
             environment,
         ),
+        Expr::ExternalContractCall {
+            receiver,
+            declaration,
+            circuit,
+            arguments,
+        } => {
+            crate::external_contract_calls::validate_call(
+                declaration,
+                receiver,
+                circuit,
+                arguments,
+                |child| {
+                    render_state_expression_observed(
+                        child,
+                        parameters,
+                        statements,
+                        next_temp,
+                        query_effect,
+                        environment,
+                    )
+                    .map(|(_, ty, _)| ty)
+                },
+            )?;
+            environment.refused(value);
+            Err(RenderError::UnsupportedExternalInvocation {
+                contract: declaration.name.clone(),
+                circuit: circuit.clone(),
+            })
+        }
         Expr::Call { .. } | Expr::WitnessCall { .. } => render_call_operation(
             value,
             parameters,

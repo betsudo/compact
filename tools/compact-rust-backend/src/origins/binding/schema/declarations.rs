@@ -1,3 +1,18 @@
+// This file is part of Compact.
+// Copyright (C) 2026 Midnight Foundation
+// SPDX-License-Identifier: Apache-2.0
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
 use super::*;
 pub(super) fn declaration(owner: Owner<'_>) -> Schema<'_> {
     let mut s = Schema::new();
@@ -101,6 +116,20 @@ pub(super) fn declaration(owner: Owner<'_>) -> Schema<'_> {
         Owner::StructField(v) => {
             s.text("name", &v.name);
             s.node("ty", Owner::Type(&v.ty));
+        }
+        Owner::ExternalContractDeclaration(v) => {
+            s.text("name", &v.name);
+            s.node("reference_type", Owner::Type(&v.reference_type));
+            s.array("circuits", Slice::ExternalContractCircuit(&v.circuits));
+        }
+        Owner::ExternalContractCircuit(v) => {
+            s.text("name", &v.name);
+            s.field(
+                "declared_pure",
+                Value::Scalar(Scalar::Bool(v.declared_pure)),
+            );
+            s.array("parameter_types", Slice::Type(&v.parameter_types));
+            s.node("result_type", Owner::Type(&v.result_type));
         }
         Owner::SourcePoint(v) => {
             s.text("file", &v.file);

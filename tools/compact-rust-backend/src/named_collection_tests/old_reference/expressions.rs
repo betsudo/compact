@@ -110,6 +110,16 @@ pub(in crate::named_collection_tests) fn collect_expression_types<'ir>(
         Expr::MerkleCheckRoot { root, .. } | Expr::HistoricMerkleCheckRoot { root, .. } => {
             collect_expression_types(root, structs, enums, origins)?
         }
+        Expr::ExternalContractCall {
+            declaration,
+            circuit,
+            ..
+        } => {
+            return Err(RenderError::UnsupportedExternalInvocation {
+                contract: declaration.name.clone(),
+                circuit: circuit.clone(),
+            });
+        }
         Expr::Call { arguments, .. } | Expr::WitnessCall { arguments, .. } => {
             for argument in arguments {
                 collect_expression_types(argument, structs, enums, origins)?;

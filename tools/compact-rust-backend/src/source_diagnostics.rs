@@ -1,3 +1,18 @@
+// This file is part of Compact.
+// Copyright (C) 2026 Midnight Foundation
+// SPDX-License-Identifier: Apache-2.0
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
 //! Reference identity, never derived semantic equality or scalar data pointers.
 use crate::ir::*;
 use std::hash::{Hash, Hasher};
@@ -23,6 +38,8 @@ pub(crate) enum Owner<'ir> {
     ReturnPlan(&'ir ReturnPlan),
     CounterAmount(&'ir CounterAmount),
     SourcePoint(&'ir SourceLocation),
+    ExternalContractDeclaration(&'ir ExternalContractDeclaration),
+    ExternalContractCircuit(&'ir ExternalContractCircuit),
 }
 
 macro_rules! owner_identity {
@@ -39,6 +56,7 @@ owner_identity! {
     Ledger=>5, LedgerKind=>6, Pure=>7, Stateful=>8, Parameter=>9, Binding=>10,
     Type=>11, StructField=>12, Expr=>13, Action=>14, StateReturn=>15,
     ReturnPlan=>16, CounterAmount=>17, SourcePoint=>18,
+    ExternalContractDeclaration=>19, ExternalContractCircuit=>20,
 }
 impl PartialEq for Owner<'_> {
     fn eq(&self, other: &Self) -> bool {

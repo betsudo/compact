@@ -60,7 +60,8 @@ pub(super) fn classify(expr: &Expr) -> Source<'_> {
         }
         Expr::Parameter { name } => Source::Leaf(LeafSource::Parameter(name)),
         Expr::EnumVariant { ty, variant } => Source::Leaf(LeafSource::EnumVariant { ty, variant }),
-        Expr::WitnessCall { .. }
+        Expr::ExternalContractCall { .. }
+        | Expr::WitnessCall { .. }
         | Expr::KernelClaim { .. }
         | Expr::EmitShieldedSpend { .. }
         | Expr::EmitShieldedBurn { .. }

@@ -191,6 +191,7 @@ pub(super) fn frame_cost(node: Node<'_>) -> [usize; 4] {
                 | E::SetIsEmpty { .. }
                 | E::MapSize { .. }
                 | E::MapIsEmpty { .. }
+                | E::ExternalContractCall { .. }
                 | E::WitnessCall { .. }
                 | E::KernelClaim { .. }
                 | E::EmitShieldedSpend { .. }
@@ -255,7 +256,7 @@ pub(super) fn frame_cost(node: Node<'_>) -> [usize; 4] {
                 | E::CreateZswapInput { .. }
                 | E::CreateZswapOutput { .. }
                 | E::NativeWitnessCall { .. } => 21,
-                E::WitnessCall { .. } => 18,
+                E::ExternalContractCall { .. } | E::WitnessCall { .. } => 18,
                 E::Add { .. }
                 | E::Subtract { .. }
                 | E::Multiply { .. }
@@ -404,6 +405,7 @@ pub(super) fn frame_cost(node: Node<'_>) -> [usize; 4] {
                 | E::EcMul { .. }
                 | E::EcMulGenerator { .. }
                 | E::JubjubScalarFromNative { .. }
+                | E::ExternalContractCall { .. }
                 | E::WitnessCall { .. }
                 | E::KernelClaim { .. }
                 | E::EmitShieldedSpend { .. }
@@ -514,6 +516,7 @@ pub(super) fn frame_cost(node: Node<'_>) -> [usize; 4] {
                 | E::HashToCurve { .. }
                 | E::ConstructJubjubPoint { .. }
                 | E::EcNeg { .. }
+                | E::ExternalContractCall { .. }
                 | E::WitnessCall { .. }
                 | E::KernelClaim { .. }
                 | E::EmitShieldedSpend { .. }
@@ -544,6 +547,8 @@ pub(super) fn frame_cost(node: Node<'_>) -> [usize; 4] {
         }
         Node::SourceLocation(..)
         | Node::Contract(..)
+        | Node::ExternalContractDeclaration(..)
+        | Node::ExternalContractCircuit(..)
         | Node::TypeAlias(..)
         | Node::Constructor(..)
         | Node::WitnessDeclaration(..)

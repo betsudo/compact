@@ -89,12 +89,17 @@ class Readable75OracleTests(unittest.TestCase):
   with self.assertRaisesRegex(ValueError,'complete underlying D2 history75'):
    bridge.Readable75Reader(self.root,None,{},'absent','0'*64)
 
- def adapter(self, *, signed=True, policy_swap=None):
+ def adapter(self, *, signed=True, policy_swap=None, fixed_profile='d2', compiler_reuse=False, policy_schema=None):
   # Only the old reader API is stubbed here. All readable75 bodies, physical
   # barriers, signed-contract selection and archived historical bytes are real.
   support=self._history_support
   self.installed();rows=bridge.readable75_rows(self.root)
-  subject=json.loads((ROOT/'.github/d2-fixture/delegation.json').read_bytes())
+  subject_path='.github/pr831-cohort-fixture/delegation.json'if fixed_profile==hydration.PR831_PROFILE else'.github/d2-fixture/delegation.json'
+  subject=json.loads((ROOT/subject_path).read_bytes())
+  # These adapter-only metadata cases never fabricate an authenticated native
+  # invocation. Removing the reuse field models the old typed PR831 domain;
+  # complete subject/signature admission remains the original loader's job.
+  if fixed_profile==hydration.PR831_PROFILE and not compiler_reuse:subject.pop('currentCompilerReuse')
   if signed:subject['currentReadableRust75']=bridge.readable75_contract()
   else:subject.pop('currentReadableRust75',None)
   pins={}
@@ -102,13 +107,14 @@ class Readable75OracleTests(unittest.TestCase):
    raw=json.dumps(value).encode();p=self.root/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(raw);return dict(path=name,bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest())
   subject_pin=put('authority/subject.json',subject)
   current_sources=put('authority/current-source.json',dict(schema='original7-current-source/v1',rows=[]))
-  root_policy_pin=put('authority/root-policy.json',dict(schema='root-d2-current75-input-policy/v1',currentConsumerSources=current_sources,historyBridge=bridge.activation()))
+  expected_schema=hydration.pr831_policy_schema(subject)if fixed_profile==hydration.PR831_PROFILE else'root-d2-current75-input-policy/v1'
+  root_policy_pin=put('authority/root-policy.json',dict(schema=expected_schema if policy_schema is None else policy_schema,currentConsumerSources=current_sources,historyBridge=bridge.activation()))
   self.assertNotEqual(root_policy_pin['sha256'],subject_pin['sha256'])
   policy_hash=root_policy_pin['sha256']
   if policy_swap in ('issuance-hash','coherent-subject-swap'):policy_hash=subject_pin['sha256']
   if policy_swap=='coherent-subject-swap':root_policy_pin=subject_pin
   issuance=put('authority/issuance.json',dict(signedSubject=subject_pin,policySHA256=policy_hash))
-  mapping=put('authority/map.json',dict(schema=bridge.MAP_SCHEMA,base=dict(current_sources=current_sources,qualification_pins=dict(issuance=issuance,rootPolicy=root_policy_pin)),historyBridge={}))
+  mapping=put('authority/map.json',dict(schema='pr831-cohort-history-domain-input-map/v1'if fixed_profile==hydration.PR831_PROFILE else bridge.MAP_SCHEMA,base=dict(current_sources=current_sources,qualification_pins=dict(issuance=issuance,rootPolicy=root_policy_pin)),historyBridge={}))
   wanted={p['sha256']for r in rows for p in [r['historicalRust'],*r['programs']]};bodies={}
   for r in rows:
    for pin in [r['historicalRust'],*r['programs']]:
@@ -131,7 +137,7 @@ class Readable75OracleTests(unittest.TestCase):
    def expected_outputs(_,r):return bodies[r['historicalRust']['sha256']],{Path(p['path']).name:bodies[p['sha256']]for p in r['programs']}
    def unchanged(_,r):counts['unchanged']+=1
    def finish_batch(_,bindings):counts['finished']+=1
-  reader=bridge.Readable75Reader(self.root,Base(),bysource,mapping['path'],mapping['sha256']);return reader,counts
+  reader=bridge.Readable75Reader(self.root,Base(),bysource,mapping['path'],mapping['sha256'],fixed_profile=fixed_profile);return reader,counts
  def test_adapter_positive_real75_rust_retains_all67_program_bodies(self):
   reader,counts=self.adapter();programs=0
   for b in reader.wrapped.values():
@@ -148,6 +154,48 @@ class Readable75OracleTests(unittest.TestCase):
   with self.assertRaisesRegex(ValueError,'rootPolicy/issuance'):self.adapter(policy_swap='issuance-hash')
  def test_coherent_delegation_body_cannot_replace_generated_root_policy(self):
   with self.assertRaisesRegex(ValueError,'generated policy and delegation domains'):self.adapter(policy_swap='coherent-subject-swap')
+
+ def check_pr831_adapter(self,compiler_reuse):
+  reader,counts=self.adapter(fixed_profile=hydration.PR831_PROFILE,compiler_reuse=compiler_reuse);programs=0
+  self.assertEqual(len(reader.wrapped),75)
+  for binding in reader.wrapped.values():
+   rust,pg=reader.expected_outputs(binding)
+   self.assertEqual(hashlib.sha256(rust).hexdigest(),binding.row['readableRust']['sha256']);programs+=len(pg)
+  self.assertEqual(programs,67);reader.finish_batch(reader.wrapped)
+  self.assertEqual(counts['finished'],1);self.assertGreaterEqual(counts['unchanged'],150)
+
+ def test_old_pr831_adapter_retains_real75_rust_and_all67_programs(self):
+  self.check_pr831_adapter(False)
+ def test_current_reuse_adapter_retains_real75_rust_and_all67_programs(self):
+  self.check_pr831_adapter(True)
+ def test_old_pr831_subject_cannot_select_current_reuse_policy_schema(self):
+  with self.assertRaisesRegex(ValueError,'generated policy and delegation domains'):
+   self.adapter(fixed_profile=hydration.PR831_PROFILE,policy_schema=hydration.CURRENT_REUSE_POLICY_SCHEMA)
+ def test_current_reuse_subject_cannot_select_old_pr831_policy_schema(self):
+  with self.assertRaisesRegex(ValueError,'generated policy and delegation domains'):
+   self.adapter(fixed_profile=hydration.PR831_PROFILE,compiler_reuse=True,policy_schema='root-pr831-cohort-current75-input-policy/v1')
+ def test_current_reuse_issuance_policy_hash_swap_refuses(self):
+  with self.assertRaisesRegex(ValueError,'rootPolicy/issuance'):
+   self.adapter(fixed_profile=hydration.PR831_PROFILE,compiler_reuse=True,policy_swap='issuance-hash')
+ def test_current_reuse_coherent_delegation_policy_swap_refuses(self):
+  with self.assertRaisesRegex(ValueError,'generated policy and delegation domains'):
+   self.adapter(fixed_profile=hydration.PR831_PROFILE,compiler_reuse=True,policy_swap='coherent-subject-swap')
+ def test_current_reuse_unknown_generated_policy_schema_refuses(self):
+  with self.assertRaisesRegex(ValueError,'generated policy and delegation domains'):
+   self.adapter(fixed_profile=hydration.PR831_PROFILE,compiler_reuse=True,policy_schema='root-pr831-current-compiler-reuse-input-policy/v99')
+ def test_default_d2_cannot_select_current_reuse_policy_schema(self):
+  with self.assertRaisesRegex(ValueError,'generated policy and delegation domains'):
+   self.adapter(policy_schema=hydration.CURRENT_REUSE_POLICY_SCHEMA)
+ def test_pr831_whole_subject_contract_still_refuses_unknown_reuse_data(self):
+  # This is the actual upstream whole-subject contract, not GPG verification
+  # or native admission. The adapter may rely on it but must not replace it.
+  raw=(ROOT/'.github/pr831-cohort-fixture/delegation.json').read_bytes();subject=json.loads(raw)
+  roles=json.loads((ROOT/subject['inputs']['expectedRoles']['path']).read_bytes())
+  self.assertEqual(hydration.delegation_subject(raw,roles,fixed_profile=hydration.PR831_PROFILE,history_bridge=True),subject)
+  for change in [dict(currentSource69=hydration.PR831_SOURCE69),dict(purpose='PROOF'),dict(unknown=True)]:
+   changed=copy.deepcopy(subject);changed['currentCompilerReuse'].update(change)
+   with self.subTest(change=change),self.assertRaisesRegex(ValueError,'exact current compiler RAW reuse clause'):
+    hydration.delegation_subject(json.dumps(changed).encode(),roles,fixed_profile=hydration.PR831_PROFILE,history_bridge=True)
 
  def _actual_permission_boundary(self):
   raw=(ROOT/'.github/d2-fixture/delegation.json').read_bytes();subject=json.loads(raw)

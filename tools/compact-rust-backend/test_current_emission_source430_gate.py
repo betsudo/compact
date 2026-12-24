@@ -393,13 +393,13 @@ class ProductionMetadataBudgetControls(unittest.TestCase):
         namespace=next(n for n in ast.walk(node)if isinstance(n,ast.Expr)and contains(n,'Source430 namespace has missing/extra evidence'))
         return source,node,capture,initial,transition,namespace,union
 
-    def reader(self,root,roles,profile='pr831-cohort-v1'):
+    def reader(self,root,roles,profile='pr831-cohort-v1',*,reuse=False):
         import ast,textwrap
         source,_,capture,initial,transition,namespace,union=self.parts()
         segment=lambda n:ast.get_source_segment(source,n)if n is not None else'pass'
         # These are the actual initialization, capture, transition and final
         # union predicates, not copied implementations or mocked safe readers.
-        code='def make(root,profile,live_roles,_v2_inputs):\n    pins={};states={};cache={};cached=0;bulk_paths=set();bulk_bytes=0;metadata_pin_limit=None\n    bulk_limit=v2.V2_BULK_FILE_BYTES;bulk_budget=v2.V2_BULK_BYTES\n'
+        code='def make(root,profile,live_roles,_v2_inputs,current_reuse):\n    pins={};states={};cache={};cached=0;bulk_paths=set();bulk_bytes=0;metadata_pin_limit=None\n    bulk_limit=v2.V2_BULK_FILE_BYTES;bulk_budget=v2.V2_BULK_BYTES\n'
         code+=textwrap.indent(textwrap.dedent(segment(initial)),'    ')+'\n'
         code+=textwrap.indent(textwrap.dedent(segment(capture)),'    ')+'\n'
         code+='    def activate():\n        nonlocal metadata_pin_limit\n'+textwrap.indent(textwrap.dedent(segment(transition)),'        ')+'\n'
@@ -408,31 +408,32 @@ class ProductionMetadataBudgetControls(unittest.TestCase):
         code+='    def snapshot():return len(pins),cached,metadata_pin_limit\n    return capture,activate,finish,snapshot\n'
         env={k:getattr(gate,k)for k in ('history','hydration','safe','require','bulk_pin','PREFIX','SIDECAR','v2')}
         exec(compile(code,gate.__file__+':metadata-boundary-unit','exec'),env)
-        return env['make'](root,profile,set(roles)|gate.safe.COMPILER_PATHS,dict(expected_roles=roles))
+        return env['make'](root,profile,set(roles)|gate.safe.COMPILER_PATHS,dict(expected_roles=roles),{}if reuse else None)
 
     def put(self,root,path,body=b'x'):
         p=root/path;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(body)
         return dict(path=path,bytes=len(body),sha256=hashlib.sha256(body).hexdigest())
 
-    def inputs(self,root):
+    def inputs(self,root,*,reuse=False):
         import current_emission_history_bridge as bridge
         repo=Path(gate.hydration.__file__).resolve().parents[2]
         roles=json.loads((repo/'.github/pr831-cohort-fixture/expected-roles.json').read_bytes())
-        self.assertEqual(len(roles),142)
-        self.assertEqual(hashlib.sha256(gate.canonical(roles)).hexdigest(),
+        if not reuse:roles={n:r for n,r in roles.items()if n not in gate.v2.CURRENT_REUSE_ROLE_ADDITIONS}
+        self.assertEqual(len(roles),146 if reuse else 142)
+        if not reuse:self.assertEqual(hashlib.sha256(gate.canonical(roles)).hexdigest(),
                          '485948bdbc7af2da75adc92c81a7e68c9ab1b03c064f54124c8506474869caaf')
-        self.assertEqual(gate.v2.fixed_current_role_limit(roles,history_bridge=bridge.activation(),fixed_profile='pr831-cohort-v1'),142)
+        self.assertEqual(gate.v2.fixed_current_role_limit(roles,history_bridge=bridge.activation(),fixed_profile='pr831-cohort-v1',current_compiler_reuse=reuse),146 if reuse else 142)
         current=[self.put(root,path)for path in roles]
         static=[self.put(root,gate.PREFIX+'unit-metadata/%03d'%i)for i in range(114)]
         copied=self.put(root,gate.PREFIX+'authority/issuance.json.asc')
         return roles,current,static,copied
 
-    def complete(self,root,inputs,profile='pr831-cohort-v1'):
-        roles,current,static,copied=inputs;capture,activate,finish,snapshot=self.reader(root,roles,profile)
+    def complete(self,root,inputs,profile='pr831-cohort-v1',*,reuse=False):
+        roles,current,static,copied=inputs;capture,activate,finish,snapshot=self.reader(root,roles,profile,reuse=reuse)
         for pin in static:capture(pin)
         activate()
         for pin in current:capture(pin)
-        self.assertEqual(snapshot()[0],256)
+        self.assertEqual(snapshot()[0],len(roles)+114)
         capture(copied);finish()
         return capture,activate,finish,snapshot
 
@@ -443,6 +444,15 @@ class ProductionMetadataBudgetControls(unittest.TestCase):
             capture(inputs[3]);self.assertEqual(snapshot(),(257,257,257)) # repeated whole pin is counted once
             roles=inputs[0];name=next(iter(roles));roles['different-current-path.py']=roles.pop(name)
             with self.assertRaisesRegex(ValueError,'exact pr831142 current and115 Source430 pin union required'):finish()
+
+    def test_current_reuse261_accepts_exact146_plus115_and_refuses262(self):
+        with tempfile.TemporaryDirectory()as tmp:
+            root=Path(tmp).resolve();inputs=self.inputs(root,reuse=True);capture,_,finish,snapshot=self.complete(root,inputs,reuse=True)
+            self.assertEqual(snapshot(),(261,261,261));capture(inputs[3]);self.assertEqual(snapshot(),(261,261,261))
+            extra=self.put(root,gate.PREFIX+'authority/extra.json')
+            with self.assertRaisesRegex(ValueError,'finite Source430 metadata budget exceeded'):capture(extra)
+            roles=inputs[0];name=next(iter(roles));roles['different-current-path.py']=roles.pop(name)
+            with self.assertRaises(ValueError):finish()
 
     def test_pr831258_and_namespace114_or116_refuse(self):
         with tempfile.TemporaryDirectory()as tmp:

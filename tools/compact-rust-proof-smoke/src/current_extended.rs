@@ -51,7 +51,7 @@ fn decide_pair(
 }
 const PR831_PROFILE: &str = "pr831-cohort-v1";
 const PR831_AUTHORITY_SHA: &str =
-    "eafdcd207786236179f27a4f51e6778ed341ef16e8163e10d9b07d8f0665c222";
+    "9786b595e1372e9606d3febfb044c1a5626785842ba212e201199ce49a42662b";
 fn decide_profile(
     compiled: &str,
     authority: &str,

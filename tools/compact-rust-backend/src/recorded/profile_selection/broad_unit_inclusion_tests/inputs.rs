@@ -17,6 +17,8 @@
 
 #[path = "byte_literal_test_presentation.rs"]
 mod byte_literal_test_presentation;
+#[path = "external_contract_call_retired_owner.rs"]
+mod external_contract_call_retired_owner;
 
 use serde::Deserialize;
 use serde_json::Value;
@@ -517,7 +519,8 @@ fn block_time_retired_owner_manifest(bytes: &[u8]) -> Result<Value, String> {
     serde_json::from_slice(bytes).map_err(|error| error.to_string())
 }
 fn before_block_time(path: &str, current: &str) -> Result<String, String> {
-    let current = byte_literal_test_presentation::before(path, current)?;
+    let current = external_contract_call_retired_owner::before(path, current)?;
+    let current = byte_literal_test_presentation::before(path, &current)?;
     legacy_source(
         path,
         &current,
@@ -1194,6 +1197,10 @@ fn block_time_projection_requires_unique_edits_and_complete_previous_hash() {
                 .contains("nonunique")
         );
         assert!(block_time_retired_owner_manifest(&serde_json::to_vec(&forged).unwrap()).is_err());
+        // Stage the authenticated input for this historical primitive only.
+        let current = external_contract_call_retired_owner::before(path, &current).unwrap();
+        let current = byte_literal_test_presentation::before(path, &current).unwrap();
+        assert_eq!(digest(current.as_bytes()), owner["current_sha256"]);
         let mut forged = projection.clone();
         forged["owners"][path]["previous_sha256"] = Value::String("0".repeat(64));
         assert!(

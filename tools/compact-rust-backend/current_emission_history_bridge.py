@@ -369,7 +369,7 @@ class Readable75Reader:
   need(subject.get('currentReadableRust75')==readable75_contract(),'explicit signed readable75 input absent/different')
   root_policy_pin=q['rootPolicy'];root_policy=obj(pin_bytes(self.root,root_policy_pin))
   need(root_policy_pin['sha256']==issuance['policySHA256'],'readable75 rootPolicy/issuance authority differs')
-  need(root_policy_pin['path']!=subject_pin['path'] and root_policy_pin['sha256']!=subject_pin['sha256'] and root_policy.get('schema')==('root-pr831-cohort-current75-input-policy/v1'if current else'root-d2-current75-input-policy/v1'),'readable75 generated policy and delegation domains differ')
+  need(root_policy_pin['path']!=subject_pin['path'] and root_policy_pin['sha256']!=subject_pin['sha256'] and root_policy.get('schema')==(hydration.pr831_policy_schema(subject)if current else'root-d2-current75-input-policy/v1'),'readable75 generated policy and delegation domains differ')
   # The original loader validated the complete rootPolicy and signedSubject
   # separately. Keep that exact current-source pin join, without retagging either.
   need(root_policy['currentConsumerSources']==value['base']['current_sources'] and root_policy['historyBridge']==activation(),'readable75 current policy/map source differs')

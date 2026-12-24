@@ -45,6 +45,29 @@ class SchemeOwnerControls(unittest.TestCase):
         self.assertFalse(any(r['path'].endswith('.test.ts') for r in s['sourceContext']))
         self.assertEqual(s['summarizedCompilerOwners'],327);self.assertEqual(s['compilerMemberInvocations'],331)
         self.assertEqual(sum(r[2] for r in s['orderedSummaries']),329)
+    def test_external_owner_keeps_separate_complete_inputs(self):
+        owner=m.external_owner(ROOT)
+        self.assertEqual(owner['checks'],45)
+        self.assertEqual(len(m.spec('current')['source69']),69)
+        self.assertEqual(len(owner['inputs']),6)
+        with tempfile.TemporaryDirectory() as d:
+            with mock.patch.object(m,'sources'):
+                with self.assertRaises(FileNotFoundError):m.external_owner(Path(d))
+    def test_external_census_refuses_missing_duplicate_or_failure(self):
+        good='External contract call IR: 45 checks passed; invocation/proof admission remains unavailable.\n'
+        m.external_census(good,{'checks':45})
+        for bad in ['',good+good,good.replace('45','44'),good+'Exception: failed\n']:
+            with self.assertRaises(ValueError):m.external_census(bad,{'checks':45})
+    def test_external_source_invocation_is_required_in_source_shell(self):
+        w=(ROOT/'.github/workflows/build-compiler.yml').read_text()
+        start=w.index('      - name: Run compiler tests\n')
+        block=w[start:w.index('      - name:',start+1)]
+        self.assertIn('set -o pipefail',block)
+        self.assertIn('nix develop --command scheme --script compiler/test-rust-external-contract-call-ir.ss',block)
+        self.assertIn('"$RUNNER_TEMP/scheme-current/external-output"',block)
+        self.assertLess(block.index('check-external'),block.index('compiler/test-rust-external-contract-call-ir.ss'))
+        self.assertLess(block.index('compiler/test-rust-external-contract-call-ir.ss'),block.index('verify-external'))
+        self.assertNotIn('continue-on-error',block)
     def test_both_owners_remain_required_and_profiled(self):
         w=(ROOT/'.github/workflows/build-compiler.yml').read_text();complete=w.split('  complete:\n',1)[1]
         self.assertIn('compiler-tests-b4, package-outputs',complete)

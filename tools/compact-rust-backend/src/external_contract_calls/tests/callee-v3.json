@@ -1,0 +1,208 @@
+{
+  "schema_version": 20,
+  "type_aliases": [
+  ],
+  "ledger_fields": [
+    {
+      "id": "balance",
+      "index": 0,
+      "path": [
+        0
+      ],
+      "declaration": {
+        "kind": "cell",
+        "ty": {
+          "kind": "unsigned",
+          "max": "18446744073709551615"
+        }
+      },
+      "source": {
+        "file": "Callee.compact",
+        "line": 21,
+        "column": 1
+      }
+    },
+    {
+      "id": "decoys",
+      "index": 1,
+      "path": [
+        1
+      ],
+      "declaration": {
+        "kind": "counter"
+      },
+      "source": {
+        "file": "Callee.compact",
+        "line": 22,
+        "column": 1
+      }
+    }
+  ],
+  "witnesses": [
+  ],
+  "circuits": [
+  ],
+  "stateful_circuits": [
+    {
+      "name": "transfer",
+      "parameters": [
+        {
+          "name": "amount",
+          "ty": {
+            "kind": "unsigned",
+            "max": "18446744073709551615"
+          }
+        }
+      ],
+      "result": {
+        "kind": "unsigned",
+        "max": "18446744073709551615"
+      },
+      "return_value": {
+        "kind": "cell_read",
+        "field": "balance",
+        "index": 0
+      },
+      "actions": [
+        {
+          "kind": "let",
+          "bindings": [
+            {
+              "name": "tmp_5",
+              "ty": {
+                "kind": "unsigned",
+                "max": "18446744073709551615"
+              },
+              "value": {
+                "kind": "let",
+                "bindings": [
+                  {
+                    "name": "t_6",
+                    "ty": {
+                      "kind": "unsigned",
+                      "max": "18446744073709551615"
+                    },
+                    "value": {
+                      "kind": "cell_read",
+                      "field": "balance",
+                      "index": 0
+                    }
+                  }
+                ],
+                "body": {
+                  "kind": "unsigned_subtract",
+                  "max": "18446744073709551615",
+                  "left": {
+                    "kind": "parameter",
+                    "name": "t_6"
+                  },
+                  "right": {
+                    "kind": "parameter",
+                    "name": "amount"
+                  }
+                }
+              }
+            }
+          ],
+          "action": {
+            "kind": "cell_write",
+            "field": "balance",
+            "index": 0,
+            "value": {
+              "kind": "parameter",
+              "name": "tmp_5"
+            }
+          }
+        }
+      ],
+      "source": {
+        "file": "Callee.compact",
+        "line": 28,
+        "column": 1
+      }
+    },
+    {
+      "name": "decoy",
+      "parameters": [
+        {
+          "name": "amount",
+          "ty": {
+            "kind": "unsigned",
+            "max": "18446744073709551615"
+          }
+        }
+      ],
+      "result": {
+        "kind": "unsigned",
+        "max": "18446744073709551615"
+      },
+      "return_value": {
+        "kind": "expression",
+        "value": {
+          "kind": "parameter",
+          "name": "amount"
+        }
+      },
+      "actions": [
+        {
+          "kind": "let",
+          "bindings": [
+            {
+              "name": "tmp_4",
+              "ty": {
+                "kind": "unsigned",
+                "max": "65535"
+              },
+              "value": {
+                "kind": "unsigned_literal",
+                "value": "1",
+                "max": "65535"
+              }
+            }
+          ],
+          "action": {
+            "kind": "counter_increment",
+            "field": "decoys",
+            "index": 1,
+            "amount": {
+              "kind": "parameter",
+              "name": "tmp_4"
+            }
+          }
+        }
+      ],
+      "source": {
+        "file": "Callee.compact",
+        "line": 33,
+        "column": 1
+      }
+    }
+  ],
+  "constructor": {
+    "parameters": [
+      {
+        "name": "initial",
+        "ty": {
+          "kind": "unsigned",
+          "max": "18446744073709551615"
+        }
+      }
+    ],
+    "steps": [
+      {
+        "kind": "cell_write",
+        "field": "balance",
+        "index": 0,
+        "value": {
+          "kind": "parameter",
+          "name": "initial"
+        }
+      }
+    ],
+    "source": {
+      "file": "Callee.compact",
+      "line": 24,
+      "column": 1
+    }
+  }
+}

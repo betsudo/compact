@@ -5,12 +5,12 @@
   "bootstrap": {
     "bytes": 15432,
     "path": ".github/scripts/source430_native_entry.py",
-    "sha256": "96699cf7cc7ba34c790f038f813b8403599c40016b1e1068e0ff28a3ff61a8df"
+    "sha256": "b0aa598cb43e85c486498c524a273489613e61bdb9d3605af96e4fabf04c90cc"
   },
   "caller": {
-    "bytes": 25005,
+    "bytes": 25767,
     "path": ".github/scripts/authorize_source430_inputs.py",
-    "sha256": "1d1517e1b1967621a2b5ca8e6e3615f8911f2a223396475da4efabf9f2818053"
+    "sha256": "054cf14896cc04ab58fd084fece725c84bb10f1a5504b6e71bc9a097ea686f0e"
   },
   "code": {
     ".github/scripts/assemble_source430_byte_inputs.py": {
@@ -69,14 +69,14 @@
       "sha256": "abb87f25f793932cbffdaf33a03bce2a3218594e6ab6d4db6fd8a5802a3a5575"
     },
     "tools/compact-rust-backend/current_emission_history_bridge.py": {
-      "bytes": 32848,
+      "bytes": 32841,
       "path": "tools/compact-rust-backend/current_emission_history_bridge.py",
-      "sha256": "409840d1e155d8d4e40085c4e94e67111ed82c2de6a9e9b5ef45f46f6f7b85d6"
+      "sha256": "47febf139a727da189d711d16612af004077889e70d26a206ceca5badd07bc55"
     },
     "tools/compact-rust-backend/current_emission_source430_gate.py": {
-      "bytes": 38062,
+      "bytes": 39112,
       "path": "tools/compact-rust-backend/current_emission_source430_gate.py",
-      "sha256": "3015d2e4ebe2200df406a190f5addb03ee15c0fbf8710e3877a333631726be16"
+      "sha256": "4d7624ce9027f6b044c8cd3a940c7bc1e3b8f52da90ad9713e7ecc8e2d8608b0"
     },
     "tools/compact-rust-backend/fixture_inventory.py": {
       "bytes": 27232,
@@ -99,20 +99,50 @@
       "sha256": "ffdea6f796420951b579fc393646bd9baf46b7ffb17d69eaa40b90a95cfb100b"
     },
     "tools/compact-rust-backend/source430_hydration.py": {
-      "bytes": 43136,
+      "bytes": 48704,
       "path": "tools/compact-rust-backend/source430_hydration.py",
-      "sha256": "c2684960046f25967d77177ac367f8e2e4237d30deb7436324aaa28794ae49fd"
+      "sha256": "819444746116c3a82ee0d5ceb8906bed0eac1e3074bc1b6e94fad3a9daa372d4"
     },
     "tools/compact-rust-backend/source430_v2_evidence.py": {
-      "bytes": 24801,
+      "bytes": 26381,
       "path": "tools/compact-rust-backend/source430_v2_evidence.py",
-      "sha256": "a709d88a384c032349e2d3067c9ee101f3fdb0fb77a91b1e320439a9095d6131"
+      "sha256": "6a4273153f0915d44fba22704c8ba451419fbcd123ea855b1402708e8b11a492"
     },
     "tools/compact-rust-backend/source_consumer_gate.py": {
       "bytes": 9000,
       "path": "tools/compact-rust-backend/source_consumer_gate.py",
       "sha256": "68c83a5be35f301a91d507ffc504fcebe9a13d459e8b4c72d8a7b96fe631b17f"
     }
+  },
+  "currentCompilerReuse": {
+    "baseTable": {
+      "bytes": 453184,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/tests/current-readable-raw-v1/manifest.json",
+      "sha256": "eafdcd207786236179f27a4f51e6778ed341ef16e8163e10d9b07d8f0665c222"
+    },
+    "captureData": {
+      "bytes": 2188,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/tests/current-readable-raw-v2/capture-data.json",
+      "sha256": "a89cb6600e9d270cf2c47b3432c7f83b67ae1d8c930b3752d936711128d473f9"
+    },
+    "currentSource69": "8460b9a651c97b0a65f113aef16211cc3c340d6b5938400ecaa158bf1161f73c",
+    "currentTable": {
+      "bytes": 1501,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/tests/current-readable-raw-v2/manifest.json",
+      "sha256": "9786b595e1372e9606d3febfb044c1a5626785842ba212e201199ce49a42662b"
+    },
+    "dataReview": {
+      "bytes": 1040,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/tests/current-readable-raw-v2/data-review.json",
+      "sha256": "b19a3267e0acdf1221b06463e2657f5a7fc84f2d7a22f722d026e7c092fb4aa1"
+    },
+    "previousSource69": "352ee3b73bef8ba3db222b60b9693f49d7413980df407077e5295eb61ba1ecfc",
+    "purpose": "RUST_PROGRAMS_BYTE_EQUALITY_ONLY",
+    "schema": "compact-pr831-compiler-reuse/v1"
   },
   "currentReadableRust75": {
     "archive": {
@@ -169,9 +199,9 @@
       "sha256": "98e01196cf15b0a4b45c498860f5d58658651ac67bbfe8a1125402c291ac81c6"
     },
     "expectedRoles": {
-      "bytes": 8387,
+      "bytes": 8746,
       "path": ".github/pr831-cohort-fixture/expected-roles.json",
-      "sha256": "5cefd6fc1d05d5ccb3dd7107abea7cfaa37ec8aff2eb3611efa821c6c5bf8fc5"
+      "sha256": "e51a1eb9e2dd2e317597ae7ffd6d5792f25136095819813d1b4400791686ab6b"
     },
     "runtimeWrapper": {
       "bytes": 26960,
@@ -280,9 +310,9 @@
     "gpgv": "/usr/bin/gpgv"
   },
   "workflow": {
-    "bytes": 194859,
+    "bytes": 196370,
     "job": "fixture-freshness",
     "path": ".github/workflows/build-compiler.yml",
-    "sha256": "156df35df672ea000fbbf6c83454fa8e70929c963bb9b04d8e3465a6f17b2b4a"
+    "sha256": "6bcd433f2359bd339fbfd0758dfcf4ae6b8e722edddf3a52fa09e4d788ddf44d"
   }
 }

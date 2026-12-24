@@ -28,8 +28,23 @@ from pathlib import Path
 import stat
 
 ROOT = Path(__file__).resolve().parents[2]
-TABLE = ROOT / "tools/compact-rust-backend/tests/current-readable-raw-v1/manifest.json"
-TABLE_SHA256 = "eafdcd207786236179f27a4f51e6778ed341ef16e8163e10d9b07d8f0665c222"
+BASE_TABLE = ROOT / "tools/compact-rust-backend/tests/current-readable-raw-v1/manifest.json"
+BASE_TABLE_SHA256 = "eafdcd207786236179f27a4f51e6778ed341ef16e8163e10d9b07d8f0665c222"
+BASE_TABLE_BYTES = 453184
+TABLE = ROOT / "tools/compact-rust-backend/tests/current-readable-raw-v2/manifest.json"
+TABLE_SHA256 = "9786b595e1372e9606d3febfb044c1a5626785842ba212e201199ce49a42662b"
+DATA_REVIEW_PIN = {
+    "path": "tools/compact-rust-backend/tests/current-readable-raw-v2/data-review.json",
+    "bytes": 1040, "mode": "100644",
+    "sha256": "b19a3267e0acdf1221b06463e2657f5a7fc84f2d7a22f722d026e7c092fb4aa1",
+}
+CAPTURE_DATA_PIN = {
+    "path": "tools/compact-rust-backend/tests/current-readable-raw-v2/capture-data.json",
+    "bytes": 2188, "mode": "100644",
+    "sha256": "a89cb6600e9d270cf2c47b3432c7f83b67ae1d8c930b3752d936711128d473f9",
+}
+OLD_SOURCE69 = "352ee3b73bef8ba3db222b60b9693f49d7413980df407077e5295eb61ba1ecfc"
+CURRENT_SOURCE69 = "8460b9a651c97b0a65f113aef16211cc3c340d6b5938400ecaa158bf1161f73c"
 MARKER = "COMPACT_CURRENT_READABLE_RAW_EPOCH"
 _FIRST = object()
 _UNSET = _FIRST
@@ -39,9 +54,9 @@ def _sha(body):
     return hashlib.sha256(body).hexdigest()
 
 
-def _physical(pin):
-    """Authenticate one ordinary repository file and all physical ancestors."""
-    relative = Path(pin["path"])
+def _physical_file(relative):
+    """Read one stable ordinary repository file and report its current pin."""
+    relative = Path(relative)
     if relative.is_absolute() or not relative.parts or ".." in relative.parts:
         raise ValueError("invalid current RAW pin path")
     path = ROOT
@@ -51,9 +66,7 @@ def _physical(pin):
             raise ValueError("physical current RAW pin ancestors required")
     path /= relative.name
     info = path.lstat()
-    if (not stat.S_ISREG(info.st_mode) or info.st_size != pin["bytes"]
-            or info.st_size > 32 * 1024 * 1024
-            or ("100755" if info.st_mode & 0o111 else "100644") != pin["mode"]):
+    if not stat.S_ISREG(info.st_mode) or info.st_size > 32 * 1024 * 1024:
         raise ValueError("physical current RAW pin identity differs")
     def stamp(value):
         return (value.st_dev, value.st_ino, value.st_mode, value.st_nlink,
@@ -64,23 +77,106 @@ def _physical(pin):
             raise ValueError("current RAW pin rebound before read")
         with os.fdopen(fd, "rb", closefd=False) as stream:
             body = stream.read(info.st_size + 1)
-        if (len(body) != info.st_size or _sha(body) != pin["sha256"]
+        if (len(body) != info.st_size
                 or stamp(os.fstat(fd)) != stamp(info)
                 or stamp(path.lstat()) != stamp(info)):
             raise ValueError("current RAW pinned bytes changed")
     finally:
         os.close(fd)
+    return body, {"path": relative.as_posix(), "bytes": len(body),
+                  "sha256": _sha(body),
+                  "mode": "100755" if info.st_mode & 0o111 else "100644"}
+
+
+def _physical(pin):
+    """Authenticate expected bytes through the same stable physical reader."""
+    body, actual = _physical_file(pin["path"])
+    if any(actual[key] != pin[key] for key in actual):
+        raise ValueError("physical current RAW pin identity differs")
     return body
 
 
-def _table():
+def _base_pin():
+    return {"path": BASE_TABLE.relative_to(ROOT).as_posix(), "bytes": BASE_TABLE_BYTES,
+            "mode": "100644", "sha256": BASE_TABLE_SHA256}
+
+
+def _compiler_epoch(data):
+    runtime = {pin["path"] for pin in data["familySDK"]["sharedMetadata"]["runtimePins"]}
+    contexts = {pin["path"]: pin for pin in data["contextPins"]}
+    if (len(runtime) != 118 or len(contexts) != len(data["contextPins"])
+            or len(contexts) != 187 or not runtime <= contexts.keys()):
+        raise ValueError("exact 187 context and 118 runtime Source roles required")
+    rows = sorted(({key: pin[key] for key in ("path", "bytes", "sha256")}
+                   for path, pin in contexts.items() if path not in runtime),
+                  key=lambda row: row["path"])
+    if len(rows) != 69:
+        raise ValueError("complete compiler69 bridge required")
+    return _sha(json.dumps(rows, sort_keys=True, separators=(",", ":")).encode())
+
+
+def _active_view():
     if TABLE_SHA256 is None:
         raise ValueError("current RAW capture authority is unsealed")
-    relative = str(TABLE.relative_to(ROOT))
-    # Fixed size is installed together with the accepted Data seal.
-    body = _physical({"path": relative, "bytes": TABLE_BYTES,
-                      "sha256": TABLE_SHA256, "mode": "100644"})
-    data = json.loads(body)
+    wrapper = json.loads(_physical({"path": TABLE.relative_to(ROOT).as_posix(),
+        "bytes": TABLE_BYTES, "sha256": TABLE_SHA256, "mode": "100644"}))
+    if (set(wrapper) != {"schema", "sealState", "baseTable", "dataReview",
+                         "compilerContextBridge", "scope"}
+            or wrapper["schema"] != "current-readable-raw-byte-reuse/v2"
+            or wrapper["sealState"] != "ACCEPTED_COMPLETE_ORDINARY_RAW_DATA_REUSE"
+            or wrapper["baseTable"] != _base_pin()
+            or wrapper["dataReview"] != DATA_REVIEW_PIN):
+        raise ValueError("fixed RAW base/wrapper/Data reuse bridge required")
+    data = json.loads(_physical(wrapper["baseTable"]))
+    review = json.loads(_physical(wrapper["dataReview"]))
+    if review["captureData"] != CAPTURE_DATA_PIN:
+        raise ValueError("fixed physical capture Data premise required")
+    capture = json.loads(_physical(review["captureData"]))
+    bridge = wrapper["compilerContextBridge"]
+    if (set(bridge) != {"previousSource69", "currentSource69", "replace"}
+            or bridge["previousSource69"] != OLD_SOURCE69
+            or bridge["currentSource69"] != CURRENT_SOURCE69
+            or len(bridge["replace"]) != 1
+            or review["schema"] != "accepted-ordinary-raw-byte-reuse-data/v1"
+            or review["state"] != "ACCEPTED_COMPLETE_CONTEXT_DATA_ONLY"
+            or review["oldSource69"] != OLD_SOURCE69
+            or review["newSource69"] != CURRENT_SOURCE69
+            or capture["schema"] != "complete-ordinary-raw-capture-data/v1"
+            or capture["oldSource69"] != OLD_SOURCE69
+            or capture["newSource69"] != CURRENT_SOURCE69
+            or capture["originalDescriptorRows"] != 364
+            or capture["allOriginalDescriptorOutcomesUnchanged"] is not True
+            or data["captureContext"]["measuredSource69SHA256"] != OLD_SOURCE69
+            or _compiler_epoch(data) != OLD_SOURCE69):
+        raise ValueError("unknown or mixed compiler69 RAW reuse bridge")
+    if (capture["payloads"] != {name: {"files": count, "wholeEqual": True}
+            for name, count in (("RustLibraries", 76), ("IR", 76),
+                                ("Programs", 91), ("ZKIR", 146))}
+            or any(report[key] is not False for report in (review, capture)
+                   for key in ("qualified", "source69Issued", "formatterReuseApproved",
+                               "NixPackageRecipe", "SDKProofNativeX86Admission",
+                               "publicEntryPointRealTwoContractHoldsReleased"))):
+        raise ValueError("RAW byte reuse grants no broader qualification")
+    replacement = bridge["replace"][0]
+    if set(replacement) != {"previous", "current"}:
+        raise ValueError("exact one RAW context replacement required")
+    previous, current = replacement["previous"], replacement["current"]
+    matches = [i for i, pin in enumerate(data["contextPins"]) if pin == previous]
+    if (len(matches) != 1 or set(current) != {"path", "bytes", "sha256", "mode"}
+            or previous["path"] != "compiler/rust-ir-passes.ss"
+            or current["path"] != previous["path"]
+            or previous["mode"] != current["mode"] or previous == current):
+        raise ValueError("only the exact rust-ir-passes context may be replaced")
+    # Previous pins are historical facts, never live physical requirements.
+    # All captureContext, payload and owner fields keep their original identities.
+    data["contextPins"][matches[0]] = current
+    if _compiler_epoch(data) != CURRENT_SOURCE69:
+        raise ValueError("active RAW compiler69 epoch differs")
+    return data
+
+
+def _table():
+    data = _active_view()
     if (data["schema"] != "current-readable-raw-byte-authority/v1"
             or data["sealState"] != "ACCEPTED_ACTUAL_CAPTURE_DATA"
             or tuple(row["id"] for row in data["sources"]) != SOURCE_IDS
@@ -216,20 +312,58 @@ def inputs():
     """Complete finite selected physical input set for original pre/post snapshots."""
     if not selected():
         return []
-    data = _table()
-    paths = {TABLE, Path(__file__)}
+    return authority_inputs()
+
+
+def authority_inputs():
+    """Validate physical active premises without arming the RAW marker.
+
+    The wrapper's previous context row is a historical fact, not a live pin.
+    Walk only the validated active view plus the explicit base/wrapper/Data files.
+    """
+    return sorted(ROOT / pin["path"] for pin in _authority_pins(_table()))
+
+
+def _authority_pins(data):
+    """Closed live physical census; previous bridge facts are never walked."""
+    pins = {}
+    def add(pin):
+        expected = {key: pin[key] for key in ("path", "bytes", "sha256", "mode")}
+        if expected["path"] in pins and pins[expected["path"]] != expected:
+            raise ValueError("conflicting current RAW physical input roles")
+        _physical(expected)
+        pins[expected["path"]] = expected
+    add(_base_pin())
+    add({"path": TABLE.relative_to(ROOT).as_posix(), "bytes": TABLE_BYTES,
+         "sha256": TABLE_SHA256, "mode": "100644"})
+    add(DATA_REVIEW_PIN)
+    add(CAPTURE_DATA_PIN)
+    _, helper = _physical_file(Path(__file__).relative_to(ROOT).as_posix())
+    add(helper)
     def collect(value):
         if isinstance(value, dict):
             if {"path", "bytes", "sha256", "mode"} <= value.keys():
-                _physical(value)
-                paths.add(ROOT / value["path"])
+                add(value)
             for child in value.values():
                 collect(child)
         elif isinstance(value, list):
             for child in value:
                 collect(child)
     collect(data)
-    return sorted(paths)
+    return [pins[path] for path in sorted(pins)]
+
+
+def inspect_authority():
+    """Inspect validated Source/Data premises without observing or arming RAW."""
+    marker = os.environ.get(MARKER)
+    if marker is not None and marker != TABLE_SHA256:
+        raise ValueError("unknown current RAW inspection epoch")
+    if _FIRST is not _UNSET and marker != _FIRST:
+        raise ValueError("current RAW marker changed during inspection")
+    data = _table()
+    pins = _authority_pins(data)
+    return {"schema": "compact-current-raw-authority-inspection/v1",
+            "table": data, "inputs": pins}
 
 
 def expected_sdk_member(path, relative, captured, compiler_version, *, projected=None):
@@ -333,13 +467,22 @@ def emit_rust():
           json.dumps(str(ROOT / metadata["current"]["path"])))
 
 
-TABLE_BYTES = 453184
+TABLE_BYTES = 1501
 SOURCE_IDS = ('aggregate_literal_projection_widening-helper', 'current75-03', 'current75-52', 'current75-53', 'current75-55', 'current75-64', 'current75-72', 'current75-73', 'direct_stateful_vector_literal_returns-direct_branch_proofs', 'fold_vector_result_widening-helper', 'nested-inner_product_single', 'nested-nested_component_products', 'nested-witness_after', 'nested-witness_before', 'outer-checked_helper', 'outer-helper', 'outer-proof_candidate', 'stateful_local_vector_widening-proofs', 'stateful_product_vector_widening-proofs', 'stateful_vector_value_widening-proofs', 'struct_member_literal_widening-helper', 'vector_alias_source_widening-helper')
 FAMILY_IDS = ('direct_stateful_vector_literal_returns/alias', 'direct_stateful_vector_literal_returns/alias_identity', 'direct_stateful_vector_literal_returns/checked', 'direct_stateful_vector_literal_returns/conditional_disclosed', 'direct_stateful_vector_literal_returns/direct_branch_proofs', 'direct_stateful_vector_literal_returns/direct_proofs', 'direct_stateful_vector_literal_returns/empty', 'direct_stateful_vector_literal_returns/guarded_after', 'direct_stateful_vector_literal_returns/guarded_before', 'direct_stateful_vector_literal_returns/helper_control', 'direct_stateful_vector_literal_returns/heterogeneous', 'direct_stateful_vector_literal_returns/ledger_read_literal', 'direct_stateful_vector_literal_returns/local', 'direct_stateful_vector_literal_returns/mixed_helper', 'direct_stateful_vector_literal_returns/mixed_parameter', 'direct_stateful_vector_literal_returns/nested', 'direct_stateful_vector_literal_returns/nonmutating', 'direct_stateful_vector_literal_returns/source_checked', 'direct_stateful_vector_literal_returns/state_condition', 'direct_stateful_vector_literal_returns/struct_explicit', 'direct_stateful_vector_literal_returns/struct_field', 'direct_stateful_vector_literal_returns/struct_identity', 'direct_stateful_vector_literal_returns/struct_unsigned', 'direct_stateful_vector_literal_returns/vector_explicit', 'direct_stateful_vector_literal_returns/vector_field', 'direct_stateful_vector_literal_returns/vector_identity', 'direct_stateful_vector_literal_returns/vector_thirteen', 'direct_stateful_vector_literal_returns/vector_unsigned', 'direct_stateful_vector_literal_returns/wide_struct', 'direct_stateful_vector_literal_returns/wide_vector', 'direct_stateful_vector_literal_returns/witness_literal', 'stateful_product_vector_widening/aliases', 'stateful_product_vector_widening/boolean_component', 'stateful_product_vector_widening/checked_helper', 'stateful_product_vector_widening/empty_product', 'stateful_product_vector_widening/field_product', 'stateful_product_vector_widening/helper', 'stateful_product_vector_widening/identity_control', 'stateful_product_vector_widening/local_field', 'stateful_product_vector_widening/local_product', 'stateful_product_vector_widening/local_scalar_control', 'stateful_product_vector_widening/multiple_local', 'stateful_product_vector_widening/nested_product', 'stateful_product_vector_widening/parameter', 'stateful_product_vector_widening/proofs', 'stateful_product_vector_widening/pure_control', 'stateful_product_vector_widening/read_only', 'stateful_product_vector_widening/scalar_result', 'stateful_product_vector_widening/stateful_helper', 'stateful_product_vector_widening/triple_product', 'stateful_product_vector_widening/unit_result', 'stateful_product_vector_widening/wide_local', 'stateful_product_vector_widening/witness_after', 'stateful_product_vector_widening/witness_before', 'stateful_product_vector_widening/witness_nested_after', 'stateful_product_vector_widening/witness_nested_before')
 OWNER_IDS = ('family:direct_stateful_vector_literal_returns/direct_branch_proofs', 'family:stateful_product_vector_widening/proofs', 'nested:nested-component-products-family', 'nested:vector-component-products-inner-product-single', 'nested:vector-component-products-witness-after', 'nested:vector-component-products-witness-before', 'typed:call-arg', 'typed:coracle-concede', 'typed:coracle-guess', 'typed:coracle-start', 'typed:coracle-withdraw', 'typed:effectful-return', 'typed:field-observation', 'typed:inline-type-scope', 'typed:ternary-cond', 'typed:witness-vector-action', 'vector:aggregate_literal_projection_widening/helper', 'vector:fold_vector_result_widening/helper', 'vector:stateful_local_vector_widening/proofs', 'vector:stateful_vector_product_elements/checked_helper', 'vector:stateful_vector_product_elements/helper', 'vector:stateful_vector_product_elements/proof_candidate', 'vector:stateful_vector_value_widening/proofs', 'vector:struct_member_literal_widening/helper', 'vector:vector_alias_source_widening/helper')
 
-if __name__ == "__main__":
+def main(argv=None):
     parser = argparse.ArgumentParser()
-    parser.add_argument("--emit-rust", action="store_true", required=True)
-    parser.parse_args()
-    emit_rust()
+    selection = parser.add_mutually_exclusive_group(required=True)
+    selection.add_argument("--emit-rust", action="store_true")
+    selection.add_argument("--inspect-authority-json", action="store_true")
+    args = parser.parse_args(argv)
+    if args.emit_rust:
+        emit_rust()
+    else:
+        print(json.dumps(inspect_authority(), sort_keys=True, separators=(",", ":")))
+
+
+if __name__ == "__main__":
+    main()

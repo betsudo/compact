@@ -22,7 +22,7 @@
 (library (rust-ir-passes)
   (export rust-ir-passes)
   (import (except (chezscheme) errorf)
-          (only (config-params) feature-zkir-v3 ts-runtime-profile)
+          (only (config-params) feature-zkir-v3 ts-runtime-profile compile-contract-statements)
           (utils)
           (nanopass)
           (json)
@@ -280,6 +280,73 @@
       (define native-witness-ids (make-eq-hashtable))
       (define secp256k1-unary-natives (make-eq-hashtable))
       (define curve-group-natives (make-eq-hashtable))
+      (define emitted-external-contract-call? #f)
+      (define collecting-external-contract-call? (make-parameter #f))
+
+      (define-pass collect-external-contract-calls : (Lnodisclose Expression) (ir) -> (Lnodisclose Expression) ()
+        (Expression : Expression (ir) -> Expression ()
+          [(contract-call ,src ,elt-name (,expr ,type) ,expr* ...)
+           (collecting-external-contract-call? #t)
+           ir]))
+
+      (define (stateful-body-has-external-contract-call? expr)
+        (and (feature-zkir-v3) (compile-contract-statements)
+             (parameterize ([collecting-external-contract-call? #f])
+               (collect-external-contract-calls expr)
+               (collecting-external-contract-call?))))
+
+      ;; Preserve the typed interface before tcontract becomes an address
+      ;; carrier. This is transport metadata, not installed verifier authority;
+      ;; the consumer keeps invocation unavailable until its runtime is wired.
+      (define (external-contract-call-ir src circuit receiver receiver-type arguments witness-ids)
+        ;; Lookup follows the frontend's alias resolution, while reference_type
+        ;; below retains type-ir's existing representation of the receiver.
+        (define interface-type
+          (let unalias ([type receiver-type])
+            (nanopass-case (Lnodisclose Type) type
+              [(talias ,src^ ,nominal? ,type-name ,type) (unalias type)]
+              [else type])))
+        (unless (and (feature-zkir-v3) (compile-contract-statements))
+          (source-errorf src "cross-contract calls are not yet supported"))
+        (nanopass-case (Lnodisclose Type) interface-type
+          [(tcontract ,src^ ,contract-name (,elt-name* ,pure-dcl* (,type** ...) ,type*) ...)
+           (let unique ([names elt-name*])
+             (unless (null? names)
+               (when (memq (car names) (cdr names))
+                 (source-errorf src "Rust contract interface has duplicate circuits"))
+               (unique (cdr names))))
+           (let select ([names elt-name*] [parameters type**])
+             (cond
+               [(null? names)
+                (source-errorf src "Rust external call circuit is absent from its interface")]
+               [(eq? (car names) circuit)
+                (unless (= (length arguments) (length (car parameters)))
+                  (source-errorf src "Rust external call argument count differs from its declaration"))
+                (set! emitted-external-contract-call? #t)
+                (object (cons "kind" "external_contract_call")
+                        (cons "receiver" (stateful-expression-ir receiver src witness-ids))
+                        (cons "declaration"
+                              (object (cons "name" (symbol->string contract-name))
+                                      (cons "reference_type" (type-ir receiver-type src))
+                                      (cons "circuits"
+                                            (list->vector
+                                              (map (lambda (name pure? parameter-types result-type)
+                                                     (object (cons "name" (symbol->string name))
+                                                             (cons "declared_pure" pure?)
+                                                             (cons "parameter_types"
+                                                                   (list->vector
+                                                                     (map (lambda (ty) (type-ir ty src))
+                                                                          parameter-types)))
+                                                             (cons "result_type" (type-ir result-type src))))
+                                                   elt-name* pure-dcl* type** type*)))))
+                        (cons "circuit" (symbol->string circuit))
+                        (cons "arguments"
+                              (list->vector
+                                (map (lambda (arg formal-type)
+                                       (stateful-typed-expression-ir arg formal-type src witness-ids))
+                                     arguments (car parameters)))))]
+               [else (select (cdr names) (cdr parameters))]))]
+          [else (source-errorf src "Rust external call requires a typed contract interface")]))
 
       (define (curve-group-ir name src args lower lower-field)
         (case name
@@ -3768,6 +3835,8 @@
 
       (define (stateful-expression-ir-value value-expr owner-src witness-ids)
         (nanopass-case (Lnodisclose Expression) value-expr
+          [(contract-call ,src ,elt-name (,expr ,type) ,expr* ...)
+           (external-contract-call-ir src elt-name expr type expr* witness-ids)]
           [(vector-ref ,src ,type ,expr ,index)
            (or (static-fold-vector-ref-ir value-expr src type expr index
                  (lambda (value) (stateful-expression-ir value src witness-ids)))
@@ -4428,7 +4497,8 @@
                       [vector-literal-return? (stateful-vector-literal-return? expr type)]
                       [vector-value-return? (stateful-vector-value-widening-return? expr type)]
                       [local-vector-widening? (stateful-local-vector-widening? expr)]
-                      [effectful-return? (or vector-literal-return? vector-value-return? local-vector-widening?
+                      [effectful-return? (or (stateful-body-has-external-contract-call? expr)
+                                             vector-literal-return? vector-value-return? local-vector-widening?
                                              (has-unit-mutation-initializer? expr)
                                              (or (and (unit-return-type? type)
                                                       (or (terminal-unit-set-insert-return? expr)
@@ -4865,6 +4935,7 @@
       [(program ,src (,contract-name* ...) (,contract-type* ...) ((,export-name* ,name*) ...) ,pelt* ...)
        (parameterize ([current-rust-origins (make-rust-origins)])
        (hashtable-clear! call-argument-types)
+       (set! emitted-external-contract-call? #f)
        (hashtable-clear! function-rust-names)
        (hashtable-clear! native-witness-ids)
        (hashtable-clear! secp256k1-unary-natives)
@@ -4886,8 +4957,7 @@
               [export-alist (map cons export-name* name*)])
          (when (> (length constructor*) 1)
            (source-errorf src "Rust backend found multiple constructors"))
-         (let ([semantic-json
-                 (remember-rust-origin
+         (let* ([semantic-fields
                    (append (object (cons "schema_version" 20)
                    (cons "type_aliases"
                          (list->vector (fold-right type-alias-ir '() pelt*)))
@@ -4917,7 +4987,15 @@
                                  (lambda () (stateful-circuit-ir pelt export-alist witness-ids circuits))))
                              '()
                              pelt*))))
-                   (if (null? constructor*) '() (list (cons "constructor" (car constructor*)))))
+                   (if (null? constructor*) '() (list (cons "constructor" (car constructor*)))))]
+                [semantic-json
+                 (remember-rust-origin
+                   ;; Choose after constructing the children: Scheme does not
+                   ;; promise an operand evaluation order. Ordinary contracts
+                   ;; retain their exact schema20 object and output bytes.
+                   (if emitted-external-contract-call?
+                       (cons (cons "schema_version" 21) (cdr semantic-fields))
+                       semantic-fields)
                    src "program" "provided" #f)])
            (print-json (get-target-port 'rust.ir.json) semantic-json)
            (print-rust-origins (get-target-port 'rust.origins.json) semantic-json)))

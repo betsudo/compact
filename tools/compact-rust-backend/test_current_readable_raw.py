@@ -18,6 +18,7 @@
 """Original byte authority refusal controls; no native/recipe/proof execution."""
 import copy
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
@@ -35,8 +36,10 @@ class CurrentRawAuthorityTests(unittest.TestCase):
         cls.temporary = tempfile.TemporaryDirectory(prefix="compact-current-raw-authority-")
         cls.root = Path(cls.temporary.name)
         cls.original_root = raw.ROOT
-        cls.table = json.loads(raw.TABLE.read_bytes())
-        paths = {raw.TABLE.relative_to(raw.ROOT), Path(raw.__file__).relative_to(raw.ROOT)}
+        cls.base = json.loads(raw.BASE_TABLE.read_bytes())
+        cls.wrapper = json.loads(raw.TABLE.read_bytes())
+        cls.table = raw._table()
+        paths = {path.relative_to(raw.ROOT) for path in raw.authority_inputs()}
         def pins(value):
             if isinstance(value, dict):
                 if {"path", "bytes", "sha256", "mode"} <= value.keys():
@@ -53,6 +56,7 @@ class CurrentRawAuthorityTests(unittest.TestCase):
             shutil.copy2(raw.ROOT / relative, destination)
         cls.helper_path = cls.root / Path(raw.__file__).relative_to(raw.ROOT)
         cls.table_path = cls.root / raw.TABLE.relative_to(raw.ROOT)
+        cls.base_table_path = cls.root / raw.BASE_TABLE.relative_to(raw.ROOT)
 
     @classmethod
     def tearDownClass(cls):
@@ -60,6 +64,7 @@ class CurrentRawAuthorityTests(unittest.TestCase):
 
     def setUp(self):
         self.context = mock.patch.multiple(raw, ROOT=self.root, TABLE=self.table_path,
+            BASE_TABLE=self.base_table_path,
             __file__=str(self.helper_path), _FIRST=raw._UNSET)
         self.context.start()
         self.environment = mock.patch.dict(os.environ, {}, clear=False)
@@ -197,7 +202,126 @@ class CurrentRawAuthorityTests(unittest.TestCase):
         paths = set(raw.inputs())
         self.assertIn(self.helper_path, paths)
         self.assertIn(self.table_path, paths)
+        self.assertIn(self.base_table_path, paths)
+        self.assertIn(self.root / raw.DATA_REVIEW_PIN["path"], paths)
+        self.assertIn(self.root / raw.CAPTURE_DATA_PIN["path"], paths)
         self.assertTrue(all(path.is_file() for path in paths))
+
+    def test_bridge_changes_only_one_active_context_and_preserves_history(self):
+        active = raw._table()
+        previous = self.base["contextPins"]
+        current = active["contextPins"]
+        self.assertEqual([a["path"] for a, b in zip(previous, current) if a != b],
+                         ["compiler/rust-ir-passes.ss"])
+        restored = copy.deepcopy(active)
+        restored["contextPins"] = copy.deepcopy(previous)
+        self.assertEqual(restored, self.base)
+        self.assertEqual(active["captureContext"], self.base["captureContext"])
+        self.assertEqual(raw._compiler_epoch(self.base), raw.OLD_SOURCE69)
+        self.assertEqual(raw._compiler_epoch(active), raw.CURRENT_SOURCE69)
+        self.assertNotEqual(raw.TABLE_SHA256, raw.BASE_TABLE_SHA256)
+        self.assertEqual(hashlib.sha256(self.base_table_path.read_bytes()).hexdigest(),
+                         raw.BASE_TABLE_SHA256)
+        # Only current physical bytes exist at the old pin's path. Historical
+        # row facts cannot silently become a current physical requirement.
+        old = next(p for p in previous if p["path"] == "compiler/rust-ir-passes.ss")
+        with self.assertRaises(ValueError):
+            raw._physical(old)
+        self.assertTrue(raw.authority_inputs())
+        self.assertNotIn(raw.MARKER, os.environ)
+
+    def test_old_raw_marker_and_mixed_wrapper_epoch_refuse(self):
+        with self.assertRaisesRegex(ValueError, "unknown"):
+            raw.cargo_command(["cargo", "check"], {raw.MARKER: raw.BASE_TABLE_SHA256})
+        with self.assertRaisesRegex(ValueError, "inherited"):
+            raw.activate(True, {raw.MARKER: raw.BASE_TABLE_SHA256})
+        os.environ[raw.MARKER] = raw.BASE_TABLE_SHA256
+        with self.assertRaisesRegex(ValueError, "unknown"):
+            raw.selected()
+
+    def test_forged_unknown_or_multirow_bridge_refuses_even_if_rehashed(self):
+        def wrong_epoch(d):
+            d["compilerContextBridge"]["currentSource69"] = raw.OLD_SOURCE69
+        def extra_row(d):
+            d["compilerContextBridge"]["replace"] *= 2
+        def wrong_previous(d):
+            d["compilerContextBridge"]["replace"][0]["previous"]["sha256"] = "0" * 64
+        def wrong_current(d):
+            d["compilerContextBridge"]["replace"][0]["current"]["sha256"] = "0" * 64
+        def extra_role(d):
+            d["compilerContextBridge"]["unknown"] = True
+        def wrong_base(d):
+            d["baseTable"]["sha256"] = raw.TABLE_SHA256
+        def wrong_review(d):
+            d["dataReview"]["sha256"] = "0" * 64
+        original = self.table_path.read_bytes()
+        try:
+            for change in [wrong_epoch, extra_row, wrong_previous, wrong_current,
+                           extra_role, wrong_base, wrong_review]:
+                data = copy.deepcopy(self.wrapper)
+                change(data)
+                body = json.dumps(data).encode()
+                self.table_path.write_bytes(body)
+                with self.subTest(change=change.__name__), mock.patch.multiple(raw,
+                        TABLE_SHA256=hashlib.sha256(body).hexdigest(), TABLE_BYTES=len(body)):
+                    with self.assertRaises(ValueError):
+                        raw._table()
+        finally:
+            self.table_path.write_bytes(original)
+
+    def test_base_capture_and_review_mutations_refuse(self):
+        for path in [self.base_table_path, self.root / raw.DATA_REVIEW_PIN["path"],
+                     self.root / raw.CAPTURE_DATA_PIN["path"]]:
+            original = path.read_bytes()
+            try:
+                path.write_bytes(original + b"\n")
+                with self.subTest(path=path), self.assertRaises(ValueError):
+                    raw._table()
+            finally:
+                path.write_bytes(original)
+
+    def test_inspection_closed_schema_complete_physical_census_does_not_arm(self):
+        first = raw._FIRST
+        environment = dict(os.environ)
+        actual = raw.inspect_authority()
+        self.assertEqual(set(actual), {"schema", "table", "inputs"})
+        self.assertEqual(actual["schema"], "compact-current-raw-authority-inspection/v1")
+        self.assertEqual(actual["table"], raw._table())
+        self.assertEqual(len(actual["inputs"]), 1053)
+        self.assertEqual([p["path"] for p in actual["inputs"]],
+                         sorted({p["path"] for p in actual["inputs"]}))
+        self.assertEqual({self.root / p["path"] for p in actual["inputs"]},
+                         set(raw.authority_inputs()))
+        for pin in actual["inputs"]:
+            self.assertEqual(set(pin), {"path", "bytes", "sha256", "mode"})
+            self.assertEqual(raw._physical_file(pin["path"])[1], pin)
+        self.assertIs(raw._FIRST, first)
+        self.assertEqual(dict(os.environ), environment)
+
+    def test_inspection_refuses_mixed_markers_and_preserves_known_marker(self):
+        for marker in ("", "unknown", raw.BASE_TABLE_SHA256):
+            with self.subTest(marker=marker), mock.patch.dict(os.environ, {raw.MARKER: marker}):
+                with self.assertRaisesRegex(ValueError, "unknown"):
+                    raw.inspect_authority()
+        with mock.patch.dict(os.environ, {raw.MARKER: raw.TABLE_SHA256}):
+            self.assertTrue(raw.inspect_authority()["inputs"])
+            self.assertIs(raw._FIRST, raw._UNSET)
+            with mock.patch.object(raw, "_FIRST", None):
+                with self.assertRaisesRegex(ValueError, "marker changed"):
+                    raw.inspect_authority()
+
+    def test_inspection_cli_is_mutually_exclusive_and_emit_route_is_unchanged(self):
+        with mock.patch.object(raw, "inspect_authority", return_value={"inspection": True}), \
+                mock.patch("sys.stdout", new_callable=io.StringIO) as output:
+            raw.main(["--inspect-authority-json"])
+            self.assertEqual(json.loads(output.getvalue()), {"inspection": True})
+        with mock.patch.object(raw, "emit_rust") as emit:
+            raw.main(["--emit-rust"])
+            emit.assert_called_once_with()
+        for argv in ([], ["--emit-rust", "--inspect-authority-json"]):
+            with mock.patch("sys.stderr", new_callable=io.StringIO), self.assertRaises(SystemExit) as error:
+                raw.main(argv)
+            self.assertEqual(error.exception.code, 2)
 
 
 if __name__ == "__main__":

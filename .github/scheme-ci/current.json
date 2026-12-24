@@ -10475,10 +10475,10 @@
       "sha256": "76cd1fa870b88ddabab5608815ab6b645a6cb797825c5f829ec8563c19db3acd"
     },
     {
-      "bytes": 295168,
+      "bytes": 300290,
       "mode": 420,
       "path": "compiler/rust-ir-passes.ss",
-      "sha256": "f1e7658013732ff0a34cca7c7fbc309ffc30445370626fdd4abd438af5809d15"
+      "sha256": "534ac91df138deb28889e462e2e975ad0021f4b4abc866d117b998f2872bb764"
     },
     {
       "bytes": 636,
@@ -10936,5 +10936,50 @@
     ]
   ],
   "summarizedEvents": 4054,
-  "origin": "Full188e with canonical243/bf6 d84,184 reviewed owner counterparts + reviewed136 expected tree +370 one-line typed input. Existing complete source map and all originals retained in evidence; no new golden derived."
+  "origin": "Full188e with canonical243/bf6 d84,184 reviewed owner counterparts + reviewed136 expected tree +370 one-line typed input. Existing complete source map and all originals retained in evidence; no new golden derived.",
+  "auxiliaryOwners": {
+    "external-contract-call-ir": {
+      "scope": "Private source IR transport and refusal controls; no invocation, SDK or proof admission",
+      "source69SHA256": "8460b9a651c97b0a65f113aef16211cc3c340d6b5938400ecaa158bf1161f73c",
+      "checks": 45,
+      "inputs": [
+        {
+          "path": "compiler/test-rust-external-contract-call-ir.ss",
+          "bytes": 14833,
+          "sha256": "42b7961526494a618e2921300f83c04045c5e4680b9c012bd63c9e99b01ab5f8",
+          "mode": "100644"
+        },
+        {
+          "path": "test-center/composable/EntryPoint/Caller.compact",
+          "bytes": 1238,
+          "sha256": "25a4e30241457760d4c0ec5d317fa283ace17a7b91dd67928a13a6ed390b6df6",
+          "mode": "100644"
+        },
+        {
+          "path": "test-center/composable/EntryPoint/Callee.compact",
+          "bytes": 1264,
+          "sha256": "89263a08b98928b7b9c4b750588c6bc2226784ceaf62a660511042c2126a51c7",
+          "mode": "100644"
+        },
+        {
+          "path": "tools/compact-rust-backend/src/external_contract_calls/tests/caller-v3.json",
+          "bytes": 5450,
+          "sha256": "aa9c8f8f0388dfce25de48bd5dab1eb97867099b181d3d0d656e4951d2363da5",
+          "mode": "100644"
+        },
+        {
+          "path": "tools/compact-rust-backend/src/external_contract_calls/tests/callee-v3.json",
+          "bytes": 4379,
+          "sha256": "d47c62b263acc9c022761bf4ab6251a863197333bd91216a3a5e2824f11e53e7",
+          "mode": "100644"
+        },
+        {
+          "path": "tools/compact-rust-backend/src/external_contract_calls/tests/callee-info-v3.json",
+          "bytes": 1214,
+          "sha256": "dc8676e8310a27c6de3c642c671ec773e566d9a94b3cee1eb63dcbe9c5fbe400",
+          "mode": "100644"
+        }
+      ]
+    }
+  }
 }
