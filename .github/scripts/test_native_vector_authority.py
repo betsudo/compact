@@ -361,6 +361,8 @@ class AuthorityTests(unittest.TestCase):
         workflow=(ROOT/'.github/workflows/build-compiler.yml').read_text()
         found=re.findall(r"<<'PYRUNTIME'\n(.*?)^\s*PYRUNTIME\s*$",workflow,re.M|re.S)
         self.assertEqual(len(found),1);script=textwrap.dedent(found[0])
+        # Preserve the historical roster law while exercising the current path
+        # through the actual excerpt, with no fallback to that old authority.
         actual=json.loads((ROOT/'.github/vector-native/runtime.json').read_bytes())
         self.assertEqual(actual['version'],'0.18.0');self.assertEqual(len(actual['rows']),437)
         source=self.root/'runtime-source';source.mkdir();rows=[]
@@ -369,9 +371,10 @@ class AuthorityTests(unittest.TestCase):
             body=b'{"version":"0.18.0"}'if i==0 else('synthetic runtime row %d\n'%i).encode()
             path=source/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(body);path.chmod(0o444)
             rows.append(dict(path=name,bytes=len(body),sha256=hashlib.sha256(body).hexdigest(),mode=0o444))
-        for case in ('positive','count435','count436','count438','hash','bytes','parentpath','absolute','duplicate','mode','version','sourcealias','targetalias'):
+        for case in ('positive','historical-only','count435','count436','count438','hash','bytes','parentpath','absolute','duplicate','mode','version','sourcealias','targetalias'):
             with self.subTest(case=case):
-                workspace=self.root/case;manifest=workspace/'.github/vector-native/runtime.json';manifest.parent.mkdir(parents=True)
+                workspace=self.root/case;manifest=workspace/'.github/vector-native-pr831-v1/runtime.json';manifest.parent.mkdir(parents=True)
+                historical=workspace/'.github/vector-native/runtime.json';historical.parent.mkdir(parents=True)
                 value=dict(version='0.18.0',rows=copy.deepcopy(rows));runtime=source;target=workspace/'runtime'
                 if case.startswith('count'):
                     count=int(case[5:]);value['rows']=value['rows'][:count]if count<437 else value['rows']+[copy.deepcopy(rows[0])]
@@ -384,9 +387,17 @@ class AuthorityTests(unittest.TestCase):
                 elif case=='version':value['version']='0.18.1'
                 elif case=='sourcealias':runtime=workspace/'source-alias';runtime.symlink_to(source)
                 elif case=='targetalias':target.symlink_to(source)
-                manifest.write_text(json.dumps(value))
+                if case=='historical-only':
+                    historical.write_text(json.dumps(value))
+                else:
+                    manifest.write_text(json.dumps(value))
+                    # The valid current manifest must win even when the old
+                    # authority has an incompatible body in the same checkout.
+                    historical.write_text(json.dumps(dict(version='0.18.0',rows=[])))
+                historical_before=historical.read_bytes()
                 result=subprocess.run([sys.executable,'-B','-',str(runtime),str(target)],input=script.encode(),capture_output=True,
                     env=dict(os.environ,GITHUB_WORKSPACE=str(workspace)),timeout=15)
+                self.assertEqual(historical.read_bytes(),historical_before)
                 if case=='positive':
                     self.assertEqual(result.returncode,0,result.stderr.decode())
                     copied=[]
@@ -397,7 +408,13 @@ class AuthorityTests(unittest.TestCase):
                     self.assertEqual(copied,sorted(rows,key=lambda row:row['path']))
                     self.assertEqual(json.loads((target/'package.json').read_bytes())['version'],'0.18.0')
                 else:
-                    self.assertNotEqual(result.returncode,0);self.assertIn(b'AssertionError',result.stderr)
+                    self.assertNotEqual(result.returncode,0)
+                    self.assertIn(b'FileNotFoundError'if case=='historical-only'else b'AssertionError',result.stderr)
+                    if case in('hash','bytes'):
+                        row=value['rows'][0];body=(source/row['path']).read_bytes()
+                        expected=(f"runtime row {row['path']}: expected bytes={row['bytes']} sha256={row['sha256']}; "
+                                  f"actual bytes={len(body)} sha256={hashlib.sha256(body).hexdigest()}")
+                        self.assertIn(expected.encode(),result.stderr)
                     if case=='targetalias':self.assertTrue(target.is_symlink())
                     else:self.assertFalse(target.exists())
 

@@ -2218,13 +2218,14 @@ jobs:
           /usr/bin/python3.14 - "$runtime" "$VECTOR_BOOTSTRAP/runtime" <<'PYRUNTIME'
           import hashlib,json,os,pathlib,stat,sys
           source,target=map(pathlib.Path,sys.argv[1:]);assert source.is_dir()and not source.is_symlink()and not target.exists()and not target.is_symlink()
-          manifest=json.loads((pathlib.Path(os.environ['GITHUB_WORKSPACE'])/'.github/vector-native/runtime.json').read_bytes());assert manifest['version']=='0.18.0'and len(manifest['rows'])==437
+          manifest=json.loads((pathlib.Path(os.environ['GITHUB_WORKSPACE'])/'.github/vector-native-pr831-v1/runtime.json').read_bytes());assert manifest['version']=='0.18.0'and len(manifest['rows'])==437
           selected={}
           for row in manifest['rows']:
            relative=pathlib.PurePosixPath(row['path']);assert not relative.is_absolute()and all(p not in ('','.','..')for p in relative.parts)and row['mode']==0o444
            assert relative.as_posix()==row['path']and row['path']not in selected
            path=(source/relative).resolve(strict=True);assert stat.S_ISREG(path.lstat().st_mode)
-           body=path.read_bytes();assert len(body)==row['bytes']and hashlib.sha256(body).hexdigest()==row['sha256']
+           body=path.read_bytes();actual_bytes=len(body);actual_sha256=hashlib.sha256(body).hexdigest()
+           assert actual_bytes==row['bytes']and actual_sha256==row['sha256'], f"runtime row {row['path']}: expected bytes={row['bytes']} sha256={row['sha256']}; actual bytes={actual_bytes} sha256={actual_sha256}"
            selected[row['path']]=(body,row['mode'])
           assert len(selected)==437
           target.mkdir()

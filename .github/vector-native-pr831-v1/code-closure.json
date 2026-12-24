@@ -311,9 +311,9 @@
   "profile": "pr831-cohort-v1",
   "schema": "fixed-pr831-afterimage-code-closure/v1",
   "workflow": {
-    "bytes": 194649,
+    "bytes": 194859,
     "mode": "100644",
     "path": ".github/workflows/build-compiler.yml",
-    "sha256": "2d088a319fadfd211d225f66ab1c004dba26a2718f13dcd7fd3734f19c4f232c"
+    "sha256": "156df35df672ea000fbbf6c83454fa8e70929c963bb9b04d8e3465a6f17b2b4a"
   }
 }

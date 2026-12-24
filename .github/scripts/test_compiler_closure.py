@@ -1289,7 +1289,7 @@ class RunnerResourceControls(unittest.TestCase):
         import hashlib,re,stat
         workflow=(owner.ROOT/'.github/workflows/build-compiler.yml').read_text();code=textwrap.dedent(re.search(r"<<'PYRUNTIME'\n(.*?)^\s*PYRUNTIME$",workflow,re.M|re.S).group(1))
         with tempfile.TemporaryDirectory(prefix='vector-runtime-mode-unit-')as directory:
-            root=Path(directory).resolve();source=root/'source';source.mkdir();target=root/'target';manifest=root/'.github/vector-native/runtime.json';manifest.parent.mkdir(parents=True)
+            root=Path(directory).resolve();source=root/'source';source.mkdir();target=root/'target';manifest=root/'.github/vector-native-pr831-v1/runtime.json';manifest.parent.mkdir(parents=True)
             rows=[]
             for i in range(437):
                 path=source/('UNIT-'+str(i));path.write_bytes(b'UNIT_ONLY_NOT_NATIVE_RUNTIME');path.chmod(0o644);rows.append(dict(path=path.name,bytes=path.stat().st_size,sha256=hashlib.sha256(path.read_bytes()).hexdigest(),mode=0o444))
@@ -1309,7 +1309,7 @@ class RunnerResourceControls(unittest.TestCase):
         workflow=(owner.ROOT/'.github/workflows/build-compiler.yml').read_text();code=textwrap.dedent(re.search(r"<<'PYRUNTIME'\n(.*?)^\s*PYRUNTIME$",workflow,re.M|re.S).group(1))
         for change in('body','missing','leaf-alias','ancestor-alias','duplicate','escape','old-count'):
             with self.subTest(change=change),tempfile.TemporaryDirectory(prefix='vector-runtime-refusal-unit-')as directory:
-                root=Path(directory).resolve();source=root/'source';source.mkdir();target=root/'target';manifest=root/'.github/vector-native/runtime.json';manifest.parent.mkdir(parents=True)
+                root=Path(directory).resolve();source=root/'source';source.mkdir();target=root/'target';manifest=root/'.github/vector-native-pr831-v1/runtime.json';manifest.parent.mkdir(parents=True)
                 rows=[]
                 for i in range(437):
                     path=source/'files'/('UNIT-'+str(i));path.parent.mkdir(exist_ok=True);path.write_bytes(b'UNIT_ONLY_NOT_NATIVE_RUNTIME');rows.append(dict(path=path.relative_to(source).as_posix(),bytes=path.stat().st_size,sha256=hashlib.sha256(path.read_bytes()).hexdigest(),mode=0o444))
@@ -1330,7 +1330,7 @@ class RunnerResourceControls(unittest.TestCase):
         workflow=(owner.ROOT/'.github/workflows/build-compiler.yml').read_text();code=textwrap.dedent(re.search(r"<<'PYRUNTIME'\n(.*?)^\s*PYRUNTIME$",workflow,re.M|re.S).group(1))
         with tempfile.TemporaryDirectory(prefix='vector-nix-runtime-provider-unit-')as directory:
             root=Path(directory).resolve();source=root/'source';source.mkdir();dependencies=root/'nix-node-modules';dependencies.mkdir();(source/'node_modules').symlink_to(dependencies,target_is_directory=True)
-            target=root/'target';manifest=root/'.github/vector-native/runtime.json';manifest.parent.mkdir(parents=True);rows=[]
+            target=root/'target';manifest=root/'.github/vector-native-pr831-v1/runtime.json';manifest.parent.mkdir(parents=True);rows=[]
             for i in range(437):
                 name=('node_modules/dep/'if i<275 else'')+('UNIT-'+str(i));path=source/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(b'UNIT_ONLY_NOT_NATIVE_RUNTIME');rows.append(dict(path=name,bytes=path.stat().st_size,sha256=hashlib.sha256(path.read_bytes()).hexdigest(),mode=0o444))
             manifest.write_text(json.dumps(dict(version='0.18.0',rows=rows)))
