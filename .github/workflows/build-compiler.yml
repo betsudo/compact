@@ -2282,6 +2282,8 @@ jobs:
             --context "${VECTOR_BOOTSTRAP#"$GITHUB_WORKSPACE/"}/context.json" --context-sha256 "$context_sha" \
             --request "${VECTOR_BOOTSTRAP#"$GITHUB_WORKSPACE/"}/native-request.json" --request-sha256 "$request_sha" > "$VECTOR_BOOTSTRAP/native-entry.json"
           /usr/bin/python3.14 -B .github/scripts/native_vector_qualification_inputs.py producer --fixed-profile pr831-cohort-v1 --root "$GITHUB_WORKSPACE" \
+            --cohort-context "$GITHUB_WORKSPACE/.github/vector-native-pr831-v1/cohort-context.json" \
+            --cohort-context-sha256 "$(sha256sum .github/vector-native-pr831-v1/cohort-context.json|cut -d' ' -f1)" \
             --context "$VECTOR_BOOTSTRAP/context.json" --context-sha256 "$context_sha" \
             --roles "$VECTOR_BOOTSTRAP/producer-roles.json" --roles-sha256 "$(sha256sum "$VECTOR_BOOTSTRAP/producer-roles.json"|cut -d' ' -f1)" --output "$VECTOR_BOOTSTRAP/producer-request.json"
           /usr/bin/python3.14 -B tools/compact-rust-backend/current_vector_qualification.py record --fixed-profile pr831-cohort-v1 --role producer \
@@ -2595,6 +2597,8 @@ jobs:
           export PATH="$VECTOR_TOOL_PATH"
           context_sha=$(sha256sum "$VECTOR_BOOTSTRAP/context.json"|cut -d' ' -f1)
           /usr/bin/python3.14 -B .github/scripts/native_vector_qualification_inputs.py producer --fixed-profile pr831-cohort-v1 --root "$GITHUB_WORKSPACE" \
+            --cohort-context "$GITHUB_WORKSPACE/.github/vector-native-pr831-v1/cohort-context.json" \
+            --cohort-context-sha256 "$(sha256sum .github/vector-native-pr831-v1/cohort-context.json|cut -d' ' -f1)" \
             --context "$VECTOR_BOOTSTRAP/context.json" --context-sha256 "$context_sha" --roles "$VECTOR_BOOTSTRAP/producer-roles.json" \
             --roles-sha256 "$(sha256sum "$VECTOR_BOOTSTRAP/producer-roles.json"|cut -d' ' -f1)" --output "$VECTOR_BOOTSTRAP/producer-request.json"
           /usr/bin/python3.14 -B tools/compact-rust-backend/current_vector_qualification.py record --fixed-profile pr831-cohort-v1 --role producer \
@@ -2613,6 +2617,8 @@ jobs:
           with open(os.environ['GITHUB_ENV'],'a')as f:f.write('VECTOR_ADMISSION='+str(admission)+'\nVECTOR_ADMISSION_SHA256='+pin(admission)['sha256']+'\n')
           PYLEGACY
           /usr/bin/python3.14 -B .github/scripts/native_vector_qualification_inputs.py legacy --fixed-profile pr831-cohort-v1 --root "$GITHUB_WORKSPACE" \
+            --cohort-context "$GITHUB_WORKSPACE/.github/vector-native-pr831-v1/cohort-context.json" \
+            --cohort-context-sha256 "$(sha256sum .github/vector-native-pr831-v1/cohort-context.json|cut -d' ' -f1)" \
             --context "$VECTOR_BOOTSTRAP/context.json" --context-sha256 "$context_sha" --roles "$VECTOR_BOOTSTRAP/legacy-roles.json" \
             --roles-sha256 "$(sha256sum "$VECTOR_BOOTSTRAP/legacy-roles.json"|cut -d' ' -f1)" --output "$VECTOR_BOOTSTRAP/legacy-request.json"
           /usr/bin/python3.14 -B tools/compact-rust-backend/current_vector_qualification.py record --fixed-profile pr831-cohort-v1 --role native-legacy \
@@ -2629,6 +2635,8 @@ jobs:
           admission="$service/invocation-admission.json"
           admission_sha=$(sha256sum "$admission"|cut -d' ' -f1)
           /usr/bin/python3.14 -B .github/scripts/native_vector_qualification_inputs.py pair --fixed-profile pr831-cohort-v1 --root "$GITHUB_WORKSPACE" \
+            --cohort-context "$GITHUB_WORKSPACE/.github/vector-native-pr831-v1/cohort-context.json" \
+            --cohort-context-sha256 "$(sha256sum .github/vector-native-pr831-v1/cohort-context.json|cut -d' ' -f1)" \
             --context "$VECTOR_BOOTSTRAP/context.json" --context-sha256 "$context_sha" --roles "$VECTOR_BOOTSTRAP/pair-roles.json" \
             --roles-sha256 "$(sha256sum "$VECTOR_BOOTSTRAP/pair-roles.json"|cut -d' ' -f1)" --output "$VECTOR_BOOTSTRAP/pair-request.json"
           issued="$GITHUB_WORKSPACE/target/current-vector-qualification/component-issued-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"

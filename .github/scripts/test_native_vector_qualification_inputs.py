@@ -51,11 +51,44 @@ class HandoffTests(unittest.TestCase):
         return dict(path=path.relative_to(self.root).as_posix(), bytes=len(raw),
                     sha256=hashlib.sha256(raw).hexdigest(), mode='100644')
 
-    def invoke(self, kind='producer', roles=None, output=None):
+    def invoke(self, kind='producer', roles=None, output=None, extra=()):
         role_pin = self.put('roles.json', self.roles if roles is None else roles)
         return handoff.main([kind, '--root', str(self.root), '--context', str(self.root / self.context_pin['path']),
             '--context-sha256', self.context_pin['sha256'], '--roles', str(self.root / role_pin['path']),
-            '--roles-sha256', role_pin['sha256'], '--output', str(output or self.folder / 'request.json')])
+            '--roles-sha256', role_pin['sha256'], '--output', str(output or self.folder / 'request.json'), *extra])
+
+    def cohort(self, q, current=True):
+        value = json.loads((REPO / '.github/vector-native-pr831-v1/cohort-context.json').read_bytes())
+        if not current:
+            value.update(schema='fixed-pr831-cohort-context/v1', currentCompilerSource69=q.PR831_SOURCE69,
+                predecessorCompilerSource69='d2ea6bf0e0cf3ca193da57f176fec353d739d2ee37583009ae7cf6325f5f216f',
+                currentReadableRaw=q.PR831_RAW, currentRefusalTable=q.PR831_REFUSAL)
+            for name in q.CURRENT_EXTRA: del value[name]
+            for name, (size, sha) in q.PR831_DATA.items():
+                value[name] = dict(value[name], bytes=size, sha256=sha)
+        return q.cohort_shape(value)
+
+    def source_capture(self, current=True):
+        rows = json.loads((REPO / '.github/scheme-ci/current.json').read_bytes())['source69']
+        rows = sorted(({k: row[k] for k in ('path', 'bytes', 'sha256')} for row in rows), key=lambda row: row['path'])
+        if not current:
+            bridge = json.loads((REPO / 'tools/compact-rust-backend/tests/current-readable-raw-v2/manifest.json').read_bytes())
+            previous = bridge['compilerContextBridge']['replace'][0]['previous']
+            rows = [{k: previous[k] for k in ('path', 'bytes', 'sha256')} if row['path'] == previous['path'] else row for row in rows]
+        capture = dict(self.capture, compilerSource=rows)
+        self.roles['sourceCapture'] = self.put('capture.json', capture)
+
+    def unqualified_pair(self, q, epoch):
+        # Unit metadata only: these rows do not authenticate owners or service results.
+        producer = dict(schema=q.SCHEMAS['producer'], qualified=False, scope=q.SCOPES['producer'],
+            context=self.context, source69SHA256=epoch, materials=self.roles)
+        producer_pin = self.put('producer.json', producer)
+        roles = dict(producer=producer_pin, owners={name: self.put(name+'.json', dict(
+            UNIT_ONLY=True, status='legacy_ast_passed', head=self.context['source_sha'])) for name in ('product', 'literal')},
+            workflow={name: self.put(name+'-service.json', {'UNIT_ONLY': True}) for name in ('source', 'run', 'jobs', 'inputs')})
+        legacy = dict(schema=q.SCHEMAS['native-legacy'], qualified=False, scope=q.SCOPES['native-legacy'],
+            context=self.context, source69SHA256=epoch, **roles)
+        return roles, dict(producer=producer_pin, nativeLegacy=self.put('legacy.json', legacy))
 
     def test_unit_request_is_only_unqualified_input_not_issuer_or_native_proof(self):
         q, _ = handoff.load_validator(self.root)
@@ -143,6 +176,86 @@ class HandoffTests(unittest.TestCase):
         result = subprocess.run([sys.executable, '-B', handoff.__file__, '--help'], capture_output=True, timeout=10)
         self.assertEqual(result.returncode, 0)
         self.assertIn(b'producer,legacy,pair', result.stdout)
+
+    def test_explicit_current_cohort_producer_metadata_keeps_unqualified_wire_shape(self):
+        q, _ = handoff.load_validator(self.root); self.source_capture()
+        evidence = q.Evidence(self.root)
+        value = handoff.request('producer', self.roles, self.context, evidence, q,
+            fixed_profile=q.PR831_PROFILE, cohort=self.cohort(q))
+        evidence.final()
+        self.assertEqual(value['source69SHA256'], q.CURRENT_SOURCE69)
+        self.assertEqual(set(value), {'context', 'source69SHA256', 'materials'})
+        self.assertNotIn('qualified', value); self.assertNotIn('rootGO', value)
+
+    def test_explicit_current_legacy_and_pair_are_only_unqualified_requests(self):
+        q, _ = handoff.load_validator(self.root)
+        roles, pair = self.unqualified_pair(q, q.CURRENT_SOURCE69)
+        evidence = q.Evidence(self.root)
+        value = handoff.request('legacy', roles, self.context, evidence, q,
+            fixed_profile=q.PR831_PROFILE, cohort=self.cohort(q))
+        self.assertEqual(value['source69SHA256'], q.CURRENT_SOURCE69)
+        self.assertNotIn('qualified', value); self.assertNotIn('rootGO', value)
+        self.assertEqual(handoff.request('pair', pair, self.context, evidence, q,
+            fixed_profile=q.PR831_PROFILE, cohort=self.cohort(q)), pair)
+        evidence.final()
+
+    def test_absent_cohort_keeps_historical_successor_and_d2_defaults(self):
+        q, _ = handoff.load_validator(self.root)
+        self.source_capture(current=False)
+        self.assertEqual(handoff.request('producer', self.roles, self.context, q.Evidence(self.root), q,
+            fixed_profile=q.PR831_PROFILE)['source69SHA256'], q.PR831_SOURCE69)
+        self.assertEqual(handoff.request('producer', self.roles, self.context, q.Evidence(self.root), q,
+            fixed_profile=q.PR831_PROFILE, cohort=self.cohort(q, current=False))['source69SHA256'], q.PR831_SOURCE69)
+        self.source_capture()
+        self.assertEqual(handoff.request('producer', self.roles, self.context, q.Evidence(self.root), q)['source69SHA256'], q.CURRENT_SOURCE69)
+        with self.assertRaisesRegex(ValueError, 'source epoch differs'):
+            handoff.request('producer', self.roles, self.context, q.Evidence(self.root), q, fixed_profile=q.PR831_PROFILE)
+
+    def test_mixed_old_current_epoch_refuses_for_each_request_kind(self):
+        q, _ = handoff.load_validator(self.root)
+        for current in (False, True):
+            cohort = self.cohort(q, current=current)
+            self.source_capture(current=not current)
+            epoch = q.PR831_SOURCE69 if current else q.CURRENT_SOURCE69
+            legacy, pair = self.unqualified_pair(q, epoch)
+            for kind, roles in [('producer', self.roles), ('legacy', legacy), ('pair', pair)]:
+                with self.subTest(current=current, kind=kind), self.assertRaisesRegex(ValueError, 'source epoch differs'):
+                    handoff.request(kind, roles, self.context, q.Evidence(self.root), q,
+                        fixed_profile=q.PR831_PROFILE, cohort=cohort)
+
+    def test_cohort_requires_explicit_profile_and_closed_unmixed_shape(self):
+        q, _ = handoff.load_validator(self.root); cohort = self.cohort(q)
+        with self.assertRaisesRegex(ValueError, 'explicit successor profile'):
+            handoff.request('producer', self.roles, self.context, q.Evidence(self.root), q, cohort=cohort)
+        for change in [dict(schema='fixed-pr831-cohort-context/v99'), dict(unknown=True),
+                       dict(currentCompilerSource69=q.PR831_SOURCE69), dict(currentReadableRaw=q.PR831_RAW)]:
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                handoff.request('producer', self.roles, self.context, q.Evidence(self.root), q,
+                    fixed_profile=q.PR831_PROFILE, cohort=dict(cohort, **change))
+        missing = dict(cohort); del missing['source69BridgeBase']
+        with self.assertRaises(ValueError):
+            handoff.request('producer', self.roles, self.context, q.Evidence(self.root), q,
+                fixed_profile=q.PR831_PROFILE, cohort=missing)
+
+    def test_cohort_cli_pairing_unknown_arguments_and_physical_binding_refuse(self):
+        q, _ = handoff.load_validator(self.root)
+        pin = self.put('cohort.json', self.cohort(q)); path = str(self.root / pin['path'])
+        for extra in [('--cohort-context', path), ('--cohort-context-sha256', pin['sha256']), ('--unknown-cohort', path)]:
+            with self.subTest(extra=extra), self.assertRaises(SystemExit) as error:
+                self.invoke(extra=extra)
+            self.assertEqual(error.exception.code, 2)
+        prefix = ('--fixed-profile', q.PR831_PROFILE, '--cohort-context', path, '--cohort-context-sha256')
+        self.source_capture()
+        existing = self.folder / 'existing-current.json'; existing.write_bytes(b'preserve')
+        with self.assertRaisesRegex(ValueError, 'request output already exists'):
+            self.invoke(output=existing, extra=(*prefix, pin['sha256']))
+        self.assertEqual(existing.read_bytes(), b'preserve')
+        with self.assertRaises(ValueError): self.invoke(extra=(*prefix, '0'*64))
+        target = self.root / pin['path']; saved = target.with_suffix('.original'); target.rename(saved); target.symlink_to(saved)
+        with self.assertRaises(ValueError): self.invoke(extra=(*prefix, pin['sha256']))
+        target.unlink(); os.link(saved, target)
+        with self.assertRaises(ValueError): self.invoke(extra=(*prefix, pin['sha256']))
+        self.assertFalse((self.folder / 'request.json').exists())
 
 
 if __name__ == '__main__':

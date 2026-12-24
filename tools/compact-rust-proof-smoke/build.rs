@@ -1542,17 +1542,17 @@ fn configure_vector_family_epoch() {
 }
 
 #[cfg(feature = "vector-family-current-api")]
-fn configure_vector_family_epoch() {
+mod vector_refusal_bridge {
     use sha2::{Digest, Sha256};
     use std::{
         collections::{BTreeMap, BTreeSet},
-        fmt::Write as _,
+        ffi::OsStr,
         path::{Component, Path, PathBuf},
     };
-    fn sha(bytes: &[u8]) -> String {
+    pub(super) fn sha(bytes: &[u8]) -> String {
         format!("{:x}", Sha256::digest(bytes))
     }
-    fn physical(root: &Path, relative: &str, leaf_file: bool) -> PathBuf {
+    pub(super) fn physical(root: &Path, relative: &str, leaf_file: bool) -> PathBuf {
         let parts: Vec<_> = Path::new(relative).components().collect();
         assert!(!parts.is_empty(), "empty vector-family path");
         let mut path = root.to_path_buf();
@@ -1575,7 +1575,7 @@ fn configure_vector_family_epoch() {
         }
         path
     }
-    fn bind(
+    pub(super) fn bind(
         root: &Path,
         pin: &serde_json::Value,
         inputs: &mut BTreeMap<String, PathBuf>,
@@ -1604,6 +1604,401 @@ fn configure_vector_family_epoch() {
         }
         path
     }
+
+    const PREFIX: &str = "tools/compact-rust-backend/tests/vector-family-current/refusals/";
+    const OLD_SOURCE: &str = "352ee3b73bef8ba3db222b60b9693f49d7413980df407077e5295eb61ba1ecfc";
+    const CURRENT_SOURCE: &str = "8460b9a651c97b0a65f113aef16211cc3c340d6b5938400ecaa158bf1161f73c";
+    const CLI: &str = "98ecbb8ba2e13d5d630aa5a525c77439c14a1b2464432b9da02f9611df180d42";
+    const BASE_SHA: &str = "efcd8edaffd69998e34316aca9f4a1784b26bbb4ad849f2cf4fd648dc3a83066";
+    const DATA_SHA: &str = "27535bac1797e58f527e805d7d7437347a16abb16bd99507777c04885eabd569";
+    const REVIEW_SHA: &str = "92c925718ea628dfae7e3adde6c1ad7ddfb09eb280cfb2dec14e3d17e4cc1acc";
+    fn role(name: &str, bytes: u64, digest: &str) -> serde_json::Value {
+        serde_json::json!({"path": format!("{PREFIX}{name}"), "bytes": bytes, "sha256": digest})
+    }
+    fn file_pin(mut role: serde_json::Value) -> serde_json::Value {
+        role["mode"] = serde_json::json!("100644");
+        role
+    }
+    fn exact_keys(value: &serde_json::Value, keys: &[&str]) {
+        assert_eq!(
+            value
+                .as_object()
+                .expect("refusal object")
+                .keys()
+                .map(String::as_str)
+                .collect::<BTreeSet<_>>(),
+            keys.iter().copied().collect()
+        );
+    }
+    pub(super) fn table_path(profile: Option<&OsStr>, source: &str) -> String {
+        let name = match profile {
+            None => {
+                assert_ne!(
+                    source, CURRENT_SOURCE,
+                    "current refusal bridge requires explicit pr831 profile"
+                );
+                "refusals.json"
+            }
+            Some(value) if value == OsStr::new("pr831-cohort-v1") => match source {
+                OLD_SOURCE => "refusals-current-v2.json",
+                CURRENT_SOURCE => "refusals-current-v3.json",
+                _ => panic!("unknown current vector refusal source epoch"),
+            },
+            Some(_) => panic!("unknown/empty/nonUnicode vector qualification profile"),
+        };
+        format!("{PREFIX}{name}")
+    }
+    pub(super) fn read(
+        root: &Path,
+        profile: Option<&OsStr>,
+        source: &str,
+        selected: &serde_json::Value,
+        inputs: &mut BTreeMap<String, PathBuf>,
+    ) -> serde_json::Value {
+        assert_eq!(
+            selected["path"],
+            table_path(profile, source),
+            "mixed refusal selection"
+        );
+        let path = bind(root, selected, inputs);
+        let mut value: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
+        if source == CURRENT_SOURCE {
+            assert_eq!(
+                selected,
+                &file_pin(role(
+                    "refusals-current-v3.json",
+                    1354,
+                    "f0ee8b1f1dca6ac6704ebfd3d0d8daeea8d61e85ede00008e05c98a6e4684559"
+                ))
+            );
+            exact_keys(
+                &value,
+                &[
+                    "schema",
+                    "state",
+                    "baseTable",
+                    "captureData",
+                    "independentDataReview",
+                    "qualification",
+                    "scope",
+                ],
+            );
+            assert_eq!(value["schema"], "current-vector-refusal-epoch-bridge/v1");
+            assert_eq!(value["state"], "BOUND");
+            assert_eq!(
+                value["scope"],
+                "Fresh current14 typed diagnostics only; no complete owner, native, SDK or proof admission."
+            );
+            let roles = [
+                (
+                    "baseTable",
+                    role("refusals-current-v2.json", 41303, BASE_SHA),
+                ),
+                (
+                    "captureData",
+                    role("refusals-current-v3.data.json", 19701, DATA_SHA),
+                ),
+                (
+                    "independentDataReview",
+                    role("refusals-current-v3.review.json", 1067, REVIEW_SHA),
+                ),
+            ];
+            let mut bound = Vec::new();
+            for (key, pin) in roles {
+                assert_eq!(value[key], pin, "fixed refusal bridge role differs");
+                let path = bind(root, &file_pin(pin), inputs);
+                bound.push(
+                    serde_json::from_slice::<serde_json::Value>(&std::fs::read(path).unwrap())
+                        .unwrap(),
+                );
+            }
+            let [base, data, review]: [serde_json::Value; 3] = bound.try_into().unwrap();
+            let qualification = serde_json::json!({"status":"BOUND", "profile":"public-rust-forced-zkir-v3", "source69SHA256":CURRENT_SOURCE, "publicCLISHA256":CLI, "captureDataSHA256":DATA_SHA, "independentReviewSHA256":REVIEW_SHA});
+            assert_eq!(
+                value["qualification"], qualification,
+                "refusal qualification join differs"
+            );
+            assert_eq!(base["schema"], "finite-current-vector-refusals/v1");
+            assert_eq!(base["qualification"]["source69SHA256"], OLD_SOURCE);
+            assert_eq!(data["schema"], "current-vector-refusal-observations/v1");
+            assert_eq!(data["status"], "COMPLETE_FRESH14_DATA_ONLY");
+            assert_eq!(data["source69SHA256"], CURRENT_SOURCE);
+            assert_eq!(data["publicCLISHA256"], CLI);
+            assert_eq!(data["baseTableSHA256"], BASE_SHA);
+            assert_eq!(data["qualified"], false);
+            assert_eq!(data["sourceInstallCacheUnchanged"], true);
+            assert_eq!(data["allClientsReapedAndContainerStopped"], true);
+            assert_eq!(
+                data["architecture"],
+                serde_json::json!({"CLI":"native-linux-aarch64", "Scheme":"linux-x86_64-emulated"})
+            );
+            let rows = base["rows"].as_array().unwrap();
+            let observations = data["observations"].as_array().unwrap();
+            assert_eq!(rows.len(), 14);
+            assert_eq!(observations.len(), 14);
+            for (row, observation) in rows.iter().zip(observations) {
+                let diagnostic = &row["typedDiagnostic"];
+                assert_eq!(
+                    *observation,
+                    serde_json::json!({"id":row["id"], "current":row["current"], "sourceSHA256":row["currentSHA256"], "profileFlags":["--target","rust","--skip-zk","--rust-runtime-root","SOURCE_ROOT"], "exit":diagnostic["exit"], "stdoutSHA256":sha(diagnostic["stdout"].as_str().unwrap().as_bytes()), "stderrSHA256":sha(diagnostic["stderr"].as_str().unwrap().as_bytes()), "originalPurposePassed":true, "outputDestinationAbsent":true})
+                );
+            }
+            assert_eq!(review["schema"], "current-vector-refusal-data-review/v1");
+            assert_eq!(review["status"], "ACCEPT_FRESH14_TYPED_DATA_ONLY");
+            assert_eq!(review["qualified"], false);
+            assert_eq!(review["actual14DiagnosticsVerified"], true);
+            assert_eq!(review["producerDataSHA256"], DATA_SHA);
+            assert_eq!(review["source69SHA256"], CURRENT_SOURCE);
+            assert_eq!(review["publicCLISHA256"], CLI);
+            assert_eq!(
+                review["producerExecutionReceiptSHA256"],
+                data["captureIdentities"]["executionReceiptSHA256"]
+            );
+            assert_eq!(
+                review["typedObservationsSHA256"],
+                data["captureIdentities"]["typedObservationsSHA256"]
+            );
+            value = base; // Keep every original row/diagnostic; replace only current qualification.
+            value["qualification"] = qualification;
+        } else if profile.is_some() {
+            assert_eq!(
+                selected,
+                &file_pin(role("refusals-current-v2.json", 41303, BASE_SHA))
+            );
+        }
+        assert_eq!(value["schema"], "finite-current-vector-refusals/v1");
+        assert_eq!(value["qualification"]["status"], "BOUND");
+        assert_eq!(value["qualification"]["source69SHA256"], source);
+        value
+    }
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+        fn root() -> PathBuf {
+            PathBuf::from(
+                std::env::var_os("COMPACT_REFUSAL_TEST_ROOT").expect("actual fixture root"),
+            )
+            .canonicalize()
+            .unwrap()
+        }
+        fn selected(name: &str) -> serde_json::Value {
+            match name {
+                "refusals-current-v3.json" => file_pin(role(
+                    name,
+                    1354,
+                    "f0ee8b1f1dca6ac6704ebfd3d0d8daeea8d61e85ede00008e05c98a6e4684559",
+                )),
+                "refusals-current-v2.json" => file_pin(role(name, 41303, BASE_SHA)),
+                _ => {
+                    let body = std::fs::read(root().join(format!("{PREFIX}{name}"))).unwrap();
+                    file_pin(role(name, body.len() as u64, &sha(&body)))
+                }
+            }
+        }
+        fn current(root: &Path, inputs: &mut BTreeMap<String, PathBuf>) -> serde_json::Value {
+            read(
+                root,
+                Some(OsStr::new("pr831-cohort-v1")),
+                CURRENT_SOURCE,
+                &selected("refusals-current-v3.json"),
+                inputs,
+            )
+        }
+        #[test]
+        fn actual_current_bridge_keeps_all_original_rows_and_binds_dependencies() {
+            let root = root();
+            let mut inputs = BTreeMap::new();
+            let view = current(&root, &mut inputs);
+            assert_eq!(inputs.len(), 4);
+            let base: serde_json::Value = serde_json::from_slice(
+                &std::fs::read(root.join(format!("{PREFIX}refusals-current-v2.json"))).unwrap(),
+            )
+            .unwrap();
+            assert_eq!(view["rows"], base["rows"]);
+            assert_eq!(view["qualification"]["source69SHA256"], CURRENT_SOURCE);
+            for row in view["rows"].as_array().unwrap() {
+                for (path, bytes, hash) in [
+                    ("original", "originalBytes", "originalSHA256"),
+                    ("current", "currentBytes", "currentSHA256"),
+                ] {
+                    bind(
+                        &root,
+                        &file_pin(
+                            serde_json::json!({"path":row[path], "bytes":row[bytes], "sha256":row[hash]}),
+                        ),
+                        &mut inputs,
+                    );
+                }
+            }
+            assert_eq!(inputs.len(), 32);
+        }
+        #[test]
+        fn actual_old_pr831_and_default_tables_remain_direct_views() {
+            for (profile, source, name) in [
+                (
+                    Some(OsStr::new("pr831-cohort-v1")),
+                    OLD_SOURCE,
+                    "refusals-current-v2.json",
+                ),
+                (
+                    None,
+                    "d2ea6bf0e0cf3ca193da57f176fec353d739d2ee37583009ae7cf6325f5f216f",
+                    "refusals.json",
+                ),
+            ] {
+                let mut inputs = BTreeMap::new();
+                let view = read(&root(), profile, source, &selected(name), &mut inputs);
+                let original: serde_json::Value = serde_json::from_slice(
+                    &std::fs::read(root().join(format!("{PREFIX}{name}"))).unwrap(),
+                )
+                .unwrap();
+                assert_eq!(view, original);
+                assert_eq!(inputs.len(), 1);
+            }
+        }
+        #[test]
+        fn mixed_profile_epoch_and_table_selections_refuse() {
+            for (profile, source, name) in [
+                (None, CURRENT_SOURCE, "refusals-current-v3.json"),
+                (
+                    Some(OsStr::new("")),
+                    CURRENT_SOURCE,
+                    "refusals-current-v3.json",
+                ),
+                (
+                    Some(OsStr::new("other")),
+                    CURRENT_SOURCE,
+                    "refusals-current-v3.json",
+                ),
+                (
+                    Some(OsStr::new("pr831-cohort-v1")),
+                    "unknown",
+                    "refusals-current-v3.json",
+                ),
+                (
+                    Some(OsStr::new("pr831-cohort-v1")),
+                    OLD_SOURCE,
+                    "refusals-current-v3.json",
+                ),
+                (
+                    Some(OsStr::new("pr831-cohort-v1")),
+                    CURRENT_SOURCE,
+                    "refusals-current-v2.json",
+                ),
+            ] {
+                assert!(
+                    std::panic::catch_unwind(|| read(
+                        &root(),
+                        profile,
+                        source,
+                        &selected(name),
+                        &mut BTreeMap::new()
+                    ))
+                    .is_err()
+                );
+            }
+        }
+        #[test]
+        fn current_selected_pin_bytes_hash_and_mode_refuse() {
+            for (key, value) in [
+                ("bytes", serde_json::json!(1353)),
+                ("sha256", serde_json::json!("0".repeat(64))),
+                ("mode", serde_json::json!("100755")),
+            ] {
+                let mut pin = selected("refusals-current-v3.json");
+                pin[key] = value;
+                assert!(
+                    std::panic::catch_unwind(|| read(
+                        &root(),
+                        Some(OsStr::new("pr831-cohort-v1")),
+                        CURRENT_SOURCE,
+                        &pin,
+                        &mut BTreeMap::new()
+                    ))
+                    .is_err()
+                );
+            }
+        }
+        struct Fixtures(PathBuf);
+        impl Fixtures {
+            fn new() -> Self {
+                static NEXT: std::sync::atomic::AtomicUsize =
+                    std::sync::atomic::AtomicUsize::new(0);
+                let path = std::env::temp_dir().join(format!(
+                    "compact-refusal-bridge-{}-{}",
+                    std::process::id(),
+                    NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+                ));
+                let folder = path.join(PREFIX);
+                std::fs::create_dir_all(&folder).unwrap();
+                for name in [
+                    "refusals-current-v3.json",
+                    "refusals-current-v2.json",
+                    "refusals-current-v3.data.json",
+                    "refusals-current-v3.review.json",
+                ] {
+                    std::fs::copy(root().join(PREFIX).join(name), folder.join(name)).unwrap();
+                }
+                Self(path)
+            }
+        }
+        impl Drop for Fixtures {
+            fn drop(&mut self) {
+                std::fs::remove_dir_all(&self.0).unwrap();
+            }
+        }
+        #[test]
+        fn each_actual_bridge_dependency_body_refuses_mutation() {
+            for name in [
+                "refusals-current-v3.json",
+                "refusals-current-v2.json",
+                "refusals-current-v3.data.json",
+                "refusals-current-v3.review.json",
+            ] {
+                let fixture = Fixtures::new();
+                let path = fixture.0.join(PREFIX).join(name);
+                let mut body = std::fs::read(&path).unwrap();
+                body.push(b'\n');
+                std::fs::write(path, body).unwrap();
+                assert!(
+                    std::panic::catch_unwind(|| current(&fixture.0, &mut BTreeMap::new())).is_err()
+                );
+            }
+        }
+        #[cfg(unix)]
+        #[test]
+        fn aliased_actual_base_and_nonunicode_profile_refuse() {
+            use std::{
+                ffi::OsStr,
+                os::unix::{ffi::OsStrExt, fs::symlink},
+            };
+            let fixture = Fixtures::new();
+            let path = fixture.0.join(PREFIX).join("refusals-current-v2.json");
+            std::fs::remove_file(&path).unwrap();
+            symlink(root().join(PREFIX).join("refusals-current-v2.json"), path).unwrap();
+            assert!(
+                std::panic::catch_unwind(|| current(&fixture.0, &mut BTreeMap::new())).is_err()
+            );
+            assert!(
+                std::panic::catch_unwind(|| table_path(
+                    Some(OsStr::from_bytes(b"\xff")),
+                    CURRENT_SOURCE
+                ))
+                .is_err()
+            );
+        }
+    }
+}
+
+#[cfg(feature = "vector-family-current-api")]
+fn configure_vector_family_epoch() {
+    use std::{
+        collections::{BTreeMap, BTreeSet},
+        fmt::Write as _,
+        path::{Component, Path, PathBuf},
+    };
+    use vector_refusal_bridge::{bind, physical, sha};
     fn collect(root: &Path, value: &serde_json::Value, inputs: &mut BTreeMap<String, PathBuf>) {
         match value {
             serde_json::Value::Object(map)
@@ -1696,19 +2091,6 @@ fn configure_vector_family_epoch() {
         }
         command
     }
-    fn vector_refusal_table_path(
-        root: &std::path::Path,
-        profile: Option<&std::ffi::OsStr>,
-    ) -> std::path::PathBuf {
-        let relative = match profile {
-            None => "tools/compact-rust-backend/tests/vector-family-current/refusals/refusals.json",
-            Some(value) if value == std::ffi::OsStr::new("pr831-cohort-v1") => {
-                "tools/compact-rust-backend/tests/vector-family-current/refusals/refusals-current-v2.json"
-            }
-            Some(_) => panic!("unknown/empty/nonUnicode vector qualification profile"),
-        };
-        root.join(relative)
-    }
     let profile = std::env::var_os("COMPACT_VECTOR_QUALIFICATION_PROFILE");
     let result = vector_qualification_command(&validator, profile.as_deref())
         .arg("--context")
@@ -1797,13 +2179,13 @@ fn configure_vector_family_epoch() {
     );
     let mut inputs = BTreeMap::new();
     collect(&root, data, &mut inputs);
-    let refusal_path = bind(&root, &activation["currentRefusalTable"], &mut inputs);
-    assert_eq!(
-        refusal_path,
-        vector_refusal_table_path(&root, profile.as_deref())
+    let refusal = vector_refusal_bridge::read(
+        &root,
+        profile.as_deref(),
+        producer_epoch,
+        &activation["currentRefusalTable"],
+        &mut inputs,
     );
-    let refusal: serde_json::Value =
-        serde_json::from_slice(&std::fs::read(&refusal_path).unwrap()).unwrap();
     assert_eq!(refusal["schema"], "finite-current-vector-refusals/v1");
     let context = &refusal["qualification"];
     assert_eq!(
