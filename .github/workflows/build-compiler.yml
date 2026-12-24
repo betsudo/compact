@@ -715,7 +715,7 @@ jobs:
           set -euo pipefail
           evidence="$RUNNER_TEMP/current-source430-authority"
           mkdir -m 700 "$evidence"
-          printf '%s\n' 'fb06789ba5523681242424e945391bcd94e60afd2354443f9e6e269afbc38c41  .github/scripts/source430_native_entry.py' | /usr/bin/sha256sum --check --strict
+          printf '%s\n' 'b0aa598cb43e85c486498c524a273489613e61bdb9d3605af96e4fabf04c90cc  .github/scripts/source430_native_entry.py' | /usr/bin/sha256sum --check --strict
           /usr/bin/python3.14 -I -S -B .github/scripts/source430_native_entry.py hydrate --fixed-profile pr831-cohort-v1 --history-bridge f12-domains-v1 \
             --policy .github/pr831-cohort-fixture/delegation.json \
             --policy-signature .github/pr831-cohort-fixture/delegation.json.asc \
