@@ -49,6 +49,21 @@ def exact_test_predecessor(body, projection):
     return previous
 
 
+def pre_pr839_body(live, name, *, body=None):
+    """Recover an exact sealed cohort body from this branch's live source."""
+    fixture=Path(__file__).with_name('test-fixtures')/'native-vector-legacy/pre-pr839-compiler-source-inverse-v1.json'
+    raw=fixture.read_bytes()
+    driver.need(hashlib.sha256(raw).hexdigest()=='b4037214805d86660390deec78b3e7242e95ae649d7adcb39f0dc7c5ef3c4cb2',
+                'immutable pre-PR839 test inverse required')
+    value=json.loads(raw)
+    driver.need(value['schema']=='test-only-pre-pr839-compiler-source-inverse/v1'
+                and value['baseCommit']=='ecf003dfd61493fc5f13950a0b5c96f2dab6569d',
+                'exact pre-PR839 test base required')
+    projection=value['sources'][name]
+    body=(live/name).read_bytes() if body is None else body
+    return exact_test_predecessor(body,projection)
+
+
 def historical_rust_ir_body(live, *, body=None, checkpoint=None):
     fixture=Path(__file__).with_name('test-fixtures')/'native-vector-legacy/rust-ir-predecessor-v1.json'
     checkpoint=fixture.read_bytes() if checkpoint is None else checkpoint
@@ -57,29 +72,49 @@ def historical_rust_ir_body(live, *, body=None, checkpoint=None):
     projection=json.loads(checkpoint)
     driver.need(projection['schema']=='test-only-rust-ir-source-predecessor/v1'
         and projection['path']=='compiler/rust-ir-passes.ss', 'exact test predecessor owner required')
-    body=(live/projection['path']).read_bytes() if body is None else body
+    body=pre_pr839_body(live,projection['path'],body=body)
     return exact_test_predecessor(body,projection)
 
 
 
 @contextmanager
-def historical_d2_source_root():
-    """Retained physical69 plus one exact test inverse; no Git/network/epoch patch."""
+def historical_source_root(*, current=False):
+    """Retained physical69 with exact test inverses; no Git/network/epoch patch."""
     live=Path(__file__).absolute().parents[2]
-    raw=(live/'tools/compact-rust-backend/tests/d2-historical-source69.json').read_bytes()
-    assert hashlib.sha256(raw).hexdigest()=='20be92f37ec8d300ac1e0685e85b73093f1df2c1389d430c1f894a22bec3f563'
-    value=json.loads(raw);rows=value['source69']
-    assert value['schema']=='retained-d2-source69-test-fixture/v1' and len(rows)==69
-    assert value['nativeSource69SHA256']==driver.SOURCE69
+    if current:
+        rows=copy.deepcopy(json.loads((live/'.github/scheme-ci/current.json').read_bytes())['source69'])
+        inverse=json.loads((Path(__file__).with_name('test-fixtures')/
+            'native-vector-legacy/pre-pr839-compiler-source-inverse-v1.json').read_bytes())['sources']
+        for row in rows:
+            if row['path'] in inverse:
+                row['bytes']=inverse[row['path']]['previousBytes']
+                row['sha256']=inverse[row['path']]['previousSHA256']
+        expected=driver.CURRENT_SOURCE69
+    else:
+        raw=(live/'tools/compact-rust-backend/tests/d2-historical-source69.json').read_bytes()
+        assert hashlib.sha256(raw).hexdigest()=='20be92f37ec8d300ac1e0685e85b73093f1df2c1389d430c1f894a22bec3f563'
+        value=json.loads(raw);rows=value['source69']
+        assert value['schema']=='retained-d2-source69-test-fixture/v1' and len(rows)==69
+        assert value['nativeSource69SHA256']==driver.SOURCE69
+        expected=driver.SOURCE69
+    assert len(rows)==69
+    assert driver.canonical(sorted(({k:row[k] for k in ('path','bytes','sha256')}for row in rows),
+        key=lambda row:row['path']))==expected
     with tempfile.TemporaryDirectory(prefix='scope76-original-d2-source69-')as directory:
         root=Path(directory).resolve()
         for row in rows:
             relative=Path(row['path'])
             assert not relative.is_absolute() and '..'not in relative.parts
-            source=(live/'tools/compact-rust-backend/tests/d2-historical-flake.nix')if row['path']=='flake.nix'else live/relative
+            source=(live/'tools/compact-rust-backend/tests/d2-historical-flake.nix')if not current and row['path']=='flake.nix'else live/relative
             assert source.is_file() and not source.is_symlink() and source.stat().st_mode&0o777==row['mode']
-            body=historical_rust_ir_body(live) if row['path']=='compiler/rust-ir-passes.ss' else source.read_bytes()
-            assert len(body)==row['bytes']and hashlib.sha256(body).hexdigest()==row['sha256']
+            if row['path']=='compiler/rust-ir-passes.ss' and not current:
+                body=historical_rust_ir_body(live)
+            elif (current and row['path'] in inverse) or (not current and row['path'] in (
+                    'compiler/circuit-passes.ss','compiler/contract-entry-point.ss')):
+                body=pre_pr839_body(live,row['path'])
+            else:
+                body=source.read_bytes()
+            assert len(body)==row['bytes']and hashlib.sha256(body).hexdigest()==row['sha256'],row['path']
             target=root/relative;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(body);target.chmod(row['mode'])
         recipe=root/'.github/scheme-ci/current.json';recipe.parent.mkdir(parents=True,exist_ok=True)
         recipe.write_text(json.dumps(dict(source69=rows))+'\n')
@@ -182,10 +217,14 @@ class DriverTests(unittest.TestCase):
 
     def test_active_source69_requires_explicit_admitted_domain_and_keeps_old_defaults(self):
         live=Path(__file__).absolute().parents[2]
-        rows=driver.source69(live,fixed_profile=driver.PR831_PROFILE,
-                             admitted_source69=driver.CURRENT_SOURCE69)
+        with historical_source_root(current=True) as root:
+            rows=driver.source69(root,fixed_profile=driver.PR831_PROFILE,
+                                 admitted_source69=driver.CURRENT_SOURCE69)
         self.assertEqual(len(rows),69)
         self.assertEqual(driver.canonical(sorted(rows,key=lambda row:row['path'])),driver.CURRENT_SOURCE69)
+        with self.assertRaisesRegex(ValueError,'actual69 compiler bodies fixed profile required'):
+            driver.source69(live,fixed_profile=driver.PR831_PROFILE,
+                            admitted_source69=driver.CURRENT_SOURCE69)
         with self.assertRaises(ValueError):driver.source69(live,fixed_profile=driver.PR831_PROFILE)
         for profile,epoch in [('d2',driver.CURRENT_SOURCE69),(driver.PR831_PROFILE,'0'*64),
                               ('unknown',driver.CURRENT_SOURCE69)]:
@@ -298,7 +337,7 @@ class DriverTests(unittest.TestCase):
 
     def test_actual_current_source69_bodies_and_modes(self):
         # Keep the original fixed d2 physical body/mode law on its own snapshot.
-        with historical_d2_source_root() as root:
+        with historical_source_root() as root:
             rows = driver.source69(root)
             self.assertEqual(len(rows), 69)
             self.assertEqual(driver.canonical(sorted(rows, key=lambda row: row['path'])),
@@ -321,7 +360,8 @@ class DriverTests(unittest.TestCase):
     def test_testonly_inverse_keeps_hunk_and_whole_predecessor_guards(self):
         live=Path(__file__).absolute().parents[2]
         fixture=Path(__file__).with_name('test-fixtures')/'native-vector-legacy/rust-ir-predecessor-v1.json'
-        projection=json.loads(fixture.read_bytes());current=(live/'compiler/rust-ir-passes.ss').read_bytes()
+        projection=json.loads(fixture.read_bytes())
+        current=pre_pr839_body(live,'compiler/rust-ir-passes.ss')
         self.assertEqual(len(projection['predecessorReconstruction']),7)
         edit=projection['predecessorReconstruction'][0]
         partial=current.decode().replace(edit['current'],edit['previous'],1).encode()

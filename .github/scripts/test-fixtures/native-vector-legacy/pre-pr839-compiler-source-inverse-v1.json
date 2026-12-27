@@ -1,0 +1,63 @@
+{
+  "baseCommit": "ecf003dfd61493fc5f13950a0b5c96f2dab6569d",
+  "schema": "test-only-pre-pr839-compiler-source-inverse/v1",
+  "scope": "Reconstruct only sealed historical Source69 test bodies; never qualify the live compiler epoch.",
+  "sources": {
+    "compiler/circuit-passes.ss": {
+      "currentBytes": 216264,
+      "currentSHA256": "2f732541143551b3bf0c481ae4c59bdcb4d5d41303575f4ee59196e6bbf8883f",
+      "predecessorReconstruction": [
+        {
+          "current": "           (let* ([field-type (with-output-language (Lcircuit Type) `(tfield ,src))]\n                  [binding (make-contract-call-binding src elt-name elt-name* pure-dcl* type** type*\n                             (length actual*) field-type\n                             (lambda (type*)\n                               (with-output-language (Lcircuit Type) `(ttuple ,src ,type* ...))))]\n                  [arg-type* (contract-call-binding-parameter-types binding)]\n                  [result-type (contract-call-binding-result-type binding)]\n                  [call-result (contract-call-binding-result-with-opening-type binding)]\n                  [commit-input (contract-call-binding-commitment-input-type binding)]\n",
+          "previous": "           (let* ([signature (find (lambda (entry) (eq? (car entry) elt-name))\n                                   (map list elt-name* type** type*))]\n                  [arg-type* (cadr signature)]\n                  [result-type (caddr signature)]\n                  [field-type (with-output-language (Lcircuit Type) `(tfield ,src))]\n                  [call-result (with-output-language (Lcircuit Type)\n                                 `(ttuple ,src ,result-type ,field-type))]\n                  [commit-input (with-output-language (Lcircuit Type)\n                                  `(ttuple ,src ,arg-type* ... ,result-type))]\n"
+        },
+        {
+          "current": "                                `(quote ,(contract-call-binding-expected-entry-point-hash binding)))]\n",
+          "previous": "                                `(quote ,(contract-entry-point-hash elt-name)))]\n"
+        },
+        {
+          "current": "                 (contract-call-binding-steps binding\n                   (lambda ()\n                     `(= ,test (,result* ... ,randomness)\n                         (call ,src ,witness-name ,actual* ...)))\n                   (lambda ()\n                     `(= ,test (,commitment)\n                         (call ,src ,commit-name ,actual* ... ,result* ... ,randomness)))\n                   (lambda ()\n                     `(= ,test ()\n                         (public-ledger ,src ,kernel-name #f () ,src\n                           ,claim-operation ,receiver* ... ,limb* ... ,commitment)))))))]))\n",
+          "previous": "                 (list\n                   `(= ,test (,result* ... ,randomness)\n                       (call ,src ,witness-name ,actual* ...))\n                   `(= ,test (,commitment)\n                       (call ,src ,commit-name ,actual* ... ,result* ... ,randomness))\n                   `(= ,test ()\n                       (public-ledger ,src ,kernel-name #f () ,src\n                         ,claim-operation ,receiver* ... ,limb* ... ,commitment))))))]))\n"
+        }
+      ],
+      "previousBytes": 216013,
+      "previousSHA256": "aeb9185485f26983ee1f5c00aab16a59c43e27d8661e0b2e49402bb6411e3111"
+    },
+    "compiler/contract-entry-point.ss": {
+      "currentBytes": 6432,
+      "currentSHA256": "9da8c042621c310d1ebc5c7bf9d1ab60409328463681c67f7975c82f5882a89d",
+      "predecessorReconstruction": [
+        {
+          "current": "  (export contract-entry-point-hash\n          make-contract-call-binding contract-call-binding?\n          contract-call-binding-selector contract-call-binding-declared-pure?\n          contract-call-binding-parameter-types contract-call-binding-result-type\n          contract-call-binding-opening-type contract-call-binding-result-with-opening-type\n          contract-call-binding-commitment-input-type contract-call-binding-expected-entry-point-hash\n          contract-call-binding-operations contract-call-binding-steps)\n",
+          "previous": "  (export contract-entry-point-hash)\n"
+        },
+        {
+          "current": "\n  ;; Types are supplied by the small Lnodisclose/Lcircuit adapters. This owner\n  ;; chooses the member and the proof-input roles, never installed-code or VK\n  ;; authority. declared-pure? remains the raw declaration flag.\n  (define-record-type (contract-call-binding $make-contract-call-binding contract-call-binding?)\n    (nongenerative)\n    (fields selector declared-pure? parameter-types result-type opening-type\n            result-with-opening-type commitment-input-type expected-entry-point-hash\n            operations))\n\n  (define (make-contract-call-binding src selector names pure* parameter-types* result-types\n              actual-arity opening-type make-tuple-type . diagnostic-prefix*)\n    (unless (and (list? names) (list? pure*) (list? parameter-types*) (list? result-types)\n                 (= (length names) (length pure*) (length parameter-types*) (length result-types))\n                 (andmap symbol? names) (andmap boolean? pure*)\n                 (andmap list? parameter-types*) (symbol? selector)\n                 (integer? actual-arity) (exact? actual-arity) (>= actual-arity 0)\n                 (procedure? make-tuple-type)\n                 (or (null? diagnostic-prefix*)\n                     (and (null? (cdr diagnostic-prefix*)) (string? (car diagnostic-prefix*)))))\n      (source-errorf src \"malformed typed contract call interface\"))\n    (let ([prefix (if (null? diagnostic-prefix*) \"\" (car diagnostic-prefix*))])\n      (let unique ([remaining names])\n        (unless (null? remaining)\n          (when (memq (car remaining) (cdr remaining))\n            (source-errorf src \"~acontract interface has duplicate circuits\" prefix))\n          (unique (cdr remaining))))\n      (let select ([names names] [pure* pure*]\n                   [parameter-types* parameter-types*] [result-types result-types])\n        (cond\n          [(null? names)\n           (source-errorf src \"~aexternal call circuit is absent from its interface\" prefix)]\n          [(eq? selector (car names))\n           (let ([parameter-types (car parameter-types*)] [result-type (car result-types)])\n             (unless (= actual-arity (length parameter-types))\n               (source-errorf src \"~aexternal call argument count differs from its declaration\" prefix))\n             (let* ([result-with-opening-type (make-tuple-type (list result-type opening-type))]\n                    [commitment-input-type (make-tuple-type (append parameter-types (list result-type)))]\n                    [expected-entry-point-hash (contract-entry-point-hash selector)])\n               ($make-contract-call-binding selector (car pure*) parameter-types result-type opening-type\n                 result-with-opening-type commitment-input-type expected-entry-point-hash\n                 '(witness-result-and-opening transient-commit kernel-claim-contract-call))))]\n          [else (select (cdr names) (cdr pure*) (cdr parameter-types*) (cdr result-types))]))))\n\n  ;; maplr, unlike map, guarantees source order for effectful adapter builders.\n  ;; The runtime's observed callee selector is separate from the source-fixed\n  ;; expected hash above; this recipe does not replace that runtime selection.\n  (define (contract-call-binding-steps binding witness commit claim)\n    (maplr\n      (lambda (operation)\n        (case operation\n          [(witness-result-and-opening) (witness)]\n          [(transient-commit) (commit)]\n          [(kernel-claim-contract-call) (claim)]\n          [else (assertion-violation 'contract-call-binding-steps \"invalid operation\" operation)]))\n      (contract-call-binding-operations binding)))\n",
+          "previous": ""
+        }
+      ],
+      "previousBytes": 2356,
+      "previousSHA256": "2c73b4a2656106e9fa16594ad290d04099f92d1ebf8918b45ba1ab374d484899"
+    },
+    "compiler/rust-ir-passes.ss": {
+      "currentBytes": 300008,
+      "currentSHA256": "50dcc30bc8e1510804e7d4c3850d265d1f4af901d34c737f462f95e318ba3bc2",
+      "predecessorReconstruction": [
+        {
+          "current": "          (contract-entry-point)\n",
+          "previous": ""
+        },
+        {
+          "current": "           (let ([binding\n                   (make-contract-call-binding src circuit elt-name* pure-dcl* type** type*\n                     (length arguments)\n                     (with-output-language (Lnodisclose Type) `(tfield ,src))\n                     (lambda (type*)\n                       (with-output-language (Lnodisclose Type) `(ttuple ,src ,type* ...)))\n                     \"Rust \")])\n",
+          "previous": "           (let unique ([names elt-name*])\n             (unless (null? names)\n               (when (memq (car names) (cdr names))\n                 (source-errorf src \"Rust contract interface has duplicate circuits\"))\n               (unique (cdr names))))\n           (let select ([names elt-name*] [parameters type**])\n             (cond\n               [(null? names)\n                (source-errorf src \"Rust external call circuit is absent from its interface\")]\n               [(eq? (car names) circuit)\n                (unless (= (length arguments) (length (car parameters)))\n                  (source-errorf src \"Rust external call argument count differs from its declaration\"))\n"
+        },
+        {
+          "current": "                                     arguments (contract-call-binding-parameter-types binding))))))]\n",
+          "previous": "                                     arguments (car parameters)))))]\n               [else (select (cdr names) (cdr parameters))]))]\n"
+        }
+      ],
+      "previousBytes": 300290,
+      "previousSHA256": "534ac91df138deb28889e462e2e975ad0021f4b4abc866d117b998f2872bb764"
+    }
+  }
+}
