@@ -3261,3 +3261,24 @@ funded application/replay, native Linux integration, or real secure two-contract
 transaction is qualified here. Public invocation and joint finalization remain
 held; the broad milestone remains incomplete. Evidence is under
 `ledger9-shared-call-proof-binding-20261224`.
+
+### 2026-12-28 — Signed Vector source gates and unarmed native successor
+
+At separate clean Mac arm64 heads, the original stateful Vector owner passed
+25 signed SDK sources and 32 TypeScript/Rust cases (`86354bec`), while the
+direct owner passed 31 signed sources and 50 cases (`51ad59ab`). Independent
+receipt audits accepted both, including their original refusals. A locked x86
+GPGV verifier pin passed three signed-subject positives and three
+altered-subject refusals under Docker amd64 emulation; the SDK still excludes x86. The
+120-runtime descriptor (`4e407b826`, Mac/Docker Linux ARM64 6/6 each) and
+fail-closed preflight (`c3ad63182`, 7/7 each) remain source-only. The old PR831
+profile and signed workflow are preserved; neither new component issues native
+admission or executes a proof. See the [status digest](../ledger9-status.md)
+for exact receipt identities and scopes.
+
+The next bounded gate is a distinct signed 120-runtime native, Source430 and
+workflow successor tracked in [#840](https://github.com/betsudo/compact/issues/840).
+Native x86 SDK output, fresh proof/independent verification, strict funded
+application/replay and a real two-contract transaction remain required. Public
+EntryPoint invocation and joint finalization remain held. Draft #839 has no
+new hosted CI result; the broad migration is incomplete.

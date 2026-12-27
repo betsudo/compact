@@ -2501,3 +2501,25 @@ funded application/replay, native Linux integration, public EntryPoint
 admission, or real joint two-contract finalization. Both held routes and the
 broad compatibility goal remain open. Retained receipts are under
 `ledger9-shared-call-proof-binding-20261224`.
+
+### 2026-12-28 — Current Vector SDK source coverage and native boundary
+
+The signed current SDK expectation route preserves the original fixtures,
+consumer assertions and refusals. Its stateful owner passed 25 sources and
+32 TypeScript/Rust cases on Mac arm64 at clean `86354bec`; its direct owner
+passed 31 sources and 50 cases at clean `51ad59ab`. Independent audits accepted
+the separate exact-head receipts. The locked x86 GPGV pin passed three signed
+subjects and three altered-subject refusals in Docker amd64 emulation, without
+authorizing x86 SDK output. The 120-runtime descriptor at `4e407b826` and
+fail-closed source preflight at `c3ad63182` passed focused Mac and Docker Linux
+ARM64 tests (6/6 and 7/7, respectively). The preflight explicitly reports
+`SOURCE_ONLY_NOT_ADMITTED`; the historical PR831 118-runtime path remains
+unchanged. The [status digest](../ledger9-status.md) separates these results.
+
+The current 120-runtime Source430/native/workflow signatures remain absent;
+[#840](https://github.com/betsudo/compact/issues/840) tracks that successor.
+Native x86 SDK qualification, fresh independently verified proofs, funded
+default-strict application/replay and a real secure two-contract transaction
+are still open. No current-head hosted CI or public EntryPoint admission follows
+from the source results. The broad mainstream compatibility milestone remains
+incomplete.

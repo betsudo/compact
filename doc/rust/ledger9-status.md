@@ -1,6 +1,6 @@
 # Ledger 9 Rust AST compatibility status
 
-Updated 26 November 2026. This page summarizes the public branch and the
+Updated 28 December 2026. This page summarizes the public branch and the
 limits of separate local qualifications. The [adoption plan](plans/ledger9-adoption.md)
 and [upstream compatibility plan](plans/ledger9-upstream-compatibility.md)
 retain the detailed, source-bound history.
@@ -683,3 +683,29 @@ open. The [hardened v5 Linux source handoff](plans/original-events-native-linux-
 at `b3e677de6` passes independent source review and an independent rerun of
 12 tests/77 refusals. Actual Linux compilation/proofs remain unrun. Owned
 completed build copies and worktrees are removed; source stays local.
+
+### 28 December 2026 — PR #839 signed Vector source gates
+
+The [#839](https://github.com/betsudo/compact/pull/839) code candidate at signed, clean
+`c3ad63182` remains local pending a distinct 120-runtime native and Source430
+successor. At exact predecessor `86354bec`, the original stateful owner passed
+25 signed SDK source expectations, 32 TypeScript/Rust consumer cases and its
+refusals; independent audit accepted receipt SHA-256
+`e205046da265c4c5adc552dcf77c90860fb2393484572960309db7e262f36ef8`.
+At exact predecessor `51ad59ab`, the original direct owner passed 31 signed SDK sources,
+50 TypeScript/Rust cases and 24 expected negative commands; independent audit
+accepted receipt SHA-256
+`11b121113a02497396195d2b3e0f7790444ab9a85e933ba33ea5f967dc072427`.
+Both are Darwin arm64 source/API evidence bound to their stated heads, not new proof or native qualification at `c3ad63182`.
+
+The locked x86 GPGV accepted all three signed authority subjects and refused
+three altered subjects under Docker amd64 emulation. The SDK still excludes x86.
+The unarmed 120-runtime descriptor at `4e407b826` passed six focused tests on
+both Mac and Docker Linux ARM64. Its fail-closed preflight at `c3ad63182`
+passed seven tests and a clean-head CLI check on each platform; its result is
+`SOURCE_ONLY_NOT_ADMITTED`. The historical PR831 path remains intact. No hosted
+CI rerun or PR push followed these local checks. [#840](https://github.com/betsudo/compact/issues/840)
+tracks the signed runtime successor. Native x86 SDK output, new Source430/native
+workflow authority, fresh proof and strict funded/replay qualification, and the
+real two-contract transaction remain open. Public EntryPoint invocation and
+joint finalization remain held.
