@@ -137,6 +137,8 @@ class MaterialOnlyTests(unittest.TestCase):
         prefix=prefix.replace('inputs.current75_inventory_only == true && inputs.native_current75_observation_only != true }}', 'inputs.current75_inventory_only == true }}')
         prefix=prefix.replace('inputs.native_compiler_material_only == true && inputs.native_current75_observation_only != true }}', 'inputs.native_compiler_material_only == true }}')
         prefix=prefix.replace('inputs.current75_inventory_only != true && inputs.native_current75_observation_only != true }}', 'inputs.current75_inventory_only != true }}')
+        from test_native_current75_observation import previous_pr828_readability
+        prefix=previous_pr828_readability(prefix)
         import hashlib
         self.assertEqual(hashlib.sha256(prefix.encode()).hexdigest(),'99ed5b33308fa95ba9ac81798da2ec3b153a88d3082c819c96b235d3a66f18a2')
         prefix=prefix.split('\n  native-compiler-material-authorization:',1)[0]
