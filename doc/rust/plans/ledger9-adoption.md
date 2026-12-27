@@ -3234,18 +3234,22 @@ combined-head qualification is required, not automatic integration.
 Finish this gas iteration and the next coherent PR, save the handoff, then pause
 new migration features and stabilize existing PRs and the merge-stream plan.
 
-### 2026-12-27 — Shared call binding: local source and typecheck progress
+### 2026-12-27 — Private call binding: local source and typecheck progress
 
-On `codex/ledger9-shared-call-proof-binding-20261224` at base `ecf003df`, the
-Docker frontend lane passed 29 entrypoint, 45 external-call IR and 29 binding
-helper checks with Chez 10.3 emulated AMD64 on a Linux ARM64 host. The Rust
+The retained full-slice evidence at `83811de` passed 29 entrypoint, 45
+external-call IR and 29 binding helper checks with Chez 10.3 under emulated
+AMD64 on a Linux ARM64 host. That Scheme binding recipe is deferred from #839:
+changing three compiler Source69 files requires a new signed current75/Vector
+cohort. The PR keeps the previously signed compiler epoch and delivers the
+private Rust backend and runtime checks. The Rust
 backend's 2,102 original active tests passed before its new nominal assertion
 was repaired; that focused assertion then passed. A real `Map<Uint<64>,
 Bytes<2048>>` replay regression first reached `FinalContextMismatch`; the
 semantic-state repair passed all 15 external-call outcome tests. The private
 Caller generated from actual IR (`4cf9d231…`) and its checked-dispatch provider
 typechecked on Mac ARM64 and Linux ARM64 Docker with Rust 1.99 and the **local**
-ledger crate 1.0.2. These are source, focused-test and compile-only results.
+ledger crate 1.0.2 in that full-slice trial. These are source, focused-test and
+compile-only results, not qualification of the narrowed PR head.
 
 The pinned original EntryPoint adapter preserved 19 source identities and
 staged 25 outputs as `STAGED_NOT_EXECUTED`. No generated private/public

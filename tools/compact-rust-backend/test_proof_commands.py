@@ -41,15 +41,13 @@ ROOT = Path(__file__).resolve().parents[2]
 class ProofCommands(unittest.TestCase):
     @contextmanager
     def archived_raw_context(self, raw):
-        # The sealed RAW cohort predates this compiler/runtime source. Mock
-        # only its five stale context bodies to exercise downstream fanout;
+        # The sealed RAW cohort predates this runtime source. Mock only its
+        # two stale context bodies to exercise downstream fanout;
         # all other pins still use the production physical reader.
         archived = {pin['path']: pin for pin in raw._active_view()['contextPins']
                     if raw._physical_file(pin['path'])[1] != pin}
         self.assertEqual(set(archived), {
-            'compiler/circuit-passes.ss', 'compiler/contract-entry-point.ss',
-            'compiler/rust-ir-passes.ss', 'runtime-rs/src/recording.rs',
-            'runtime-rs/src/transaction.rs',
+            'runtime-rs/src/recording.rs', 'runtime-rs/src/transaction.rs',
         })
         physical = raw._physical
 

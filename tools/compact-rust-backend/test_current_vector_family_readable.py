@@ -26,14 +26,38 @@ from unittest.mock import patch
 
 import current_readable_raw as raw
 import current_vector_family_sources as family
-from test_current_vector_api_sources import pre_pr839_source
 
 
-_SEALED_COMPILER_PATHS = {
-    "compiler/circuit-passes.ss", "compiler/contract-entry-point.ss",
-    "compiler/rust-ir-passes.ss", "runtime-rs/src/recording.rs",
-    "runtime-rs/src/transaction.rs",
+_SEALED_RUNTIME_PATHS = {
+    "runtime-rs/src/recording.rs", "runtime-rs/src/transaction.rs",
 }
+_RUNTIME_INVERSE = (Path(__file__).resolve().parents[2] / '.github/scripts/test-fixtures/'
+    'native-vector-legacy/pre-pr839-runtime-source-inverse-v1.json')
+_RUNTIME_INVERSE_SHA256 = '0e91776563f6b97953eed240e60907c35b36e58dd3a8f552a2439e58b1918099'
+
+
+def historical_runtime_body(relative):
+    fixture = _RUNTIME_INVERSE.read_bytes()
+    if raw._sha(fixture) != _RUNTIME_INVERSE_SHA256:
+        raise ValueError('sealed runtime test inverse differs')
+    value = json.loads(fixture)
+    if (value['schema'] != 'test-only-pre-pr839-runtime-source-inverse/v1'
+            or value['baseCommit'] != 'ecf003dfd61493fc5f13950a0b5c96f2dab6569d'
+            or set(value['sources']) != _SEALED_RUNTIME_PATHS):
+        raise ValueError('runtime test inverse owner differs')
+    projection = value['sources'][relative]
+    body = (family.ROOT / relative).read_bytes()
+    if len(body) != projection['currentBytes'] or raw._sha(body) != projection['currentSHA256']:
+        raise ValueError('live runtime test source differs before inverse')
+    text = body.decode()
+    for edit in projection['predecessorReconstruction']:
+        if not edit['current'] or text.count(edit['current']) != 1:
+            raise ValueError('unique runtime test predecessor edit required')
+        text = text.replace(edit['current'], edit['previous'], 1)
+    previous = text.encode()
+    if len(previous) != projection['previousBytes'] or raw._sha(previous) != projection['previousSHA256']:
+        raise ValueError('whole runtime test predecessor differs')
+    return previous
 
 
 class FamilySdkReadableControls(unittest.TestCase):
@@ -47,9 +71,9 @@ class FamilySdkReadableControls(unittest.TestCase):
         self.live_physical = raw._physical_file
         def sealed_physical(relative):
             relative = Path(relative).as_posix()
-            if relative not in _SEALED_COMPILER_PATHS:
+            if relative not in _SEALED_RUNTIME_PATHS:
                 return self.live_physical(relative)
-            body = pre_pr839_source(relative)
+            body = historical_runtime_body(relative)
             return body, {"path": relative, "bytes": len(body), "sha256": raw._sha(body), "mode": "100644"}
         patch.object(raw, "_physical_file", side_effect=sealed_physical).start()
         self.directory = tempfile.TemporaryDirectory()
