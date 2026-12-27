@@ -292,12 +292,6 @@ class FixtureLaneActivationTests(unittest.TestCase):
         for field in ('events','purpose','qualifiedFor','notQualifiedFor','source69SHA256','key','authorizedActions','python','systemTools'):
             self.assertEqual(live[field],old[field])
         for pin in [live['workflow'],live['bootstrap'],live['caller'],live['inputs']['expectedRoles'],*live['code'].values(),*live['historyBridge']['authorities']]:
-            if pin['path'] == '.github/workflows/build-compiler.yml':
-                # This signed PR831 subject retains its historical workflow
-                # identity. The live workflow gained a later call-binding owner.
-                self.assertEqual((pin['bytes'], pin['sha256']), (196370, '6bcd433f2359bd339fbfd0758dfcf4ae6b8e722edddf3a52fa09e4d788ddf44d'))
-                self.assertIn(b'scheme_ci.py check-binding', (root / pin['path']).read_bytes())
-                continue
             raw=(root/pin['path']).read_bytes();self.assertEqual((len(raw),hashlib.sha256(raw).hexdigest()),(pin['bytes'],pin['sha256']))
         self.assertEqual(live['historyBridge'],old['historyBridge'])
         bridge=live['semanticBridge'];self.assertEqual(bridge['profile'],'pr831-cohort-v1')

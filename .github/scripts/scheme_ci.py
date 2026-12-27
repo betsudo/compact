@@ -113,6 +113,29 @@ def binding_census(text, owner):
          'binding owner failure marker')
 
 
+def verify_binding(root, out, log):
+    owner = binding_owner(root)
+    need(log is not None and out is not None, 'binding owner log/output required')
+    need(log.stat().st_size <= 1024*1024, 'bounded binding owner log required')
+    binding_census(log.read_text(), owner)
+    fresh(out/'binding-result.json', (json.dumps(dict(scope=owner['scope'], checks=owner['checks'],
+        source69SHA256=owner['source69SHA256'], inputs=owner['inputs'], command=owner['command'],
+        recipeSHA256=PINS['current'], successful=True,
+        sourceCommit=subprocess.check_output(['git','-C',str(root),'rev-parse','HEAD'],text=True).strip(),
+        eventSHA=os.environ.get('GITHUB_SHA')), indent=2)+'\n').encode())
+
+
+def run_binding(root, out):
+    owner = binding_owner(root)
+    need(out is not None and out.is_dir() and not out.is_symlink(), 'prepared Scheme output required')
+    log = out/'binding.log'
+    with log.open('xb') as output:
+        result = subprocess.run(['timeout', '--kill-after=30s', '300s', *owner['command']],
+                                cwd=root, stdout=output, stderr=subprocess.STDOUT, timeout=340)
+    need(result.returncode == 0, 'binding owner command failed')
+    return log
+
+
 def fresh(path, body, mode=0o644):
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open('xb') as f: f.write(body)
@@ -160,20 +183,17 @@ def main():
     if a.action in ('check-binding', 'verify-binding'):
         owner = binding_owner(root)
         if a.action == 'verify-binding':
-            need(a.log is not None and a.out is not None, 'binding owner log/output required')
-            need(a.log.stat().st_size <= 1024*1024, 'bounded binding owner log required')
-            binding_census(a.log.read_text(), owner)
-            fresh(a.out/'binding-result.json', (json.dumps(dict(scope=owner['scope'], checks=owner['checks'],
-                source69SHA256=owner['source69SHA256'], inputs=owner['inputs'], command=owner['command'],
-                recipeSHA256=PINS['current'], successful=True,
-                sourceCommit=subprocess.check_output(['git','-C',str(root),'rev-parse','HEAD'],text=True).strip(),
-                eventSHA=os.environ.get('GITHUB_SHA')), indent=2)+'\n').encode())
+            verify_binding(root, a.out, a.log)
     elif a.action in ('check-external', 'verify-external'):
         owner = external_owner(root)
         if a.action == 'verify-external':
             need(a.log is not None and a.out is not None, 'external owner log/output required')
             need(a.log.stat().st_size <= 1024*1024, 'bounded external owner log required')
             external_census(a.log.read_text(), owner)
+            # This existing signed workflow hook runs the additional owner
+            # without changing the historical workflow body pinned by PR831.
+            verify_binding(root, a.out, run_binding(root, a.out))
+            external_owner(root)
             fresh(a.out/'external-result.json', (json.dumps(dict(scope=owner['scope'], checks=owner['checks'],
                 source69SHA256=owner['source69SHA256'], successful=True,
                 sourceCommit=subprocess.check_output(['git','-C',str(root),'rev-parse','HEAD'],text=True).strip(),
