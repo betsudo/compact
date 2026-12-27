@@ -859,6 +859,11 @@ jobs:
             2>&1 | tee "$RUNNER_TEMP/scheme-current/external.log"
           python3 -B .github/scripts/scheme_ci.py verify-external --root . \
             --out "$RUNNER_TEMP/scheme-current" --log "$RUNNER_TEMP/scheme-current/external.log"
+          python3 -B .github/scripts/scheme_ci.py check-binding --root .
+          timeout --kill-after=30s 300s nix develop --command scheme --compile-imported-libraries --script compiler/test-contract-call-binding.ss \
+            2>&1 | tee "$RUNNER_TEMP/scheme-current/binding.log"
+          python3 -B .github/scripts/scheme_ci.py verify-binding --root . \
+            --out "$RUNNER_TEMP/scheme-current" --log "$RUNNER_TEMP/scheme-current/binding.log"
           test -d coverage
 
       - name: Check doc/compact-reference.mdx is consistent with compiler/go

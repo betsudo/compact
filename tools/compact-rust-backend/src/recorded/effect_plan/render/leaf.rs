@@ -406,6 +406,25 @@ pub(super) fn render(
             steps.push(syn::parse_quote!(let (frame,#output): (_,#ty) = crate::ledger_slots::#slot.record_less_than(frame,(#threshold).value() as u64)?;));
             return Ok(());
         }
+        Operation::ExternalCall {
+            site,
+            receiver,
+            arguments,
+        } => {
+            let source = declarations
+                .external_site(*site)
+                .ok_or_else(|| invalid(path, "private external source site missing"))?;
+            let method = quote::format_ident!("call_{}", site);
+            let selector = &source.circuit;
+            let receiver = value(receiver);
+            let arguments: Vec<_> = arguments.iter().map(value).collect();
+            steps.push(syn::parse_quote! {
+                let (frame, #output): (_, #ty) = frame.try_external_call_metered(|context, meter, site| {
+                    external_provider.#method(#selector, context, meter, site, #receiver, #(#arguments),*)
+                })?;
+            });
+            return Ok(());
+        }
         Operation::Witness {
             declaration,
             arguments,

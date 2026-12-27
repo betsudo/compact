@@ -1,0 +1,128 @@
+    (module (stage-javascript run-javascript)
+      (define javascript-fn "compiler/javascript-tests.ts")
+      (define javascript-dir "compiler/javascript-code")
+      (define javascript-counter 0)
+      (define javascript-op #f)
+      ;; This used to read through a textual port with `get-string-all`, which
+      ;; decodes UTF-8 and silently substitutes U+FFFD for every invalid byte. That is harmless for
+      ;; the generated `.js`, `.d.ts` and `.zkir`, and fatal for the binary verifier and prover keys:
+      ;; the ASCII `midnight:verifier-key[vN]:` header survives, so the file still looks right, but
+      ;; the SCALE length prefix immediately after it is mangled and the ledger rejects the key with
+      ;; `out of range for u32`.
+      (define (copy-file ifn ofn)
+        (let ([bv (call-with-port (open-file-input-port ifn) get-bytevector-all)])
+          (call-with-port
+            (open-file-output-port ofn (file-options replace))
+            (lambda (op)
+              (unless (eof-object? bv) (put-bytevector op bv))))))
+      (define (copy-dir src dst)
+        (when (file-directory? src)
+          (mkdir-p dst)
+          (for-each
+           (lambda (name)
+             (unless (member name '("." ".."))
+               (let* ([src-path (format "~a/~a" src name)]
+                      [dst-path (format "~a/~a" dst name)])
+                 (if (file-directory? src-path)
+                     (copy-dir src-path dst-path)
+                     (copy-file src-path dst-path)))))
+           (directory-list src))))
+      (define-syntax stage-javascript
+        (lambda (x)
+          (syntax-case x ()
+            [(_ contractCode k) #`($stage-javascript #'#,x 'contractCode k)]
+            [(_ k) #`($stage-javascript #'#,x 'contractCode k)])))
+      (indirect-export stage-javascript $stage-javascript)
+      (define ($stage-javascript stx contractCode k)
+        (lambda (pass-name pretty-formats x)
+          (if (condition? x)
+              (condition! x)
+              (let ([desc (format-source-object (annotation-source (syntax->annotation stx)))]
+                    [line* (if (string? k) (file->lines k) k)])
+                (unless javascript-op
+                  (rm-rf javascript-dir)
+                  (delete-file javascript-fn)
+                  (set! javascript-op (open-output-file javascript-fn 'replace))
+                  (for-each
+                    (lambda (s) (put-string javascript-op s))
+                    '(
+                      "import * as runtime from '@midnight-ntwrk/compact-runtime';\n"
+                      "import { secp256k1 } from '@noble/curves/secp256k1.js';\n"
+                      "import { p256 } from '@noble/curves/nist.js';\n"
+                      "import { ed25519 } from '@noble/curves/ed25519.js';\n"
+                      "import { startContract, flushProofChecks } from './util.js';\n"
+                      "import { TestChain } from './ccc-util.js';\n"
+                      "import { describe, expect, test, afterEach } from 'vitest';\n"
+                      "\n"
+                      "afterEach(async () => {\n"
+                      "  await flushProofChecks();\n"
+                      "});\n"
+                      "\n"
+                      )))
+                (unless (file-directory? javascript-dir) (mkdir javascript-dir))
+                (when (null? contractCode*) (set! javascript-counter (+ javascript-counter 1)))
+                (let ([test-root (cond
+                                   [(string=? target-file-name "compiler/testdir")
+                                    (format "~a/test~d" javascript-dir javascript-counter)]
+                                   [(string-prefix? "compiler/testdir/" target-file-name)
+                                    (format "~a/test~d/~a" javascript-dir javascript-counter (path-rest (path-rest target-file-name)))]
+                                   [else (assert #f)])])
+                  (mkdir-p test-root)
+                  (let* ([source-path* (registered-source-pathnames)]
+                         [source-dir*
+                           (map (lambda (s)
+                                  (let* ([s (if (string-prefix? "./" s) (substring s 2 (string-length s)) s)]
+                                         [s (path-parent s)])
+                                    (assert (not (string-prefix? "/" s)))
+                                    (assert (not (string-prefix? "." s)))
+                                    (format "~a/src/~a" test-root s)))
+                                source-path*)])
+                    (for-each
+                      (lambda (source-dir source-path)
+                        (mkdir-p source-dir)
+                        (copy-file source-path (format "~a/~a" source-dir (path-last source-path))))
+                      source-dir* source-path*))
+                  (let ([contract-dir (format "~a/contract" test-root)])
+                    (mkdir contract-dir)
+                    (copy-dir (format "~a/zkir" target-file-name) (format "~a/zkir" test-root))
+                    (for-each
+                      (lambda (ext)
+                        (let ([fn (format "index.~a" ext)])
+                          (copy-file
+                            (format "~a/contract/~a" target-file-name fn)
+                            (format "~a/~a" contract-dir fn))))
+                      '("d.ts" "js" "js.map"))
+                    (let ([_contractCode (format "_$~d~a" javascript-counter contractCode)])
+                      (fprintf javascript-op "import * as ~a from '../~a/index.js'\n" _contractCode contract-dir)
+                      (set! contractCode* (cons (cons contractCode _contractCode) contractCode*))
+                      (set! test-root* (cons test-root test-root*)))
+                    (unless (null? line*)
+                      (fprintf javascript-op "{\n")
+                      (for-each
+                        (lambda (a test-root)
+                          (fprintf javascript-op "  const ~a = { ...~a, contractDir: '~a' };\n" (car a) (cdr a) (format "../~a" test-root)))
+                        (reverse contractCode*) (reverse test-root*))
+                      (fprintf javascript-op "  describe('~a', () => {\n" desc)
+                      (fprintf javascript-op "~{    ~a\n~}" line*)
+                      (fprintf javascript-op "  })\n}\n"))))
+                #t))))
+      (define (run-javascript)
+        (when javascript-op
+          (close-output-port javascript-op)
+          (let ([t (current-time)])
+            (printf "\\\\\\\\ Starting ~s.\n" 'run-javascript)
+            (let-values ([(stdout stderr) (shell (format "exec test-center/run-test ~a" javascript-fn))])
+              (let ([t (time-difference (current-time) t)])
+                (let ([success? (and (equal? stdout "success\n") (equal? stderr ""))])
+                  (unless success?
+                    (let () (import (go)) (failed #t))
+                    (printf "test 1 failed: 'run-test ~a' produced:\n~a~a"
+                            javascript-fn stderr stdout))
+                  (printf "//// Completed ~s with ~s/~s passing in ~,2fs.\n"
+                          'run-javascript
+                          (if success? 1 0)
+                          1
+                          (/ (+ (* (time-second t) (expt 10 9))
+                                (time-nanosecond t))
+                             (expt 10 9)))))))
+          (set! javascript-op #f))))

@@ -37,6 +37,8 @@ fn lowerer<'a>(
     circuits: &'a HashMap<&'a str, &'a StatefulCircuit>,
 ) -> Lowerer<'a> {
     Lowerer {
+        private_external_calls: false,
+        external_sites: Vec::new(),
         observer: None,
         declarations,
         circuits,

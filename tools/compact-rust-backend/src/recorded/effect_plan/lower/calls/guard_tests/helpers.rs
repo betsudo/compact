@@ -133,6 +133,8 @@ pub(super) fn direct(
     let declarations = Declarations::with_calls(&ledger, &witnesses, &pure, snapshots);
     let (max_call_depth, max_expanded_steps) = crate::resource_limits::recording_call_limits();
     let mut lower = Lowerer {
+        private_external_calls: false,
+        external_sites: Vec::new(),
         observer,
         declarations: &declarations,
         circuits: live,

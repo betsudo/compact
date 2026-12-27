@@ -10265,10 +10265,10 @@
       "sha256": "18d35b36940b66e04e143452331e90c9f46ff42add3a8c9b0bd7a4ffaa79ce51"
     },
     {
-      "bytes": 216013,
+      "bytes": 216264,
       "mode": 420,
       "path": "compiler/circuit-passes.ss",
-      "sha256": "aeb9185485f26983ee1f5c00aab16a59c43e27d8661e0b2e49402bb6411e3111"
+      "sha256": "2f732541143551b3bf0c481ae4c59bdcb4d5d41303575f4ee59196e6bbf8883f"
     },
     {
       "bytes": 144733,
@@ -10295,10 +10295,10 @@
       "sha256": "d29e79444fff7fe89aff7d728422a94a01225d927b50477f403fbce0135a96fb"
     },
     {
-      "bytes": 2356,
+      "bytes": 6432,
       "mode": 420,
       "path": "compiler/contract-entry-point.ss",
-      "sha256": "2c73b4a2656106e9fa16594ad290d04099f92d1ebf8918b45ba1ab374d484899"
+      "sha256": "9da8c042621c310d1ebc5c7bf9d1ab60409328463681c67f7975c82f5882a89d"
     },
     {
       "bytes": 1911,
@@ -10475,10 +10475,10 @@
       "sha256": "76cd1fa870b88ddabab5608815ab6b645a6cb797825c5f829ec8563c19db3acd"
     },
     {
-      "bytes": 300290,
+      "bytes": 300008,
       "mode": 420,
       "path": "compiler/rust-ir-passes.ss",
-      "sha256": "534ac91df138deb28889e462e2e975ad0021f4b4abc866d117b998f2872bb764"
+      "sha256": "50dcc30bc8e1510804e7d4c3850d265d1f4af901d34c737f462f95e318ba3bc2"
     },
     {
       "bytes": 636,
@@ -10940,7 +10940,7 @@
   "auxiliaryOwners": {
     "external-contract-call-ir": {
       "scope": "Private source IR transport and refusal controls; no invocation, SDK or proof admission",
-      "source69SHA256": "8460b9a651c97b0a65f113aef16211cc3c340d6b5938400ecaa158bf1161f73c",
+      "source69SHA256": "c3d02e2607d21e09ff60582b5f731f95314ea876f52e99909c5c18100e64ba0b",
       "checks": 45,
       "inputs": [
         {
@@ -10977,6 +10977,34 @@
           "path": "tools/compact-rust-backend/src/external_contract_calls/tests/callee-info-v3.json",
           "bytes": 1214,
           "sha256": "dc8676e8310a27c6de3c642c671ec773e566d9a94b3cee1eb63dcbe9c5fbe400",
+          "mode": "100644"
+        }
+      ]
+    },
+    "contract-call-binding-recipe": {
+      "scope": "Shared typed contract call binding recipe only; transport, runtime and proof qualification separate",
+      "source69SHA256": "c3d02e2607d21e09ff60582b5f731f95314ea876f52e99909c5c18100e64ba0b",
+      "checks": 29,
+      "command": [
+        "nix",
+        "develop",
+        "--command",
+        "scheme",
+        "--compile-imported-libraries",
+        "--script",
+        "compiler/test-contract-call-binding.ss"
+      ],
+      "inputs": [
+        {
+          "path": "compiler/test-contract-call-binding.ss",
+          "bytes": 6492,
+          "sha256": "954f253d789bc1a1ad007689e4f1892c45770a2359f3634ece49d58e38f1cd17",
+          "mode": "100644"
+        },
+        {
+          "path": "flake.lock",
+          "bytes": 11111,
+          "sha256": "f7292ed54052c73f19c5aec4da2772582ca5d9d70dc134fb3d8d94822b8cef66",
           "mode": "100644"
         }
       ]

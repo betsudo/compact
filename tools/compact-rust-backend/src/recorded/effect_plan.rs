@@ -37,6 +37,7 @@ mod lower;
 mod vector_fold_syntax;
 use crate::source_diagnostics::RefusalObserver;
 mod model;
+mod private_external;
 #[cfg(all(test, feature = "experimental-recording-plan"))]
 mod property_tests;
 #[cfg(test)]
@@ -155,7 +156,8 @@ pub(super) fn check_with_calls_observed(
     let declarations = declarations
         .with_certificates(lowered.certificates, pure)
         .map_err(DiagnosticPlanError::Invalid)?
-        .with_vector_projections(lowered.vector_projections);
+        .with_vector_projections(lowered.vector_projections)
+        .with_external_sites(lowered.external_sites);
     validate::check(lowered.plan, declarations).map_err(DiagnosticPlanError::Invalid)
 }
 
@@ -196,6 +198,40 @@ pub(super) fn lower_with_calls_observed(
 
 pub(super) fn render(plan: &CheckedPlan) -> Result<TypedPlan, RecordingGap> {
     render::render(plan)
+}
+
+/// Private test driver, deliberately outside ordinary recording admission.
+/// It retains the same declaration, type, resource and independent SSA checks.
+#[cfg(test)]
+pub(super) fn private_external_plan(
+    circuit: &StatefulCircuit,
+    ledger: &HashMap<&str, &LedgerField>,
+    witnesses: &HashMap<&str, &WitnessDeclaration>,
+    pure: &HashMap<&str, &PureCircuit>,
+    circuits: &HashMap<&str, &StatefulCircuit>,
+) -> Result<(TypedPlan, syn::Item), crate::RenderError> {
+    let failure = |gap: RecordingGap| crate::RenderError::RecordingPlanInvariant {
+        path: gap.path,
+        detail: gap.detail,
+    };
+    let types = type_environment::TypeEnvironment::from_sources_observed(
+        circuit, ledger, witnesses, pure, circuits, None,
+    )
+    .map_err(failure)?;
+    let declarations = declarations::Declarations::with_calls(ledger, witnesses, pure, circuits)
+        .with_type_environment(types)
+        .with_root(circuit);
+    let lowered = lower::lower_private_external(circuit, &declarations, pure, circuits)
+        .map_err(|rejection| failure(rejection.into_parts().0))?;
+    let declarations = declarations
+        .with_certificates(lowered.certificates, pure)
+        .map_err(failure)?
+        .with_vector_projections(lowered.vector_projections)
+        .with_external_sites(lowered.external_sites);
+    let checked = validate::check(lowered.plan, declarations).map_err(failure)?;
+    let provider = private_external::provider_trait(checked.declarations().external_sites())
+        .map_err(failure)?;
+    Ok((render(&checked).map_err(failure)?, provider))
 }
 
 #[cfg(test)]

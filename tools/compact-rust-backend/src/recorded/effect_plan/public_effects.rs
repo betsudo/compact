@@ -23,6 +23,7 @@ pub(in crate::recorded) fn has_public_program(plan: &CheckedPlan) -> bool {
     while let Some(block) = blocks.pop() {
         for binding in &block.bindings {
             match &binding.operation {
+                Operation::ExternalCall { .. } => return true,
                 Operation::Call { body, .. } | Operation::VectorMap { body, .. } => blocks.push(body),
                 Operation::VectorFold { sources, body, .. } => {
                     // Operand producers are in the enclosing block. A statically

@@ -29,6 +29,7 @@ pub(super) struct Declarations {
     pure: Certificates,
     types: super::type_environment::TypeEnvironment,
     vector_projections: VectorProjectionBindings,
+    external_sites: Vec<super::private_external::ExternalSite>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -76,6 +77,23 @@ impl VectorProjectionBindings {
 }
 
 impl Declarations {
+    pub(super) fn with_external_sites(
+        mut self,
+        sites: Vec<super::private_external::ExternalSite>,
+    ) -> Self {
+        self.external_sites = sites;
+        self
+    }
+    pub(super) fn external_site(
+        &self,
+        id: usize,
+    ) -> Option<&super::private_external::ExternalSite> {
+        self.external_sites.get(id)
+    }
+    #[cfg(test)]
+    pub(super) fn external_sites(&self) -> &[super::private_external::ExternalSite] {
+        &self.external_sites
+    }
     pub(super) fn with_vector_projections(mut self, bindings: VectorProjectionBindings) -> Self {
         self.vector_projections = bindings;
         self
@@ -105,6 +123,7 @@ impl Declarations {
             pure: Certificates::default(),
             types: Default::default(),
             vector_projections: VectorProjectionBindings::default(),
+            external_sites: Vec::new(),
         }
     }
     pub(super) fn with_type_environment(

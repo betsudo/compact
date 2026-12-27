@@ -2394,15 +2394,15 @@
           (source-errorf src "cross-contract call requires communications commitments"))
         (nanopass-case (Lcircuit Type) receiver-type
           [(tcontract ,src^ ,contract-name (,elt-name* ,pure-dcl* (,type** ...) ,type*) ...)
-           (let* ([signature (find (lambda (entry) (eq? (car entry) elt-name))
-                                   (map list elt-name* type** type*))]
-                  [arg-type* (cadr signature)]
-                  [result-type (caddr signature)]
-                  [field-type (with-output-language (Lcircuit Type) `(tfield ,src))]
-                  [call-result (with-output-language (Lcircuit Type)
-                                 `(ttuple ,src ,result-type ,field-type))]
-                  [commit-input (with-output-language (Lcircuit Type)
-                                  `(ttuple ,src ,arg-type* ... ,result-type))]
+           (let* ([field-type (with-output-language (Lcircuit Type) `(tfield ,src))]
+                  [binding (make-contract-call-binding src elt-name elt-name* pure-dcl* type** type*
+                             (length actual*) field-type
+                             (lambda (type*)
+                               (with-output-language (Lcircuit Type) `(ttuple ,src ,type* ...))))]
+                  [arg-type* (contract-call-binding-parameter-types binding)]
+                  [result-type (contract-call-binding-result-type binding)]
+                  [call-result (contract-call-binding-result-with-opening-type binding)]
+                  [commit-input (contract-call-binding-commitment-input-type binding)]
                   [witness-name (make-temp-id src 'callee-result)]
                   [commit-name (make-temp-id src 'transientCommit)]
                   [randomness (make-temp-id src 'call-randomness)]
@@ -2410,7 +2410,7 @@
                   [actual* (fold-right wump->elts '() actual*)]
                   [receiver* (wump->elts receiver)]
                   [entry-hash (with-output-language (Lcircuit Triv)
-                                `(quote ,(contract-entry-point-hash elt-name)))]
+                                `(quote ,(contract-call-binding-expected-entry-point-hash binding)))]
                   [limb* (wump->elts (Triv entry-hash))]
                   [witness-arg* (synthetic-arguments src arg-type*)]
                   [commit-arg* (synthetic-arguments src (list commit-input field-type))])
@@ -2435,14 +2435,17 @@
                         ,(Type field-type)))
                    synthesized-callables))
                (with-output-language (Lflattened Statement)
-                 (list
-                   `(= ,test (,result* ... ,randomness)
-                       (call ,src ,witness-name ,actual* ...))
-                   `(= ,test (,commitment)
-                       (call ,src ,commit-name ,actual* ... ,result* ... ,randomness))
-                   `(= ,test ()
-                       (public-ledger ,src ,kernel-name #f () ,src
-                         ,claim-operation ,receiver* ... ,limb* ... ,commitment))))))]))
+                 (contract-call-binding-steps binding
+                   (lambda ()
+                     `(= ,test (,result* ... ,randomness)
+                         (call ,src ,witness-name ,actual* ...)))
+                   (lambda ()
+                     `(= ,test (,commitment)
+                         (call ,src ,commit-name ,actual* ... ,result* ... ,randomness)))
+                   (lambda ()
+                     `(= ,test ()
+                         (public-ledger ,src ,kernel-name #f () ,src
+                           ,claim-operation ,receiver* ... ,limb* ... ,commitment)))))))]))
       )
     (Program : Program (ir) -> Program ()
       [(program ,src ((,export-name* ,name*) ...) ,pelt* ...)

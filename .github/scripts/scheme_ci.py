@@ -23,7 +23,7 @@ import stat
 import subprocess
 import os
 DATA = Path(__file__).resolve().parents[1] / 'scheme-ci'
-PINS = {'b4': '1f2bc96cf65389894a717113bc51ccd4b46789c8c4930542ee5e9ca444a5100e', 'strict3': 'bbba4addb54b5ea2bf4a3ffe5b0ef26170da939716afdfa4d13088e20b9353a1', 'current': 'd44d92799691d740e0d36f1a19b35665e144cab643896b395b0265a24f5f642a'}
+PINS = {'b4': '1f2bc96cf65389894a717113bc51ccd4b46789c8c4930542ee5e9ca444a5100e', 'strict3': 'bbba4addb54b5ea2bf4a3ffe5b0ef26170da939716afdfa4d13088e20b9353a1', 'current': 'd282789d38758aa13a714f978d10c3bfd692573676cc1c984ca29265a63fafc2'}
 B4 = 'b4fe21fade2818ea77798033e206a6d03ca5e631'
 def digest(b): return hashlib.sha256(b).hexdigest()
 def need(ok, message):
@@ -84,6 +84,35 @@ def external_census(text, owner):
          'external owner failure marker')
 
 
+def binding_owner(root):
+    sources(root, 'current')
+    current = spec('current')
+    owner = current['auxiliaryOwners']['contract-call-binding-recipe']
+    rows = [{k:r[k] for k in ('path', 'bytes', 'sha256')} for r in current['source69']]
+    need(digest(json.dumps(rows, sort_keys=True, separators=(',', ':')).encode()) == owner['source69SHA256'],
+         'binding owner compiler source differs')
+    need(owner['checks'] == 29, 'fixed binding owner census required')
+    need(owner['command'] == ['nix', 'develop', '--command', 'scheme', '--compile-imported-libraries',
+                              '--script', 'compiler/test-contract-call-binding.ss'],
+         'fixed binding owner invocation required')
+    need([r['path'] for r in owner['inputs']] == ['compiler/test-contract-call-binding.ss', 'flake.lock'],
+         'complete binding owner source/tool closure required')
+    for r in owner['inputs']:
+        p = root/r['path']; st = p.lstat()
+        need(stat.S_ISREG(st.st_mode) and not p.is_symlink(), 'ordinary binding owner input required')
+        b = p.read_bytes()
+        need(len(b) == r['bytes'] and digest(b) == r['sha256'], 'binding owner input pin: ' + r['path'])
+        need(st.st_mode & 0o111 == int(r['mode'], 8) & 0o111, 'binding owner executable bits')
+    return owner
+
+
+def binding_census(text, owner):
+    rows = re.findall(r'^Contract call binding recipe: (\d+) checks passed; transport/runtime/proof qualification remains separate\.$', text, re.M)
+    need(rows == [str(owner['checks'])], 'missing/extra/failed binding owner summary')
+    need(not re.search(r'^Exception:|^test \d+ failed|^failure in test-equal\?:|^Exception in', text, re.M),
+         'binding owner failure marker')
+
+
 def fresh(path, body, mode=0o644):
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open('xb') as f: f.write(body)
@@ -127,8 +156,19 @@ def census(text, owner):
     return rows
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('action',choices=['check','prepare','verify','check-external','verify-external']);p.add_argument('--owner',choices=['current','b4'],default='current');p.add_argument('--root',type=Path,default=Path('.'));p.add_argument('--out',type=Path);p.add_argument('--b4-root',type=Path);p.add_argument('--log',type=Path);a=p.parse_args();root=a.root.resolve()
-    if a.action in ('check-external', 'verify-external'):
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('action',choices=['check','prepare','verify','check-external','verify-external','check-binding','verify-binding']);p.add_argument('--owner',choices=['current','b4'],default='current');p.add_argument('--root',type=Path,default=Path('.'));p.add_argument('--out',type=Path);p.add_argument('--b4-root',type=Path);p.add_argument('--log',type=Path);a=p.parse_args();root=a.root.resolve()
+    if a.action in ('check-binding', 'verify-binding'):
+        owner = binding_owner(root)
+        if a.action == 'verify-binding':
+            need(a.log is not None and a.out is not None, 'binding owner log/output required')
+            need(a.log.stat().st_size <= 1024*1024, 'bounded binding owner log required')
+            binding_census(a.log.read_text(), owner)
+            fresh(a.out/'binding-result.json', (json.dumps(dict(scope=owner['scope'], checks=owner['checks'],
+                source69SHA256=owner['source69SHA256'], inputs=owner['inputs'], command=owner['command'],
+                recipeSHA256=PINS['current'], successful=True,
+                sourceCommit=subprocess.check_output(['git','-C',str(root),'rev-parse','HEAD'],text=True).strip(),
+                eventSHA=os.environ.get('GITHUB_SHA')), indent=2)+'\n').encode())
+    elif a.action in ('check-external', 'verify-external'):
         owner = external_owner(root)
         if a.action == 'verify-external':
             need(a.log is not None and a.out is not None, 'external owner log/output required')

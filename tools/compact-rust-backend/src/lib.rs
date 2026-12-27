@@ -3059,11 +3059,49 @@ fn render_with_refusals(
 
 fn render_selected_with_refusals(
     contract: &Contract,
+    refusal_callback: Option<&mut pure_native::sink::RefusalCallback<'_>>,
+    observer: Option<&dyn RefusalObserver>,
+    recording_observer: Option<&dyn source_diagnostics::RefusalObserver>,
+    standalone_report: Option<&mut Vec<standalone_proof_data::ProofDataInfo>>,
+    presentation: generated_imports::Presentation,
+) -> Result<RenderedContract, RenderError> {
+    render_selected_with_private_driver(
+        contract,
+        refusal_callback,
+        observer,
+        recording_observer,
+        standalone_report,
+        presentation,
+        None,
+    )
+}
+
+/// Test-only artifact emitter. Ordinary entry points have no mode or flag that
+/// reaches it. The same whole input owns names, resources, types and support.
+#[cfg(test)]
+pub(crate) fn render_private_external_test_driver(
+    contract: &Contract,
+    source_circuit: &str,
+) -> Result<RenderedContract, RenderError> {
+    render_selected_with_private_driver(
+        contract,
+        None,
+        None,
+        None,
+        None,
+        generated_imports::Presentation::ScopedImports,
+        Some(source_circuit),
+    )
+}
+
+fn render_selected_with_private_driver(
+    contract: &Contract,
     mut refusal_callback: Option<&mut pure_native::sink::RefusalCallback<'_>>,
     observer: Option<&dyn RefusalObserver>,
     recording_observer: Option<&dyn source_diagnostics::RefusalObserver>,
     mut standalone_report: Option<&mut Vec<standalone_proof_data::ProofDataInfo>>,
     presentation: generated_imports::Presentation,
+    private_driver: Option<&str>,
 ) -> Result<RenderedContract, RenderError> {
     if !matches!(
         contract.schema_version,
@@ -3086,6 +3124,38 @@ fn render_selected_with_refusals(
         && preflight.external_calls() == 0
     {
         return Err(RenderError::SchemaVersion(contract.schema_version));
+    }
+    // This bounded driver supports one source entry point. It cannot hide an
+    // additional dead external circuit behind the selected private function.
+    if let Some(name) = private_driver {
+        if contract.schema_version != ir::EXPERIMENTAL_EXTERNAL_CALL_SCHEMA_VERSION
+            || contract.stateful_circuits.len() != 1
+            || contract.stateful_circuits[0].name != name
+        {
+            return Err(RenderError::InvalidExternalContractCall(
+                "private test driver requires exactly its selected schema-21 stateful circuit"
+                    .into(),
+            ));
+        }
+        #[cfg(not(test))]
+        return Err(RenderError::InvalidExternalContractCall(
+            "private external driver is unavailable outside tests".into(),
+        ));
+        #[cfg(test)]
+        {
+            // The private exception belongs only to the selected stateful body.
+            // An unused pure helper or a zero-length constructor control cannot
+            // borrow it. Whole-input preflight already bounded this test clone.
+            let mut support = contract.clone();
+            support.stateful_circuits.clear();
+            let support_preflight = resource_limits::validate(&support)?;
+            if let Some((contract, circuit)) = support_preflight.external_invocation() {
+                return Err(RenderError::UnsupportedExternalInvocation {
+                    contract: contract.into(),
+                    circuit: circuit.into(),
+                });
+            }
+        }
     }
 
     // Build callable lookup maps only after checking their keys. Otherwise a
@@ -3429,6 +3499,9 @@ fn render_selected_with_refusals(
     };
     for circuit in &contract.stateful_circuits {
         located(circuit.source.as_ref(), || {
+            if private_driver == Some(circuit.name.as_str()) {
+                return Ok(());
+            }
             stateful_items.push(stateful::render_stateful_circuit_observed(
                 circuit,
                 &ledger_fields,
@@ -3445,17 +3518,32 @@ fn render_selected_with_refusals(
             Ok(())
         })?;
     }
-    let (shared_recorded_callees, recorded_helpers) = recorded::plan_recorded_helpers(
-        &contract.stateful_circuits,
-        &ledger_fields,
-        &witness_syntax.declarations,
-        &callable_circuits,
-        &callable_stateful_circuits,
-    )?;
+    let (shared_recorded_callees, recorded_helpers) = if private_driver.is_some() {
+        (HashSet::new(), Vec::new())
+    } else {
+        recorded::plan_recorded_helpers(
+            &contract.stateful_circuits,
+            &ledger_fields,
+            &witness_syntax.declarations,
+            &callable_circuits,
+            &callable_stateful_circuits,
+        )?
+    };
     let mut recorded_items = Vec::new();
     let mut proof_capabilities = Vec::new();
     for circuit in &contract.stateful_circuits {
         located(circuit.source.as_ref(), || {
+            if private_driver == Some(circuit.name.as_str()) {
+                #[cfg(test)]
+                recorded_items.extend(recorded::render_private_external_items(
+                    circuit,
+                    &ledger_fields,
+                    &witness_syntax.declarations,
+                    &callable_circuits,
+                    &callable_stateful_circuits,
+                )?);
+                return Ok(());
+            }
             let recorded = if recording_observer.is_some() {
                 recorded::render_recorded_circuit_observed(
                     circuit,
@@ -4152,7 +4240,10 @@ fn render_selected_with_refusals(
     // recursion. This consumes facts from the bounded preflight, not a new walk.
     // A zero-length control or unused private helper must not erase an external
     // source operation and publish an apparently supported ordinary contract.
-    if let Some((contract, circuit)) = preflight.external_invocation() {
+    if let Some((contract, circuit)) = preflight
+        .external_invocation()
+        .filter(|_| private_driver.is_none())
+    {
         return Err(RenderError::UnsupportedExternalInvocation {
             contract: contract.into(),
             circuit: circuit.into(),

@@ -31,6 +31,8 @@ fn run(source: &Expr, scope: &Scope, budget: usize, prior: bool) -> Snapshot {
     let pure = HashMap::new();
     let circuits = HashMap::new();
     let mut lower = Lowerer {
+        private_external_calls: false,
+        external_sites: Vec::new(),
         observer: None,
         declarations: &declarations,
         circuits: &circuits,
@@ -251,6 +253,8 @@ fn checked_plan_render_keeps_original_ssa_rust_steps_and_result() {
         let pure = HashMap::new();
         let circuits = HashMap::new();
         let mut lower = Lowerer {
+            private_external_calls: false,
+            external_sites: Vec::new(),
             observer: None,
             declarations: &declarations,
             circuits: &circuits,

@@ -28,6 +28,7 @@
           (json)
           (rust-source-origins)
           (rust-vector-indices)
+          (contract-entry-point)
           (langs)
           (pass-helpers))
 
@@ -310,18 +311,13 @@
           (source-errorf src "cross-contract calls are not yet supported"))
         (nanopass-case (Lnodisclose Type) interface-type
           [(tcontract ,src^ ,contract-name (,elt-name* ,pure-dcl* (,type** ...) ,type*) ...)
-           (let unique ([names elt-name*])
-             (unless (null? names)
-               (when (memq (car names) (cdr names))
-                 (source-errorf src "Rust contract interface has duplicate circuits"))
-               (unique (cdr names))))
-           (let select ([names elt-name*] [parameters type**])
-             (cond
-               [(null? names)
-                (source-errorf src "Rust external call circuit is absent from its interface")]
-               [(eq? (car names) circuit)
-                (unless (= (length arguments) (length (car parameters)))
-                  (source-errorf src "Rust external call argument count differs from its declaration"))
+           (let ([binding
+                   (make-contract-call-binding src circuit elt-name* pure-dcl* type** type*
+                     (length arguments)
+                     (with-output-language (Lnodisclose Type) `(tfield ,src))
+                     (lambda (type*)
+                       (with-output-language (Lnodisclose Type) `(ttuple ,src ,type* ...)))
+                     "Rust ")])
                 (set! emitted-external-contract-call? #t)
                 (object (cons "kind" "external_contract_call")
                         (cons "receiver" (stateful-expression-ir receiver src witness-ids))
@@ -344,8 +340,7 @@
                               (list->vector
                                 (map (lambda (arg formal-type)
                                        (stateful-typed-expression-ir arg formal-type src witness-ids))
-                                     arguments (car parameters)))))]
-               [else (select (cdr names) (cdr parameters))]))]
+                                     arguments (contract-call-binding-parameter-types binding))))))]
           [else (source-errorf src "Rust external call requires a typed contract interface")]))
 
       (define (curve-group-ir name src args lower lower-field)

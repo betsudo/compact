@@ -58,6 +58,29 @@ class SchemeOwnerControls(unittest.TestCase):
         m.external_census(good,{'checks':45})
         for bad in ['',good+good,good.replace('45','44'),good+'Exception: failed\n']:
             with self.assertRaises(ValueError):m.external_census(bad,{'checks':45})
+    def test_binding_owner_pins_helper_and_nix_tool(self):
+        owner=m.binding_owner(ROOT)
+        self.assertEqual(owner['checks'],29)
+        self.assertEqual([r['path'] for r in owner['inputs']],
+                         ['compiler/test-contract-call-binding.ss','flake.lock'])
+        self.assertEqual(owner['command'],['nix','develop','--command','scheme',
+                         '--compile-imported-libraries','--script','compiler/test-contract-call-binding.ss'])
+        with tempfile.TemporaryDirectory() as d:
+            for row in owner['inputs']:
+                p=Path(d,row['path']);p.parent.mkdir(parents=True,exist_ok=True)
+                p.write_bytes((ROOT/row['path']).read_bytes())
+            with mock.patch.object(m,'sources'):
+                self.assertEqual(m.binding_owner(Path(d)),owner)
+                for row in owner['inputs']:
+                    p=Path(d,row['path']);raw=p.read_bytes();p.write_bytes(raw+b' ')
+                    with self.assertRaises(ValueError):m.binding_owner(Path(d))
+                    p.write_bytes(raw)
+    def test_binding_census_refuses_missing_duplicate_or_failure(self):
+        good='Contract call binding recipe: 29 checks passed; transport/runtime/proof qualification remains separate.\n'
+        m.binding_census(good,{'checks':29})
+        for bad in ['',good+good,good.replace('29','28'),good+'Exception: failed\n',
+                    good+'test 1 failed at bad\n']:
+            with self.assertRaises(ValueError):m.binding_census(bad,{'checks':29})
     def test_external_source_invocation_is_required_in_source_shell(self):
         w=(ROOT/'.github/workflows/build-compiler.yml').read_text()
         start=w.index('      - name: Run compiler tests\n')
@@ -67,6 +90,11 @@ class SchemeOwnerControls(unittest.TestCase):
         self.assertIn('"$RUNNER_TEMP/scheme-current/external-output"',block)
         self.assertLess(block.index('check-external'),block.index('compiler/test-rust-external-contract-call-ir.ss'))
         self.assertLess(block.index('compiler/test-rust-external-contract-call-ir.ss'),block.index('verify-external'))
+        self.assertLess(block.index('verify-external'),block.index('check-binding'))
+        self.assertIn('nix develop --command scheme --compile-imported-libraries --script compiler/test-contract-call-binding.ss',block)
+        self.assertIn('"$RUNNER_TEMP/scheme-current/binding.log"',block)
+        self.assertLess(block.index('check-binding'),block.index('compiler/test-contract-call-binding.ss'))
+        self.assertLess(block.index('compiler/test-contract-call-binding.ss'),block.index('verify-binding'))
         self.assertNotIn('continue-on-error',block)
     def test_both_owners_remain_required_and_profiled(self):
         w=(ROOT/'.github/workflows/build-compiler.yml').read_text();complete=w.split('  complete:\n',1)[1]

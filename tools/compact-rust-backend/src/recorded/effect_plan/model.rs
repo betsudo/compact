@@ -115,6 +115,12 @@ pub(super) enum Conversion {
 }
 #[derive(Clone, Debug)]
 pub(super) enum Operation {
+    /// Private test-driver operation, never admitted by ordinary lowering.
+    ExternalCall {
+        site: usize,
+        receiver: Value,
+        arguments: Vec<Value>,
+    },
     Literal(Literal),
     EnumVariant {
         variant: String,
