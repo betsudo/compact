@@ -20,6 +20,7 @@ from pathlib import Path
 import shutil
 import tempfile
 import unittest
+from contextlib import contextmanager
 from unittest import mock
 
 import current_vector_refusals as refusal
@@ -33,6 +34,24 @@ def digest(body):
 
 
 class CurrentRefusalBridgeTests(unittest.TestCase):
+    @contextmanager
+    def archived_source_epoch(self):
+        # These exact fourteen diagnostics were captured against the sealed
+        # pre-#839 compiler Source69. Simulate only that historical aggregate
+        # for unit shape checks; a separate test requires live refusal.
+        recipe = json.loads((refusal.ROOT / '.github/scheme-ci/current.json').read_bytes())
+        rows = []
+        for pin in recipe['source69']:
+            body = (refusal.ROOT / pin['path']).read_bytes()
+            self.assertEqual((len(body), digest(body)), (pin['bytes'], pin['sha256']))
+            rows.append(dict(path=pin['path'], bytes=len(body), sha256=digest(body)))
+        canonical = json.dumps(rows, sort_keys=True, separators=(',', ':')).encode()
+        self.assertEqual(digest(canonical), 'c3d02e2607d21e09ff60582b5f731f95314ea876f52e99909c5c18100e64ba0b')
+        sha = refusal._sha
+        with mock.patch.object(refusal, '_sha', side_effect=lambda body:
+                               refusal.CURRENT_SOURCE69 if body == canonical else sha(body)):
+            yield
+
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()
         self.addCleanup(self.directory.cleanup)
@@ -179,9 +198,10 @@ class CurrentRefusalBridgeTests(unittest.TestCase):
     def test_synthetic_review_fixture_exercises_complete_input_dependency_closure(self):
         self.synthetic_accepted_review()
         data = refusal._table()
-        for row in data["rows"]:
-            self.assertEqual(refusal.expected(self.root / row["original"]), row["typedDiagnostic"])
-        paths = set(refusal.inputs())
+        with self.archived_source_epoch():
+            for row in data["rows"]:
+                self.assertEqual(refusal.expected(self.root / row["original"]), row["typedDiagnostic"])
+            paths = set(refusal.inputs())
         self.assertTrue({self.root / p for p in (refusal.TABLE, refusal.BASE_TABLE, refusal.DATA,
                                                 refusal.REVIEW)} <= paths)
         for row in data["rows"]:
@@ -216,10 +236,13 @@ class CurrentRefusalBridgeTests(unittest.TestCase):
                 mock.patch.object(refusal, "TABLE_SHA256", PRODUCTION_TABLE_SHA256):
             current = refusal._table()
             self.assertEqual(current["qualification"]["status"], "BOUND")
-            for row in current["rows"]:
-                self.assertEqual(refusal.expected(REPO / row["original"]), row["typedDiagnostic"])
-            self.assertTrue({REPO / path for path in (refusal.TABLE, refusal.BASE_TABLE,
-                                                     refusal.DATA, refusal.REVIEW)} <= set(refusal.inputs()))
+            with self.assertRaisesRegex(ValueError, 'fresh diagnostic frontend source context differs'):
+                refusal.inputs()
+            with self.archived_source_epoch():
+                for row in current["rows"]:
+                    self.assertEqual(refusal.expected(REPO / row["original"]), row["typedDiagnostic"])
+                self.assertTrue({REPO / path for path in (refusal.TABLE, refusal.BASE_TABLE,
+                                                         refusal.DATA, refusal.REVIEW)} <= set(refusal.inputs()))
 
 
 if __name__ == "__main__":

@@ -53,7 +53,7 @@ def pre_pr839_body(live, name, *, body=None):
     """Recover an exact sealed cohort body from this branch's live source."""
     fixture=Path(__file__).with_name('test-fixtures')/'native-vector-legacy/pre-pr839-compiler-source-inverse-v1.json'
     raw=fixture.read_bytes()
-    driver.need(hashlib.sha256(raw).hexdigest()=='b4037214805d86660390deec78b3e7242e95ae649d7adcb39f0dc7c5ef3c4cb2',
+    driver.need(hashlib.sha256(raw).hexdigest()=='309ddcc116feab0d39ed4d1a3eda72a4e8b4f7a32ed9883a096964570c9c65a8',
                 'immutable pre-PR839 test inverse required')
     value=json.loads(raw)
     driver.need(value['schema']=='test-only-pre-pr839-compiler-source-inverse/v1'

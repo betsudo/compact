@@ -1,7 +1,7 @@
 {
   "baseCommit": "ecf003dfd61493fc5f13950a0b5c96f2dab6569d",
   "schema": "test-only-pre-pr839-compiler-source-inverse/v1",
-  "scope": "Reconstruct only sealed historical Source69 test bodies; never qualify the live compiler epoch.",
+  "scope": "Reconstruct only sealed historical Source69 and RAW context test bodies; never qualify the live source epoch.",
   "sources": {
     "compiler/circuit-passes.ss": {
       "currentBytes": 216264,
@@ -58,6 +58,50 @@
       ],
       "previousBytes": 300290,
       "previousSHA256": "534ac91df138deb28889e462e2e975ad0021f4b4abc866d117b998f2872bb764"
+    },
+    "runtime-rs/src/recording.rs": {
+      "currentBytes": 30996,
+      "currentSHA256": "c2aa69ca3175e22b3a507b129260bfab8cea0af843acd0bf11b64b2d965791d4",
+      "predecessorReconstruction": [
+        {
+          "current": "#[cfg(feature = \"ledger-transaction\")]\nmod external_call;\n",
+          "previous": ""
+        }
+      ],
+      "previousBytes": 30938,
+      "previousSHA256": "ac0bc1354ce95a296e61b70b52c0ca10b34f5767719ce37a723ebb4aea54f6bd"
+    },
+    "runtime-rs/src/transaction.rs": {
+      "currentBytes": 49163,
+      "currentSHA256": "5533fd806b0b081dc4080287f3de9aa086f2da4acc7344a571889fab5a654baf",
+      "predecessorReconstruction": [
+        {
+          "current": "pub use midnight_ledger_v9::structure::LedgerState;\n",
+          "previous": ""
+        },
+        {
+          "current": "    INITIAL_PARAMETERS, Intent, ProofPreimageMarker, Signature, Transaction,\n",
+          "previous": "    INITIAL_PARAMETERS, Intent, LedgerState, ProofPreimageMarker, Signature, Transaction,\n"
+        },
+        {
+          "current": "};\nmod external_call;\n#[doc(hidden)]\npub use external_call::{\n    ExternalCallContext, ExternalCallDispatch, ExternalCallError, ObservedExternalCallOutcome,\n",
+          "previous": ""
+        },
+        {
+          "current": "    validate_recording_identity(&public, execution)?;\n",
+          "previous": "    if public.verify_ops().is_empty() {\n        return Err(PrepareCallError::EmptyTranscript);\n    }\n    if public.initial_coin_public_key() != public.final_coin_public_key()\n        || public.final_coin_public_key() != execution.context.own_coin_public_key().ok()\n    {\n        return Err(PrepareCallError::CoinPublicKeyMismatch);\n    }\n    if public.final_intents() != execution.context.circuit_zswap()\n        || !public.initial_intents().is_empty()\n    {\n        return Err(PrepareCallError::ZswapPlanMismatch);\n    }\n"
+        },
+        {
+          "current": "    let replay = replay_recording(&public, execution)?;\n    let (context, program) = public.into_parts();\n    Ok((\n        PreTranscript {\n            context,\n            program,\n            comm_comm: None,\n        },\n        replay.effects,\n    ))\n}\n\n// Checks recording identity without making an offer/transport admission decision.\n// Observed external outcomes are witnesses, not prepared transactions.\nfn validate_recording_identity<Private, Output, D: DB>(\n    public: &PublicTrace<D>,\n    execution: &CircuitResult<Private, Output, D>,\n) -> Result<(), PrepareCallError> {\n    if public.verify_ops().is_empty() {\n        return Err(PrepareCallError::EmptyTranscript);\n    }\n    if public.initial_coin_public_key() != public.final_coin_public_key()\n        || public.final_coin_public_key() != execution.context.own_coin_public_key().ok()\n    {\n        return Err(PrepareCallError::CoinPublicKeyMismatch);\n    }\n    if public.final_intents() != execution.context.circuit_zswap()\n        || !public.initial_intents().is_empty()\n    {\n        return Err(PrepareCallError::ZswapPlanMismatch);\n    }\n    Ok(())\n}\n\nfn replay_recording<Private, Output, D: DB>(\n    public: &PublicTrace<D>,\n    execution: &CircuitResult<Private, Output, D>,\n) -> Result<crate::ledger::QueryContext<D>, PrepareCallError> {\n",
+          "previous": ""
+        },
+        {
+          "current": "    Ok(replay.context)\n",
+          "previous": "    let (context, program) = public.into_parts();\n    Ok((\n        PreTranscript {\n            context,\n            program,\n            comm_comm: None,\n        },\n        replay.context.effects,\n    ))\n"
+        }
+      ],
+      "previousBytes": 48309,
+      "previousSHA256": "4f5ff6507ff3344b97ee7463fa827042695bddd47dd72849e7a1146fb711c1d2"
     }
   }
 }

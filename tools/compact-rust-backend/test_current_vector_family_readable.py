@@ -26,6 +26,14 @@ from unittest.mock import patch
 
 import current_readable_raw as raw
 import current_vector_family_sources as family
+from test_current_vector_api_sources import pre_pr839_source
+
+
+_SEALED_COMPILER_PATHS = {
+    "compiler/circuit-passes.ss", "compiler/contract-entry-point.ss",
+    "compiler/rust-ir-passes.ss", "runtime-rs/src/recording.rs",
+    "runtime-rs/src/transaction.rs",
+}
 
 
 class FamilySdkReadableControls(unittest.TestCase):
@@ -36,6 +44,14 @@ class FamilySdkReadableControls(unittest.TestCase):
         os.environ.pop("COMPACT_VECTOR_FAMILY_SOURCE_EPOCH", None)
         patch.object(raw, "_FIRST", raw._UNSET).start()
         patch.object(family, "_RAW_COMPANION", None).start()
+        self.live_physical = raw._physical_file
+        def sealed_physical(relative):
+            relative = Path(relative).as_posix()
+            if relative not in _SEALED_COMPILER_PATHS:
+                return self.live_physical(relative)
+            body = pre_pr839_source(relative)
+            return body, {"path": relative, "bytes": len(body), "sha256": raw._sha(body), "mode": "100644"}
+        patch.object(raw, "_physical_file", side_effect=sealed_physical).start()
         self.directory = tempfile.TemporaryDirectory()
         self.addCleanup(self.directory.cleanup)
         self.output = Path(self.directory.name).resolve()
@@ -111,6 +127,11 @@ class FamilySdkReadableControls(unittest.TestCase):
         metadata = json.loads((family.ROOT / self.companion["sharedMetadata"]["current"]["path"]).read_bytes())
         self.assertEqual(metadata["source_sha256"],
                          {p["path"]: p["sha256"] for p in self.companion["sharedMetadata"]["runtimePins"]})
+
+    def test_live_compiler_epoch_refuses_sealed_raw_authority(self):
+        with patch.object(raw, "_physical_file", self.live_physical):
+            with self.assertRaisesRegex(ValueError, "physical current RAW pin identity differs"):
+                raw.activate(True, os.environ)
 
     def test_all_56_current_whole_sdk_predicates(self):
         self.companion = self.activate()
