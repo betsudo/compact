@@ -2482,7 +2482,8 @@ The retained full-slice trial at `83811de` passed Docker Chez 10.3 frontend
 entrypoint/external-IR/binding owners (29/45/29) under emulated AMD64 on Linux
 ARM64. The Scheme binding recipe is deferred from #839 because the three
 changed compiler Source69 files require a new signed current75/Vector cohort.
-#839 keeps the signed compiler epoch and carries the private Rust backend and
+The runtime source closure expands from 118 to 120; [#840](https://github.com/betsudo/compact/issues/840)
+tracks the signed successor. #839 keeps the signed compiler epoch and carries the private Rust backend and
 runtime slice. The 2,102 original active Rust backend tests passed before a
 new assertion repair; the focused repaired test passed. Actual
 `Map<Uint<64>, Bytes<2048>>` replay failed with `FinalContextMismatch` before
