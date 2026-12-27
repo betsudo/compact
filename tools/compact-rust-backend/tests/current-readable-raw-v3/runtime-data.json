@@ -1,0 +1,71 @@
+{
+  "darwinArm64Review": {
+    "captureRunnerSHA256": "c9286f230ef8ede4e1e84021ee6d9442d1faa9493d0a565a331261d377853546",
+    "changedVectorMembers": {
+      "compiler/contract-info.json": 56,
+      "compiler/rust-compatibility.json": 56,
+      "contract/lib.rs": 49
+    },
+    "compilerRecipeSHA256": "c52b865ec291e6a7990c46b2491275f06cc8c109ec00f352f3ddcbdcccb81f33",
+    "counts": {
+      "cases": 76,
+      "metadata120": 76,
+      "rawLibrariesEqual": 76,
+      "vectorCases": 56,
+      "vectorIREqual": 56,
+      "vectorMembers": 565,
+      "vectorMembersEqual": 404,
+      "vectorProgramsEqual": 59,
+      "vectorRustGoldenEqual": 7
+    },
+    "nativeLinuxQualified": false,
+    "originalCommandsSHA256": "feb1c6fb4be977a83b9ed1da48dd0d40673bc8c2e1919bc1def37bb9f0243d24",
+    "originalRefusalsExact": 2,
+    "originalSpecSHA256": "12ab7deaef93afb6e5a0db9db9a5ca969a6bc37186af79be28a941a7dbbee4b1",
+    "proofExecuted": false,
+    "readbackSHA256": "ce379dda87396051e3cc6c503a4a7a9c1437922af2ab2bdd17d526a5d258811a",
+    "receiptSHA256": {
+      "mac-raw76-0to9-33b-v1": "be106a7d0518a721cd41c7571783fbdc041593ad4a2cf32ffaed7bc054bcd4e2",
+      "mac-raw76-10to75-33b-v1": "f9c1a075fd6568a4dc6a33a1949f72431f782a800f34a390468c99baf97d7d3c",
+      "mac-raw76-refusals-33b-v1": "43c0c8b966cd3e5a6c8f3fa15822a119badf7d47248b8bdbdbf133d1931ecc66"
+    },
+    "schema": "local-raw76-full-readback/v1",
+    "sdkQualified": false,
+    "source430Issued": false,
+    "status": "PASS_UNQUALIFIED_DARWIN_ARM64"
+  },
+  "metadata": {
+    "bundled-source": {
+      "bytes": 17811,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/tests/current-readable-raw-v3/rust-compatibility-bundled-source.json",
+      "sha256": "597d7e1602005e638434e9db636b8b5177318a05860139a1a463aec95a5a30d9"
+    },
+    "shared-source": {
+      "bytes": 17810,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/tests/current-readable-raw-v3/rust-compatibility-shared-source.json",
+      "sha256": "991434ee82a90d258f0ebdc5d19f52368fbbaad8065205c462f566a97abf2a7c"
+    }
+  },
+  "nativeLinuxQualified": false,
+  "predecessor": {
+    "bytes": 1501,
+    "mode": "100644",
+    "path": "tools/compact-rust-backend/tests/current-readable-raw-v2/manifest.json",
+    "sha256": "9786b595e1372e9606d3febfb044c1a5626785842ba212e201199ce49a42662b"
+  },
+  "proofExecuted": false,
+  "qualified": false,
+  "rawSelectorArmed": false,
+  "runtimeSourceCandidate": {
+    "bytes": 24440,
+    "mode": "100644",
+    "path": "tools/compact-rust-backend/tests/current-readable-raw-v3/source-candidate.json",
+    "sha256": "dd037e6a878bed0d539217fcc44bb3d3ecbb63dfb348658a80d40f559e9f66d6"
+  },
+  "schema": "compact-current-readable-raw-runtime-data/v1",
+  "source430Issued": false,
+  "sourceCommit": "33b52483063838ef872ce051a8734c46ab2bc2e6",
+  "status": "DATA_ONLY_UNQUALIFIED"
+}
