@@ -3240,7 +3240,10 @@ The retained full-slice evidence at `83811de` passed 29 entrypoint, 45
 external-call IR and 29 binding helper checks with Chez 10.3 under emulated
 AMD64 on a Linux ARM64 host. That Scheme binding recipe is deferred from #839:
 changing three compiler Source69 files requires a new signed current75/Vector
-cohort. The PR keeps the previously signed compiler epoch and delivers the
+cohort. The runtime changes also expand the RAW source closure from 118 to 120;
+[#840](https://github.com/betsudo/compact/issues/840) tracks its reviewed
+successor and current proof admission. The PR keeps the previously signed
+compiler epoch and delivers the
 private Rust backend and runtime checks. The Rust
 backend's 2,102 original active tests passed before its new nominal assertion
 was repaired; that focused assertion then passed. A real `Map<Uint<64>,
