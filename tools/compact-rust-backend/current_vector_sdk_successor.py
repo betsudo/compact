@@ -27,6 +27,7 @@ import copy
 import hashlib
 import json
 from pathlib import Path
+import platform
 import tomllib
 
 import current_readable_raw as historical
@@ -191,6 +192,8 @@ def inspect_candidate():
 
 
 def _signed_context():
+    need(platform.system() + '/' + platform.machine() in ('Darwin/arm64', 'Linux/aarch64'),
+         'Vector SDK successor platform outside signed scope')
     body, subject_pin, stable_context, _ = _subject()
     try:
         signature, signature_pin = historical._physical_file(SIGNATURE)

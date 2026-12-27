@@ -120,8 +120,22 @@ def main():
     parser.add_argument("--ts-runtime", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--current-readable-raw", action="store_true")
+    parser.add_argument("--current-vector-sdk-successor", action="store_true")
     args = parser.parse_args()
-    if args.current_readable_raw:
+    require(not (args.current_readable_raw and args.current_vector_sdk_successor),
+            "one current Vector SDK expectation profile required")
+    sdk = sdk_context = None
+    if args.current_vector_sdk_successor:
+        require(not any(key in os.environ for key in (
+            "COMPACT_CURRENT_READABLE_RAW_EPOCH", "COMPACT_VECTOR_FAMILY_SOURCE_EPOCH",
+            "COMPACT_EXTENDED_API_SOURCE_EPOCH", "COMPACT_EXTENDED_READABLE_SDK_EPOCH",
+            "COMPACT_EXTENDED_READABLE_SDK_PROFILE"))
+            and not any(key.startswith("COMPACT_VECTOR_QUALIFICATION_")
+                        for key in os.environ),
+            "mixed current Vector SDK expectation profile refused")
+        import current_vector_sdk_successor as sdk
+        sdk_context = sdk._signed_context()
+    elif args.current_readable_raw:
         import current_readable_raw
         current_readable_raw.activate(True, os.environ)
     else:
@@ -247,7 +261,11 @@ def main():
                     require("origin label/category differs" in str(e), "origin mutation hit unrelated guard")
                 else:
                     raise ValueError("return conversion relabeled as supplied")
-            family_api.validate_sdk(original_source, target)
+            if sdk is None:
+                family_api.validate_sdk(original_source, target)
+            else:
+                report.setdefault("signed_sdk_expectations", {})[name] = sdk.validate_signed(
+                    "direct_stateful_vector_literal_returns", name, target)
             programs = inventory(target / "contract/checked-programs")
             require(programs == inventory(selected_programs),
                     "complete Ledger 9 Program roster differs: " + name)
@@ -402,6 +420,11 @@ def main():
             require(digest(path) == sha, "tool/compiler receipt changed: " + path)
         require(reject_compiler_overrides(configuration_environment) == configuration,
                 "Cargo configuration membership or bytes changed during qualification")
+        if sdk is not None:
+            require(sdk._signed_context() == sdk_context
+                    and set(report.get("signed_sdk_expectations", {}))
+                        == {spec["source"] for spec in definitions},
+                    "complete signed Vector SDK expectations changed during qualification")
         require(git("rev-parse", "HEAD") == head and not git("status", "--porcelain"), "clean HEAD changed during qualification")
         report.update(status="passed", rust_tests=case_count, pure_routes=pure_routes, stateful_routes=stateful_routes, generated_hashes=snapshots)
     except Exception as e:

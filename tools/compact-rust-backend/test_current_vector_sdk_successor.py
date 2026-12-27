@@ -107,6 +107,14 @@ class VectorSdkSuccessorCandidateTests(unittest.TestCase):
                 sdk.validate_signed('direct_stateful_vector_literal_returns', 'empty', '/unused')
             compared.assert_not_called()
 
+    def test_linux_x86_platform_refuses_before_comparison(self):
+        with mock.patch.object(sdk.platform, 'system', return_value='Linux'), \
+                mock.patch.object(sdk.platform, 'machine', return_value='x86_64'), \
+                mock.patch.object(sdk.stable, 'compare_signed') as compared:
+            with self.assertRaisesRegex(ValueError, 'platform outside signed scope'):
+                sdk.validate_signed('direct_stateful_vector_literal_returns', 'empty', '/unused')
+            compared.assert_not_called()
+
     def test_wrong_new_signature_refuses_before_stable_comparison(self):
         with mock.patch.object(sdk, 'SIGNATURE', sdk.stable.SIGNATURE), \
                 mock.patch.object(sdk.stable, 'compare_signed') as compared:

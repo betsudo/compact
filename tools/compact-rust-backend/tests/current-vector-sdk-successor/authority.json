@@ -228,10 +228,10 @@
   "runtimeSources": 120,
   "schema": "compact-current-vector-sdk-successor-authority/v1",
   "sdkCode": {
-    "bytes": 15900,
+    "bytes": 16071,
     "mode": "100644",
     "path": "tools/compact-rust-backend/current_vector_sdk_successor.py",
-    "sha256": "3ef0e77ea414d1d33b046ac8bd44e9cf850edbe017f9d498a935d7e556a1b53d"
+    "sha256": "04db174c7aed92e3de32846b3311752c53dfa58d2e5d7a310adc2635d929d9cd"
   },
   "selectedCases": 56,
   "sharedMetadata": {
