@@ -3,7 +3,7 @@
     "bytes": 9820,
     "mode": "100644",
     "path": "tools/compact-rust-backend/current_vector_output_authority.py",
-    "sha256": "d1739f4629a35968df99c41c5f49b890e502c9d9ae694739f7ea73764e18e69e"
+    "sha256": "783710a4575f10a48fc5efac701225ea38ca0f40d257a84e81344a7ac5cd0c66"
   },
   "basisView": {
     "bytes": 2667,
@@ -109,10 +109,10 @@
   "schema": "compact-current-vector-output-authority/v1",
   "selectedCases": 56,
   "signatureVerifierCode": {
-    "bytes": 12666,
+    "bytes": 13211,
     "mode": "100644",
     "path": "tools/compact-rust-backend/current_readable_raw_v3_selector.py",
-    "sha256": "a1374a76852cb510954b1e65cc064531d53814755b66f3d505efc64c8ea8104c"
+    "sha256": "df7f8d953c15d2e4f42f7b8aa6918fe42c2f4ccfe2f3ea6fc843745ace2deb11"
   },
   "signer": "F8851C118C66BF98DB9B1B5DB75A9FB8C6327844",
   "stableMembers": 565,
