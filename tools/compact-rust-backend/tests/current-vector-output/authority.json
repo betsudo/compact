@@ -1,0 +1,127 @@
+{
+  "authorityCode": {
+    "bytes": 9820,
+    "mode": "100644",
+    "path": "tools/compact-rust-backend/current_vector_output_authority.py",
+    "sha256": "d1739f4629a35968df99c41c5f49b890e502c9d9ae694739f7ea73764e18e69e"
+  },
+  "basisView": {
+    "bytes": 2667,
+    "mode": "100644",
+    "path": "tools/compact-rust-backend/tests/current-readable-raw-v3/runtime-view.json",
+    "sha256": "f867eccf1db577bd753670267a8f2586f0ccf8ef71d3bcfef014ac06ca4dcbfa"
+  },
+  "codeClosure": [
+    {
+      "bytes": 26937,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/current_readable_raw.py",
+      "sha256": "b0ced0859143d4e1f77948b852a0aa248b1865eb11788e991246cff490897928"
+    },
+    {
+      "bytes": 10285,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/current_readable_raw_runtime_view.py",
+      "sha256": "8b4ccf52e080a47294c19de8af762ffedc1303bcbb1d4b3d034cf4677a5b4b92"
+    },
+    {
+      "bytes": 11095,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/current_readable_raw_runtime_data.py",
+      "sha256": "6707bbc2ebe9d1e49db7cac9b23a07f2938499f72e0f3de95989e08f998ddf87"
+    },
+    {
+      "bytes": 7419,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/current_readable_raw_runtime_successor.py",
+      "sha256": "64889ea348cea9de26ff3e405b7439b90e2081b04806d2ad29db492b185b0670"
+    },
+    {
+      "bytes": 24549,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/current_vector_family_sources.py",
+      "sha256": "120a24b5880a97bd2a1b10774c2e6d200067b103161eb94e1679080cb110fb83"
+    },
+    {
+      "bytes": 5879,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/current_strict_sources.py",
+      "sha256": "70d821599713c9f3e47455d0cabd60098d8ec35f5872aaf50a7aedac5f3686d1"
+    },
+    {
+      "bytes": 13272,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/current_vector_refusals.py",
+      "sha256": "6616575bdcc714e38357340dd7ef539eb2e4738405b8d1950ca3bc489beb5d4f"
+    }
+  ],
+  "comparatorCode": {
+    "bytes": 9674,
+    "mode": "100644",
+    "path": "tools/compact-rust-backend/current_vector_output_data.py",
+    "sha256": "42f10f19dc2bdb582e8430a1dae7655affd37f26ebb7f50841b4e39b4a8d11a7"
+  },
+  "comparatorHead": "be99a8d725b29047faa43b66b2fc8aa9f142c770",
+  "comparatorReviewSHA256": "b2b77f8f168b3c5b3e93f69b559e3dc7325bb901aa4920ca5758c92b809c6735",
+  "dataHead": "7e452d5943884d715d200d3788a679198d80debe",
+  "dataReviewSHA256": "12581220848899cf68353078ad1657006ca9801b3b09cf6bb08c466e0d10f02a",
+  "gpgvBinaries": {
+    "Darwin/arm64": {
+      "bytes": 557232,
+      "path": "/opt/homebrew/Cellar/gnupg/2.5.24_1/bin/gpgv",
+      "sha256": "e4596cdf9543e1d6349c775913ef1d19a8c9f428b86e936fb4aca2187660e97c"
+    },
+    "Linux/aarch64": {
+      "bytes": 527184,
+      "path": "/usr/bin/gpgv",
+      "sha256": "26999f2766739b3df31c6c355856440bbd7377a5a19ebcf3f6cfe4cfb3c42f69"
+    }
+  },
+  "grant": "VECTOR_STABLE_MEMBER_EXPECTATIONS",
+  "key": {
+    "bytes": 1704,
+    "mode": "100644",
+    "path": ".github/keys/ledger9-vector-source-signing.asc",
+    "sha256": "b0805d6781792f7cc9d49a864315af1511c5a246975c8415073182061f59cf62"
+  },
+  "keyring": {
+    "bytes": 1198,
+    "mode": "100644",
+    "path": ".github/keys/ledger9-vector-source-signing.gpg",
+    "sha256": "ebf4f56c2a0374e51f43da72fa76e9df4e9faf94b9b8afb89f8aadf9450011c0"
+  },
+  "notQualifiedFor": [
+    "READABLE_SDK",
+    "VECTOR_PROOFS",
+    "SOURCE430",
+    "SDK_PROOF_VERIFICATION",
+    "FUNDED_APPLICATION",
+    "PUBLIC_ENTRYPOINT",
+    "TWO_CONTRACT_FINALIZATION",
+    "NATIVE_LINUX_INTEGRATION",
+    "CARGO_FEATURE",
+    "GENERATED_RUST_BINDINGS",
+    "ROOT_BOUND_MEMBER_EXPECTATIONS",
+    "RAW_SELECTOR"
+  ],
+  "repository": "betsudo/compact",
+  "rootBoundMembers": 168,
+  "schema": "compact-current-vector-output-authority/v1",
+  "selectedCases": 56,
+  "signatureVerifierCode": {
+    "bytes": 12666,
+    "mode": "100644",
+    "path": "tools/compact-rust-backend/current_readable_raw_v3_selector.py",
+    "sha256": "a1374a76852cb510954b1e65cc064531d53814755b66f3d505efc64c8ea8104c"
+  },
+  "signer": "F8851C118C66BF98DB9B1B5DB75A9FB8C6327844",
+  "stableMembers": 565,
+  "vectorIR": 56,
+  "vectorPrograms": 59,
+  "vectorTable": {
+    "bytes": 544468,
+    "mode": "100644",
+    "path": "tools/compact-rust-backend/tests/vector-family-current/sources.json",
+    "sha256": "4ccb963a493e6761c6ec1d8dfe461f79d0ad746e0d148b4f88256f00aa7d17c3"
+  }
+}
