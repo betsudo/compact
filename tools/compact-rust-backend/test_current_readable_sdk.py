@@ -321,17 +321,15 @@ class CurrentReadableCohortAdmissionTests(unittest.TestCase):
 
     @contextmanager
     def archived_context(self):
-        # The accepted PR831 cohort predates the compiler and runtime edits in
-        # this checkout. Exercise its downstream shape without pretending that
-        # the five historical source pins still authenticate live files.
+        # The accepted PR831 cohort predates the runtime edits in this
+        # checkout. Exercise its downstream shape without treating historical
+        # runtime pins as live files.
         import current_readable_raw as raw
         data = raw._active_view()
         archived = {pin['path']: pin for pin in data['contextPins'] if pin['path'] in {
-            'compiler/circuit-passes.ss', 'compiler/contract-entry-point.ss',
-            'compiler/rust-ir-passes.ss', 'runtime-rs/src/recording.rs',
-            'runtime-rs/src/transaction.rs',
+            'runtime-rs/src/recording.rs', 'runtime-rs/src/transaction.rs',
         }}
-        self.assertEqual(len(archived), 5)
+        self.assertEqual(len(archived), 2)
         self.assertEqual({pin['path'] for pin in data['contextPins']
                           if raw._physical_file(pin['path'])[1] != pin}, set(archived))
         physical = raw._physical

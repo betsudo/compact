@@ -2476,17 +2476,22 @@ combined-head qualification is required, not automatic integration.
 Finish this gas iteration and the next coherent PR, save the handoff, then pause
 new migration features and stabilize existing PRs and the merge-stream plan.
 
-### 2026-12-27 — Shared call-proof binding remains a local compile slice
+### 2026-12-27 — Private call-proof binding remains a local compile slice
 
-At base `ecf003df`, the bounded shared-call branch passed Docker Chez 10.3
-frontend entrypoint/external-IR/binding owners (29/45/29) under emulated AMD64
-on Linux ARM64. The 2,102 original active Rust backend tests passed before a
+The retained full-slice trial at `83811de` passed Docker Chez 10.3 frontend
+entrypoint/external-IR/binding owners (29/45/29) under emulated AMD64 on Linux
+ARM64. The Scheme binding recipe is deferred from #839 because the three
+changed compiler Source69 files require a new signed current75/Vector cohort.
+#839 keeps the signed compiler epoch and carries the private Rust backend and
+runtime slice. The 2,102 original active Rust backend tests passed before a
 new assertion repair; the focused repaired test passed. Actual
 `Map<Uint<64>, Bytes<2048>>` replay failed with `FinalContextMismatch` before
 the semantic-state repair, then all 15 external-call outcome tests passed.
-Actual compiler IR generated the private Caller (`4cf9d231…`); the complete
+Actual compiler IR generated the private Caller (`4cf9d231…`) in the full-slice
+trial; the complete
 Caller plus checked-dispatch provider typechecked on Mac ARM64 and Linux ARM64
-Docker with Rust 1.99 and local ledger crate 1.0.2.
+Docker with Rust 1.99 and local ledger crate 1.0.2. Those results do not qualify
+the narrowed PR head.
 
 The adapter retained the pinned EntryPoint originals and 19 source identities;
 its 25 outputs are `STAGED_NOT_EXECUTED`. This adds no original execution,

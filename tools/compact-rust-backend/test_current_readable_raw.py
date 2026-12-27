@@ -48,9 +48,7 @@ class CurrentRawAuthorityTests(unittest.TestCase):
         cls.base = json.loads(raw.BASE_TABLE.read_bytes())
         cls.wrapper = json.loads(raw.TABLE.read_bytes())
         active = raw._active_view()
-        archived_paths = {'compiler/circuit-passes.ss', 'compiler/contract-entry-point.ss',
-                          'compiler/rust-ir-passes.ss', 'runtime-rs/src/recording.rs',
-                          'runtime-rs/src/transaction.rs'}
+        archived_paths = {'runtime-rs/src/recording.rs', 'runtime-rs/src/transaction.rs'}
         cls.archived_context_pins = {pin['path']: pin for pin in active['contextPins']
                                      if pin['path'] in archived_paths}
         assert set(cls.archived_context_pins) == archived_paths

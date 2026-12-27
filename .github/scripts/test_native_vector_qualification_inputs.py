@@ -20,14 +20,6 @@ spec = importlib.util.spec_from_file_location('handoff', Path(__file__).with_nam
 handoff = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(handoff)
 
-# The successor cohort is a sealed historical fixture. The live Scheme source
-# roster advances when the compiler changes; these are the three pre-#839 rows.
-COHORT_SOURCE_ROWS = {
-    'compiler/circuit-passes.ss': (216013, 'aeb9185485f26983ee1f5c00aab16a59c43e27d8661e0b2e49402bb6411e3111'),
-    'compiler/contract-entry-point.ss': (2356, '2c73b4a2656106e9fa16594ad290d04099f92d1ebf8918b45ba1ab374d484899'),
-    'compiler/rust-ir-passes.ss': (300290, '534ac91df138deb28889e462e2e975ad0021f4b4abc866d117b998f2872bb764'),
-}
-
 
 class HandoffTests(unittest.TestCase):
     def setUp(self):
@@ -76,30 +68,15 @@ class HandoffTests(unittest.TestCase):
                 value[name] = dict(value[name], bytes=size, sha256=sha)
         return q.cohort_shape(value)
 
-    def source_capture(self, current=True, live=False):
+    def source_capture(self, current=True):
         rows = json.loads((REPO / '.github/scheme-ci/current.json').read_bytes())['source69']
         rows = sorted(({k: row[k] for k in ('path', 'bytes', 'sha256')} for row in rows), key=lambda row: row['path'])
-        if not live:
-            for row in rows:
-                if row['path'] in COHORT_SOURCE_ROWS:
-                    row['bytes'], row['sha256'] = COHORT_SOURCE_ROWS[row['path']]
         if not current:
             bridge = json.loads((REPO / 'tools/compact-rust-backend/tests/current-readable-raw-v2/manifest.json').read_bytes())
             previous = bridge['compilerContextBridge']['replace'][0]['previous']
             rows = [{k: previous[k] for k in ('path', 'bytes', 'sha256')} if row['path'] == previous['path'] else row for row in rows]
-        if not live:
-            q, _ = handoff.load_validator(self.root)
-            expected = q.CURRENT_SOURCE69 if current else q.PR831_SOURCE69
-            self.assertEqual(q.digest(json.dumps(rows, sort_keys=True, separators=(',', ':')).encode()), expected)
         capture = dict(self.capture, compilerSource=rows)
         self.roles['sourceCapture'] = self.put('capture.json', capture)
-
-    def test_live_compiler_epoch_refuses_sealed_successor_cohort(self):
-        q, _ = handoff.load_validator(self.root)
-        self.source_capture(live=True)
-        with self.assertRaisesRegex(ValueError, 'source epoch differs'):
-            handoff.request('producer', self.roles, self.context, q.Evidence(self.root), q,
-                fixed_profile=q.PR831_PROFILE, cohort=self.cohort(q))
 
     def unqualified_pair(self, q, epoch):
         # Unit metadata only: these rows do not authenticate owners or service results.

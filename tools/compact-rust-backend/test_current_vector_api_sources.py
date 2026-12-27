@@ -27,47 +27,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import current_vector_family_sources as family
 
 
-_PRE_PR839_FIXTURE = (Path(__file__).resolve().parents[2] /
-    ".github/scripts/test-fixtures/native-vector-legacy/pre-pr839-compiler-source-inverse-v1.json")
-_PRE_PR839_SHA256 = "309ddcc116feab0d39ed4d1a3eda72a4e8b4f7a32ed9883a096964570c9c65a8"
-
-
-def pre_pr839_source(relative):
-    """Test-only whole-body inverse for a sealed predecessor Source69 role."""
-    fixture = _PRE_PR839_FIXTURE.read_bytes()
-    if sha(fixture) != _PRE_PR839_SHA256:
-        raise ValueError("sealed test predecessor fixture differs")
-    projection = json.loads(fixture)["sources"][relative]
-    current = (family.ROOT / relative).read_bytes()
-    if len(current) != projection["currentBytes"] or sha(current) != projection["currentSHA256"]:
-        raise ValueError("live test source differs before inverse")
-    text = current.decode()
-    for edit in projection["predecessorReconstruction"]:
-        if not edit["current"] or text.count(edit["current"]) != 1:
-            raise ValueError("unique test predecessor edit required")
-        text = text.replace(edit["current"], edit["previous"], 1)
-    previous = text.encode()
-    if len(previous) != projection["previousBytes"] or sha(previous) != projection["previousSHA256"]:
-        raise ValueError("whole test predecessor differs")
-    return previous
-
-
-def historical_refusal_file(relative, source_file):
-    """Project only sealed Source69 inputs for one historical unit control."""
-    path, body = source_file(relative)
-    projections = json.loads(_PRE_PR839_FIXTURE.read_bytes())["sources"]
-    if relative in projections:
-        body = pre_pr839_source(relative)
-    elif relative == ".github/scheme-ci/current.json":
-        recipe = json.loads(body)
-        for row in recipe["source69"]:
-            if row["path"] in projections:
-                pin = projections[row["path"]]
-                row["bytes"], row["sha256"] = pin["previousBytes"], pin["previousSHA256"]
-        body = json.dumps(recipe).encode()
-    return path, body
-
-
 def sha(body):
     return hashlib.sha256(body).hexdigest()
 
@@ -186,20 +145,15 @@ class ApiSourcesTests(unittest.TestCase):
         data=family._rows()
         self.assertEqual([data["activation"][name] for name in
                           ("freshProducerDescriptor","freshSource69Epoch","nativeLegacyWorkflowBinding")],[None]*3)
-        with self.assertRaisesRegex(ValueError,"fresh diagnostic frontend source context differs"):
-            family._reference_inputs(data)
-        live_file=family.current_vector_refusals._file
-        with patch.object(family.current_vector_refusals,"_file",
-                          side_effect=lambda relative:historical_refusal_file(relative,live_file)):
-            paths=family._reference_inputs(data)
-            self.assertEqual(len(data["entries"])+len(data["retained"]),56)
-            self.assertEqual(sum(len(g["currentSdkFiles"])+len(g["currentRootBoundFiles"]) for g in data["goldens"]),733)
-            self.assertEqual(sum(len(g["currentPrograms"]) for g in data["goldens"]),59)
-            self.assertTrue(all(path.is_file() for path in paths))
-            for operation in (family.inputs,family.epoch,lambda:family.goldens(family.ROOT),
-                              lambda:family.artifacts(family.ROOT),lambda:family.validate_sdk(family.ROOT,family.ROOT)):
-                with self.subTest(operation=operation),self.assertRaisesRegex(ValueError,"unbound"):
-                    operation()
+        paths=family._reference_inputs(data)
+        self.assertEqual(len(data["entries"])+len(data["retained"]),56)
+        self.assertEqual(sum(len(g["currentSdkFiles"])+len(g["currentRootBoundFiles"]) for g in data["goldens"]),733)
+        self.assertEqual(sum(len(g["currentPrograms"]) for g in data["goldens"]),59)
+        self.assertTrue(all(path.is_file() for path in paths))
+        for operation in (family.inputs,family.epoch,lambda:family.goldens(family.ROOT),
+                          lambda:family.artifacts(family.ROOT),lambda:family.validate_sdk(family.ROOT,family.ROOT)):
+            with self.subTest(operation=operation),self.assertRaisesRegex(ValueError,"unbound"):
+                operation()
 
     def test_program_membership_and_absence_refusals(self):
         with tempfile.TemporaryDirectory() as directory:
