@@ -31,6 +31,34 @@ from unittest.mock import patch
 import native_current75_observation as owner
 
 
+def previous_pr828_readability(text):
+    """Invert only the exact later readability hunk for historical hashes."""
+    accepted = 'tools/compact-rust-backend/tests/readability/accepted-pr828-b37a2d117.json'
+    command = '            ' + accepted + ' \\\n'
+    baseline = '            tools/compact-rust-backend/tests/readability/baseline.json \\\n'
+    check = r"""          python3 - <<'PY'
+          import json, os, pathlib
+          accepted = json.loads(pathlib.Path(
+              'tools/compact-rust-backend/tests/readability/accepted-pr828-b37a2d117.json'
+          ).read_text())
+          current = json.loads((pathlib.Path(os.environ['RUST_CHECK_RECEIPTS']) /
+                                'readability.json').read_text())
+          def source_pins(report):
+              rows = {(row['name'], row['path']): row['source_sha256']
+                      for row in report['files']}
+              assert len(rows) == len(report['files']), 'duplicate readability case'
+              return rows
+          assert accepted['corpus_sha256'] == current['corpus_sha256']
+          assert source_pins(accepted) == source_pins(current), \
+              'reviewed generated source bytes changed'
+          assert current['comparison']['passed'], 'readability comparison failed'
+          PY
+"""
+    if text.count(command) != 1 or text.count(check) != 1 or text.count(accepted) != 2:
+        raise ValueError('exact later PR828 readability hunk required')
+    return text.replace(command, baseline, 1).replace(check, '', 1)
+
+
 
 def previous_public_owner_lanes(text):
     """Invert only the exact live lane hunk; historical workflow hashes stay exact."""
@@ -446,15 +474,24 @@ class NativeObservationControls(unittest.TestCase):
 
     def test_three_standard_names_have_an_exact_whole_workflow_inverse(self):
         workflow=previous_selected_tool_inventory(self.source430_workflow())
-        restored=previous_standard_job_names(workflow)
+        restored=previous_pr828_readability(previous_standard_job_names(workflow))
         self.assertEqual(hashlib.sha256(restored.encode()).hexdigest(),'e3b6c8beff6270c66b08921127e1464d0cc4265023bc25df945661c64bd0e77b')
         for name in ('Rust / ${{ matrix.lane }}','Rust / public Python controls','Rust AST / required'):
             with self.subTest(name=name),self.assertRaises(ValueError):
                 previous_standard_job_names(workflow.replace('    name: '+name+'\n','    name: changed\n',1))
 
     def test_source430_whole_inverse_preserves_all_prior_workflow_bytes(self):
-        previous=previous_source430_workflow(previous_selected_tool_inventory(self.source430_workflow()))
+        previous=previous_pr828_readability(previous_source430_workflow(previous_selected_tool_inventory(self.source430_workflow())))
         self.assertEqual(hashlib.sha256(previous.encode()).hexdigest(),'e58f66cdbf7a484ef37eb38be02efc10fea84b78a842ddbf312f61112c0b46b2')
+
+    def test_pr828_readability_inverse_refuses_changed_hunk(self):
+        workflow=self.source430_workflow()
+        self.assertIn('tests/readability/baseline.json',previous_pr828_readability(workflow))
+        with self.assertRaisesRegex(ValueError,'exact later PR828 readability hunk'):
+            previous_pr828_readability(workflow.replace("source_pins(accepted) == source_pins(current)",
+                                                       "source_pins(accepted) == source_pins(other)",1))
+        with self.assertRaisesRegex(ValueError,'exact later PR828 readability hunk'):
+            previous_pr828_readability(workflow.replace('accepted-pr828-b37a2d117.json','changed.json',1))
 
     def test_source430_permission_fixed_asset_and_cli_handoff(self):
         workflow=self.source430_workflow()
