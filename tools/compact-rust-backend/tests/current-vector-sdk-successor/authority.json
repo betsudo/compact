@@ -1,0 +1,271 @@
+{
+  "basisView": {
+    "bytes": 2667,
+    "mode": "100644",
+    "path": "tools/compact-rust-backend/tests/current-readable-raw-v3/runtime-view.json",
+    "sha256": "f867eccf1db577bd753670267a8f2586f0ccf8ef71d3bcfef014ac06ca4dcbfa"
+  },
+  "cargoPatch": {
+    "current": {
+      "crates-io": {
+        "midnight-base-crypto": {
+          "git": "https://github.com/betsudo/midnight-ledger",
+          "rev": "054aaad9a514bc2716fbf19649d4831395608738"
+        },
+        "midnight-circuits": {
+          "git": "https://github.com/betsudo/midnight-zk",
+          "rev": "33b39fa72b806bb398f499fcd9f761b526c9aae6"
+        },
+        "midnight-coin-structure": {
+          "git": "https://github.com/betsudo/midnight-ledger",
+          "rev": "054aaad9a514bc2716fbf19649d4831395608738"
+        },
+        "midnight-curves": {
+          "git": "https://github.com/betsudo/midnight-zk",
+          "rev": "33b39fa72b806bb398f499fcd9f761b526c9aae6"
+        },
+        "midnight-ledger-v9": {
+          "git": "https://github.com/betsudo/midnight-ledger",
+          "rev": "054aaad9a514bc2716fbf19649d4831395608738"
+        },
+        "midnight-onchain-runtime": {
+          "git": "https://github.com/betsudo/midnight-ledger",
+          "rev": "054aaad9a514bc2716fbf19649d4831395608738"
+        },
+        "midnight-onchain-state": {
+          "git": "https://github.com/betsudo/midnight-ledger",
+          "rev": "054aaad9a514bc2716fbf19649d4831395608738"
+        },
+        "midnight-onchain-vm": {
+          "git": "https://github.com/betsudo/midnight-ledger",
+          "rev": "054aaad9a514bc2716fbf19649d4831395608738"
+        },
+        "midnight-proofs": {
+          "git": "https://github.com/betsudo/midnight-zk",
+          "rev": "33b39fa72b806bb398f499fcd9f761b526c9aae6"
+        },
+        "midnight-serialize": {
+          "git": "https://github.com/betsudo/midnight-ledger",
+          "rev": "054aaad9a514bc2716fbf19649d4831395608738"
+        },
+        "midnight-storage": {
+          "git": "https://github.com/betsudo/midnight-ledger",
+          "rev": "054aaad9a514bc2716fbf19649d4831395608738"
+        },
+        "midnight-storage-core": {
+          "git": "https://github.com/betsudo/midnight-ledger",
+          "rev": "054aaad9a514bc2716fbf19649d4831395608738"
+        },
+        "midnight-transient-crypto": {
+          "git": "https://github.com/betsudo/midnight-ledger",
+          "rev": "054aaad9a514bc2716fbf19649d4831395608738",
+          "version": "=3.1.0"
+        },
+        "midnight-zk-stdlib": {
+          "git": "https://github.com/betsudo/midnight-zk",
+          "rev": "33b39fa72b806bb398f499fcd9f761b526c9aae6"
+        },
+        "midnight-zkir-v2": {
+          "git": "https://github.com/betsudo/midnight-ledger",
+          "package": "midnight-zkir",
+          "rev": "054aaad9a514bc2716fbf19649d4831395608738",
+          "version": "=2.2.0"
+        },
+        "midnight-zkir-v3": {
+          "git": "https://github.com/betsudo/midnight-zkir",
+          "package": "midnight-zkir",
+          "rev": "13b5770a5182eb06520ded803065190e5ede3d47",
+          "version": "=3.2.1"
+        },
+        "midnight-zswap": {
+          "git": "https://github.com/betsudo/midnight-ledger",
+          "rev": "054aaad9a514bc2716fbf19649d4831395608738"
+        }
+      }
+    },
+    "historical": {
+      "crates-io": {
+        "midnight-base-crypto": {
+          "git": "https://github.com/betsudo/midnight-ledger",
+          "rev": "1791bde2615462be3674a6f0e66d2346355a777e"
+        },
+        "midnight-circuits": {
+          "git": "https://github.com/betsudo/midnight-zk",
+          "rev": "96834aaca24b561053343bf50b4fc1743ddc26ef"
+        },
+        "midnight-coin-structure": {
+          "git": "https://github.com/betsudo/midnight-ledger",
+          "rev": "1791bde2615462be3674a6f0e66d2346355a777e"
+        },
+        "midnight-curves": {
+          "git": "https://github.com/betsudo/midnight-zk",
+          "rev": "96834aaca24b561053343bf50b4fc1743ddc26ef"
+        },
+        "midnight-ledger-v9": {
+          "git": "https://github.com/betsudo/midnight-ledger",
+          "rev": "1791bde2615462be3674a6f0e66d2346355a777e"
+        },
+        "midnight-onchain-runtime": {
+          "git": "https://github.com/betsudo/midnight-ledger",
+          "rev": "1791bde2615462be3674a6f0e66d2346355a777e"
+        },
+        "midnight-onchain-state": {
+          "git": "https://github.com/betsudo/midnight-ledger",
+          "rev": "1791bde2615462be3674a6f0e66d2346355a777e"
+        },
+        "midnight-onchain-vm": {
+          "git": "https://github.com/betsudo/midnight-ledger",
+          "rev": "1791bde2615462be3674a6f0e66d2346355a777e"
+        },
+        "midnight-proofs": {
+          "git": "https://github.com/betsudo/midnight-zk",
+          "rev": "96834aaca24b561053343bf50b4fc1743ddc26ef"
+        },
+        "midnight-serialize": {
+          "git": "https://github.com/betsudo/midnight-ledger",
+          "rev": "1791bde2615462be3674a6f0e66d2346355a777e"
+        },
+        "midnight-storage": {
+          "git": "https://github.com/betsudo/midnight-ledger",
+          "rev": "1791bde2615462be3674a6f0e66d2346355a777e"
+        },
+        "midnight-storage-core": {
+          "git": "https://github.com/betsudo/midnight-ledger",
+          "rev": "1791bde2615462be3674a6f0e66d2346355a777e"
+        },
+        "midnight-transient-crypto": {
+          "git": "https://github.com/betsudo/midnight-ledger",
+          "rev": "1791bde2615462be3674a6f0e66d2346355a777e",
+          "version": "=3.1.0"
+        },
+        "midnight-zk-stdlib": {
+          "git": "https://github.com/betsudo/midnight-zk",
+          "rev": "96834aaca24b561053343bf50b4fc1743ddc26ef"
+        },
+        "midnight-zkir-v2": {
+          "git": "https://github.com/betsudo/midnight-ledger",
+          "package": "midnight-zkir",
+          "rev": "1791bde2615462be3674a6f0e66d2346355a777e",
+          "version": "=2.2.0"
+        },
+        "midnight-zkir-v3": {
+          "git": "https://github.com/betsudo/midnight-zkir",
+          "package": "midnight-zkir",
+          "rev": "8e508c2bb56811e5de9c755b8cb12f3c4450002f",
+          "version": "=3.2.1"
+        },
+        "midnight-zswap": {
+          "git": "https://github.com/betsudo/midnight-ledger",
+          "rev": "1791bde2615462be3674a6f0e66d2346355a777e"
+        }
+      }
+    }
+  },
+  "compilerSources": 69,
+  "compilerVersionSource": {
+    "bytes": 1083,
+    "mode": "100644",
+    "path": "compiler/compiler-version.ss",
+    "sha256": "8878ec30c09ec093398149cea63c3e12650842e8ed6cf4c46f9ddb0c7f1ef7bc"
+  },
+  "contextSources": 189,
+  "dockerMac76ReviewSHA256": "e4d7d7b2c45e9caa6f70e0624fc8619c530f2c010a9de75bf142191d6ebec30f",
+  "gpgvBinaries": {
+    "Darwin/arm64": {
+      "bytes": 557232,
+      "path": "/opt/homebrew/Cellar/gnupg/2.5.24_1/bin/gpgv",
+      "sha256": "e4596cdf9543e1d6349c775913ef1d19a8c9f428b86e936fb4aca2187660e97c"
+    },
+    "Linux/aarch64": {
+      "bytes": 527184,
+      "path": "/usr/bin/gpgv",
+      "sha256": "26999f2766739b3df31c6c355856440bbd7377a5a19ebcf3f6cfe4cfb3c42f69"
+    }
+  },
+  "grant": "VECTOR_READABLE_SDK_EXPECTATIONS_ONLY",
+  "key": {
+    "bytes": 1704,
+    "mode": "100644",
+    "path": ".github/keys/ledger9-vector-source-signing.asc",
+    "sha256": "b0805d6781792f7cc9d49a864315af1511c5a246975c8415073182061f59cf62"
+  },
+  "keyring": {
+    "bytes": 1198,
+    "mode": "100644",
+    "path": ".github/keys/ledger9-vector-source-signing.gpg",
+    "sha256": "ebf4f56c2a0374e51f43da72fa76e9df4e9faf94b9b8afb89f8aadf9450011c0"
+  },
+  "macVector56ReviewSHA256": "12581220848899cf68353078ad1657006ca9801b3b09cf6bb08c466e0d10f02a",
+  "manifestChangedLeaves": [
+    "compiler/contract-info.json",
+    "compiler/rust-compatibility.json",
+    "contract/Cargo.toml",
+    "contract/index.js.map",
+    "contract/lib.rs"
+  ],
+  "notQualifiedFor": [
+    "SOURCE_API_OWNER",
+    "VECTOR_PROOFS",
+    "SOURCE430",
+    "SDK_PROOF_VERIFICATION",
+    "FUNDED_APPLICATION",
+    "PUBLIC_ENTRYPOINT",
+    "TWO_CONTRACT_FINALIZATION",
+    "NATIVE_LINUX_INTEGRATION",
+    "LINUX_X86_64",
+    "CARGO_EXECUTION"
+  ],
+  "platformScope": [
+    "Darwin/arm64",
+    "Linux/aarch64"
+  ],
+  "repository": "betsudo/compact",
+  "rootBoundMembers": [
+    "compiler/contract-manifest.json",
+    "contract/Cargo.toml",
+    "contract/index.js.map"
+  ],
+  "runtimeSources": 120,
+  "schema": "compact-current-vector-sdk-successor-authority/v1",
+  "sdkCode": {
+    "bytes": 15900,
+    "mode": "100644",
+    "path": "tools/compact-rust-backend/current_vector_sdk_successor.py",
+    "sha256": "3ef0e77ea414d1d33b046ac8bd44e9cf850edbe017f9d498a935d7e556a1b53d"
+  },
+  "selectedCases": 56,
+  "sharedMetadata": {
+    "bytes": 17810,
+    "mode": "100644",
+    "path": "tools/compact-rust-backend/tests/current-readable-raw-v3/rust-compatibility-shared-source.json",
+    "sha256": "991434ee82a90d258f0ebdc5d19f52368fbbaad8065205c462f566a97abf2a7c"
+  },
+  "signer": "F8851C118C66BF98DB9B1B5DB75A9FB8C6327844",
+  "stableCode": {
+    "bytes": 9820,
+    "mode": "100644",
+    "path": "tools/compact-rust-backend/current_vector_output_authority.py",
+    "sha256": "783710a4575f10a48fc5efac701225ea38ca0f40d257a84e81344a7ac5cd0c66"
+  },
+  "stableMembers": 565,
+  "stableSignature": {
+    "bytes": 870,
+    "mode": "100644",
+    "path": "tools/compact-rust-backend/tests/current-vector-output/authority.json.asc",
+    "sha256": "fb837b2f0876ed645421ed7232108b1ba469f793c51fccbb6b500ae02da0b896"
+  },
+  "stableSubject": {
+    "bytes": 4452,
+    "mode": "100644",
+    "path": "tools/compact-rust-backend/tests/current-vector-output/authority.json",
+    "sha256": "4da75a37a901d4b77c60c70da267b8b7c4bb199952abe4716cee08448f746aed"
+  },
+  "vectorIR": 56,
+  "vectorPrograms": 59,
+  "vectorTable": {
+    "bytes": 544468,
+    "mode": "100644",
+    "path": "tools/compact-rust-backend/tests/vector-family-current/sources.json",
+    "sha256": "4ccb963a493e6761c6ec1d8dfe461f79d0ad746e0d148b4f88256f00aa7d17c3"
+  }
+}
