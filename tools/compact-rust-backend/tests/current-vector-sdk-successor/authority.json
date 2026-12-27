@@ -180,6 +180,11 @@
       "bytes": 527184,
       "path": "/usr/bin/gpgv",
       "sha256": "26999f2766739b3df31c6c355856440bbd7377a5a19ebcf3f6cfe4cfb3c42f69"
+    },
+    "Linux/x86_64": {
+      "bytes": 643472,
+      "path": "/nix/store/hafxwi09djh8aknfm7lkii9qdnslv4hn-gnupg-2.4.8/bin/gpgv",
+      "sha256": "8737081eaa407f1588a36263d1d01391951863648328d2f899135cc9fa79668c"
     }
   },
   "grant": "VECTOR_READABLE_SDK_EXPECTATIONS_ONLY",
@@ -231,7 +236,7 @@
     "bytes": 16071,
     "mode": "100644",
     "path": "tools/compact-rust-backend/current_vector_sdk_successor.py",
-    "sha256": "04db174c7aed92e3de32846b3311752c53dfa58d2e5d7a310adc2635d929d9cd"
+    "sha256": "ee60589680e8a0b02c0e41bb935824e54298c003f87960c7d5ae4c4e8f83c36d"
   },
   "selectedCases": 56,
   "sharedMetadata": {
@@ -245,20 +250,20 @@
     "bytes": 9820,
     "mode": "100644",
     "path": "tools/compact-rust-backend/current_vector_output_authority.py",
-    "sha256": "783710a4575f10a48fc5efac701225ea38ca0f40d257a84e81344a7ac5cd0c66"
+    "sha256": "6c12a8c4a0f487aa38f5fb56794ccdac00bf28d056bdd176c719c8ce3d7dd637"
   },
   "stableMembers": 565,
   "stableSignature": {
     "bytes": 870,
     "mode": "100644",
     "path": "tools/compact-rust-backend/tests/current-vector-output/authority.json.asc",
-    "sha256": "fb837b2f0876ed645421ed7232108b1ba469f793c51fccbb6b500ae02da0b896"
+    "sha256": "7040f4684e1efa63c8950c5842554568012141307621a1715f19add4022e9ebd"
   },
   "stableSubject": {
-    "bytes": 4452,
+    "bytes": 4669,
     "mode": "100644",
     "path": "tools/compact-rust-backend/tests/current-vector-output/authority.json",
-    "sha256": "4da75a37a901d4b77c60c70da267b8b7c4bb199952abe4716cee08448f746aed"
+    "sha256": "7c6e894d4900b1af4a80e87858a05b0841532733a696df0b70f8faaf66d90ffe"
   },
   "vectorIR": 56,
   "vectorPrograms": 59,
