@@ -19,6 +19,11 @@
       "bytes": 527184,
       "path": "/usr/bin/gpgv",
       "sha256": "26999f2766739b3df31c6c355856440bbd7377a5a19ebcf3f6cfe4cfb3c42f69"
+    },
+    "Linux/x86_64": {
+      "bytes": 643472,
+      "path": "/nix/store/hafxwi09djh8aknfm7lkii9qdnslv4hn-gnupg-2.4.8/bin/gpgv",
+      "sha256": "8737081eaa407f1588a36263d1d01391951863648328d2f899135cc9fa79668c"
     }
   },
   "grant": "RAW_OUTPUT_EXPECTATIONS_ONLY",
@@ -54,10 +59,10 @@
   "selectedOwnerRows": 25,
   "selectedSourceRows": 22,
   "selectorCode": {
-    "bytes": 13211,
+    "bytes": 13446,
     "mode": "100644",
     "path": "tools/compact-rust-backend/current_readable_raw_v3_selector.py",
-    "sha256": "df7f8d953c15d2e4f42f7b8aa6918fe42c2f4ccfe2f3ea6fc843745ace2deb11"
+    "sha256": "3a47072b07f2a5692afad2f64a074496a330473101ea6d5a54a2d0439061c2bd"
   },
   "signer": "F8851C118C66BF98DB9B1B5DB75A9FB8C6327844"
 }

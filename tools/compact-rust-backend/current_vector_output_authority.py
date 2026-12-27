@@ -39,8 +39,8 @@ COMPARATOR = {'path': 'tools/compact-rust-backend/current_vector_output_data.py'
               'sha256': '42f10f19dc2bdb582e8430a1dae7655affd37f26ebb7f50841b4e39b4a8d11a7',
               'mode': '100644'}
 VERIFIER = {'path': 'tools/compact-rust-backend/current_readable_raw_v3_selector.py',
-            'bytes': 13211,
-            'sha256': 'df7f8d953c15d2e4f42f7b8aa6918fe42c2f4ccfe2f3ea6fc843745ace2deb11',
+            'bytes': 13446,
+            'sha256': '3a47072b07f2a5692afad2f64a074496a330473101ea6d5a54a2d0439061c2bd',
             'mode': '100644'}
 # The signed grant executes these transitive helpers through view.validate(),
 # vector._rows(), comparison.compare() and the detached-signature verifier.

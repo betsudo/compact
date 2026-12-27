@@ -54,6 +54,9 @@ GPGV_BINARIES = {
                      "sha256": "e4596cdf9543e1d6349c775913ef1d19a8c9f428b86e936fb4aca2187660e97c"},
     "Linux/aarch64": {"path": "/usr/bin/gpgv", "bytes": 527184,
                        "sha256": "26999f2766739b3df31c6c355856440bbd7377a5a19ebcf3f6cfe4cfb3c42f69"},
+    "Linux/x86_64": {"path": "/nix/store/hafxwi09djh8aknfm7lkii9qdnslv4hn-gnupg-2.4.8/bin/gpgv",
+                     "bytes": 643472,
+                     "sha256": "8737081eaa407f1588a36263d1d01391951863648328d2f899135cc9fa79668c"},
 }
 EXCLUDED = ("READABLE_SDK", "VECTOR_PROOFS", "SOURCE430", "SDK_PROOF_VERIFICATION",
             "FUNDED_APPLICATION", "PUBLIC_ENTRYPOINT", "TWO_CONTRACT_FINALIZATION",

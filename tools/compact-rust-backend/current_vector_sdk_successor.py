@@ -42,13 +42,13 @@ AUTHORITY = 'tools/compact-rust-backend/tests/current-vector-sdk-successor/autho
 SIGNATURE = AUTHORITY + '.asc'
 CODE = 'tools/compact-rust-backend/current_vector_sdk_successor.py'
 STABLE_CODE = {'path': stable.CODE, 'bytes': 9820,
-               'sha256': '783710a4575f10a48fc5efac701225ea38ca0f40d257a84e81344a7ac5cd0c66',
+               'sha256': '6c12a8c4a0f487aa38f5fb56794ccdac00bf28d056bdd176c719c8ce3d7dd637',
                'mode': '100644'}
-STABLE_SUBJECT = {'path': stable.AUTHORITY, 'bytes': 4452,
-                  'sha256': '4da75a37a901d4b77c60c70da267b8b7c4bb199952abe4716cee08448f746aed',
+STABLE_SUBJECT = {'path': stable.AUTHORITY, 'bytes': 4669,
+                  'sha256': '7c6e894d4900b1af4a80e87858a05b0841532733a696df0b70f8faaf66d90ffe',
                   'mode': '100644'}
 STABLE_SIGNATURE = {'path': stable.SIGNATURE, 'bytes': 870,
-                    'sha256': 'fb837b2f0876ed645421ed7232108b1ba469f793c51fccbb6b500ae02da0b896',
+                    'sha256': '7040f4684e1efa63c8950c5842554568012141307621a1715f19add4022e9ebd',
                     'mode': '100644'}
 EXCLUDED = [
     'SOURCE_API_OWNER', 'VECTOR_PROOFS', 'SOURCE430', 'SDK_PROOF_VERIFICATION',
