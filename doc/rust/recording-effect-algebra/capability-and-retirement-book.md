@@ -121,3 +121,21 @@ The postterminal audit rechecked the accepted source and evidence premises and
 found no additional finite compiler implementation gap. The final composed contribution/history and publication record is now
 identified in the closure report. This successor neither reruns proofs nor
 changes the original 84 ledger rows or their authorities.
+
+## Runtime-120 literal Vector proof boundary — 2026-12-29
+
+The PR #841 local line has a bounded original literal constant Vector
+projection proof result at clean signed `9a5f6816`. A signed one-use GO ran
+the unchanged original checker and a separate postrun reviewer accepted its
+grant, claim, watchdog and receipt binding. Seven original goldens matched
+whole-file; four distinct retained proof bodies, two funded default-strict
+applications and unchanged replay refusals were audited. The verifier was
+invoked separately through the same Rust implementation, so this is no claim
+of a second verifier. The maintainer-local evidence index is
+`pr841-literal-vector-final-9a5f6816-20261229/verification.md` under
+`~/.codex/local-evidence/ledger9-shared-call-proof-binding-20261224/`, SHA-256
+`8213d0d126f63abc587f98c79048efd9de0bf5b73c876c99c6f2ed1d345ed277`.
+The 4.1 GiB exclusive Cargo target was removed; proof material remains.
+Final-head Map hardening/rerun, five original proof invocations, native Linux,
+public generated EntryPoint and real secure two-contract execution remain
+outside this bounded result. Draft #841 is not merge-ready.

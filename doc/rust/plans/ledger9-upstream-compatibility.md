@@ -2720,3 +2720,28 @@ admission, native Linux/x86, public EntryPoint and a real secure two-contract
 transaction remain open. This receipt belongs to `4724471c`, not the draft
 #841 published head `a192e279` or a future final source head. No hosted CI or
 merge readiness follows from this local owner result.
+
+### 2026-12-29 — #841 literal Vector proof exact-head local result
+
+The separate literal Vector profile at clean signed `9a5f6816` passed its
+original two-branch proof checker with signed one-use authority, GO, claim,
+child and clean watchdog. The checker receipt SHA-256 is
+`17a4b19fd58c904285d815d0aab7703b7aaaf52a2d810c4625bc7f8282f17589`.
+Independent postrun grant review and standalone output audit together bind
+seven whole-file original goldens, 4,108 source inputs, 17 generated assets,
+four distinct proof bodies, two funded default-strict applications and two
+unchanged `IntentAlreadyExists` replay refusals. Changed IR, in-range index
+and program refused before keys or state. The standalone auditor does not
+check the signed grant; the separate independent review did. Verification
+used a second invocation of the same Rust runner, not an independent verifier
+implementation. See maintainer-local
+`pr841-literal-vector-final-9a5f6816-20261229/verification.md` under
+`~/.codex/local-evidence/ledger9-shared-call-proof-binding-20261224/`, SHA-256
+`8213d0d126f63abc587f98c79048efd9de0bf5b73c876c99c6f2ed1d345ed277`.
+The 4.1 GiB exclusive target was removed.
+
+Five original proof invocations remain. The historical Map proof belongs to
+`4724471c`; its live gate/bytecode binding and final-head rerun remain open.
+RAW/Source430/native/workflow, native Linux/x86, public EntryPoint, real secure
+two-contract execution and final-head CI remain open. Published draft #841
+at `a192e279` is not merge-ready.

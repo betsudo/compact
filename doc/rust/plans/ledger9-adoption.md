@@ -3461,3 +3461,25 @@ Six original proof invocations, RAW/Source430/native/workflow admission,
 native Linux/x86, public generated EntryPoint invocation, real secure
 two-contract finalization and final hosted CI remain open. Draft #841 is
 still published at `a192e279`; the broad migration remains incomplete.
+
+### 2026-12-29 — #841 literal Vector proof qualified locally
+
+At clean signed `9a5f6816`, the original literal constant Vector projection
+checker exited zero under a distinct signed, one-use authority and GO. Its
+receipt SHA-256 is `17a4b19fd58c904285d815d0aab7703b7aaaf52a2d810c4625bc7f8282f17589`.
+Independent review accepted the grant, claim, child and watchdog bindings.
+A separate read-only audit matched seven original goldens whole-file, 4,108
+source inputs, 17 generated assets and four distinct retained proof bodies.
+Both branches reported funded default-strict application and unchanged
+`IntentAlreadyExists` replay refusal; changed IR, in-range index and program
+were refused before keys or state. The separate verification invocation used
+the same Rust verifier implementation. The maintainer-local evidence index is
+`pr841-literal-vector-final-9a5f6816-20261229/verification.md` under
+`~/.codex/local-evidence/ledger9-shared-call-proof-binding-20261224/`, SHA-256
+`8213d0d126f63abc587f98c79048efd9de0bf5b73c876c99c6f2ed1d345ed277`.
+Its exclusive 4.1 GiB Cargo target was cleaned; proof data remains.
+
+This is a bounded Darwin arm64 owner result. Five original proof invocations,
+Map final-head source-binding hardening and rerun, RAW/Source430/native/workflow,
+native Linux/x86, public EntryPoint and the real secure two-contract transaction
+remain. Draft #841 is still published at `a192e279` and is not merge-ready.

@@ -758,3 +758,22 @@ This is one Darwin arm64 owner result. Six original proof invocations,
 RAW/Source430/native/workflow, native Linux/x86, public EntryPoint, secure
 two-contract qualification and final-head CI are still open. Draft #841
 remains published at `a192e279` and is not merge-ready.
+
+### PR #841 literal Vector proof bounded local result (29 December 2026)
+
+At clean signed `9a5f6816`, the original literal Vector checker passed with
+receipt SHA-256 `17a4b19fd58c904285d815d0aab7703b7aaaf52a2d810c4625bc7f8282f17589`.
+An independent signed-grant review and separate read-only output audit matched
+the one-use GO/claim/watchdog, seven original whole-file goldens, 4,108 source
+inputs, 17 generated assets, four distinct proof bodies, two funded
+default-strict applications and unchanged `IntentAlreadyExists` replay
+refusals. The verification process used the same Rust verifier implementation.
+See maintainer-local `pr841-literal-vector-final-9a5f6816-20261229/verification.md`
+under `~/.codex/local-evidence/ledger9-shared-call-proof-binding-20261224/`
+(SHA-256 `8213d0d126f63abc587f98c79048efd9de0bf5b73c876c99c6f2ed1d345ed277`).
+The 4.1 GiB exclusive target was cleaned, with proof data retained.
+
+This is Darwin arm64 owner qualification. Five original proof invocations,
+final-head Map rerun, RAW/Source430/native/workflow, native Linux/x86, public
+EntryPoint, real secure two-contract execution and final CI are still open.
+Draft #841 remains at published `a192e279` and is not merge-ready.
