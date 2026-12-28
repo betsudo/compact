@@ -41,6 +41,20 @@ class MapProofGateTests(unittest.TestCase):
         self.assertIn('Map proof gate requires pycache_prefix=/dev/null',
                       unisolated.stderr)
         self.assertFalse(unisolated.stdout)
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            copied_gate = directory / 'map_gate.py'
+            copied_gate.write_bytes(Path(script).read_bytes())
+            marker = directory / 'shadow-ran'
+            (directory / 'argparse.py').write_text(
+                f'open({str(marker)!r}, "w").write("loaded")\n')
+            shadowed = subprocess.run(
+                [sys.executable, '-B', str(copied_gate), '--help'],
+                env=environment, capture_output=True, text=True, timeout=30)
+            self.assertNotEqual(shadowed.returncode, 0)
+            self.assertIn('Map proof gate requires pycache_prefix=/dev/null',
+                          shadowed.stderr)
+            self.assertFalse(marker.exists(), 'stdlib-name shadow ran before guard')
         isolated = subprocess.run(
             [sys.executable, '-B', '-X', 'pycache_prefix=/dev/null',
              script, '--help'], env=environment,

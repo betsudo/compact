@@ -1880,9 +1880,9 @@ fn configure_current_extended_epoch() {
     };
     const MAP_PROOF_GATE: &str =
         "tools/compact-rust-backend/current_readable_sdk_runtime120_map_proof_gate.py";
-    const MAP_PROOF_GATE_BYTES: u64 = 31217;
+    const MAP_PROOF_GATE_BYTES: u64 = 31211;
     const MAP_PROOF_GATE_SHA256: &str =
-        "0e20a4bfa4560519173d608d0b4028d6c94e83dbee3fc676d460a346fa512fbb";
+        "597e07c89591149c29837b156be255e7ba764e311c1f4a6c9396a9dcd8db13fc";
     let proof_gate = if runtime120_map_proof {
         // Bind the physical proof verifier before recording build dependencies.
         let gate_pin = serde_json::json!({

@@ -20,6 +20,13 @@ No authority or GO is bundled here. The old PR831 checker and the non-proof
 runtime120 SDK authority never select this route.
 """
 
+import sys
+
+# -B prevents bytecode writes, but permits reads from an existing __pycache__.
+# Reject an unisolated CLI before importing any other module.
+if __name__ == '__main__' and sys.pycache_prefix != '/dev/null':
+    raise SystemExit('Map proof gate requires pycache_prefix=/dev/null')
+
 import argparse
 import hashlib
 import json
@@ -32,13 +39,6 @@ import select
 import shutil
 import stat
 import subprocess
-import sys
-
-# -B prevents bytecode writes, but permits reads from an existing __pycache__.
-# Reject an unisolated CLI before importing any local proof module.
-if __name__ == '__main__' and sys.pycache_prefix != '/dev/null':
-    raise SystemExit('Map proof gate requires pycache_prefix=/dev/null')
-
 import threading
 import time
 
