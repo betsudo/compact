@@ -57,6 +57,7 @@ class MapProofPreflightTests(unittest.TestCase):
         self.assertEqual(set(bindings), {
             'proofChecker', 'originalProofChecker', 'proofDerivation',
             'proofHelper', 'proofPreflight', 'proofBuildGate', 'rustBuild',
+            'claimPrimitives', 'signatureVerifier', 'goldenPolicyCode',
             'rustSelection', 'goldenSubject', 'goldenSignature',
             'candidateManifest', 'source', 'lockfile'})
         self.assertEqual(bindings['proofChecker']['sha256'],

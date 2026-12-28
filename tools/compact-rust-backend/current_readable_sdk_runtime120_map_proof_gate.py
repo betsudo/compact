@@ -54,6 +54,7 @@ PLATFORM = 'Darwin/arm64'
 CLAIM_SCHEMA = 'compact-runtime120-map-size-proof-claim/v1'
 CHILD_SCHEMA = 'compact-runtime120-map-size-proof-child/v1'
 BUILD_SCHEMA = 'compact-runtime120-map-size-build-admission/v1'
+RUNNER_SCHEMA = 'compact-runtime120-map-size-runner-admission/v1'
 RESULT_SCHEMA = 'compact-runtime120-map-size-proof-launch-result/v1'
 AUTHORITY_EXCLUDED = ['SOURCE430', 'PUBLIC_ENTRYPOINT',
                       'TWO_CONTRACT_FINALIZATION', 'NATIVE_LINUX_INTEGRATION',
@@ -341,6 +342,35 @@ def verify_build_grant(authority, receipt, go, claim):
             'proofExecutionGranted': True, 'proofExecuted': False}
 
 
+def verify_runner_grant(authority, receipt, go, claim, mode, generated):
+    """Admit one fixed runner invocation while its signed checker is live.
+
+    The Rust selector maps its actual process argv to the finite mode/root pair
+    before calling this command. Rechecking the signed GO on every process also
+    makes a retained proof runner unusable after expiry or outside its checker.
+    """
+    need(mode in ('map', 'material', 'verify'), 'unknown Map proof runner mode')
+    admission = inspect_signed(authority, receipt, go, claim_state='present')
+    _, claim_pin, _ = claimed_child(admission, go, Path(claim))
+    checked, _ = checked_receipt(receipt, before_execution=False)
+    output = Path(checked['plan']['output'])
+    root = Path(generated)
+    need(root.is_absolute() and root.resolve(strict=False) == root,
+         'physical absolute Map proof runner root required')
+    permitted = {output / 'generated'}
+    if mode == 'map':
+        permitted.update((output / 'changed-ir', output / 'changed-program'))
+    need(root in permitted, 'Map proof runner root differs from signed output')
+    return {'schema': RUNNER_SCHEMA, 'status': 'SIGNED_CLAIMED_RUNNER_ADMITTED',
+            'sourceHead': admission['sourceHead'],
+            'authoritySHA256': admission['authority']['sha256'],
+            'preflightSHA256': admission['preflight']['sha256'],
+            'goSHA256': admission['go']['sha256'],
+            'claimSHA256': claim_pin['sha256'],
+            'output': str(output), 'generated': str(root), 'mode': mode,
+            'proofExecutionGranted': True, 'proofExecuted': False}
+
+
 def execute(authority_path, receipt_path, go_path):
     """Atomically claim one signed GO, then supervise the original checker."""
     need(threading.current_thread() is threading.main_thread(),
@@ -533,6 +563,9 @@ def main():
     check = sub.add_parser(COMMAND)
     for argument in ('authority', 'preflight', 'go', 'claim'):
         check.add_argument('--' + argument, required=True)
+    runner = sub.add_parser('verify-runner-grant')
+    for argument in ('authority', 'preflight', 'go', 'claim', 'mode', 'generated'):
+        runner.add_argument('--' + argument, required=True)
     candidate_cli = sub.add_parser('inspect-unsigned')
     candidate_cli.add_argument('--authority', required=True)
     candidate_cli.add_argument('--preflight', required=True)
@@ -553,6 +586,10 @@ def main():
     elif args.command == COMMAND:
         print(json.dumps(verify_build_grant(args.authority, args.preflight,
                                             args.go, args.claim), sort_keys=True))
+    elif args.command == 'verify-runner-grant':
+        print(json.dumps(verify_runner_grant(
+            args.authority, args.preflight, args.go, args.claim,
+            args.mode, args.generated), sort_keys=True))
     elif args.command == 'inspect-unsigned':
         print(json.dumps(inspect_unsigned(args.authority, args.preflight),
                          sort_keys=True))

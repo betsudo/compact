@@ -189,6 +189,9 @@ def inputs(*, readable_sdk=False, readable_profile=None):
         'tools/compact-rust-backend/current_extended_sources_runtime120.py',
         'tools/compact-rust-backend/current_extended_sources_proof_runtime120.py',
         'tools/compact-rust-backend/current_readable_sdk_runtime120_map_proof_gate.py',
+        'tools/compact-rust-backend/current_readable_sdk_runtime120_execution_gate.py',
+        'tools/compact-rust-backend/current_readable_raw_v3_selector.py',
+        'tools/compact-rust-backend/current_readable_sdk_runtime120_policy.py',
         'tools/compact-rust-backend/current_readable_sdk_runtime120_map_proof_preflight.py',
         'tools/compact-rust-backend/current_readable_sdk_runtime120_map_proof_derivation.py',
         'tools/compact-rust-backend/check_map_size_expression_proof_runtime120.py')]

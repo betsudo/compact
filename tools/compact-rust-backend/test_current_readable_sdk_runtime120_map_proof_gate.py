@@ -72,6 +72,51 @@ class MapProofGateTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'separate signed one-use'):
                 helper.readable_sdk_profile(True, helper.PROFILE)
 
+    def test_runner_admission_rechecks_claim_and_finite_mode_root(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary).resolve(strict=True) / 'proof'
+            claim = output.with_name('proof.go.claim')
+            admission = {
+                'claim': str(claim), 'sourceHead': 'a' * 40,
+                'authority': {'sha256': 'b' * 64},
+                'preflight': {'sha256': 'c' * 64},
+                'go': {'sha256': 'd' * 64}}
+            receipt = {'plan': {'output': str(output)}}
+            with patch.object(gate, 'inspect_signed', return_value=admission) as signed, \
+                 patch.object(gate, 'claimed_child', return_value=(
+                     {}, {'sha256': 'e' * 64}, {})) as child, \
+                 patch.object(gate, 'checked_receipt', return_value=(receipt, {})):
+                row = gate.verify_runner_grant(
+                    '/absent/a', '/absent/p', '/absent/g', str(claim),
+                    'map', str(output / 'changed-ir'))
+                self.assertEqual(row, {
+                    'schema': gate.RUNNER_SCHEMA,
+                    'status': 'SIGNED_CLAIMED_RUNNER_ADMITTED',
+                    'sourceHead': 'a' * 40,
+                    'authoritySHA256': 'b' * 64,
+                    'preflightSHA256': 'c' * 64,
+                    'goSHA256': 'd' * 64,
+                    'claimSHA256': 'e' * 64,
+                    'output': str(output),
+                    'generated': str(output / 'changed-ir'),
+                    'mode': 'map', 'proofExecutionGranted': True,
+                    'proofExecuted': False})
+                signed.assert_called_with('/absent/a', '/absent/p', '/absent/g',
+                                          claim_state='present')
+                child.assert_called_with(admission, '/absent/g', claim)
+                with self.assertRaisesRegex(ValueError, 'runner root differs'):
+                    gate.verify_runner_grant(
+                        '/absent/a', '/absent/p', '/absent/g', str(claim),
+                        'verify', str(output / 'changed-ir'))
+                with self.assertRaisesRegex(ValueError, 'runner root differs'):
+                    gate.verify_runner_grant(
+                        '/absent/a', '/absent/p', '/absent/g', str(claim),
+                        'map', str(Path(temporary).resolve(strict=True) / 'unrelated'))
+                with self.assertRaisesRegex(ValueError, 'unknown Map proof runner mode'):
+                    gate.verify_runner_grant(
+                        '/absent/a', '/absent/p', '/absent/g', str(claim),
+                        'other', str(output / 'generated'))
+
     def test_unsigned_and_invalid_signature_cannot_build_or_launch(self):
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary).resolve(strict=True)
@@ -87,6 +132,10 @@ class MapProofGateTests(unittest.TestCase):
             with self.assertRaises((ValueError, OSError)):
                 gate.verify_build_grant(authority, directory / 'absent-preflight',
                                         directory / 'absent-go', directory / 'absent-claim')
+            with self.assertRaises((ValueError, OSError)):
+                gate.verify_runner_grant(authority, directory / 'absent-preflight',
+                                         directory / 'absent-go', directory / 'absent-claim',
+                                         'map', directory / 'generated')
             with self.assertRaises((ValueError, OSError)):
                 gate.execute(authority, directory / 'absent-preflight',
                              directory / 'absent-go')
