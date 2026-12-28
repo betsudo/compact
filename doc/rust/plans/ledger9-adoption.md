@@ -3504,3 +3504,22 @@ The full auditor passed before the 4.1 GiB target was cleaned. Its rerun now
 refuses at the removed runner build path; matching snapshot, audit JSON, logs
 and receipt remain. Five original proof invocations and the broad native and
 two-contract gates remain open. Draft #841 is not merge-ready.
+
+### 2026-12-29 — #841 constant-valued Vector proof qualified locally
+
+At clean signed `b0a9c065`, a separate one-use GO ran the original
+constant-valued index checker. Independent review accepted signed grant,
+claim, child and watchdog linkage, two fresh proofs, two funded default-strict
+applications, unchanged-ledger replay refusals and changed IR/index/program
+refusals before keys or state. The receipt SHA-256 is
+`68da8fbbe49ad945d1d80977a949304f45eb5d8ca4e4f193214c92a33317df8c`.
+The strict pre-cleanup auditor rehashed physical runner source, seven original
+whole-file goldens, 4,108 inputs, 17 generated assets and four distinct proof
+bodies. After cleaning its 4.1 GiB target, an explicit weaker data-only audit
+also passed. Evidence:
+`pr841-valued-proof-final-b0a9c065-20261229/verification.md` under
+`~/.codex/local-evidence/ledger9-shared-call-proof-binding-20261224/`,
+SHA-256 `ccba3349f108d02e812903f1f112171dd003283970d1718ccbd3e239e4e105a5`.
+Separate verification uses the same Rust implementation. Four original proof
+owners remain, beginning with all ten direct Fold cases; native Linux/x86,
+RAW/Source430/workflow and the real two-contract gate remain open.

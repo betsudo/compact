@@ -155,3 +155,18 @@ SHA-256 `6ff27a550cd59bc0f5044682a659471b9fc933b2e3bccd54b6b875376516824b`.
 The 4.1 GiB target was cleaned. The full auditor needs its now-removed runner
 source to rerun, while passed JSON and matching snapshot/logs remain. Five
 other original proof owners and native/two-contract qualification remain open.
+
+## Runtime-120 constant-valued Vector proof boundary — 2026-12-29
+
+The constant-valued Vector projection has a distinct one-use signed grant
+at clean `b0a9c065`. Its original checker produced two fresh proofs and
+reported two funded default-strict applications and unchanged-ledger replay
+refusals. Independent grant review and strict pre-cleanup output audit passed;
+the latter rehashed seven whole-file original goldens and the physical runner
+source. Evidence:
+`pr841-valued-proof-final-b0a9c065-20261229/verification.md` under
+`~/.codex/local-evidence/ledger9-shared-call-proof-binding-20261224/`,
+SHA-256 `ccba3349f108d02e812903f1f112171dd003283970d1718ccbd3e239e4e105a5`.
+The exclusive 4.1 GiB target was cleaned and the labeled post-cleanup audit
+offers weaker data-only custody. Verification reused the same Rust
+implementation; native Linux and secure two-contract execution remain open.

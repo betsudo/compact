@@ -2765,3 +2765,21 @@ used the same Rust implementation. See maintainer-local
 The auditor needs the removed build runner path to rerun; its passed JSON and
 matching retained snapshot/logs remain. Five other original proof owners,
 native Linux, public EntryPoint and real two-contract execution remain open.
+
+### 2026-12-29 — #841 constant-valued Vector proof exact-head local result
+
+The original constant-valued Vector proof owner passed at clean signed
+`b0a9c065` under its own one-use signed grant. Receipt SHA-256:
+`68da8fbbe49ad945d1d80977a949304f45eb5d8ca4e4f193214c92a33317df8c`.
+Independent postrun review accepted the grant/claim/watchdog chain, two fresh
+call proofs, two funded default-strict applications, unchanged-ledger replay
+refusals and changed IR/index/program refusal before keys or state. Strict
+standalone audit passed before target removal, rehashing physical runner source,
+seven original whole-file goldens, 4,108 inputs, 17 generated assets and four
+distinct retained proof bodies. The explicit post-cleanup data-only audit is
+weaker. Evidence: `pr841-valued-proof-final-b0a9c065-20261229/verification.md`
+under `~/.codex/local-evidence/ledger9-shared-call-proof-binding-20261224/`,
+SHA-256 `ccba3349f108d02e812903f1f112171dd003283970d1718ccbd3e239e4e105a5`.
+Verification invoked the same Rust implementation separately. This is Darwin
+arm64 owner evidence, not full #841 or native Linux qualification. Four
+original proof owners remain; direct Fold is next.

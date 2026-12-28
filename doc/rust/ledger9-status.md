@@ -794,3 +794,19 @@ See maintainer-local `pr841-map-final-bind-01fef4c1-20261229/verification.md`
 under `~/.codex/local-evidence/ledger9-shared-call-proof-binding-20261224/`,
 SHA-256 `6ff27a550cd59bc0f5044682a659471b9fc933b2e3bccd54b6b875376516824b`.
 This is bounded Darwin arm64 evidence; draft #841 remains unqualified overall.
+
+### PR #841 valued-index Vector proof bounded local result (29 December 2026)
+
+At clean signed `b0a9c065`, the original constant-valued Vector checker
+exited 0 under its distinct one-use GO; independent review passed the signed
+grant/claim/watchdog and original proof/application/refusal evidence. Receipt
+SHA-256 is `68da8fbbe49ad945d1d80977a949304f45eb5d8ca4e4f193214c92a33317df8c`.
+The strict standalone audit passed before removing the 4.1 GiB target and
+physically rehashed seven original goldens, 4,108 source inputs, 17 generated
+assets and four distinct proof bodies. The post-cleanup data-only audit is
+explicitly weaker. Evidence:
+`pr841-valued-proof-final-b0a9c065-20261229/verification.md` under
+`~/.codex/local-evidence/ledger9-shared-call-proof-binding-20261224/`,
+SHA-256 `ccba3349f108d02e812903f1f112171dd003283970d1718ccbd3e239e4e105a5`.
+Separate verification used the same Rust verifier implementation. Four
+original proof owners and native/two-contract gates remain open.
