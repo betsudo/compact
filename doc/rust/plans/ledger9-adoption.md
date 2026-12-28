@@ -4,16 +4,19 @@
 
 PR #839 is merged; #841 is the only active draft. Its published Rust proof
 failures reach the historical PR831 RAW physical-pin guard, which correctly
-refuses the changed runtime. Local signed successor work at `1de835a` retains
+refuses the changed runtime. Local signed successor work at `d67de7f` retains
 the original readable16 fixtures, validates the 69+120 source cohort and 838
 runtime input paths, and keeps SDK execution disabled. A separate Root-signed
 policy authenticates 108 golden expectations only. Independent native x86
 capture at `e9406c` matches all 56 original Vector cases, 565 stable members
-and 168 root-bound roles, but does not grant SDK, proof or application status.
+and 168 root-bound roles. Its separate signed policy grants original output
+expectations only; it does not grant SDK, proof or application status.
 
-Next is a signed x86 expectation policy and one explicit non-proof SDK run with
-exact compiler, Scheme, Cargo, Node, TypeScript runtime and producer closure
-binding. Then renew the native and fixture owner routes and qualify the
+Next is a fresh exact-head Mac arm64 preflight in a private output directory,
+followed by reviewed one-case execution authority and GO. Then run one explicit
+non-proof SDK projection with exact compiler, Scheme, Cargo, Node, TypeScript
+runtime and producer closure binding. Then renew the native and fixture owner
+routes and qualify the
 original proofs before one full #841 CI run. The Scheme compiler bytes varied
 across captures despite one Nix store path, so path equality alone cannot
 authorize execution. Ledger 8 and archived Forge evidence remain preserved;

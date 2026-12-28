@@ -9,11 +9,12 @@ isolated SDK step before that guard refused constant Vector projection. A
 larger runner does not address the cohort mismatch. Keep one PR active and
 qualify each successor locally on macOS and Docker before full GitHub CI.
 
-Clean local repair head `1de835a` binds the current 69 compiler and 120 runtime
+Clean local repair head `d67de7f` binds the current 69 compiler and 120 runtime
 sources to the original readable16 cohort. Native x86 capture at exact
 `e9406c` passed an independent ZIP audit: 16/108 readable goldens and 56
 original Vector cases with 565 stable plus 168 root-bound whole-file matches.
-The separate Root-signed readable policy grants golden expectations only. The
+Separate Root-signed readable and native x86 Vector policies grant golden
+expectations only. The
 838-path helper, seven-route actor and one statically derived projection
 checker remain unarmed and refuse SDK execution. The historical PR831 policy
 and sealed Compiler Build workflow are unchanged. The capture and local tests
@@ -21,9 +22,11 @@ do not qualify proofs, funded application or native integration.
 
 Chez Scheme binary hashes differed across captures under one Nix store path;
 the exact cause remains unproven. Pin the selected run's Scheme bytes and
-producer closure identity before an execution grant. Next sign a separate x86
-capture-expectation policy, then test one non-proof projection under a distinct
-toolchain and execution grant. Renew the fixture/native owner delegations and
+producer closure identity before an execution grant. An exact-head Mac arm64
+toolchain preflight passed independent review without SDK execution; it must
+be renewed at the final clean head in a private output directory. Next review
+and sign a one-case execution authority and GO, then test one non-proof
+projection. Renew the fixture/native owner delegations and
 run full #841 CI only after those local gates pass. Public EntryPoint and real
 two-contract joint finalization remain held; the broad milestone is incomplete.
 
