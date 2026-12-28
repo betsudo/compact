@@ -151,9 +151,17 @@ def checked_receipt(path, *, before_execution):
              tools['rust']['cargo']['path'])
          and tools['rust']['rustc'] == preflight.sdk_preflight.pin(
              tools['rust']['rustc']['path'])
+         and tools['rust']['sha256sum'] == preflight.sdk_preflight.pin(
+             tools['rust']['sha256sum']['path'])
          and tools['rust']['cargoVersion'].startswith('cargo 1.99.0 ')
          and tools['rust']['rustcVersion'].startswith('rustc 1.99.0 '),
          'compiler, Scheme, ZKIR or Rust toolchain differs')
+    checksum = subprocess.run(
+        [tools['rust']['sha256sum']['path'], '-b', '-z', '--', '/dev/null'],
+        capture_output=True, timeout=30, check=False)
+    need(checksum.returncode == 0 and checksum.stdout ==
+         b'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 */dev/null\x00'
+         and not checksum.stderr, 'pinned sha256sum protocol differs')
     argv = [tools['rust']['python']['path'], '-B',
             str(ROOT / preflight.derivation.DERIVED['path']),
             '--readable-sdk', '--readable-sdk-profile', preflight.PROFILE,
@@ -407,11 +415,14 @@ def execute(authority_path, receipt_path, go_path):
         str(Path(tools['rust']['python']['path']).parent),
         str(Path(tools['rust']['cargo']['path']).parent),
         str(Path(tools['rust']['rustc']['path']).parent),
+        str(Path(tools['rust']['sha256sum']['path']).parent),
         '/usr/bin', '/bin']))
     need(Path(shutil.which('python3', path=path)).resolve(strict=True)
          == Path(tools['rust']['python']['path']).resolve(strict=True)
          and Path(shutil.which('cargo', path=path)).resolve(strict=True)
-             == Path(tools['rust']['cargo']['path']).resolve(strict=True),
+             == Path(tools['rust']['cargo']['path']).resolve(strict=True)
+         and Path(shutil.which('sha256sum', path=path)).resolve(strict=True)
+             == Path(tools['rust']['sha256sum']['path']).resolve(strict=True),
          'restricted proof child PATH differs from exact toolchain')
     env = {'HOME': os.environ['HOME'], 'PATH': path, 'LANG': 'C', 'LC_ALL': 'C',
            'RUSTUP_TOOLCHAIN': '1.99.0', 'CARGO_INCREMENTAL': '0',

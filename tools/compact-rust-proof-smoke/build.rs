@@ -1770,9 +1770,9 @@ fn configure_current_extended_epoch() {
         // Bind the physical proof verifier before recording build dependencies.
         const GATE: &str =
             "tools/compact-rust-backend/current_readable_sdk_runtime120_map_proof_gate.py";
-        const GATE_BYTES: u64 = 30163;
+        const GATE_BYTES: u64 = 30883;
         const GATE_SHA256: &str =
-            "553554a5e386e11ec023fb17c3d76f990cea01f6190251af448962bdcff16384";
+            "f95b2b2ff6a1d1bd2f69f8707790127c61efe24dc947199a429f930cd18c8f79";
         let gate_pin = serde_json::json!({
             "path": GATE, "bytes": GATE_BYTES, "sha256": GATE_SHA256, "mode": "100644"
         });

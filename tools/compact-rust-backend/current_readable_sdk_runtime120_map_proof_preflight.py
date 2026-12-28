@@ -144,7 +144,8 @@ def toolchain(compiler, recipe_path, zkir):
             'zkir': sdk_preflight.pin(zkir), 'zkirVersion': version.stdout.strip(),
             'rust': {key: tools[key] for key in
                      ('cargo', 'rustc', 'cargoVersion', 'rustcVersion',
-                      'rustSysroot', 'python', 'pythonVersion', 'nix')}}
+                      'rustSysroot', 'python', 'pythonVersion', 'nix',
+                      'sha256sum')}}
 
 
 def snapshot(compiler, recipe_path, zkir, parameter_dir, output, cargo_target):
