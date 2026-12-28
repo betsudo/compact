@@ -163,12 +163,14 @@ CASE_OWNERS = {
     'map-size-expression': 'map-size-expression-source',
     'field-return-wrappers': 'field-return-wrappers-source',
     'tuple-return-wrappers': 'tuple-return-wrappers-source',
+    'unit-mutation-initializers': 'unit-mutation-initializers-source',
 }
 CASE_GOLDENS = {'constant-vector-projection': 7,
                 'constant-valued-vector-indices': 7,
                 'map-size-expression': 10,
                 'field-return-wrappers': 7,
-                'tuple-return-wrappers': 10}
+                'tuple-return-wrappers': 10,
+                'unit-mutation-initializers': 17}
 
 
 def _capability():
@@ -295,6 +297,8 @@ def inputs(*, readable_sdk=False, readable_profile=None):
         'tools/compact-rust-backend/current_readable_sdk_runtime120_field_derivation.py',
         'tools/compact-rust-backend/check_tuple_return_wrappers_runtime120.py',
         'tools/compact-rust-backend/current_readable_sdk_runtime120_tuple_derivation.py',
+        'tools/compact-rust-backend/check_unit_mutation_initializers_runtime120.py',
+        'tools/compact-rust-backend/current_readable_sdk_runtime120_unit_derivation.py',
         'tools/compact-rust-backend/current_extended_sources_runtime120.py')]
     return list(dict.fromkeys([*retained, *companions, *current,
                                *(ROOT / pin['path'] for pin in rows)]))
