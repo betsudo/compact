@@ -33,6 +33,12 @@ import shutil
 import stat
 import subprocess
 import sys
+
+# -B prevents bytecode writes, but permits reads from an existing __pycache__.
+# Reject an unisolated CLI before importing any local proof module.
+if __name__ == '__main__' and sys.pycache_prefix != '/dev/null':
+    raise SystemExit('Map proof gate requires pycache_prefix=/dev/null')
+
 import threading
 import time
 
@@ -427,6 +433,7 @@ def execute(authority_path, receipt_path, go_path):
     env = {'HOME': os.environ['HOME'], 'PATH': path, 'LANG': 'C', 'LC_ALL': 'C',
            'RUSTUP_TOOLCHAIN': '1.99.0', 'CARGO_INCREMENTAL': '0',
            'CARGO_BUILD_JOBS': '2', 'PYTHONDONTWRITEBYTECODE': '1',
+           'PYTHONPYCACHEPREFIX': '/dev/null',
            'CARGO_TARGET_DIR': str(target),
            'MIDNIGHT_PP': receipt['parameters']['directory'],
            'COMPACTC_SCHEME': tools['scheme']['path'],

@@ -1878,18 +1878,19 @@ fn configure_current_extended_epoch() {
     } else {
         None
     };
+    const MAP_PROOF_GATE: &str =
+        "tools/compact-rust-backend/current_readable_sdk_runtime120_map_proof_gate.py";
+    const MAP_PROOF_GATE_BYTES: u64 = 31217;
+    const MAP_PROOF_GATE_SHA256: &str =
+        "0e20a4bfa4560519173d608d0b4028d6c94e83dbee3fc676d460a346fa512fbb";
     let proof_gate = if runtime120_map_proof {
         // Bind the physical proof verifier before recording build dependencies.
-        const GATE: &str =
-            "tools/compact-rust-backend/current_readable_sdk_runtime120_map_proof_gate.py";
-        const GATE_BYTES: u64 = 30883;
-        const GATE_SHA256: &str =
-            "f95b2b2ff6a1d1bd2f69f8707790127c61efe24dc947199a429f930cd18c8f79";
         let gate_pin = serde_json::json!({
-            "path": GATE, "bytes": GATE_BYTES, "sha256": GATE_SHA256, "mode": "100644"
+            "path": MAP_PROOF_GATE, "bytes": MAP_PROOF_GATE_BYTES,
+            "sha256": MAP_PROOF_GATE_SHA256, "mode": "100644"
         });
         bind(&root, &gate_pin, &mut inputs);
-        Some(root.join(GATE))
+        Some(root.join(MAP_PROOF_GATE))
     } else {
         None
     };
@@ -1902,7 +1903,29 @@ fn configure_current_extended_epoch() {
     if let Some(gate_path) = proof_gate {
         // The proof-only gate validates the separate Root-signed authority and
         // GO, clean-head preflight, persistent claim, and consumed child token.
-        // Its reviewed physical bytes are bound independently before launch.
+        // Rehash its reviewed physical bytes after binding and before admission.
+        assert!(
+            std::fs::symlink_metadata(&gate_path)
+                .expect("live Map proof gate metadata")
+                .file_type()
+                .is_file(),
+            "live Map proof gate must be physical"
+        );
+        let live_gate = std::fs::read(&gate_path).expect("live Map proof gate bytes");
+        assert_eq!(
+            live_gate.len() as u64,
+            MAP_PROOF_GATE_BYTES,
+            "live Map proof gate length changed"
+        );
+        assert_eq!(
+            digest(&live_gate),
+            MAP_PROOF_GATE_SHA256,
+            "live Map proof gate bytes changed"
+        );
+        println!("cargo::rustc-env=COMPACT_RUNTIME120_MAP_PROOF_GATE_BYTES={MAP_PROOF_GATE_BYTES}");
+        println!(
+            "cargo::rustc-env=COMPACT_RUNTIME120_MAP_PROOF_GATE_SHA256={MAP_PROOF_GATE_SHA256}"
+        );
         let locators = RUNTIME120_MAP_PROOF_LOCATORS[..4]
             .iter()
             .map(|name| {
@@ -1916,7 +1939,7 @@ fn configure_current_extended_epoch() {
             })
             .collect::<Vec<_>>();
         let admitted = std::process::Command::new("python3")
-            .args(["-E", "-s", "-S", "-B"])
+            .args(["-E", "-s", "-S", "-B", "-X", "pycache_prefix=/dev/null"])
             .arg(&gate_path)
             .arg("verify-build-grant")
             .arg("--authority")

@@ -45,7 +45,8 @@ class MapProofPreflightTests(unittest.TestCase):
             gate.verify_build_grant('/absent/authority', '/absent/preflight',
                                     '/absent/go', '/absent/claim')
         run = subprocess.run([
-            sys.executable, '-B', str(Path(gate.__file__)), gate.COMMAND,
+            sys.executable, '-B', '-X', 'pycache_prefix=/dev/null',
+            str(Path(gate.__file__)), gate.COMMAND,
             '--authority', '/abs/a', '--preflight', '/abs/p',
             '--go', '/abs/g', '--claim', '/abs/c',
         ], capture_output=True, text=True, timeout=30)

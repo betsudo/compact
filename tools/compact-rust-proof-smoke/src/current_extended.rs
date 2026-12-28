@@ -14,7 +14,11 @@
 // limitations under the License.
 
 //! Separate immutable extended source/SDK/IR/Program selection. Primary50 is untouched.
-#[cfg(any(test, compact_extended_runtime120_literal_vector_proof_api))]
+#[cfg(any(
+    test,
+    compact_extended_runtime120_proof_api,
+    compact_extended_runtime120_literal_vector_proof_api
+))]
 use sha2::{Digest, Sha256};
 use std::{
     error::Error,
@@ -168,6 +172,21 @@ fn verify_literal_vector_live_source(
     }
     Ok(())
 }
+#[cfg(any(test, compact_extended_runtime120_proof_api))]
+fn verify_map_proof_live_gate(
+    path: &Path,
+    expected_bytes: usize,
+    expected_sha256: &str,
+) -> Result<(), Box<dyn Error>> {
+    if !path.is_absolute() || !std::fs::symlink_metadata(path)?.file_type().is_file() {
+        return Err("physical absolute Map proof gate required".into());
+    }
+    let bytes = std::fs::read(path)?;
+    if bytes.len() != expected_bytes || format!("{:x}", Sha256::digest(&bytes)) != expected_sha256 {
+        return Err("live Map proof gate differs from compiled pin".into());
+    }
+    Ok(())
+}
 #[cfg(compact_extended_runtime120_proof_api)]
 fn verify_map_proof_runner_grant(
     mode: &str,
@@ -194,8 +213,13 @@ fn verify_map_proof_runner_grant(
     let requested_text = requested_root
         .to_str()
         .ok_or("UTF-8 signed Map proof requested root required")?;
+    verify_map_proof_live_gate(
+        Path::new(gate),
+        env!("COMPACT_RUNTIME120_MAP_PROOF_GATE_BYTES").parse::<usize>()?,
+        env!("COMPACT_RUNTIME120_MAP_PROOF_GATE_SHA256"),
+    )?;
     let admitted = std::process::Command::new("python3")
-        .args(["-E", "-s", "-S", "-B"])
+        .args(["-E", "-s", "-S", "-B", "-X", "pycache_prefix=/dev/null"])
         .arg(gate)
         .arg("verify-runner-grant")
         .arg("--authority")
@@ -1997,6 +2021,27 @@ mod tests {
         ] {
             assert_eq!(map_proof_mode(&arguments, generated), None);
         }
+    }
+    #[test]
+    fn runtime120_map_live_gate_mutation_is_refused() {
+        let nonce = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let root = std::env::temp_dir().join(format!(
+            "compact-map-live-gate-{}-{nonce}",
+            std::process::id()
+        ));
+        std::fs::create_dir(&root).unwrap();
+        let gate = root.join("gate.py");
+        std::fs::write(&gate, b"gate-v1").unwrap();
+        let gate_sha = "5c0fe497d56573b004e8f074af2857a7bf5b659e388a266e00608616332b47a5";
+        assert!(verify_map_proof_live_gate(&gate, 7, gate_sha).is_ok());
+        std::fs::write(&gate, b"gate-v2").unwrap();
+        assert!(verify_map_proof_live_gate(&gate, 7, gate_sha).is_err());
+        std::fs::write(&gate, b"gate-v1").unwrap();
+        assert!(verify_map_proof_live_gate(&gate, 6, gate_sha).is_err());
+        std::fs::remove_dir_all(root).unwrap();
     }
     #[test]
     fn runtime120_literal_vector_runner_accepts_only_signed_modes_and_roots() {

@@ -30,6 +30,24 @@ import check_map_size_expression as original
 
 
 class MapProofGateTests(unittest.TestCase):
+    def test_cli_refuses_unisolated_bytecode_before_local_imports(self):
+        script = str(Path(gate.__file__))
+        environment = dict(os.environ)
+        environment.pop('PYTHONPYCACHEPREFIX', None)
+        unisolated = subprocess.run(
+            [sys.executable, '-B', script, '--help'], env=environment,
+            capture_output=True, text=True, timeout=30)
+        self.assertNotEqual(unisolated.returncode, 0)
+        self.assertIn('Map proof gate requires pycache_prefix=/dev/null',
+                      unisolated.stderr)
+        self.assertFalse(unisolated.stdout)
+        isolated = subprocess.run(
+            [sys.executable, '-B', '-X', 'pycache_prefix=/dev/null',
+             script, '--help'], env=environment,
+            capture_output=True, text=True, timeout=30)
+        self.assertEqual(isolated.returncode, 0, isolated.stderr)
+        self.assertIn('inspect-unsigned', isolated.stdout)
+
     def test_distinct_proof_grant_and_build_json_contract(self):
         self.assertEqual(gate.GRANT,
                          'ONE_DARWIN_ARM64_MAP_SIZE_PROOF_VERIFY_FUNDED_STRICT_REPLAY_ONLY')
@@ -142,7 +160,8 @@ class MapProofGateTests(unittest.TestCase):
             self.assertEqual(sorted(path.name for path in directory.iterdir()), before)
             self.assertFalse((directory / 'absent-claim').exists())
         run = subprocess.run([
-            sys.executable, '-B', str(Path(gate.__file__)), gate.COMMAND,
+            sys.executable, '-B', '-X', 'pycache_prefix=/dev/null',
+            str(Path(gate.__file__)), gate.COMMAND,
             '--authority', '/absent/authority',
             '--preflight', '/absent/preflight',
             '--go', '/absent/go', '--claim', '/absent/claim',
