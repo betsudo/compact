@@ -56,7 +56,7 @@ class MapProofPreflightTests(unittest.TestCase):
         bindings = preflight._source_paths()
         self.assertEqual(set(bindings), {
             'proofChecker', 'originalProofChecker', 'proofDerivation',
-            'proofHelper', 'proofPreflight', 'proofBuildGate', 'rustBuild',
+            'proofHelper', 'proofPreflight', 'proofBuildGate', 'proofAuditor', 'rustBuild',
             'claimPrimitives', 'signatureVerifier', 'goldenPolicyCode',
             'rustSelection', 'goldenSubject', 'goldenSignature',
             'candidateManifest', 'source', 'lockfile'})

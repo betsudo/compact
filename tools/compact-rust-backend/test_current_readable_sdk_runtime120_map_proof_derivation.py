@@ -58,7 +58,7 @@ class Runtime120MapProofSourceTests(unittest.TestCase):
         script = candidate.ROOT / derived.DERIVED['path']
         with tempfile.TemporaryDirectory(prefix='runtime120-map-proof-unarmed-') as temporary:
             root = Path(temporary)
-            for profile, expected in ((helper.PROFILE, 'separate signed runtime120 Map proof grant required'),
+            for profile, expected in ((helper.PROFILE, 'separate signed one-use Map proof grant required'),
                                       ('pr831-cohort-v1', 'invalid choice')):
                 with self.subTest(profile=profile):
                     output = root / (profile + '-output')
@@ -71,7 +71,7 @@ class Runtime120MapProofSourceTests(unittest.TestCase):
                     self.assertNotEqual(result.returncode, 0)
                     self.assertIn(expected, result.stderr)
                     self.assertFalse(output.exists())
-        with self.assertRaisesRegex(ValueError, 'separate signed runtime120 Map proof grant required'):
+        with self.assertRaisesRegex(ValueError, 'separate signed one-use Map proof grant required'):
             helper.source(candidate.ROOT / 'examples/rust_backend/map_size_expression.compact')
 
 
