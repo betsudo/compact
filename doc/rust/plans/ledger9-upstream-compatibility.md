@@ -40,7 +40,15 @@ The same GO refused before a child started on reuse. Its rebuildable 2.0 GiB
 Cargo target was removed; receipts and output remain. This is a second local
 non-proof SDK result only. Both runs retain their exact source heads.
 
-The five remaining non-proof readable invocations own 94 original whole-file
+At clean signed `e7aa42ca`, the separately signed Map size expression owner
+also ran on Darwin arm64. Independent audit matched all ten original
+whole-file goldens, generated Rust and TypeScript, eight Rust consumers,
+TypeScript 19 stateful/2 boundary/4 refusal cases, source and compile-fail
+refusals, and the signed claim/toolchain chain. Same-GO reuse refused before
+a child started. The rebuildable 1.8 GiB Cargo target was cleaned. This is a
+third local non-proof SDK result only, at its own exact source head.
+
+The four remaining non-proof readable invocations own 84 original whole-file
 goldens. Qualify each explicit runtime120 owner route locally, then the seven
 proof routes. The sealed workflow still has fourteen historical readable SDK
 calls and old RAW flags. After the local owner gates pass, sign a new versioned

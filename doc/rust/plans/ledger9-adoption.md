@@ -31,7 +31,15 @@ child started. Its rebuildable 2.0 GiB Cargo target was cleaned; receipts
 and generated outputs remain. This is a second Darwin arm64 non-proof SDK
 result only. Both passes retain their exact historical source heads.
 
-Next qualify the five remaining readable non-proof invocations with their 94
+At clean signed `e7aa42ca`, the Map size expression owner ran with another
+one-use GO. Independent audit matched all ten original whole-file goldens,
+generated Rust and TypeScript, eight Rust consumer tests, TypeScript 19
+stateful/2 boundary/4 refusal cases, source and compile-fail refusals, and
+the signed claim and toolchain chain. Same-GO reuse refused before a child
+started. The rebuildable 1.8 GiB Cargo target was cleaned. This is a third
+Darwin arm64 non-proof SDK result only, at its own source head.
+
+Next qualify the four remaining readable non-proof invocations with their 84
 original goldens, then seven proof invocations under explicit runtime120 owner
 routes. Version and sign the workflow and delegations with historical
 pass/live refusal controls before one full #841 CI run. Source430 v3 also pins the sealed
