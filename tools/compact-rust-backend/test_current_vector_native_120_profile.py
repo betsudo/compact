@@ -16,8 +16,11 @@
 
 """Source-only tests for the unarmed native Vector 120 descriptor."""
 
+import ast
 import copy
+import hashlib
 import json
+import stat
 import unittest
 from unittest import mock
 
@@ -26,6 +29,33 @@ import current_vector_qualification as legacy_qualification
 
 
 class NativeVector120ProfileTests(unittest.TestCase):
+    def test_sealed_native_code_pins_match_live_files(self):
+        # Source-only preflight: the isolated native entry cannot be imported here.
+        root = profile.ROOT
+        entry = ast.parse((root / '.github/scripts/native_vector_entry.py').read_bytes())
+        pins = next(ast.literal_eval(node.value) for node in entry.body
+                    if isinstance(node, ast.Assign) and any(
+                        isinstance(target, ast.Name) and target.id == 'PINS'
+                        for target in node.targets))
+        actor = json.loads((root / '.github/vector-native-pr831-v1/actor-plan.json').read_bytes())
+        delegation = json.loads((root / '.github/vector-native-pr831-v1/delegation.json').read_bytes())
+        self.assertEqual(pins, actor['code'])
+        self.assertTrue({
+            'tools/compact-rust-backend/check_direct_stateful_vector_literal_returns.py',
+            'tools/compact-rust-backend/check_stateful_product_vector_widening.py',
+        } <= set(delegation['code']))
+        for path, pin in delegation['code'].items():
+            self.assertEqual(pin, pins[path])
+        for path, pin in pins.items():
+            with self.subTest(path=path):
+                physical = root / path
+                role = physical.lstat()
+                self.assertTrue(stat.S_ISREG(role.st_mode))
+                self.assertEqual(role.st_nlink, 1)
+                self.assertEqual(role.st_size, pin['bytes'])
+                self.assertEqual(hashlib.sha256(physical.read_bytes()).hexdigest(),
+                                 pin['sha256'])
+
     def test_actual_signed_sdk_and_original_owners_are_source_only(self):
         if profile.platform.system() == 'Linux' and profile.platform.machine() == 'x86_64':
             with mock.patch.object(profile.sdk, '_signed_context') as signed:

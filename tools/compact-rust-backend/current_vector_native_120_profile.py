@@ -41,7 +41,7 @@ MIXED_MARKERS = (
 OWNERS = {
     'product': {
         'name': 'stateful_product_vector_widening', 'sources': 25, 'cases': 32,
-        'code': {'path': 'tools/compact-rust-backend/check_stateful_product_vector_widening.py',
+        'code': {'path': 'tools/compact-rust-backend/check_stateful_product_vector_widening_sdk_v3.py',
                  'bytes': 33572, 'sha256': 'ef2e174aa9bec57f97a6720064cddb150d93de0ab5f3bf20ef4b482c689359a3', 'mode': '100644'},
         'sourcesManifest': {'path': 'tools/compact-rust-backend/tests/stateful_product_vector_widening/sources.json',
                             'bytes': 4913, 'sha256': '3488880595ed93e2c7a53714bacdef786fa9df47626299573ed2883744bf496e', 'mode': '100644'},
@@ -51,7 +51,7 @@ OWNERS = {
     },
     'literal': {
         'name': 'direct_stateful_vector_literal_returns', 'sources': 31, 'cases': 50,
-        'code': {'path': 'tools/compact-rust-backend/check_direct_stateful_vector_literal_returns.py',
+        'code': {'path': 'tools/compact-rust-backend/check_direct_stateful_vector_literal_returns_sdk_v3.py',
                  'bytes': 30313, 'sha256': 'ff73e985df4b81553e2069475a860a80cf19a47084c2ca71a2eef0b9e83bee23', 'mode': '100644'},
         'sourcesManifest': {'path': 'tools/compact-rust-backend/tests/direct_stateful_vector_literal_returns/sources.json',
                             'bytes': 5692, 'sha256': '49a12c0bf7f28690939f2cdf08daf7441e7416c7e6ebcbcbfcded10960a8edd6', 'mode': '100644'},
