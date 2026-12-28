@@ -1,0 +1,78 @@
+{
+  "auditedGoldenAggregateSHA256": "1be6d0e850910a9e03e31f6de881c3e0273ca8fe7c551a4a05768717c9078d98",
+  "auditedHostedCapture": {
+    "artifactBytes": 582655,
+    "artifactId": 18043463632,
+    "artifactSHA256": "6448ccdb50a40846a7326cc14c056bbe695a165d99d1ddf75210bf313773f25a",
+    "compilerSHA256": "9c0aa550e661dd33b1f086c4252e52c0b78869d58f0a304ea683176fa49c2e49",
+    "jobId": 161686239432,
+    "recipeSHA256": "d495661afe4d0a175e7252852c098e396d7e00f13aa9719aae3cd03f967757da",
+    "reportSHA256": "07fe50bb108b1684fa0890a3a737f743d908b5ba0915bca3cf8011258afe208b",
+    "reviewIndexSHA256": "699f665947d535b658d272cfed50946b2046194732d6a4bdc5592ab3fe6da679",
+    "runAttempt": 1,
+    "runId": 52281653983,
+    "schemeSHA256": "c1dc6d0d88434701917ac805de8ec8954cc501d41a8a4164f9531b982d8fed99"
+  },
+  "captureTool": {
+    "bytes": 11294,
+    "mode": "100644",
+    "path": "tools/compact-rust-backend/capture_readable16_runtime120.py",
+    "sha256": "3af5fc8a05852b735f81ad36cf7a0042e4589d42ea6c839167436ae2e732bd75"
+  },
+  "capturedSource": {
+    "commit": "22030293fb7bddd004dd39d054857400e2f345ab",
+    "tree": "59f9760e4b4d62769ee29a100b138c4e2a403335"
+  },
+  "counts": {
+    "compilerSources": 69,
+    "contextSources": 189,
+    "generatedFiles": 286,
+    "originalGoldens": 108,
+    "readableOwners": 16,
+    "runtimeSources": 120,
+    "stdoutStderrLogs": 32
+  },
+  "crossHostCapture": {
+    "byteEqualFiles": 238,
+    "emulatedLinuxReportSHA256": "47fef90fe768308673dc0f2d0b3397d9e86019074b85f48c79fe268aef2df7d9",
+    "macReportSHA256": "432548dddfcffbd4ed97054de55b398b13718fca50b682d8ae102f3241f34cd9",
+    "rootBoundFiles": 48
+  },
+  "historicalHelper": {
+    "bytes": 15120,
+    "mode": "100644",
+    "path": "tools/compact-rust-backend/current_extended_sources.py",
+    "sha256": "fa652bbab1a4acd1ccf9377d387e2a2d4e29cae12e0dea31cc60cbc6b3d4747f"
+  },
+  "notQualifiedFor": [
+    "READABLE_SDK_SELECTION",
+    "SDK_EXECUTION",
+    "VECTOR_PROOFS",
+    "SOURCE430",
+    "SDK_PROOF_VERIFICATION",
+    "FUNDED_APPLICATION",
+    "PUBLIC_ENTRYPOINT",
+    "TWO_CONTRACT_FINALIZATION",
+    "NATIVE_LINUX_INTEGRATION"
+  ],
+  "predecessorProfile": "pr831-cohort-v1",
+  "proofExecuted": false,
+  "qualified": false,
+  "readableSdkSelected": false,
+  "readableTable": {
+    "bytes": 291384,
+    "mode": "100644",
+    "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/sources.json",
+    "sha256": "58a875e7345bcf995ce42365523e3c7c9c7dcda85765849e60421142edd07a99"
+  },
+  "repository": "betsudo/compact",
+  "schema": "compact-readable-sdk-runtime120-source-candidate/v1",
+  "source430Issued": false,
+  "sourceView": {
+    "bytes": 2667,
+    "mode": "100644",
+    "path": "tools/compact-rust-backend/tests/current-readable-raw-v3/runtime-view.json",
+    "sha256": "f867eccf1db577bd753670267a8f2586f0ccf8ef71d3bcfef014ac06ca4dcbfa"
+  },
+  "status": "UNARMED_SOURCE_AND_CAPTURE_ONLY"
+}
