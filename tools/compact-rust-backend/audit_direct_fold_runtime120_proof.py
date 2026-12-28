@@ -62,6 +62,12 @@ PARAMETER_SHA256 = {
 SUFFIXES = ('.proof', '.preimage', '.inputs', '-transaction.proof',
             '-transaction.bin', '-state.bin', '-ledger-after.bin',
             '-ledger-replay.bin')
+RUST_ONLY_ASSETS = frozenset({
+    'compiler/contract-info.json', 'compiler/rust-compatibility.json',
+    'contract/Cargo.toml', 'contract/checked-programs/program-0.json',
+    'contract/compact-rust-ir.json', 'contract/compact-rust-origins.raw.json',
+    'contract/lib.rs', 'contract/rust-capabilities.json', 'zkir/run.zkir',
+})
 HEX = re.compile(r'[0-9a-f]{64}\Z')
 
 
@@ -264,6 +270,13 @@ def require_parameter_coverage(material):
              f'official Fold k{k} parameter entry differs')
 
 
+def require_rust_only_assets(snapshot, golden_members, case):
+    need(type(snapshot) is dict and type(snapshot.get('assets')) is dict
+         and set(snapshot['assets']) == RUST_ONLY_ASSETS
+         and set(golden_members) <= set(snapshot['assets']),
+         f'{case}: complete Rust-only generated assets required')
+
+
 def audit(output, expected_head, parameter_cache, *, post_cleanup_data_only=False):
     need(sys.pycache_prefix == '/dev/null',
          'isolated Python bytecode required for direct Fold proof audit')
@@ -358,10 +371,7 @@ def audit(output, expected_head, parameter_cache, *, post_cleanup_data_only=Fals
                                          str(output / f'formatted-{case}.rs')],
              f'{case}: original generation/format command differs')
         snapshot = receipt['generated'][case]
-        need(type(snapshot) is dict and type(snapshot.get('assets')) is dict
-             and len(snapshot['assets']) >= 17
-             and set(golden_members[case]) <= set(snapshot['assets']),
-             f'{case}: complete generated assets required')
+        require_rust_only_assets(snapshot, golden_members[case], case)
         for relative, digest in snapshot['assets'].items():
             need(type(relative) is str and not Path(relative).is_absolute()
                  and '..' not in Path(relative).parts

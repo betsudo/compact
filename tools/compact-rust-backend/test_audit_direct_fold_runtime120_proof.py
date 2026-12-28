@@ -103,6 +103,31 @@ class DirectFoldProofAuditorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'parameter coverage differs'):
             auditor.require_parameter_coverage(changed)
 
+    def test_original_fold_proof_has_nine_rust_only_generated_assets(self):
+        # The original proof checker requests only --target rust. The separate
+        # non-proof SDK route requests Rust+TS and has three additional assets.
+        golden = {
+            'contract/lib.rs', 'contract/compact-rust-ir.json',
+            'contract/compact-rust-origins.raw.json',
+            'contract/rust-capabilities.json',
+            'contract/checked-programs/program-0.json',
+        }
+        snapshot = {'assets': {name: '0' * 64 for name in (
+            'compiler/contract-info.json', 'compiler/rust-compatibility.json',
+            'contract/Cargo.toml', 'contract/checked-programs/program-0.json',
+            'contract/compact-rust-ir.json',
+            'contract/compact-rust-origins.raw.json', 'contract/lib.rs',
+            'contract/rust-capabilities.json', 'zkir/run.zkir')}}
+        auditor.require_rust_only_assets(snapshot, golden, 'captured')
+        with_ts = copy.deepcopy(snapshot)
+        with_ts['assets']['contract/index.js'] = '0' * 64
+        with self.assertRaisesRegex(ValueError, 'Rust-only generated assets required'):
+            auditor.require_rust_only_assets(with_ts, golden, 'captured')
+        missing = copy.deepcopy(snapshot)
+        missing['assets'].pop('zkir/run.zkir')
+        with self.assertRaisesRegex(ValueError, 'Rust-only generated assets required'):
+            auditor.require_rust_only_assets(missing, golden, 'captured')
+
     def test_runner_source_or_explicit_weaker_post_cleanup_mode(self):
         with tempfile.TemporaryDirectory(prefix='fold-audit-components-') as temporary:
             root = Path(temporary).resolve(strict=True)
