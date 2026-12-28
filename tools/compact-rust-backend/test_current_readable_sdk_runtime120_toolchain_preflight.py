@@ -1,0 +1,171 @@
+#!/usr/bin/env python3
+# This file is part of Compact.
+# Copyright (C) 2026 Midnight Foundation
+# SPDX-License-Identifier: Apache-2.0
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+"""Local toolchain preflight positives and fail-closed receipt controls."""
+
+import copy
+import hashlib
+import os
+from pathlib import Path
+import shutil
+import tempfile
+import unittest
+from unittest import mock
+
+import current_readable_sdk_runtime120_toolchain_preflight as producer
+import verify_current_readable_sdk_runtime120_preflight as reviewer
+
+
+FIELDS = {
+    'schema', 'status', 'case', 'profile', 'executionProfilePlanned',
+    'platform', 'source', 'compiler', 'runtime', 'tools', 'bindings',
+    'sourceCounts', 'lockfile', 'plan', 'producerClosure',
+    'qualified', 'sdkExecutionGranted', 'sdkExecuted', 'goIssued',
+    'receiptAccepted', 'source430Issued', 'proofExecuted',
+}
+
+
+class LocalRuntime120PreflightTests(unittest.TestCase):
+    def test_local_rust_node_toolchain_snapshot_when_available(self):
+        if not all(shutil.which(name) for name in ('rustup', 'nix', 'node')):
+            self.skipTest('Docker source/refusal image lacks Nix')
+        value = producer.toolchain_snapshot()
+        self.assertTrue(value['cargoVersion'].startswith('cargo 1.99.0 '))
+        self.assertTrue(value['rustcVersion'].startswith('rustc 1.99.0 '))
+        self.assertTrue(value['nodeVersion'].startswith('v24.'))
+        self.assertEqual(len(value['cargo']['sha256']), 64)
+
+    def test_missing_or_changed_physical_tool_and_runtime_refuse(self):
+        with tempfile.TemporaryDirectory(prefix='runtime120-tools-') as temporary:
+            path = (Path(temporary) / 'tool').resolve(strict=False)
+            path.write_bytes(b'original')
+            body = {'path': str(path), 'bytes': 8,
+                    'sha256': hashlib.sha256(b'original').hexdigest()}
+            self.assertEqual(reviewer._file(body, 'test'), path)
+            path.write_bytes(b'changed!')
+            with self.assertRaisesRegex(ValueError, 'physical test identity differs'):
+                reviewer._file(body, 'test')
+            path.unlink()
+            with self.assertRaises(FileNotFoundError):
+                reviewer._file(body, 'test')
+            with self.assertRaises(FileNotFoundError):
+                producer._runtime_snapshot(Path(temporary) / 'absent-runtime', path)
+
+    def test_wrong_case_profile_or_platform_refuse_without_tools(self):
+        value = dict.fromkeys(FIELDS)
+        value.update(schema=producer.SCHEMA, status=producer.STATUS,
+                     case=producer.CASE, profile=producer.PROFILE,
+                     executionProfilePlanned=producer.EXECUTION_PROFILE,
+                     platform='not-a-platform')
+        for key in ('qualified', 'sdkExecutionGranted', 'sdkExecuted',
+                    'goIssued', 'receiptAccepted', 'source430Issued',
+                    'proofExecuted'):
+            value[key] = False
+        for key, changed in (('platform', 'Linux/unknown'),
+                             ('case', 'direct-fold'),
+                             ('profile', 'pr831-cohort-v1')):
+            other = dict(value)
+            other['platform'] = producer.platform.system() + '/' + producer.platform.machine()
+            other[key] = changed
+            with self.subTest(key=key), self.assertRaisesRegex(
+                    ValueError, 'one unarmed same-platform default projection'):
+                reviewer.verify(other)
+
+    def test_mixed_marker_dirty_source_and_existing_output_refuse_before_receipt(self):
+        with tempfile.TemporaryDirectory(prefix='runtime120-preflight-') as temporary:
+            root = Path(temporary).resolve(strict=False)
+            output, target, receipt = (root / name for name in ('output', 'target', 'receipt.json'))
+            with mock.patch.dict(os.environ, {'COMPACT_EXTENDED_READABLE_SDK_PROFILE': 'spoof'}):
+                with self.assertRaisesRegex(ValueError, 'mixed inherited selector'):
+                    producer.snapshot(root / 'compiler', root / 'recipe', root / 'runtime',
+                                      output, target)
+            with mock.patch.object(producer.subprocess, 'check_output',
+                                   return_value=' M tools/compact-rust-backend/file.py\n'):
+                with self.assertRaisesRegex(ValueError, 'clean committed preflight source required'):
+                    producer.record(root / 'compiler', root / 'recipe', root / 'runtime',
+                                    output, target, receipt)
+            self.assertFalse(receipt.exists())
+            output.mkdir()
+            with self.assertRaisesRegex(ValueError, 'must remain new outside checkout'):
+                reviewer._new_destination(output)
+
+    def test_missing_duplicate_or_oversized_receipt_refuse(self):
+        with tempfile.TemporaryDirectory(prefix='runtime120-receipt-') as temporary:
+            path = Path(temporary) / 'receipt.json'
+            with self.assertRaises(FileNotFoundError):
+                reviewer.load_receipt(path)
+            path.write_text('{"schema":1,"schema":2}')
+            with self.assertRaisesRegex(ValueError, 'duplicate preflight receipt field'):
+                reviewer.load_receipt(path)
+            path.write_bytes(b'{' + b' ' * 1_000_000 + b'}')
+            with self.assertRaisesRegex(ValueError, 'ordinary bounded preflight receipt'):
+                reviewer.load_receipt(path)
+
+    def test_output_report_target_and_receipt_collisions_refuse(self):
+        with tempfile.TemporaryDirectory(prefix='runtime120-destinations-') as temporary:
+            root = Path(temporary).resolve(strict=False)
+            output, report, target, receipt = (root / name for name in
+                                               ('output', 'output.report.json',
+                                                'target', 'receipt.json'))
+            for destinations in (
+                (output, report, output),
+                (target / 'output', report, target),
+                (output, target / 'report', target),
+                (output, report, output / 'target'),
+            ):
+                with self.subTest(destinations=destinations):
+                    with self.assertRaisesRegex(ValueError, 'destinations overlap'):
+                        reviewer._separate_destinations(*destinations)
+                    with self.assertRaisesRegex(ValueError, 'must be separate'):
+                        producer._separate_destinations(*destinations)
+            for colliding_receipt in (output, report, target):
+                plan = {'output': str(output), 'report': str(report),
+                        'cargoTarget': str(target)}
+                with self.subTest(receipt=colliding_receipt):
+                    with mock.patch.object(producer, 'snapshot', return_value={
+                            'plan': plan, 'source': {}}):
+                        with self.assertRaisesRegex(ValueError, 'must be separate'):
+                            producer.record(root / 'compiler', root / 'recipe',
+                                            root / 'runtime', output, target,
+                                            colliding_receipt)
+                    self.assertFalse(colliding_receipt.exists())
+            with self.assertRaisesRegex(ValueError, 'must be separate'):
+                producer._separate_destinations(target / 'receipt.json',
+                                                output, report, target)
+
+    def test_real_clean_head_receipt_when_supplied(self):
+        path = os.environ.get('PR841_RUNTIME120_PREFLIGHT_RECEIPT')
+        if not path:
+            self.skipTest('exact-head receipt is produced only after reviewed commit')
+        value = reviewer.load_receipt(Path(path))
+        self.assertEqual(reviewer.verify(value)['status'],
+                         'INDEPENDENT_UNARMED_PREFLIGHT_MATCH')
+        changed = copy.deepcopy(value)
+        changed['compiler']['binary']['sha256'] = '0' * 64
+        with self.assertRaisesRegex(ValueError, 'physical compiler identity differs'):
+            reviewer.verify(changed)
+        changed = copy.deepcopy(value)
+        changed['runtime']['identity']['path'] = str(Path(path).parent / 'missing-ts-runtime')
+        with self.assertRaises(FileNotFoundError):
+            reviewer.verify(changed)
+        changed = copy.deepcopy(value)
+        changed['plan']['argv'].append('--source')
+        with self.assertRaisesRegex(ValueError, 'fixed default projection command'):
+            reviewer.verify(changed)
+
+
+if __name__ == '__main__':
+    unittest.main()
