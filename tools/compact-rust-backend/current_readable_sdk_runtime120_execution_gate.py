@@ -219,6 +219,7 @@ def inspect_signed(authority_path, receipt_path, go_path, *, now=None,
     return {'status': ('SIGNED_GO_PREFLIGHT_ONLY' if claim_state == 'absent'
                        else 'CLAIMED_GO_PREFLIGHT_ONLY'),
             'authority': authority_pin, 'authoritySignature': authority_signature,
+            'preflight': receipt_pin,
             'go': go_pin, 'goSignature': go_signature,
             'claim': str(claim), 'maxSeconds': go['maxSeconds'],
             'sdkExecuted': False, 'qualified': False}

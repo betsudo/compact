@@ -97,6 +97,7 @@ class Runtime120ExecutionGateTests(unittest.TestCase):
                                                claim_state=claim_state)
 
             self.assertEqual(inspect(go)['status'], 'SIGNED_GO_PREFLIGHT_ONLY')
+            self.assertEqual(inspect(go)['preflight'], receipt_pin)
             for key, value in (('authoritySHA256', '0' * 64),
                                ('preflightSHA256', '0' * 64),
                                ('sourceHead', '0' * 40),
