@@ -1,9 +1,29 @@
 # Ledger 9 Rust AST compatibility status
 
-Updated 26 November 2026. This page summarizes the public branch and the
+Updated 28 December 2026. This page summarizes the public branch and the
 limits of separate local qualifications. The [adoption plan](plans/ledger9-adoption.md)
 and [upstream compatibility plan](plans/ledger9-upstream-compatibility.md)
 retain the detailed, source-bound history.
+
+## Current runtime-120 readable SDK repair
+
+PR #839 is merged; #841 remains a draft while its historical PR831 RAW pin
+refuses the changed live runtime. Five original readable non-proof owners now
+have separate, independently audited one-use Mac SDK results: default Vector
+projection, valued Vector indices, Map size, Field return wrappers and tuple
+return wrappers. They cover 41 whole-file original goldens at their respective
+signed source heads. The tuple owner at `047a0592` also passed 51 local Mac
+source/refusal checks with one expected skip and nine focused native Linux
+ARM64 Docker checks. Its SDK audit matched all ten goldens, 42 TypeScript cases,
+42 Rust cases/159 routes/68 replays and the original refusals. The ordinary
+same-GO rerun refused before a second child; its evidence stayed unchanged.
+
+Two readable non-proof owners with 67 goldens, seven proof invocations, new
+versioned RAW/Source430/native/workflow admission and final exact-head CI
+remain. These Mac SDK results do not qualify native x86 execution, proofs or
+funded application. Public generated EntryPoint invocation and real secure
+two-contract finalization remain held. The [adoption plan](plans/ledger9-adoption.md)
+has the exact evidence boundaries and next local gate.
 
 ## Current Clear/Set/Map proof-data qualification
 
