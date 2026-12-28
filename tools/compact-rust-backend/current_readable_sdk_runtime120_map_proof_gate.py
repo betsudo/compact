@@ -209,11 +209,12 @@ def _authority(subject, receipt_path, *, before_execution):
          and subject['signer'] == signatures.SIGNER
          and subject['notQualifiedFor'] == AUTHORITY_EXCLUDED,
          'signed Map proof authority differs from exact-head preflight')
-    parent = Path(plan['output']).parent.lstat()
+    parent_path = Path(plan['output']).parent
+    parent = parent_path.lstat()
     need(stat.S_ISDIR(parent.st_mode) and parent.st_uid == os.getuid()
          and stat.S_IMODE(parent.st_mode) == 0o700,
          'proof output parent must be private and owned')
-    need(shutil.disk_usage(parent).free >= preflight.MIN_FREE_BYTES
+    need(shutil.disk_usage(parent_path).free >= preflight.MIN_FREE_BYTES
          and shutil.disk_usage(Path(plan['cargoTarget']).parent).free
              >= preflight.MIN_FREE_BYTES,
          'proof destination budget below 30 GiB')
