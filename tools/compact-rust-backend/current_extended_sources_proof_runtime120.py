@@ -14,12 +14,12 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Unarmed runtime120 Map proof source projection.
+"""One-case runtime120 Map proof source projection behind a signed child token.
 
-The retained proof checker accepts only the historical PR831 profile. Its
-derived runtime120 copy is deliberately not executable until a separate signed
-proof grant and child launcher bind the compiler, runner, keys and output.
-The non-proof runtime120 SDK grant cannot be used for proof execution.
+The retained proof checker still accepts only the historical PR831 profile.
+Its derived runtime120 copy can select the reviewed source only after a
+separate signed proof authority, one-use GO, persistent claim and inherited
+child token. The non-proof runtime120 SDK grant cannot authorize this route.
 """
 
 import hashlib
