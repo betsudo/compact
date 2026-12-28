@@ -974,6 +974,7 @@ fn configure_current_extended_epoch() {
     println!("cargo::rustc-check-cfg=cfg(compact_extended_pr831_readable_api)");
     println!("cargo::rustc-check-cfg=cfg(compact_extended_runtime120_proof_api)");
     println!("cargo::rustc-check-cfg=cfg(compact_extended_runtime120_literal_vector_proof_api)");
+    println!("cargo::rustc-check-cfg=cfg(compact_extended_runtime120_valued_vector_proof_api)");
     println!("cargo::rerun-if-env-changed=COMPACT_EXTENDED_READABLE_SDK_PROFILE");
     println!("cargo::rerun-if-env-changed=COMPACT_RUNTIME120_READABLE_PROOF_EPOCH");
     println!("cargo::rerun-if-env-changed=COMPACT_RUNTIME120_READABLE_LITERAL_VECTOR_PROOF_EPOCH");
@@ -1089,6 +1090,7 @@ fn configure_current_extended_epoch() {
     println!("cargo::rustc-check-cfg=cfg(compact_extended_pr831_readable_api)");
     println!("cargo::rustc-check-cfg=cfg(compact_extended_runtime120_proof_api)");
     println!("cargo::rustc-check-cfg=cfg(compact_extended_runtime120_literal_vector_proof_api)");
+    println!("cargo::rustc-check-cfg=cfg(compact_extended_runtime120_valued_vector_proof_api)");
     println!("cargo::rerun-if-env-changed=COMPACT_EXTENDED_READABLE_SDK_PROFILE");
     println!("cargo::rerun-if-env-changed=COMPACT_RUNTIME120_READABLE_PROOF_EPOCH");
     println!("cargo::rerun-if-env-changed=COMPACT_RUNTIME120_READABLE_LITERAL_VECTOR_PROOF_EPOCH");
@@ -1225,9 +1227,17 @@ fn configure_current_extended_epoch() {
     }
     for name in RUNTIME120_VALUED_VECTOR_PROOF_LOCATORS {
         println!("cargo::rerun-if-env-changed={name}");
+        if !runtime120_valued_vector_proof {
+            assert!(
+                std::env::var_os(name).is_none(),
+                "valued Vector proof grant requires distinct runtime120 proof profile"
+            );
+        }
+    }
+    if runtime120_valued_vector_proof {
         assert!(
-            std::env::var_os(name).is_none(),
-            "valued Vector proof grant is not admitted by this source-only profile"
+            std::env::var_os(RUNTIME120_VALUED_VECTOR_PROOF_LOCATORS[4]).is_none(),
+            "valued Vector proof child token must be consumed before Cargo build"
         );
     }
     let Some(marker) = std::env::var_os("COMPACT_EXTENDED_API_SOURCE_EPOCH") else {
@@ -1860,6 +1870,8 @@ fn configure_current_extended_epoch() {
                 println!("cargo::rustc-cfg=compact_extended_runtime120_proof_api");
             } else if runtime120_literal_vector_proof {
                 println!("cargo::rustc-cfg=compact_extended_runtime120_literal_vector_proof_api");
+            } else if runtime120_valued_vector_proof {
+                println!("cargo::rustc-cfg=compact_extended_runtime120_valued_vector_proof_api");
             }
         }
         println!("cargo::rustc-env=COMPACT_EXTENDED_READABLE_COMPILED_EPOCH={READABLE_SHA}");
@@ -1893,9 +1905,6 @@ fn configure_current_extended_epoch() {
             "const EXTENDED_READABLE_PROFILE_SIGNATURE: &[u8] = include_bytes!({path:?});"
         )
         .unwrap();
-    }
-    if runtime120_valued_vector_proof {
-        panic!("distinct signed valued Vector proof grant required before runner build");
     }
     const LITERAL_GATE: &str =
         "tools/compact-rust-backend/current_readable_sdk_runtime120_literal_vector_proof_gate.py";
@@ -1939,6 +1948,51 @@ fn configure_current_extended_epoch() {
             "cargo::rustc-env=COMPACT_RUNTIME120_LITERAL_VECTOR_PROOF_CORE_SHA256={LITERAL_CORE_SHA256}"
         );
         Some(root.join(LITERAL_GATE))
+    } else {
+        None
+    };
+    const VALUED_GATE: &str =
+        "tools/compact-rust-backend/current_readable_sdk_runtime120_valued_vector_proof_gate.py";
+    const VALUED_CORE: &str =
+        "tools/compact-rust-backend/current_readable_sdk_runtime120_proof_grant_core.py";
+    // Freeze the independently reviewed physical gate and imported core.
+    const VALUED_GATE_BYTES: u64 = 16189;
+    const VALUED_GATE_SHA256: &str =
+        "e38dffc2d9a4e4771c56f9bfd77277e23fdf94ec2986255715aa7c6d7aad5859";
+    const VALUED_CORE_BYTES: u64 = 18520;
+    const VALUED_CORE_SHA256: &str =
+        "9e5dde16357eada1c83590e7694262ebf7bd3fdca756f7e8fc77514cf94de57f";
+    let valued_proof_gate = if runtime120_valued_vector_proof {
+        let gate_pin = serde_json::json!({
+            "path": VALUED_GATE, "bytes": VALUED_GATE_BYTES, "sha256": VALUED_GATE_SHA256, "mode": "100644"
+        });
+        let core_pin = serde_json::json!({
+            "path": VALUED_CORE, "bytes": VALUED_CORE_BYTES, "sha256": VALUED_CORE_SHA256, "mode": "100644"
+        });
+        bind(&root, &gate_pin, &mut inputs);
+        bind(&root, &core_pin, &mut inputs);
+        let core_path = root.join(VALUED_CORE);
+        let core_text = core_path
+            .to_str()
+            .expect("UTF-8 valued Vector proof core path");
+        assert!(
+            !core_text.chars().any(char::is_control),
+            "control-free valued Vector proof core path required"
+        );
+        println!("cargo::rustc-env=COMPACT_RUNTIME120_VALUED_VECTOR_PROOF_CORE={core_text}");
+        println!(
+            "cargo::rustc-env=COMPACT_RUNTIME120_VALUED_VECTOR_PROOF_GATE_BYTES={VALUED_GATE_BYTES}"
+        );
+        println!(
+            "cargo::rustc-env=COMPACT_RUNTIME120_VALUED_VECTOR_PROOF_GATE_SHA256={VALUED_GATE_SHA256}"
+        );
+        println!(
+            "cargo::rustc-env=COMPACT_RUNTIME120_VALUED_VECTOR_PROOF_CORE_BYTES={VALUED_CORE_BYTES}"
+        );
+        println!(
+            "cargo::rustc-env=COMPACT_RUNTIME120_VALUED_VECTOR_PROOF_CORE_SHA256={VALUED_CORE_SHA256}"
+        );
+        Some(root.join(VALUED_GATE))
     } else {
         None
     };
@@ -2287,6 +2341,170 @@ fn configure_current_extended_epoch() {
         );
         println!(
             "cargo::rustc-env=COMPACT_RUNTIME120_LITERAL_VECTOR_PROOF_OUTPUT={expected_output}"
+        );
+    }
+    if let Some(gate_path) = valued_proof_gate {
+        let core_path = root.join(VALUED_CORE);
+        for (path, bytes, sha) in [
+            (&gate_path, VALUED_GATE_BYTES, VALUED_GATE_SHA256),
+            (&core_path, VALUED_CORE_BYTES, VALUED_CORE_SHA256),
+        ] {
+            assert!(
+                std::fs::symlink_metadata(path)
+                    .expect("live valued Vector proof source metadata")
+                    .file_type()
+                    .is_file(),
+                "live valued Vector proof source must be physical"
+            );
+            let body = std::fs::read(path).expect("live valued Vector proof source bytes");
+            assert_eq!(
+                body.len() as u64,
+                bytes,
+                "valued Vector proof source length changed"
+            );
+            assert_eq!(
+                digest(&body),
+                sha,
+                "valued Vector proof source bytes changed"
+            );
+        }
+        let locators = RUNTIME120_VALUED_VECTOR_PROOF_LOCATORS[..4]
+            .iter()
+            .map(|name| {
+                let value = std::env::var_os(name)
+                    .expect("signed valued Vector proof grant locator required");
+                assert!(
+                    Path::new(&value).is_absolute(),
+                    "absolute valued Vector proof grant locator required"
+                );
+                value
+            })
+            .collect::<Vec<_>>();
+        let admitted = std::process::Command::new("python3")
+            .args(["-E", "-s", "-S", "-B", "-X", "pycache_prefix=/dev/null"])
+            .arg(&gate_path)
+            .arg("verify-build-grant")
+            .arg("--authority")
+            .arg(&locators[0])
+            .arg("--preflight")
+            .arg(&locators[1])
+            .arg("--go")
+            .arg(&locators[2])
+            .arg("--claim")
+            .arg(&locators[3])
+            .current_dir(&root)
+            .output()
+            .expect("signed valued Vector proof build admission must execute");
+        assert!(
+            admitted.status.success()
+                && admitted.stdout.len() <= 4096
+                && admitted.stderr.len() <= 4096,
+            "signed valued Vector proof build admission refused: {}",
+            String::from_utf8_lossy(&admitted.stderr)
+        );
+        let admission: serde_json::Value = serde_json::from_slice(&admitted.stdout)
+            .expect("signed valued Vector proof build admission JSON");
+        let exact_fields = std::collections::BTreeSet::from([
+            "schema",
+            "status",
+            "sourceHead",
+            "authoritySHA256",
+            "preflightSHA256",
+            "goSHA256",
+            "claimSHA256",
+            "proofExecutionGranted",
+            "proofExecuted",
+        ]);
+        assert_eq!(
+            admission
+                .as_object()
+                .expect("valued Vector proof build admission object")
+                .keys()
+                .map(String::as_str)
+                .collect::<std::collections::BTreeSet<_>>(),
+            exact_fields,
+            "valued Vector proof build admission fields differ"
+        );
+        assert_eq!(
+            admission["schema"],
+            "compact-runtime120-valued-vector-build-admission/v1"
+        );
+        assert_eq!(admission["status"], "SIGNED_CLAIMED_BUILD_ADMITTED");
+        assert_eq!(admission["proofExecutionGranted"], true);
+        assert_eq!(admission["proofExecuted"], false);
+        for key in [
+            "authoritySHA256",
+            "preflightSHA256",
+            "goSHA256",
+            "claimSHA256",
+        ] {
+            let value = admission[key]
+                .as_str()
+                .expect("valued Vector proof admission SHA256");
+            assert!(
+                value.len() == 64
+                    && value
+                        .bytes()
+                        .all(|byte| byte.is_ascii_hexdigit() && !byte.is_ascii_uppercase()),
+                "valued Vector proof admission digest differs"
+            );
+        }
+        let head = std::process::Command::new("git")
+            .args(["rev-parse", "HEAD"])
+            .current_dir(&root)
+            .output()
+            .expect("valued Vector proof build source head must resolve");
+        assert!(
+            head.status.success(),
+            "valued Vector proof build source head differs"
+        );
+        assert_eq!(
+            admission["sourceHead"].as_str(),
+            Some(String::from_utf8_lossy(&head.stdout).trim()),
+            "valued Vector proof build admission source head differs"
+        );
+        let gate_text = gate_path
+            .to_str()
+            .expect("UTF-8 valued Vector proof gate path");
+        assert!(
+            !gate_text.chars().any(char::is_control),
+            "control-free valued Vector proof gate path required"
+        );
+        println!("cargo::rustc-env=COMPACT_RUNTIME120_VALUED_VECTOR_PROOF_GATE={gate_text}");
+        println!(
+            "cargo::rustc-env=COMPACT_RUNTIME120_VALUED_VECTOR_PROOF_SOURCE_HEAD={}",
+            admission["sourceHead"].as_str().unwrap()
+        );
+        for (name, key) in [
+            ("AUTHORITY_SHA256", "authoritySHA256"),
+            ("PREFLIGHT_SHA256", "preflightSHA256"),
+            ("GO_SHA256", "goSHA256"),
+            ("CLAIM_SHA256", "claimSHA256"),
+        ] {
+            println!(
+                "cargo::rustc-env=COMPACT_RUNTIME120_VALUED_VECTOR_PROOF_{name}={}",
+                admission[key].as_str().unwrap()
+            );
+        }
+        let authority_bytes =
+            std::fs::read(&locators[0]).expect("valued Vector proof authority bytes");
+        assert_eq!(
+            digest(&authority_bytes),
+            admission["authoritySHA256"].as_str().unwrap(),
+            "valued Vector proof authority changed after admission"
+        );
+        let authority: serde_json::Value =
+            serde_json::from_slice(&authority_bytes).expect("valued Vector proof authority JSON");
+        let expected_output = authority["output"]
+            .as_str()
+            .expect("signed valued Vector proof output path");
+        assert!(
+            Path::new(expected_output).is_absolute()
+                && !expected_output.chars().any(char::is_control),
+            "absolute control-free valued Vector proof output required"
+        );
+        println!(
+            "cargo::rustc-env=COMPACT_RUNTIME120_VALUED_VECTOR_PROOF_OUTPUT={expected_output}"
         );
     }
     println!("cargo::rustc-env=COMPACT_EXTENDED_COMPILED_EPOCH={expected}");
