@@ -59,9 +59,21 @@ claim and report hashes stayed unchanged. Its rebuildable 1.9 GiB Cargo
 target was cleaned. This is a fifth Darwin arm64 non-proof SDK result only;
 the exact source head is retained in the audit receipt.
 
-Next qualify the two remaining readable non-proof invocations with their 67
-original goldens, then seven proof invocations under explicit runtime120 owner
-routes. Version and sign the workflow and delegations with historical
+At clean signed `96e5490e`, the Unit mutation initializer owner passed its
+one-use Mac SDK run. Independent audit matched all 17 original whole-file
+goldens, generated Rust and TypeScript with 38 assets, 95 TypeScript rows and
+one Rust consumer measuring 95 cases, 344 routes and 126 replays. It retained
+the changed TypeScript result refusal, four source refusals, two statement
+admissions in Rust and TypeScript with strict Clippy, six compile refusals and
+the signed claim chain. Integrated Mac source/refusal checks passed 58/58 with
+one expected skip; Docker Linux ARM64 focused checks passed 9/9. Same-GO
+reuse refused before a second child on the existing output, leaving claim and
+report hashes unchanged. Its rebuildable 1.9 GiB target was cleaned. This is
+a sixth Darwin arm64 non-proof SDK result only at its exact source head.
+
+Next qualify the one remaining readable non-proof direct-Fold invocation with
+its 50 original goldens, then seven proof invocations under explicit runtime120
+owner routes. Version and sign the workflow and delegations with historical
 pass/live refusal controls before one full #841 CI run. Source430 v3 also pins the sealed
 workflow as the live checkout body; a versioned Source430 successor must bind
 the new workflow while the old checkout remains a historical pass control.

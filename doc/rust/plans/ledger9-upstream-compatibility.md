@@ -68,8 +68,21 @@ with claim and report hashes unchanged. The rebuildable 1.9 GiB Cargo
 target was cleaned. This is a fifth local non-proof SDK result only at its
 exact source head.
 
-The two remaining non-proof readable invocations own 67 original whole-file
-goldens. Qualify each explicit runtime120 owner route locally, then the seven
+At clean signed `96e5490e`, the Unit mutation initializer owner passed a
+separate one-use Mac SDK run. Independent audit matched all 17 original
+whole-file goldens, generated Rust and TypeScript with 38 assets, 95
+TypeScript rows and one Rust consumer measuring 95 cases/344 routes/126
+replays. The changed TypeScript result refusal, four source refusals, two
+statement admissions in Rust and TypeScript with strict Clippy, six compile
+refusals and the signed claim chain passed. Integrated Mac source/refusal
+checks passed 58/58 with one expected skip; Docker Linux ARM64 focused
+checks passed 9/9. Same-GO reuse refused before a second child because the
+output existed; claim and report hashes stayed unchanged. The rebuildable
+1.9 GiB Cargo target was cleaned. This is a sixth local non-proof SDK result
+only at its exact source head.
+
+The one remaining non-proof readable direct-Fold invocation owns 50 original
+whole-file goldens. Qualify its explicit runtime120 route locally, then the seven
 proof routes. The sealed workflow still has fourteen historical readable SDK
 calls and old RAW flags. After the local owner gates pass, sign a new versioned
 workflow and delegation with historical pass and live
