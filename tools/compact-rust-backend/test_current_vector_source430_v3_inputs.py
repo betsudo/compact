@@ -25,6 +25,13 @@ import current_vector_source430_v3_inputs as inputs
 
 class Source430V3UnarmedInputsTests(unittest.TestCase):
     def test_live_source_join_remains_unarmed(self):
+        if (inputs.native.platform.system() == "Linux"
+                and inputs.native.platform.machine() == "x86_64"):
+            with mock.patch.object(inputs.raw, "_v3_table") as raw_table:
+                with self.assertRaisesRegex(ValueError, "outside signed SDK scope"):
+                    inputs.inspect_unarmed()
+                raw_table.assert_not_called()
+            return
         result = inputs.inspect_unarmed()
         self.assertEqual(result["status"], "UNARMED_BYTE_INPUT_CANDIDATE")
         self.assertEqual((result["compilerSources"], result["runtimeSources"],

@@ -19,11 +19,20 @@
 
 import os
 from pathlib import Path
+import platform
 import tempfile
 import unittest
 from unittest import mock
 
 import current_vector_output_authority as authority
+
+
+def missing_x86_verifier():
+    if platform.system() != 'Linux' or platform.machine() != 'x86_64':
+        return None
+    path = authority.verifier.GPGV_BINARIES['Linux/x86_64']['path']
+    binary = Path(path)
+    return path if not binary.exists() and not binary.is_symlink() else None
 
 
 class CurrentVectorOutputAuthorityTests(unittest.TestCase):
@@ -52,8 +61,14 @@ class CurrentVectorOutputAuthorityTests(unittest.TestCase):
         # This genuine signature belongs to the distinct RAW-only subject.
         with mock.patch.object(authority, 'SIGNATURE', authority.verifier.SIGNATURE):
             with mock.patch.object(authority.comparison, 'compare') as compare:
-                with self.assertRaisesRegex(ValueError, 'signed v3 RAW-only output authority required'):
-                    authority.compare_signed('family', 'name', '/unused')
+                missing_verifier = missing_x86_verifier()
+                if missing_verifier:
+                    with self.assertRaises(FileNotFoundError) as refusal:
+                        authority.compare_signed('family', 'name', '/unused')
+                    self.assertEqual(refusal.exception.filename, missing_verifier)
+                else:
+                    with self.assertRaisesRegex(ValueError, 'signed v3 RAW-only output authority required'):
+                        authority.compare_signed('family', 'name', '/unused')
                 compare.assert_not_called()
 
     def test_changed_comparator_code_pin_refuses(self):
@@ -98,10 +113,17 @@ class CurrentVectorOutputAuthorityTests(unittest.TestCase):
             fake.chmod(0o755)
             keyring = authority.historical._physical(authority.verifier.KEYRING)
             with mock.patch.dict(os.environ, {'PATH': temporary}):
-                with self.assertRaisesRegex(ValueError,
-                                            'signed v3 RAW-only output authority required'):
-                    authority.verifier._verify_signature(b'not the subject',
-                                                          b'not a signature', keyring)
+                missing_verifier = missing_x86_verifier()
+                if missing_verifier:
+                    with self.assertRaises(FileNotFoundError) as refusal:
+                        authority.verifier._verify_signature(b'not the subject',
+                                                              b'not a signature', keyring)
+                    self.assertEqual(refusal.exception.filename, missing_verifier)
+                else:
+                    with self.assertRaisesRegex(ValueError,
+                                                'signed v3 RAW-only output authority required'):
+                        authority.verifier._verify_signature(b'not the subject',
+                                                              b'not a signature', keyring)
 
     def test_subject_has_no_sdk_or_proof_admission(self):
         raw, _, subject = authority._subject()
@@ -122,6 +144,13 @@ class CurrentVectorOutputAuthorityTests(unittest.TestCase):
                 'source430Issued': False, 'proofExecuted': False,
                 'nativeLinuxQualified': False}
         with mock.patch.object(authority.comparison, 'compare', return_value=data) as compare:
+            missing_verifier = missing_x86_verifier()
+            if missing_verifier:
+                with self.assertRaises(FileNotFoundError) as refusal:
+                    authority.compare_signed('family', 'case', '/generated')
+                self.assertEqual(refusal.exception.filename, missing_verifier)
+                compare.assert_not_called()
+                return
             report = authority.compare_signed('family', 'case', '/generated')
         compare.assert_called_once_with('family', 'case', '/generated')
         self.assertEqual(report['status'], 'SIGNED_STABLE_MEMBERS_MATCH')

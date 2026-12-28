@@ -21,6 +21,7 @@ import copy
 import json
 import os
 from pathlib import Path
+import platform
 import tempfile
 import unittest
 from unittest import mock
@@ -29,6 +30,14 @@ from types import SimpleNamespace
 import check_current_raw_v3_outputs as checker
 import current_readable_raw as historical
 import current_readable_raw_v3_selector as selector
+
+
+def missing_x86_verifier():
+    if platform.system() != "Linux" or platform.machine() != "x86_64":
+        return None
+    path = selector.GPGV_BINARIES["Linux/x86_64"]["path"]
+    binary = Path(path)
+    return path if not binary.exists() and not binary.is_symlink() else None
 
 
 class SignedRawOutputCheckerTests(unittest.TestCase):
@@ -98,11 +107,20 @@ class SignedRawOutputCheckerTests(unittest.TestCase):
             library.write_bytes(raw)
             return 0
         identity, compiler = self.context()
-        with identity, compiler, mock.patch.object(checker, "invoke_compiler", side_effect=fake_compiler), \
+        with identity, compiler, mock.patch.object(checker, "invoke_compiler", side_effect=fake_compiler) as invoked, \
                 mock.patch.object(selector, "expected_formatted", side_effect=AssertionError), \
                 mock.patch.object(selector, "expected_sdk_member", side_effect=AssertionError), \
                 mock.patch.object(selector, "cargo_command", side_effect=AssertionError), \
                 mock.patch.object(selector, "owner_command", side_effect=AssertionError):
+            missing_verifier = missing_x86_verifier()
+            if missing_verifier:
+                with self.assertRaises(FileNotFoundError) as refusal:
+                    checker.run(source["id"], Path("/fake/receipt.json"), self.output)
+                self.assertEqual(refusal.exception.filename, missing_verifier)
+                invoked.assert_not_called()
+                self.assertFalse(self.output.exists())
+                self.assertNotIn(checker.MARKER, os.environ)
+                return
             report = checker.run(source["id"], Path("/fake/receipt.json"), self.output)
         self.assertEqual(report["status"], "PASS_RAW_OUTPUT_ONLY")
         self.assertEqual(report["scope"], checker.SCOPE)
@@ -130,8 +148,17 @@ class SignedRawOutputCheckerTests(unittest.TestCase):
             library.write_bytes(raw)
             return 0
         identity, compiler = self.context()
-        with identity, compiler, mock.patch.object(checker, "invoke_compiler", side_effect=fake_compiler), \
+        with identity, compiler, mock.patch.object(checker, "invoke_compiler", side_effect=fake_compiler) as invoked, \
                 mock.patch.object(selector, "expected_artifacts", side_effect=AssertionError):
+            missing_verifier = missing_x86_verifier()
+            if missing_verifier:
+                with self.assertRaises(FileNotFoundError) as refusal:
+                    checker.run(source["id"], Path("/fake/receipt.json"), self.output)
+                self.assertEqual(refusal.exception.filename, missing_verifier)
+                invoked.assert_not_called()
+                self.assertFalse(self.output.exists())
+                self.assertNotIn(checker.MARKER, os.environ)
+                return
             report = checker.run(source["id"], Path("/fake/receipt.json"), self.output)
         self.assertEqual(report["status"], "PASS_RAW_OUTPUT_ONLY")
         self.assertEqual(report["selectedOwnerRows"], 1)
@@ -168,8 +195,14 @@ class SignedRawOutputCheckerTests(unittest.TestCase):
             with self.subTest(missing=missing), identity, compiler, \
                     mock.patch.object(historical, "_physical_file", side_effect=signature), \
                     mock.patch.object(checker, "invoke_compiler") as invoked:
-                with self.assertRaisesRegex(ValueError, "signed v3 RAW-only output authority required"):
-                    checker.run("current75-03", Path("/fake/receipt.json"), self.output)
+                missing_verifier = missing_x86_verifier()
+                if missing_verifier and not missing:
+                    with self.assertRaises(FileNotFoundError) as refusal:
+                        checker.run("current75-03", Path("/fake/receipt.json"), self.output)
+                    self.assertEqual(refusal.exception.filename, missing_verifier)
+                else:
+                    with self.assertRaisesRegex(ValueError, "signed v3 RAW-only output authority required"):
+                        checker.run("current75-03", Path("/fake/receipt.json"), self.output)
                 invoked.assert_not_called()
                 self.assertFalse(self.output.exists())
 

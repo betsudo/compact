@@ -37,6 +37,22 @@ class VectorSdkSuccessorCandidateTests(unittest.TestCase):
         self.root = Path(temporary.name).resolve()
         self.sequence = 0
 
+    @staticmethod
+    def generic_linux_x86():
+        return sdk.platform.system() == 'Linux' and sdk.platform.machine() == 'x86_64'
+
+    @staticmethod
+    def missing_pinned_x86_verifier():
+        verifier = Path(sdk.stable.verifier.GPGV_BINARIES['Linux/x86_64']['path'])
+        return not (verifier.exists() or verifier.is_symlink())
+
+    def assert_missing_pinned_x86_verifier(self, inspect):
+        verifier = sdk.stable.verifier.GPGV_BINARIES['Linux/x86_64']['path']
+        self.assertTrue(self.missing_pinned_x86_verifier())
+        with self.assertRaises(FileNotFoundError) as caught:
+            inspect()
+        self.assertEqual(caught.exception.filename, verifier)
+
     def generated(self, family, name):
         golden, _, _ = sdk._source_group(family, name)
         raw = next(row['currentRaw'] for row in self.projection['table']['familySDK']['entries']
@@ -88,22 +104,27 @@ class VectorSdkSuccessorCandidateTests(unittest.TestCase):
             return sdk.validate_signed(family, name, generated)
 
     def test_candidate_subject_is_unarmed_and_excludes_native_x86(self):
+        subject = json.loads((sdk.ROOT / sdk.AUTHORITY).read_bytes())
+        self.assertEqual(subject['grant'], 'VECTOR_READABLE_SDK_EXPECTATIONS_ONLY')
+        self.assertIn('LINUX_X86_64', subject['notQualifiedFor'])
+        self.assertIn('SOURCE430', subject['notQualifiedFor'])
+        self.assertNotIn('/Users/', (sdk.ROOT / sdk.AUTHORITY).read_text())
+        if self.generic_linux_x86() and self.missing_pinned_x86_verifier():
+            self.assert_missing_pinned_x86_verifier(sdk.inspect_candidate)
+            return
         result = sdk.inspect_candidate()
         self.assertEqual(result['status'], 'UNSIGNED_UNARMED_SDK_CANDIDATE')
         self.assertEqual(result['selectedCases'], 56)
         self.assertEqual(result['rootBoundMembers'], 168)
         self.assertEqual(result['platformScope'], ['Darwin/arm64', 'Linux/aarch64'])
         self.assertFalse(result['sdkQualified'] or result['proofExecuted'])
-        subject = json.loads((sdk.ROOT / sdk.AUTHORITY).read_bytes())
-        self.assertEqual(subject['grant'], 'VECTOR_READABLE_SDK_EXPECTATIONS_ONLY')
-        self.assertIn('LINUX_X86_64', subject['notQualifiedFor'])
-        self.assertIn('SOURCE430', subject['notQualifiedFor'])
-        self.assertNotIn('/Users/', (sdk.ROOT / sdk.AUTHORITY).read_text())
 
     def test_missing_new_signature_refuses_before_stable_comparison(self):
         with mock.patch.object(sdk, 'SIGNATURE', sdk.SIGNATURE + '.absent'), \
                 mock.patch.object(sdk.stable, 'compare_signed') as compared:
-            with self.assertRaisesRegex(ValueError, 'signed Vector readable SDK successor required'):
+            refusal = ('platform outside signed scope' if self.generic_linux_x86()
+                       else 'signed Vector readable SDK successor required')
+            with self.assertRaisesRegex(ValueError, refusal):
                 sdk.validate_signed('direct_stateful_vector_literal_returns', 'empty', '/unused')
             compared.assert_not_called()
 
@@ -118,7 +139,9 @@ class VectorSdkSuccessorCandidateTests(unittest.TestCase):
     def test_wrong_new_signature_refuses_before_stable_comparison(self):
         with mock.patch.object(sdk, 'SIGNATURE', sdk.stable.SIGNATURE), \
                 mock.patch.object(sdk.stable, 'compare_signed') as compared:
-            with self.assertRaisesRegex(ValueError, 'signed v3 RAW-only output authority required'):
+            refusal = ('platform outside signed scope' if self.generic_linux_x86()
+                       else 'signed v3 RAW-only output authority required')
+            with self.assertRaisesRegex(ValueError, refusal):
                 sdk.validate_signed('direct_stateful_vector_literal_returns', 'empty', '/unused')
             compared.assert_not_called()
 
@@ -130,8 +153,15 @@ class VectorSdkSuccessorCandidateTests(unittest.TestCase):
                 pin = dict(pin, sha256='0' * 64)
             return body, pin
         with mock.patch.object(sdk.historical, '_physical_file', side_effect=changed):
-            with self.assertRaisesRegex(ValueError, 'exact finite Vector readable SDK subject'):
-                sdk.inspect_candidate()
+            if self.generic_linux_x86() and self.missing_pinned_x86_verifier():
+                # This negative source-pin control is independent of the host's
+                # unavailable pinned verifier; no signed result is accepted.
+                with mock.patch.object(sdk.stable, '_signed_context', return_value=()):
+                    with self.assertRaisesRegex(ValueError, 'exact finite Vector readable SDK subject'):
+                        sdk.inspect_candidate()
+            else:
+                with self.assertRaisesRegex(ValueError, 'exact finite Vector readable SDK subject'):
+                    sdk.inspect_candidate()
 
     def test_changed_view_or_vector_table_refuses(self):
         with mock.patch.object(sdk.runtime_view, 'MANIFEST',
@@ -148,6 +178,12 @@ class VectorSdkSuccessorCandidateTests(unittest.TestCase):
                 ('stateful_product_vector_widening', 'read_only', False)):
             with self.subTest(case=family + '/' + name):
                 generated = self.generated(family, name)
+                if self.generic_linux_x86():
+                    with mock.patch.object(sdk.stable, 'compare_signed') as compared:
+                        with self.assertRaisesRegex(ValueError, 'platform outside signed scope'):
+                            sdk.validate_signed(family, name, generated)
+                        compared.assert_not_called()
+                    continue
                 result = self.data_only_positive(family, name, generated)
                 self.assertEqual(result['status'], 'SIGNED_SDK_EXPECTATIONS_MATCH')
                 self.assertIs(result['stableComparison']['comparison']
@@ -190,6 +226,12 @@ class VectorSdkSuccessorCandidateTests(unittest.TestCase):
             self.fast_root_refusal(family, name, generated)
 
     def test_future_genuine_signature_positive(self):
+        if self.generic_linux_x86():
+            with mock.patch.object(sdk.stable, 'compare_signed') as compared:
+                with self.assertRaisesRegex(ValueError, 'platform outside signed scope'):
+                    sdk.validate_signed('direct_stateful_vector_literal_returns', 'empty', '/unused')
+                compared.assert_not_called()
+            return
         if not (sdk.ROOT / sdk.SIGNATURE).is_file():
             self.skipTest('SDK successor is intentionally unsigned')
         family, name = 'direct_stateful_vector_literal_returns', 'empty'

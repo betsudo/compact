@@ -19,6 +19,7 @@
 
 import os
 from pathlib import Path
+import platform
 import shutil
 import subprocess
 import tempfile
@@ -28,6 +29,14 @@ from unittest import mock
 import current_readable_raw as v2
 import current_readable_raw_runtime_view as view
 import current_readable_raw_v3_selector as selector
+
+
+def missing_x86_verifier():
+    if platform.system() != "Linux" or platform.machine() != "x86_64":
+        return None
+    path = selector.GPGV_BINARIES["Linux/x86_64"]["path"]
+    binary = Path(path)
+    return path if not binary.exists() and not binary.is_symlink() else None
 
 
 class CandidateV3SelectorTests(unittest.TestCase):
@@ -183,8 +192,14 @@ class CandidateV3SelectorTests(unittest.TestCase):
             self.assertEqual(converted.stdout, keyring)
         previous_signature = (v2.ROOT / ".github/vector-native-pr831-v1/delegation.json.asc").read_bytes()
         subject = (v2.ROOT / selector.AUTHORITY).read_bytes()
-        with self.assertRaisesRegex(ValueError, "signed v3 RAW-only output authority required"):
-            selector._verify_signature(subject, previous_signature, keyring)
+        missing_verifier = missing_x86_verifier()
+        if missing_verifier:
+            with self.assertRaises(FileNotFoundError) as refusal:
+                selector._verify_signature(subject, previous_signature, keyring)
+            self.assertEqual(refusal.exception.filename, missing_verifier)
+        else:
+            with self.assertRaisesRegex(ValueError, "signed v3 RAW-only output authority required"):
+                selector._verify_signature(subject, previous_signature, keyring)
 
     def test_fake_path_gpgv_cannot_issue_raw_authority(self):
         keyring = v2._physical(selector.KEYRING)
@@ -197,13 +212,28 @@ class CandidateV3SelectorTests(unittest.TestCase):
                             + selector.SIGNER + " forged'\n")
             fake.chmod(0o755)
             with mock.patch.dict(os.environ, {"PATH": temporary + os.pathsep + os.environ["PATH"]}):
-                with self.assertRaisesRegex(ValueError, "signed v3 RAW-only output authority required"):
-                    selector._verify_signature(subject, previous_signature, keyring)
+                missing_verifier = missing_x86_verifier()
+                if missing_verifier:
+                    with self.assertRaises(FileNotFoundError) as refusal:
+                        selector._verify_signature(subject, previous_signature, keyring)
+                    self.assertEqual(refusal.exception.filename, missing_verifier)
+                else:
+                    with self.assertRaisesRegex(ValueError, "signed v3 RAW-only output authority required"):
+                        selector._verify_signature(subject, previous_signature, keyring)
             self.assertFalse(marker.exists())
 
     def test_real_signed_subject_admits_only_raw_when_signature_is_present(self):
         if not (v2.ROOT / selector.SIGNATURE).is_file():
             self.skipTest("v3 RAW-only subject has not been signed")
+        missing_verifier = missing_x86_verifier()
+        if missing_verifier:
+            child = {}
+            with self.assertRaises(FileNotFoundError) as refusal:
+                selector.activate(True, child, raw_v3=True)
+            self.assertEqual(refusal.exception.filename, missing_verifier)
+            self.assertEqual(child, {})
+            self.assertNotIn(selector.MARKER, os.environ)
+            return
         table, roles = selector._v3_table()
         self.assertEqual(len(table["contextPins"]), 189)
         self.assertEqual(len(table["owners"]), 25)

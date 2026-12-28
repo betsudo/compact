@@ -27,6 +27,12 @@ import current_vector_qualification as legacy_qualification
 
 class NativeVector120ProfileTests(unittest.TestCase):
     def test_actual_signed_sdk_and_original_owners_are_source_only(self):
+        if profile.platform.system() == 'Linux' and profile.platform.machine() == 'x86_64':
+            with mock.patch.object(profile.sdk, '_signed_context') as signed:
+                with self.assertRaisesRegex(ValueError, 'outside signed SDK scope'):
+                    profile.inspect_unarmed({})
+                signed.assert_not_called()
+            return
         result = profile.inspect_unarmed({})
         self.assertEqual(result['profile'], profile.PROFILE)
         self.assertEqual(result['state'], 'UNARMED_SOURCE_DESCRIPTOR')

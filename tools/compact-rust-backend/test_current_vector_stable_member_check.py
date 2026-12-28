@@ -19,6 +19,7 @@
 import json
 import os
 from pathlib import Path
+import platform
 import tempfile
 import unittest
 from unittest import mock
@@ -57,6 +58,23 @@ class VectorStableMemberCheckTests(unittest.TestCase):
         disk = mock.patch.object(checker.shutil, 'disk_usage',
                                  return_value=SimpleNamespace(free=checker.runner.MIN_FREE + 1))
         return identity, compiler, disk
+
+    def assert_missing_x86_verifier_refuses_before_compiler(self, family, name):
+        if platform.system() != 'Linux' or platform.machine() != 'x86_64':
+            return False
+        path = checker.authority.verifier.GPGV_BINARIES['Linux/x86_64']['path']
+        binary = Path(path)
+        if binary.exists() or binary.is_symlink():
+            return False
+        identity, compiler, disk = self.context()
+        with identity, compiler, disk, mock.patch.object(checker.runner,
+                'invoke_compiler') as invoke:
+            with self.assertRaises(FileNotFoundError) as refusal:
+                checker.run(family, name, Path('/fake/receipt.json'), self.output)
+            self.assertEqual(refusal.exception.filename, path)
+            invoke.assert_not_called()
+        self.assertFalse(self.output.exists())
+        return True
 
     def generated(self, family, name, output):
         golden = next(row for row in vector._rows()['goldens']
@@ -119,6 +137,8 @@ class VectorStableMemberCheckTests(unittest.TestCase):
 
     def test_changed_original_case_runs_signed_data_comparison(self):
         family, name = 'direct_stateful_vector_literal_returns', 'empty'
+        if self.assert_missing_x86_verifier_refuses_before_compiler(family, name):
+            return
         identity, compiler, disk = self.context()
         with identity, compiler, disk, mock.patch.object(checker.runner,
                 'invoke_compiler', side_effect=self.fake_compiler(family, name)):
@@ -136,6 +156,8 @@ class VectorStableMemberCheckTests(unittest.TestCase):
 
     def test_unchanged_original_case_runs_signed_data_comparison(self):
         family, name = 'stateful_product_vector_widening', 'read_only'
+        if self.assert_missing_x86_verifier_refuses_before_compiler(family, name):
+            return
         identity, compiler, disk = self.context()
         with identity, compiler, disk, mock.patch.object(checker.runner,
                 'invoke_compiler', side_effect=self.fake_compiler(family, name)):
@@ -189,6 +211,8 @@ class VectorStableMemberCheckTests(unittest.TestCase):
 
     def test_changed_member_preserves_typed_refusal(self):
         family, name = 'direct_stateful_vector_literal_returns', 'empty'
+        if self.assert_missing_x86_verifier_refuses_before_compiler(family, name):
+            return
         def changed(generated):
             member = generated / 'contract/lib.rs'
             member.write_bytes(member.read_bytes() + b'\n')
@@ -203,6 +227,8 @@ class VectorStableMemberCheckTests(unittest.TestCase):
 
     def test_extra_member_refuses(self):
         family, name = 'stateful_product_vector_widening', 'read_only'
+        if self.assert_missing_x86_verifier_refuses_before_compiler(family, name):
+            return
         def extra(generated):
             (generated / 'contract/extra.rs').write_bytes(b'extra')
         identity, compiler, disk = self.context()
