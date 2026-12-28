@@ -18,9 +18,12 @@
     test,
     compact_extended_runtime120_proof_api,
     compact_extended_runtime120_literal_vector_proof_api,
-    compact_extended_runtime120_valued_vector_proof_api
+    compact_extended_runtime120_valued_vector_proof_api,
+    compact_extended_runtime120_direct_fold_proof_api
 ))]
 use sha2::{Digest, Sha256};
+#[cfg(any(test, compact_extended_runtime120_direct_fold_proof_api))]
+use std::path::PathBuf;
 use std::{
     error::Error,
     ffi::{OsStr, OsString},
@@ -30,6 +33,7 @@ use std::{
 #[cfg(any(compact_extended_current_api, compact_extended_readable_api))]
 include!(concat!(env!("OUT_DIR"), "/current_extended_inputs.rs"));
 type Selection = (
+    Option<OsString>,
     Option<OsString>,
     Option<OsString>,
     Option<OsString>,
@@ -66,12 +70,15 @@ const RUNTIME120_PROOF_PROFILE: &str = "runtime120-readable16-proof-v1";
 const RUNTIME120_LITERAL_VECTOR_PROOF_PROFILE: &str =
     "runtime120-readable16-literal-vector-proof-v1";
 const RUNTIME120_VALUED_VECTOR_PROOF_PROFILE: &str = "runtime120-readable16-valued-vector-proof-v1";
+const RUNTIME120_DIRECT_FOLD_PROOF_PROFILE: &str = "runtime120-readable16-direct-fold-proof-v1";
 const RUNTIME120_GOLDEN_AUTHORITY_SHA: &str =
     "cea3c87cc9f04ca0b7771560fcd9876f9f964cfad925970a19f55ed4e33f7e3d";
 const RUNTIME120_PROOF_EPOCH: &str =
     "0186983ca84f803c6f54fe2cbd73fcc1e874901bdb0f21c5a0d926758d4d9ad0";
 const RUNTIME120_VALUED_VECTOR_PROOF_EPOCH: &str =
     "7205e89bf8c4546bc3eb44fa3070cecb6ced9dd0aeba0110ca2d26a67e99cb28";
+const RUNTIME120_DIRECT_FOLD_PROOF_EPOCH: &str =
+    "6a8ec23ab42746e54febb8a67c54040a43aa7e37c0460f7190f0974b8bd4f7e5";
 fn decide_profile(
     compiled: &str,
     authority: &str,
@@ -102,6 +109,11 @@ fn decide_profile(
             if active
                 && readable
                 && value == OsStr::new(RUNTIME120_VALUED_VECTOR_PROOF_PROFILE) =>
+        {
+            Ok(false)
+        }
+        (RUNTIME120_DIRECT_FOLD_PROOF_PROFILE, RUNTIME120_GOLDEN_AUTHORITY_SHA, Some(value))
+            if active && readable && value == OsStr::new(RUNTIME120_DIRECT_FOLD_PROOF_PROFILE) =>
         {
             Ok(false)
         }
@@ -200,6 +212,61 @@ fn valued_vector_proof_mode(arguments: &[OsString], generated: &Path) -> Option<
         _ => None,
     }
 }
+#[cfg(any(test, compact_extended_runtime120_direct_fold_proof_api))]
+const DIRECT_FOLD_CASES: [&str; 10] = [
+    "counter-local-capture",
+    "counter-capture",
+    "single",
+    "empty-ordered",
+    "captured",
+    "multiple-inputs",
+    "effectful-reducer",
+    "witness-reducer",
+    "inline-effectful",
+    "inline-branch",
+];
+#[cfg(any(test, compact_extended_runtime120_direct_fold_proof_api))]
+fn direct_fold_proof_mode(arguments: &[OsString], output: &Path) -> Option<(String, PathBuf)> {
+    let generated = output.join("generated");
+    match arguments {
+        [mode, case, root]
+            if mode.as_os_str() == OsStr::new("--direct-fold")
+                || mode.as_os_str() == OsStr::new("--direct-fold-verify") =>
+        {
+            let case = case.to_str()?;
+            if !DIRECT_FOLD_CASES.contains(&case) {
+                return None;
+            }
+            let positive = generated.join(case);
+            let changed = output.join(format!("changed-ir-{case}"));
+            if mode.as_os_str() == OsStr::new("--direct-fold")
+                && (root.as_os_str() == positive.as_os_str()
+                    || root.as_os_str() == changed.as_os_str())
+            {
+                Some((format!("fold-{case}"), PathBuf::from(root)))
+            } else if mode.as_os_str() == OsStr::new("--direct-fold-verify")
+                && root.as_os_str() == positive.as_os_str()
+            {
+                Some((format!("verify-{case}"), positive))
+            } else {
+                None
+            }
+        }
+        [mode, verify, p6, k6, p7, k7, p8, k8]
+            if mode.as_os_str() == OsStr::new("--prepare-proof-material")
+                && verify.as_os_str() == OsStr::new("--verify-only")
+                && p6.as_os_str() == OsStr::new("--parameter-k")
+                && k6.as_os_str() == OsStr::new("6")
+                && p7.as_os_str() == OsStr::new("--parameter-k")
+                && k7.as_os_str() == OsStr::new("7")
+                && p8.as_os_str() == OsStr::new("--parameter-k")
+                && k8.as_os_str() == OsStr::new("8") =>
+        {
+            Some(("material".to_owned(), generated))
+        }
+        _ => None,
+    }
+}
 #[cfg(any(test, compact_extended_runtime120_literal_vector_proof_api))]
 fn verify_literal_vector_live_source(
     path: &Path,
@@ -227,6 +294,21 @@ fn verify_valued_vector_live_source(
     let bytes = std::fs::read(path)?;
     if bytes.len() != expected_bytes || format!("{:x}", Sha256::digest(&bytes)) != expected_sha256 {
         return Err("live valued Vector proof source differs from compiled pin".into());
+    }
+    Ok(())
+}
+#[cfg(any(test, compact_extended_runtime120_direct_fold_proof_api))]
+fn verify_direct_fold_live_source(
+    path: &Path,
+    expected_bytes: usize,
+    expected_sha256: &str,
+) -> Result<(), Box<dyn Error>> {
+    if !path.is_absolute() || !std::fs::symlink_metadata(path)?.file_type().is_file() {
+        return Err("physical absolute direct Fold proof source required".into());
+    }
+    let bytes = std::fs::read(path)?;
+    if bytes.len() != expected_bytes || format!("{:x}", Sha256::digest(&bytes)) != expected_sha256 {
+        return Err("live direct Fold proof source differs from compiled pin".into());
     }
     Ok(())
 }
@@ -555,12 +637,120 @@ fn verify_valued_vector_proof_runner_grant(
     }
     Ok(())
 }
+#[cfg(compact_extended_runtime120_direct_fold_proof_api)]
+fn verify_direct_fold_proof_runner_grant(
+    mode: &str,
+    requested_root: &Path,
+    generated: &Path,
+) -> Result<(), Box<dyn Error>> {
+    let gate = option_env!("COMPACT_RUNTIME120_DIRECT_FOLD_PROOF_GATE")
+        .ok_or("compiled direct Fold proof gate required")?;
+    let locator_names = [
+        "RUNTIME120_DIRECT_FOLD_PROOF_AUTHORITY",
+        "RUNTIME120_DIRECT_FOLD_PROOF_PREFLIGHT",
+        "RUNTIME120_DIRECT_FOLD_PROOF_GO",
+        "RUNTIME120_DIRECT_FOLD_PROOF_CLAIM",
+    ];
+    let locators = locator_names
+        .iter()
+        .map(|name| std::env::var_os(name).ok_or("direct Fold proof grant locator required"))
+        .collect::<Result<Vec<_>, _>>()?;
+    if locators.iter().any(|path| !Path::new(path).is_absolute())
+        || std::env::var_os("RUNTIME120_DIRECT_FOLD_PROOF_CAP_FD").is_some()
+    {
+        return Err("absolute direct Fold proof locators and consumed child token required".into());
+    }
+    let requested_text = requested_root
+        .to_str()
+        .ok_or("UTF-8 signed direct Fold proof requested root required")?;
+    for (path, bytes, sha256) in [
+        (
+            Path::new(gate),
+            env!("COMPACT_RUNTIME120_DIRECT_FOLD_PROOF_GATE_BYTES").parse::<usize>()?,
+            env!("COMPACT_RUNTIME120_DIRECT_FOLD_PROOF_GATE_SHA256"),
+        ),
+        (
+            Path::new(env!("COMPACT_RUNTIME120_DIRECT_FOLD_PROOF_CORE")),
+            env!("COMPACT_RUNTIME120_DIRECT_FOLD_PROOF_CORE_BYTES").parse::<usize>()?,
+            env!("COMPACT_RUNTIME120_DIRECT_FOLD_PROOF_CORE_SHA256"),
+        ),
+    ] {
+        verify_direct_fold_live_source(path, bytes, sha256)?;
+    }
+    let admitted = std::process::Command::new("python3")
+        .args(["-E", "-s", "-S", "-B", "-X", "pycache_prefix=/dev/null"])
+        .arg(gate)
+        .arg("verify-runner-grant")
+        .arg("--authority")
+        .arg(&locators[0])
+        .arg("--preflight")
+        .arg(&locators[1])
+        .arg("--go")
+        .arg(&locators[2])
+        .arg("--claim")
+        .arg(&locators[3])
+        .arg("--mode")
+        .arg(mode)
+        .arg("--generated")
+        .arg(requested_text)
+        .output()?;
+    if !admitted.status.success() || admitted.stdout.len() > 4096 || admitted.stderr.len() > 4096 {
+        return Err("signed live direct Fold proof runner admission refused".into());
+    }
+    let value: serde_json::Value = serde_json::from_slice(&admitted.stdout)?;
+    let fields = std::collections::BTreeSet::from([
+        "schema",
+        "status",
+        "sourceHead",
+        "authoritySHA256",
+        "preflightSHA256",
+        "goSHA256",
+        "claimSHA256",
+        "output",
+        "generated",
+        "mode",
+        "proofExecutionGranted",
+        "proofExecuted",
+    ]);
+    if value
+        .as_object()
+        .ok_or("direct Fold proof runner admission object required")?
+        .keys()
+        .map(String::as_str)
+        .collect::<std::collections::BTreeSet<_>>()
+        != fields
+        || value["schema"] != "compact-runtime120-direct-fold-runner-admission/v1"
+        || value["status"] != "SIGNED_CLAIMED_RUNNER_ADMITTED"
+        || value["proofExecutionGranted"] != true
+        || value["proofExecuted"] != false
+        || value["generated"].as_str() != Some(requested_text)
+        || value["output"].as_str() != Some(env!("COMPACT_RUNTIME120_DIRECT_FOLD_PROOF_OUTPUT"))
+        || value["output"].as_str() != generated.parent().and_then(Path::to_str)
+        || value["mode"].as_str() != Some(mode)
+        || value["sourceHead"].as_str()
+            != option_env!("COMPACT_RUNTIME120_DIRECT_FOLD_PROOF_SOURCE_HEAD")
+        || value["authoritySHA256"].as_str()
+            != option_env!("COMPACT_RUNTIME120_DIRECT_FOLD_PROOF_AUTHORITY_SHA256")
+        || value["preflightSHA256"].as_str()
+            != option_env!("COMPACT_RUNTIME120_DIRECT_FOLD_PROOF_PREFLIGHT_SHA256")
+        || value["goSHA256"].as_str()
+            != option_env!("COMPACT_RUNTIME120_DIRECT_FOLD_PROOF_GO_SHA256")
+        || value["claimSHA256"].as_str()
+            != option_env!("COMPACT_RUNTIME120_DIRECT_FOLD_PROOF_CLAIM_SHA256")
+    {
+        return Err(
+            "runtime120 direct Fold proof runner admission differs from compiled grant".into(),
+        );
+    }
+    Ok(())
+}
 pub(super) fn selection() -> Result<bool, Box<dyn Error>> {
     let marker = std::env::var_os("COMPACT_EXTENDED_API_SOURCE_EPOCH");
     let readable_marker = std::env::var_os("COMPACT_EXTENDED_READABLE_SDK_EPOCH");
     let profile_marker = std::env::var_os("COMPACT_EXTENDED_READABLE_SDK_PROFILE");
     let valued_proof_marker =
         std::env::var_os("COMPACT_RUNTIME120_READABLE_VALUED_VECTOR_PROOF_EPOCH");
+    let fold_proof_marker = std::env::var_os("COMPACT_RUNTIME120_READABLE_DIRECT_FOLD_PROOF_EPOCH");
     let proof_marker = std::env::var_os("COMPACT_RUNTIME120_READABLE_PROOF_EPOCH");
     let literal_proof_marker =
         std::env::var_os("COMPACT_RUNTIME120_READABLE_LITERAL_VECTOR_PROOF_EPOCH");
@@ -571,145 +761,150 @@ pub(super) fn selection() -> Result<bool, Box<dyn Error>> {
         first_proof,
         first_literal_proof,
         first_valued_proof,
+        first_fold_proof,
         result,
     ) = SELECTED.get_or_init(|| {
-            let result = decide_pair(
-                env!("COMPACT_EXTENDED_COMPILED_EPOCH"),
-                env!("COMPACT_EXTENDED_READABLE_COMPILED_EPOCH"),
-                marker.as_deref(),
-                readable_marker.as_deref(),
-            )
-            .and_then(|(active, readable)| {
-                let profile = decide_profile(
-                    option_env!("COMPACT_EXTENDED_READABLE_COMPILED_PROFILE").unwrap_or(""),
-                    option_env!("COMPACT_EXTENDED_READABLE_COMPILED_AUTHORITY").unwrap_or(""),
-                    active,
-                    readable,
-                    profile_marker.as_deref(),
-                )?;
-                if profile != cfg!(compact_extended_pr831_readable_api) {
-                    return Err("readable SDK profile cfg differs".into());
-                }
-                let compiled_proof_epoch =
-                    option_env!("COMPACT_RUNTIME120_READABLE_COMPILED_PROOF_EPOCH").unwrap_or("");
-                let literal_profile = profile_marker.as_deref()
-                    == Some(OsStr::new(RUNTIME120_LITERAL_VECTOR_PROOF_PROFILE));
-                let valued_profile = profile_marker.as_deref()
-                    == Some(OsStr::new(RUNTIME120_VALUED_VECTOR_PROOF_PROFILE));
-                let map_profile =
-                    profile_marker.as_deref() == Some(OsStr::new(RUNTIME120_PROOF_PROFILE));
-                let expected_proof_epoch = if valued_profile {
-                    RUNTIME120_VALUED_VECTOR_PROOF_EPOCH
-                } else {
-                    RUNTIME120_PROOF_EPOCH
-                };
-                if !compiled_proof_epoch.is_empty() && compiled_proof_epoch != expected_proof_epoch
-                {
-                    return Err("unknown compiled runtime120 proof epoch".into());
-                }
-                if (!map_profile && proof_marker.is_some())
-                    || (!literal_profile && literal_proof_marker.is_some())
-                    || (!valued_profile && valued_proof_marker.is_some())
-                {
-                    return Err("cross-case runtime120 proof marker refused".into());
-                }
-                let selected_proof_marker = if valued_profile {
-                    valued_proof_marker.as_deref()
-                } else if literal_profile {
-                    literal_proof_marker.as_deref()
-                } else {
-                    proof_marker.as_deref()
-                };
-                let proof = decide(compiled_proof_epoch, selected_proof_marker)?;
-                if proof
-                    != (cfg!(compact_extended_runtime120_proof_api)
-                        || cfg!(compact_extended_runtime120_literal_vector_proof_api)
-                        || cfg!(compact_extended_runtime120_valued_vector_proof_api))
-                    || (proof
-                        && (map_profile != cfg!(compact_extended_runtime120_proof_api)
-                            || literal_profile
-                                != cfg!(compact_extended_runtime120_literal_vector_proof_api)
-                            || valued_profile
-                                != cfg!(compact_extended_runtime120_valued_vector_proof_api)))
-                {
-                    return Err("runtime120 proof profile and epoch differ".into());
-                }
-                #[cfg(compact_extended_pr831_readable_api)]
-                if hex::encode(
+        let result = decide_pair(
+            env!("COMPACT_EXTENDED_COMPILED_EPOCH"),
+            env!("COMPACT_EXTENDED_READABLE_COMPILED_EPOCH"),
+            marker.as_deref(),
+            readable_marker.as_deref(),
+        )
+        .and_then(|(active, readable)| {
+            let profile = decide_profile(
+                option_env!("COMPACT_EXTENDED_READABLE_COMPILED_PROFILE").unwrap_or(""),
+                option_env!("COMPACT_EXTENDED_READABLE_COMPILED_AUTHORITY").unwrap_or(""),
+                active,
+                readable,
+                profile_marker.as_deref(),
+            )?;
+            if profile != cfg!(compact_extended_pr831_readable_api) {
+                return Err("readable SDK profile cfg differs".into());
+            }
+            let compiled_proof_epoch =
+                option_env!("COMPACT_RUNTIME120_READABLE_COMPILED_PROOF_EPOCH").unwrap_or("");
+            let literal_profile = profile_marker.as_deref()
+                == Some(OsStr::new(RUNTIME120_LITERAL_VECTOR_PROOF_PROFILE));
+            let valued_profile = profile_marker.as_deref()
+                == Some(OsStr::new(RUNTIME120_VALUED_VECTOR_PROOF_PROFILE));
+            let fold_profile =
+                profile_marker.as_deref() == Some(OsStr::new(RUNTIME120_DIRECT_FOLD_PROOF_PROFILE));
+            let map_profile =
+                profile_marker.as_deref() == Some(OsStr::new(RUNTIME120_PROOF_PROFILE));
+            let expected_proof_epoch = if valued_profile {
+                RUNTIME120_VALUED_VECTOR_PROOF_EPOCH
+            } else if fold_profile {
+                RUNTIME120_DIRECT_FOLD_PROOF_EPOCH
+            } else {
+                RUNTIME120_PROOF_EPOCH
+            };
+            if !compiled_proof_epoch.is_empty() && compiled_proof_epoch != expected_proof_epoch {
+                return Err("unknown compiled runtime120 proof epoch".into());
+            }
+            if (!map_profile && proof_marker.is_some())
+                || (!literal_profile && literal_proof_marker.is_some())
+                || (!valued_profile && valued_proof_marker.is_some())
+                || (!fold_profile && fold_proof_marker.is_some())
+            {
+                return Err("cross-case runtime120 proof marker refused".into());
+            }
+            let selected_proof_marker = if valued_profile {
+                valued_proof_marker.as_deref()
+            } else if fold_profile {
+                fold_proof_marker.as_deref()
+            } else if literal_profile {
+                literal_proof_marker.as_deref()
+            } else {
+                proof_marker.as_deref()
+            };
+            let proof = decide(compiled_proof_epoch, selected_proof_marker)?;
+            if proof
+                != (cfg!(compact_extended_runtime120_proof_api)
+                    || cfg!(compact_extended_runtime120_literal_vector_proof_api)
+                    || cfg!(compact_extended_runtime120_valued_vector_proof_api)
+                    || cfg!(compact_extended_runtime120_direct_fold_proof_api))
+                || (proof
+                    && (map_profile != cfg!(compact_extended_runtime120_proof_api)
+                        || literal_profile
+                            != cfg!(compact_extended_runtime120_literal_vector_proof_api)
+                        || valued_profile
+                            != cfg!(compact_extended_runtime120_valued_vector_proof_api)
+                        || fold_profile != cfg!(compact_extended_runtime120_direct_fold_proof_api)))
+            {
+                return Err("runtime120 proof profile and epoch differ".into());
+            }
+            #[cfg(compact_extended_pr831_readable_api)]
+            if hex::encode(
+                midnight_base_crypto::hash::persistent_hash(EXTENDED_READABLE_PROFILE_AUTHORITY).0,
+            ) != PR831_AUTHORITY_SHA
+            {
+                return Err("compiled pr831 readable authority differs".into());
+            }
+            #[cfg(any(
+                compact_extended_runtime120_proof_api,
+                compact_extended_runtime120_literal_vector_proof_api,
+                compact_extended_runtime120_valued_vector_proof_api,
+                compact_extended_runtime120_direct_fold_proof_api
+            ))]
+            if hex::encode(
+                midnight_base_crypto::hash::persistent_hash(EXTENDED_READABLE_PROFILE_AUTHORITY).0,
+            ) != RUNTIME120_GOLDEN_AUTHORITY_SHA
+                || hex::encode(
                     midnight_base_crypto::hash::persistent_hash(
-                        EXTENDED_READABLE_PROFILE_AUTHORITY,
+                        EXTENDED_READABLE_PROFILE_SIGNATURE,
                     )
                     .0,
-                ) != PR831_AUTHORITY_SHA
-                {
-                    return Err("compiled pr831 readable authority differs".into());
-                }
-                #[cfg(any(
-                    compact_extended_runtime120_proof_api,
-                    compact_extended_runtime120_literal_vector_proof_api,
-                    compact_extended_runtime120_valued_vector_proof_api
-                ))]
-                if hex::encode(
-                    midnight_base_crypto::hash::persistent_hash(
-                        EXTENDED_READABLE_PROFILE_AUTHORITY,
-                    )
-                    .0,
-                ) != RUNTIME120_GOLDEN_AUTHORITY_SHA
-                    || hex::encode(
-                        midnight_base_crypto::hash::persistent_hash(
-                            EXTENDED_READABLE_PROFILE_SIGNATURE,
-                        )
-                        .0,
-                    ) != "054dd939bf65c2c4f32a3408cc11f0ea3ef194b352db46f232bfd86781c4c9cb"
-                    || env!("COMPACT_RUNTIME120_READABLE_COMPILED_PROOF_EPOCH")
-                        != expected_proof_epoch
-                {
-                    return Err("compiled runtime120 proof source authority differs".into());
-                }
-                if active
-                    != cfg!(any(
-                        compact_extended_current_api,
-                        compact_extended_readable_api
-                    ))
-                    || readable != cfg!(compact_extended_readable_api)
-                    || (cfg!(compact_extended_current_api) && cfg!(compact_extended_readable_api))
-                {
-                    return Err("extended SDK cfg differs".into());
-                }
-                #[cfg(any(compact_extended_current_api, compact_extended_readable_api))]
-                if active
-                    && (hex::encode(midnight_base_crypto::hash::persistent_hash(EXTENDED_TABLE).0)
-                        != env!("COMPACT_EXTENDED_COMPILED_EPOCH")
-                        || EXTENDED_INPUTS.len() < 136)
-                {
-                    return Err("compiled complete extended dependency table differs".into());
-                }
-                #[cfg(compact_extended_readable_api)]
-                if readable
-                    && hex::encode(
-                        midnight_base_crypto::hash::persistent_hash(EXTENDED_READABLE_TABLE).0,
-                    ) != env!("COMPACT_EXTENDED_READABLE_COMPILED_EPOCH")
-                {
-                    return Err("compiled readable SDK table differs".into());
-                }
-                Ok(active)
-            });
-            (
-                marker.clone(),
-                readable_marker.clone(),
-                profile_marker.clone(),
-                proof_marker.clone(),
-                literal_proof_marker.clone(),
-                valued_proof_marker.clone(),
-                result,
-            )
+                ) != "054dd939bf65c2c4f32a3408cc11f0ea3ef194b352db46f232bfd86781c4c9cb"
+                || env!("COMPACT_RUNTIME120_READABLE_COMPILED_PROOF_EPOCH") != expected_proof_epoch
+            {
+                return Err("compiled runtime120 proof source authority differs".into());
+            }
+            if active
+                != cfg!(any(
+                    compact_extended_current_api,
+                    compact_extended_readable_api
+                ))
+                || readable != cfg!(compact_extended_readable_api)
+                || (cfg!(compact_extended_current_api) && cfg!(compact_extended_readable_api))
+            {
+                return Err("extended SDK cfg differs".into());
+            }
+            #[cfg(any(compact_extended_current_api, compact_extended_readable_api))]
+            if active
+                && (hex::encode(midnight_base_crypto::hash::persistent_hash(EXTENDED_TABLE).0)
+                    != env!("COMPACT_EXTENDED_COMPILED_EPOCH")
+                    || EXTENDED_INPUTS.len() < 136)
+            {
+                return Err("compiled complete extended dependency table differs".into());
+            }
+            #[cfg(compact_extended_readable_api)]
+            if readable
+                && hex::encode(
+                    midnight_base_crypto::hash::persistent_hash(EXTENDED_READABLE_TABLE).0,
+                ) != env!("COMPACT_EXTENDED_READABLE_COMPILED_EPOCH")
+            {
+                return Err("compiled readable SDK table differs".into());
+            }
+            Ok(active)
         });
+        (
+            marker.clone(),
+            readable_marker.clone(),
+            profile_marker.clone(),
+            proof_marker.clone(),
+            literal_proof_marker.clone(),
+            valued_proof_marker.clone(),
+            fold_proof_marker.clone(),
+            result,
+        )
+    });
     if first != &marker
         || first_readable != &readable_marker
         || first_profile != &profile_marker
         || first_proof != &proof_marker
         || first_literal_proof != &literal_proof_marker
         || first_valued_proof != &valued_proof_marker
+        || first_fold_proof != &fold_proof_marker
     {
         return Err("extended source selection changed during invocation".into());
     }
@@ -786,9 +981,7 @@ pub(super) fn selection() -> Result<bool, Box<dyn Error>> {
             "RUNTIME120_VALUED_VECTOR_PROOF_CLAIM",
         ] {
             if !std::env::var_os(name).is_some_and(|value| Path::new(&value).is_absolute()) {
-                return Err(
-                    "runtime120 valued Vector proof runner requires grant locators".into(),
-                );
+                return Err("runtime120 valued Vector proof runner requires grant locators".into());
             }
         }
         if std::env::var_os("RUNTIME120_VALUED_VECTOR_PROOF_CAP_FD").is_some() {
@@ -800,6 +993,28 @@ pub(super) fn selection() -> Result<bool, Box<dyn Error>> {
             Path::new(&arguments[1])
         };
         verify_valued_vector_proof_runner_grant(mode, requested_root, generated)?;
+    }
+    #[cfg(compact_extended_runtime120_direct_fold_proof_api)]
+    if result.is_ok() {
+        let output = Path::new(env!("COMPACT_RUNTIME120_DIRECT_FOLD_PROOF_OUTPUT"));
+        let arguments = std::env::args_os().skip(1).collect::<Vec<_>>();
+        let (mode, requested_root) = direct_fold_proof_mode(&arguments, output)
+            .ok_or("runtime120 direct Fold proof runner accepts only signed ten-case calls")?;
+        for name in [
+            "RUNTIME120_DIRECT_FOLD_PROOF_AUTHORITY",
+            "RUNTIME120_DIRECT_FOLD_PROOF_PREFLIGHT",
+            "RUNTIME120_DIRECT_FOLD_PROOF_GO",
+            "RUNTIME120_DIRECT_FOLD_PROOF_CLAIM",
+        ] {
+            if !std::env::var_os(name).is_some_and(|value| Path::new(&value).is_absolute()) {
+                return Err("runtime120 direct Fold proof runner requires grant locators".into());
+            }
+        }
+        if std::env::var_os("RUNTIME120_DIRECT_FOLD_PROOF_CAP_FD").is_some() {
+            return Err("runtime120 direct Fold proof child token was not consumed".into());
+        }
+        let generated = output.join("generated");
+        verify_direct_fold_proof_runner_grant(&mode, &requested_root, &generated)?;
     }
     result.clone().map_err(Into::into)
 }
@@ -2585,5 +2800,173 @@ mod tests {
         assert!(decide_pair(&source, "", s, r).is_err());
         assert!(decide_pair("", "", None, r).is_err());
         assert!(decide_pair(&source, &readable, s, Some(OsStr::new(&source))).is_err());
+    }
+    #[test]
+    fn direct_fold_proof_profile_requires_its_distinct_epoch() {
+        let selected = Some(OsStr::new(RUNTIME120_DIRECT_FOLD_PROOF_PROFILE));
+        assert_eq!(
+            decide_profile(
+                RUNTIME120_DIRECT_FOLD_PROOF_PROFILE,
+                RUNTIME120_GOLDEN_AUTHORITY_SHA,
+                true,
+                true,
+                selected
+            ),
+            Ok(false)
+        );
+        assert_eq!(
+            decide(
+                RUNTIME120_DIRECT_FOLD_PROOF_EPOCH,
+                Some(OsStr::new(RUNTIME120_DIRECT_FOLD_PROOF_EPOCH))
+            ),
+            Ok(true)
+        );
+        assert!(decide(RUNTIME120_DIRECT_FOLD_PROOF_EPOCH, None).is_err());
+        for other in [
+            PR831_PROFILE,
+            RUNTIME120_PROOF_PROFILE,
+            RUNTIME120_LITERAL_VECTOR_PROOF_PROFILE,
+            RUNTIME120_VALUED_VECTOR_PROOF_PROFILE,
+        ] {
+            assert!(
+                decide_profile(
+                    RUNTIME120_DIRECT_FOLD_PROOF_PROFILE,
+                    RUNTIME120_GOLDEN_AUTHORITY_SHA,
+                    true,
+                    true,
+                    Some(OsStr::new(other))
+                )
+                .is_err()
+            );
+        }
+    }
+    #[test]
+    fn direct_fold_runner_accepts_only_ten_signed_case_roots_and_ordered_material() {
+        let output = Path::new("/private/direct-fold-proof");
+        let arguments = |items: &[&str]| items.iter().map(OsString::from).collect::<Vec<_>>();
+        let material = arguments(&[
+            "--prepare-proof-material",
+            "--verify-only",
+            "--parameter-k",
+            "6",
+            "--parameter-k",
+            "7",
+            "--parameter-k",
+            "8",
+        ]);
+        assert_eq!(
+            direct_fold_proof_mode(&material, output),
+            Some(("material".to_owned(), output.join("generated")))
+        );
+        for case in DIRECT_FOLD_CASES {
+            let generated = output.join("generated").join(case);
+            let changed = output.join(format!("changed-ir-{case}"));
+            let generated_text = generated.to_str().unwrap();
+            let changed_text = changed.to_str().unwrap();
+            assert_eq!(
+                direct_fold_proof_mode(
+                    &arguments(&["--direct-fold", case, generated_text]),
+                    output
+                ),
+                Some((format!("fold-{case}"), generated.clone()))
+            );
+            assert_eq!(
+                direct_fold_proof_mode(&arguments(&["--direct-fold", case, changed_text]), output),
+                Some((format!("fold-{case}"), changed.clone()))
+            );
+            assert_eq!(
+                direct_fold_proof_mode(
+                    &arguments(&["--direct-fold-verify", case, generated_text]),
+                    output
+                ),
+                Some((format!("verify-{case}"), generated))
+            );
+            assert_eq!(
+                direct_fold_proof_mode(
+                    &arguments(&["--direct-fold-verify", case, changed_text]),
+                    output
+                ),
+                None
+            );
+        }
+        for wrong in [
+            arguments(&[
+                "--direct-fold",
+                "unknown",
+                "/private/direct-fold-proof/generated/unknown",
+            ]),
+            arguments(&[
+                "--direct-fold",
+                "captured",
+                "/private/direct-fold-proof/generated/single",
+            ]),
+            arguments(&[
+                "--direct-fold",
+                "captured",
+                "/private/direct-fold-proof/changed-ir-single",
+            ]),
+            arguments(&[
+                "--direct-fold",
+                "captured",
+                "/private/direct-fold-proof/generated/captured/extra",
+            ]),
+            arguments(&[
+                "--direct-fold-verify",
+                "captured",
+                "/private/direct-fold-proof/changed-ir-captured",
+            ]),
+            arguments(&[
+                "--direct-fold",
+                "captured",
+                "/private/direct-fold-proof/generated/captured",
+                "--only",
+            ]),
+            arguments(&[
+                "--prepare-proof-material",
+                "--verify-only",
+                "--parameter-k",
+                "8",
+                "--parameter-k",
+                "7",
+                "--parameter-k",
+                "6",
+            ]),
+            arguments(&[
+                "--prepare-proof-material",
+                "--verify-only",
+                "--parameter-k",
+                "6",
+                "--parameter-k",
+                "7",
+            ]),
+        ] {
+            assert_eq!(direct_fold_proof_mode(&wrong, output), None);
+        }
+    }
+    #[test]
+    fn direct_fold_live_gate_and_core_mutations_refuse() {
+        let nonce = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let root = std::env::temp_dir().join(format!(
+            "compact-direct-fold-live-pins-{}-{nonce}",
+            std::process::id()
+        ));
+        std::fs::create_dir(&root).unwrap();
+        let gate = root.join("gate.py");
+        let core = root.join("core.py");
+        std::fs::write(&gate, b"gate-v1").unwrap();
+        std::fs::write(&core, b"core-v1").unwrap();
+        let gate_sha = "5c0fe497d56573b004e8f074af2857a7bf5b659e388a266e00608616332b47a5";
+        let core_sha = "135b1786af6a09669facc81373456b31bf3eef75140229ceae44fa49348e70d4";
+        assert!(verify_direct_fold_live_source(&gate, 7, gate_sha).is_ok());
+        assert!(verify_direct_fold_live_source(&core, 7, core_sha).is_ok());
+        std::fs::write(&gate, b"gate-v2").unwrap();
+        assert!(verify_direct_fold_live_source(&gate, 7, gate_sha).is_err());
+        std::fs::write(&gate, b"gate-v1").unwrap();
+        std::fs::write(&core, b"core-v2").unwrap();
+        assert!(verify_direct_fold_live_source(&core, 7, core_sha).is_err());
+        std::fs::remove_dir_all(root).unwrap();
     }
 }
