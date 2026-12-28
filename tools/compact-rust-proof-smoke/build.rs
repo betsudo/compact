@@ -1703,10 +1703,6 @@ fn configure_current_extended_epoch() {
                 "cargo::rustc-env=COMPACT_RUNTIME120_READABLE_COMPILED_PROOF_EPOCH=0186983ca84f803c6f54fe2cbd73fcc1e874901bdb0f21c5a0d926758d4d9ad0"
             );
             println!("cargo::rustc-cfg=compact_extended_runtime120_proof_api");
-            // The separate signed proof grant and one-use launcher are not yet
-            // implemented. Keep this source binding executable as a refusal
-            // preflight, but never emit a selectable proof runner from it.
-            panic!("runtime120 proof profile awaits a signed one-use proof grant");
         }
         println!("cargo::rustc-env=COMPACT_EXTENDED_READABLE_COMPILED_EPOCH={READABLE_SHA}");
         readable_table = Some(readable_path);
@@ -1746,6 +1742,13 @@ fn configure_current_extended_epoch() {
         serde_json::to_vec_pretty(&inputs.keys().collect::<Vec<_>>()).unwrap(),
     )
     .unwrap();
+    // The separate signed proof grant and one-use launcher are not yet
+    // implemented. Bind the source-only inputs above, then refuse before Cargo
+    // can compile or execute a runtime120 proof runner.
+    assert!(
+        !runtime120_proof,
+        "runtime120 proof profile awaits a signed one-use proof grant"
+    );
     println!("cargo::rustc-env=COMPACT_EXTENDED_COMPILED_EPOCH={expected}");
     if readable {
         println!("cargo::rustc-cfg=compact_extended_readable_api");
