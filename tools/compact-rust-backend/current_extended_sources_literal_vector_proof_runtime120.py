@@ -14,18 +14,24 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Unarmed runtime120 literal Vector proof source projection.
+"""One-case runtime120 literal Vector proof source projection behind a signed child token.
 
-The derived checker retains the original two-branch proof and refusal logic.
-This module reviews its signed source inputs, then refuses every checker-facing
-call until a separate, literal-case one-use proof grant is implemented.
+The retained proof checker still accepts only the historical PR831 profile.
+Its derived runtime120 copy can select the reviewed source only after a
+separate signed proof authority, one-use GO, persistent claim and inherited
+child token. The non-proof runtime120 SDK grant cannot authorize this route.
 """
 
+import hashlib
 import os
+from pathlib import Path
+import stat
+import time
 
-import current_extended_sources as historical
 import current_extended_sources_runtime120 as sources
+import current_extended_sources as historical
 import current_readable_sdk_runtime120_policy as policy
+import current_readable_sdk_runtime120_candidate as candidate
 
 PROFILE = 'runtime120-readable16-literal-vector-proof-v1'
 CASE = 'literal-vector-projection'
@@ -36,12 +42,10 @@ HELD_CASE = 'constant-valued-vector-indices'
 
 def inspect_unarmed(environment=None):
     env = os.environ if environment is None else environment
-    if (any(key in env for key in
-            (PROOF_MARKER, 'COMPACT_RUNTIME120_READABLE_PROOF_EPOCH'))
+    if (PROOF_MARKER in env or 'COMPACT_RUNTIME120_READABLE_PROOF_EPOCH' in env
             or any(key.startswith(prefix) for key in env for prefix in
-                   ('RUNTIME120_LOCAL_', 'RUNTIME120_MAP_PROOF_',
-                    'RUNTIME120_LITERAL_VECTOR_PROOF_'))):
-        raise ValueError('proof marker or another SDK grant cannot arm literal Vector proof')
+                   ('RUNTIME120_LOCAL_', 'RUNTIME120_MAP_PROOF_'))):
+        raise ValueError('proof marker or non-proof SDK grant cannot arm literal Vector proof')
     context = sources.inspect_unarmed(env)
     if (context['status'] != 'UNARMED_SOURCE_INPUTS_ONLY'
             or context['runtimeInputPaths'] != 838
@@ -60,30 +64,152 @@ def inspect_unarmed(environment=None):
             'case': CASE, 'profile': PROFILE, 'heldCase': HELD_CASE,
             'runtimeInputAggregateSHA256': context['runtimeInputAggregateSHA256'],
             'runtimeInputPaths': 838, 'originalGoldens': 108,
-            'literalOriginalGoldens': 7, 'proofGrantIssued': False,
-            'proofExecuted': False, 'fundedApplicationQualified': False}
+            'literalOriginalGoldens': 7,
+            'proofGrantIssued': False, 'proofExecuted': False,
+            'fundedApplicationQualified': False}
 
 
-def _requires_grant():
-    raise ValueError('separate signed one-use literal Vector proof grant required')
+_CAPABILITY = None
+_CAPABILITY_PID = None
+
+
+def _capability():
+    """Consume only the proof launcher's inherited one-use child token."""
+    global _CAPABILITY, _CAPABILITY_PID
+    if _CAPABILITY is not None:
+        if _CAPABILITY_PID != os.getpid():
+            raise ValueError('literal Vector proof capability cannot cross a fork')
+        return _CAPABILITY
+    import current_readable_sdk_runtime120_literal_vector_proof_gate as gate
+    env = os.environ
+    if (not all(env.get(key) for key in gate.ENV)
+            or any(key.startswith(prefix) for key in env for prefix in
+                   ('RUNTIME120_LOCAL_', 'RUNTIME120_MAP_PROOF_'))):
+        raise ValueError('separate signed one-use literal Vector proof grant required')
+    admission = gate.inspect_signed(env[gate.ENV[0]], env[gate.ENV[1]],
+                                    env[gate.ENV[2]], claim_state='present')
+    claim = Path(env[gate.ENV[3]])
+    if str(claim) != admission['claim']:
+        raise ValueError('literal Vector proof claim locator differs')
+    claim_raw, claim_pin = gate.external(claim)
+    row = gate.decode(claim_raw)
+    go_raw, _ = gate.external(env[gate.ENV[2]])
+    go = gate.decode(go_raw)
+    if (type(row) is not dict or row.get('schema') != gate.CLAIM_SCHEMA
+            or row.get('authoritySHA256') != admission['authority']['sha256']
+            or row.get('goSHA256') != admission['go']['sha256']
+            or row.get('preflightSHA256') != admission['preflight']['sha256']
+            or row.get('nonce') != go['nonce']
+            or row.get('parentPid') != os.getppid()
+            or type(row.get('startedAt')) not in (int, float)
+            or not go['issuedAt'] <= row['startedAt'] <= min(go['expiresAt'], time.time())):
+        raise ValueError('claimed literal Vector proof child differs from signed GO')
+    fd_text = env[gate.ENV[4]]
+    if not fd_text.isdecimal() or not 2 < int(fd_text) < 1024:
+        raise ValueError('inherited literal Vector proof capability pipe required')
+    fd = int(fd_text)
+    if not stat.S_ISFIFO(os.fstat(fd).st_mode):
+        raise ValueError('inherited literal Vector proof capability pipe required')
+    try:
+        token = os.read(fd, 33)
+    finally:
+        os.close(fd)
+        os.environ.pop(gate.ENV[4], None)
+    if len(token) != 32 or hashlib.sha256(token).hexdigest() != row['tokenSHA256']:
+        raise ValueError('literal Vector proof capability token differs from signed claim')
+    gate.primitives._claim_once(str(claim) + '.child', {
+        'schema': gate.CHILD_SCHEMA, 'claimSHA256': claim_pin['sha256'],
+        'childPid': os.getpid(), 'tokenConsumed': True})
+    _CAPABILITY = {'claim': claim_pin, 'case': gate.preflight.CASE,
+                   'sourceHead': admission['sourceHead']}
+    _CAPABILITY_PID = os.getpid()
+    return _CAPABILITY
 
 
 def readable_sdk_profile(readable_sdk, profile=None):
-    _requires_grant()
+    _capability()
+    if readable_sdk is not True or profile != PROFILE:
+        raise ValueError('explicit runtime120 literal Vector proof profile required')
+    return profile
 
 
 def current_environment(environment, *, readable_sdk=False,
                         readable_profile=None):
-    _requires_grant()
+    _capability()
+    if (readable_sdk is not True or readable_profile != PROFILE
+            or type(environment) is not dict):
+        raise ValueError('explicit runtime120 literal Vector proof environment required')
+    inspect_unarmed(os.environ)
+    markers = ('COMPACT_EXTENDED_API_SOURCE_EPOCH',
+               'COMPACT_EXTENDED_READABLE_SDK_EPOCH',
+               historical.PROFILE_MARKER, PROOF_MARKER)
+    if any(key in environment for key in markers):
+        raise ValueError('mixed inherited literal Vector proof epoch refused')
+    environment.update({markers[0]: historical.TABLE_SHA256,
+                        markers[1]: historical.READABLE_TABLE_SHA256,
+                        markers[2]: PROFILE,
+                        markers[3]: sources.INPUT_AGGREGATE_SHA256})
+    return sources.INPUT_AGGREGATE_SHA256
 
 
 def source(path):
-    _requires_grant()
+    _capability()
+    rows = [row for row in historical._readable_rows()['entries']
+            if row['owner'] == 'constant-vector-projection-source']
+    if (len(rows) != 1 or Path(path).resolve(strict=True)
+            != candidate.ROOT / rows[0]['originalSource']['path']):
+        raise ValueError('only signed literal Vector proof source granted')
+    selected = historical.source(path)
+    if selected.relative_to(candidate.ROOT).as_posix() != rows[0]['currentSource']['path']:
+        raise ValueError('signed literal Vector proof source differs')
+    return selected
 
 
 def goldens(path, *, readable_sdk=False, readable_profile=None):
-    _requires_grant()
+    _capability()
+    if readable_sdk is not True or readable_profile != PROFILE:
+        raise ValueError('explicit signed literal Vector proof goldens required')
+    rows = [row for row in historical._readable_rows()['entries']
+            if row['owner'] == 'constant-vector-projection-source']
+    if (len(rows) != 1 or Path(path).resolve(strict=True)
+            != candidate.ROOT / rows[0]['currentSource']['path']):
+        raise ValueError('only signed literal Vector proof goldens granted')
+    expected = policy.expected_goldens(rows[0]['owner'])
+    if len(expected['goldens']) != 7:
+        raise ValueError('seven signed literal Vector proof goldens required')
+    return historical.goldens(path, readable_sdk=True,
+                              readable_profile=historical.PR831_PROFILE)
 
 
 def inputs(*, readable_sdk=False, readable_profile=None):
-    _requires_grant()
+    _capability()
+    if readable_sdk is not True or readable_profile != PROFILE:
+        raise ValueError('explicit signed literal Vector proof inputs required')
+    rows, table, _ = sources._project_runtime_inputs()
+    retained = historical.inputs(readable_sdk=False)
+    companions = [historical.READABLE_TABLE,
+                  historical._checked(historical.PR831_AUTHORITY),
+                  historical._checked(historical.PR831_HELPER),
+                  historical._checked(sources.raw.DATA_REVIEW_PIN),
+                  historical._checked(sources.raw.CAPTURE_DATA_PIN),
+                  sources.raw.TABLE]
+    companions.extend(historical._checked(pin) for pin in table['provenance'])
+    companions.extend(historical._checked(row[key]) for row in table['entries']
+                      for key in ('sdkManifest', 'sdkLibrary'))
+    companions.extend(historical._checked(pair[key]) for row in table['entries']
+                      for pair in row['artifacts'] for key in ('original', 'readable'))
+    current = [candidate.ROOT / path for path in (
+        policy.AUTHORITY, policy.SIGNATURE,
+        'tools/compact-rust-backend/current_extended_sources_runtime120.py',
+        'tools/compact-rust-backend/current_extended_sources_literal_vector_proof_runtime120.py',
+        'tools/compact-rust-backend/current_readable_sdk_runtime120_literal_vector_proof_gate.py',
+        'tools/compact-rust-backend/current_readable_sdk_runtime120_proof_grant_core.py',
+        'tools/compact-rust-backend/audit_constant_vector_projection_runtime120_proof.py',
+        'tools/compact-rust-backend/current_readable_sdk_runtime120_execution_gate.py',
+        'tools/compact-rust-backend/current_readable_raw_v3_selector.py',
+        'tools/compact-rust-backend/current_readable_sdk_runtime120_policy.py',
+        'tools/compact-rust-backend/current_readable_sdk_runtime120_literal_vector_proof_preflight.py',
+        'tools/compact-rust-backend/current_readable_sdk_runtime120_literal_vector_proof_derivation.py',
+        'tools/compact-rust-backend/check_constant_vector_projection_proof_runtime120.py')]
+    return list(dict.fromkeys([*retained, *companions, *current,
+                               *(candidate.ROOT / pin['path'] for pin in rows)]))
