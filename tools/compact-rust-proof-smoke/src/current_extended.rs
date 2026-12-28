@@ -63,10 +63,14 @@ const PR831_AUTHORITY_SHA: &str =
 const RUNTIME120_PROOF_PROFILE: &str = "runtime120-readable16-proof-v1";
 const RUNTIME120_LITERAL_VECTOR_PROOF_PROFILE: &str =
     "runtime120-readable16-literal-vector-proof-v1";
+const RUNTIME120_VALUED_VECTOR_PROOF_PROFILE: &str = "runtime120-readable16-valued-vector-proof-v1";
 const RUNTIME120_GOLDEN_AUTHORITY_SHA: &str =
     "cea3c87cc9f04ca0b7771560fcd9876f9f964cfad925970a19f55ed4e33f7e3d";
 const RUNTIME120_PROOF_EPOCH: &str =
     "0186983ca84f803c6f54fe2cbd73fcc1e874901bdb0f21c5a0d926758d4d9ad0";
+#[cfg(test)]
+const RUNTIME120_VALUED_VECTOR_PROOF_EPOCH: &str =
+    "7205e89bf8c4546bc3eb44fa3070cecb6ced9dd0aeba0110ca2d26a67e99cb28";
 fn decide_profile(
     compiled: &str,
     authority: &str,
@@ -93,7 +97,24 @@ fn decide_profile(
         {
             Ok(false)
         }
+        (RUNTIME120_VALUED_VECTOR_PROOF_PROFILE, RUNTIME120_GOLDEN_AUTHORITY_SHA, Some(value))
+            if active
+                && readable
+                && value == OsStr::new(RUNTIME120_VALUED_VECTOR_PROOF_PROFILE) =>
+        {
+            Ok(false)
+        }
         _ => Err("readable SDK profile differs from immutable compiled authority".into()),
+    }
+}
+fn refuse_valued_vector_proof_without_grant(
+    profile: Option<&OsStr>,
+    marker: Option<&OsStr>,
+) -> Result<(), &'static str> {
+    if profile == Some(OsStr::new(RUNTIME120_VALUED_VECTOR_PROOF_PROFILE)) || marker.is_some() {
+        Err("valued Vector proof runner requires a separate signed grant")
+    } else {
+        Ok(())
     }
 }
 #[cfg(any(test, compact_extended_runtime120_proof_api))]
@@ -392,6 +413,12 @@ pub(super) fn selection() -> Result<bool, Box<dyn Error>> {
     let marker = std::env::var_os("COMPACT_EXTENDED_API_SOURCE_EPOCH");
     let readable_marker = std::env::var_os("COMPACT_EXTENDED_READABLE_SDK_EPOCH");
     let profile_marker = std::env::var_os("COMPACT_EXTENDED_READABLE_SDK_PROFILE");
+    let valued_proof_marker =
+        std::env::var_os("COMPACT_RUNTIME120_READABLE_VALUED_VECTOR_PROOF_EPOCH");
+    refuse_valued_vector_proof_without_grant(
+        profile_marker.as_deref(),
+        valued_proof_marker.as_deref(),
+    )?;
     let proof_marker = std::env::var_os("COMPACT_RUNTIME120_READABLE_PROOF_EPOCH");
     let literal_proof_marker =
         std::env::var_os("COMPACT_RUNTIME120_READABLE_LITERAL_VECTOR_PROOF_EPOCH");
@@ -1956,6 +1983,81 @@ mod tests {
                 )
                 .is_err()
             );
+        }
+    }
+    #[test]
+    fn valued_vector_proof_profile_refuses_runner_without_its_own_grant() {
+        let valued = Some(OsStr::new(RUNTIME120_VALUED_VECTOR_PROOF_PROFILE));
+        let epoch = Some(OsStr::new(RUNTIME120_VALUED_VECTOR_PROOF_EPOCH));
+        assert_eq!(
+            decide_profile(
+                RUNTIME120_VALUED_VECTOR_PROOF_PROFILE,
+                RUNTIME120_GOLDEN_AUTHORITY_SHA,
+                true,
+                true,
+                valued,
+            ),
+            Ok(false)
+        );
+        assert_eq!(
+            decide(RUNTIME120_VALUED_VECTOR_PROOF_EPOCH, epoch),
+            Ok(true)
+        );
+        assert!(decide(RUNTIME120_VALUED_VECTOR_PROOF_EPOCH, None).is_err());
+        assert!(decide(RUNTIME120_PROOF_EPOCH, epoch).is_err());
+        for authority in [PR831_AUTHORITY_SHA, ""] {
+            assert!(
+                decide_profile(
+                    RUNTIME120_VALUED_VECTOR_PROOF_PROFILE,
+                    authority,
+                    true,
+                    true,
+                    valued,
+                )
+                .is_err()
+            );
+        }
+        for old in [
+            PR831_PROFILE,
+            RUNTIME120_PROOF_PROFILE,
+            RUNTIME120_LITERAL_VECTOR_PROOF_PROFILE,
+        ] {
+            assert!(
+                decide_profile(
+                    old,
+                    if old == PR831_PROFILE {
+                        PR831_AUTHORITY_SHA
+                    } else {
+                        RUNTIME120_GOLDEN_AUTHORITY_SHA
+                    },
+                    true,
+                    true,
+                    valued,
+                )
+                .is_err()
+            );
+        }
+        for (active, readable) in [(false, false), (true, false), (false, true)] {
+            assert!(
+                decide_profile(
+                    RUNTIME120_VALUED_VECTOR_PROOF_PROFILE,
+                    RUNTIME120_GOLDEN_AUTHORITY_SHA,
+                    active,
+                    readable,
+                    valued,
+                )
+                .is_err()
+            );
+        }
+        assert!(refuse_valued_vector_proof_without_grant(valued, epoch).is_err());
+        assert!(refuse_valued_vector_proof_without_grant(None, epoch).is_err());
+        assert!(refuse_valued_vector_proof_without_grant(valued, None).is_err());
+        for old in [
+            PR831_PROFILE,
+            RUNTIME120_PROOF_PROFILE,
+            RUNTIME120_LITERAL_VECTOR_PROOF_PROFILE,
+        ] {
+            assert!(refuse_valued_vector_proof_without_grant(Some(OsStr::new(old)), None,).is_ok());
         }
     }
     #[test]

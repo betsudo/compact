@@ -29,6 +29,13 @@ const RUNTIME120_LITERAL_VECTOR_PROOF_LOCATORS: [&str; 5] = [
     "RUNTIME120_LITERAL_VECTOR_PROOF_CLAIM",
     "RUNTIME120_LITERAL_VECTOR_PROOF_CAP_FD",
 ];
+const RUNTIME120_VALUED_VECTOR_PROOF_LOCATORS: [&str; 5] = [
+    "RUNTIME120_VALUED_VECTOR_PROOF_AUTHORITY",
+    "RUNTIME120_VALUED_VECTOR_PROOF_PREFLIGHT",
+    "RUNTIME120_VALUED_VECTOR_PROOF_GO",
+    "RUNTIME120_VALUED_VECTOR_PROOF_CLAIM",
+    "RUNTIME120_VALUED_VECTOR_PROOF_CAP_FD",
+];
 
 fn main() {
     configure_current_readable_raw();
@@ -970,6 +977,7 @@ fn configure_current_extended_epoch() {
     println!("cargo::rerun-if-env-changed=COMPACT_EXTENDED_READABLE_SDK_PROFILE");
     println!("cargo::rerun-if-env-changed=COMPACT_RUNTIME120_READABLE_PROOF_EPOCH");
     println!("cargo::rerun-if-env-changed=COMPACT_RUNTIME120_READABLE_LITERAL_VECTOR_PROOF_EPOCH");
+    println!("cargo::rerun-if-env-changed=COMPACT_RUNTIME120_READABLE_VALUED_VECTOR_PROOF_EPOCH");
     for name in RUNTIME120_MAP_PROOF_LOCATORS {
         println!("cargo::rerun-if-env-changed={name}");
         assert!(
@@ -984,6 +992,13 @@ fn configure_current_extended_epoch() {
             "literal Vector proof grant is not admitted by this source-only profile"
         );
     }
+    for name in RUNTIME120_VALUED_VECTOR_PROOF_LOCATORS {
+        println!("cargo::rerun-if-env-changed={name}");
+        assert!(
+            std::env::var_os(name).is_none(),
+            "valued Vector proof grant requires explicit extended-readable-api feature"
+        );
+    }
     println!("cargo::rustc-env=COMPACT_EXTENDED_READABLE_COMPILED_PROFILE=");
     println!("cargo::rustc-env=COMPACT_EXTENDED_READABLE_COMPILED_AUTHORITY=");
     println!("cargo::rustc-env=COMPACT_RUNTIME120_READABLE_COMPILED_PROOF_EPOCH=");
@@ -996,7 +1011,8 @@ fn configure_current_extended_epoch() {
             && std::env::var_os("COMPACT_EXTENDED_READABLE_SDK_EPOCH").is_none()
             && std::env::var_os("COMPACT_EXTENDED_READABLE_SDK_PROFILE").is_none()
             && std::env::var_os("COMPACT_RUNTIME120_READABLE_PROOF_EPOCH").is_none()
-            && std::env::var_os("COMPACT_RUNTIME120_READABLE_LITERAL_VECTOR_PROOF_EPOCH").is_none(),
+            && std::env::var_os("COMPACT_RUNTIME120_READABLE_LITERAL_VECTOR_PROOF_EPOCH").is_none()
+            && std::env::var_os("COMPACT_RUNTIME120_READABLE_VALUED_VECTOR_PROOF_EPOCH").is_none(),
         "extended epoch requires compile-time extended-current-api SDK feature"
     );
     // Cargo needs the disabled includes; standalone std-only admission has no OUT_DIR.
@@ -1076,6 +1092,7 @@ fn configure_current_extended_epoch() {
     println!("cargo::rerun-if-env-changed=COMPACT_EXTENDED_READABLE_SDK_PROFILE");
     println!("cargo::rerun-if-env-changed=COMPACT_RUNTIME120_READABLE_PROOF_EPOCH");
     println!("cargo::rerun-if-env-changed=COMPACT_RUNTIME120_READABLE_LITERAL_VECTOR_PROOF_EPOCH");
+    println!("cargo::rerun-if-env-changed=COMPACT_RUNTIME120_READABLE_VALUED_VECTOR_PROOF_EPOCH");
     println!("cargo::rustc-env=COMPACT_EXTENDED_READABLE_COMPILED_PROFILE=");
     println!("cargo::rustc-env=COMPACT_EXTENDED_READABLE_COMPILED_AUTHORITY=");
     println!("cargo::rustc-env=COMPACT_RUNTIME120_READABLE_COMPILED_PROOF_EPOCH=");
@@ -1095,18 +1112,24 @@ fn configure_current_extended_epoch() {
     let proof_marker = std::env::var_os("COMPACT_RUNTIME120_READABLE_PROOF_EPOCH");
     let literal_proof_marker =
         std::env::var_os("COMPACT_RUNTIME120_READABLE_LITERAL_VECTOR_PROOF_EPOCH");
-    let (pr831, runtime120_map_proof, runtime120_literal_vector_proof) = match profile_marker
-        .as_deref()
-    {
-        None => (false, false, false),
+    let valued_proof_marker =
+        std::env::var_os("COMPACT_RUNTIME120_READABLE_VALUED_VECTOR_PROOF_EPOCH");
+    let (
+        pr831,
+        runtime120_map_proof,
+        runtime120_literal_vector_proof,
+        runtime120_valued_vector_proof,
+    ) = match profile_marker.as_deref() {
+        None => (false, false, false, false),
         Some(value) if value == std::ffi::OsStr::new("pr831-cohort-v1") => {
             assert!(
                 readable_marker.is_some()
                     && proof_marker.is_none()
-                    && literal_proof_marker.is_none(),
+                    && literal_proof_marker.is_none()
+                    && valued_proof_marker.is_none(),
                 "profile requires explicit readable SDK epoch"
             );
-            (true, false, false)
+            (true, false, false, false)
         }
         Some(value) if value == std::ffi::OsStr::new("runtime120-readable16-proof-v1") => {
             assert_eq!(
@@ -1117,10 +1140,12 @@ fn configure_current_extended_epoch() {
                 "runtime120 proof requires the exact reviewed input epoch"
             );
             assert!(
-                readable_marker.is_some() && literal_proof_marker.is_none(),
+                readable_marker.is_some()
+                    && literal_proof_marker.is_none()
+                    && valued_proof_marker.is_none(),
                 "runtime120 proof requires readable SDK epoch"
             );
-            (false, true, false)
+            (false, true, false, false)
         }
         Some(value)
             if value == std::ffi::OsStr::new("runtime120-readable16-literal-vector-proof-v1") =>
@@ -1133,17 +1158,39 @@ fn configure_current_extended_epoch() {
                 "literal Vector proof requires the exact reviewed input epoch"
             );
             assert!(
-                readable_marker.is_some() && proof_marker.is_none(),
+                readable_marker.is_some()
+                    && proof_marker.is_none()
+                    && valued_proof_marker.is_none(),
                 "literal Vector proof requires readable SDK epoch"
             );
-            (false, false, true)
+            (false, false, true, false)
+        }
+        Some(value)
+            if value == std::ffi::OsStr::new("runtime120-readable16-valued-vector-proof-v1") =>
+        {
+            assert_eq!(
+                valued_proof_marker.as_deref(),
+                Some(std::ffi::OsStr::new(
+                    "7205e89bf8c4546bc3eb44fa3070cecb6ced9dd0aeba0110ca2d26a67e99cb28"
+                )),
+                "valued Vector proof requires its exact reviewed owner epoch"
+            );
+            assert!(
+                readable_marker.is_some()
+                    && proof_marker.is_none()
+                    && literal_proof_marker.is_none(),
+                "valued Vector proof requires separate readable SDK epoch"
+            );
+            (false, false, false, true)
         }
         _ => panic!("unknown/empty/nonUnicode readable SDK profile"),
     };
-    let runtime120_proof = runtime120_map_proof || runtime120_literal_vector_proof;
+    let runtime120_proof =
+        runtime120_map_proof || runtime120_literal_vector_proof || runtime120_valued_vector_proof;
     assert!(
         (runtime120_map_proof || proof_marker.is_none())
-            && (runtime120_literal_vector_proof || literal_proof_marker.is_none()),
+            && (runtime120_literal_vector_proof || literal_proof_marker.is_none())
+            && (runtime120_valued_vector_proof || valued_proof_marker.is_none()),
         "proof epoch requires runtime120 proof profile"
     );
     for name in RUNTIME120_MAP_PROOF_LOCATORS {
@@ -1174,6 +1221,13 @@ fn configure_current_extended_epoch() {
         assert!(
             std::env::var_os(RUNTIME120_LITERAL_VECTOR_PROOF_LOCATORS[4]).is_none(),
             "literal Vector proof child token must be consumed before Cargo build"
+        );
+    }
+    for name in RUNTIME120_VALUED_VECTOR_PROOF_LOCATORS {
+        println!("cargo::rerun-if-env-changed={name}");
+        assert!(
+            std::env::var_os(name).is_none(),
+            "valued Vector proof grant is not admitted by this source-only profile"
         );
     }
     let Some(marker) = std::env::var_os("COMPACT_EXTENDED_API_SOURCE_EPOCH") else {
@@ -1785,6 +1839,8 @@ fn configure_current_extended_epoch() {
                 "cargo::rustc-env=COMPACT_EXTENDED_READABLE_COMPILED_PROFILE={}",
                 if runtime120_literal_vector_proof {
                     "runtime120-readable16-literal-vector-proof-v1"
+                } else if runtime120_valued_vector_proof {
+                    "runtime120-readable16-valued-vector-proof-v1"
                 } else {
                     "runtime120-readable16-proof-v1"
                 }
@@ -1793,7 +1849,12 @@ fn configure_current_extended_epoch() {
                 "cargo::rustc-env=COMPACT_EXTENDED_READABLE_COMPILED_AUTHORITY=cea3c87cc9f04ca0b7771560fcd9876f9f964cfad925970a19f55ed4e33f7e3d"
             );
             println!(
-                "cargo::rustc-env=COMPACT_RUNTIME120_READABLE_COMPILED_PROOF_EPOCH=0186983ca84f803c6f54fe2cbd73fcc1e874901bdb0f21c5a0d926758d4d9ad0"
+                "cargo::rustc-env=COMPACT_RUNTIME120_READABLE_COMPILED_PROOF_EPOCH={}",
+                if runtime120_valued_vector_proof {
+                    "7205e89bf8c4546bc3eb44fa3070cecb6ced9dd0aeba0110ca2d26a67e99cb28"
+                } else {
+                    "0186983ca84f803c6f54fe2cbd73fcc1e874901bdb0f21c5a0d926758d4d9ad0"
+                }
             );
             if runtime120_map_proof {
                 println!("cargo::rustc-cfg=compact_extended_runtime120_proof_api");
@@ -1832,6 +1893,9 @@ fn configure_current_extended_epoch() {
             "const EXTENDED_READABLE_PROFILE_SIGNATURE: &[u8] = include_bytes!({path:?});"
         )
         .unwrap();
+    }
+    if runtime120_valued_vector_proof {
+        panic!("distinct signed valued Vector proof grant required before runner build");
     }
     const LITERAL_GATE: &str =
         "tools/compact-rust-backend/current_readable_sdk_runtime120_literal_vector_proof_gate.py";
