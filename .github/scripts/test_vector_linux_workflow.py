@@ -86,8 +86,10 @@ class VectorLinuxWorkflowControls(unittest.TestCase):
         self.assertIn("--run-id \"$GITHUB_RUN_ID\" --run-attempt \"$GITHUB_RUN_ATTEMPT\"", capture)
         self.assertIn("record_compiler_recipe.py", capture)
         self.assertIn("capture_readable16_runtime120.py", capture)
+        self.assertIn("capture_vector56_runtime120.py", capture)
         self.assertIn("runtime120-compiler-recipe/receipt.json", capture)
         self.assertIn("runtime120-readable16-capture/", capture)
+        self.assertIn("runtime120-vector56-capture/", capture)
 
     def test_actual_preflight_shell_accepts_only_exact_sha_refs(self):
         text = WORKFLOW.read_text()
