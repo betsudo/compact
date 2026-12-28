@@ -275,7 +275,7 @@ def validate(value, *, environment=None, report_body=None):
             'capturedCommit': CAPTURE_COMMIT, 'capturedTree': CAPTURE_TREE,
             'compilerSources': 69, 'runtimeSources': 120,
             'readableOwners': 16, 'originalGoldens': golden_count,
-            'generatedFilesObserved': 286, 'captureArtifactSHA256': hosted['artifactSHA256'],
+            'auditedGeneratedFiles': 286, 'captureArtifactSHA256': hosted['artifactSHA256'],
             'retainedReportChecked': report_body is not None,
             'qualified': False, 'readableSdkSelected': False,
             'proofExecuted': False, 'source430Issued': False,

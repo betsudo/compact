@@ -33,6 +33,7 @@ class Runtime120ReadableCandidateTests(unittest.TestCase):
         self.assertEqual(result['capturedCommit'],
                          '22030293fb7bddd004dd39d054857400e2f345ab')
         self.assertEqual(result['status'], 'UNARMED_SOURCE_AND_CAPTURE_ONLY')
+        self.assertEqual(result['auditedGeneratedFiles'], 286)
         for key in ('qualified', 'readableSdkSelected', 'proofExecuted',
                     'source430Issued', 'nativeLinuxQualified',
                     'retainedReportChecked'):
