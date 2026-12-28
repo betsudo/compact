@@ -8,16 +8,17 @@ retain the detailed, source-bound history.
 ## Current runtime-120 readable SDK repair
 
 PR #839 is merged; #841 remains a draft while its historical PR831 RAW pin
-refuses the changed live runtime. Six original readable non-proof owners now
-have separate, independently audited one-use Mac SDK results: default Vector
-projection, valued Vector indices, Map size, Field return wrappers, tuple
-return wrappers and Unit mutation initializers. They cover 58 whole-file
-original goldens at their respective signed source heads. The tuple owner at
-`047a0592` also passed 51 local Mac source/refusal checks with one expected
-skip and nine focused native Linux
-ARM64 Docker checks. Its SDK audit matched all ten goldens, 42 TypeScript cases,
-42 Rust cases/159 routes/68 replays and the original refusals. The ordinary
-same-GO rerun refused before a second child; its evidence stayed unchanged.
+refuses the changed live runtime. Seven original readable non-proof
+invocations now have separate, independently audited one-use Mac SDK results:
+default Vector projection, valued Vector indices, Map size, Field return
+wrappers, tuple return wrappers, Unit mutation initializers and direct Fold.
+They cover 108 whole-file original goldens at their respective signed source
+heads. The tuple owner at `047a0592` also passed 51 local Mac source/refusal
+checks with one expected
+skip and nine focused native Linux ARM64 Docker checks. Its SDK audit matched
+all ten goldens, 42 TypeScript cases, 42 Rust cases/159 routes/68 replays and
+the original refusals. The ordinary same-GO rerun refused before a second
+child; its evidence stayed unchanged.
 
 The Unit owner at `96e5490e` additionally passed 58 Mac source/refusal checks
 with one expected skip and nine focused Docker ARM64 checks. Its SDK audit
@@ -25,11 +26,15 @@ matched 17 whole-file goldens, 95 TypeScript rows, Rust 95 cases/344 routes/126
 replays, statement admissions, and original refusals. Ordinary GO reuse
 refused before a second child with unchanged claim and report evidence.
 
-One readable non-proof direct-Fold invocation with 50 goldens, seven proof
-invocations, new versioned RAW/Source430/native/workflow admission and final
-exact-head CI remain. These Mac SDK results do not qualify native x86 execution, proofs or
-funded application. Public generated EntryPoint invocation and real secure
-two-contract finalization remain held. The [adoption plan](plans/ledger9-adoption.md)
+The direct-Fold owner at `71c908ea` additionally passed 65 Mac source/refusal
+checks with one expected skip and nine focused Docker ARM64 checks. Its SDK
+audit matched all 50 whole-file goldens, 21 generated families, 50 Rust
+tests, TypeScript 50/37/13, legacy 2/16/32/3 and original refusals.
+
+Seven proof invocations, new versioned RAW/Source430/native/workflow admission
+and final exact-head CI remain. These Mac SDK results do not qualify native
+x86 execution, proofs or funded application. Public generated EntryPoint
+invocation and real secure two-contract finalization remain held. The [adoption plan](plans/ledger9-adoption.md)
 has the exact evidence boundaries and next local gate.
 
 ## Current Clear/Set/Map proof-data qualification

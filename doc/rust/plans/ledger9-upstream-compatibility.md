@@ -81,10 +81,25 @@ output existed; claim and report hashes stayed unchanged. The rebuildable
 1.9 GiB Cargo target was cleaned. This is a sixth local non-proof SDK result
 only at its exact source head.
 
-The one remaining non-proof readable direct-Fold invocation owns 50 original
-whole-file goldens. Qualify its explicit runtime120 route locally, then the seven
-proof routes. The sealed workflow still has fourteen historical readable SDK
-calls and old RAW flags. After the local owner gates pass, sign a new versioned
+At clean signed `71c908ea`, the direct-Fold owner passed the seventh one-use
+Mac SDK run. Independent audit matched all 50 original whole-file goldens,
+all 21 generated source families and Rust/TypeScript pairs, 50 Rust consumer
+tests, TypeScript 50 stateful/37 success/13 refusal cases and two legacy tests
+measuring 16 cases/32 routes/3 replays. Eight source refusals, nine compile
+refusals, changed TypeScript result, Clippy, kernel controls and the signed
+claim chain passed. Integrated Mac source/refusal checks passed 65/65 with one
+expected skip; Docker Linux ARM64 focused checks passed 9/9. Same-GO reuse
+refused before a second child on the existing output with unchanged claim and
+report hashes. Its exclusive 3.1 GiB Cargo target was cleaned. The previous
+`8d110c83` unsigned authority was held when a stale unsupported-case test
+failed; the signed one-line test repair preceded this fresh source/grant.
+All seven original readable non-proof invocations have separate, independently
+audited Mac SDK results at historical source heads, covering 108 goldens.
+They do not establish final-head or proof qualification.
+
+Next qualify the seven proof routes. The sealed workflow still has fourteen
+historical readable SDK calls and old RAW flags. After the local owner gates
+pass, sign a new versioned
 workflow and delegation with historical pass and live
 refusal controls before one full #841 CI run. Source430 v3 requires the sealed
 workflow as the live physical and committed body; use a versioned Source430

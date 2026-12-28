@@ -71,9 +71,25 @@ reuse refused before a second child on the existing output, leaving claim and
 report hashes unchanged. Its rebuildable 1.9 GiB target was cleaned. This is
 a sixth Darwin arm64 non-proof SDK result only at its exact source head.
 
-Next qualify the one remaining readable non-proof direct-Fold invocation with
-its 50 original goldens, then seven proof invocations under explicit runtime120
-owner routes. Version and sign the workflow and delegations with historical
+At clean signed `71c908ea`, the direct-Fold owner passed the seventh one-use
+Mac SDK run. Independent audit matched all 50 original whole-file goldens,
+all 21 generated source families and their Rust/TypeScript pairs, 50 Rust
+consumer tests, TypeScript 50 stateful/37 success/13 refusal cases, and two
+legacy tests measuring 16 cases/32 routes/3 replays. The eight source
+refusals, nine compile refusals, changed TypeScript result, Clippy, kernel
+controls and signed claim chain passed. Integrated Mac source/refusal checks
+passed 65/65 with one expected skip; Docker Linux ARM64 focused checks passed
+9/9. Same-GO reuse refused before a second child on the existing output,
+leaving claim and report hashes unchanged. Its exclusive 3.1 GiB Cargo target
+was cleaned. The earlier `8d110c83` unsigned authority was held after a
+stale unsupported-case test failed; a signed one-line test repair preceded
+the fresh `71c908ea` source and grant. All seven original readable non-proof
+invocations now have distinct, independently audited Mac SDK results at
+their own historical source heads, covering 108 whole-file goldens. These
+results are not final-head or proof qualification.
+
+Next qualify seven original proof invocations under explicit runtime120 owner
+routes. Version and sign the workflow and delegations with historical
 pass/live refusal controls before one full #841 CI run. Source430 v3 also pins the sealed
 workflow as the live checkout body; a versioned Source430 successor must bind
 the new workflow while the old checkout remains a historical pass control.
