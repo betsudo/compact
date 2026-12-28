@@ -145,7 +145,7 @@ class LocalRuntime120PreflightTests(unittest.TestCase):
                 self.assertFalse((root / 'output').exists())
                 with self.assertRaisesRegex(ValueError, 'one explicit readable SDK case'):
                     producer.snapshot(compiler, recipe, runtime, root / 'output',
-                                      root / 'target', case='direct-fold')
+                                      root / 'target', case='unsupported-readable-case')
 
     def test_map_size_plan_pins_original_checker_and_ten_goldens(self):
         with tempfile.TemporaryDirectory(prefix='runtime120-map-plan-') as temporary:
