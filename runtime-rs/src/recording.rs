@@ -21,8 +21,6 @@
 
 mod balance;
 mod block_time;
-#[cfg(feature = "ledger-transaction")]
-mod external_call;
 mod kernel;
 mod merkle;
 mod zswap;

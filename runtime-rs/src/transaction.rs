@@ -30,9 +30,8 @@ use midnight_base_crypto::fab::AlignedValue;
 use midnight_base_crypto::time::Timestamp;
 use midnight_coin_structure::coin::Commitment;
 use midnight_ledger_v9::construct::{ContractCallPrototype, PreTranscript, partition_transcripts};
-pub use midnight_ledger_v9::structure::LedgerState;
 use midnight_ledger_v9::structure::{
-    INITIAL_PARAMETERS, Intent, ProofPreimageMarker, Signature, Transaction,
+    INITIAL_PARAMETERS, Intent, LedgerState, ProofPreimageMarker, Signature, Transaction,
 };
 use midnight_onchain_runtime::context::Effects;
 use midnight_onchain_state::state::{ContractOperation, EntryPointBuf};
@@ -51,11 +50,6 @@ pub use observation::{
     CheckpointMetadata, ObservationBindingError, ObservationBoundPreparedCall,
     ObservationalOfferBackedState, OfferAdmission, TrustedCheckpointEvidence,
     TrustedObservationCheckpoint, TrustedObservationParts, WalletCheckpointMetadata,
-};
-mod external_call;
-#[doc(hidden)]
-pub use external_call::{
-    ExternalCallContext, ExternalCallDispatch, ExternalCallError, ObservedExternalCallOutcome,
 };
 mod pair;
 pub use pair::{CallProofBinding, CrossContractCallError, prepare_cross_contract_call};
@@ -1177,7 +1171,19 @@ fn validated_pre_transcript<Private, Output, D: DB>(
     execution: &CircuitResult<Private, Output, D>,
     has_bound_offer: bool,
 ) -> Result<(PreTranscript<D>, Effects<D>), PrepareCallError> {
-    validate_recording_identity(&public, execution)?;
+    if public.verify_ops().is_empty() {
+        return Err(PrepareCallError::EmptyTranscript);
+    }
+    if public.initial_coin_public_key() != public.final_coin_public_key()
+        || public.final_coin_public_key() != execution.context.own_coin_public_key().ok()
+    {
+        return Err(PrepareCallError::CoinPublicKeyMismatch);
+    }
+    if public.final_intents() != execution.context.circuit_zswap()
+        || !public.initial_intents().is_empty()
+    {
+        return Err(PrepareCallError::ZswapPlanMismatch);
+    }
     if !has_bound_offer && !public.final_intents().is_empty() {
         return Err(PrepareCallError::UnboundZswapIntents);
     }
@@ -1194,44 +1200,6 @@ fn validated_pre_transcript<Private, Output, D: DB>(
             }
         }
     }
-    let replay = replay_recording(&public, execution)?;
-    let (context, program) = public.into_parts();
-    Ok((
-        PreTranscript {
-            context,
-            program,
-            comm_comm: None,
-        },
-        replay.effects,
-    ))
-}
-
-// Checks recording identity without making an offer/transport admission decision.
-// Observed external outcomes are witnesses, not prepared transactions.
-fn validate_recording_identity<Private, Output, D: DB>(
-    public: &PublicTrace<D>,
-    execution: &CircuitResult<Private, Output, D>,
-) -> Result<(), PrepareCallError> {
-    if public.verify_ops().is_empty() {
-        return Err(PrepareCallError::EmptyTranscript);
-    }
-    if public.initial_coin_public_key() != public.final_coin_public_key()
-        || public.final_coin_public_key() != execution.context.own_coin_public_key().ok()
-    {
-        return Err(PrepareCallError::CoinPublicKeyMismatch);
-    }
-    if public.final_intents() != execution.context.circuit_zswap()
-        || !public.initial_intents().is_empty()
-    {
-        return Err(PrepareCallError::ZswapPlanMismatch);
-    }
-    Ok(())
-}
-
-fn replay_recording<Private, Output, D: DB>(
-    public: &PublicTrace<D>,
-    execution: &CircuitResult<Private, Output, D>,
-) -> Result<crate::ledger::QueryContext<D>, PrepareCallError> {
     let replay = public
         .initial()
         .query(public.verify_ops(), None, &execution.context.cost_model)
@@ -1242,7 +1210,15 @@ fn replay_recording<Private, Output, D: DB>(
     if replay.context.state.get_ref() != execution.context.query.state.get_ref() {
         return Err(PrepareCallError::ReplayStateMismatch);
     }
-    Ok(replay.context)
+    let (context, program) = public.into_parts();
+    Ok((
+        PreTranscript {
+            context,
+            program,
+            comm_comm: None,
+        },
+        replay.context.effects,
+    ))
 }
 
 #[cfg(test)]
