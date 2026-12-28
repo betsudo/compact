@@ -39,7 +39,15 @@ the signed claim and toolchain chain. Same-GO reuse refused before a child
 started. The rebuildable 1.8 GiB Cargo target was cleaned. This is a third
 Darwin arm64 non-proof SDK result only, at its own source head.
 
-Next qualify the four remaining readable non-proof invocations with their 84
+At clean signed `d5ef1b39`, the Field return wrappers owner ran under its
+own one-use GO. Independent audit matched seven original whole-file goldens,
+generated Rust and TypeScript, one Rust consumer test measuring 36 cases,
+135 routes and 56 replays, 36 TypeScript rows, source and compile-fail
+refusals, Clippy and the signed claim chain. Same-GO reuse refused before a
+child started. Its rebuildable 1.9 GiB Cargo target was cleaned. This is a
+fourth Darwin arm64 non-proof SDK result only, at its own source head.
+
+Next qualify the three remaining readable non-proof invocations with their 77
 original goldens, then seven proof invocations under explicit runtime120 owner
 routes. Version and sign the workflow and delegations with historical
 pass/live refusal controls before one full #841 CI run. Source430 v3 also pins the sealed

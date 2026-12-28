@@ -48,7 +48,15 @@ refusals, and the signed claim/toolchain chain. Same-GO reuse refused before
 a child started. The rebuildable 1.8 GiB Cargo target was cleaned. This is a
 third local non-proof SDK result only, at its own exact source head.
 
-The four remaining non-proof readable invocations own 84 original whole-file
+At clean signed `d5ef1b39`, the separately signed Field return wrappers
+owner also ran on Darwin arm64. Independent audit matched seven original
+whole-file goldens, generated Rust and TypeScript, one Rust consumer test
+measuring 36 cases/135 routes/56 replays, 36 TypeScript rows, source and
+compile-fail refusals, Clippy and the signed claim chain. The same GO
+refused before a child started on reuse. Its rebuildable 1.9 GiB Cargo
+target was cleaned. This is a fourth local non-proof SDK result only.
+
+The three remaining non-proof readable invocations own 77 original whole-file
 goldens. Qualify each explicit runtime120 owner route locally, then the seven
 proof routes. The sealed workflow still has fourteen historical readable SDK
 calls and old RAW flags. After the local owner gates pass, sign a new versioned
