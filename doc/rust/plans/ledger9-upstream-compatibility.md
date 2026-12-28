@@ -2745,3 +2745,23 @@ Five original proof invocations remain. The historical Map proof belongs to
 RAW/Source430/native/workflow, native Linux/x86, public EntryPoint, real secure
 two-contract execution and final-head CI remain open. Published draft #841
 at `a192e279` is not merge-ready.
+
+
+### 2026-12-29 — #841 Map proof live gate and bytecode repair
+
+At clean signed `01fef4c1`, the Map gate checks bytecode isolation before
+local imports and Rust rehashes its physical source at build and every runner
+entry. Focused Mac and Docker Linux ARM64 Python checks passed 13/13 each;
+Rust 1.99 focused checks passed 2/2. A fresh one-use GO ran the unchanged
+original checker, receipt SHA-256
+`e46565e2a90f2decda6602a07e0991f3250ca58a2a298f2bbcf48105f42e08cd`.
+Separate signed-grant review and pre-cleanup output audit matched ten whole-file
+original goldens, 4,107 inputs, 23 generated assets, four proof bodies, two
+funded default-strict applications and unchanged replay refusals. Verification
+used the same Rust implementation. See maintainer-local
+`pr841-map-final-bind-01fef4c1-20261229/verification.md` under
+`~/.codex/local-evidence/ledger9-shared-call-proof-binding-20261224/`, SHA-256
+`6ff27a550cd59bc0f5044682a659471b9fc933b2e3bccd54b6b875376516824b`.
+The auditor needs the removed build runner path to rerun; its passed JSON and
+matching retained snapshot/logs remain. Five other original proof owners,
+native Linux, public EntryPoint and real two-contract execution remain open.

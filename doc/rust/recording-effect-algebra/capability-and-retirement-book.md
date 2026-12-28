@@ -139,3 +139,19 @@ The 4.1 GiB exclusive Cargo target was removed; proof material remains.
 Final-head Map hardening/rerun, five original proof invocations, native Linux,
 public generated EntryPoint and real secure two-contract execution remain
 outside this bounded result. Draft #841 is not merge-ready.
+
+
+## Runtime-120 Map proof admission repair — 2026-12-29
+
+The local PR #841 Map route now checks Python bytecode isolation before local
+imports and rehashes its physical proof gate at Rust build and runner entry.
+A fresh one-use GO ran the unchanged original checker at clean `01fef4c1`.
+Independent grant review and pre-cleanup data audit accepted ten original
+whole-file goldens, four proof bodies, two funded strict applications and
+unchanged replay refusals. Separate verification used the same Rust
+implementation. Evidence index: `pr841-map-final-bind-01fef4c1-20261229/verification.md`
+under `~/.codex/local-evidence/ledger9-shared-call-proof-binding-20261224/`,
+SHA-256 `6ff27a550cd59bc0f5044682a659471b9fc933b2e3bccd54b6b875376516824b`.
+The 4.1 GiB target was cleaned. The full auditor needs its now-removed runner
+source to rerun, while passed JSON and matching snapshot/logs remain. Five
+other original proof owners and native/two-contract qualification remain open.

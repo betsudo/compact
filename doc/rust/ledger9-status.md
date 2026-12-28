@@ -777,3 +777,20 @@ This is Darwin arm64 owner qualification. Five original proof invocations,
 final-head Map rerun, RAW/Source430/native/workflow, native Linux/x86, public
 EntryPoint, real secure two-contract execution and final CI are still open.
 Draft #841 remains at published `a192e279` and is not merge-ready.
+
+
+### PR #841 hardened Map proof rerun (29 December 2026)
+
+At clean signed `01fef4c1`, the Map gate refuses unisolated cached bytecode
+before local imports and Rust rehashes its live source. Mac and Docker Linux
+ARM64 Python tests passed 13/13 each; focused Rust 1.99 tests passed 2/2.
+The unchanged original checker passed under a fresh signed one-use GO, receipt
+SHA-256 `e46565e2a90f2decda6602a07e0991f3250ca58a2a298f2bbcf48105f42e08cd`.
+Independent grant review and pre-cleanup output audit matched ten whole-file
+Map goldens, four proof bodies, two funded strict applications and unchanged
+replay refusals. The cleaned 4.1 GiB target prevents an unchanged full auditor
+rerun at its runner source path; matching snapshot and passed JSON remain.
+See maintainer-local `pr841-map-final-bind-01fef4c1-20261229/verification.md`
+under `~/.codex/local-evidence/ledger9-shared-call-proof-binding-20261224/`,
+SHA-256 `6ff27a550cd59bc0f5044682a659471b9fc933b2e3bccd54b6b875376516824b`.
+This is bounded Darwin arm64 evidence; draft #841 remains unqualified overall.

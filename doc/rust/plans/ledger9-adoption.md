@@ -3483,3 +3483,24 @@ This is a bounded Darwin arm64 owner result. Five original proof invocations,
 Map final-head source-binding hardening and rerun, RAW/Source430/native/workflow,
 native Linux/x86, public EntryPoint and the real secure two-contract transaction
 remain. Draft #841 is still published at `a192e279` and is not merge-ready.
+
+
+### 2026-12-29 — #841 hardened Map proof rerun
+
+Independent review caught a pre-import bytecode-guard ordering gap. Two signed
+commits fixed it, isolated Python bytecode loading, and added live physical
+Map gate rehashes at Rust build and runner admission. Mac and offline Docker
+Linux ARM64 source checks passed 13/13 each; Rust 1.99 focused checks passed
+2/2. A fresh signed one-use GO ran the unchanged original checker at clean
+`01fef4c1`; receipt SHA-256 is
+`e46565e2a90f2decda6602a07e0991f3250ca58a2a298f2bbcf48105f42e08cd`.
+Separate grant and pre-cleanup output audits matched ten whole-file original
+Map goldens, four proof bodies, two funded default-strict applications and
+unchanged replay refusal. Verification used the same Rust implementation.
+Evidence: `pr841-map-final-bind-01fef4c1-20261229/verification.md` under
+`~/.codex/local-evidence/ledger9-shared-call-proof-binding-20261224/`, SHA-256
+`6ff27a550cd59bc0f5044682a659471b9fc933b2e3bccd54b6b875376516824b`.
+The full auditor passed before the 4.1 GiB target was cleaned. Its rerun now
+refuses at the removed runner build path; matching snapshot, audit JSON, logs
+and receipt remain. Five original proof invocations and the broad native and
+two-contract gates remain open. Draft #841 is not merge-ready.
