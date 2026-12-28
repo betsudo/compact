@@ -2653,3 +2653,16 @@ pass on Mac and Docker Linux ARM64. Repeat the full original owners and public
 lanes at the final clean head because this test is part of their source closure.
 No Source430 issuance, proof, native x86, funded strict replay, public
 EntryPoint invocation or real two-contract qualification is claimed.
+
+### 2026-12-29 — #841 Map proof profile source admission
+
+Local signed `3f1f7da` adds an exact-copy derived Map proof checker and a
+distinct, still unarmed Rust profile. Independent source review confirmed the
+original PR831 checker and default selection remain intact. The new route
+binds all 838 projected runtime inputs and the signed 108 original goldens,
+then refuses until a separate one-use Map proof grant is signed. Focused Mac
+and Docker Linux ARM64 source tests pass 3/3; integrated Rust 1.99 offline
+`cargo check` passes with `-D warnings`. No key generation, proof, funded
+strict application, replay or native x86 acceptance follows from this slice.
+The next gate is a Map-specific signed grant and exact-head proof run, followed
+by independent receipt/artifact audit and the other six original proof owners.

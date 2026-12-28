@@ -3397,3 +3397,16 @@ the focused 23-method suite passes on Mac and Docker Linux ARM64. Because the
 test file is in the signed owner source closure, the final successor head must
 repeat both original owners and public lanes before publication. The sealed
 native authority and public EntryPoint/two-contract holds remain unchanged.
+
+### 2026-12-29 — Runtime-120 Map proof source route remains unarmed
+
+At local signed `3f1f7da`, an exact-copy Map proof checker and distinct Rust
+proof profile bind the reviewed 838 runtime paths and signed 108 original
+golden expectations. The retained PR831 checker and default profile remain
+unchanged; the new profile deliberately refuses before a proof runner builds
+until a separate signed one-use proof grant exists. Three source/refusal tests
+pass on Mac and Docker Linux ARM64. The integrated Rust 1.99 offline check
+passes with `-D warnings`. The exclusive 3.9 GiB target was removed. No
+runtime-120 proof, independent verification, funded application or replay
+qualified. Next is the Map-specific grant, then both original `put` calls and
+their fresh proof/application/refusal audit before any hosted CI.

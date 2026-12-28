@@ -715,3 +715,13 @@ open. The [hardened v5 Linux source handoff](plans/original-events-native-linux-
 at `b3e677de6` passes independent source review and an independent rerun of
 12 tests/77 refusals. Actual Linux compilation/proofs remain unrun. Owned
 completed build copies and worktrees are removed; source stays local.
+
+### PR #841 runtime-120 Map proof preparation (29 December 2026)
+
+The current local branch has seven audited non-proof readable SDK owners and
+now a source-only Map proof route. The historical PR831 checker is unchanged;
+the new exact-copy checker and Rust profile bind 838 runtime inputs and 108
+signed original goldens. The profile refuses pending a separate proof grant.
+Focused Mac and Docker Linux ARM64 source tests pass 3/3, and an offline Rust
+1.99 check passes with `-D warnings`. Proofs, funded strict application and
+replay remain open, as do native x86 and held public two-contract finalization.
