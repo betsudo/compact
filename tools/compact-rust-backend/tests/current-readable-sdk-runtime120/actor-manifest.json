@@ -1,0 +1,153 @@
+{
+  "candidateManifest": {
+    "bytes": 2934,
+    "mode": "100644",
+    "path": "tools/compact-rust-backend/tests/current-readable-sdk-runtime120/manifest.json",
+    "sha256": "618644174a6a006eda1ff80e9875ed6d5e25610b6e9e669b013bcbc30665e0a3"
+  },
+  "checkers": {
+    "constant-vector-projection": {
+      "bytes": 24598,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/check_constant_vector_projection.py",
+      "sha256": "26deced7b3ecb55b98294ed4b2a9f414c281174fbd7f5cf18147d2f626f8ef44"
+    },
+    "direct-fold": {
+      "bytes": 24234,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/check_direct_fold.py",
+      "sha256": "dfec59c6b83402e02ef279a4ed0accc706333969b893ec2fc766e63048cd6e35"
+    },
+    "field-return-wrappers": {
+      "bytes": 17974,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/check_field_return_wrappers.py",
+      "sha256": "6e781be6a1f902d63fc9220e3dfe0e48cd766de2500acc207a212c93a0146e37"
+    },
+    "map-size-expression": {
+      "bytes": 17072,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/check_map_size_expression.py",
+      "sha256": "c8af435f91985624271d7b9bfd468bfc7b879fef53c67ef3aed1da2d627cb43d"
+    },
+    "tuple-return-wrappers": {
+      "bytes": 18634,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/check_tuple_return_wrappers.py",
+      "sha256": "be65b21199f6ace1bbcd4bd2e1e0f4337322fbaae314752f36e8852e27973098"
+    },
+    "unit-mutation-initializers": {
+      "bytes": 22575,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/check_unit_mutation_initializers.py",
+      "sha256": "55f00348321929c5f506d93f53a040df8faf57d4c9ad456c635538bdfb6ce949"
+    }
+  },
+  "counts": {
+    "checkers": 6,
+    "compilerSources": 69,
+    "invocations": 7,
+    "originalGoldens": 108,
+    "owners": 16,
+    "runtimeSources": 120
+  },
+  "invocations": [
+    {
+      "case": "constant-vector-projection",
+      "checker": "constant-vector-projection",
+      "owners": [
+        "constant-vector-projection-source"
+      ],
+      "sourceArgument": null
+    },
+    {
+      "case": "constant-valued-vector-indices",
+      "checker": "constant-vector-projection",
+      "owners": [
+        "constant-valued-vector-indices-source"
+      ],
+      "sourceArgument": "examples/rust_backend/constant_valued_vector_indices.compact"
+    },
+    {
+      "case": "direct-fold",
+      "checker": "direct-fold",
+      "owners": [
+        "direct-fold-captured-source",
+        "direct-fold-counter-capture-source",
+        "direct-fold-counter-local-capture-source",
+        "direct-fold-effectful-reducer-source",
+        "direct-fold-empty-ordered-source",
+        "direct-fold-inline-branch-source",
+        "direct-fold-inline-effectful-source",
+        "direct-fold-multiple-inputs-source",
+        "direct-fold-single-source",
+        "direct-fold-witness-reducer-source"
+      ],
+      "sourceArgument": null
+    },
+    {
+      "case": "field-return-wrappers",
+      "checker": "field-return-wrappers",
+      "owners": [
+        "field-return-wrappers-source"
+      ],
+      "sourceArgument": null
+    },
+    {
+      "case": "map-size-expression",
+      "checker": "map-size-expression",
+      "owners": [
+        "map-size-expression-source"
+      ],
+      "sourceArgument": null
+    },
+    {
+      "case": "tuple-return-wrappers",
+      "checker": "tuple-return-wrappers",
+      "owners": [
+        "tuple-return-wrappers-source"
+      ],
+      "sourceArgument": null
+    },
+    {
+      "case": "unit-mutation-initializers",
+      "checker": "unit-mutation-initializers",
+      "owners": [
+        "unit-mutation-initializers-source"
+      ],
+      "sourceArgument": null
+    }
+  ],
+  "notQualifiedFor": [
+    "SDK_EXECUTION",
+    "READABLE_SDK_SELECTION",
+    "COMPLETE_SDK_OUTPUT_COMPARISON",
+    "VECTOR_PROOFS",
+    "SOURCE430",
+    "SDK_PROOF_VERIFICATION",
+    "FUNDED_APPLICATION",
+    "PUBLIC_ENTRYPOINT",
+    "TWO_CONTRACT_FINALIZATION",
+    "NATIVE_LINUX_INTEGRATION"
+  ],
+  "profile": "runtime120-readable16-unarmed-v1",
+  "proofExecuted": false,
+  "qualified": false,
+  "receiptAccepted": false,
+  "schema": "compact-runtime120-readable16-unarmed-actor/v1",
+  "sdkExecutionGranted": false,
+  "signedPolicySignature": {
+    "bytes": 870,
+    "mode": "100644",
+    "path": "tools/compact-rust-backend/tests/current-readable-sdk-runtime120/output-authority.json.asc",
+    "sha256": "054dd939bf65c2c4f32a3408cc11f0ea3ef194b352db46f232bfd86781c4c9cb"
+  },
+  "signedPolicySubject": {
+    "bytes": 3803,
+    "mode": "100644",
+    "path": "tools/compact-rust-backend/tests/current-readable-sdk-runtime120/output-authority.json",
+    "sha256": "cea3c87cc9f04ca0b7771560fcd9876f9f964cfad925970a19f55ed4e33f7e3d"
+  },
+  "source430Issued": false,
+  "status": "UNARMED_SOURCE_PREFLIGHT_ONLY"
+}
