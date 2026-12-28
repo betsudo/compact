@@ -735,3 +735,26 @@ refusals pass 9/9 on Mac and Docker Linux ARM64, with strict Rust 1.99
 checks on the isolated candidate. The original PR831 workflow is preserved.
 No GO or runtime-120 proof has run. Fresh two-call proof verification, funded
 strict application, replay refusal and native Linux qualification remain open.
+
+### PR #841 Map proof bounded local result (29 December 2026)
+
+At clean signed local `4724471c`, the original Map proof checker exited 0
+under a new Root-signed, one-use authority/GO. Its receipt SHA-256 is
+`46ae8d014aeb9f42dd326e988a45affefe5e61676c65915841c98984b552ba69`.
+Independent review matched the source and signed claim chain, ten original
+Map goldens, 23 generated assets, 4,107 source inputs, four distinct proof
+bodies, two reported funded default-strict applications and two unchanged
+`IntentAlreadyExists` replay refusals. A separate invocation of the same Rust
+runner verified the proofs; no second verifier implementation is claimed.
+The earlier `69ee3a08` one-use attempt failed before generation when the
+restricted PATH lacked pinned `/sbin/sha256sum`; its evidence remains. The
+repair passed 12/12 Mac and 12/12 local Linux ARM64 Docker source tests. See
+the maintainer-local `pr841-map-proof-final-4724471c-20261229/verification.md`
+under `~/.codex/local-evidence/ledger9-shared-call-proof-binding-20261224/`
+(SHA-256 `8620ba47a54027f1610ecd6751b9c635ae846d36f0e12a86eba2a1f5fec90069`).
+Both idle 4.1 GiB Cargo targets were removed; proof evidence remains.
+
+This is one Darwin arm64 owner result. Six original proof invocations,
+RAW/Source430/native/workflow, native Linux/x86, public EntryPoint, secure
+two-contract qualification and final-head CI are still open. Draft #841
+remains published at `a192e279` and is not merge-ready.

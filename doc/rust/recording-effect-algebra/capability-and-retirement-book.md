@@ -36,6 +36,20 @@ At the 9 December 2026 source-preparation cutoff, local e1 has generation-only a
 
 This subsection changes none of the historical 84 boundary rows, receipt epochs or proof populations below. It supplies no new proof/preimage/public-input equivalence and leaves Session2's held gates, worktrees, checkpoints, resources and stores untouched. Linux VM Rust execution remains distinct from native Linux/frontend or Mac startup qualification.
 
+### Later Ledger 9 successor proof evidence — 29 December 2026
+
+The [Ledger 9 status](../ledger9-status.md#pr-841-map-proof-bounded-local-result-29-december-2026)
+records a bounded runtime-120 Map proof owner at clean signed `4724471c`:
+two fresh `put` calls, four distinct standalone/transaction proof bodies,
+separate same-runner verification, two funded default-strict applications and
+unchanged `IntentAlreadyExists` replay refusals. Independent review checked
+its signed one-use authority, exact source, generated artifacts and proof
+data. The verifier invocation is separate, but its implementation is the
+same Rust runner. This successor evidence does not change the original
+Ledger 8 retirement rows or their proof population. Six other original
+readable proof invocations, native Linux and the held public EntryPoint and
+two-contract gates remain open.
+
 ## Original boundary accounting
 
 The [retirement ledger](retirement-ledger.json) retains all **84 original boundaries: 69 retired, seven production semantic/integration obligations and eight historical test artifacts**. The remaining 15 do not authorize whole-contract shape admission. These counts are historical boundary accounting, not language coverage. All original row fields and issue identities are unchanged.

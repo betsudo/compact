@@ -3426,3 +3426,38 @@ No GO has been signed and no runtime-120 proof or funded transaction has run.
 Next: freeze a clean combined-head compiler recipe, unsigned authority and
 preflight; independently review them, then run the original two `put` proofs
 with fresh keys and default-strict funded replay refusal.
+
+### 2026-12-29 — #841 bounded runtime-120 Map proof qualified on Darwin arm64
+
+The local signed source head `4724471c` has one independently audited Map
+proof owner result. The first one-use GO at `69ee3a08` built the Rust runner
+but stopped before generation because the restricted PATH omitted macOS
+`/sbin/sha256sum`; its failed claim and logs remain. The follow-up pins that
+binary in the exact-head authority and checks its protocol and selected path.
+Focused source/refusal tests pass 12/12 on Mac and 12/12 in local Linux ARM64
+Docker. The corrected restricted-path compiler generation also passed before a
+fresh signed GO was issued.
+
+At `4724471c`, the original checker exited 0. Its receipt SHA-256 is
+`46ae8d014aeb9f42dd326e988a45affefe5e61676c65915841c98984b552ba69`.
+The signed authority, GO, preflight, one-use claim, child token and clean
+watchdog matched the same source/output. Independent postrun review found ten
+original Map goldens whole-file equal, 23 generated assets and 4,107 source
+inputs rehashed, and four distinct retained proof bodies for the two `put`
+calls. Both calls reported funded default-strict application followed by an
+unchanged `IntentAlreadyExists` replay refusal. Verification ran in a separate
+invocation of the **same** Rust runner; it is not a second verifier
+implementation. The standalone data auditor reports
+`CHECKER_OUTPUT_DATA_AUDITED_ONLY`, and the signed-grant review is separate.
+The evidence index is the maintainer-local
+`pr841-map-proof-final-4724471c-20261229/verification.md` under
+`~/.codex/local-evidence/ledger9-shared-call-proof-binding-20261224/`, SHA-256
+`8620ba47a54027f1610ecd6751b9c635ae846d36f0e12a86eba2a1f5fec90069`.
+Both idle rebuildable 4.1 GiB Cargo targets were removed; proof receipts,
+keys and stores remain.
+
+This is one bounded Darwin arm64 owner, not final-head #841 qualification.
+Six original proof invocations, RAW/Source430/native/workflow admission,
+native Linux/x86, public generated EntryPoint invocation, real secure
+two-contract finalization and final hosted CI remain open. Draft #841 is
+still published at `a192e279`; the broad migration remains incomplete.

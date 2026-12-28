@@ -2683,3 +2683,40 @@ overall qualification until separate grant and artifact audits pass.
 No GO, keys, runtime-120 proof, funded application, replay or native x86 result
 is claimed. The next bounded gate is exact-head preflight and unsigned
 authority review, then genuine Map proof/application/replay execution.
+
+### 2026-12-29 — #841 runtime-120 Map proof exact-head local result
+
+The signed local `4724471c` source completes one of the seven original
+readable proof invocations on Darwin arm64. The first signed attempt at
+`69ee3a08` failed after a successful runner build: compiler generation needed
+`sha256sum` outside the proof launcher's restricted PATH. Its failed one-use
+claim, receipt and logs are retained. The repair pins `/sbin/sha256sum`
+(SHA-256 `a3e43d913c8cfee98d59e62c3ec955b0094306e6fd8e312707b7dfc48d5c03b1`)
+through the preflight/authority, rechecks its binary protocol and selects it
+from the restricted PATH. Mac and authentic Linux ARM64 Docker source tests
+pass 12/12 each; independent generation with the corrected PATH passed before
+the fresh one-use GO.
+
+The Root-signed authority SHA-256 `246017c401fd45bc9976e63e864ee1c70d1d00d4dbe15f0aa3813d447d1bcdf7`,
+GO SHA-256 `b6505977bac74c2c0d358818d2135e0398bc8065e7116615ea080a8e15ba0522`,
+and preflight SHA-256 `d1bfd1314debf6d5c9fdb224a4ca1257f4ac69557c363e6de50c0471ec7f16af`
+bind the exact head, toolchain, k7 parameter and absent destinations. The
+original checker exited 0 with receipt SHA-256
+`46ae8d014aeb9f42dd326e988a45affefe5e61676c65915841c98984b552ba69`;
+the watchdog released cleanly. Independent postrun audit matched the signed
+claim chain, ten original whole-file Map goldens, 23 generated assets, 4,107
+source inputs, four distinct standalone/transaction proof bodies and the two
+reported funded default-strict applications with unchanged
+`IntentAlreadyExists` replay refusals. Verification used a separate process
+invocation of the same Rust runner, not a second implementation. The
+read-only checker-data auditor does not by itself grant overall proof credit.
+The exact evidence and limits are in maintainer-local
+`pr841-map-proof-final-4724471c-20261229/verification.md` under
+`~/.codex/local-evidence/ledger9-shared-call-proof-binding-20261224/`, SHA-256
+`8620ba47a54027f1610ecd6751b9c635ae846d36f0e12a86eba2a1f5fec90069`.
+
+The other six original proof invocations, new RAW/Source430/native/workflow
+admission, native Linux/x86, public EntryPoint and a real secure two-contract
+transaction remain open. This receipt belongs to `4724471c`, not the draft
+#841 published head `a192e279` or a future final source head. No hosted CI or
+merge readiness follows from this local owner result.
