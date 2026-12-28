@@ -1,5 +1,32 @@
 # Ledger 9 upstream compatibility
 
+## PR #841 runtime-120 cohort repair — 28 December 2026
+
+PR #839 is merged. Draft #841 remains at published `a192e279`; its eight red
+leaves include the preserved `pr831-cohort-v1` physical RAW pin refusal on the
+changed runtime. The final Rust proof job passed the 105 tuple cases and
+isolated SDK step before that guard refused constant Vector projection. A
+larger runner does not address the cohort mismatch. Keep one PR active and
+qualify each successor locally on macOS and Docker before full GitHub CI.
+
+Clean local repair head `1de835a` binds the current 69 compiler and 120 runtime
+sources to the original readable16 cohort. Native x86 capture at exact
+`e9406c` passed an independent ZIP audit: 16/108 readable goldens and 56
+original Vector cases with 565 stable plus 168 root-bound whole-file matches.
+The separate Root-signed readable policy grants golden expectations only. The
+838-path helper, seven-route actor and one statically derived projection
+checker remain unarmed and refuse SDK execution. The historical PR831 policy
+and sealed Compiler Build workflow are unchanged. The capture and local tests
+do not qualify proofs, funded application or native integration.
+
+Chez Scheme binary hashes differed across captures under one Nix store path;
+the exact cause remains unproven. Pin the selected run's Scheme bytes and
+producer closure identity before an execution grant. Next sign a separate x86
+capture-expectation policy, then test one non-proof projection under a distinct
+toolchain and execution grant. Renew the fixture/native owner delegations and
+run full #841 CI only after those local gates pass. Public EntryPoint and real
+two-contract joint finalization remain held; the broad milestone is incomplete.
+
 ## Private external-call IR: local source/library checks — 24 December 2026
 
 On merged #835, the private producer preserves original Caller in experimental
