@@ -81,14 +81,23 @@ fn decide_profile(
     }
 }
 #[cfg(any(test, compact_extended_runtime120_proof_api))]
-fn map_proof_arguments(arguments: &[OsString], generated: &Path) -> bool {
+fn map_proof_mode(arguments: &[OsString], generated: &Path) -> Option<&'static str> {
     match arguments {
         [mode, root]
-            if (mode.as_os_str() == OsStr::new("--map-size-expression")
-                || mode.as_os_str() == OsStr::new("--map-size-expression-verify"))
+            if mode.as_os_str() == OsStr::new("--map-size-expression")
+                && (root.as_os_str() == generated.as_os_str()
+                    || generated.parent().is_some_and(|parent| {
+                        root.as_os_str() == parent.join("changed-ir").as_os_str()
+                            || root.as_os_str() == parent.join("changed-program").as_os_str()
+                    })) =>
+        {
+            Some("map")
+        }
+        [mode, root]
+            if mode.as_os_str() == OsStr::new("--map-size-expression-verify")
                 && root.as_os_str() == generated.as_os_str() =>
         {
-            true
+            Some("verify")
         }
         [mode, verify, parameter, k]
             if mode.as_os_str() == OsStr::new("--prepare-proof-material")
@@ -96,10 +105,97 @@ fn map_proof_arguments(arguments: &[OsString], generated: &Path) -> bool {
                 && parameter.as_os_str() == OsStr::new("--parameter-k")
                 && k.as_os_str() == OsStr::new("7") =>
         {
-            true
+            Some("material")
         }
-        _ => false,
+        _ => None,
     }
+}
+#[cfg(compact_extended_runtime120_proof_api)]
+fn verify_map_proof_runner_grant(
+    mode: &str,
+    requested_root: &Path,
+    generated: &Path,
+) -> Result<(), Box<dyn Error>> {
+    let gate = option_env!("COMPACT_RUNTIME120_MAP_PROOF_GATE")
+        .ok_or("compiled Map proof gate required")?;
+    let locator_names = [
+        "RUNTIME120_MAP_PROOF_AUTHORITY",
+        "RUNTIME120_MAP_PROOF_PREFLIGHT",
+        "RUNTIME120_MAP_PROOF_GO",
+        "RUNTIME120_MAP_PROOF_CLAIM",
+    ];
+    let locators = locator_names
+        .iter()
+        .map(|name| std::env::var_os(name).ok_or("Map proof grant locator required"))
+        .collect::<Result<Vec<_>, _>>()?;
+    if locators.iter().any(|path| !Path::new(path).is_absolute())
+        || std::env::var_os("RUNTIME120_MAP_PROOF_CAP_FD").is_some()
+    {
+        return Err("absolute Map proof locators and consumed child token required".into());
+    }
+    let requested_text = requested_root
+        .to_str()
+        .ok_or("UTF-8 signed Map proof requested root required")?;
+    let admitted = std::process::Command::new("python3")
+        .args(["-E", "-s", "-S", "-B"])
+        .arg(gate)
+        .arg("verify-runner-grant")
+        .arg("--authority")
+        .arg(&locators[0])
+        .arg("--preflight")
+        .arg(&locators[1])
+        .arg("--go")
+        .arg(&locators[2])
+        .arg("--claim")
+        .arg(&locators[3])
+        .arg("--mode")
+        .arg(mode)
+        .arg("--generated")
+        .arg(requested_text)
+        .output()?;
+    if !admitted.status.success() || admitted.stdout.len() > 4096 || admitted.stderr.len() > 4096 {
+        return Err("signed live Map proof runner admission refused".into());
+    }
+    let value: serde_json::Value = serde_json::from_slice(&admitted.stdout)?;
+    let fields = std::collections::BTreeSet::from([
+        "schema",
+        "status",
+        "sourceHead",
+        "authoritySHA256",
+        "preflightSHA256",
+        "goSHA256",
+        "claimSHA256",
+        "output",
+        "generated",
+        "mode",
+        "proofExecutionGranted",
+        "proofExecuted",
+    ]);
+    if value
+        .as_object()
+        .ok_or("Map proof runner admission object required")?
+        .keys()
+        .map(String::as_str)
+        .collect::<std::collections::BTreeSet<_>>()
+        != fields
+        || value["schema"] != "compact-runtime120-map-size-runner-admission/v1"
+        || value["status"] != "SIGNED_CLAIMED_RUNNER_ADMITTED"
+        || value["proofExecutionGranted"] != true
+        || value["proofExecuted"] != false
+        || value["generated"].as_str() != Some(requested_text)
+        || value["output"].as_str() != generated.parent().and_then(Path::to_str)
+        || value["mode"].as_str() != Some(mode)
+        || value["sourceHead"].as_str() != option_env!("COMPACT_RUNTIME120_MAP_PROOF_SOURCE_HEAD")
+        || value["authoritySHA256"].as_str()
+            != option_env!("COMPACT_RUNTIME120_MAP_PROOF_AUTHORITY_SHA256")
+        || value["preflightSHA256"].as_str()
+            != option_env!("COMPACT_RUNTIME120_MAP_PROOF_PREFLIGHT_SHA256")
+        || value["goSHA256"].as_str() != option_env!("COMPACT_RUNTIME120_MAP_PROOF_GO_SHA256")
+        || value["claimSHA256"].as_str() != option_env!("COMPACT_RUNTIME120_MAP_PROOF_CLAIM_SHA256")
+    {
+        return Err("runtime120 Map proof runner admission differs from compiled grant".into());
+    }
+    Ok(())
 }
 pub(super) fn selection() -> Result<bool, Box<dyn Error>> {
     let marker = std::env::var_os("COMPACT_EXTENDED_API_SOURCE_EPOCH");
@@ -205,9 +301,8 @@ pub(super) fn selection() -> Result<bool, Box<dyn Error>> {
     if result.is_ok() {
         let generated = Path::new(env!("COMPACT_RUNTIME120_MAP_PROOF_GENERATED"));
         let arguments = std::env::args_os().skip(1).collect::<Vec<_>>();
-        if !map_proof_arguments(&arguments, generated) {
-            return Err("runtime120 Map proof runner accepts only the signed Map calls".into());
-        }
+        let mode = map_proof_mode(&arguments, generated)
+            .ok_or("runtime120 Map proof runner accepts only the signed Map calls")?;
         for name in [
             "RUNTIME120_MAP_PROOF_AUTHORITY",
             "RUNTIME120_MAP_PROOF_PREFLIGHT",
@@ -221,6 +316,14 @@ pub(super) fn selection() -> Result<bool, Box<dyn Error>> {
         if std::env::var_os("RUNTIME120_MAP_PROOF_CAP_FD").is_some() {
             return Err("runtime120 Map proof child token was not consumed".into());
         }
+        let requested_root = if mode == "material" {
+            generated
+        } else {
+            Path::new(&arguments[1])
+        };
+        // Recheck the signed GO, claim, and live checker ancestry before each
+        // runner process reaches direct dispatch, including refusal fixtures.
+        verify_map_proof_runner_grant(mode, requested_root, generated)?;
     }
     result.clone().map_err(Into::into)
 }
@@ -1546,23 +1649,43 @@ mod tests {
         }
     }
     #[test]
-    fn runtime120_map_proof_runner_accepts_only_the_two_call_protocol() {
+    fn runtime120_map_proof_runner_accepts_only_signed_modes_and_roots() {
         let generated = Path::new("/private/map-proof/generated");
         let from = |items: &[&str]| items.iter().map(OsString::from).collect::<Vec<_>>();
-        for arguments in [
-            from(&[
-                "--prepare-proof-material",
-                "--verify-only",
-                "--parameter-k",
-                "7",
-            ]),
-            from(&["--map-size-expression", "/private/map-proof/generated"]),
-            from(&[
-                "--map-size-expression-verify",
-                "/private/map-proof/generated",
-            ]),
+        for (arguments, mode) in [
+            (
+                from(&[
+                    "--prepare-proof-material",
+                    "--verify-only",
+                    "--parameter-k",
+                    "7",
+                ]),
+                "material",
+            ),
+            (
+                from(&["--map-size-expression", "/private/map-proof/generated"]),
+                "map",
+            ),
+            (
+                from(&["--map-size-expression", "/private/map-proof/changed-ir"]),
+                "map",
+            ),
+            (
+                from(&[
+                    "--map-size-expression",
+                    "/private/map-proof/changed-program",
+                ]),
+                "map",
+            ),
+            (
+                from(&[
+                    "--map-size-expression-verify",
+                    "/private/map-proof/generated",
+                ]),
+                "verify",
+            ),
         ] {
-            assert!(map_proof_arguments(&arguments, generated));
+            assert_eq!(map_proof_mode(&arguments, generated), Some(mode));
         }
         for arguments in [
             from(&[]),
@@ -1574,6 +1697,11 @@ mod tests {
                 "8",
             ]),
             from(&["--map-size-expression", "/private/other/generated"]),
+            from(&["--map-size-expression", "/private/map-proof/changed-other"]),
+            from(&[
+                "--map-size-expression-verify",
+                "/private/map-proof/changed-ir",
+            ]),
             from(&[
                 "--map-size-expression-verify",
                 "/private/map-proof/generated",
@@ -1581,7 +1709,7 @@ mod tests {
             ]),
             from(&["--direct-fold", "/private/map-proof/generated"]),
         ] {
-            assert!(!map_proof_arguments(&arguments, generated));
+            assert_eq!(map_proof_mode(&arguments, generated), None);
         }
     }
     #[test]

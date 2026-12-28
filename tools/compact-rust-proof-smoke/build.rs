@@ -1770,9 +1770,9 @@ fn configure_current_extended_epoch() {
         // Bind the physical proof verifier before recording build dependencies.
         const GATE: &str =
             "tools/compact-rust-backend/current_readable_sdk_runtime120_map_proof_gate.py";
-        const GATE_BYTES: u64 = 28077;
+        const GATE_BYTES: u64 = 30163;
         const GATE_SHA256: &str =
-            "a963da969ebc82136733cf31e71cf8c55c26348742bbf482d8efdce67fbcb2a0";
+            "553554a5e386e11ec023fb17c3d76f990cea01f6190251af448962bdcff16384";
         let gate_pin = serde_json::json!({
             "path": GATE, "bytes": GATE_BYTES, "sha256": GATE_SHA256, "mode": "100644"
         });
@@ -1805,7 +1805,7 @@ fn configure_current_extended_epoch() {
             .collect::<Vec<_>>();
         let admitted = std::process::Command::new("python3")
             .args(["-E", "-s", "-S", "-B"])
-            .arg(gate_path)
+            .arg(&gate_path)
             .arg("verify-build-grant")
             .arg("--authority")
             .arg(&locators[0])
@@ -1881,6 +1881,27 @@ fn configure_current_extended_epoch() {
             Some(String::from_utf8_lossy(&head.stdout).trim()),
             "Map proof build admission source head differs"
         );
+        let gate_text = gate_path.to_str().expect("UTF-8 Map proof gate path");
+        assert!(
+            !gate_text.chars().any(char::is_control),
+            "control-free Map proof gate path required"
+        );
+        println!("cargo::rustc-env=COMPACT_RUNTIME120_MAP_PROOF_GATE={gate_text}");
+        println!(
+            "cargo::rustc-env=COMPACT_RUNTIME120_MAP_PROOF_SOURCE_HEAD={}",
+            admission["sourceHead"].as_str().unwrap()
+        );
+        for (name, key) in [
+            ("AUTHORITY_SHA256", "authoritySHA256"),
+            ("PREFLIGHT_SHA256", "preflightSHA256"),
+            ("GO_SHA256", "goSHA256"),
+            ("CLAIM_SHA256", "claimSHA256"),
+        ] {
+            println!(
+                "cargo::rustc-env=COMPACT_RUNTIME120_MAP_PROOF_{name}={}",
+                admission[key].as_str().unwrap()
+            );
+        }
         // The admission authenticates the external authority. Rehash the same
         // bytes before compiling its exact generated root into the runner.
         let authority_bytes = std::fs::read(&locators[0]).expect("Map proof authority bytes");
