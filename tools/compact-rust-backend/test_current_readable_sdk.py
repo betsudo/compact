@@ -20,6 +20,7 @@ import json
 import os
 import re
 import shlex
+from contextlib import contextmanager
 from pathlib import Path
 import tempfile
 import unittest
@@ -314,28 +315,67 @@ class ReadableGoldenNamespaceTests(unittest.TestCase):
 
 
 class CurrentReadableCohortAdmissionTests(unittest.TestCase):
-    """Real runtime/provenance admission before any compiler or Cargo workload."""
+    """Current physical refusal and archived runtime/provenance shape controls."""
     table = ReadableSdkSelectionTests.table
     changed_table = ReadableSdkSelectionTests.changed_table
-    def test_pr831_real_complete_admission_and_marker_preserve_historical_goldens(self):
-        paths = gate.inputs(readable_sdk=True, readable_profile="pr831-cohort-v1")
-        data = self.table()
-        self.assertTrue({gate.ROOT / p["path"] for p in data["runtime"] + data["provenance"]} <= set(paths))
-        self.assertIn(gate.ROOT / "tools/compact-rust-backend/tests/current-readable-raw-v1/manifest.json", paths)
-        for name in ("manifest.json", "capture-data.json", "data-review.json"):
-            self.assertIn(gate.ROOT / "tools/compact-rust-backend/tests/current-readable-raw-v2" / name,
-                          paths)
-        environment = {}
-        gate.current_environment(environment, readable_sdk=True, readable_profile="pr831-cohort-v1")
-        self.assertEqual(environment, {"COMPACT_EXTENDED_API_SOURCE_EPOCH": gate.TABLE_SHA256,
-                                      "COMPACT_EXTENDED_READABLE_SDK_EPOCH": gate.READABLE_TABLE_SHA256,
-                                      "COMPACT_EXTENDED_READABLE_SDK_PROFILE": "pr831-cohort-v1"})
-        self.assertNotIn("COMPACT_CURRENT_READABLE_RAW_EPOCH", environment)
-        gate.current_environment(environment, readable_sdk=True, readable_profile="pr831-cohort-v1")
-        for row in data["entries"]:
-            self.assertEqual(gate.goldens(gate.ROOT / row["currentSource"]["path"], readable_sdk=True,
-                                          readable_profile="pr831-cohort-v1"),
-                             gate.goldens(gate.ROOT / row["currentSource"]["path"], readable_sdk=True))
+
+    @contextmanager
+    def archived_context(self):
+        # The accepted PR831 cohort predates the runtime edits in this
+        # checkout. Exercise its downstream shape without treating historical
+        # runtime pins as live files.
+        import current_readable_raw as raw
+        data = raw._active_view()
+        archived = {pin['path']: pin for pin in data['contextPins'] if pin['path'] in {
+            'runtime-rs/src/recording.rs', 'runtime-rs/src/transaction.rs',
+        }}
+        self.assertEqual(len(archived), 2)
+        self.assertEqual({pin['path'] for pin in data['contextPins']
+                          if raw._physical_file(pin['path'])[1] != pin}, set(archived))
+        physical = raw._physical
+
+        def historical_only(pin):
+            if pin['path'] in archived:
+                self.assertEqual(pin, archived[pin['path']])
+                return b''  # Context bytes are never interpreted by this unit.
+            return physical(pin)
+
+        checked = gate._checked
+
+        def historical_runtime(pin):
+            if pin['path'] in {'runtime-rs/src/recording.rs', 'runtime-rs/src/transaction.rs'}:
+                self.assertEqual(pin, archived[pin['path']])
+                return gate.ROOT / pin['path']
+            return checked(pin)
+
+        with patch.object(raw, '_physical', side_effect=historical_only), \
+             patch.object(gate, '_checked', side_effect=historical_runtime):
+            yield
+
+    def test_pr831_live_checkout_refuses_archived_context(self):
+        with self.assertRaisesRegex(ValueError, 'physical current RAW pin identity differs'):
+            gate.inputs(readable_sdk=True, readable_profile='pr831-cohort-v1')
+
+    def test_pr831_archived_complete_shape_and_marker_preserve_historical_goldens(self):
+        with self.archived_context():
+            paths = gate.inputs(readable_sdk=True, readable_profile="pr831-cohort-v1")
+            data = self.table()
+            self.assertTrue({gate.ROOT / p["path"] for p in data["runtime"] + data["provenance"]} <= set(paths))
+            self.assertIn(gate.ROOT / "tools/compact-rust-backend/tests/current-readable-raw-v1/manifest.json", paths)
+            for name in ("manifest.json", "capture-data.json", "data-review.json"):
+                self.assertIn(gate.ROOT / "tools/compact-rust-backend/tests/current-readable-raw-v2" / name,
+                              paths)
+            environment = {}
+            gate.current_environment(environment, readable_sdk=True, readable_profile="pr831-cohort-v1")
+            self.assertEqual(environment, {"COMPACT_EXTENDED_API_SOURCE_EPOCH": gate.TABLE_SHA256,
+                                          "COMPACT_EXTENDED_READABLE_SDK_EPOCH": gate.READABLE_TABLE_SHA256,
+                                          "COMPACT_EXTENDED_READABLE_SDK_PROFILE": "pr831-cohort-v1"})
+            self.assertNotIn("COMPACT_CURRENT_READABLE_RAW_EPOCH", environment)
+            gate.current_environment(environment, readable_sdk=True, readable_profile="pr831-cohort-v1")
+            for row in data["entries"]:
+                self.assertEqual(gate.goldens(gate.ROOT / row["currentSource"]["path"], readable_sdk=True,
+                                              readable_profile="pr831-cohort-v1"),
+                                 gate.goldens(gate.ROOT / row["currentSource"]["path"], readable_sdk=True))
 
     def test_legacy_admission_does_not_implicitly_accept_current_runtime_or_profile(self):
         with self.assertRaisesRegex(ValueError, "source changed: runtime-rs/Cargo.toml"):
@@ -354,15 +394,16 @@ class CurrentReadableCohortAdmissionTests(unittest.TestCase):
                                          readable_sdk=True, readable_profile=selected)
 
     def test_pr831_only_three_successors_and_all_provenance_remain_mandatory(self):
-        for names in (("runtime-rs/Cargo.toml",),
-                      (*gate.PR831_RUNTIME_SUCCESSORS, "runtime-rs/src/lib.rs")):
-            with patch.object(gate, "PR831_RUNTIME_SUCCESSORS", frozenset(names)), self.assertRaisesRegex(ValueError, "exact three"):
+        with self.archived_context():
+            for names in (("runtime-rs/Cargo.toml",),
+                          (*gate.PR831_RUNTIME_SUCCESSORS, "runtime-rs/src/lib.rs")):
+                with patch.object(gate, "PR831_RUNTIME_SUCCESSORS", frozenset(names)), self.assertRaisesRegex(ValueError, "exact three"):
+                    gate.inputs(readable_sdk=True, readable_profile="pr831-cohort-v1")
+            bad = dict(gate.PR831_AUTHORITY, sha256="0" * 64)
+            with patch.object(gate, "PR831_AUTHORITY", bad), self.assertRaisesRegex(ValueError, "source changed"):
                 gate.inputs(readable_sdk=True, readable_profile="pr831-cohort-v1")
-        bad = dict(gate.PR831_AUTHORITY, sha256="0" * 64)
-        with patch.object(gate, "PR831_AUTHORITY", bad), self.assertRaisesRegex(ValueError, "source changed"):
-            gate.inputs(readable_sdk=True, readable_profile="pr831-cohort-v1")
-        with self.changed_table(lambda d: d["provenance"][0].update(sha256="0" * 64)), self.assertRaisesRegex(ValueError, "source changed"):
-            gate.inputs(readable_sdk=True, readable_profile="pr831-cohort-v1")
+            with self.changed_table(lambda d: d["provenance"][0].update(sha256="0" * 64)), self.assertRaisesRegex(ValueError, "source changed"):
+                gate.inputs(readable_sdk=True, readable_profile="pr831-cohort-v1")
 
     def test_every_readable_cli_forwards_explicit_profile_to_all_original_guards(self):
         import ast
