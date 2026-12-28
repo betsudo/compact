@@ -87,6 +87,7 @@ def _source_paths():
         'proofHelper': 'tools/compact-rust-backend/current_extended_sources_proof_runtime120.py',
         'proofPreflight': 'tools/compact-rust-backend/current_readable_sdk_runtime120_map_proof_preflight.py',
         'proofBuildGate': 'tools/compact-rust-backend/current_readable_sdk_runtime120_map_proof_gate.py',
+        'proofAuditor': 'tools/compact-rust-backend/audit_map_size_expression_runtime120_proof.py',
         'claimPrimitives': 'tools/compact-rust-backend/current_readable_sdk_runtime120_execution_gate.py',
         'signatureVerifier': 'tools/compact-rust-backend/current_readable_raw_v3_selector.py',
         'goldenPolicyCode': 'tools/compact-rust-backend/current_readable_sdk_runtime120_policy.py',
