@@ -22,6 +22,13 @@ const RUNTIME120_MAP_PROOF_LOCATORS: [&str; 5] = [
     "RUNTIME120_MAP_PROOF_CLAIM",
     "RUNTIME120_MAP_PROOF_CAP_FD",
 ];
+const RUNTIME120_LITERAL_VECTOR_PROOF_LOCATORS: [&str; 5] = [
+    "RUNTIME120_LITERAL_VECTOR_PROOF_AUTHORITY",
+    "RUNTIME120_LITERAL_VECTOR_PROOF_PREFLIGHT",
+    "RUNTIME120_LITERAL_VECTOR_PROOF_GO",
+    "RUNTIME120_LITERAL_VECTOR_PROOF_CLAIM",
+    "RUNTIME120_LITERAL_VECTOR_PROOF_CAP_FD",
+];
 
 fn main() {
     configure_current_readable_raw();
@@ -968,6 +975,13 @@ fn configure_current_extended_epoch() {
             "Map proof grant requires explicit extended-readable-api feature"
         );
     }
+    for name in RUNTIME120_LITERAL_VECTOR_PROOF_LOCATORS {
+        println!("cargo::rerun-if-env-changed={name}");
+        assert!(
+            std::env::var_os(name).is_none(),
+            "literal Vector proof grant is not admitted by this source-only profile"
+        );
+    }
     println!("cargo::rustc-env=COMPACT_EXTENDED_READABLE_COMPILED_PROFILE=");
     println!("cargo::rustc-env=COMPACT_EXTENDED_READABLE_COMPILED_AUTHORITY=");
     println!("cargo::rustc-env=COMPACT_RUNTIME120_READABLE_COMPILED_PROOF_EPOCH=");
@@ -1074,14 +1088,16 @@ fn configure_current_extended_epoch() {
     let readable_marker = std::env::var_os("COMPACT_EXTENDED_READABLE_SDK_EPOCH");
     let profile_marker = std::env::var_os("COMPACT_EXTENDED_READABLE_SDK_PROFILE");
     let proof_marker = std::env::var_os("COMPACT_RUNTIME120_READABLE_PROOF_EPOCH");
-    let (pr831, runtime120_proof) = match profile_marker.as_deref() {
-        None => (false, false),
+    let (pr831, runtime120_map_proof, runtime120_literal_vector_proof) = match profile_marker
+        .as_deref()
+    {
+        None => (false, false, false),
         Some(value) if value == std::ffi::OsStr::new("pr831-cohort-v1") => {
             assert!(
                 readable_marker.is_some() && proof_marker.is_none(),
                 "profile requires explicit readable SDK epoch"
             );
-            (true, false)
+            (true, false, false)
         }
         Some(value) if value == std::ffi::OsStr::new("runtime120-readable16-proof-v1") => {
             assert_eq!(
@@ -1095,27 +1111,51 @@ fn configure_current_extended_epoch() {
                 readable_marker.is_some(),
                 "runtime120 proof requires readable SDK epoch"
             );
-            (false, true)
+            (false, true, false)
+        }
+        Some(value)
+            if value == std::ffi::OsStr::new("runtime120-readable16-literal-vector-proof-v1") =>
+        {
+            assert_eq!(
+                proof_marker.as_deref(),
+                Some(std::ffi::OsStr::new(
+                    "0186983ca84f803c6f54fe2cbd73fcc1e874901bdb0f21c5a0d926758d4d9ad0"
+                )),
+                "literal Vector proof requires the exact reviewed input epoch"
+            );
+            assert!(
+                readable_marker.is_some(),
+                "literal Vector proof requires readable SDK epoch"
+            );
+            (false, false, true)
         }
         _ => panic!("unknown/empty/nonUnicode readable SDK profile"),
     };
+    let runtime120_proof = runtime120_map_proof || runtime120_literal_vector_proof;
     assert!(
         runtime120_proof || proof_marker.is_none(),
         "proof epoch requires runtime120 proof profile"
     );
     for name in RUNTIME120_MAP_PROOF_LOCATORS {
         println!("cargo::rerun-if-env-changed={name}");
-        if !runtime120_proof {
+        if !runtime120_map_proof {
             assert!(
                 std::env::var_os(name).is_none(),
                 "Map proof grant requires distinct runtime120 proof profile"
             );
         }
     }
-    if runtime120_proof {
+    if runtime120_map_proof {
         assert!(
             std::env::var_os(RUNTIME120_MAP_PROOF_LOCATORS[4]).is_none(),
             "Map proof child token must be consumed before Cargo build"
+        );
+    }
+    for name in RUNTIME120_LITERAL_VECTOR_PROOF_LOCATORS {
+        println!("cargo::rerun-if-env-changed={name}");
+        assert!(
+            std::env::var_os(name).is_none(),
+            "literal Vector proof grant is not admitted by this source-only profile"
         );
     }
     let Some(marker) = std::env::var_os("COMPACT_EXTENDED_API_SOURCE_EPOCH") else {
@@ -1724,7 +1764,12 @@ fn configure_current_extended_epoch() {
             profile_authority = Some(root.join(AUTHORITY));
             profile_signature = Some(root.join(SIGNATURE));
             println!(
-                "cargo::rustc-env=COMPACT_EXTENDED_READABLE_COMPILED_PROFILE=runtime120-readable16-proof-v1"
+                "cargo::rustc-env=COMPACT_EXTENDED_READABLE_COMPILED_PROFILE={}",
+                if runtime120_literal_vector_proof {
+                    "runtime120-readable16-literal-vector-proof-v1"
+                } else {
+                    "runtime120-readable16-proof-v1"
+                }
             );
             println!(
                 "cargo::rustc-env=COMPACT_EXTENDED_READABLE_COMPILED_AUTHORITY=cea3c87cc9f04ca0b7771560fcd9876f9f964cfad925970a19f55ed4e33f7e3d"
@@ -1732,7 +1777,9 @@ fn configure_current_extended_epoch() {
             println!(
                 "cargo::rustc-env=COMPACT_RUNTIME120_READABLE_COMPILED_PROOF_EPOCH=0186983ca84f803c6f54fe2cbd73fcc1e874901bdb0f21c5a0d926758d4d9ad0"
             );
-            println!("cargo::rustc-cfg=compact_extended_runtime120_proof_api");
+            if runtime120_map_proof {
+                println!("cargo::rustc-cfg=compact_extended_runtime120_proof_api");
+            }
         }
         println!("cargo::rustc-env=COMPACT_EXTENDED_READABLE_COMPILED_EPOCH={READABLE_SHA}");
         readable_table = Some(readable_path);
@@ -1766,7 +1813,10 @@ fn configure_current_extended_epoch() {
         )
         .unwrap();
     }
-    let proof_gate = if runtime120_proof {
+    if runtime120_literal_vector_proof {
+        panic!("distinct signed literal Vector proof grant required before runner build");
+    }
+    let proof_gate = if runtime120_map_proof {
         // Bind the physical proof verifier before recording build dependencies.
         const GATE: &str =
             "tools/compact-rust-backend/current_readable_sdk_runtime120_map_proof_gate.py";

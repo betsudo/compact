@@ -54,6 +54,8 @@ const PR831_PROFILE: &str = "pr831-cohort-v1";
 const PR831_AUTHORITY_SHA: &str =
     "9786b595e1372e9606d3febfb044c1a5626785842ba212e201199ce49a42662b";
 const RUNTIME120_PROOF_PROFILE: &str = "runtime120-readable16-proof-v1";
+const RUNTIME120_LITERAL_VECTOR_PROOF_PROFILE: &str =
+    "runtime120-readable16-literal-vector-proof-v1";
 const RUNTIME120_GOLDEN_AUTHORITY_SHA: &str =
     "cea3c87cc9f04ca0b7771560fcd9876f9f964cfad925970a19f55ed4e33f7e3d";
 const RUNTIME120_PROOF_EPOCH: &str =
@@ -74,6 +76,13 @@ fn decide_profile(
         }
         (RUNTIME120_PROOF_PROFILE, RUNTIME120_GOLDEN_AUTHORITY_SHA, Some(value))
             if active && readable && value == OsStr::new(RUNTIME120_PROOF_PROFILE) =>
+        {
+            Ok(false)
+        }
+        (RUNTIME120_LITERAL_VECTOR_PROOF_PROFILE, RUNTIME120_GOLDEN_AUTHORITY_SHA, Some(value))
+            if active
+                && readable
+                && value == OsStr::new(RUNTIME120_LITERAL_VECTOR_PROOF_PROFILE) =>
         {
             Ok(false)
         }
@@ -1639,6 +1648,61 @@ mod tests {
             assert!(
                 decide_profile(
                     RUNTIME120_PROOF_PROFILE,
+                    RUNTIME120_GOLDEN_AUTHORITY_SHA,
+                    active,
+                    readable,
+                    selected
+                )
+                .is_err()
+            );
+        }
+    }
+    #[test]
+    fn literal_vector_proof_profile_is_distinct_and_unarmed() {
+        let selected = Some(OsStr::new(RUNTIME120_LITERAL_VECTOR_PROOF_PROFILE));
+        let epoch = Some(OsStr::new(RUNTIME120_PROOF_EPOCH));
+        assert_eq!(
+            decide_profile(
+                RUNTIME120_LITERAL_VECTOR_PROOF_PROFILE,
+                RUNTIME120_GOLDEN_AUTHORITY_SHA,
+                true,
+                true,
+                selected
+            ),
+            Ok(false)
+        );
+        assert_eq!(decide(RUNTIME120_PROOF_EPOCH, epoch), Ok(true));
+        assert!(decide(RUNTIME120_PROOF_EPOCH, None).is_err());
+        assert!(
+            decide_profile(
+                RUNTIME120_LITERAL_VECTOR_PROOF_PROFILE,
+                PR831_AUTHORITY_SHA,
+                true,
+                true,
+                selected
+            )
+            .is_err()
+        );
+        for old in [PR831_PROFILE, RUNTIME120_PROOF_PROFILE] {
+            assert!(
+                decide_profile(
+                    old,
+                    if old == PR831_PROFILE {
+                        PR831_AUTHORITY_SHA
+                    } else {
+                        RUNTIME120_GOLDEN_AUTHORITY_SHA
+                    },
+                    true,
+                    true,
+                    selected
+                )
+                .is_err()
+            );
+        }
+        for (active, readable) in [(false, false), (true, false), (false, true)] {
+            assert!(
+                decide_profile(
+                    RUNTIME120_LITERAL_VECTOR_PROOF_PROFILE,
                     RUNTIME120_GOLDEN_AUTHORITY_SHA,
                     active,
                     readable,
