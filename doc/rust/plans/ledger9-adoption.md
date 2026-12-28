@@ -24,9 +24,12 @@ it grants no proof, funded application or native Linux status.
 
 Next qualify the six remaining readable non-proof invocations with their 101
 original goldens, then seven proof invocations under explicit runtime120 owner
-routes. Version and sign the workflow and delegations with historical pass/live refusal
-controls before one full #841 CI run. The Scheme compiler bytes varied
-across captures despite one Nix store path, so path equality alone cannot
+routes. Version and sign the workflow and delegations with historical
+pass/live refusal controls before one full #841 CI run. Source430 v3 also pins the sealed
+workflow as the live checkout body; a versioned Source430 successor must bind
+the new workflow while the old checkout remains a historical pass control.
+The Scheme compiler bytes varied across captures despite one Nix store path,
+so path equality alone cannot
 authorize execution. Ledger 8 and archived Forge evidence remain preserved;
 public EntryPoint and a real secure two-contract transaction remain open.
 

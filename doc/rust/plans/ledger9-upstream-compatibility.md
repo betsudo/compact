@@ -36,8 +36,11 @@ goldens. Qualify each explicit runtime120 owner route locally, then the seven
 proof routes. The sealed workflow still has fourteen historical readable SDK
 calls and old RAW flags. After the local owner gates pass, sign a new versioned
 workflow and delegation with historical pass and live
-refusal controls before one full #841 CI run. Public EntryPoint and real
-two-contract joint finalization remain held; the broad milestone is incomplete.
+refusal controls before one full #841 CI run. Source430 v3 requires the sealed
+workflow as the live physical and committed body; use a versioned Source430
+successor for the new workflow and retain an old-checkout pass control. Public
+EntryPoint and real two-contract joint finalization remain held; the broad
+milestone is incomplete.
 
 ## Private external-call IR: local source/library checks — 24 December 2026
 
