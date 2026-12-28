@@ -161,10 +161,12 @@ CASE_OWNERS = {
     'constant-vector-projection': 'constant-vector-projection-source',
     'constant-valued-vector-indices': 'constant-valued-vector-indices-source',
     'map-size-expression': 'map-size-expression-source',
+    'field-return-wrappers': 'field-return-wrappers-source',
 }
 CASE_GOLDENS = {'constant-vector-projection': 7,
                 'constant-valued-vector-indices': 7,
-                'map-size-expression': 10}
+                'map-size-expression': 10,
+                'field-return-wrappers': 7}
 
 
 def _capability():
@@ -287,6 +289,8 @@ def inputs(*, readable_sdk=False, readable_profile=None):
         'tools/compact-rust-backend/verify_current_readable_sdk_runtime120_preflight.py',
         'tools/compact-rust-backend/check_map_size_expression_runtime120.py',
         'tools/compact-rust-backend/current_readable_sdk_runtime120_map_derivation.py',
+        'tools/compact-rust-backend/check_field_return_wrappers_runtime120.py',
+        'tools/compact-rust-backend/current_readable_sdk_runtime120_field_derivation.py',
         'tools/compact-rust-backend/current_extended_sources_runtime120.py')]
     return list(dict.fromkeys([*retained, *companions, *current,
                                *(ROOT / pin['path'] for pin in rows)]))

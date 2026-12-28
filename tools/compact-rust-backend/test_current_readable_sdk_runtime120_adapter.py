@@ -196,6 +196,26 @@ class Runtime120OneCaseAdapterTests(unittest.TestCase):
                                readable_sdk=True,
                                readable_profile='runtime120-readable16-v1')
 
+    def test_field_return_source_and_seven_goldens_are_case_bound(self):
+        field_source = helper.ROOT / 'examples/rust_backend/field_return_wrappers.compact'
+        map_source = helper.ROOT / 'examples/rust_backend/map_size_expression.compact'
+        capability = {'sourceHead': 'test', 'case': gate.preflight.FIELD_CASE}
+        with mock.patch.object(helper, '_capability', return_value=capability):
+            selected = helper.source(field_source)
+            self.assertTrue(selected.is_file())
+            signed = helper.policy.expected_goldens('field-return-wrappers-source')
+            self.assertEqual(len(signed['goldens']), 7)
+            golden_root, _ = helper.goldens(
+                selected, readable_sdk=True,
+                readable_profile='runtime120-readable16-v1')
+            self.assertTrue((golden_root / 'lib.raw.rs').is_file())
+            with self.assertRaisesRegex(ValueError, 'only signed one-case readable source'):
+                helper.source(map_source)
+            with self.assertRaisesRegex(ValueError, 'only signed one-case readable goldens'):
+                helper.goldens(helper.ROOT / 'tools/compact-rust-backend/tests/strict-field-successors/api-followup/examples/rust_backend/map_size_expression.compact',
+                               readable_sdk=True,
+                               readable_profile='runtime120-readable16-v1')
+
     def _mocked_launch(self, mode):
         with tempfile.TemporaryDirectory(prefix='runtime120-launch-') as temporary:
             root = Path(temporary).resolve(strict=False)
@@ -426,6 +446,52 @@ class Runtime120OneCaseAdapterTests(unittest.TestCase):
                     gate._checker_result(receipt, claim_pin, 12345)
                 report['compile_fail']['wrong_type'] = ['E0308']
                 report['typescript']['changed_result_rejected'] = False
+                report_path.write_text(json.dumps(report))
+                with self.assertRaisesRegex(ValueError, 'consumer and refusal accounting'):
+                    gate._checker_result(receipt, claim_pin, 12345)
+
+            receipt['case'] = gate.preflight.FIELD_CASE
+            report['premises']['field-current.compact'] = 'b' * 64
+            report['rust_consumer_tests'] = 1
+            report['measured'] = {'cases': 36, 'routes': 135, 'replays': 56}
+            report['typescript'] = {'capture': 'mock', 'cases': 36,
+                                    'changed_result_rejected': True,
+                                    'library_report_controls': {
+                                        'unknown_missing_library_refused': True}}
+            report['source_refusals'] = {name + '-' + target: ['refused']
+                                         for name in ('pure_effect', 'missing_disclose')
+                                         for target in ('rust', 'ts')}
+            report['compile_fail'] = {'wrong_type': ['E0308'],
+                                      'double_execute': ['E0382']}
+            report_path.write_text(json.dumps(report))
+            with mock.patch.object(gate.candidate.historical, '_readable_rows',
+                                   return_value={'entries': [{
+                                       'owner': 'field-return-wrappers-source',
+                                       'currentSource': {'path': 'field-current.compact',
+                                                         'sha256': 'b' * 64}}]}):
+                self.assertIn('checkerReport', gate._checker_result(
+                    receipt, claim_pin, 12345))
+                report['source'] = 'field-current.compact'
+                report_path.write_text(json.dumps(report))
+                with self.assertRaisesRegex(ValueError, 'passed report'):
+                    gate._checker_result(receipt, claim_pin, 12345)
+                report.pop('source')
+                report['premises']['field-current.compact'] = 'a' * 64
+                report_path.write_text(json.dumps(report))
+                with self.assertRaisesRegex(ValueError, 'passed report'):
+                    gate._checker_result(receipt, claim_pin, 12345)
+                report['premises']['field-current.compact'] = 'b' * 64
+                report['premises']['checker.py'] = '9' * 64
+                report_path.write_text(json.dumps(report))
+                with self.assertRaisesRegex(ValueError, 'passed report'):
+                    gate._checker_result(receipt, claim_pin, 12345)
+                report['premises']['checker.py'] = '8' * 64
+                report['measured']['replays'] = 55
+                report_path.write_text(json.dumps(report))
+                with self.assertRaisesRegex(ValueError, 'consumer and refusal accounting'):
+                    gate._checker_result(receipt, claim_pin, 12345)
+                report['measured']['replays'] = 56
+                report['typescript']['cases'] = 35
                 report_path.write_text(json.dumps(report))
                 with self.assertRaisesRegex(ValueError, 'consumer and refusal accounting'):
                     gate._checker_result(receipt, claim_pin, 12345)

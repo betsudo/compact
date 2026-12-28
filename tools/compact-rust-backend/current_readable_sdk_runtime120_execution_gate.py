@@ -58,11 +58,15 @@ INDICES_GRANT = 'ONE_DARWIN_ARM64_VALUED_INDICES_SDK_EXECUTION_ONLY'
 MAP_AUTHORITY_SCHEMA = 'compact-runtime120-map-size-local-sdk-authority/v1'
 MAP_GO_SCHEMA = 'compact-runtime120-map-size-local-sdk-go/v1'
 MAP_GRANT = 'ONE_DARWIN_ARM64_MAP_SIZE_SDK_EXECUTION_ONLY'
+FIELD_AUTHORITY_SCHEMA = 'compact-runtime120-field-return-local-sdk-authority/v1'
+FIELD_GO_SCHEMA = 'compact-runtime120-field-return-local-sdk-go/v1'
+FIELD_GRANT = 'ONE_DARWIN_ARM64_FIELD_RETURN_SDK_EXECUTION_ONLY'
 CASE_GRANTS = {
     preflight.CASE: (AUTHORITY_SCHEMA, GO_SCHEMA, GRANT),
     preflight.INDICES_CASE: (INDICES_AUTHORITY_SCHEMA, INDICES_GO_SCHEMA,
                              INDICES_GRANT),
     preflight.MAP_CASE: (MAP_AUTHORITY_SCHEMA, MAP_GO_SCHEMA, MAP_GRANT),
+    preflight.FIELD_CASE: (FIELD_AUTHORITY_SCHEMA, FIELD_GO_SCHEMA, FIELD_GRANT),
 }
 CODE = 'tools/compact-rust-backend/current_readable_sdk_runtime120_execution_gate.py'
 PLATFORM = 'Darwin/arm64'
@@ -321,7 +325,7 @@ def _checker_result(receipt, claim_pin, child_pid):
     bindings = receipt['bindings']
     need(type(observed) is dict and observed.get('status') == 'passed'
          and ((observed.get('source') == selected['currentSource']['path'])
-              if receipt['case'] != preflight.MAP_CASE
+              if receipt['case'] not in (preflight.MAP_CASE, preflight.FIELD_CASE)
               else 'source' not in observed)
          and type(observed.get('commands')) is list and observed['commands']
          and type(observed.get('typescript')) is dict
@@ -356,6 +360,25 @@ def _checker_result(receipt, claim_pin, child_pid):
                      for name, code in (('wrong_type', 'E0308'),
                                         ('double_execute', 'E0382'))),
              'original Map-size consumer and refusal accounting required')
+    if receipt['case'] == preflight.FIELD_CASE:
+        need(observed.get('rust_consumer_tests') == 1
+             and observed.get('measured') == {'cases': 36, 'routes': 135,
+                                               'replays': 56}
+             and observed['typescript'].get('changed_result_rejected') is True
+             and observed['typescript'].get('cases') == 36
+             and set(observed.get('source_refusals', {})) == {
+                 'pure_effect-rust', 'pure_effect-ts',
+                 'missing_disclose-rust', 'missing_disclose-ts'}
+             and observed['typescript'].get('library_report_controls', {}).get(
+                 'unknown_missing_library_refused') is True
+             and type(observed.get('compile_fail')) is dict
+             and set(observed['compile_fail']) == {'wrong_type', 'double_execute'}
+             and all(type(observed['compile_fail'][name]) is list
+                     and observed['compile_fail'][name]
+                     and set(observed['compile_fail'][name]) == {code}
+                     for name, code in (('wrong_type', 'E0308'),
+                                        ('double_execute', 'E0382'))),
+             'original Field-return consumer and refusal accounting required')
     rust = output / 'generated/contract/lib.rs'
     ts = output / 'generated/contract/index.js'
     rust_raw, rust_pin = external(rust, max_bytes=32 * 1024 * 1024)

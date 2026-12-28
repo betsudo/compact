@@ -122,6 +122,15 @@ class Runtime120ExecutionGateTests(unittest.TestCase):
             map_go['grant'] = gate.INDICES_GRANT
             with self.assertRaisesRegex(ValueError, 'fresh finite one-use signed GO'):
                 inspect(map_go)
+            receipt['case'] = gate.preflight.FIELD_CASE
+            field_go = copy.deepcopy(go)
+            field_go.update(schema=gate.FIELD_GO_SCHEMA,
+                            grant=gate.FIELD_GRANT,
+                            case=gate.preflight.FIELD_CASE)
+            self.assertEqual(inspect(field_go)['case'], gate.preflight.FIELD_CASE)
+            field_go['grant'] = gate.MAP_GRANT
+            with self.assertRaisesRegex(ValueError, 'fresh finite one-use signed GO'):
+                inspect(field_go)
             receipt['case'] = gate.preflight.CASE
             for key, value in (('authoritySHA256', '0' * 64),
                                ('preflightSHA256', '0' * 64),

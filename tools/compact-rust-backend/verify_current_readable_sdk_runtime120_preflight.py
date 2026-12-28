@@ -32,6 +32,7 @@ import current_readable_sdk_runtime120_candidate as candidate
 import current_readable_sdk_runtime120_policy as policy
 import current_readable_sdk_runtime120_projection_derivation as derivation
 import current_readable_sdk_runtime120_map_derivation as map_derivation
+import current_readable_sdk_runtime120_field_derivation as field_derivation
 
 ROOT = candidate.ROOT
 SCHEMA = 'compact-runtime120-default-projection-local-toolchain-preflight/v2'
@@ -48,6 +49,10 @@ CASES = {
         'schema': 'compact-runtime120-map-size-local-toolchain-preflight/v1',
         'owner': 'map-size-expression-source',
         'source': None, 'goldens': 10, 'derivation': map_derivation},
+    'field-return-wrappers': {
+        'schema': 'compact-runtime120-field-return-local-toolchain-preflight/v1',
+        'owner': 'field-return-wrappers-source',
+        'source': None, 'goldens': 7, 'derivation': field_derivation},
 }
 BINDINGS = {
     'actor': 'tools/compact-rust-backend/current_readable_sdk_runtime120_actor.py',
