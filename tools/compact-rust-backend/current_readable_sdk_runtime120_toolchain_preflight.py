@@ -41,6 +41,7 @@ import current_readable_sdk_runtime120_map_derivation as map_derivation
 import current_readable_sdk_runtime120_field_derivation as field_derivation
 import current_readable_sdk_runtime120_tuple_derivation as tuple_derivation
 import current_readable_sdk_runtime120_unit_derivation as unit_derivation
+import current_readable_sdk_runtime120_direct_fold_derivation as fold_derivation
 
 ROOT = candidate.ROOT
 SCHEMA = 'compact-runtime120-default-projection-local-toolchain-preflight/v2'
@@ -49,6 +50,7 @@ MAP_SCHEMA = 'compact-runtime120-map-size-local-toolchain-preflight/v1'
 FIELD_SCHEMA = 'compact-runtime120-field-return-local-toolchain-preflight/v1'
 TUPLE_SCHEMA = 'compact-runtime120-tuple-return-local-toolchain-preflight/v1'
 UNIT_SCHEMA = 'compact-runtime120-unit-initializers-local-toolchain-preflight/v1'
+FOLD_SCHEMA = 'compact-runtime120-direct-fold-local-toolchain-preflight/v1'
 STATUS = 'SOURCE_TOOLCHAIN_PREFLIGHT_ONLY'
 CASE = 'constant-vector-projection'
 INDICES_CASE = 'constant-valued-vector-indices'
@@ -56,6 +58,9 @@ MAP_CASE = 'map-size-expression'
 FIELD_CASE = 'field-return-wrappers'
 TUPLE_CASE = 'tuple-return-wrappers'
 UNIT_CASE = 'unit-mutation-initializers'
+FOLD_CASE = 'direct-fold'
+FOLD_OWNERS = [owner for owner in candidate.historical.READABLE_OWNERS
+               if owner.startswith('direct-fold-')]
 CASES = {
     CASE: {'schema': SCHEMA, 'owner': 'constant-vector-projection-source',
            'source': None, 'goldens': 7, 'derivation': derivation},
@@ -72,6 +77,8 @@ CASES = {
                  'source': None, 'goldens': 10, 'derivation': tuple_derivation},
     UNIT_CASE: {'schema': UNIT_SCHEMA, 'owner': 'unit-mutation-initializers-source',
                 'source': None, 'goldens': 17, 'derivation': unit_derivation},
+    FOLD_CASE: {'schema': FOLD_SCHEMA, 'owners': FOLD_OWNERS,
+                'source': None, 'goldens': 50, 'derivation': fold_derivation},
 }
 PROFILE = actor.PROFILE
 EXECUTION_PROFILE = 'runtime120-readable16-v1'
@@ -228,8 +235,10 @@ def snapshot(compiler, recipe_path, runtime, output, cargo_target, *, case=CASE)
     runtime, runtime_snapshot = _runtime_snapshot(runtime, Path(tools['nix']['path']))
     route = actor.inspect_unarmed(PROFILE, case, environment=env)
     derived = selected['derivation'].inspect_unarmed(environment=env)
+    owners = selected['owners'] if 'owners' in selected else [selected['owner']]
     need(route['status'] == 'UNARMED_SOURCE_PREFLIGHT_ONLY'
-         and route['owners'] == [selected['owner']]
+         and route['owners'] == owners
+         and (case != FOLD_CASE or len(owners) == 10)
          and route['originalGoldens'] == selected['goldens']
          and derived['status'] == 'UNARMED_STATIC_CHECKER_DERIVATION_ONLY'
          and derived['runtimeInputPaths'] == 838

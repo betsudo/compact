@@ -35,6 +35,7 @@ import current_readable_sdk_runtime120_map_derivation as map_derivation
 import current_readable_sdk_runtime120_field_derivation as field_derivation
 import current_readable_sdk_runtime120_tuple_derivation as tuple_derivation
 import current_readable_sdk_runtime120_unit_derivation as unit_derivation
+import current_readable_sdk_runtime120_direct_fold_derivation as fold_derivation
 
 ROOT = candidate.ROOT
 SCHEMA = 'compact-runtime120-default-projection-local-toolchain-preflight/v2'
@@ -63,6 +64,11 @@ CASES = {
         'schema': 'compact-runtime120-unit-initializers-local-toolchain-preflight/v1',
         'owner': 'unit-mutation-initializers-source',
         'source': None, 'goldens': 17, 'derivation': unit_derivation},
+    'direct-fold': {
+        'schema': 'compact-runtime120-direct-fold-local-toolchain-preflight/v1',
+        'owners': [owner for owner in candidate.historical.READABLE_OWNERS
+                   if owner.startswith('direct-fold-')],
+        'source': None, 'goldens': 50, 'derivation': fold_derivation},
 }
 BINDINGS = {
     'actor': 'tools/compact-rust-backend/current_readable_sdk_runtime120_actor.py',
@@ -246,7 +252,9 @@ def verify(value):
     route = actor.inspect_unarmed(actor.PROFILE, value['case'],
                                   environment=env)
     derived = selected['derivation'].inspect_unarmed(environment=env)
-    need(route['owners'] == [selected['owner']]
+    owners = selected['owners'] if 'owners' in selected else [selected['owner']]
+    need(route['owners'] == owners
+         and (value['case'] != 'direct-fold' or len(owners) == 10)
          and route['originalGoldens'] == selected['goldens']
          and derived['runtimeInputPaths'] == 838
          and derived['originalGoldens'] == 108

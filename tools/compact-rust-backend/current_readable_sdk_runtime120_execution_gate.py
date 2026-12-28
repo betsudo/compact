@@ -67,6 +67,9 @@ TUPLE_GRANT = 'ONE_DARWIN_ARM64_TUPLE_RETURN_SDK_EXECUTION_ONLY'
 UNIT_AUTHORITY_SCHEMA = 'compact-runtime120-unit-initializers-local-sdk-authority/v1'
 UNIT_GO_SCHEMA = 'compact-runtime120-unit-initializers-local-sdk-go/v1'
 UNIT_GRANT = 'ONE_DARWIN_ARM64_UNIT_INITIALIZERS_SDK_EXECUTION_ONLY'
+FOLD_AUTHORITY_SCHEMA = 'compact-runtime120-direct-fold-local-sdk-authority/v1'
+FOLD_GO_SCHEMA = 'compact-runtime120-direct-fold-local-sdk-go/v1'
+FOLD_GRANT = 'ONE_DARWIN_ARM64_DIRECT_FOLD_SDK_EXECUTION_ONLY'
 CASE_GRANTS = {
     preflight.CASE: (AUTHORITY_SCHEMA, GO_SCHEMA, GRANT),
     preflight.INDICES_CASE: (INDICES_AUTHORITY_SCHEMA, INDICES_GO_SCHEMA,
@@ -76,6 +79,7 @@ CASE_GRANTS = {
     preflight.TUPLE_CASE: (TUPLE_AUTHORITY_SCHEMA, TUPLE_GO_SCHEMA,
                            TUPLE_GRANT),
     preflight.UNIT_CASE: (UNIT_AUTHORITY_SCHEMA, UNIT_GO_SCHEMA, UNIT_GRANT),
+    preflight.FOLD_CASE: (FOLD_AUTHORITY_SCHEMA, FOLD_GO_SCHEMA, FOLD_GRANT),
 }
 CODE = 'tools/compact-rust-backend/current_readable_sdk_runtime120_execution_gate.py'
 PLATFORM = 'Darwin/arm64'
@@ -329,19 +333,26 @@ def _checker_result(receipt, claim_pin, child_pid):
     observed = decode(report_raw)
     need(receipt['case'] in preflight.CASES,
          'one explicit checker result case required')
-    selected = next(row for row in candidate.historical._readable_rows()['entries']
-                    if row['owner'] == preflight.CASES[receipt['case']]['owner'])
+    case = preflight.CASES[receipt['case']]
+    owners = case['owners'] if 'owners' in case else [case['owner']]
+    selected_rows = [row for row in candidate.historical._readable_rows()['entries']
+                     if row['owner'] in owners]
+    need(len(selected_rows) == len(owners)
+         and {row['owner'] for row in selected_rows} == set(owners),
+         'complete signed one-case readable owner rows required')
+    selected = selected_rows[0]
     bindings = receipt['bindings']
     need(type(observed) is dict and observed.get('status') == 'passed'
          and ((observed.get('source') == selected['currentSource']['path'])
               if receipt['case'] not in (preflight.MAP_CASE, preflight.FIELD_CASE,
-                                         preflight.TUPLE_CASE, preflight.UNIT_CASE)
+                                         preflight.TUPLE_CASE, preflight.UNIT_CASE,
+                                         preflight.FOLD_CASE)
               else 'source' not in observed)
          and type(observed.get('commands')) is list and observed['commands']
          and type(observed.get('typescript')) is dict
          and type(observed.get('premises')) is dict
-         and observed['premises'].get(selected['currentSource']['path'])
-             == selected['currentSource']['sha256']
+         and all(observed['premises'].get(row['currentSource']['path'])
+                 == row['currentSource']['sha256'] for row in selected_rows)
          and observed['premises'].get(bindings['derivedChecker']['path'])
              == bindings['derivedChecker']['sha256']
          and observed['premises'].get(bindings['inputHelper']['path'])
@@ -466,6 +477,101 @@ def _checker_result(receipt, claim_pin, child_pid):
                       name + '-cargo-check', name + '-clippy'} <= commands
                      for name in required),
              'original Unit initializer consumer and refusal accounting required')
+    if receipt['case'] == preflight.FOLD_CASE:
+        definitions_path = ('tools/compact-rust-backend/tests/direct_fold/'
+                            'sources.json')
+        definitions_body, definitions_pin = candidate.physical._physical_file(
+            definitions_path)
+        definitions = decode(definitions_body)
+        names = [row['source'] for row in definitions]
+        expected_names = {
+            'direct', 'empty', 'helper', 'captured', 'guarded', 'ordered',
+            'effectful-reducer', 'witness-reducer', 'multiple-inputs',
+            'inline-effectful', 'owned', 'unit', 'multi-ordered',
+            'inline-branch', 'single', 'empty-ordered', 'owned-capture',
+            'shadow', 'shadow-effectful', 'counter-capture',
+            'counter-local-capture',
+        }
+        need(type(definitions) is list and len(definitions) == 21
+             and all(type(row) is dict and set(row) == {'source', 'alias'}
+                     and type(row['source']) is str and type(row['alias']) is str
+                     for row in definitions)
+             and len(set(names)) == 21 and set(names) == expected_names
+             and len({row['alias'] for row in definitions}) == 21
+             and observed['premises'].get(definitions_path)
+                 == definitions_pin['sha256'],
+             'complete original direct-Fold 21-source definition set required')
+        signed_names = {Path(row['originalSource']['path']).stem
+                        for row in selected_rows}
+        need(len(signed_names) == 10 and signed_names <= set(names)
+             and len(observed.get('generated', {})) == 21
+             and set(observed['generated']) == set(names),
+             'ten signed direct-Fold owners and 21 generated sources required')
+        legacy = observed.get('legacy')
+        cohorts = legacy.get('measured_cohorts') if type(legacy) is dict else None
+        expected_cohorts = {
+            'legacy_empty_operand_failures': (8, 16, 2),
+            'legacy_two_operand_failures': (8, 16, 1),
+        }
+        need(observed.get('rust_consumer_tests') == 50
+             and observed['typescript'].get('stateful_cases') == 50
+             and observed['typescript'].get('successes') == 37
+             and observed['typescript'].get('refusals') == 13
+             and observed['typescript'].get('changed_result_rejected') is True
+             and observed['typescript'].get('library_report_controls', {}).get(
+                 'unknown_missing_library_refused') is True
+             and type(legacy) is dict and legacy.get('tests') == 2
+             and legacy.get('cases') == 16
+             and legacy.get('rust_route_executions') == 32
+             and legacy.get('successful_recorded_replays') == 3
+             and type(cohorts) is list and len(cohorts) == 2
+             and {row['name']: (row['cases'], row['routes'], row['replays'])
+                  for row in cohorts} == expected_cohorts
+             and set(observed.get('source_refusals', {})) == {
+                 name + '-' + target
+                 for name in ('wrong_accumulator', 'wrong_length',
+                              'pure_effect', 'missing_disclose')
+                 for target in ('rust', 'ts')},
+             'original direct-Fold consumer, legacy and source accounting required')
+        expected_failures = {
+            'wrong_counter_capture': 'E0308', 'wrong_capture': 'E0308',
+            'wrong_second_length': 'E0308', 'wrong_unit_item': 'E0308',
+            'bare_string': 'E0308', 'owned_reuse': 'E0382',
+            'program_reuse': 'E0382', 'wrong_callback': 'E0053',
+            'wrong_empty_witness': 'E0053',
+        }
+        failures = observed.get('compile_fail')
+        commands = {row.get('label') for row in observed['commands']
+                    if type(row) is dict}
+        need(type(failures) is dict and set(failures) == set(expected_failures)
+             and all(type(failures[name]) is list and failures[name]
+                     and set(failures[name]) == {code}
+                     for name, code in expected_failures.items())
+             and {'typescript', 'kernel-library-names',
+                  'unknown-library-refusal', 'resolve', 'consumer',
+                  'legacy-consumer', 'consumer-clippy', 'changed-ts-result',
+                  'render-legacy_empty', 'render-legacy_two'} <= commands
+             and {'generate-' + name for name in names} <= commands
+             and set(observed['source_refusals']) <= commands
+             and set(expected_failures) <= commands,
+             'original direct-Fold compile, command and refusal accounting required')
+        generated_outputs = {}
+        for name in names:
+            manifest = observed['generated'][name]
+            need(type(manifest) is dict and type(manifest.get('assets')) is dict,
+                 'complete direct-Fold generated manifest required')
+            generated_outputs[name] = {}
+            for label, relative in (('rust', 'contract/lib.rs'),
+                                    ('typescript', 'contract/index.js')):
+                path = output / 'generated' / name / relative
+                body, pin = external(path, max_bytes=32 * 1024 * 1024)
+                need(body and manifest['assets'].get(relative) == pin['sha256'],
+                     'direct-Fold generated Rust or TypeScript differs from checker manifest')
+                generated_outputs[name][label] = pin
+        return {'childClaim': child_pin, 'checkerReport': report_pin,
+                'generatedRust': generated_outputs['captured']['rust'],
+                'generatedTypeScript': generated_outputs['captured']['typescript'],
+                'generatedOutputs': generated_outputs}
     rust = output / 'generated/contract/lib.rs'
     ts = output / 'generated/contract/index.js'
     rust_raw, rust_pin = external(rust, max_bytes=32 * 1024 * 1024)

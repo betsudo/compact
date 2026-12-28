@@ -255,6 +255,33 @@ class Runtime120OneCaseAdapterTests(unittest.TestCase):
                 helper.goldens(tuple_source, readable_sdk=True,
                                readable_profile='runtime120-readable16-v1')
 
+    def test_direct_fold_ten_sources_and_fifty_goldens_are_case_bound(self):
+        rows = [row for row in helper.historical._readable_rows()['entries']
+                if row['owner'] in helper.CASE_OWNERS['direct-fold']]
+        self.assertEqual(len(rows), 10)
+        self.assertEqual(len(helper.CASE_OWNERS['direct-fold']), 10)
+        capability = {'sourceHead': 'test', 'case': gate.preflight.FOLD_CASE}
+        with mock.patch.object(helper, '_capability', return_value=capability):
+            count = 0
+            for row in rows:
+                original = helper.ROOT / row['originalSource']['path']
+                selected = helper.source(original)
+                self.assertEqual(selected, helper.ROOT / row['currentSource']['path'])
+                signed = helper.policy.expected_goldens(row['owner'])
+                self.assertEqual(len(signed['goldens']), 5)
+                golden_root, _ = helper.goldens(
+                    selected, readable_sdk=True,
+                    readable_profile='runtime120-readable16-v1')
+                self.assertTrue((golden_root / 'lib.raw.rs').is_file())
+                count += len(signed['goldens'])
+            self.assertEqual(count, 50)
+            unit = helper.ROOT / 'examples/rust_backend/unit_mutation_initializers.compact'
+            with self.assertRaisesRegex(ValueError, 'only signed one-case readable source'):
+                helper.source(unit)
+            with self.assertRaisesRegex(ValueError, 'only signed one-case readable goldens'):
+                helper.goldens(unit, readable_sdk=True,
+                               readable_profile='runtime120-readable16-v1')
+
     def _mocked_launch(self, mode):
         with tempfile.TemporaryDirectory(prefix='runtime120-launch-') as temporary:
             root = Path(temporary).resolve(strict=False)

@@ -164,13 +164,29 @@ CASE_OWNERS = {
     'field-return-wrappers': 'field-return-wrappers-source',
     'tuple-return-wrappers': 'tuple-return-wrappers-source',
     'unit-mutation-initializers': 'unit-mutation-initializers-source',
+    'direct-fold': tuple(owner for owner in historical.READABLE_OWNERS
+                         if owner.startswith('direct-fold-')),
 }
 CASE_GOLDENS = {'constant-vector-projection': 7,
                 'constant-valued-vector-indices': 7,
                 'map-size-expression': 10,
                 'field-return-wrappers': 7,
                 'tuple-return-wrappers': 10,
-                'unit-mutation-initializers': 17}
+                'unit-mutation-initializers': 17,
+                'direct-fold': 50}
+
+
+def _case_rows(case):
+    need(case in CASE_OWNERS, 'only signed one-case readable source is granted')
+    owners = CASE_OWNERS[case]
+    owners = (owners,) if type(owners) is str else owners
+    need(type(owners) is tuple and len(owners) == (10 if case == 'direct-fold' else 1),
+         'complete signed one-case readable owner set required')
+    rows = [row for row in historical._readable_rows()['entries']
+            if row['owner'] in owners]
+    need(len(rows) == len(owners) and {row['owner'] for row in rows} == set(owners),
+         'complete signed one-case readable owner set required')
+    return rows
 
 
 def _capability():
@@ -299,6 +315,8 @@ def inputs(*, readable_sdk=False, readable_profile=None):
         'tools/compact-rust-backend/current_readable_sdk_runtime120_tuple_derivation.py',
         'tools/compact-rust-backend/check_unit_mutation_initializers_runtime120.py',
         'tools/compact-rust-backend/current_readable_sdk_runtime120_unit_derivation.py',
+        'tools/compact-rust-backend/check_direct_fold_runtime120.py',
+        'tools/compact-rust-backend/current_readable_sdk_runtime120_direct_fold_derivation.py',
         'tools/compact-rust-backend/current_extended_sources_runtime120.py')]
     return list(dict.fromkeys([*retained, *companions, *current,
                                *(ROOT / pin['path'] for pin in rows)]))
@@ -309,13 +327,12 @@ def source(*args, **kwargs):
     need(len(args) == 1 and not kwargs,
          'only signed one-case readable source is granted')
     path = args[0]
-    need(capability['case'] in CASE_OWNERS,
+    rows = _case_rows(capability['case'])
+    matches = [row for row in rows
+               if Path(path).resolve(strict=True) == ROOT / row['originalSource']['path']]
+    need(len(matches) == 1,
          'only signed one-case readable source is granted')
-    owner = CASE_OWNERS[capability['case']]
-    row = next(row for row in historical._readable_rows()['entries']
-               if row['owner'] == owner)
-    need(Path(path).resolve(strict=True) == ROOT / row['originalSource']['path'],
-         'only signed one-case readable source is granted')
+    row = matches[0]
     selected = historical.source(path)
     need(row['currentSource']['path'] == selected.relative_to(ROOT).as_posix(),
          'signed runtime120 readable source differs')
@@ -331,15 +348,17 @@ def goldens(*args, **kwargs):
     readable_profile = kwargs.get('readable_profile')
     need(readable_sdk is True and readable_profile == 'runtime120-readable16-v1',
          'explicit runtime120 readable goldens required')
-    need(capability['case'] in CASE_OWNERS,
+    rows = _case_rows(capability['case'])
+    matches = [row for row in rows
+               if Path(path).resolve(strict=True) == ROOT / row['currentSource']['path']]
+    need(len(matches) == 1,
          'only signed one-case readable goldens granted')
-    row = next(row for row in historical._readable_rows()['entries']
-               if row['owner'] == CASE_OWNERS[capability['case']])
-    need(Path(path).resolve(strict=True) == ROOT / row['currentSource']['path'],
-         'only signed one-case readable goldens granted')
+    row = matches[0]
     expected = policy.expected_goldens(row['owner'])
     need(expected['status'] == 'SIGNED_ORIGINAL_GOLDEN_EXPECTATIONS'
-         and len(expected['goldens']) == CASE_GOLDENS[capability['case']],
+         and len(expected['goldens']) == (
+             5 if capability['case'] == 'direct-fold'
+             else CASE_GOLDENS[capability['case']]),
          'signed one-case readable goldens required')
     return historical.goldens(path, readable_sdk=True,
                               readable_profile=historical.PR831_PROFILE)
