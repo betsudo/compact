@@ -15,6 +15,14 @@
 
 // Default/all-features checks need no generated SDK. The explicit gate selects
 // an absolute current bundle; Cargo tracks this env and every actual include.
+const RUNTIME120_MAP_PROOF_LOCATORS: [&str; 5] = [
+    "RUNTIME120_MAP_PROOF_AUTHORITY",
+    "RUNTIME120_MAP_PROOF_PREFLIGHT",
+    "RUNTIME120_MAP_PROOF_GO",
+    "RUNTIME120_MAP_PROOF_CLAIM",
+    "RUNTIME120_MAP_PROOF_CAP_FD",
+];
+
 fn main() {
     configure_current_readable_raw();
     configure_vector_family_epoch();
@@ -953,6 +961,13 @@ fn configure_current_extended_epoch() {
     println!("cargo::rustc-check-cfg=cfg(compact_extended_runtime120_proof_api)");
     println!("cargo::rerun-if-env-changed=COMPACT_EXTENDED_READABLE_SDK_PROFILE");
     println!("cargo::rerun-if-env-changed=COMPACT_RUNTIME120_READABLE_PROOF_EPOCH");
+    for name in RUNTIME120_MAP_PROOF_LOCATORS {
+        println!("cargo::rerun-if-env-changed={name}");
+        assert!(
+            std::env::var_os(name).is_none(),
+            "Map proof grant requires explicit extended-readable-api feature"
+        );
+    }
     println!("cargo::rustc-env=COMPACT_EXTENDED_READABLE_COMPILED_PROFILE=");
     println!("cargo::rustc-env=COMPACT_EXTENDED_READABLE_COMPILED_AUTHORITY=");
     println!("cargo::rustc-env=COMPACT_RUNTIME120_READABLE_COMPILED_PROOF_EPOCH=");
@@ -1088,6 +1103,21 @@ fn configure_current_extended_epoch() {
         runtime120_proof || proof_marker.is_none(),
         "proof epoch requires runtime120 proof profile"
     );
+    for name in RUNTIME120_MAP_PROOF_LOCATORS {
+        println!("cargo::rerun-if-env-changed={name}");
+        if !runtime120_proof {
+            assert!(
+                std::env::var_os(name).is_none(),
+                "Map proof grant requires distinct runtime120 proof profile"
+            );
+        }
+    }
+    if runtime120_proof {
+        assert!(
+            std::env::var_os(RUNTIME120_MAP_PROOF_LOCATORS[4]).is_none(),
+            "Map proof child token must be consumed before Cargo build"
+        );
+    }
     let Some(marker) = std::env::var_os("COMPACT_EXTENDED_API_SOURCE_EPOCH") else {
         assert!(
             readable_marker.is_none() && profile_marker.is_none(),
@@ -1736,19 +1766,145 @@ fn configure_current_extended_epoch() {
         )
         .unwrap();
     }
+    let proof_gate = if runtime120_proof {
+        // Bind the physical proof verifier before recording build dependencies.
+        const GATE: &str =
+            "tools/compact-rust-backend/current_readable_sdk_runtime120_map_proof_gate.py";
+        const GATE_BYTES: u64 = 28077;
+        const GATE_SHA256: &str =
+            "a963da969ebc82136733cf31e71cf8c55c26348742bbf482d8efdce67fbcb2a0";
+        let gate_pin = serde_json::json!({
+            "path": GATE, "bytes": GATE_BYTES, "sha256": GATE_SHA256, "mode": "100644"
+        });
+        bind(&root, &gate_pin, &mut inputs);
+        Some(root.join(GATE))
+    } else {
+        None
+    };
     std::fs::write(&output, code).unwrap();
     std::fs::write(
         out.join("current-extended-dependency-inputs.json"),
         serde_json::to_vec_pretty(&inputs.keys().collect::<Vec<_>>()).unwrap(),
     )
     .unwrap();
-    // The separate signed proof grant and one-use launcher are not yet
-    // implemented. Bind the source-only inputs above, then refuse before Cargo
-    // can compile or execute a runtime120 proof runner.
-    assert!(
-        !runtime120_proof,
-        "runtime120 proof profile awaits a signed one-use proof grant"
-    );
+    if let Some(gate_path) = proof_gate {
+        // The proof-only gate validates the separate Root-signed authority and
+        // GO, clean-head preflight, persistent claim, and consumed child token.
+        // Its reviewed physical bytes are bound independently before launch.
+        let locators = RUNTIME120_MAP_PROOF_LOCATORS[..4]
+            .iter()
+            .map(|name| {
+                let value =
+                    std::env::var_os(name).expect("signed Map proof grant locator required");
+                assert!(
+                    Path::new(&value).is_absolute(),
+                    "absolute Map proof grant locator required"
+                );
+                value
+            })
+            .collect::<Vec<_>>();
+        let admitted = std::process::Command::new("python3")
+            .args(["-E", "-s", "-S", "-B"])
+            .arg(gate_path)
+            .arg("verify-build-grant")
+            .arg("--authority")
+            .arg(&locators[0])
+            .arg("--preflight")
+            .arg(&locators[1])
+            .arg("--go")
+            .arg(&locators[2])
+            .arg("--claim")
+            .arg(&locators[3])
+            .current_dir(&root)
+            .output()
+            .expect("signed Map proof build admission must execute");
+        assert!(
+            admitted.status.success()
+                && admitted.stdout.len() <= 4096
+                && admitted.stderr.len() <= 4096,
+            "signed Map proof build admission refused: {}",
+            String::from_utf8_lossy(&admitted.stderr)
+        );
+        let admission: serde_json::Value = serde_json::from_slice(&admitted.stdout)
+            .expect("signed Map proof build admission JSON");
+        let exact_fields = std::collections::BTreeSet::from([
+            "schema",
+            "status",
+            "sourceHead",
+            "authoritySHA256",
+            "preflightSHA256",
+            "goSHA256",
+            "claimSHA256",
+            "proofExecutionGranted",
+            "proofExecuted",
+        ]);
+        assert_eq!(
+            admission
+                .as_object()
+                .expect("Map proof build admission object")
+                .keys()
+                .map(String::as_str)
+                .collect::<std::collections::BTreeSet<_>>(),
+            exact_fields,
+            "Map proof build admission fields differ"
+        );
+        assert_eq!(
+            admission["schema"],
+            "compact-runtime120-map-size-build-admission/v1"
+        );
+        assert_eq!(admission["status"], "SIGNED_CLAIMED_BUILD_ADMITTED");
+        assert_eq!(admission["proofExecutionGranted"], true);
+        assert_eq!(admission["proofExecuted"], false);
+        for key in [
+            "authoritySHA256",
+            "preflightSHA256",
+            "goSHA256",
+            "claimSHA256",
+        ] {
+            let value = admission[key].as_str().expect("Map proof admission SHA256");
+            assert!(
+                value.len() == 64
+                    && value
+                        .bytes()
+                        .all(|byte| byte.is_ascii_hexdigit() && !byte.is_ascii_uppercase()),
+                "Map proof admission digest differs"
+            );
+        }
+        let head = std::process::Command::new("git")
+            .args(["rev-parse", "HEAD"])
+            .current_dir(&root)
+            .output()
+            .expect("Map proof build source head must resolve");
+        assert!(head.status.success(), "Map proof build source head differs");
+        assert_eq!(
+            admission["sourceHead"].as_str(),
+            Some(String::from_utf8_lossy(&head.stdout).trim()),
+            "Map proof build admission source head differs"
+        );
+        // The admission authenticates the external authority. Rehash the same
+        // bytes before compiling its exact generated root into the runner.
+        let authority_bytes = std::fs::read(&locators[0]).expect("Map proof authority bytes");
+        assert_eq!(
+            digest(&authority_bytes),
+            admission["authoritySHA256"].as_str().unwrap(),
+            "Map proof authority changed after admission"
+        );
+        let authority: serde_json::Value =
+            serde_json::from_slice(&authority_bytes).expect("Map proof authority JSON");
+        let expected_output = authority["output"]
+            .as_str()
+            .expect("signed Map proof output path");
+        assert!(
+            Path::new(expected_output).is_absolute()
+                && !expected_output.chars().any(char::is_control),
+            "absolute control-free Map proof output required"
+        );
+        let generated = Path::new(expected_output).join("generated");
+        println!(
+            "cargo::rustc-env=COMPACT_RUNTIME120_MAP_PROOF_GENERATED={}",
+            generated.display()
+        );
+    }
     println!("cargo::rustc-env=COMPACT_EXTENDED_COMPILED_EPOCH={expected}");
     if readable {
         println!("cargo::rustc-cfg=compact_extended_readable_api");

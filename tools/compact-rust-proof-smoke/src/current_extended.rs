@@ -80,6 +80,27 @@ fn decide_profile(
         _ => Err("readable SDK profile differs from immutable compiled authority".into()),
     }
 }
+#[cfg(any(test, compact_extended_runtime120_proof_api))]
+fn map_proof_arguments(arguments: &[OsString], generated: &Path) -> bool {
+    match arguments {
+        [mode, root]
+            if (mode.as_os_str() == OsStr::new("--map-size-expression")
+                || mode.as_os_str() == OsStr::new("--map-size-expression-verify"))
+                && root.as_os_str() == generated.as_os_str() =>
+        {
+            true
+        }
+        [mode, verify, parameter, k]
+            if mode.as_os_str() == OsStr::new("--prepare-proof-material")
+                && verify.as_os_str() == OsStr::new("--verify-only")
+                && parameter.as_os_str() == OsStr::new("--parameter-k")
+                && k.as_os_str() == OsStr::new("7") =>
+        {
+            true
+        }
+        _ => false,
+    }
+}
 pub(super) fn selection() -> Result<bool, Box<dyn Error>> {
     let marker = std::env::var_os("COMPACT_EXTENDED_API_SOURCE_EPOCH");
     let readable_marker = std::env::var_os("COMPACT_EXTENDED_READABLE_SDK_EPOCH");
@@ -179,6 +200,27 @@ pub(super) fn selection() -> Result<bool, Box<dyn Error>> {
         || first_proof != &proof_marker
     {
         return Err("extended source selection changed during invocation".into());
+    }
+    #[cfg(compact_extended_runtime120_proof_api)]
+    if result.is_ok() {
+        let generated = Path::new(env!("COMPACT_RUNTIME120_MAP_PROOF_GENERATED"));
+        let arguments = std::env::args_os().skip(1).collect::<Vec<_>>();
+        if !map_proof_arguments(&arguments, generated) {
+            return Err("runtime120 Map proof runner accepts only the signed Map calls".into());
+        }
+        for name in [
+            "RUNTIME120_MAP_PROOF_AUTHORITY",
+            "RUNTIME120_MAP_PROOF_PREFLIGHT",
+            "RUNTIME120_MAP_PROOF_GO",
+            "RUNTIME120_MAP_PROOF_CLAIM",
+        ] {
+            if !std::env::var_os(name).is_some_and(|value| Path::new(&value).is_absolute()) {
+                return Err("runtime120 Map proof runner requires grant locators".into());
+            }
+        }
+        if std::env::var_os("RUNTIME120_MAP_PROOF_CAP_FD").is_some() {
+            return Err("runtime120 Map proof child token was not consumed".into());
+        }
     }
     result.clone().map_err(Into::into)
 }
@@ -1501,6 +1543,45 @@ mod tests {
                 )
                 .is_err()
             );
+        }
+    }
+    #[test]
+    fn runtime120_map_proof_runner_accepts_only_the_two_call_protocol() {
+        let generated = Path::new("/private/map-proof/generated");
+        let from = |items: &[&str]| items.iter().map(OsString::from).collect::<Vec<_>>();
+        for arguments in [
+            from(&[
+                "--prepare-proof-material",
+                "--verify-only",
+                "--parameter-k",
+                "7",
+            ]),
+            from(&["--map-size-expression", "/private/map-proof/generated"]),
+            from(&[
+                "--map-size-expression-verify",
+                "/private/map-proof/generated",
+            ]),
+        ] {
+            assert!(map_proof_arguments(&arguments, generated));
+        }
+        for arguments in [
+            from(&[]),
+            from(&["--prepare-proof-material", "--parameter-k", "7"]),
+            from(&[
+                "--prepare-proof-material",
+                "--verify-only",
+                "--parameter-k",
+                "8",
+            ]),
+            from(&["--map-size-expression", "/private/other/generated"]),
+            from(&[
+                "--map-size-expression-verify",
+                "/private/map-proof/generated",
+                "extra",
+            ]),
+            from(&["--direct-fold", "/private/map-proof/generated"]),
+        ] {
+            assert!(!map_proof_arguments(&arguments, generated));
         }
     }
     #[test]
