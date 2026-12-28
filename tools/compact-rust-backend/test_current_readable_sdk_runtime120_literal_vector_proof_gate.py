@@ -18,6 +18,8 @@
 
 import os
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -29,6 +31,18 @@ import current_readable_sdk_runtime120_proof_grant_core as core
 
 
 class LiteralVectorProofGrantTests(unittest.TestCase):
+    def test_cli_requires_unreadable_bytecode_prefix(self):
+        path = gate.ROOT / gate.CODE
+        blocked = subprocess.run([sys.executable, '-B', str(path), '--help'],
+                                 capture_output=True, text=True, timeout=10,
+                                 env={**os.environ, 'PYTHONPYCACHEPREFIX': ''})
+        self.assertNotEqual(blocked.returncode, 0)
+        self.assertIn('requires pycache_prefix=/dev/null', blocked.stderr)
+        admitted = subprocess.run([sys.executable, '-B', '-X',
+                                   'pycache_prefix=/dev/null', str(path), '--help'],
+                                  capture_output=True, text=True, timeout=10)
+        self.assertEqual(admitted.returncode, 0, admitted.stderr)
+
     def test_static_case_and_source_closure(self):
         self.assertEqual(gate.CASE, 'literal-vector-projection')
         self.assertEqual(gate.PROFILE, helper.PROFILE)

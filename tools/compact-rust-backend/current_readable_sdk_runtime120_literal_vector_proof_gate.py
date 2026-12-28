@@ -16,6 +16,13 @@
 
 """Literal-only proof authority and one-use launcher; no grant is bundled."""
 
+import sys
+
+# A CLI admission must reject local bytecode before importing any local module.
+# -B prevents writes, but Python can still read an existing __pycache__ file.
+if __name__ == '__main__' and sys.pycache_prefix != '/dev/null':
+    raise SystemExit('literal Vector proof gate requires pycache_prefix=/dev/null')
+
 import argparse
 import json
 import os
@@ -24,7 +31,6 @@ import platform
 import shutil
 import stat
 import subprocess
-import sys
 
 import current_readable_raw_v3_selector as signatures
 import current_readable_sdk_runtime120_candidate as candidate
