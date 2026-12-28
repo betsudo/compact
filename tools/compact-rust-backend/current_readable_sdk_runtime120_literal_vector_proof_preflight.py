@@ -54,7 +54,7 @@ K7_SHA256 = 'e82ae890c080188355f37feaffe91372584cd810615082d9143d4dec0453fd9d'
 MIN_FREE_BYTES = 30 * 1024 ** 3
 MAX_SECONDS = 3600
 EXCLUDED = ['PROOF_EXECUTION', 'SDK_PROOF_VERIFICATION', 'FUNDED_APPLICATION',
-            'SOURCE430', 'PUBLIC_ENTRYPOINT', 'TWO_CONTRACT_FINALIZATION',
+            'VALUED_INDEX_PROOF', 'SOURCE430', 'PUBLIC_ENTRYPOINT', 'TWO_CONTRACT_FINALIZATION',
             'NATIVE_LINUX_INTEGRATION', 'READABLE16_COHORT_COMPLETE']
 
 
@@ -172,6 +172,7 @@ def snapshot(compiler, recipe_path, zkir, parameter_dir, output, cargo_target):
     need(derived['status'] == 'UNARMED_LITERAL_VECTOR_PROOF_STATIC_DERIVATION_ONLY'
          and derived['runtimeInputPaths'] == 838
          and derived['originalGoldens'] == 108
+         and derived['literalOriginalGoldens'] == 7
          and expected['status'] == 'SIGNED_ORIGINAL_GOLDEN_EXPECTATIONS'
          and len(expected['goldens']) == 7,
          'signed original literal Vector proof source/goldens required')

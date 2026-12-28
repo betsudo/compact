@@ -45,7 +45,7 @@ def inspect_unarmed(environment=None):
     if (PROOF_MARKER in env or 'COMPACT_RUNTIME120_READABLE_PROOF_EPOCH' in env
             or any(key.startswith(prefix) for key in env for prefix in
                    ('RUNTIME120_LOCAL_', 'RUNTIME120_MAP_PROOF_'))):
-        raise ValueError('proof marker or non-proof SDK grant cannot arm literal Vector proof')
+        raise ValueError('proof marker or another SDK grant cannot arm literal Vector proof')
     context = sources.inspect_unarmed(env)
     if (context['status'] != 'UNARMED_SOURCE_INPUTS_ONLY'
             or context['runtimeInputPaths'] != 838

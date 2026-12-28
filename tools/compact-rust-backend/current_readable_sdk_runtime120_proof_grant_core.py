@@ -251,6 +251,9 @@ def execute(case, authority_path, receipt_path, go_path):
         'proof claim, output, target or launch evidence already exists')
     go_raw, _ = external(go_path)
     go = decode(go_raw)
+    tools = receipt['tools']
+    env = restricted_environment(case, receipt, authority_path, receipt_path,
+                                 go_path, claim, target)
     token = secrets.token_bytes(32)
     claim_pin = primitives._claim_once(claim, {
         'schema': case.CLAIM_SCHEMA,
@@ -259,9 +262,6 @@ def execute(case, authority_path, receipt_path, go_path):
         'preflightSHA256': admission['preflight']['sha256'],
         'nonce': go['nonce'], 'tokenSHA256': sha(token),
         'parentPid': os.getpid(), 'startedAt': time.time()})
-    tools = receipt['tools']
-    env = restricted_environment(case, receipt, authority_path, receipt_path,
-                                 go_path, claim, target)
     result = {'schema': case.RESULT_SCHEMA, 'status': 'INCOMPLETE',
               'sourceHead': admission['sourceHead'], 'claim': claim_pin,
               'authoritySHA256': admission['authority']['sha256'],
