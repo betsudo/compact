@@ -59,6 +59,7 @@ class VectorLinuxWorkflowControls(unittest.TestCase):
         self.assertLess(preflight.index(pinned_fetch), preflight.index("git cat-file -e"))
         self.assertLess(consumer.index(pinned_fetch), consumer.index("compiler_closure.py import"))
         self.assertIn("test_vector_linux_workflow.py", preflight)
+        self.assertIn("compatibility_record()['ledger_version'] == 'ledger-9.1.0.2'", preflight)
         self.assertIn("needs: source-preflight", producer)
         self.assertIn("uses: ./.github/workflows/compiler-producer.yml", producer)
         self.assertIn("system: x86_64-linux", producer)
