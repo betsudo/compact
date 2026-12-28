@@ -18,6 +18,7 @@
 
 import copy
 import json
+import platform
 import subprocess
 import unittest
 from unittest import mock
@@ -27,6 +28,21 @@ import current_vector_runtime120_x86_policy as policy
 
 
 class NativeVectorExpectationTests(unittest.TestCase):
+    @unittest.skipUnless(platform.system() + '/' + platform.machine() == 'Linux/x86_64',
+                         'signed expectation selection requires Linux/x86_64 process ABI')
+    def test_signed_x86_original_hashes_are_expectations_only(self):
+        result = policy.expected_original_output_hashes(
+            'stateful_product_vector_widening/aliases', environment={})
+        self.assertEqual(result['status'], 'SIGNED_NATIVE_X86_ORIGINAL_OUTPUT_EXPECTATIONS')
+        self.assertEqual(result['grant'], policy.GRANT)
+        self.assertEqual(len(result['stableMembers']), 10)
+        self.assertEqual(len(result['rootBoundRoles']), 3)
+        for key in ('qualified', 'sdkExecuted', 'proofExecuted',
+                    'source430Issued', 'nativeLinuxQualified'):
+            self.assertIs(result[key], False)
+        with self.assertRaisesRegex(ValueError, 'outside signed native Vector56'):
+            policy.expected_original_output_hashes('unknown/case', environment={})
+
     def test_capture_commit_must_remain_exact_ancestor(self):
         original = subprocess.run
 
@@ -62,19 +78,42 @@ class NativeVectorExpectationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'exact audited native Vector report'):
             capture.inspect_retained_report(b'{}', environment={})
 
-    def test_unsigned_and_wrong_platform_expectation_selection_refuse(self):
+    def test_signed_subject_and_wrong_platform_selection_refuse(self):
+        subject_pin, signature_pin, subject = policy._signed_context(environment={})
+        self.assertEqual(subject['grant'], policy.GRANT)
+        self.assertEqual(subject_pin['path'], policy.AUTHORITY)
+        self.assertEqual(signature_pin['path'], policy.SIGNATURE)
         with mock.patch.object(policy.platform, 'system', return_value='Darwin'), \
              mock.patch.object(policy.platform, 'machine', return_value='arm64'):
             with self.assertRaisesRegex(ValueError, 'requires Linux/x86_64'):
                 policy.expected_original_output_hashes(
                     'stateful_product_vector_widening/aliases', environment={})
-        with mock.patch.object(policy.platform, 'system', return_value='Linux'), \
-             mock.patch.object(policy.platform, 'machine', return_value='x86_64'):
-            with self.assertRaisesRegex(ValueError, 'signed native x86 Vector expectation policy required'):
-                policy.expected_original_output_hashes(
-                    'stateful_product_vector_widening/aliases', environment={})
         with self.assertRaisesRegex(ValueError, 'separate signed native Vector SDK-execution grant'):
             policy.execute()
+
+    def test_missing_and_tampered_signature_refuse(self):
+        signature, pin = policy._physical_file(policy.SIGNATURE)
+        original = policy._physical_file
+
+        def missing(name):
+            if name == policy.SIGNATURE:
+                raise FileNotFoundError(name)
+            return original(name)
+
+        with mock.patch.object(policy, '_physical_file', side_effect=missing):
+            with self.assertRaisesRegex(ValueError, 'signed native x86 Vector expectation policy required'):
+                policy._signed_context(environment={})
+
+        def tampered(name):
+            if name == policy.SIGNATURE:
+                start = signature.index(b'\n\n') + 2
+                changed = b'A' if signature[start:start + 1] != b'A' else b'B'
+                return signature[:start] + changed + signature[start + 1:], pin
+            return original(name)
+
+        with mock.patch.object(policy, '_physical_file', side_effect=tampered):
+            with self.assertRaisesRegex(ValueError, 'signed v3 RAW-only output authority required'):
+                policy._signed_context(environment={})
 
     def test_changed_aggregate_and_code_pin_refuse_before_signing(self):
         body, pin = policy._physical_file(policy.AUTHORITY)
