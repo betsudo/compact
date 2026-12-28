@@ -33,6 +33,14 @@ import current_readable_sdk_runtime120_proof_grant_core as core
 
 
 class DirectFoldProofGrantTests(unittest.TestCase):
+    def test_signed_owner_pins_survive_admitted_sdk_environment(self):
+        with patch.dict(os.environ, {
+                'COMPACT_EXTENDED_READABLE_SDK_PROFILE': helper.PROFILE}):
+            pins = preflight._owner_pins()
+        self.assertEqual(set(pins), set(helper.CASES))
+        self.assertTrue(all(len(pins[case]['originalGoldens']) == 5
+                            for case in helper.CASES))
+
     def test_bytecode_rejected_before_local_imports(self):
         path = gate.ROOT / gate.CODE
         blocked = subprocess.run([sys.executable, '-B', str(path), '--help'],

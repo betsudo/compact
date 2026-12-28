@@ -130,7 +130,9 @@ def _source_paths():
 
 
 def _owner_pins():
-    policy._signed_context()
+    # Validate the signed golden policy in its unselected context. During the
+    # admitted proof run, the ambient environment already selects the Fold SDK.
+    policy._signed_context({})
     table = candidate.historical._readable_rows()
     signed = candidate._golden_entries(table)
     rows = [row for row in table['entries']
