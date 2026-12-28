@@ -88,6 +88,7 @@ class Runtime120OneCaseAdapterTests(unittest.TestCase):
             go_path.write_text(json.dumps(go))
             go_sha = hashlib.sha256(go_path.read_bytes()).hexdigest()
             admission = {'claim': str(claim_path),
+                         'case': gate.preflight.CASE,
                          'authority': {'sha256': '1' * 64},
                          'go': {'sha256': go_sha},
                          'preflight': {'sha256': '2' * 64}}
@@ -131,11 +132,12 @@ class Runtime120OneCaseAdapterTests(unittest.TestCase):
                 call_with_token()
 
     def test_exact_default_source_environment_and_current_838_inputs(self):
-        with mock.patch.object(helper, '_capability', return_value={'sourceHead': 'test'}):
+        with mock.patch.object(helper, '_capability', return_value={
+                'sourceHead': 'test', 'case': gate.preflight.CASE}):
             original = helper.ROOT / 'examples/rust_backend/constant_vector_projection.compact'
             selected = helper.source(original)
             self.assertTrue(selected.is_file())
-            with self.assertRaisesRegex(ValueError, 'only default constant-vector source'):
+            with self.assertRaisesRegex(ValueError, 'only signed one-case projection source'):
                 helper.source(helper.ROOT / 'examples/rust_backend/constant_valued_vector_indices.compact')
             with mock.patch.object(helper, 'inspect_unarmed', return_value={}):
                 env = {}
@@ -157,13 +159,30 @@ class Runtime120OneCaseAdapterTests(unittest.TestCase):
                                             readable_profile='runtime120-readable16-v1')
             self.assertTrue((golden_root / 'lib.raw.rs').is_file())
 
+    def test_second_projection_source_and_goldens_are_case_bound(self):
+        original = helper.ROOT / 'examples/rust_backend/constant_vector_projection.compact'
+        indices = helper.ROOT / 'examples/rust_backend/constant_valued_vector_indices.compact'
+        capability = {'sourceHead': 'test', 'case': gate.preflight.INDICES_CASE}
+        with mock.patch.object(helper, '_capability', return_value=capability):
+            selected = helper.source(indices)
+            self.assertTrue(selected.is_file())
+            self.assertIn('strict-field-successors', str(selected))
+            golden_root, _ = helper.goldens(
+                selected, readable_sdk=True, readable_profile='runtime120-readable16-v1')
+            self.assertTrue((golden_root / 'lib.raw.rs').is_file())
+            with self.assertRaisesRegex(ValueError, 'only signed one-case projection source'):
+                helper.source(original)
+            with self.assertRaisesRegex(ValueError, 'only signed one-case projection goldens'):
+                helper.goldens(helper.ROOT / 'tools/compact-rust-backend/tests/strict-field-successors/api-followup/examples/rust_backend/constant_vector_projection.compact',
+                               readable_sdk=True, readable_profile='runtime120-readable16-v1')
+
     def _mocked_launch(self, mode):
         with tempfile.TemporaryDirectory(prefix='runtime120-launch-') as temporary:
             root = Path(temporary).resolve(strict=False)
             root.chmod(0o700)
             output, target = root / 'output', root / 'target'
             claim = root / 'output.go.claim'
-            receipt = {'plan': {
+            receipt = {'case': gate.preflight.CASE, 'plan': {
                 'argv': ['/fake/python', '-B', '/fake/checker.py'],
                 'output': str(output), 'report': str(root / 'output.report.json'),
                 'cargoTarget': str(target),
@@ -283,7 +302,8 @@ class Runtime120OneCaseAdapterTests(unittest.TestCase):
                                          'childPid': 12345}))
             bindings = {'inputHelper': {'path': 'helper.py', 'sha256': '2' * 64},
                         'producer': {'path': 'producer.py', 'sha256': '3' * 64}}
-            receipt = {'plan': {'output': str(output),
+            receipt = {'case': gate.preflight.CASE,
+                       'plan': {'output': str(output),
                                 'report': str(root / 'output.report.json')},
                        'bindings': bindings,
                        'lockfile': {'sha256': '4' * 64},
@@ -292,7 +312,8 @@ class Runtime120OneCaseAdapterTests(unittest.TestCase):
                            'scheme': {'path': '/scheme', 'sha256': '6' * 64}}}
             report = {'status': 'passed', 'source': 'current.compact',
                       'commands': [{'label': 'mock'}], 'typescript': {'capture': 'mock'},
-                      'premises': {'helper.py': '2' * 64,
+                      'premises': {'current.compact': '7' * 64,
+                                   'helper.py': '2' * 64,
                                    'producer.py': '3' * 64,
                                    gate.CODE: hashlib.sha256(
                                        (gate.ROOT / gate.CODE).read_bytes()).hexdigest(),
@@ -303,7 +324,8 @@ class Runtime120OneCaseAdapterTests(unittest.TestCase):
             with mock.patch.object(gate.candidate.historical, '_readable_rows',
                                    return_value={'entries': [{
                                        'owner': 'constant-vector-projection-source',
-                                       'currentSource': {'path': 'current.compact'}}]}):
+                                       'currentSource': {'path': 'current.compact',
+                                                         'sha256': '7' * 64}}]}):
                 verified = gate._checker_result(receipt, claim_pin, 12345)
                 self.assertEqual(set(verified), {
                     'childClaim', 'checkerReport', 'generatedRust', 'generatedTypeScript'})
@@ -314,6 +336,26 @@ class Runtime120OneCaseAdapterTests(unittest.TestCase):
                 child.write_text(json.dumps({'claimSHA256': claim_pin['sha256'],
                                              'childPid': 12345}))
                 report['status'] = 'incomplete'
+                report_path.write_text(json.dumps(report))
+                with self.assertRaisesRegex(ValueError, 'passed report'):
+                    gate._checker_result(receipt, claim_pin, 12345)
+            receipt['case'] = gate.preflight.INDICES_CASE
+            report.update(status='passed', source='indices-current.compact')
+            report['premises']['indices-current.compact'] = '8' * 64
+            report_path.write_text(json.dumps(report))
+            with mock.patch.object(gate.candidate.historical, '_readable_rows',
+                                   return_value={'entries': [{
+                                       'owner': 'constant-valued-vector-indices-source',
+                                       'currentSource': {'path': 'indices-current.compact',
+                                                         'sha256': '8' * 64}}]}):
+                self.assertIn('checkerReport', gate._checker_result(
+                    receipt, claim_pin, 12345))
+                report['premises']['indices-current.compact'] = '9' * 64
+                report_path.write_text(json.dumps(report))
+                with self.assertRaisesRegex(ValueError, 'passed report'):
+                    gate._checker_result(receipt, claim_pin, 12345)
+                report['premises']['indices-current.compact'] = '8' * 64
+                report['source'] = 'current.compact'
                 report_path.write_text(json.dumps(report))
                 with self.assertRaisesRegex(ValueError, 'passed report'):
                     gate._checker_result(receipt, claim_pin, 12345)

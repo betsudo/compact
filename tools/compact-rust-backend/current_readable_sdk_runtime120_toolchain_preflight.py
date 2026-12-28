@@ -40,8 +40,18 @@ import current_readable_sdk_runtime120_projection_derivation as derivation
 
 ROOT = candidate.ROOT
 SCHEMA = 'compact-runtime120-default-projection-local-toolchain-preflight/v2'
+INDICES_SCHEMA = 'compact-runtime120-valued-indices-local-toolchain-preflight/v1'
 STATUS = 'SOURCE_TOOLCHAIN_PREFLIGHT_ONLY'
 CASE = 'constant-vector-projection'
+INDICES_CASE = 'constant-valued-vector-indices'
+CASES = {
+    CASE: {'schema': SCHEMA, 'owner': 'constant-vector-projection-source',
+           'source': None},
+    INDICES_CASE: {
+        'schema': INDICES_SCHEMA,
+        'owner': 'constant-valued-vector-indices-source',
+        'source': 'examples/rust_backend/constant_valued_vector_indices.compact'},
+}
 PROFILE = actor.PROFILE
 EXECUTION_PROFILE = 'runtime120-readable16-v1'
 PLATFORMS = ('Darwin/arm64', 'Linux/aarch64')
@@ -166,8 +176,10 @@ def _runtime_snapshot(runtime, nix):
                      'recipe': provenance.runtime_recipe_identity(runtime, nix)}
 
 
-def snapshot(compiler, recipe_path, runtime, output, cargo_target):
+def snapshot(compiler, recipe_path, runtime, output, cargo_target, *, case=CASE):
     """Build a reviewable in-memory preflight candidate without running SDK."""
+    need(case in CASES, 'one explicit projection case required')
+    selected = CASES[case]
     output = _absent_path(output, 'checker output')
     cargo_target = _absent_path(cargo_target, 'Cargo target')
     report = _absent_path(output.with_name(output.name + '.report.json'),
@@ -190,10 +202,10 @@ def snapshot(compiler, recipe_path, runtime, output, cargo_target):
         Path(recipe_path), source, compiler, scheme)
     tools = toolchain_snapshot()
     runtime, runtime_snapshot = _runtime_snapshot(runtime, Path(tools['nix']['path']))
-    route = actor.inspect_unarmed(PROFILE, CASE, environment=env)
+    route = actor.inspect_unarmed(PROFILE, case, environment=env)
     derived = derivation.inspect_unarmed(environment=env)
     need(route['status'] == 'UNARMED_SOURCE_PREFLIGHT_ONLY'
-         and route['owners'] == ['constant-vector-projection-source']
+         and route['owners'] == [selected['owner']]
          and route['originalGoldens'] == 7
          and derived['status'] == 'UNARMED_STATIC_CHECKER_DERIVATION_ONLY'
          and derived['runtimeInputPaths'] == 838
@@ -203,8 +215,10 @@ def snapshot(compiler, recipe_path, runtime, output, cargo_target):
                '--readable-sdk', '--readable-sdk-profile', EXECUTION_PROFILE,
                '--compiler', str(compiler), '--output', str(output),
                '--report', str(report), '--ts-runtime', str(runtime)]
+    if selected['source'] is not None:
+        command.extend(('--source', str(ROOT / selected['source'])))
     return {
-        'schema': SCHEMA, 'status': STATUS, 'case': CASE,
+        'schema': selected['schema'], 'status': STATUS, 'case': case,
         'profile': PROFILE, 'executionProfilePlanned': EXECUTION_PROFILE,
         'platform': platform.system() + '/' + platform.machine(),
         'source': source,
@@ -233,11 +247,13 @@ def snapshot(compiler, recipe_path, runtime, output, cargo_target):
     }
 
 
-def record(compiler, recipe_path, runtime, output, cargo_target, receipt_path):
+def record(compiler, recipe_path, runtime, output, cargo_target, receipt_path,
+           *, case=CASE):
     receipt_path = _absent_path(receipt_path, 'preflight receipt')
     need(receipt_path.parent.is_dir() and receipt_path.parent != ROOT,
          'existing outside-checkout receipt parent required')
-    value = snapshot(compiler, recipe_path, runtime, output, cargo_target)
+    value = snapshot(compiler, recipe_path, runtime, output, cargo_target,
+                     case=case)
     plan = value['plan']
     _separate_destinations(receipt_path, *(Path(plan[key]) for key in
                                            ('output', 'report', 'cargoTarget')))
@@ -257,9 +273,10 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--cargo-target', type=Path, required=True)
     parser.add_argument('--receipt', type=Path, required=True)
+    parser.add_argument('--case', choices=tuple(CASES), default=CASE)
     args = parser.parse_args()
     result = record(args.compiler, args.compiler_recipe, args.ts_runtime,
-                    args.output, args.cargo_target, args.receipt)
+                    args.output, args.cargo_target, args.receipt, case=args.case)
     print(json.dumps({'status': result['status'],
                       'head': result['source']['head'],
                       'receipt': str(args.receipt)}, sort_keys=True))

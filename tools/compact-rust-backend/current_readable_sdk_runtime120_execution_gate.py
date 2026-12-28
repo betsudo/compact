@@ -52,6 +52,14 @@ ROOT = candidate.ROOT
 AUTHORITY_SCHEMA = 'compact-runtime120-default-projection-local-sdk-authority/v1'
 GO_SCHEMA = 'compact-runtime120-default-projection-local-sdk-go/v1'
 GRANT = 'ONE_DARWIN_ARM64_DEFAULT_PROJECTION_SDK_EXECUTION_ONLY'
+INDICES_AUTHORITY_SCHEMA = 'compact-runtime120-valued-indices-local-sdk-authority/v1'
+INDICES_GO_SCHEMA = 'compact-runtime120-valued-indices-local-sdk-go/v1'
+INDICES_GRANT = 'ONE_DARWIN_ARM64_VALUED_INDICES_SDK_EXECUTION_ONLY'
+CASE_GRANTS = {
+    preflight.CASE: (AUTHORITY_SCHEMA, GO_SCHEMA, GRANT),
+    preflight.INDICES_CASE: (INDICES_AUTHORITY_SCHEMA, INDICES_GO_SCHEMA,
+                             INDICES_GRANT),
+}
 CODE = 'tools/compact-rust-backend/current_readable_sdk_runtime120_execution_gate.py'
 PLATFORM = 'Darwin/arm64'
 MAX_SECONDS = 3600
@@ -111,6 +119,9 @@ def _authority(subject, receipt_path):
     need(checked['status'] == 'INDEPENDENT_UNARMED_PREFLIGHT_MATCH'
          and checked['sdkExecuted'] is False and checked['goIssued'] is False,
          'fresh exact-head unarmed toolchain receipt required')
+    case = receipt['case']
+    need(case in CASE_GRANTS, 'one explicit signed SDK case required')
+    authority_schema, _, grant = CASE_GRANTS[case]
     need(type(subject) is dict and set(subject) == {
         'schema', 'repository', 'grant', 'platform', 'case', 'profile',
         'source', 'preflight', 'gateCode', 'checker', 'helper',
@@ -119,11 +130,11 @@ def _authority(subject, receipt_path):
         'key', 'keyring', 'signer', 'notQualifiedFor',
     }, 'finite one-case execution authority fields required')
     bindings = receipt['bindings']
-    need(subject['schema'] == AUTHORITY_SCHEMA
+    need(subject['schema'] == authority_schema
          and subject['repository'] == 'betsudo/compact'
-         and subject['grant'] == GRANT
+         and subject['grant'] == grant
          and subject['platform'] == PLATFORM
-         and subject['case'] == preflight.CASE
+         and subject['case'] == case
          and subject['profile'] == preflight.EXECUTION_PROFILE
          and subject['source'] == receipt['source']
          and subject['preflight'] == receipt_pin
@@ -183,6 +194,9 @@ def inspect_signed(authority_path, receipt_path, go_path, *, now=None,
     authority, authority_pin, authority_signature = _signed(authority_path)
     _, receipt_pin, receipt = _authority(authority, receipt_path)
     go, go_pin, go_signature = _signed(go_path)
+    case = receipt['case']
+    need(case in CASE_GRANTS, 'one explicit signed SDK case required')
+    _, go_schema, grant = CASE_GRANTS[case]
     need(type(go) is dict and set(go) == {
         'schema', 'grant', 'platform', 'case', 'authoritySHA256',
         'preflightSHA256', 'sourceHead', 'output', 'claim', 'nonce',
@@ -190,8 +204,8 @@ def inspect_signed(authority_path, receipt_path, go_path, *, now=None,
     }, 'finite one-use GO fields required')
     moment = time.time() if now is None else now
     claim = Path(go['claim'])
-    need(go['schema'] == GO_SCHEMA and go['grant'] == GRANT
-         and go['platform'] == PLATFORM and go['case'] == preflight.CASE
+    need(go['schema'] == go_schema and go['grant'] == grant
+         and go['platform'] == PLATFORM and go['case'] == case
          and go['authoritySHA256'] == authority_pin['sha256']
          and go['preflightSHA256'] == receipt_pin['sha256']
          and go['sourceHead'] == receipt['source']['head']
@@ -221,7 +235,7 @@ def inspect_signed(authority_path, receipt_path, go_path, *, now=None,
             'authority': authority_pin, 'authoritySignature': authority_signature,
             'preflight': receipt_pin,
             'go': go_pin, 'goSignature': go_signature,
-            'claim': str(claim), 'maxSeconds': go['maxSeconds'],
+            'claim': str(claim), 'maxSeconds': go['maxSeconds'], 'case': case,
             'sdkExecuted': False, 'qualified': False}
 
 
@@ -296,14 +310,18 @@ def _checker_result(receipt, claim_pin, child_pid):
          'fixed checker output directory required')
     report_raw, report_pin = external(report, max_bytes=8 * 1024 * 1024)
     observed = decode(report_raw)
+    need(receipt['case'] in preflight.CASES,
+         'one explicit checker result case required')
     selected = next(row for row in candidate.historical._readable_rows()['entries']
-                    if row['owner'] == 'constant-vector-projection-source')
+                    if row['owner'] == preflight.CASES[receipt['case']]['owner'])
     bindings = receipt['bindings']
     need(type(observed) is dict and observed.get('status') == 'passed'
          and observed.get('source') == selected['currentSource']['path']
          and type(observed.get('commands')) is list and observed['commands']
          and type(observed.get('typescript')) is dict
          and type(observed.get('premises')) is dict
+         and observed['premises'].get(selected['currentSource']['path'])
+             == selected['currentSource']['sha256']
          and observed['premises'].get(bindings['inputHelper']['path'])
              == bindings['inputHelper']['sha256']
          and observed['premises'].get(bindings['producer']['path'])

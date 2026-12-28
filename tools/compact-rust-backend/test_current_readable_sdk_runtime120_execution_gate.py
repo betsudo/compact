@@ -77,7 +77,8 @@ class Runtime120ExecutionGateTests(unittest.TestCase):
             authority_pin = {'sha256': '1' * 64}
             receipt_pin = {'sha256': '2' * 64}
             authority = {'output': str(output), 'maxSeconds': 600}
-            receipt = {'source': {'head': '3' * 40}}
+            receipt = {'case': gate.preflight.CASE,
+                       'source': {'head': '3' * 40}}
             go = {'schema': gate.GO_SCHEMA, 'grant': gate.GRANT,
                   'platform': gate.PLATFORM, 'case': gate.preflight.CASE,
                   'authoritySHA256': authority_pin['sha256'],
@@ -98,6 +99,21 @@ class Runtime120ExecutionGateTests(unittest.TestCase):
 
             self.assertEqual(inspect(go)['status'], 'SIGNED_GO_PREFLIGHT_ONLY')
             self.assertEqual(inspect(go)['preflight'], receipt_pin)
+            indices = copy.deepcopy(go)
+            receipt['case'] = gate.preflight.INDICES_CASE
+            indices.update(schema=gate.INDICES_GO_SCHEMA,
+                           grant=gate.INDICES_GRANT,
+                           case=gate.preflight.INDICES_CASE)
+            self.assertEqual(inspect(indices)['case'], gate.preflight.INDICES_CASE)
+            mismatched = copy.deepcopy(indices)
+            mismatched['grant'] = gate.GRANT
+            with self.assertRaisesRegex(ValueError, 'fresh finite one-use signed GO'):
+                inspect(mismatched)
+            mismatched = copy.deepcopy(indices)
+            mismatched['case'] = gate.preflight.CASE
+            with self.assertRaisesRegex(ValueError, 'fresh finite one-use signed GO'):
+                inspect(mismatched)
+            receipt['case'] = gate.preflight.CASE
             for key, value in (('authoritySHA256', '0' * 64),
                                ('preflightSHA256', '0' * 64),
                                ('sourceHead', '0' * 40),
@@ -134,7 +150,8 @@ class Runtime120ExecutionGateTests(unittest.TestCase):
                         'inputHelper': {'sha256': '6' * 64},
                         'signedPolicySubject': {'sha256': '7' * 64},
                         'signedPolicySignature': {'sha256': '8' * 64}}
-            receipt = {'source': {'head': '3' * 40}, 'bindings': bindings,
+            receipt = {'case': gate.preflight.CASE,
+                       'source': {'head': '3' * 40}, 'bindings': bindings,
                        'sourceCounts': {'runtimeInputAggregateSHA256': '9' * 64},
                        'plan': {'argv': ['fixed', 'argv'], 'output': str(output),
                                 'report': str(root / 'output.report.json'),
@@ -192,6 +209,21 @@ class Runtime120ExecutionGateTests(unittest.TestCase):
                 check(subject, checked_body=b'{}')
             with self.assertRaisesRegex(ValueError, 'cargoTarget disk budget below 30 GiB'):
                 check(subject, target_free=gate.MIN_FREE_BYTES - 1)
+            receipt['case'] = gate.preflight.INDICES_CASE
+            body_indices = json.dumps(receipt).encode()
+            receipt_pin['bytes'], receipt_pin['sha256'] = (
+                len(body_indices), gate.sha(body_indices))
+            indices = copy.deepcopy(subject)
+            indices.update(schema=gate.INDICES_AUTHORITY_SCHEMA,
+                           grant=gate.INDICES_GRANT,
+                           case=gate.preflight.INDICES_CASE)
+            indices['preflight'] = receipt_pin
+            self.assertEqual(check(indices, checked_body=body_indices)[1], receipt_pin)
+            indices['grant'] = gate.GRANT
+            with self.assertRaisesRegex(ValueError, 'exact one-case Mac authority differs'):
+                check(indices, checked_body=body_indices)
+            receipt['case'] = gate.preflight.CASE
+            receipt_pin['bytes'], receipt_pin['sha256'] = len(body), gate.sha(body)
             root.chmod(0o755)
             with self.assertRaisesRegex(ValueError, 'private owned evidence directory'):
                 check(subject)

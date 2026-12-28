@@ -34,6 +34,15 @@ import current_readable_sdk_runtime120_projection_derivation as derivation
 
 ROOT = candidate.ROOT
 SCHEMA = 'compact-runtime120-default-projection-local-toolchain-preflight/v2'
+CASES = {
+    'constant-vector-projection': {
+        'schema': SCHEMA, 'owner': 'constant-vector-projection-source',
+        'source': None},
+    'constant-valued-vector-indices': {
+        'schema': 'compact-runtime120-valued-indices-local-toolchain-preflight/v1',
+        'owner': 'constant-valued-vector-indices-source',
+        'source': 'examples/rust_backend/constant_valued_vector_indices.compact'},
+}
 BINDINGS = {
     'actor': 'tools/compact-rust-backend/current_readable_sdk_runtime120_actor.py',
     'inputHelper': 'tools/compact-rust-backend/current_extended_sources_runtime120.py',
@@ -130,9 +139,9 @@ def verify(value):
         'sourceCounts', 'lockfile', 'plan', 'producerClosure',
         'qualified', 'sdkExecutionGranted', 'sdkExecuted', 'goIssued',
         'receiptAccepted', 'source430Issued', 'proofExecuted',
-    } and value['schema'] == SCHEMA
+    } and value['case'] in CASES
+         and value['schema'] == CASES[value['case']]['schema']
          and value['status'] == 'SOURCE_TOOLCHAIN_PREFLIGHT_ONLY'
-         and value['case'] == 'constant-vector-projection'
          and value['profile'] == actor.PROFILE
          and value['executionProfilePlanned'] == 'runtime120-readable16-v1'
          and value['platform'] == platform.system() + '/' + platform.machine()
@@ -204,10 +213,11 @@ def verify(value):
         name: candidate.physical._physical_file(path)[1]
         for name, path in BINDINGS.items()},
         'source actor, derived checker or signed policy pin differs')
-    route = actor.inspect_unarmed(actor.PROFILE, 'constant-vector-projection',
+    selected = CASES[value['case']]
+    route = actor.inspect_unarmed(actor.PROFILE, value['case'],
                                   environment=env)
     derived = derivation.inspect_unarmed(environment=env)
-    need(route['owners'] == ['constant-vector-projection-source']
+    need(route['owners'] == [selected['owner']]
          and route['originalGoldens'] == 7
          and derived['runtimeInputPaths'] == 838
          and derived['originalGoldens'] == 108
@@ -238,7 +248,9 @@ def verify(value):
              tools['python']['path'], '-B', str(ROOT / derivation.DERIVED['path']),
              '--readable-sdk', '--readable-sdk-profile', 'runtime120-readable16-v1',
              '--compiler', str(binary), '--output', str(output),
-             '--report', str(report), '--ts-runtime', str(runtime_path)],
+             '--report', str(report), '--ts-runtime', str(runtime_path)]
+             + (['--source', str(ROOT / selected['source'])]
+                if selected['source'] is not None else []),
          'fixed default projection command or environment differs')
     need(value['producerClosure'] == {
         'status': 'LOCAL_NIX_RECIPE_ONLY',

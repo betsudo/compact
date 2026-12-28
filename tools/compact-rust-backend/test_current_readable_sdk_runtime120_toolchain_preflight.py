@@ -84,6 +84,59 @@ class LocalRuntime120PreflightTests(unittest.TestCase):
             with self.subTest(key=key), self.assertRaisesRegex(
                     ValueError, 'one unarmed same-platform default projection'):
                 reviewer.verify(other)
+        value['platform'] = producer.platform.system() + '/' + producer.platform.machine()
+        value['case'] = producer.INDICES_CASE
+        with self.assertRaisesRegex(ValueError, 'one unarmed same-platform default projection'):
+            reviewer.verify(value)
+        value['schema'] = producer.INDICES_SCHEMA
+        value['platform'] = 'Darwin/arm64'
+        with mock.patch.object(reviewer.platform, 'system', return_value='Darwin'), \
+             mock.patch.object(reviewer.platform, 'machine', return_value='arm64'), \
+             mock.patch.object(reviewer, '_source', side_effect=ValueError('next stage reached')):
+            with self.assertRaisesRegex(ValueError, 'next stage reached'):
+                reviewer.verify(value)
+
+    def test_second_projection_plan_pins_original_source_argument(self):
+        with tempfile.TemporaryDirectory(prefix='runtime120-indices-plan-') as temporary:
+            root = Path(temporary).resolve(strict=False)
+            compiler = root / 'compactc'
+            scheme = root / 'compactc-scheme'
+            runtime = root / 'runtime'
+            compiler.write_text('compiler')
+            scheme.write_text('scheme')
+            runtime.mkdir()
+            recipe = root / 'recipe.json'
+            recipe.write_text('{}')
+            tools = {'python': {'path': '/python'}, 'nix': {'path': '/nix'}}
+            route = {'status': 'UNARMED_SOURCE_PREFLIGHT_ONLY',
+                     'owners': ['constant-valued-vector-indices-source'],
+                     'originalGoldens': 7}
+            with mock.patch.object(producer, 'source_state', return_value={
+                    'head': 'h', 'tree': 't', 'root': str(producer.ROOT)}), \
+                 mock.patch.object(producer.provenance, 'compiler_recipe_identity',
+                                   return_value={'sha256': 'r'}), \
+                 mock.patch.object(producer, 'toolchain_snapshot', return_value=tools), \
+                 mock.patch.object(producer, '_runtime_snapshot',
+                                   return_value=(runtime, {'identity': 'runtime'})), \
+                 mock.patch.object(producer.actor, 'inspect_unarmed', return_value=route), \
+                 mock.patch.object(producer.derivation, 'inspect_unarmed', return_value={
+                     'status': 'UNARMED_STATIC_CHECKER_DERIVATION_ONLY',
+                     'runtimeInputPaths': 838, 'originalGoldens': 108}), \
+                 mock.patch.object(producer, '_binding_paths', return_value={}), \
+                 mock.patch.object(producer.candidate.physical, '_physical_file',
+                                   return_value=(b'', {'sha256': 'lock'})):
+                value = producer.snapshot(
+                    compiler, recipe, runtime, root / 'output', root / 'target',
+                    case=producer.INDICES_CASE)
+                self.assertEqual(value['schema'], producer.INDICES_SCHEMA)
+                self.assertEqual(value['case'], producer.INDICES_CASE)
+                self.assertEqual(value['plan']['argv'][-2:], [
+                    '--source', str(producer.ROOT / producer.CASES[
+                        producer.INDICES_CASE]['source'])])
+                self.assertFalse((root / 'output').exists())
+                with self.assertRaisesRegex(ValueError, 'one explicit projection case'):
+                    producer.snapshot(compiler, recipe, runtime, root / 'output',
+                                      root / 'target', case='direct-fold')
 
     def test_mixed_marker_dirty_source_and_existing_output_refuse_before_receipt(self):
         with tempfile.TemporaryDirectory(prefix='runtime120-preflight-') as temporary:
