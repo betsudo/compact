@@ -56,7 +56,19 @@ compile-fail refusals, Clippy and the signed claim chain. The same GO
 refused before a child started on reuse. Its rebuildable 1.9 GiB Cargo
 target was cleaned. This is a fourth local non-proof SDK result only.
 
-The three remaining non-proof readable invocations own 77 original whole-file
+At clean signed `047a0592`, the tuple return wrappers owner passed a separate
+one-use Mac SDK run. Independent audit matched all ten original whole-file
+goldens, generated Rust and TypeScript, 42 TypeScript cases and one Rust
+consumer measuring 42 cases/159 routes/68 replays. Both changed TypeScript
+tuple components, eight source refusals, five compile refusals, Clippy and
+the signed claim chain passed. Integrated Mac checks passed 51/51 with one
+expected skip; native Linux ARM64 Docker focused checks passed 9/9. Same-GO
+reuse was refused by the existing-output preflight before a second child,
+with claim and report hashes unchanged. The rebuildable 1.9 GiB Cargo
+target was cleaned. This is a fifth local non-proof SDK result only at its
+exact source head.
+
+The two remaining non-proof readable invocations own 67 original whole-file
 goldens. Qualify each explicit runtime120 owner route locally, then the seven
 proof routes. The sealed workflow still has fourteen historical readable SDK
 calls and old RAW flags. After the local owner gates pass, sign a new versioned

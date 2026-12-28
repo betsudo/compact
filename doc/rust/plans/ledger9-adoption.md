@@ -47,7 +47,19 @@ refusals, Clippy and the signed claim chain. Same-GO reuse refused before a
 child started. Its rebuildable 1.9 GiB Cargo target was cleaned. This is a
 fourth Darwin arm64 non-proof SDK result only, at its own source head.
 
-Next qualify the three remaining readable non-proof invocations with their 77
+At clean signed `047a0592`, the tuple return wrappers owner passed another
+one-use Mac SDK run. Independent audit matched all ten original whole-file
+goldens, generated Rust and TypeScript, 42 TypeScript cases and one Rust
+consumer measuring 42 cases, 159 routes and 68 replays. Both changed
+TypeScript tuple components, eight source refusals, five compile refusals,
+Clippy and the signed claim chain passed. Integrated local checks passed
+51/51 with one expected skip on Mac and 9/9 in Docker Linux ARM64. Same-GO
+reuse was refused by the existing-output preflight before a second child;
+claim and report hashes stayed unchanged. Its rebuildable 1.9 GiB Cargo
+target was cleaned. This is a fifth Darwin arm64 non-proof SDK result only;
+the exact source head is retained in the audit receipt.
+
+Next qualify the two remaining readable non-proof invocations with their 67
 original goldens, then seven proof invocations under explicit runtime120 owner
 routes. Version and sign the workflow and delegations with historical
 pass/live refusal controls before one full #841 CI run. Source430 v3 also pins the sealed
