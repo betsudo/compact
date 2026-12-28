@@ -950,9 +950,12 @@ fn configure_current_extended_epoch() {
     println!("cargo::rustc-check-cfg=cfg(compact_extended_current_api)");
     println!("cargo::rustc-check-cfg=cfg(compact_extended_readable_api)");
     println!("cargo::rustc-check-cfg=cfg(compact_extended_pr831_readable_api)");
+    println!("cargo::rustc-check-cfg=cfg(compact_extended_runtime120_proof_api)");
     println!("cargo::rerun-if-env-changed=COMPACT_EXTENDED_READABLE_SDK_PROFILE");
+    println!("cargo::rerun-if-env-changed=COMPACT_RUNTIME120_READABLE_PROOF_EPOCH");
     println!("cargo::rustc-env=COMPACT_EXTENDED_READABLE_COMPILED_PROFILE=");
     println!("cargo::rustc-env=COMPACT_EXTENDED_READABLE_COMPILED_AUTHORITY=");
+    println!("cargo::rustc-env=COMPACT_RUNTIME120_READABLE_COMPILED_PROOF_EPOCH=");
     println!("cargo::rerun-if-env-changed=COMPACT_EXTENDED_READABLE_SDK_EPOCH");
     println!("cargo::rustc-env=COMPACT_EXTENDED_READABLE_COMPILED_EPOCH=");
     println!("cargo::rerun-if-env-changed=COMPACT_EXTENDED_API_SOURCE_EPOCH");
@@ -960,7 +963,8 @@ fn configure_current_extended_epoch() {
     assert!(
         std::env::var_os("COMPACT_EXTENDED_API_SOURCE_EPOCH").is_none()
             && std::env::var_os("COMPACT_EXTENDED_READABLE_SDK_EPOCH").is_none()
-            && std::env::var_os("COMPACT_EXTENDED_READABLE_SDK_PROFILE").is_none(),
+            && std::env::var_os("COMPACT_EXTENDED_READABLE_SDK_PROFILE").is_none()
+            && std::env::var_os("COMPACT_RUNTIME120_READABLE_PROOF_EPOCH").is_none(),
         "extended epoch requires compile-time extended-current-api SDK feature"
     );
     // Cargo needs the disabled includes; standalone std-only admission has no OUT_DIR.
@@ -1035,9 +1039,12 @@ fn configure_current_extended_epoch() {
     println!("cargo::rustc-check-cfg=cfg(compact_extended_current_api)");
     println!("cargo::rustc-check-cfg=cfg(compact_extended_readable_api)");
     println!("cargo::rustc-check-cfg=cfg(compact_extended_pr831_readable_api)");
+    println!("cargo::rustc-check-cfg=cfg(compact_extended_runtime120_proof_api)");
     println!("cargo::rerun-if-env-changed=COMPACT_EXTENDED_READABLE_SDK_PROFILE");
+    println!("cargo::rerun-if-env-changed=COMPACT_RUNTIME120_READABLE_PROOF_EPOCH");
     println!("cargo::rustc-env=COMPACT_EXTENDED_READABLE_COMPILED_PROFILE=");
     println!("cargo::rustc-env=COMPACT_EXTENDED_READABLE_COMPILED_AUTHORITY=");
+    println!("cargo::rustc-env=COMPACT_RUNTIME120_READABLE_COMPILED_PROOF_EPOCH=");
     println!("cargo::rerun-if-env-changed=COMPACT_EXTENDED_READABLE_SDK_EPOCH");
     println!("cargo::rustc-env=COMPACT_EXTENDED_READABLE_COMPILED_EPOCH=");
     println!("cargo::rerun-if-env-changed=COMPACT_EXTENDED_API_SOURCE_EPOCH");
@@ -1051,17 +1058,36 @@ fn configure_current_extended_epoch() {
     .unwrap();
     let readable_marker = std::env::var_os("COMPACT_EXTENDED_READABLE_SDK_EPOCH");
     let profile_marker = std::env::var_os("COMPACT_EXTENDED_READABLE_SDK_PROFILE");
-    let pr831 = match profile_marker.as_deref() {
-        None => false,
+    let proof_marker = std::env::var_os("COMPACT_RUNTIME120_READABLE_PROOF_EPOCH");
+    let (pr831, runtime120_proof) = match profile_marker.as_deref() {
+        None => (false, false),
         Some(value) if value == std::ffi::OsStr::new("pr831-cohort-v1") => {
             assert!(
-                readable_marker.is_some(),
+                readable_marker.is_some() && proof_marker.is_none(),
                 "profile requires explicit readable SDK epoch"
             );
-            true
+            (true, false)
+        }
+        Some(value) if value == std::ffi::OsStr::new("runtime120-readable16-proof-v1") => {
+            assert_eq!(
+                proof_marker.as_deref(),
+                Some(std::ffi::OsStr::new(
+                    "0186983ca84f803c6f54fe2cbd73fcc1e874901bdb0f21c5a0d926758d4d9ad0"
+                )),
+                "runtime120 proof requires the exact reviewed input epoch"
+            );
+            assert!(
+                readable_marker.is_some(),
+                "runtime120 proof requires readable SDK epoch"
+            );
+            (false, true)
         }
         _ => panic!("unknown/empty/nonUnicode readable SDK profile"),
     };
+    assert!(
+        runtime120_proof || proof_marker.is_none(),
+        "proof epoch requires runtime120 proof profile"
+    );
     let Some(marker) = std::env::var_os("COMPACT_EXTENDED_API_SOURCE_EPOCH") else {
         assert!(
             readable_marker.is_none() && profile_marker.is_none(),
@@ -1357,7 +1383,142 @@ fn configure_current_extended_epoch() {
         );
         current
     }
+    fn runtime120_proof_runtime(
+        root: &Path,
+        historical: &serde_json::Value,
+        inputs: &mut BTreeMap<String, PathBuf>,
+    ) -> BTreeMap<String, serde_json::Value> {
+        // Bind the reviewed source view, not an environment-supplied pin table.
+        const VIEW: &str =
+            "tools/compact-rust-backend/tests/current-readable-raw-v3/runtime-view.json";
+        const CANDIDATE: &str =
+            "tools/compact-rust-backend/tests/current-readable-raw-v3/source-candidate.json";
+        let view_pin = serde_json::json!({"path":VIEW,"bytes":2667,"sha256":"f867eccf1db577bd753670267a8f2586f0ccf8ef71d3bcfef014ac06ca4dcbfa","mode":"100644"});
+        bind(root, &view_pin, inputs);
+        let view: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(root.join(VIEW)).unwrap()).unwrap();
+        assert_eq!(
+            view["schema"],
+            "compact-current-readable-raw-runtime-projected-view/v1"
+        );
+        assert_eq!(view["status"], "UNARMED_DATA_REVIEWED");
+        assert_eq!(view["qualified"], false);
+        assert_eq!(view["proofExecuted"], false);
+        assert_eq!(view["sourceCandidate"]["path"], CANDIDATE);
+        bind(root, &view["sourceCandidate"], inputs);
+        bind(root, &view["runtimeData"], inputs);
+        let data: serde_json::Value = serde_json::from_slice(
+            &std::fs::read(root.join(view["runtimeData"]["path"].as_str().unwrap())).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(data["runtimeSourceCandidate"], view["sourceCandidate"]);
+        let candidate: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(root.join(CANDIDATE)).unwrap()).unwrap();
+        assert_eq!(
+            candidate["schema"],
+            "compact-current-readable-raw-runtime-source-candidate/v1"
+        );
+        assert_eq!(candidate["status"], "SOURCE_ONLY_UNQUALIFIED");
+        assert_eq!(candidate["predecessor"], view["predecessor"]);
+        // Read the old 118 pins as sealed data. Calling its old live selector
+        // here would (correctly) refuse the two changed runtime120 files.
+        bind(root, &view["predecessor"], inputs);
+        let predecessor: serde_json::Value = serde_json::from_slice(
+            &std::fs::read(root.join(view["predecessor"]["path"].as_str().unwrap())).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(predecessor["schema"], "current-readable-raw-byte-reuse/v2");
+        bind(root, &predecessor["baseTable"], inputs);
+        let base: serde_json::Value = serde_json::from_slice(
+            &std::fs::read(root.join(predecessor["baseTable"]["path"].as_str().unwrap())).unwrap(),
+        )
+        .unwrap();
+        let previous_rows = base["familySDK"]["sharedMetadata"]["runtimePins"]
+            .as_array()
+            .expect("historical PR831 runtime pins");
+        let previous = previous_rows
+            .iter()
+            .map(|pin| (pin["path"].as_str().unwrap().to_owned(), pin.clone()))
+            .collect::<BTreeMap<_, _>>();
+        assert_eq!((previous_rows.len(), previous.len()), (118, 118));
+        assert_eq!(candidate["runtimeSourceCount"], 120);
+        assert_eq!(candidate["contextSourceCount"], 189);
+        assert_eq!(
+            candidate["addedRuntimePaths"],
+            serde_json::json!([
+                "runtime-rs/src/recording/external_call.rs",
+                "runtime-rs/src/transaction/external_call.rs"
+            ])
+        );
+        assert_eq!(
+            candidate["changedRuntimePaths"],
+            serde_json::json!([
+                "runtime-rs/src/recording.rs",
+                "runtime-rs/src/transaction.rs"
+            ])
+        );
+        let old = historical["runtime"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|pin| (pin["path"].as_str().unwrap().to_owned(), pin))
+            .collect::<BTreeMap<_, _>>();
+        assert_eq!(old.len(), 836);
+        let rows = candidate["runtimePins"]
+            .as_array()
+            .expect("runtime120 pins");
+        let current = rows
+            .iter()
+            .map(|pin| (pin["path"].as_str().unwrap().to_owned(), pin.clone()))
+            .collect::<BTreeMap<_, _>>();
+        assert_eq!((rows.len(), current.len(), previous.len()), (120, 120, 118));
+        let added = current
+            .keys()
+            .filter(|name| !previous.contains_key(*name))
+            .map(String::as_str)
+            .collect::<std::collections::BTreeSet<_>>();
+        assert_eq!(
+            added,
+            std::collections::BTreeSet::from([
+                "runtime-rs/src/recording/external_call.rs",
+                "runtime-rs/src/transaction/external_call.rs"
+            ])
+        );
+        let changed = current
+            .iter()
+            .filter_map(|(name, pin)| (previous.get(name) != Some(pin)).then_some(name.as_str()))
+            .filter(|name| !added.contains(name))
+            .collect::<std::collections::BTreeSet<_>>();
+        assert_eq!(
+            changed,
+            std::collections::BTreeSet::from([
+                "runtime-rs/src/recording.rs",
+                "runtime-rs/src/transaction.rs"
+            ])
+        );
+        assert!(
+            current
+                .keys()
+                .all(|name| old.contains_key(name) || added.contains(name.as_str()))
+        );
+        let mut projection = old
+            .iter()
+            .map(|(name, pin)| (name.clone(), (*pin).clone()))
+            .collect::<BTreeMap<_, _>>();
+        projection.extend(current.clone());
+        assert_eq!(projection.len(), 838);
+        let sorted = projection.values().collect::<Vec<_>>();
+        assert_eq!(
+            digest(&serde_json::to_vec(&sorted).unwrap()),
+            "0186983ca84f803c6f54fe2cbd73fcc1e874901bdb0f21c5a0d926758d4d9ad0"
+        );
+        for name in &added {
+            bind(root, &current[*name], inputs);
+        }
+        current
+    }
     let mut profile_authority = None;
+    let mut profile_signature = None;
     let mut readable_table = None;
     if readable {
         assert_eq!(
@@ -1458,18 +1619,29 @@ fn configure_current_extended_epoch() {
             bind(&root, &row["sdkManifest"], &mut inputs);
             bind(&root, &row["sdkLibrary"], &mut inputs);
         }
-        let current_runtime = pr831.then(|| pr831_runtime(&root, &value, &mut inputs));
+        let previous_runtime = pr831.then(|| pr831_runtime(&root, &value, &mut inputs));
+        let current_runtime = if runtime120_proof {
+            Some(runtime120_proof_runtime(&root, &value, &mut inputs))
+        } else {
+            previous_runtime
+        };
         for key in ["runtime", "provenance"] {
             for pin in value[key].as_array().expect("complete readable input pins") {
                 let name = pin["path"].as_str().expect("readable runtime path");
                 let selected = if key == "runtime"
+                    && runtime120_proof
+                    && current_runtime.as_ref().unwrap().contains_key(name)
+                {
+                    current_runtime.as_ref().unwrap().get(name).unwrap()
+                } else if key == "runtime"
                     && pr831
                     && matches!(
                         name,
                         "runtime-rs/Cargo.toml"
                             | "runtime-rs/compatibility.json"
                             | "runtime-rs/src/secp256r1_recovery.rs"
-                    ) {
+                    )
+                {
                     current_runtime
                         .as_ref()
                         .unwrap()
@@ -1490,6 +1662,51 @@ fn configure_current_extended_epoch() {
                 "cargo::rustc-env=COMPACT_EXTENDED_READABLE_COMPILED_AUTHORITY=9786b595e1372e9606d3febfb044c1a5626785842ba212e201199ce49a42662b"
             );
             println!("cargo::rustc-cfg=compact_extended_pr831_readable_api");
+        }
+        if runtime120_proof {
+            const AUTHORITY: &str = "tools/compact-rust-backend/tests/current-readable-sdk-runtime120/output-authority.json";
+            const SIGNATURE: &str = "tools/compact-rust-backend/tests/current-readable-sdk-runtime120/output-authority.json.asc";
+            let subject_pin = serde_json::json!({"path":AUTHORITY,"bytes":3803,"sha256":"cea3c87cc9f04ca0b7771560fcd9876f9f964cfad925970a19f55ed4e33f7e3d","mode":"100644"});
+            let signature_pin = serde_json::json!({"path":SIGNATURE,"bytes":870,"sha256":"054dd939bf65c2c4f32a3408cc11f0ea3ef194b352db46f232bfd86781c4c9cb","mode":"100644"});
+            bind(&root, &subject_pin, &mut inputs);
+            bind(&root, &signature_pin, &mut inputs);
+            let subject: serde_json::Value =
+                serde_json::from_slice(&std::fs::read(root.join(AUTHORITY)).unwrap()).unwrap();
+            assert_eq!(
+                subject["schema"],
+                "compact-readable-sdk-runtime120-output-authority/v1"
+            );
+            assert_eq!(
+                subject["grant"],
+                "READABLE16_ORIGINAL_GOLDEN_EXPECTATIONS_ONLY"
+            );
+            assert_eq!(subject["counts"]["runtimeSources"], 120);
+            assert_eq!(subject["counts"]["originalGoldens"], 108);
+            assert_eq!(
+                subject["auditedGoldenAggregateSHA256"],
+                "1be6d0e850910a9e03e31f6de881c3e0273ca8fe7c551a4a05768717c9078d98"
+            );
+            assert_eq!(subject["proofExecuted"], false);
+            assert_eq!(
+                subject["sourceView"]["sha256"],
+                "f867eccf1db577bd753670267a8f2586f0ccf8ef71d3bcfef014ac06ca4dcbfa"
+            );
+            profile_authority = Some(root.join(AUTHORITY));
+            profile_signature = Some(root.join(SIGNATURE));
+            println!(
+                "cargo::rustc-env=COMPACT_EXTENDED_READABLE_COMPILED_PROFILE=runtime120-readable16-proof-v1"
+            );
+            println!(
+                "cargo::rustc-env=COMPACT_EXTENDED_READABLE_COMPILED_AUTHORITY=cea3c87cc9f04ca0b7771560fcd9876f9f964cfad925970a19f55ed4e33f7e3d"
+            );
+            println!(
+                "cargo::rustc-env=COMPACT_RUNTIME120_READABLE_COMPILED_PROOF_EPOCH=0186983ca84f803c6f54fe2cbd73fcc1e874901bdb0f21c5a0d926758d4d9ad0"
+            );
+            println!("cargo::rustc-cfg=compact_extended_runtime120_proof_api");
+            // The separate signed proof grant and one-use launcher are not yet
+            // implemented. Keep this source binding executable as a refusal
+            // preflight, but never emit a selectable proof runner from it.
+            panic!("runtime120 proof profile awaits a signed one-use proof grant");
         }
         println!("cargo::rustc-env=COMPACT_EXTENDED_READABLE_COMPILED_EPOCH={READABLE_SHA}");
         readable_table = Some(readable_path);
@@ -1513,6 +1730,13 @@ fn configure_current_extended_epoch() {
         writeln!(
             &mut code,
             "const EXTENDED_READABLE_PROFILE_AUTHORITY: &[u8] = include_bytes!({path:?});"
+        )
+        .unwrap();
+    }
+    if let Some(path) = profile_signature {
+        writeln!(
+            &mut code,
+            "const EXTENDED_READABLE_PROFILE_SIGNATURE: &[u8] = include_bytes!({path:?});"
         )
         .unwrap();
     }

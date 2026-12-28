@@ -26,6 +26,7 @@ type Selection = (
     Option<OsString>,
     Option<OsString>,
     Option<OsString>,
+    Option<OsString>,
     Result<bool, String>,
 );
 static SELECTED: OnceLock<Selection> = OnceLock::new();
@@ -52,6 +53,11 @@ fn decide_pair(
 const PR831_PROFILE: &str = "pr831-cohort-v1";
 const PR831_AUTHORITY_SHA: &str =
     "9786b595e1372e9606d3febfb044c1a5626785842ba212e201199ce49a42662b";
+const RUNTIME120_PROOF_PROFILE: &str = "runtime120-readable16-proof-v1";
+const RUNTIME120_GOLDEN_AUTHORITY_SHA: &str =
+    "cea3c87cc9f04ca0b7771560fcd9876f9f964cfad925970a19f55ed4e33f7e3d";
+const RUNTIME120_PROOF_EPOCH: &str =
+    "0186983ca84f803c6f54fe2cbd73fcc1e874901bdb0f21c5a0d926758d4d9ad0";
 fn decide_profile(
     compiled: &str,
     authority: &str,
@@ -66,6 +72,11 @@ fn decide_profile(
         {
             Ok(true)
         }
+        (RUNTIME120_PROOF_PROFILE, RUNTIME120_GOLDEN_AUTHORITY_SHA, Some(value))
+            if active && readable && value == OsStr::new(RUNTIME120_PROOF_PROFILE) =>
+        {
+            Ok(false)
+        }
         _ => Err("readable SDK profile differs from immutable compiled authority".into()),
     }
 }
@@ -73,7 +84,8 @@ pub(super) fn selection() -> Result<bool, Box<dyn Error>> {
     let marker = std::env::var_os("COMPACT_EXTENDED_API_SOURCE_EPOCH");
     let readable_marker = std::env::var_os("COMPACT_EXTENDED_READABLE_SDK_EPOCH");
     let profile_marker = std::env::var_os("COMPACT_EXTENDED_READABLE_SDK_PROFILE");
-    let (first, first_readable, first_profile, result) = SELECTED.get_or_init(|| {
+    let proof_marker = std::env::var_os("COMPACT_RUNTIME120_READABLE_PROOF_EPOCH");
+    let (first, first_readable, first_profile, first_proof, result) = SELECTED.get_or_init(|| {
         let result = decide_pair(
             env!("COMPACT_EXTENDED_COMPILED_EPOCH"),
             env!("COMPACT_EXTENDED_READABLE_COMPILED_EPOCH"),
@@ -91,12 +103,39 @@ pub(super) fn selection() -> Result<bool, Box<dyn Error>> {
             if profile != cfg!(compact_extended_pr831_readable_api) {
                 return Err("readable SDK profile cfg differs".into());
             }
+            let compiled_proof_epoch =
+                option_env!("COMPACT_RUNTIME120_READABLE_COMPILED_PROOF_EPOCH").unwrap_or("");
+            if !compiled_proof_epoch.is_empty() && compiled_proof_epoch != RUNTIME120_PROOF_EPOCH {
+                return Err("unknown compiled runtime120 proof epoch".into());
+            }
+            let proof = decide(compiled_proof_epoch, proof_marker.as_deref())?;
+            if proof != cfg!(compact_extended_runtime120_proof_api)
+                || proof
+                    != (profile_marker.as_deref() == Some(OsStr::new(RUNTIME120_PROOF_PROFILE)))
+            {
+                return Err("runtime120 proof profile and epoch differ".into());
+            }
             #[cfg(compact_extended_pr831_readable_api)]
             if hex::encode(
                 midnight_base_crypto::hash::persistent_hash(EXTENDED_READABLE_PROFILE_AUTHORITY).0,
             ) != PR831_AUTHORITY_SHA
             {
                 return Err("compiled pr831 readable authority differs".into());
+            }
+            #[cfg(compact_extended_runtime120_proof_api)]
+            if hex::encode(
+                midnight_base_crypto::hash::persistent_hash(EXTENDED_READABLE_PROFILE_AUTHORITY).0,
+            ) != RUNTIME120_GOLDEN_AUTHORITY_SHA
+                || hex::encode(
+                    midnight_base_crypto::hash::persistent_hash(
+                        EXTENDED_READABLE_PROFILE_SIGNATURE,
+                    )
+                    .0,
+                ) != "054dd939bf65c2c4f32a3408cc11f0ea3ef194b352db46f232bfd86781c4c9cb"
+                || env!("COMPACT_RUNTIME120_READABLE_COMPILED_PROOF_EPOCH")
+                    != RUNTIME120_PROOF_EPOCH
+            {
+                return Err("compiled runtime120 proof source authority differs".into());
             }
             if active
                 != cfg!(any(
@@ -130,10 +169,15 @@ pub(super) fn selection() -> Result<bool, Box<dyn Error>> {
             marker.clone(),
             readable_marker.clone(),
             profile_marker.clone(),
+            proof_marker.clone(),
             result,
         )
     });
-    if first != &marker || first_readable != &readable_marker || first_profile != &profile_marker {
+    if first != &marker
+        || first_readable != &readable_marker
+        || first_profile != &profile_marker
+        || first_proof != &proof_marker
+    {
         return Err("extended source selection changed during invocation".into());
     }
     result.clone().map_err(Into::into)
@@ -1402,6 +1446,58 @@ mod tests {
                     true,
                     true,
                     Some(OsStr::from_bytes(b"\xff"))
+                )
+                .is_err()
+            );
+        }
+    }
+    #[test]
+    fn runtime120_proof_profile_requires_distinct_authority_and_epoch() {
+        let selected = Some(OsStr::new(RUNTIME120_PROOF_PROFILE));
+        let epoch = Some(OsStr::new(RUNTIME120_PROOF_EPOCH));
+        assert_eq!(
+            decide_profile(
+                RUNTIME120_PROOF_PROFILE,
+                RUNTIME120_GOLDEN_AUTHORITY_SHA,
+                true,
+                true,
+                selected
+            ),
+            Ok(false)
+        );
+        assert_eq!(decide(RUNTIME120_PROOF_EPOCH, epoch), Ok(true));
+        assert!(decide(RUNTIME120_PROOF_EPOCH, None).is_err());
+        assert!(decide("", epoch).is_err());
+        assert!(decide(RUNTIME120_PROOF_EPOCH, Some(OsStr::new("unknown"))).is_err());
+        assert!(decide_profile(PR831_PROFILE, PR831_AUTHORITY_SHA, true, true, selected).is_err());
+        assert!(
+            decide_profile(
+                RUNTIME120_PROOF_PROFILE,
+                PR831_AUTHORITY_SHA,
+                true,
+                true,
+                selected
+            )
+            .is_err()
+        );
+        assert!(
+            decide_profile(
+                RUNTIME120_PROOF_PROFILE,
+                RUNTIME120_GOLDEN_AUTHORITY_SHA,
+                true,
+                true,
+                Some(OsStr::new(PR831_PROFILE))
+            )
+            .is_err()
+        );
+        for (active, readable) in [(false, false), (true, false), (false, true)] {
+            assert!(
+                decide_profile(
+                    RUNTIME120_PROOF_PROFILE,
+                    RUNTIME120_GOLDEN_AUTHORITY_SHA,
+                    active,
+                    readable,
+                    selected
                 )
                 .is_err()
             );
