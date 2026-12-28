@@ -2501,3 +2501,28 @@ funded application/replay, native Linux integration, public EntryPoint
 admission, or real joint two-contract finalization. Both held routes and the
 broad compatibility goal remain open. Retained receipts are under
 `ledger9-shared-call-proof-binding-20261224`.
+
+### 2026-12-28 — Staged #839 and the unarmed runtime-120 successor
+
+The final #839 head `6cce60a2` is staged-source only, mergeable and exact-head
+CI green. Its private external-call plan refuses ordinary rendering; it does
+not carry the held five runtime implementation paths. The clean local successor
+trial `8f7ac219` restores the 69 compiler + 120 runtime source view. On Darwin
+arm64, 22 original no-proof RAW source commands matched all 25 selected owners,
+both original frontend refusals matched literal diagnostics, and two of 56
+signed Vector SDK byte cases matched. The feature-enabled external-call runtime
+test passed 15/15 on Darwin arm64 and 15/15 in offline Docker Linux aarch64.
+These are separate source, output and runtime observations, not proof or native
+x86 admission.
+
+The sibling `current_vector_source430_v3_inputs.py` joins the current signed
+RAW/SDK source identities to immutable PR831 predecessor bytes and explicitly
+reports `UNARMED_BYTE_INPUT_CANDIDATE`. It accepts no owner receipts or request
+to issue Source430, proof or native authority. The PR831 delegation, workflow,
+entry and hydration remain sealed. After #839 merges, rebuild this successor
+on the merged tree, rerun the exact-head output checks and both complete
+original Vector owners (31+25 generators and 50+32 consumer cases), then
+review a separate v3 Root delegation and native x86/proof gate. Public
+EntryPoint, funded strict replay and real two-contract finalization remain
+held. Evidence and the exact 56-case roster are in
+`ledger9-shared-call-proof-binding-20261224`.

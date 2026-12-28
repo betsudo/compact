@@ -3261,3 +3261,21 @@ funded application/replay, native Linux integration, or real secure two-contract
 transaction is qualified here. Public invocation and joint finalization remain
 held; the broad milestone remains incomplete. Evidence is under
 `ledger9-shared-call-proof-binding-20261224`.
+
+### 2026-12-28 — Runtime-120 Source430 inputs remain unarmed
+
+#839 is a green, staged-source-only PR. The implementation and its signed
+runtime-120 source view remain local in the successor trial. At clean `8f7ac219`,
+Mac no-proof checks matched 22/22 original RAW source commands, 25/25 selected
+owners and both original frontend refusals. Two signed Vector SDK byte cases
+matched; the complete 56-case original owner suites have not run at that head.
+The opt-in external-call runtime test passed 15/15 on Mac and Docker Linux
+ARM64 with Rust 1.99 and the `ledger-transaction` feature.
+
+The local v3 Source430 input join is deliberately unarmed. It binds the
+69 compiler + 120 runtime source domain and signed RAW/SDK identities to
+the sealed PR831 predecessor bytes, but issues no Source430, proof, native or
+application grant. After #839 merges, rerun current-head outputs and both
+complete original Vector owners before reviewing a new sibling delegation.
+Native x86, proof verification, funded strict application/replay, public
+EntryPoint and the real two-contract transaction remain open.
