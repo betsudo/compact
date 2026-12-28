@@ -9,25 +9,33 @@ isolated SDK step before that guard refused constant Vector projection. A
 larger runner does not address the cohort mismatch. Keep one PR active and
 qualify each successor locally on macOS and Docker before full GitHub CI.
 
-Clean local repair head `d67de7f` binds the current 69 compiler and 120 runtime
+Clean local repair head `5afb9464` binds the current 69 compiler and 120 runtime
 sources to the original readable16 cohort. Native x86 capture at exact
 `e9406c` passed an independent ZIP audit: 16/108 readable goldens and 56
 original Vector cases with 565 stable plus 168 root-bound whole-file matches.
 Separate Root-signed readable and native x86 Vector policies grant golden
 expectations only. The 838-path helper, seven-route actor and derived projection
-checker remain unarmed and refuse SDK execution. The historical PR831 policy
-and sealed Compiler Build workflow are unchanged. The capture and local tests
+checker have an explicit one-case, Root-signed local execution gate. The
+historical PR831 policy and sealed Compiler Build workflow are unchanged. The capture and local tests
 do not qualify proofs, funded application or native integration.
 
 Chez Scheme binary hashes differed across captures under one Nix store path;
-the exact cause remains unproven. Pin the selected run's Scheme bytes and
-producer closure identity before an execution grant. An exact-head Mac arm64
-toolchain preflight passed independent review without SDK execution; it must
-be renewed at the final clean head in a private output directory. Next review
-and sign a one-case execution authority and GO, then test one non-proof
-projection. The sealed workflow still has fourteen historical readable SDK
-calls and old RAW flags. Qualify explicit runtime120 owner routes locally,
-then sign a new versioned workflow/delegation with historical pass and live
+the exact cause remains unproven. The selected run pinned its Scheme bytes and
+producer closure identity. At clean signed `5afb9464`, a fresh one-use
+Root-signed Mac arm64 GO executed the original constant-vector-projection SDK
+checker. Independent post-run audit matched all seven original whole-file
+goldens, 17 Rust consumer tests, TypeScript 5 pure, 7 stateful and 3 refusal
+cases, source and compile-fail refusals, generated Rust and TypeScript, and
+2,356 physical premise hashes. The same GO was refused on reuse. The audit is
+`pr841-adapter-independent-postrun-20261228/audit.json` under the retained
+Ledger 9 shared call-proof evidence. This is one local non-proof SDK owner,
+not proof, funded application or native Linux qualification.
+
+The six remaining non-proof readable invocations own 101 original whole-file
+goldens. Qualify each explicit runtime120 owner route locally, then the seven
+proof routes. The sealed workflow still has fourteen historical readable SDK
+calls and old RAW flags. After the local owner gates pass, sign a new versioned
+workflow and delegation with historical pass and live
 refusal controls before one full #841 CI run. Public EntryPoint and real
 two-contract joint finalization remain held; the broad milestone is incomplete.
 

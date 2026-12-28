@@ -4,20 +4,27 @@
 
 PR #839 is merged; #841 is the only active draft. Nine published failing
 leaves reach the historical PR831 RAW physical-pin guard, which correctly
-refuses the changed runtime. Local signed successor work at `d67de7f` retains
-the original readable16 fixtures, validates the 69+120 source cohort and 838
-runtime input paths, and keeps SDK execution disabled. A separate Root-signed
-policy authenticates 108 golden expectations only. Independent native x86
-capture at `e9406c` matches all 56 original Vector cases, 565 stable members
+refuses the changed runtime. Local signed successor work at `5afb9464` retains
+the original readable16 fixtures and validates the 69+120 source cohort and
+838 runtime input paths. A separate Root-signed policy authenticates 108 golden
+expectations only. Independent native x86 capture at `e9406c` matches all 56
+original Vector cases, 565 stable members
 and 168 root-bound roles. Its separate signed policy grants original output
 expectations only; it does not grant SDK, proof or application status.
 
-Next is a fresh exact-head Mac arm64 preflight in a private output directory,
-followed by reviewed one-case execution authority and GO. Then run one explicit
-non-proof SDK projection with exact compiler, Scheme, Cargo, Node, TypeScript
-runtime and producer closure binding. Then qualify the other six readable API
-and seven proof invocations under explicit runtime120 owner routes. Version
-and sign the workflow and delegations with historical pass/live refusal
+At clean signed `5afb9464`, a fresh one-use Root-signed Mac arm64 GO executed
+the original constant-vector-projection SDK checker. Independent post-run audit
+matched seven whole-file goldens, 17 Rust consumer tests, TypeScript 5 pure,
+7 stateful and 3 refusal cases, source and compile-fail refusals, generated
+Rust and TypeScript, and 2,356 physical premise hashes. Reuse of that GO was
+refused. The retained audit is
+`pr841-adapter-independent-postrun-20261228/audit.json` under the Ledger 9
+shared call-proof evidence. This qualifies one local non-proof SDK owner only;
+it grants no proof, funded application or native Linux status.
+
+Next qualify the six remaining readable non-proof invocations with their 101
+original goldens, then seven proof invocations under explicit runtime120 owner
+routes. Version and sign the workflow and delegations with historical pass/live refusal
 controls before one full #841 CI run. The Scheme compiler bytes varied
 across captures despite one Nix store path, so path equality alone cannot
 authorize execution. Ledger 8 and archived Forge evidence remain preserved;
