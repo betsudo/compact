@@ -725,3 +725,13 @@ signed original goldens. The profile refuses pending a separate proof grant.
 Focused Mac and Docker Linux ARM64 source tests pass 3/3, and an offline Rust
 1.99 check passes with `-D warnings`. Proofs, funded strict application and
 replay remain open, as do native x86 and held public two-contract finalization.
+
+### PR #841 Map proof grant source (29 December 2026)
+
+At local signed `9c38a53`, the one-use Map proof launcher and Rust runner
+recheck the signed live grant for each allowed Map command. Source reviews
+closed a disk-budget defect and a retained-binary expiry bypass; grant
+refusals pass 9/9 on Mac and Docker Linux ARM64, with strict Rust 1.99
+checks on the isolated candidate. The original PR831 workflow is preserved.
+No GO or runtime-120 proof has run. Fresh two-call proof verification, funded
+strict application, replay refusal and native Linux qualification remain open.

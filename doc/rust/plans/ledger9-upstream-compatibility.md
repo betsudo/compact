@@ -2666,3 +2666,20 @@ and Docker Linux ARM64 source tests pass 3/3; integrated Rust 1.99 offline
 strict application, replay or native x86 acceptance follows from this slice.
 The next gate is a Map-specific signed grant and exact-head proof run, followed
 by independent receipt/artifact audit and the other six original proof owners.
+
+### 2026-12-29 — #841 Map proof grant source integrated, execution pending
+
+Local signed `9c38a53` contains the Map-specific signed authority/GO and
+one-use launcher, plus a Rust runner admission that rechecks the live grant
+before each allowed invocation. The allowed routes cover k7 material check,
+the original changed-IR/program refusals, the two `put` proofs and a separate
+same-runner verifier invocation. Independent review found and resolved a
+disk-budget path bug and a post-expiry retained-binary bypass. The original
+PR831 route and its workflow remain unchanged. Mac/Docker Linux ARM64 Python
+grant refusals pass 9/9; focused Rust strict compile/mode checks passed on
+the isolated signed candidate. The new read-only Map postrun auditor withholds
+overall qualification until separate grant and artifact audits pass.
+
+No GO, keys, runtime-120 proof, funded application, replay or native x86 result
+is claimed. The next bounded gate is exact-head preflight and unsigned
+authority review, then genuine Map proof/application/replay execution.

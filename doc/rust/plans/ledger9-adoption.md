@@ -3410,3 +3410,19 @@ passes with `-D warnings`. The exclusive 3.9 GiB target was removed. No
 runtime-120 proof, independent verification, funded application or replay
 qualified. Next is the Map-specific grant, then both original `put` calls and
 their fresh proof/application/refusal audit before any hosted CI.
+
+### 2026-12-29 — Map proof one-use gate ready for exact-head qualification
+
+Local signed `9c38a53` integrates a distinct Map-only authority/GO validator,
+atomic claim, inherited child token and watchdog. The Rust proof runner checks
+the live signed grant on every invocation before dispatch, including the two
+original changed-IR/program refusal paths. Independent source reviews closed
+a disk-budget path bug and a retained-binary expiry bypass. Python grant
+refusals pass 9/9 on Mac and Docker Linux ARM64; strict Rust 1.99 checks and
+the focused Map mode test passed on the isolated signed source. The read-only
+postrun auditor checks ten original Map goldens, proofs, keys, material,
+application and replay bytes but cannot grant execution credit by itself.
+No GO has been signed and no runtime-120 proof or funded transaction has run.
+Next: freeze a clean combined-head compiler recipe, unsigned authority and
+preflight; independently review them, then run the original two `put` proofs
+with fresh keys and default-strict funded replay refusal.
