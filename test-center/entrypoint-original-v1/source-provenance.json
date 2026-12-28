@@ -1,0 +1,202 @@
+{
+  "schema": "compact-original-entrypoint-source-snapshot/v1",
+  "revision": "672bd0f226f47a7d036c5c074ce71fbe1af1925e",
+  "status": "STAGING_ONLY_NOT_EXECUTED",
+  "files": [
+    {
+      "path": "upstream/runtime/package.json",
+      "bytes": 1910,
+      "sha256": "d4ba5cbbd311b32b491d74959a3a683106fd1f7e29f810f09c2e48eaa83defeb",
+      "mode": 420,
+      "source": "runtime/package.json",
+      "blob": "e50e2d4221367e4f2c0b42f3dfa2f5d1247002ab"
+    },
+    {
+      "path": "upstream/test-center/ccc-util.ts",
+      "bytes": 13576,
+      "sha256": "84f629e363c11407608e29bd1eea3ca778876f6e206f0414e3edc359f9ae29b5",
+      "mode": 420,
+      "source": "test-center/ccc-util.ts",
+      "blob": "855ae37ebd22e244010b9e52b14256e553c23e72"
+    },
+    {
+      "path": "upstream/test-center/util.ts",
+      "bytes": 6368,
+      "sha256": "0ffad8731b1502798896e22550540bb05e4f07e7cea2a0ea0d24eda47efe155f",
+      "mode": 420,
+      "source": "test-center/util.ts",
+      "blob": "f4722c4829a213b55d2171bc49f143389d7b92c5"
+    },
+    {
+      "path": "upstream/test-center/key-provider.ts",
+      "bytes": 3866,
+      "sha256": "b4ee4a35fc3f66eef374803218a46388a5e1dc2a6d0760c694d2300a89c238e3",
+      "mode": 420,
+      "source": "test-center/key-provider.ts",
+      "blob": "ae372df9a0ac7d3ad1dba5eb2a8597ef98b0c26b"
+    },
+    {
+      "path": "upstream/test-center/fixtures/verifier-keys/README.md",
+      "bytes": 2246,
+      "sha256": "5da3a632a6da16c07fcfdaca5f92ea7bf777b733c5e193727c1dfaa44739fab7",
+      "mode": 420,
+      "source": "test-center/fixtures/verifier-keys/README.md",
+      "blob": "3710ef0b0ef98b4b70d6a5ec500e3fc2fbd74426"
+    },
+    {
+      "path": "upstream/test-center/fixtures/verifier-keys/template.verifier",
+      "bytes": 1351,
+      "sha256": "2fad72b1f185d02b1f16a9b91a22d9cc55d8b4af5bda7d183ba07a43e5f0c2c6",
+      "mode": 420,
+      "source": "test-center/fixtures/verifier-keys/template.verifier",
+      "blob": "f43c5484c234f79c9614afb0c157310945ba1415"
+    },
+    {
+      "path": "upstream/test-center/package.json",
+      "bytes": 386,
+      "sha256": "8a0f89b1aee2f10449de82ea062f93286733da2bd6bc46504bbedd85eda291bf",
+      "mode": 420,
+      "source": "test-center/package.json",
+      "blob": "74af4fb5c7aa2cfe2153659feaf47bc76477fd74"
+    },
+    {
+      "path": "upstream/test-center/package-lock.json",
+      "bytes": 43047,
+      "sha256": "f9cefea27fcd9dd516068bcfbc40e530a30fd7eef8eb0af4152d01b44a85e16d",
+      "mode": 420,
+      "source": "test-center/package-lock.json",
+      "blob": "a63d8aeda98164ecc69ac2227d124647ba122c50"
+    },
+    {
+      "path": "upstream/test-center/vitest.config.ts",
+      "bytes": 1232,
+      "sha256": "3dd491ae09178b4fa48896c9bc2ea6ad8a88d1c4bd912a93b69f7cfc837f0fde",
+      "mode": 420,
+      "source": "test-center/vitest.config.ts",
+      "blob": "c2990d3ec3b1562d836fa6629c763db6298e5d44"
+    },
+    {
+      "path": "upstream/test-center/tsconfig.json",
+      "bytes": 295,
+      "sha256": "303ef20dd02005b8fe4db3bc88319442f969ad195902c8fc0a365eb1b40c4a6f",
+      "mode": 420,
+      "source": "test-center/tsconfig.json",
+      "blob": "1f86a33681e680f88f9f5c653e26a181d9a6d16c"
+    },
+    {
+      "path": "upstream/test-center/tsconfig.test.json",
+      "bytes": 125,
+      "sha256": "0f8c9249b36fd7fa6913ad708fe87866094f23b1574c5f07cab19dbf1f92eb0a",
+      "mode": 420,
+      "source": "test-center/tsconfig.test.json",
+      "blob": "82ee9b03d32714cd7808ec5f935b70766722f50d"
+    },
+    {
+      "path": "upstream/test-center/run-test",
+      "bytes": 860,
+      "sha256": "4de1eb4b35f7c3a1b152b6f4cce1ed8994d3df36089a8bb25f7215f2a212b80d",
+      "mode": 493,
+      "source": "test-center/run-test",
+      "blob": "d0d50531de475cefd832806a90618c7c4597c020"
+    },
+    {
+      "path": "upstream/test-center/composable/EntryPoint/Callee.compact",
+      "bytes": 1264,
+      "sha256": "89263a08b98928b7b9c4b750588c6bc2226784ceaf62a660511042c2126a51c7",
+      "mode": 420,
+      "source": "test-center/composable/EntryPoint/Callee.compact",
+      "blob": "fe86ef7cac1de9b4eeaddce05de698e7ce6a8f3c"
+    },
+    {
+      "path": "upstream/test-center/composable/EntryPoint/Caller.compact",
+      "bytes": 1238,
+      "sha256": "25a4e30241457760d4c0ec5d317fa283ace17a7b91dd67928a13a6ed390b6df6",
+      "mode": 420,
+      "source": "test-center/composable/EntryPoint/Caller.compact",
+      "blob": "18c37fa4e861582a7eae226fe2f2a31c8b341dff"
+    },
+    {
+      "path": "upstream/test-center/ts/composable/entry-point.ts",
+      "bytes": 4329,
+      "sha256": "3b3e8995988e50121749ba5c59a593da326ec58786590e5a688d96ec7740785d",
+      "mode": 420,
+      "source": "test-center/ts/composable/entry-point.ts",
+      "blob": "07f59167c08f9c673ab4340a53c071679a975b44"
+    },
+    {
+      "path": "upstream/compiler/prelude.ts.raw",
+      "bytes": 436,
+      "sha256": "f9108f045a4576ae2ac167977e18ecbbef6d326701b3b26309f190868a95e050",
+      "mode": 420
+    }
+  ],
+  "spans": [
+    {
+      "path": "upstream/compiler/stage-javascript.ss.raw",
+      "bytes": 7432,
+      "sha256": "4541fffdea657f844c8dd6065f39fb9a8b8e1914bde42cee1e8f92d5c1690ed1",
+      "mode": 420,
+      "source": "compiler/test.ss",
+      "blob": "5f1d429d03ab46608b77c59737e0d2c72fc00d06",
+      "sourceBytes": 3315328,
+      "sourceSha256": "46d627e168311a5a0d7d4397fab8c1d177a36dd5cfd75ea91b3e5a62d5d83b5a",
+      "startByte": 33010,
+      "endByteExclusive": 40442,
+      "startLine": 748,
+      "endLine": 875
+    },
+    {
+      "path": "upstream/compiler/entrypoint-group.ss.raw",
+      "bytes": 273,
+      "sha256": "424b7ce573fbb5b0a7e1be4162ec3c3857faa71c0b81fa0f399235e52d63a82f",
+      "mode": 420,
+      "source": "compiler/test.ss",
+      "blob": "5f1d429d03ab46608b77c59737e0d2c72fc00d06",
+      "sourceBytes": 3315328,
+      "sourceSha256": "46d627e168311a5a0d7d4397fab8c1d177a36dd5cfd75ea91b3e5a62d5d83b5a",
+      "startByte": 2472217,
+      "endByteExclusive": 2472490,
+      "startLine": 64465,
+      "endLine": 64469
+    },
+    {
+      "path": "upstream/compiler/prelude.ss.raw",
+      "bytes": 774,
+      "sha256": "e8d990708776b897c76babb26821bd5cbfc37924af016dedae22cf0871468aa9",
+      "mode": 420,
+      "source": "compiler/test.ss",
+      "blob": "5f1d429d03ab46608b77c59737e0d2c72fc00d06",
+      "sourceBytes": 3315328,
+      "sourceSha256": "46d627e168311a5a0d7d4397fab8c1d177a36dd5cfd75ea91b3e5a62d5d83b5a",
+      "startByte": 35467,
+      "endByteExclusive": 36241,
+      "startLine": 795,
+      "endLine": 808
+    }
+  ],
+  "originalOrder": [
+    "Callee",
+    "Caller"
+  ],
+  "originalAssertions": {
+    "honest": {
+      "result": "990",
+      "balance": "990",
+      "decoys": "0",
+      "payments": "1"
+    },
+    "declaredSiblingBeforeTranscriptRefusal": {
+      "result": "10",
+      "balance": "1000",
+      "decoys": "1",
+      "payments": "1"
+    },
+    "refusal": "/transcript/i"
+  },
+  "templateRole": "opaque original TestChain envelope carrier; not contract-under-test keys, no proof qualification",
+  "compilerProfiles": {
+    "interoperabilityBaseline": "released Compact 0.36.0 / released runtime 0.21.0 / Ledger SDK 9.1.0.1; not executed here",
+    "pinnedMainstreamSource": "runtime package 0.21.101; onchain runtime ^4.0.0-rc.3; source package ranges are not released SDK1 qualification",
+    "currentFork": "must be explicitly supplied and source/tool-bound; no baseline equivalence claim"
+  }
+}

@@ -71,7 +71,8 @@ pub(super) fn bindings(bindings: &[Binding]) -> bool {
                 | Operation::EcAdd { .. }
                 | Operation::Secp256k1Unary { .. }
                 | Operation::Convert { .. } => {}
-                Operation::Call { .. }
+                Operation::ExternalCall { .. }
+                | Operation::Call { .. }
                 | Operation::Witness { .. }
                 | Operation::OwnPublicKey
                 | Operation::CreateZswapInput { .. }

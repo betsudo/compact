@@ -170,8 +170,8 @@ class CapturedConsumerControls(unittest.TestCase):
         self.assertEqual(native['actualProducerAndMaterial']['actualNewScheme']['sha256'],'fc8c1bb86086be1f2aa63200f3b7eb9ad4745540743d8122aa6965b6979f8c6e')
 
     def test_workflow_whole_inverse_and_unchanged_authorization(self):
-        from test_native_current75_observation import previous_source430_workflow
-        text=previous_source430_workflow((route.ROOT/'.github/workflows/rust-backend-checks.yml').read_text());old=previous_workflow(text)
+        from test_native_current75_observation import previous_pr828_readability,previous_source430_workflow
+        text=previous_source430_workflow((route.ROOT/'.github/workflows/rust-backend-checks.yml').read_text());old=previous_pr828_readability(previous_workflow(text))
         self.assertEqual(hashlib.sha256(old.encode()).hexdigest(),OLD_WORKFLOW_SHA)
         auth=lambda t:t.split('  native-current75-observation-authorization:\n',1)[1].split('  native-current75-observation-producer:\n',1)[0]
         self.assertEqual(auth(text),auth(old))

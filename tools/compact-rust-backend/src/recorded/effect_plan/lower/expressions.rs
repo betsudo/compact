@@ -18,6 +18,7 @@ use super::super::validate;
 use super::*;
 mod assertions;
 mod conversions;
+mod external;
 mod literals;
 mod persistent;
 mod queries;
@@ -163,6 +164,9 @@ impl Lowerer<'_> {
             Expr::UnsignedCast { .. } => Self::conversion_operation,
             Expr::Assert { .. } => Self::assertion_operation,
             Expr::WitnessCall { .. } => Self::witness_operation,
+            Expr::ExternalContractCall { .. } if self.private_external_calls => {
+                Self::external_operation
+            }
             Expr::ExternalContractCall { .. } => {
                 return Err(self.unsupported_expression_reason(
                     expression,

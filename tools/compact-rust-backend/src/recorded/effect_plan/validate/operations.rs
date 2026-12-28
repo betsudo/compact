@@ -391,6 +391,35 @@ pub(super) fn validate(
             use_value(threshold)?;
             threshold.ty == uint("18446744073709551615") && *ty == Type::Boolean
         }
+        Operation::ExternalCall {
+            site,
+            receiver,
+            arguments,
+        } => {
+            let source = declarations
+                .external_site(*site)
+                .ok_or_else(|| invalid(path, "unknown private external source site"))?;
+            let signature = crate::external_contract_calls::validate_signature(
+                &source.declaration,
+                &source.circuit,
+                arguments.len(),
+            )
+            .map_err(|error| invalid(path, error.to_string()))?;
+            use_value(receiver)?;
+            for value in arguments {
+                use_value(value)?;
+            }
+            source.path == *path
+                && *receiver == source.receiver
+                && *arguments == source.arguments
+                && receiver.ty == source.declaration.reference_type
+                && signature.result_type == *ty
+                && signature
+                    .parameter_types
+                    .iter()
+                    .zip(arguments)
+                    .all(|(t, v)| *t == v.ty)
+        }
         Operation::Witness {
             declaration,
             arguments,

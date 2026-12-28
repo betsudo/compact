@@ -3233,3 +3233,33 @@ combined-head qualification is required, not automatic integration.
 
 Finish this gas iteration and the next coherent PR, save the handoff, then pause
 new migration features and stabilize existing PRs and the merge-stream plan.
+
+### 2026-12-27 — Private call binding: local source and typecheck progress
+
+The retained full-slice evidence at `83811de` passed 29 entrypoint, 45
+external-call IR and 29 binding helper checks with Chez 10.3 under emulated
+AMD64 on a Linux ARM64 host. That Scheme binding recipe is deferred from #839:
+changing three compiler Source69 files requires a new signed current75/Vector
+cohort. The PR keeps the previously signed compiler epoch and stages the
+test-only private Rust source/effect plan. The Rust
+backend's 2,102 original active tests passed before its new nominal assertion
+was repaired; that focused assertion then passed. A real `Map<Uint<64>,
+Bytes<2048>>` replay regression first reached `FinalContextMismatch`; the
+semantic-state repair passed all 15 external-call outcome tests. The private
+Caller generated from actual IR (`4cf9d231…`) and its checked-dispatch provider
+typechecked on Mac ARM64 and Linux ARM64 Docker with Rust 1.99 and the **local**
+ledger crate 1.0.2 in that full-slice trial. These are source, focused-test and
+compile-only results from a retained full-slice trial, not qualification of the
+narrowed PR head. The runtime recording and transaction binding stays on the
+held successor: those changes add two runtime files and alter two existing
+ones, while sealed RAW v2 and PR831 capture the prior 118-file runtime. #839
+keeps their exact live identities; new runtime behavior requires a distinct
+120-file SDK/RAW authority and proof qualification.
+
+The pinned original EntryPoint adapter preserved 19 source identities and
+staged 25 outputs as `STAGED_NOT_EXECUTED`. No generated private/public
+EntryPoint call, released Ledger 9.1.0.1 SDK proof or independent verification, strict
+funded application/replay, native Linux integration, or real secure two-contract
+transaction is qualified here. Public invocation and joint finalization remain
+held; the broad milestone remains incomplete. Evidence is under
+`ledger9-shared-call-proof-binding-20261224`.

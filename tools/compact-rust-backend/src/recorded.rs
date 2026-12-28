@@ -61,6 +61,10 @@ mod helpers;
 mod helpers_reference;
 mod item;
 #[cfg(test)]
+mod private_external_driver;
+#[cfg(test)]
+pub(crate) use private_external_driver::render_items as render_private_external_items;
+#[cfg(test)]
 mod opaque_map_migration_tests;
 #[cfg(test)]
 mod opaque_set_migration_tests;

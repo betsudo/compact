@@ -2475,3 +2475,32 @@ combined-head qualification is required, not automatic integration.
 
 Finish this gas iteration and the next coherent PR, save the handoff, then pause
 new migration features and stabilize existing PRs and the merge-stream plan.
+
+### 2026-12-27 — Private call-proof binding remains a local compile slice
+
+The retained full-slice trial at `83811de` passed Docker Chez 10.3 frontend
+entrypoint/external-IR/binding owners (29/45/29) under emulated AMD64 on Linux
+ARM64. The Scheme binding recipe is deferred from #839 because the three
+changed compiler Source69 files require a new signed current75/Vector cohort.
+#839 keeps the signed compiler epoch and carries the test-only private Rust
+source/effect-plan slice. The 2,102 original active Rust backend tests passed before a
+new assertion repair; the focused repaired test passed. Actual
+`Map<Uint<64>, Bytes<2048>>` replay failed with `FinalContextMismatch` before
+the semantic-state repair, then all 15 external-call outcome tests passed.
+Actual compiler IR generated the private Caller (`4cf9d231…`) in the full-slice
+trial; the complete
+Caller plus checked-dispatch provider typechecked on Mac ARM64 and Linux ARM64
+Docker with Rust 1.99 and local ledger crate 1.0.2. Those results do not qualify
+the narrowed PR head. The runtime binding remains on a held successor: two
+changed and two added runtime files require a new explicit 120-file SDK/RAW
+authority. The old RAW v2 and PR831 118-file capture stay sealed and continue
+to bind the live runtime in #839; the private test driver is not an executable
+generated API in this PR.
+
+The adapter retained the pinned EntryPoint originals and 19 source identities;
+its 25 outputs are `STAGED_NOT_EXECUTED`. This adds no original execution,
+released Ledger 9.1.0.1 SDK proof or independent-verification credit, default-strict
+funded application/replay, native Linux integration, public EntryPoint
+admission, or real joint two-contract finalization. Both held routes and the
+broad compatibility goal remain open. Retained receipts are under
+`ledger9-shared-call-proof-binding-20261224`.

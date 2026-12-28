@@ -1,0 +1,20 @@
+{
+  "schema": "compact-original-entrypoint-bundles/v1",
+  "sourceProfile": "current-fork-private-v3-contract-statements",
+  "contracts": {
+    "Callee": {
+      "bundle": "/absolute/owned/generated/Callee",
+      "registeredSources": [
+        {"path": "test-center/composable/EntryPoint/Callee.compact", "file": "/absolute/owned/sources/Callee.compact"},
+        {"path": "compiler/standard-library.compact", "file": "/absolute/owned/sources/standard-library.compact"}
+      ]
+    },
+    "Caller": {
+      "bundle": "/absolute/owned/generated/Caller",
+      "registeredSources": [
+        {"path": "test-center/composable/EntryPoint/Caller.compact", "file": "/absolute/owned/sources/Caller.compact"},
+        {"path": "compiler/standard-library.compact", "file": "/absolute/owned/sources/standard-library.compact"}
+      ]
+    }
+  }
+}

@@ -56,9 +56,12 @@ pub(super) struct Lowered {
     pub plan: Plan,
     pub certificates: Certificates,
     pub vector_projections: VectorProjectionBindings,
+    pub external_sites: Vec<super::private_external::ExternalSite>,
 }
 
 struct Lowerer<'a> {
+    private_external_calls: bool,
+    external_sites: Vec<super::private_external::ExternalSite>,
     observer: Option<&'a dyn RefusalObserver>,
     declarations: &'a Declarations,
     circuits: &'a HashMap<&'a str, &'a StatefulCircuit>,
@@ -102,6 +105,27 @@ pub(super) fn lower_with_pure_calls_observed<'a>(
     circuits: &'a HashMap<&'a str, &'a StatefulCircuit>,
     observer: Option<&'a dyn RefusalObserver>,
 ) -> Result<Lowered, LoweringRejection> {
+    lower_with_external_mode(circuit, declarations, pure, circuits, observer, false)
+}
+
+#[cfg(test)]
+pub(super) fn lower_private_external<'a>(
+    circuit: &StatefulCircuit,
+    declarations: &'a Declarations,
+    pure: &'a HashMap<&'a str, &'a PureCircuit>,
+    circuits: &'a HashMap<&'a str, &'a StatefulCircuit>,
+) -> Result<Lowered, LoweringRejection> {
+    lower_with_external_mode(circuit, declarations, pure, circuits, None, true)
+}
+
+fn lower_with_external_mode<'a>(
+    circuit: &StatefulCircuit,
+    declarations: &'a Declarations,
+    pure: &'a HashMap<&'a str, &'a PureCircuit>,
+    circuits: &'a HashMap<&'a str, &'a StatefulCircuit>,
+    observer: Option<&'a dyn RefusalObserver>,
+    private_external_calls: bool,
+) -> Result<Lowered, LoweringRejection> {
     declarations
         .types()
         .validate_at_observed(&circuit.result, "return_value", observer)?;
@@ -111,6 +135,8 @@ pub(super) fn lower_with_pure_calls_observed<'a>(
     }
     let (max_call_depth, max_expanded_steps) = crate::resource_limits::recording_call_limits();
     let mut lower = Lowerer {
+        private_external_calls,
+        external_sites: Vec::new(),
         observer,
         declarations,
         circuits,
@@ -167,6 +193,7 @@ pub(super) fn lower_with_pure_calls_observed<'a>(
         plan,
         certificates: lower.pure.into_certificates(),
         vector_projections: lower.vector_projections,
+        external_sites: lower.external_sites,
     })
 }
 
