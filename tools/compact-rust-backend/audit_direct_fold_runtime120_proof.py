@@ -250,6 +250,20 @@ def component_snapshots(components, output, *, post_cleanup_data_only=False):
                  f'{name}: physical source changed')
 
 
+def require_parameter_coverage(material):
+    """Requested Fold geometry must be present among all verified SDK parameters."""
+    parameters = material.get('parameters')
+    need(type(parameters) is list
+         and material.get('requested_parameter_k') == [6, 7, 8]
+         and {6, 7, 8}.issubset(
+             {row.get('k') for row in parameters if type(row) is dict}),
+         'requested Fold k6/k7/k8 parameter coverage differs')
+    for k in (6, 7, 8):
+        need(sum(row.get('k') == k and row.get('name') == f'bls_midnight_2p{k}'
+                 for row in parameters if type(row) is dict) == 1,
+             f'official Fold k{k} parameter entry differs')
+
+
 def audit(output, expected_head, parameter_cache, *, post_cleanup_data_only=False):
     need(sys.pycache_prefix == '/dev/null',
          'isolated Python bytecode required for direct Fold proof audit')
@@ -413,12 +427,11 @@ def audit(output, expected_head, parameter_cache, *, post_cleanup_data_only=Fals
     material = read_json(output / 'proof-material.json')
     need(material['format'] == 'compact-proof-material/v1'
          and material['mode'] == 'verify-only'
-         and material['requested_parameter_k'] == [6, 7, 8]
          and material['verification'] ==
              'all files checked against locked upstream SHA256 tables'
-         and Path(material['cache_directory']).resolve(strict=True) == parameter_cache
-         and {row['k'] for row in material['parameters']} == {6, 7, 8},
+         and Path(material['cache_directory']).resolve(strict=True) == parameter_cache,
          'official full Fold parameter verification differs')
+    require_parameter_coverage(material)
     for k, digest in PARAMETER_SHA256.items():
         need(sha(parameter_cache / f'bls_midnight_2p{k}') == digest
              and any(row.get('k') == k and row.get('name') ==

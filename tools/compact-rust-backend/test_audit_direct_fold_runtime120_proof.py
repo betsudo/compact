@@ -82,6 +82,27 @@ class DirectFoldProofAuditorTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 auditor.validate_summary(changed, 'inline-branch')
 
+    def test_requested_fold_parameters_allow_verified_builtin_geometry(self):
+        material = {
+            'requested_parameter_k': [6, 7, 8],
+            'parameters': [
+                {'k': k, 'name': f'bls_midnight_2p{k}'}
+                for k in (6, 7, 8, 13, 14, 15)],
+        }
+        auditor.require_parameter_coverage(material)
+        missing = copy.deepcopy(material)
+        missing['parameters'] = [row for row in missing['parameters'] if row['k'] != 8]
+        with self.assertRaisesRegex(ValueError, 'parameter coverage differs'):
+            auditor.require_parameter_coverage(missing)
+        changed = copy.deepcopy(material)
+        changed['parameters'][0]['name'] = 'unreviewed-parameter'
+        with self.assertRaisesRegex(ValueError, 'k6 parameter entry differs'):
+            auditor.require_parameter_coverage(changed)
+        changed = copy.deepcopy(material)
+        changed['requested_parameter_k'] = [6, 7]
+        with self.assertRaisesRegex(ValueError, 'parameter coverage differs'):
+            auditor.require_parameter_coverage(changed)
+
     def test_runner_source_or_explicit_weaker_post_cleanup_mode(self):
         with tempfile.TemporaryDirectory(prefix='fold-audit-components-') as temporary:
             root = Path(temporary).resolve(strict=True)
