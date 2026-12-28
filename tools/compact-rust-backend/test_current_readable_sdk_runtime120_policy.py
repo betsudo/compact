@@ -14,7 +14,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Unsigned controls before a separately reviewed runtime120 policy signing."""
+"""Signed runtime120 golden-expectation and refusal controls."""
 
 import json
 import unittest
@@ -39,9 +39,48 @@ class Runtime120ReadablePolicyTests(unittest.TestCase):
         self.assertFalse(hasattr(policy, 'activate'))
         self.assertFalse(hasattr(policy, 'compare_signed'))
 
-    def test_unsigned_policy_cannot_return_expectations(self):
-        with self.assertRaisesRegex(ValueError, 'signed runtime120 readable output policy required'):
-            policy.expected_goldens(historical.READABLE_OWNERS[0], environment={})
+    def test_signed_policy_returns_only_complete_original_golden_expectations(self):
+        table = historical._readable_rows()
+        expected = candidate._golden_entries(table)
+        actual = []
+        first = historical.READABLE_OWNERS[0]
+        signed = policy.expected_goldens(first, environment={})
+        # One real detached-signature check; the finite roster scan then holds
+        # that result fixed instead of repeating a GPG and 189-pin walk 15 times.
+        with mock.patch.object(policy, '_signed_context', return_value=(None, None, {})):
+            results = [signed] + [policy.expected_goldens(owner, environment={})
+                                  for owner in historical.READABLE_OWNERS[1:]]
+            for owner, result in zip(historical.READABLE_OWNERS, results):
+                self.assertEqual(result['status'], 'SIGNED_ORIGINAL_GOLDEN_EXPECTATIONS')
+                self.assertEqual(result['grant'], policy.GRANT)
+                for key in ('qualified', 'readableSdkSelected', 'sdkExecuted',
+                            'proofExecuted', 'source430Issued'):
+                    self.assertIs(result[key], False)
+                actual.extend([owner, row['generatedPath'], row['sha256'], row['bytes']]
+                              for row in result['goldens'])
+            with self.assertRaisesRegex(ValueError, 'owner outside signed runtime120'):
+                policy.expected_goldens('not-an-owner', environment={})
+        self.assertEqual(sorted(actual), expected)
+
+    def test_missing_and_tampered_signature_refused(self):
+        original = policy._physical_file
+
+        def missing(path):
+            if path == policy.SIGNATURE:
+                raise FileNotFoundError(path)
+            return original(path)
+
+        with mock.patch.object(policy, '_physical_file', side_effect=missing):
+            with self.assertRaisesRegex(ValueError, 'signed runtime120 readable output policy required'):
+                policy.expected_goldens(historical.READABLE_OWNERS[0], environment={})
+
+        def tampered(path):
+            body, pin = original(path)
+            return (b'broken signature', pin) if path == policy.SIGNATURE else (body, pin)
+
+        with mock.patch.object(policy, '_physical_file', side_effect=tampered):
+            with self.assertRaisesRegex(ValueError, 'signed v3 RAW-only output authority required'):
+                policy.expected_goldens(historical.READABLE_OWNERS[0], environment={})
 
     def test_changed_subject_and_code_pin_refused(self):
         original = policy._physical_file
