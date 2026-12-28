@@ -14,6 +14,8 @@
 // limitations under the License.
 
 //! Separate immutable extended source/SDK/IR/Program selection. Primary50 is untouched.
+#[cfg(any(test, compact_extended_runtime120_literal_vector_proof_api))]
+use sha2::{Digest, Sha256};
 use std::{
     error::Error,
     ffi::{OsStr, OsString},
@@ -23,6 +25,7 @@ use std::{
 #[cfg(any(compact_extended_current_api, compact_extended_readable_api))]
 include!(concat!(env!("OUT_DIR"), "/current_extended_inputs.rs"));
 type Selection = (
+    Option<OsString>,
     Option<OsString>,
     Option<OsString>,
     Option<OsString>,
@@ -119,6 +122,52 @@ fn map_proof_mode(arguments: &[OsString], generated: &Path) -> Option<&'static s
         _ => None,
     }
 }
+#[cfg(any(test, compact_extended_runtime120_literal_vector_proof_api))]
+fn literal_vector_proof_mode(arguments: &[OsString], generated: &Path) -> Option<&'static str> {
+    match arguments {
+        [mode, root]
+            if mode.as_os_str() == OsStr::new("--constant-vector-projection")
+                && (root.as_os_str() == generated.as_os_str()
+                    || generated.parent().is_some_and(|parent| {
+                        ["changed-ir", "changed-index", "changed-program"]
+                            .iter()
+                            .any(|name| root.as_os_str() == parent.join(name).as_os_str())
+                    })) =>
+        {
+            Some("literal-vector")
+        }
+        [mode, root]
+            if mode.as_os_str() == OsStr::new("--vector-projection-verify")
+                && root.as_os_str() == generated.as_os_str() =>
+        {
+            Some("verify")
+        }
+        [mode, verify, parameter, k]
+            if mode.as_os_str() == OsStr::new("--prepare-proof-material")
+                && verify.as_os_str() == OsStr::new("--verify-only")
+                && parameter.as_os_str() == OsStr::new("--parameter-k")
+                && k.as_os_str() == OsStr::new("7") =>
+        {
+            Some("material")
+        }
+        _ => None,
+    }
+}
+#[cfg(any(test, compact_extended_runtime120_literal_vector_proof_api))]
+fn verify_literal_vector_live_source(
+    path: &Path,
+    expected_bytes: usize,
+    expected_sha256: &str,
+) -> Result<(), Box<dyn Error>> {
+    if !path.is_absolute() || !std::fs::symlink_metadata(path)?.file_type().is_file() {
+        return Err("physical absolute literal Vector proof source required".into());
+    }
+    let bytes = std::fs::read(path)?;
+    if bytes.len() != expected_bytes || format!("{:x}", Sha256::digest(&bytes)) != expected_sha256 {
+        return Err("live literal Vector proof source differs from compiled pin".into());
+    }
+    Ok(())
+}
 #[cfg(compact_extended_runtime120_proof_api)]
 fn verify_map_proof_runner_grant(
     mode: &str,
@@ -206,103 +255,246 @@ fn verify_map_proof_runner_grant(
     }
     Ok(())
 }
+#[cfg(compact_extended_runtime120_literal_vector_proof_api)]
+fn verify_literal_vector_proof_runner_grant(
+    mode: &str,
+    requested_root: &Path,
+    generated: &Path,
+) -> Result<(), Box<dyn Error>> {
+    let gate = option_env!("COMPACT_RUNTIME120_LITERAL_VECTOR_PROOF_GATE")
+        .ok_or("compiled literal Vector proof gate required")?;
+    let locator_names = [
+        "RUNTIME120_LITERAL_VECTOR_PROOF_AUTHORITY",
+        "RUNTIME120_LITERAL_VECTOR_PROOF_PREFLIGHT",
+        "RUNTIME120_LITERAL_VECTOR_PROOF_GO",
+        "RUNTIME120_LITERAL_VECTOR_PROOF_CLAIM",
+    ];
+    let locators = locator_names
+        .iter()
+        .map(|name| std::env::var_os(name).ok_or("literal Vector proof grant locator required"))
+        .collect::<Result<Vec<_>, _>>()?;
+    if locators.iter().any(|path| !Path::new(path).is_absolute())
+        || std::env::var_os("RUNTIME120_LITERAL_VECTOR_PROOF_CAP_FD").is_some()
+    {
+        return Err(
+            "absolute literal Vector proof locators and consumed child token required".into(),
+        );
+    }
+    let requested_text = requested_root
+        .to_str()
+        .ok_or("UTF-8 signed literal Vector proof requested root required")?;
+    for (path, bytes, sha256) in [
+        (
+            Path::new(gate),
+            env!("COMPACT_RUNTIME120_LITERAL_VECTOR_PROOF_GATE_BYTES").parse::<usize>()?,
+            env!("COMPACT_RUNTIME120_LITERAL_VECTOR_PROOF_GATE_SHA256"),
+        ),
+        (
+            Path::new(env!("COMPACT_RUNTIME120_LITERAL_VECTOR_PROOF_CORE")),
+            env!("COMPACT_RUNTIME120_LITERAL_VECTOR_PROOF_CORE_BYTES").parse::<usize>()?,
+            env!("COMPACT_RUNTIME120_LITERAL_VECTOR_PROOF_CORE_SHA256"),
+        ),
+    ] {
+        verify_literal_vector_live_source(path, bytes, sha256)?;
+    }
+    let admitted = std::process::Command::new("python3")
+        .args(["-E", "-s", "-S", "-B", "-X", "pycache_prefix=/dev/null"])
+        .arg(gate)
+        .arg("verify-runner-grant")
+        .arg("--authority")
+        .arg(&locators[0])
+        .arg("--preflight")
+        .arg(&locators[1])
+        .arg("--go")
+        .arg(&locators[2])
+        .arg("--claim")
+        .arg(&locators[3])
+        .arg("--mode")
+        .arg(mode)
+        .arg("--generated")
+        .arg(requested_text)
+        .output()?;
+    if !admitted.status.success() || admitted.stdout.len() > 4096 || admitted.stderr.len() > 4096 {
+        return Err("signed live literal Vector proof runner admission refused".into());
+    }
+    let value: serde_json::Value = serde_json::from_slice(&admitted.stdout)?;
+    let fields = std::collections::BTreeSet::from([
+        "schema",
+        "status",
+        "sourceHead",
+        "authoritySHA256",
+        "preflightSHA256",
+        "goSHA256",
+        "claimSHA256",
+        "output",
+        "generated",
+        "mode",
+        "proofExecutionGranted",
+        "proofExecuted",
+    ]);
+    if value
+        .as_object()
+        .ok_or("literal Vector proof runner admission object required")?
+        .keys()
+        .map(String::as_str)
+        .collect::<std::collections::BTreeSet<_>>()
+        != fields
+        || value["schema"] != "compact-runtime120-literal-vector-runner-admission/v1"
+        || value["status"] != "SIGNED_CLAIMED_RUNNER_ADMITTED"
+        || value["proofExecutionGranted"] != true
+        || value["proofExecuted"] != false
+        || value["generated"].as_str() != Some(requested_text)
+        || value["output"].as_str() != Some(env!("COMPACT_RUNTIME120_LITERAL_VECTOR_PROOF_OUTPUT"))
+        || value["output"].as_str() != generated.parent().and_then(Path::to_str)
+        || value["mode"].as_str() != Some(mode)
+        || value["sourceHead"].as_str()
+            != option_env!("COMPACT_RUNTIME120_LITERAL_VECTOR_PROOF_SOURCE_HEAD")
+        || value["authoritySHA256"].as_str()
+            != option_env!("COMPACT_RUNTIME120_LITERAL_VECTOR_PROOF_AUTHORITY_SHA256")
+        || value["preflightSHA256"].as_str()
+            != option_env!("COMPACT_RUNTIME120_LITERAL_VECTOR_PROOF_PREFLIGHT_SHA256")
+        || value["goSHA256"].as_str()
+            != option_env!("COMPACT_RUNTIME120_LITERAL_VECTOR_PROOF_GO_SHA256")
+        || value["claimSHA256"].as_str()
+            != option_env!("COMPACT_RUNTIME120_LITERAL_VECTOR_PROOF_CLAIM_SHA256")
+    {
+        return Err(
+            "runtime120 literal Vector proof runner admission differs from compiled grant".into(),
+        );
+    }
+    Ok(())
+}
 pub(super) fn selection() -> Result<bool, Box<dyn Error>> {
     let marker = std::env::var_os("COMPACT_EXTENDED_API_SOURCE_EPOCH");
     let readable_marker = std::env::var_os("COMPACT_EXTENDED_READABLE_SDK_EPOCH");
     let profile_marker = std::env::var_os("COMPACT_EXTENDED_READABLE_SDK_PROFILE");
     let proof_marker = std::env::var_os("COMPACT_RUNTIME120_READABLE_PROOF_EPOCH");
-    let (first, first_readable, first_profile, first_proof, result) = SELECTED.get_or_init(|| {
-        let result = decide_pair(
-            env!("COMPACT_EXTENDED_COMPILED_EPOCH"),
-            env!("COMPACT_EXTENDED_READABLE_COMPILED_EPOCH"),
-            marker.as_deref(),
-            readable_marker.as_deref(),
-        )
-        .and_then(|(active, readable)| {
-            let profile = decide_profile(
-                option_env!("COMPACT_EXTENDED_READABLE_COMPILED_PROFILE").unwrap_or(""),
-                option_env!("COMPACT_EXTENDED_READABLE_COMPILED_AUTHORITY").unwrap_or(""),
-                active,
-                readable,
-                profile_marker.as_deref(),
-            )?;
-            if profile != cfg!(compact_extended_pr831_readable_api) {
-                return Err("readable SDK profile cfg differs".into());
-            }
-            let compiled_proof_epoch =
-                option_env!("COMPACT_RUNTIME120_READABLE_COMPILED_PROOF_EPOCH").unwrap_or("");
-            if !compiled_proof_epoch.is_empty() && compiled_proof_epoch != RUNTIME120_PROOF_EPOCH {
-                return Err("unknown compiled runtime120 proof epoch".into());
-            }
-            let proof = decide(compiled_proof_epoch, proof_marker.as_deref())?;
-            if proof != cfg!(compact_extended_runtime120_proof_api)
-                || proof
-                    != (profile_marker.as_deref() == Some(OsStr::new(RUNTIME120_PROOF_PROFILE)))
-            {
-                return Err("runtime120 proof profile and epoch differ".into());
-            }
-            #[cfg(compact_extended_pr831_readable_api)]
-            if hex::encode(
-                midnight_base_crypto::hash::persistent_hash(EXTENDED_READABLE_PROFILE_AUTHORITY).0,
-            ) != PR831_AUTHORITY_SHA
-            {
-                return Err("compiled pr831 readable authority differs".into());
-            }
-            #[cfg(compact_extended_runtime120_proof_api)]
-            if hex::encode(
-                midnight_base_crypto::hash::persistent_hash(EXTENDED_READABLE_PROFILE_AUTHORITY).0,
-            ) != RUNTIME120_GOLDEN_AUTHORITY_SHA
-                || hex::encode(
+    let literal_proof_marker =
+        std::env::var_os("COMPACT_RUNTIME120_READABLE_LITERAL_VECTOR_PROOF_EPOCH");
+    let (first, first_readable, first_profile, first_proof, first_literal_proof, result) = SELECTED
+        .get_or_init(|| {
+            let result = decide_pair(
+                env!("COMPACT_EXTENDED_COMPILED_EPOCH"),
+                env!("COMPACT_EXTENDED_READABLE_COMPILED_EPOCH"),
+                marker.as_deref(),
+                readable_marker.as_deref(),
+            )
+            .and_then(|(active, readable)| {
+                let profile = decide_profile(
+                    option_env!("COMPACT_EXTENDED_READABLE_COMPILED_PROFILE").unwrap_or(""),
+                    option_env!("COMPACT_EXTENDED_READABLE_COMPILED_AUTHORITY").unwrap_or(""),
+                    active,
+                    readable,
+                    profile_marker.as_deref(),
+                )?;
+                if profile != cfg!(compact_extended_pr831_readable_api) {
+                    return Err("readable SDK profile cfg differs".into());
+                }
+                let compiled_proof_epoch =
+                    option_env!("COMPACT_RUNTIME120_READABLE_COMPILED_PROOF_EPOCH").unwrap_or("");
+                if !compiled_proof_epoch.is_empty()
+                    && compiled_proof_epoch != RUNTIME120_PROOF_EPOCH
+                {
+                    return Err("unknown compiled runtime120 proof epoch".into());
+                }
+                let literal_profile = profile_marker.as_deref()
+                    == Some(OsStr::new(RUNTIME120_LITERAL_VECTOR_PROOF_PROFILE));
+                let map_profile =
+                    profile_marker.as_deref() == Some(OsStr::new(RUNTIME120_PROOF_PROFILE));
+                if (literal_profile && proof_marker.is_some())
+                    || (!literal_profile && literal_proof_marker.is_some())
+                {
+                    return Err("cross-case runtime120 proof marker refused".into());
+                }
+                let selected_proof_marker = if literal_profile {
+                    literal_proof_marker.as_deref()
+                } else {
+                    proof_marker.as_deref()
+                };
+                let proof = decide(compiled_proof_epoch, selected_proof_marker)?;
+                if proof
+                    != (cfg!(compact_extended_runtime120_proof_api)
+                        || cfg!(compact_extended_runtime120_literal_vector_proof_api))
+                    || (proof
+                        && (map_profile != cfg!(compact_extended_runtime120_proof_api)
+                            || literal_profile
+                                != cfg!(compact_extended_runtime120_literal_vector_proof_api)))
+                {
+                    return Err("runtime120 proof profile and epoch differ".into());
+                }
+                #[cfg(compact_extended_pr831_readable_api)]
+                if hex::encode(
                     midnight_base_crypto::hash::persistent_hash(
-                        EXTENDED_READABLE_PROFILE_SIGNATURE,
+                        EXTENDED_READABLE_PROFILE_AUTHORITY,
                     )
                     .0,
-                ) != "054dd939bf65c2c4f32a3408cc11f0ea3ef194b352db46f232bfd86781c4c9cb"
-                || env!("COMPACT_RUNTIME120_READABLE_COMPILED_PROOF_EPOCH")
-                    != RUNTIME120_PROOF_EPOCH
-            {
-                return Err("compiled runtime120 proof source authority differs".into());
-            }
-            if active
-                != cfg!(any(
-                    compact_extended_current_api,
-                    compact_extended_readable_api
-                ))
-                || readable != cfg!(compact_extended_readable_api)
-                || (cfg!(compact_extended_current_api) && cfg!(compact_extended_readable_api))
-            {
-                return Err("extended SDK cfg differs".into());
-            }
-            #[cfg(any(compact_extended_current_api, compact_extended_readable_api))]
-            if active
-                && (hex::encode(midnight_base_crypto::hash::persistent_hash(EXTENDED_TABLE).0)
-                    != env!("COMPACT_EXTENDED_COMPILED_EPOCH")
-                    || EXTENDED_INPUTS.len() < 136)
-            {
-                return Err("compiled complete extended dependency table differs".into());
-            }
-            #[cfg(compact_extended_readable_api)]
-            if readable
-                && hex::encode(
-                    midnight_base_crypto::hash::persistent_hash(EXTENDED_READABLE_TABLE).0,
-                ) != env!("COMPACT_EXTENDED_READABLE_COMPILED_EPOCH")
-            {
-                return Err("compiled readable SDK table differs".into());
-            }
-            Ok(active)
+                ) != PR831_AUTHORITY_SHA
+                {
+                    return Err("compiled pr831 readable authority differs".into());
+                }
+                #[cfg(any(
+                    compact_extended_runtime120_proof_api,
+                    compact_extended_runtime120_literal_vector_proof_api
+                ))]
+                if hex::encode(
+                    midnight_base_crypto::hash::persistent_hash(
+                        EXTENDED_READABLE_PROFILE_AUTHORITY,
+                    )
+                    .0,
+                ) != RUNTIME120_GOLDEN_AUTHORITY_SHA
+                    || hex::encode(
+                        midnight_base_crypto::hash::persistent_hash(
+                            EXTENDED_READABLE_PROFILE_SIGNATURE,
+                        )
+                        .0,
+                    ) != "054dd939bf65c2c4f32a3408cc11f0ea3ef194b352db46f232bfd86781c4c9cb"
+                    || env!("COMPACT_RUNTIME120_READABLE_COMPILED_PROOF_EPOCH")
+                        != RUNTIME120_PROOF_EPOCH
+                {
+                    return Err("compiled runtime120 proof source authority differs".into());
+                }
+                if active
+                    != cfg!(any(
+                        compact_extended_current_api,
+                        compact_extended_readable_api
+                    ))
+                    || readable != cfg!(compact_extended_readable_api)
+                    || (cfg!(compact_extended_current_api) && cfg!(compact_extended_readable_api))
+                {
+                    return Err("extended SDK cfg differs".into());
+                }
+                #[cfg(any(compact_extended_current_api, compact_extended_readable_api))]
+                if active
+                    && (hex::encode(midnight_base_crypto::hash::persistent_hash(EXTENDED_TABLE).0)
+                        != env!("COMPACT_EXTENDED_COMPILED_EPOCH")
+                        || EXTENDED_INPUTS.len() < 136)
+                {
+                    return Err("compiled complete extended dependency table differs".into());
+                }
+                #[cfg(compact_extended_readable_api)]
+                if readable
+                    && hex::encode(
+                        midnight_base_crypto::hash::persistent_hash(EXTENDED_READABLE_TABLE).0,
+                    ) != env!("COMPACT_EXTENDED_READABLE_COMPILED_EPOCH")
+                {
+                    return Err("compiled readable SDK table differs".into());
+                }
+                Ok(active)
+            });
+            (
+                marker.clone(),
+                readable_marker.clone(),
+                profile_marker.clone(),
+                proof_marker.clone(),
+                literal_proof_marker.clone(),
+                result,
+            )
         });
-        (
-            marker.clone(),
-            readable_marker.clone(),
-            profile_marker.clone(),
-            proof_marker.clone(),
-            result,
-        )
-    });
     if first != &marker
         || first_readable != &readable_marker
         || first_profile != &profile_marker
         || first_proof != &proof_marker
+        || first_literal_proof != &literal_proof_marker
     {
         return Err("extended source selection changed during invocation".into());
     }
@@ -333,6 +525,36 @@ pub(super) fn selection() -> Result<bool, Box<dyn Error>> {
         // Recheck the signed GO, claim, and live checker ancestry before each
         // runner process reaches direct dispatch, including refusal fixtures.
         verify_map_proof_runner_grant(mode, requested_root, generated)?;
+    }
+    #[cfg(compact_extended_runtime120_literal_vector_proof_api)]
+    if result.is_ok() {
+        let output = Path::new(env!("COMPACT_RUNTIME120_LITERAL_VECTOR_PROOF_OUTPUT"));
+        let generated_path = output.join("generated");
+        let generated = generated_path.as_path();
+        let arguments = std::env::args_os().skip(1).collect::<Vec<_>>();
+        let mode = literal_vector_proof_mode(&arguments, generated)
+            .ok_or("runtime120 literal Vector proof runner accepts only signed literal calls")?;
+        for name in [
+            "RUNTIME120_LITERAL_VECTOR_PROOF_AUTHORITY",
+            "RUNTIME120_LITERAL_VECTOR_PROOF_PREFLIGHT",
+            "RUNTIME120_LITERAL_VECTOR_PROOF_GO",
+            "RUNTIME120_LITERAL_VECTOR_PROOF_CLAIM",
+        ] {
+            if !std::env::var_os(name).is_some_and(|value| Path::new(&value).is_absolute()) {
+                return Err(
+                    "runtime120 literal Vector proof runner requires grant locators".into(),
+                );
+            }
+        }
+        if std::env::var_os("RUNTIME120_LITERAL_VECTOR_PROOF_CAP_FD").is_some() {
+            return Err("runtime120 literal Vector proof child token was not consumed".into());
+        }
+        let requested_root = if mode == "material" {
+            generated
+        } else {
+            Path::new(&arguments[1])
+        };
+        verify_literal_vector_proof_runner_grant(mode, requested_root, generated)?;
     }
     result.clone().map_err(Into::into)
 }
@@ -1775,6 +1997,119 @@ mod tests {
         ] {
             assert_eq!(map_proof_mode(&arguments, generated), None);
         }
+    }
+    #[test]
+    fn runtime120_literal_vector_runner_accepts_only_signed_modes_and_roots() {
+        let generated = Path::new("/private/literal-vector-proof/generated");
+        let from = |items: &[&str]| items.iter().map(OsString::from).collect::<Vec<_>>();
+        for (arguments, mode) in [
+            (
+                from(&[
+                    "--prepare-proof-material",
+                    "--verify-only",
+                    "--parameter-k",
+                    "7",
+                ]),
+                "material",
+            ),
+            (
+                from(&[
+                    "--constant-vector-projection",
+                    "/private/literal-vector-proof/generated",
+                ]),
+                "literal-vector",
+            ),
+            (
+                from(&[
+                    "--constant-vector-projection",
+                    "/private/literal-vector-proof/changed-ir",
+                ]),
+                "literal-vector",
+            ),
+            (
+                from(&[
+                    "--constant-vector-projection",
+                    "/private/literal-vector-proof/changed-index",
+                ]),
+                "literal-vector",
+            ),
+            (
+                from(&[
+                    "--constant-vector-projection",
+                    "/private/literal-vector-proof/changed-program",
+                ]),
+                "literal-vector",
+            ),
+            (
+                from(&[
+                    "--vector-projection-verify",
+                    "/private/literal-vector-proof/generated",
+                ]),
+                "verify",
+            ),
+        ] {
+            assert_eq!(literal_vector_proof_mode(&arguments, generated), Some(mode));
+        }
+        for arguments in [
+            from(&[]),
+            from(&["--prepare-proof-material", "--parameter-k", "7"]),
+            from(&[
+                "--prepare-proof-material",
+                "--verify-only",
+                "--parameter-k",
+                "8",
+            ]),
+            from(&[
+                "--constant-valued-vector-indices",
+                "/private/literal-vector-proof/generated",
+            ]),
+            from(&[
+                "--constant-vector-projection",
+                "/private/literal-vector-proof/changed-other",
+            ]),
+            from(&[
+                "--vector-projection-verify",
+                "/private/literal-vector-proof/changed-ir",
+            ]),
+            from(&[
+                "--map-size-expression",
+                "/private/literal-vector-proof/generated",
+            ]),
+            from(&[
+                "--vector-projection-verify",
+                "/private/literal-vector-proof/generated",
+                "extra",
+            ]),
+        ] {
+            assert_eq!(literal_vector_proof_mode(&arguments, generated), None);
+        }
+    }
+    #[test]
+    fn runtime120_literal_vector_live_gate_and_core_mutations_are_refused() {
+        let nonce = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let root = std::env::temp_dir().join(format!(
+            "compact-literal-vector-live-pins-{}-{nonce}",
+            std::process::id()
+        ));
+        std::fs::create_dir(&root).unwrap();
+        let gate = root.join("gate.py");
+        let core = root.join("core.py");
+        std::fs::write(&gate, b"gate-v1").unwrap();
+        std::fs::write(&core, b"core-v1").unwrap();
+        let gate_sha = "5c0fe497d56573b004e8f074af2857a7bf5b659e388a266e00608616332b47a5";
+        let core_sha = "135b1786af6a09669facc81373456b31bf3eef75140229ceae44fa49348e70d4";
+        assert!(verify_literal_vector_live_source(&gate, 7, gate_sha).is_ok());
+        assert!(verify_literal_vector_live_source(&core, 7, core_sha).is_ok());
+        std::fs::write(&gate, b"gate-v2").unwrap();
+        assert!(verify_literal_vector_live_source(&gate, 7, gate_sha).is_err());
+        std::fs::write(&gate, b"gate-v1").unwrap();
+        std::fs::write(&core, b"core-v2").unwrap();
+        assert!(verify_literal_vector_live_source(&core, 7, core_sha).is_err());
+        assert!(verify_literal_vector_live_source(&gate, 7, gate_sha).is_ok());
+        std::fs::remove_dir_all(root).unwrap();
     }
     #[test]
     fn separate_epoch_keeps_legacy_and_requires_matching_compiled_selection() {

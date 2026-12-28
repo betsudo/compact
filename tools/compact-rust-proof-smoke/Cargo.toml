@@ -65,6 +65,7 @@ unshielded-original-proof = ["ledger-transaction"]
 experimental-recording-plan = ["dep:compact-rust-recording-effect-plan-prototype-fixture"]
 
 [dependencies]
+sha2 = "=0.10.9"
 compact-rust-extended-constant-vector-projection-sdk = { path = "current-extended-sdk/constant-vector-projection-source", optional = true, features = ["ledger-transaction"] }
 compact-rust-extended-constant-valued-vector-indices-sdk = { path = "current-extended-sdk/constant-valued-vector-indices-source", optional = true, features = ["ledger-transaction"] }
 compact-rust-extended-map-size-expression-sdk = { path = "current-extended-sdk/map-size-expression-source", optional = true, features = ["ledger-transaction"] }
