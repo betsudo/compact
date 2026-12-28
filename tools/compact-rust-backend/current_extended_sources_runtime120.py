@@ -18,13 +18,16 @@
 
 This module validates the exact 836 historical runtime input paths after the
 three already accepted PR831 successors, then the two runtime120 replacements
-and two additions. It deliberately supplies no checker-facing selection API;
-a separate signed SDK-execution authority must admit any future route.
+and two additions. Checker-facing APIs require the signed one-case local GO,
+an inherited capability pipe and a persistent child claim; direct calls refuse.
 """
 
 import hashlib
 import json
 import os
+from pathlib import Path
+import stat
+import time
 
 import current_extended_sources as historical
 import current_readable_raw as raw
@@ -149,28 +152,171 @@ def inspect_unarmed(environment=None):
             'proofExecuted': False}
 
 
-def _execution_refusal():
-    raise ValueError('separate signed runtime120 SDK-execution grant required')
+_CAPABILITY = None
+_CAPABILITY_PID = None
+_LOCATORS = ('RUNTIME120_LOCAL_AUTHORITY', 'RUNTIME120_LOCAL_PREFLIGHT',
+             'RUNTIME120_LOCAL_GO', 'RUNTIME120_LOCAL_CLAIM',
+             'RUNTIME120_LOCAL_CAP_FD')
+
+
+def _capability():
+    """Accept only the one signed, claimed child with an inherited pipe FD."""
+    global _CAPABILITY, _CAPABILITY_PID
+    if _CAPABILITY is not None:
+        need(_CAPABILITY_PID == os.getpid(), 'runtime120 capability cannot cross a fork')
+        return _CAPABILITY
+    env = os.environ
+    need(all(env.get(key) for key in _LOCATORS)
+         and not any(key in env for key in MIXED_MARKERS)
+         and not any(key.startswith('COMPACT_VECTOR_QUALIFICATION_') for key in env),
+         'separate signed runtime120 SDK-execution grant required')
+    import current_readable_sdk_runtime120_execution_gate as gate
+    admission = gate.inspect_signed(env[_LOCATORS[0]], env[_LOCATORS[1]],
+                                    env[_LOCATORS[2]], claim_state='present')
+    claim_path = Path(env[_LOCATORS[3]])
+    need(claim_path == Path(admission['claim']),
+         'runtime120 child claim locator differs from signed GO')
+    claim_raw, claim_pin = gate.external(claim_path)
+    claim = gate.decode(claim_raw)
+    go_raw, go_pin = gate.external(env[_LOCATORS[2]])
+    go = gate.decode(go_raw)
+    need(type(claim) is dict and set(claim) == {
+        'schema', 'authoritySHA256', 'goSHA256', 'preflightSHA256',
+        'nonce', 'tokenSHA256', 'parentPid', 'startedAt'}
+         and claim['schema'] == 'compact-runtime120-local-go-claim/v1'
+         and claim['authoritySHA256'] == admission['authority']['sha256']
+         and claim['goSHA256'] == admission['go']['sha256'] == go_pin['sha256']
+         and claim['preflightSHA256'] == admission['preflight']['sha256']
+         and claim['nonce'] == go['nonce']
+         and type(claim['parentPid']) is int
+         and claim['parentPid'] == os.getppid()
+         and type(claim['startedAt']) in (int, float)
+         and go['issuedAt'] <= claim['startedAt'] <= min(go['expiresAt'], time.time()),
+         'runtime120 child claim differs from signed one-use GO')
+    fd_text = env[_LOCATORS[4]]
+    need(fd_text.isdecimal() and 2 < int(fd_text) < 1024,
+         'inherited runtime120 capability pipe required')
+    fd = int(fd_text)
+    need(stat.S_ISFIFO(os.fstat(fd).st_mode),
+         'inherited runtime120 capability pipe required')
+    try:
+        token = os.read(fd, 33)
+    finally:
+        os.close(fd)
+    need(len(token) == 32 and hashlib.sha256(token).hexdigest()
+         == claim['tokenSHA256'],
+         'runtime120 capability pipe token differs from claimed GO')
+    child = Path(str(claim_path) + '.child')
+    gate._claim_once(child, {'claimSHA256': claim_pin['sha256'],
+                             'childPid': os.getpid()})
+    _CAPABILITY = {'claim': claim_pin, 'go': go_pin,
+                   'sourceHead': gate.receipts._source()['head']}
+    _CAPABILITY_PID = os.getpid()
+    return _CAPABILITY
 
 
 def readable_sdk_profile(*args, **kwargs):
-    _execution_refusal()
+    _capability()
+    need(len(args) <= 2 and set(kwargs) <= {'readable_sdk', 'profile'},
+         'explicit runtime120 readable profile required')
+    readable_sdk = args[0] if args else kwargs.get('readable_sdk')
+    profile = args[1] if len(args) == 2 else kwargs.get('profile')
+    need(readable_sdk is True and profile == 'runtime120-readable16-v1',
+         'explicit runtime120 readable profile required')
+    return profile
 
 
 def current_environment(*args, **kwargs):
-    _execution_refusal()
+    _capability()
+    need(len(args) == 1 and set(kwargs) <= {'readable_sdk', 'readable_profile'},
+         'explicit runtime120 readable environment required')
+    environment = args[0]
+    readable_sdk = kwargs.get('readable_sdk', False)
+    readable_profile = kwargs.get('readable_profile')
+    need(readable_sdk is True and readable_profile == 'runtime120-readable16-v1'
+         and type(environment) is dict,
+         'explicit runtime120 readable environment required')
+    markers = ('COMPACT_EXTENDED_API_SOURCE_EPOCH',
+               'COMPACT_EXTENDED_READABLE_SDK_EPOCH',
+               historical.PROFILE_MARKER, 'COMPACT_RUNTIME120_READABLE_SDK_EPOCH')
+    need(not any(key in environment for key in markers),
+         'mixed inherited runtime120 readable epoch refused')
+    inspect_unarmed(os.environ)
+    environment.update({markers[0]: historical.TABLE_SHA256,
+                        markers[1]: historical.READABLE_TABLE_SHA256,
+                        markers[2]: readable_profile,
+                        markers[3]: INPUT_AGGREGATE_SHA256})
+    return INPUT_AGGREGATE_SHA256
 
 
-def inputs(*args, **kwargs):
-    _execution_refusal()
+def inputs(*, readable_sdk=False, readable_profile=None):
+    _capability()
+    need(readable_sdk is True and readable_profile == 'runtime120-readable16-v1',
+         'explicit runtime120 readable inputs required')
+    rows, table, _ = _project_runtime_inputs()
+    # The historical PR831 helper's full _table() walks its old runtime pins,
+    # which are intentionally replaced in this cohort. Retain its static
+    # sources/artifacts without asking it to re-admit stale runtime bytes.
+    retained = historical.inputs(readable_sdk=False)
+    companions = [historical.READABLE_TABLE,
+                  historical._checked(historical.PR831_AUTHORITY),
+                  historical._checked(historical.PR831_HELPER),
+                  historical._checked(raw.DATA_REVIEW_PIN),
+                  historical._checked(raw.CAPTURE_DATA_PIN), raw.TABLE]
+    companions.extend(historical._checked(pin) for pin in table['provenance'])
+    companions.extend(historical._checked(row[key]) for row in table['entries']
+                      for key in ('sdkManifest', 'sdkLibrary'))
+    companions.extend(historical._checked(pair[key]) for row in table['entries']
+                      for pair in row['artifacts'] for key in ('original', 'readable'))
+    current = [ROOT / path for path in (
+        policy.AUTHORITY, policy.SIGNATURE,
+        'tools/compact-rust-backend/current_readable_sdk_runtime120_candidate.py',
+        'tools/compact-rust-backend/current_readable_sdk_runtime120_policy.py',
+        'tools/compact-rust-backend/current_readable_sdk_runtime120_actor.py',
+        'tools/compact-rust-backend/current_readable_sdk_runtime120_execution_gate.py',
+        'tools/compact-rust-backend/current_readable_sdk_runtime120_toolchain_preflight.py',
+        'tools/compact-rust-backend/verify_current_readable_sdk_runtime120_preflight.py',
+        'tools/compact-rust-backend/current_extended_sources_runtime120.py')]
+    return list(dict.fromkeys([*retained, *companions, *current,
+                               *(ROOT / pin['path'] for pin in rows)]))
 
 
 def source(*args, **kwargs):
-    _execution_refusal()
+    _capability()
+    need(len(args) == 1 and not kwargs,
+         'only default constant-vector source is granted')
+    path = args[0]
+    need(Path(path).resolve(strict=True)
+         == ROOT / 'examples/rust_backend/constant_vector_projection.compact',
+         'only default constant-vector source is granted')
+    selected = historical.source(path)
+    rows = historical._readable_rows()['entries']
+    need(any(row['owner'] == 'constant-vector-projection-source'
+             and row['currentSource']['path'] == selected.relative_to(ROOT).as_posix()
+             for row in rows),
+         'default runtime120 projection source differs')
+    return selected
 
 
 def goldens(*args, **kwargs):
-    _execution_refusal()
+    _capability()
+    need(len(args) == 1 and set(kwargs) <= {'readable_sdk', 'readable_profile'},
+         'explicit runtime120 readable goldens required')
+    path = args[0]
+    readable_sdk = kwargs.get('readable_sdk', False)
+    readable_profile = kwargs.get('readable_profile')
+    need(readable_sdk is True and readable_profile == 'runtime120-readable16-v1',
+         'explicit runtime120 readable goldens required')
+    row = next(row for row in historical._readable_rows()['entries']
+               if row['owner'] == 'constant-vector-projection-source')
+    need(Path(path).resolve(strict=True) == ROOT / row['currentSource']['path'],
+         'only signed default projection goldens granted')
+    expected = policy.expected_goldens(row['owner'])
+    need(expected['status'] == 'SIGNED_ORIGINAL_GOLDEN_EXPECTATIONS'
+         and len(expected['goldens']) == 7,
+         'seven signed default projection goldens required')
+    return historical.goldens(path, readable_sdk=True,
+                              readable_profile=historical.PR831_PROFILE)
 
 
 if __name__ == '__main__':

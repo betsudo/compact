@@ -14,25 +14,33 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Source-only contract for a future one-case local runtime120 SDK GO.
+"""One-case local runtime120 SDK launcher behind signed authority and GO.
 
-The checked-in derived checker and runtime120 helper still refuse execution.
-This module validates a proposed external authority/GO and models the atomic
-one-use claim. It does not consume a real GO or launch any checker. A future
-reviewed adapter must explicitly invoke the signed path before SDK execution.
+The derived checker and runtime120 helper refuse direct unclaimed execution.
+This launcher requires a fresh exact-head preflight and both detached Root
+signatures before atomically claiming and supervising the single checker.
+No signed execution authority or GO is bundled with the source.
 The fixed claim path prevents ordinary replay or a second GO for the same
 output while retained. Same-user deletion or rollback of local evidence is
 outside this local claim guarantee; it is not transaction replay protection.
 """
 
+import argparse
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import platform
 import re
+import select
+import secrets
 import shutil
+import signal
 import stat
+import subprocess
+import sys
+import threading
 import time
 
 import current_readable_raw_v3_selector as signatures
@@ -168,8 +176,10 @@ def _signed(path):
     return decode(raw), pin, signature_pin
 
 
-def inspect_signed(authority_path, receipt_path, go_path, *, now=None):
+def inspect_signed(authority_path, receipt_path, go_path, *, now=None,
+                   claim_state='absent'):
     """Check both detached Root signatures without consuming the GO."""
+    need(claim_state in ('absent', 'present'), 'unknown one-use claim state')
     authority, authority_pin, authority_signature = _signed(authority_path)
     _, receipt_pin, receipt = _authority(authority, receipt_path)
     go, go_pin, go_signature = _signed(go_path)
@@ -198,13 +208,16 @@ def inspect_signed(authority_path, receipt_path, go_path, *, now=None):
              Path(authority['output']).name + '.go.claim')
          and claim.is_absolute() and claim.resolve(strict=False) == claim
          and claim.parent.is_dir() and not claim.is_relative_to(ROOT)
-         and not claim.exists() and not claim.is_symlink(),
+         and ((not claim.exists() and not claim.is_symlink())
+              if claim_state == 'absent' else
+              (claim.is_file() and not claim.is_symlink())),
          'fresh finite one-use signed GO or claim differs')
     parent = claim.parent.lstat()
     need(stat.S_ISDIR(parent.st_mode) and parent.st_uid == os.getuid()
          and stat.S_IMODE(parent.st_mode) == 0o700,
          'one-use GO claim requires private owned evidence directory')
-    return {'status': 'SIGNED_GO_PREFLIGHT_ONLY',
+    return {'status': ('SIGNED_GO_PREFLIGHT_ONLY' if claim_state == 'absent'
+                       else 'CLAIMED_GO_PREFLIGHT_ONLY'),
             'authority': authority_pin, 'authoritySignature': authority_signature,
             'go': go_pin, 'goSignature': go_signature,
             'claim': str(claim), 'maxSeconds': go['maxSeconds'],
@@ -227,6 +240,311 @@ def _claim_once(path, body):
     return {'path': str(path), 'bytes': len(payload), 'sha256': sha(payload)}
 
 
-def execute(*_args, **_kwargs):
-    """The source-only candidate cannot consume a GO or launch SDK work."""
-    raise ValueError('reviewed checker adapter and signed one-use GO required')
+def _kill_group(pgid):
+    """Give the entire group a short grace, then KILL even if leader exited."""
+    for action in (signal.SIGTERM, signal.SIGKILL):
+        try:
+            os.killpg(pgid, action)
+        except ProcessLookupError:
+            pass
+        if action == signal.SIGTERM:
+            time.sleep(1)
+
+
+def watchdog(pgid, live_fd, ready_fd, deadline, result_path):
+    """Separate supervisor survives parent or checker interpreter death."""
+    need(type(pgid) is int and pgid > 2 and type(live_fd) is int
+         and type(ready_fd) is int and live_fd != ready_fd
+         and math.isfinite(deadline) and time.monotonic() < deadline,
+         'finite separate SDK watchdog required')
+    need(stat.S_ISFIFO(os.fstat(live_fd).st_mode)
+         and stat.S_ISFIFO(os.fstat(ready_fd).st_mode),
+         'inherited watchdog pipes required')
+    path = Path(result_path)
+    need(path.is_absolute() and path.resolve(strict=False) == path
+         and path.parent.is_dir() and not path.is_relative_to(ROOT),
+         'private watchdog result path required')
+    os.write(ready_fd, b'R')
+    os.close(ready_fd)
+    remaining = deadline - time.monotonic()
+    readable, _, _ = select.select([live_fd], [], [], max(0, remaining))
+    message = os.read(live_fd, 1) if readable else b''
+    os.close(live_fd)
+    reason = 'CLEAN_PARENT_RELEASE' if message == b'C' else (
+        'PARENT_EOF' if readable and message == b'' else 'DEADLINE_OR_INVALID_RELEASE')
+    if reason != 'CLEAN_PARENT_RELEASE':
+        _kill_group(pgid)
+    with path.open('x') as stream:
+        json.dump({'schema': 'compact-runtime120-local-watchdog/v1',
+                   'reason': reason, 'checkerGroup': pgid,
+                   'qualified': False}, stream, sort_keys=True)
+        stream.write('\n')
+    return reason
+
+
+def _checker_result(receipt, claim_pin, child_pid):
+    """Bind a zero exit to the one child and its fixed passed checker report."""
+    plan = receipt['plan']
+    output, report = Path(plan['output']), Path(plan['report'])
+    child = Path(str(output.with_name(output.name + '.go.claim')) + '.child')
+    child_raw, child_pin = external(child, max_bytes=4096)
+    need(decode(child_raw) == {'claimSHA256': claim_pin['sha256'],
+                               'childPid': child_pid},
+         'one signed-capability checker child claim required')
+    need(output.is_dir() and not output.is_symlink(),
+         'fixed checker output directory required')
+    report_raw, report_pin = external(report, max_bytes=8 * 1024 * 1024)
+    observed = decode(report_raw)
+    selected = next(row for row in candidate.historical._readable_rows()['entries']
+                    if row['owner'] == 'constant-vector-projection-source')
+    bindings = receipt['bindings']
+    need(type(observed) is dict and observed.get('status') == 'passed'
+         and observed.get('source') == selected['currentSource']['path']
+         and type(observed.get('commands')) is list and observed['commands']
+         and type(observed.get('typescript')) is dict
+         and type(observed.get('premises')) is dict
+         and observed['premises'].get(bindings['inputHelper']['path'])
+             == bindings['inputHelper']['sha256']
+         and observed['premises'].get(bindings['producer']['path'])
+             == bindings['producer']['sha256']
+         and observed['premises'].get(CODE)
+             == candidate.physical._physical_file(CODE)[1]['sha256']
+         and observed['premises'].get('Cargo.lock') == receipt['lockfile']['sha256']
+         and observed.get('tools') == {
+             receipt['compiler']['binary']['path']:
+                 receipt['compiler']['binary']['sha256'],
+             receipt['compiler']['scheme']['path']:
+                 receipt['compiler']['scheme']['sha256']},
+         'fixed one-case checker passed report or source/tool binding differs')
+    rust = output / 'generated/contract/lib.rs'
+    ts = output / 'generated/contract/index.js'
+    rust_raw, rust_pin = external(rust, max_bytes=32 * 1024 * 1024)
+    ts_raw, ts_pin = external(ts, max_bytes=32 * 1024 * 1024)
+    need(rust_raw and ts_raw, 'generated Rust and TypeScript output required')
+    return {'childClaim': child_pin, 'checkerReport': report_pin,
+            'generatedRust': rust_pin, 'generatedTypeScript': ts_pin}
+
+
+def execute(authority_path=None, receipt_path=None, go_path=None):
+    """Consume one signed GO and supervise the sole non-proof SDK checker.
+
+    This entry has no unsigned route. A failed launch consumes the fixed claim
+    and retains its logs; neither a zero exit nor this receipt admits a proof.
+    """
+    need(all((authority_path, receipt_path, go_path)),
+         'reviewed checker adapter and signed one-use GO required')
+    need(threading.current_thread() is threading.main_thread(),
+         'one-case SDK launcher requires the main thread for signal supervision')
+    admission = inspect_signed(authority_path, receipt_path, go_path)
+    receipt_raw, receipt_pin = external(receipt_path, max_bytes=1_000_000)
+    need(receipt_pin == admission['preflight'],
+         'preflight receipt changed after signed admission')
+    receipt = receipts.load_receipt(receipt_path)
+    need(receipt == decode(receipt_raw), 'preflight receipt changed before claim')
+    receipts.verify(receipt)
+    argv = receipt['plan']['argv']
+    tools = receipt['tools']
+    path = os.pathsep.join(dict.fromkeys((
+        str(Path(tools['cargo']['path']).parent),
+        str(Path(tools['node']['path']).parent), '/usr/bin', '/bin')))
+    need(shutil.which('cargo', path=path) == tools['cargo']['path']
+         and shutil.which('node', path=path) == tools['node']['path'],
+         'child Cargo/Node command resolution differs from exact preflight')
+    claim = Path(admission['claim'])
+    output = Path(receipt['plan']['output'])
+    report = Path(receipt['plan']['report'])
+    target = Path(receipt['plan']['cargoTarget'])
+    need(all(not path.exists() and not path.is_symlink()
+             for path in (output, report, target, claim)),
+         'planned output, Cargo target or GO claim already exists')
+    go_raw, go_pin = external(go_path)
+    go = decode(go_raw)
+    need(go_pin == admission['go'] and time.time() <= go['expiresAt'],
+         'GO changed or expired before claim')
+    token = secrets.token_bytes(32)
+    claim_body = {'schema': 'compact-runtime120-local-go-claim/v1',
+                  'authoritySHA256': admission['authority']['sha256'],
+                  'goSHA256': admission['go']['sha256'],
+                  'preflightSHA256': receipt_pin['sha256'],
+                  'nonce': go['nonce'], 'tokenSHA256': sha(token),
+                  'parentPid': os.getpid(), 'startedAt': time.time()}
+    log_out = Path(str(claim) + '.stdout')
+    log_err = Path(str(claim) + '.stderr')
+    result_path = Path(str(claim) + '.result.json')
+    watchdog_out = Path(str(claim) + '.watchdog.stdout')
+    watchdog_err = Path(str(claim) + '.watchdog.stderr')
+    watchdog_result = Path(str(claim) + '.watchdog.json')
+    need('HOME' in os.environ
+         and all(not path.exists() and not path.is_symlink()
+                 for path in (log_out, log_err, result_path,
+                              watchdog_out, watchdog_err, watchdog_result)),
+         'fresh private launch logs and HOME required before GO claim')
+    child_env = {
+        'HOME': os.environ['HOME'], 'PATH': path,
+        'LANG': 'C', 'LC_ALL': 'C',
+        'RUSTUP_TOOLCHAIN': '1.99.0',
+        'COMPACTC_SCHEME': receipt['plan']['environment']['COMPACTC_SCHEME'],
+        'CARGO_TARGET_DIR': str(target), 'CARGO_BUILD_JOBS': '2',
+        'CARGO_INCREMENTAL': '0', 'PYTHONDONTWRITEBYTECODE': '1',
+        'RUNTIME120_LOCAL_AUTHORITY': str(authority_path),
+        'RUNTIME120_LOCAL_PREFLIGHT': str(receipt_path),
+        'RUNTIME120_LOCAL_GO': str(go_path),
+        'RUNTIME120_LOCAL_CLAIM': str(claim),
+    }
+    if 'TMPDIR' in os.environ:
+        child_env['TMPDIR'] = os.environ['TMPDIR']
+    claim_pin = _claim_once(claim, claim_body)
+    result = {'schema': 'compact-runtime120-local-sdk-launch-result/v1',
+              'status': 'INCOMPLETE', 'claim': claim_pin,
+              'authoritySHA256': admission['authority']['sha256'],
+              'goSHA256': admission['go']['sha256'],
+              'preflightSHA256': receipt_pin['sha256'],
+              'output': str(output), 'report': str(report),
+              'stdout': str(log_out), 'stderr': str(log_err),
+              'watchdogResult': str(watchdog_result),
+              'sdkCheckerExit': None, 'timedOut': False,
+              'qualified': False, 'proofExecuted': False}
+    token_read = token_write = live_read = live_write = None
+    ready_read = ready_write = None
+    process = supervisor = None
+    previous_term = signal.getsignal(signal.SIGTERM)
+    def interrupted(signum, _frame):
+        raise InterruptedError('parent received signal ' + str(signum))
+    signal.signal(signal.SIGTERM, interrupted)
+    try:
+        token_read, token_write = os.pipe()
+        live_read, live_write = os.pipe()
+        ready_read, ready_write = os.pipe()
+        child_env['RUNTIME120_LOCAL_CAP_FD'] = str(token_read)
+        with log_out.open('xb') as stdout, log_err.open('xb') as stderr:
+            process = subprocess.Popen(argv, cwd=ROOT, env=child_env,
+                                       stdout=stdout, stderr=stderr,
+                                       pass_fds=(token_read,), start_new_session=True)
+        os.close(token_read)
+        token_read = None
+        deadline = time.monotonic() + admission['maxSeconds']
+        watchdog_env = dict(child_env)
+        watchdog_env.pop('RUNTIME120_LOCAL_CAP_FD')
+        with watchdog_out.open('xb') as stdout, watchdog_err.open('xb') as stderr:
+            supervisor = subprocess.Popen([
+                tools['python']['path'], '-B', str(ROOT / CODE),
+                '--watchdog', '--pgid', str(process.pid),
+                '--live-fd', str(live_read), '--ready-fd', str(ready_write),
+                '--deadline', str(deadline), '--watchdog-result', str(watchdog_result)],
+                cwd=ROOT, env=watchdog_env, stdout=stdout, stderr=stderr,
+                pass_fds=(live_read, ready_write), start_new_session=True)
+        os.close(live_read)
+        live_read = None
+        os.close(ready_write)
+        ready_write = None
+        ready, _, _ = select.select([ready_read], [], [],
+                                    min(10, max(0, deadline - time.monotonic())))
+        need(ready and os.read(ready_read, 1) == b'R'
+             and supervisor.poll() is None,
+             'separate watchdog did not arm before checker token release')
+        os.close(ready_read)
+        ready_read = None
+        os.write(token_write, token)
+        os.close(token_write)
+        token_write = None
+        while process.poll() is None:
+            need(supervisor.poll() is None,
+                 'separate watchdog exited while checker remained active')
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                result['timedOut'] = True
+                break
+            try:
+                process.wait(timeout=min(1, remaining))
+            except subprocess.TimeoutExpired:
+                pass
+        result['sdkCheckerExit'] = process.poll()
+        result['status'] = ('SDK_CHECKER_EXITED_0_UNQUALIFIED'
+                            if result['sdkCheckerExit'] == 0 and not result['timedOut']
+                            else 'SDK_CHECKER_FAILED_RETAINED')
+    except BaseException as error:
+        result['status'] = 'SDK_LAUNCH_FAILED_RETAINED'
+        result['error'] = type(error).__name__ + ': ' + str(error)
+    finally:
+        signal.signal(signal.SIGTERM, previous_term)
+        if process is not None:
+            _kill_group(process.pid)
+            try:
+                result['sdkCheckerExit'] = process.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                result['status'] = 'SDK_REAP_FAILED_RETAINED'
+        if live_write is not None:
+            try:
+                os.write(live_write, b'C')
+            except BrokenPipeError:
+                pass
+        for fd in (token_read, token_write, live_read, live_write,
+                   ready_read, ready_write):
+            if fd is not None:
+                os.close(fd)
+        if supervisor is not None:
+            try:
+                result['watchdogExit'] = supervisor.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                supervisor.kill()
+                result['watchdogExit'] = supervisor.wait(timeout=10)
+                result['status'] = 'SDK_WATCHDOG_FAILED_RETAINED'
+            if result['watchdogExit'] != 0:
+                result['status'] = 'SDK_WATCHDOG_FAILED_RETAINED'
+            try:
+                watchdog_body, _ = external(watchdog_result)
+                watchdog_row = decode(watchdog_body)
+                need(type(watchdog_row) is dict and watchdog_row == {
+                    'schema': 'compact-runtime120-local-watchdog/v1',
+                    'reason': watchdog_row.get('reason'),
+                    'checkerGroup': process.pid,
+                    'qualified': False,
+                } and watchdog_row['reason'] in (
+                    'CLEAN_PARENT_RELEASE', 'PARENT_EOF',
+                    'DEADLINE_OR_INVALID_RELEASE'),
+                    'bounded watchdog result differs')
+                result['watchdogReason'] = watchdog_row['reason']
+                if watchdog_row['reason'] != 'CLEAN_PARENT_RELEASE':
+                    result['status'] = 'SDK_WATCHDOG_TRIGGERED_RETAINED'
+            except (OSError, ValueError) as error:
+                result['watchdogError'] = type(error).__name__ + ': ' + str(error)
+                result['status'] = 'SDK_WATCHDOG_FAILED_RETAINED'
+        if result['status'] == 'SDK_CHECKER_EXITED_0_UNQUALIFIED':
+            try:
+                result['checkerBinding'] = _checker_result(
+                    receipt, claim_pin, process.pid)
+            except (OSError, ValueError, KeyError) as error:
+                result['checkerBindingError'] = type(error).__name__ + ': ' + str(error)
+                result['status'] = 'SDK_EXIT_0_UNVERIFIED_RETAINED'
+        with result_path.open('x') as stream:
+            json.dump(result, stream, indent=2, sort_keys=True)
+            stream.write('\n')
+    need(result['status'] == 'SDK_CHECKER_EXITED_0_UNQUALIFIED',
+         'one-case SDK checker did not complete; retain claim and result evidence')
+    return result
+
+
+def main():
+    if len(sys.argv) > 1 and sys.argv[1] == '--watchdog':
+        parser = argparse.ArgumentParser(description='Local one-case SDK watchdog')
+        parser.add_argument('--watchdog', action='store_true', required=True)
+        parser.add_argument('--pgid', type=int, required=True)
+        parser.add_argument('--live-fd', type=int, required=True)
+        parser.add_argument('--ready-fd', type=int, required=True)
+        parser.add_argument('--deadline', type=float, required=True)
+        parser.add_argument('--watchdog-result', type=Path, required=True)
+        args = parser.parse_args()
+        print(watchdog(args.pgid, args.live_fd, args.ready_fd,
+                       args.deadline, args.watchdog_result))
+        return
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--authority', type=Path, required=True)
+    parser.add_argument('--preflight', type=Path, required=True)
+    parser.add_argument('--go', type=Path, required=True)
+    args = parser.parse_args()
+    result = execute(args.authority, args.preflight, args.go)
+    print(json.dumps(result, sort_keys=True))
+
+
+if __name__ == '__main__':
+    main()

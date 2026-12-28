@@ -88,12 +88,13 @@ class Runtime120ExecutionGateTests(unittest.TestCase):
                   'nonce': nonce, 'issuedAt': 100, 'expiresAt': 200,
                   'maxSeconds': 300}
 
-            def inspect(candidate):
+            def inspect(candidate, *, claim_state='absent'):
                 signed = [(authority, authority_pin, {}), (candidate, {}, {})]
                 with mock.patch.object(gate, '_signed', side_effect=signed), \
                      mock.patch.object(gate, '_authority', return_value=(b'', receipt_pin, receipt)):
                     return gate.inspect_signed(root / 'authority.json', root / 'receipt.json',
-                                               root / 'go.json', now=150)
+                                               root / 'go.json', now=150,
+                                               claim_state=claim_state)
 
             self.assertEqual(inspect(go)['status'], 'SIGNED_GO_PREFLIGHT_ONLY')
             for key, value in (('authoritySHA256', '0' * 64),
@@ -113,6 +114,11 @@ class Runtime120ExecutionGateTests(unittest.TestCase):
             (root / 'future-output.go.claim').write_text('used')
             with self.assertRaisesRegex(ValueError, 'fresh finite one-use signed GO'):
                 inspect(go)
+            self.assertEqual(inspect(go, claim_state='present')['status'],
+                             'CLAIMED_GO_PREFLIGHT_ONLY')
+            (root / 'future-output.go.claim').unlink()
+            with self.assertRaisesRegex(ValueError, 'fresh finite one-use signed GO'):
+                inspect(go, claim_state='present')
 
     def test_authority_binds_exact_preflight_and_refuses_mixed_context(self):
         with tempfile.TemporaryDirectory(prefix='runtime120-authority-') as temporary:
