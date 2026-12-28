@@ -39,7 +39,7 @@ import current_readable_sdk_runtime120_policy as policy
 import current_readable_sdk_runtime120_projection_derivation as derivation
 
 ROOT = candidate.ROOT
-SCHEMA = 'compact-runtime120-default-projection-local-toolchain-preflight/v1'
+SCHEMA = 'compact-runtime120-default-projection-local-toolchain-preflight/v2'
 STATUS = 'SOURCE_TOOLCHAIN_PREFLIGHT_ONLY'
 CASE = 'constant-vector-projection'
 PROFILE = actor.PROFILE
@@ -94,12 +94,17 @@ def toolchain_snapshot():
     rustup_path = shutil.which('rustup')
     node_path = shutil.which('node')
     nix_path = shutil.which('nix')
-    need(all((rustup_path, node_path, nix_path)),
-         'rustup, Node and Nix required for local toolchain receipt')
+    hash_path = shutil.which('sha256sum')
+    need(all((rustup_path, node_path, nix_path, hash_path)),
+         'rustup, Node, Nix and sha256sum required for local toolchain receipt')
     rustup = pin(rustup_path)
     cargo = pin(_command(rustup['path'], 'which', 'cargo', environment=selected))
     rustc = pin(_command(rustup['path'], 'which', 'rustc', environment=selected))
-    node, nix = pin(node_path), pin(nix_path)
+    node, nix, hash_tool = pin(node_path), pin(nix_path), pin(hash_path)
+    need(subprocess.check_output(
+        [hash_tool['path'], '-b', '-z', '--', '/dev/null'], timeout=30)
+         == b'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 */dev/null\x00',
+         'sha256sum binary protocol differs')
     python = pin(sys.executable)
     cargo_version = _command(cargo['path'], '--version', environment=selected)
     rustc_version = _command(rustc['path'], '--version', environment=selected)
@@ -115,7 +120,7 @@ def toolchain_snapshot():
     return {'rustup': rustup, 'cargo': cargo, 'rustc': rustc,
             'cargoVersion': cargo_version, 'rustcVersion': rustc_version,
             'rustSysroot': sysroot, 'node': node, 'nodeVersion': node_version,
-            'nix': nix, 'python': python,
+            'nix': nix, 'sha256sum': hash_tool, 'python': python,
             'pythonVersion': platform.python_version()}
 
 

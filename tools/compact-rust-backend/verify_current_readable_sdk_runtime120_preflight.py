@@ -33,7 +33,7 @@ import current_readable_sdk_runtime120_policy as policy
 import current_readable_sdk_runtime120_projection_derivation as derivation
 
 ROOT = candidate.ROOT
-SCHEMA = 'compact-runtime120-default-projection-local-toolchain-preflight/v1'
+SCHEMA = 'compact-runtime120-default-projection-local-toolchain-preflight/v2'
 BINDINGS = {
     'actor': 'tools/compact-rust-backend/current_readable_sdk_runtime120_actor.py',
     'inputHelper': 'tools/compact-rust-backend/current_extended_sources_runtime120.py',
@@ -164,10 +164,14 @@ def verify(value):
     tools = value['tools']
     need(type(tools) is dict and set(tools) == {
         'rustup', 'cargo', 'rustc', 'cargoVersion', 'rustcVersion',
-        'rustSysroot', 'node', 'nodeVersion', 'nix', 'python', 'pythonVersion',
+        'rustSysroot', 'node', 'nodeVersion', 'nix', 'sha256sum', 'python', 'pythonVersion',
     }, 'complete Rust/Node/Nix/Python toolchain required')
-    for name in ('rustup', 'cargo', 'rustc', 'node', 'nix', 'python'):
+    for name in ('rustup', 'cargo', 'rustc', 'node', 'nix', 'sha256sum', 'python'):
         _file(tools[name], name)
+    need(subprocess.check_output(
+        [tools['sha256sum']['path'], '-b', '-z', '--', '/dev/null'], timeout=30)
+         == b'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 */dev/null\x00',
+         'sha256sum binary protocol differs')
     selected = dict(env, RUSTUP_TOOLCHAIN='1.99.0')
     need(_command(tools['rustup']['path'], 'which', 'cargo', environment=selected)
              == tools['cargo']['path']

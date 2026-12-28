@@ -170,6 +170,7 @@ class Runtime120OneCaseAdapterTests(unittest.TestCase):
                 'environment': {'COMPACTC_SCHEME': '/fake/compactc-scheme'}},
                 'tools': {'cargo': {'path': '/fake/cargo'},
                           'node': {'path': '/fake/node'},
+                          'sha256sum': {'path': '/fake/sha256sum'},
                           'python': {'path': '/fake/python'}}}
             receipt_raw = json.dumps(receipt).encode()
             receipt_pin = {'sha256': hashlib.sha256(receipt_raw).hexdigest()}

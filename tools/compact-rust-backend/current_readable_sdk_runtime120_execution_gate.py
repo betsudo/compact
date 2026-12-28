@@ -347,10 +347,12 @@ def execute(authority_path=None, receipt_path=None, go_path=None):
     tools = receipt['tools']
     path = os.pathsep.join(dict.fromkeys((
         str(Path(tools['cargo']['path']).parent),
-        str(Path(tools['node']['path']).parent), '/usr/bin', '/bin')))
+        str(Path(tools['node']['path']).parent),
+        str(Path(tools['sha256sum']['path']).parent), '/usr/bin', '/bin')))
     need(shutil.which('cargo', path=path) == tools['cargo']['path']
-         and shutil.which('node', path=path) == tools['node']['path'],
-         'child Cargo/Node command resolution differs from exact preflight')
+         and shutil.which('node', path=path) == tools['node']['path']
+         and shutil.which('sha256sum', path=path) == tools['sha256sum']['path'],
+         'child Cargo/Node/sha256sum resolution differs from exact preflight')
     claim = Path(admission['claim'])
     output = Path(receipt['plan']['output'])
     report = Path(receipt['plan']['report'])

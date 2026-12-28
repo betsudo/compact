@@ -40,13 +40,14 @@ FIELDS = {
 
 class LocalRuntime120PreflightTests(unittest.TestCase):
     def test_local_rust_node_toolchain_snapshot_when_available(self):
-        if not all(shutil.which(name) for name in ('rustup', 'nix', 'node')):
+        if not all(shutil.which(name) for name in ('rustup', 'nix', 'node', 'sha256sum')):
             self.skipTest('Docker source/refusal image lacks Nix')
         value = producer.toolchain_snapshot()
         self.assertTrue(value['cargoVersion'].startswith('cargo 1.99.0 '))
         self.assertTrue(value['rustcVersion'].startswith('rustc 1.99.0 '))
         self.assertTrue(value['nodeVersion'].startswith('v24.'))
         self.assertEqual(len(value['cargo']['sha256']), 64)
+        self.assertEqual(len(value['sha256sum']['sha256']), 64)
 
     def test_missing_or_changed_physical_tool_and_runtime_refuse(self):
         with tempfile.TemporaryDirectory(prefix='runtime120-tools-') as temporary:
