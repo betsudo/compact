@@ -9,7 +9,7 @@ isolated SDK step before that guard refused constant Vector projection. A
 larger runner does not address the cohort mismatch. Keep one PR active and
 qualify each successor locally on macOS and Docker before full GitHub CI.
 
-Clean local repair head `5afb9464` binds the current 69 compiler and 120 runtime
+The signed runtime120 repair binds the current 69 compiler and 120 runtime
 sources to the original readable16 cohort. Native x86 capture at exact
 `e9406c` passed an independent ZIP audit: 16/108 readable goldens and 56
 original Vector cases with 565 stable plus 168 root-bound whole-file matches.
@@ -31,7 +31,16 @@ cases, source and compile-fail refusals, generated Rust and TypeScript, and
 Ledger 9 shared call-proof evidence. This is one local non-proof SDK owner,
 not proof, funded application or native Linux qualification.
 
-The six remaining non-proof readable invocations own 101 original whole-file
+At clean signed `52054a8f`, the separately signed
+constant-valued-vector-indices owner also ran on Darwin arm64. Independent
+audit matched all seven original whole-file goldens, generated Rust and
+TypeScript, 17 Rust consumer tests, TypeScript 5 pure/7 stateful/3 refusal
+cases, source and compile-fail refusals, and the selected source premise.
+The same GO refused before a child started on reuse. Its rebuildable 2.0 GiB
+Cargo target was removed; receipts and output remain. This is a second local
+non-proof SDK result only. Both runs retain their exact source heads.
+
+The five remaining non-proof readable invocations own 94 original whole-file
 goldens. Qualify each explicit runtime120 owner route locally, then the seven
 proof routes. The sealed workflow still has fourteen historical readable SDK
 calls and old RAW flags. After the local owner gates pass, sign a new versioned

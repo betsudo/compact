@@ -22,7 +22,16 @@ refused. The retained audit is
 shared call-proof evidence. This qualifies one local non-proof SDK owner only;
 it grants no proof, funded application or native Linux status.
 
-Next qualify the six remaining readable non-proof invocations with their 101
+At clean signed `52054a8f`, a separate one-use GO executed the original
+constant-valued-vector-indices owner. Independent audit matched its seven
+whole-file goldens, generated Rust and TypeScript, 17 Rust consumer tests,
+TypeScript 5 pure/7 stateful/3 refusal cases, source and compile-fail
+refusals, and the selected source premise. Reusing the GO refused before a
+child started. Its rebuildable 2.0 GiB Cargo target was cleaned; receipts
+and generated outputs remain. This is a second Darwin arm64 non-proof SDK
+result only. Both passes retain their exact historical source heads.
+
+Next qualify the five remaining readable non-proof invocations with their 94
 original goldens, then seven proof invocations under explicit runtime120 owner
 routes. Version and sign the workflow and delegations with historical
 pass/live refusal controls before one full #841 CI run. Source430 v3 also pins the sealed
