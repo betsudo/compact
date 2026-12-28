@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+# This file is part of Compact.
+# Copyright (C) 2026 Midnight Foundation
+# SPDX-License-Identifier: Apache-2.0
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+"""Fail-closed proof-only authority, child and build-admission controls."""
+
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import current_extended_sources_proof_runtime120 as helper
+import current_readable_sdk_runtime120_map_proof_gate as gate
+import check_map_size_expression as original
+
+
+class MapProofGateTests(unittest.TestCase):
+    def test_distinct_proof_grant_and_build_json_contract(self):
+        self.assertEqual(gate.GRANT,
+                         'ONE_DARWIN_ARM64_MAP_SIZE_PROOF_VERIFY_FUNDED_STRICT_REPLAY_ONLY')
+        self.assertEqual(gate.BUILD_SCHEMA,
+                         'compact-runtime120-map-size-build-admission/v1')
+        self.assertEqual(gate.ENV, (
+            'RUNTIME120_MAP_PROOF_AUTHORITY', 'RUNTIME120_MAP_PROOF_PREFLIGHT',
+            'RUNTIME120_MAP_PROOF_GO', 'RUNTIME120_MAP_PROOF_CLAIM',
+            'RUNTIME120_MAP_PROOF_CAP_FD'))
+        self.assertNotEqual(gate.GRANT, gate.primitives.MAP_GRANT)
+        admission = {
+            'claim': '/absent/claim', 'sourceHead': 'a' * 40,
+            'authority': {'sha256': 'b' * 64},
+            'preflight': {'sha256': 'c' * 64},
+            'go': {'sha256': 'd' * 64}}
+        with patch.object(gate, 'inspect_signed', return_value=admission), \
+             patch.object(gate, 'claimed_child', return_value=(
+                 {}, {'sha256': 'e' * 64}, {})):
+            result = gate.verify_build_grant('/absent/a', '/absent/p',
+                                             '/absent/g', '/absent/claim')
+        self.assertEqual(result, {
+            'schema': gate.BUILD_SCHEMA, 'status': 'SIGNED_CLAIMED_BUILD_ADMITTED',
+            'sourceHead': 'a' * 40, 'authoritySHA256': 'b' * 64,
+            'preflightSHA256': 'c' * 64, 'goSHA256': 'd' * 64,
+            'claimSHA256': 'e' * 64,
+            'proofExecutionGranted': True, 'proofExecuted': False})
+
+    def test_direct_checker_and_missing_or_mixed_grant_refuse(self):
+        with patch.dict(os.environ, {}, clear=True):
+            with self.assertRaisesRegex(ValueError, 'separate signed one-use'):
+                helper.readable_sdk_profile(True, helper.PROFILE)
+            with self.assertRaisesRegex(ValueError, 'separate signed one-use'):
+                helper.source('/absent/source')
+            with self.assertRaisesRegex(ValueError, 'separate signed one-use'):
+                helper.inputs(readable_sdk=True, readable_profile=helper.PROFILE)
+            with self.assertRaisesRegex(ValueError, 'separate signed one-use'):
+                helper.goldens('/absent/source', readable_sdk=True,
+                               readable_profile=helper.PROFILE)
+        with patch.dict(os.environ, {'RUNTIME120_LOCAL_GO': 'nonproof'}, clear=True):
+            with self.assertRaisesRegex(ValueError, 'separate signed one-use'):
+                helper.readable_sdk_profile(True, helper.PROFILE)
+
+    def test_unsigned_and_invalid_signature_cannot_build_or_launch(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary).resolve(strict=True)
+            authority = directory / 'authority.json'
+            signature = directory / 'authority.json.asc'
+            authority.write_text('{}\n')
+            signature.write_text('not a detached signature\n')
+            authority.chmod(0o600)
+            signature.chmod(0o600)
+            before = sorted(path.name for path in directory.iterdir())
+            with self.assertRaises((ValueError, OSError)):
+                gate.inspect_unsigned(authority, directory / 'absent-preflight')
+            with self.assertRaises((ValueError, OSError)):
+                gate.verify_build_grant(authority, directory / 'absent-preflight',
+                                        directory / 'absent-go', directory / 'absent-claim')
+            with self.assertRaises((ValueError, OSError)):
+                gate.execute(authority, directory / 'absent-preflight',
+                             directory / 'absent-go')
+            self.assertEqual(sorted(path.name for path in directory.iterdir()), before)
+            self.assertFalse((directory / 'absent-claim').exists())
+        run = subprocess.run([
+            sys.executable, '-B', str(Path(gate.__file__)), gate.COMMAND,
+            '--authority', '/absent/authority',
+            '--preflight', '/absent/preflight',
+            '--go', '/absent/go', '--claim', '/absent/claim',
+        ], capture_output=True, text=True, timeout=30)
+        self.assertNotEqual(run.returncode, 0)
+        self.assertFalse(run.stdout)
+
+    def test_claimed_child_requires_existing_bound_token_record(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            claim = Path(temporary).resolve(strict=True) / 'claim'
+            admission = {'claim': str(claim)}
+            with self.assertRaises((OSError, ValueError)):
+                gate.claimed_child(admission, claim.parent / 'go', claim)
+
+    def test_fixed_map_source_and_epoch_projection_after_capability(self):
+        # This bypass is scoped to the test process and checks the selected
+        # source/data functions only. It does not grant execution to the CLI.
+        with patch.object(helper, '_capability', return_value={'case': gate.preflight.CASE}):
+            source = helper.source(original.SOURCE)
+            self.assertTrue(source.is_file())
+            self.assertNotEqual(source, original.SOURCE)
+            goldens, programs = helper.goldens(
+                source, readable_sdk=True, readable_profile=helper.PROFILE)
+            self.assertTrue((goldens / 'lib.raw.rs').is_file())
+            self.assertEqual(len(list(programs.glob('*.json'))), 8)
+            self.assertGreaterEqual(len(helper.inputs(
+                readable_sdk=True, readable_profile=helper.PROFILE)), 838)
+            environment = {}
+            self.assertEqual(helper.current_environment(
+                environment, readable_sdk=True, readable_profile=helper.PROFILE),
+                gate.preflight.PROOF_EPOCH)
+            self.assertEqual(environment[helper.PROOF_MARKER],
+                             gate.preflight.PROOF_EPOCH)
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -41,15 +41,16 @@ class MapProofPreflightTests(unittest.TestCase):
         self.assertEqual(gate.GRANT,
                          'ONE_DARWIN_ARM64_MAP_SIZE_PROOF_VERIFY_FUNDED_STRICT_REPLAY_ONLY')
         self.assertTrue(all(name.startswith('RUNTIME120_MAP_PROOF_') for name in gate.ENV))
-        with self.assertRaisesRegex(ValueError, 'not implemented'):
-            gate.verify_build_grant('authority', 'preflight', 'go', 'claim')
+        with self.assertRaises((ValueError, OSError)):
+            gate.verify_build_grant('/absent/authority', '/absent/preflight',
+                                    '/absent/go', '/absent/claim')
         run = subprocess.run([
             sys.executable, '-B', str(Path(gate.__file__)), gate.COMMAND,
             '--authority', '/abs/a', '--preflight', '/abs/p',
             '--go', '/abs/g', '--claim', '/abs/c',
         ], capture_output=True, text=True, timeout=30)
         self.assertNotEqual(run.returncode, 0)
-        self.assertIn('not implemented', run.stderr)
+        self.assertFalse(run.stdout)
 
     def test_source_closure_and_k7_parameter_refusals(self):
         bindings = preflight._source_paths()
