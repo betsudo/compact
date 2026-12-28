@@ -2,8 +2,8 @@
 
 ## Current Ledger 9 runtime-120 gate — 28 December 2026
 
-PR #839 is merged; #841 is the only active draft. Its published Rust proof
-failures reach the historical PR831 RAW physical-pin guard, which correctly
+PR #839 is merged; #841 is the only active draft. Nine published failing
+leaves reach the historical PR831 RAW physical-pin guard, which correctly
 refuses the changed runtime. Local signed successor work at `d67de7f` retains
 the original readable16 fixtures, validates the 69+120 source cohort and 838
 runtime input paths, and keeps SDK execution disabled. A separate Root-signed
@@ -15,9 +15,10 @@ expectations only; it does not grant SDK, proof or application status.
 Next is a fresh exact-head Mac arm64 preflight in a private output directory,
 followed by reviewed one-case execution authority and GO. Then run one explicit
 non-proof SDK projection with exact compiler, Scheme, Cargo, Node, TypeScript
-runtime and producer closure binding. Then renew the native and fixture owner
-routes and qualify the
-original proofs before one full #841 CI run. The Scheme compiler bytes varied
+runtime and producer closure binding. Then qualify the other six readable API
+and seven proof invocations under explicit runtime120 owner routes. Version
+and sign the workflow and delegations with historical pass/live refusal
+controls before one full #841 CI run. The Scheme compiler bytes varied
 across captures despite one Nix store path, so path equality alone cannot
 authorize execution. Ledger 8 and archived Forge evidence remain preserved;
 public EntryPoint and a real secure two-contract transaction remain open.
