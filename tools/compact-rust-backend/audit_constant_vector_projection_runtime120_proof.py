@@ -226,6 +226,15 @@ def audit(output, expected_head, parameter_cache):
             stdout = row['stdout']
             need(sha(confined(stdout['path'], output)) == stdout['sha256'],
                  'checker command stdout changed')
+    need(commands[0]['argv'] == ['cargo', 'metadata', '--locked', '--offline',
+                                '--format-version', '1']
+         and commands[1]['argv'] == ['cargo', 'build', '--profile',
+                                     'proof-checks', '--locked', '--offline',
+                                     '-p', 'compact-rust-proof-smoke',
+                                     '--features', 'extended-readable-api']
+         and commands[3]['argv'] == ['rustfmt', '--edition', '2024',
+                                     str(output / 'formatted-lib.rs')],
+         'literal Vector setup command differs')
     generated = confined(output / 'generated', output)
     source_hashes = receipt['source_hashes']
     need(str(CHECKER) in source_hashes
@@ -272,7 +281,9 @@ def audit(output, expected_head, parameter_cache):
         need(type(row) is dict and type(row.get('exit_code')) is int
              and row['exit_code'] != 0 and row.get('before_keys_or_state') is True,
              f'{label} lost before-key refusal')
-        need(stderr in (output / f'{name}.stderr').read_text()
+        stderr_path = confined(output / f'{name}.stderr', output)
+        sha(stderr_path)
+        need(stderr in stderr_path.read_text()
              and not (output / name / 'keys').exists()
              and not list((output / name).glob('vector-*')),
              f'{label} changed output or created keys/state')
