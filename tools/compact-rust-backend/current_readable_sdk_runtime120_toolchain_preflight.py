@@ -39,17 +39,20 @@ import current_readable_sdk_runtime120_policy as policy
 import current_readable_sdk_runtime120_projection_derivation as derivation
 import current_readable_sdk_runtime120_map_derivation as map_derivation
 import current_readable_sdk_runtime120_field_derivation as field_derivation
+import current_readable_sdk_runtime120_tuple_derivation as tuple_derivation
 
 ROOT = candidate.ROOT
 SCHEMA = 'compact-runtime120-default-projection-local-toolchain-preflight/v2'
 INDICES_SCHEMA = 'compact-runtime120-valued-indices-local-toolchain-preflight/v1'
 MAP_SCHEMA = 'compact-runtime120-map-size-local-toolchain-preflight/v1'
 FIELD_SCHEMA = 'compact-runtime120-field-return-local-toolchain-preflight/v1'
+TUPLE_SCHEMA = 'compact-runtime120-tuple-return-local-toolchain-preflight/v1'
 STATUS = 'SOURCE_TOOLCHAIN_PREFLIGHT_ONLY'
 CASE = 'constant-vector-projection'
 INDICES_CASE = 'constant-valued-vector-indices'
 MAP_CASE = 'map-size-expression'
 FIELD_CASE = 'field-return-wrappers'
+TUPLE_CASE = 'tuple-return-wrappers'
 CASES = {
     CASE: {'schema': SCHEMA, 'owner': 'constant-vector-projection-source',
            'source': None, 'goldens': 7, 'derivation': derivation},
@@ -62,6 +65,8 @@ CASES = {
                'source': None, 'goldens': 10, 'derivation': map_derivation},
     FIELD_CASE: {'schema': FIELD_SCHEMA, 'owner': 'field-return-wrappers-source',
                  'source': None, 'goldens': 7, 'derivation': field_derivation},
+    TUPLE_CASE: {'schema': TUPLE_SCHEMA, 'owner': 'tuple-return-wrappers-source',
+                 'source': None, 'goldens': 10, 'derivation': tuple_derivation},
 }
 PROFILE = actor.PROFILE
 EXECUTION_PROFILE = 'runtime120-readable16-v1'

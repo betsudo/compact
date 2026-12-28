@@ -223,6 +223,44 @@ class LocalRuntime120PreflightTests(unittest.TestCase):
                 self.assertNotIn('--source', value['plan']['argv'])
                 self.assertFalse((root / 'output').exists())
 
+    def test_tuple_return_plan_pins_original_checker_and_ten_goldens(self):
+        with tempfile.TemporaryDirectory(prefix='runtime120-tuple-plan-') as temporary:
+            root = Path(temporary).resolve(strict=False)
+            compiler, scheme = root / 'compactc', root / 'compactc-scheme'
+            runtime, recipe = root / 'runtime', root / 'recipe.json'
+            compiler.write_text('compiler')
+            scheme.write_text('scheme')
+            runtime.mkdir()
+            recipe.write_text('{}')
+            tools = {'python': {'path': '/python'}, 'nix': {'path': '/nix'}}
+            route = {'status': 'UNARMED_SOURCE_PREFLIGHT_ONLY',
+                     'owners': ['tuple-return-wrappers-source'],
+                     'originalGoldens': 10}
+            with mock.patch.object(producer, 'source_state', return_value={
+                    'head': 'h', 'tree': 't', 'root': str(producer.ROOT)}), \
+                 mock.patch.object(producer.provenance, 'compiler_recipe_identity',
+                                   return_value={'sha256': 'r'}), \
+                 mock.patch.object(producer, 'toolchain_snapshot', return_value=tools), \
+                 mock.patch.object(producer, '_runtime_snapshot',
+                                   return_value=(runtime, {'identity': 'runtime'})), \
+                 mock.patch.object(producer.actor, 'inspect_unarmed', return_value=route), \
+                 mock.patch.object(producer.tuple_derivation, 'inspect_unarmed',
+                                   return_value={
+                     'status': 'UNARMED_STATIC_CHECKER_DERIVATION_ONLY',
+                     'runtimeInputPaths': 838, 'originalGoldens': 108}), \
+                 mock.patch.object(producer, '_binding_paths', return_value={}), \
+                 mock.patch.object(producer.candidate.physical, '_physical_file',
+                                   return_value=(b'', {'sha256': 'lock'})):
+                value = producer.snapshot(
+                    compiler, recipe, runtime, root / 'output', root / 'target',
+                    case=producer.TUPLE_CASE)
+                self.assertEqual(value['schema'], producer.TUPLE_SCHEMA)
+                self.assertEqual(value['case'], producer.TUPLE_CASE)
+                self.assertEqual(value['plan']['argv'][2], str(
+                    producer.ROOT / producer.tuple_derivation.DERIVED['path']))
+                self.assertNotIn('--source', value['plan']['argv'])
+                self.assertFalse((root / 'output').exists())
+
     def test_mixed_marker_dirty_source_and_existing_output_refuse_before_receipt(self):
         with tempfile.TemporaryDirectory(prefix='runtime120-preflight-') as temporary:
             root = Path(temporary).resolve(strict=False)

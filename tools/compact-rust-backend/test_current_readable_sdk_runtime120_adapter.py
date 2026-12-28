@@ -216,6 +216,26 @@ class Runtime120OneCaseAdapterTests(unittest.TestCase):
                                readable_sdk=True,
                                readable_profile='runtime120-readable16-v1')
 
+    def test_tuple_return_source_and_ten_goldens_are_case_bound(self):
+        field_source = helper.ROOT / 'examples/rust_backend/tuple_return_wrappers.compact'
+        map_source = helper.ROOT / 'examples/rust_backend/map_size_expression.compact'
+        capability = {'sourceHead': 'test', 'case': gate.preflight.TUPLE_CASE}
+        with mock.patch.object(helper, '_capability', return_value=capability):
+            selected = helper.source(field_source)
+            self.assertTrue(selected.is_file())
+            signed = helper.policy.expected_goldens('tuple-return-wrappers-source')
+            self.assertEqual(len(signed['goldens']), 10)
+            golden_root, _ = helper.goldens(
+                selected, readable_sdk=True,
+                readable_profile='runtime120-readable16-v1')
+            self.assertTrue((golden_root / 'lib.raw.rs').is_file())
+            with self.assertRaisesRegex(ValueError, 'only signed one-case readable source'):
+                helper.source(map_source)
+            with self.assertRaisesRegex(ValueError, 'only signed one-case readable goldens'):
+                helper.goldens(helper.ROOT / 'tools/compact-rust-backend/tests/strict-field-successors/api-followup/examples/rust_backend/map_size_expression.compact',
+                               readable_sdk=True,
+                               readable_profile='runtime120-readable16-v1')
+
     def _mocked_launch(self, mode):
         with tempfile.TemporaryDirectory(prefix='runtime120-launch-') as temporary:
             root = Path(temporary).resolve(strict=False)
