@@ -113,6 +113,15 @@ class Runtime120ExecutionGateTests(unittest.TestCase):
             mismatched['case'] = gate.preflight.CASE
             with self.assertRaisesRegex(ValueError, 'fresh finite one-use signed GO'):
                 inspect(mismatched)
+            receipt['case'] = gate.preflight.MAP_CASE
+            map_go = copy.deepcopy(go)
+            map_go.update(schema=gate.MAP_GO_SCHEMA,
+                          grant=gate.MAP_GRANT,
+                          case=gate.preflight.MAP_CASE)
+            self.assertEqual(inspect(map_go)['case'], gate.preflight.MAP_CASE)
+            map_go['grant'] = gate.INDICES_GRANT
+            with self.assertRaisesRegex(ValueError, 'fresh finite one-use signed GO'):
+                inspect(map_go)
             receipt['case'] = gate.preflight.CASE
             for key, value in (('authoritySHA256', '0' * 64),
                                ('preflightSHA256', '0' * 64),
@@ -222,6 +231,19 @@ class Runtime120ExecutionGateTests(unittest.TestCase):
             indices['grant'] = gate.GRANT
             with self.assertRaisesRegex(ValueError, 'exact one-case Mac authority differs'):
                 check(indices, checked_body=body_indices)
+            receipt['case'] = gate.preflight.MAP_CASE
+            body_map = json.dumps(receipt).encode()
+            receipt_pin['bytes'], receipt_pin['sha256'] = (
+                len(body_map), gate.sha(body_map))
+            map_subject = copy.deepcopy(subject)
+            map_subject.update(schema=gate.MAP_AUTHORITY_SCHEMA,
+                               grant=gate.MAP_GRANT,
+                               case=gate.preflight.MAP_CASE)
+            map_subject['preflight'] = receipt_pin
+            self.assertEqual(check(map_subject, checked_body=body_map)[1], receipt_pin)
+            map_subject['grant'] = gate.INDICES_GRANT
+            with self.assertRaisesRegex(ValueError, 'exact one-case Mac authority differs'):
+                check(map_subject, checked_body=body_map)
             receipt['case'] = gate.preflight.CASE
             receipt_pin['bytes'], receipt_pin['sha256'] = len(body), gate.sha(body)
             root.chmod(0o755)

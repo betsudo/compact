@@ -37,20 +37,26 @@ import current_readable_sdk_runtime120_actor as actor
 import current_readable_sdk_runtime120_candidate as candidate
 import current_readable_sdk_runtime120_policy as policy
 import current_readable_sdk_runtime120_projection_derivation as derivation
+import current_readable_sdk_runtime120_map_derivation as map_derivation
 
 ROOT = candidate.ROOT
 SCHEMA = 'compact-runtime120-default-projection-local-toolchain-preflight/v2'
 INDICES_SCHEMA = 'compact-runtime120-valued-indices-local-toolchain-preflight/v1'
+MAP_SCHEMA = 'compact-runtime120-map-size-local-toolchain-preflight/v1'
 STATUS = 'SOURCE_TOOLCHAIN_PREFLIGHT_ONLY'
 CASE = 'constant-vector-projection'
 INDICES_CASE = 'constant-valued-vector-indices'
+MAP_CASE = 'map-size-expression'
 CASES = {
     CASE: {'schema': SCHEMA, 'owner': 'constant-vector-projection-source',
-           'source': None},
+           'source': None, 'goldens': 7, 'derivation': derivation},
     INDICES_CASE: {
         'schema': INDICES_SCHEMA,
         'owner': 'constant-valued-vector-indices-source',
-        'source': 'examples/rust_backend/constant_valued_vector_indices.compact'},
+        'source': 'examples/rust_backend/constant_valued_vector_indices.compact',
+        'goldens': 7, 'derivation': derivation},
+    MAP_CASE: {'schema': MAP_SCHEMA, 'owner': 'map-size-expression-source',
+               'source': None, 'goldens': 10, 'derivation': map_derivation},
 }
 PROFILE = actor.PROFILE
 EXECUTION_PROFILE = 'runtime120-readable16-v1'
@@ -151,13 +157,16 @@ def _separate_destinations(*paths):
          'planned output, report, Cargo target and receipt must be separate')
 
 
-def _binding_paths():
+def _binding_paths(case=CASE):
+    need(case in CASES, 'one explicit readable SDK case required')
+    selected_derivation = CASES[case]['derivation']
     paths = {
         'actor': 'tools/compact-rust-backend/current_readable_sdk_runtime120_actor.py',
         'inputHelper': 'tools/compact-rust-backend/current_extended_sources_runtime120.py',
-        'derivedChecker': derivation.DERIVED['path'],
-        'derivationVerifier': 'tools/compact-rust-backend/current_readable_sdk_runtime120_projection_derivation.py',
-        'originalChecker': derivation.ORIGINAL['path'],
+        'derivedChecker': selected_derivation.DERIVED['path'],
+        'derivationVerifier': ('tools/compact-rust-backend/'
+                               + selected_derivation.__name__ + '.py'),
+        'originalChecker': selected_derivation.ORIGINAL['path'],
         'candidateManifest': candidate.MANIFEST,
         'signedPolicySubject': policy.AUTHORITY,
         'signedPolicySignature': policy.SIGNATURE,
@@ -178,7 +187,7 @@ def _runtime_snapshot(runtime, nix):
 
 def snapshot(compiler, recipe_path, runtime, output, cargo_target, *, case=CASE):
     """Build a reviewable in-memory preflight candidate without running SDK."""
-    need(case in CASES, 'one explicit projection case required')
+    need(case in CASES, 'one explicit readable SDK case required')
     selected = CASES[case]
     output = _absent_path(output, 'checker output')
     cargo_target = _absent_path(cargo_target, 'Cargo target')
@@ -203,15 +212,16 @@ def snapshot(compiler, recipe_path, runtime, output, cargo_target, *, case=CASE)
     tools = toolchain_snapshot()
     runtime, runtime_snapshot = _runtime_snapshot(runtime, Path(tools['nix']['path']))
     route = actor.inspect_unarmed(PROFILE, case, environment=env)
-    derived = derivation.inspect_unarmed(environment=env)
+    derived = selected['derivation'].inspect_unarmed(environment=env)
     need(route['status'] == 'UNARMED_SOURCE_PREFLIGHT_ONLY'
          and route['owners'] == [selected['owner']]
-         and route['originalGoldens'] == 7
+         and route['originalGoldens'] == selected['goldens']
          and derived['status'] == 'UNARMED_STATIC_CHECKER_DERIVATION_ONLY'
          and derived['runtimeInputPaths'] == 838
          and derived['originalGoldens'] == 108,
-         'one unarmed default projection source route required')
-    command = [tools['python']['path'], '-B', str(ROOT / derivation.DERIVED['path']),
+         'one unarmed readable SDK source route required')
+    command = [tools['python']['path'], '-B',
+               str(ROOT / selected['derivation'].DERIVED['path']),
                '--readable-sdk', '--readable-sdk-profile', EXECUTION_PROFILE,
                '--compiler', str(compiler), '--output', str(output),
                '--report', str(report), '--ts-runtime', str(runtime)]
@@ -226,7 +236,7 @@ def snapshot(compiler, recipe_path, runtime, output, cargo_target, *, case=CASE)
                      'recipe': recipe},
         'runtime': runtime_snapshot,
         'tools': tools,
-        'bindings': _binding_paths(),
+        'bindings': _binding_paths(case),
         'sourceCounts': {'runtimeInputPaths': 838, 'compilerSources': 69,
                          'runtimeSources': 120, 'originalGoldens': 108,
                          'runtimeInputAggregateSHA256': inputs120.INPUT_AGGREGATE_SHA256,

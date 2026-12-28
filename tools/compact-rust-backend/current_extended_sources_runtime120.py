@@ -160,7 +160,11 @@ _LOCATORS = ('RUNTIME120_LOCAL_AUTHORITY', 'RUNTIME120_LOCAL_PREFLIGHT',
 CASE_OWNERS = {
     'constant-vector-projection': 'constant-vector-projection-source',
     'constant-valued-vector-indices': 'constant-valued-vector-indices-source',
+    'map-size-expression': 'map-size-expression-source',
 }
+CASE_GOLDENS = {'constant-vector-projection': 7,
+                'constant-valued-vector-indices': 7,
+                'map-size-expression': 10}
 
 
 def _capability():
@@ -281,6 +285,8 @@ def inputs(*, readable_sdk=False, readable_profile=None):
         'tools/compact-rust-backend/current_readable_sdk_runtime120_execution_gate.py',
         'tools/compact-rust-backend/current_readable_sdk_runtime120_toolchain_preflight.py',
         'tools/compact-rust-backend/verify_current_readable_sdk_runtime120_preflight.py',
+        'tools/compact-rust-backend/check_map_size_expression_runtime120.py',
+        'tools/compact-rust-backend/current_readable_sdk_runtime120_map_derivation.py',
         'tools/compact-rust-backend/current_extended_sources_runtime120.py')]
     return list(dict.fromkeys([*retained, *companions, *current,
                                *(ROOT / pin['path'] for pin in rows)]))
@@ -289,18 +295,18 @@ def inputs(*, readable_sdk=False, readable_profile=None):
 def source(*args, **kwargs):
     capability = _capability()
     need(len(args) == 1 and not kwargs,
-         'only signed one-case projection source is granted')
+         'only signed one-case readable source is granted')
     path = args[0]
     need(capability['case'] in CASE_OWNERS,
-         'only signed one-case projection source is granted')
+         'only signed one-case readable source is granted')
     owner = CASE_OWNERS[capability['case']]
     row = next(row for row in historical._readable_rows()['entries']
                if row['owner'] == owner)
     need(Path(path).resolve(strict=True) == ROOT / row['originalSource']['path'],
-         'only signed one-case projection source is granted')
+         'only signed one-case readable source is granted')
     selected = historical.source(path)
     need(row['currentSource']['path'] == selected.relative_to(ROOT).as_posix(),
-         'signed runtime120 projection source differs')
+         'signed runtime120 readable source differs')
     return selected
 
 
@@ -314,15 +320,15 @@ def goldens(*args, **kwargs):
     need(readable_sdk is True and readable_profile == 'runtime120-readable16-v1',
          'explicit runtime120 readable goldens required')
     need(capability['case'] in CASE_OWNERS,
-         'only signed one-case projection goldens granted')
+         'only signed one-case readable goldens granted')
     row = next(row for row in historical._readable_rows()['entries']
                if row['owner'] == CASE_OWNERS[capability['case']])
     need(Path(path).resolve(strict=True) == ROOT / row['currentSource']['path'],
-         'only signed one-case projection goldens granted')
+         'only signed one-case readable goldens granted')
     expected = policy.expected_goldens(row['owner'])
     need(expected['status'] == 'SIGNED_ORIGINAL_GOLDEN_EXPECTATIONS'
-         and len(expected['goldens']) == 7,
-         'seven signed one-case projection goldens required')
+         and len(expected['goldens']) == CASE_GOLDENS[capability['case']],
+         'signed one-case readable goldens required')
     return historical.goldens(path, readable_sdk=True,
                               readable_profile=historical.PR831_PROFILE)
 

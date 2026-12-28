@@ -95,6 +95,15 @@ class LocalRuntime120PreflightTests(unittest.TestCase):
              mock.patch.object(reviewer, '_source', side_effect=ValueError('next stage reached')):
             with self.assertRaisesRegex(ValueError, 'next stage reached'):
                 reviewer.verify(value)
+        value['case'] = producer.MAP_CASE
+        with self.assertRaisesRegex(ValueError, 'one unarmed same-platform default projection'):
+            reviewer.verify(value)
+        value['schema'] = producer.MAP_SCHEMA
+        with mock.patch.object(reviewer.platform, 'system', return_value='Darwin'), \
+             mock.patch.object(reviewer.platform, 'machine', return_value='arm64'), \
+             mock.patch.object(reviewer, '_source', side_effect=ValueError('next stage reached')):
+            with self.assertRaisesRegex(ValueError, 'next stage reached'):
+                reviewer.verify(value)
 
     def test_second_projection_plan_pins_original_source_argument(self):
         with tempfile.TemporaryDirectory(prefix='runtime120-indices-plan-') as temporary:
@@ -134,9 +143,47 @@ class LocalRuntime120PreflightTests(unittest.TestCase):
                     '--source', str(producer.ROOT / producer.CASES[
                         producer.INDICES_CASE]['source'])])
                 self.assertFalse((root / 'output').exists())
-                with self.assertRaisesRegex(ValueError, 'one explicit projection case'):
+                with self.assertRaisesRegex(ValueError, 'one explicit readable SDK case'):
                     producer.snapshot(compiler, recipe, runtime, root / 'output',
                                       root / 'target', case='direct-fold')
+
+    def test_map_size_plan_pins_original_checker_and_ten_goldens(self):
+        with tempfile.TemporaryDirectory(prefix='runtime120-map-plan-') as temporary:
+            root = Path(temporary).resolve(strict=False)
+            compiler, scheme = root / 'compactc', root / 'compactc-scheme'
+            runtime, recipe = root / 'runtime', root / 'recipe.json'
+            compiler.write_text('compiler')
+            scheme.write_text('scheme')
+            runtime.mkdir()
+            recipe.write_text('{}')
+            tools = {'python': {'path': '/python'}, 'nix': {'path': '/nix'}}
+            route = {'status': 'UNARMED_SOURCE_PREFLIGHT_ONLY',
+                     'owners': ['map-size-expression-source'],
+                     'originalGoldens': 10}
+            with mock.patch.object(producer, 'source_state', return_value={
+                    'head': 'h', 'tree': 't', 'root': str(producer.ROOT)}), \
+                 mock.patch.object(producer.provenance, 'compiler_recipe_identity',
+                                   return_value={'sha256': 'r'}), \
+                 mock.patch.object(producer, 'toolchain_snapshot', return_value=tools), \
+                 mock.patch.object(producer, '_runtime_snapshot',
+                                   return_value=(runtime, {'identity': 'runtime'})), \
+                 mock.patch.object(producer.actor, 'inspect_unarmed', return_value=route), \
+                 mock.patch.object(producer.map_derivation, 'inspect_unarmed',
+                                   return_value={
+                     'status': 'UNARMED_STATIC_CHECKER_DERIVATION_ONLY',
+                     'runtimeInputPaths': 838, 'originalGoldens': 108}), \
+                 mock.patch.object(producer, '_binding_paths', return_value={}), \
+                 mock.patch.object(producer.candidate.physical, '_physical_file',
+                                   return_value=(b'', {'sha256': 'lock'})):
+                value = producer.snapshot(
+                    compiler, recipe, runtime, root / 'output', root / 'target',
+                    case=producer.MAP_CASE)
+                self.assertEqual(value['schema'], producer.MAP_SCHEMA)
+                self.assertEqual(value['case'], producer.MAP_CASE)
+                self.assertEqual(value['plan']['argv'][2], str(
+                    producer.ROOT / producer.map_derivation.DERIVED['path']))
+                self.assertNotIn('--source', value['plan']['argv'])
+                self.assertFalse((root / 'output').exists())
 
     def test_mixed_marker_dirty_source_and_existing_output_refuse_before_receipt(self):
         with tempfile.TemporaryDirectory(prefix='runtime120-preflight-') as temporary:

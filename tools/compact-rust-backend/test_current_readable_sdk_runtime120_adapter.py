@@ -137,7 +137,7 @@ class Runtime120OneCaseAdapterTests(unittest.TestCase):
             original = helper.ROOT / 'examples/rust_backend/constant_vector_projection.compact'
             selected = helper.source(original)
             self.assertTrue(selected.is_file())
-            with self.assertRaisesRegex(ValueError, 'only signed one-case projection source'):
+            with self.assertRaisesRegex(ValueError, 'only signed one-case readable source'):
                 helper.source(helper.ROOT / 'examples/rust_backend/constant_valued_vector_indices.compact')
             with mock.patch.object(helper, 'inspect_unarmed', return_value={}):
                 env = {}
@@ -170,11 +170,31 @@ class Runtime120OneCaseAdapterTests(unittest.TestCase):
             golden_root, _ = helper.goldens(
                 selected, readable_sdk=True, readable_profile='runtime120-readable16-v1')
             self.assertTrue((golden_root / 'lib.raw.rs').is_file())
-            with self.assertRaisesRegex(ValueError, 'only signed one-case projection source'):
+            with self.assertRaisesRegex(ValueError, 'only signed one-case readable source'):
                 helper.source(original)
-            with self.assertRaisesRegex(ValueError, 'only signed one-case projection goldens'):
+            with self.assertRaisesRegex(ValueError, 'only signed one-case readable goldens'):
                 helper.goldens(helper.ROOT / 'tools/compact-rust-backend/tests/strict-field-successors/api-followup/examples/rust_backend/constant_vector_projection.compact',
                                readable_sdk=True, readable_profile='runtime120-readable16-v1')
+
+    def test_map_size_source_and_ten_goldens_are_case_bound(self):
+        map_source = helper.ROOT / 'examples/rust_backend/map_size_expression.compact'
+        indices = helper.ROOT / 'examples/rust_backend/constant_valued_vector_indices.compact'
+        capability = {'sourceHead': 'test', 'case': gate.preflight.MAP_CASE}
+        with mock.patch.object(helper, '_capability', return_value=capability):
+            selected = helper.source(map_source)
+            self.assertTrue(selected.is_file())
+            signed = helper.policy.expected_goldens('map-size-expression-source')
+            self.assertEqual(len(signed['goldens']), 10)
+            golden_root, _ = helper.goldens(
+                selected, readable_sdk=True,
+                readable_profile='runtime120-readable16-v1')
+            self.assertTrue((golden_root / 'lib.raw.rs').is_file())
+            with self.assertRaisesRegex(ValueError, 'only signed one-case readable source'):
+                helper.source(indices)
+            with self.assertRaisesRegex(ValueError, 'only signed one-case readable goldens'):
+                helper.goldens(helper.ROOT / 'tools/compact-rust-backend/tests/strict-field-successors/api-followup/examples/rust_backend/constant_valued_vector_indices.compact',
+                               readable_sdk=True,
+                               readable_profile='runtime120-readable16-v1')
 
     def _mocked_launch(self, mode):
         with tempfile.TemporaryDirectory(prefix='runtime120-launch-') as temporary:
@@ -301,6 +321,7 @@ class Runtime120OneCaseAdapterTests(unittest.TestCase):
             child.write_text(json.dumps({'claimSHA256': claim_pin['sha256'],
                                          'childPid': 12345}))
             bindings = {'inputHelper': {'path': 'helper.py', 'sha256': '2' * 64},
+                        'derivedChecker': {'path': 'checker.py', 'sha256': '8' * 64},
                         'producer': {'path': 'producer.py', 'sha256': '3' * 64}}
             receipt = {'case': gate.preflight.CASE,
                        'plan': {'output': str(output),
@@ -313,6 +334,7 @@ class Runtime120OneCaseAdapterTests(unittest.TestCase):
             report = {'status': 'passed', 'source': 'current.compact',
                       'commands': [{'label': 'mock'}], 'typescript': {'capture': 'mock'},
                       'premises': {'current.compact': '7' * 64,
+                                   'checker.py': '8' * 64,
                                    'helper.py': '2' * 64,
                                    'producer.py': '3' * 64,
                                    gate.CODE: hashlib.sha256(
@@ -339,6 +361,12 @@ class Runtime120OneCaseAdapterTests(unittest.TestCase):
                 report_path.write_text(json.dumps(report))
                 with self.assertRaisesRegex(ValueError, 'passed report'):
                     gate._checker_result(receipt, claim_pin, 12345)
+                report['status'] = 'passed'
+                report['premises']['checker.py'] = '9' * 64
+                report_path.write_text(json.dumps(report))
+                with self.assertRaisesRegex(ValueError, 'passed report'):
+                    gate._checker_result(receipt, claim_pin, 12345)
+                report['premises']['checker.py'] = '8' * 64
             receipt['case'] = gate.preflight.INDICES_CASE
             report.update(status='passed', source='indices-current.compact')
             report['premises']['indices-current.compact'] = '8' * 64
@@ -358,6 +386,48 @@ class Runtime120OneCaseAdapterTests(unittest.TestCase):
                 report['source'] = 'current.compact'
                 report_path.write_text(json.dumps(report))
                 with self.assertRaisesRegex(ValueError, 'passed report'):
+                    gate._checker_result(receipt, claim_pin, 12345)
+
+            receipt['case'] = gate.preflight.MAP_CASE
+            report.pop('source')
+            report['premises']['map-current.compact'] = 'a' * 64
+            report['rust_consumer_tests'] = 8
+            report['typescript']['changed_result_rejected'] = True
+            report['source_refusals'] = {'pure_query': 'refused',
+                                        'wrong_result': 'refused'}
+            report['compile_fail'] = {'wrong_type': ['E0308'],
+                                      'double_execute': ['E0382']}
+            report_path.write_text(json.dumps(report))
+            with mock.patch.object(gate.candidate.historical, '_readable_rows',
+                                   return_value={'entries': [{
+                                       'owner': 'map-size-expression-source',
+                                       'currentSource': {'path': 'map-current.compact',
+                                                         'sha256': 'a' * 64}}]}):
+                self.assertIn('checkerReport', gate._checker_result(
+                    receipt, claim_pin, 12345))
+                report['source'] = 'map-current.compact'
+                report_path.write_text(json.dumps(report))
+                with self.assertRaisesRegex(ValueError, 'passed report'):
+                    gate._checker_result(receipt, claim_pin, 12345)
+                report.pop('source')
+                report['premises']['map-current.compact'] = 'b' * 64
+                report_path.write_text(json.dumps(report))
+                with self.assertRaisesRegex(ValueError, 'passed report'):
+                    gate._checker_result(receipt, claim_pin, 12345)
+                report['premises']['map-current.compact'] = 'a' * 64
+                report['rust_consumer_tests'] = 7
+                report_path.write_text(json.dumps(report))
+                with self.assertRaisesRegex(ValueError, 'consumer and refusal accounting'):
+                    gate._checker_result(receipt, claim_pin, 12345)
+                report['rust_consumer_tests'] = 8
+                report['compile_fail']['wrong_type'] = ['E999']
+                report_path.write_text(json.dumps(report))
+                with self.assertRaisesRegex(ValueError, 'consumer and refusal accounting'):
+                    gate._checker_result(receipt, claim_pin, 12345)
+                report['compile_fail']['wrong_type'] = ['E0308']
+                report['typescript']['changed_result_rejected'] = False
+                report_path.write_text(json.dumps(report))
+                with self.assertRaisesRegex(ValueError, 'consumer and refusal accounting'):
                     gate._checker_result(receipt, claim_pin, 12345)
 
     def test_separate_watchdog_eof_and_clean_release_without_sdk(self):

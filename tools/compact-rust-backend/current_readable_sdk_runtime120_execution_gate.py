@@ -55,10 +55,14 @@ GRANT = 'ONE_DARWIN_ARM64_DEFAULT_PROJECTION_SDK_EXECUTION_ONLY'
 INDICES_AUTHORITY_SCHEMA = 'compact-runtime120-valued-indices-local-sdk-authority/v1'
 INDICES_GO_SCHEMA = 'compact-runtime120-valued-indices-local-sdk-go/v1'
 INDICES_GRANT = 'ONE_DARWIN_ARM64_VALUED_INDICES_SDK_EXECUTION_ONLY'
+MAP_AUTHORITY_SCHEMA = 'compact-runtime120-map-size-local-sdk-authority/v1'
+MAP_GO_SCHEMA = 'compact-runtime120-map-size-local-sdk-go/v1'
+MAP_GRANT = 'ONE_DARWIN_ARM64_MAP_SIZE_SDK_EXECUTION_ONLY'
 CASE_GRANTS = {
     preflight.CASE: (AUTHORITY_SCHEMA, GO_SCHEMA, GRANT),
     preflight.INDICES_CASE: (INDICES_AUTHORITY_SCHEMA, INDICES_GO_SCHEMA,
                              INDICES_GRANT),
+    preflight.MAP_CASE: (MAP_AUTHORITY_SCHEMA, MAP_GO_SCHEMA, MAP_GRANT),
 }
 CODE = 'tools/compact-rust-backend/current_readable_sdk_runtime120_execution_gate.py'
 PLATFORM = 'Darwin/arm64'
@@ -316,12 +320,16 @@ def _checker_result(receipt, claim_pin, child_pid):
                     if row['owner'] == preflight.CASES[receipt['case']]['owner'])
     bindings = receipt['bindings']
     need(type(observed) is dict and observed.get('status') == 'passed'
-         and observed.get('source') == selected['currentSource']['path']
+         and ((observed.get('source') == selected['currentSource']['path'])
+              if receipt['case'] != preflight.MAP_CASE
+              else 'source' not in observed)
          and type(observed.get('commands')) is list and observed['commands']
          and type(observed.get('typescript')) is dict
          and type(observed.get('premises')) is dict
          and observed['premises'].get(selected['currentSource']['path'])
              == selected['currentSource']['sha256']
+         and observed['premises'].get(bindings['derivedChecker']['path'])
+             == bindings['derivedChecker']['sha256']
          and observed['premises'].get(bindings['inputHelper']['path'])
              == bindings['inputHelper']['sha256']
          and observed['premises'].get(bindings['producer']['path'])
@@ -335,6 +343,19 @@ def _checker_result(receipt, claim_pin, child_pid):
              receipt['compiler']['scheme']['path']:
                  receipt['compiler']['scheme']['sha256']},
          'fixed one-case checker passed report or source/tool binding differs')
+    if receipt['case'] == preflight.MAP_CASE:
+        need(observed.get('rust_consumer_tests') == 8
+             and observed['typescript'].get('changed_result_rejected') is True
+             and set(observed.get('source_refusals', {}))
+                 == {'pure_query', 'wrong_result'}
+             and type(observed.get('compile_fail')) is dict
+             and set(observed['compile_fail']) == {'wrong_type', 'double_execute'}
+             and all(type(observed['compile_fail'][name]) is list
+                     and observed['compile_fail'][name]
+                     and set(observed['compile_fail'][name]) == {code}
+                     for name, code in (('wrong_type', 'E0308'),
+                                        ('double_execute', 'E0382'))),
+             'original Map-size consumer and refusal accounting required')
     rust = output / 'generated/contract/lib.rs'
     ts = output / 'generated/contract/index.js'
     rust_raw, rust_pin = external(rust, max_bytes=32 * 1024 * 1024)

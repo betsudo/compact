@@ -31,29 +31,43 @@ import current_readable_sdk_runtime120_actor as actor
 import current_readable_sdk_runtime120_candidate as candidate
 import current_readable_sdk_runtime120_policy as policy
 import current_readable_sdk_runtime120_projection_derivation as derivation
+import current_readable_sdk_runtime120_map_derivation as map_derivation
 
 ROOT = candidate.ROOT
 SCHEMA = 'compact-runtime120-default-projection-local-toolchain-preflight/v2'
 CASES = {
     'constant-vector-projection': {
         'schema': SCHEMA, 'owner': 'constant-vector-projection-source',
-        'source': None},
+        'source': None, 'goldens': 7, 'derivation': derivation},
     'constant-valued-vector-indices': {
         'schema': 'compact-runtime120-valued-indices-local-toolchain-preflight/v1',
         'owner': 'constant-valued-vector-indices-source',
-        'source': 'examples/rust_backend/constant_valued_vector_indices.compact'},
+        'source': 'examples/rust_backend/constant_valued_vector_indices.compact',
+        'goldens': 7, 'derivation': derivation},
+    'map-size-expression': {
+        'schema': 'compact-runtime120-map-size-local-toolchain-preflight/v1',
+        'owner': 'map-size-expression-source',
+        'source': None, 'goldens': 10, 'derivation': map_derivation},
 }
 BINDINGS = {
     'actor': 'tools/compact-rust-backend/current_readable_sdk_runtime120_actor.py',
     'inputHelper': 'tools/compact-rust-backend/current_extended_sources_runtime120.py',
-    'derivedChecker': derivation.DERIVED['path'],
-    'derivationVerifier': 'tools/compact-rust-backend/current_readable_sdk_runtime120_projection_derivation.py',
-    'originalChecker': derivation.ORIGINAL['path'],
     'candidateManifest': candidate.MANIFEST,
     'signedPolicySubject': policy.AUTHORITY,
     'signedPolicySignature': policy.SIGNATURE,
     'producer': 'tools/compact-rust-backend/current_readable_sdk_runtime120_toolchain_preflight.py',
 }
+
+
+def _binding_paths(case):
+    need(case in CASES, 'one explicit readable SDK case required')
+    selected = CASES[case]['derivation']
+    paths = dict(BINDINGS)
+    paths.update(derivedChecker=selected.DERIVED['path'],
+                 derivationVerifier=('tools/compact-rust-backend/'
+                                     + selected.__name__ + '.py'),
+                 originalChecker=selected.ORIGINAL['path'])
+    return paths
 
 
 def need(ok, message):
@@ -211,14 +225,14 @@ def verify(value):
          'exact-head Runtime 0.18 package or Nix recipe differs')
     need(value['bindings'] == {
         name: candidate.physical._physical_file(path)[1]
-        for name, path in BINDINGS.items()},
+        for name, path in _binding_paths(value['case']).items()},
         'source actor, derived checker or signed policy pin differs')
     selected = CASES[value['case']]
     route = actor.inspect_unarmed(actor.PROFILE, value['case'],
                                   environment=env)
-    derived = derivation.inspect_unarmed(environment=env)
+    derived = selected['derivation'].inspect_unarmed(environment=env)
     need(route['owners'] == [selected['owner']]
-         and route['originalGoldens'] == 7
+         and route['originalGoldens'] == selected['goldens']
          and derived['runtimeInputPaths'] == 838
          and derived['originalGoldens'] == 108
          and value['sourceCounts'] == {
@@ -245,7 +259,8 @@ def verify(value):
              'CARGO_TARGET_DIR': str(target),
              'LD_LIBRARY_PATH': 'ABSENT'}
          and plan['argv'] == [
-             tools['python']['path'], '-B', str(ROOT / derivation.DERIVED['path']),
+             tools['python']['path'], '-B',
+             str(ROOT / selected['derivation'].DERIVED['path']),
              '--readable-sdk', '--readable-sdk-profile', 'runtime120-readable16-v1',
              '--compiler', str(binary), '--output', str(output),
              '--report', str(report), '--ts-runtime', str(runtime_path)]
