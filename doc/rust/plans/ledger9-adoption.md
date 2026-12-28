@@ -3279,3 +3279,23 @@ application grant. After #839 merges, rerun current-head outputs and both
 complete original Vector owners before reviewing a new sibling delegation.
 Native x86, proof verification, funded strict application/replay, public
 EntryPoint and the real two-contract transaction remain open.
+
+### 2026-12-28 — Post-merge runtime-120 successor validation
+
+#839 merged as `4ac997b9`. The successor was replayed on that base at clean
+`91ed9235`, with the same source tree as the earlier local trial. Its exact-head
+Mac checks passed 22/22 signed original RAW commands, both original frontend
+refusals, and the complete direct/product Vector owners: 31+25 generators and
+50+32 Rust and TypeScript consumers, including signed SDK matches and original
+refusal groups. Independent audits verified both owner receipts and generated
+hashes. The feature-enabled runtime test passed 15/15 on Mac and Docker Linux
+ARM64; the unarmed Source430 unit tests passed 7/7 on both hosts. Public corpus
+and repository script controls passed 8/8 and 46/46 on Mac.
+
+The public general lane exposed seven historical Scope76 tests that supplied
+the newly changed live Vector owners to a sealed pre-v3 authority. A test-only
+inverse now reconstructs the exact older bodies and tests live-body refusal;
+the focused 23-method suite passes on Mac and Docker Linux ARM64. Because the
+test file is in the signed owner source closure, the final successor head must
+repeat both original owners and public lanes before publication. The sealed
+native authority and public EntryPoint/two-contract holds remain unchanged.

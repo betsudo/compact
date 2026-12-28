@@ -2526,3 +2526,23 @@ review a separate v3 Root delegation and native x86/proof gate. Public
 EntryPoint, funded strict replay and real two-contract finalization remain
 held. Evidence and the exact 56-case roster are in
 `ledger9-shared-call-proof-binding-20261224`.
+
+### 2026-12-28 — Merged #839 base and runtime-120 successor closure
+
+#839 merged at `4ac997b9`; the local successor replayed cleanly at `91ed9235`
+with a 48-file, roughly 7.6k-addition tree delta. Fresh Mac signed RAW checks
+matched 22/22 commands and 25/25 owners, plus both literal frontend refusals.
+The complete direct and product Vector owners passed 31+25 source generators,
+50+32 Rust/TypeScript consumer cases, signed SDK predicates and original
+refusals. Independent audits rehashed their exact inputs and generated output.
+Mac and Docker Linux ARM64 passed the 15-method external-call runtime suite
+and the unarmed Source430 unit checks. Public corpus passed 8/8 on Mac.
+
+The public general lane at that pre-fix head ran all 1,436 methods and found
+seven historical Scope76 errors from changed live Vector owner bodies. The
+production pre-v3 authority correctly refused them. A test-only exact inverse
+restores those unit inputs and adds a live refusal; 23/23 focused tests now
+pass on Mac and Docker Linux ARM64. Repeat the full original owners and public
+lanes at the final clean head because this test is part of their source closure.
+No Source430 issuance, proof, native x86, funded strict replay, public
+EntryPoint invocation or real two-contract qualification is claimed.
