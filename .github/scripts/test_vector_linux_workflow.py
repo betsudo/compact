@@ -55,6 +55,8 @@ class VectorLinuxWorkflowControls(unittest.TestCase):
         producer = text.split("  compiler-linux:\n", 1)[1].split("  vector-semantics:\n", 1)[0]
         consumer = text.split("  vector-semantics:\n", 1)[1].split("  runtime120-capture:\n", 1)[0]
         capture = text.split("  runtime120-capture:\n", 1)[1].split("  complete:\n", 1)[0]
+        self.assertIn("Runtime120 readable and Vector56 native x86 capture only", capture)
+        self.assertIn("ledger9-runtime120-readable-vector56-capture-", capture)
         complete = text.split("  complete:\n", 1)[1]
         self.assertLess(preflight.index(pinned_fetch), preflight.index("git cat-file -e"))
         self.assertLess(consumer.index(pinned_fetch), consumer.index("compiler_closure.py import"))

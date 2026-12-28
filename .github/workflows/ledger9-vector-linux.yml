@@ -243,7 +243,7 @@ jobs:
           retention-days: 14
 
   runtime120-capture:
-    name: Runtime120 readable SDK native x86 capture only
+    name: Runtime120 readable and Vector56 native x86 capture only
     needs: [source-preflight, compiler-linux]
     if: ${{ !cancelled() && startsWith(github.ref, 'refs/heads/codex/ledger9-runtime120-capture/') && needs.source-preflight.result == 'success' && needs.compiler-linux.result == 'success' }}
     runs-on: ubuntu-latest
@@ -318,7 +318,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: ledger9-runtime120-readable-capture-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          name: ledger9-runtime120-readable-vector56-capture-${{ github.sha }}-attempt-${{ github.run_attempt }}
           path: |
             ${{ runner.temp }}/runtime120-compiler-recipe/
             ${{ runner.temp }}/runtime120-readable16-capture/
