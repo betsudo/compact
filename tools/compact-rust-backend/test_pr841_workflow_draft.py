@@ -101,7 +101,6 @@ class WorkflowDraftTests(unittest.TestCase):
         self.assertIn("test -f .github/scripts/source430_pr841_native_entry.py", guard)
         self.assertIn("test -f tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/code-closure.pr841.tsv", guard)
         self.assertIn(hashlib.sha256(RAW_CODE_MANIFEST.read_bytes()).hexdigest(), guard)
-        self.assertEqual(self.workflow.count("0" * 64 + "  .github/scripts/source430_pr841_native_entry.py"), 2)
         native_entry = ROOT / '.github/scripts/native_vector_pr841_closed_entry.py'
         native_pin = hashlib.sha256(native_entry.read_bytes()).hexdigest()
         self.assertIn('test -f .github/scripts/native_vector_pr841_closed_entry.py', guard)
@@ -130,7 +129,37 @@ class WorkflowDraftTests(unittest.TestCase):
             self.assertIn(flag, consumer)
         self.assertNotIn("python3 - <<", consumer)
         self.assertNotIn("--history-bridge", consumer)
-        self.assertEqual(self.workflow.count("0" * 64 + "  " + entry), 2)
+
+    def assert_source430_entry_guards(self, workflow, digest):
+        entry = ".github/scripts/source430_pr841_native_entry.py"
+        guard = ("printf '%s\\n' '" + digest + "  " + entry
+                 + "' | /usr/bin/sha256sum --check --strict")
+        pins = re.findall(r"(?m)^\s*printf '%s\\n' '([0-9a-f]{64})  "
+                          + re.escape(entry)
+                          + r"' \| /usr/bin/sha256sum --check --strict$", workflow)
+        self.assertEqual(pins, [digest, digest])
+        for name in ("Prepare current Rust and Program fixture inputs",
+                     "Check full75 current fixtures through delegated PR841 native consumer"):
+            self.assertEqual(step(workflow, "fixture-freshness", name).count(guard), 1)
+
+    def test_source430_entry_guards_match_physical_and_committed_bytes(self):
+        entry = ".github/scripts/source430_pr841_native_entry.py"
+        physical = (ROOT / entry).read_bytes()
+        committed = subprocess.check_output(["git", "-C", str(ROOT), "show", "HEAD:" + entry])
+        mode = subprocess.check_output(["git", "-C", str(ROOT), "ls-tree", "HEAD", "--", entry])
+        self.assertTrue(mode.startswith(b"100644 blob "))
+        self.assertEqual(physical, committed)
+        digest = hashlib.sha256(committed).hexdigest()
+        self.assertNotEqual(digest, "0" * 64)
+        self.assert_source430_entry_guards(self.workflow, digest)
+        guard = digest + "  " + entry
+        zero = "0" * 64 + "  " + entry
+        self.assertEqual(self.workflow.count(guard), 2)
+        changed_first = self.workflow.replace(guard, zero, 1)
+        changed_second = changed_first.replace(guard, zero, 1).replace(zero, guard, 1)
+        for changed in (changed_first, changed_second):
+            with self.assertRaises(AssertionError):
+                self.assert_source430_entry_guards(changed, digest)
 
     def test_source430_fetch_copies_signed_pr841_role_not_old_role(self):
         fetch = step(self.workflow, "fixture-freshness",

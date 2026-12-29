@@ -751,7 +751,7 @@ jobs:
           set -euo pipefail
           evidence="$RUNNER_TEMP/current-source430-authority"
           mkdir -m 700 "$evidence"
-          printf '%s\n' '0000000000000000000000000000000000000000000000000000000000000000  .github/scripts/source430_pr841_native_entry.py' | /usr/bin/sha256sum --check --strict
+          printf '%s\n' '343c3e2fff5b80e1232c60e2920be83e2eb1068db82eb7a9658cf9e174997f8d  .github/scripts/source430_pr841_native_entry.py' | /usr/bin/sha256sum --check --strict
           /usr/bin/python3.14 -I -S -B .github/scripts/source430_pr841_native_entry.py hydrate --fixed-profile pr841-runtime120-v1 \
             --policy .github/pr841-source430-fixture/delegation.json \
             --policy-signature .github/pr841-source430-fixture/delegation.json.asc \
@@ -774,7 +774,7 @@ jobs:
           rustfmt=$(command -v rustfmt)
           export COMPACTC="$GITHUB_WORKSPACE/tools/compact-rust-backend/tests/current-emission-native/compiler/compactc"
           test -x "$COMPACTC"
-          printf '%s\n' '0000000000000000000000000000000000000000000000000000000000000000  .github/scripts/source430_pr841_native_entry.py' | /usr/bin/sha256sum --check --strict
+          printf '%s\n' '343c3e2fff5b80e1232c60e2920be83e2eb1068db82eb7a9658cf9e174997f8d  .github/scripts/source430_pr841_native_entry.py' | /usr/bin/sha256sum --check --strict
           /usr/bin/python3.14 -I -S -B .github/scripts/source430_pr841_native_entry.py consume \
             --fixture-source current --current-emission-schema corpus-pr841-runtime120-v1 --current-readable75 \
             --current-emission-admission "$admission" --current-emission-admission-sha256 "$admission_sha" \
