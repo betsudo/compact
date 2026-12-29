@@ -341,6 +341,7 @@ jobs:
           # separately reviewed Source430 and native Vector delegations are signed.
           test -f .github/pr841-source430-fixture/delegation.json
           test -f .github/pr841-source430-fixture/delegation.json.asc
+          test -f .github/pr841-source430-fixture/expected-roles.json
           test -f .github/vector-native-pr841-v1/delegation.json
           test -f .github/vector-native-pr841-v1/delegation.json.asc
           test -f .github/vector-native-pr841-v1/cohort-context.json
@@ -625,11 +626,21 @@ jobs:
                   stderr=q.stderr;returncode=q.returncode;assert q.returncode==0 and p.stat().st_size==size
                   with p.open('rb') as f:assert hashlib.file_digest(f,'sha256').hexdigest()==sha
                   p.chmod(0o444)
-              name='.github/pr831-cohort-fixture/expected-roles.json';p=root/name;p.parent.mkdir(parents=True)
-              source=pathlib.Path(name);s=source.lstat()
-              assert source.resolve()==source.absolute() and stat.S_ISREG(s.st_mode) and s.st_nlink==1
-              with source.open('rb') as src,p.open('xb') as dst:dst.write(src.read())
-              assert p.read_bytes()==source.read_bytes();p.chmod(0o444)
+              # The old PR831 role file remains a checked-in historical
+              # fixture. This issuer consumes the distinct signed PR841 role.
+              name='.github/pr841-source430-fixture/expected-roles.json';p=root/name;p.parent.mkdir(parents=True)
+              source=pathlib.Path(name);before=source.lstat()
+              assert (source.resolve()==source.absolute() and stat.S_ISREG(before.st_mode)
+                      and before.st_nlink==1 and stat.S_IMODE(before.st_mode)==0o644
+                      and 0<before.st_size<=1024**2)
+              body=source.read_bytes();after=source.lstat()
+              assert ((before.st_dev,before.st_ino,before.st_mode,before.st_size,before.st_mtime_ns,before.st_ctime_ns)
+                      ==(after.st_dev,after.st_ino,after.st_mode,after.st_size,after.st_mtime_ns,after.st_ctime_ns))
+              assert body==subprocess.check_output(['git','show','HEAD:'+name],timeout=20)
+              tracked=subprocess.check_output(['git','ls-tree','HEAD','--',name],timeout=20)
+              assert tracked.startswith(b'100644 blob ') and tracked.rstrip().endswith(b'\t'+name.encode())
+              with p.open('xb') as dst:dst.write(body)
+              assert p.read_bytes()==body;p.chmod(0o444)
               assert {p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file()}==set(files)|{name}
               assert time.monotonic()-started<100
           except BaseException as error:

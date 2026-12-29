@@ -48,6 +48,7 @@ class WorkflowDraftTests(unittest.TestCase):
                      "Require signed PR841 workflow successor before expensive builds")
         for path in (
             ".github/pr841-source430-fixture/delegation.json.asc",
+            ".github/pr841-source430-fixture/expected-roles.json",
             ".github/vector-native-pr841-v1/delegation.json.asc",
             ".github/vector-native-pr841-v1/cohort-context.json",
         ):
@@ -81,6 +82,24 @@ class WorkflowDraftTests(unittest.TestCase):
         self.assertNotIn("python3 - <<", consumer)
         self.assertNotIn("--history-bridge", consumer)
         self.assertEqual(self.workflow.count("0" * 64 + "  " + entry), 2)
+
+    def test_source430_fetch_copies_signed_pr841_role_not_old_role(self):
+        fetch = step(self.workflow, "fixture-freshness",
+                     "Fetch published Source430 byte inputs")
+        required = "name='.github/pr841-source430-fixture/expected-roles.json'"
+
+        def check_role(body):
+            self.assertIn(required, body)
+            self.assertIn("body==subprocess.check_output(['git','show','HEAD:'+name]", body)
+            self.assertIn("tracked.startswith(b'100644 blob ')", body)
+            self.assertIn("set(files)|{name}", body)
+            self.assertNotIn("name='.github/pr831-cohort-fixture/expected-roles.json'", body)
+
+        check_role(fetch)
+        self.assertTrue((ROOT / '.github/pr831-cohort-fixture/expected-roles.json').is_file())
+        with self.assertRaises(AssertionError):
+            check_role(fetch.replace(required,
+                "name='.github/pr831-cohort-fixture/expected-roles.json'"))
 
     def assert_readable_owner_roster(self, workflow):
         # Keep every original mode, source, argv and output while selecting its
