@@ -193,25 +193,54 @@ class Runtime120ProofInputSelection(unittest.TestCase):
 
     def test_rust_selector_entry_executes_retained_bytes_after_path_changes(self):
         body = (ROOT / 'tools/compact-rust-proof-smoke/build.rs').read_text()
-        entry = re.search(r'const ENTRY: &str = ("[^"\n]*");', body)
+        entry = re.search(r'const ENTRY: &str = r#"(.*?)"#;', body, re.S)
         self.assertIsNotNone(entry)
-        bootstrap = json.loads(entry.group(1))
+        bootstrap = entry.group(1)
         self.assertIn('read_current_raw_pin(&root, &helper_pin)', body)
-        self.assertIn('run_pr841_raw_selector(&root, &emitter, &held_emit, "--emit-rust")', body)
+        self.assertIn('let sibling_pins = pr841_raw_sibling_pins();', body)
+        self.assertIn('&held_emit, &held_siblings, "--emit-rust"', body)
         self.assertNotIn('.arg(&helper)\n                .arg("--emit-rust")', body)
+        pins = body.split('fn pr841_raw_sibling_pins()', 1)[1].split(
+            'fn run_pr841_raw_selector(', 1)[0]
+        for name in ('current_readable_raw.py', 'current_readable_raw_v3_selector.py',
+                     'current_readable_raw_runtime_view.py',
+                     'current_readable_raw_runtime_data.py',
+                     'current_readable_raw_runtime_successor.py'):
+            source = ROOT / 'tools/compact-rust-backend' / name
+            self.assertIn('"bytes": %d' % source.stat().st_size, pins)
+            self.assertIn('"sha256": "%s"' % hashlib.sha256(source.read_bytes()).hexdigest(),
+                          pins)
         with tempfile.TemporaryDirectory(prefix='pr841-held-selector-') as directory:
             path = Path(directory) / 'selector.py'
-            held = b'import sys\nprint("retained:" + sys.argv[1])\n'
+            names = ('current_readable_raw', 'current_readable_raw_v3_selector',
+                     'current_readable_raw_runtime_view', 'current_readable_raw_runtime_data',
+                     'current_readable_raw_runtime_successor')
+            siblings = [b'VALUE = "retained"\n'] + [b'VALUE = "held"\n'] * 4
+            held = b'import sys\nimport current_readable_raw as old\nprint(old.VALUE + ":" + sys.argv[1])\n'
             path.write_bytes(held)
-            # A path-based child would run the changed source. The -c entry
-            # must use its already held stdin, while retaining argv semantics.
+            for name, source in zip(names, siblings):
+                (Path(directory) / (name + '.py')).write_bytes(source)
+            # The child receives retained bytes even after the physical
+            # selector and sibling paths have been changed before launch.
             path.write_text('print("changed")\n')
+            (Path(directory) / (names[0] + '.py')).write_text('VALUE = "changed"\n')
+            frames = b''.join(len(source).to_bytes(8, 'big') + source
+                              for source in [*siblings, held])
             for action in ('--inspect-authority-json', '--emit-rust'):
                 result = subprocess.run([sys.executable, '-I', '-B', '-c', bootstrap,
-                                         str(path), action], input=held,
+                                         str(path), action], input=frames,
                                         capture_output=True, timeout=10)
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertEqual(result.stdout, ('retained:' + action + '\n').encode())
+            unlisted = b'import current_readable_raw_unlisted\n'
+            (Path(directory) / 'current_readable_raw_unlisted.py').write_text('print("disk")\n')
+            refused = subprocess.run([sys.executable, '-I', '-B', '-c', bootstrap,
+                                      str(path), '--emit-rust'],
+                                     input=b''.join(len(source).to_bytes(8, 'big') + source
+                                                    for source in [*siblings, unlisted]),
+                                     capture_output=True, timeout=10)
+            self.assertNotEqual(refused.returncode, 0)
+            self.assertIn(b'unlisted PR841 RAW sibling', refused.stderr)
 
 
 if __name__ == '__main__':

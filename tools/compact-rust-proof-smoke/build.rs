@@ -922,20 +922,107 @@ fn bind_current_raw_pin(root: &std::path::Path, pin: &serde_json::Value) -> std:
     read_current_raw_pin(root, pin).0
 }
 
-// Execute the bytes just read and verified by Rust. Python must not reopen the
-// selector path after our physical pin check; __file__ preserves its sibling
-// import and repository-root conventions. Transitive imports remain governed
-// by the distinct signed selection policy and need their own at-use binding.
+// These are the complete local import graph of the PR841 selector. The RAW v3
+// output policy does not authorize their bytes; Rust binds the fixed source
+// pins before either selected child is launched.
+#[cfg(feature = "current-readable-raw")]
+fn pr841_raw_sibling_pins() -> [serde_json::Value; 5] {
+    [
+        serde_json::json!({
+            "path": "tools/compact-rust-backend/current_readable_raw.py",
+            "bytes": 26937, "mode": "100644",
+            "sha256": "b0ced0859143d4e1f77948b852a0aa248b1865eb11788e991246cff490897928"
+        }),
+        serde_json::json!({
+            "path": "tools/compact-rust-backend/current_readable_raw_v3_selector.py",
+            "bytes": 13446, "mode": "100644",
+            "sha256": "3a47072b07f2a5692afad2f64a074496a330473101ea6d5a54a2d0439061c2bd"
+        }),
+        serde_json::json!({
+            "path": "tools/compact-rust-backend/current_readable_raw_runtime_view.py",
+            "bytes": 10285, "mode": "100644",
+            "sha256": "8b4ccf52e080a47294c19de8af762ffedc1303bcbb1d4b3d034cf4677a5b4b92"
+        }),
+        serde_json::json!({
+            "path": "tools/compact-rust-backend/current_readable_raw_runtime_data.py",
+            "bytes": 11095, "mode": "100644",
+            "sha256": "6707bbc2ebe9d1e49db7cac9b23a07f2938499f72e0f3de95989e08f998ddf87"
+        }),
+        serde_json::json!({
+            "path": "tools/compact-rust-backend/current_readable_raw_runtime_successor.py",
+            "bytes": 7419, "mode": "100644",
+            "sha256": "64889ea348cea9de26ff3e405b7439b90e2081b04806d2ad29db492b185b0670"
+        }),
+    ]
+}
+
+// Execute the six retained source bodies through a closed in-memory importer.
+// __file__ preserves the reviewed source's repository-root convention, while
+// the importer never reads a sibling Python source from that path.
 #[cfg(feature = "current-readable-raw")]
 fn run_pr841_raw_selector(
     root: &std::path::Path,
     path: &std::path::Path,
     bytes: &[u8],
+    siblings: &[(std::path::PathBuf, Vec<u8>)],
     action: &str,
 ) -> std::process::Output {
     use std::io::Write as _;
     use std::process::{Command, Stdio};
-    const ENTRY: &str = "import sys\np = sys.argv[1]\nsys.argv = sys.argv[1:]\nsource = compile(sys.stdin.buffer.read(), p, 'exec', dont_inherit=True)\nexec(source, {'__name__': '__main__', '__file__': p, '__package__': None})\n";
+    const ENTRY: &str = r#"
+import importlib.abc
+import importlib.util
+import sys
+from pathlib import Path
+
+names = ('current_readable_raw', 'current_readable_raw_v3_selector',
+         'current_readable_raw_runtime_view', 'current_readable_raw_runtime_data',
+         'current_readable_raw_runtime_successor')
+if any(name in sys.modules for name in names):
+    raise ImportError('PR841 RAW sibling preloaded before closed importer')
+
+def read_exact(length):
+    body = sys.stdin.buffer.read(length)
+    if len(body) != length:
+        raise ValueError('truncated retained PR841 RAW source')
+    return body
+
+def read_frame():
+    length = int.from_bytes(read_exact(8), 'big')
+    if length > 32 * 1024 * 1024:
+        raise ValueError('unbounded retained PR841 RAW source')
+    return read_exact(length)
+
+p = sys.argv[1]
+sources = dict(zip(names, ((str(Path(p).with_name(name + '.py')), read_frame())
+                           for name in names), strict=True))
+selector = read_frame()
+if sys.stdin.buffer.read(1):
+    raise ValueError('trailing retained PR841 RAW source')
+
+class Held(importlib.abc.MetaPathFinder, importlib.abc.Loader):
+    def find_spec(self, fullname, path=None, target=None):
+        if fullname in sources:
+            return importlib.util.spec_from_loader(fullname, self,
+                                                   origin=sources[fullname][0])
+        if fullname.startswith('current_readable_raw'):
+            raise ImportError('unlisted PR841 RAW sibling: ' + fullname)
+        return None
+
+    def create_module(self, spec):
+        return None
+
+    def exec_module(self, module):
+        origin, body = sources[module.__name__]
+        module.__file__ = origin
+        exec(compile(body, origin, 'exec', dont_inherit=True), module.__dict__)
+
+sys.meta_path.insert(0, Held())
+sys.argv = sys.argv[1:]
+exec(compile(selector, p, 'exec', dont_inherit=True),
+     {'__name__': '__main__', '__file__': p, '__package__': None})
+"#;
+    assert_eq!(siblings.len(), 5, "complete PR841 RAW sibling import graph");
     let mut child = Command::new("python3")
         .args(["-I", "-B", "-c", ENTRY])
         .arg(path)
@@ -946,12 +1033,30 @@ fn run_pr841_raw_selector(
         .stderr(Stdio::piped())
         .spawn()
         .expect("start retained-byte PR841 RAW selector");
-    child
-        .stdin
-        .take()
-        .expect("PR841 RAW selector stdin")
-        .write_all(bytes)
-        .expect("deliver retained PR841 RAW selector bytes");
+    let mut stdin = child.stdin.take().expect("PR841 RAW selector stdin");
+    for (index, (sibling_path, body)) in siblings.iter().enumerate() {
+        assert_eq!(
+            sibling_path,
+            &path.with_file_name(format!(
+                "{}.py",
+                [
+                    "current_readable_raw",
+                    "current_readable_raw_v3_selector",
+                    "current_readable_raw_runtime_view",
+                    "current_readable_raw_runtime_data",
+                    "current_readable_raw_runtime_successor",
+                ][index]
+            )),
+            "PR841 RAW sibling path changed before launch"
+        );
+        stdin.write_all(&(body.len() as u64).to_be_bytes()).unwrap();
+        stdin.write_all(body).unwrap();
+    }
+    stdin
+        .write_all(&(bytes.len() as u64).to_be_bytes())
+        .unwrap();
+    stdin.write_all(bytes).unwrap();
+    drop(stdin);
     child.wait_with_output().expect("finish PR841 RAW selector")
 }
 
@@ -4648,9 +4753,22 @@ fn configure_current_readable_raw() {
                 "bytes": 15789, "mode": "100644",
                 "sha256": "a7ce870b30c47264862dbce4f5219b55bc7bb362fc82dbd93a26a3f772311c66"
             });
+            let sibling_pins = pr841_raw_sibling_pins();
+            let held_siblings: Vec<_> = sibling_pins
+                .iter()
+                .map(|pin| read_current_raw_pin(&root, pin))
+                .collect();
             let (helper, held_inspect) = read_current_raw_pin(&root, &helper_pin);
-            let inspect =
-                run_pr841_raw_selector(&root, &helper, &held_inspect, "--inspect-authority-json");
+            let inspect = run_pr841_raw_selector(
+                &root,
+                &helper,
+                &held_inspect,
+                &held_siblings,
+                "--inspect-authority-json",
+            );
+            for pin in &sibling_pins {
+                bind_current_raw_pin(&root, pin);
+            }
             assert!(
                 inspect.status.success(),
                 "PR841 RAW proof-input authority refused: {}",
@@ -4687,12 +4805,24 @@ fn configure_current_readable_raw() {
                 emitter, helper,
                 "PR841 RAW selector path changed before emission"
             );
-            let emitted = run_pr841_raw_selector(&root, &emitter, &held_emit, "--emit-rust");
+            for (pin, (path, body)) in sibling_pins.iter().zip(&held_siblings) {
+                let (current, bytes) = read_current_raw_pin(&root, pin);
+                assert_eq!(
+                    (&current, &bytes),
+                    (path, body),
+                    "PR841 RAW sibling changed before emission"
+                );
+            }
+            let emitted =
+                run_pr841_raw_selector(&root, &emitter, &held_emit, &held_siblings, "--emit-rust");
             assert!(
                 emitted.status.success(),
                 "PR841 RAW bindings refused: {}",
                 String::from_utf8_lossy(&emitted.stderr)
             );
+            for pin in &sibling_pins {
+                bind_current_raw_pin(&root, pin);
+            }
             for role in roles {
                 bind_current_raw_pin(&root, role);
             }
