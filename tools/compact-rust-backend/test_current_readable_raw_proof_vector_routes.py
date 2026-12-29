@@ -27,8 +27,7 @@ FEATURES = {
     'vector_alias_source_widening': 'vector-alias-source-widening',
     'vector_product_elements': 'vector-product-elements',
 }
-HELD = {'direct_stateful_vector_literal_returns',
-        'nested_component_products', 'stateful_product_vector_widening'}
+HELD = {'direct_stateful_vector_literal_returns', 'stateful_product_vector_widening'}
 
 
 def route(name):
