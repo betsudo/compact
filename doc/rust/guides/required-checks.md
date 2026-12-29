@@ -57,6 +57,13 @@ assertion checks. Build caches reuse build inputs and compiled dependencies.
 
 ### Draft Ledger 9 runtime-120 successor
 
+At signed clean local `5a3325876`, the two Source430 entry guards match the
+committed entry digest. The workflow draft suite passes 14/14 on Mac,
+offline Docker Linux arm64 and emulated `linux/amd64`. The separate RAW
+policy/signature, transitive selector imports, Rust `include_bytes!` reads
+and later proof-owner process imports remain held. The published draft #841
+has not received this local change or a new hosted CI run.
+
 For the local #841 source and refusal preflight, run the focused RAW proof-input
 tests and the Source430 reader tests before spending a hosted CI run:
 
@@ -119,8 +126,8 @@ action; direct Python execution is not an authoritative full75/67 run.
 Freeze the workflow and both closed-entry hashes, issue the Source430 F885
 subject/signature/roles, then freeze the cohort and issue the native Vector
 Root subject/signature before a positive native run. The workflow's two
-Source430 zero-hash guards and RAW proof refusal must remain until their
-separate signed inputs and tests are complete. The
+Source430 entry guards now pin the committed entry bytes; RAW proof refusal
+remains until its separate signed inputs and tests are complete. The
 [Ledger 9 status digest](../ledger9-status.md#draft-841-local-successor-boundary)
 tracks the current signed local head and remaining native/CI gates.
 

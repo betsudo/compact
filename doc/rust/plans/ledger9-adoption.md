@@ -1,5 +1,17 @@
 # Ledger 9 adoption on the Rust AST line
 
+## PR #841 Source430 entry pin and Rust selector boundary — 29 December 2026
+
+The signed clean local head `5a3325876` binds both Source430 workflow entry
+guards to the committed entry digest. Its focused workflow suite passes 14/14
+on macOS arm64, offline Docker Linux arm64 and emulated `linux/amd64`.
+The preceding reviewed Rust `build.rs` slice retains the RAW selector bytes
+for inspect and emit; its 55-row Code manifest and eight workflow guards
+verify. Combined source checks passed 57/57 on Mac and Docker Linux arm64.
+The separate RAW policy/signature, transitive imports, Rust `include_bytes!`
+reads and proof-owner process imports remain open. No native x86, fresh
+proof, funded application or hosted CI is qualified by this source work.
+
 ## PR #841 retained-byte RAW workflow checkpoint — 29 December 2026
 
 The clean signed canonical local head `05f7b838` extends the `bd483547`

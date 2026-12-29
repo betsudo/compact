@@ -1,5 +1,17 @@
 # Ledger 9 upstream compatibility
 
+## PR #841 Source430 entry pin and Rust selector boundary — 29 December 2026
+
+Signed clean local `5a3325876` replaces both Source430 zero entry guards
+with the committed entry SHA. The workflow suite passes 14/14 on macOS arm64,
+offline Docker Linux arm64 and emulated `linux/amd64`. The independently
+reviewed Rust RAW selector slice at `24a0068e` retains inspect/emit entry
+bytes; all 55 Code rows and eight workflow guards verify, and combined
+source tests pass 57/57 on Mac and Docker Linux arm64. The distinct RAW
+policy/signature, transitive Python imports, Rust `include_bytes!` reads,
+proof-owner children, final native x86 and proof/application gates remain
+open. Published draft #841 has not been updated or requalified in hosted CI.
+
 ## PR #841 retained-byte RAW workflow checkpoint — 29 December 2026
 
 The clean signed canonical local head `05f7b838` adds retained-byte closed

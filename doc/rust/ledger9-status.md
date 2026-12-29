@@ -8,13 +8,23 @@ retain the detailed, source-bound history.
 ## Draft #841 local successor boundary
 
 PR #839 is merged. Draft #841 remains published at its older failing head.
-Clean signed canonical local `05f7b838` now launches a retained-byte closed
-entry from all seven RAW proof workflow preflights. Independent review passed
+The signed clean local head `5a3325876` has replaced both Source430 zero
+entry guards with the committed digest; its workflow checks pass 14/14 on
+Mac, offline Docker Linux arm64 and emulated `linux/amd64`. The preceding
+reviewed Rust selector slice at `24a0068e` retains inspect/emit entry bytes;
+all 55 Code rows and eight workflow guards verify, with combined source
+checks 57/57 on Mac and Docker Linux arm64. The distinct RAW signature,
+transitive imports, Rust `include_bytes!` reads and proof-owner process
+binding remain open. There is no new proof, funded application, native x86
+or hosted CI qualification; #841 is not merge-ready.
+
+At the earlier `05f7b838` source checkpoint, the seven workflow preflights
+first gained retained-byte closed entry launches. Independent review passed
 for source only; focused checks passed 55/55 on macOS arm64 and 15/15 each in
 offline Docker Linux arm64 and emulated `linux/amd64`. The distinct RAW
 input-selection policy and signature are absent, so proof routing still
-refuses. Rust `build.rs` and proof-owner imports need separate exact-byte
-binding at use. Two Source430 zero-hash guards remain. This local result does
+refuses. At that head, Rust `build.rs` and proof-owner imports still needed
+separate exact-byte binding at use, and two Source430 guards were zero. That result did
 not qualify fresh proofs, native x86, funded default-strict
 application/replay or hosted CI; #841 is not merge-ready.
 
@@ -36,8 +46,9 @@ fixed Vector, nested, named-shard and wallet-only owners. At clean local
 `e87b7c792`, 30 focused and 28 original proof-command tests passed on both
 local platforms. The separate input-policy signature is absent, so these
 routes refuse before proof output. The existing v3 signature authorizes RAW
-output expectations only. The workflow still has two Source430 zero-hash
-entry guards and lacks the Source430 and native Vector signed Root subjects,
+output expectations only. The earlier `05f7b838` workflow had two Source430
+zero entry guards; the current workflow still lacks the Source430 and native
+Vector signed Root subjects,
 expected roles and cohort. Their actual seven-body native x86 issuance,
 final-head original proofs, funded strict application/replay and hosted CI
 remain open. Public generated EntryPoint invocation and real secure
