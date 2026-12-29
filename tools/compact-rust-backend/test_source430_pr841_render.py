@@ -49,6 +49,15 @@ def fixture():
                    runtime120SHA256=current.RUNTIME120,
                    inputs=static, expectedRoles=args['expected_roles'][0],
                    sourceCandidate=args['source_candidate'][0],
+                   bootstrap=dict(path='.github/scripts/source430_pr841_native_entry.py',bytes=1,sha256='1'*64),
+                   caller=dict(path='.github/scripts/authorize_source430_pr841_inputs.py',bytes=1,sha256='2'*64),
+                   code={'tools/compact-rust-backend/source430_pr841_render.py':
+                         dict(path='tools/compact-rust-backend/source430_pr841_render.py',bytes=1,sha256='3'*64)},
+                   python={'test': True}, systemTools={'test': True},
+                   key=args['key'][0], events=current.scope.EVENTS,
+                   historyBridge=current.bridge.activation(),
+                   authorizedActions=['AUTHORIZE_EXACT_INPUT_CONSISTENCY_DIGESTS'],
+                   qualifiedFor=['CURRENT75_BYTE_EQUALITY_INPUTS'],
                    notQualifiedFor=['PROOF', 'SDK_MATRIX', 'NATIVE_LINUX_RESULT',
                                     'CI_RESULT', 'MERGE', 'FULL_DEFAULT_NIX_SUITE'])
     args['delegation_policy'] = pair(subject_path, subject)
@@ -118,6 +127,8 @@ class Pr841PureRender(unittest.TestCase):
                 sha256=current.scope.LEGACY_WORKFLOW[1]),
              'separate bounded PR841 Root subject'),
             ('delegation_policy', lambda x: x.update(grant='PROOF'),
+             'separate bounded PR841 Root subject'),
+            ('delegation_policy', lambda x: x.update(historyBridge={}),
              'separate bounded PR841 Root subject'),
         ):
             with self.subTest(key=key, mutation=mutation):

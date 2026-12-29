@@ -17,6 +17,7 @@ import stat
 
 import source430_hydration as previous
 import source430_pr841_policy as scope
+import current_emission_history_bridge as bridge
 
 PREFIX = previous.PREFIX
 FUTURE = tuple(previous.FUTURE)
@@ -185,13 +186,29 @@ def render(*, root_identity, current_context, source_candidate, compiler69,
     need(type(subject) is dict and set(subject) ==
          {'schema', 'profile', 'repository', 'grant', 'workflow', 'source69SHA256',
           'runtime120SHA256', 'inputs', 'expectedRoles', 'sourceCandidate',
-          'notQualifiedFor'}
+          'notQualifiedFor', 'bootstrap', 'caller', 'code', 'python',
+          'systemTools', 'key', 'events', 'authorizedActions', 'qualifiedFor',
+          'historyBridge'}
          and subject['schema'] == SUBJECT_SCHEMA and subject['profile'] == PROFILE
          and subject['repository'] == 'betsudo/compact' and subject['grant'] == GRANT
          and subject['source69SHA256'] == SOURCE69
          and subject['runtime120SHA256'] == RUNTIME120
          and subject['expectedRoles'] == roles_pin
          and subject['sourceCandidate'] == candidate_pin
+         and subject['key'] == key_pin
+         and subject['events'] == scope.EVENTS
+         and subject['historyBridge'] == bridge.activation()
+         and subject['authorizedActions'] == ['AUTHORIZE_EXACT_INPUT_CONSISTENCY_DIGESTS']
+         and subject['qualifiedFor'] == ['CURRENT75_BYTE_EQUALITY_INPUTS']
+         and type(subject['bootstrap']) is dict
+         and type(subject['caller']) is dict
+         and type(subject['code']) is dict and subject['code']
+         and all(type(v) is dict and set(v) == {'path', 'bytes', 'sha256'}
+                 for v in (subject['bootstrap'], subject['caller'], *subject['code'].values()))
+         and len({v['path'] for v in (subject['bootstrap'], subject['caller'],
+                 *subject['code'].values())}) == len(subject['code']) + 2
+         and type(subject['python']) is dict and subject['python']
+         and type(subject['systemTools']) is dict and subject['systemTools']
          and type(subject['workflow']) is dict
          and set(subject['workflow']) == {'path', 'job', 'bytes', 'sha256'}
          and subject['workflow'].get('path') == scope.WORKFLOW
@@ -281,7 +298,8 @@ def render(*, root_identity, current_context, source_candidate, compiler69,
                   originalRust75SHA256=digest(canonical(rust)),
                   originalProgram67SHA256=digest(canonical(programs)),
                   originalProgramCount=67, captureIndex=index_pin,
-                  runtimeWrapper=wrapper_pin, qualified=False)
+                  runtimeWrapper=wrapper_pin, historyBridge=bridge.activation(),
+                  qualified=False)
     bodies = {FUTURE[5]: current_sources[1], FUTURE[4]: signature,
               FUTURE[2]: body(policy)}
     policy_out = pin(FUTURE[2], bodies[FUTURE[2]])
@@ -292,6 +310,7 @@ def render(*, root_identity, current_context, source_candidate, compiler69,
                     originalRust75SHA256=policy['originalRust75SHA256'],
                     originalProgram67SHA256=policy['originalProgram67SHA256'],
                     originalProgramCount=67, qualified=False,
+                    historyBridge=bridge.activation(),
                     cryptographicVerificationPerformed=False,
                     externalRootCallerVerificationRequired=True)
     bodies[FUTURE[3]] = body(issuance)
@@ -357,6 +376,7 @@ def validate(result, *, expected_roles):
          and policy['currentSources'] == issuance['currentSources']
          == admission['sourceContext'] == mapping['sourceContext']
          and policy['currentSources']['currentSources'] == result['pins'][FUTURE[5]]
+         and policy['historyBridge'] == issuance['historyBridge'] == bridge.activation()
          and policy['originalProgramCount'] == 67
          and re.fullmatch('[0-9a-f]{64}', policy['originalRust75SHA256'])
          and re.fullmatch('[0-9a-f]{64}', policy['originalProgram67SHA256'])
