@@ -100,26 +100,47 @@ class FieldProofAuditTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='field-proof-components-') as temporary:
             root = Path(temporary).resolve(strict=True)
             output = root / 'output'
-            output.mkdir()
+            (output / 'bin').mkdir(parents=True)
             components = {}
             for name in ('compactc', 'compactc-scheme', 'zkir', 'runner'):
                 body = f'physical-{name}'.encode()
-                source, snapshot = root / name, output / name
+                source = (root / 'target/proof-checks/compact-rust-proof-smoke'
+                          if name == 'runner' else root / name)
+                snapshot = output / 'bin' / ('proof-runner' if name == 'runner' else name)
+                source.parent.mkdir(parents=True, exist_ok=True)
                 source.write_bytes(body)
                 snapshot.write_bytes(body)
                 components[name] = dict(source=str(source), snapshot=str(snapshot),
                                         size=len(body),
                                         sha256=hashlib.sha256(body).hexdigest())
             auditor.component_snapshots(components, output)
+            runner = components['runner']
+            original = runner['source']
+            runner['source'] = runner['snapshot']
+            with self.assertRaisesRegex(ValueError, 'aliases retained output'):
+                auditor.component_snapshots(components, output)
+            runner['source'] = str(output / 'target/proof-checks/compact-rust-proof-smoke')
+            with self.assertRaisesRegex(ValueError, 'aliases retained output'):
+                auditor.component_snapshots(components, output)
+            runner['source'] = str(root / 'wrong-profile/compact-rust-proof-smoke')
+            with self.assertRaisesRegex(ValueError, 'runner source path differs'):
+                auditor.component_snapshots(components, output)
+            runner['source'] = original
+            Path(original).unlink()
+            Path(original).hardlink_to(Path(runner['snapshot']))
+            with self.assertRaisesRegex(ValueError, 'physical source changed'):
+                auditor.component_snapshots(components, output)
+            Path(original).unlink()
+            Path(original).write_bytes(b'physical-runner')
             with self.assertRaisesRegex(ValueError, 'requires absent Cargo runner source'):
                 auditor.component_snapshots(components, output,
                                             post_cleanup_data_only=True)
-            (root / 'runner').unlink()
+            Path(original).unlink()
             with self.assertRaises(FileNotFoundError):
                 auditor.component_snapshots(components, output)
             auditor.component_snapshots(components, output,
                                         post_cleanup_data_only=True)
-            (output / 'runner').write_bytes(b'changed')
+            Path(runner['snapshot']).write_bytes(b'changed')
             with self.assertRaisesRegex(ValueError, 'physical snapshot changed'):
                 auditor.component_snapshots(components, output,
                                             post_cleanup_data_only=True)

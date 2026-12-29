@@ -236,11 +236,22 @@ def component_snapshots(components, output, *, post_cleanup_data_only=False):
              and component['size'] == snapshot.stat().st_size
              and sha(snapshot) == component['sha256'],
              f'{name}: physical snapshot changed')
+        need(source != snapshot and not source.is_relative_to(output),
+             f'{name}: component source aliases retained output')
+        if name == 'runner':
+            need(snapshot == output / 'bin/proof-runner'
+                 and source.name == 'compact-rust-proof-smoke'
+                 and source.parent.name == 'proof-checks'
+                 and source.parent.parent != output,
+                 'Cargo proof-checks runner source path differs')
         if name == 'runner' and post_cleanup_data_only:
             need(not source.exists() and not source.is_symlink(),
                  'post-cleanup mode requires absent Cargo runner source')
         else:
-            need(sha(source) == component['sha256'],
+            need(source.resolve(strict=True) == source
+                 and (source.stat().st_dev, source.stat().st_ino)
+                     != (snapshot.stat().st_dev, snapshot.stat().st_ino)
+                 and sha(source) == component['sha256'],
                  f'{name}: physical source changed')
 
 
