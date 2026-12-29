@@ -188,7 +188,7 @@ def render(*, root_identity, current_context, source_candidate, compiler69,
           'runtime120SHA256', 'inputs', 'expectedRoles', 'sourceCandidate',
           'notQualifiedFor', 'bootstrap', 'caller', 'code', 'python',
           'systemTools', 'key', 'events', 'authorizedActions', 'qualifiedFor',
-          'historyBridge'}
+          'historyBridge', 'currentReadableRust75'}
          and subject['schema'] == SUBJECT_SCHEMA and subject['profile'] == PROFILE
          and subject['repository'] == 'betsudo/compact' and subject['grant'] == GRANT
          and subject['source69SHA256'] == SOURCE69
@@ -198,6 +198,7 @@ def render(*, root_identity, current_context, source_candidate, compiler69,
          and subject['key'] == key_pin
          and subject['events'] == scope.EVENTS
          and subject['historyBridge'] == bridge.activation()
+         and subject['currentReadableRust75'] == bridge.readable75_contract()
          and subject['authorizedActions'] == ['AUTHORIZE_EXACT_INPUT_CONSISTENCY_DIGESTS']
          and subject['qualifiedFor'] == ['CURRENT75_BYTE_EQUALITY_INPUTS']
          and type(subject['bootstrap']) is dict

@@ -56,6 +56,7 @@ def fixture():
                    python={'test': True}, systemTools={'test': True},
                    key=args['key'][0], events=current.scope.EVENTS,
                    historyBridge=current.bridge.activation(),
+                   currentReadableRust75=current.bridge.readable75_contract(),
                    authorizedActions=['AUTHORIZE_EXACT_INPUT_CONSISTENCY_DIGESTS'],
                    qualifiedFor=['CURRENT75_BYTE_EQUALITY_INPUTS'],
                    notQualifiedFor=['PROOF', 'SDK_MATRIX', 'NATIVE_LINUX_RESULT',
@@ -129,6 +130,8 @@ class Pr841PureRender(unittest.TestCase):
             ('delegation_policy', lambda x: x.update(grant='PROOF'),
              'separate bounded PR841 Root subject'),
             ('delegation_policy', lambda x: x.update(historyBridge={}),
+             'separate bounded PR841 Root subject'),
+            ('delegation_policy', lambda x: x.update(currentReadableRust75={}),
              'separate bounded PR841 Root subject'),
         ):
             with self.subTest(key=key, mutation=mutation):

@@ -108,12 +108,14 @@ def policy_contract(p,key,env,read,*,fixed_profile='pr841-runtime120-v1',history
     need(type(p)is dict and set(p)=={'schema','profile','repository','grant','workflow',
          'source69SHA256','runtime120SHA256','inputs','expectedRoles','sourceCandidate',
          'notQualifiedFor','bootstrap','caller','code','python','systemTools','key',
-         'events','authorizedActions','qualifiedFor','historyBridge'},
+         'events','authorizedActions','qualifiedFor','historyBridge',
+         'currentReadableRust75'},
          'complete separate PR841 Root subject required')
     need(p['schema']==SCHEMA and p['profile']==scope.PROFILE and p['repository']==scope.REPOSITORY
          and p['grant']==pr841.GRANT and p['source69SHA256']==SOURCE69
          and p['runtime120SHA256']==pr841.RUNTIME120 and p['notQualifiedFor']==EXCLUDED
          and p['historyBridge']==bridge.activation()
+         and p['currentReadableRust75']==bridge.readable75_contract()
          and p['authorizedActions']==['AUTHORIZE_EXACT_INPUT_CONSISTENCY_DIGESTS']
          and p['qualifiedFor']==['CURRENT75_BYTE_EQUALITY_INPUTS'],
          'finite PR841 subject scope differs')
@@ -125,6 +127,7 @@ def policy_contract(p,key,env,read,*,fixed_profile='pr841-runtime120-v1',history
     for role in p['code'].values():read(pin(role))
     read(pin(p['caller']))
     for role in bridge.AUTHORITY_PINS:read(pin(role))
+    for role in bridge.READABLE75_PINS.values():read(pin(role))
     w=p['workflow']
     need(type(w)is dict and set(w)=={'path','job','bytes','sha256'}
          and w['path']==scope.WORKFLOW and w['job']==scope.JOB

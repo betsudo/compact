@@ -95,6 +95,7 @@ class Pr841NativeAuthority(unittest.TestCase):
             python={'fixed': True},systemTools={'git':'/usr/bin/git'},
             key=pin('key.asc',b'key'),events=scope.EVENTS,
             historyBridge=bridge.activation(),
+            currentReadableRust75=bridge.readable75_contract(),
             authorizedActions=['AUTHORIZE_EXACT_INPUT_CONSISTENCY_DIGESTS'],
             qualifiedFor=['CURRENT75_BYTE_EQUALITY_INPUTS'])
         self.env=dict(GITHUB_ACTIONS='true',GITHUB_REPOSITORY=scope.REPOSITORY,
@@ -111,7 +112,7 @@ class Pr841NativeAuthority(unittest.TestCase):
         for key, value in (('schema','old'),('profile','pr831-cohort-v1'),
                            ('grant','PROOF'),('bootstrap',{}),('caller',{}),
                            ('code',{}),('key',{}),('python',{}),('systemTools',{}),
-                           ('historyBridge',{}),
+                           ('historyBridge',{}),('currentReadableRust75',{}),
                            ('expectedRoles',{}),('runtime120SHA256','0'*64),
                            ('qualifiedFor',['PROOF'])):
             with self.subTest(key=key):
