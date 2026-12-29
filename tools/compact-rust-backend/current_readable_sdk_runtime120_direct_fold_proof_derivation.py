@@ -14,7 +14,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Authenticate the unarmed exact-copy direct Fold proof checker derivation."""
+"""Authenticate the bounded runtime120 direct Fold proof checker derivation."""
 
 import ast
 import hashlib
@@ -28,13 +28,15 @@ ORIGINAL = {'path': 'tools/compact-rust-backend/check_direct_fold_proof.py',
             'sha256': '0e8995d5c07299a8532c8a3b72c8c30f64580045d850077465ca44832d9b4773',
             'mode': '100644'}
 DERIVED = {'path': 'tools/compact-rust-backend/check_direct_fold_proof_runtime120.py',
-           'bytes': 17392,
-           'sha256': '3f39d0b45f429d51ae09b28d9fcdbb1b06bbf2b4fc759a7613317a8d453e2d4e',
+           'bytes': 17393,
+           'sha256': '6d01fae5da4b2232225cca6f6874b131e4da0c6ce0dab9bfd1fa010e629f7873',
            'mode': '100644'}
 OLD_IMPORT = b'from current_extended_sources import'
 NEW_IMPORT = b'from current_extended_sources_direct_fold_proof_runtime120 import'
 OLD_CHOICE = b'choices=("pr831-cohort-v1",)'
 NEW_CHOICE = b'choices=("runtime120-readable16-direct-fold-proof-v1",)'
+OLD_TIMEOUT = b'capture_output=True, text=True, timeout=30)'
+NEW_TIMEOUT = b'capture_output=True, text=True, timeout=180)'
 
 
 def need(value, message):
@@ -45,11 +47,15 @@ def need(value, message):
 def inspect_unarmed(environment=None):
     source = physical._physical(ORIGINAL)
     derived = physical._physical(DERIVED)
-    need(source.count(OLD_IMPORT) == 3 and source.count(OLD_CHOICE) == 1,
+    need(source.count(OLD_IMPORT) == 3 and source.count(OLD_CHOICE) == 1
+         and source.count(OLD_TIMEOUT) == 1,
          'retained direct Fold proof checker shape changed')
-    expected = source.replace(OLD_IMPORT, NEW_IMPORT).replace(OLD_CHOICE, NEW_CHOICE)
+    expected = (source.replace(OLD_IMPORT, NEW_IMPORT)
+                      .replace(OLD_CHOICE, NEW_CHOICE)
+                      .replace(OLD_TIMEOUT, NEW_TIMEOUT))
     need(derived == expected and derived.count(NEW_IMPORT) == 3
-         and derived.count(NEW_CHOICE) == 1,
+         and derived.count(NEW_CHOICE) == 1
+         and derived.count(NEW_TIMEOUT) == 1,
          'runtime120 direct Fold proof checker has unreviewed edit')
     old_tree = ast.parse(source, filename=ORIGINAL['path'])
     new_tree = ast.parse(derived, filename=DERIVED['path'])
@@ -71,9 +77,20 @@ def inspect_unarmed(environment=None):
          'retained direct Fold proof profile choice changed')
     keyword[0].value = ast.parse(
         "('runtime120-readable16-direct-fold-proof-v1',)", mode='eval').body
+    deadlines = [item for node in ast.walk(old_tree)
+                 if isinstance(node, ast.Call)
+                 and isinstance(node.func, ast.Attribute)
+                 and isinstance(node.func.value, ast.Name)
+                 and node.func.value.id == 'subprocess'
+                 and node.func.attr == 'run'
+                 for item in node.keywords if item.arg == 'timeout']
+    need(len(deadlines) == 1 and isinstance(deadlines[0].value, ast.Constant)
+         and deadlines[0].value.value == 30,
+         'one original changed-IR subprocess deadline required')
+    deadlines[0].value = ast.Constant(value=180)
     need(ast.dump(old_tree, include_attributes=False)
          == ast.dump(new_tree, include_attributes=False),
-         'runtime120 direct Fold proof checker AST differs beyond source selection')
+         'runtime120 direct Fold proof checker AST differs beyond source and deadline selection')
     context = helper.inspect_unarmed(environment)
     need(context['status'] == 'UNARMED_DIRECT_FOLD_PROOF_SOURCE_ONLY'
          and context['profile'] == helper.PROFILE

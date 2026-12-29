@@ -40,8 +40,13 @@ class DirectFoldProofSourceTests(unittest.TestCase):
         ).replace(
             'choices=("pr831-cohort-v1",)',
             'choices=("runtime120-readable16-direct-fold-proof-v1",)'
+        ).replace(
+            'capture_output=True, text=True, timeout=30)',
+            'capture_output=True, text=True, timeout=180)'
         )
         self.assertEqual(DERIVED.read_text(), expected)
+        self.assertEqual(original.count('timeout=30'), 1)
+        self.assertEqual(DERIVED.read_text().count('timeout=180'), 1)
         module = ast.parse(original)
         cases = next(node.value for node in module.body
                      if isinstance(node, ast.Assign)

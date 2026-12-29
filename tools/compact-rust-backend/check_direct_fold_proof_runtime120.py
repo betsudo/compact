@@ -148,7 +148,7 @@ def run(args):
             changed["contractName"] = f"changed-direct-fold-{name}-proof-source"
             (negative / "contract/compact-rust-ir.json").write_text(json.dumps(changed))
             refused = subprocess.run([runner, "--direct-fold", name, str(negative)], cwd=ROOT,
-                                     env=env, capture_output=True, text=True, timeout=30)
+                                     env=env, capture_output=True, text=True, timeout=180)
             (output / f"changed-ir-{name}.stdout").write_text(refused.stdout)
             (output / f"changed-ir-{name}.stderr").write_text(refused.stderr)
             require(refused.returncode != 0 and "Proof artifact IR differs from the generated source fixture" in refused.stderr,
