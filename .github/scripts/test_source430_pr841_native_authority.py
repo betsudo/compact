@@ -66,6 +66,7 @@ class Pr841NativeAuthority(unittest.TestCase):
                                    'current_source_roles'})
         self.d.update(assignments(CALLER))
         self.d.update(re=re, stat=stat, os=os, scope=scope, pr841=render,bridge=bridge,
+                      gate=SimpleNamespace(SIDECAR='static-sidecar.json'),
                       legacy=SimpleNamespace(TOOLS={'git': '/usr/bin/git'}),
                       _boot=SimpleNamespace(entry_pin=self.entry,
                           code_pins=lambda: self.pins,
@@ -145,6 +146,28 @@ class Pr841NativeAuthority(unittest.TestCase):
                 next(r for r in changed['rows']if r['path']==target)['sha256']='0'*64
                 with self.assertRaises(ValueError):
                     self.d['current_source_roles'](changed,compiler,candidate)
+
+    def test_missing_source_candidate_refuses_before_archive_install(self):
+        candidate='tools/compact-rust-backend/tests/current-readable-raw-v3/source-candidate.json'
+        mandatory=set(self.pins)|{self.entry['path'],'key.asc','static-sidecar.json',
+            '.github/scheme-ci/current.json',scope.WORKFLOW,scope.FUTURE_SUBJECT,
+            scope.FUTURE_SIGNATURE,scope.FUTURE_ROLES}|{p['path']for p in bridge.AUTHORITY_PINS}
+        mandatory.discard(candidate)
+        roles={path:'verifier'for path in mandatory}
+        roles['consumer.compact']='consumer'
+        for index in range(146-len(roles)):
+            roles[f'other-{index}.py']='consumer'
+        def must_not_read(*_args):
+            self.fail('source bytes were read before candidate role refusal')
+        with self.assertRaisesRegex(ValueError,'omits Code, key, sidecar or policy'):
+            self.d['source_manifest'](None,roles,'0'*40,must_not_read,must_not_read,
+                                      candidate_path=candidate)
+        tree=ast.parse(CALLER.read_bytes())
+        main=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='main')
+        lines={ast.unparse(n.func):n.lineno for n in ast.walk(main)
+               if isinstance(n,ast.Call) and ast.unparse(n.func) in
+               ('source_manifest','transport.install_stream')}
+        self.assertLess(lines['source_manifest'],lines['transport.install_stream'])
 
     def test_native_entry_refuses_non_native_platform(self):
         result=subprocess.run([sys.executable,'-I','-S','-B',str(ENTRY),'hydrate'],

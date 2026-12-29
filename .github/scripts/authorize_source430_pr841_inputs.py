@@ -145,15 +145,17 @@ def policy_contract(p,key,env,read,*,fixed_profile='pr841-runtime120-v1',history
 
 
 def source_manifest(root,roles,head,git,read,*,workflow_path=scope.WORKFLOW,
-                    history_bridge=None,fixed_profile=scope.PROFILE,current_compiler_reuse=False):
+                    candidate_path,history_bridge=None,fixed_profile=scope.PROFILE,
+                    current_compiler_reuse=False):
     need(fixed_profile==scope.PROFILE and history_bridge is None and not current_compiler_reuse,
          'fixed PR841 source domain required')
     need(type(roles)is dict and 146<=len(roles)<=pr841.LIMIT
          and set(roles.values())=={'consumer','verifier'},'complete bounded PR841 role roster required')
+    v2.relative(candidate_path)
     mandatory=set(_boot.code_pins())|{_boot.entry_pin['path'],KEY,gate.SIDECAR,
               '.github/scheme-ci/current.json',
               workflow_path,scope.FUTURE_SUBJECT,scope.FUTURE_SIGNATURE,
-              scope.FUTURE_ROLES}|{p['path']for p in bridge.AUTHORITY_PINS}
+              scope.FUTURE_ROLES,candidate_path}|{p['path']for p in bridge.AUTHORITY_PINS}
     need(mandatory<=set(roles),'PR841 source manifest omits Code, key, sidecar or policy')
     rows=[]
     for name,role in sorted(roles.items()):
@@ -266,7 +268,8 @@ def main():
              'original 146 Source430 roles changed')
         for name in (args.policy,args.policy_signature,roles['expectedRoles']['path']):
             need(expected.get(name)=='verifier','Root authority lacks verifier role')
-        current=source_manifest(root,expected,head,git,read)
+        current=source_manifest(root,expected,head,git,read,
+                                candidate_path=policy['sourceCandidate']['path'])
         stage=read(native.STAGE);repro=read(native.REPRODUCTION);source=read(history.NIX_SOURCE)
         need(obj(source)['schema']==history.NIX_SOURCE_CAPTURE
              and obj(repro)['schema']==history.NIX_SOURCE_REPRODUCTION
