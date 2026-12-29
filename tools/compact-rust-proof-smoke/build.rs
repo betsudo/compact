@@ -43,6 +43,13 @@ const RUNTIME120_DIRECT_FOLD_PROOF_LOCATORS: [&str; 5] = [
     "RUNTIME120_DIRECT_FOLD_PROOF_CLAIM",
     "RUNTIME120_DIRECT_FOLD_PROOF_CAP_FD",
 ];
+const RUNTIME120_FIELD_PROOF_LOCATORS: [&str; 5] = [
+    "RUNTIME120_FIELD_PROOF_AUTHORITY",
+    "RUNTIME120_FIELD_PROOF_PREFLIGHT",
+    "RUNTIME120_FIELD_PROOF_GO",
+    "RUNTIME120_FIELD_PROOF_CLAIM",
+    "RUNTIME120_FIELD_PROOF_CAP_FD",
+];
 
 fn main() {
     configure_current_readable_raw();
@@ -983,11 +990,13 @@ fn configure_current_extended_epoch() {
     println!("cargo::rustc-check-cfg=cfg(compact_extended_runtime120_literal_vector_proof_api)");
     println!("cargo::rustc-check-cfg=cfg(compact_extended_runtime120_valued_vector_proof_api)");
     println!("cargo::rustc-check-cfg=cfg(compact_extended_runtime120_direct_fold_proof_api)");
+    println!("cargo::rustc-check-cfg=cfg(compact_extended_runtime120_field_proof_api)");
     println!("cargo::rerun-if-env-changed=COMPACT_EXTENDED_READABLE_SDK_PROFILE");
     println!("cargo::rerun-if-env-changed=COMPACT_RUNTIME120_READABLE_PROOF_EPOCH");
     println!("cargo::rerun-if-env-changed=COMPACT_RUNTIME120_READABLE_LITERAL_VECTOR_PROOF_EPOCH");
     println!("cargo::rerun-if-env-changed=COMPACT_RUNTIME120_READABLE_VALUED_VECTOR_PROOF_EPOCH");
     println!("cargo::rerun-if-env-changed=COMPACT_RUNTIME120_READABLE_DIRECT_FOLD_PROOF_EPOCH");
+    println!("cargo::rerun-if-env-changed=COMPACT_RUNTIME120_READABLE_FIELD_PROOF_EPOCH");
     for name in RUNTIME120_MAP_PROOF_LOCATORS {
         println!("cargo::rerun-if-env-changed={name}");
         assert!(
@@ -1016,6 +1025,13 @@ fn configure_current_extended_epoch() {
             "direct Fold proof grant requires explicit extended-readable-api feature"
         );
     }
+    for name in RUNTIME120_FIELD_PROOF_LOCATORS {
+        println!("cargo::rerun-if-env-changed={name}");
+        assert!(
+            std::env::var_os(name).is_none(),
+            "Field proof grant requires explicit extended-readable-api feature"
+        );
+    }
     println!("cargo::rustc-env=COMPACT_EXTENDED_READABLE_COMPILED_PROFILE=");
     println!("cargo::rustc-env=COMPACT_EXTENDED_READABLE_COMPILED_AUTHORITY=");
     println!("cargo::rustc-env=COMPACT_RUNTIME120_READABLE_COMPILED_PROOF_EPOCH=");
@@ -1030,7 +1046,8 @@ fn configure_current_extended_epoch() {
             && std::env::var_os("COMPACT_RUNTIME120_READABLE_PROOF_EPOCH").is_none()
             && std::env::var_os("COMPACT_RUNTIME120_READABLE_LITERAL_VECTOR_PROOF_EPOCH").is_none()
             && std::env::var_os("COMPACT_RUNTIME120_READABLE_VALUED_VECTOR_PROOF_EPOCH").is_none()
-            && std::env::var_os("COMPACT_RUNTIME120_READABLE_DIRECT_FOLD_PROOF_EPOCH").is_none(),
+            && std::env::var_os("COMPACT_RUNTIME120_READABLE_DIRECT_FOLD_PROOF_EPOCH").is_none()
+            && std::env::var_os("COMPACT_RUNTIME120_READABLE_FIELD_PROOF_EPOCH").is_none(),
         "extended epoch requires compile-time extended-current-api SDK feature"
     );
     // Cargo needs the disabled includes; standalone std-only admission has no OUT_DIR.
@@ -1109,11 +1126,13 @@ fn configure_current_extended_epoch() {
     println!("cargo::rustc-check-cfg=cfg(compact_extended_runtime120_literal_vector_proof_api)");
     println!("cargo::rustc-check-cfg=cfg(compact_extended_runtime120_valued_vector_proof_api)");
     println!("cargo::rustc-check-cfg=cfg(compact_extended_runtime120_direct_fold_proof_api)");
+    println!("cargo::rustc-check-cfg=cfg(compact_extended_runtime120_field_proof_api)");
     println!("cargo::rerun-if-env-changed=COMPACT_EXTENDED_READABLE_SDK_PROFILE");
     println!("cargo::rerun-if-env-changed=COMPACT_RUNTIME120_READABLE_PROOF_EPOCH");
     println!("cargo::rerun-if-env-changed=COMPACT_RUNTIME120_READABLE_LITERAL_VECTOR_PROOF_EPOCH");
     println!("cargo::rerun-if-env-changed=COMPACT_RUNTIME120_READABLE_VALUED_VECTOR_PROOF_EPOCH");
     println!("cargo::rerun-if-env-changed=COMPACT_RUNTIME120_READABLE_DIRECT_FOLD_PROOF_EPOCH");
+    println!("cargo::rerun-if-env-changed=COMPACT_RUNTIME120_READABLE_FIELD_PROOF_EPOCH");
     println!("cargo::rustc-env=COMPACT_EXTENDED_READABLE_COMPILED_PROFILE=");
     println!("cargo::rustc-env=COMPACT_EXTENDED_READABLE_COMPILED_AUTHORITY=");
     println!("cargo::rustc-env=COMPACT_RUNTIME120_READABLE_COMPILED_PROOF_EPOCH=");
@@ -1136,24 +1155,27 @@ fn configure_current_extended_epoch() {
     let valued_proof_marker =
         std::env::var_os("COMPACT_RUNTIME120_READABLE_VALUED_VECTOR_PROOF_EPOCH");
     let fold_proof_marker = std::env::var_os("COMPACT_RUNTIME120_READABLE_DIRECT_FOLD_PROOF_EPOCH");
+    let field_proof_marker = std::env::var_os("COMPACT_RUNTIME120_READABLE_FIELD_PROOF_EPOCH");
     let (
         pr831,
         runtime120_map_proof,
         runtime120_literal_vector_proof,
         runtime120_valued_vector_proof,
         runtime120_direct_fold_proof,
+        runtime120_field_proof,
     ) = match profile_marker.as_deref() {
-        None => (false, false, false, false, false),
+        None => (false, false, false, false, false, false),
         Some(value) if value == std::ffi::OsStr::new("pr831-cohort-v1") => {
             assert!(
                 readable_marker.is_some()
                     && proof_marker.is_none()
                     && literal_proof_marker.is_none()
                     && valued_proof_marker.is_none()
-                    && fold_proof_marker.is_none(),
+                    && fold_proof_marker.is_none()
+                    && field_proof_marker.is_none(),
                 "profile requires explicit readable SDK epoch"
             );
-            (true, false, false, false, false)
+            (true, false, false, false, false, false)
         }
         Some(value) if value == std::ffi::OsStr::new("runtime120-readable16-proof-v1") => {
             assert_eq!(
@@ -1167,10 +1189,11 @@ fn configure_current_extended_epoch() {
                 readable_marker.is_some()
                     && literal_proof_marker.is_none()
                     && valued_proof_marker.is_none()
-                    && fold_proof_marker.is_none(),
+                    && fold_proof_marker.is_none()
+                    && field_proof_marker.is_none(),
                 "runtime120 proof requires readable SDK epoch"
             );
-            (false, true, false, false, false)
+            (false, true, false, false, false, false)
         }
         Some(value)
             if value == std::ffi::OsStr::new("runtime120-readable16-literal-vector-proof-v1") =>
@@ -1186,10 +1209,11 @@ fn configure_current_extended_epoch() {
                 readable_marker.is_some()
                     && proof_marker.is_none()
                     && valued_proof_marker.is_none()
-                    && fold_proof_marker.is_none(),
+                    && fold_proof_marker.is_none()
+                    && field_proof_marker.is_none(),
                 "literal Vector proof requires readable SDK epoch"
             );
-            (false, false, true, false, false)
+            (false, false, true, false, false, false)
         }
         Some(value)
             if value == std::ffi::OsStr::new("runtime120-readable16-valued-vector-proof-v1") =>
@@ -1205,10 +1229,11 @@ fn configure_current_extended_epoch() {
                 readable_marker.is_some()
                     && proof_marker.is_none()
                     && literal_proof_marker.is_none()
-                    && fold_proof_marker.is_none(),
+                    && fold_proof_marker.is_none()
+                    && field_proof_marker.is_none(),
                 "valued Vector proof requires separate readable SDK epoch"
             );
-            (false, false, false, true, false)
+            (false, false, false, true, false, false)
         }
         Some(value)
             if value == std::ffi::OsStr::new("runtime120-readable16-direct-fold-proof-v1") =>
@@ -1224,22 +1249,43 @@ fn configure_current_extended_epoch() {
                 readable_marker.is_some()
                     && proof_marker.is_none()
                     && literal_proof_marker.is_none()
-                    && valued_proof_marker.is_none(),
+                    && valued_proof_marker.is_none()
+                    && field_proof_marker.is_none(),
                 "direct Fold proof requires separate readable SDK epoch"
             );
-            (false, false, false, false, true)
+            (false, false, false, false, true, false)
+        }
+        Some(value) if value == std::ffi::OsStr::new("runtime120-readable16-field-proof-v1") => {
+            assert_eq!(
+                field_proof_marker.as_deref(),
+                Some(std::ffi::OsStr::new(
+                    "8e967b89cbfe4bc988e9e65bbb0e05ff92a2f5f64ba62bd9510e07dc6b075e17"
+                )),
+                "Field proof requires its exact reviewed owner epoch"
+            );
+            assert!(
+                readable_marker.is_some()
+                    && proof_marker.is_none()
+                    && literal_proof_marker.is_none()
+                    && valued_proof_marker.is_none()
+                    && fold_proof_marker.is_none(),
+                "Field proof requires separate readable SDK epoch"
+            );
+            (false, false, false, false, false, true)
         }
         _ => panic!("unknown/empty/nonUnicode readable SDK profile"),
     };
     let runtime120_proof = runtime120_map_proof
         || runtime120_literal_vector_proof
         || runtime120_valued_vector_proof
-        || runtime120_direct_fold_proof;
+        || runtime120_direct_fold_proof
+        || runtime120_field_proof;
     assert!(
         (runtime120_map_proof || proof_marker.is_none())
             && (runtime120_literal_vector_proof || literal_proof_marker.is_none())
             && (runtime120_valued_vector_proof || valued_proof_marker.is_none())
-            && (runtime120_direct_fold_proof || fold_proof_marker.is_none()),
+            && (runtime120_direct_fold_proof || fold_proof_marker.is_none())
+            && (runtime120_field_proof || field_proof_marker.is_none()),
         "proof epoch requires runtime120 proof profile"
     );
     for name in RUNTIME120_MAP_PROOF_LOCATORS {
@@ -1306,6 +1352,27 @@ fn configure_current_extended_epoch() {
                 .iter()
                 .all(|name| std::env::var_os(name).is_some()),
             "distinct signed direct Fold proof grant required before runner build"
+        );
+    }
+    for name in RUNTIME120_FIELD_PROOF_LOCATORS {
+        println!("cargo::rerun-if-env-changed={name}");
+        if !runtime120_field_proof {
+            assert!(
+                std::env::var_os(name).is_none(),
+                "Field proof grant requires distinct runtime120 proof profile"
+            );
+        }
+    }
+    if runtime120_field_proof {
+        assert!(
+            std::env::var_os(RUNTIME120_FIELD_PROOF_LOCATORS[4]).is_none(),
+            "Field proof child token must be consumed before Cargo build"
+        );
+        assert!(
+            RUNTIME120_FIELD_PROOF_LOCATORS[..4]
+                .iter()
+                .all(|name| std::env::var_os(name).is_some()),
+            "distinct signed Field proof grant required before runner build"
         );
     }
     let Some(marker) = std::env::var_os("COMPACT_EXTENDED_API_SOURCE_EPOCH") else {
@@ -1921,6 +1988,8 @@ fn configure_current_extended_epoch() {
                     "runtime120-readable16-valued-vector-proof-v1"
                 } else if runtime120_direct_fold_proof {
                     "runtime120-readable16-direct-fold-proof-v1"
+                } else if runtime120_field_proof {
+                    "runtime120-readable16-field-proof-v1"
                 } else {
                     "runtime120-readable16-proof-v1"
                 }
@@ -1934,6 +2003,8 @@ fn configure_current_extended_epoch() {
                     "7205e89bf8c4546bc3eb44fa3070cecb6ced9dd0aeba0110ca2d26a67e99cb28"
                 } else if runtime120_direct_fold_proof {
                     "6a8ec23ab42746e54febb8a67c54040a43aa7e37c0460f7190f0974b8bd4f7e5"
+                } else if runtime120_field_proof {
+                    "8e967b89cbfe4bc988e9e65bbb0e05ff92a2f5f64ba62bd9510e07dc6b075e17"
                 } else {
                     "0186983ca84f803c6f54fe2cbd73fcc1e874901bdb0f21c5a0d926758d4d9ad0"
                 }
@@ -1946,6 +2017,8 @@ fn configure_current_extended_epoch() {
                 println!("cargo::rustc-cfg=compact_extended_runtime120_valued_vector_proof_api");
             } else if runtime120_direct_fold_proof {
                 println!("cargo::rustc-cfg=compact_extended_runtime120_direct_fold_proof_api");
+            } else if runtime120_field_proof {
+                println!("cargo::rustc-cfg=compact_extended_runtime120_field_proof_api");
             }
         }
         println!("cargo::rustc-env=COMPACT_EXTENDED_READABLE_COMPILED_EPOCH={READABLE_SHA}");
@@ -2112,6 +2185,41 @@ fn configure_current_extended_epoch() {
             "cargo::rustc-env=COMPACT_RUNTIME120_DIRECT_FOLD_PROOF_CORE_SHA256={FOLD_CORE_SHA256}"
         );
         Some(root.join(FOLD_GATE))
+    } else {
+        None
+    };
+    const FIELD_GATE: &str =
+        "tools/compact-rust-backend/current_readable_sdk_runtime120_field_proof_gate.py";
+    const FIELD_CORE: &str =
+        "tools/compact-rust-backend/current_readable_sdk_runtime120_proof_grant_core.py";
+    // Freeze the independently reviewed physical gate and imported core.
+    const FIELD_GATE_BYTES: u64 = 18266;
+    const FIELD_GATE_SHA256: &str =
+        "76a9c7cfe6aa5a4640da648ffa31732f58552f6299243c0c3b5b32e44d619573";
+    const FIELD_CORE_BYTES: u64 = 18520;
+    const FIELD_CORE_SHA256: &str =
+        "9e5dde16357eada1c83590e7694262ebf7bd3fdca756f7e8fc77514cf94de57f";
+    let field_proof_gate = if runtime120_field_proof {
+        let gate_pin = serde_json::json!({
+            "path": FIELD_GATE, "bytes": FIELD_GATE_BYTES, "sha256": FIELD_GATE_SHA256, "mode": "100644"
+        });
+        let core_pin = serde_json::json!({
+            "path": FIELD_CORE, "bytes": FIELD_CORE_BYTES, "sha256": FIELD_CORE_SHA256, "mode": "100644"
+        });
+        bind(&root, &gate_pin, &mut inputs);
+        bind(&root, &core_pin, &mut inputs);
+        let core_path = root.join(FIELD_CORE);
+        let core_text = core_path.to_str().expect("UTF-8 Field proof core path");
+        assert!(
+            !core_text.chars().any(char::is_control),
+            "control-free Field proof core path required"
+        );
+        println!("cargo::rustc-env=COMPACT_RUNTIME120_FIELD_PROOF_CORE={core_text}");
+        println!("cargo::rustc-env=COMPACT_RUNTIME120_FIELD_PROOF_GATE_BYTES={FIELD_GATE_BYTES}");
+        println!("cargo::rustc-env=COMPACT_RUNTIME120_FIELD_PROOF_GATE_SHA256={FIELD_GATE_SHA256}");
+        println!("cargo::rustc-env=COMPACT_RUNTIME120_FIELD_PROOF_CORE_BYTES={FIELD_CORE_BYTES}");
+        println!("cargo::rustc-env=COMPACT_RUNTIME120_FIELD_PROOF_CORE_SHA256={FIELD_CORE_SHA256}");
+        Some(root.join(FIELD_GATE))
     } else {
         None
     };
@@ -2783,6 +2891,161 @@ fn configure_current_extended_epoch() {
             "absolute control-free direct Fold proof output required"
         );
         println!("cargo::rustc-env=COMPACT_RUNTIME120_DIRECT_FOLD_PROOF_OUTPUT={expected_output}");
+    }
+    if let Some(gate_path) = field_proof_gate {
+        let core_path = root.join(FIELD_CORE);
+        for (path, bytes, sha) in [
+            (&gate_path, FIELD_GATE_BYTES, FIELD_GATE_SHA256),
+            (&core_path, FIELD_CORE_BYTES, FIELD_CORE_SHA256),
+        ] {
+            assert!(
+                std::fs::symlink_metadata(path)
+                    .expect("live Field proof source metadata")
+                    .file_type()
+                    .is_file(),
+                "live Field proof source must be physical"
+            );
+            let body = std::fs::read(path).expect("live Field proof source bytes");
+            assert_eq!(
+                body.len() as u64,
+                bytes,
+                "Field proof source length changed"
+            );
+            assert_eq!(digest(&body), sha, "Field proof source bytes changed");
+        }
+        let locators = RUNTIME120_FIELD_PROOF_LOCATORS[..4]
+            .iter()
+            .map(|name| {
+                let value =
+                    std::env::var_os(name).expect("signed Field proof grant locator required");
+                assert!(
+                    Path::new(&value).is_absolute(),
+                    "absolute Field proof grant locator required"
+                );
+                value
+            })
+            .collect::<Vec<_>>();
+        let admitted = std::process::Command::new("python3")
+            .args(["-E", "-s", "-S", "-B", "-X", "pycache_prefix=/dev/null"])
+            .arg(&gate_path)
+            .arg("verify-build-grant")
+            .arg("--authority")
+            .arg(&locators[0])
+            .arg("--preflight")
+            .arg(&locators[1])
+            .arg("--go")
+            .arg(&locators[2])
+            .arg("--claim")
+            .arg(&locators[3])
+            .current_dir(&root)
+            .output()
+            .expect("signed Field proof build admission must execute");
+        assert!(
+            admitted.status.success()
+                && admitted.stdout.len() <= 4096
+                && admitted.stderr.len() <= 4096,
+            "signed Field proof build admission refused: {}",
+            String::from_utf8_lossy(&admitted.stderr)
+        );
+        let admission: serde_json::Value = serde_json::from_slice(&admitted.stdout)
+            .expect("signed Field proof build admission JSON");
+        let exact_fields = std::collections::BTreeSet::from([
+            "schema",
+            "status",
+            "sourceHead",
+            "authoritySHA256",
+            "preflightSHA256",
+            "goSHA256",
+            "claimSHA256",
+            "proofExecutionGranted",
+            "proofExecuted",
+        ]);
+        assert_eq!(
+            admission
+                .as_object()
+                .expect("Field proof build admission object")
+                .keys()
+                .map(String::as_str)
+                .collect::<std::collections::BTreeSet<_>>(),
+            exact_fields,
+            "Field proof build admission fields differ"
+        );
+        assert_eq!(
+            admission["schema"],
+            "compact-runtime120-field-return-wrappers-build-admission/v1"
+        );
+        assert_eq!(admission["status"], "SIGNED_CLAIMED_BUILD_ADMITTED");
+        assert_eq!(admission["proofExecutionGranted"], true);
+        assert_eq!(admission["proofExecuted"], false);
+        for key in [
+            "authoritySHA256",
+            "preflightSHA256",
+            "goSHA256",
+            "claimSHA256",
+        ] {
+            let value = admission[key]
+                .as_str()
+                .expect("Field proof admission SHA256");
+            assert!(
+                value.len() == 64
+                    && value
+                        .bytes()
+                        .all(|byte| byte.is_ascii_hexdigit() && !byte.is_ascii_uppercase()),
+                "Field proof admission digest differs"
+            );
+        }
+        let head = std::process::Command::new("git")
+            .args(["rev-parse", "HEAD"])
+            .current_dir(&root)
+            .output()
+            .expect("Field proof build source head must resolve");
+        assert!(
+            head.status.success(),
+            "Field proof build source head differs"
+        );
+        assert_eq!(
+            admission["sourceHead"].as_str(),
+            Some(String::from_utf8_lossy(&head.stdout).trim()),
+            "Field proof build admission source head differs"
+        );
+        let gate_text = gate_path.to_str().expect("UTF-8 Field proof gate path");
+        assert!(
+            !gate_text.chars().any(char::is_control),
+            "control-free Field proof gate path required"
+        );
+        println!("cargo::rustc-env=COMPACT_RUNTIME120_FIELD_PROOF_GATE={gate_text}");
+        println!(
+            "cargo::rustc-env=COMPACT_RUNTIME120_FIELD_PROOF_SOURCE_HEAD={}",
+            admission["sourceHead"].as_str().unwrap()
+        );
+        for (name, key) in [
+            ("AUTHORITY_SHA256", "authoritySHA256"),
+            ("PREFLIGHT_SHA256", "preflightSHA256"),
+            ("GO_SHA256", "goSHA256"),
+            ("CLAIM_SHA256", "claimSHA256"),
+        ] {
+            println!(
+                "cargo::rustc-env=COMPACT_RUNTIME120_FIELD_PROOF_{name}={}",
+                admission[key].as_str().unwrap()
+            );
+        }
+        let authority_bytes = std::fs::read(&locators[0]).expect("Field proof authority bytes");
+        assert_eq!(
+            digest(&authority_bytes),
+            admission["authoritySHA256"].as_str().unwrap(),
+            "Field proof authority changed after admission"
+        );
+        let authority: serde_json::Value =
+            serde_json::from_slice(&authority_bytes).expect("Field proof authority JSON");
+        let expected_output = authority["output"]
+            .as_str()
+            .expect("signed Field proof output path");
+        assert!(
+            Path::new(expected_output).is_absolute()
+                && !expected_output.chars().any(char::is_control),
+            "absolute control-free Field proof output required"
+        );
+        println!("cargo::rustc-env=COMPACT_RUNTIME120_FIELD_PROOF_OUTPUT={expected_output}");
     }
     println!("cargo::rustc-env=COMPACT_EXTENDED_COMPILED_EPOCH={expected}");
     if readable {
