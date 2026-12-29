@@ -1,5 +1,32 @@
 # Ledger 9 adoption on the Rust AST line
 
+## PR #841 local successor source — 29 December 2026
+
+PR #839 is merged. Draft #841 is still the only active PR and is not ready to
+merge. At clean signed local `b6f220fe1`, a distinct Source430 native issuer
+and closed full75/67 consumer are implemented without changing the sealed
+PR831 path. The future subject binds the existing readable75 manifest and
+archive. Source/refusal suites ran 52 tests on macOS arm64 (one fixture skip)
+and 52 in offline Linux arm64 Docker (two fixture/tool skips); the shared
+fixture-audit controls passed 21/21 on each.
+
+The versioned RAW proof-input routes now cover the first component route,
+seven fixed Vector routes, the nested route, three named shards with their 26
+original children, and the wallet-only core route. At local `e87b7c792`,
+focused source/refusal checks passed 30/30 and original proof-command checks
+28/28 on each of macOS arm64 and offline Linux arm64 Docker. The signed v3 RAW
+policy grants output expectations only; the separate proof-input policy does
+not yet exist. The two native Vector family proof routes remain held.
+
+The Source430 Root subject/expected roles, workflow and native Vector
+authority are not frozen or signed. No new seven-body issuance, positive
+signed reader run, final-head proof, funded strict application/replay or
+native x86 qualification is claimed. Keep the original PR831 physical-pin
+refusal, then qualify the final workflow and policies before hosted CI. Public
+EntryPoint invocation and real secure two-contract joint finalization remain
+held. See the [status digest](../ledger9-status.md) for the current public
+summary.
+
 ## Current Ledger 9 runtime-120 gate — 28 December 2026
 
 PR #839 is merged; #841 is the only active draft. Nine published failing

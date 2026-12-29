@@ -1,9 +1,29 @@
 # Ledger 9 Rust AST compatibility status
 
-Updated 28 December 2026. This page summarizes the public branch and the
+Updated 29 December 2026. This page summarizes the public branch and the
 limits of separate local qualifications. The [adoption plan](plans/ledger9-adoption.md)
 and [upstream compatibility plan](plans/ledger9-upstream-compatibility.md)
 retain the detailed, source-bound history.
+
+## Draft #841 local successor boundary
+
+PR #839 is merged. Draft #841 remains published at its older failing head;
+the clean signed local `b6f220fe1` is not pushed or merge-ready. It adds a
+distinct Source430 native issuer and closed full75/67 reader while preserving
+the sealed PR831 path. The canonical Source430 source/refusal suite ran 52
+tests on macOS arm64 (one fixture skip) and 52 in offline Linux arm64 Docker
+(two fixture/tool skips); the shared fixture-audit suite passes 21/21 on each.
+Neither run has a new signed Root subject or issued seven-body artifacts.
+
+Versioned RAW proof-input source routing covers the first component, seven
+fixed Vector, nested, named-shard and wallet-only owners. At clean local
+`e87b7c792`, 30 focused and 28 original proof-command tests passed on both
+local platforms. The separate input-policy signature is absent, so these
+routes refuse before proof output. The existing v3 signature authorizes RAW
+output expectations only. Native Vector family routes, final workflow,
+native x86 issuance, final-head original proof and funded application/replay, and
+final-head hosted CI remain open. Public generated EntryPoint invocation and
+real secure two-contract joint finalization remain held.
 
 ## Current runtime-120 readable SDK repair
 

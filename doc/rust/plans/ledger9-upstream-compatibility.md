@@ -1,5 +1,28 @@
 # Ledger 9 upstream compatibility
 
+## PR #841 local Source430 and RAW input successors — 29 December 2026
+
+The clean signed local head `b6f220fe1` adds a separate Source430 native
+issuer and closed full75/67 reader. Its reader rechecks F885, the future
+signed tool and source roles, the seven rendered bodies, retained static and
+raw capture, historical Rust75/Program67 and readable75. The real 84 MiB
+transport and 70 MiB archived receipt use streaming checks. Local
+source/refusal suites ran 52 tests on macOS arm64 (one fixture skip) and 52 in
+offline Linux arm64 Docker (two fixture/tool skips); original fixture-audit
+checks passed 21/21 on both. These are
+source tests, not issued-artifact or native x86 results.
+
+Versioned RAW proof-input routing is source-tested for the first component,
+seven fixed Vector, nested, named-shard and wallet-only owners. At local
+`e87b7c792`, 30 focused and 28 original proof-command tests passed on each
+local platform. The new input selection remains closed without its distinct
+Root signature. The v3 RAW output signature does not grant proof inputs or
+formatted Rust output. Two native Vector family routes, final workflow
+reconciliation, Root subjects, native x86 issuance and full original proof
+and application gates remain open. The [status digest](../ledger9-status.md)
+summarizes this boundary; the 28 December results below retain their own
+source heads.
+
 ## PR #841 runtime-120 cohort repair — 28 December 2026
 
 PR #839 is merged. Draft #841 remains at published `a192e279`; its nine red

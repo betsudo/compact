@@ -55,6 +55,29 @@ when the workflow is merged. Issue #654 records that remaining operational step.
 Proof jobs generate keys with native ZKIR and run the proof, verification and
 assertion checks. Build caches reuse build inputs and compiled dependencies.
 
+### Draft Ledger 9 runtime-120 successor
+
+For the local #841 source and refusal preflight, run the focused RAW proof-input
+tests and the Source430 reader tests before spending a hosted CI run:
+
+```sh
+python3 -B -m unittest discover -s tools/compact-rust-backend \
+  -p 'test_current_readable_raw_proof*' -q
+PYTHONPATH=tools/compact-rust-backend:.github/scripts python3 -B -m unittest \
+  test_source430_pr841_reader test_check_fixture_outputs \
+  test_source430_pr841_render test_source430_pr841_native_authority \
+  test_source430_hydration -q
+```
+
+Repeat the affected tests in offline Linux Docker against the exact committed
+tree and authentic Git metadata. These tests check source routing, historical
+behavior and early refusals; they do not issue a Root-signed Source430 cohort,
+prove a circuit, verify a fresh proof or apply a funded transaction. The new
+Source430 consumer must enter through its isolated native Linux x86 `consume`
+action; direct Python execution is not an authoritative full75/67 run. The
+[Ledger 9 status digest](../ledger9-status.md#draft-841-local-successor-boundary)
+tracks the current signed local head and remaining native/CI gates.
+
 ## Temporary repository workflow profiles
 
 GitHub supports enabling and disabling individual workflows through its API.
