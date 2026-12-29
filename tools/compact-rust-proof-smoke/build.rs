@@ -975,6 +975,22 @@ import importlib.util
 import sys
 from pathlib import Path
 
+# -I -S starts with interpreter-only paths. The retained selector calls
+# sys.path.insert for its own directory; ignore exactly that insertion so
+# unlisted local names cannot shadow the standard library during an import.
+p = sys.argv[1]
+source_dir = str(Path(p).resolve().parent)
+if any(not entry or not Path(entry).is_absolute() or
+       str(Path(entry).resolve()) == source_dir for entry in sys.path):
+    raise ImportError('PR841 RAW interpreter path is not isolated')
+
+class ClosedPath(tuple):
+    def insert(self, index, entry):
+        if entry != source_dir:
+            raise ImportError('PR841 RAW attempted to add an unlisted import path')
+
+sys.path = ClosedPath(sys.path)
+
 names = ('current_readable_raw', 'current_readable_raw_v3_selector',
          'current_readable_raw_runtime_view', 'current_readable_raw_runtime_data',
          'current_readable_raw_runtime_successor')
@@ -993,7 +1009,6 @@ def read_frame():
         raise ValueError('unbounded retained PR841 RAW source')
     return read_exact(length)
 
-p = sys.argv[1]
 sources = dict(zip(names, ((str(Path(p).with_name(name + '.py')), read_frame())
                            for name in names), strict=True))
 selector = read_frame()
@@ -1024,7 +1039,7 @@ exec(compile(selector, p, 'exec', dont_inherit=True),
 "#;
     assert_eq!(siblings.len(), 5, "complete PR841 RAW sibling import graph");
     let mut child = Command::new("python3")
-        .args(["-I", "-B", "-c", ENTRY])
+        .args(["-I", "-S", "-B", "-c", ENTRY])
         .arg(path)
         .arg(action)
         .current_dir(root)

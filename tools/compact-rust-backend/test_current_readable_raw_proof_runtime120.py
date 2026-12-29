@@ -242,6 +242,38 @@ class Runtime120ProofInputSelection(unittest.TestCase):
             self.assertNotEqual(refused.returncode, 0)
             self.assertIn(b'unlisted PR841 RAW sibling', refused.stderr)
 
+    def test_rust_selector_blocks_unlisted_local_stdlib_shadow(self):
+        body = (ROOT / 'tools/compact-rust-proof-smoke/build.rs').read_text()
+        entry = re.search(r'const ENTRY: &str = r#"(.*?)"#;', body, re.S)
+        self.assertIsNotNone(entry)
+        bootstrap = entry.group(1)
+        with tempfile.TemporaryDirectory(prefix='pr841-local-shadow-') as directory:
+            path = Path(directory) / 'selector.py'
+            (Path(directory) / 'platform.py').write_text(
+                'raise RuntimeError("UNLISTED LOCAL PLATFORM EXECUTED")\n')
+            siblings = [b'VALUE = 1\n'] * 5
+            selector = (b'import sys\nfrom pathlib import Path\n'
+                        b'sys.path.insert(0, str(Path(__file__).resolve().parent))\n'
+                        b'sys.modules.pop("platform", None)\nimport platform\n'
+                        b'print(platform.system())\n')
+            frames = b''.join(len(source).to_bytes(8, 'big') + source
+                              for source in [*siblings, selector])
+            result = subprocess.run([sys.executable, '-I', '-S', '-B', '-c', bootstrap,
+                                     str(path), '--inspect-authority-json'],
+                                    input=frames, capture_output=True, timeout=10)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertNotIn(b'UNLISTED LOCAL PLATFORM EXECUTED', result.stderr)
+            self.assertEqual(result.stdout.strip(), __import__('platform').system().encode())
+            bad_path = b'import sys\nsys.path.insert(0, "/tmp/unlisted")\n'
+            refused = subprocess.run([sys.executable, '-I', '-S', '-B', '-c', bootstrap,
+                                      str(path), '--emit-rust'],
+                                     input=b''.join(len(source).to_bytes(8, 'big') + source
+                                                    for source in [*siblings, bad_path]),
+                                     capture_output=True, timeout=10)
+            self.assertNotEqual(refused.returncode, 0)
+            self.assertIn(b'PR841 RAW attempted to add an unlisted import path',
+                          refused.stderr)
+
 
 if __name__ == '__main__':
     unittest.main()

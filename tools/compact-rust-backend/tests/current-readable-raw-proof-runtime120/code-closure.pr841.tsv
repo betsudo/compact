@@ -51,5 +51,5 @@
 0644	7720	cb3dd0e9bfbfa01486e54009a5e22bef38e65096c66201365109f237410600ba	tools/compact-rust-backend/target_checks/scalar_checks.py
 0644	10477	08cb5c1f1b951c42ad0335d131522c1fd6dbf75acdab054a6f80bc5c75a1d745	tools/compact-rust-backend/target_checks/shared_runtime.py
 0644	4998	b709dea88f0d13c1d0fdd136a74d965acadb17552e1a076e3be899cc1c548ff7	tools/compact-rust-backend/target_checks/shielded.py
-0644	221533	f27749323eee446e533a929326d4dd39c9add4d628e2ee06e240284cabe81fb7	tools/compact-rust-proof-smoke/build.rs
+0644	222209	74bcb4bb41a18b7691d8abdbdf24193f700cf8c64f241dbca6861ec7260ed3f6	tools/compact-rust-proof-smoke/build.rs
 0644	6079	237d8aeab5a6dbb0da14fdc03c72c1832fa2f7ab194df049c16ffe2a998db7e7	tools/compact-rust-proof-smoke/src/current_readable_raw.rs
