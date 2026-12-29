@@ -825,3 +825,20 @@ the same Rust implementation. Evidence: `pr841-direct-fold-final-84dee4f8-202612
 post-cleanup data custody is explicitly weaker. Three original proof owners
 remain, along with native Linux/x86, public EntryPoint, secure two-contract
 execution and final-head CI. Published draft #841 remains unqualified overall.
+
+### PR #841 Field return wrapper original proof owner (29 December 2026)
+
+At clean signed `7377c6b4`, a distinct one-use GO ran the original Field
+wrapper proof checker on Darwin arm64. The checker exited 0; receipt SHA-256
+`895032e1f0dd8c48c6da31fa7f885c6ac960894a3b10b76c8838a6eb60213fcb`.
+Independent signed-chain review and strict pre-cleanup output audit passed:
+seven whole-file original goldens, 14 commands, two fresh calls/four distinct
+proof bodies, two funded default-strict applications, unchanged-ledger replay
+refusals and changed whole-IR refusal before keys. The physical runner source
+was rehashed against the signed Cargo target. Evidence: `pr841-field-proof-final-7377c6b4-20261229/verification.md` under
+`~/.codex/local-evidence/ledger9-shared-call-proof-binding-20261224/`, SHA-256 `41f32f39e28729791f70a5685e39123f2140419cbfe154e6a2d7ca15ef74d5cb`. The exclusive 4.1 GiB target was cleaned after
+strict audit; post-cleanup data custody is weaker. Separate verification used
+the same Rust implementation. Tuple wrappers and Unit mutation initializers
+remain as original proof owners; native Linux/x86, public EntryPoint, real
+secure two-contract execution and final-head CI remain open. Draft #841 is
+not merge-ready.

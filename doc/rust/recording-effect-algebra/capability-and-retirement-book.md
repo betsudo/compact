@@ -183,3 +183,16 @@ see `pr841-direct-fold-final-84dee4f8-20261229/verification.md` under `~/.codex/
 cleaned only after strict audit. This is Darwin arm64 and same-implementation
 separate verifier evidence; native Linux and real secure two-contract
 qualification remain open.
+
+## Runtime-120 original Field wrapper proof boundary — 2026-12-29
+
+At clean signed `7377c6b4`, the original Field wrapper checker exited 0
+under a distinct signed one-use GO. Independent grant review and strict
+pre-cleanup output audit matched seven whole-file original goldens, two fresh
+call proofs/four distinct bodies, two funded default-strict applications,
+unchanged-ledger replay refusals and changed IR before keys. The receipt is
+`895032e1f0dd8c48c6da31fa7f885c6ac960894a3b10b76c8838a6eb60213fcb`;
+see `pr841-field-proof-final-7377c6b4-20261229/verification.md` under `~/.codex/local-evidence/ledger9-shared-call-proof-binding-20261224/`, SHA-256 `41f32f39e28729791f70a5685e39123f2140419cbfe154e6a2d7ca15ef74d5cb`. The exclusive target was
+cleaned only after strict audit. This is Darwin arm64 and same-implementation
+separate verifier evidence; tuple and Unit proof owners, native Linux and
+secure two-contract qualification remain open.

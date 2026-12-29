@@ -3541,3 +3541,20 @@ passed 21/21 each. Evidence: `pr841-direct-fold-final-84dee4f8-20261229/verifica
 post-cleanup audit is weaker. Same Rust verifier implementation was invoked
 separately. Field wrappers, tuple wrappers and Unit mutation initializer
 original proof owners remain, plus native/final-head/two-contract gates.
+
+### 2026-12-29 — #841 Field wrapper original proof owner qualified locally
+
+At clean signed `7377c6b4`, the original Field wrapper proof checker exited 0
+under a fresh signed one-use GO. Independent grant/claim/watchdog review and
+strict pre-cleanup output audit matched 4,168 source inputs, seven whole-file
+original goldens, 17 generated assets, 14 commands, two fresh calls/four
+distinct proof bodies, two funded default-strict applications, unchanged
+`IntentAlreadyExists` replay refusals and changed IR before keys. Receipt
+SHA-256 `895032e1f0dd8c48c6da31fa7f885c6ac960894a3b10b76c8838a6eb60213fcb`.
+Evidence: `pr841-field-proof-final-7377c6b4-20261229/verification.md` under `~/.codex/local-evidence/ledger9-shared-call-proof-binding-20261224/`, SHA-256 `41f32f39e28729791f70a5685e39123f2140419cbfe154e6a2d7ca15ef74d5cb`. Mac and network-disabled
+Docker Linux ARM64 source tests passed 19/19 each. The first `f10a5f9b` GO
+remains separately retained as checker exit 0 but auditor refusal, not
+qualification. After strict audit, its retry's 4.1 GiB target was cleaned and
+a weaker post-cleanup data audit passed. Separate verification invokes the
+same Rust implementation. Tuple wrapper and Unit initializer original proofs,
+native/final-head/two-contract gates remain open.

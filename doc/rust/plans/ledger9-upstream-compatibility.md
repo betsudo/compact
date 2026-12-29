@@ -2798,3 +2798,19 @@ result is Darwin arm64 and uses separate invocations of the same Rust
 verifier implementation. Three original proof owners, RAW/Source430/native/
 workflow, Linux/x86, public EntryPoint and real secure two-contract
 execution remain open. Published draft #841 is not merge-ready.
+
+### 2026-12-29 — #841 Field wrapper bounded original proof qualification
+
+The original Field return wrapper proof owner passed at clean signed
+`7377c6b4` under its own one-use GO. Separate independent signed-grant review
+and strict physical-runner output audit passed before cleanup. They matched
+seven original whole-file goldens, 14 successful commands, two fresh calls,
+four distinct retained proof bodies, two funded default-strict applications,
+unchanged replay refusal and changed IR before keys. Receipt SHA-256:
+`895032e1f0dd8c48c6da31fa7f885c6ac960894a3b10b76c8838a6eb60213fcb`.
+Evidence: `pr841-field-proof-final-7377c6b4-20261229/verification.md` under `~/.codex/local-evidence/ledger9-shared-call-proof-binding-20261224/`, SHA-256 `41f32f39e28729791f70a5685e39123f2140419cbfe154e6a2d7ca15ef74d5cb`. The earlier f10 GO
+remains audit-pending diagnostic evidence. This result is Darwin arm64 and
+uses the same Rust verifier implementation in a separate invocation. Tuple
+wrappers, Unit mutation initializers, RAW/Source430/native/workflow, Linux/x86,
+public EntryPoint and real secure two-contract execution remain open. Draft
+#841 is not merge-ready.
