@@ -2783,3 +2783,18 @@ SHA-256 `ccba3349f108d02e812903f1f112171dd003283970d1718ccbd3e239e4e105a5`.
 Verification invoked the same Rust implementation separately. This is Darwin
 arm64 owner evidence, not full #841 or native Linux qualification. Four
 original proof owners remain; direct Fold is next.
+
+### 2026-12-29 — #841 direct Fold bounded original proof qualification
+
+The original unfiltered ten-case direct Fold owner passed at clean signed
+`84dee4f8` under its own one-use GO. Independent postrun review verified
+signatures, claim, child, watchdog and receipt, then ran the strict output
+auditor before target cleanup. It matched 50 original whole-file goldens,
+64 commands, 11 fresh call proofs, 11 funded default-strict applications,
+11 unchanged-ledger replay refusals and ten changed-IR refusals before keys.
+Receipt SHA-256: `60db6c5453969ac6da7297989fc77c1e7e68dd30635714125053dfd9ceb742e1`.
+Evidence: `pr841-direct-fold-final-84dee4f8-20261229/verification.md` under `~/.codex/local-evidence/ledger9-shared-call-proof-binding-20261224/`, SHA-256 `2982b0f2d207ed0d9b841e21ce49d8e6089eaf75611c64f468daaa53eef5f679`. The signed
+result is Darwin arm64 and uses separate invocations of the same Rust
+verifier implementation. Three original proof owners, RAW/Source430/native/
+workflow, Linux/x86, public EntryPoint and real secure two-contract
+execution remain open. Published draft #841 is not merge-ready.

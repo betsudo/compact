@@ -810,3 +810,18 @@ explicitly weaker. Evidence:
 SHA-256 `ccba3349f108d02e812903f1f112171dd003283970d1718ccbd3e239e4e105a5`.
 Separate verification used the same Rust verifier implementation. Four
 original proof owners and native/two-contract gates remain open.
+
+### PR #841 direct Fold original proof owner (29 December 2026)
+
+At clean signed `84dee4f8`, a fresh one-use grant ran the complete original
+ten-case direct Fold checker on Darwin arm64. The checker exited 0 and its
+receipt SHA-256 is `60db6c5453969ac6da7297989fc77c1e7e68dd30635714125053dfd9ceb742e1`.
+Independent postrun review passed signed grant/claim/watchdog linkage and
+strict pre-cleanup output audit: 50 whole-file goldens, 64 commands, 11 fresh
+call proofs, 11 funded default-strict applications, 11 unchanged-ledger replay
+refusals and ten changed-IR refusals before keys. The separate verifier uses
+the same Rust implementation. Evidence: `pr841-direct-fold-final-84dee4f8-20261229/verification.md` under
+`~/.codex/local-evidence/ledger9-shared-call-proof-binding-20261224/`, SHA-256 `2982b0f2d207ed0d9b841e21ce49d8e6089eaf75611c64f468daaa53eef5f679`. The 4.1 GiB target was cleaned after strict audit;
+post-cleanup data custody is explicitly weaker. Three original proof owners
+remain, along with native Linux/x86, public EntryPoint, secure two-contract
+execution and final-head CI. Published draft #841 remains unqualified overall.

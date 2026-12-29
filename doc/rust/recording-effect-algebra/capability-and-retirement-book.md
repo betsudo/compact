@@ -170,3 +170,16 @@ SHA-256 `ccba3349f108d02e812903f1f112171dd003283970d1718ccbd3e239e4e105a5`.
 The exclusive 4.1 GiB target was cleaned and the labeled post-cleanup audit
 offers weaker data-only custody. Verification reused the same Rust
 implementation; native Linux and secure two-contract execution remain open.
+
+## Runtime-120 original direct Fold proof boundary — 2026-12-29
+
+At clean signed `84dee4f8`, the complete original ten-case Fold checker
+exited 0 under its own signed one-use GO. Independent postrun review and
+strict pre-cleanup output audit matched 50 original whole-file goldens,
+11 fresh proofs, 11 funded default-strict applications and unchanged-ledger
+replay refusals, plus ten changed-IR-before-keys refusals. The receipt is
+`60db6c5453969ac6da7297989fc77c1e7e68dd30635714125053dfd9ceb742e1`;
+see `pr841-direct-fold-final-84dee4f8-20261229/verification.md` under `~/.codex/local-evidence/ledger9-shared-call-proof-binding-20261224/`, SHA-256 `2982b0f2d207ed0d9b841e21ce49d8e6089eaf75611c64f468daaa53eef5f679`. The exclusive target was
+cleaned only after strict audit. This is Darwin arm64 and same-implementation
+separate verifier evidence; native Linux and real secure two-contract
+qualification remain open.
