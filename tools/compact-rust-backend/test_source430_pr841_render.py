@@ -97,7 +97,7 @@ class Pr841PureRender(unittest.TestCase):
         self.assertEqual(args, before)
         self.assertEqual(set(result['bodies']), set(current.FUTURE))
         self.assertEqual((result['originalRust75'], result['originalPrograms']), (75, 67))
-        self.assertEqual(current.validate(result)['status'],
+        self.assertEqual(current.validate(result, expected_roles=args['expected_roles'])['status'],
                          'VALID_UNQUALIFIED_PR841_SEVEN_BODY_CANDIDATE')
         self.assertFalse(result['source430Issued'])
 
@@ -130,7 +130,8 @@ class Pr841PureRender(unittest.TestCase):
                     current.render(**args)
 
     def test_changed_output_refuses_pure_consumer(self):
-        result = current.render(**fixture())
+        args = fixture()
+        result = current.render(**args)
         changed = copy.deepcopy(result)
         admission = json.loads(changed['bodies'][current.FUTURE[0]])
         admission['qualified'] = True
@@ -138,7 +139,28 @@ class Pr841PureRender(unittest.TestCase):
         changed['pins'][current.FUTURE[0]] = current.pin(
             current.FUTURE[0], changed['bodies'][current.FUTURE[0]])
         with self.assertRaises(ValueError):
-            current.validate(changed)
+            current.validate(changed, expected_roles=args['expected_roles'])
+
+    def test_recomputed_map_pin_still_refuses_changed_roles_and_source_context(self):
+        args = fixture()
+        result = current.render(**args)
+        for target in ('roles', 'sourceContext'):
+            with self.subTest(target=target):
+                changed = copy.deepcopy(result)
+                mapping = json.loads(changed['bodies'][current.FUTURE[6]])
+                if target == 'roles':
+                    name = next(iter(mapping['expected_roles']))
+                    mapping['expected_roles'][name] = (
+                        'consumer' if mapping['expected_roles'][name] == 'verifier'
+                        else 'verifier')
+                else:
+                    mapping['sourceContext']['runtime120SHA256'] = '0' * 64
+                changed['bodies'][current.FUTURE[6]] = current.body(mapping)
+                changed['pins'][current.FUTURE[6]] = current.pin(
+                    current.FUTURE[6], changed['bodies'][current.FUTURE[6]])
+                changed['authority_map'] = changed['pins'][current.FUTURE[6]]
+                with self.assertRaisesRegex(ValueError, 'seven-body DAG or scope'):
+                    current.validate(changed, expected_roles=args['expected_roles'])
 
     def test_historical_roles_and_policy_provenance_refuse(self):
         args = fixture()
@@ -187,7 +209,7 @@ class Pr841PureRender(unittest.TestCase):
                             sha256=current.digest(known.get(name, b'unit')),
                             mode=0o644, role=role) for name, role in sorted(roles.items())]))
         result = current.render(**args)
-        self.assertEqual(current.validate(result)['originalPrograms'], 67)
+        self.assertEqual(current.validate(result, expected_roles=args['expected_roles'])['originalPrograms'], 67)
 
 
 if __name__ == '__main__':

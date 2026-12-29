@@ -321,8 +321,9 @@ def render(*, root_identity, current_context, source_candidate, compiler69,
                 source430Issued=False, cryptographicVerificationPerformed=False)
 
 
-def validate(result):
-    """Separate pure consumer of all seven emitted bodies and their DAG."""
+def validate(result, *, expected_roles):
+    """Consume seven bodies against the caller's authenticated role file."""
+    roles_pin, roles = unpack(expected_roles, limit=1024**2)
     need(type(result) is dict and result.get('status') ==
          'UNQUALIFIED_PR841_SEVEN_BODY_CANDIDATE'
          and result.get('qualified') is False
@@ -330,7 +331,8 @@ def validate(result):
          and result.get('cryptographicVerificationPerformed') is False
          and set(result['bodies']) == set(FUTURE)
          and result['pins'] == {path: pin(path, raw)
-                                for path, raw in result['bodies'].items()},
+                                for path, raw in result['bodies'].items()}
+         and result['authority_map'] == result['pins'][FUTURE[6]],
          'unqualified complete PR841 candidate required')
     values = {path: decode(raw) for path, raw in result['bodies'].items()
               if path != FUTURE[4]}
@@ -350,6 +352,11 @@ def validate(result):
          and reproduction['admissionSHA256'] == result['pins'][FUTURE[0]]['sha256']
          and mapping['qualification_pins'] == admission['qualification']
          and mapping['current_sources'] == result['pins'][FUTURE[5]]
+         and policy['expectedRoles'] == roles_pin
+         and mapping['expected_roles'] == roles
+         and policy['currentSources'] == issuance['currentSources']
+         == admission['sourceContext'] == mapping['sourceContext']
+         and policy['currentSources']['currentSources'] == result['pins'][FUTURE[5]]
          and policy['originalProgramCount'] == 67
          and re.fullmatch('[0-9a-f]{64}', policy['originalRust75SHA256'])
          and re.fullmatch('[0-9a-f]{64}', policy['originalProgram67SHA256'])
