@@ -20,6 +20,8 @@ import stat
 import subprocess
 import sys
 import tempfile
+import textwrap
+import time
 from types import SimpleNamespace
 import unittest
 from unittest import mock
@@ -275,6 +277,114 @@ class Pr841NativeAuthority(unittest.TestCase):
                 with self.assertRaises(OSError):
                     writer['write'](root,render.FUTURE[0],b'changed',set(render.FUTURE))
             finally:root.close()
+
+
+class Pr841RetainedEntryLaunch(unittest.TestCase):
+    """Exercise the literal workflow launcher with ordinary synthetic entries."""
+
+    @classmethod
+    def setUpClass(cls):
+        workflow = (ROOT / '.github/workflows/build-compiler.yml').read_text()
+        pattern = (r"/usr/bin/python3\.14 -I -S -B -c '\n(.*?)\n          ' "
+                   r'"\$PWD/\.github/scripts/source430_pr841_native_entry\.py" '
+                   r"'([0-9a-f]{64})' (hydrate|consume)")
+        routes = re.findall(pattern, workflow, re.S)
+        if len(routes) != 2:
+            raise AssertionError('both Source430 workflow launch routes required')
+        cls.launches = {action: textwrap.dedent(code) for code, digest, action in routes}
+        assert set(cls.launches) == {'hydrate', 'consume'}
+        assert len({code for code in cls.launches.values()}) == 1
+        assert {digest for _, digest, _ in routes} == {
+            hashlib.sha256(ENTRY.read_bytes()).hexdigest()}
+
+    def run_entry(self, action, path, expected, *args):
+        return subprocess.run([sys.executable, '-I', '-S', '-B', '-c',
+            self.launches[action], str(path), expected, action, *args],
+            capture_output=True, text=True, timeout=15)
+
+    def test_both_routes_preserve_entry_contract(self):
+        body = (b'import os,sys\n'
+                b'print(__name__, __file__, os.getcwd(), sys.argv[1:])\n'
+                b'raise SystemExit(0)\n')
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory).resolve() / 'entry.py'
+            path.write_bytes(body)
+            path.chmod(0o644)
+            digest = hashlib.sha256(body).hexdigest()
+            for action in ('hydrate', 'consume'):
+                with self.subTest(action=action):
+                    result = self.run_entry(action, path, digest, '--value', 'x')
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertIn(str(path), result.stdout)
+                    self.assertIn(str([action, '--value', 'x']), result.stdout)
+
+    def test_reviewed_entry_bytes_reach_native_platform_refusal(self):
+        digest = hashlib.sha256(ENTRY.read_bytes()).hexdigest()
+        for action in ('hydrate', 'consume'):
+            with self.subTest(action=action):
+                result = self.run_entry(action, ENTRY, digest)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn('native Linuxx86', result.stderr)
+                self.assertEqual(result.stdout, '')
+
+    def test_changed_missing_symlink_and_rename_refuse_before_output(self):
+        body = b'print("AUTHORIZED_OUTPUT")\n'
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            path = root / 'entry.py'
+            path.write_bytes(body)
+            path.chmod(0o644)
+            digest = hashlib.sha256(body).hexdigest()
+            for action in ('hydrate', 'consume'):
+                with self.subTest(action=action):
+                    path.write_bytes(b'print("FORGED_____OUTPUT")\n')
+                    result = self.run_entry(action, path, digest)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertEqual(result.stdout, '')
+                    path.unlink()
+                    result = self.run_entry(action, path, digest)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertEqual(result.stdout, '')
+                    target = root / 'target.py'
+                    target.write_bytes(body)
+                    path.symlink_to(target)
+                    result = self.run_entry(action, path, digest)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertEqual(result.stdout, '')
+                    path.unlink()
+                    path.write_bytes(body)
+                    path.chmod(0o644)
+                    ready = root / 'ready'
+                    go = root / 'go'
+                    racing = (b'import pathlib,time\n'
+                              + f'pathlib.Path({str(ready)!r}).touch()\n'.encode()
+                              + f'while not pathlib.Path({str(go)!r}).exists(): time.sleep(0.01)\n'.encode()
+                              + b'print("AUTHORIZED_OUTPUT")\nraise SystemExit(7)\n')
+                    path.write_bytes(racing)
+                    race_digest = hashlib.sha256(racing).hexdigest()
+                    process = subprocess.Popen([sys.executable, '-I', '-S', '-B', '-c',
+                        self.launches[action], str(path), race_digest, action],
+                        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+                    try:
+                        for _ in range(300):
+                            if ready.exists():
+                                break
+                            time.sleep(0.01)
+                        self.assertTrue(ready.exists(), 'entry did not reach rename window')
+                        path.rename(root / 'moved.py')
+                        path.write_bytes(body)
+                        path.chmod(0o644)
+                        go.touch()
+                        stdout, stderr = process.communicate(timeout=10)
+                        self.assertNotEqual(process.returncode, 0, stderr)
+                        self.assertEqual(stdout, '')
+                        self.assertIn('rebound', stderr)
+                    finally:
+                        process.kill() if process.poll() is None else None
+                        process.communicate()
+                        ready.unlink(missing_ok=True)
+                        go.unlink(missing_ok=True)
+                        (root / 'moved.py').unlink(missing_ok=True)
 
 
 if __name__=='__main__':unittest.main()

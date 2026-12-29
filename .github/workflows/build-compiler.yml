@@ -752,7 +752,82 @@ jobs:
           evidence="$RUNNER_TEMP/current-source430-authority"
           mkdir -m 700 "$evidence"
           printf '%s\n' '343c3e2fff5b80e1232c60e2920be83e2eb1068db82eb7a9658cf9e174997f8d  .github/scripts/source430_pr841_native_entry.py' | /usr/bin/sha256sum --check --strict
-          /usr/bin/python3.14 -I -S -B .github/scripts/source430_pr841_native_entry.py hydrate --fixed-profile pr841-runtime120-v1 \
+          /usr/bin/python3.14 -I -S -B -c '
+          # Retain and authenticate Source430 entry bytes before executing them.
+          import hashlib, os, stat, sys, tempfile
+          path, expected, *args = sys.argv[1:]
+          if not path.startswith("/") or os.path.normpath(path) != path or len(expected) != 64:
+              raise SystemExit("canonical Source430 entry and digest required")
+          parts = path.split("/")[1:]
+          if not parts or any(part in ("", ".", "..") for part in parts):
+              raise SystemExit("canonical Source430 components required")
+          # Create the output spool before holding ancestor directory metadata.
+          output = tempfile.TemporaryFile()
+          held = []
+          try:
+              parent = None
+              for name in ["/", *parts[:-1]]:
+                  fd = os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW,
+                      **({} if parent is None else {"dir_fd": parent}))
+                  state = os.fstat(fd)
+                  if (not stat.S_ISDIR(state.st_mode) or state.st_uid not in (0, os.getuid())
+                          or (state.st_mode & 0o022 and not (state.st_uid == 0 and state.st_mode & stat.S_ISVTX))):
+                      raise SystemExit("ordinary Source430 ancestor required")
+                  held.append((parent, name, fd, state))
+                  parent = fd
+              entry = os.open(parts[-1], os.O_RDONLY | os.O_NOFOLLOW, dir_fd=parent)
+              held.append((parent, parts[-1], entry, os.fstat(entry)))
+              before = held[-1][3]
+              if (not stat.S_ISREG(before.st_mode) or stat.S_IMODE(before.st_mode) != 0o644
+                      or before.st_uid != os.getuid() or before.st_nlink != 1
+                      or not 0 < before.st_size <= 2 * 1024 * 1024):
+                  raise SystemExit("ordinary bounded Source430 entry required")
+              identity = lambda s: (s.st_dev, s.st_ino, s.st_uid, s.st_gid,
+                  s.st_mode, s.st_nlink, s.st_size, s.st_mtime_ns, s.st_ctime_ns)
+              def check():
+                  for parent, name, fd, state in held:
+                      named = os.stat(name, follow_symlinks=False,
+                          **({} if parent is None else {"dir_fd": parent}))
+                      if identity(state) != identity(os.fstat(fd)) or identity(state) != identity(named):
+                          raise SystemExit("retained Source430 entry or ancestor rebound")
+              body = bytearray()
+              while len(body) <= 2 * 1024 * 1024:
+                  chunk = os.read(entry, min(65536, 2 * 1024 * 1024 + 1 - len(body)))
+                  if not chunk:
+                      break
+                  body.extend(chunk)
+              if len(body) != before.st_size or hashlib.sha256(body).hexdigest() != expected:
+                  raise SystemExit("exact retained Source430 entry bytes required")
+              check()
+              sys.argv = [path, *args]
+              scope = {"__name__": "__main__", "__file__": path, "__package__": None, "__spec__": None}
+              # Hold stdout until the entry and every held pathname pass final checks.
+              with output:
+                  stdout = os.dup(1)
+                  try:
+                      os.dup2(output.fileno(), 1)
+                      try:
+                          exec(compile(bytes(body), path, "exec", dont_inherit=True), scope)
+                      except SystemExit as result:
+                          if result.code not in (None, 0):
+                              raise
+                  finally:
+                      try:
+                          sys.stdout.flush()
+                      finally:
+                          os.dup2(stdout, 1)
+                          os.close(stdout)
+                          check()
+                  output.seek(0)
+                  while chunk := output.read(65536):
+                      pending = memoryview(chunk)
+                      while pending:
+                          pending = pending[os.write(1, pending):]
+          finally:
+              for _, _, fd, _ in reversed(held):
+                  os.close(fd)
+              output.close()
+          ' "$PWD/.github/scripts/source430_pr841_native_entry.py" '343c3e2fff5b80e1232c60e2920be83e2eb1068db82eb7a9658cf9e174997f8d' hydrate --fixed-profile pr841-runtime120-v1 \
             --policy .github/pr841-source430-fixture/delegation.json \
             --policy-signature .github/pr841-source430-fixture/delegation.json.asc \
             --inputs-root "$RUNNER_TEMP/fixture-source430-inputs" \
@@ -775,7 +850,82 @@ jobs:
           export COMPACTC="$GITHUB_WORKSPACE/tools/compact-rust-backend/tests/current-emission-native/compiler/compactc"
           test -x "$COMPACTC"
           printf '%s\n' '343c3e2fff5b80e1232c60e2920be83e2eb1068db82eb7a9658cf9e174997f8d  .github/scripts/source430_pr841_native_entry.py' | /usr/bin/sha256sum --check --strict
-          /usr/bin/python3.14 -I -S -B .github/scripts/source430_pr841_native_entry.py consume \
+          /usr/bin/python3.14 -I -S -B -c '
+          # Retain and authenticate Source430 entry bytes before executing them.
+          import hashlib, os, stat, sys, tempfile
+          path, expected, *args = sys.argv[1:]
+          if not path.startswith("/") or os.path.normpath(path) != path or len(expected) != 64:
+              raise SystemExit("canonical Source430 entry and digest required")
+          parts = path.split("/")[1:]
+          if not parts or any(part in ("", ".", "..") for part in parts):
+              raise SystemExit("canonical Source430 components required")
+          # Create the output spool before holding ancestor directory metadata.
+          output = tempfile.TemporaryFile()
+          held = []
+          try:
+              parent = None
+              for name in ["/", *parts[:-1]]:
+                  fd = os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW,
+                      **({} if parent is None else {"dir_fd": parent}))
+                  state = os.fstat(fd)
+                  if (not stat.S_ISDIR(state.st_mode) or state.st_uid not in (0, os.getuid())
+                          or (state.st_mode & 0o022 and not (state.st_uid == 0 and state.st_mode & stat.S_ISVTX))):
+                      raise SystemExit("ordinary Source430 ancestor required")
+                  held.append((parent, name, fd, state))
+                  parent = fd
+              entry = os.open(parts[-1], os.O_RDONLY | os.O_NOFOLLOW, dir_fd=parent)
+              held.append((parent, parts[-1], entry, os.fstat(entry)))
+              before = held[-1][3]
+              if (not stat.S_ISREG(before.st_mode) or stat.S_IMODE(before.st_mode) != 0o644
+                      or before.st_uid != os.getuid() or before.st_nlink != 1
+                      or not 0 < before.st_size <= 2 * 1024 * 1024):
+                  raise SystemExit("ordinary bounded Source430 entry required")
+              identity = lambda s: (s.st_dev, s.st_ino, s.st_uid, s.st_gid,
+                  s.st_mode, s.st_nlink, s.st_size, s.st_mtime_ns, s.st_ctime_ns)
+              def check():
+                  for parent, name, fd, state in held:
+                      named = os.stat(name, follow_symlinks=False,
+                          **({} if parent is None else {"dir_fd": parent}))
+                      if identity(state) != identity(os.fstat(fd)) or identity(state) != identity(named):
+                          raise SystemExit("retained Source430 entry or ancestor rebound")
+              body = bytearray()
+              while len(body) <= 2 * 1024 * 1024:
+                  chunk = os.read(entry, min(65536, 2 * 1024 * 1024 + 1 - len(body)))
+                  if not chunk:
+                      break
+                  body.extend(chunk)
+              if len(body) != before.st_size or hashlib.sha256(body).hexdigest() != expected:
+                  raise SystemExit("exact retained Source430 entry bytes required")
+              check()
+              sys.argv = [path, *args]
+              scope = {"__name__": "__main__", "__file__": path, "__package__": None, "__spec__": None}
+              # Hold stdout until the entry and every held pathname pass final checks.
+              with output:
+                  stdout = os.dup(1)
+                  try:
+                      os.dup2(output.fileno(), 1)
+                      try:
+                          exec(compile(bytes(body), path, "exec", dont_inherit=True), scope)
+                      except SystemExit as result:
+                          if result.code not in (None, 0):
+                              raise
+                  finally:
+                      try:
+                          sys.stdout.flush()
+                      finally:
+                          os.dup2(stdout, 1)
+                          os.close(stdout)
+                          check()
+                  output.seek(0)
+                  while chunk := output.read(65536):
+                      pending = memoryview(chunk)
+                      while pending:
+                          pending = pending[os.write(1, pending):]
+          finally:
+              for _, _, fd, _ in reversed(held):
+                  os.close(fd)
+              output.close()
+          ' "$PWD/.github/scripts/source430_pr841_native_entry.py" '343c3e2fff5b80e1232c60e2920be83e2eb1068db82eb7a9658cf9e174997f8d' consume \
             --fixture-source current --current-emission-schema corpus-pr841-runtime120-v1 --current-readable75 \
             --current-emission-admission "$admission" --current-emission-admission-sha256 "$admission_sha" \
             --current-emission-reproduction-admission "$reproduction" --current-emission-reproduction-admission-sha256 "$reproduction_sha" \
