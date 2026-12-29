@@ -52,6 +52,14 @@ CODE = (
     'tools/compact-rust-backend/check_struct_member_literal_widening_proof.py',
     'tools/compact-rust-backend/check_vector_alias_source_widening_proof.py',
     'tools/compact-rust-backend/check_vector_product_elements_proof.py',
+    'tools/compact-rust-backend/check_stateful_product_vector_widening_proof.py',
+    'tools/compact-rust-backend/check_direct_stateful_vector_literal_returns_proof.py',
+    'tools/compact-rust-backend/current_vector_family_sources.py',
+    'tools/compact-rust-backend/current_vector_pr841_family_sources.py',
+    'tools/compact-rust-backend/current_vector_pr841_qualification.py',
+    '.github/scripts/native_vector_pr841_qualification_inputs.py',
+    '.github/scripts/native_vector_pr841_closed_entry.py',
+    '.github/scripts/source430_pr841_transfer.py',
     'tools/compact-rust-backend/current_vector_widening_sources.py',
     'tools/compact-rust-backend/check_nested_component_products_proof.py',
     'tools/compact-rust-backend/check_nested_component_products.py',
@@ -271,7 +279,8 @@ def owner_command(arguments, environment):
     allowed = {'check_stateful_product_vector_widening.py',
                'check_direct_stateful_vector_literal_returns.py'}
     if len(args) > 1 and Path(args[1]).name in allowed:
-        raise ValueError('PR841 nested family API child profile is not wired')
+        need(environment.get('COMPACT_VECTOR_QUALIFICATION_PROFILE') == PROFILE,
+             'matching PR841 native Vector profile required for original owner')
     return cargo_command(args, environment)
 
 

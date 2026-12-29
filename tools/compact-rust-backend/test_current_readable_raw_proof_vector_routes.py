@@ -121,8 +121,9 @@ class VectorRouteSelection(unittest.TestCase):
                         else:
                             self.assertEqual(selected[-2:], ['--features', 'current-readable-raw'])
         for name in HELD:
-            self.assertNotIn(str(route(name).relative_to(ROOT)), proof.CODE)
-            self.assertNotIn('--current-readable-raw-profile', route(name).read_text())
+            self.assertIn(str(route(name).relative_to(ROOT)), proof.CODE)
+            self.assertIn('--current-readable-raw-profile', route(name).read_text())
+            self.assertIn('pr841-runtime120-v1', route(name).read_text())
 
 
 if __name__ == '__main__':

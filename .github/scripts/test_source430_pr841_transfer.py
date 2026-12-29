@@ -1,0 +1,166 @@
+#!/usr/bin/env python3
+# This file is part of Compact.
+# Copyright (C) 2026 Midnight Foundation
+# SPDX-License-Identifier: Apache-2.0
+"""Synthetic service ZIP custody and refusal tests for the PR841 handoff."""
+
+import copy
+import hashlib
+import os
+from pathlib import Path
+import stat
+import subprocess
+import tempfile
+import unittest
+import zipfile
+
+import source430_pr841_transfer as transfer
+
+
+CONTEXT = dict(repository='betsudo/compact', source_sha='a' * 40,
+               system='x86_64-linux', run_id='123456', run_attempt='2',
+               producer_attempt='2', artifact_id='7654321')
+
+
+def fixture(path, *, omit=None, duplicate=None, mode=0o644):
+    with zipfile.ZipFile(path, 'w', compression=zipfile.ZIP_STORED) as archive:
+        for name in sorted(transfer.MEMBERS):
+            if name == omit:
+                continue
+            info = zipfile.ZipInfo(name)
+            info.external_attr = (stat.S_IFREG | mode) << 16
+            archive.writestr(info, name.encode())
+        if duplicate:
+            info = zipfile.ZipInfo(duplicate)
+            info.external_attr = (stat.S_IFREG | mode) << 16
+            archive.writestr(info, b'collision')
+
+
+def custody(path, context=CONTEXT, service_head=None):
+    raw = path.read_bytes()
+    name = transfer.ARTIFACT_TEMPLATE.format(**context)
+    service_head = service_head or context['source_sha']
+    artifact = dict(id=12, name=name, expired=False, size_in_bytes=len(raw),
+                    digest='sha256:' + hashlib.sha256(raw).hexdigest(),
+                    workflow_run=dict(id=int(context['run_id']),
+                                      head_sha=service_head))
+    run = dict(id=int(context['run_id']), run_attempt=2,
+               head_sha=service_head, path=transfer.scope.WORKFLOW,
+               event='workflow_dispatch', status='in_progress',
+               repository=dict(full_name='betsudo/compact'))
+    job = dict(id=919, name=transfer.PRODUCER_JOB,
+               run_id=int(context['run_id']), run_attempt=2,
+               head_sha=service_head, runner_id=3, labels=['ubuntu-latest'],
+               status='completed', conclusion='success')
+    jobs = dict(total_count=1, jobs=[job])
+    return artifact, run, jobs
+
+
+class TransferTest(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.path = Path(self.temp.name) / 'fixture.zip'
+        fixture(self.path)
+        self.context = copy.deepcopy(CONTEXT)
+        self.artifact, self.run, self.jobs = custody(self.path)
+
+    def verify(self, artifact=None, run=None, jobs=None, digest=None):
+        return transfer.service(self.temp.name, self.context, '12',
+            digest or self.artifact['digest'],
+            artifact or self.artifact, run or self.run, jobs or self.jobs,
+            self.path)
+
+    def test_synthetic_service_and_exact_members(self):
+        receipt = self.verify()
+        self.assertEqual(receipt['artifact']['name'],
+                         transfer.ARTIFACT_TEMPLATE.format(**CONTEXT))
+        self.assertEqual(receipt['producer']['conclusion'], 'success')
+        self.assertEqual(set(transfer.members(self.path)), transfer.MEMBERS)
+        self.assertEqual(len(transfer.MEMBERS), 17)
+
+    def test_service_refuses_other_run_head_attempt_job_and_digest(self):
+        for field, changed in [('id', 123457), ('run_attempt', 3),
+                               ('head_sha', 'b' * 40),
+                               ('path', '.github/workflows/other.yml'),
+                               ('status', 'queued'), ('event', 'other')]:
+            with self.subTest(run=field):
+                value = copy.deepcopy(self.run)
+                value[field] = changed
+                with self.assertRaises(ValueError):
+                    self.verify(run=value)
+        for field, changed in [('run_id', 123457), ('run_attempt', 3),
+                               ('runner_id', 0), ('labels', ['other']),
+                               ('head_sha', 'b' * 40),
+                               ('conclusion', 'failure'), ('status', 'in_progress'),
+                               ('name', 'other job')]:
+            with self.subTest(job=field):
+                value = copy.deepcopy(self.jobs)
+                value['jobs'][0][field] = changed
+                with self.assertRaises(ValueError):
+                    self.verify(jobs=value)
+        with self.assertRaises(ValueError):
+            self.verify(digest='sha256:' + '0' * 64)
+
+    def test_pr_merge_commit_binds_service_branch_head_and_exact_parents(self):
+        repo = Path(self.temp.name)
+        subprocess.run(['git', 'init', '-q', str(repo)], check=True)
+        tree = subprocess.check_output(['git', '-C', str(repo), 'mktree'], input=b'').decode().strip()
+        env = dict(os.environ, GIT_AUTHOR_NAME='Test', GIT_AUTHOR_EMAIL='test@example.com',
+                   GIT_COMMITTER_NAME='Test', GIT_COMMITTER_EMAIL='test@example.com')
+        def commit(label, *parents):
+            argv = ['git', '-C', str(repo), 'commit-tree', tree]
+            for parent in parents:
+                argv.extend(['-p', parent])
+            return subprocess.check_output(argv, input=label.encode(), env=env).decode().strip()
+        base = commit('base')
+        head = commit('head', base)
+        merge = commit('merge', base, head)
+        self.context['source_sha'] = merge
+        self.artifact, self.run, self.jobs = custody(self.path, self.context, head)
+        self.run.update(event='pull_request', pull_requests=[dict(
+            head=dict(sha=head), base=dict(sha=base))])
+        self.assertEqual(self.verify()['producer']['headSHA'], head)
+        for mutation in (dict(head_sha=merge),
+                         dict(pull_requests=[dict(head=dict(sha=base), base=dict(sha=head))]),
+                         dict(pull_requests=[])):
+            with self.subTest(mutation=mutation):
+                bad = copy.deepcopy(self.run)
+                bad.update(mutation)
+                with self.assertRaises((ValueError, AssertionError)):
+                    self.verify(run=bad)
+        bad = copy.deepcopy(self.artifact)
+        bad['workflow_run']['head_sha'] = merge
+        with self.assertRaises(ValueError):
+            self.verify(artifact=bad)
+
+    def test_service_refuses_artifact_id_name_size_and_head(self):
+        for change in (dict(id=13), dict(name='fixture-lanes-legacy'),
+                       dict(size_in_bytes=self.artifact['size_in_bytes'] + 1),
+                       dict(expired=True), dict(digest='sha256:' + '0' * 64),
+                       dict(workflow_run=dict(id=123456, head_sha='b' * 40))):
+            with self.subTest(change=change):
+                value = copy.deepcopy(self.artifact)
+                value.update(change)
+                with self.assertRaises(ValueError):
+                    self.verify(artifact=value)
+
+    def test_zip_refuses_missing_duplicate_mode_and_unknown(self):
+        name = next(iter(sorted(transfer.MEMBERS)))
+        for mutation in (dict(omit=name), dict(duplicate=name), dict(mode=0o777),
+                         dict(duplicate='../escape')):
+            with self.subTest(mutation=mutation):
+                fixture(self.path, **mutation)
+                with self.assertRaises(ValueError):
+                    transfer.members(self.path)
+
+    def test_unsigned_candidate_fails_before_api(self):
+        called = []
+        with self.assertRaises(ValueError):
+            transfer.candidate(Path(self.temp.name), {}, {}, CONTEXT,
+                api=lambda path: called.append(path), check=lambda: None)
+        self.assertEqual(called, [])
+
+
+if __name__ == '__main__':
+    unittest.main()

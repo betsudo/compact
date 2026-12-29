@@ -84,7 +84,7 @@ class Runtime120ProofInputSelection(unittest.TestCase):
                 proof.activate(True, env)
         self.assertEqual(env[proof.MARKER], proof.old.TABLE_SHA256)
 
-    def test_new_marker_dispatches_cargo_and_refuses_unwired_family_child(self):
+    def test_new_marker_dispatches_cargo_and_requires_native_family_profile(self):
         marker = proof.PREFIX + '0' * 64
         previous = parity._RAW_AUTHORITY
         parity._RAW_AUTHORITY = None
@@ -93,8 +93,11 @@ class Runtime120ProofInputSelection(unittest.TestCase):
                  patch.object(proof, 'selected', return_value=True):
                 self.assertIs(parity._current_raw_authority(), proof)
                 owner = [sys.executable, 'check_stateful_product_vector_widening.py']
-                with self.assertRaisesRegex(ValueError, 'child profile is not wired'):
+                with self.assertRaisesRegex(ValueError, 'matching PR841 native Vector profile'):
                     proof.owner_command(owner, os.environ)
+                self.assertEqual(proof.owner_command(owner,
+                    dict(os.environ, COMPACT_VECTOR_QUALIFICATION_PROFILE=proof.PROFILE))[:2],
+                    owner)
                 command = ['cargo', 'run', '-p', 'compact-rust-proof-smoke', '--', '--proof']
                 selected = proof_commands.command(command, os.environ)
                 self.assertEqual(selected[:selected.index('--')][-4:],

@@ -56,7 +56,10 @@ class WorkflowDraftTests(unittest.TestCase):
             self.assertFalse((ROOT / path).exists())
         self.assertIn("test -f .github/scripts/source430_pr841_native_entry.py", guard)
         self.assertEqual(self.workflow.count("0" * 64 + "  .github/scripts/source430_pr841_native_entry.py"), 2)
-        self.assertEqual(self.workflow.count("0" * 64 + "  .github/scripts/native_vector_pr841_entry.py"), 2)
+        native_entry = ROOT / '.github/scripts/native_vector_pr841_closed_entry.py'
+        native_pin = hashlib.sha256(native_entry.read_bytes()).hexdigest()
+        self.assertIn('test -f .github/scripts/native_vector_pr841_closed_entry.py', guard)
+        self.assertEqual(self.workflow.count(native_pin + '  .github/scripts/native_vector_pr841_closed_entry.py'), 2)
 
     def test_source430_uses_native_hydrate_and_closed_consumer(self):
         hydrate = step(self.workflow, "fixture-freshness",

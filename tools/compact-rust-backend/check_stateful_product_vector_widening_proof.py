@@ -77,7 +77,17 @@ def validate_summary(summary, generated):
 
 
 def run(args):
-    if getattr(args, "current_readable_raw", False):
+    profile = getattr(args, "current_readable_raw_profile", None)
+    sources = vector_sources
+    if profile is not None and not getattr(args, "current_readable_raw", False):
+        raise ValueError("PR841 RAW profile requires explicit --current-readable-raw")
+    if profile is not None:
+        import current_vector_pr841_family_sources as sources
+        require(os.environ.get("COMPACT_VECTOR_QUALIFICATION_PROFILE") == profile,
+                "matching PR841 native Vector profile required")
+        import current_readable_raw_proof_runtime120 as current_raw
+        current_raw.activate(True, os.environ)
+    elif getattr(args, "current_readable_raw", False):
         import current_readable_raw
         current_readable_raw.activate(True, os.environ)
     elif "COMPACT_CURRENT_READABLE_RAW_EPOCH" in os.environ:
@@ -87,12 +97,12 @@ def run(args):
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
     configuration_environment = dict(env)
     configuration = main_gate.reject_compiler_overrides(configuration_environment)
-    source_epoch = vector_sources.epoch(env)  # Reject inherited conflicts before any owner/output work.
-    vector_inputs = vector_sources.inputs()  # UNARMED/physical guard before creating output.
+    source_epoch = sources.epoch(env)  # Reject inherited conflicts before any owner/output work.
+    vector_inputs = sources.inputs()  # UNARMED/physical guard before creating output.
     diagnostic_inputs = diagnostic_sources.inputs()  # UNBOUND guard before proof output.
     selected_source = main_gate.SOURCES / "proofs.compact"
-    selected_ir, selected_programs = vector_sources.goldens(selected_source)
-    selected_artifacts = vector_sources.artifacts(selected_source)
+    selected_ir, selected_programs = sources.goldens(selected_source)
+    selected_artifacts = sources.artifacts(selected_source)
     output.mkdir(parents=True)
     report = {"format": "compact-stateful-product-vector-widening-proof-gate/v2", "status": "incomplete", "commands": [],
               "cargo_configuration_sha256": configuration, "scope": __doc__, "proof_execution": False, "full_integration_acceptance": "OPEN"}
@@ -115,7 +125,7 @@ def run(args):
         env["CARGO_INCREMENTAL"] = "0"
         require(bool(env.get("MIDNIGHT_PP")) and Path(env["MIDNIGHT_PP"]).is_absolute(), "absolute MIDNIGHT_PP required")
         generated = output / "protocol/generated/proofs"
-        vector_sources.validate_sdk(selected_source, generated)
+        sources.validate_sdk(selected_source, generated)
         common.validate_pinned_zkir_artifacts(generated, selected_artifacts,
             current_raw_owner="family:stateful_product_vector_widening/proofs")
         env["COMPACT_VECTOR_FAMILY_SOURCE_EPOCH"] = source_epoch
@@ -350,8 +360,8 @@ def run(args):
                 and not subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True).strip(), "source changed during proof gate")
         require(main_gate.reject_compiler_overrides(configuration_environment) == configuration,
                 "Cargo configuration membership or bytes changed during proof qualification")
-        vector_sources.inputs()
-        vector_sources.validate_sdk(selected_source, generated)
+        sources.inputs()
+        sources.validate_sdk(selected_source, generated)
         report["status"] = "prepared" if args.prepare_only else "passed"
     except Exception as error:
         report["status"] = "failed"
@@ -375,6 +385,8 @@ if __name__ == "__main__":
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument("--prepare-only", action="store_true", help="compile and verify bindings/material only; no keys/proofs/application")
     parser.add_argument("--current-readable-raw", action="store_true", help="select the fixed current RAW byte authority")
+    parser.add_argument("--current-readable-raw-profile", choices=("pr841-runtime120-v1",),
+                        help="select the separately signed runtime120 proof-input cohort")
     run(parser.parse_args())
 
 # This file is part of Compact.

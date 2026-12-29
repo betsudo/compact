@@ -347,7 +347,7 @@ jobs:
           test -f .github/vector-native-pr841-v1/cohort-context.json
           test -f .github/scripts/source430_pr841_native_entry.py
           test -f .github/scripts/authorize_source430_pr841_inputs.py
-          test -f .github/scripts/native_vector_pr841_entry.py
+          test -f .github/scripts/native_vector_pr841_closed_entry.py
           test -f .github/scripts/native_vector_pr841_qualification_inputs.py
           test -f tools/compact-rust-backend/current_vector_pr841_qualification.py
 
@@ -557,6 +557,9 @@ jobs:
       contents: read
       actions: read
     timeout-minutes: 30
+    outputs:
+      pr841-artifact-id: ${{ steps.pr841-source430-custody.outputs.artifact-id }}
+      pr841-artifact-digest: ${{ steps.pr841-source430-custody.outputs.artifact-digest }}
     steps:
       - name: Require both successful compiler producers
         env:
@@ -779,6 +782,23 @@ jobs:
             --rustfmt "$rustfmt" --retain-output "$RUNNER_TEMP/current75-retained" \
             > "$RUNNER_TEMP/current75.stdout.log" 2> "$RUNNER_TEMP/current75.stderr.log"
           test "$(tail -n 1 "$RUNNER_TEMP/current75.stdout.log")" = 'Checked 75 fixtures; 0 stale; 0 failed'
+      - name: Stage exact PR841 Source430 cross-job transfer
+        run: |
+          set -euo pipefail
+          /usr/bin/python3.14 -B .github/scripts/source430_pr841_transfer.py pack \
+            --root "$GITHUB_WORKSPACE" --inputs-root "$RUNNER_TEMP/fixture-source430-inputs" \
+            --receipt-root "$RUNNER_TEMP/current-source430-authority" \
+            --output "$RUNNER_TEMP/pr841-source430-transfer" \
+            --context "$CURRENT_IMPORT_CONTEXT" > "$RUNNER_TEMP/pr841-source430-transfer-manifest.json"
+      - name: Retain distinct PR841 Source430 transfer
+        id: pr841-source430-custody
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: pr841-source430-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.sha }}
+          path: ${{ runner.temp }}/pr841-source430-transfer/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
       - name: Retain fixture lane diagnostics
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -2279,6 +2299,18 @@ jobs:
             --archive "$GITHUB_WORKSPACE/tools/compact-rust-backend/tests/current-emission-payload.tar.gz" --archive-sha256 "$archive_sha" > "$VECTOR_BOOTSTRAP/payload-import.json"
           capture_sha=$(/usr/bin/python3.14 -c 'import json,os;print(json.load(open(os.environ["VECTOR_BOOTSTRAP"]+"/capture-control.json"))["capture"]["sha256"])')
           /usr/bin/python3.14 -B .github/scripts/stage_current_emission_ci.py stage --source-sha "$GITHUB_SHA" --compiler-import-context "$context" --source-capture-sha256 "$capture_sha" > "$VECTOR_BOOTSTRAP/stage-control.json"
+      - name: Fetch exact same-run PR841 Source430 fixture artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR841_SOURCE430_ARTIFACT_ID: ${{ needs.fixture-freshness.outputs.pr841-artifact-id }}
+          PR841_SOURCE430_ARTIFACT_DIGEST: ${{ needs.fixture-freshness.outputs.pr841-artifact-digest }}
+        run: |
+          set -euo pipefail
+          test -n "$PR841_SOURCE430_ARTIFACT_ID"
+          test -n "$PR841_SOURCE430_ARTIFACT_DIGEST"
+          mkdir -m 700 "$RUNNER_TEMP/pr841-source430-transfer-inputs"
+          printf 'PR841_SOURCE430_ARTIFACT_ID=%s\nPR841_SOURCE430_ARTIFACT_DIGEST=%s\n' "$PR841_SOURCE430_ARTIFACT_ID" "$PR841_SOURCE430_ARTIFACT_DIGEST" >> "$GITHUB_ENV"
+          timeout --kill-after=10s 10m gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$PR841_SOURCE430_ARTIFACT_ID/zip" > "$VECTOR_BOOTSTRAP/source430.zip"
       - name: Prepare actual native Vector material pin map
         run: |
           /usr/bin/python3.14 - <<'PYROLES'
@@ -2293,7 +2325,8 @@ jobs:
           paths=dict(closureManifest=boot/'imported-compiler/manifest.json',closureArchive=boot/'imported-compiler/closure.nar-export',importReceipt=root/'tools/compact-rust-backend/tests/current-emission-native/import.json',sourceCapture=root/'tools/compact-rust-backend/tests/current-emission-native/ci-source.json',sourceReproduction=root/'tools/compact-rust-backend/tests/current-emission-native/ci-reproduction.json',historicalSource69=root/'.github/vector-native/historical69.json',recipe=recipe)
           materials={key:pin(path)for key,path in paths.items()}
           (boot/'producer-roles.json').write_text(json.dumps(materials,sort_keys=True,indent=2)+'\n')
-          (boot/'native-request.json').write_text(json.dumps(dict(materials=materials,runtimeRoot=(native/'runtime').relative_to(root).as_posix(),compilerZIP=(boot/'compiler.zip').relative_to(root).as_posix()),sort_keys=True,indent=2)+'\n')
+          source430=dict(artifactID=os.environ['PR841_SOURCE430_ARTIFACT_ID'],artifactDigest=os.environ['PR841_SOURCE430_ARTIFACT_DIGEST'],artifactZIP=(boot/'source430.zip').relative_to(root).as_posix(),inputsRoot=os.environ['RUNNER_TEMP']+'/pr841-source430-transfer-inputs')
+          (boot/'native-request.json').write_text(json.dumps(dict(materials=materials,runtimeRoot=(native/'runtime').relative_to(root).as_posix(),compilerZIP=(boot/'compiler.zip').relative_to(root).as_posix(),source430=source430),sort_keys=True,indent=2)+'\n')
           PYROLES
       - name: Run check_stateful_product_vector_widening and check_direct_stateful_vector_literal_returns through delegated native entry
         env:
@@ -2302,10 +2335,10 @@ jobs:
         run: |
           set -euo pipefail
           export PATH="$VECTOR_TOOL_PATH"
-          printf '%s\n' '0000000000000000000000000000000000000000000000000000000000000000  .github/scripts/native_vector_pr841_entry.py' | /usr/bin/sha256sum --check --strict
+          printf '%s\n' '604c7cfffd11f88ded1b0e6d37c3815e9d193d94910674d164f68664bf619455  .github/scripts/native_vector_pr841_closed_entry.py' | /usr/bin/sha256sum --check --strict
           context_sha=$(/usr/bin/sha256sum "$VECTOR_BOOTSTRAP/context.json" | cut -d' ' -f1)
           request_sha=$(/usr/bin/sha256sum "$VECTOR_BOOTSTRAP/native-request.json" | cut -d' ' -f1)
-          env -u LD_LIBRARY_PATH /usr/bin/python3.14 -I -S -B .github/scripts/native_vector_pr841_entry.py run --fixed-profile pr841-runtime120-v1 \
+          env -u LD_LIBRARY_PATH /usr/bin/python3.14 -I -S -B .github/scripts/native_vector_pr841_closed_entry.py run --fixed-profile pr841-runtime120-v1 \
             --policy .github/vector-native-pr841-v1/delegation.json --policy-signature .github/vector-native-pr841-v1/delegation.json.asc \
             --context "${VECTOR_BOOTSTRAP#"$GITHUB_WORKSPACE/"}/context.json" --context-sha256 "$context_sha" \
             --request "${VECTOR_BOOTSTRAP#"$GITHUB_WORKSPACE/"}/native-request.json" --request-sha256 "$request_sha" > "$VECTOR_BOOTSTRAP/native-entry.json"
@@ -2314,7 +2347,7 @@ jobs:
             --cohort-context-sha256 "$(sha256sum .github/vector-native-pr841-v1/cohort-context.json|cut -d' ' -f1)" \
             --context "$VECTOR_BOOTSTRAP/context.json" --context-sha256 "$context_sha" \
             --roles "$VECTOR_BOOTSTRAP/producer-roles.json" --roles-sha256 "$(sha256sum "$VECTOR_BOOTSTRAP/producer-roles.json"|cut -d' ' -f1)" --output "$VECTOR_BOOTSTRAP/producer-request.json"
-          /usr/bin/python3.14 -B tools/compact-rust-backend/current_vector_pr841_qualification.py record --fixed-profile pr841-runtime120-v1 --role producer \
+          COMPACT_VECTOR_QUALIFICATION_PROFILE=pr841-runtime120-v1 /usr/bin/python3.14 -B tools/compact-rust-backend/current_vector_pr841_qualification.py record --fixed-profile pr841-runtime120-v1 --role producer \
             --request "$VECTOR_BOOTSTRAP/producer-request.json" --request-sha256 "$(sha256sum "$VECTOR_BOOTSTRAP/producer-request.json"|cut -d' ' -f1)" \
             --context "$VECTOR_BOOTSTRAP/context.json" --context-sha256 "$context_sha" --output "$VECTOR_BOOTSTRAP/producer.json"
       - name: Pack exact native body mode and original alias custody
@@ -2322,8 +2355,8 @@ jobs:
           /usr/bin/python3.14 - <<'PYCUSTODY'
           import gzip,hashlib,json,os,pathlib,shutil,stat,tarfile
           root=pathlib.Path(os.environ['GITHUB_WORKSPACE']);base=root/'target/current-vector-qualification';suffix=os.environ['GITHUB_RUN_ID']+'-'+os.environ['GITHUB_RUN_ATTEMPT']
-          prefixes=('native-bootstrap-'+suffix,'native-owners-'+suffix);transport=base/('native-transport-'+suffix);transport.mkdir(mode=0o700)
-          aliases={prefixes[1]+'/owners/'+family+'/node_modules/@midnight-ntwrk/compact-runtime':prefixes[0]+'/runtime'for family in('product','literal')}
+          prefixes=('native-bootstrap-'+suffix,'pr841-native-bootstrap-'+suffix,'pr841-native-owners-'+suffix);transport=base/('native-transport-'+suffix);transport.mkdir(mode=0o700)
+          aliases={prefixes[2]+'/owners/'+family+'/node_modules/@midnight-ntwrk/compact-runtime':prefixes[0]+'/runtime'for family in('product','literal')}
           archive=transport/'custody.tar.gz';members=0;expanded=0;seen_aliases=[]
           with gzip.open(archive,'wb')as compressed,tarfile.open(fileobj=compressed,mode='w|',format=tarfile.PAX_FORMAT)as tar:
            for prefix in prefixes:
@@ -2339,14 +2372,15 @@ jobs:
           assert set(seen_aliases)==set(aliases) and archive.stat().st_size<=2*1024**3
           with archive.open('rb')as body:digest=hashlib.file_digest(body,'sha256').hexdigest()
           (transport/'custody.json').write_text(json.dumps(dict(bytes=archive.stat().st_size,sha256=digest,members=members,regularBytes=expanded,aliases=aliases),sort_keys=True,indent=2)+'\n')
-          source=base/prefixes[0]/'authority/native-job-inputs.json';target=transport/prefixes[0]/'authority/native-job-inputs.json';target.parent.mkdir(parents=True);shutil.copy2(source,target)
+          for role in ('native-job-inputs.json','source430-transfer.json'):
+           source=base/prefixes[1]/'authority'/role;target=transport/prefixes[1]/'authority'/role;target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(source,target)
           PYCUSTODY
       - name: Retain current native Vector whole owner custody
         id: native-vector-custody
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: vector-native-legacy-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.sha }}
+          name: vector-native-pr841-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.sha }}
           path: target/current-vector-qualification/native-transport-${{ github.run_id }}-${{ github.run_attempt }}/
           include-hidden-files: true
           if-no-files-found: error
@@ -2358,16 +2392,16 @@ jobs:
           /usr/bin/python3.14 - <<'PYFAILURE'
           import gzip,hashlib,json,os,pathlib,stat,tarfile
           root=pathlib.Path(os.environ['GITHUB_WORKSPACE']);base=root/'target/current-vector-qualification';suffix=os.environ['GITHUB_RUN_ID']+'-'+os.environ['GITHUB_RUN_ATTEMPT']
-          prefixes=('native-bootstrap-'+suffix,'native-owners-'+suffix);transport=base/('native-failure-'+suffix);transport.mkdir(mode=0o700,parents=True)
-          aliases={prefixes[1]+'/owners/'+family+'/node_modules/@midnight-ntwrk/compact-runtime':prefixes[0]+'/runtime'for family in('product','literal')}
-          excluded=prefixes[0]+'/authority/native-job-inputs.json';archive=transport/'partial-custody.tar.gz';members=0;expanded=0;seen_aliases=[];existing=[]
+          prefixes=('native-bootstrap-'+suffix,'pr841-native-bootstrap-'+suffix,'pr841-native-owners-'+suffix);transport=base/('native-failure-'+suffix);transport.mkdir(mode=0o700,parents=True)
+          aliases={prefixes[2]+'/owners/'+family+'/node_modules/@midnight-ntwrk/compact-runtime':prefixes[0]+'/runtime'for family in('product','literal')}
+          excluded={prefixes[1]+'/authority/'+role for role in ('native-job-inputs.json','source430-transfer.json')};archive=transport/'partial-custody.tar.gz';members=0;expanded=0;seen_aliases=[];existing=[]
           with gzip.open(archive,'wb')as compressed,tarfile.open(fileobj=compressed,mode='w|',format=tarfile.PAX_FORMAT)as tar:
            for prefix in prefixes:
             if not (base/prefix).exists():continue
             assert not (base/prefix).is_symlink();existing.append(prefix)
             for path in [base/prefix,*sorted((base/prefix).rglob('*'))]:
              name=path.relative_to(base).as_posix()
-             if name==excluded:continue
+             if name in excluded:continue
              s=path.lstat();info=tar.gettarinfo(str(path),arcname=name);members+=1;assert members<=50000
              if stat.S_ISLNK(s.st_mode):
               assert name in aliases and os.readlink(path)==str(base/aliases[name]);info.type=tarfile.SYMTYPE;info.linkname=aliases[name];info.size=0;seen_aliases.append(name);tar.addfile(info)
@@ -2377,13 +2411,13 @@ jobs:
              else:assert stat.S_ISDIR(s.st_mode);tar.addfile(info)
           assert archive.stat().st_size<=2*1024**3
           with archive.open('rb')as body:digest=hashlib.file_digest(body,'sha256').hexdigest()
-          (transport/'failure.json').write_text(json.dumps(dict(status='FAILED_NATIVE_RAW_CUSTODY_NOT_AUTHORITY',bytes=archive.stat().st_size,sha256=digest,members=members,regularBytes=expanded,prefixes=existing,aliases=seen_aliases,excludedSuccessMember=excluded),sort_keys=True,indent=2)+'\n')
+          (transport/'failure.json').write_text(json.dumps(dict(status='FAILED_NATIVE_RAW_CUSTODY_NOT_AUTHORITY',bytes=archive.stat().st_size,sha256=digest,members=members,regularBytes=expanded,prefixes=existing,aliases=seen_aliases,excludedSuccessMembers=sorted(excluded)),sort_keys=True,indent=2)+'\n')
           PYFAILURE
       - name: Upload partial native failure evidence separately
         if: failure()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: vector-native-legacy-failure-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.sha }}
+          name: vector-native-pr841-failure-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.sha }}
           path: target/current-vector-qualification/native-failure-${{ github.run_id }}-${{ github.run_attempt }}/
           include-hidden-files: true
           if-no-files-found: error
@@ -2523,6 +2557,20 @@ jobs:
             --archive "$GITHUB_WORKSPACE/tools/compact-rust-backend/tests/current-emission-payload.tar.gz" --archive-sha256 "$archive_sha" > "$VECTOR_BOOTSTRAP/payload-import.json"
           capture_sha=$(/usr/bin/python3.14 -c 'import json,os;print(json.load(open(os.environ["VECTOR_BOOTSTRAP"]+"/capture-control.json"))["capture"]["sha256"])')
           /usr/bin/python3.14 -B .github/scripts/stage_current_emission_ci.py stage --source-sha "$GITHUB_SHA" --compiler-import-context "$context" --source-capture-sha256 "$capture_sha" > "$VECTOR_BOOTSTRAP/stage-control.json"
+      - name: Fetch exact same-run PR841 Source430 fixture artifact for completion
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR841_SOURCE430_ARTIFACT_ID: ${{ needs.fixture-freshness.outputs.pr841-artifact-id }}
+          PR841_SOURCE430_ARTIFACT_DIGEST: ${{ needs.fixture-freshness.outputs.pr841-artifact-digest }}
+        run: |
+          set -euo pipefail
+          test -n "$PR841_SOURCE430_ARTIFACT_ID"
+          test -n "$PR841_SOURCE430_ARTIFACT_DIGEST"
+          mkdir -m 700 "$RUNNER_TEMP/pr841-source430-transfer-inputs"
+          printf 'PR841_SOURCE430_ARTIFACT_ID=%s\nPR841_SOURCE430_ARTIFACT_DIGEST=%s\n' "$PR841_SOURCE430_ARTIFACT_ID" "$PR841_SOURCE430_ARTIFACT_DIGEST" >> "$GITHUB_ENV"
+          timeout --kill-after=10s 10m gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$PR841_SOURCE430_ARTIFACT_ID/zip" > "$VECTOR_BOOTSTRAP/source430.zip"
+          printf 'COMPACT_PR841_SOURCE430_ARTIFACT_ZIP=%s/source430.zip\nCOMPACT_PR841_SOURCE430_INPUTS_ROOT=%s/pr841-source430-transfer-inputs\n' \
+            "${VECTOR_BOOTSTRAP#"$GITHUB_WORKSPACE/"}" "$RUNNER_TEMP" >> "$GITHUB_ENV"
       - name: Authenticate completed native Vector service and whole artifact
         env:
           GH_TOKEN: ${{ github.token }}
@@ -2537,12 +2585,13 @@ jobs:
           /usr/bin/python3.14 - <<'PYSERVICE'
           import json,os,pathlib
           boot=pathlib.Path(os.environ['VECTOR_BOOTSTRAP']);root=pathlib.Path(os.environ['GITHUB_WORKSPACE'])
-          (boot/'completed-request.json').write_text(json.dumps(dict(nativeArtifactID=os.environ['NATIVE_ARTIFACT_ID'],nativeArtifactZIP=(boot/'native.zip').relative_to(root).as_posix()),sort_keys=True,indent=2)+'\n')
+          source430=dict(artifactID=os.environ['PR841_SOURCE430_ARTIFACT_ID'],artifactDigest=os.environ['PR841_SOURCE430_ARTIFACT_DIGEST'],artifactZIP=(boot/'source430.zip').relative_to(root).as_posix(),inputsRoot=os.environ['RUNNER_TEMP']+'/pr841-source430-transfer-inputs')
+          (boot/'completed-request.json').write_text(json.dumps(dict(nativeArtifactID=os.environ['NATIVE_ARTIFACT_ID'],nativeArtifactZIP=(boot/'native.zip').relative_to(root).as_posix(),source430=source430),sort_keys=True,indent=2)+'\n')
           PYSERVICE
           context_sha=$(sha256sum "$VECTOR_BOOTSTRAP/context.json"|cut -d' ' -f1)
           request_sha=$(sha256sum "$VECTOR_BOOTSTRAP/completed-request.json"|cut -d' ' -f1)
-          printf '%s\n' '0000000000000000000000000000000000000000000000000000000000000000  .github/scripts/native_vector_pr841_entry.py' | /usr/bin/sha256sum --check --strict
-          env -u LD_LIBRARY_PATH /usr/bin/python3.14 -I -S -B .github/scripts/native_vector_pr841_entry.py completed --fixed-profile pr841-runtime120-v1 \
+          printf '%s\n' '604c7cfffd11f88ded1b0e6d37c3815e9d193d94910674d164f68664bf619455  .github/scripts/native_vector_pr841_closed_entry.py' | /usr/bin/sha256sum --check --strict
+          env -u LD_LIBRARY_PATH /usr/bin/python3.14 -I -S -B .github/scripts/native_vector_pr841_closed_entry.py completed --fixed-profile pr841-runtime120-v1 \
             --policy .github/vector-native-pr841-v1/delegation.json --policy-signature .github/vector-native-pr841-v1/delegation.json.asc \
             --context "${VECTOR_BOOTSTRAP#"$GITHUB_WORKSPACE/"}/context.json" --context-sha256 "$context_sha" \
             --request "${VECTOR_BOOTSTRAP#"$GITHUB_WORKSPACE/"}/completed-request.json" --request-sha256 "$request_sha" > "$VECTOR_BOOTSTRAP/completed-entry.json"
@@ -2551,22 +2600,22 @@ jobs:
           /usr/bin/python3.14 - <<'PYRESTORE'
           import gzip,hashlib,json,os,pathlib,stat,tarfile,zipfile
           root=pathlib.Path(os.environ['GITHUB_WORKSPACE']);base=root/'target/current-vector-qualification';boot=pathlib.Path(os.environ['VECTOR_BOOTSTRAP']);suffix=os.environ['GITHUB_RUN_ID']+'-'+os.environ['GITHUB_RUN_ATTEMPT']
-          result=json.loads((boot/'completed-entry.json').read_bytes());assert result['status']=='COMPLETED_NATIVE_SERVICE_PINS_ADMITTED_NOT_QUALIFIED'
+          result=json.loads((boot/'completed-entry.json').read_bytes());assert result['status']=='PR841_COMPLETED_NATIVE_SERVICE_PINS_ADMITTED_NOT_QUALIFIED'
           archive=boot/'native.zip'
           with archive.open('rb')as body:assert hashlib.file_digest(body,'sha256').hexdigest()==result['archive']['sha256']
-          allowed=('native-bootstrap-'+suffix,'native-owners-'+suffix);direct=allowed[0]+'/authority/native-job-inputs.json'
-          aliases={allowed[1]+'/owners/'+family+'/node_modules/@midnight-ntwrk/compact-runtime':allowed[0]+'/runtime'for family in('product','literal')}
+          allowed=('native-bootstrap-'+suffix,'pr841-native-bootstrap-'+suffix,'pr841-native-owners-'+suffix);direct=allowed[1]+'/authority/native-job-inputs.json';transfer=allowed[1]+'/authority/source430-transfer.json'
+          aliases={allowed[2]+'/owners/'+family+'/node_modules/@midnight-ntwrk/compact-runtime':allowed[0]+'/runtime'for family in('product','literal')}
           for prefix in allowed:assert not os.path.lexists(base/prefix)
           custody=boot/'native-custody.tar.gz';assert not custody.exists()
           with zipfile.ZipFile(archive)as z:
-           files={i.filename:i for i in z.infolist()if not i.is_dir()};assert set(files)=={direct,'custody.tar.gz','custody.json'}
-           assert files['custody.json'].file_size<=4*1024**2 and files[direct].file_size<=4*1024**2
+           files={i.filename:i for i in z.infolist()if not i.is_dir()};assert set(files)=={direct,transfer,'custody.tar.gz','custody.json'}
+           assert files['custody.json'].file_size<=4*1024**2 and files[direct].file_size<=4*1024**2 and files[transfer].file_size<=4*1024**2
            index=json.loads(z.read('custody.json'));assert set(index)=={'bytes','sha256','members','regularBytes','aliases'}and index['aliases']==aliases
            assert 0<index['bytes']<=2*1024**3 and index['members']<=50000 and index['regularBytes']<=8*1024**3
            h=hashlib.sha256();count=0
            with z.open('custody.tar.gz')as src,custody.open('xb')as dst:
             while body:=src.read(65536):count+=len(body);assert count<=index['bytes'];h.update(body);dst.write(body)
-           assert count==index['bytes']and h.hexdigest()==index['sha256'];native_inputs=z.read(direct)
+           assert count==index['bytes']and h.hexdigest()==index['sha256'];native_inputs=z.read(direct);transfer_body=z.read(transfer)
           seen=set();expanded=0;links=[];directories=[]
           with gzip.open(custody,'rb')as body,tarfile.open(fileobj=body,mode='r|')as tar:
            for member in tar:
@@ -2589,8 +2638,8 @@ jobs:
           for name,target,mode in links:
            expected=base/aliases[name];assert expected.is_dir()and not expected.is_symlink();target.symlink_to(expected,target_is_directory=True)
           for target,mode in reversed(directories):target.chmod(mode)
-          assert (base/direct).read_bytes()==native_inputs
-          # Only the two target namespaces were restored. Component Source-v2/payload is untouched.
+          assert (base/direct).read_bytes()==native_inputs and (base/transfer).read_bytes()==transfer_body
+          # Restore only the three named native namespaces. Component Source-v2/payload is untouched.
           print('Selective native body/mode/alias restoration complete')
           PYRESTORE
           /usr/bin/python3.14 - <<'PYSTUB'
@@ -2620,6 +2669,8 @@ jobs:
       - name: Supply signed component Vector Node
         run: *vector_node_supply
       - name: Issue and check real native Vector prerequisites before proof output or keys
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           export PATH="$VECTOR_TOOL_PATH"
@@ -2629,12 +2680,12 @@ jobs:
             --cohort-context-sha256 "$(sha256sum .github/vector-native-pr841-v1/cohort-context.json|cut -d' ' -f1)" \
             --context "$VECTOR_BOOTSTRAP/context.json" --context-sha256 "$context_sha" --roles "$VECTOR_BOOTSTRAP/producer-roles.json" \
             --roles-sha256 "$(sha256sum "$VECTOR_BOOTSTRAP/producer-roles.json"|cut -d' ' -f1)" --output "$VECTOR_BOOTSTRAP/producer-request.json"
-          /usr/bin/python3.14 -B tools/compact-rust-backend/current_vector_pr841_qualification.py record --fixed-profile pr841-runtime120-v1 --role producer \
+          COMPACT_VECTOR_QUALIFICATION_PROFILE=pr841-runtime120-v1 /usr/bin/python3.14 -B tools/compact-rust-backend/current_vector_pr841_qualification.py record --fixed-profile pr841-runtime120-v1 --role producer \
             --request "$VECTOR_BOOTSTRAP/producer-request.json" --request-sha256 "$(sha256sum "$VECTOR_BOOTSTRAP/producer-request.json"|cut -d' ' -f1)" \
             --context "$VECTOR_BOOTSTRAP/context.json" --context-sha256 "$context_sha" --output "$VECTOR_BOOTSTRAP/producer.json"
           /usr/bin/python3.14 - <<'PYLEGACY'
           import hashlib,json,os,pathlib,stat
-          root=pathlib.Path(os.environ['GITHUB_WORKSPACE']);boot=pathlib.Path(os.environ['VECTOR_BOOTSTRAP']);suffix=os.environ['GITHUB_RUN_ID']+'-'+os.environ['GITHUB_RUN_ATTEMPT'];service=root/'target/current-vector-qualification'/('native-service-'+suffix)/'authority'
+          root=pathlib.Path(os.environ['GITHUB_WORKSPACE']);boot=pathlib.Path(os.environ['VECTOR_BOOTSTRAP']);suffix=os.environ['GITHUB_RUN_ID']+'-'+os.environ['GITHUB_RUN_ATTEMPT'];service=root/'target/current-vector-qualification'/('pr841-native-service-'+suffix)/'authority'
           def pin(path):
            s=path.stat()
            with path.open('rb')as f:h=hashlib.file_digest(f,'sha256').hexdigest()
@@ -2649,7 +2700,7 @@ jobs:
             --cohort-context-sha256 "$(sha256sum .github/vector-native-pr841-v1/cohort-context.json|cut -d' ' -f1)" \
             --context "$VECTOR_BOOTSTRAP/context.json" --context-sha256 "$context_sha" --roles "$VECTOR_BOOTSTRAP/legacy-roles.json" \
             --roles-sha256 "$(sha256sum "$VECTOR_BOOTSTRAP/legacy-roles.json"|cut -d' ' -f1)" --output "$VECTOR_BOOTSTRAP/legacy-request.json"
-          /usr/bin/python3.14 -B tools/compact-rust-backend/current_vector_pr841_qualification.py record --fixed-profile pr841-runtime120-v1 --role native-legacy \
+          COMPACT_VECTOR_QUALIFICATION_PROFILE=pr841-runtime120-v1 /usr/bin/python3.14 -B tools/compact-rust-backend/current_vector_pr841_qualification.py record --fixed-profile pr841-runtime120-v1 --role native-legacy \
             --request "$VECTOR_BOOTSTRAP/legacy-request.json" --request-sha256 "$(sha256sum "$VECTOR_BOOTSTRAP/legacy-request.json"|cut -d' ' -f1)" \
             --context "$VECTOR_BOOTSTRAP/context.json" --context-sha256 "$context_sha" --output "$VECTOR_BOOTSTRAP/native-legacy.json"
           /usr/bin/python3.14 - <<'PYPAIR'
@@ -2657,9 +2708,11 @@ jobs:
           root=pathlib.Path(os.environ['GITHUB_WORKSPACE']);boot=pathlib.Path(os.environ['VECTOR_BOOTSTRAP'])
           def pin(path):
            s=path.stat();return dict(path=path.relative_to(root).as_posix(),bytes=s.st_size,sha256=hashlib.sha256(path.read_bytes()).hexdigest(),mode='100'+format(stat.S_IMODE(s.st_mode),'03o'))
-          (boot/'pair-roles.json').write_text(json.dumps(dict(producer=pin(boot/'producer.json'),nativeLegacy=pin(boot/'native-legacy.json')),sort_keys=True,indent=2)+'\n')
+          suffix=os.environ['GITHUB_RUN_ID']+'-'+os.environ['GITHUB_RUN_ATTEMPT']
+          admission=json.loads((root/'target/current-vector-qualification'/('pr841-native-service-'+suffix)/'authority/invocation-admission.json').read_bytes())
+          (boot/'pair-roles.json').write_text(json.dumps(dict(producer=admission['producer'],nativeLegacy=admission['nativeLegacy']),sort_keys=True,indent=2)+'\n')
           PYPAIR
-          service="$GITHUB_WORKSPACE/target/current-vector-qualification/native-service-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT/authority"
+          service="$GITHUB_WORKSPACE/target/current-vector-qualification/pr841-native-service-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT/authority"
           admission="$service/invocation-admission.json"
           admission_sha=$(sha256sum "$admission"|cut -d' ' -f1)
           /usr/bin/python3.14 -B .github/scripts/native_vector_pr841_qualification_inputs.py pair --fixed-profile pr841-runtime120-v1 --root "$GITHUB_WORKSPACE" \
@@ -2668,11 +2721,11 @@ jobs:
             --context "$VECTOR_BOOTSTRAP/context.json" --context-sha256 "$context_sha" --roles "$VECTOR_BOOTSTRAP/pair-roles.json" \
             --roles-sha256 "$(sha256sum "$VECTOR_BOOTSTRAP/pair-roles.json"|cut -d' ' -f1)" --output "$VECTOR_BOOTSTRAP/pair-request.json"
           issued="$GITHUB_WORKSPACE/target/current-vector-qualification/component-issued-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
-          /usr/bin/python3.14 -B tools/compact-rust-backend/current_vector_pr841_qualification.py issue --fixed-profile pr841-runtime120-v1 \
+          COMPACT_VECTOR_QUALIFICATION_PROFILE=pr841-runtime120-v1 env -u LD_LIBRARY_PATH /usr/bin/python3.14 -I -S -B .github/scripts/native_vector_pr841_closed_entry.py issue --fixed-profile pr841-runtime120-v1 \
             --request "$VECTOR_BOOTSTRAP/pair-request.json" --request-sha256 "$(sha256sum "$VECTOR_BOOTSTRAP/pair-request.json"|cut -d' ' -f1)" \
             --context "$admission" --context-sha256 "$admission_sha" --output "$issued"
           view_sha=$(sha256sum "$issued/activation-view.json"|cut -d' ' -f1)
-          /usr/bin/python3.14 -B tools/compact-rust-backend/current_vector_pr841_qualification.py check --fixed-profile pr841-runtime120-v1 \
+          COMPACT_VECTOR_QUALIFICATION_PROFILE=pr841-runtime120-v1 env -u LD_LIBRARY_PATH /usr/bin/python3.14 -I -S -B .github/scripts/native_vector_pr841_closed_entry.py check --fixed-profile pr841-runtime120-v1 \
             --table-sha256 "$(sha256sum tools/compact-rust-backend/tests/vector-family-current/sources.json|cut -d' ' -f1)" \
             --view "$issued/activation-view.json" --view-sha256 "$view_sha" --context "$admission" --context-sha256 "$admission_sha"
           printf 'VECTOR_VIEW=%s/activation-view.json\nVECTOR_VIEW_SHA256=%s\n' "$issued" "$view_sha" >> "$GITHUB_ENV"
@@ -2703,6 +2756,8 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
       - name: Qualify migrated Ledger 9 Vector proofs
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           echo "PR841 RAW proof routing is unarmed pending a separately signed proof-capable selector" >&2
           exit 1

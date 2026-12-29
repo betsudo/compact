@@ -16,6 +16,7 @@
 """Finite proof admission controls. No fake qualified/native-positive fixture."""
 import ast
 import copy
+import gzip
 import hashlib
 import json
 from pathlib import Path
@@ -33,6 +34,8 @@ import current_vector_family_sources as family
 CONTEXT = dict(repository="betsudo/compact", source_sha="1" * 40, system="x86_64-linux",
                run_id="1", run_attempt="1", producer_attempt="1", artifact_id="1")
 EPOCH = "430ddb7bc3113f3a028e2099c531ac75e222bb16e588743306b8e6bae7ed15e8"
+PR831_WORKFLOW = gzip.decompress((q.ROOT /
+    'tools/compact-rust-backend/tests/pr841-workflow-draft/pr831-build-compiler.yml.gz').read_bytes())
 
 
 def pin(root, path):
@@ -311,7 +314,7 @@ class QualificationTests(unittest.TestCase):
     def test_actual_workflow_requires_native_legacy_and_external_admission(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory).resolve(); path=root/".github/workflows/build-compiler.yml"
-            path.parent.mkdir(parents=True); path.write_bytes((q.ROOT/path.relative_to(root)).read_bytes())
+            path.parent.mkdir(parents=True); path.write_bytes(PR831_WORKFLOW)
             rolepin = pin(root,path)
             with patch.object(q.subprocess,"run",return_value=type("GitBody",(),{"stdout":path.read_bytes()})()), \
                  self.assertRaisesRegex(ValueError, "externally authenticated run/jobs/input pins required"):
@@ -319,12 +322,20 @@ class QualificationTests(unittest.TestCase):
                                   CONTEXT, {}, EPOCH, rolepin)
 
     def test_native_step_always_is_allowed_but_job_conditional_refuses(self):
-        workflow=(q.ROOT/'.github/workflows/build-compiler.yml').read_bytes()
+        workflow=PR831_WORKFLOW
         self.assertIn(b'        if: always()',workflow.split(b'  current-vector-native-legacy:\n',1)[1].split(b'  component-vector-proof:\n',1)[0])
         conditional=workflow.replace(b'  current-vector-native-legacy:\n',b'  current-vector-native-legacy:\n    if: ${{ success() }}\n',1)
         with tempfile.TemporaryDirectory()as directory:
             root=Path(directory).resolve();path=root/'.github/workflows/build-compiler.yml';path.parent.mkdir(parents=True);path.write_bytes(conditional);rolepin=pin(root,path)
             with patch.object(q.subprocess,'run',return_value=type('GitBody',(),dict(stdout=conditional))()),self.assertRaisesRegex(ValueError,'native job must require'):
+                q.native_workflow(q.Evidence(root),dict.fromkeys(('source','run','jobs','inputs'),rolepin),CONTEXT,{},EPOCH,rolepin)
+
+    def test_pr841_successor_workflow_cannot_inherit_old_pr831_issuer(self):
+        workflow=(q.ROOT/'.github/workflows/build-compiler.yml').read_bytes()
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory).resolve();path=root/'.github/workflows/build-compiler.yml'
+            path.parent.mkdir(parents=True);path.write_bytes(workflow);rolepin=pin(root,path)
+            with patch.object(q.subprocess,'run',return_value=type('GitBody',(),dict(stdout=workflow))()),self.assertRaisesRegex(ValueError,'proof job must issue'):
                 q.native_workflow(q.Evidence(root),dict.fromkeys(('source','run','jobs','inputs'),rolepin),CONTEXT,{},EPOCH,rolepin)
 
     def test_issuer_missing_native_data_refuses_without_output(self):
