@@ -25,6 +25,8 @@ import stat
 import subprocess
 import tomllib
 import current_readable_sdk_runtime120_tuple_proof_derivation as derivation
+import resolve_ledger_test_static as ledger_static
+from did_proof_gate import dust_fixture_inventory
 
 ROOT = Path(__file__).resolve().parents[2]
 TABLE = ROOT / 'tools/compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/sources.json'
@@ -57,6 +59,35 @@ SUFFIXES = ('.proof', '.preimage', '.inputs', '-transaction.proof',
             '-ledger-replay.bin')
 HEX = re.compile(r'[0-9a-f]{64}\Z')
 K7_SHA256 = 'e82ae890c080188355f37feaffe91372584cd810615082d9143d4dec0453fd9d'
+# The provider's locked ZSWAP_EXPECTED_FILES / DUST_EXPECTED_FILES at Ledger
+# 054aaad9, plus base-crypto's locked SRS table. Sizes are retained physical
+# identities, independent of the mutable checker material JSON and receipt.
+OFFICIAL_ASSETS = (
+    ('zswap/10/spend.prover', 11020001, '19d234b5c68b7212ad6b0ec9334a95594748154128f3704eb576bcc843cc5c45'),
+    ('zswap/10/spend.verifier', 2311, '544554effd7ae9fb9063be52a9ec2a986756301071fcd97bb4598fb45a335658'),
+    ('zswap/10/spend.bzkir', 1294, '7cb5bbcf67cb212a3336fb439a77e8f32f0aa8a56185c8e1247d6cbfc7300205'),
+    ('zswap/10/output.prover', 5730182, 'd992b04f13c3fd432f55fb8bfe6466d87bc181f1a2acf233ec228030bbdd4ed8'),
+    ('zswap/10/output.verifier', 2311, '72e8074856f2f5c504ade25a86a2b8902c64aeb9497c4c8e6b26dea842a0ab08'),
+    ('zswap/10/output.bzkir', 494, '91dc8b401dd8385e8d29eaac018c70b578505f48c7952452ef319bc397fa1f1b'),
+    ('zswap/10/sign.prover', 2814823, 'fe7268dd2bdd107f862f881ac3c5bc71a6df77ce80bfed51cf71514648e660e0'),
+    ('zswap/10/sign.verifier', 2023, 'e39a727caa0de167e6dd6122a9e3b758fecf48f9093ab77c0309648de8ce07e1'),
+    ('zswap/10/sign.bzkir', 114, '37ea2094516e145a738126307cf92bd293f7cb524b1ccd49fa6f3225a9ec3a50'),
+    ('dust/10/spend.prover', 2175878, '3dff9f54add761350ad02621a425d67fe3d656c8145fef8ef147870489ffdc81'),
+    ('dust/10/spend.verifier', 1351, 'd15a1295780549f534287a39c938005e1faa3232be21861573bd0cdb148949cb'),
+    ('dust/10/spend.bzkir', 2584, 'd211cacb22391b9db60f945787d98c16d344cbb4790246132117084c080399c1'),
+)
+OFFICIAL_PARAMETERS = (
+    (7, 'bls_midnight_2p7', 24964, K7_SHA256),
+    (13, 'bls_midnight_2p13', 1573252, 'd3324910969c4cc54143b8045b649e5c3a4bd5fb7b8f85fe1b770f640ce1c803'),
+    (14, 'bls_midnight_2p14', 3146116, 'fc253016885ec830e97808c9ec920bb5cab5c21af590380a6cb5eb0538e2b244'),
+    (15, 'bls_midnight_2p15', 6291844, '724c7c3d779148bb113c7ee9c034b2f27db16e6bdf315fde90105a9bad00b1de'),
+)
+OFFICIAL_BUILTIN_K = {
+    'zswap/10/spend.bzkir': 15,
+    'zswap/10/output.bzkir': 14,
+    'zswap/10/sign.bzkir': 13,
+    'dust/10/spend.bzkir': 13,
+}
 RUST_ONLY_ASSETS = frozenset({
     'compiler/contract-info.json', 'compiler/rust-compatibility.json',
     'contract/Cargo.toml', 'contract/lib.rs', 'contract/compact-rust-ir.json',
@@ -150,6 +181,49 @@ def material_rows(material, cache, receipt_hashes):
     need(len(expected) == len(set(expected)),
          'duplicate official proof material member')
     return expected
+
+
+def official_material_roster(material, cache, *, assets=OFFICIAL_ASSETS,
+                             parameters=OFFICIAL_PARAMETERS,
+                             builtin_k=OFFICIAL_BUILTIN_K):
+    """Bind the complete provider roster independently of both mutable records."""
+    need(type(material) is dict and type(material.get('assets')) is list
+         and type(material.get('parameters')) is list
+         and material.get('asset_count') == len(assets)
+         and material.get('parameter_count') == len(parameters),
+         'official proof material counts differ')
+    need(material['assets'] == [
+             {'name': name, 'bytes': size, 'sha256': digest,
+              **({'k': builtin_k[name]} if name in builtin_k else {})}
+             for name, size, digest in assets]
+         and material['parameters'] == [
+             {'name': name, 'k': k, 'bytes': size}
+             for k, name, size, _ in parameters],
+         'locked official proof material roster differs')
+    for name, size, digest in assets:
+        path = material_member(cache, name)
+        need(path.stat().st_size == size and sha(path) == digest,
+             f'locked official asset differs: {name}')
+    for _, name, size, digest in parameters:
+        path = material_member(cache, name, parameter=True)
+        need(path.stat().st_size == size and sha(path) == digest,
+             f'locked official parameter differs: {name}')
+
+
+def locked_static_receipt(receipt, output):
+    """Rerun the locked Git resolver and Dust roster over retained metadata."""
+    metadata = read_json(output / 'cargo-metadata.json', maximum=12_000_000)
+    lock = tomllib.loads((ROOT / 'Cargo.lock').read_text())
+    resolved = ledger_static.resolve(metadata, lock)
+    need(type(receipt.get('ledger_static')) is dict
+         and receipt['ledger_static'] == resolved,
+         'retained Ledger static identity differs from independently locked checkout')
+    static = Path(resolved['static_directory'])
+    fixtures = dust_fixture_inventory(static)
+    need(receipt.get('dust_fixture_hashes') == fixtures,
+         'retained Dust fixture roster differs from locked source')
+    inventory(fixtures, parent=static, expected=[Path(path) for path in fixtures])
+    return static
 
 
 def inventory(value, *, parent=None, minimum=1, expected=None):
@@ -437,6 +511,7 @@ def audit(output, expected_head, parameter_cache, expected_target_dir, *, post_c
                         post_cleanup_data_only=post_cleanup_data_only)
     need(commands[0]['argv'] == ['cargo', 'metadata', '--locked', '--offline',
                                 '--format-version', '1']
+         and commands[0].get('stdout', {}).get('path') == str(output / 'cargo-metadata.json')
          and commands[1]['argv'] == ['cargo', 'build', '--profile', 'proof-checks',
                                      '--locked', '--offline', '-p',
                                      'compact-rust-proof-smoke', '--features',
@@ -445,6 +520,7 @@ def audit(output, expected_head, parameter_cache, expected_target_dir, *, post_c
     source_hashes = receipt['source_hashes']
     checker_closure(source_hashes, ROOT, owner)
     source_count = inventory(source_hashes, parent=ROOT, minimum=100)
+    locked_static_receipt(receipt, output)
     generated = confined(output / 'generated', output)
     need(commands[2]['argv'] == [components['compactc']['snapshot'], '--target',
                                 'rust', '--rust-functional-ledger9',
@@ -544,6 +620,7 @@ def audit(output, expected_head, parameter_cache, expected_target_dir, *, post_c
              == [{'bytes': 24964, 'k': 7, 'name': 'bls_midnight_2p7'}]
          and sha(parameter_cache / 'bls_midnight_2p7') == K7_SHA256,
          'official k7 proof material differs')
+    official_material_roster(material, parameter_cache)
     material_expected = material_rows(material, parameter_cache,
                                       receipt['material_hashes'])
     material_expected += [generated / f'keys/{name}.{ext}'
@@ -567,16 +644,6 @@ def audit(output, expected_head, parameter_cache, expected_target_dir, *, post_c
          'separate same-runner verification/corruption refusal differs')
     results, distinct_proofs = result_artifacts(generated, result)
     inventory(receipt['result_hashes'], parent=output, expected=results)
-    ledger = receipt['ledger_static']
-    packages = [row for row in tomllib.loads((ROOT / 'Cargo.lock').read_text())['package']
-                if row['name'] == 'midnight-ledger-v9']
-    need(len(packages) == 1 and type(ledger) is dict
-         and ledger['package'] == packages[0]['name']
-         and ledger['version'] == packages[0]['version']
-         and ledger['source'] == packages[0]['source'],
-         'Ledger/Dust static source differs from Cargo lock')
-    inventory(receipt['dust_fixture_hashes'],
-              parent=Path(ledger['static_directory']), minimum=7)
     return {'status': ('CHECKER_OUTPUT_DATA_AUDITED_POST_CLEANUP_ONLY'
                        if post_cleanup_data_only else 'CHECKER_OUTPUT_DATA_AUDITED_ONLY'),
             'sourceHead': expected_head, 'expectedCargoTarget': str(expected_target_dir),

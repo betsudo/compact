@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 import audit_tuple_return_wrappers_runtime120_proof as auditor
 
@@ -40,6 +41,71 @@ def summary():
 
 
 class TupleProofAuditTests(unittest.TestCase):
+    def test_locked_static_is_reresolved_and_fixture_roster_exact(self):
+        with tempfile.TemporaryDirectory(prefix='tuple-locked-static-') as temporary:
+            root = Path(temporary).resolve(strict=True)
+            static = root / 'static'
+            static.mkdir()
+            fixture = static / 'dust.bin'
+            fixture.write_bytes(b'locked')
+            digest = auditor.sha(fixture)
+            locked = {'static_directory': str(static), 'package': 'midnight-ledger-v9'}
+            receipt = {'ledger_static': dict(locked),
+                       'dust_fixture_hashes': {str(fixture): digest}}
+            with (mock.patch.object(auditor, 'read_json', return_value={'packages': []}),
+                  mock.patch.object(auditor.ledger_static, 'resolve', return_value=locked) as resolver,
+                  mock.patch.object(auditor, 'dust_fixture_inventory',
+                                    return_value={str(fixture): digest}) as dust):
+                self.assertEqual(auditor.locked_static_receipt(receipt, root), static)
+                resolver.assert_called_once()
+                dust.assert_called_once_with(static)
+                changed = copy.deepcopy(receipt)
+                changed['ledger_static']['static_directory'] = str(root / 'redirected')
+                with self.assertRaisesRegex(ValueError, 'independently locked checkout'):
+                    auditor.locked_static_receipt(changed, root)
+                changed = copy.deepcopy(receipt)
+                changed['dust_fixture_hashes'] = {}
+                with self.assertRaisesRegex(ValueError, 'Dust fixture roster differs'):
+                    auditor.locked_static_receipt(changed, root)
+
+    def test_official_material_independent_roster_and_counterfeit_refusals(self):
+        with tempfile.TemporaryDirectory(prefix='tuple-official-material-') as temporary:
+            cache = Path(temporary).resolve(strict=True)
+            asset = cache / 'zswap/10/spend.prover'
+            asset.parent.mkdir(parents=True)
+            asset.write_bytes(b'asset')
+            parameter = cache / 'bls_midnight_2p7'
+            parameter.write_bytes(b'parameter')
+            assets = (("zswap/10/spend.prover", 5, auditor.sha(asset)),)
+            parameters = ((7, 'bls_midnight_2p7', 9, auditor.sha(parameter)),)
+            material = {'asset_count': 1, 'parameter_count': 1,
+                        'assets': [{'name': assets[0][0], 'bytes': 5,
+                                    'sha256': assets[0][2]}],
+                        'parameters': [{'name': 'bls_midnight_2p7', 'k': 7,
+                                        'bytes': 9}]}
+            pinned = dict(assets=assets, parameters=parameters, builtin_k={})
+            receipt = {str(asset): auditor.sha(asset),
+                       str(parameter): auditor.sha(parameter)}
+            auditor.official_material_roster(material, cache, **pinned)
+            auditor.material_rows(material, cache, receipt)
+            counterfeit = copy.deepcopy(material)
+            asset.write_bytes(b'other')
+            counterfeit['assets'][0]['sha256'] = auditor.sha(asset)
+            forged_receipt = {str(asset): auditor.sha(asset),
+                              str(parameter): auditor.sha(parameter)}
+            auditor.material_rows(counterfeit, cache, forged_receipt)
+            with self.assertRaisesRegex(ValueError, 'locked official proof material roster'):
+                auditor.official_material_roster(counterfeit, cache, **pinned)
+            asset.write_bytes(b'asset')
+            extra = copy.deepcopy(material)
+            extra['parameters'].append({'name': 'bls_midnight_2p8', 'k': 8, 'bytes': 1})
+            extra['parameter_count'] = 2
+            with self.assertRaisesRegex(ValueError, 'official proof material counts'):
+                auditor.official_material_roster(extra, cache, **pinned)
+            parameter.write_bytes(b'forged!!!')
+            with self.assertRaisesRegex(ValueError, 'locked official parameter'):
+                auditor.official_material_roster(material, cache, **pinned)
+
     def test_finite_command_and_model_rosters(self):
         self.assertEqual(len(auditor.LABELS), 19)
         self.assertEqual(len(auditor.GEOMETRY), 8)
