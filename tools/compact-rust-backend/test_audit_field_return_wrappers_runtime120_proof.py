@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import json
 
 import audit_field_return_wrappers_runtime120_proof as auditor
 
@@ -34,6 +35,63 @@ def summary():
 
 
 class FieldProofAuditTests(unittest.TestCase):
+    def test_real_f10_receipt_derived_closure_and_nested_material(self):
+        fixture = json.loads((Path(__file__).with_name('tests') /
+                              'field_return_wrappers/real_proof_receipt_projection_f10a5f9b.json').read_text())
+        self.assertEqual(fixture['source_head'], 'f10a5f9b7631e20a3dc466a842dd9d44ac869e82')
+        self.assertEqual((fixture['source_hash_count'], fixture['recorded_commands']),
+                         (4168, 14))
+        self.assertFalse(fixture['retained_original_checker_in_source_hashes'])
+        retained = Path('/Users/ysh/.codex/local-evidence/ledger9-shared-call-proof-binding-20261224/'
+                        'pr841-field-proof-final-f10a5f9b-20261229/proof-output/receipt.json')
+        if retained.is_file():
+            self.assertEqual(auditor.sha(retained), fixture['receipt_sha256'])
+            actual = auditor.read_json(retained)
+            self.assertEqual(len(actual['source_hashes']), fixture['source_hash_count'])
+            self.assertEqual(len(actual['commands']), fixture['recorded_commands'])
+            actual_root = Path(next(path for path in actual['source_hashes']
+                                    if path.endswith('/check_field_return_wrappers_proof_runtime120.py'))).parents[2]
+            self.assertEqual({relative: actual['source_hashes'][str(actual_root / relative)]
+                              for relative in fixture['source_hashes']},
+                             fixture['source_hashes'])
+            auditor.checker_closure(actual['source_hashes'], actual_root,
+                                    auditor.owner_row())
+        hashes = {str(auditor.ROOT / relative): digest
+                  for relative, digest in fixture['source_hashes'].items()}
+        owner = auditor.owner_row()
+        auditor.checker_closure(hashes, auditor.ROOT, owner)
+        self.assertEqual(auditor.sha(auditor.CHECKER), auditor.CHECKER_SHA256)
+        derived = auditor.derivation.inspect_unarmed(environment={})
+        self.assertEqual(derived['originalCheckerSHA256'], auditor.CHECKER_SHA256)
+        self.assertEqual(derived['derivedCheckerSHA256'], auditor.DERIVED_SHA256)
+        removed = dict(hashes)
+        removed.pop(str(auditor.DERIVED))
+        with self.assertRaisesRegex(ValueError, 'omits derived checker'):
+            auditor.checker_closure(removed, auditor.ROOT, owner)
+        changed = dict(hashes)
+        changed[str(auditor.DERIVATION)] = '0' * 64
+        with self.assertRaisesRegex(ValueError, 'omits derived checker'):
+            auditor.checker_closure(changed, auditor.ROOT, owner)
+        with tempfile.TemporaryDirectory(prefix='field-proof-material-') as temporary:
+            cache = Path(temporary).resolve(strict=True)
+            for category in ('assets', 'parameters'):
+                for name in fixture['proof_material_names'][category]:
+                    path = cache / name
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_bytes(b'physical')
+                    self.assertEqual(auditor.material_member(
+                        cache, name, parameter=category == 'parameters'), path)
+            for name in ('../escape', 'zswap//10/spend.prover',
+                         'zswap/./spend.prover', 'zswap/../spend.prover',
+                         '/absolute', 'zswap\\10\\spend.prover'):
+                with self.assertRaisesRegex(ValueError, 'unsafe official proof material'):
+                    auditor.material_member(cache, name)
+            with self.assertRaisesRegex(ValueError, 'unsafe official proof material'):
+                auditor.material_member(cache, 'zswap/10/spend.prover', parameter=True)
+            (cache / 'alias').symlink_to(cache / 'zswap/10/spend.prover')
+            with self.assertRaisesRegex(ValueError, 'physical path outside expected root'):
+                auditor.material_member(cache, 'alias')
+
     def test_manifest_roster_and_unsafe_member_refuse(self):
         manifest = {directory: {'type': 'directory'}
                     for directory in ('compiler', 'contract', 'zkir')}

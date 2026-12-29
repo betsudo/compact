@@ -24,12 +24,17 @@ import re
 import stat
 import subprocess
 import tomllib
+import current_readable_sdk_runtime120_field_proof_derivation as derivation
 
 ROOT = Path(__file__).resolve().parents[2]
 TABLE = ROOT / 'tools/compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/sources.json'
 TABLE_SHA256 = '58a875e7345bcf995ce42365523e3c7c9c7dcda85765849e60421142edd07a99'
 CHECKER = ROOT / 'tools/compact-rust-backend/check_field_return_wrappers_proof.py'
 CHECKER_SHA256 = 'b7bdde4c0f0329b0cc489809d67b7f4547fcb4ea3b9f3a9c69a8f0e463b23101'
+DERIVED = ROOT / 'tools/compact-rust-backend/check_field_return_wrappers_proof_runtime120.py'
+DERIVED_SHA256 = '055a5e501ebb2aa37fe16f4543ffc71dbf2ea1044a56a79337b6e4d9aa40829d'
+DERIVATION = ROOT / 'tools/compact-rust-backend/current_readable_sdk_runtime120_field_proof_derivation.py'
+DERIVATION_SHA256 = '82bbd855b660457493d5a1b360349cef05d080131fa67f56ed9577f988428946'
 HELPER = ROOT / 'tools/compact-rust-backend/wrapper_v3_proof.py'
 HELPER_SHA256 = '9d881d4c5c4d1f220ea6a7cc62fee3fc5ddf23bc21758d9e8bd63e9f56c3f3ca'
 AUTHORITY = ROOT / 'tools/compact-rust-backend/tests/current-readable-sdk-runtime120/output-authority.json'
@@ -105,6 +110,15 @@ def confined(path, parent):
     return path
 
 
+def material_member(cache, name, *, parameter=False):
+    need(type(name) is str and name and '\\' not in name
+         and all(part not in ('', '.', '..') for part in name.split('/'))
+         and not Path(name).is_absolute()
+         and (not parameter or '/' not in name),
+         'unsafe official proof material member')
+    return confined(cache / name, cache)
+
+
 def inventory(value, *, parent=None, minimum=1, expected=None):
     need(type(value) is dict and len(value) >= minimum,
          'nonempty physical hash inventory required')
@@ -140,6 +154,21 @@ def owner_row():
              and sha(path) == pin['sha256'],
              f'physical Field wrapper {kind} differs')
     return row
+
+
+def checker_closure(source_hashes, root, owner):
+    """Require the actual derived child, its validator, helper and owner inputs."""
+    required = {
+        'tools/compact-rust-backend/check_field_return_wrappers_proof_runtime120.py': DERIVED_SHA256,
+        'tools/compact-rust-backend/current_readable_sdk_runtime120_field_proof_derivation.py': DERIVATION_SHA256,
+        'tools/compact-rust-backend/wrapper_v3_proof.py': HELPER_SHA256,
+        owner['originalSource']['path']: owner['originalSource']['sha256'],
+        owner['currentSource']['path']: owner['currentSource']['sha256'],
+    }
+    need(type(source_hashes) is dict
+         and all(source_hashes.get(str(root / path)) == digest
+                 for path, digest in required.items()),
+         'Field wrapper source closure omits derived checker/derivation/helper/owner')
 
 
 def original_goldens(generated, row):
@@ -296,8 +325,17 @@ def audit(output, expected_head, parameter_cache, expected_target_dir, *, post_c
          == expected_head
          and not subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT),
          'audit checkout must be clean at exact proof source head')
-    need(sha(CHECKER) == CHECKER_SHA256 and sha(HELPER) == HELPER_SHA256,
-         'original Field wrapper checker/helper differs')
+    need(sha(CHECKER) == CHECKER_SHA256 and sha(DERIVED) == DERIVED_SHA256
+         and sha(DERIVATION) == DERIVATION_SHA256
+         and sha(HELPER) == HELPER_SHA256,
+         'Field wrapper original/derived checker, derivation or helper differs')
+    derived = derivation.inspect_unarmed(environment={})
+    need(derived['status'] == 'UNARMED_FIELD_PROOF_STATIC_DERIVATION_ONLY'
+         and derived['originalCheckerSHA256'] == CHECKER_SHA256
+         and derived['derivedCheckerSHA256'] == DERIVED_SHA256
+         and derived['sdkExecuted'] is False
+         and derived['proofExecuted'] is False,
+         'original-to-runtime120 Field proof checker derivation differs')
     need(sha(AUTHORITY) == AUTHORITY_SHA256
          and sha(Path(str(AUTHORITY) + '.asc')) == SIGNATURE_SHA256,
          'original golden expectation policy bytes differ')
@@ -340,13 +378,7 @@ def audit(output, expected_head, parameter_cache, expected_target_dir, *, post_c
                                      'extended-readable-api'],
          'original Field wrapper runner setup differs')
     source_hashes = receipt['source_hashes']
-    required_source = {str(CHECKER), str(HELPER),
-                       str(ROOT / owner['originalSource']['path']),
-                       str(ROOT / owner['currentSource']['path'])}
-    need(required_source <= set(source_hashes)
-         and source_hashes[str(CHECKER)] == CHECKER_SHA256
-         and source_hashes[str(HELPER)] == HELPER_SHA256,
-         'Field wrapper source closure omits checker/helper/owner')
+    checker_closure(source_hashes, ROOT, owner)
     source_count = inventory(source_hashes, parent=ROOT, minimum=100)
     generated = confined(output / 'generated', output)
     need(commands[2]['argv'] == [components['compactc']['snapshot'], '--target',
@@ -441,10 +473,11 @@ def audit(output, expected_head, parameter_cache, expected_target_dir, *, post_c
          and sha(parameter_cache / 'bls_midnight_2p7') == K7_SHA256,
          'official inferred k7 proof material differs')
     material_expected = []
-    for row in material['assets'] + material['parameters']:
-        need(type(row.get('name')) is str and Path(row['name']).name == row['name'],
-             'unsafe official proof material member')
-        material_expected.append(confined(parameter_cache / row['name'], parameter_cache))
+    for category in ('assets', 'parameters'):
+        for row in material[category]:
+            material_expected.append(material_member(
+                parameter_cache, row.get('name'),
+                parameter=category == 'parameters'))
     material_expected += [generated / f'keys/inferred.{ext}'
                           for ext in ('prover', 'verifier')]
     material_expected += [generated / f'zkir/inferred.{ext}'
