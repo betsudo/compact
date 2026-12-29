@@ -7,6 +7,7 @@
 import ast
 import hashlib
 import gzip
+import json
 import os
 from pathlib import Path
 import re
@@ -25,6 +26,23 @@ WORKFLOW = ROOT / ".github/workflows/build-compiler.yml"
 OLD_SHA = "6bcd433f2359bd339fbfd0758dfcf4ae6b8e722edddf3a52fa09e4d788ddf44d"
 RAW_CODE_MANIFEST = ROOT / "tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/code-closure.pr841.tsv"
 RAW_PYTHON_SHA = "be9a2a5eada8c89c1c399fdfb8397179e877c20d8db0739c802f726d4d0e69fd"
+RAW_ENTRY = ROOT / ".github/scripts/native_vector_pr841_closed_entry.py"
+
+
+def retained_source(workflow):
+    match = re.search(r"/usr/bin/python3\.14 -I -S -B -c '(.*?)\n          ' \"\$PWD/\.github/scripts/native_vector_pr841_closed_entry\.py\"", workflow, re.S)
+    assert match is not None
+    return textwrap.dedent(match.group(1)) + "\n"
+
+
+def mock_interpreter(path):
+    path.write_text("#!" + sys.executable + "\nimport json, os, sys\n"
+                    "with open(os.environ['SELECTOR_LOG'], 'a') as log:\n"
+                    "    log.write(json.dumps({'args': sys.argv[1:], 'epoch': "
+                    "os.environ.get('COMPACT_CURRENT_READABLE_RAW_EPOCH'), "
+                    "'profile': os.environ.get('COMPACT_VECTOR_QUALIFICATION_PROFILE')}) + '\\n')\n"
+                    "sys.exit(71)\n")
+    path.chmod(0o755)
 
 
 def local_raw_guard(script, executable, temporary):
@@ -82,7 +100,7 @@ class WorkflowDraftTests(unittest.TestCase):
             self.assertFalse((ROOT / path).exists())
         self.assertIn("test -f .github/scripts/source430_pr841_native_entry.py", guard)
         self.assertIn("test -f tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/code-closure.pr841.tsv", guard)
-        self.assertIn("d2e887d967d2c747e3c2e70edd464340b870a117908027ab602ac5152ae45269", guard)
+        self.assertIn(hashlib.sha256(RAW_CODE_MANIFEST.read_bytes()).hexdigest(), guard)
         self.assertEqual(self.workflow.count("0" * 64 + "  .github/scripts/source430_pr841_native_entry.py"), 2)
         native_entry = ROOT / '.github/scripts/native_vector_pr841_closed_entry.py'
         native_pin = hashlib.sha256(native_entry.read_bytes()).hexdigest()
@@ -222,10 +240,11 @@ class WorkflowDraftTests(unittest.TestCase):
                 self.assertIn('raw_policy=tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/selection-authority.json', body)
                 self.assertIn('export COMPACT_CURRENT_READABLE_RAW_EPOCH="pr841-runtime120-v1:$raw_digest"', body)
                 self.assertIn('export COMPACT_VECTOR_QUALIFICATION_PROFILE=pr841-runtime120-v1', body)
-                self.assertLess(body.index('current_readable_raw_proof_runtime120.py --inspect-authority-json'),
+                self.assertLess(body.index('raw-inspect > /dev/null'),
                                 body.index("--current-readable-raw"))
         self.assertEqual(len(re.findall(r"--current-readable-raw(?=\s|$)", self.workflow)), 7)
-        self.assertEqual(self.workflow.count('current_readable_raw_proof_runtime120.py --inspect-authority-json > /dev/null'), 7)
+        self.assertEqual(self.workflow.count('raw-inspect > /dev/null'), 7)
+        self.assertNotIn('current_readable_raw_proof_runtime120.py --inspect-authority-json > /dev/null', self.workflow)
         self.assertIn("raw_profile='--current-readable-raw-profile pr841-runtime120-v1'",
                       self.workflow)
         self.assertNotIn("PR841 native Vector pair remains held: $gate", self.workflow)
@@ -254,6 +273,58 @@ class WorkflowDraftTests(unittest.TestCase):
         self.assertEqual(self.workflow.count("'" + digest + "' \"$code_manifest\""), 7)
         self.assertEqual(self.workflow.count(RAW_PYTHON_SHA), 8)
         self.assertEqual(self.workflow.count("done < \"$code_manifest\""), 7)
+        source = retained_source(self.workflow)
+        snippets = re.findall(
+            r"/usr/bin/python3\.14 -I -S -B -c '(.*?)\n          ' \"\$PWD/\.github/scripts/native_vector_pr841_closed_entry\.py\"",
+            self.workflow, re.S)
+        self.assertEqual(len(snippets), 7)
+        self.assertTrue(all(textwrap.dedent(item) + "\n" == source for item in snippets))
+        self.assertEqual(self.workflow.count("'" + hashlib.sha256(RAW_ENTRY.read_bytes()).hexdigest()
+                                             + "' raw-inspect > /dev/null"), 7)
+
+    def test_retained_entry_refuses_changed_bytes_symlink_and_post_read_rebind(self):
+        source = retained_source(self.workflow)
+        with tempfile.TemporaryDirectory(prefix="pr841-raw-retained-") as directory:
+            root = Path(directory)
+            entry = root / "entry.py"
+            entry.write_text('print("retained approved")\n')
+            entry.chmod(0o644)
+            digest = hashlib.sha256(entry.read_bytes()).hexdigest()
+
+            def launch():
+                return subprocess.run([sys.executable, '-I', '-S', '-B', '-c', source,
+                                       str(entry), digest, 'raw-inspect'],
+                                      capture_output=True, text=True, timeout=15)
+
+            accepted = launch()
+            self.assertEqual(accepted.returncode, 0, accepted.stderr)
+            self.assertEqual(accepted.stdout.strip(), 'retained approved')
+            entry.write_text('print("unreviewed code executed")\n')
+            changed = launch()
+            self.assertNotEqual(changed.returncode, 0)
+            self.assertNotIn('unreviewed code executed', changed.stdout)
+            self.assertIn('exact retained RAW entry bytes required', changed.stderr)
+
+            entry.unlink()
+            entry.symlink_to(root / 'other.py')
+            linked = launch()
+            self.assertNotEqual(linked.returncode, 0)
+            self.assertNotIn('unreviewed code executed', linked.stdout)
+            entry.unlink()
+
+            entry.write_text('import os\nos.utime(__file__, None)\n')
+            entry.chmod(0o644)
+            digest = hashlib.sha256(entry.read_bytes()).hexdigest()
+            rebound = launch()
+            self.assertNotEqual(rebound.returncode, 0)
+            self.assertIn('retained RAW entry rebound', rebound.stderr)
+
+            entry.write_text('import os\nos.rename(__file__, __file__ + ".moved")\n')
+            entry.chmod(0o644)
+            digest = hashlib.sha256(entry.read_bytes()).hexdigest()
+            renamed = launch()
+            self.assertNotEqual(renamed.returncode, 0)
+            self.assertFalse(entry.exists())
 
     def test_each_raw_step_stops_when_selector_refuses_before_owner(self):
         routes = (
@@ -269,8 +340,7 @@ class WorkflowDraftTests(unittest.TestCase):
             root = Path(directory)
             helper = root / "python3"
             log = root / "selector.log"
-            helper.write_text('#!/bin/sh\nprintf "%s\\n" "$*" >> "$SELECTOR_LOG"\nexit 71\n')
-            helper.chmod(0o755)
+            mock_interpreter(helper)
             env = dict(os.environ, PATH=str(root) + os.pathsep + os.environ["PATH"],
                        SELECTOR_LOG=str(log), RUNNER_TEMP=directory)
             env.pop("COMPACT_CURRENT_READABLE_RAW_EPOCH", None)
@@ -284,9 +354,12 @@ class WorkflowDraftTests(unittest.TestCase):
                                             env=env, capture_output=True, text=True,
                                             timeout=20)
                     self.assertEqual(result.returncode, 71, result.stderr)
-                    self.assertEqual(log.read_text().splitlines(), [
-                        "-I -S -B tools/compact-rust-backend/"
-                        "current_readable_raw_proof_runtime120.py --inspect-authority-json"])
+                    calls = [json.loads(line) for line in log.read_text().splitlines()]
+                    self.assertEqual(len(calls), 1)
+                    self.assertEqual(calls[0]['args'][:4], ['-I', '-S', '-B', '-c'])
+                    self.assertEqual(calls[0]['args'][4], retained_source(self.workflow))
+                    self.assertEqual(calls[0]['args'][-3:],
+                                     [str(RAW_ENTRY), hashlib.sha256(RAW_ENTRY.read_bytes()).hexdigest(), 'raw-inspect'])
                     log.unlink()
 
     def test_raw_guard_derives_exact_marker_and_refuses_inherited_epoch(self):
@@ -301,11 +374,7 @@ class WorkflowDraftTests(unittest.TestCase):
                 str(subject))
             log = root / "selector.log"
             helper = root / "python3"
-            helper.write_text('#!/bin/sh\nprintf "%s %s %s\\n" '
-                              '"$COMPACT_CURRENT_READABLE_RAW_EPOCH" '
-                              '"$COMPACT_VECTOR_QUALIFICATION_PROFILE" "$*" '
-                              '>> "$SELECTOR_LOG"\nexit 71\n')
-            helper.chmod(0o755)
+            mock_interpreter(helper)
             script = local_raw_guard(script, helper, directory)
             env = dict(os.environ, PATH=str(root) + os.pathsep + os.environ["PATH"],
                        SELECTOR_LOG=str(log), RUNNER_TEMP=directory)
@@ -315,9 +384,11 @@ class WorkflowDraftTests(unittest.TestCase):
                                     capture_output=True, text=True, timeout=20)
             self.assertEqual(result.returncode, 71, result.stderr)
             expected = "pr841-runtime120-v1:" + hashlib.sha256(subject.read_bytes()).hexdigest()
-            self.assertEqual(log.read_text().splitlines(), [
-                expected + " pr841-runtime120-v1 -I -S -B tools/compact-rust-backend/"
-                "current_readable_raw_proof_runtime120.py --inspect-authority-json"])
+            calls = [json.loads(line) for line in log.read_text().splitlines()]
+            self.assertEqual(len(calls), 1)
+            self.assertEqual(calls[0]['epoch'], expected)
+            self.assertEqual(calls[0]['profile'], 'pr841-runtime120-v1')
+            self.assertEqual(calls[0]['args'][-1], 'raw-inspect')
             log.unlink()
             env["COMPACT_CURRENT_READABLE_RAW_EPOCH"] = "historical-v2"
             refused = subprocess.run(["bash", "-c", script], cwd=ROOT, env=env,
@@ -340,8 +411,10 @@ class WorkflowDraftTests(unittest.TestCase):
             result = subprocess.run(["bash", "-c", script], cwd=ROOT, env=env,
                                     capture_output=True, text=True, timeout=30)
             self.assertNotEqual(result.returncode, 0)
-            self.assertIn("distinct signed PR841 RAW proof-input policy required",
-                          result.stderr)
+            self.assertTrue('native Linuxx86 entry only' in result.stderr or
+                            'non-root native Linuxx86 runner required' in result.stderr or
+                            'distinct signed PR841 RAW proof-input policy required' in result.stderr,
+                            result.stderr)
             self.assertFalse((Path(directory) / "compact-vector-component-products-recipe").exists())
             self.assertFalse((Path(directory) / "compact-vector-component-products-proof").exists())
 
@@ -350,10 +423,10 @@ class WorkflowDraftTests(unittest.TestCase):
                      "Run assigned named native scenarios with proofs")
         wallet = step(self.workflow, "native-backend",
                       "Check and test native Rust backend")
-        self.assertLess(named.index("--inspect-authority-json"), named.index("check_compactc_target.py"))
+        self.assertLess(named.index("raw-inspect"), named.index("check_compactc_target.py"))
         self.assertIn('--proof --scenario-shard "$SHARD" --current-readable-raw '
                       '--current-readable-raw-profile pr841-runtime120-v1', named)
-        self.assertLess(wallet.index("--inspect-authority-json"), wallet.index("check_native_ci.sh"))
+        self.assertLess(wallet.index("raw-inspect"), wallet.index("check_native_ci.sh"))
         self.assertIn("--wallet-only --current-readable-raw "
                       "--current-readable-raw-profile=pr841-runtime120-v1", wallet)
 

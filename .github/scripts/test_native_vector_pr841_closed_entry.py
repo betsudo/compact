@@ -29,13 +29,21 @@ class Pr841ClosedSourceTests(unittest.TestCase):
                      'tools/compact-rust-backend/source430_pr841_reader.py',
                      '.github/scripts/authorize_native_vector.py'):
             self.assertIn(path, rows)
+        for module in ('current_readable_raw.py', 'current_readable_raw_runtime_view.py',
+                       'current_readable_raw_runtime_data.py',
+                       'current_readable_raw_runtime_successor.py',
+                       'current_readable_raw_v3_selector.py'):
+            self.assertIn('tools/compact-rust-backend/' + module, rows)
         for name, role in rows.items():
             body = (ROOT/name).read_bytes()
             self.assertEqual(role, dict(path=name, bytes=len(body),
                                         sha256=hashlib.sha256(body).hexdigest()), name)
         body = ENTRY.read_text()
-        self.assertIn("name=('authorize_native_vector_pr841'", body)
+        self.assertIn("else 'authorize_native_vector_pr841'", body)
         self.assertIn("else 'current_vector_pr841_qualification'", body)
+        self.assertIn("if action=='raw-inspect'", body)
+        self.assertIn("module.inspect_authority()", body)
+        self.assertIn("action in ('run','completed')", body)
         self.assertNotIn("import_module('authorize_native_vector')", body)
 
     def test_untrusted_direct_entry_refuses_before_any_policy_action(self):

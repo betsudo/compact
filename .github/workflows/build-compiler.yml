@@ -348,7 +348,7 @@ jobs:
           test -f tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/selection-authority.json
           test -f tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/selection-authority.json.asc
           test -f tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/code-closure.pr841.tsv
-          printf '%s  %s\n' 'd2e887d967d2c747e3c2e70edd464340b870a117908027ab602ac5152ae45269' \
+          printf '%s  %s\n' 'a529672f39b28d1a54837058f197eba7b8f93a236f78900719b5e544fcb5eb63' \
             tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/code-closure.pr841.tsv | \
             /usr/bin/sha256sum --check --strict > /dev/null
           test -f .github/scripts/source430_pr841_native_entry.py
@@ -2097,7 +2097,7 @@ jobs:
           fi
           export COMPACT_VECTOR_QUALIFICATION_PROFILE=pr841-runtime120-v1
           code_manifest=tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/code-closure.pr841.tsv
-          printf '%s  %s\n' 'd2e887d967d2c747e3c2e70edd464340b870a117908027ab602ac5152ae45269' "$code_manifest" | /usr/bin/sha256sum --check --strict > /dev/null
+          printf '%s  %s\n' 'a529672f39b28d1a54837058f197eba7b8f93a236f78900719b5e544fcb5eb63' "$code_manifest" | /usr/bin/sha256sum --check --strict > /dev/null
           while IFS=$'\t' read -r code_mode code_bytes code_sha code_path; do
             test -f "$code_path" && test ! -L "$code_path"
             code_parent="${code_path%/*}"
@@ -2109,7 +2109,37 @@ jobs:
             printf '%s  %s\n' "$code_sha" "$code_path" | /usr/bin/sha256sum --check --strict > /dev/null
           done < "$code_manifest"
           printf '%s  /usr/bin/python3.14\n' 'be9a2a5eada8c89c1c399fdfb8397179e877c20d8db0739c802f726d4d0e69fd' | /usr/bin/sha256sum --check --strict > /dev/null
-          /usr/bin/python3.14 -I -S -B tools/compact-rust-backend/current_readable_raw_proof_runtime120.py --inspect-authority-json > /dev/null
+          /usr/bin/python3.14 -I -S -B -c '
+          import hashlib, os, stat, sys
+          path, expected, *args = sys.argv[1:]
+          fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+          try:
+              before = os.fstat(fd)
+              if (not stat.S_ISREG(before.st_mode) or stat.S_IMODE(before.st_mode) != 0o644
+                      or before.st_uid != os.getuid() or before.st_nlink != 1
+                      or not 0 < before.st_size <= 2 * 1024 * 1024):
+                  raise SystemExit("ordinary bounded RAW entry required")
+              body = bytearray()
+              while len(body) <= 2 * 1024 * 1024:
+                  chunk = os.read(fd, min(65536, 2 * 1024 * 1024 + 1 - len(body)))
+                  if not chunk:
+                      break
+                  body.extend(chunk)
+              if len(body) != before.st_size or hashlib.sha256(body).hexdigest() != expected:
+                  raise SystemExit("exact retained RAW entry bytes required")
+              sys.argv = [path, *args]
+              scope = {"__name__": "__main__", "__file__": path}
+              exec(compile(bytes(body), path, "exec", dont_inherit=True), scope)
+          finally:
+              now = os.fstat(fd)
+              named = os.stat(path, follow_symlinks=False)
+              os.close(fd)
+              identity = lambda value: (value.st_dev, value.st_ino, value.st_uid,
+                                        value.st_gid, value.st_mode, value.st_nlink,
+                                        value.st_size, value.st_mtime_ns, value.st_ctime_ns)
+              if identity(before) != identity(now) or identity(before) != identity(named):
+                  raise SystemExit("retained RAW entry rebound")
+          ' "$PWD/.github/scripts/native_vector_pr841_closed_entry.py" '2df02485edb3bfa7c398338554e861327d195b1cb29fffc967df99465fca8ba3' raw-inspect > /dev/null
           python3 tools/compact-rust-backend/record_compiler_recipe.py --compiler "$COMPACTC" --output "$RUNNER_TEMP/compact-vector-component-products-recipe"
           ZKIR="$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir"
           TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
@@ -2139,7 +2169,7 @@ jobs:
           fi
           export COMPACT_VECTOR_QUALIFICATION_PROFILE=pr841-runtime120-v1
           code_manifest=tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/code-closure.pr841.tsv
-          printf '%s  %s\n' 'd2e887d967d2c747e3c2e70edd464340b870a117908027ab602ac5152ae45269' "$code_manifest" | /usr/bin/sha256sum --check --strict > /dev/null
+          printf '%s  %s\n' 'a529672f39b28d1a54837058f197eba7b8f93a236f78900719b5e544fcb5eb63' "$code_manifest" | /usr/bin/sha256sum --check --strict > /dev/null
           while IFS=$'\t' read -r code_mode code_bytes code_sha code_path; do
             test -f "$code_path" && test ! -L "$code_path"
             code_parent="${code_path%/*}"
@@ -2151,7 +2181,37 @@ jobs:
             printf '%s  %s\n' "$code_sha" "$code_path" | /usr/bin/sha256sum --check --strict > /dev/null
           done < "$code_manifest"
           printf '%s  /usr/bin/python3.14\n' 'be9a2a5eada8c89c1c399fdfb8397179e877c20d8db0739c802f726d4d0e69fd' | /usr/bin/sha256sum --check --strict > /dev/null
-          /usr/bin/python3.14 -I -S -B tools/compact-rust-backend/current_readable_raw_proof_runtime120.py --inspect-authority-json > /dev/null
+          /usr/bin/python3.14 -I -S -B -c '
+          import hashlib, os, stat, sys
+          path, expected, *args = sys.argv[1:]
+          fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+          try:
+              before = os.fstat(fd)
+              if (not stat.S_ISREG(before.st_mode) or stat.S_IMODE(before.st_mode) != 0o644
+                      or before.st_uid != os.getuid() or before.st_nlink != 1
+                      or not 0 < before.st_size <= 2 * 1024 * 1024):
+                  raise SystemExit("ordinary bounded RAW entry required")
+              body = bytearray()
+              while len(body) <= 2 * 1024 * 1024:
+                  chunk = os.read(fd, min(65536, 2 * 1024 * 1024 + 1 - len(body)))
+                  if not chunk:
+                      break
+                  body.extend(chunk)
+              if len(body) != before.st_size or hashlib.sha256(body).hexdigest() != expected:
+                  raise SystemExit("exact retained RAW entry bytes required")
+              sys.argv = [path, *args]
+              scope = {"__name__": "__main__", "__file__": path}
+              exec(compile(bytes(body), path, "exec", dont_inherit=True), scope)
+          finally:
+              now = os.fstat(fd)
+              named = os.stat(path, follow_symlinks=False)
+              os.close(fd)
+              identity = lambda value: (value.st_dev, value.st_ino, value.st_uid,
+                                        value.st_gid, value.st_mode, value.st_nlink,
+                                        value.st_size, value.st_mtime_ns, value.st_ctime_ns)
+              if identity(before) != identity(now) or identity(before) != identity(named):
+                  raise SystemExit("retained RAW entry rebound")
+          ' "$PWD/.github/scripts/native_vector_pr841_closed_entry.py" '2df02485edb3bfa7c398338554e861327d195b1cb29fffc967df99465fca8ba3' raw-inspect > /dev/null
           python3 tools/compact-rust-backend/record_compiler_recipe.py --compiler "$COMPACTC" --output "$RUNNER_TEMP/compact-nested-component-products-recipe"
           ZKIR="$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir"
           TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
@@ -2180,7 +2240,7 @@ jobs:
           fi
           export COMPACT_VECTOR_QUALIFICATION_PROFILE=pr841-runtime120-v1
           code_manifest=tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/code-closure.pr841.tsv
-          printf '%s  %s\n' 'd2e887d967d2c747e3c2e70edd464340b870a117908027ab602ac5152ae45269' "$code_manifest" | /usr/bin/sha256sum --check --strict > /dev/null
+          printf '%s  %s\n' 'a529672f39b28d1a54837058f197eba7b8f93a236f78900719b5e544fcb5eb63' "$code_manifest" | /usr/bin/sha256sum --check --strict > /dev/null
           while IFS=$'\t' read -r code_mode code_bytes code_sha code_path; do
             test -f "$code_path" && test ! -L "$code_path"
             code_parent="${code_path%/*}"
@@ -2192,7 +2252,37 @@ jobs:
             printf '%s  %s\n' "$code_sha" "$code_path" | /usr/bin/sha256sum --check --strict > /dev/null
           done < "$code_manifest"
           printf '%s  /usr/bin/python3.14\n' 'be9a2a5eada8c89c1c399fdfb8397179e877c20d8db0739c802f726d4d0e69fd' | /usr/bin/sha256sum --check --strict > /dev/null
-          /usr/bin/python3.14 -I -S -B tools/compact-rust-backend/current_readable_raw_proof_runtime120.py --inspect-authority-json > /dev/null
+          /usr/bin/python3.14 -I -S -B -c '
+          import hashlib, os, stat, sys
+          path, expected, *args = sys.argv[1:]
+          fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+          try:
+              before = os.fstat(fd)
+              if (not stat.S_ISREG(before.st_mode) or stat.S_IMODE(before.st_mode) != 0o644
+                      or before.st_uid != os.getuid() or before.st_nlink != 1
+                      or not 0 < before.st_size <= 2 * 1024 * 1024):
+                  raise SystemExit("ordinary bounded RAW entry required")
+              body = bytearray()
+              while len(body) <= 2 * 1024 * 1024:
+                  chunk = os.read(fd, min(65536, 2 * 1024 * 1024 + 1 - len(body)))
+                  if not chunk:
+                      break
+                  body.extend(chunk)
+              if len(body) != before.st_size or hashlib.sha256(body).hexdigest() != expected:
+                  raise SystemExit("exact retained RAW entry bytes required")
+              sys.argv = [path, *args]
+              scope = {"__name__": "__main__", "__file__": path}
+              exec(compile(bytes(body), path, "exec", dont_inherit=True), scope)
+          finally:
+              now = os.fstat(fd)
+              named = os.stat(path, follow_symlinks=False)
+              os.close(fd)
+              identity = lambda value: (value.st_dev, value.st_ino, value.st_uid,
+                                        value.st_gid, value.st_mode, value.st_nlink,
+                                        value.st_size, value.st_mtime_ns, value.st_ctime_ns)
+              if identity(before) != identity(now) or identity(before) != identity(named):
+                  raise SystemExit("retained RAW entry rebound")
+          ' "$PWD/.github/scripts/native_vector_pr841_closed_entry.py" '2df02485edb3bfa7c398338554e861327d195b1cb29fffc967df99465fca8ba3' raw-inspect > /dev/null
           ZKIR="$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir"
           TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
           for gate in stateful_local_vector_widening stateful_vector_value_widening; do
@@ -2404,7 +2494,7 @@ jobs:
         run: |
           set -euo pipefail
           export PATH="$VECTOR_TOOL_PATH"
-          printf '%s\n' '604c7cfffd11f88ded1b0e6d37c3815e9d193d94910674d164f68664bf619455  .github/scripts/native_vector_pr841_closed_entry.py' | /usr/bin/sha256sum --check --strict
+          printf '%s\n' '2df02485edb3bfa7c398338554e861327d195b1cb29fffc967df99465fca8ba3  .github/scripts/native_vector_pr841_closed_entry.py' | /usr/bin/sha256sum --check --strict
           context_sha=$(/usr/bin/sha256sum "$VECTOR_BOOTSTRAP/context.json" | cut -d' ' -f1)
           request_sha=$(/usr/bin/sha256sum "$VECTOR_BOOTSTRAP/native-request.json" | cut -d' ' -f1)
           env -u LD_LIBRARY_PATH /usr/bin/python3.14 -I -S -B .github/scripts/native_vector_pr841_closed_entry.py run --fixed-profile pr841-runtime120-v1 \
@@ -2659,7 +2749,7 @@ jobs:
           PYSERVICE
           context_sha=$(sha256sum "$VECTOR_BOOTSTRAP/context.json"|cut -d' ' -f1)
           request_sha=$(sha256sum "$VECTOR_BOOTSTRAP/completed-request.json"|cut -d' ' -f1)
-          printf '%s\n' '604c7cfffd11f88ded1b0e6d37c3815e9d193d94910674d164f68664bf619455  .github/scripts/native_vector_pr841_closed_entry.py' | /usr/bin/sha256sum --check --strict
+          printf '%s\n' '2df02485edb3bfa7c398338554e861327d195b1cb29fffc967df99465fca8ba3  .github/scripts/native_vector_pr841_closed_entry.py' | /usr/bin/sha256sum --check --strict
           env -u LD_LIBRARY_PATH /usr/bin/python3.14 -I -S -B .github/scripts/native_vector_pr841_closed_entry.py completed --fixed-profile pr841-runtime120-v1 \
             --policy .github/vector-native-pr841-v1/delegation.json --policy-signature .github/vector-native-pr841-v1/delegation.json.asc \
             --context "${VECTOR_BOOTSTRAP#"$GITHUB_WORKSPACE/"}/context.json" --context-sha256 "$context_sha" \
@@ -2838,7 +2928,7 @@ jobs:
           fi
           export COMPACT_VECTOR_QUALIFICATION_PROFILE=pr841-runtime120-v1
           code_manifest=tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/code-closure.pr841.tsv
-          printf '%s  %s\n' 'd2e887d967d2c747e3c2e70edd464340b870a117908027ab602ac5152ae45269' "$code_manifest" | /usr/bin/sha256sum --check --strict > /dev/null
+          printf '%s  %s\n' 'a529672f39b28d1a54837058f197eba7b8f93a236f78900719b5e544fcb5eb63' "$code_manifest" | /usr/bin/sha256sum --check --strict > /dev/null
           while IFS=$'\t' read -r code_mode code_bytes code_sha code_path; do
             test -f "$code_path" && test ! -L "$code_path"
             code_parent="${code_path%/*}"
@@ -2850,7 +2940,37 @@ jobs:
             printf '%s  %s\n' "$code_sha" "$code_path" | /usr/bin/sha256sum --check --strict > /dev/null
           done < "$code_manifest"
           printf '%s  /usr/bin/python3.14\n' 'be9a2a5eada8c89c1c399fdfb8397179e877c20d8db0739c802f726d4d0e69fd' | /usr/bin/sha256sum --check --strict > /dev/null
-          /usr/bin/python3.14 -I -S -B tools/compact-rust-backend/current_readable_raw_proof_runtime120.py --inspect-authority-json > /dev/null
+          /usr/bin/python3.14 -I -S -B -c '
+          import hashlib, os, stat, sys
+          path, expected, *args = sys.argv[1:]
+          fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+          try:
+              before = os.fstat(fd)
+              if (not stat.S_ISREG(before.st_mode) or stat.S_IMODE(before.st_mode) != 0o644
+                      or before.st_uid != os.getuid() or before.st_nlink != 1
+                      or not 0 < before.st_size <= 2 * 1024 * 1024):
+                  raise SystemExit("ordinary bounded RAW entry required")
+              body = bytearray()
+              while len(body) <= 2 * 1024 * 1024:
+                  chunk = os.read(fd, min(65536, 2 * 1024 * 1024 + 1 - len(body)))
+                  if not chunk:
+                      break
+                  body.extend(chunk)
+              if len(body) != before.st_size or hashlib.sha256(body).hexdigest() != expected:
+                  raise SystemExit("exact retained RAW entry bytes required")
+              sys.argv = [path, *args]
+              scope = {"__name__": "__main__", "__file__": path}
+              exec(compile(bytes(body), path, "exec", dont_inherit=True), scope)
+          finally:
+              now = os.fstat(fd)
+              named = os.stat(path, follow_symlinks=False)
+              os.close(fd)
+              identity = lambda value: (value.st_dev, value.st_ino, value.st_uid,
+                                        value.st_gid, value.st_mode, value.st_nlink,
+                                        value.st_size, value.st_mtime_ns, value.st_ctime_ns)
+              if identity(before) != identity(now) or identity(before) != identity(named):
+                  raise SystemExit("retained RAW entry rebound")
+          ' "$PWD/.github/scripts/native_vector_pr841_closed_entry.py" '2df02485edb3bfa7c398338554e861327d195b1cb29fffc967df99465fca8ba3' raw-inspect > /dev/null
           ZKIR="$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir"
           TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
           python3 tools/compact-rust-backend/record_compiler_recipe.py --compiler "$COMPACTC" --output "$RUNNER_TEMP/compact-nested-component-products-recipe"
@@ -3030,7 +3150,7 @@ jobs:
           fi
           export COMPACT_VECTOR_QUALIFICATION_PROFILE=pr841-runtime120-v1
           code_manifest=tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/code-closure.pr841.tsv
-          printf '%s  %s\n' 'd2e887d967d2c747e3c2e70edd464340b870a117908027ab602ac5152ae45269' "$code_manifest" | /usr/bin/sha256sum --check --strict > /dev/null
+          printf '%s  %s\n' 'a529672f39b28d1a54837058f197eba7b8f93a236f78900719b5e544fcb5eb63' "$code_manifest" | /usr/bin/sha256sum --check --strict > /dev/null
           while IFS=$'\t' read -r code_mode code_bytes code_sha code_path; do
             test -f "$code_path" && test ! -L "$code_path"
             code_parent="${code_path%/*}"
@@ -3042,7 +3162,37 @@ jobs:
             printf '%s  %s\n' "$code_sha" "$code_path" | /usr/bin/sha256sum --check --strict > /dev/null
           done < "$code_manifest"
           printf '%s  /usr/bin/python3.14\n' 'be9a2a5eada8c89c1c399fdfb8397179e877c20d8db0739c802f726d4d0e69fd' | /usr/bin/sha256sum --check --strict > /dev/null
-          /usr/bin/python3.14 -I -S -B tools/compact-rust-backend/current_readable_raw_proof_runtime120.py --inspect-authority-json > /dev/null
+          /usr/bin/python3.14 -I -S -B -c '
+          import hashlib, os, stat, sys
+          path, expected, *args = sys.argv[1:]
+          fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+          try:
+              before = os.fstat(fd)
+              if (not stat.S_ISREG(before.st_mode) or stat.S_IMODE(before.st_mode) != 0o644
+                      or before.st_uid != os.getuid() or before.st_nlink != 1
+                      or not 0 < before.st_size <= 2 * 1024 * 1024):
+                  raise SystemExit("ordinary bounded RAW entry required")
+              body = bytearray()
+              while len(body) <= 2 * 1024 * 1024:
+                  chunk = os.read(fd, min(65536, 2 * 1024 * 1024 + 1 - len(body)))
+                  if not chunk:
+                      break
+                  body.extend(chunk)
+              if len(body) != before.st_size or hashlib.sha256(body).hexdigest() != expected:
+                  raise SystemExit("exact retained RAW entry bytes required")
+              sys.argv = [path, *args]
+              scope = {"__name__": "__main__", "__file__": path}
+              exec(compile(bytes(body), path, "exec", dont_inherit=True), scope)
+          finally:
+              now = os.fstat(fd)
+              named = os.stat(path, follow_symlinks=False)
+              os.close(fd)
+              identity = lambda value: (value.st_dev, value.st_ino, value.st_uid,
+                                        value.st_gid, value.st_mode, value.st_nlink,
+                                        value.st_size, value.st_mtime_ns, value.st_ctime_ns)
+              if identity(before) != identity(now) or identity(before) != identity(named):
+                  raise SystemExit("retained RAW entry rebound")
+          ' "$PWD/.github/scripts/native_vector_pr841_closed_entry.py" '2df02485edb3bfa7c398338554e861327d195b1cb29fffc967df99465fca8ba3' raw-inspect > /dev/null
           ZKIR="$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir"
           TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
           for gate in vector_product_elements aggregate_literal_projection_widening struct_member_literal_widening; do
@@ -3207,7 +3357,7 @@ jobs:
           fi
           export COMPACT_VECTOR_QUALIFICATION_PROFILE=pr841-runtime120-v1
           code_manifest=tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/code-closure.pr841.tsv
-          printf '%s  %s\n' 'd2e887d967d2c747e3c2e70edd464340b870a117908027ab602ac5152ae45269' "$code_manifest" | /usr/bin/sha256sum --check --strict > /dev/null
+          printf '%s  %s\n' 'a529672f39b28d1a54837058f197eba7b8f93a236f78900719b5e544fcb5eb63' "$code_manifest" | /usr/bin/sha256sum --check --strict > /dev/null
           while IFS=$'\t' read -r code_mode code_bytes code_sha code_path; do
             test -f "$code_path" && test ! -L "$code_path"
             code_parent="${code_path%/*}"
@@ -3219,7 +3369,37 @@ jobs:
             printf '%s  %s\n' "$code_sha" "$code_path" | /usr/bin/sha256sum --check --strict > /dev/null
           done < "$code_manifest"
           printf '%s  /usr/bin/python3.14\n' 'be9a2a5eada8c89c1c399fdfb8397179e877c20d8db0739c802f726d4d0e69fd' | /usr/bin/sha256sum --check --strict > /dev/null
-          /usr/bin/python3.14 -I -S -B tools/compact-rust-backend/current_readable_raw_proof_runtime120.py --inspect-authority-json > /dev/null
+          /usr/bin/python3.14 -I -S -B -c '
+          import hashlib, os, stat, sys
+          path, expected, *args = sys.argv[1:]
+          fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+          try:
+              before = os.fstat(fd)
+              if (not stat.S_ISREG(before.st_mode) or stat.S_IMODE(before.st_mode) != 0o644
+                      or before.st_uid != os.getuid() or before.st_nlink != 1
+                      or not 0 < before.st_size <= 2 * 1024 * 1024):
+                  raise SystemExit("ordinary bounded RAW entry required")
+              body = bytearray()
+              while len(body) <= 2 * 1024 * 1024:
+                  chunk = os.read(fd, min(65536, 2 * 1024 * 1024 + 1 - len(body)))
+                  if not chunk:
+                      break
+                  body.extend(chunk)
+              if len(body) != before.st_size or hashlib.sha256(body).hexdigest() != expected:
+                  raise SystemExit("exact retained RAW entry bytes required")
+              sys.argv = [path, *args]
+              scope = {"__name__": "__main__", "__file__": path}
+              exec(compile(bytes(body), path, "exec", dont_inherit=True), scope)
+          finally:
+              now = os.fstat(fd)
+              named = os.stat(path, follow_symlinks=False)
+              os.close(fd)
+              identity = lambda value: (value.st_dev, value.st_ino, value.st_uid,
+                                        value.st_gid, value.st_mode, value.st_nlink,
+                                        value.st_size, value.st_mtime_ns, value.st_ctime_ns)
+              if identity(before) != identity(now) or identity(before) != identity(named):
+                  raise SystemExit("retained RAW entry rebound")
+          ' "$PWD/.github/scripts/native_vector_pr841_closed_entry.py" '2df02485edb3bfa7c398338554e861327d195b1cb29fffc967df99465fca8ba3' raw-inspect > /dev/null
           env -u LD_LIBRARY_PATH nix develop .#compiler --command env \
             COMPACTC="$COMPACTC" \
             COMPACT_RUST_WALLET_HANDOFF="$RUNNER_TEMP/compact-counter-wallet-handoff.bin" \
@@ -3367,7 +3547,7 @@ jobs:
           fi
           export COMPACT_VECTOR_QUALIFICATION_PROFILE=pr841-runtime120-v1
           code_manifest=tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/code-closure.pr841.tsv
-          printf '%s  %s\n' 'd2e887d967d2c747e3c2e70edd464340b870a117908027ab602ac5152ae45269' "$code_manifest" | /usr/bin/sha256sum --check --strict > /dev/null
+          printf '%s  %s\n' 'a529672f39b28d1a54837058f197eba7b8f93a236f78900719b5e544fcb5eb63' "$code_manifest" | /usr/bin/sha256sum --check --strict > /dev/null
           while IFS=$'\t' read -r code_mode code_bytes code_sha code_path; do
             test -f "$code_path" && test ! -L "$code_path"
             code_parent="${code_path%/*}"
@@ -3379,7 +3559,37 @@ jobs:
             printf '%s  %s\n' "$code_sha" "$code_path" | /usr/bin/sha256sum --check --strict > /dev/null
           done < "$code_manifest"
           printf '%s  /usr/bin/python3.14\n' 'be9a2a5eada8c89c1c399fdfb8397179e877c20d8db0739c802f726d4d0e69fd' | /usr/bin/sha256sum --check --strict > /dev/null
-          /usr/bin/python3.14 -I -S -B tools/compact-rust-backend/current_readable_raw_proof_runtime120.py --inspect-authority-json > /dev/null
+          /usr/bin/python3.14 -I -S -B -c '
+          import hashlib, os, stat, sys
+          path, expected, *args = sys.argv[1:]
+          fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+          try:
+              before = os.fstat(fd)
+              if (not stat.S_ISREG(before.st_mode) or stat.S_IMODE(before.st_mode) != 0o644
+                      or before.st_uid != os.getuid() or before.st_nlink != 1
+                      or not 0 < before.st_size <= 2 * 1024 * 1024):
+                  raise SystemExit("ordinary bounded RAW entry required")
+              body = bytearray()
+              while len(body) <= 2 * 1024 * 1024:
+                  chunk = os.read(fd, min(65536, 2 * 1024 * 1024 + 1 - len(body)))
+                  if not chunk:
+                      break
+                  body.extend(chunk)
+              if len(body) != before.st_size or hashlib.sha256(body).hexdigest() != expected:
+                  raise SystemExit("exact retained RAW entry bytes required")
+              sys.argv = [path, *args]
+              scope = {"__name__": "__main__", "__file__": path}
+              exec(compile(bytes(body), path, "exec", dont_inherit=True), scope)
+          finally:
+              now = os.fstat(fd)
+              named = os.stat(path, follow_symlinks=False)
+              os.close(fd)
+              identity = lambda value: (value.st_dev, value.st_ino, value.st_uid,
+                                        value.st_gid, value.st_mode, value.st_nlink,
+                                        value.st_size, value.st_mtime_ns, value.st_ctime_ns)
+              if identity(before) != identity(now) or identity(before) != identity(named):
+                  raise SystemExit("retained RAW entry rebound")
+          ' "$PWD/.github/scripts/native_vector_pr841_closed_entry.py" '2df02485edb3bfa7c398338554e861327d195b1cb29fffc967df99465fca8ba3' raw-inspect > /dev/null
           bash tools/compact-rust-backend/check_native_ci.sh --wallet-only --current-readable-raw --current-readable-raw-profile=pr841-runtime120-v1
 
 
