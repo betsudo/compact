@@ -260,6 +260,8 @@ class WorkflowDraftTests(unittest.TestCase):
         rows = [line.split("\t") for line in RAW_CODE_MANIFEST.read_text().splitlines()]
         self.assertEqual(len(rows), len(code))
         self.assertEqual([row[3] for row in rows], sorted(code))
+        self.assertNotIn(".github/workflows/build-compiler.yml", [row[3] for row in rows],
+                         "workflow hashes the manifest; the manifest must not hash workflow")
         for mode, size, digest, name in rows:
             with self.subTest(name=name):
                 path = ROOT / name
@@ -270,6 +272,7 @@ class WorkflowDraftTests(unittest.TestCase):
                 self.assertEqual(int(size), state.st_size)
                 self.assertEqual(digest, hashlib.sha256(path.read_bytes()).hexdigest())
         digest = hashlib.sha256(RAW_CODE_MANIFEST.read_bytes()).hexdigest()
+        self.assertEqual(self.workflow.count("'" + digest + "'"), 8)
         self.assertEqual(self.workflow.count("'" + digest + "' \"$code_manifest\""), 7)
         self.assertEqual(self.workflow.count(RAW_PYTHON_SHA), 8)
         self.assertEqual(self.workflow.count("done < \"$code_manifest\""), 7)
