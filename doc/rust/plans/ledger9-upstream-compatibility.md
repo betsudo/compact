@@ -2856,3 +2856,26 @@ This closes the bounded original proof-owner list locally;
 RAW/Source430/native/workflow/final-head CI, native Linux/x86, public
 generated EntryPoint and real secure two-contract execution remain open. Draft
 #841 is not merge-ready.
+
+### 2026-12-29 — #841 exact-head signed RAW v3 observation
+
+At clean signed/DCO `338cd9f0`, a fresh offline compiler recipe and the
+complete signed RAW v3 roster passed 22/22 original no-proof source commands
+and 25/25 owner rows. Both original literal frontend refusals matched exit
+255, exact stderr and absent output. Independent full-byte audit rehashed the
+signed owner table, physical inputs, compiler logs and whole generated Rust
+libraries. Batch SHA-256
+`3d26d14ecd25749244397671477d8de90b9e1bc5070870183b1677f9d23820ed`; refusal
+SHA-256 `5d593db033d683c85d5e8409ed903ec1738ede6ae0569f551a94fb96bb40a7ff`.
+
+Evidence: `pr841-raw-final-338cd9f0-20261229/verification.md` under
+`~/.codex/local-evidence/ledger9-shared-call-proof-binding-20261224/`, SHA-256
+`f5f0a97cfbf3bde5f19fbb705b2ef2ab19fed651912e96715a22226cf8a4d0dd`. Focused
+Mac and offline Docker Linux ARM64 source tests passed 22/22 each. The earlier
+signed-but-not-DCO docs head was correctly refused before output; its failure
+record remains separate.
+
+This RAW-only Darwin arm64 result adds no SDK, proof, Source430, native Linux,
+funded application, public EntryPoint or two-contract authority. A versioned
+Source430/workflow successor and final frozen-head native/CI gates remain
+open; draft #841 is not merge-ready.
