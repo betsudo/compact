@@ -92,6 +92,40 @@ class FieldProofAuditTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'physical path outside expected root'):
                 auditor.material_member(cache, 'alias')
 
+    def test_material_row_metadata_binds_physical_asset_and_receipt(self):
+        with tempfile.TemporaryDirectory(prefix='field-proof-material-metadata-') as temporary:
+            cache = Path(temporary).resolve(strict=True)
+            asset = cache / 'zswap/10/spend.prover'
+            asset.parent.mkdir(parents=True)
+            asset.write_bytes(b'asset')
+            parameter = cache / 'bls_midnight_2p7'
+            parameter.write_bytes(b'parameter')
+            digest = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
+            material = {
+                'assets': [{'name': 'zswap/10/spend.prover', 'bytes': 5,
+                            'sha256': digest(asset)}],
+                'parameters': [{'name': 'bls_midnight_2p7', 'k': 7, 'bytes': 9}],
+            }
+            inventory = {str(path): digest(path) for path in (asset, parameter)}
+            self.assertEqual(auditor.material_rows(material, cache, inventory),
+                             [asset, parameter])
+            for category, field, value in (
+                    ('assets', 'sha256', '0' * 64),
+                    ('assets', 'bytes', 6),
+                    ('parameters', 'bytes', 8)):
+                changed = copy.deepcopy(material)
+                changed[category][0][field] = value
+                with self.assertRaises(ValueError):
+                    auditor.material_rows(changed, cache, inventory)
+            changed_inventory = dict(inventory)
+            changed_inventory[str(asset)] = '0' * 64
+            with self.assertRaisesRegex(ValueError, 'receipt hash differs'):
+                auditor.material_rows(material, cache, changed_inventory)
+            duplicate = copy.deepcopy(material)
+            duplicate['assets'].append(copy.deepcopy(duplicate['assets'][0]))
+            with self.assertRaisesRegex(ValueError, 'duplicate official'):
+                auditor.material_rows(duplicate, cache, inventory)
+
     def test_manifest_roster_and_unsafe_member_refuse(self):
         manifest = {directory: {'type': 'directory'}
                     for directory in ('compiler', 'contract', 'zkir')}

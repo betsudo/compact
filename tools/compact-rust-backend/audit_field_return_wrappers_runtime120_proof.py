@@ -119,6 +119,33 @@ def material_member(cache, name, *, parameter=False):
     return confined(cache / name, cache)
 
 
+def material_rows(material, cache, receipt_hashes):
+    need(type(material.get('assets')) is list
+         and type(material.get('parameters')) is list,
+         'official proof material rows required')
+    expected = []
+    for category in ('assets', 'parameters'):
+        for row in material[category]:
+            need(type(row) is dict, 'official proof material row required')
+            path = material_member(cache, row.get('name'),
+                                   parameter=category == 'parameters')
+            digest = sha(path)
+            need(type(row.get('bytes')) is int and row['bytes'] == path.stat().st_size
+                 and row['bytes'] > 0
+                 and type(receipt_hashes) is dict
+                 and receipt_hashes.get(str(path)) == digest,
+                 'proof material size or receipt hash differs')
+            if category == 'assets':
+                need(type(row.get('sha256')) is str
+                     and HEX.fullmatch(row['sha256']) is not None
+                     and row['sha256'] == digest,
+                     'official proof material asset digest differs')
+            expected.append(path)
+    need(len(expected) == len(set(expected)),
+         'duplicate official proof material member')
+    return expected
+
+
 def inventory(value, *, parent=None, minimum=1, expected=None):
     need(type(value) is dict and len(value) >= minimum,
          'nonempty physical hash inventory required')
@@ -472,12 +499,8 @@ def audit(output, expected_head, parameter_cache, expected_target_dir, *, post_c
              == [{'bytes': 24964, 'k': 7, 'name': 'bls_midnight_2p7'}]
          and sha(parameter_cache / 'bls_midnight_2p7') == K7_SHA256,
          'official inferred k7 proof material differs')
-    material_expected = []
-    for category in ('assets', 'parameters'):
-        for row in material[category]:
-            material_expected.append(material_member(
-                parameter_cache, row.get('name'),
-                parameter=category == 'parameters'))
+    material_expected = material_rows(material, parameter_cache,
+                                      receipt['material_hashes'])
     material_expected += [generated / f'keys/inferred.{ext}'
                           for ext in ('prover', 'verifier')]
     material_expected += [generated / f'zkir/inferred.{ext}'
