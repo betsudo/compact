@@ -104,7 +104,8 @@ class NamedWalletRawProofInput(unittest.TestCase):
 
     def test_wallet_shell_rejects_ambiguous_profile_before_any_owner(self):
         profile = '--current-readable-raw-profile=pr841-runtime120-v1'
-        for arguments in ((profile,), ('--current-readable-raw', profile, profile),
+        for arguments in ((profile,), ('--current-readable-raw', profile),
+                          ('--current-readable-raw', profile, profile),
                           ('--current-readable-raw', '--current-readable-raw-profile=unknown')):
             with self.subTest(arguments=arguments):
                 result = subprocess.run(['bash', str(SHELL), *arguments], cwd=ROOT,

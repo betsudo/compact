@@ -45,6 +45,7 @@ for argument in "$@"; do
 done
 if [[ "$current_raw_profile" == true ]]; then
   [[ ${#current_raw_mode[@]} -eq 1 ]] || usage
+  [[ "$wallet_only" == true ]] || usage
   # Fail before formatting, compiler output or proof material when the new
   # proof-input delegation is absent. The Python owner rechecks it itself.
   python3 -I - <<'PY'
