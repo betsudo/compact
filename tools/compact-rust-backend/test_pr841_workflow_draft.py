@@ -27,12 +27,18 @@ OLD_SHA = "6bcd433f2359bd339fbfd0758dfcf4ae6b8e722edddf3a52fa09e4d788ddf44d"
 RAW_CODE_MANIFEST = ROOT / "tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/code-closure.pr841.tsv"
 RAW_PYTHON_SHA = "be9a2a5eada8c89c1c399fdfb8397179e877c20d8db0739c802f726d4d0e69fd"
 RAW_ENTRY = ROOT / ".github/scripts/native_vector_pr841_closed_entry.py"
+RAW_LAUNCH = re.compile(
+    r"/usr/bin/python3\.14 -I -S -B -c '"
+    r"((?:(?!\n          ' \"\$PWD/).)*?)"
+    r"\n          ' \"\$PWD/\.github/scripts/native_vector_pr841_closed_entry\.py\"",
+    re.S,
+)
 
 
 def retained_source(workflow):
-    match = re.search(r"/usr/bin/python3\.14 -I -S -B -c '(.*?)\n          ' \"\$PWD/\.github/scripts/native_vector_pr841_closed_entry\.py\"", workflow, re.S)
-    assert match is not None
-    return textwrap.dedent(match.group(1)) + "\n"
+    snippets = RAW_LAUNCH.findall(workflow)
+    assert len(snippets) == 7
+    return textwrap.dedent(snippets[0]) + "\n"
 
 
 def mock_interpreter(path):
@@ -112,10 +118,13 @@ class WorkflowDraftTests(unittest.TestCase):
         consumer = step(self.workflow, "fixture-freshness",
                         "Check full75 current fixtures through delegated PR841 native consumer")
         entry = ".github/scripts/source430_pr841_native_entry.py"
-        self.assertIn(entry + " hydrate --fixed-profile pr841-runtime120-v1", hydrate)
+        digest = hashlib.sha256((ROOT / entry).read_bytes()).hexdigest()
+        self.assertIn("' \"$PWD/" + entry + "\" '" + digest
+                      + "' hydrate --fixed-profile pr841-runtime120-v1", hydrate)
         self.assertIn("--policy .github/pr841-source430-fixture/delegation.json", hydrate)
         self.assertNotIn("--history-bridge", hydrate)
-        self.assertIn(entry + " consume", consumer)
+        self.assertIn("' \"$PWD/" + entry + "\" '" + digest + "' consume", consumer)
+        self.assertNotIn("-I -S -B " + entry + " ", hydrate + consumer)
         for flag in (
             "--fixture-source current", "--current-emission-schema corpus-pr841-runtime120-v1",
             "--current-readable75", "--current-emission-admission-sha256",
@@ -306,9 +315,7 @@ class WorkflowDraftTests(unittest.TestCase):
         self.assertEqual(self.workflow.count(RAW_PYTHON_SHA), 8)
         self.assertEqual(self.workflow.count("done < \"$code_manifest\""), 7)
         source = retained_source(self.workflow)
-        snippets = re.findall(
-            r"/usr/bin/python3\.14 -I -S -B -c '(.*?)\n          ' \"\$PWD/\.github/scripts/native_vector_pr841_closed_entry\.py\"",
-            self.workflow, re.S)
+        snippets = RAW_LAUNCH.findall(self.workflow)
         self.assertEqual(len(snippets), 7)
         self.assertTrue(all(textwrap.dedent(item) + "\n" == source for item in snippets))
         self.assertEqual(self.workflow.count("'" + hashlib.sha256(RAW_ENTRY.read_bytes()).hexdigest()
