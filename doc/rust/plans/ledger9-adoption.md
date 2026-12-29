@@ -1,6 +1,36 @@
 # Ledger 9 adoption on the Rust AST line
 
-## PR #841 local successor source — 29 December 2026
+## PR #841 canonical local source checkpoint — 29 December 2026
+
+PR #839 is merged; draft #841 is still published at its older failing head.
+The signed canonical implementation commit `bd483547` integrates the separately
+reviewed Source430 cross-job transfer and versioned native Vector selector.
+Its 26-file, +4,482/−59-line delta has the same tree (`a36739c8`) as the
+independently reviewed source head `2eeb695`. The new closed native entry
+authenticates the same-run fixture artifact, its signed Source430 inputs,
+seven output roles and transfer receipt. The proof selector rechecks that
+transfer against the signed native policy and completed admission. The old
+signed native120 family source remains byte-for-byte intact.
+
+At the integration head, focused source and refusal tests passed 40/40 on
+macOS arm64, offline Docker Linux arm64 and emulated Docker `linux/amd64`.
+The original signed native120 suite passed 7/7 on Mac and Docker arm64.
+These are source checks; the emulated run is not native x86 qualification.
+The combined security review and workflow source audit passed for this
+source-only boundary. The verification receipt is
+`ledger9-pr841-native-vector-successor-20261230/canonical-integration-bd483547-20261229.md`
+under local evidence.
+
+Freeze the exact workflow and closed-entry hashes before issuing the
+Source430 F885 subject, signature and expected roles. Then freeze the cohort
+with its expectation pins and issue the native Vector Root subject and
+signature. The workflow still has two Source430 zero-hash guards and absent
+signed-input preflight holds; RAW proof routes still refuse. No new seven-body
+native x86 issuance, final-head proof, funded strict application/replay or
+hosted CI result is claimed. Draft #841 is not merge-ready. Public generated
+EntryPoint invocation and the real secure two-contract gate remain held.
+
+## Earlier PR #841 local successor source — 29 December 2026
 
 PR #839 is merged. Draft #841 is still the only active PR and is not ready to
 merge. At clean signed local `b6f220fe1`, a distinct Source430 native issuer
@@ -18,8 +48,8 @@ focused source/refusal checks passed 30/30 and original proof-command checks
 policy grants output expectations only; the separate proof-input policy does
 not yet exist. The two native Vector family proof routes remain held.
 
-The Source430 Root subject/expected roles, workflow and native Vector
-authority are not frozen or signed. No new seven-body issuance, positive
+At that earlier head, the Source430 Root subject/expected roles, workflow and
+native Vector authority were not frozen or signed. No new seven-body issuance, positive
 signed reader run, final-head proof, funded strict application/replay or
 native x86 qualification is claimed. Keep the original PR831 physical-pin
 refusal, then qualify the final workflow and policies before hosted CI. Public

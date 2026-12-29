@@ -8,22 +8,30 @@ retain the detailed, source-bound history.
 ## Draft #841 local successor boundary
 
 PR #839 is merged. Draft #841 remains published at its older failing head;
-the clean signed local `b6f220fe1` is not pushed or merge-ready. It adds a
-distinct Source430 native issuer and closed full75/67 reader while preserving
-the sealed PR831 path. The canonical Source430 source/refusal suite ran 52
-tests on macOS arm64 (one fixture skip) and 52 in offline Linux arm64 Docker
-(two fixture/tool skips); the shared fixture-audit suite passes 21/21 on each.
-Neither run has a new signed Root subject or issued seven-body artifacts.
+signed implementation commit `bd483547` remains local, and #841 is not merge-ready.
+Its 26-file direct delta has the same tree as independently reviewed
+`2eeb695`. It adds a distinct Source430 native issuer and closed full75/67
+reader, authenticated cross-job transfer, separate native Vector closed entry
+and versioned family selector while preserving the signed PR831 path.
+Focused source/refusal tests at the implementation commit pass 40/40 on macOS
+arm64, offline Docker Linux arm64 and emulated Docker `linux/amd64`; the
+original signed native120 suite passes 7/7 on Mac and Docker arm64. The
+emulated x86 run does not qualify native x86 execution. Independent security
+and workflow source reviews pass at the equivalent tree. The earlier
+Source430 reader suite passed 52/52 on Mac and Docker arm64, and the shared
+fixture audit passed 21/21 on both at its retained source head.
 
 Versioned RAW proof-input source routing covers the first component, seven
 fixed Vector, nested, named-shard and wallet-only owners. At clean local
 `e87b7c792`, 30 focused and 28 original proof-command tests passed on both
 local platforms. The separate input-policy signature is absent, so these
 routes refuse before proof output. The existing v3 signature authorizes RAW
-output expectations only. Native Vector family routes, final workflow,
-native x86 issuance, final-head original proof and funded application/replay, and
-final-head hosted CI remain open. Public generated EntryPoint invocation and
-real secure two-contract joint finalization remain held.
+output expectations only. The workflow still has two Source430 zero-hash
+entry guards and lacks the Source430 and native Vector signed Root subjects,
+expected roles and cohort. Their actual seven-body native x86 issuance,
+final-head original proofs, funded strict application/replay and hosted CI
+remain open. Public generated EntryPoint invocation and real secure
+two-contract joint finalization remain held.
 
 ## Current runtime-120 readable SDK repair
 

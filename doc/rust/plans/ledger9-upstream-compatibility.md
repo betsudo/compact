@@ -1,6 +1,31 @@
 # Ledger 9 upstream compatibility
 
-## PR #841 local Source430 and RAW input successors — 29 December 2026
+## PR #841 canonical local source checkpoint — 29 December 2026
+
+The merged #839 base supports one active draft, #841, whose published head
+still has failing CI. Signed implementation commit `bd483547` integrates the reviewed
+Source430 cross-job transfer, native Vector closed entry and versioned family
+selector. Its direct delta from `d9a5ed66a` is 26 files, +4,482/−59 lines;
+the tree `a36739c8` exactly matches independently reviewed head `2eeb695`.
+The transfer binds a same-run GitHub artifact and successful fixture job to
+the pull-request merge ancestry, F885 Source430 subject, issuer receipt,
+static transport and seven rendered output roles. The downstream selector
+rechecks the native Root policy, transfer receipt, physical dependencies and
+original 25+31 Vector owners. The PR831 native120 signed family source stays
+byte-for-byte unchanged.
+
+At that implementation commit, focused tests pass 40/40 on macOS arm64, offline
+Docker Linux arm64 and emulated Docker `linux/amd64`; the original native120
+suite passes 7/7 on Mac and Docker arm64. Independent reviews passed for
+source-only integration. These checks do not issue the Source430 or native
+Root subjects, run the seven-body native x86 path, prove the original routes,
+or qualify a funded strict application. The workflow retains two Source430
+zero-hash guards; the separate RAW proof-input signature and its positive
+routing remain absent. Freeze workflow and entry bytes, sign Source430 first,
+then freeze the cohort and sign native Vector before native x86 and final
+hosted CI. The real two-contract gate and public EntryPoint remain held.
+
+## Earlier PR #841 local Source430 and RAW input successors — 29 December 2026
 
 The clean signed local head `b6f220fe1` adds a separate Source430 native
 issuer and closed full75/67 reader. Its reader rechecks F885, the future

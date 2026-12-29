@@ -69,12 +69,37 @@ PYTHONPATH=tools/compact-rust-backend:.github/scripts python3 -B -m unittest \
   test_source430_hydration -q
 ```
 
-Repeat the affected tests in offline Linux Docker against the exact committed
-tree and authentic Git metadata. These tests check source routing, historical
-behavior and early refusals; they do not issue a Root-signed Source430 cohort,
-prove a circuit, verify a fresh proof or apply a funded transaction. The new
+At implementation commit `bd483547`, also run the exact native Vector and cross-job
+transfer source roster:
+
+```sh
+PYTHONPATH=tools/compact-rust-backend:.github/scripts python3 -B -m unittest \
+  test_authorize_native_vector_pr841 test_native_vector_pr841_archive \
+  test_native_vector_pr841_authority test_native_vector_pr841_closed_entry \
+  test_native_vector_pr841_completed test_native_vector_pr841_driver \
+  test_native_vector_pr841_policy test_source430_pr841_transfer \
+  test_current_vector_pr841_proof_routes \
+  test_current_vector_pr841_qualification test_pr841_workflow_draft -q
+PYTHONPATH=tools/compact-rust-backend:.github/scripts python3 -B -m unittest \
+  test_current_vector_native_120_profile -q
+```
+
+The first command passed 40/40 on macOS arm64, offline Docker Linux arm64
+and emulated Docker `linux/amd64` at that head. The original signed native120
+command passed 7/7 on Mac and Docker arm64. Mount the exact committed tree
+and authentic Git metadata read-only for Docker. Emulated amd64 is a fast
+source check, not native x86 qualification.
+
+These tests check source routing, historical behavior, cross-job custody and
+early refusals. They do not issue either Root subject, run a native x86 owner,
+prove a circuit, verify a fresh proof or apply a funded transaction. The
 Source430 consumer must enter through its isolated native Linux x86 `consume`
-action; direct Python execution is not an authoritative full75/67 run. The
+action; direct Python execution is not an authoritative full75/67 run.
+Freeze the workflow and both closed-entry hashes, issue the Source430 F885
+subject/signature/roles, then freeze the cohort and issue the native Vector
+Root subject/signature before a positive native run. The workflow's two
+Source430 zero-hash guards and RAW proof refusal must remain until their
+separate signed inputs and tests are complete. The
 [Ledger 9 status digest](../ledger9-status.md#draft-841-local-successor-boundary)
 tracks the current signed local head and remaining native/CI gates.
 
