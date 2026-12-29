@@ -1,5 +1,23 @@
 # Ledger 9 adoption on the Rust AST line
 
+## PR #841 retained-byte RAW workflow checkpoint — 29 December 2026
+
+The clean signed canonical local head `05f7b838` extends the `bd483547`
+Source430/native Vector integration. Seven RAW proof workflow preflights now
+launch a retained-byte closed entry before importing the selector. An
+independent review passed for these exact source bytes only. At this head,
+focused checks passed 55/55 on macOS arm64, 15/15 in offline Docker Linux
+arm64 and 15/15 in offline emulated Docker `linux/amd64`. The retained receipt
+is `ledger9-pr841-raw-proof-selector-20261229/canonical-closed-bootstrap-05f7b838-20261229.md`
+under local evidence.
+
+The distinct RAW input-selection policy and signature are absent, so the
+routes still refuse before proof execution. Rust `build.rs` and proof-owner
+imports need separate exact-byte binding at use. Two Source430 zero-hash
+workflow guards remain. The published older draft #841 is red; this local
+checkpoint does not qualify a fresh proof, native x86 execution, funded
+default-strict application/replay or hosted CI.
+
 ## PR #841 canonical local source checkpoint — 29 December 2026
 
 PR #839 is merged; draft #841 is still published at its older failing head.

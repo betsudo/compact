@@ -90,6 +90,27 @@ command passed 7/7 on Mac and Docker arm64. Mount the exact committed tree
 and authentic Git metadata read-only for Docker. Emulated amd64 is a fast
 source check, not native x86 qualification.
 
+At clean signed canonical local `05f7b838`, the seven RAW proof preflights
+launch a retained-byte closed entry before selector import. The focused
+workflow and closed-entry roster is:
+
+```sh
+PYTHONPATH=tools/compact-rust-backend:.github/scripts python3 -B -m unittest \
+  test_pr841_workflow_draft test_native_vector_pr841_closed_entry -q
+```
+
+That roster passed 15/15 in offline Docker Linux arm64 and emulated
+`linux/amd64`. On macOS arm64 it passed alongside the original RAW and native
+Vector source/refusal rosters, 55/55 total. Independent review passed for
+source only; the retained receipt is
+`ledger9-pr841-raw-proof-selector-20261229/canonical-closed-bootstrap-05f7b838-20261229.md`
+under local evidence. The distinct RAW input-selection policy/signature is
+absent, so no positive proof route is authorized. Rust `build.rs` and later
+proof-owner imports need separate exact-byte binding at use. Two Source430
+zero-hash guards remain, and the published older draft #841 is red. No fresh
+proof, native x86, funded default-strict application/replay or hosted CI is
+qualified by these checks.
+
 These tests check source routing, historical behavior, cross-job custody and
 early refusals. They do not issue either Root subject, run a native x86 owner,
 prove a circuit, verify a fresh proof or apply a funded transaction. The

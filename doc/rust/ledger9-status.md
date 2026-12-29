@@ -7,8 +7,18 @@ retain the detailed, source-bound history.
 
 ## Draft #841 local successor boundary
 
-PR #839 is merged. Draft #841 remains published at its older failing head;
-signed implementation commit `bd483547` remains local, and #841 is not merge-ready.
+PR #839 is merged. Draft #841 remains published at its older failing head.
+Clean signed canonical local `05f7b838` now launches a retained-byte closed
+entry from all seven RAW proof workflow preflights. Independent review passed
+for source only; focused checks passed 55/55 on macOS arm64 and 15/15 each in
+offline Docker Linux arm64 and emulated `linux/amd64`. The distinct RAW
+input-selection policy and signature are absent, so proof routing still
+refuses. Rust `build.rs` and proof-owner imports need separate exact-byte
+binding at use. Two Source430 zero-hash guards remain. This local result does
+not qualify fresh proofs, native x86, funded default-strict
+application/replay or hosted CI; #841 is not merge-ready.
+
+The earlier signed implementation commit `bd483547` remains local.
 Its 26-file direct delta has the same tree as independently reviewed
 `2eeb695`. It adds a distinct Source430 native issuer and closed full75/67
 reader, authenticated cross-job transfer, separate native Vector closed entry
