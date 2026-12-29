@@ -2814,3 +2814,19 @@ uses the same Rust verifier implementation in a separate invocation. Tuple
 wrappers, Unit mutation initializers, RAW/Source430/native/workflow, Linux/x86,
 public EntryPoint and real secure two-contract execution remain open. Draft
 #841 is not merge-ready.
+
+### 2026-12-29 — #841 tuple wrapper bounded original proof qualification
+
+The complete original tuple return wrapper proof owner passed at clean
+signed `3c3556fa` under its own one-use GO. Independent signed-grant review
+and strict physical-runner output audit passed before cleanup. They matched
+ten original whole-file goldens, 19 commands, three k7 keygens, four fresh
+calls/eight distinct bodies, four funded default-strict applications,
+unchanged replay refusal and changed IR before keys. Receipt SHA-256:
+`d751a298e1ed18dd8cdabb7ffae1c2b157526942216dc8020398be9e4ab49db2`.
+Evidence: `pr841-tuple-proof-final-3c3556fa-20261229/verification.md` under `~/.codex/local-evidence/ledger9-shared-call-proof-binding-20261224/`, SHA-256 `c943c0cb410361c90190b5fe5a956c415770555f527b5bdab305d64e73347a76`. Folded k7/99 is
+the current signed source geometry. This Darwin arm64 result uses separate
+invocations of the same Rust verifier implementation. Unit mutation
+initializers, RAW/Source430/native/workflow, Linux/x86, public EntryPoint
+and real secure two-contract execution remain open. Draft #841 is not
+merge-ready.

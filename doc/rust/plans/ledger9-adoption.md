@@ -3558,3 +3558,20 @@ qualification. After strict audit, its retry's 4.1 GiB target was cleaned and
 a weaker post-cleanup data audit passed. Separate verification invokes the
 same Rust implementation. Tuple wrapper and Unit initializer original proofs,
 native/final-head/two-contract gates remain open.
+
+### 2026-12-29 — #841 tuple wrapper original proof owner qualified locally
+
+At clean signed `3c3556fa`, the original tuple wrapper proof checker exited 0
+under a distinct one-use GO. Independent grant/claim/watchdog review and
+strict pre-cleanup output audit matched 4,168 source inputs, ten whole-file
+original goldens, 23 generated assets, 19 commands, eight models, three k7
+keygens, four calls/eight distinct proof bodies, four funded default-strict
+applications, unchanged replay refusals and changed IR before keys. Receipt
+SHA-256 `d751a298e1ed18dd8cdabb7ffae1c2b157526942216dc8020398be9e4ab49db2`.
+Evidence: `pr841-tuple-proof-final-3c3556fa-20261229/verification.md` under `~/.codex/local-evidence/ledger9-shared-call-proof-binding-20261224/`, SHA-256 `c943c0cb410361c90190b5fe5a956c415770555f527b5bdab305d64e73347a76`. Current folded
+geometry is k7/99; the old k8/130 figure is historical. Mac and
+network-disabled Docker Linux ARM64 source checks passed 23/23 each. The
+4.1 GiB target was cleaned after strict audit; explicit post-cleanup audit
+is weaker. Separate verification reuses the same Rust implementation. Unit
+mutation initializer original proofs and broad native/two-contract gates
+remain open.

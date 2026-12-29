@@ -842,3 +842,20 @@ the same Rust implementation. Tuple wrappers and Unit mutation initializers
 remain as original proof owners; native Linux/x86, public EntryPoint, real
 secure two-contract execution and final-head CI remain open. Draft #841 is
 not merge-ready.
+
+### PR #841 tuple return wrapper original proof owner (29 December 2026)
+
+At clean signed `3c3556fa`, a one-use GO ran the complete original tuple
+wrapper proof checker on Darwin arm64. The checker exited 0; receipt SHA-256
+`d751a298e1ed18dd8cdabb7ffae1c2b157526942216dc8020398be9e4ab49db2`.
+Independent signed-chain review and strict pre-cleanup output audit passed:
+ten whole-file original goldens, 19 commands, three selected k7 keygens, four
+fresh calls/eight distinct proof bodies, four funded default-strict
+applications, unchanged-ledger replay refusals and changed IR before keys.
+The current folded model is k7/99; historical k8/130 belongs to an older
+source epoch. Evidence: `pr841-tuple-proof-final-3c3556fa-20261229/verification.md` under `~/.codex/local-evidence/ledger9-shared-call-proof-binding-20261224/`, SHA-256 `c943c0cb410361c90190b5fe5a956c415770555f527b5bdab305d64e73347a76`. The
+physical runner source was rehashed before the 4.1 GiB target was cleaned;
+post-cleanup custody is weaker. Separate verification used the same Rust
+implementation. Unit mutation initializers remain as the last original proof
+owner; native Linux/x86, public EntryPoint, secure two-contract execution and
+final-head CI remain open. Draft #841 is not merge-ready.

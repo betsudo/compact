@@ -196,3 +196,17 @@ see `pr841-field-proof-final-7377c6b4-20261229/verification.md` under `~/.codex/
 cleaned only after strict audit. This is Darwin arm64 and same-implementation
 separate verifier evidence; tuple and Unit proof owners, native Linux and
 secure two-contract qualification remain open.
+
+## Runtime-120 original tuple wrapper proof boundary — 2026-12-29
+
+At clean signed `3c3556fa`, the complete original tuple wrapper checker
+exited 0 under its own signed one-use GO. Independent grant review and
+strict pre-cleanup audit matched ten original whole-file goldens, three
+selected k7 keygens, four fresh calls/eight proof bodies, funded
+default-strict applications, unchanged-ledger replay refusals and changed
+IR before keys. The receipt is
+`d751a298e1ed18dd8cdabb7ffae1c2b157526942216dc8020398be9e4ab49db2`;
+see `pr841-tuple-proof-final-3c3556fa-20261229/verification.md` under `~/.codex/local-evidence/ledger9-shared-call-proof-binding-20261224/`, SHA-256 `c943c0cb410361c90190b5fe5a956c415770555f527b5bdab305d64e73347a76`. Current folded geometry
+is k7/99. The exclusive target was cleaned only after strict audit. This
+is Darwin arm64 and same-implementation separate verifier evidence; Unit
+proofs, native Linux and secure two-contract qualification remain open.
