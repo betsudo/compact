@@ -97,11 +97,11 @@ All seven original readable non-proof invocations have separate, independently
 audited Mac SDK results at historical source heads, covering 108 goldens.
 They do not establish final-head or proof qualification.
 
-Next qualify the seven proof routes. The sealed workflow still has fourteen
-historical readable SDK calls and old RAW flags. After the local owner gates
-pass, sign a new versioned
-workflow and delegation with historical pass and live
-refusal controls before one full #841 CI run. Source430 v3 requires the sealed
+All seven original proof routes have bounded, independently audited Darwin
+arm64 results at historical source heads. The sealed workflow still has
+fourteen historical readable SDK calls and old RAW flags. Next qualify the
+signed RAW, Source430, native and workflow successors with historical pass
+and live refusal controls before the final frozen-head Linux and CI gates. Source430 v3 requires the sealed
 workflow as the live physical and committed body; use a versioned Source430
 successor for the new workflow and retain an old-checkout pass control. Public
 EntryPoint and real two-contract joint finalization remain held; the broad
@@ -2830,3 +2830,29 @@ invocations of the same Rust verifier implementation. Unit mutation
 initializers, RAW/Source430/native/workflow, Linux/x86, public EntryPoint
 and real secure two-contract execution remain open. Draft #841 is not
 merge-ready.
+
+### 2026-12-29 — #841 Unit mutation initializer bounded original proof qualification
+
+At clean signed `c0ecaf38`, the complete original Unit mutation initializer
+proof checker exited 0 under its own signed one-use Darwin arm64 GO.
+Independent signed-chain review and strict physical-runner audit passed before
+target cleanup: 17 original whole-file goldens, 13 ZKIR models, two selected
+k7/61 keygens, 23 commands, four fresh calls/eight distinct proof bodies, four
+funded default-strict applications, unchanged-ledger `IntentAlreadyExists`
+replay refusals, and separate changed-IR and changed-program refusals before
+keys or state. Receipt SHA-256
+`f74583442af0b7ba1f8bde3a81475f6845620256823fc2fd43764a8f62f1196f`.
+
+Evidence: `pr841-unit-proof-final-c0ecaf38-20261229/verification.md` under
+`~/.codex/local-evidence/ledger9-shared-call-proof-binding-20261224/`, SHA-256
+`e94b29ae4bf51b8dc396abac6ba863fe9040d0d486e95131d7f97028d5c46d16`.
+
+Mac and network-disabled Docker Linux ARM64 source checks passed 14/14 each.
+The exclusive 4.1 GiB target was cleaned after strict audit; postcleanup
+custody is explicitly weaker. Separate verification invokes the same Rust
+implementation.
+
+This closes the bounded original proof-owner list locally;
+RAW/Source430/native/workflow/final-head CI, native Linux/x86, public
+generated EntryPoint and real secure two-contract execution remain open. Draft
+#841 is not merge-ready.
