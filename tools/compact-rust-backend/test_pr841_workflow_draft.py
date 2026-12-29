@@ -53,8 +53,34 @@ class WorkflowDraftTests(unittest.TestCase):
         ):
             self.assertIn("test -f " + path, guard)
             self.assertFalse((ROOT / path).exists())
-        self.assertEqual(self.workflow.count("0" * 64 + "  .github/scripts/source430_pr841_entry.py"), 1)
+        self.assertIn("test -f .github/scripts/source430_pr841_native_entry.py", guard)
+        self.assertEqual(self.workflow.count("0" * 64 + "  .github/scripts/source430_pr841_native_entry.py"), 2)
         self.assertEqual(self.workflow.count("0" * 64 + "  .github/scripts/native_vector_pr841_entry.py"), 2)
+
+    def test_source430_uses_native_hydrate_and_closed_consumer(self):
+        hydrate = step(self.workflow, "fixture-freshness",
+                       "Prepare current Rust and Program fixture inputs")
+        consumer = step(self.workflow, "fixture-freshness",
+                        "Check full75 current fixtures through delegated PR841 native consumer")
+        entry = ".github/scripts/source430_pr841_native_entry.py"
+        self.assertIn(entry + " hydrate --fixed-profile pr841-runtime120-v1", hydrate)
+        self.assertIn("--policy .github/pr841-source430-fixture/delegation.json", hydrate)
+        self.assertNotIn("--history-bridge", hydrate)
+        self.assertIn(entry + " consume", consumer)
+        for flag in (
+            "--fixture-source current", "--current-emission-schema corpus-pr841-runtime120-v1",
+            "--current-readable75", "--current-emission-admission-sha256",
+            "--current-emission-reproduction-admission-sha256",
+            "--current-emission-v2-map-sha256", "--current-emission-compiler-import-context",
+            "--current-emission-source430-inputs-root", "--current-emission-caller-receipt-root",
+            "--current-emission-caller-receipt-path caller-receipt.json",
+            "--current-emission-caller-receipt-sha256", "--current-emission-consumer-evidence-root",
+            "--rustfmt", "--retain-output",
+        ):
+            self.assertIn(flag, consumer)
+        self.assertNotIn("python3 - <<", consumer)
+        self.assertNotIn("--history-bridge", consumer)
+        self.assertEqual(self.workflow.count("0" * 64 + "  " + entry), 2)
 
     def assert_readable_owner_roster(self, workflow):
         # Keep every original mode, source, argv and output while selecting its
@@ -142,8 +168,22 @@ class WorkflowDraftTests(unittest.TestCase):
             with self.subTest(job=job, name=name):
                 body = step(self.workflow, job, name)
                 self.assertLess(body.index("exit 1"), body.index("--current-readable-raw"))
-        self.assertEqual(self.workflow.count("--current-readable-raw"), 7)
-        self.assertNotIn("--current-readable-raw-profile", self.workflow)
+        self.assertEqual(len(re.findall(r"--current-readable-raw(?=\s|$)", self.workflow)), 7)
+        self.assertIn("raw_profile='--current-readable-raw-profile pr841-runtime120-v1'",
+                      self.workflow)
+        self.assertIn("PR841 native Vector pair remains held: $gate", self.workflow)
+
+    def test_named_shards_and_wallet_select_explicit_profile_behind_holds(self):
+        named = step(self.workflow, "native-scenarios",
+                     "Run assigned named native scenarios with proofs")
+        wallet = step(self.workflow, "native-backend",
+                      "Check and test native Rust backend")
+        self.assertLess(named.index("exit 1"), named.index("check_compactc_target.py"))
+        self.assertIn('--proof --scenario-shard "$SHARD" --current-readable-raw '
+                      '--current-readable-raw-profile pr841-runtime120-v1', named)
+        self.assertLess(wallet.index("exit 1"), wallet.index("check_native_ci.sh"))
+        self.assertIn("--wallet-only --current-readable-raw "
+                      "--current-readable-raw-profile=pr841-runtime120-v1", wallet)
 
 
 if __name__ == "__main__":

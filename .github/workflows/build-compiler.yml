@@ -344,7 +344,8 @@ jobs:
           test -f .github/vector-native-pr841-v1/delegation.json
           test -f .github/vector-native-pr841-v1/delegation.json.asc
           test -f .github/vector-native-pr841-v1/cohort-context.json
-          test -f .github/scripts/source430_pr841_entry.py
+          test -f .github/scripts/source430_pr841_native_entry.py
+          test -f .github/scripts/authorize_source430_pr841_inputs.py
           test -f .github/scripts/native_vector_pr841_entry.py
           test -f .github/scripts/native_vector_pr841_qualification_inputs.py
           test -f tools/compact-rust-backend/current_vector_pr841_qualification.py
@@ -354,10 +355,10 @@ jobs:
           # Current75 successor uses a separate, Root-signed entry profile.
           printf '%s\n' 'be9a2a5eada8c89c1c399fdfb8397179e877c20d8db0739c802f726d4d0e69fd  /usr/bin/python3.14' | \
             /usr/bin/sha256sum --check --strict > "$RUNNER_TEMP/current75-entry-python.sha256.log" 2>&1
-          /usr/bin/timeout --signal=TERM --kill-after=5s 60s \
-            /usr/bin/python3.14 -I -S -B .github/scripts/source430_pr841_entry.py hydrate --fixed-profile pr841-runtime120-v1 --help \
-            > "$RUNNER_TEMP/current75-entry-help.stdout.log" 2> "$RUNNER_TEMP/current75-entry-help.stderr.log"
-          grep -Fq -- '--policy-signature' "$RUNNER_TEMP/current75-entry-help.stdout.log"
+          # The production entry exposes hydrate/consume, not an argparse help
+          # route. A signed delegation is required before invoking either action.
+          test -f .github/scripts/source430_pr841_native_entry.py
+          test -f .github/scripts/authorize_source430_pr841_inputs.py
 
       - name: Retain native current75 entry startup diagnostics
         if: always()
@@ -730,48 +731,43 @@ jobs:
           set -euo pipefail
           evidence="$RUNNER_TEMP/current-source430-authority"
           mkdir -m 700 "$evidence"
-          printf '%s\n' '0000000000000000000000000000000000000000000000000000000000000000  .github/scripts/source430_pr841_entry.py' | /usr/bin/sha256sum --check --strict
-          /usr/bin/python3.14 -I -S -B .github/scripts/source430_pr841_entry.py hydrate --fixed-profile pr841-runtime120-v1 --history-bridge f12-domains-v1 \
+          printf '%s\n' '0000000000000000000000000000000000000000000000000000000000000000  .github/scripts/source430_pr841_native_entry.py' | /usr/bin/sha256sum --check --strict
+          /usr/bin/python3.14 -I -S -B .github/scripts/source430_pr841_native_entry.py hydrate --fixed-profile pr841-runtime120-v1 \
             --policy .github/pr841-source430-fixture/delegation.json \
             --policy-signature .github/pr841-source430-fixture/delegation.json.asc \
             --inputs-root "$RUNNER_TEMP/fixture-source430-inputs" \
             --source-sha "$SOURCE_SHA" --context "$CURRENT_IMPORT_CONTEXT" \
             --evidence-root "$evidence" > "$RUNNER_TEMP/current-source430-hydrate.json"
-      - name: Check full75 current fixtures with independent native import context
+      - name: Check full75 current fixtures through delegated PR841 native consumer
         run: |
-          COMPACTC="$GITHUB_WORKSPACE/tools/compact-rust-backend/tests/current-emission-native/compiler/compactc" \
-          python3 - <<'PY_SOURCE430_FIXTURE_CHECK' > "$RUNNER_TEMP/current75.stdout.log" 2> "$RUNNER_TEMP/current75.stderr.log"
-          import hashlib, json, os, pathlib, subprocess, sys
-          root=pathlib.Path(os.environ['GITHUB_WORKSPACE'])
-          receipt=json.loads((pathlib.Path(os.environ['RUNNER_TEMP'])/'current-source430-authority/caller-receipt.json').read_bytes())
-          assert receipt['schema']=='root-delegated-pr841-runtime120-source430-hydration-caller-receipt/v1' and receipt['scope']=='BYTE_INPUT_CONSISTENCY_ONLY'
-          assert receipt['fixedProfile']=='pr841-runtime120-v1' and receipt['oraclePurpose']=='RUST_PROGRAMS_BYTE_EQUALITY_ONLY'
-          sys.path.insert(0,str(root/'tools/compact-rust-backend'))
-          import current_emission_history_bridge as readable_bridge
-          assert receipt['currentReadableRust75']==readable_bridge.readable75_contract()
-          assert receipt['historicalOracleSource69']=='430ddb7bc3113f3a028e2099c531ac75e222bb16e588743306b8e6bae7ed15e8'
-          assert receipt['currentCompilerSource69']=='8460b9a651c97b0a65f113aef16211cc3c340d6b5938400ecaa158bf1161f73c'
-          assert receipt['predecessorCompilerSource69']=='352ee3b73bef8ba3db222b60b9693f49d7413980df407077e5295eb61ba1ecfc'
-          assert receipt['currentCompilerReuseSHA256']=='456cef2c9766d6d36aa63dcb25f09d441f3d55a22fbc58158956bd8bddb4380f'
-          predecessor=receipt['predecessorDelegation']
-          assert predecessor['verificationMethod']=='GPGV_EXACT_PINNED_PUBLIC_KEYRING' and predecessor['fingerprint']=='F8851C118C66BF98DB9B1B5DB75A9FB8C6327844'
-          assert predecessor['policySHA256']=='d628221e27ed9ced4b66a4a399bc18f34667767cbd0a831f86c947305fa368e9'
-          assert predecessor['signatureSHA256']=='237cffc37f954f63f87a4d4da28942c90cb6155c255b3ce652a4264bef2e405f'
-          assert predecessor['keySHA256']=='b0805d6781792f7cc9d49a864315af1511c5a246975c8415073182061f59cf62'
-          assert receipt['context']==json.loads(os.environ['CURRENT_IMPORT_CONTEXT']) and receipt['qualified'] is False and receipt['source69Issued'] is False
-          prefix='tools/compact-rust-backend/tests/current-emission-corpus-source430/'
-          outputs=receipt['outputs'];args=[]
-          for name,flag in [('admission.json','--current-emission-admission'),('reproduction.json','--current-emission-reproduction-admission'),('authority/qualification-map.json','--current-emission-v2-map')]:
-              pin=outputs[prefix+name];assert pin['path']==prefix+name
-              raw=(root/pin['path']).read_bytes();assert len(raw)==pin['bytes'] and hashlib.sha256(raw).hexdigest()==pin['sha256']
-              args += [flag,pin['path'],flag+'-sha256',pin['sha256']]
-          result=subprocess.run([sys.executable,'-X','faulthandler','-u','tools/compact-rust-backend/check_fixture_outputs.py',
-              '--fixture-source','current','--current-emission-schema','corpus-pr841-runtime120-v1','--current-readable75',*args,
-              '--current-emission-compiler-import-context',os.environ['CURRENT_IMPORT_CONTEXT']],stdout=subprocess.PIPE)
-          sys.stdout.buffer.write(result.stdout);sys.stdout.buffer.flush()
-          if result.returncode:raise SystemExit(result.returncode)
-          assert result.stdout.splitlines()[-1:]==[b'Checked 75 fixtures; 0 stale; 0 failed']
-          PY_SOURCE430_FIXTURE_CHECK
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/current-source430-authority"
+          consumer="$RUNNER_TEMP/current75-consumer-evidence"
+          mkdir -m 700 "$consumer"
+          receipt_sha=$(sha256sum "$evidence/caller-receipt.json" | cut -d ' ' -f1)
+          admission=tools/compact-rust-backend/tests/current-emission-corpus-source430/admission.json
+          reproduction=tools/compact-rust-backend/tests/current-emission-corpus-source430/reproduction.json
+          map=tools/compact-rust-backend/tests/current-emission-corpus-source430/authority/qualification-map.json
+          admission_sha=$(sha256sum "$admission" | cut -d ' ' -f1)
+          reproduction_sha=$(sha256sum "$reproduction" | cut -d ' ' -f1)
+          map_sha=$(sha256sum "$map" | cut -d ' ' -f1)
+          rustfmt=$(command -v rustfmt)
+          export COMPACTC="$GITHUB_WORKSPACE/tools/compact-rust-backend/tests/current-emission-native/compiler/compactc"
+          test -x "$COMPACTC"
+          printf '%s\n' '0000000000000000000000000000000000000000000000000000000000000000  .github/scripts/source430_pr841_native_entry.py' | /usr/bin/sha256sum --check --strict
+          /usr/bin/python3.14 -I -S -B .github/scripts/source430_pr841_native_entry.py consume \
+            --fixture-source current --current-emission-schema corpus-pr841-runtime120-v1 --current-readable75 \
+            --current-emission-admission "$admission" --current-emission-admission-sha256 "$admission_sha" \
+            --current-emission-reproduction-admission "$reproduction" --current-emission-reproduction-admission-sha256 "$reproduction_sha" \
+            --current-emission-v2-map "$map" --current-emission-v2-map-sha256 "$map_sha" \
+            --current-emission-compiler-import-context "$CURRENT_IMPORT_CONTEXT" \
+            --current-emission-source430-inputs-root "$RUNNER_TEMP/fixture-source430-inputs" \
+            --current-emission-caller-receipt-root "$evidence" \
+            --current-emission-caller-receipt-path caller-receipt.json --current-emission-caller-receipt-sha256 "$receipt_sha" \
+            --current-emission-consumer-evidence-root "$consumer" \
+            --rustfmt "$rustfmt" --retain-output "$RUNNER_TEMP/current75-retained" \
+            > "$RUNNER_TEMP/current75.stdout.log" 2> "$RUNNER_TEMP/current75.stderr.log"
+          test "$(tail -n 1 "$RUNNER_TEMP/current75.stdout.log")" = 'Checked 75 fixtures; 0 stale; 0 failed'
       - name: Retain fixture lane diagnostics
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -2059,7 +2055,7 @@ jobs:
           python3 tools/compact-rust-backend/record_compiler_recipe.py --compiler "$COMPACTC" --output "$RUNNER_TEMP/compact-vector-component-products-recipe"
           ZKIR="$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir"
           TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
-          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_vector_component_products_proof.py --compiler-receipt "$RUNNER_TEMP/compact-vector-component-products-recipe/receipt.json" --ts-runtime "$TS_RUNTIME" --zkir "$ZKIR" --output "$RUNNER_TEMP/compact-vector-component-products-proof" --current-readable-raw
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_vector_component_products_proof.py --compiler-receipt "$RUNNER_TEMP/compact-vector-component-products-recipe/receipt.json" --ts-runtime "$TS_RUNTIME" --zkir "$ZKIR" --output "$RUNNER_TEMP/compact-vector-component-products-proof" --current-readable-raw --current-readable-raw-profile pr841-runtime120-v1
 
       - name: Retain failed nested-product qualification diagnostics
         if: failure() && steps.vector_component_products.outcome == 'failure'
@@ -2080,7 +2076,7 @@ jobs:
           python3 tools/compact-rust-backend/record_compiler_recipe.py --compiler "$COMPACTC" --output "$RUNNER_TEMP/compact-nested-component-products-recipe"
           ZKIR="$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir"
           TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
-          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_nested_component_products_proof.py --compiler-receipt "$RUNNER_TEMP/compact-nested-component-products-recipe/receipt.json" --ts-runtime "$TS_RUNTIME" --zkir "$ZKIR" --output "$RUNNER_TEMP/compact-nested-component-products-proof" --current-readable-raw
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_nested_component_products_proof.py --compiler-receipt "$RUNNER_TEMP/compact-nested-component-products-recipe/receipt.json" --ts-runtime "$TS_RUNTIME" --zkir "$ZKIR" --output "$RUNNER_TEMP/compact-nested-component-products-proof" --current-readable-raw --current-readable-raw-profile pr841-runtime120-v1
 
       - name: Retain failed nested component product diagnostics
         if: failure() && steps.nested_component_products.outcome == 'failure'
@@ -2102,7 +2098,7 @@ jobs:
           for gate in stateful_local_vector_widening stateful_vector_value_widening; do
             env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u "tools/compact-rust-backend/check_${gate}_proof.py" \
               --compiler-receipt "$RUNNER_TEMP/compact-nested-component-products-recipe/receipt.json" --ts-runtime "$TS_RUNTIME" --zkir "$ZKIR" \
-              --output "$RUNNER_TEMP/compact-ledger9-vector-proofs/$gate" --current-readable-raw
+              --output "$RUNNER_TEMP/compact-ledger9-vector-proofs/$gate" --current-readable-raw --current-readable-raw-profile pr841-runtime120-v1
           done
 
       - name: Retain nested product proof diagnostics
@@ -2703,6 +2699,13 @@ jobs:
           TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
           python3 tools/compact-rust-backend/record_compiler_recipe.py --compiler "$COMPACTC" --output "$RUNNER_TEMP/compact-nested-component-products-recipe"
           for gate in stateful_product_vector_widening direct_stateful_vector_literal_returns fold_vector_result_widening vector_alias_source_widening; do
+            case "$gate" in
+              fold_vector_result_widening|vector_alias_source_widening)
+                raw_profile='--current-readable-raw-profile pr841-runtime120-v1' ;;
+              *)
+                echo "PR841 native Vector pair remains held: $gate" >&2
+                exit 1 ;;
+            esac
             receipt="$RUNNER_TEMP/compact-component-product-vector-recipe/receipt.json"
             if [ "$gate" = stateful_product_vector_widening ]; then receipt="$RUNNER_TEMP/compact-nested-component-products-recipe/receipt.json"; fi
             COMPACT_VECTOR_QUALIFICATION_PROFILE=pr841-runtime120-v1 \
@@ -2710,7 +2713,7 @@ jobs:
             COMPACT_VECTOR_QUALIFICATION_VIEW="$VECTOR_VIEW" COMPACT_VECTOR_QUALIFICATION_VIEW_SHA256="$VECTOR_VIEW_SHA256" \
             env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u "tools/compact-rust-backend/check_${gate}_proof.py" \
               --compiler-receipt "$receipt" --ts-runtime "$TS_RUNTIME" --zkir "$ZKIR" \
-              --output "$RUNNER_TEMP/compact-ledger9-vector-proofs/$gate" --current-readable-raw
+              --output "$RUNNER_TEMP/compact-ledger9-vector-proofs/$gate" --current-readable-raw $raw_profile
           done
 
       - name: Retain component-product Vector proof diagnostics
@@ -2868,7 +2871,7 @@ jobs:
           for gate in vector_product_elements aggregate_literal_projection_widening struct_member_literal_widening; do
             env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u "tools/compact-rust-backend/check_${gate}_proof.py" \
               --compiler-receipt "$RUNNER_TEMP/compact-outer-vector-product-recipe/receipt.json" --ts-runtime "$TS_RUNTIME" --zkir "$ZKIR" \
-              --output "$RUNNER_TEMP/compact-ledger9-vector-proofs/$gate" --current-readable-raw
+              --output "$RUNNER_TEMP/compact-ledger9-vector-proofs/$gate" --current-readable-raw --current-readable-raw-profile pr841-runtime120-v1
           done
 
       - name: Retain outer-Vector product proof diagnostics
@@ -3024,7 +3027,7 @@ jobs:
             COMPACT_RUST_WALLET_HANDOFF="$RUNNER_TEMP/compact-counter-wallet-handoff.bin" \
             COMPACT_RUST_DEPLOY_HANDOFF="$RUNNER_TEMP/compact-counter-deploy-handoff.bin" \
             python3 -X faulthandler -u tools/compact-rust-backend/check_compactc_target.py \
-            --proof --scenario-shard "$SHARD" --current-readable-raw
+            --proof --scenario-shard "$SHARD" --current-readable-raw --current-readable-raw-profile pr841-runtime120-v1
 
   native-backend:
     name: Native Rust backend and wallet qualification
@@ -3158,7 +3161,7 @@ jobs:
         run: |
           echo "PR841 wallet RAW routing is unarmed pending a separately signed proof-capable selector" >&2
           exit 1
-          bash tools/compact-rust-backend/check_native_ci.sh --wallet-only --current-readable-raw
+          bash tools/compact-rust-backend/check_native_ci.sh --wallet-only --current-readable-raw --current-readable-raw-profile=pr841-runtime120-v1
 
 
   e2e-tests:
