@@ -205,8 +205,27 @@ def cargo_command(arguments, environment):
                 if item in {'-p', '--package'}]
     if packages != ['compact-rust-proof-smoke']:
         return args
-    need('--features' not in options and '--all-features' not in options,
-         'ambiguous PR841 RAW Cargo feature selection')
+    feature_flags = [i for i, item in enumerate(options)
+                     if item == '--features' or item == '--all-features'
+                     or item.startswith(('--features=', '-F', '--all-features='))]
+    need(len(feature_flags) <= 1, 'ambiguous PR841 RAW Cargo feature selection')
+    if feature_flags:
+        index = feature_flags[0]
+        flag = options[index]
+        need(flag in {'--features', '--all-features'},
+             'ambiguous PR841 RAW Cargo feature selection')
+        if flag == '--all-features':
+            return args  # The RAW feature is already included.
+        need(index + 1 < len(options), 'missing PR841 RAW Cargo feature list')
+        features = options[index + 1].split(',')
+        need(all(feature and (feature[0].isalnum() or feature[0] == '_')
+                 and all(char.isalnum() or char in '_-./+' for char in feature)
+                 for feature in features) and len(features) == len(set(features)),
+             'ambiguous PR841 RAW Cargo feature selection')
+        if 'current-readable-raw' not in features:
+            features.append('current-readable-raw')
+        args[verb + 2 + index] = ','.join(features)
+        return args
     return args[:boundary] + ['--features', 'current-readable-raw'] + args[boundary:]
 
 

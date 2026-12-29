@@ -4600,8 +4600,8 @@ fn configure_current_readable_raw() {
             // marker or the RAW v3 output-only signature cannot reach Rust.
             let helper_pin = serde_json::json!({
                 "path": "tools/compact-rust-backend/current_readable_raw_proof_runtime120.py",
-                "bytes": 11703, "mode": "100644",
-                "sha256": "3939245cdf343cf3cfb08b6d5e203c9adc009ba1cd971011a7742d9d182eb135"
+                "bytes": 12767, "mode": "100644",
+                "sha256": "21aacba5484791f9ff2e8e43c7d0fe21bff605f251bdd9ef3b734fd3e79315f5"
             });
             let helper = bind_current_raw_pin(&root, &helper_pin);
             let inspect = Command::new("python3")

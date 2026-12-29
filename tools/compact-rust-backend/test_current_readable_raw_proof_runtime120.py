@@ -4,6 +4,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Fail-closed first route for a future signed PR841 RAW proof-input policy."""
 
+import ast
 import copy
 import contextlib
 import hashlib
@@ -101,6 +102,52 @@ class Runtime120ProofInputSelection(unittest.TestCase):
                 self.assertEqual(selected[selected.index('--'):], ['--', '--proof'])
         finally:
             parity._RAW_AUTHORITY = previous
+
+    def test_first_owner_actual_cargo_commands_preserve_and_merge_features(self):
+        owner_commands = {}
+        for node in ast.walk(ast.parse(ROUTE.read_text())):
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) \
+                    and node.func.id == 'execute' and len(node.args) >= 2:
+                try:
+                    owner_commands[ast.literal_eval(node.args[0])] = ast.literal_eval(node.args[1])
+                except (ValueError, TypeError):
+                    continue
+        marker = proof.PREFIX + '0' * 64
+        labels = ('default-runner-check', 'all-features-runner-clippy-without-sdk',
+                  'prepare-runner-inputs', 'build-runner', 'runner-clippy')
+        self.assertTrue(all(label in owner_commands for label in labels))
+        with patch.object(proof, 'selected', return_value=True):
+            for label in labels:
+                original = owner_commands[label]
+                selected = proof.owner_command(original, {proof.MARKER: marker})
+                if label == 'all-features-runner-clippy-without-sdk':
+                    self.assertEqual(selected, original)
+                    continue
+                self.assertEqual(selected.count('--features'), 1)
+                value = selected[selected.index('--features') + 1]
+                if label == 'default-runner-check':
+                    self.assertEqual(value, 'current-readable-raw')
+                else:
+                    self.assertEqual(value, 'vector-component-products,extended-current-api,current-readable-raw')
+                    self.assertEqual(selected[:selected.index('--features')],
+                                     original[:original.index('--features')])
+                    self.assertEqual(selected[selected.index('--features') + 2:],
+                                     original[original.index('--features') + 2:])
+
+    def test_cargo_feature_ambiguity_refuses_before_command(self):
+        marker = proof.PREFIX + '0' * 64
+        base = ['cargo', 'check', '-p', 'compact-rust-proof-smoke']
+        with patch.object(proof, 'selected', return_value=True):
+            for flags in (['--features', 'a,a'], ['--features', 'a,,b'],
+                          ['--features', '--offline'], ['--features', 'a', '--all-features'],
+                          ['--features', 'a', '--features', 'b'], ['-Fa'],
+                          ['--features=a']):
+                with self.subTest(flags=flags), self.assertRaisesRegex(
+                        ValueError, 'PR841 RAW Cargo feature'):
+                    proof.cargo_command(base + flags, {proof.MARKER: marker})
+            selected = proof.cargo_command(base + ['--features', 'current-readable-raw'],
+                                           {proof.MARKER: marker})
+            self.assertEqual(selected, base + ['--features', 'current-readable-raw'])
 
     def test_rust_binding_emitter_requires_marker_and_complete_roster(self):
         table, _ = proof.outputs._v3_table()
