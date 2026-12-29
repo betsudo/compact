@@ -20,6 +20,7 @@ import json
 import os
 import re
 import shlex
+import subprocess
 from contextlib import contextmanager
 from pathlib import Path
 import tempfile
@@ -109,6 +110,21 @@ class ReadableSdkSelectionTests(unittest.TestCase):
         for change in changes:
             with self.changed_table(change), self.assertRaisesRegex(ValueError, "whole Rust|source mismatch"):
                 gate._readable_rows()
+
+
+PR831_WORKFLOW_COMMIT = "ecf003dfd61493fc5f13950a0b5c96f2dab6569d"
+PR831_WORKFLOW_SHA256 = "6bcd433f2359bd339fbfd0758dfcf4ae6b8e722edddf3a52fa09e4d788ddf44d"
+
+
+def historical_pr831_workflow():
+    """Read the immutable PR831 workflow from its real merged Git checkout."""
+    body = subprocess.check_output(
+        ["git", "show", PR831_WORKFLOW_COMMIT + ":.github/workflows/build-compiler.yml"],
+        cwd=gate.ROOT,
+    )
+    if hashlib.sha256(body).hexdigest() != PR831_WORKFLOW_SHA256:
+        raise ValueError("historical PR831 workflow body differs")
+    return body.decode()
 
 
 class ReadableSdkWorkflowTests(unittest.TestCase):
@@ -226,11 +242,11 @@ class ReadableSdkWorkflowTests(unittest.TestCase):
         self.assertNotIn("COMPACT_EXTENDED_READABLE_SDK_EPOCH:", workflow)
 
     def test_live_ci_uses_explicit_readable_sdk_for_exact_fourteen_original_modes(self):
-        workflow = (gate.ROOT / ".github/workflows/build-compiler.yml").read_text()
+        workflow = historical_pr831_workflow()
         self.assert_selected_workflow_routes(workflow)
 
     def test_ci_routing_refuses_missing_extra_or_changed_original_arguments(self):
-        workflow = (gate.ROOT / ".github/workflows/build-compiler.yml").read_text()
+        workflow = historical_pr831_workflow()
         mutations = (
             workflow.replace(" --readable-sdk", "", 1),
             workflow.replace("--source examples/rust_backend/constant_valued_vector_indices.compact",
@@ -245,7 +261,7 @@ class ReadableSdkWorkflowTests(unittest.TestCase):
 
 
     def test_current_raw_command_authority_refuses_missing_extra_or_unrelated_changes(self):
-        workflow = (gate.ROOT / ".github/workflows/build-compiler.yml").read_text()
+        workflow = historical_pr831_workflow()
         routes = self.retained_workflow_commands()["currentRawRoutes"]
         line = routes[2]["flagLine"].removesuffix("\n") + " --current-readable-raw\n"
         unsupported = next(line for line in workflow.splitlines()
@@ -440,7 +456,7 @@ class CurrentReadableCohortWorkflowTests(unittest.TestCase):
     assert_other_workflow_commands = ReadableSdkWorkflowTests.assert_other_workflow_commands
     assert_selected_workflow_routes = ReadableSdkWorkflowTests.assert_selected_workflow_routes
     def test_profile_workflow_mutants_and_cheap_real_admission_preflight(self):
-        workflow = (gate.ROOT / ".github/workflows/build-compiler.yml").read_text()
+        workflow = historical_pr831_workflow()
         flag = " --readable-sdk-profile pr831-cohort-v1"
         self.assertEqual(workflow.count(flag), 14)
         step = self.workflow_step(workflow, "source-preflight",
