@@ -8,6 +8,7 @@ import hashlib
 import gzip
 from pathlib import Path
 import re
+import shlex
 import unittest
 
 
@@ -22,6 +23,13 @@ def step(workflow, job, name):
     body = re.split(r"(?m)^  [a-z][a-z0-9-]*:\n", body, maxsplit=1)[0]
     body = body.split("      - name: " + name + "\n", 1)[1]
     return re.split(r"(?m)^      - name: ", body, maxsplit=1)[0]
+
+
+def readable_commands(workflow, job):
+    body = workflow.split("  " + job + ":\n", 1)[1]
+    body = re.split(r"(?m)^  [a-z][a-z0-9-]*:\n", body, maxsplit=1)[0]
+    return [shlex.split(line.strip()) for line in body.splitlines()
+            if "--readable-sdk-profile " in line]
 
 
 class WorkflowDraftTests(unittest.TestCase):
@@ -48,24 +56,77 @@ class WorkflowDraftTests(unittest.TestCase):
         self.assertEqual(self.workflow.count("0" * 64 + "  .github/scripts/source430_pr841_entry.py"), 1)
         self.assertEqual(self.workflow.count("0" * 64 + "  .github/scripts/native_vector_pr841_entry.py"), 2)
 
-    def test_readable_owner_roster_has_seven_api_and_seven_proof_calls(self):
-        lines = [line.strip() for line in self.workflow.splitlines()
-                 if "--readable-sdk-profile " in line]
-        self.assertEqual(len(lines), 14)
-        self.assertEqual(sum("--readable-sdk-profile runtime120-readable16-v1" in line
-                             for line in lines), 7)
-        proof_profiles = (
-            "literal-vector", "valued-vector", "", "direct-fold", "field", "tuple", "unit"
+    def assert_readable_owner_roster(self, workflow):
+        # Keep every original mode, source, argv and output while selecting its
+        # independently admitted runtime120 owner. A profile count alone misses
+        # a script substituted into another owner's slot.
+        api = (
+            ("constant_vector_projection", "vector-projection", None),
+            ("constant_vector_projection", "constant-valued-vector",
+             "examples/rust_backend/constant_valued_vector_indices.compact"),
+            ("map_size_expression", "map-size-expression", None),
+            ("direct_fold", "direct-fold", None),
+            ("field_return_wrappers", "field-wrappers", None),
+            ("tuple_return_wrappers", "tuple-wrappers", None),
+            ("unit_mutation_initializers", "unit-initializers", None),
         )
-        for name in proof_profiles:
-            profile = "runtime120-readable16-" + (name + "-" if name else "") + "proof-v1"
-            self.assertEqual(sum("--readable-sdk-profile " + profile in line
-                                 for line in lines), 1)
-        self.assertEqual(sum("check_constant_vector_projection_runtime120.py" in line
-                             for line in lines), 2)
-        self.assertEqual(sum("check_constant_valued_vector_indices_proof_runtime120.py" in line
-                             for line in lines), 1)
-        self.assertNotIn("--readable-sdk-profile pr831-cohort-v1", self.workflow)
+        proofs = (
+            ("constant_vector_projection", "vector-projection", "literal-vector", False),
+            ("constant_valued_vector_indices", "constant-valued-vector", "valued-vector", True),
+            ("map_size_expression", "map-size-expression", "", False),
+            ("direct_fold", "direct-fold", "direct-fold", False),
+            ("field_return_wrappers", "field-wrappers", "field", False),
+            ("tuple_return_wrappers", "tuple-wrappers", "tuple", False),
+            ("unit_mutation_initializers", "unit-initializers", "unit", False),
+        )
+        prefix = ["env", "-u", "LD_LIBRARY_PATH", "nix", "develop", ".#compiler",
+                  "--command", "python3", "-X", "faulthandler", "-u"]
+        expected_api = []
+        for script, output, source in api:
+            argv = prefix + [f"tools/compact-rust-backend/check_{script}_runtime120.py",
+                             "--compiler", "$GITHUB_WORKSPACE/result/bin/compactc"]
+            if source:
+                argv += ["--source", source]
+            destination = "$RUNNER_TEMP/compact-" + output
+            argv += ["--output", destination, "--report", destination + ".json",
+                     "--ts-runtime", "$TS_RUNTIME", "--readable-sdk",
+                     "--readable-sdk-profile", "runtime120-readable16-v1"]
+            expected_api.append(argv)
+        expected_proofs = []
+        for script, output, profile_name, valued in proofs:
+            argv = prefix + [f"tools/compact-rust-backend/check_{script}_proof_runtime120.py"]
+            if valued:
+                argv += ["--constant-valued-indices"]
+            argv += ["--compiler", "$GITHUB_WORKSPACE/result/bin/compactc"]
+            if script in {"direct_fold", "field_return_wrappers",
+                          "tuple_return_wrappers", "unit_mutation_initializers"}:
+                argv += ["--zkir", "$ZKIR"]
+            profile = "runtime120-readable16-" + (profile_name + "-" if profile_name else "") + "proof-v1"
+            argv += ["--output", "$RUNNER_TEMP/compact-" + output + "-proof",
+                     "--readable-sdk", "--readable-sdk-profile", profile]
+            expected_proofs.append(argv)
+        self.assertEqual(readable_commands(workflow, "generated-api"), expected_api)
+        self.assertEqual(readable_commands(workflow, "build"), expected_proofs)
+        self.assertEqual(sum("--readable-sdk-profile " in line for line in workflow.splitlines()), 14)
+        self.assertNotIn("--readable-sdk-profile pr831-cohort-v1", workflow)
+
+    def test_readable_owner_roster_has_seven_api_and_seven_proof_calls(self):
+        self.assert_readable_owner_roster(self.workflow)
+
+    def test_readable_owner_roster_refuses_substituted_script_or_arguments(self):
+        changes = (
+            self.workflow.replace("check_map_size_expression_runtime120.py",
+                                  "check_direct_fold_runtime120.py", 1),
+            self.workflow.replace("--source examples/rust_backend/constant_valued_vector_indices.compact",
+                                  "--source examples/rust_backend/constant_vector_projection.compact", 1),
+            self.workflow.replace("--constant-valued-indices", "", 1),
+            self.workflow.replace("--readable-sdk-profile runtime120-readable16-field-proof-v1",
+                                  "--readable-sdk-profile runtime120-readable16-tuple-proof-v1", 1),
+        )
+        for changed in changes:
+            self.assertNotEqual(changed, self.workflow)
+            with self.assertRaises(AssertionError):
+                self.assert_readable_owner_roster(changed)
 
     def test_all_seven_shared_raw_routes_refuse_before_old_selector(self):
         routes = (
