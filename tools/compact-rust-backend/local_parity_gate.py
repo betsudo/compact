@@ -65,8 +65,12 @@ def _current_raw_authority():
     if _RAW_AUTHORITY is None:
         if "COMPACT_CURRENT_READABLE_RAW_EPOCH" not in os.environ:
             return None
-        import current_readable_raw
-        _RAW_AUTHORITY = current_readable_raw
+        if os.environ["COMPACT_CURRENT_READABLE_RAW_EPOCH"].startswith("pr841-runtime120-v1:"):
+            import current_readable_raw_proof_runtime120 as current_raw
+            _RAW_AUTHORITY = current_raw
+        else:
+            import current_readable_raw
+            _RAW_AUTHORITY = current_readable_raw
     _RAW_AUTHORITY.selected()  # Refuse marker removal/mutation after selection.
     return _RAW_AUTHORITY
 

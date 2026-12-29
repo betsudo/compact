@@ -4595,6 +4595,72 @@ fn configure_current_readable_raw() {
             .parent()
             .unwrap()
             .to_owned();
+        if marker.starts_with("pr841-runtime120-v1:") {
+            // This branch has a distinct Root-signed input selector. A bare
+            // marker or the RAW v3 output-only signature cannot reach Rust.
+            let helper_pin = serde_json::json!({
+                "path": "tools/compact-rust-backend/current_readable_raw_proof_runtime120.py",
+                "bytes": 11703, "mode": "100644",
+                "sha256": "3939245cdf343cf3cfb08b6d5e203c9adc009ba1cd971011a7742d9d182eb135"
+            });
+            let helper = bind_current_raw_pin(&root, &helper_pin);
+            let inspect = Command::new("python3")
+                .args(["-I", "-B"])
+                .arg(&helper)
+                .arg("--inspect-authority-json")
+                .current_dir(&root)
+                .output()
+                .expect("run PR841 RAW proof-input inspector");
+            assert!(
+                inspect.status.success(),
+                "PR841 RAW proof-input authority refused: {}",
+                String::from_utf8_lossy(&inspect.stderr)
+            );
+            let report: serde_json::Value =
+                serde_json::from_slice(&inspect.stdout).expect("PR841 RAW inspection JSON");
+            assert_eq!(
+                report["schema"],
+                "compact-pr841-runtime120-raw-proof-inspection/v1"
+            );
+            assert_eq!(report["grant"], "RAW_PROOF_INPUT_SELECTION_ONLY");
+            let roles = report["inputs"]
+                .as_array()
+                .expect("complete PR841 RAW roles");
+            assert!(
+                roles.len() >= 1055 && roles.len() <= 1200,
+                "bounded PR841 RAW roles"
+            );
+            let mut seen = std::collections::BTreeSet::new();
+            for role in roles {
+                assert!(
+                    seen.insert(role["path"].as_str().expect("PR841 RAW role path")),
+                    "duplicate PR841 RAW role"
+                );
+                bind_current_raw_pin(&root, role);
+            }
+            assert!(
+                roles.iter().any(|role| role == &helper_pin),
+                "pinned PR841 reader missing"
+            );
+            let emitted = Command::new("python3")
+                .args(["-I", "-B"])
+                .arg(&helper)
+                .arg("--emit-rust")
+                .current_dir(&root)
+                .output()
+                .expect("run PR841 RAW proof-input binding emitter");
+            assert!(
+                emitted.status.success(),
+                "PR841 RAW bindings refused: {}",
+                String::from_utf8_lossy(&emitted.stderr)
+            );
+            for role in roles {
+                bind_current_raw_pin(&root, role);
+            }
+            std::fs::write(destination, &emitted.stdout).unwrap();
+            println!("cargo::rustc-env=COMPACT_CURRENT_READABLE_RAW_COMPILED_EPOCH={marker}");
+            return;
+        }
         // This caller runs first. Authenticate the fixed reader/wrapper and
         // every returned pin before invoking emission or accepting its bytes.
         let (inspection, _) = inspect_current_raw_authority(&root);

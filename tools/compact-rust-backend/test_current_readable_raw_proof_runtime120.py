@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+# This file is part of Compact.
+# Copyright (C) 2026 Midnight Foundation
+# SPDX-License-Identifier: Apache-2.0
+"""Fail-closed first route for a future signed PR841 RAW proof-input policy."""
+
+import copy
+import contextlib
+import hashlib
+import io
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import current_readable_raw_proof_runtime120 as proof
+import local_parity_gate as parity
+import proof_commands
+
+
+ROOT = proof.ROOT
+ROUTE = ROOT / 'tools/compact-rust-backend/check_vector_component_products_proof.py'
+
+
+class Runtime120ProofInputSelection(unittest.TestCase):
+    def route(self, *extra):
+        with tempfile.TemporaryDirectory(prefix='pr841-raw-route-') as directory:
+            output = Path(directory) / 'proof-output'
+            command = [sys.executable, '-B', str(ROUTE),
+                       '--compiler-receipt', str(Path(directory) / 'absent-recipe.json'),
+                       '--ts-runtime', str(Path(directory) / 'absent-runtime'),
+                       '--zkir', str(Path(directory) / 'absent-zkir'),
+                       '--output', str(output), *extra]
+            env = dict(os.environ, PYTHONDONTWRITEBYTECODE='1')
+            env.pop(proof.MARKER, None)
+            result = subprocess.run(command, cwd=ROOT, env=env, capture_output=True,
+                                    text=True, timeout=45)
+            self.assertFalse(output.exists(), 'refusal must precede proof output creation')
+            return result
+
+    def test_new_profile_requires_real_signed_policy_before_any_output(self):
+        result = self.route('--current-readable-raw',
+                            '--current-readable-raw-profile', proof.PROFILE)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('distinct signed PR841 RAW proof-input policy required', result.stderr)
+        self.assertFalse((ROOT / proof.POLICY).exists())
+
+    def test_new_profile_requires_explicit_selection(self):
+        result = self.route('--current-readable-raw-profile', proof.PROFILE)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('requires explicit --current-readable-raw', result.stderr)
+
+    def test_old_profile_still_refuses_changed_live_runtime(self):
+        result = self.route('--current-readable-raw')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('physical current RAW pin identity differs', result.stderr)
+
+    def test_changed_runtime_or_owner_roster_refuses_before_policy(self):
+        table, roles = proof.outputs._v3_table()
+        projected = {'status': 'UNARMED_DATA_REVIEWED',
+                     'counts': {'compilerSources': 69, 'runtimeSources': 120,
+                                'contextSources': 189}}
+        with patch.object(proof.outputs, '_v3_table', return_value=(table, roles)), \
+             patch.object(proof.view, 'validate', return_value=dict(
+                 projected, counts=dict(projected['counts'], runtimeSources=119))):
+            with self.assertRaisesRegex(ValueError, '69\\+120 RAW source roster'):
+                proof._input_roster()
+        changed = copy.deepcopy(table)
+        changed['owners'].pop()
+        with patch.object(proof.outputs, '_v3_table', return_value=(changed, roles)), \
+             patch.object(proof.view, 'validate', return_value=projected):
+            with self.assertRaisesRegex(ValueError, 'RAW source roster'):
+                proof._input_roster()
+
+    def test_mixed_inherited_epoch_refuses_without_setting_marker(self):
+        table = {'owners': [{}] * 25}
+        env = {proof.MARKER: proof.old.TABLE_SHA256}
+        with patch.object(proof, '_signed_selection', return_value=(table, b'subject', [])):
+            with self.assertRaisesRegex(ValueError, 'inherited current RAW epoch differs'):
+                proof.activate(True, env)
+        self.assertEqual(env[proof.MARKER], proof.old.TABLE_SHA256)
+
+    def test_new_marker_dispatches_cargo_and_refuses_unwired_family_child(self):
+        marker = proof.PREFIX + '0' * 64
+        previous = parity._RAW_AUTHORITY
+        parity._RAW_AUTHORITY = None
+        try:
+            with patch.dict(os.environ, {proof.MARKER: marker}), \
+                 patch.object(proof, 'selected', return_value=True):
+                self.assertIs(parity._current_raw_authority(), proof)
+                owner = [sys.executable, 'check_stateful_product_vector_widening.py']
+                with self.assertRaisesRegex(ValueError, 'child profile is not wired'):
+                    proof.owner_command(owner, os.environ)
+                command = ['cargo', 'run', '-p', 'compact-rust-proof-smoke', '--', '--proof']
+                selected = proof_commands.command(command, os.environ)
+                self.assertEqual(selected[:selected.index('--')][-4:],
+                                 ['--profile', 'proof-checks', '--features', 'current-readable-raw'])
+                self.assertEqual(selected[selected.index('--'):], ['--', '--proof'])
+        finally:
+            parity._RAW_AUTHORITY = previous
+
+    def test_rust_binding_emitter_requires_marker_and_complete_roster(self):
+        table, _ = proof.outputs._v3_table()
+        raw = b'hypothetical-signed-selection-tested-only-in-memory'
+        with patch.object(proof, '_signed_selection', return_value=(table, raw, [])):
+            with self.assertRaisesRegex(ValueError, 'explicit PR841 RAW build marker'):
+                proof.emit_rust()
+            with patch.dict(os.environ, {proof.MARKER: proof._epoch(raw)}):
+                output = io.StringIO()
+                with contextlib.redirect_stdout(output):
+                    proof.emit_rust()
+        body = output.getvalue()
+        self.assertEqual(body.count('RawBinding { owner:'), 25)
+        self.assertEqual(body.count('RawSdkBinding { owner:'), 56)
+        self.assertIn('CURRENT_RAW_SDK_METADATA', body)
+
+    def test_changed_detached_signature_refuses_in_pinned_verifier(self):
+        subject = proof.old._physical_file(proof.outputs.AUTHORITY)[0]
+        signature = proof.old._physical_file(proof.outputs.SIGNATURE)[0]
+        keyring = proof.old._physical(proof.outputs.KEYRING)
+        lines = signature.splitlines(keepends=True)
+        lines[3] = lines[3][:20] + (b'A' if lines[3][20:21] != b'A' else b'B') + lines[3][21:]
+        bad = b''.join(lines)
+        self.assertNotEqual(bad, signature)
+        with self.assertRaisesRegex(ValueError, 'signed v3 RAW-only output authority required'):
+            proof.outputs._verify_signature(subject, bad, keyring)
+
+    def test_rust_build_branch_precedes_historical_v2_reader(self):
+        body = (ROOT / 'tools/compact-rust-proof-smoke/build.rs').read_text()
+        helper = (ROOT / 'tools/compact-rust-backend/current_readable_raw_proof_runtime120.py').read_bytes()
+        self.assertIn('if marker.starts_with("pr841-runtime120-v1:")', body)
+        self.assertIn('"--inspect-authority-json"', body)
+        self.assertIn('"bytes": %d' % len(helper), body)
+        self.assertIn('"sha256": "%s"' % hashlib.sha256(helper).hexdigest(), body)
+        self.assertLess(body.index('if marker.starts_with("pr841-runtime120-v1:")'),
+                        body.index('let (inspection, _) = inspect_current_raw_authority(&root);',
+                                   body.index('fn configure_current_readable_raw()')))
+
+
+if __name__ == '__main__':
+    unittest.main()
