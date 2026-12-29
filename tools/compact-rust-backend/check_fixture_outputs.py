@@ -43,7 +43,6 @@ import current_emission_gate
 import current_emission_derived_gate
 import current_emission_corpus_epoch_gate
 import current_emission_source430_gate
-import source430_pr841_reader
 
 # Compatibility alias for existing evidence scripts. The mapping is owned once.
 EXTRA_SOURCES = fixture_inventory.extra_sources(ROOT)
@@ -175,7 +174,8 @@ def main() -> int:
                         help="formatter executable (default: rustfmt from PATH)")
     args = parser.parse_args()
 
-    with FixtureOutputAudit(args.retain_output, ROOT, update=args.update) as audit:
+    with FixtureOutputAudit(args.retain_output, ROOT, update=args.update,
+                            defer_create=args.current_emission_schema == "corpus-pr841-runtime120-v1") as audit:
         return check(args, audit, parser)
 
 
@@ -244,7 +244,10 @@ def check(args, audit: FixtureOutputAudit, parser) -> int:
         if boot is None or not boot.isolated():
             parser.error("PR841 full75 requires the closed native Linux x86 entry")
         boot.check()
-    current_reader = (source430_pr841_reader if pr841_v1 else
+        import source430_pr841_reader as pr841_reader
+    else:
+        pr841_reader = None
+    current_reader = (pr841_reader if pr841_v1 else
                       current_emission_source430_gate if source430_requested else
                       current_emission_corpus_epoch_gate if epoch_requested else
                       current_emission_derived_gate if derived_requested else current_emission_gate)
@@ -347,6 +350,8 @@ def check(args, audit: FixtureOutputAudit, parser) -> int:
             audit.finish(1, checked=0, changed=[], failures=[failure])
             return 1
     try:
+        if pr841_v1:
+            audit.activate()  # No retained output before the F885/source admission.
         if derived_requested and args.fixture_source == "current" and not args.only:
             if {source for source, _ in source_fixtures} != set(current_bindings):
                 failures.append("current lane does not cover the complete admitted75 cohort")

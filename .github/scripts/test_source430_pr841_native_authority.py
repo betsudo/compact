@@ -209,6 +209,10 @@ class Pr841NativeAuthority(unittest.TestCase):
                          ['--current-readable75'],['--update'],['--only','fixture-0']):
                 with self.subTest(tail=tail),self.assertRaises(ValueError):
                     selected_entry['consume_arguments'](args+tail)
+            nested=list(args)
+            nested[nested.index('--retain-output')+1]='/tmp/pr841-inputs/output'
+            with self.assertRaisesRegex(ValueError,'disjoint PR841'):
+                selected_entry['consume_arguments'](nested)
         with mock.patch.dict(os.environ,{'COMPACTC':'relative-compactc'}):
             with self.assertRaisesRegex(ValueError,'absolute Source-v2 compiler'):
                 selected_entry['consume_arguments'](args)

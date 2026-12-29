@@ -5,6 +5,8 @@
 """Source and refusal controls; no new signed subject or native issuance exists."""
 
 import hashlib
+import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -14,6 +16,7 @@ import unittest
 from unittest import mock
 
 import source430_pr841_reader as current
+from fixture_output_audit import FixtureOutputAudit
 
 
 def body_pin(name, raw):
@@ -21,6 +24,85 @@ def body_pin(name, raw):
 
 
 class Pr841ReaderSource(unittest.TestCase):
+    def test_retained_readable75_and_source430_75_67_roles_match(self):
+        root = Path(__file__).resolve().parents[2]
+        readable = current.bridge.readable75_rows(root)
+        sidecar = json.loads((root / current.historical430.SIDECAR).read_bytes())['entries']
+        self.assertEqual(len(readable), len(sidecar), 75)
+        self.assertEqual(sum(len(row['programs']) for row in sidecar), 67)
+        for ordinal, (left, right) in enumerate(zip(readable, sidecar)):
+            with self.subTest(ordinal=ordinal):
+                self.assertEqual(left['ordinal'], right['ordinal'])
+                self.assertEqual(left['historicalRust'], right['rust'])
+                self.assertEqual(left['programs'], right['programs'])
+        assembled = Path(os.environ.get('COMPACT_SOURCE430_ASSEMBLED_ROOT',
+            '/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/'
+            'ledger9-source430-unarmed-assembly-offline-20261214-v1/assembled'))
+        if (assembled / sidecar[42]['rust']['path']).is_file():
+            actual = current.pin(assembled, sidecar[42]['rust'])
+            self.assertEqual(len(actual), 38284)
+
+    def test_pr841_audit_output_waits_for_signed_reader_admission(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve(strict=True)
+            output = root / 'pr841-output'
+            with FixtureOutputAudit(output, root, update=False,
+                                    defer_create=True) as audit:
+                self.assertFalse(output.exists())
+                audit.finish(1, checked=0, failures=['missing signed input'])
+            self.assertFalse(output.exists())
+            with FixtureOutputAudit(output, root, update=False,
+                                    defer_create=True) as audit:
+                audit.activate()
+                self.assertTrue(output.is_dir())
+                audit.finish(0, checked=75, failures=[])
+            self.assertTrue((output / 'run.json').is_file())
+            old = root / 'historical-output'
+            with FixtureOutputAudit(old, root, update=False) as audit:
+                self.assertTrue(old.is_dir())
+                audit.finish(0, checked=0, failures=[])
+            self.assertTrue((old / 'run.json').is_file())
+
+    def test_old_checker_import_does_not_load_pr841_or_change_module_path(self):
+        tools = Path(__file__).resolve().parent
+        env = dict(os.environ, PYTHONPATH=str(tools))
+        code = ('import check_fixture_outputs,sys; '
+                'assert "source430_pr841_reader" not in sys.modules; '
+                'assert not any(p.endswith("/.github/scripts") for p in sys.path)')
+        result = subprocess.run([sys.executable, '-B', '-c', code],
+                                env=env, capture_output=True, text=True, timeout=10)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_real_eighty_four_megabyte_archive_streams_with_exact_pin(self):
+        root = Path(os.environ.get('COMPACT_SOURCE430_STATIC_ARCHIVE_ROOT',
+            '/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/'
+            'ledger9-source430-static-transport-offline-20261214-v1'))
+        if not (root / 'source430-static.tar.gz').is_file():
+            self.skipTest('retained fixed static transport unavailable')
+        value = current.bulk_static_archive(root)
+        self.assertEqual(value['bytes'], 84456454)
+        self.assertEqual(value['sha256'],
+            'b6dd3cf95c691910324331682bd0640cc4c0446a70c491edb1d244d365bb6b14')
+        changed = dict(current.render.STATIC_TRANSPORT)
+        changed['staticArchive'] = dict(value, sha256='0' * 64)
+        with mock.patch.object(current.render, 'STATIC_TRANSPORT', changed):
+            with self.assertRaises(ValueError):
+                current.bulk_static_archive(root)
+        assembled = Path(os.environ.get('COMPACT_SOURCE430_ASSEMBLED_ROOT',
+            '/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/'
+            'ledger9-source430-unarmed-assembly-offline-20261214-v1/assembled'))
+        name = ('tools/compact-rust-backend/tests/current-emission-corpus-source430/'
+                'evidence/archived239.zip')
+        if not (assembled / name).is_file():
+            self.skipTest('retained installed archived239 role unavailable')
+        _, rows = current.transport.index_rows(
+            (root / 'source430-static-index.json').read_bytes())
+        archive = rows[name]
+        self.assertEqual(archive['bytes'], 69945406)
+        self.assertIsNone(current.static_role(assembled, archive))
+        with self.assertRaises(ValueError):
+            current.static_role(assembled, dict(archive, sha256='0'*64))
+
     def test_seventy_five_original_rows_and_sixty_seven_programs_are_required(self):
         root = Path('/unit-pr841-reader')
         old_rust = b'historical Rust'
@@ -49,12 +131,18 @@ class Pr841ReaderSource(unittest.TestCase):
                                              for name in current.FUTURE}),
                          inputs_root=root, caller_receipt_root=root,
                          caller_receipt_pin=body_pin('receipt.json', b'unit'),
-                         context=dict(source_sha='0'*40))
+                         context=dict(source_sha='0'*40),
+                         static_original=dict(
+                             originalRust75={row['ordinal']: row['historicalRust']
+                                             for row in rows},
+                             originalProgramsByOrdinal={row['ordinal']: row['programs']
+                                                        for row in rows}))
         snapshot = SimpleNamespace(barrier=lambda: None)
         with mock.patch.object(current.bridge, 'readable75_rows', return_value=rows), \
              mock.patch.object(current.bridge, 'Readable75Snapshot', return_value=snapshot), \
              mock.patch.object(current.bridge, 'pin_bytes', return_value=b'readable Rust'), \
-             mock.patch.object(current, 'pin', return_value=b'unit'):
+             mock.patch.object(current, 'pin', side_effect=lambda root, value:
+                 old_rust if value['path']=='historical/42.rs' else b'unit'):
             reader = current.Reader(root, base, historical, authority)
             self.assertEqual(len(reader.wrapped), 75)
             self.assertEqual(sum(len(row['programs']) for row in rows), 67)

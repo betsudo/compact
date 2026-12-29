@@ -18,7 +18,6 @@ from pathlib import Path
 import re
 import stat
 import subprocess
-import sys
 import tempfile
 import zipfile
 
@@ -29,8 +28,6 @@ import source430_pr841_render as render
 import source430_pr841_policy as scope
 import source430_v2_evidence as v2
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / '.github/scripts'))
 import source430_static_transport as transport
 
 FUTURE = render.FUTURE
@@ -59,6 +56,28 @@ def pin(root, value, *, limit=MAX_METADATA):
     raw = bridge.pin_bytes(root, value)
     need(len(raw) == value['bytes'], 'PR841 physical role size differs')
     return raw
+
+
+def bulk_static_archive(inputs_root):
+    """Hash the 84 MiB fixed transport without the 64 MiB metadata reader."""
+    value = render.STATIC_TRANSPORT['staticArchive']
+    need(value['bytes'] <= transport.MAX_ARCHIVE,
+         'bounded PR841 fixed static archive required')
+    transport.stream_file(Path(inputs_root) / value['path'], value,
+                          lambda stream: None)
+    return value
+
+
+def static_role(root, value):
+    """The archived239 receipt exceeds the metadata reader's 64 MiB cap."""
+    limit = transport.assembly.v2.V2_BULK_FILE_BYTES
+    need(type(value) is dict and type(value.get('bytes')) is int
+         and 0 <= value['bytes'] <= limit,
+         'bounded installed PR841 static role required')
+    if value['bytes'] > 64 * 1024**2:
+        historical430.bulk_pin(root, value, limit=limit)
+        return None
+    return pin(root, value, limit=limit)
 
 
 def signed_subject(root, subject_pin, signature_pin, key_pin):
@@ -200,10 +219,9 @@ def candidate(root, inputs_root, caller_receipt_root, caller_receipt_pin,
     static_index = render.STATIC_TRANSPORT['staticIndex']
     raw_index = pin(inputs_root, static_index, limit=transport.MAX_INDEX)
     index, static = transport.index_rows(raw_index)
-    pin(inputs_root, render.STATIC_TRANSPORT['staticArchive'], limit=transport.MAX_ARCHIVE)
+    bulk_static_archive(inputs_root)
     for name, role in static.items():
-        pin(inputs_root if name in transport.CONTROLS else root, role,
-            limit=transport.assembly.v2.V2_BULK_FILE_BYTES)
+        static_role(inputs_root if name in transport.CONTROLS else root, role)
     controls = {name: pin(inputs_root, static[name]) for name in transport.CONTROLS}
     transport.controls_contract(controls, index, static)
     namespace = set(history.legacy.directory_files(root, PREFIX.rstrip('/')))
@@ -302,6 +320,7 @@ class Reader:
         self.base = base
         self.historical = historical
         self.authority = authority
+        self.static_original = authority['static_original']
         self.rows = bridge.readable75_rows(self.root)
         self.snapshot = bridge.Readable75Snapshot(self.root, self.rows)
         self.wrapped = {}
@@ -310,7 +329,16 @@ class Reader:
             source = self.root / row['original']
             need(source in historical, 'unknown PR841 readable75 original')
             previous = historical[source]
-            rust, programs = base.expected_outputs(previous)
+            previous_rust, programs = base.expected_outputs(previous)
+            need(row['historicalRust'] ==
+                 self.static_original['originalRust75'][row['ordinal']]
+                 and row['programs'] ==
+                 self.static_original['originalProgramsByOrdinal'][row['ordinal']],
+                 'PR841 readable75 and original Source430 75/67 roles differ')
+            # Source430's original case42 is a separately admitted formatted
+            # override; every other historical Rust stays in D2.
+            rust = (pin(self.root, self.static_original['originalRust75'][42])
+                    if row['ordinal'] == 42 else previous_rust)
             need(len(rust) == row['historicalRust']['bytes']
                  and sha(rust) == row['historicalRust']['sha256'],
                  'PR841 historical Rust predecessor differs')
@@ -335,6 +363,8 @@ class Reader:
     def unchanged(self, binding):
         need(binding.owner is self, 'mixed PR841 full75 reader')
         self.base.unchanged(binding.original)
+        if binding.row['ordinal'] == 42:
+            pin(self.root, self.static_original['originalRust75'][42])
         self.barrier()
 
     def expected_outputs(self, binding):
@@ -426,6 +456,7 @@ def original_static_joins(root, historical, authority):
          'complete original75 cohort required')
     rust = {}
     programs = []
+    programs_by_ordinal = {}
     for ordinal, row in enumerate(cohort):
         base = historical[root / row['original']]
         entry = entries[ordinal]
@@ -457,6 +488,7 @@ def original_static_joins(root, historical, authority):
                  formatted['prefixData' if ordinal < 69 else 'suffixData']['sha256'],
              'original raw/formatted whole bodies differ')
         rust[ordinal] = entry['rust']
+        programs_by_ordinal[ordinal] = entry['programs']
         programs.extend(entry['programs'])
     policy = obj(q['rootPolicy'])
     need(policy['originalRust75SHA256'] == sha(render.canonical(rust))
@@ -504,6 +536,7 @@ def original_static_joins(root, historical, authority):
                  'original compiler69/archive custody differs')
     streamed(archive, archived)
     return dict(originalRust75=rust, originalProgram67=programs,
+                originalProgramsByOrdinal=programs_by_ordinal,
                 originalRaw10086=raw)
 
 
@@ -554,7 +587,7 @@ def load_bindings(root, admission_path, admission_sha256, compiler, *,
         reproduction_sha256=authority['admission']['qualification']['nativeSourceV2']['sha256'],
         compiler_import_context=compiler_import_context, descriptor=descriptor)
     try:
-        original_static_joins(root, historical, authority)
+        authority['static_original'] = original_static_joins(root, historical, authority)
         # The workflow installs the fixed readable75 transport explicitly.
         # A missing destination is a refusal, never a reader side effect.
         reader = Reader(root, base, historical, authority)

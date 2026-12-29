@@ -73,24 +73,32 @@ def copy_tree(source: Path, destination: Path):
 
 
 class FixtureOutputAudit:
-    def __init__(self, path: Path | None, root: Path, *, update: bool):
+    def __init__(self, path: Path | None, root: Path, *, update: bool,
+                 defer_create: bool = False):
         self.path = path
         self.root = root
         self.update = update
         self.rows = []
         self.result = None
+        self.active = False
         if path is not None:
             if (not path.is_absolute() or ".." in path.parts or
                     any(p.is_symlink() for p in (path, *path.parents))):
                 raise ValueError("audit destination must be absolute with no symlink components")
             # No overwrite, implicit parent creation, or deletion of older evidence.
-            path.mkdir()
+            if not defer_create:
+                self.activate()
+
+    def activate(self):
+        if self.path is not None and not self.active:
+            self.path.mkdir()
+            self.active = True
 
     def __enter__(self):
         return self
 
     def __exit__(self, exception_type, exception, traceback):
-        if self.path is not None:
+        if self.path is not None and self.active:
             write_json(self.path / "run.json", {
                 "schema": "compact-fixture-output-audit/v1",
                 "root": str(self.root), "update": self.update,
