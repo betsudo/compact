@@ -97,7 +97,7 @@ from pathlib import Path
 
 ROOT=Path(__file__).absolute().parents[2]
 SELF='.github/scripts/source430_pr841_native_entry.py'
-PINS={'.github/scripts/assemble_source430_byte_inputs.py': {'path': '.github/scripts/assemble_source430_byte_inputs.py', 'bytes': 15852, 'sha256': 'e1412db45438e4835b22d91e8732dbcde779abdf8fb599e4653e448296362043'}, '.github/scripts/authorize_current_emission_corpus.py': {'path': '.github/scripts/authorize_current_emission_corpus.py', 'bytes': 20940, 'sha256': '27e2ec3b112843dbd995fdfc9cf017ddea1a0e1603f438c41e2db73d281e97af'}, '.github/scripts/authorize_source430_pr841_inputs.py': {'path': '.github/scripts/authorize_source430_pr841_inputs.py', 'bytes': 21958, 'sha256': 'c033512da8f045be885d3dde2740cc867ed22aa69032fba70af21a80a1200f40'}, '.github/scripts/build_source430_byte_evidence.py': {'path': '.github/scripts/build_source430_byte_evidence.py', 'bytes': 21663, 'sha256': 'a25dd4ddd42ead0dc5d768c89875cea1e7b09ab00d1558645444c1688761f157'}, '.github/scripts/current_emission_payload.py': {'path': '.github/scripts/current_emission_payload.py', 'bytes': 15722, 'sha256': '3fb8414523835c85c4d398c4f2a26bbe125667123d8bfc9dcb11498a558dcf63'}, '.github/scripts/source430_static_transport.py': {'path': '.github/scripts/source430_static_transport.py', 'bytes': 16324, 'sha256': 'ef8ba6ac0c578ddbd41a80424d2b179e4e3ff78f1bbc983b1b1c8362b5e36c54'}, '.github/scripts/stage_current_emission_ci.py': {'path': '.github/scripts/stage_current_emission_ci.py', 'bytes': 13622, 'sha256': '256a736a2d05accf38c24769fe4907e48e465d287fc58efd0a5cddca9c9cb64e'}, 'tools/compact-rust-backend/current_artifact_composite_gate.py': {'path': 'tools/compact-rust-backend/current_artifact_composite_gate.py', 'bytes': 24262, 'sha256': '22a4fdc9d6869d34ba6aaff0a477d5bb8ab3f63cc9c09c8132690e81fd36eaf6'}, 'tools/compact-rust-backend/current_artifact_gate.py': {'path': 'tools/compact-rust-backend/current_artifact_gate.py', 'bytes': 33522, 'sha256': '97a513dfe0c89db5b3bc7e08c841c4bbe9bdccadf464b82881d9d864a7c6bd2a'}, 'tools/compact-rust-backend/current_emission_corpus_epoch_gate.py': {'path': 'tools/compact-rust-backend/current_emission_corpus_epoch_gate.py', 'bytes': 23835, 'sha256': '550a8d4743bfc8b1e392363745cba119d57e7eb65548059f75b90852f07a60d4'}, 'tools/compact-rust-backend/current_emission_derived_gate.py': {'path': 'tools/compact-rust-backend/current_emission_derived_gate.py', 'bytes': 54156, 'sha256': 'cfe18929fbbcb6869ccb16fdca4830cfad13da056813bf34414b92190f7f09f6'}, 'tools/compact-rust-backend/current_emission_gate.py': {'path': 'tools/compact-rust-backend/current_emission_gate.py', 'bytes': 14604, 'sha256': 'abb87f25f793932cbffdaf33a03bce2a3218594e6ab6d4db6fd8a5802a3a5575'}, 'tools/compact-rust-backend/current_emission_history_bridge.py': {'path': 'tools/compact-rust-backend/current_emission_history_bridge.py', 'bytes': 32841, 'sha256': '47febf139a727da189d711d16612af004077889e70d26a206ceca5badd07bc55'}, 'tools/compact-rust-backend/current_emission_source430_gate.py': {'path': 'tools/compact-rust-backend/current_emission_source430_gate.py', 'bytes': 39112, 'sha256': '4d7624ce9027f6b044c8cd3a940c7bc1e3b8f52da90ad9713e7ecc8e2d8608b0'}, 'tools/compact-rust-backend/fixture_inventory.py': {'path': 'tools/compact-rust-backend/fixture_inventory.py', 'bytes': 27232, 'sha256': '0aeb61de4d8c978fa2f864144116c4d3c7e2628c9d63f11f54632768a120a86b'}, 'tools/compact-rust-backend/host_placement.py': {'path': 'tools/compact-rust-backend/host_placement.py', 'bytes': 6830, 'sha256': 'f542ec68e75964a9d404d4e0640daef4a5377c3f3078981b7d545c75103fe112'}, 'tools/compact-rust-backend/normal_unit_identity.py': {'path': 'tools/compact-rust-backend/normal_unit_identity.py', 'bytes': 9157, 'sha256': '354dea171bebd9bd920d938313b21460f5d6c648f9c397dc0ab9d471e59fb15e'}, 'tools/compact-rust-backend/parity_inventory.py': {'path': 'tools/compact-rust-backend/parity_inventory.py', 'bytes': 34308, 'sha256': 'ffdea6f796420951b579fc393646bd9baf46b7ffb17d69eaa40b90a95cfb100b'}, 'tools/compact-rust-backend/source430_hydration.py': {'path': 'tools/compact-rust-backend/source430_hydration.py', 'bytes': 48704, 'sha256': '819444746116c3a82ee0d5ceb8906bed0eac1e3074bc1b6e94fad3a9daa372d4'}, 'tools/compact-rust-backend/source430_pr841_policy.py': {'path': 'tools/compact-rust-backend/source430_pr841_policy.py', 'bytes': 8979, 'sha256': '726bcf19efeafcc19ce27dc940a774afdf023a2b81327b5d0125273cff4dbb7b'}, 'tools/compact-rust-backend/source430_pr841_render.py': {'path': 'tools/compact-rust-backend/source430_pr841_render.py', 'bytes': 21828, 'sha256': 'e7c9ff55ae5bdc0aeb426868b17a76201d69f1545a966f8253bba02c61d11a08'}, 'tools/compact-rust-backend/source430_v2_evidence.py': {'path': 'tools/compact-rust-backend/source430_v2_evidence.py', 'bytes': 26381, 'sha256': '6a4273153f0915d44fba22704c8ba451419fbcd123ea855b1402708e8b11a492'}, 'tools/compact-rust-backend/source_consumer_gate.py': {'path': 'tools/compact-rust-backend/source_consumer_gate.py', 'bytes': 9000, 'sha256': '68c83a5be35f301a91d507ffc504fcebe9a13d459e8b4c72d8a7b96fe631b17f'}}
+PINS={'.github/scripts/assemble_source430_byte_inputs.py': {'path': '.github/scripts/assemble_source430_byte_inputs.py', 'bytes': 15852, 'sha256': 'e1412db45438e4835b22d91e8732dbcde779abdf8fb599e4653e448296362043'}, '.github/scripts/authorize_current_emission_corpus.py': {'path': '.github/scripts/authorize_current_emission_corpus.py', 'bytes': 20940, 'sha256': '27e2ec3b112843dbd995fdfc9cf017ddea1a0e1603f438c41e2db73d281e97af'}, '.github/scripts/authorize_source430_pr841_inputs.py': {'path': '.github/scripts/authorize_source430_pr841_inputs.py', 'bytes': 21958, 'sha256': 'c033512da8f045be885d3dde2740cc867ed22aa69032fba70af21a80a1200f40'}, '.github/scripts/build_source430_byte_evidence.py': {'path': '.github/scripts/build_source430_byte_evidence.py', 'bytes': 21663, 'sha256': 'a25dd4ddd42ead0dc5d768c89875cea1e7b09ab00d1558645444c1688761f157'}, '.github/scripts/current_emission_payload.py': {'path': '.github/scripts/current_emission_payload.py', 'bytes': 15722, 'sha256': '3fb8414523835c85c4d398c4f2a26bbe125667123d8bfc9dcb11498a558dcf63'}, '.github/scripts/source430_static_transport.py': {'path': '.github/scripts/source430_static_transport.py', 'bytes': 16324, 'sha256': 'ef8ba6ac0c578ddbd41a80424d2b179e4e3ff78f1bbc983b1b1c8362b5e36c54'}, '.github/scripts/stage_current_emission_ci.py': {'path': '.github/scripts/stage_current_emission_ci.py', 'bytes': 13622, 'sha256': '256a736a2d05accf38c24769fe4907e48e465d287fc58efd0a5cddca9c9cb64e'}, 'tools/compact-rust-backend/check_fixture_outputs.py': {'path': 'tools/compact-rust-backend/check_fixture_outputs.py', 'bytes': 31884, 'sha256': '032bbe0e9c8bb2bec04a70335e21cb4a86a46dee6e4bee6c9380bc644c96b9bb'}, 'tools/compact-rust-backend/current_artifact_composite_gate.py': {'path': 'tools/compact-rust-backend/current_artifact_composite_gate.py', 'bytes': 24262, 'sha256': '22a4fdc9d6869d34ba6aaff0a477d5bb8ab3f63cc9c09c8132690e81fd36eaf6'}, 'tools/compact-rust-backend/current_artifact_gate.py': {'path': 'tools/compact-rust-backend/current_artifact_gate.py', 'bytes': 33522, 'sha256': '97a513dfe0c89db5b3bc7e08c841c4bbe9bdccadf464b82881d9d864a7c6bd2a'}, 'tools/compact-rust-backend/current_emission_corpus_epoch_gate.py': {'path': 'tools/compact-rust-backend/current_emission_corpus_epoch_gate.py', 'bytes': 23835, 'sha256': '550a8d4743bfc8b1e392363745cba119d57e7eb65548059f75b90852f07a60d4'}, 'tools/compact-rust-backend/current_emission_derived_gate.py': {'path': 'tools/compact-rust-backend/current_emission_derived_gate.py', 'bytes': 54156, 'sha256': 'cfe18929fbbcb6869ccb16fdca4830cfad13da056813bf34414b92190f7f09f6'}, 'tools/compact-rust-backend/current_emission_gate.py': {'path': 'tools/compact-rust-backend/current_emission_gate.py', 'bytes': 14604, 'sha256': 'abb87f25f793932cbffdaf33a03bce2a3218594e6ab6d4db6fd8a5802a3a5575'}, 'tools/compact-rust-backend/current_emission_history_bridge.py': {'path': 'tools/compact-rust-backend/current_emission_history_bridge.py', 'bytes': 32841, 'sha256': '47febf139a727da189d711d16612af004077889e70d26a206ceca5badd07bc55'}, 'tools/compact-rust-backend/current_emission_source430_gate.py': {'path': 'tools/compact-rust-backend/current_emission_source430_gate.py', 'bytes': 39112, 'sha256': '4d7624ce9027f6b044c8cd3a940c7bc1e3b8f52da90ad9713e7ecc8e2d8608b0'}, 'tools/compact-rust-backend/fixture_inventory.py': {'path': 'tools/compact-rust-backend/fixture_inventory.py', 'bytes': 27232, 'sha256': '0aeb61de4d8c978fa2f864144116c4d3c7e2628c9d63f11f54632768a120a86b'}, 'tools/compact-rust-backend/fixture_output_audit.py': {'path': 'tools/compact-rust-backend/fixture_output_audit.py', 'bytes': 7101, 'sha256': '5bfcb7c44cd52aa4d2c28f7fbe48d4fd706299dc224b27b939d0c536af12cc95'}, 'tools/compact-rust-backend/host_placement.py': {'path': 'tools/compact-rust-backend/host_placement.py', 'bytes': 6830, 'sha256': 'f542ec68e75964a9d404d4e0640daef4a5377c3f3078981b7d545c75103fe112'}, 'tools/compact-rust-backend/normal_unit_identity.py': {'path': 'tools/compact-rust-backend/normal_unit_identity.py', 'bytes': 9157, 'sha256': '354dea171bebd9bd920d938313b21460f5d6c648f9c397dc0ab9d471e59fb15e'}, 'tools/compact-rust-backend/parity_inventory.py': {'path': 'tools/compact-rust-backend/parity_inventory.py', 'bytes': 34308, 'sha256': 'ffdea6f796420951b579fc393646bd9baf46b7ffb17d69eaa40b90a95cfb100b'}, 'tools/compact-rust-backend/source430_hydration.py': {'path': 'tools/compact-rust-backend/source430_hydration.py', 'bytes': 48704, 'sha256': '819444746116c3a82ee0d5ceb8906bed0eac1e3074bc1b6e94fad3a9daa372d4'}, 'tools/compact-rust-backend/source430_pr841_policy.py': {'path': 'tools/compact-rust-backend/source430_pr841_policy.py', 'bytes': 8979, 'sha256': '726bcf19efeafcc19ce27dc940a774afdf023a2b81327b5d0125273cff4dbb7b'}, 'tools/compact-rust-backend/source430_pr841_reader.py': {'path': 'tools/compact-rust-backend/source430_pr841_reader.py', 'bytes': 30202, 'sha256': '68276f5b3071de53c613d101f879779f219804a7c070313bb10aa041316cd7dd'}, 'tools/compact-rust-backend/source430_pr841_render.py': {'path': 'tools/compact-rust-backend/source430_pr841_render.py', 'bytes': 21828, 'sha256': 'e7c9ff55ae5bdc0aeb426868b17a76201d69f1545a966f8253bba02c61d11a08'}, 'tools/compact-rust-backend/source430_v2_evidence.py': {'path': 'tools/compact-rust-backend/source430_v2_evidence.py', 'bytes': 26381, 'sha256': '6a4273153f0915d44fba22704c8ba451419fbcd123ea855b1402708e8b11a492'}, 'tools/compact-rust-backend/source_consumer_gate.py': {'path': 'tools/compact-rust-backend/source_consumer_gate.py', 'bytes': 9000, 'sha256': '68c83a5be35f301a91d507ffc504fcebe9a13d459e8b4c72d8a7b96fe631b17f'}}
 LOCAL={Path(row['path']).stem:row for row in PINS.values()}
 
 def validate_pins(pins):
@@ -185,15 +185,85 @@ class ClosedSource430:
         for value in reversed(self.held):close_held(value)
         self.held=[]
 
+def consume_arguments(args):
+    """One finite read-only owner argv; argparse cannot reinterpret duplicates."""
+    flag='--current-readable75'
+    values={
+        '--current-emission-schema','--fixture-source',
+        '--current-emission-admission','--current-emission-admission-sha256',
+        '--current-emission-v2-map','--current-emission-v2-map-sha256',
+        '--current-emission-reproduction-admission',
+        '--current-emission-reproduction-admission-sha256',
+        '--current-emission-compiler-import-context',
+        '--current-emission-source430-inputs-root',
+        '--current-emission-caller-receipt-root',
+        '--current-emission-caller-receipt-path',
+        '--current-emission-caller-receipt-sha256',
+        '--current-emission-consumer-evidence-root',
+        '--rustfmt','--retain-output',
+    }
+    seen={};i=0
+    while i<len(args):
+        name=args[i]
+        require(name not in seen and (name==flag or name in values),
+            'duplicate/unlisted PR841 consumer argument')
+        if name==flag:
+            seen[name]=True;i+=1;continue
+        require(i+1<len(args) and args[i+1] and not args[i+1].startswith('--'),
+            'missing PR841 consumer argument value')
+        seen[name]=args[i+1];i+=2
+    require(set(seen)==values|{flag}
+        and seen['--current-emission-schema']=='corpus-pr841-runtime120-v1'
+        and seen['--fixture-source']=='current'
+        and seen['--current-emission-caller-receipt-path']=='caller-receipt.json'
+        and seen['--current-emission-admission']==
+            'tools/compact-rust-backend/tests/current-emission-corpus-source430/admission.json'
+        and seen['--current-emission-reproduction-admission']==
+            'tools/compact-rust-backend/tests/current-emission-corpus-source430/reproduction.json'
+        and seen['--current-emission-v2-map']==
+            'tools/compact-rust-backend/tests/current-emission-corpus-source430/authority/qualification-map.json',
+        'exact PR841 full75/67 owner selection required')
+    for name in ('--current-emission-admission-sha256',
+                 '--current-emission-reproduction-admission-sha256',
+                 '--current-emission-v2-map-sha256',
+                 '--current-emission-caller-receipt-sha256'):
+        require(len(seen[name])==64 and all(c in '0123456789abcdef'for c in seen[name]),
+            'independently authenticated PR841 digest required')
+    for name in ('--current-emission-source430-inputs-root',
+                 '--current-emission-caller-receipt-root',
+                 '--current-emission-consumer-evidence-root',
+                 '--rustfmt','--retain-output'):
+        value=seen[name]
+        require(value.startswith('/') and value==os.path.normpath(value),
+            'canonical absolute PR841 owner path required')
+    for name in ('--current-emission-source430-inputs-root',
+                 '--current-emission-caller-receipt-root',
+                 '--current-emission-consumer-evidence-root',
+                 '--retain-output'):
+        value=seen[name]
+        require(value!=str(ROOT) and not value.startswith(str(ROOT)+'/'),
+            'PR841 evidence and static roots must be outside checkout')
+    compiler=os.environ.get('COMPACTC','')
+    require(compiler.startswith('/') and compiler==os.path.normpath(compiler),
+        'explicit absolute Source-v2 compiler required')
+    return seen
+
 def main():
-    require(len(sys.argv)>=2 and sys.argv[1]=='hydrate','fixed hydrate action required')
+    require(len(sys.argv)>=2 and sys.argv[1] in ('hydrate','consume'),
+        'fixed PR841 hydrate or full75 consume action required')
+    action=sys.argv[1]
+    if action=='consume':
+        consume_arguments(sys.argv[2:])
     started=time.monotonic();domain=ClosedSource430()
     try:
-        sys.argv=[str(ROOT/LOCAL['authorize_source430_pr841_inputs']['path']),*sys.argv[2:]]
-        module=importlib.import_module('authorize_source430_pr841_inputs')
+        name=('authorize_source430_pr841_inputs' if action=='hydrate'
+              else 'check_fixture_outputs')
+        sys.argv=[str(ROOT/LOCAL[name]['path']),*sys.argv[2:]]
+        module=importlib.import_module(name)
         result=module.main();domain.check()
     finally:domain.close()
-    require(time.monotonic()-started<600,'strict final Source430 entry600s deadline')
+    require(time.monotonic()-started<(600 if action=='hydrate' else 10800),
+        'strict final PR841 Source430 entry deadline')
     return result
 
 if __name__=='__main__':raise SystemExit(main())

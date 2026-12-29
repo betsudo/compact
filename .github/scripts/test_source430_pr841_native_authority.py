@@ -22,6 +22,7 @@ import sys
 import tempfile
 from types import SimpleNamespace
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
@@ -175,6 +176,42 @@ class Pr841NativeAuthority(unittest.TestCase):
                               capture_output=True,text=True)
         self.assertNotEqual(result.returncode,0)
         self.assertIn('native Linuxx86',result.stderr)
+
+    def test_closed_consume_argument_roster_refuses_duplicates_and_writes(self):
+        selected_entry=selected(ENTRY,{'consume_arguments','require'})
+        selected_entry.update(os=os,ROOT=ROOT)
+        path='tools/compact-rust-backend/tests/current-emission-corpus-source430/'
+        values={
+            '--current-emission-schema':'corpus-pr841-runtime120-v1',
+            '--fixture-source':'current',
+            '--current-emission-admission':path+'admission.json',
+            '--current-emission-admission-sha256':'a'*64,
+            '--current-emission-v2-map':path+'authority/qualification-map.json',
+            '--current-emission-v2-map-sha256':'b'*64,
+            '--current-emission-reproduction-admission':path+'reproduction.json',
+            '--current-emission-reproduction-admission-sha256':'c'*64,
+            '--current-emission-compiler-import-context':'{}',
+            '--current-emission-source430-inputs-root':'/tmp/pr841-inputs',
+            '--current-emission-caller-receipt-root':'/tmp/pr841-caller',
+            '--current-emission-caller-receipt-path':'caller-receipt.json',
+            '--current-emission-caller-receipt-sha256':'d'*64,
+            '--current-emission-consumer-evidence-root':'/tmp/pr841-consumer',
+            '--rustfmt':'/usr/bin/rustfmt',
+            '--retain-output':'/tmp/pr841-output',
+        }
+        args=['--current-readable75']
+        for key,value in values.items():args.extend((key,value))
+        with mock.patch.dict(os.environ,{'COMPACTC':'/nix/store/unit-compactc'}):
+            self.assertEqual(selected_entry['consume_arguments'](args)[
+                '--current-emission-schema'],'corpus-pr841-runtime120-v1')
+            for tail in (['--current-emission-schema','legacy-v1'],
+                         ['--fixture-source','original'],
+                         ['--current-readable75'],['--update'],['--only','fixture-0']):
+                with self.subTest(tail=tail),self.assertRaises(ValueError):
+                    selected_entry['consume_arguments'](args+tail)
+        with mock.patch.dict(os.environ,{'COMPACTC':'relative-compactc'}):
+            with self.assertRaisesRegex(ValueError,'absolute Source-v2 compiler'):
+                selected_entry['consume_arguments'](args)
 
     def test_fixed_key_signature_rejects_changed_subject(self):
         # Exercise the production verifier that the PR841 caller invokes,
