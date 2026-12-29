@@ -44,8 +44,9 @@ def inspect_unarmed(environment=None):
     env = os.environ if environment is None else environment
     if (PROOF_MARKER in env or 'COMPACT_RUNTIME120_READABLE_PROOF_EPOCH' in env
             or 'COMPACT_RUNTIME120_READABLE_FIELD_PROOF_EPOCH' in env
+            or 'COMPACT_RUNTIME120_READABLE_TUPLE_PROOF_EPOCH' in env
             or any(key.startswith(prefix) for key in env for prefix in
-                   ('RUNTIME120_LOCAL_', 'RUNTIME120_MAP_PROOF_', 'RUNTIME120_FIELD_PROOF_'))):
+                   ('RUNTIME120_LOCAL_', 'RUNTIME120_MAP_PROOF_', 'RUNTIME120_FIELD_PROOF_', 'RUNTIME120_TUPLE_PROOF_'))):
         raise ValueError('proof marker or another SDK grant cannot arm literal Vector proof')
     context = sources.inspect_unarmed(env)
     if (context['status'] != 'UNARMED_SOURCE_INPUTS_ONLY'
@@ -85,8 +86,9 @@ def _capability():
     env = os.environ
     if (not all(env.get(key) for key in gate.ENV)
             or 'COMPACT_RUNTIME120_READABLE_FIELD_PROOF_EPOCH' in env
+            or 'COMPACT_RUNTIME120_READABLE_TUPLE_PROOF_EPOCH' in env
             or any(key.startswith(prefix) for key in env for prefix in
-                   ('RUNTIME120_LOCAL_', 'RUNTIME120_MAP_PROOF_', 'RUNTIME120_FIELD_PROOF_'))):
+                   ('RUNTIME120_LOCAL_', 'RUNTIME120_MAP_PROOF_', 'RUNTIME120_FIELD_PROOF_', 'RUNTIME120_TUPLE_PROOF_'))):
         raise ValueError('separate signed one-use literal Vector proof grant required')
     admission = gate.inspect_signed(env[gate.ENV[0]], env[gate.ENV[1]],
                                     env[gate.ENV[2]], claim_state='present')

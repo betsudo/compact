@@ -65,11 +65,12 @@ def inspect_unarmed(environment=None):
             or 'COMPACT_RUNTIME120_READABLE_LITERAL_VECTOR_PROOF_EPOCH' in env
             or 'COMPACT_RUNTIME120_READABLE_VALUED_VECTOR_PROOF_EPOCH' in env
             or 'COMPACT_RUNTIME120_READABLE_DIRECT_FOLD_PROOF_EPOCH' in env
+            or 'COMPACT_RUNTIME120_READABLE_TUPLE_PROOF_EPOCH' in env
             or any(key.startswith(prefix) for key in env for prefix in (
                 'RUNTIME120_LOCAL_', 'RUNTIME120_MAP_PROOF_',
                 'RUNTIME120_LITERAL_VECTOR_PROOF_', 'RUNTIME120_VALUED_VECTOR_PROOF_',
                 'RUNTIME120_DIRECT_FOLD_PROOF_',
-                'RUNTIME120_FIELD_PROOF_'))):
+                'RUNTIME120_FIELD_PROOF_', 'RUNTIME120_TUPLE_PROOF_'))):
         raise ValueError('proof marker or another SDK grant cannot arm Field return wrappers proof')
     context = sources.inspect_unarmed(env)
     if (context['status'] != 'UNARMED_SOURCE_INPUTS_ONLY'
@@ -115,12 +116,14 @@ def _capability():
                 PROOF_MARKER, 'COMPACT_RUNTIME120_READABLE_PROOF_EPOCH',
                 'COMPACT_RUNTIME120_READABLE_LITERAL_VECTOR_PROOF_EPOCH',
                 'COMPACT_RUNTIME120_READABLE_VALUED_VECTOR_PROOF_EPOCH',
-                'COMPACT_RUNTIME120_READABLE_DIRECT_FOLD_PROOF_EPOCH'))
+                'COMPACT_RUNTIME120_READABLE_DIRECT_FOLD_PROOF_EPOCH',
+                'COMPACT_RUNTIME120_READABLE_TUPLE_PROOF_EPOCH'))
             or any(key.startswith(prefix) for key in env for prefix in
                    ('RUNTIME120_LOCAL_', 'RUNTIME120_MAP_PROOF_',
                     'RUNTIME120_LITERAL_VECTOR_PROOF_',
                     'RUNTIME120_VALUED_VECTOR_PROOF_',
-                    'RUNTIME120_DIRECT_FOLD_PROOF_'))):
+                    'RUNTIME120_DIRECT_FOLD_PROOF_',
+                    'RUNTIME120_TUPLE_PROOF_'))):
         raise ValueError('separate signed one-use Field return wrappers proof grant required')
     import current_readable_sdk_runtime120_field_proof_gate as gate
     if not all(env.get(key) for key in gate.ENV):

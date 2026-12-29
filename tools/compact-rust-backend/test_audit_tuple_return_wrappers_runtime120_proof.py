@@ -146,6 +146,17 @@ class TupleProofAuditTests(unittest.TestCase):
         hashes = {str(path): auditor.sha(path) for path in required}
         hashes.update({str(auditor.ROOT / owner[name]['path']): owner[name]['sha256']
                        for name in ('originalSource', 'currentSource')})
+        for relative in (
+                'tools/compact-rust-backend/current_readable_sdk_runtime120_tuple_proof_gate.py',
+                'tools/compact-rust-backend/current_readable_sdk_runtime120_proof_grant_core.py',
+                'tools/compact-rust-backend/audit_tuple_return_wrappers_runtime120_proof.py',
+                'tools/compact-rust-backend/current_readable_sdk_runtime120_execution_gate.py',
+                'tools/compact-rust-backend/current_readable_sdk_runtime120_tuple_proof_preflight.py',
+                'tools/compact-rust-backend/current_readable_sdk_runtime120_policy.py',
+                'tools/compact-rust-backend/tests/current-readable-sdk-runtime120/output-authority.json',
+                'tools/compact-rust-backend/tests/current-readable-sdk-runtime120/output-authority.json.asc'):
+            path = auditor.ROOT / relative
+            hashes[str(path)] = auditor.sha(path)
         auditor.checker_closure(hashes, auditor.ROOT, owner)
         derived = auditor.derivation.inspect_unarmed(environment={})
         self.assertEqual(derived['originalCheckerSHA256'], auditor.CHECKER_SHA256)

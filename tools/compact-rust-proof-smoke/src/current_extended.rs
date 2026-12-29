@@ -20,13 +20,15 @@
     compact_extended_runtime120_literal_vector_proof_api,
     compact_extended_runtime120_valued_vector_proof_api,
     compact_extended_runtime120_direct_fold_proof_api,
-    compact_extended_runtime120_field_proof_api
+    compact_extended_runtime120_field_proof_api,
+    compact_extended_runtime120_tuple_proof_api
 ))]
 use sha2::{Digest, Sha256};
 #[cfg(any(
     test,
     compact_extended_runtime120_direct_fold_proof_api,
-    compact_extended_runtime120_field_proof_api
+    compact_extended_runtime120_field_proof_api,
+    compact_extended_runtime120_tuple_proof_api
 ))]
 use std::path::PathBuf;
 use std::{
@@ -38,6 +40,7 @@ use std::{
 #[cfg(any(compact_extended_current_api, compact_extended_readable_api))]
 include!(concat!(env!("OUT_DIR"), "/current_extended_inputs.rs"));
 type Selection = (
+    Option<OsString>,
     Option<OsString>,
     Option<OsString>,
     Option<OsString>,
@@ -78,6 +81,7 @@ const RUNTIME120_LITERAL_VECTOR_PROOF_PROFILE: &str =
 const RUNTIME120_VALUED_VECTOR_PROOF_PROFILE: &str = "runtime120-readable16-valued-vector-proof-v1";
 const RUNTIME120_DIRECT_FOLD_PROOF_PROFILE: &str = "runtime120-readable16-direct-fold-proof-v1";
 const RUNTIME120_FIELD_PROOF_PROFILE: &str = "runtime120-readable16-field-proof-v1";
+const RUNTIME120_TUPLE_PROOF_PROFILE: &str = "runtime120-readable16-tuple-proof-v1";
 const RUNTIME120_GOLDEN_AUTHORITY_SHA: &str =
     "cea3c87cc9f04ca0b7771560fcd9876f9f964cfad925970a19f55ed4e33f7e3d";
 const RUNTIME120_PROOF_EPOCH: &str =
@@ -88,6 +92,8 @@ const RUNTIME120_DIRECT_FOLD_PROOF_EPOCH: &str =
     "6a8ec23ab42746e54febb8a67c54040a43aa7e37c0460f7190f0974b8bd4f7e5";
 const RUNTIME120_FIELD_PROOF_EPOCH: &str =
     "8e967b89cbfe4bc988e9e65bbb0e05ff92a2f5f64ba62bd9510e07dc6b075e17";
+const RUNTIME120_TUPLE_PROOF_EPOCH: &str =
+    "6451982716fcee0390d2a85e69531b6c22d59a4b3e8c9cd0fa374988415c5c5c";
 fn decide_profile(
     compiled: &str,
     authority: &str,
@@ -128,6 +134,11 @@ fn decide_profile(
         }
         (RUNTIME120_FIELD_PROOF_PROFILE, RUNTIME120_GOLDEN_AUTHORITY_SHA, Some(value))
             if active && readable && value == OsStr::new(RUNTIME120_FIELD_PROOF_PROFILE) =>
+        {
+            Ok(false)
+        }
+        (RUNTIME120_TUPLE_PROOF_PROFILE, RUNTIME120_GOLDEN_AUTHORITY_SHA, Some(value))
+            if active && readable && value == OsStr::new(RUNTIME120_TUPLE_PROOF_PROFILE) =>
         {
             Ok(false)
         }
@@ -294,6 +305,34 @@ fn field_proof_mode(arguments: &[OsString], output: &Path) -> Option<(String, Pa
         }
         [mode, root]
             if mode.as_os_str() == OsStr::new("--field-return-wrappers-verify")
+                && root.as_os_str() == generated.as_os_str() =>
+        {
+            Some(("verify".to_owned(), generated))
+        }
+        [mode, verify, parameter, k]
+            if mode.as_os_str() == OsStr::new("--prepare-proof-material")
+                && verify.as_os_str() == OsStr::new("--verify-only")
+                && parameter.as_os_str() == OsStr::new("--parameter-k")
+                && k.as_os_str() == OsStr::new("7") =>
+        {
+            Some(("material".to_owned(), generated))
+        }
+        _ => None,
+    }
+}
+#[cfg(any(test, compact_extended_runtime120_tuple_proof_api))]
+fn tuple_proof_mode(arguments: &[OsString], output: &Path) -> Option<(String, PathBuf)> {
+    let generated = output.join("generated");
+    match arguments {
+        [mode, root]
+            if mode.as_os_str() == OsStr::new("--tuple-return-wrappers")
+                && (root.as_os_str() == generated.as_os_str()
+                    || root.as_os_str() == output.join("changed-ir").as_os_str()) =>
+        {
+            Some(("tuple".to_owned(), PathBuf::from(root)))
+        }
+        [mode, root]
+            if mode.as_os_str() == OsStr::new("--tuple-return-wrappers-verify")
                 && root.as_os_str() == generated.as_os_str() =>
         {
             Some(("verify".to_owned(), generated))
@@ -904,6 +943,124 @@ fn verify_field_proof_runner_grant(
     }
     Ok(())
 }
+#[cfg(any(test, compact_extended_runtime120_tuple_proof_api))]
+fn verify_tuple_live_source(
+    path: &Path,
+    expected_bytes: usize,
+    expected_sha256: &str,
+) -> Result<(), Box<dyn Error>> {
+    if !path.is_absolute() || !std::fs::symlink_metadata(path)?.file_type().is_file() {
+        return Err("physical absolute Tuple proof source required".into());
+    }
+    let bytes = std::fs::read(path)?;
+    if bytes.len() != expected_bytes || format!("{:x}", Sha256::digest(&bytes)) != expected_sha256 {
+        return Err("live Tuple proof source differs from compiled pin".into());
+    }
+    Ok(())
+}
+#[cfg(compact_extended_runtime120_tuple_proof_api)]
+fn verify_tuple_proof_runner_grant(
+    mode: &str,
+    requested_root: &Path,
+    generated: &Path,
+) -> Result<(), Box<dyn Error>> {
+    let gate = option_env!("COMPACT_RUNTIME120_TUPLE_PROOF_GATE")
+        .ok_or("compiled Tuple proof gate required")?;
+    let locator_names = [
+        "RUNTIME120_TUPLE_PROOF_AUTHORITY",
+        "RUNTIME120_TUPLE_PROOF_PREFLIGHT",
+        "RUNTIME120_TUPLE_PROOF_GO",
+        "RUNTIME120_TUPLE_PROOF_CLAIM",
+    ];
+    let locators = locator_names
+        .iter()
+        .map(|name| std::env::var_os(name).ok_or("Tuple proof grant locator required"))
+        .collect::<Result<Vec<_>, _>>()?;
+    if locators.iter().any(|path| !Path::new(path).is_absolute())
+        || std::env::var_os("RUNTIME120_TUPLE_PROOF_CAP_FD").is_some()
+    {
+        return Err("absolute Tuple proof locators and consumed child token required".into());
+    }
+    let requested_text = requested_root
+        .to_str()
+        .ok_or("UTF-8 signed Tuple proof requested root required")?;
+    for (path, bytes, sha256) in [
+        (
+            Path::new(gate),
+            env!("COMPACT_RUNTIME120_TUPLE_PROOF_GATE_BYTES").parse::<usize>()?,
+            env!("COMPACT_RUNTIME120_TUPLE_PROOF_GATE_SHA256"),
+        ),
+        (
+            Path::new(env!("COMPACT_RUNTIME120_TUPLE_PROOF_CORE")),
+            env!("COMPACT_RUNTIME120_TUPLE_PROOF_CORE_BYTES").parse::<usize>()?,
+            env!("COMPACT_RUNTIME120_TUPLE_PROOF_CORE_SHA256"),
+        ),
+    ] {
+        verify_tuple_live_source(path, bytes, sha256)?;
+    }
+    let admitted = std::process::Command::new("python3")
+        .args(["-E", "-s", "-S", "-B", "-X", "pycache_prefix=/dev/null"])
+        .arg(gate)
+        .arg("verify-runner-grant")
+        .arg("--authority")
+        .arg(&locators[0])
+        .arg("--preflight")
+        .arg(&locators[1])
+        .arg("--go")
+        .arg(&locators[2])
+        .arg("--claim")
+        .arg(&locators[3])
+        .arg("--mode")
+        .arg(mode)
+        .arg("--generated")
+        .arg(requested_text)
+        .output()?;
+    if !admitted.status.success() || admitted.stdout.len() > 4096 || admitted.stderr.len() > 4096 {
+        return Err("signed live Tuple proof runner admission refused".into());
+    }
+    let value: serde_json::Value = serde_json::from_slice(&admitted.stdout)?;
+    let tuples = std::collections::BTreeSet::from([
+        "schema",
+        "status",
+        "sourceHead",
+        "authoritySHA256",
+        "preflightSHA256",
+        "goSHA256",
+        "claimSHA256",
+        "output",
+        "generated",
+        "mode",
+        "proofExecutionGranted",
+        "proofExecuted",
+    ]);
+    if value
+        .as_object()
+        .ok_or("Tuple proof runner admission object required")?
+        .keys()
+        .map(String::as_str)
+        .collect::<std::collections::BTreeSet<_>>()
+        != tuples
+        || value["schema"] != "compact-runtime120-tuple-return-wrappers-runner-admission/v1"
+        || value["status"] != "SIGNED_CLAIMED_RUNNER_ADMITTED"
+        || value["proofExecutionGranted"] != true
+        || value["proofExecuted"] != false
+        || value["generated"].as_str() != Some(requested_text)
+        || value["output"].as_str() != Some(env!("COMPACT_RUNTIME120_TUPLE_PROOF_OUTPUT"))
+        || value["output"].as_str() != generated.parent().and_then(Path::to_str)
+        || value["mode"].as_str() != Some(mode)
+        || value["sourceHead"].as_str() != option_env!("COMPACT_RUNTIME120_TUPLE_PROOF_SOURCE_HEAD")
+        || value["authoritySHA256"].as_str()
+            != option_env!("COMPACT_RUNTIME120_TUPLE_PROOF_AUTHORITY_SHA256")
+        || value["preflightSHA256"].as_str()
+            != option_env!("COMPACT_RUNTIME120_TUPLE_PROOF_PREFLIGHT_SHA256")
+        || value["goSHA256"].as_str() != option_env!("COMPACT_RUNTIME120_TUPLE_PROOF_GO_SHA256")
+        || value["claimSHA256"].as_str()
+            != option_env!("COMPACT_RUNTIME120_TUPLE_PROOF_CLAIM_SHA256")
+    {
+        return Err("runtime120 Tuple proof runner admission differs from compiled grant".into());
+    }
+    Ok(())
+}
 pub(super) fn selection() -> Result<bool, Box<dyn Error>> {
     let marker = std::env::var_os("COMPACT_EXTENDED_API_SOURCE_EPOCH");
     let readable_marker = std::env::var_os("COMPACT_EXTENDED_READABLE_SDK_EPOCH");
@@ -912,6 +1069,7 @@ pub(super) fn selection() -> Result<bool, Box<dyn Error>> {
         std::env::var_os("COMPACT_RUNTIME120_READABLE_VALUED_VECTOR_PROOF_EPOCH");
     let fold_proof_marker = std::env::var_os("COMPACT_RUNTIME120_READABLE_DIRECT_FOLD_PROOF_EPOCH");
     let field_proof_marker = std::env::var_os("COMPACT_RUNTIME120_READABLE_FIELD_PROOF_EPOCH");
+    let tuple_proof_marker = std::env::var_os("COMPACT_RUNTIME120_READABLE_TUPLE_PROOF_EPOCH");
     let proof_marker = std::env::var_os("COMPACT_RUNTIME120_READABLE_PROOF_EPOCH");
     let literal_proof_marker =
         std::env::var_os("COMPACT_RUNTIME120_READABLE_LITERAL_VECTOR_PROOF_EPOCH");
@@ -924,6 +1082,7 @@ pub(super) fn selection() -> Result<bool, Box<dyn Error>> {
         first_valued_proof,
         first_fold_proof,
         first_field_proof,
+        first_tuple_proof,
         result,
     ) = SELECTED.get_or_init(|| {
         let result = decide_pair(
@@ -953,6 +1112,8 @@ pub(super) fn selection() -> Result<bool, Box<dyn Error>> {
                 profile_marker.as_deref() == Some(OsStr::new(RUNTIME120_DIRECT_FOLD_PROOF_PROFILE));
             let field_profile =
                 profile_marker.as_deref() == Some(OsStr::new(RUNTIME120_FIELD_PROOF_PROFILE));
+            let tuple_profile =
+                profile_marker.as_deref() == Some(OsStr::new(RUNTIME120_TUPLE_PROOF_PROFILE));
             let map_profile =
                 profile_marker.as_deref() == Some(OsStr::new(RUNTIME120_PROOF_PROFILE));
             let expected_proof_epoch = if valued_profile {
@@ -961,6 +1122,8 @@ pub(super) fn selection() -> Result<bool, Box<dyn Error>> {
                 RUNTIME120_DIRECT_FOLD_PROOF_EPOCH
             } else if field_profile {
                 RUNTIME120_FIELD_PROOF_EPOCH
+            } else if tuple_profile {
+                RUNTIME120_TUPLE_PROOF_EPOCH
             } else {
                 RUNTIME120_PROOF_EPOCH
             };
@@ -972,6 +1135,7 @@ pub(super) fn selection() -> Result<bool, Box<dyn Error>> {
                 || (!valued_profile && valued_proof_marker.is_some())
                 || (!fold_profile && fold_proof_marker.is_some())
                 || (!field_profile && field_proof_marker.is_some())
+                || (!tuple_profile && tuple_proof_marker.is_some())
             {
                 return Err("cross-case runtime120 proof marker refused".into());
             }
@@ -981,6 +1145,8 @@ pub(super) fn selection() -> Result<bool, Box<dyn Error>> {
                 fold_proof_marker.as_deref()
             } else if field_profile {
                 field_proof_marker.as_deref()
+            } else if tuple_profile {
+                tuple_proof_marker.as_deref()
             } else if literal_profile {
                 literal_proof_marker.as_deref()
             } else {
@@ -992,7 +1158,8 @@ pub(super) fn selection() -> Result<bool, Box<dyn Error>> {
                     || cfg!(compact_extended_runtime120_literal_vector_proof_api)
                     || cfg!(compact_extended_runtime120_valued_vector_proof_api)
                     || cfg!(compact_extended_runtime120_direct_fold_proof_api)
-                    || cfg!(compact_extended_runtime120_field_proof_api))
+                    || cfg!(compact_extended_runtime120_field_proof_api)
+                    || cfg!(compact_extended_runtime120_tuple_proof_api))
                 || (proof
                     && (map_profile != cfg!(compact_extended_runtime120_proof_api)
                         || literal_profile
@@ -1000,7 +1167,8 @@ pub(super) fn selection() -> Result<bool, Box<dyn Error>> {
                         || valued_profile
                             != cfg!(compact_extended_runtime120_valued_vector_proof_api)
                         || fold_profile != cfg!(compact_extended_runtime120_direct_fold_proof_api)
-                        || field_profile != cfg!(compact_extended_runtime120_field_proof_api)))
+                        || field_profile != cfg!(compact_extended_runtime120_field_proof_api)
+                        || tuple_profile != cfg!(compact_extended_runtime120_tuple_proof_api)))
             {
                 return Err("runtime120 proof profile and epoch differ".into());
             }
@@ -1016,7 +1184,8 @@ pub(super) fn selection() -> Result<bool, Box<dyn Error>> {
                 compact_extended_runtime120_literal_vector_proof_api,
                 compact_extended_runtime120_valued_vector_proof_api,
                 compact_extended_runtime120_direct_fold_proof_api,
-                compact_extended_runtime120_field_proof_api
+                compact_extended_runtime120_field_proof_api,
+                compact_extended_runtime120_tuple_proof_api
             ))]
             if hex::encode(
                 midnight_base_crypto::hash::persistent_hash(EXTENDED_READABLE_PROFILE_AUTHORITY).0,
@@ -1068,6 +1237,7 @@ pub(super) fn selection() -> Result<bool, Box<dyn Error>> {
             valued_proof_marker.clone(),
             fold_proof_marker.clone(),
             field_proof_marker.clone(),
+            tuple_proof_marker.clone(),
             result,
         )
     });
@@ -1079,6 +1249,7 @@ pub(super) fn selection() -> Result<bool, Box<dyn Error>> {
         || first_valued_proof != &valued_proof_marker
         || first_fold_proof != &fold_proof_marker
         || first_field_proof != &field_proof_marker
+        || first_tuple_proof != &tuple_proof_marker
     {
         return Err("extended source selection changed during invocation".into());
     }
@@ -1211,6 +1382,28 @@ pub(super) fn selection() -> Result<bool, Box<dyn Error>> {
         }
         let generated = output.join("generated");
         verify_field_proof_runner_grant(&mode, &requested_root, &generated)?;
+    }
+    #[cfg(compact_extended_runtime120_tuple_proof_api)]
+    if result.is_ok() {
+        let output = Path::new(env!("COMPACT_RUNTIME120_TUPLE_PROOF_OUTPUT"));
+        let arguments = std::env::args_os().skip(1).collect::<Vec<_>>();
+        let (mode, requested_root) = tuple_proof_mode(&arguments, output)
+            .ok_or("runtime120 Tuple proof runner accepts only signed original Tuple calls")?;
+        for name in [
+            "RUNTIME120_TUPLE_PROOF_AUTHORITY",
+            "RUNTIME120_TUPLE_PROOF_PREFLIGHT",
+            "RUNTIME120_TUPLE_PROOF_GO",
+            "RUNTIME120_TUPLE_PROOF_CLAIM",
+        ] {
+            if !std::env::var_os(name).is_some_and(|value| Path::new(&value).is_absolute()) {
+                return Err("runtime120 Tuple proof runner requires grant locators".into());
+            }
+        }
+        if std::env::var_os("RUNTIME120_TUPLE_PROOF_CAP_FD").is_some() {
+            return Err("runtime120 Tuple proof child token was not consumed".into());
+        }
+        let generated = output.join("generated");
+        verify_tuple_proof_runner_grant(&mode, &requested_root, &generated)?;
     }
     result.clone().map_err(Into::into)
 }
@@ -2494,6 +2687,71 @@ mod tests {
             vec!["--direct-fold", positive],
         ] {
             assert_eq!(field_proof_mode(&args(&row), output), None);
+        }
+    }
+    #[test]
+    fn tuple_proof_profile_and_runner_modes_are_distinct() {
+        assert_eq!(
+            decide_profile(
+                RUNTIME120_TUPLE_PROOF_PROFILE,
+                RUNTIME120_GOLDEN_AUTHORITY_SHA,
+                true,
+                true,
+                Some(OsStr::new(RUNTIME120_TUPLE_PROOF_PROFILE))
+            ),
+            Ok(false)
+        );
+        assert_eq!(
+            decide(
+                RUNTIME120_TUPLE_PROOF_EPOCH,
+                Some(OsStr::new(RUNTIME120_TUPLE_PROOF_EPOCH))
+            ),
+            Ok(true)
+        );
+        assert!(decide(RUNTIME120_TUPLE_PROOF_EPOCH, None).is_err());
+        let output = Path::new("/private/tuple-proof");
+        let args = |row: &[&str]| row.iter().map(OsString::from).collect::<Vec<_>>();
+        let positive = "/private/tuple-proof/generated";
+        let changed = "/private/tuple-proof/changed-ir";
+        assert_eq!(
+            tuple_proof_mode(&args(&["--tuple-return-wrappers", positive]), output),
+            Some(("tuple".to_owned(), PathBuf::from(positive)))
+        );
+        assert_eq!(
+            tuple_proof_mode(&args(&["--tuple-return-wrappers", changed]), output),
+            Some(("tuple".to_owned(), PathBuf::from(changed)))
+        );
+        assert_eq!(
+            tuple_proof_mode(&args(&["--tuple-return-wrappers-verify", positive]), output),
+            Some(("verify".to_owned(), PathBuf::from(positive)))
+        );
+        assert_eq!(
+            tuple_proof_mode(
+                &args(&[
+                    "--prepare-proof-material",
+                    "--verify-only",
+                    "--parameter-k",
+                    "7"
+                ]),
+                output
+            ),
+            Some(("material".to_owned(), PathBuf::from(positive)))
+        );
+        for row in [
+            vec![
+                "--tuple-return-wrappers",
+                "/private/tuple-proof/generated/other",
+            ],
+            vec!["--tuple-return-wrappers-verify", changed],
+            vec![
+                "--prepare-proof-material",
+                "--verify-only",
+                "--parameter-k",
+                "8",
+            ],
+            vec!["--direct-fold", positive],
+        ] {
+            assert_eq!(tuple_proof_mode(&args(&row), output), None);
         }
     }
     #[test]
