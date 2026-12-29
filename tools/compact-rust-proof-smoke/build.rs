@@ -801,7 +801,10 @@ fn current_raw_fixed_pins() -> [serde_json::Value; 2] {
     feature = "extended-current-api",
     feature = "extended-readable-api"
 ))]
-fn bind_current_raw_pin(root: &std::path::Path, pin: &serde_json::Value) -> std::path::PathBuf {
+fn read_current_raw_pin(
+    root: &std::path::Path,
+    pin: &serde_json::Value,
+) -> (std::path::PathBuf, Vec<u8>) {
     use sha2::{Digest, Sha256};
     use std::{io::Read as _, path::Component};
     fn same_file(a: &std::fs::Metadata, b: &std::fs::Metadata) -> bool {
@@ -907,7 +910,49 @@ fn bind_current_raw_pin(root: &std::path::Path, pin: &serde_json::Value) -> std:
         );
     }
     println!("cargo::rerun-if-changed={}", path.display());
-    path
+    (path, bytes)
+}
+
+#[cfg(any(
+    feature = "current-readable-raw",
+    feature = "extended-current-api",
+    feature = "extended-readable-api"
+))]
+fn bind_current_raw_pin(root: &std::path::Path, pin: &serde_json::Value) -> std::path::PathBuf {
+    read_current_raw_pin(root, pin).0
+}
+
+// Execute the bytes just read and verified by Rust. Python must not reopen the
+// selector path after our physical pin check; __file__ preserves its sibling
+// import and repository-root conventions. Transitive imports remain governed
+// by the distinct signed selection policy and need their own at-use binding.
+#[cfg(feature = "current-readable-raw")]
+fn run_pr841_raw_selector(
+    root: &std::path::Path,
+    path: &std::path::Path,
+    bytes: &[u8],
+    action: &str,
+) -> std::process::Output {
+    use std::io::Write as _;
+    use std::process::{Command, Stdio};
+    const ENTRY: &str = "import sys\np = sys.argv[1]\nsys.argv = sys.argv[1:]\nsource = compile(sys.stdin.buffer.read(), p, 'exec', dont_inherit=True)\nexec(source, {'__name__': '__main__', '__file__': p, '__package__': None})\n";
+    let mut child = Command::new("python3")
+        .args(["-I", "-B", "-c", ENTRY])
+        .arg(path)
+        .arg(action)
+        .current_dir(root)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("start retained-byte PR841 RAW selector");
+    child
+        .stdin
+        .take()
+        .expect("PR841 RAW selector stdin")
+        .write_all(bytes)
+        .expect("deliver retained PR841 RAW selector bytes");
+    child.wait_with_output().expect("finish PR841 RAW selector")
 }
 
 #[cfg(any(
@@ -4603,14 +4648,9 @@ fn configure_current_readable_raw() {
                 "bytes": 15789, "mode": "100644",
                 "sha256": "a7ce870b30c47264862dbce4f5219b55bc7bb362fc82dbd93a26a3f772311c66"
             });
-            let helper = bind_current_raw_pin(&root, &helper_pin);
-            let inspect = Command::new("python3")
-                .args(["-I", "-B"])
-                .arg(&helper)
-                .arg("--inspect-authority-json")
-                .current_dir(&root)
-                .output()
-                .expect("run PR841 RAW proof-input inspector");
+            let (helper, held_inspect) = read_current_raw_pin(&root, &helper_pin);
+            let inspect =
+                run_pr841_raw_selector(&root, &helper, &held_inspect, "--inspect-authority-json");
             assert!(
                 inspect.status.success(),
                 "PR841 RAW proof-input authority refused: {}",
@@ -4642,13 +4682,12 @@ fn configure_current_readable_raw() {
                 roles.iter().any(|role| role == &helper_pin),
                 "pinned PR841 reader missing"
             );
-            let emitted = Command::new("python3")
-                .args(["-I", "-B"])
-                .arg(&helper)
-                .arg("--emit-rust")
-                .current_dir(&root)
-                .output()
-                .expect("run PR841 RAW proof-input binding emitter");
+            let (emitter, held_emit) = read_current_raw_pin(&root, &helper_pin);
+            assert_eq!(
+                emitter, helper,
+                "PR841 RAW selector path changed before emission"
+            );
+            let emitted = run_pr841_raw_selector(&root, &emitter, &held_emit, "--emit-rust");
             assert!(
                 emitted.status.success(),
                 "PR841 RAW bindings refused: {}",

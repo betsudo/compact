@@ -9,8 +9,10 @@ import copy
 import contextlib
 import hashlib
 import io
+import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -188,6 +190,28 @@ class Runtime120ProofInputSelection(unittest.TestCase):
         self.assertLess(body.index('if marker.starts_with("pr841-runtime120-v1:")'),
                         body.index('let (inspection, _) = inspect_current_raw_authority(&root);',
                                    body.index('fn configure_current_readable_raw()')))
+
+    def test_rust_selector_entry_executes_retained_bytes_after_path_changes(self):
+        body = (ROOT / 'tools/compact-rust-proof-smoke/build.rs').read_text()
+        entry = re.search(r'const ENTRY: &str = ("[^"\n]*");', body)
+        self.assertIsNotNone(entry)
+        bootstrap = json.loads(entry.group(1))
+        self.assertIn('read_current_raw_pin(&root, &helper_pin)', body)
+        self.assertIn('run_pr841_raw_selector(&root, &emitter, &held_emit, "--emit-rust")', body)
+        self.assertNotIn('.arg(&helper)\n                .arg("--emit-rust")', body)
+        with tempfile.TemporaryDirectory(prefix='pr841-held-selector-') as directory:
+            path = Path(directory) / 'selector.py'
+            held = b'import sys\nprint("retained:" + sys.argv[1])\n'
+            path.write_bytes(held)
+            # A path-based child would run the changed source. The -c entry
+            # must use its already held stdin, while retaining argv semantics.
+            path.write_text('print("changed")\n')
+            for action in ('--inspect-authority-json', '--emit-rust'):
+                result = subprocess.run([sys.executable, '-I', '-B', '-c', bootstrap,
+                                         str(path), action], input=held,
+                                        capture_output=True, timeout=10)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(result.stdout, ('retained:' + action + '\n').encode())
 
 
 if __name__ == '__main__':
