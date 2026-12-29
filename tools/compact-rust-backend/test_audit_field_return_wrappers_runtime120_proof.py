@@ -101,10 +101,11 @@ class FieldProofAuditTests(unittest.TestCase):
             root = Path(temporary).resolve(strict=True)
             output = root / 'output'
             (output / 'bin').mkdir(parents=True)
+            target = root / 'target'
             components = {}
             for name in ('compactc', 'compactc-scheme', 'zkir', 'runner'):
                 body = f'physical-{name}'.encode()
-                source = (root / 'target/proof-checks/compact-rust-proof-smoke'
+                source = (target / 'proof-checks/compact-rust-proof-smoke'
                           if name == 'runner' else root / name)
                 snapshot = output / 'bin' / ('proof-runner' if name == 'runner' else name)
                 source.parent.mkdir(parents=True, exist_ok=True)
@@ -113,36 +114,43 @@ class FieldProofAuditTests(unittest.TestCase):
                 components[name] = dict(source=str(source), snapshot=str(snapshot),
                                         size=len(body),
                                         sha256=hashlib.sha256(body).hexdigest())
-            auditor.component_snapshots(components, output)
+            auditor.component_snapshots(components, output, target)
             runner = components['runner']
             original = runner['source']
             runner['source'] = runner['snapshot']
             with self.assertRaisesRegex(ValueError, 'aliases retained output'):
-                auditor.component_snapshots(components, output)
+                auditor.component_snapshots(components, output, target)
             runner['source'] = str(output / 'target/proof-checks/compact-rust-proof-smoke')
             with self.assertRaisesRegex(ValueError, 'aliases retained output'):
-                auditor.component_snapshots(components, output)
+                auditor.component_snapshots(components, output, target)
             runner['source'] = str(root / 'wrong-profile/compact-rust-proof-smoke')
             with self.assertRaisesRegex(ValueError, 'runner source path differs'):
-                auditor.component_snapshots(components, output)
+                auditor.component_snapshots(components, output, target)
             runner['source'] = original
+            unrelated = root / 'unrelated-target'
+            unrelated.mkdir()
+            with self.assertRaisesRegex(ValueError, 'runner source path differs'):
+                auditor.component_snapshots(components, output, unrelated)
             Path(original).unlink()
             Path(original).hardlink_to(Path(runner['snapshot']))
             with self.assertRaisesRegex(ValueError, 'physical source changed'):
-                auditor.component_snapshots(components, output)
+                auditor.component_snapshots(components, output, target)
             Path(original).unlink()
             Path(original).write_bytes(b'physical-runner')
             with self.assertRaisesRegex(ValueError, 'requires absent Cargo runner source'):
-                auditor.component_snapshots(components, output,
+                auditor.component_snapshots(components, output, target,
                                             post_cleanup_data_only=True)
             Path(original).unlink()
             with self.assertRaises(FileNotFoundError):
-                auditor.component_snapshots(components, output)
-            auditor.component_snapshots(components, output,
+                auditor.component_snapshots(components, output, target)
+            auditor.component_snapshots(components, output, target,
                                         post_cleanup_data_only=True)
+            with self.assertRaisesRegex(ValueError, 'runner source path differs'):
+                auditor.component_snapshots(components, output, unrelated,
+                                            post_cleanup_data_only=True)
             Path(runner['snapshot']).write_bytes(b'changed')
             with self.assertRaisesRegex(ValueError, 'physical snapshot changed'):
-                auditor.component_snapshots(components, output,
+                auditor.component_snapshots(components, output, target,
                                             post_cleanup_data_only=True)
 
     def test_json_duplicate_symlink_and_inventory_refuse(self):
@@ -177,6 +185,7 @@ class FieldProofAuditTests(unittest.TestCase):
              str(auditor.__file__), '--help'],
             capture_output=True, text=True, timeout=30)
         self.assertEqual(accepted.returncode, 0, accepted.stderr)
+        self.assertIn('--expected-target-dir', accepted.stdout)
         self.assertIn('--post-cleanup-data-only', accepted.stdout)
 
 

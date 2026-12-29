@@ -225,10 +225,16 @@ def validate_summary(result):
              f'Field wrapper call {index} proof/application/refusal differs')
 
 
-def component_snapshots(components, output, *, post_cleanup_data_only=False):
+def component_snapshots(components, output, expected_target_dir, *, post_cleanup_data_only=False):
     need(type(components) is dict
          and set(components) == {'compactc', 'compactc-scheme', 'zkir', 'runner'},
          'four physical component snapshots required')
+    expected_target_dir = Path(expected_target_dir)
+    need(expected_target_dir.is_absolute()
+         and not expected_target_dir.is_relative_to(output)
+         and expected_target_dir.resolve(strict=not post_cleanup_data_only)
+             == expected_target_dir,
+         'independently supplied physical Cargo target required')
     for name, component in components.items():
         snapshot = confined(component['snapshot'], output)
         source = Path(component['source'])
@@ -240,9 +246,7 @@ def component_snapshots(components, output, *, post_cleanup_data_only=False):
              f'{name}: component source aliases retained output')
         if name == 'runner':
             need(snapshot == output / 'bin/proof-runner'
-                 and source.name == 'compact-rust-proof-smoke'
-                 and source.parent.name == 'proof-checks'
-                 and source.parent.parent != output,
+                 and source == expected_target_dir / 'proof-checks/compact-rust-proof-smoke',
                  'Cargo proof-checks runner source path differs')
         if name == 'runner' and post_cleanup_data_only:
             need(not source.exists() and not source.is_symlink(),
@@ -278,7 +282,7 @@ def result_artifacts(generated, result):
     return results, len(proof_hashes)
 
 
-def audit(output, expected_head, parameter_cache, *, post_cleanup_data_only=False):
+def audit(output, expected_head, parameter_cache, expected_target_dir, *, post_cleanup_data_only=False):
     need(sys.pycache_prefix == '/dev/null',
          'isolated Python bytecode required for Field wrapper proof audit')
     output, parameter_cache = Path(output).absolute(), Path(parameter_cache).absolute()
@@ -326,7 +330,7 @@ def audit(output, expected_head, parameter_cache, *, post_cleanup_data_only=Fals
             need(sha(confined(item['path'], output)) == item['sha256'],
                  'checker command stdout changed')
     components = receipt['components']
-    component_snapshots(components, output,
+    component_snapshots(components, output, expected_target_dir,
                         post_cleanup_data_only=post_cleanup_data_only)
     need(commands[0]['argv'] == ['cargo', 'metadata', '--locked', '--offline',
                                 '--format-version', '1']
@@ -474,7 +478,8 @@ def audit(output, expected_head, parameter_cache, *, post_cleanup_data_only=Fals
               parent=Path(ledger['static_directory']), minimum=7)
     return {'status': ('CHECKER_OUTPUT_DATA_AUDITED_POST_CLEANUP_ONLY'
                        if post_cleanup_data_only else 'CHECKER_OUTPUT_DATA_AUDITED_ONLY'),
-            'sourceHead': expected_head, 'sourceInputsRehashed': source_count,
+            'sourceHead': expected_head, 'expectedCargoTarget': str(expected_target_dir),
+            'sourceInputsRehashed': source_count,
             'originalGoldenFilesWholeEqual': len(golden),
             'generatedAssetsRehashed': len(snapshot['assets']),
             'generatedFilesWithManifestAndFormattingRehashed': generated_count,
@@ -495,8 +500,11 @@ if __name__ == '__main__':
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--expected-head', required=True)
     parser.add_argument('--parameter-cache', type=Path, required=True)
+    parser.add_argument('--expected-target-dir', type=Path, required=True,
+                        help='Exact Cargo target from the independently verified signed preflight')
     parser.add_argument('--post-cleanup-data-only', action='store_true',
                         help='Weaker retained data-only custody after runner target cleanup')
     args = parser.parse_args()
     print(json.dumps(audit(args.output, args.expected_head, args.parameter_cache,
+                          args.expected_target_dir,
                           post_cleanup_data_only=args.post_cleanup_data_only), sort_keys=True))
