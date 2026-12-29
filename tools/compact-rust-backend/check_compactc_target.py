@@ -964,6 +964,25 @@ def select_native_scenario_shard(index: int) -> tuple[tuple[str, bool], ...]:
                  if row["shard"] == index)
 
 
+def require_pr841_raw_proof_owner(args) -> None:
+    """Admit only the named and wallet workflow's finite original invocations."""
+    present = {name for name, value in vars(args).items()
+               if (value if isinstance(value, bool) else value is not None)}
+    profile = {"current_readable_raw", "current_readable_raw_profile"}
+    if present == profile | {"proof", "scenario_shard"}:
+        select_native_scenario_shard(args.scenario_shard)
+        return
+    if present == profile | {"consumer", "proof", "core_only"}:
+        return
+    for selector, supports_proof in NATIVE_SCENARIOS:
+        child = profile | {selector[2:].replace("-", "_")}
+        if supports_proof:
+            child.add("proof")
+        if present == child:
+            return
+    raise ValueError("PR841 RAW proof-input owner shape must be a named shard, its exact child, or wallet core")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--consumer", action="store_true", help="build and run a separate consumer")
@@ -1018,6 +1037,10 @@ def main() -> None:
     if args.current_readable_raw_profile is not None:
         if not args.current_readable_raw:
             parser.error("PR841 RAW profile requires explicit --current-readable-raw")
+        try:
+            require_pr841_raw_proof_owner(args)
+        except ValueError as error:
+            parser.error(str(error))
         import current_readable_raw_proof_runtime120 as current_readable_raw
         current_readable_raw.activate(True, os.environ)
     elif args.current_readable_raw:

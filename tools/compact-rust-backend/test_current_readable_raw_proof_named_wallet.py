@@ -52,6 +52,45 @@ class NamedWalletRawProofInput(unittest.TestCase):
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn(expected, result.stderr)
 
+    def test_profile_refuses_generic_unrelated_or_mixed_owner_before_policy(self):
+        examples = ((), ('--proof',), ('--proof', '--core-only'),
+                    ('--proof', '--effectful-return'), ('--scenario-shard', '0'),
+                    ('--proof', '--scenario-shard', '3'),
+                    ('--stateful-struct', '--proof'),
+                    ('--coracle-guess',),
+                    ('--coracle-guess', '--proof', '--shielded-send'))
+        for owner in examples:
+            with self.subTest(owner=owner), tempfile.TemporaryDirectory() as directory:
+                target = Path(directory) / 'not-created'
+                env = dict(os.environ, CARGO_TARGET_DIR=str(target),
+                           PYTHONDONTWRITEBYTECODE='1')
+                env.pop(proof.MARKER, None)
+                result = subprocess.run(
+                    [sys.executable, '-B', str(CLI), *owner,
+                     '--current-readable-raw', '--current-readable-raw-profile', proof.PROFILE],
+                    cwd=ROOT, env=env, capture_output=True, text=True, timeout=15)
+                self.assertEqual(result.returncode, 2, result.stderr)
+                self.assertNotIn('distinct signed PR841 RAW proof-input policy required', result.stderr)
+                self.assertFalse(target.exists())
+
+    def test_profile_admits_only_exact_parent_child_and_wallet_shapes(self):
+        class ReachedAuthority(Exception):
+            pass
+        owners = [('--proof', '--scenario-shard', str(shard)) for shard in range(3)]
+        owners.append(('--consumer', '--proof', '--core-only'))
+        owners.extend((selector, *(('--proof',) if supports_proof else ()))
+                      for selector, supports_proof in cli.NATIVE_SCENARIOS)
+        self.assertEqual(len(owners), 30)
+        with patch.object(proof, 'activate', side_effect=ReachedAuthority):
+            for owner in owners:
+                with self.subTest(owner=owner), patch.dict(os.environ), \
+                     patch.object(cli.sys, 'argv', [str(CLI), *owner,
+                                                    '--current-readable-raw',
+                                                    '--current-readable-raw-profile', proof.PROFILE]):
+                    os.environ.pop(proof.MARKER, None)
+                    with self.assertRaises(ReachedAuthority):
+                        cli.main()
+
     def test_named_fanout_preserves_original_shard_and_proof_flags(self):
         marker = proof.PREFIX + '0' * 64
         for shard in range(3):
