@@ -13,7 +13,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 """Structural/custody UNIT refusals only; no eligible native-positive fixture."""
-import ast,copy,hashlib,importlib.util,json,os,stat,struct,subprocess,sys,tempfile,unittest,urllib.request,zipfile
+import ast,copy,gzip,hashlib,importlib.util,json,os,stat,struct,sys,tempfile,unittest,urllib.request,zipfile
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -63,7 +63,10 @@ class AuthorityTests(unittest.TestCase):
         return path,meta
     def test_workflow_native_entry_checksum_literals_match_actual_entry_at_both_calls(self):
         import re
-        workflow=subprocess.check_output(['git','show','ecf003dfd61493fc5f13950a0b5c96f2dab6569d:.github/workflows/build-compiler.yml'],cwd=ROOT).decode()
+        fixture=ROOT/'tools/compact-rust-backend/tests/pr841-workflow-draft/pr831-build-compiler.yml.gz'
+        body=gzip.decompress(fixture.read_bytes())
+        self.assertEqual(hashlib.sha256(body).hexdigest(),'6bcd433f2359bd339fbfd0758dfcf4ae6b8e722edddf3a52fa09e4d788ddf44d')
+        workflow=body.decode()
         entry=CALLER.with_name('native_vector_entry.py')
         expected=hashlib.sha256(entry.read_bytes()).hexdigest()
         commands=re.findall(r"(?m)^[ \t]*printf '%s\\n' '([0-9a-f]{64})  \.github/scripts/native_vector_entry\.py' \| /usr/bin/sha256sum --check --strict$",workflow)

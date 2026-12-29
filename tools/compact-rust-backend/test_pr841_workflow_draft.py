@@ -5,15 +5,15 @@
 """Static refusal and route inventory for the unarmed PR841 workflow draft."""
 
 import hashlib
+import gzip
 from pathlib import Path
 import re
-import subprocess
 import unittest
 
 
 ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW = ROOT / ".github/workflows/build-compiler.yml"
-OLD_COMMIT = "ecf003dfd61493fc5f13950a0b5c96f2dab6569d"
+# Fixture body comes from merged ecf003dfd61493fc5f13950a0b5c96f2dab6569d.
 OLD_SHA = "6bcd433f2359bd339fbfd0758dfcf4ae6b8e722edddf3a52fa09e4d788ddf44d"
 
 
@@ -30,10 +30,8 @@ class WorkflowDraftTests(unittest.TestCase):
         cls.workflow = WORKFLOW.read_text()
 
     def test_historical_workflow_is_still_exact(self):
-        body = subprocess.check_output(
-            ["git", "show", OLD_COMMIT + ":.github/workflows/build-compiler.yml"],
-            cwd=ROOT,
-        )
+        fixture = ROOT / "tools/compact-rust-backend/tests/pr841-workflow-draft/pr831-build-compiler.yml.gz"
+        body = gzip.decompress(fixture.read_bytes())
         self.assertEqual(hashlib.sha256(body).hexdigest(), OLD_SHA)
         self.assertNotEqual(WORKFLOW.read_bytes(), body)
 

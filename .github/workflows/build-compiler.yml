@@ -349,13 +349,6 @@ jobs:
           test -f .github/scripts/native_vector_pr841_qualification_inputs.py
           test -f tools/compact-rust-backend/current_vector_pr841_qualification.py
 
-      - name: Retain authentic historical PR831 workflow control
-        run: |
-          set -euo pipefail
-          timeout --kill-after=5s 60s git fetch --no-tags --depth=1 origin ecf003dfd61493fc5f13950a0b5c96f2dab6569d
-          historical_sha=$(git show ecf003dfd61493fc5f13950a0b5c96f2dab6569d:.github/workflows/build-compiler.yml | sha256sum | cut -d ' ' -f1)
-          test "$historical_sha" = 6bcd433f2359bd339fbfd0758dfcf4ae6b8e722edddf3a52fa09e4d788ddf44d
-
       - name: Check native current75 isolated entry startup before expensive builds
         run: |
           # Current75 successor uses a separate, Root-signed entry profile.

@@ -16,11 +16,11 @@
 
 """Explicit readable SDK selection and fixed companion/body refusal coverage."""
 import hashlib
+import gzip
 import json
 import os
 import re
 import shlex
-import subprocess
 from contextlib import contextmanager
 from pathlib import Path
 import tempfile
@@ -112,16 +112,14 @@ class ReadableSdkSelectionTests(unittest.TestCase):
                 gate._readable_rows()
 
 
-PR831_WORKFLOW_COMMIT = "ecf003dfd61493fc5f13950a0b5c96f2dab6569d"
+# Fixture body comes from merged ecf003dfd61493fc5f13950a0b5c96f2dab6569d.
 PR831_WORKFLOW_SHA256 = "6bcd433f2359bd339fbfd0758dfcf4ae6b8e722edddf3a52fa09e4d788ddf44d"
 
 
 def historical_pr831_workflow():
-    """Read the immutable PR831 workflow from its real merged Git checkout."""
-    body = subprocess.check_output(
-        ["git", "show", PR831_WORKFLOW_COMMIT + ":.github/workflows/build-compiler.yml"],
-        cwd=gate.ROOT,
-    )
+    """Read the exact historical workflow body in shallow and offline checkouts."""
+    fixture = gate.ROOT / "tools/compact-rust-backend/tests/pr841-workflow-draft/pr831-build-compiler.yml.gz"
+    body = gzip.decompress(fixture.read_bytes())
     if hashlib.sha256(body).hexdigest() != PR831_WORKFLOW_SHA256:
         raise ValueError("historical PR831 workflow body differs")
     return body.decode()
