@@ -1012,8 +1012,15 @@ def main() -> None:
     parser.add_argument("--effectful-return", action="store_true",
                         help="check ordered terminal return plans and complete Coracle native acceptance")
     parser.add_argument("--current-readable-raw", action="store_true", help="select fixed current RAW byte expectations for declared current owners")
+    parser.add_argument("--current-readable-raw-profile", choices=("pr841-runtime120-v1",),
+                        help="select a separately signed current RAW proof-input profile")
     args = parser.parse_args()
-    if args.current_readable_raw:
+    if args.current_readable_raw_profile is not None:
+        if not args.current_readable_raw:
+            parser.error("PR841 RAW profile requires explicit --current-readable-raw")
+        import current_readable_raw_proof_runtime120 as current_readable_raw
+        current_readable_raw.activate(True, os.environ)
+    elif args.current_readable_raw:
         import current_readable_raw
         current_readable_raw.activate(True, os.environ)
     elif "COMPACT_CURRENT_READABLE_RAW_EPOCH" in os.environ:
@@ -1295,7 +1302,9 @@ def main() -> None:
             for selector, supports_proof in scenarios:
                 run(sys.executable, str(Path(__file__).resolve()), selector,
                     *(("--proof",) if args.proof and supports_proof else ()),
-                    *(("--current-readable-raw",) if args.current_readable_raw else ()))
+                    *(("--current-readable-raw",) if args.current_readable_raw else ()),
+                    *(("--current-readable-raw-profile", args.current_readable_raw_profile)
+                      if args.current_readable_raw_profile is not None else ()))
         if args.scenario_shard is not None:
             return
         native_outputs = native_targets.check(
