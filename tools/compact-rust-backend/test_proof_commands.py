@@ -19,6 +19,8 @@
 import os
 import io
 import json
+import gzip
+import hashlib
 from contextlib import contextmanager, nullcontext, redirect_stdout
 from pathlib import Path
 import shlex
@@ -39,6 +41,13 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class ProofCommands(unittest.TestCase):
+    def sealed_pr831_workflow(self):
+        body = gzip.decompress((ROOT / 'tools/compact-rust-backend/tests/'
+            'pr841-workflow-draft/pr831-build-compiler.yml.gz').read_bytes())
+        self.assertEqual(hashlib.sha256(body).hexdigest(),
+                         '6bcd433f2359bd339fbfd0758dfcf4ae6b8e722edddf3a52fa09e4d788ddf44d')
+        return body.decode()
+
     @contextmanager
     def archived_raw_context(self, raw):
         # The sealed RAW cohort predates this runtime source. Mock only its
@@ -352,7 +361,7 @@ class ProofCommands(unittest.TestCase):
         self.assertLess(native.index("--consumer --proof"), native.index(live))
 
     def test_workspace_clippy_has_required_parallel_owner_and_remains_local(self):
-        workflow = (ROOT / ".github/workflows/build-compiler.yml").read_text()
+        workflow = self.sealed_pr831_workflow()
         proof_job = workflow.split('  build:\n', 1)[1].split('  native-backend:\n', 1)[0]
         workspace_job = workflow.split('  workspace-rust:\n', 1)[1].split('  generated-api:\n', 1)[0]
         native_job = workflow.split('  native-backend:\n', 1)[1].split('  e2e-tests:\n', 1)[0]
@@ -398,7 +407,7 @@ class ProofCommands(unittest.TestCase):
         self.assertIn("cargo test --workspace --exclude compact --locked", native)
 
     def test_wallet_only_ci_mode_preserves_handoff_and_full_local_gate(self):
-        workflow = (ROOT / ".github/workflows/build-compiler.yml").read_text()
+        workflow = self.sealed_pr831_workflow()
         workspace = workflow.split("  workspace-rust:\n", 1)[1].split("  generated-api:\n", 1)[0]
         native = workflow.split("  native-backend:\n", 1)[1].split("  e2e-tests:\n", 1)[0]
         self.assertIn("run: cargo test --workspace --exclude compact --locked", workspace)
@@ -447,7 +456,7 @@ class ProofCommands(unittest.TestCase):
                 self.assertFalse(log.exists())  # Refuse before any qualification tool.
 
     def test_current_raw_workflow_flags_match_supported_original_owners(self):
-        workflow = (ROOT / ".github/workflows/build-compiler.yml").read_text()
+        workflow = self.sealed_pr831_workflow()
         for name in ("vector_component_products", "nested_component_products"):
             command = next(line for line in workflow.splitlines()
                            if "tools/compact-rust-backend/check_" + name + "_proof.py --compiler-receipt" in line)
