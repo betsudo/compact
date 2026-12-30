@@ -12,11 +12,9 @@
     "actorPlanChangedFields": [
       "bootstrap.sha256",
       "code.authorize_source430_pr841_inputs.bytes",
-      "code.authorize_source430_pr841_inputs.sha256",
-      "code.source430_static_transport.bytes",
-      "code.source430_static_transport.sha256"
+      "code.authorize_source430_pr841_inputs.sha256"
     ],
-    "actorPlanUnchangedSincePriorPeer": true,
+    "actorPlanUnchangedSincePriorPeer": false,
     "allCodeAndBootstrapPinsPhysicalAndGitVerified": true,
     "codePins": 57,
     "currentProductionCohortAndDelegationStale": true,
@@ -26,15 +24,23 @@
     "rawSignature": {
       "bytes": 870,
       "path": "tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/selection-authority.json.asc",
-      "sha256": "e2e2afda3df04c445e78add121e74b54f8dd1a7dd6b1ed652edeeed6adb85e36"
+      "sha256": "5a04b7b4019e12b8b052902d2577ce9bdd1252742d5b9d3ea92909dad349fddd"
     },
     "rawSubject": {
       "bytes": 24194,
       "path": "tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/selection-authority.json",
-      "sha256": "f02aebf4f1f9a47c2af2cde76f68473b3aa28ba6cdc8155c323866db31fa3b27"
+      "sha256": "014f0cbe589b2de1325d011fa6b0c7b4a2d4bed1014febd5cc1d4d319e86c9a0"
     },
+    "readable75ConsumerRemainsReadOnly": true,
+    "readable75InstallAfterRootAndGitAdmission": true,
+    "readable75ProgramCount": 67,
+    "readable75TransportRows": 75,
     "reissuedSubjectChangedFields": [
+      "source430.bootstrap.sha256",
+      "source430.caller.bytes",
+      "source430.caller.sha256",
       "source430.workflow.sha256",
+      "raw.codeClosure[.github/scripts/native_vector_pr841_closed_entry.py].sha256",
       "raw.workflow.sha256"
     ],
     "runtime": {
@@ -56,15 +62,16 @@
       "sha256": "ef0819dd47fea6675c2a834e3bd925598bf698bddda6a65b854d71fb1820f278"
     },
     "source430F885SignatureVerifiedWithPinnedMacGpgv": true,
+    "source430RoleCount": 282,
     "source430Signature": {
       "bytes": 870,
       "path": ".github/pr841-source430-fixture/delegation.json.asc",
-      "sha256": "fca29234eaf64fbded9f63c571ab0106741d58f28c0023404cdde327fce413f9"
+      "sha256": "4644ad4e236bad6b31ddcfd06c687f365f230dc487e9e534a1832d3c57968850"
     },
     "source430Subject": {
       "bytes": 11837,
       "path": ".github/pr841-source430-fixture/delegation.json",
-      "sha256": "83ac06c33adf70da959c40606d6e2c3c6a02cbefd44845c0c26a826d54891e61"
+      "sha256": "9f02bac8634378ba01a299611cffd8c3bca1089d4fe76d638fd0dc9996ad1207"
     },
     "source430SubjectSignatureAndRolesPhysicalAndGitExact": true,
     "sourceSystem": "x86_64-linux",
@@ -79,9 +86,9 @@
   "inputPlan": {
     "bytes": 14990,
     "path": ".github/vector-native-pr841-v1/actor-plan.json",
-    "sha256": "069fb03273b7e90e599389a302dd86290c812411de24e3a729682c32081f73ad"
+    "sha256": "ad3b9021a8bd9abbbc465ce2be979dca404dc4d8098778a7995c47542bf39c6d"
   },
-  "inputPlanSHA256": "069fb03273b7e90e599389a302dd86290c812411de24e3a729682c32081f73ad",
+  "inputPlanSHA256": "ad3b9021a8bd9abbbc465ce2be979dca404dc4d8098778a7995c47542bf39c6d",
   "limitations": [
     "Existing native Vector cohort and delegation are stale at this head and require reissue; this peer grants nothing on its own.",
     "Native nonroot x86 actor and same-run Source430 producer/transfer have not executed at this head.",
@@ -93,10 +100,10 @@
   "qualified": false,
   "reviewer": "Codex independent subagent /root/pr841_archive_controls_actor_peer",
   "schema": "independent-pr841-native-vector-actor-source-peer/v1",
-  "scope": "Independent static actor-source review at clean PR841 compiler closure-literal successor with renewed F885 RAW and Source430 workflow-bound authorities; no native execution or Vector signature issuance.",
+  "scope": "Independent static review at clean PR841 readable75 installation head: 282 Source430 roles, exact actor pins, F885 grants and install-after-admission ordering; no native execution or Vector signature issuance.",
   "signingOrArmingPerformed": false,
-  "sourceHead": "ed0374a8f96e5d6ee45a220b39cdb39aefbbced4",
-  "sourceTree": "6df840e3611c6e28737e19de0003bfb6b661c3f4",
-  "utc": "2026-12-30T21:20:57.845+00:00",
+  "sourceHead": "72099bd01be69226948de0acd135719c6b0a2da4",
+  "sourceTree": "8745cbd102193a99f20c7ee8389e43ac9795f0a4",
+  "utc": "2026-12-30T22:30:12.863+00:00",
   "verdict": "ACCEPT_FRESH_SAME_SOURCE_SCOPE76_ACTOR_SOURCE_ONLY"
 }
