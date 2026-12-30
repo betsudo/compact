@@ -41,6 +41,31 @@ def retained_source(workflow):
     return textwrap.dedent(snippets[0]) + "\n"
 
 
+def first_proof_owner_local_graph(override=None):
+    """Follow even conditional sibling imports in the owner and its child."""
+    source = ROOT / "tools/compact-rust-backend"
+    modules = {path.stem: path for path in source.glob("*.py")}
+    pending = ["check_vector_component_products_proof",
+               "check_vector_component_products"]
+    found = set()
+    while pending:
+        name = pending.pop()
+        if name in found:
+            continue
+        found.add(name)
+        body = override if name == "check_vector_component_products_proof" \
+            and override is not None else modules[name].read_bytes()
+        for node in ast.walk(ast.parse(body)):
+            if isinstance(node, ast.Import):
+                names = [item.name.split(".", 1)[0] for item in node.names]
+            elif isinstance(node, ast.ImportFrom) and node.module:
+                names = [node.module.split(".", 1)[0]]
+            else:
+                continue
+            pending.extend(item for item in names if item in modules and item not in found)
+    return {str(modules[name].relative_to(ROOT)) for name in found}
+
+
 def mock_interpreter(path):
     path.write_text("#!" + sys.executable + "\nimport json, os, sys\n"
                     "with open(os.environ['SELECTOR_LOG'], 'a') as log:\n"
@@ -320,6 +345,23 @@ class WorkflowDraftTests(unittest.TestCase):
         self.assertTrue(all(textwrap.dedent(item) + "\n" == source for item in snippets))
         self.assertEqual(self.workflow.count("'" + hashlib.sha256(RAW_ENTRY.read_bytes()).hexdigest()
                                              + "' raw-inspect > /dev/null"), 7)
+
+    def test_first_proof_owner_recursive_code_graph_and_unknown_import(self):
+        selector = ROOT / "tools/compact-rust-backend/current_readable_raw_proof_runtime120.py"
+        tree = ast.parse(selector.read_bytes())
+        code = set(next(ast.literal_eval(node.value) for node in tree.body
+                        if isinstance(node, ast.Assign) and any(
+                            isinstance(target, ast.Name) and target.id == "CODE"
+                            for target in node.targets)))
+        graph = first_proof_owner_local_graph()
+        self.assertEqual(len(graph), 40)
+        self.assertTrue(graph <= code, sorted(graph - code))
+        self.assertIn("tools/compact-rust-backend/tests/vector_component_products/capture.mjs",
+                      code)
+        owner = ROOT / "tools/compact-rust-backend/check_vector_component_products_proof.py"
+        injected = owner.read_bytes() + b"\nimport check_fixture_outputs\n"
+        unknown = first_proof_owner_local_graph(injected) - code
+        self.assertIn("tools/compact-rust-backend/check_fixture_outputs.py", unknown)
 
     def test_retained_entry_refuses_changed_bytes_symlink_and_post_read_rebind(self):
         source = retained_source(self.workflow)
