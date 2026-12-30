@@ -198,7 +198,7 @@ def current_source_roles(current,compiler69,candidate):
     for row in candidate['runtimePins']:
         matched=current_rows.get(row['path'])
         need(matched is not None and all(matched[k]==row[k]for k in ('path','bytes','sha256'))
-             and matched['mode']==int(row['mode'],8),
+             and matched['mode']==stat.S_IMODE(int(row['mode'],8)),
              'current runtime120 physical/Git role differs')
 
 

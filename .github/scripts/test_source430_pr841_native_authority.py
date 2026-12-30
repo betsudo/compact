@@ -148,10 +148,17 @@ class Pr841NativeAuthority(unittest.TestCase):
         compiler=[{k:r[k]for k in ('path','bytes','sha256')}for r in compiler]
         rows={r['path']:dict(r,mode=0o644,role='verifier')for r in compiler}
         rows.update({r['path']:dict(path=r['path'],bytes=r['bytes'],sha256=r['sha256'],
-                                    mode=int(r['mode'],8),role='verifier')
+                                    mode=stat.S_IMODE(int(r['mode'],8)),role='verifier')
                      for r in candidate['runtimePins']})
         current={'rows':list(rows.values())}
         self.d['current_source_roles'](current,compiler,candidate)
+        runtime_path=candidate['runtimePins'][0]['path']
+        for bad_mode in (int(candidate['runtimePins'][0]['mode'],8),0o600):
+            with self.subTest(bad_mode=bad_mode):
+                changed=copy.deepcopy(current)
+                next(r for r in changed['rows']if r['path']==runtime_path)['mode']=bad_mode
+                with self.assertRaisesRegex(ValueError,'current runtime120 physical/Git role differs'):
+                    self.d['current_source_roles'](changed,compiler,candidate)
         for target in (compiler[0]['path'],candidate['runtimePins'][0]['path']):
             with self.subTest(target=target):
                 changed=copy.deepcopy(current)

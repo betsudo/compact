@@ -48,7 +48,7 @@ jobs:
           test "$(/usr/bin/stat -c %s -- /usr/bin/python3.14)" = 7468968
           printf '%s  /usr/bin/python3.14\n' 'be9a2a5eada8c89c1c399fdfb8397179e877c20d8db0739c802f726d4d0e69fd' | /usr/bin/sha256sum --check --strict
           printf '%s  %s\n' 'b5b5dccf4c1593e7fc276a1ff2fae182dac1f0d09f0d96e981db5881513e419c' tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/selection-authority.json | /usr/bin/sha256sum --check --strict
-          printf '%s  %s\n' 'ce2ce50d30914c59bf9e17f7f95c4d3d0590287cd4ab953d879f7f7e78d96555' tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/code-closure.pr841.tsv | /usr/bin/sha256sum --check --strict
+          printf '%s  %s\n' '164c14997e2eabd8d16e3ae016aee33f0c06e39c3d6c5c253ae1e64551b6845f' tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/code-closure.pr841.tsv | /usr/bin/sha256sum --check --strict
           printf 'source HEAD/tree %s %s\n' "$GITHUB_SHA" "$(git rev-parse 'HEAD^{tree}')"
       - name: Setup Nix for original owner
         uses: ./.github/actions/setup-nix-cache
@@ -146,7 +146,7 @@ jobs:
           fi
           export COMPACT_VECTOR_QUALIFICATION_PROFILE=pr841-runtime120-v1
           code_manifest=tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/code-closure.pr841.tsv
-          printf '%s  %s\n' 'ce2ce50d30914c59bf9e17f7f95c4d3d0590287cd4ab953d879f7f7e78d96555' "$code_manifest" | /usr/bin/sha256sum --check --strict > /dev/null
+          printf '%s  %s\n' '164c14997e2eabd8d16e3ae016aee33f0c06e39c3d6c5c253ae1e64551b6845f' "$code_manifest" | /usr/bin/sha256sum --check --strict > /dev/null
           while IFS=$'\t' read -r code_mode code_bytes code_sha code_path; do
             test -f "$code_path" && test ! -L "$code_path"
             code_parent="${code_path%/*}"
@@ -188,7 +188,7 @@ jobs:
                                         value.st_size, value.st_mtime_ns, value.st_ctime_ns)
               if identity(before) != identity(now) or identity(before) != identity(named):
                   raise SystemExit("retained RAW entry rebound")
-          ' "$PWD/.github/scripts/native_vector_pr841_closed_entry.py" '12c79ad2c70fb87d0a3ba347d77460170d6b484e41bc1d71519026f361dd26c1' raw-inspect > /dev/null
+          ' "$PWD/.github/scripts/native_vector_pr841_closed_entry.py" '85289a657c8ce635fe1e760923093e479cbbb6e8d6c961a8f21a94ea6eb61889' raw-inspect > /dev/null
           python3 tools/compact-rust-backend/record_compiler_recipe.py --compiler "$COMPACTC" --output "$RUNNER_TEMP/compact-vector-component-products-recipe"
           ZKIR="$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir"
           TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
@@ -226,7 +226,7 @@ jobs:
                                      value.st_mtime_ns, value.st_ctime_ns)
               if stamp(before) != stamp(now) or stamp(before) != stamp(named):
                   raise SystemExit("retained first-owner entry rebound")
-          ' "$PWD/tools/compact-rust-backend/pr841_first_owner_launcher.py" '9161c12e4d003e94be0dff171f60f1e9844d8e14a3d6c10882265653017bc362' owner 'ce2ce50d30914c59bf9e17f7f95c4d3d0590287cd4ab953d879f7f7e78d96555' --compiler-receipt "$RUNNER_TEMP/compact-vector-component-products-recipe/receipt.json" --ts-runtime "$TS_RUNTIME" --zkir "$ZKIR" --output "$RUNNER_TEMP/compact-vector-component-products-proof" --current-readable-raw --current-readable-raw-profile pr841-runtime120-v1
+          ' "$PWD/tools/compact-rust-backend/pr841_first_owner_launcher.py" '9161c12e4d003e94be0dff171f60f1e9844d8e14a3d6c10882265653017bc362' owner '164c14997e2eabd8d16e3ae016aee33f0c06e39c3d6c5c253ae1e64551b6845f' --compiler-receipt "$RUNNER_TEMP/compact-vector-component-products-recipe/receipt.json" --ts-runtime "$TS_RUNTIME" --zkir "$ZKIR" --output "$RUNNER_TEMP/compact-vector-component-products-proof" --current-readable-raw --current-readable-raw-profile pr841-runtime120-v1
 
       - name: Retain first-owner evidence and refusals
         if: always()
