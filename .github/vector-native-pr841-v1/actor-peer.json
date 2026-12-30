@@ -26,8 +26,8 @@
     "runtimeRows": 437,
     "rustVersion": "1.99.0",
     "source430ExpectedRolesSHA256": "ef0819dd47fea6675c2a834e3bd925598bf698bddda6a65b854d71fb1820f278",
-    "source430SignatureSHA256": "85270fde86012a07f39e1d02073e92fc30da83e9c339bb239d160bd951a3a676",
-    "source430SubjectSHA256": "efaa909e49bf5ae31285e328fc08c3ebca73988a8eeeaa908e046668965dd987",
+    "source430SignatureSHA256": "3c910d0ace25ef4fa0ebe3b5907370cc172120cc80da777b0160cb4c37df470a",
+    "source430SubjectSHA256": "40f8b8eba1d07eaed7667a9273ed239efe36d9a7f5aefb28dca6c8d6bff0de79",
     "source430SubjectSignatureAndRolesPhysicalAndGitExact": true,
     "sourceSystem": "x86_64-linux",
     "wrongPlanDigestRefused": true
@@ -48,12 +48,12 @@
   "nativeQualification": false,
   "profile": "pr841-runtime120-v1",
   "qualified": false,
-  "reviewer": "Codex independent subagent /root/pr841_new_actor_peer_review",
+  "reviewer": "Codex independent subagent /root/pr841_b4_native_actor_peer",
   "schema": "independent-pr841-native-vector-actor-source-peer/v1",
-  "scope": "Independent static actor-source review at clean PR841 71f4dd4 with newly F885-signed Source430 subject; no native execution, signature issuance or workflow admission.",
+  "scope": "Independent static actor-source review at clean signed PR841 9571fe5 with reissued Source430 subject; no native execution, signature issuance or workflow admission.",
   "signingOrArmingPerformed": false,
-  "sourceHead": "71f4dd476fc595f93b3b98b0c94d2f1b6c8b79c2",
-  "sourceTree": "e6f841b65ef56884d09d753f18bd1a084e7d678f",
-  "utc": "2026-12-30T16:04:33.199161+00:00",
+  "sourceHead": "9571fe5ece111b8d841c8a528124197b8b05d4ab",
+  "sourceTree": "f7587b12b63a0ff8f9d561c6f59778e17d8a1b6d",
+  "utc": "2026-12-30T17:20:44.713223+00:00",
   "verdict": "ACCEPT_FRESH_SAME_SOURCE_SCOPE76_ACTOR_SOURCE_ONLY"
 }
