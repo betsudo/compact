@@ -136,12 +136,16 @@ class WorkflowDraftTests(unittest.TestCase):
         self.assertEqual(hashlib.sha256(body).hexdigest(), OLD_SHA)
         self.assertNotEqual(WORKFLOW.read_bytes(), body)
 
-    def test_unarmed_preflight_blocks_all_expensive_jobs(self):
+    def test_source430_only_preflight_still_blocks_expensive_jobs(self):
         guard = step(self.workflow, "source-preflight",
                      "Require signed PR841 workflow successor before expensive builds")
-        absent_roles = (
+        source430_roles = (
+            ".github/pr841-source430-fixture/delegation.json",
             ".github/pr841-source430-fixture/delegation.json.asc",
             ".github/pr841-source430-fixture/expected-roles.json",
+        )
+        absent_native_roles = (
+            ".github/vector-native-pr841-v1/delegation.json",
             ".github/vector-native-pr841-v1/delegation.json.asc",
             ".github/vector-native-pr841-v1/cohort-context.json",
         )
@@ -149,11 +153,11 @@ class WorkflowDraftTests(unittest.TestCase):
             "tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/selection-authority.json",
             "tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/selection-authority.json.asc",
         )
-        for path in (*absent_roles, *signed_raw_roles):
+        for path in (*source430_roles, *absent_native_roles, *signed_raw_roles):
             self.assertIn("test -f " + path, guard)
-        for path in absent_roles:
+        for path in absent_native_roles:
             self.assertFalse((ROOT / path).exists())
-        for path in signed_raw_roles:
+        for path in (*source430_roles, *signed_raw_roles):
             self.assertTrue((ROOT / path).is_file())
         self.assertIn("test -f .github/scripts/source430_pr841_native_entry.py", guard)
         self.assertIn("test -f tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/code-closure.pr841.tsv", guard)
