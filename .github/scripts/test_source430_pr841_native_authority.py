@@ -19,6 +19,7 @@ import shutil
 import stat
 import subprocess
 import sys
+import tarfile
 import tempfile
 import textwrap
 import time
@@ -36,6 +37,10 @@ import source430_pr841_policy as scope
 import source430_pr841_render as render
 import current_emission_history_bridge as bridge
 import test_source430_pr841_render as render_fixture
+
+DERIVED_PIN = dict(path='tools/compact-rust-backend/current_emission_derived_fixtures.json',
+                   bytes=57971,sha256='127c80f5a4ca0fa1953ffa0e1f619960a529d9126379023e8d19bc439abf8bb7')
+STATIC_SIDECAR = 'tools/compact-rust-backend/current_emission_source430_fixtures.json'
 
 
 def selected(path, names):
@@ -65,11 +70,14 @@ class Pr841NativeAuthority(unittest.TestCase):
     def setUp(self):
         self.pins = assignments(ENTRY)['PINS']
         self.entry = pin('.github/scripts/source430_pr841_native_entry.py')
-        self.d = selected(CALLER, {'need', 'pin', 'policy_contract', 'source_manifest',
-                                   'current_source_roles'})
+        self.d = selected(CALLER, {'need', 'obj', 'pin', 'policy_contract', 'source_manifest',
+                                   'current_source_roles', 'derived_sidecar',
+                                   'checked_source_snapshots'})
         self.d.update(assignments(CALLER))
-        self.d.update(re=re, stat=stat, os=os, scope=scope, pr841=render,bridge=bridge,
-                      gate=SimpleNamespace(SIDECAR='static-sidecar.json'),
+        self.d.update(re=re, stat=stat, os=os, json=json, scope=scope, pr841=render,bridge=bridge,
+                      gate=SimpleNamespace(SIDECAR=STATIC_SIDECAR),
+                      DERIVED_SIDECAR=DERIVED_PIN,
+                      sha=lambda body: hashlib.sha256(body).hexdigest(),
                       legacy=SimpleNamespace(TOOLS={'git': '/usr/bin/git'}),
                       _boot=SimpleNamespace(entry_pin=self.entry,
                           code_pins=lambda: self.pins,
@@ -153,7 +161,7 @@ class Pr841NativeAuthority(unittest.TestCase):
 
     def test_missing_source_candidate_refuses_before_archive_install(self):
         candidate='tools/compact-rust-backend/tests/current-readable-raw-v3/source-candidate.json'
-        mandatory=set(self.pins)|{self.entry['path'],'key.asc','static-sidecar.json',
+        mandatory=set(self.pins)|{self.entry['path'],'key.asc',STATIC_SIDECAR,
             '.github/scheme-ci/current.json',scope.WORKFLOW,scope.FUTURE_SUBJECT,
             scope.FUTURE_SIGNATURE,scope.FUTURE_ROLES}|{p['path']for p in bridge.AUTHORITY_PINS}
         mandatory.discard(candidate)
@@ -172,6 +180,113 @@ class Pr841NativeAuthority(unittest.TestCase):
                if isinstance(n,ast.Call) and ast.unparse(n.func) in
                ('source_manifest','transport.install_stream')}
         self.assertLess(lines['source_manifest'],lines['transport.install_stream'])
+
+    def test_current_manifest_keeps_all_roles_equal_to_git(self):
+        self.d['bridge'] = SimpleNamespace(AUTHORITY_PINS=[])
+        self.d['_boot'] = SimpleNamespace(entry_pin=self.entry, code_pins=lambda: [])
+        candidate = 'candidate.json'
+        roles = {name: 'verifier' for name in
+                 (self.entry['path'], 'key.asc', STATIC_SIDECAR,
+                  '.github/scheme-ci/current.json', scope.WORKFLOW,
+                  scope.FUTURE_SUBJECT, scope.FUTURE_SIGNATURE,
+                  scope.FUTURE_ROLES, candidate)}
+        roles[STATIC_SIDECAR] = 'consumer'
+        roles.update({f'fixture/row-{n:03d}.json': 'consumer'
+                      for n in range(146 - len(roles))})
+        self.assertNotIn(DERIVED_PIN['path'], roles)
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            for name in roles:
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(b'x')
+                path.chmod(0o644)
+            def git(*parts):
+                if parts[0] == 'show': return b'x'
+                if parts[0] == 'ls-tree':
+                    return b'100644 blob 000000\t' + parts[3].encode() + b'\n'
+                raise AssertionError(parts)
+            def read(name): return (root / name).read_bytes()
+            manifest = self.d['source_manifest'](SimpleNamespace(path=root), roles,
+                'a' * 40, git, read, candidate_path=candidate)
+            self.assertEqual(len(manifest['rows']), 146)
+            self.assertNotIn(DERIVED_PIN['path'], {r['path'] for r in manifest['rows']})
+            (root / candidate).write_bytes(b'changed')
+            with self.assertRaisesRegex(ValueError, 'current Source differs from Git'):
+                self.d['source_manifest'](SimpleNamespace(path=root), roles,
+                    'a' * 40, git, read, candidate_path=candidate)
+
+    def test_pre_overlay_capture_and_only_sidecar_diff_are_required(self):
+        native = SimpleNamespace(STAGE='stage.json', REPRODUCTION='repro.json',
+                                 CAPTURE='capture.json', CHANNEL='channel.json')
+        history = SimpleNamespace(NIX_SOURCE_CAPTURE='capture-v2',
+                                  NIX_SOURCE_REPRODUCTION='reproduction-v2',
+                                  SIDECAR=DERIVED_PIN['path'])
+        self.d.update(native=native, history=history)
+        head, tree = 'a' * 40, 'b' * 40
+        context = dict(source_sha=head, run_id='123', run_attempt='1')
+        root_identity = [1, 2, 501, stat.S_IFDIR | 0o755]
+        encoded = lambda value: (json.dumps(value, sort_keys=True) + '\n').encode()
+        stage = encoded(dict(schema='compact-current-capture-derived-audit/v2',
+                             sidecar=DERIVED_PIN))
+        capture = dict(schema='capture-v2', context=context,
+                       rootIdentity=root_identity, sourceTree=tree,
+                       trackedSourceClean=True, qualified=False,
+                       archiveSHA256='c' * 64)
+        capture_raw = encoded(capture)
+        repro = dict(schema='reproduction-v2', compilerBuildCommit=head,
+                     stagingAdmissionSHA256=hashlib.sha256(stage).hexdigest(),
+                     sourceEpoch=pin(native.CAPTURE, capture_raw))
+        source = {native.STAGE: stage, native.REPRODUCTION: encoded(repro),
+                  native.CAPTURE: capture_raw,
+                  native.CHANNEL: encoded(dict(archive_sha256='c' * 64))}
+        status = b' M ' + DERIVED_PIN['path'].encode() + b'\n'
+        with tarfile.open(ROOT / 'tools/compact-rust-backend/tests/current-emission-payload.tar.gz', 'r:gz') as archive:
+            derived = archive.extractfile(DERIVED_PIN['path']).read()
+        self.assertEqual(pin(DERIVED_PIN['path'], derived), DERIVED_PIN)
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            sidecar = root / DERIVED_PIN['path']
+            sidecar.parent.mkdir(parents=True)
+            sidecar.write_bytes(derived)
+            sidecar.chmod(0o444)
+            def run(*, files=source, git_status=status, identity=root_identity):
+                def git(*args):
+                    if args == ('rev-parse', 'HEAD'): return (head + '\n').encode()
+                    if args == ('rev-parse', 'HEAD^{tree}'): return (tree + '\n').encode()
+                    if args == ('status', '--porcelain', '--untracked-files=normal'):
+                        return git_status
+                    raise AssertionError(args)
+                def read(name):
+                    return sidecar.read_bytes() if name == DERIVED_PIN['path'] else files[name]
+                return self.d['checked_source_snapshots'](
+                    SimpleNamespace(path=root),read,git,context,head,identity)
+            self.assertEqual(run()[3], DERIVED_PIN)
+            for dirty in (b'', status + b' M other-source.py\n',
+                          status + b'?? .compiler-source-b4/\n'):
+                with self.subTest(status=dirty), self.assertRaisesRegex(ValueError, 'only the authenticated'):
+                    run(git_status=dirty)
+            sidecar.chmod(0o644)
+            with self.assertRaisesRegex(ValueError, 'physical afterimage'):
+                run()
+            sidecar.write_bytes(derived[:-1] + bytes([derived[-1] ^ 1]))
+            sidecar.chmod(0o444)
+            with self.assertRaisesRegex(ValueError, 'physical afterimage'):
+                run()
+            sidecar.chmod(0o644)
+            sidecar.write_bytes(derived)
+            sidecar.chmod(0o444)
+            for changed in (dict(capture, context=dict(context, run_id='other')),
+                            dict(capture, rootIdentity=[1, 3, 501, stat.S_IFDIR | 0o755]),
+                            dict(capture, trackedSourceClean=False),
+                            dict(capture, archiveSHA256='0' * 64)):
+                with self.subTest(capture=changed), self.assertRaisesRegex(ValueError, 'clean pre-overlay'):
+                    run(files=dict(source, **{native.CAPTURE: encoded(changed)}))
+            with self.assertRaisesRegex(ValueError, 'clean pre-overlay'):
+                run(identity=[1, 4, 501, stat.S_IFDIR | 0o755])
+            with self.assertRaisesRegex(ValueError, 'clean pre-overlay'):
+                run(files=dict(source, **{native.REPRODUCTION:
+                    encoded(dict(repro, stagingAdmissionSHA256='0' * 64))}))
 
     def test_native_entry_refuses_non_native_platform(self):
         result=subprocess.run([sys.executable,'-I','-S','-B',str(ENTRY),'hydrate'],

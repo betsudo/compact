@@ -58,6 +58,8 @@ INPUTS={'staticArchive','staticIndex','staticTemplate','expectedRoles','archived
 EXCLUDED=['PROOF','SDK_MATRIX','NATIVE_LINUX_RESULT','CI_RESULT','MERGE','FULL_DEFAULT_NIX_SUITE']
 ARCHIVE=dict(path='source430-static.tar.gz',bytes=84456454,sha256='b6dd3cf95c691910324331682bd0640cc4c0446a70c491edb1d244d365bb6b14')
 INDEX=dict(path='source430-static-index.json',bytes=28725,sha256='67289fbe394acf1c1a3fbba7c648ae794bb1511cd76eab00ed0d001cddf07773')
+DERIVED_SIDECAR=dict(path=history.SIDECAR,bytes=57971,
+    sha256='127c80f5a4ca0fa1953ffa0e1f619960a529d9126379023e8d19bc439abf8bb7')
 AUDIENCES={('.github/workflows/build-compiler.yml','fixture-freshness'):['pull_request','schedule','workflow_dispatch'],
  ('.github/workflows/rust-backend-checks.yml','native-current75-observation-consumer'):['workflow_dispatch']}
 # Deliberate platform admission, not discovery or a new Python qualification.
@@ -78,6 +80,13 @@ def obj(raw):
         for k,v in pairs:need(k not in value,'duplicate metadata field');value[k]=v
         return value
     value=json.loads(raw,object_pairs_hook=unique);need(type(value)is dict,'metadata object required');return value
+
+def derived_sidecar(stage_raw):
+    stage=obj(stage_raw)
+    need(stage.get('schema')=='compact-current-capture-derived-audit/v2'
+         and stage.get('sidecar')==DERIVED_SIDECAR,
+         'actual staged derived sidecar differs from pinned payload')
+    return DERIVED_SIDECAR
 
 def pin(p):
     need(type(p)is dict and set(p)=={'path','bytes','sha256'},'whole role pin required')
@@ -192,6 +201,38 @@ def current_source_roles(current,compiler69,candidate):
              and matched['mode']==int(row['mode'],8),
              'current runtime120 physical/Git role differs')
 
+
+def checked_source_snapshots(root,read,git,context,head,root_identity):
+    """Join the clean pre-overlay capture to its single staged sidecar afterimage."""
+    # history.SIDECAR is the generated payload, outside the 282 Git Source
+    # roles. gate.SIDECAR is a separate committed Source430 verifier role.
+    need(git('rev-parse','HEAD').decode().strip()==head
+         and git('status','--porcelain','--untracked-files=normal')==
+             b' M '+history.SIDECAR.encode()+b'\n',
+         'only the authenticated derived sidecar may differ from current Git')
+    stage=read(native.STAGE);repro=read(native.REPRODUCTION)
+    source=read(native.CAPTURE)
+    stage_pin=derived_sidecar(stage)
+    sidecar=read(stage_pin['path'])
+    need(len(sidecar)==stage_pin['bytes'] and sha(sidecar)==stage_pin['sha256']
+         and stat.S_IMODE(os.stat(root.path/stage_pin['path'],follow_symlinks=False).st_mode)==0o444,
+         'exact staged derived sidecar physical afterimage required')
+    source_value=obj(source);repro_value=obj(repro);channel=obj(read(native.CHANNEL))
+    need(source_value.get('schema')==history.NIX_SOURCE_CAPTURE
+         and source_value.get('context')==context
+         and source_value.get('rootIdentity')==root_identity
+         and source_value.get('sourceTree')==git('rev-parse','HEAD^{tree}').decode().strip()
+         and source_value.get('trackedSourceClean') is True
+         and source_value.get('qualified') is False
+         and channel.get('archive_sha256')==source_value.get('archiveSHA256')
+         and repro_value.get('schema')==history.NIX_SOURCE_REPRODUCTION
+         and repro_value.get('compilerBuildCommit')==head
+         and repro_value.get('stagingAdmissionSHA256')==sha(stage)
+         and repro_value.get('sourceEpoch')==
+             dict(path=native.CAPTURE,bytes=len(source),sha256=sha(source)),
+         'clean pre-overlay Source and exact staged same-run afterimage required')
+    return stage,repro,source,stage_pin
+
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     for name in ('policy','policy-signature','inputs-root','source-sha','context','evidence-root'):
@@ -259,9 +300,7 @@ def main():
              and context['repository']==env.get('GITHUB_REPOSITORY'),
              'actual current head/run/attempt differs')
         head=context['source_sha']
-        need(git('rev-parse','HEAD').decode().strip()==head
-             and not git('status','--porcelain','--untracked-files=normal'),
-             'exact clean current Git head required')
+        stage,repro,source,stage_pin=checked_source_snapshots(root,read,git,context,head,identity(root))
         roles=policy['inputs'];expected_raw=external(roles['expectedRoles'])
         need(expected_raw==pinned(roles['expectedRoles']),'signed and physical role roster differ')
         expected=obj(expected_raw)
@@ -273,11 +312,6 @@ def main():
             need(expected.get(name)=='verifier','Root authority lacks verifier role')
         current=source_manifest(root,expected,head,git,read,
                                 candidate_path=policy['sourceCandidate']['path'])
-        stage=read(native.STAGE);repro=read(native.REPRODUCTION);source=read(history.NIX_SOURCE)
-        need(obj(source)['schema']==history.NIX_SOURCE_CAPTURE
-             and obj(repro)['schema']==history.NIX_SOURCE_REPRODUCTION
-             and obj(repro)['compilerBuildCommit']==head
-             and obj(source)['context']==context,'same-run genuine Source-v2 required')
         descriptor=bridge.build_projection(root.path,e.path/'historical-data-v1',
             e.path/'historical-code-f12',check_time)
         old=history.load_d2_history_bridge(root.path,native.STAGE,sha(stage),
