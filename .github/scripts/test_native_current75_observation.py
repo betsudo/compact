@@ -38,7 +38,7 @@ def previous_pr841_zkir_runtime_material(text):
         return text
     start, end = text.index(marker), text.index('  native-platform-inventory:\n', text.index(marker))
     job = text[start:end]
-    if hashlib.sha256(job.encode()).hexdigest() != 'e0d6235d26d583fc69bd69cf044b1db20efc3188ca7fc297ca8dd9d641ce5224':
+    if hashlib.sha256(job.encode()).hexdigest() != '35831cd0fba52546d192653a48ea07e8756b20f32697c748a61185020bcc1570':
         raise ValueError('exact PR841 public material job required')
     text = text[:start] + text[end:]
     added_input = ("      pr841_zkir_runtime_material_only:\n"

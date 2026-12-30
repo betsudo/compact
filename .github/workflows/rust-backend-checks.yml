@@ -441,7 +441,7 @@ jobs:
           [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]]
           test "$EXPECTED_SHA" = "$GITHUB_SHA"
           test -z "$(git status --porcelain=v1)"
-          test "$(nix --version)" = 'nix (Nix) 2.34.6'
+          test "$(nix --version)" = 'nix (Nix) 2.34.4'
           test "$(/usr/bin/stat -c %s -- /usr/bin/python3.14)" = 7468968
           printf '%s  /usr/bin/python3.14\n' 'be9a2a5eada8c89c1c399fdfb8397179e877c20d8db0739c802f726d4d0e69fd' | /usr/bin/sha256sum --check --strict
           test "$(env -u LD_LIBRARY_PATH nix eval --raw .#zkir-v3.outPath)" = '/nix/store/rcjkgbr0xqrblfvy8l16wcgabhqb29fi-midnight-zkir-v3-static-x86_64-unknown-linux-musl-3.2.0'
