@@ -966,6 +966,7 @@ fn run_pr841_raw_selector(
     bytes: &[u8],
     siblings: &[(std::path::PathBuf, Vec<u8>)],
     action: &str,
+    stage_root: Option<&std::path::Path>,
 ) -> std::process::Output {
     use std::io::Write as _;
     use std::process::{Command, Stdio};
@@ -1038,10 +1039,15 @@ exec(compile(selector, p, 'exec', dont_inherit=True),
      {'__name__': '__main__', '__file__': p, '__package__': None})
 "#;
     assert_eq!(siblings.len(), 5, "complete PR841 RAW sibling import graph");
-    let mut child = Command::new("python3")
+    let mut command = Command::new("python3");
+    command
         .args(["-I", "-S", "-B", "-c", ENTRY])
         .arg(path)
-        .arg(action)
+        .arg(action);
+    if let Some(stage) = stage_root {
+        command.arg("--stage-root").arg(stage);
+    }
+    let mut child = command
         .current_dir(root)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
@@ -4721,6 +4727,123 @@ fn configure_vector_family_epoch() {
 }
 
 // A feature is availability only. Without an explicit epoch retain historical defaults.
+#[cfg(feature = "current-readable-raw")]
+fn stage_pr841_raw_members(
+    root: &std::path::Path,
+    out: &std::path::Path,
+    roles: &[serde_json::Value],
+    members: &[serde_json::Value],
+) -> std::path::PathBuf {
+    use sha2::{Digest, Sha256};
+    use std::io::Write;
+    assert_eq!(members.len(), 82, "complete PR841 RAW include roster");
+    let mut kinds = [0usize; 3];
+    let mut ids = std::collections::BTreeSet::new();
+    let by_path: std::collections::BTreeMap<_, _> = roles
+        .iter()
+        .map(|role| (role["path"].as_str().expect("RAW role path"), role))
+        .collect();
+    assert_eq!(by_path.len(), roles.len(), "distinct PR841 RAW roles");
+    let parent = out.join("current_raw");
+    if let Err(error) = std::fs::create_dir(&parent) {
+        assert_eq!(error.kind(), std::io::ErrorKind::AlreadyExists);
+    }
+    assert!(
+        std::fs::symlink_metadata(&parent)
+            .expect("RAW cache parent")
+            .file_type()
+            .is_dir(),
+        "ordinary RAW cache parent required"
+    );
+    let stage = (0..16)
+        .find_map(|counter| {
+            let nonce = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos();
+            let path = parent.join(format!("{}-{nonce}-{counter}", std::process::id()));
+            match std::fs::create_dir(&path) {
+                Ok(()) => Some(path),
+                Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => None,
+                Err(error) => panic!("create exclusive RAW cache: {error}"),
+            }
+        })
+        .expect("exclusive PR841 RAW cache directory");
+    assert!(stage.is_absolute(), "absolute PR841 RAW cache required");
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(&stage, std::fs::Permissions::from_mode(0o700))
+            .expect("private PR841 RAW cache directory");
+    }
+    let mut cached = std::collections::BTreeSet::new();
+    for member in members {
+        let object = member.as_object().expect("structured PR841 RAW member");
+        assert_eq!(
+            object
+                .keys()
+                .map(String::as_str)
+                .collect::<std::collections::BTreeSet<_>>(),
+            std::collections::BTreeSet::from(["id", "kind", "pin"]),
+            "exact PR841 RAW member fields"
+        );
+        let kind = member["kind"].as_str().expect("RAW member kind");
+        let index = match kind {
+            "owner" => 0,
+            "family" => 1,
+            "metadata" => 2,
+            _ => panic!("unknown PR841 RAW member kind"),
+        };
+        kinds[index] += 1;
+        let id = member["id"].as_str().expect("RAW member ID");
+        assert!(ids.insert((kind, id)), "duplicate PR841 RAW member ID");
+        assert!(index != 2 || id == "shared", "unknown PR841 RAW metadata");
+        let pin = &member["pin"];
+        let name = pin["path"].as_str().expect("RAW member path");
+        assert_eq!(
+            by_path.get(name),
+            Some(&pin),
+            "RAW member differs from signed role"
+        );
+        let (_, bytes) = read_current_raw_pin(root, pin);
+        let digest = pin["sha256"].as_str().expect("RAW member digest");
+        assert_eq!(digest.len(), 64, "bounded RAW cache name");
+        assert!(
+            digest
+                .bytes()
+                .all(|byte| byte.is_ascii_hexdigit() && !byte.is_ascii_uppercase())
+        );
+        let staged = stage.join(digest);
+        if cached.insert(digest) {
+            let mut file = std::fs::OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .open(&staged)
+                .expect("create new PR841 RAW cache member");
+            file.write_all(&bytes)
+                .expect("write PR841 RAW cache member");
+            file.sync_all().expect("sync PR841 RAW cache member");
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::PermissionsExt;
+                file.set_permissions(std::fs::Permissions::from_mode(0o444))
+                    .expect("seal PR841 RAW cache member");
+            }
+        }
+        let meta = std::fs::symlink_metadata(&staged).expect("staged RAW member metadata");
+        assert!(
+            meta.file_type().is_file(),
+            "ordinary staged RAW member required"
+        );
+        let held = std::fs::read(&staged).expect("read staged RAW member");
+        assert_eq!(held, bytes, "staged PR841 RAW bytes differ");
+        assert_eq!(format!("{:x}", Sha256::digest(&held)), digest);
+    }
+    assert_eq!(kinds, [25, 56, 1], "complete PR841 RAW include families");
+    stage
+}
+
+// A feature is availability only. Without an explicit epoch retain historical defaults.
 fn configure_current_readable_raw() {
     use std::path::PathBuf;
     println!("cargo::rerun-if-env-changed=COMPACT_CURRENT_READABLE_RAW_EPOCH");
@@ -4741,6 +4864,7 @@ fn configure_current_readable_raw() {
     panic!("current RAW marker requires compiled feature availability");
     #[cfg(feature = "current-readable-raw")]
     {
+        use sha2::{Digest, Sha256};
         use std::process::Command;
         let destination = PathBuf::from(
             std::env::var_os("OUT_DIR").expect("current RAW selected build requires OUT_DIR"),
@@ -4765,8 +4889,8 @@ fn configure_current_readable_raw() {
             // marker or the RAW v3 output-only signature cannot reach Rust.
             let helper_pin = serde_json::json!({
                 "path": "tools/compact-rust-backend/current_readable_raw_proof_runtime120.py",
-                "bytes": 15789, "mode": "100644",
-                "sha256": "a7ce870b30c47264862dbce4f5219b55bc7bb362fc82dbd93a26a3f772311c66"
+                "bytes": 17061, "mode": "100644",
+                "sha256": "116f054928a8ded04db8f2e4d0690985088b02c733c730a394e9732e6ecf3f57"
             });
             let sibling_pins = pr841_raw_sibling_pins();
             let held_siblings: Vec<_> = sibling_pins
@@ -4780,6 +4904,7 @@ fn configure_current_readable_raw() {
                 &held_inspect,
                 &held_siblings,
                 "--inspect-authority-json",
+                None,
             );
             for pin in &sibling_pins {
                 bind_current_raw_pin(&root, pin);
@@ -4796,6 +4921,9 @@ fn configure_current_readable_raw() {
                 "compact-pr841-runtime120-raw-proof-inspection/v1"
             );
             assert_eq!(report["grant"], "RAW_PROOF_INPUT_SELECTION_ONLY");
+            let members = report["members"]
+                .as_array()
+                .expect("structured PR841 RAW include members");
             let roles = report["inputs"]
                 .as_array()
                 .expect("complete PR841 RAW roles");
@@ -4815,6 +4943,12 @@ fn configure_current_readable_raw() {
                 roles.iter().any(|role| role == &helper_pin),
                 "pinned PR841 reader missing"
             );
+            let stage = stage_pr841_raw_members(
+                &root,
+                destination.parent().expect("RAW OUT_DIR"),
+                roles,
+                members,
+            );
             let (emitter, held_emit) = read_current_raw_pin(&root, &helper_pin);
             assert_eq!(
                 emitter, helper,
@@ -4828,8 +4962,14 @@ fn configure_current_readable_raw() {
                     "PR841 RAW sibling changed before emission"
                 );
             }
-            let emitted =
-                run_pr841_raw_selector(&root, &emitter, &held_emit, &held_siblings, "--emit-rust");
+            let emitted = run_pr841_raw_selector(
+                &root,
+                &emitter,
+                &held_emit,
+                &held_siblings,
+                "--emit-rust",
+                Some(&stage),
+            );
             assert!(
                 emitted.status.success(),
                 "PR841 RAW bindings refused: {}",
@@ -4840,6 +4980,27 @@ fn configure_current_readable_raw() {
             }
             for role in roles {
                 bind_current_raw_pin(&root, role);
+            }
+            let code = std::str::from_utf8(&emitted.stdout).expect("UTF-8 RAW bindings");
+            assert_eq!(
+                code.matches("include_bytes!(").count(),
+                82,
+                "complete staged PR841 RAW includes"
+            );
+            for member in members {
+                let digest = member["pin"]["sha256"].as_str().unwrap();
+                let staged = stage.join(digest);
+                let quoted = serde_json::to_string(&staged.to_string_lossy().as_ref()).unwrap();
+                assert!(
+                    code.contains(&format!("include_bytes!({quoted})")),
+                    "PR841 RAW include escaped staged bytes"
+                );
+                let actual = std::fs::read(&staged).expect("recheck staged PR841 RAW bytes");
+                assert_eq!(
+                    format!("{:x}", Sha256::digest(&actual)),
+                    digest,
+                    "staged PR841 RAW bytes changed before rustc"
+                );
             }
             std::fs::write(destination, &emitted.stdout).unwrap();
             println!("cargo::rustc-env=COMPACT_CURRENT_READABLE_RAW_COMPILED_EPOCH={marker}");

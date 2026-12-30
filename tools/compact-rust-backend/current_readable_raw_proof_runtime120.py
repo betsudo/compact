@@ -285,29 +285,55 @@ def owner_command(arguments, environment):
 
 
 def inspect_authority():
-    _, raw, pins = _signed_selection()
+    table, raw, pins = _signed_selection()
     need(os.environ.get(MARKER) == _epoch(raw), 'explicit PR841 RAW build marker required')
     return {'schema': 'compact-pr841-runtime120-raw-proof-inspection/v1',
-            'grant': 'RAW_PROOF_INPUT_SELECTION_ONLY', 'inputs': pins}
+            'grant': 'RAW_PROOF_INPUT_SELECTION_ONLY', 'inputs': pins,
+            'members': _members(table)}
 
 
-def emit_rust():
+def _members(table):
+    sources = {row['id']: row for row in table['sources']}
+    rows = ([{'kind': 'owner', 'id': row['id'],
+              'pin': sources[row['sourceID']]['currentRaw']}
+             for row in table['owners']]
+            + [{'kind': 'family', 'id': row['id'], 'pin': row['currentRaw']}
+               for row in table['familySDK']['entries']]
+            + [{'kind': 'metadata', 'id': 'shared',
+                'pin': table['familySDK']['sharedMetadata']['current']}])
+    need(len(rows) == 82 and len({(row['kind'], row['id']) for row in rows}) == 82,
+         'complete finite PR841 RAW include roster required')
+    return rows
+
+
+def _staged_path(stage, pin):
+    need(stage is not None and stage.is_absolute() and stage.is_dir()
+         and len(pin['sha256']) == 64
+         and all(char in '0123456789abcdef' for char in pin['sha256']),
+         'exclusive PR841 RAW staged include directory required')
+    return str(stage / pin['sha256'])
+
+
+def emit_rust(stage):
     table, raw, _ = _signed_selection()
     need(os.environ.get(MARKER) == _epoch(raw), 'explicit PR841 RAW build marker required')
+    members = _members(table)
+    staged = {(row['kind'], row['id']): _staged_path(stage, row['pin'])
+              for row in members}
     print('const CURRENT_RAW_BINDINGS: &[RawBinding] = &[')
     for row in table['owners']:
         source = next(item for item in table['sources'] if item['id'] == row['sourceID'])
         print('RawBinding { owner: %s, baseline: %s, historical: %s, current: include_bytes!(%s) },' % (
             json.dumps(row['id']), json.dumps(row['baseline']['sha256']),
             json.dumps(row['historicalLibrarySHA256']),
-            json.dumps(str(ROOT / source['currentRaw']['path']))))
+            json.dumps(staged['owner', row['id']])))
     print('];')
     print('#[cfg(compact_vector_family_current)]')
     print('const CURRENT_RAW_SDK_BINDINGS: &[RawSdkBinding] = &[')
     for row in table['familySDK']['entries']:
         print('RawSdkBinding { owner: %s, historical: %s, current: include_bytes!(%s) },' % (
             json.dumps(row['id']), json.dumps(row['historicalLibrarySHA256']),
-            json.dumps(str(ROOT / row['currentRaw']['path']))))
+            json.dumps(staged['family', row['id']])))
     print('];')
     metadata = table['familySDK']['sharedMetadata']
     print('#[cfg(compact_vector_family_current)]')
@@ -315,7 +341,7 @@ def emit_rust():
           json.dumps(metadata['historicalSHA256']))
     print('#[cfg(compact_vector_family_current)]')
     print('const CURRENT_RAW_SDK_METADATA: &[u8] = include_bytes!(%s);' %
-          json.dumps(str(ROOT / metadata['current']['path'])))
+          json.dumps(staged['metadata', 'shared']))
 
 
 if __name__ == '__main__':
@@ -323,8 +349,10 @@ if __name__ == '__main__':
     choice = parser.add_mutually_exclusive_group(required=True)
     choice.add_argument('--inspect-authority-json', action='store_true')
     choice.add_argument('--emit-rust', action='store_true')
+    parser.add_argument('--stage-root', type=Path)
     args = parser.parse_args()
     if args.inspect_authority_json:
+        need(args.stage_root is None, 'inspection cannot select a staging directory')
         print(json.dumps(inspect_authority(), sort_keys=True))
     else:
-        emit_rust()
+        emit_rust(args.stage_root)

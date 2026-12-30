@@ -13,6 +13,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -157,14 +158,45 @@ class Runtime120ProofInputSelection(unittest.TestCase):
     def test_rust_binding_emitter_requires_marker_and_complete_roster(self):
         table, _ = proof.outputs._v3_table()
         raw = b'hypothetical-signed-selection-tested-only-in-memory'
-        with patch.object(proof, '_signed_selection', return_value=(table, raw, [])):
-            with self.assertRaisesRegex(ValueError, 'explicit PR841 RAW build marker'):
-                proof.emit_rust()
-            with patch.dict(os.environ, {proof.MARKER: proof._epoch(raw)}):
-                output = io.StringIO()
-                with contextlib.redirect_stdout(output):
-                    proof.emit_rust()
-        body = output.getvalue()
+        with tempfile.TemporaryDirectory(prefix='pr841-raw-staged-test-') as directory:
+            stage = Path(directory)
+            with patch.object(proof, '_signed_selection', return_value=(table, raw, [])):
+                with self.assertRaisesRegex(ValueError, 'explicit PR841 RAW build marker'):
+                    proof.emit_rust(stage)
+                with patch.dict(os.environ, {proof.MARKER: proof._epoch(raw)}):
+                    with self.assertRaisesRegex(ValueError, 'staged include directory'):
+                        proof.emit_rust(None)
+                    output = io.StringIO()
+                    with contextlib.redirect_stdout(output):
+                        proof.emit_rust(stage)
+            body = output.getvalue()
+            members = proof._members(table)
+            self.assertEqual(len(members), 82)
+            self.assertEqual(len({row['pin']['path'] for row in members}), 77)
+            self.assertEqual(body.count('include_bytes!('), 82)
+            self.assertNotIn(str(ROOT) + '/', body)
+            for row in members:
+                self.assertIn('include_bytes!("' + str(stage / row['pin']['sha256']) + '")',
+                              body)
+            if shutil.which('rustc'):
+                # Compile one emitted include after its source path changes.
+                first = members[0]['pin']
+                source = stage / 'source-copy'
+                source.write_bytes((ROOT / first['path']).read_bytes())
+                cached = stage / first['sha256']
+                cached.write_bytes(source.read_bytes())
+                source.write_bytes(b'changed after staging')
+                include = 'include_bytes!("' + str(cached) + '")'
+                probe = stage / 'embedded.rs'
+                probe.write_text('fn main() { use std::io::Write; '
+                                 'std::io::stdout().write_all(' + include + ').unwrap(); }')
+                binary = stage / 'embedded'
+                compile_result = subprocess.run(['rustc', '--edition=2024',
+                                                 str(probe), '-o', str(binary)],
+                                                capture_output=True, timeout=45)
+                self.assertEqual(compile_result.returncode, 0, compile_result.stderr)
+                self.assertEqual(subprocess.check_output([str(binary)], timeout=10),
+                                 cached.read_bytes())
         self.assertEqual(body.count('RawBinding { owner:'), 25)
         self.assertEqual(body.count('RawSdkBinding { owner:'), 56)
         self.assertIn('CURRENT_RAW_SDK_METADATA', body)
@@ -198,7 +230,7 @@ class Runtime120ProofInputSelection(unittest.TestCase):
         bootstrap = entry.group(1)
         self.assertIn('read_current_raw_pin(&root, &helper_pin)', body)
         self.assertIn('let sibling_pins = pr841_raw_sibling_pins();', body)
-        self.assertIn('&held_emit, &held_siblings, "--emit-rust"', body)
+        self.assertIn('"--emit-rust",\n                Some(&stage)', body)
         self.assertNotIn('.arg(&helper)\n                .arg("--emit-rust")', body)
         pins = body.split('fn pr841_raw_sibling_pins()', 1)[1].split(
             'fn run_pr841_raw_selector(', 1)[0]
