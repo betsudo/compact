@@ -61,6 +61,21 @@ def decode(raw):
     return render.decode(raw)
 
 
+def system_tools_contract(subject, delegated_tools, before=None):
+    """Bind signed literal tool paths and retain physical seals across consumption."""
+    paths = subject['systemTools']
+    need(paths == delegated_tools.TOOLS,
+         'signed PR841 system Git/GPG/GPGV tools differ')
+    observed = delegated_tools.tools()
+    need(set(observed) == set(paths)
+         and all(observed[name]['path'] == path for name, path in paths.items()),
+         'PR841 physical system tool paths differ')
+    if before is not None:
+        need(observed == before,
+             'PR841 system Git/GPG/GPGV tools changed after verification')
+    return observed
+
+
 def pin(root, value, *, limit=MAX_METADATA):
     need(type(value) is dict and set(value) == {'path', 'bytes', 'sha256'}
          and type(value['bytes']) is int and 0 <= value['bytes'] <= limit,
@@ -182,8 +197,7 @@ def candidate(root, inputs_root, caller_receipt_root, caller_receipt_pin,
     key_pin = issuance['key']
     subject = signed_subject(root, subject_pin, signature_pin, key_pin)
     import authorize_current_emission_corpus as delegated_tools
-    need(subject['systemTools'] == delegated_tools.tools(),
-         'signed PR841 system Git/GPG/GPGV tools differ')
+    tools_before = system_tools_contract(subject, delegated_tools)
     need(subject['schema'] == scope.SUBJECT_SCHEMA and subject['profile'] == PROFILE
          and subject['currentReadableRust75'] == bridge.readable75_contract()
          and subject['historyBridge'] == bridge.activation()
@@ -273,8 +287,7 @@ def candidate(root, inputs_root, caller_receipt_root, caller_receipt_pin,
          and receipt['currentSources'] == current_pin
          and receipt['rootIdentity'] == list(bridge.identity(root)),
          'actual PR841 native caller outputs differ')
-    need(subject['systemTools'] == delegated_tools.tools(),
-         'PR841 system Git/GPG/GPGV tools changed after verification')
+    system_tools_contract(subject, delegated_tools, tools_before)
     delegation = receipt.get('delegation')
     need(type(delegation) is dict
          and delegation.get('verificationMethod') == 'GPGV_EXACT_PINNED_PUBLIC_KEYRING'

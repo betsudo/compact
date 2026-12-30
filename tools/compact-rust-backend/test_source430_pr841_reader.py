@@ -43,6 +43,27 @@ def body_pin(name, raw):
 
 
 class Pr841ReaderSource(unittest.TestCase):
+    def test_signed_system_tool_paths_and_physical_seals(self):
+        paths = {name: '/usr/bin/' + name for name in ('git', 'gpg', 'gpgv')}
+        subject = {'systemTools': paths}
+        seals = {name: dict(path=path, sha256='a' * 64,
+                            seal=[1, 2, 3], trust='ROOT_OWNED_LITERAL_SYSTEM_TOOL')
+                 for name, path in paths.items()}
+        delegated = SimpleNamespace(TOOLS=paths, tools=lambda: seals)
+        before = current.system_tools_contract(subject, delegated)
+        self.assertEqual(current.system_tools_contract(subject, delegated, before), seals)
+        with self.assertRaisesRegex(ValueError, 'signed PR841 system'):
+            current.system_tools_contract({'systemTools': dict(paths, git='/tmp/git')}, delegated)
+        with self.assertRaisesRegex(ValueError, 'physical system tool paths'):
+            current.system_tools_contract(subject, SimpleNamespace(
+                TOOLS=paths, tools=lambda: dict(seals, git=dict(seals['git'], path='/tmp/git'))))
+        with self.assertRaisesRegex(ValueError, 'physical system tool paths'):
+            current.system_tools_contract(subject, SimpleNamespace(
+                TOOLS=paths, tools=lambda: dict(seals, extra=dict(seals['git']))))
+        with self.assertRaisesRegex(ValueError, 'changed after verification'):
+            current.system_tools_contract(subject, SimpleNamespace(
+                TOOLS=paths, tools=lambda: dict(seals, git=dict(seals['git'], seal=[1, 2, 4]))), before)
+
     def test_retained_readable75_and_source430_75_67_roles_match(self):
         root = Path(__file__).resolve().parents[2]
         readable = current.bridge.readable75_rows(root)
