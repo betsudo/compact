@@ -31,6 +31,38 @@ from unittest.mock import patch
 import native_current75_observation as owner
 
 
+def previous_pr841_zkir_runtime_material(text):
+    """Invert only the bounded public material route for historical graph laws."""
+    marker = '  pr841-zkir-runtime-material:\n'
+    if marker not in text:
+        return text
+    start, end = text.index(marker), text.index('  native-platform-inventory:\n', text.index(marker))
+    job = text[start:end]
+    if hashlib.sha256(job.encode()).hexdigest() != 'e0d6235d26d583fc69bd69cf044b1db20efc3188ca7fc297ca8dd9d641ce5224':
+        raise ValueError('exact PR841 public material job required')
+    text = text[:start] + text[end:]
+    added_input = ("      pr841_zkir_runtime_material_only:\n"
+                   "        description: 'With inventory-only, export exact public PR841 x86 ZKIR/runtime Nix material; no proofs'\n"
+                   "        type: boolean\n        required: false\n        default: false\n")
+    added_run = ("github.event_name == 'workflow_dispatch' && inputs.pr841_zkir_runtime_material_only == true && "
+                 "format('PR841 public x86 ZKIR/runtime material | {0} | attempt {1}', github.ref_name, github.run_attempt) || ")
+    added_group = "${{ github.event_name == 'workflow_dispatch' && inputs.pr841_zkir_runtime_material_only == true && 'pr841-zkir-runtime-material-' || '' }}"
+    old_inventory = "    if: ${{ github.event_name == 'workflow_dispatch' && inputs.current75_inventory_only == true && inputs.native_current75_observation_only != true && inputs.native_captured_consumers_only != true && inputs.source430_inputs_only != true }}\n"
+    new_inventory = old_inventory.replace('inputs.current75_inventory_only == true && ',
+                                          'inputs.current75_inventory_only == true && inputs.pr841_zkir_runtime_material_only != true && ')
+    for new, old in ((added_input, ''), (added_run, ''), (added_group, ''),
+                     (new_inventory, old_inventory)):
+        if text.count(new) != 1:
+            raise ValueError('exact PR841 public material route required')
+        text = text.replace(new, old, 1)
+    standard = ' || inputs.pr841_zkir_runtime_material_only == true)) }}'
+    manual = ' && inputs.pr841_zkir_runtime_material_only != true }}'
+    if text.count(standard) != 4 or text.count(manual) != 7:
+        raise ValueError('exact PR841 material isolation guards required')
+    text = text.replace(standard, ')) }}').replace(manual, ' }}')
+    return text
+
+
 def previous_pr828_readability(text):
     """Invert only the exact later readability hunk for historical hashes."""
     accepted = 'tools/compact-rust-backend/tests/readability/accepted-pr828-b37a2d117.json'
@@ -62,6 +94,7 @@ def previous_pr828_readability(text):
 
 def previous_public_owner_lanes(text):
     """Invert only the exact live lane hunk; historical workflow hashes stay exact."""
+    text = previous_pr841_zkir_runtime_material(text)
     if '\n  public-corpus:\n' not in text:
         return text
     first, end = text.index('  public-python:\n'), text.index('  native-platform-inventory:\n')
@@ -448,9 +481,10 @@ class NativeObservationControls(unittest.TestCase):
             expr=expr.replace('true','True').replace('false','False').replace('&&',' and ').replace('||',' or ')
             expr=re.sub(r'!(?!=)',' not ',expr)
             return eval(expr,{'__builtins__':{}},{})
-        others=('checks','public-python','required','native-platform-inventory','native-compiler-material-authorization','native-compiler-material-producer','native-compiler-material-import','native-captured-consumers')
+        others=('checks','public-python','required','pr841-zkir-runtime-material','native-platform-inventory','native-compiler-material-authorization','native-compiler-material-producer','native-compiler-material-import','native-captured-consumers')
         for bits in itertools.product((False,True),repeat=5):
             values=dict(zip(flags,bits));env={k:str(v).lower() for k,v in zip(names,bits)}
+            values['pr841_zkir_runtime_material_only']=False
             if not bits[0]:continue
             self.assertTrue(enabled('native-current75-observation-authorization',values))
             for job in others:self.assertFalse(enabled(job,values),job)
@@ -465,7 +499,7 @@ class NativeObservationControls(unittest.TestCase):
                 self.assertIn('native-current75-observation-authorization',block)
                 self.assertNotIn('always()',conditions[job])
                 self.assertEqual(enabled(job,values),bits[1] and not bits[2])
-        zeros=dict.fromkeys(flags,False)
+        zeros=dict.fromkeys(flags+('pr841_zkir_runtime_material_only',),False)
         for event in ('pull_request','push'):
             for job in ('checks','public-python','required'):self.assertTrue(enabled(job,zeros,event))
         auth=workflow.split('  native-current75-observation-authorization:\n',1)[1].split('\n  native-current75-observation-producer:',1)[0]
@@ -479,6 +513,36 @@ class NativeObservationControls(unittest.TestCase):
         for name in ('Rust / ${{ matrix.lane }}','Rust / public Python controls','Rust AST / required'):
             with self.subTest(name=name),self.assertRaises(ValueError):
                 previous_standard_job_names(workflow.replace('    name: '+name+'\n','    name: changed\n',1))
+
+    def test_pr841_public_material_route_is_exact_and_isolated(self):
+        workflow=self.source430_workflow()
+        previous=previous_pr841_zkir_runtime_material(workflow)
+        self.assertEqual(hashlib.sha256(previous.encode()).hexdigest(),
+                         '07c1657cb1a887f3e3b6f9d4ddd6090710eeea9706f23d9602f8d74b2de1b9ef')
+        with self.assertRaisesRegex(ValueError,'exact PR841 public material job'):
+            previous_pr841_zkir_runtime_material(workflow.replace('compression-level: 0','compression-level: 1',1))
+        with self.assertRaisesRegex(ValueError,'exact PR841 material isolation guards'):
+            previous_pr841_zkir_runtime_material(workflow.replace(' || inputs.pr841_zkir_runtime_material_only == true)) }}', ')) }}',1))
+        jobs=dict(re.findall(r'^  ([a-z0-9-]+):\n(.*?)(?=^  [a-z0-9-]+:|\Z)',workflow,re.M|re.S))
+        conditions={k:re.search(r'^    if: (.+)$',v,re.M).group(1) for k,v in jobs.items() if re.search(r'^    if: ',v,re.M)}
+        flags=('current75_inventory_only','pr841_zkir_runtime_material_only','native_compiler_material_only',
+               'native_current75_observation_only','native_captured_consumers_only','source430_inputs_only')
+        material='pr841-zkir-runtime-material'
+        for bits in itertools.product((False,True),repeat=len(flags)):
+            values=dict(zip(flags,bits))
+            enabled={}
+            for job,condition in conditions.items():
+                expr=condition.removeprefix('${{ ').removesuffix(' }}').replace('always()','True')
+                expr=expr.replace('github.event_name',repr('workflow_dispatch'))
+                for flag,value in values.items():expr=expr.replace('inputs.'+flag,str(value))
+                expr=expr.replace('true','True').replace('false','False').replace('&&',' and ').replace('||',' or ')
+                expr=re.sub(r'!(?!=)',' not ',expr)
+                enabled[job]=eval(expr,{'__builtins__':{}},{})
+            expected=(values['current75_inventory_only'] and values['pr841_zkir_runtime_material_only']
+                      and not any(values[flag] for flag in flags[2:]))
+            self.assertEqual(enabled[material],expected)
+            if values['pr841_zkir_runtime_material_only']:
+                self.assertFalse(any(value for job,value in enabled.items() if job!=material),values)
 
     def test_source430_whole_inverse_preserves_all_prior_workflow_bytes(self):
         previous=previous_pr828_readability(previous_source430_workflow(previous_selected_tool_inventory(self.source430_workflow())))

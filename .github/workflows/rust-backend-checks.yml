@@ -5,13 +5,18 @@
 # and release qualification remain in their existing full gates. The explicit
 # manual native route imports compiler material only, with qualified:false.
 name: Rust Backend Checks
-run-name: ${{ github.event_name == 'workflow_dispatch' && inputs.source430_inputs_only == true && format('Source430 delegated inputs + native observations | {0} | attempt {1}', github.ref_name, github.run_attempt) || github.event_name == 'workflow_dispatch' && inputs.native_captured_consumers_only == true && format('Captured current75 format + original7 | {0} | attempt {1}', github.ref_name, github.run_attempt) || github.event_name == 'workflow_dispatch' && inputs.native_current75_observation_only == true && format('Native current75 observations + modern213 | {0} | attempt {1}', github.ref_name, github.run_attempt) || '' }}
+run-name: ${{ github.event_name == 'workflow_dispatch' && inputs.pr841_zkir_runtime_material_only == true && format('PR841 public x86 ZKIR/runtime material | {0} | attempt {1}', github.ref_name, github.run_attempt) || github.event_name == 'workflow_dispatch' && inputs.source430_inputs_only == true && format('Source430 delegated inputs + native observations | {0} | attempt {1}', github.ref_name, github.run_attempt) || github.event_name == 'workflow_dispatch' && inputs.native_captured_consumers_only == true && format('Captured current75 format + original7 | {0} | attempt {1}', github.ref_name, github.run_attempt) || github.event_name == 'workflow_dispatch' && inputs.native_current75_observation_only == true && format('Native current75 observations + modern213 | {0} | attempt {1}', github.ref_name, github.run_attempt) || '' }}
 
 on:
   workflow_dispatch:
     inputs:
       current75_inventory_only:
         description: 'Collect public native platform metadata only; does not qualify Rust checks'
+        type: boolean
+        required: false
+        default: false
+      pr841_zkir_runtime_material_only:
+        description: 'With inventory-only, export exact public PR841 x86 ZKIR/runtime Nix material; no proofs'
         type: boolean
         required: false
         default: false
@@ -49,7 +54,7 @@ on:
 permissions: {}
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name == 'workflow_dispatch' && inputs.source430_inputs_only == true && 'source430-inputs-' || '' }}${{ github.event_name == 'workflow_dispatch' && inputs.native_captured_consumers_only == true && 'captured-consumers-' || '' }}${{ github.event_name == 'workflow_dispatch' && inputs.native_current75_observation_only == true && 'native-observation-' || '' }}${{ github.event_name == 'workflow_dispatch' && inputs.current75_inventory_only == true && 'metadata-inventory-' || github.event_name == 'workflow_dispatch' && inputs.native_compiler_material_only == true && 'compiler-material-' || '' }}${{ github.event.pull_request.number || github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'workflow_dispatch' && inputs.pr841_zkir_runtime_material_only == true && 'pr841-zkir-runtime-material-' || '' }}${{ github.event_name == 'workflow_dispatch' && inputs.source430_inputs_only == true && 'source430-inputs-' || '' }}${{ github.event_name == 'workflow_dispatch' && inputs.native_captured_consumers_only == true && 'captured-consumers-' || '' }}${{ github.event_name == 'workflow_dispatch' && inputs.native_current75_observation_only == true && 'native-observation-' || '' }}${{ github.event_name == 'workflow_dispatch' && inputs.current75_inventory_only == true && 'metadata-inventory-' || github.event_name == 'workflow_dispatch' && inputs.native_compiler_material_only == true && 'compiler-material-' || '' }}${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 defaults:
@@ -66,7 +71,7 @@ env:
 
 jobs:
   checks:
-    if: ${{ !(github.event_name == 'workflow_dispatch' && (inputs.current75_inventory_only == true || inputs.native_compiler_material_only == true || inputs.native_current75_observation_only == true || inputs.native_captured_consumers_only == true || inputs.source430_inputs_only == true)) }}
+    if: ${{ !(github.event_name == 'workflow_dispatch' && (inputs.current75_inventory_only == true || inputs.native_compiler_material_only == true || inputs.native_current75_observation_only == true || inputs.native_captured_consumers_only == true || inputs.source430_inputs_only == true || inputs.pr841_zkir_runtime_material_only == true)) }}
     name: Rust / ${{ matrix.lane }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -288,7 +293,7 @@ jobs:
           key: ${{ steps.build-cache.outputs.cache-primary-key }}
 
   public-python:
-    if: ${{ !(github.event_name == 'workflow_dispatch' && (inputs.current75_inventory_only == true || inputs.native_compiler_material_only == true || inputs.native_current75_observation_only == true || inputs.native_captured_consumers_only == true || inputs.source430_inputs_only == true)) }}
+    if: ${{ !(github.event_name == 'workflow_dispatch' && (inputs.current75_inventory_only == true || inputs.native_compiler_material_only == true || inputs.native_current75_observation_only == true || inputs.native_captured_consumers_only == true || inputs.source430_inputs_only == true || inputs.pr841_zkir_runtime_material_only == true)) }}
     name: Rust / public Python controls
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -329,7 +334,7 @@ jobs:
           retention-days: 14
 
   public-corpus:
-    if: ${{ !(github.event_name == 'workflow_dispatch' && (inputs.current75_inventory_only == true || inputs.native_compiler_material_only == true || inputs.native_current75_observation_only == true || inputs.native_captured_consumers_only == true || inputs.source430_inputs_only == true)) }}
+    if: ${{ !(github.event_name == 'workflow_dispatch' && (inputs.current75_inventory_only == true || inputs.native_compiler_material_only == true || inputs.native_current75_observation_only == true || inputs.native_captured_consumers_only == true || inputs.source430_inputs_only == true || inputs.pr841_zkir_runtime_material_only == true)) }}
     name: Rust / public corpus controls
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -371,7 +376,7 @@ jobs:
 
   required:
     name: Rust AST / required
-    if: ${{ always() && !(github.event_name == 'workflow_dispatch' && (inputs.current75_inventory_only == true || inputs.native_compiler_material_only == true || inputs.native_current75_observation_only == true || inputs.native_captured_consumers_only == true || inputs.source430_inputs_only == true)) }}
+    if: ${{ always() && !(github.event_name == 'workflow_dispatch' && (inputs.current75_inventory_only == true || inputs.native_compiler_material_only == true || inputs.native_current75_observation_only == true || inputs.native_captured_consumers_only == true || inputs.source430_inputs_only == true || inputs.pr841_zkir_runtime_material_only == true)) }}
     needs: [checks, public-python, public-corpus]
     runs-on: ubuntu-latest
     permissions:
@@ -395,8 +400,113 @@ jobs:
           verify_lane_summaries(json.loads(os.environ['RESULTS']), source)
           PYTHON
 
+  pr841-zkir-runtime-material:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.current75_inventory_only == true && inputs.pr841_zkir_runtime_material_only == true && inputs.native_compiler_material_only != true && inputs.native_current75_observation_only != true && inputs.native_captured_consumers_only != true && inputs.source430_inputs_only != true }}
+    name: PR841 public x86 ZKIR and runtime material only
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout exact material source
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Refuse stale or mismatched material dispatch
+        shell: bash
+        env:
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+        run: |
+          set -euo pipefail
+          test "$RUNNER_OS" = Linux && test "$RUNNER_ARCH" = X64
+          test "$(/usr/bin/id -u)" != 0
+          [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$EXPECTED_SHA" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain=v1)"
+      - name: Setup Nix for public material
+        uses: ./.github/actions/setup-nix-cache
+        with:
+          free_disk: 'true'
+      - name: Build and export exact public outputs
+        shell: bash
+        env:
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$RUNNER_OS" = Linux && test "$RUNNER_ARCH" = X64
+          test "$(/usr/bin/id -u)" != 0
+          [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$EXPECTED_SHA" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain=v1)"
+          test "$(nix --version)" = 'nix (Nix) 2.34.6'
+          test "$(/usr/bin/stat -c %s -- /usr/bin/python3.14)" = 7468968
+          printf '%s  /usr/bin/python3.14\n' 'be9a2a5eada8c89c1c399fdfb8397179e877c20d8db0739c802f726d4d0e69fd' | /usr/bin/sha256sum --check --strict
+          test "$(env -u LD_LIBRARY_PATH nix eval --raw .#zkir-v3.outPath)" = '/nix/store/rcjkgbr0xqrblfvy8l16wcgabhqb29fi-midnight-zkir-v3-static-x86_64-unknown-linux-musl-3.2.0'
+          test "$(env -u LD_LIBRARY_PATH nix eval --raw .#runtime.package.outPath)" = '/nix/store/w06h4mcgzmspqh82qpzz77kxxwsmxl9z--midnight-ntwrk-compact-runtime_0.18.0'
+          out="$RUNNER_TEMP/pr841-public-zkir-runtime-material"
+          mkdir -m 700 "$out"
+          zkir=$(env -u LD_LIBRARY_PATH nix build --no-link --print-out-paths .#zkir-v3)
+          runtime=$(env -u LD_LIBRARY_PATH nix build --no-link --print-out-paths .#runtime.package)
+          test "$zkir" = '/nix/store/rcjkgbr0xqrblfvy8l16wcgabhqb29fi-midnight-zkir-v3-static-x86_64-unknown-linux-musl-3.2.0'
+          test "$runtime" = '/nix/store/w06h4mcgzmspqh82qpzz77kxxwsmxl9z--midnight-ntwrk-compact-runtime_0.18.0'
+          nix-store --verify-path "$zkir" "$runtime"
+          nix-store --query --requisites "$zkir" "$runtime" | /usr/bin/sort -u > "$out/closure-paths.txt"
+          mapfile -t closure < "$out/closure-paths.txt"
+          test "${#closure[@]}" -gt 0
+          env -u LD_LIBRARY_PATH nix path-info --json-format 1 --json "${closure[@]}" > "$out/closure-info.json"
+          /usr/bin/python3.14 -I -S -B - "$out" <<'PY_BOUND'
+          import json, pathlib, sys
+          out = pathlib.Path(sys.argv[1])
+          info = json.loads((out / 'closure-info.json').read_bytes())
+          paths = (out / 'closure-paths.txt').read_text().splitlines()
+          assert paths and set(paths) == set(info)
+          assert 0 < sum(info[path]['narSize'] for path in paths) <= 1536 * 1024**2
+          PY_BOUND
+          nix-store --export "${closure[@]}" > "$out/closure.nar-export"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain=v1)"
+          /usr/bin/python3.14 -I -S -B - "$out" "$zkir" "$runtime" <<'PY_MATERIAL'
+          import hashlib, json, os, pathlib, sys
+          out, zkir, runtime = pathlib.Path(sys.argv[1]), sys.argv[2], sys.argv[3]
+          archive = out / 'closure.nar-export'
+          assert 0 < archive.stat().st_size <= 1536 * 1024**2
+          with archive.open('rb') as stream:
+              digest = hashlib.file_digest(stream, 'sha256').hexdigest()
+          info = json.loads((out / 'closure-info.json').read_bytes())
+          paths = (out / 'closure-paths.txt').read_text().splitlines()
+          assert paths and set(paths) == set(info) and zkir in info and runtime in info
+          manifest = {
+              'schema': 'compact-pr841-public-zkir-runtime-material/v1',
+              'repository': os.environ['GITHUB_REPOSITORY'],
+              'sourceSHA': os.environ['GITHUB_SHA'],
+              'runID': os.environ['GITHUB_RUN_ID'],
+              'runAttempt': os.environ['GITHUB_RUN_ATTEMPT'],
+              'system': 'x86_64-linux',
+              'outputs': {'zkir': zkir, 'runtime': runtime},
+              'archive': {'bytes': archive.stat().st_size, 'sha256': digest},
+              'closure': {path: {'narHash': info[path]['narHash'],
+                                 'narSize': info[path]['narSize']} for path in paths},
+              'qualification': 'PUBLIC_MATERIAL_ONLY',
+          }
+          (out / 'manifest.json').write_text(json.dumps(manifest, sort_keys=True) + '\n')
+          print('public material outputs:', zkir, runtime)
+          print('archive bytes/sha256:', archive.stat().st_size, digest)
+          PY_MATERIAL
+      - name: Retain exact public material
+        if: success()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: pr841-public-zkir-runtime-material-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/pr841-public-zkir-runtime-material/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+
   native-platform-inventory:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.current75_inventory_only == true && inputs.native_current75_observation_only != true && inputs.native_captured_consumers_only != true && inputs.source430_inputs_only != true }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.current75_inventory_only == true && inputs.pr841_zkir_runtime_material_only != true && inputs.native_current75_observation_only != true && inputs.native_captured_consumers_only != true && inputs.source430_inputs_only != true }}
     permissions:
       contents: read
     name: Public native x86 Python and tool inventory
@@ -469,7 +579,7 @@ jobs:
           retention-days: 7
 
   native-compiler-material-authorization:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.native_compiler_material_only == true && inputs.native_current75_observation_only != true && inputs.native_captured_consumers_only != true && inputs.source430_inputs_only != true }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.native_compiler_material_only == true && inputs.native_current75_observation_only != true && inputs.native_captured_consumers_only != true && inputs.source430_inputs_only != true && inputs.pr841_zkir_runtime_material_only != true }}
     name: Native compiler material only / authorization
     runs-on: ubuntu-latest
     timeout-minutes: 2
@@ -495,7 +605,7 @@ jobs:
         run: python3 -B .github/scripts/test_native_compiler_material_only.py
 
   native-compiler-material-producer:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.native_compiler_material_only == true && inputs.current75_inventory_only != true && inputs.native_current75_observation_only != true && inputs.native_captured_consumers_only != true && inputs.source430_inputs_only != true }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.native_compiler_material_only == true && inputs.current75_inventory_only != true && inputs.native_current75_observation_only != true && inputs.native_captured_consumers_only != true && inputs.source430_inputs_only != true && inputs.pr841_zkir_runtime_material_only != true }}
     name: Native compiler material only / producer
     needs: [native-compiler-material-authorization]
     permissions:
@@ -507,7 +617,7 @@ jobs:
       export-shell: false
 
   native-compiler-material-import:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.native_compiler_material_only == true && inputs.current75_inventory_only != true && inputs.native_current75_observation_only != true && inputs.native_captured_consumers_only != true && inputs.source430_inputs_only != true }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.native_compiler_material_only == true && inputs.current75_inventory_only != true && inputs.native_current75_observation_only != true && inputs.native_captured_consumers_only != true && inputs.source430_inputs_only != true && inputs.pr841_zkir_runtime_material_only != true }}
     name: Native compiler material only / authenticated import
     needs: [native-compiler-material-authorization, native-compiler-material-producer]
     runs-on: ubuntu-latest
@@ -542,7 +652,7 @@ jobs:
           retention-days: 7
 
   native-current75-observation-authorization:
-    if: ${{ github.event_name == 'workflow_dispatch' && (inputs.native_current75_observation_only == true || inputs.source430_inputs_only == true) }}
+    if: ${{ github.event_name == 'workflow_dispatch' && (inputs.native_current75_observation_only == true || inputs.source430_inputs_only == true) && inputs.pr841_zkir_runtime_material_only != true }}
     name: Native current75 observation only / authorization
     runs-on: ubuntu-latest
     timeout-minutes: 2
@@ -643,7 +753,7 @@ jobs:
           retention-days: 7
 
   native-current75-observation-producer:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.native_current75_observation_only == true && inputs.native_captured_consumers_only != true }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.native_current75_observation_only == true && inputs.native_captured_consumers_only != true && inputs.pr841_zkir_runtime_material_only != true }}
     name: Native current75 observation only / producer
     needs: [native-current75-observation-authorization]
     permissions:
@@ -655,7 +765,7 @@ jobs:
       export-shell: false
 
   native-current75-observation-consumer:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.native_current75_observation_only == true && inputs.native_captured_consumers_only != true }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.native_current75_observation_only == true && inputs.native_captured_consumers_only != true && inputs.pr841_zkir_runtime_material_only != true }}
     name: Native current75 observation only / same-run current75 and modern213
     needs: [native-current75-observation-authorization, native-current75-observation-producer]
     runs-on: ubuntu-latest
@@ -759,7 +869,7 @@ jobs:
           retention-days: 7
 
   native-captured-consumers:
-    if: ${{ always() && github.event_name == 'workflow_dispatch' && inputs.native_captured_consumers_only == true && inputs.source430_inputs_only != true }}
+    if: ${{ always() && github.event_name == 'workflow_dispatch' && inputs.native_captured_consumers_only == true && inputs.source430_inputs_only != true && inputs.pr841_zkir_runtime_material_only != true }}
     name: Fixed captured current75 / native format75 and original7
     needs: [native-current75-observation-authorization]
     runs-on: ubuntu-latest
