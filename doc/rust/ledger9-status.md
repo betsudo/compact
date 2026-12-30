@@ -8,6 +8,17 @@ retain the detailed, source-bound history.
 ## Draft #841 local successor boundary
 
 PR #839 is merged. Draft #841 remains published at its older failing head.
+Signed clean local `00ea66a4` adds a reviewed Rust runtime data gate over the
+82 RAW slices actually embedded by rustc. Its independently derived signed-v3
+roster digest rejects changed selected owner, family and metadata bytes in a
+synthetic real-Cargo late-mutation probe. Focused canonical checks pass 39/39
+on Mac and 38 pass with one existing GPG skip in offline Docker Linux arm64.
+This gate does not establish complete same-UID code integrity. The separate
+PR841 input signature, proof-owner process binding, Source430/native Vector
+authorities, native x86 and final proof/funded/CI gates remain open. #841 is
+not merge-ready.
+
+Earlier source checkpoints follow.
 Signed clean local `078ed215` now composes the Source430 retained hydrate and
 consume entry launch with the repaired Rust RAW selector importer. The five
 transitive Python siblings are pinned and held; the earlier local

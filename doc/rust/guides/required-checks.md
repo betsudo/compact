@@ -57,6 +57,16 @@ assertion checks. Build caches reuse build inputs and compiled dependencies.
 
 ### Draft Ledger 9 runtime-120 successor
 
+At signed clean local `00ea66a4`, focused Mac checks pass 39/39 and offline
+Docker Linux arm64 checks pass 38 with one existing GPG-tool skip. A reviewed
+runtime gate binds the 82 RAW slices actually embedded by rustc to the
+independently derived signed-v3 roster digest. The synthetic real-Cargo
+late-mutation probe confirms selected runtime refusal after rustc embeds
+changed bytes. This is runtime data integrity only; complete same-UID code
+custody, signed PR841 input policy, proof-owner later processes, native x86
+and final proof/application gates remain open. The published draft has no
+new hosted CI for this local revision.
+
 At signed clean local `078ed215`, the Source430 hydrate/consume commands
 execute held entry bytes, and Rust `build.rs` runs the RAW selector with five
 held transitive Python modules and an isolated import path. Combined focused

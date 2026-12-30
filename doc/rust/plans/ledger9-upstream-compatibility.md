@@ -1,5 +1,22 @@
 # Ledger 9 upstream compatibility
 
+## PR #841 compiled RAW data admission — 30 December 2026
+
+At signed clean local `00ea66a4`, the selected Rust path checks the actual
+82 embedded RAW slices against a fixed roster commitment derived from the
+Root-signed v3 output pins before any selected owner, family, metadata or
+expected-digest use. Independent reviews passed this narrow runtime data
+gate. A synthetic real-Cargo late-mutation probe refused changed embedded
+bytes at runtime. Focused canonical checks pass 39/39 on Mac and 38 pass with
+one existing GPG skip in offline Docker Linux arm64. See
+`ledger9-pr841-runtime-admission-20261230/canonical-integration-00ea66a4-20261230.md`.
+
+The gate does not provide complete same-UID code integrity or positive
+production selected proof qualification. Trusted build custody, proof-owner
+child at-use binding, three signed authorities, native x86, funded strict
+application/replay and final hosted CI remain open. Draft #841 is not ready
+to merge.
+
 ## PR #841 retained Source430 and RAW import checkpoint — 29 December 2026
 
 Signed clean local `078ed215` composes the reviewed Source430 hydrate/consume

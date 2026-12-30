@@ -1,5 +1,23 @@
 # Ledger 9 adoption on the Rust AST line
 
+## PR #841 compiled RAW data admission — 30 December 2026
+
+Signed clean local `00ea66a4` integrates the independently reviewed Rust
+runtime gate over all 82 RAW slices actually embedded by rustc. Its fixed
+roster digest was independently derived from the signed v3 output pins; a
+real-Cargo synthetic late-mutation probe embeds changed owner, family and
+metadata bytes and then refuses them at selected runtime use. The exact
+candidate tree passes Mac Rust 1.99 offline Cargo check. Focused canonical
+source checks pass 39/39 on Mac and 38 pass with one existing GPG skip in
+offline Docker Linux arm64. Evidence:
+`ledger9-pr841-runtime-admission-20261230/canonical-integration-00ea66a4-20261230.md`.
+
+This is runtime data integrity, not full same-UID code integrity: generated
+or committed Rust code still needs trusted build custody. The distinct PR841
+RAW proof-input signature, proof-owner process binding, Source430/native
+Vector authorities, native x86, positive proofs/funded application and
+hosted CI remain open. Published draft #841 has not received this local work.
+
 ## PR #841 retained Source430 and RAW import checkpoint — 29 December 2026
 
 At signed clean local `078ed215`, both Source430 hydrate/consume steps run
