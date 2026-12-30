@@ -18,6 +18,7 @@ import copy
 from contextlib import contextmanager
 import argparse
 import base64
+import hashlib
 import json
 import os
 import tarfile
@@ -418,7 +419,7 @@ class WorkflowOwnershipTests(unittest.TestCase):
         linux_producer = workflow.split('  compiler-linux:\n', 1)[1].split('  compiler-darwin:', 1)[0]
         linux = workflow.split('  build:\n', 1)[1]
         self.assertNotIn('if:', linux_producer)
-        self.assertIn('needs: [license-check, source-preflight, compiler-linux, fixture-freshness]', linux)
+        self.assertIn('needs: [license-check, source-preflight, python-controls, compiler-linux, fixture-freshness]', linux)
         self.assertNotIn('run_macos', linux)
         self.assertNotIn('compiler-darwin', linux)
         self.assertNotIn('continue-on-error', workflow)
@@ -546,7 +547,7 @@ class CompilerFanoutTests(unittest.TestCase):
         self.assertIn('  compiler-linux-b4:', caller)
         self.assertIn('      compiler-material: compiler-b4', caller)
         self.assertIn('    needs: compiler-darwin', caller)
-        self.assertIn('    needs: [license-check, source-preflight, compiler-linux, fixture-freshness]', caller)
+        self.assertIn('    needs: [license-check, source-preflight, python-controls, compiler-linux, fixture-freshness]', caller)
         for required in ('check_native_ci.sh', 'check_archive_consumer.py', 'check_rejections.py',
                          'cargo clippy --workspace', 'yarn test'):
             self.assertIn(required, caller)
@@ -888,6 +889,7 @@ if stage == 'zkir': print('/mock/zkir-v3-package')
         all_names = re.findall(r'test "\$([A-Z0-9_]+)" = success', shell)
         self.assertEqual(len(all_names), len(set(all_names)))
         self.assertIn('CONSTRUCTOR_RESULT', all_names)
+        self.assertIn('PYTHON_RESULT', all_names)
         self.assertIn('DID_REDUCERS_RESULT', all_names)
         names = ('LICENSE_RESULT', 'PRODUCER_RESULT', 'NATIVE_RESULT', 'CONSTRUCTOR_RESULT')
         baseline = dict.fromkeys(all_names, 'success')
@@ -912,6 +914,14 @@ if stage == 'zkir': print('/mock/zkir-v3-package')
                     run = owner.subprocess.run(['bash', '-e', '-o', 'pipefail', '-c', shell],
                                                env=env, capture_output=True, timeout=10)
                     self.assertEqual(run.returncode == 0, status == did_status)
+        for status in ('success', 'failure', 'skipped', 'cancelled', ''):
+            with self.subTest(python_status=status):
+                env = dict(os.environ, **(baseline | {
+                    'PYTHON_RESULT': status, 'DID_REDUCERS_REQUESTED': 'false',
+                    'DID_REDUCERS_RESULT': 'skipped'}))
+                run = owner.subprocess.run(['bash', '-e', '-o', 'pipefail', '-c', shell],
+                                           env=env, capture_output=True, timeout=10)
+                self.assertEqual(run.returncode == 0, status == 'success')
 
     def test_required_product_jobs_run_every_migrated_ledger9_gate(self):
         import re
@@ -931,9 +941,8 @@ if stage == 'zkir': print('/mock/zkir-v3-package')
                 steps = re.split(r'^  [a-z][a-z-]+:\n', workflow.split(f'  {job}:\n', 1)[1],
                                  maxsplit=1, flags=re.M)[0]
                 self.assertIn('runs-on: ubuntu-latest', steps)
-                shell = textwrap.dedent(steps.split(
-                    '      - name: Qualify migrated Ledger 9 Vector proofs\n        run: |\n', 1
-                )[1].split('      - name:', 1)[0])
+                configured = steps.split('      - name: Qualify migrated Ledger 9 Vector proofs\n', 1)[1].split('      - name:', 1)[0]
+                shell = textwrap.dedent(configured.split('        run: |\n', 1)[1])
                 owner.subprocess.run(['bash', '-n'], input=shell, text=True, check=True)
                 self.assertIn(f'for gate in {" ".join(gates)}; do', shell)
                 if job=='component-vector-proof':
@@ -942,7 +951,7 @@ if stage == 'zkir': print('/mock/zkir-v3-package')
                     self.assertIn('--compiler-receipt "$receipt"',shell)
                 else:self.assertIn(f'--compiler-receipt "$RUNNER_TEMP/{recipe}/receipt.json"',shell)
                 self.assertIn('check_${gate}_proof.py', shell)
-                self.assertEqual(shell.count('--current-readable-raw'), 1)
+                self.assertEqual(shell.count('--current-readable-raw '), 1)
                 self.assertIn('--ts-runtime "$TS_RUNTIME" --zkir "$ZKIR"', shell)
                 self.assertNotIn('--prepare-only', shell)
                 self.assertIn('${{ runner.temp }}/compact-ledger9-vector-proofs/', steps)
@@ -959,7 +968,7 @@ if stage == 'zkir': print('/mock/zkir-v3-package')
             self.assertIn('--source-sha "$SOURCE_SHA" --system x86_64-linux', consumer)
             self.assertIn('--run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT"', consumer)
             self.assertIn('ref: ${{ github.sha }}', consumer)
-        self.assertIn('needs: [license-check, source-preflight, compiler-linux]', constructor)
+        self.assertIn('needs: [license-check, source-preflight, python-controls, compiler-linux]', constructor)
         self.assertIn('timeout-minutes: 180', constructor)
         self.assertIn("skip_cache: 'true'", constructor)
         self.assertNotIn('secrets.', constructor)
@@ -1061,7 +1070,14 @@ if stage == 'zkir': print('/mock/zkir-v3-package')
         step = step.split('      - name: Retain failed nested-product', 1)[0]
         self.assertIn('--prepare-proof-material --parameter-k 6 --parameter-k 8', before)
         self.assertIn('record_compiler_recipe.py --compiler "$COMPACTC"', step)
-        self.assertIn('check_vector_component_products_proof.py --compiler-receipt', step)
+        launcher = (owner.ROOT / 'tools/compact-rust-backend/pr841_first_owner_launcher.py').read_bytes()
+        self.assertIn('pr841_first_owner_launcher.py', step)
+        self.assertIn(hashlib.sha256(launcher).hexdigest(), step)
+        self.assertIn('OWNER = "tools/compact-rust-backend/check_vector_component_products_proof.py"',
+                      launcher.decode())
+        self.assertIn('path = OWNER if action == "owner" else CHILD', launcher.decode())
+        self.assertIn(' owner ', step)
+        self.assertIn('--compiler-receipt "$RUNNER_TEMP/compact-vector-component-products-recipe/receipt.json"', step)
         self.assertIn('ZKIR="$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir"', step)
         self.assertNotIn('shutil.which("zkir")', step)
         self.assertIn('--zkir "$ZKIR"', step)
@@ -1164,14 +1180,15 @@ class RunnerResourceControls(unittest.TestCase):
         import itertools
         import re
         jobs = self.jobs()
-        full = ['license-check', 'source-preflight', 'compiler-linux', 'fixture-freshness']
+        full = ['license-check', 'source-preflight', 'python-controls', 'compiler-linux', 'fixture-freshness']
         expected = {name: full for name in ('generated-api', 'build', 'product-proofs',
                     'component-vector-proof', 'outer-vector-proof', 'native-scenarios', 'native-backend')}
         expected['component-vector-proof'] = full + ['current-vector-native-legacy']
         expected.update({name: ['compiler-linux'] for name in ('compiler-tests', 'package-outputs', 'e2e-tests')})
         expected['fixture-freshness'] = ['compiler-linux', 'compiler-linux-b4']
         expected['compiler-tests-b4'] = ['compiler-linux', 'compiler-linux-b4']
-        expected.update({'constructor-vector': ['license-check', 'source-preflight', 'compiler-linux'],
+        expected.update({'constructor-vector': ['license-check', 'source-preflight', 'python-controls', 'compiler-linux'],
+                         'python-controls': ['license-check', 'source-preflight'],
                          'workspace-rust': ['license-check', 'source-preflight']})
         for name, deps in expected.items():
             with self.subTest(job=name):
@@ -1228,8 +1245,8 @@ class RunnerResourceControls(unittest.TestCase):
         self.assertNotIn('    if:',header);self.assertNotIn('continue-on-error',native);self.assertNotIn('HOLD',native)
         for name in ('test_native_vector_authority.py','test_native_vector_qualification_inputs.py','test_native_vector_legacy.py'):
             self.assertIn('python3 -B .github/scripts/'+name,jobs['source-preflight'])
-        self.assertLess(component.index('native_vector_entry.py completed'),component.index('PYRESTORE'))
-        self.assertLess(component.index('current_vector_qualification.py issue'),component.index('Prepare verified built-in proof material'))
+        self.assertLess(component.index('native_vector_pr841_closed_entry.py completed'),component.index('PYRESTORE'))
+        self.assertLess(component.index('native_vector_pr841_closed_entry.py issue'),component.index('Prepare verified built-in proof material'))
         self.assertIn('staging.prepare(root,boot,required=True)',component)
         self.assertIn("recipe=native/'recipe/receipt.json'",component)
         self.assertIn('Qualify component-product Vector APIs and fifteen selected proofs',component)
@@ -1250,8 +1267,10 @@ class RunnerResourceControls(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='vector-custody-source-alias-unit-')as directory:
             root=Path(directory).resolve();base=root/'target/current-vector-qualification';suffix='99-1';boot=base/('component-bootstrap-'+suffix);boot.mkdir(parents=True)
             native=base/('native-bootstrap-'+suffix);runtime=native/'runtime';runtime.mkdir(parents=True);(runtime/'package.json').write_text('{"UNIT_ONLY":true}');(runtime/'package.json').chmod(0o444)
-            (native/'authority').mkdir();(native/'authority/native-job-inputs.json').write_text('{"UNIT_ONLY_NOT_NATIVE_AUTHORITY":true}')
-            outputs=base/('native-owners-'+suffix)
+            issuer=base/('pr841-native-bootstrap-'+suffix);(issuer/'authority').mkdir(parents=True)
+            (issuer/'authority/native-job-inputs.json').write_text('{"UNIT_ONLY_NOT_NATIVE_AUTHORITY":true}')
+            (issuer/'authority/source430-transfer.json').write_text('{"UNIT_ONLY_NOT_SOURCE430_AUTHORITY":true}')
+            outputs=base/('pr841-native-owners-'+suffix)
             for family in ('product','literal'):
                 where=outputs/'owners'/family/'node_modules/@midnight-ntwrk';where.mkdir(parents=True);alias=where/'compact-runtime';alias.symlink_to(runtime,target_is_directory=True)
                 if stat.S_IMODE(alias.lstat().st_mode)!=0o777:os.lchmod(alias,0o777)
@@ -1266,8 +1285,8 @@ class RunnerResourceControls(unittest.TestCase):
                     for path in sorted(transport.rglob('*')):
                         if path.is_file():z.write(path,path.relative_to(transport).as_posix())
                 digest=hashlib.sha256(bundle.read_bytes()).hexdigest()
-                (boot/'completed-entry.json').write_text(json.dumps(dict(status='COMPLETED_NATIVE_SERVICE_PINS_ADMITTED_NOT_QUALIFIED',archive=dict(sha256=digest))))
-                shutil.rmtree(native);shutil.rmtree(outputs)
+                (boot/'completed-entry.json').write_text(json.dumps(dict(status='PR841_COMPLETED_NATIVE_SERVICE_PINS_ADMITTED_NOT_QUALIFIED',archive=dict(sha256=digest))))
+                shutil.rmtree(native);shutil.rmtree(issuer);shutil.rmtree(outputs)
                 with patch.dict(os.environ,env):exec(compile(restore,'actual-YAML-selective-restore','exec'),{})
                 self.assertEqual(source.read_bytes(),b'COMPONENT OWN SOURCE-V2')
                 self.assertEqual(stat.S_IMODE(executable.stat().st_mode),0o755)
@@ -1275,10 +1294,10 @@ class RunnerResourceControls(unittest.TestCase):
                 for family in('product','literal'):
                     alias=outputs/'owners'/family/'node_modules/@midnight-ntwrk/compact-runtime'
                     self.assertTrue(alias.is_symlink());self.assertEqual(os.readlink(alias),str(runtime))
-                shutil.rmtree(native);shutil.rmtree(outputs)
+                shutil.rmtree(native);shutil.rmtree(issuer);shutil.rmtree(outputs)
                 # Digest-matched ZIP cannot add a component Source-v2 overwrite member.
                 with zipfile.ZipFile(bundle,'a')as z:z.writestr('tools/compact-rust-backend/tests/current-emission-native/ci-source.json',b'FORGED')
-                digest=hashlib.sha256(bundle.read_bytes()).hexdigest();(boot/'completed-entry.json').write_text(json.dumps(dict(status='COMPLETED_NATIVE_SERVICE_PINS_ADMITTED_NOT_QUALIFIED',archive=dict(sha256=digest))))
+                digest=hashlib.sha256(bundle.read_bytes()).hexdigest();(boot/'completed-entry.json').write_text(json.dumps(dict(status='PR841_COMPLETED_NATIVE_SERVICE_PINS_ADMITTED_NOT_QUALIFIED',archive=dict(sha256=digest))))
                 (boot/'native-custody.tar.gz').unlink()
                 with patch.dict(os.environ,env),self.assertRaises(AssertionError):exec(compile(restore,'actual-YAML-selective-restore','exec'),{})
                 self.assertEqual(source.read_bytes(),b'COMPONENT OWN SOURCE-V2')
@@ -1289,7 +1308,7 @@ class RunnerResourceControls(unittest.TestCase):
         import hashlib,re,stat
         workflow=(owner.ROOT/'.github/workflows/build-compiler.yml').read_text();code=textwrap.dedent(re.search(r"<<'PYRUNTIME'\n(.*?)^\s*PYRUNTIME$",workflow,re.M|re.S).group(1))
         with tempfile.TemporaryDirectory(prefix='vector-runtime-mode-unit-')as directory:
-            root=Path(directory).resolve();source=root/'source';source.mkdir();target=root/'target';manifest=root/'.github/vector-native-pr831-v1/runtime.json';manifest.parent.mkdir(parents=True)
+            root=Path(directory).resolve();source=root/'source';source.mkdir();target=root/'target';manifest=root/'.github/vector-native-pr841-v1/runtime.json';manifest.parent.mkdir(parents=True)
             rows=[]
             for i in range(437):
                 path=source/('UNIT-'+str(i));path.write_bytes(b'UNIT_ONLY_NOT_NATIVE_RUNTIME');path.chmod(0o644);rows.append(dict(path=path.name,bytes=path.stat().st_size,sha256=hashlib.sha256(path.read_bytes()).hexdigest(),mode=0o444))
@@ -1307,9 +1326,10 @@ class RunnerResourceControls(unittest.TestCase):
     def test_actual_native_runtime_projection_refuses_bad_sources_before_output(self):
         import hashlib,re
         workflow=(owner.ROOT/'.github/workflows/build-compiler.yml').read_text();code=textwrap.dedent(re.search(r"<<'PYRUNTIME'\n(.*?)^\s*PYRUNTIME$",workflow,re.M|re.S).group(1))
+        self.assertIn('.github/vector-native-pr841-v1/runtime.json', code)
         for change in('body','missing','leaf-alias','ancestor-alias','duplicate','escape','old-count'):
             with self.subTest(change=change),tempfile.TemporaryDirectory(prefix='vector-runtime-refusal-unit-')as directory:
-                root=Path(directory).resolve();source=root/'source';source.mkdir();target=root/'target';manifest=root/'.github/vector-native-pr831-v1/runtime.json';manifest.parent.mkdir(parents=True)
+                root=Path(directory).resolve();source=root/'source';source.mkdir();target=root/'target';manifest=root/'.github/vector-native-pr841-v1/runtime.json';manifest.parent.mkdir(parents=True)
                 rows=[]
                 for i in range(437):
                     path=source/'files'/('UNIT-'+str(i));path.parent.mkdir(exist_ok=True);path.write_bytes(b'UNIT_ONLY_NOT_NATIVE_RUNTIME');rows.append(dict(path=path.relative_to(source).as_posix(),bytes=path.stat().st_size,sha256=hashlib.sha256(path.read_bytes()).hexdigest(),mode=0o444))
@@ -1322,7 +1342,8 @@ class RunnerResourceControls(unittest.TestCase):
                 elif change=='escape':rows[0]['path']='../escaped'
                 else:rows=rows[:418]
                 manifest.write_text(json.dumps(dict(version='0.18.0',rows=rows)))
-                with patch.dict(os.environ,dict(GITHUB_WORKSPACE=str(root))),patch('sys.argv',['unit',str(source),str(target)]),self.assertRaises((AssertionError,FileNotFoundError)):
+                expected = FileNotFoundError if change == 'missing' else AssertionError
+                with patch.dict(os.environ,dict(GITHUB_WORKSPACE=str(root))),patch('sys.argv',['unit',str(source),str(target)]),self.assertRaises(expected):
                     exec(compile(code,'actual-YAML-runtime-projection-refusal','exec'),{})
                 self.assertFalse(target.exists())
     def test_actual_native_runtime_projection_resolves_nix_dependency_provider(self):
@@ -1330,7 +1351,7 @@ class RunnerResourceControls(unittest.TestCase):
         workflow=(owner.ROOT/'.github/workflows/build-compiler.yml').read_text();code=textwrap.dedent(re.search(r"<<'PYRUNTIME'\n(.*?)^\s*PYRUNTIME$",workflow,re.M|re.S).group(1))
         with tempfile.TemporaryDirectory(prefix='vector-nix-runtime-provider-unit-')as directory:
             root=Path(directory).resolve();source=root/'source';source.mkdir();dependencies=root/'nix-node-modules';dependencies.mkdir();(source/'node_modules').symlink_to(dependencies,target_is_directory=True)
-            target=root/'target';manifest=root/'.github/vector-native-pr831-v1/runtime.json';manifest.parent.mkdir(parents=True);rows=[]
+            target=root/'target';manifest=root/'.github/vector-native-pr841-v1/runtime.json';manifest.parent.mkdir(parents=True);rows=[]
             for i in range(437):
                 name=('node_modules/dep/'if i<275 else'')+('UNIT-'+str(i));path=source/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(b'UNIT_ONLY_NOT_NATIVE_RUNTIME');rows.append(dict(path=name,bytes=path.stat().st_size,sha256=hashlib.sha256(path.read_bytes()).hexdigest(),mode=0o444))
             manifest.write_text(json.dumps(dict(version='0.18.0',rows=rows)))
@@ -1347,18 +1368,24 @@ class RunnerResourceControls(unittest.TestCase):
         code=textwrap.dedent(re.search(r"<<'PYFAILURE'\n(.*?)^\s*PYFAILURE$",workflow,re.M|re.S).group(1))
         jobs=self.jobs();native=jobs['current-vector-native-legacy']
         self.assertIn('name: Retain partial native failure bodies without success admission\n        if: failure()',native)
-        self.assertIn('name: vector-native-legacy-failure-',native)
+        self.assertIn('name: vector-native-pr841-failure-',native)
         with tempfile.TemporaryDirectory(prefix='vector-partial-native-failure-unit-')as directory:
             root=Path(directory).resolve();base=root/'target/current-vector-qualification';boot=base/'native-bootstrap-99-1';boot.mkdir(parents=True)
             (boot/'driver.stderr').write_bytes(b'ACTUAL UNIT FAILURE RAW')
-            (boot/'authority').mkdir();(boot/'authority/native-job-inputs.json').write_bytes(b'EXCLUDE SUCCESS ROLE')
-            raw=base/'native-owners-99-1/owners/product/raw/command.stderr';raw.parent.mkdir(parents=True);raw.write_bytes(b'PARTIAL ORIGINAL OWNER STDERR')
+            issuer=base/'pr841-native-bootstrap-99-1/authority';issuer.mkdir(parents=True)
+            (issuer/'native-job-inputs.json').write_bytes(b'EXCLUDE SUCCESS ROLE')
+            (issuer/'source430-transfer.json').write_bytes(b'EXCLUDE SOURCE430 ROLE')
+            raw=base/'pr841-native-owners-99-1/owners/product/raw/command.stderr';raw.parent.mkdir(parents=True);raw.write_bytes(b'PARTIAL ORIGINAL OWNER STDERR')
             env=dict(GITHUB_WORKSPACE=str(root),GITHUB_RUN_ID='99',GITHUB_RUN_ATTEMPT='1')
             with patch.dict(os.environ,env):exec(compile(code,'actual-YAML-failure-pack','exec'),{})
             transport=base/'native-failure-99-1';index=json.loads((transport/'failure.json').read_bytes());archive=transport/'partial-custody.tar.gz'
             self.assertEqual(index['status'],'FAILED_NATIVE_RAW_CUSTODY_NOT_AUTHORITY');self.assertEqual(index['sha256'],hashlib.sha256(archive.read_bytes()).hexdigest())
+            self.assertEqual(set(index['excludedSuccessMembers']), {
+                'pr841-native-bootstrap-99-1/authority/native-job-inputs.json',
+                'pr841-native-bootstrap-99-1/authority/source430-transfer.json'})
             with tarfile.open(archive,'r:gz')as tar:
-                rows={m.name:m for m in tar};self.assertNotIn(index['excludedSuccessMember'],rows)
+                rows={m.name:m for m in tar}
+                for role in index['excludedSuccessMembers']:self.assertNotIn(role,rows)
                 self.assertEqual(tar.extractfile('native-bootstrap-99-1/driver.stderr').read(),b'ACTUAL UNIT FAILURE RAW')
                 self.assertEqual(tar.extractfile(raw.relative_to(base).as_posix()).read(),b'PARTIAL ORIGINAL OWNER STDERR')
             with gzip.open(archive,'rb')as body:
@@ -1375,25 +1402,24 @@ class RunnerResourceControls(unittest.TestCase):
             self.assertIn('timeout-minutes: 180', jobs[name])
         self.assertIn('check_constructor_tuple_equality_proof.py', jobs['build'])
 
-    def test_native75_entry_startup_is_required_early_bounded_and_authority_free(self):
+    def test_current75_held_entry_source_check_is_early_and_noninvoking(self):
         job=self.jobs()['source-preflight']
-        label='      - name: Check native current75 isolated entry startup before expensive builds\n'
+        label='      - name: Check held current75 entry source without invocation\n'
         self.assertLess(job.index('      - name: Checkout exact source'),job.index(label))
         self.assertLess(job.index(label),job.index('      - name: Setup Python'))
         step=job.split(label,1)[1].split('      - name:',1)[0]
         self.assertIn('be9a2a5eada8c89c1c399fdfb8397179e877c20d8db0739c802f726d4d0e69fd  /usr/bin/python3.14',step)
         self.assertIn('/usr/bin/sha256sum --check --strict',step)
-        self.assertIn('/usr/bin/timeout --signal=TERM --kill-after=5s 60s',step)
-        self.assertIn('/usr/bin/python3.14 -I -S -B .github/scripts/source430_native_entry.py hydrate --fixed-profile pr831-cohort-v1 --help',step)
-        self.assertIn('D2/f70 subjects remain historical',step)
-        self.assertLess(step.index('/usr/bin/sha256sum'),step.index('/usr/bin/timeout'))
-        for token in ('--policy ', '--policy-signature ', '--context ', 'current75_native_entry.py', 'nix ', 'compactc ', 'continue-on-error', 'if:'):
+        self.assertIn('test -f .github/scripts/source430_pr841_native_entry.py',step)
+        self.assertIn('test -f .github/scripts/authorize_source430_pr841_inputs.py',step)
+        self.assertNotIn('/usr/bin/python3.14 -I',step)
+        self.assertNotIn('/usr/bin/timeout',step)
+        for token in ('--policy ', '--policy-signature ', '--context ', 'nix ', 'compactc ', 'continue-on-error', 'if:'):
             self.assertNotIn(token,step)
-        retained=job.split('      - name: Retain native current75 entry startup diagnostics\n',1)[1].split('      - name:',1)[0]
+        retained=job.split('      - name: Retain held current75 entry source diagnostics\n',1)[1].split('      - name:',1)[0]
         self.assertIn('if: always()',retained)
         self.assertIn('current75-entry-python.sha256.log',retained)
-        self.assertIn('current75-entry-help.stdout.log',retained)
-        self.assertIn('current75-entry-help.stderr.log',retained)
+        self.assertNotIn('current75-entry-help.',retained)
         self.assertIn('timeout-minutes: 10',job)
         for producer in ('compiler-linux','compiler-linux-b4'):
             self.assertIn('needs: [license-check, source-preflight]',self.jobs()[producer])
