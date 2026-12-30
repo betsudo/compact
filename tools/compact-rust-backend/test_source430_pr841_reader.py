@@ -27,6 +27,13 @@ from types import SimpleNamespace
 import unittest
 from unittest import mock
 
+# The reader's transport peer lives beside the native CI entry scripts.
+# Resolve that peer for this standalone unit module without changing the
+# isolated subprocess used by the old-checker import refusal below.
+SCRIPTS = Path(__file__).resolve().parents[2] / '.github/scripts'
+if str(SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS))
+
 import source430_pr841_reader as current
 from fixture_output_audit import FixtureOutputAudit
 
