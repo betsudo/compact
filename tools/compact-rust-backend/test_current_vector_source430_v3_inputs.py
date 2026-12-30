@@ -16,6 +16,7 @@
 
 """Unarmed Vector 120/Source430 input join and refusal controls."""
 
+import gzip
 import os
 import unittest
 from unittest import mock
@@ -24,7 +25,7 @@ import current_vector_source430_v3_inputs as inputs
 
 
 class Source430V3UnarmedInputsTests(unittest.TestCase):
-    def test_live_source_join_remains_unarmed(self):
+    def test_changed_live_predecessor_refuses_and_historical_join_stays_unarmed(self):
         if (inputs.native.platform.system() == "Linux"
                 and inputs.native.platform.machine() == "x86_64"):
             with mock.patch.object(inputs.raw, "_v3_table") as raw_table:
@@ -32,7 +33,31 @@ class Source430V3UnarmedInputsTests(unittest.TestCase):
                     inputs.inspect_unarmed()
                 raw_table.assert_not_called()
             return
-        result = inputs.inspect_unarmed()
+        # PR841 has intentionally changed the live compiler workflow. The
+        # sealed PR831 predecessor must refuse that byte change. Preserve the
+        # original positive join assertions with the historical pin fixture.
+        with self.assertRaisesRegex(ValueError,
+                                    r"sealed PR831 predecessor bytes differ: \.github/workflows/build-compiler\.yml"):
+            inputs.inspect_unarmed()
+        workflow = '.github/workflows/build-compiler.yml'
+        fixture = (inputs.ROOT / 'tools/compact-rust-backend/tests/pr841-workflow-draft/'
+                   'pr831-build-compiler.yml.gz')
+        original = inputs.raw.v2._physical_file
+
+        def historical_physical(path):
+            if path != workflow:
+                return original(path)
+            body = gzip.decompress(fixture.read_bytes())
+            size, digest = inputs.PREDECESSOR[workflow]
+            return body, dict(path=path, bytes=size, sha256=digest, mode='100644')
+
+        with mock.patch.object(inputs.raw.v2, '_physical_file', side_effect=historical_physical):
+            # This commit is in the PR branch's reachable ancestry and retains
+            # the exact five predecessor blobs, including the workflow fixture.
+            historical = inputs._predecessor('ecf003dfd61493fc5f13950a0b5c96f2dab6569d')
+        self.assertEqual(set(historical), set(inputs.PREDECESSOR))
+        with mock.patch.object(inputs, "_predecessor", return_value=historical):
+            result = inputs.inspect_unarmed()
         self.assertEqual(result["status"], "UNARMED_BYTE_INPUT_CANDIDATE")
         self.assertEqual((result["compilerSources"], result["runtimeSources"],
                           result["contextSources"]), (69, 120, 189))

@@ -526,7 +526,8 @@ class WorkflowDraftTests(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
             self.assertTrue('native Linuxx86 entry only' in result.stderr or
                             'non-root native Linuxx86 runner required' in result.stderr or
-                            'explicit PR841 RAW build marker required' in result.stderr,
+                            'explicit PR841 RAW build marker required' in result.stderr or
+                            'Root-admitted non-job-writable stdlib domain required' in result.stderr,
                             result.stderr)
             self.assertFalse((Path(directory) / "compact-vector-component-products-recipe").exists())
             self.assertFalse((Path(directory) / "compact-vector-component-products-proof").exists())

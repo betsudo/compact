@@ -18,6 +18,7 @@
 
 import os
 from pathlib import Path
+import platform
 import subprocess
 import sys
 import tempfile
@@ -77,8 +78,12 @@ class MapProofPreflightTests(unittest.TestCase):
                              preflight.K7_SHA256)
 
     def test_mixed_environment_refuses_before_tool_or_output_use(self):
+        supported = (platform.system(), platform.machine()) in {
+            ('Darwin', 'arm64'), ('Linux', 'aarch64')}
+        refusal = ('mixed proof selector' if supported
+                   else 'runtime120 proof source preflight host differs')
         with patch.dict(os.environ, {'RUNTIME120_LOCAL_GO': 'unrelated'}, clear=False):
-            with self.assertRaisesRegex(ValueError, 'mixed proof selector'):
+            with self.assertRaisesRegex(ValueError, refusal):
                 preflight.snapshot('/nonexistent/compiler', '/nonexistent/recipe',
                                    '/nonexistent/zkir', '/nonexistent/parameters',
                                    '/nonexistent/output', '/nonexistent/target')

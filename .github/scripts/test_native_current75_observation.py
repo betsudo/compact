@@ -66,9 +66,31 @@ def previous_public_owner_lanes(text):
         return text
     first, end = text.index('  public-python:\n'), text.index('  native-platform-inventory:\n')
     current = text[first:end]
-    if hashlib.sha256(current.encode()).hexdigest() != '96fd95999f5f4c125b4492690404fd0747e62aaac699efc5fe6231bf36814b64':
+    if hashlib.sha256(current.encode()).hexdigest() != '236ea19061483b75b8104b16a98699b94e1e4ab065fb59f9d0af0e9b3e6a4ecc':
         raise ValueError('exact public owner-lane hunk required')
     general = current.split('  public-corpus:\n', 1)[0]
+    if general.count('          fetch-depth: 0\n') != 1:
+        raise ValueError('exact public ancestry provision required')
+    general = general.replace('          fetch-depth: 0\n', '', 1)
+    def remove_step(label):
+        nonlocal general
+        marker = '      - name: ' + label + '\n'
+        if general.count(marker) != 1:
+            raise ValueError('exact public provisioning step required')
+        before, rest = general.split(marker, 1)
+        next_step = rest.find('      - name: ')
+        if next_step < 0:
+            raise ValueError('following public step required')
+        general = before + rest[next_step:]
+    remove_step('Fetch archived candidate for retained controls')
+    remove_step('Setup Nix for pinned RAW verifier')
+    remove_step('Realize exact RAW GPGV from locked Nix input')
+    if general.count('    timeout-minutes: 60\n') != 1 or general.count(
+            'env -u LD_LIBRARY_PATH PYTHONPATH=.github/scripts:tools/compact-rust-backend python3 -B ') != 1:
+        raise ValueError('exact public provisioning inverse required')
+    general = general.replace('    timeout-minutes: 60\n', '    timeout-minutes: 15\n', 1)
+    general = general.replace('env -u LD_LIBRARY_PATH PYTHONPATH=.github/scripts:tools/compact-rust-backend python3 -B ',
+                              'python3 -B ', 1)
     general = general.replace('    outputs:\n      summary: ${{ steps.public.outputs.summary }}\n', '', 1)
     general = general.replace('        id: public\n', '', 1).replace(' --lane general', '', 1)
     general = general.replace('rust-public-python-general-${{ github.sha }}-attempt-${{ github.run_attempt }}',
