@@ -47,7 +47,7 @@ jobs:
           test -z "$(git status --porcelain=v1)"
           test "$(/usr/bin/stat -c %s -- /usr/bin/python3.14)" = 7468968
           printf '%s  /usr/bin/python3.14\n' 'be9a2a5eada8c89c1c399fdfb8397179e877c20d8db0739c802f726d4d0e69fd' | /usr/bin/sha256sum --check --strict
-          printf '%s  %s\n' '1f6bed3e5c35a9c32e42ae194fdd66b0c815c6fb960bf7984c33e0c7a00d4ceb' tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/selection-authority.json | /usr/bin/sha256sum --check --strict
+          printf '%s  %s\n' 'f02aebf4f1f9a47c2af2cde76f68473b3aa28ba6cdc8155c323866db31fa3b27' tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/selection-authority.json | /usr/bin/sha256sum --check --strict
           printf '%s  %s\n' 'e5c40a8df9c0433e45a7030230a91ea065a22942c526571eb84e6a749b685dcd' tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/code-closure.pr841.tsv | /usr/bin/sha256sum --check --strict
           printf 'source HEAD/tree %s %s\n' "$GITHUB_SHA" "$(git rev-parse 'HEAD^{tree}')"
       - name: Setup Nix for original owner
