@@ -28,6 +28,7 @@ import sys
 import tempfile
 from types import SimpleNamespace
 import unittest
+from test_fixture_lane_activation import historical_pr831_static_transport
 
 HERE=Path(__file__).resolve().parent
 ROOT=Path(os.environ.get('SOURCE430_CONTROL_ROOT',str(HERE.parents[1])))
@@ -65,14 +66,20 @@ class Authority(unittest.TestCase):
     def test_current_host_placement_is_in_both_closed_code_domains(self):
         helper='tools/compact-rust-backend/host_placement.py'
         audit='tools/compact-rust-backend/fixture_output_audit.py'
+        transport='.github/scripts/source430_static_transport.py'
+        historical_transport=historical_pr831_static_transport()
         for name,count in (('source430_native_entry.py',21),('native_vector_entry.py',27)):
             pins=assignments(ENTRY.with_name(name))['PINS']
             self.assertEqual(len(pins),count)
             self.assertIn(helper,pins)
             self.assertNotIn(audit,pins,'the fixture checker is a current verifier, not closed entry code')
             for path,pin in pins.items():
-                raw=(ROOT/path).read_bytes()
+                raw=historical_transport if name=='source430_native_entry.py' and path==transport else(ROOT/path).read_bytes()
                 self.assertEqual(pin,dict(path=path,bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest()))
+                if name=='source430_native_entry.py' and path==transport:
+                    live=(ROOT/path).read_bytes()
+                    self.assertNotEqual((len(live),hashlib.sha256(live).hexdigest()),
+                                        (pin['bytes'],pin['sha256']))
 
     def setUp(self):
         self.d=caller_functions();self.constants=assignments(ENTRY)
