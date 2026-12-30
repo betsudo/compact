@@ -5,12 +5,12 @@
   "bootstrap": {
     "bytes": 20631,
     "path": ".github/scripts/source430_pr841_native_entry.py",
-    "sha256": "672edd4bb3fc10c490904700021b0a9995e365970fa41d181a6cc0451dd5d7da"
+    "sha256": "93a94d009704362c9dd28db6b0f171965e0158648f18a9e3a86cddf8e6f6272e"
   },
   "caller": {
-    "bytes": 24726,
+    "bytes": 25243,
     "path": ".github/scripts/authorize_source430_pr841_inputs.py",
-    "sha256": "df392e3723c3bb53d98b15866fc47f8ef81d519f47a3a8b2d1ff149f5de5c29f"
+    "sha256": "62cc82c09ad5450fc684d5363daeaf445920fcc2fbb64f6c7350481ffb938362"
   },
   "code": {
     ".github/scripts/assemble_source430_byte_inputs.py": {
@@ -285,6 +285,6 @@
     "bytes": 246971,
     "job": "fixture-freshness",
     "path": ".github/workflows/build-compiler.yml",
-    "sha256": "3f4bd37198de8f6dd096dfab5c322313b633a3af0df35f8d092131d3c0bb01fc"
+    "sha256": "fcaa4fe22dfc004795d4c092f5823bd57ec60cc7d2a557e583b18e7f7b1f195b"
   }
 }
