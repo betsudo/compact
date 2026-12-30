@@ -66,8 +66,33 @@ ARTIFACT_METHODS = frozenset({
     'test_current_readable_sdk_runtime120_toolchain_preflight.LocalRuntime120PreflightTests.test_real_clean_head_receipt_when_supplied',
     'test_source430_pr841_render.Pr841PureRender.test_retained_actual_static_75_67',
 })
+
+# The two retained archive controls execute on a host that has their original
+# artifacts. CI does not carry those private archives, so account for their
+# explicit skips without weakening the assertions when the artifacts exist.
+def retained_archive_skips(archive_checkout, static_root, assembled_root):
+    skips = set()
+    if not archive_checkout.is_dir():
+        skips.add('test_source430_pr841_policy.Source430Pr841Policy.test_existing_archive_checkout_preserves_signed_pr831_bytes')
+    archived_role = (assembled_root / 'tools/compact-rust-backend/tests/'
+                     'current-emission-corpus-source430/evidence/archived239.zip')
+    if (not (static_root / 'source430-static.tar.gz').is_file()
+            or not archived_role.is_file()):
+        skips.add('test_source430_pr841_reader.Pr841ReaderSource.test_real_eighty_four_megabyte_archive_streams_with_exact_pin')
+    return frozenset(skips)
+
+
+RETAINED_ARCHIVE_SKIPS = retained_archive_skips(
+    Path('/Users/ysh/.codex/local-evidence/ledger9-shared-call-proof-binding-20261224/pr841-pr831-archive-control'),
+    Path(os.environ.get('COMPACT_SOURCE430_STATIC_ARCHIVE_ROOT',
+        '/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/'
+        'ledger9-source430-static-transport-offline-20261214-v1')),
+    Path(os.environ.get('COMPACT_SOURCE430_ASSEMBLED_ROOT',
+        '/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/'
+        'ledger9-source430-unarmed-assembly-offline-20261214-v1/assembled')),
+)
 NATIVE_X86_METHOD = 'test_current_vector_runtime120_x86_policy.NativeVectorExpectationTests.test_signed_x86_original_hashes_are_expectations_only'
-EXPECTED_SKIPS = (MANUAL_GRAPH_METHODS | ARTIFACT_METHODS |
+EXPECTED_SKIPS = (MANUAL_GRAPH_METHODS | ARTIFACT_METHODS | RETAINED_ARCHIVE_SKIPS |
                   (frozenset() if (platform.system(), platform.machine()) == ('Linux', 'x86_64')
                    else frozenset({NATIVE_X86_METHOD})))
 

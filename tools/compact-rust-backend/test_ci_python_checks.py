@@ -21,12 +21,36 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import tempfile
 import unittest
 
 import ci_python_checks as gate
 
 
 class PublicGateTests(unittest.TestCase):
+    def test_retained_archive_skip_roster_tracks_both_required_artifacts(self):
+        policy = ('test_source430_pr841_policy.Source430Pr841Policy.'
+                  'test_existing_archive_checkout_preserves_signed_pr831_bytes')
+        reader = ('test_source430_pr841_reader.Pr841ReaderSource.'
+                  'test_real_eighty_four_megabyte_archive_streams_with_exact_pin')
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            checkout, static, assembled = (root / name for name in
+                                           ('checkout', 'static', 'assembled'))
+            self.assertEqual(gate.retained_archive_skips(checkout, static, assembled),
+                             {policy, reader})
+            checkout.mkdir()
+            static.mkdir()
+            (static / 'source430-static.tar.gz').touch()
+            self.assertEqual(gate.retained_archive_skips(checkout, static, assembled),
+                             {reader})
+            installed = (assembled / 'tools/compact-rust-backend/tests/'
+                         'current-emission-corpus-source430/evidence/archived239.zip')
+            installed.parent.mkdir(parents=True)
+            installed.touch()
+            self.assertEqual(gate.retained_archive_skips(checkout, static, assembled),
+                             set())
+
     def test_public_workflow_provisions_real_clippy_before_strict_accounting(self):
         workflow = (Path(__file__).resolve().parents[2] /
                     '.github/workflows/rust-backend-checks.yml').read_text()
@@ -83,6 +107,7 @@ class PublicGateTests(unittest.TestCase):
         self.assertIn('needs: [license-check, source-preflight]', controls)
         self.assertIn('timeout-minutes: 60', controls)
         self.assertIn('fetch-depth: 0', controls)
+        self.assertIn('components: clippy, rustfmt', controls)
         self.assertIn(fetch, controls)
         self.assertIn('22030293fb7bddd004dd39d054857400e2f345ab', controls)
         self.assertIn('nixpkgs.legacyPackages.x86_64-linux.gnupg', controls)

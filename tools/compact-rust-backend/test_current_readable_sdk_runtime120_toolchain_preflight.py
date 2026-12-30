@@ -40,6 +40,11 @@ FIELDS = {
 
 class LocalRuntime120PreflightTests(unittest.TestCase):
     def test_local_rust_node_toolchain_snapshot_when_available(self):
+        if (producer.platform.system() + '/' + producer.platform.machine()
+                not in producer.PLATFORMS):
+            with self.assertRaisesRegex(ValueError, 'local runtime120 preflight platform differs'):
+                producer.toolchain_snapshot()
+            return
         if not all(shutil.which(name) for name in ('rustup', 'nix', 'node', 'sha256sum')):
             self.skipTest('Docker source/refusal image lacks Nix')
         value = producer.toolchain_snapshot()

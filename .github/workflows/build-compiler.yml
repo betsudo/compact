@@ -573,11 +573,11 @@ jobs:
         uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
         with:
           python-version: 3.13
-      - name: Install Rust 1.99 and Clippy
+      - name: Install Rust 1.99, Clippy and rustfmt
         uses: dtolnay/rust-toolchain@631a55b12751854ce901bb631d5902ceb48146f7
         with:
           toolchain: 1.99.0
-          components: clippy
+          components: clippy, rustfmt
       - name: Resolve both pinned comparison sources
         shell: bash
         run: |
@@ -768,43 +768,6 @@ jobs:
             --directory "$RUNNER_TEMP/imported-compiler-b4")
           echo "B4_COMPILER_PACKAGE=$compiler" >> "$GITHUB_ENV"
 
-      - name: Capture clean actual compiler Source69 and independent context
-        env:
-          SOURCE_SHA: ${{ github.sha }}
-        run: |
-          python3 -B .github/scripts/stage_current_emission_ci.py capture \
-            --source-sha "$SOURCE_SHA" --compiler-import-context "$CURRENT_IMPORT_CONTEXT" \
-            > "$RUNNER_TEMP/current-source-control.json"
-      - name: Check four stateful carrier compiler regressions with current same-run pair
-        env:
-          COMPACT_STATEFUL_CARRIER_COMPILER_CHECKS: '1'
-        run: |
-          COMPACTC="$CURRENT_COMPILER_PACKAGE/bin/compactc" \
-          COMPACTC_SCHEME="$CURRENT_COMPILER_PACKAGE/bin/compactc-scheme" \
-          python3 -X faulthandler -u tools/compact-rust-backend/compiler_check_stateful_aggregate_carrier_cast.py \
-            > "$RUNNER_TEMP/stateful-carrier.stdout.log" 2> "$RUNNER_TEMP/stateful-carrier.stderr.log"
-      - name: Check modern213 original fixtures without fallback
-        run: |
-          python3 -B .github/scripts/check_original_fixture_routes.py --route modern --package "$CURRENT_COMPILER_PACKAGE" \
-            > "$RUNNER_TEMP/original-modern.stdout.log" 2> "$RUNNER_TEMP/original-modern.stderr.log"
-      - name: Check B4 original76 fixtures without fallback
-        run: |
-          python3 -B .github/scripts/check_original_fixture_routes.py --route b4 --package "$B4_COMPILER_PACKAGE" \
-            > "$RUNNER_TEMP/original-b4.stdout.log" 2> "$RUNNER_TEMP/original-b4.stderr.log"
-      - name: Import reviewed public current75 data from trusted checkout
-        run: |
-          archive_sha=$(python3 -c 'import json,os;print(json.load(open(os.environ["RUNNER_TEMP"]+"/current-source-control.json"))["archiveSHA256"])')
-          python3 -B .github/scripts/current_emission_payload.py --root "$GITHUB_WORKSPACE" \
-            --archive "$GITHUB_WORKSPACE/tools/compact-rust-backend/tests/current-emission-payload.tar.gz" --archive-sha256 "$archive_sha" \
-            > "$RUNNER_TEMP/current-payload-import.json"
-      - name: Bind fresh Linux staging identity with unchanged historical audit
-        env:
-          SOURCE_SHA: ${{ github.sha }}
-        run: |
-          capture_sha=$(python3 -c 'import json,os;print(json.load(open(os.environ["RUNNER_TEMP"]+"/current-source-control.json"))["capture"]["sha256"])')
-          python3 -B .github/scripts/stage_current_emission_ci.py stage \
-            --source-sha "$SOURCE_SHA" --compiler-import-context "$CURRENT_IMPORT_CONTEXT" --source-capture-sha256 "$capture_sha" \
-            > "$RUNNER_TEMP/current-stage-control.json"
       - name: Prepare current Rust and Program fixture inputs
         env:
           SOURCE_SHA: ${{ github.sha }}
@@ -894,6 +857,43 @@ jobs:
             --inputs-root "$RUNNER_TEMP/fixture-source430-inputs" \
             --source-sha "$SOURCE_SHA" --context "$CURRENT_IMPORT_CONTEXT" \
             --evidence-root "$evidence" > "$RUNNER_TEMP/current-source430-hydrate.json"
+      - name: Capture clean actual compiler Source69 and independent context
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          python3 -B .github/scripts/stage_current_emission_ci.py capture \
+            --source-sha "$SOURCE_SHA" --compiler-import-context "$CURRENT_IMPORT_CONTEXT" \
+            > "$RUNNER_TEMP/current-source-control.json"
+      - name: Check four stateful carrier compiler regressions with current same-run pair
+        env:
+          COMPACT_STATEFUL_CARRIER_COMPILER_CHECKS: '1'
+        run: |
+          COMPACTC="$CURRENT_COMPILER_PACKAGE/bin/compactc" \
+          COMPACTC_SCHEME="$CURRENT_COMPILER_PACKAGE/bin/compactc-scheme" \
+          python3 -X faulthandler -u tools/compact-rust-backend/compiler_check_stateful_aggregate_carrier_cast.py \
+            > "$RUNNER_TEMP/stateful-carrier.stdout.log" 2> "$RUNNER_TEMP/stateful-carrier.stderr.log"
+      - name: Check modern213 original fixtures without fallback
+        run: |
+          python3 -B .github/scripts/check_original_fixture_routes.py --route modern --package "$CURRENT_COMPILER_PACKAGE" \
+            > "$RUNNER_TEMP/original-modern.stdout.log" 2> "$RUNNER_TEMP/original-modern.stderr.log"
+      - name: Check B4 original76 fixtures without fallback
+        run: |
+          python3 -B .github/scripts/check_original_fixture_routes.py --route b4 --package "$B4_COMPILER_PACKAGE" \
+            > "$RUNNER_TEMP/original-b4.stdout.log" 2> "$RUNNER_TEMP/original-b4.stderr.log"
+      - name: Import reviewed public current75 data from trusted checkout
+        run: |
+          archive_sha=$(python3 -c 'import json,os;print(json.load(open(os.environ["RUNNER_TEMP"]+"/current-source-control.json"))["archiveSHA256"])')
+          python3 -B .github/scripts/current_emission_payload.py --root "$GITHUB_WORKSPACE" \
+            --archive "$GITHUB_WORKSPACE/tools/compact-rust-backend/tests/current-emission-payload.tar.gz" --archive-sha256 "$archive_sha" \
+            > "$RUNNER_TEMP/current-payload-import.json"
+      - name: Bind fresh Linux staging identity with unchanged historical audit
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          capture_sha=$(python3 -c 'import json,os;print(json.load(open(os.environ["RUNNER_TEMP"]+"/current-source-control.json"))["capture"]["sha256"])')
+          python3 -B .github/scripts/stage_current_emission_ci.py stage \
+            --source-sha "$SOURCE_SHA" --compiler-import-context "$CURRENT_IMPORT_CONTEXT" --source-capture-sha256 "$capture_sha" \
+            > "$RUNNER_TEMP/current-stage-control.json"
       - name: Check full75 current fixtures through delegated PR841 native consumer
         run: |
           set -euo pipefail
