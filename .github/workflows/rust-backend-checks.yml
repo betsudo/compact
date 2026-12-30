@@ -467,6 +467,27 @@ jobs:
           path: ${{ runner.temp }}/current75-native-platform-metadata/
           if-no-files-found: warn
           retention-days: 7
+      - name: Stage exact public Python binary for local x86 reproduction
+        if: success()
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$RUNNER_OS" = Linux
+          test "$RUNNER_ARCH" = X64
+          test "$(/usr/bin/id -u)" != 0
+          test "$(/usr/bin/stat -c %s -- /usr/bin/python3.14)" = 7468968
+          printf '%s  /usr/bin/python3.14\n' 'be9a2a5eada8c89c1c399fdfb8397179e877c20d8db0739c802f726d4d0e69fd' | /usr/bin/sha256sum --check --strict
+          mkdir -m 700 "$RUNNER_TEMP/pr841-public-python-binary"
+          /usr/bin/install -m 0644 -- /usr/bin/python3.14 "$RUNNER_TEMP/pr841-public-python-binary/python3.14"
+          printf '%s  %s\n' 'be9a2a5eada8c89c1c399fdfb8397179e877c20d8db0739c802f726d4d0e69fd' "$RUNNER_TEMP/pr841-public-python-binary/python3.14" | /usr/bin/sha256sum --check --strict
+      - name: Retain exact public Python binary only
+        if: success()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: pr841-public-python-binary-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/pr841-public-python-binary/python3.14
+          if-no-files-found: error
+          retention-days: 7
 
   native-compiler-material-authorization:
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.native_compiler_material_only == true && inputs.native_current75_observation_only != true && inputs.native_captured_consumers_only != true && inputs.source430_inputs_only != true }}
