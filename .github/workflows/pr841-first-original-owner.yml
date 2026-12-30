@@ -1,0 +1,228 @@
+# This file is part of Compact.
+# Copyright (C) 2026 Midnight Foundation
+# SPDX-License-Identifier: Apache-2.0
+# Branch-only first original PR841 owner. No normal PR CI or admission grants.
+name: PR841 First Original Owner
+run-name: ${{ format('PR841 first original owner only | {0} | attempt {1}', github.ref_name, github.run_attempt) }}
+
+on:
+  push:
+    branches: [codex/pr841-native-first-owner-20261230]
+
+permissions: {}
+concurrency:
+  group: pr841-first-original-owner-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  first-original-owner:
+    name: Native x86 first original owner only
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/codex/pr841-native-first-owner-20261230' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/target
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_PROFILE_TEST_DEBUG: 0
+      CARGO_BUILD_JOBS: 4
+      RUSTUP_TOOLCHAIN: 1.99.0
+    steps:
+      - name: Checkout exact first-owner candidate
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Refuse mismatched first-owner source before setup
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/codex/pr841-native-first-owner-20261230
+          test "$RUNNER_OS" = Linux && test "$RUNNER_ARCH" = X64
+          test "$(/usr/bin/id -u)" != 0
+          [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain=v1)"
+          test "$(/usr/bin/stat -c %s -- /usr/bin/python3.14)" = 7468968
+          printf '%s  /usr/bin/python3.14\n' 'be9a2a5eada8c89c1c399fdfb8397179e877c20d8db0739c802f726d4d0e69fd' | /usr/bin/sha256sum --check --strict
+          printf '%s  %s\n' 'ac21830983318b35b13e2e819f84c00e337e2e0e99f4de05308460d46ef2c154' tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/selection-authority.json | /usr/bin/sha256sum --check --strict
+          printf '%s  %s\n' 'c68a3186c78fa8cdbf7b0158112cc38b8641dd7ae7ed8329f513dd953c6bbda0' tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/code-closure.pr841.tsv | /usr/bin/sha256sum --check --strict
+          printf 'source HEAD/tree %s %s\n' "$GITHUB_SHA" "$(git rev-parse 'HEAD^{tree}')"
+      - name: Setup Nix for original owner
+        uses: ./.github/actions/setup-nix-cache
+        with:
+          free_disk: 'true'
+      - name: Realize exact same-checkout compiler
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(nix --version)" = 'nix (Nix) 2.34.4'
+          test "$(env -u LD_LIBRARY_PATH nix eval --raw .#compactc.outPath)" = '/nix/store/by5x3k8r3pimpb8h4cfwyn8a6hzvznlb-compactc'
+          test "$(env -u LD_LIBRARY_PATH nix eval --raw .#zkir-v3.outPath)" = '/nix/store/rcjkgbr0xqrblfvy8l16wcgabhqb29fi-midnight-zkir-v3-static-x86_64-unknown-linux-musl-3.2.0'
+          test "$(env -u LD_LIBRARY_PATH nix eval --raw .#runtime.package.outPath)" = '/nix/store/w06h4mcgzmspqh82qpzz77kxxwsmxl9z--midnight-ntwrk-compact-runtime_0.18.0'
+          compiler=$(env -u LD_LIBRARY_PATH nix build --no-link --print-out-paths .#compactc)
+          test "$compiler" = '/nix/store/by5x3k8r3pimpb8h4cfwyn8a6hzvznlb-compactc'
+          test -x "$compiler/bin/compactc" && test -x "$compiler/bin/compactc-scheme"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain=v1)"
+          printf 'COMPACTC=%s/bin/compactc\n' "$compiler" >> "$GITHUB_ENV"
+      - name: Setup Rust 1.99 for original owner
+        uses: dtolnay/rust-toolchain@631a55b12751854ce901bb631d5902ceb48146f7 # stable (branch)
+        with:
+          toolchain: 1.99.0
+          components: rustfmt, clippy
+      - name: Setup Python 3.13 for proof tooling
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: 3.13
+      - name: Restore Cargo downloads
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: |
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+          key: ${{ runner.os }}-${{ runner.arch }}-rust-1.99.0-cargo-${{ hashFiles('Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-rust-1.99.0-cargo-
+      - name: Resolve locked ledger proof fixtures
+        run: |
+          git fetch --no-tags --depth=1 https://github.com/LFDT-Minokawa/compact.git 672bd0f226f47a7d036c5c074ce71fbe1af1925e
+          git cat-file -e '672bd0f226f47a7d036c5c074ce71fbe1af1925e:test-contracts/primitives/field/casts/to_boolean/compile.pass.test.ts'
+          python3 -m unittest discover -s tools/compact-rust-backend -p 'test_*.py'
+          cargo fetch --locked
+          cargo metadata --locked --offline --format-version 1 > "$RUNNER_TEMP/compact-cargo-metadata.json"
+          python3 tools/compact-rust-backend/resolve_ledger_test_static.py --metadata "$RUNNER_TEMP/compact-cargo-metadata.json" --lock Cargo.lock --provenance "$RUNNER_TEMP/ledger-static-provenance.json" --github-env "$GITHUB_ENV"
+
+      - name: Verify consumer toolchain inside Nix
+        run: |
+          # setup-python exports its own libpython search path. Keep that host
+          # runtime out of the Nix interpreter and retain crash diagnostics.
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u - <<'PY'
+          import importlib, shutil, subprocess, sys
+          print("Nix Python:", sys.executable, sys.version)
+          sys.path.insert(0, "tools/compact-rust-backend")
+          for module in ("hashlib", "tomllib", "unittest.mock", "target_checks"):
+              importlib.import_module(module)
+              print("Imported:", module)
+          print(shutil.which("cargo"))
+          versions = [subprocess.check_output([tool, "--version"], text=True).strip()
+                      for tool in ("cargo", "rustc")]
+          print(*versions, sep="; ")
+          assert all(version.split()[1] == "1.99.0" for version in versions)
+          PY
+
+      - name: Prepare verified built-in proof material
+        run: |
+          export MIDNIGHT_PP="$RUNNER_TEMP/compact-proof-parameters"
+          printf '%s\n' "MIDNIGHT_PP=$MIDNIGHT_PP" >> "$GITHUB_ENV"
+          cargo run --profile proof-checks --locked --offline -p compact-rust-proof-smoke -- --prepare-proof-material --parameter-k 6 --parameter-k 8 --parameter-k 7 --parameter-k 5 > "$RUNNER_TEMP/compact-proof-material.json"
+          cat "$RUNNER_TEMP/compact-proof-material.json"
+
+      - name: Qualify complete nested-product APIs and selected proofs
+        id: vector_component_products
+        run: |
+          set -euo pipefail
+          test -z "${COMPACT_CURRENT_READABLE_RAW_EPOCH:-}"
+          test -z "${COMPACT_VECTOR_QUALIFICATION_PROFILE:-}"
+          raw_policy=tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/selection-authority.json
+          if test -f "$raw_policy"; then
+            raw_digest="$(sha256sum "$raw_policy" | cut -d' ' -f1)"
+            export COMPACT_CURRENT_READABLE_RAW_EPOCH="pr841-runtime120-v1:$raw_digest"
+          fi
+          export COMPACT_VECTOR_QUALIFICATION_PROFILE=pr841-runtime120-v1
+          code_manifest=tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/code-closure.pr841.tsv
+          printf '%s  %s\n' 'c68a3186c78fa8cdbf7b0158112cc38b8641dd7ae7ed8329f513dd953c6bbda0' "$code_manifest" | /usr/bin/sha256sum --check --strict > /dev/null
+          while IFS=$'\t' read -r code_mode code_bytes code_sha code_path; do
+            test -f "$code_path" && test ! -L "$code_path"
+            code_parent="${code_path%/*}"
+            while test "$code_parent" != "$code_path"; do
+              test -d "$code_parent" && test ! -L "$code_parent"
+              case "$code_parent" in */*) code_parent="${code_parent%/*}" ;; *) break ;; esac
+            done
+            test "$(/usr/bin/stat -c '%a:%h:%s' "$code_path")" = "${code_mode#0}:1:$code_bytes"
+            printf '%s  %s\n' "$code_sha" "$code_path" | /usr/bin/sha256sum --check --strict > /dev/null
+          done < "$code_manifest"
+          printf '%s  /usr/bin/python3.14\n' 'be9a2a5eada8c89c1c399fdfb8397179e877c20d8db0739c802f726d4d0e69fd' | /usr/bin/sha256sum --check --strict > /dev/null
+          /usr/bin/python3.14 -I -S -B -c '
+          import hashlib, os, stat, sys
+          path, expected, *args = sys.argv[1:]
+          fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+          try:
+              before = os.fstat(fd)
+              if (not stat.S_ISREG(before.st_mode) or stat.S_IMODE(before.st_mode) != 0o644
+                      or before.st_uid != os.getuid() or before.st_nlink != 1
+                      or not 0 < before.st_size <= 2 * 1024 * 1024):
+                  raise SystemExit("ordinary bounded RAW entry required")
+              body = bytearray()
+              while len(body) <= 2 * 1024 * 1024:
+                  chunk = os.read(fd, min(65536, 2 * 1024 * 1024 + 1 - len(body)))
+                  if not chunk:
+                      break
+                  body.extend(chunk)
+              if len(body) != before.st_size or hashlib.sha256(body).hexdigest() != expected:
+                  raise SystemExit("exact retained RAW entry bytes required")
+              sys.argv = [path, *args]
+              scope = {"__name__": "__main__", "__file__": path}
+              exec(compile(bytes(body), path, "exec", dont_inherit=True), scope)
+          finally:
+              now = os.fstat(fd)
+              named = os.stat(path, follow_symlinks=False)
+              os.close(fd)
+              identity = lambda value: (value.st_dev, value.st_ino, value.st_uid,
+                                        value.st_gid, value.st_mode, value.st_nlink,
+                                        value.st_size, value.st_mtime_ns, value.st_ctime_ns)
+              if identity(before) != identity(now) or identity(before) != identity(named):
+                  raise SystemExit("retained RAW entry rebound")
+          ' "$PWD/.github/scripts/native_vector_pr841_closed_entry.py" '713e145b8f989e3bb94b348a79d8ccc0b130c4879103beb213ae24e5aece0a7c' raw-inspect > /dev/null
+          python3 tools/compact-rust-backend/record_compiler_recipe.py --compiler "$COMPACTC" --output "$RUNNER_TEMP/compact-vector-component-products-recipe"
+          ZKIR="$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir"
+          TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command /usr/bin/env -u LD_LIBRARY_PATH /usr/bin/python3.14 -I -S -B -X faulthandler -u -c '
+          import hashlib, os, stat, sys
+          path, expected, *args = sys.argv[1:]
+          fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+          try:
+              before = os.fstat(fd)
+              if not (stat.S_ISREG(before.st_mode) and stat.S_IMODE(before.st_mode) == 0o644
+                      and before.st_uid == os.getuid() and before.st_nlink == 1
+                      and 0 < before.st_size <= 1024 * 1024):
+                  raise SystemExit("ordinary retained first-owner entry required")
+              body = bytearray()
+              while len(body) <= 1024 * 1024:
+                  chunk = os.read(fd, min(65536, 1024 * 1024 + 1 - len(body)))
+                  if not chunk:
+                      break
+                  body.extend(chunk)
+              if len(body) != before.st_size or hashlib.sha256(body).hexdigest() != expected:
+                  raise SystemExit("exact retained first-owner entry bytes required")
+              sys.argv = [path, *args]
+              scope = {"__name__": "__main__", "__file__": path,
+                       "__bootstrap_sha__": expected, "__bootstrap_size__": len(body)}
+              exec(compile(bytes(body), path, "exec", dont_inherit=True), scope)
+          finally:
+              now = os.fstat(fd)
+              named = os.stat(path, follow_symlinks=False)
+              os.close(fd)
+              stamp = lambda value: (value.st_dev, value.st_ino, value.st_uid, value.st_gid,
+                                     value.st_mode, value.st_nlink, value.st_size,
+                                     value.st_mtime_ns, value.st_ctime_ns)
+              if stamp(before) != stamp(now) or stamp(before) != stamp(named):
+                  raise SystemExit("retained first-owner entry rebound")
+          ' "$PWD/tools/compact-rust-backend/pr841_first_owner_launcher.py" '9161c12e4d003e94be0dff171f60f1e9844d8e14a3d6c10882265653017bc362' owner 'c68a3186c78fa8cdbf7b0158112cc38b8641dd7ae7ed8329f513dd953c6bbda0' --compiler-receipt "$RUNNER_TEMP/compact-vector-component-products-recipe/receipt.json" --ts-runtime "$TS_RUNTIME" --zkir "$ZKIR" --output "$RUNNER_TEMP/compact-vector-component-products-proof" --current-readable-raw --current-readable-raw-profile pr841-runtime120-v1
+
+      - name: Retain first-owner evidence and refusals
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: pr841-first-original-owner-only-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/compact-proof-material.json
+            ${{ runner.temp }}/compact-proof-parameters/
+            ${{ runner.temp }}/compact-vector-component-products-recipe/
+            ${{ runner.temp }}/compact-vector-component-products-proof/
+          if-no-files-found: warn
+          retention-days: 14
+          compression-level: 6
