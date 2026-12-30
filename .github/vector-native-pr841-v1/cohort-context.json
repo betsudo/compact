@@ -91,13 +91,13 @@
       "bytes": 870,
       "mode": "100644",
       "path": ".github/pr841-source430-fixture/delegation.json.asc",
-      "sha256": "4644ad4e236bad6b31ddcfd06c687f365f230dc487e9e534a1832d3c57968850"
+      "sha256": "003b51f36d754a9556145ebad3ec448dbf032e0291e98488077fc47b7759dabf"
     },
     "subject": {
       "bytes": 11837,
       "mode": "100644",
       "path": ".github/pr841-source430-fixture/delegation.json",
-      "sha256": "9f02bac8634378ba01a299611cffd8c3bca1089d4fe76d638fd0dc9996ad1207"
+      "sha256": "452eba75b81629fc4a67c02fc0acb03d0b5b44c18483ab9869f4a1dfaa6669fb"
     }
   },
   "source69SHA256": "8460b9a651c97b0a65f113aef16211cc3c340d6b5938400ecaa158bf1161f73c",
