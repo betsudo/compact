@@ -325,6 +325,13 @@ def main():
             need(expected.get(name)=='verifier','Root authority lacks verifier role')
         current=source_manifest(root,expected,head,git,read,
                                 candidate_path=policy['sourceCandidate']['path'])
+        # The fixed readable75 bodies are an explicit, separately pinned
+        # transport. Install them only after the Root signature and current
+        # Git Source have passed; the full75 consumer remains read-only.
+        for role in bridge.READABLE75_PINS.values():
+            need(git('show',head+':'+role['path'])==pinned(role),
+                 'readable75 transport must equal exact current Git bodies')
+        readable_snapshot=bridge.install_readable75(root.path)
         descriptor=bridge.build_projection(root.path,e.path/'historical-data-v1',
             e.path/'historical-code-f12',check_time)
         old=history.load_d2_history_bridge(root.path,native.STAGE,sha(stage),
@@ -391,6 +398,7 @@ def main():
                      source430Issued=False,scope=pr841.GRANT)
         write(e,'caller-receipt.json',data(receipt),{'caller-receipt.json'})
         history.finish_batch(old);old=None
+        readable_snapshot.barrier()
         need(payload.stamp(os.fstat(fd))==payload.stamp(archive_path.lstat())==state,
              'final static archive rebound')
         for value in roots:value.check()

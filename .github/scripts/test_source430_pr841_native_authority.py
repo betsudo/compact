@@ -189,6 +189,20 @@ class Pr841NativeAuthority(unittest.TestCase):
                ('source_manifest','transport.install_stream')}
         self.assertLess(lines['source_manifest'],lines['transport.install_stream'])
 
+    def test_readable75_transport_is_installed_after_signed_source_admission(self):
+        tree = ast.parse(CALLER.read_bytes())
+        main = next(node for node in tree.body
+                    if isinstance(node, ast.FunctionDef) and node.name == 'main')
+        calls = {}
+        for node in ast.walk(main):
+            if isinstance(node, ast.Call):
+                calls.setdefault(ast.unparse(node.func), []).append(node.lineno)
+        self.assertEqual(len(calls['bridge.install_readable75']), 1)
+        self.assertLess(calls['legacy.verify_policy'][0], calls['source_manifest'][0])
+        self.assertLess(calls['source_manifest'][0], calls['bridge.install_readable75'][0])
+        self.assertLess(calls['bridge.install_readable75'][0], calls['bridge.build_projection'][0])
+        self.assertLess(calls['bridge.build_projection'][0], calls['readable_snapshot.barrier'][0])
+
     def test_current_manifest_keeps_all_roles_equal_to_git(self):
         self.d['bridge'] = SimpleNamespace(AUTHORITY_PINS=[])
         self.d['_boot'] = SimpleNamespace(entry_pin=self.entry, code_pins=lambda: [])
