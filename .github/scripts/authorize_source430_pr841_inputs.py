@@ -112,6 +112,19 @@ def write(root,name,raw,allowed):
     need(root.read(name,root.files[name])[0]==raw,'written hydration body differs')
     return dict(path=name,bytes=len(raw),sha256=sha(raw))
 
+def materialize_archive_controls(inputs,controls,static,template):
+    template_name='controls/source430-admission-template.UNARMED.json'
+    need(set(controls)==transport.CONTROLS and controls[template_name]==template,
+         'authenticated archive controls or published template differ')
+    added={}
+    for name in sorted(transport.CONTROLS-{template_name}):
+        raw=controls[name]
+        need(dict(path=name,bytes=len(raw),sha256=sha(raw))==static[name],
+             'archive control differs from signed static index')
+        added[name]=write(inputs,name,raw,transport.CONTROLS)
+        need(added[name]==static[name],'materialized archive control differs')
+    return added
+
 def policy_contract(p,key,env,read,*,fixed_profile='pr841-runtime120-v1',history_bridge=False):
     need(fixed_profile==scope.PROFILE and not history_bridge,'fixed PR841 profile required')
     need(type(p)is dict and set(p)=={'schema','profile','repository','grant','workflow',
@@ -331,7 +344,9 @@ def main():
              and hashlib.file_digest(archive,'sha256').hexdigest()==ARCHIVE['sha256'],
              'fixed ordinary static archive differs')
         archive.seek(0)
-        transport.install_stream(root,archive,raw_index,time.monotonic());check_time()
+        archive_controls={}
+        transport.install_stream(root,archive,raw_index,time.monotonic(),controls_output=archive_controls);check_time()
+        materialize_archive_controls(inputs,archive_controls,static,template)
         need(payload.stamp(os.fstat(fd))==payload.stamp(archive_path.lstat())==state,
              'static archive rebound')
         candidate_pin=policy['sourceCandidate'];candidate_raw=pinned(candidate_pin)

@@ -37,6 +37,7 @@ import source430_pr841_policy as scope
 import source430_pr841_render as render
 import current_emission_history_bridge as bridge
 import test_source430_pr841_render as render_fixture
+import source430_static_transport as transport
 
 DERIVED_PIN = dict(path='tools/compact-rust-backend/current_emission_derived_fixtures.json',
                    bytes=57971,sha256='127c80f5a4ca0fa1953ffa0e1f619960a529d9126379023e8d19bc439abf8bb7')
@@ -399,6 +400,36 @@ class Pr841NativeAuthority(unittest.TestCase):
                 with self.assertRaises(OSError):
                     writer['write'](root,render.FUTURE[0],b'changed',set(render.FUTURE))
             finally:root.close()
+
+    def test_archive_controls_materialize_only_index_pinned_missing_inputs(self):
+        spec=importlib.util.spec_from_file_location('pr841_payload',HERE/'current_emission_payload.py')
+        payload=importlib.util.module_from_spec(spec);spec.loader.exec_module(payload)
+        functions=selected(CALLER,{'need','sha','write','materialize_archive_controls'})
+        functions.update(os=os,stat=stat,hashlib=hashlib,payload=payload,transport=transport)
+        template_name='controls/source430-admission-template.UNARMED.json'
+        controls={name:name.encode() for name in transport.CONTROLS}
+        static={name:render.pin(name,body) for name,body in controls.items()}
+        for mode in ('valid','missing','template','wrong-pin','existing'):
+            with self.subTest(mode=mode),tempfile.TemporaryDirectory() as directory:
+                root=payload.Root(Path(directory).resolve(strict=True))
+                try:
+                    functions['write'](root,template_name,controls[template_name],transport.CONTROLS)
+                    candidate=dict(controls);pins=dict(static)
+                    if mode=='missing':candidate.pop('controls/assembly-index.json')
+                    elif mode=='template':candidate[template_name]=b'changed'
+                    elif mode=='wrong-pin':pins['controls/assembly-index.json']=render.pin('controls/assembly-index.json',b'changed')
+                    elif mode=='existing':
+                        functions['write'](root,'controls/assembly-index.json',controls['controls/assembly-index.json'],transport.CONTROLS)
+                    if mode=='valid':
+                        added=functions['materialize_archive_controls'](root,candidate,pins,controls[template_name])
+                        self.assertEqual(set(added),transport.CONTROLS-{template_name})
+                        for name in transport.CONTROLS:
+                            self.assertEqual((root.path/name).read_bytes(),controls[name])
+                            self.assertEqual(stat.S_IMODE((root.path/name).stat().st_mode),0o444)
+                    else:
+                        with self.assertRaises((ValueError,OSError)):
+                            functions['materialize_archive_controls'](root,candidate,pins,controls[template_name])
+                finally:root.close()
 
 
 class Pr841RetainedEntryLaunch(unittest.TestCase):

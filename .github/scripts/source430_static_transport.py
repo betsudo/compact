@@ -184,7 +184,7 @@ def install_member(root,p,reader,start):
         for held in reversed(opened):os.close(held)
 
 
-def install_stream(root,source,raw_index,start):
+def install_stream(root,source,raw_index,start,*,controls_output=None):
     value,rows=index_rows(raw_index);sidecar_state=tracked_sidecar(root,rows[gate.SIDECAR])
     need(not os.path.lexists(root.path/PREFIX.rstrip('/')),'native static PREFIX already exists')
     need(exact(source,10)==b'\x1f\x8b\x08\x00\x00\x00\x00\x00\x02\xff','canonical static gzip header required');source.seek(0)
@@ -207,6 +207,9 @@ def install_stream(root,source,raw_index,start):
         need(gate.history.file_state(root.path,p)==list(root.files[p['path']]),'installed static identity changed')
         gate.bulk_pin(root.path,p,limit=assembly.v2.V2_BULK_FILE_BYTES)
     need(root.read(gate.SIDECAR,sidecar_state)[1]==sidecar_state,'tracked sidecar state changed')
+    if controls_output is not None:
+        need(type(controls_output) is dict and not controls_output,'fresh control output required')
+        controls_output.update(controls)
     return dict(status='INSTALLED_UNARMED_SOURCE430_STATIC108_SIDECAR_CHECK_ONLY',installed=108,sidecarWritten=False,
         controlsInstalled=False,perInvocationFilesInstalled=False,qualified=False,issued=False)
 
