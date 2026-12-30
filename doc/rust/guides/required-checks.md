@@ -226,3 +226,9 @@ debt until that work is remediated; this is an explicit limitation tracked in
 [issue #659](https://github.com/betsudo/compact/issues/659).
 Retained and generated fixture bytes are not rewritten to make the gate green.
 Base objects are read with two batched Git calls rather than one process per file.
+
+## PR #841 first component proof owner source checks (30 December 2026)
+
+The retained first-owner route has separate source/refusal checks for its Python import domain, original Node capture and workflow pins. At the final candidate head, run `test_pr841_first_owner_launcher.py`, `test_pr841_owner_import_domain.py`, `test_vector_component_products_capture_at_use.py` and `test_pr841_workflow_draft.py` under `tools/compact-rust-backend/` on macOS and offline Linux Docker with the authentic repository Git directory mounted read-only. Check the 80-row Code manifest against physical mode, size and SHA, and run `scripts/check_header_regressions.py` against the actual PR base commit, not a recent local slice base.
+
+Passing these checks establishes source controls only. The distinct RAW proof-input subject and detached signature must bind the frozen final Code/workflow bytes before the original owner can run in selected mode. Then retain genuine proof, independent verification, funded default-strict application and replay refusal evidence at that exact head. Emulated x86 checks do not replace native Linux/x86 qualification; hosted CI follows local validation. Draft #841 is not merge-ready while these gates remain open.

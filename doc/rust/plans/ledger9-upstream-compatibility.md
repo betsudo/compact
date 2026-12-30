@@ -3006,3 +3006,9 @@ This RAW-only Darwin arm64 result adds no SDK, proof, Source430, native Linux,
 funded application, public EntryPoint or two-contract authority. A versioned
 Source430/workflow successor and final frozen-head native/CI gates remain
 open; draft #841 is not merge-ready.
+
+### PR #841 first component proof owner source boundary (30 December 2026)
+
+Signed local `8aa8c166a` adds a reviewed retained launch for the first component-product proof owner and child, including 51 Python modules, `target_checks`, a direct loader, and the original Node ESM capture. The 80-row Code roster, selector, native entry, Rust build pin and workflow guards agree. Focused macOS and offline Docker Linux ARM64 source/refusal checks passed; emulated x86 checks are labeled separately. Original owner assertions and `capture.mjs` bytes remain; the child adds retained Node loading and receipt checks. This does not qualify signed RAW selection, a fresh proof, independent verification or funded replay.
+
+The published draft #841 remains old/red and unmerged. Checking the local candidate against the actual PR base `4ac997b` found 30 new Python files requiring full headers; the repair must update four pinned modules and one auditor digest assertion before final source freeze. Next are distinct RAW policy signing, original-owner local proof/refusal qualification, native Linux/x86 and hosted CI. Source430/native grants, public EntryPoint and secure two-contract finalization remain open.

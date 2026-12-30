@@ -988,3 +988,9 @@ This RAW-only Darwin arm64 result adds no SDK, proof, Source430, native Linux,
 funded application, public EntryPoint or two-contract authority. A versioned
 Source430/workflow successor and final frozen-head native/CI gates remain
 open; draft #841 is not merge-ready.
+
+### PR #841 first component proof owner source boundary (30 December 2026)
+
+Clean signed local `8aa8c166a` integrates reviewed retained Python and Node source controls for the first component-product proof owner. Original owner assertions and `capture.mjs` bytes remain, while the child adds retained Node loading and receipt checks; the 80-row Code roster is exact. Focused macOS and offline Docker Linux ARM64 source/refusal tests passed. No new selected proof, signed RAW proof-input policy, native Linux/x86 result, or hosted CI result follows from these tests. Draft #841 remains old/red and unmerged.
+
+The actual PR-base full-header check currently finds 30 new short-header Python files. A bounded header and pin repair is next, followed by final source freeze, distinct RAW signing, genuine original-owner proof/refusal checks, native x86 and CI. The broad Ledger 9 migration, public EntryPoint and real two-contract finalization remain open.

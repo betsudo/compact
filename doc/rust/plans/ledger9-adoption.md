@@ -3762,3 +3762,9 @@ This RAW-only Darwin arm64 result adds no SDK, proof, Source430, native Linux,
 funded application, public EntryPoint or two-contract authority. A versioned
 Source430/workflow successor and final frozen-head native/CI gates remain
 open; draft #841 is not merge-ready.
+
+### PR #841 first component proof owner source boundary (30 December 2026)
+
+At clean signed local `8aa8c166a`, independently reviewed source controls retain the first component-product proof owner's 51 Python modules, the `target_checks` namespace, the direct `compiler_closure.py` loader, its child process and the original Node capture. The draft workflow command uses an absolute pinned system Python inside Nix. Original owner assertions and `capture.mjs` bytes remain; the child adds retained Node loading and receipt checks. The Code roster has 80 physical rows. Focused source/refusal checks passed on macOS and offline Docker Linux ARM64; emulated Linux/x86 import and launcher checks passed separately. These are source controls, not a selected SDK, proof or funded application result.
+
+Draft #841 remains published at its older red head and is not merge-ready. The full-header gate against the actual PR base `4ac997b` finds 30 new short-header Python files; a bounded repair and pin audit are underway. After that repair, freeze and review the final Code/workflow bytes, sign the distinct RAW proof-input policy, run the original owner locally with genuine proof and refusal evidence, then qualify native Linux/x86 and hosted CI. Source430 and native Vector admissions remain separate. Public EntryPoint and real two-contract finalization remain held.
