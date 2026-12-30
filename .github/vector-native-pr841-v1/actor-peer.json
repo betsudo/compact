@@ -16,6 +16,7 @@
       "code.source430_static_transport.bytes",
       "code.source430_static_transport.sha256"
     ],
+    "actorPlanUnchangedSincePriorPeer": true,
     "allCodeAndBootstrapPinsPhysicalAndGitVerified": true,
     "codePins": 57,
     "currentProductionCohortAndDelegationStale": true,
@@ -25,13 +26,17 @@
     "rawSignature": {
       "bytes": 870,
       "path": "tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/selection-authority.json.asc",
-      "sha256": "ab11e1b350643427507b69b6c555582cb8f895c21061a1124ce482a715ef1b5d"
+      "sha256": "e2e2afda3df04c445e78add121e74b54f8dd1a7dd6b1ed652edeeed6adb85e36"
     },
     "rawSubject": {
       "bytes": 24194,
       "path": "tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/selection-authority.json",
-      "sha256": "1f6bed3e5c35a9c32e42ae194fdd66b0c815c6fb960bf7984c33e0c7a00d4ceb"
+      "sha256": "f02aebf4f1f9a47c2af2cde76f68473b3aa28ba6cdc8155c323866db31fa3b27"
     },
+    "reissuedSubjectChangedFields": [
+      "source430.workflow.sha256",
+      "raw.workflow.sha256"
+    ],
     "runtime": {
       "bytes": 84545,
       "path": ".github/vector-native-pr841-v1/runtime.json",
@@ -54,15 +59,21 @@
     "source430Signature": {
       "bytes": 870,
       "path": ".github/pr841-source430-fixture/delegation.json.asc",
-      "sha256": "7e5b5dc33410e2f0cfe627f8e523f7cbb6cd42f002458e23468f8e0ca09aece3"
+      "sha256": "fca29234eaf64fbded9f63c571ab0106741d58f28c0023404cdde327fce413f9"
     },
     "source430Subject": {
       "bytes": 11837,
       "path": ".github/pr841-source430-fixture/delegation.json",
-      "sha256": "8a6210fd1a984061588b36b23fa9cf41f97c8aa7f5c82f0fdd44bd29b1da50cf"
+      "sha256": "83ac06c33adf70da959c40606d6e2c3c6a02cbefd44845c0c26a826d54891e61"
     },
     "source430SubjectSignatureAndRolesPhysicalAndGitExact": true,
-    "sourceSystem": "x86_64-linux"
+    "sourceSystem": "x86_64-linux",
+    "workflowClosureLiteralChecks": {
+      "compilerBootstrap": 9,
+      "compilerManifest": 9,
+      "firstOriginalBootstrap": 1,
+      "firstOriginalManifest": 3
+    }
   },
   "findings": [],
   "inputPlan": {
@@ -75,17 +86,17 @@
     "Existing native Vector cohort and delegation are stale at this head and require reissue; this peer grants nothing on its own.",
     "Native nonroot x86 actor and same-run Source430 producer/transfer have not executed at this head.",
     "External Source430 static archive and index were not re-downloaded or independently rehashed in this review.",
-    "Fresh PR841 native Vector proof, funded application/replay, normal PR CI and merge remain unqualified."
+    "Fresh PR841 native Vector proof, funded application/replay, exact-head PR CI and merge remain unqualified."
   ],
   "nativeQualification": false,
   "profile": "pr841-runtime120-v1",
   "qualified": false,
   "reviewer": "Codex independent subagent /root/pr841_archive_controls_actor_peer",
   "schema": "independent-pr841-native-vector-actor-source-peer/v1",
-  "scope": "Independent static actor-source review at clean PR841 archive-control materialization head with renewed F885 RAW and Source430 authorities; no native execution or Vector signature issuance.",
+  "scope": "Independent static actor-source review at clean PR841 compiler closure-literal successor with renewed F885 RAW and Source430 workflow-bound authorities; no native execution or Vector signature issuance.",
   "signingOrArmingPerformed": false,
-  "sourceHead": "a05ba91e2b42267fdc83425389907b4013c7a3e8",
-  "sourceTree": "fb4168ceeaaca1d483c674eb4842086a76109164",
-  "utc": "2026-12-30T21:06:23.467+00:00",
+  "sourceHead": "ed0374a8f96e5d6ee45a220b39cdb39aefbbced4",
+  "sourceTree": "6df840e3611c6e28737e19de0003bfb6b661c3f4",
+  "utc": "2026-12-30T21:20:57.845+00:00",
   "verdict": "ACCEPT_FRESH_SAME_SOURCE_SCOPE76_ACTOR_SOURCE_ONLY"
 }
