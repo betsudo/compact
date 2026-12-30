@@ -5,12 +5,12 @@
   "bootstrap": {
     "bytes": 20631,
     "path": ".github/scripts/source430_pr841_native_entry.py",
-    "sha256": "12402b4e4585ee4151068ab7e75d96f4998a710307fb995fc9e6f3952dde2b8d"
+    "sha256": "b3634af572c81ba2983df99fcf41207083a70156d38bc6a3e2c7fbc931decdb7"
   },
   "caller": {
-    "bytes": 21958,
+    "bytes": 23882,
     "path": ".github/scripts/authorize_source430_pr841_inputs.py",
-    "sha256": "c033512da8f045be885d3dde2740cc867ed22aa69032fba70af21a80a1200f40"
+    "sha256": "26479f798ed5b30650dc0b451b782d56324aa687b721891da3ab2247f8fd2f78"
   },
   "code": {
     ".github/scripts/assemble_source430_byte_inputs.py": {
@@ -282,9 +282,9 @@
     "gpgv": "/usr/bin/gpgv"
   },
   "workflow": {
-    "bytes": 246126,
+    "bytes": 246971,
     "job": "fixture-freshness",
     "path": ".github/workflows/build-compiler.yml",
-    "sha256": "dba5990ced34d32dd3e5066f6d4247d65bb1d3484d2f855e2cc31abe44bd2f52"
+    "sha256": "7d5fa4fc129d1ef7b0a9a083684b979b0113892afec1c8ee46df8330244f4e8e"
   }
 }
