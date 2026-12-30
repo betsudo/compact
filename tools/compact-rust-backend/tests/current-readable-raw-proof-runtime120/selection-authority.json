@@ -628,9 +628,9 @@
     "sha256": "f867eccf1db577bd753670267a8f2586f0ccf8ef71d3bcfef014ac06ca4dcbfa"
   },
   "workflow": {
-    "bytes": 238961,
+    "bytes": 245954,
     "mode": "100644",
     "path": ".github/workflows/build-compiler.yml",
-    "sha256": "c80e43dc580810c9dccf8467d69298d24abccfff59a525de093ac73ee0058f74"
+    "sha256": "9a542f657706ed87267a299c57f9282159fdf938009bf9123fe67b4369496fd3"
   }
 }
