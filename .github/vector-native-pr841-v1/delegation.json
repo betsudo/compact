@@ -7,7 +7,7 @@
   "bootstrap": {
     "bytes": 24925,
     "path": ".github/scripts/native_vector_pr841_closed_entry.py",
-    "sha256": "8db27433e11882de4f4c0e24fe3ee22b7f2f86a159e44e8455b32089650b6783"
+    "sha256": "1b59282488334c32498b0c3c7cd37f249006059df22e40867e30cb4b1c3b1a2c"
   },
   "caller": {
     "bytes": 25923,
@@ -36,9 +36,9 @@
       "sha256": "516259a258be2384fe8bc5bceb8716e3d117ccd9c2fdca0b84d9a9b55f5a6d6d"
     },
     ".github/scripts/authorize_source430_pr841_inputs.py": {
-      "bytes": 24726,
+      "bytes": 25243,
       "path": ".github/scripts/authorize_source430_pr841_inputs.py",
-      "sha256": "df392e3723c3bb53d98b15866fc47f8ef81d519f47a3a8b2d1ff149f5de5c29f"
+      "sha256": "62cc82c09ad5450fc684d5363daeaf445920fcc2fbb64f6c7350481ffb938362"
     },
     ".github/scripts/build_source430_byte_evidence.py": {
       "bytes": 21663,
@@ -304,19 +304,19 @@
   "grant": "PR841_NATIVE_VECTOR_ORIGINAL_OWNERS_ONLY",
   "inputs": {
     "actorPeer": {
-      "bytes": 4477,
+      "bytes": 4778,
       "path": ".github/vector-native-pr841-v1/actor-peer.json",
-      "sha256": "75f0d1b060fd9816a1e27698f0f7a9fb977c09b693440733b3891473ea1a729e"
+      "sha256": "ce543723c2c81cd46834dfd7161a38ab539dd7c85a4b6a2a761bdf6af32f2f51"
     },
     "actorPlan": {
       "bytes": 14990,
       "path": ".github/vector-native-pr841-v1/actor-plan.json",
-      "sha256": "069fb03273b7e90e599389a302dd86290c812411de24e3a729682c32081f73ad"
+      "sha256": "ad3b9021a8bd9abbbc465ce2be979dca404dc4d8098778a7995c47542bf39c6d"
     },
     "cohortContext": {
       "bytes": 4639,
       "path": ".github/vector-native-pr841-v1/cohort-context.json",
-      "sha256": "ed49a69d4b2510b29ab7d8eca174d42522248bb322a3fb4626235162ea33f787"
+      "sha256": "0aca264cd4692506bd504bac16ead5648dc61db4e2ad59cfd63459aaf1bcff72"
     },
     "runtime": {
       "bytes": 84545,
@@ -336,12 +336,12 @@
     "source430Signature": {
       "bytes": 870,
       "path": ".github/pr841-source430-fixture/delegation.json.asc",
-      "sha256": "fca29234eaf64fbded9f63c571ab0106741d58f28c0023404cdde327fce413f9"
+      "sha256": "4644ad4e236bad6b31ddcfd06c687f365f230dc487e9e534a1832d3c57968850"
     },
     "source430Subject": {
       "bytes": 11837,
       "path": ".github/pr841-source430-fixture/delegation.json",
-      "sha256": "83ac06c33adf70da959c40606d6e2c3c6a02cbefd44845c0c26a826d54891e61"
+      "sha256": "9f02bac8634378ba01a299611cffd8c3bca1089d4fe76d638fd0dc9996ad1207"
     }
   },
   "key": {
@@ -417,6 +417,6 @@
   "workflow": {
     "bytes": 246971,
     "path": ".github/workflows/build-compiler.yml",
-    "sha256": "3f4bd37198de8f6dd096dfab5c322313b633a3af0df35f8d092131d3c0bb01fc"
+    "sha256": "fcaa4fe22dfc004795d4c092f5823bd57ec60cc7d2a557e583b18e7f7b1f195b"
   }
 }
