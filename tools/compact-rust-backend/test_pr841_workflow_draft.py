@@ -2,6 +2,18 @@
 # This file is part of Compact.
 # Copyright (C) 2026 Midnight Foundation
 # SPDX-License-Identifier: Apache-2.0
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 """Static refusal and route inventory for the unarmed PR841 workflow draft."""
 
 import ast
@@ -42,12 +54,14 @@ def retained_source(workflow):
 
 
 def first_proof_owner_local_graph(override=None):
-    """Follow even conditional sibling imports in the owner and its child."""
+    """Follow conditional siblings, namespace children and the direct loader."""
     source = ROOT / "tools/compact-rust-backend"
     modules = {path.stem: path for path in source.glob("*.py")}
+    package = {path.stem: path for path in (source / "target_checks").glob("*.py")}
     pending = ["check_vector_component_products_proof",
                "check_vector_component_products"]
     found = set()
+    namespace = False
     while pending:
         name = pending.pop()
         if name in found:
@@ -62,8 +76,14 @@ def first_proof_owner_local_graph(override=None):
                 names = [node.module.split(".", 1)[0]]
             else:
                 continue
+            namespace |= "target_checks" in names
             pending.extend(item for item in names if item in modules and item not in found)
-    return {str(modules[name].relative_to(ROOT)) for name in found}
+    result = {str(modules[name].relative_to(ROOT)) for name in found}
+    if namespace:
+        result.update(str(path.relative_to(ROOT)) for path in package.values())
+    if "current_vector_qualification" in found:
+        result.add(".github/scripts/compiler_closure.py")
+    return result
 
 
 def mock_interpreter(path):
@@ -335,7 +355,9 @@ class WorkflowDraftTests(unittest.TestCase):
                 self.assertEqual(int(size), state.st_size)
                 self.assertEqual(digest, hashlib.sha256(path.read_bytes()).hexdigest())
         digest = hashlib.sha256(RAW_CODE_MANIFEST.read_bytes()).hexdigest()
-        self.assertEqual(self.workflow.count("'" + digest + "'"), 8)
+        # Eight guards and the retained first-owner launcher argument carry
+        # the same exact manifest digest; the latter is checked at use.
+        self.assertEqual(self.workflow.count("'" + digest + "'"), 9)
         self.assertEqual(self.workflow.count("'" + digest + "' \"$code_manifest\""), 7)
         self.assertEqual(self.workflow.count(RAW_PYTHON_SHA), 8)
         self.assertEqual(self.workflow.count("done < \"$code_manifest\""), 7)
@@ -354,7 +376,7 @@ class WorkflowDraftTests(unittest.TestCase):
                             isinstance(target, ast.Name) and target.id == "CODE"
                             for target in node.targets)))
         graph = first_proof_owner_local_graph()
-        self.assertEqual(len(graph), 40)
+        self.assertEqual(len(graph), 52)
         self.assertTrue(graph <= code, sorted(graph - code))
         self.assertIn("tools/compact-rust-backend/tests/vector_component_products/capture.mjs",
                       code)

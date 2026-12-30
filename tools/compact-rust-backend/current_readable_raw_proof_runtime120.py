@@ -2,6 +2,18 @@
 # This file is part of Compact.
 # Copyright (C) 2026 Midnight Foundation
 # SPDX-License-Identifier: Apache-2.0
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 """Versioned RAW proof-input selection, closed until a new Root signature exists.
 
 The existing v3 signature grants output expectations only. This separate
@@ -93,6 +105,7 @@ CODE = (
     'tools/compact-rust-backend/check_functional_effects.py',
     'tools/compact-rust-backend/check_functional_source_sdk.py',
     'tools/compact-rust-backend/check_vector_component_products.py',
+    '.github/scripts/compiler_closure.py',
     'tools/compact-rust-backend/conformance_baseline_archive.py',
     'tools/compact-rust-backend/current_api_auxiliary_sources.py',
     'tools/compact-rust-backend/current_artifact_composite_gate.py',
@@ -108,6 +121,8 @@ CODE = (
     'tools/compact-rust-backend/host_placement.py',
     'tools/compact-rust-backend/normal_unit_identity.py',
     'tools/compact-rust-backend/parity_inventory.py',
+    'tools/compact-rust-backend/pr841_first_owner_launcher.py',
+    'tools/compact-rust-backend/pr841_owner_import_domain.py',
     'tools/compact-rust-backend/source430_hydration.py',
     'tools/compact-rust-backend/source430_v2_evidence.py',
     'tools/compact-rust-backend/specification_conformance.py',
@@ -118,6 +133,43 @@ EXCLUDED = ['PROOF_RESULT', 'INDEPENDENT_VERIFICATION', 'FUNDED_APPLICATION',
             'PUBLIC_ENTRYPOINT', 'TWO_CONTRACT_FINALIZATION']
 _FIRST = object()
 _UNSET = _FIRST
+_SELECTED_CODE_PINS = None
+FIRST_OWNER_ROUTE = 'COMPACT_PR841_FIRST_OWNER_ROUTE'
+FIRST_OWNER_MANIFEST = 'COMPACT_PR841_FIRST_OWNER_MANIFEST_SHA256'
+FIRST_OWNER_OUTPUT = 'COMPACT_PR841_FIRST_OWNER_OUTPUT'
+FIRST_OWNER_LAUNCHER = 'tools/compact-rust-backend/pr841_first_owner_launcher.py'
+FIRST_OWNER_CHILD = 'tools/compact-rust-backend/check_vector_component_products.py'
+FIRST_OWNER_BOOTSTRAP = '''import hashlib, os, stat, sys
+path, expected, *args = sys.argv[1:]
+fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+try:
+    before = os.fstat(fd)
+    if not (stat.S_ISREG(before.st_mode) and stat.S_IMODE(before.st_mode) == 0o644
+            and before.st_uid == os.getuid() and before.st_nlink == 1
+            and 0 < before.st_size <= 1024 * 1024):
+        raise SystemExit("ordinary retained first-owner entry required")
+    body = bytearray()
+    while len(body) <= 1024 * 1024:
+        chunk = os.read(fd, min(65536, 1024 * 1024 + 1 - len(body)))
+        if not chunk:
+            break
+        body.extend(chunk)
+    if len(body) != before.st_size or hashlib.sha256(body).hexdigest() != expected:
+        raise SystemExit("exact retained first-owner entry bytes required")
+    sys.argv = [path, *args]
+    scope = {"__name__": "__main__", "__file__": path,
+             "__bootstrap_sha__": expected, "__bootstrap_size__": len(body)}
+    exec(compile(bytes(body), path, "exec", dont_inherit=True), scope)
+finally:
+    now = os.fstat(fd)
+    named = os.stat(path, follow_symlinks=False)
+    os.close(fd)
+    stamp = lambda value: (value.st_dev, value.st_ino, value.st_uid, value.st_gid,
+                           value.st_mode, value.st_nlink, value.st_size,
+                           value.st_mtime_ns, value.st_ctime_ns)
+    if stamp(before) != stamp(now) or stamp(before) != stamp(named):
+        raise SystemExit("retained first-owner entry rebound")
+'''
 
 
 def need(ok, message):
@@ -233,7 +285,7 @@ def activate(enabled, environment):
 
 
 def selected():
-    global _FIRST
+    global _FIRST, _SELECTED_CODE_PINS
     marker = os.environ.get(MARKER)
     if _FIRST is _UNSET:
         _FIRST = marker
@@ -241,8 +293,9 @@ def selected():
         need(marker == _FIRST, 'PR841 RAW marker changed during execution')
     if marker is None:
         return False
-    table, raw, _ = _signed_selection()
+    table, raw, pins = _signed_selection()
     need(marker == _epoch(raw), 'unknown PR841 RAW immutable epoch')
+    _SELECTED_CODE_PINS = {pin['path']: pin for pin in pins if pin['path'] in CODE}
     return True
 
 
@@ -298,6 +351,30 @@ def owner_command(arguments, environment):
     args = list(map(str, arguments))
     need(environment.get(MARKER, '').startswith(PREFIX), 'PR841 RAW owner epoch required')
     selected()
+    if environment.get(FIRST_OWNER_ROUTE) == 'owner':
+        need(bool(args), 'first owner command required')
+        output = environment.get(FIRST_OWNER_OUTPUT, '')
+        need(output.startswith('/') and output == os.path.normpath(output),
+             'fixed first owner output required')
+        if len(args) == 8 and args[1] == str(ROOT / FIRST_OWNER_CHILD):
+            need(args[0] == sys.executable
+             and args[2] == '--ts-runtime' and Path(args[3]).is_absolute()
+             and args[4] == '--compiler-receipt' and Path(args[5]).is_absolute()
+             and args[6] == '--output' and args[7] == str(Path(output) / 'protocol'),
+             'exact first owner protocol child command required')
+            manifest = environment.get(FIRST_OWNER_MANIFEST, '')
+            need(len(manifest) == 64 and all(c in '0123456789abcdef' for c in manifest),
+                 'parent-authenticated first owner Code manifest required')
+            pin = (_SELECTED_CODE_PINS or {}).get(FIRST_OWNER_LAUNCHER)
+            need(pin is not None and pin['mode'] == '100644',
+                 'signed first owner launcher Code role required')
+            return [sys.executable, '-I', '-S', '-B', '-c', FIRST_OWNER_BOOTSTRAP,
+                    str(ROOT / FIRST_OWNER_LAUNCHER), pin['sha256'], 'child', manifest,
+                    *args[2:]]
+        allowed = {'cargo', str(Path(output) / 'bin/proof-runner'),
+                   str(Path(output) / 'bin/zkir')}
+        need(args[0] == 'cargo' or (Path(args[0]).name == 'cargo' and Path(args[0]).is_absolute())
+             or args[0] in allowed, 'unlisted first owner child command')
     allowed = {'check_stateful_product_vector_widening.py',
                'check_direct_stateful_vector_literal_returns.py'}
     if len(args) > 1 and Path(args[1]).name in allowed:

@@ -2,6 +2,18 @@
 # This file is part of Compact.
 # Copyright (C) 2026 Midnight Foundation
 # SPDX-License-Identifier: Apache-2.0
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 """Source-only retained-import controls for the first PR841 proof owner."""
 
 from pathlib import Path
@@ -14,7 +26,6 @@ ROOT = Path(__file__).resolve().parents[2]
 DOMAIN = ROOT / "tools/compact-rust-backend/pr841_owner_import_domain.py"
 
 PROBE = r'''
-import hashlib
 import importlib
 import importlib.util
 from pathlib import Path
@@ -36,14 +47,7 @@ for line in manifest.read_text().splitlines():
     mode, size, digest, path = line.split("\t")
     if path in paths:
         pins[path] = dict(path=path, bytes=int(size), sha256=digest, mode=mode)
-assert paths - set(pins) in (set(), {domain_module.DIRECT})
-if domain_module.DIRECT not in pins:
-    # Source-only fixture for the current branch. Production admission must
-    # roster and sign this distinct role before connecting a launcher.
-    body = (source / domain_module.DIRECT).read_bytes()
-    pins[domain_module.DIRECT] = dict(path=domain_module.DIRECT,
-        bytes=len(body), sha256=hashlib.sha256(body).hexdigest(),
-        mode=format((source / domain_module.DIRECT).stat().st_mode & 0o777, "04o"))
+assert set(pins) == paths
 
 with tempfile.TemporaryDirectory(prefix="pr841-owner-import-") as directory:
     # Import-time fixture checks in the original owner need the real checkout;
