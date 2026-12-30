@@ -3764,4 +3764,44 @@ mod tests {
         assert!(verify_direct_fold_live_source(&core, 7, core_sha).is_err());
         std::fs::remove_dir_all(root).unwrap();
     }
+
+    #[test]
+    fn runtime120_field_tuple_unit_live_sources_refuse_mutations() {
+        type SourceCheck = fn(&Path, usize, &str) -> Result<(), Box<dyn Error>>;
+        let checks: [SourceCheck; 3] = [
+            verify_field_live_source,
+            verify_tuple_live_source,
+            verify_unit_live_source,
+        ];
+        let nonce = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let root = std::env::temp_dir().join(format!(
+            "compact-field-tuple-unit-live-pins-{}-{nonce}",
+            std::process::id()
+        ));
+        std::fs::create_dir(&root).unwrap();
+        let source = root.join("source.py");
+        std::fs::write(&source, b"gate-v1").unwrap();
+        let sha = "5c0fe497d56573b004e8f074af2857a7bf5b659e388a266e00608616332b47a5";
+        for check in checks {
+            assert!(check(&source, 7, sha).is_ok());
+            assert!(check(Path::new("relative.py"), 7, sha).is_err());
+            assert!(check(&source, 8, sha).is_err());
+        }
+        #[cfg(unix)]
+        {
+            let link = root.join("link.py");
+            std::os::unix::fs::symlink(&source, &link).unwrap();
+            for check in checks {
+                assert!(check(&link, 7, sha).is_err());
+            }
+        }
+        std::fs::write(&source, b"gate-v2").unwrap();
+        for check in checks {
+            assert!(check(&source, 7, sha).is_err());
+        }
+        std::fs::remove_dir_all(root).unwrap();
+    }
 }
