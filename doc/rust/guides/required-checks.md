@@ -57,6 +57,16 @@ assertion checks. Build caches reuse build inputs and compiled dependencies.
 
 ### Draft Ledger 9 runtime-120 successor
 
+At signed clean local `078ed215`, the Source430 hydrate/consume commands
+execute held entry bytes, and Rust `build.rs` runs the RAW selector with five
+held transitive Python modules and an isolated import path. Combined focused
+workflow, RAW and Source430 controls pass 59/59 on Mac and 58 pass with one
+existing GPG skip in offline Docker Linux arm64. The 55-row Code closure and
+eight manifest guards match. This source result leaves Rust `include_bytes!`
+staging, proof-owner later processes, three signed authorities and native
+x86/proof/application gates open. The published draft #841 remains at its
+older failing head; no hosted CI was run for this local revision.
+
 At signed clean local `5a3325876`, the two Source430 entry guards match the
 committed entry digest. The workflow draft suite passes 14/14 on Mac,
 offline Docker Linux arm64 and emulated `linux/amd64`. The separate RAW

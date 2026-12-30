@@ -1,5 +1,22 @@
 # Ledger 9 upstream compatibility
 
+## PR #841 retained Source430 and RAW import checkpoint — 29 December 2026
+
+Signed clean local `078ed215` composes the reviewed Source430 hydrate/consume
+retained-byte launcher and the repaired closed Rust RAW selector importer.
+Five transitive Python sibling modules are pinned and retained; the earlier
+`platform.py` shadow candidate was blocked and repaired before integration.
+Combined workflow/RAW/Source430 checks pass 59/59 on macOS arm64 and 58 pass
+with one existing GPG skip in offline Docker Linux arm64. All 55 Code rows,
+eight workflow manifest guards and two Source430 entry guards verify; the
+integrated workflow is not frozen for Root signing. Evidence:
+`ledger9-pr841-rust-transitive-import-20261229/canonical-integration-078ed215-20261229.md`.
+
+Rust `include_bytes!` staging, proof-owner process/child at-use binding,
+distinct RAW and Source430/native Vector signatures, native x86 and final
+proof/funded/CI gates remain open. The published draft #841 has not received
+this local source.
+
 ## PR #841 Source430 entry pin and Rust selector boundary — 29 December 2026
 
 Signed clean local `5a3325876` replaces both Source430 zero entry guards

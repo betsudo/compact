@@ -8,6 +8,17 @@ retain the detailed, source-bound history.
 ## Draft #841 local successor boundary
 
 PR #839 is merged. Draft #841 remains published at its older failing head.
+Signed clean local `078ed215` now composes the Source430 retained hydrate and
+consume entry launch with the repaired Rust RAW selector importer. The five
+transitive Python siblings are pinned and held; the earlier local
+`platform.py` shadow candidate was blocked in review. Combined source checks
+pass 59/59 on macOS arm64 and 58 pass with one existing GPG skip in offline
+Docker Linux arm64. All 55 Code rows, eight workflow manifest guards and two
+Source430 entry guards match. Rust `include_bytes!` staging, proof-owner
+process/child binding, three signed authorities, native x86 and final
+proof/funded/CI gates are still open. #841 is not merge-ready.
+
+The following checkpoints document earlier source boundaries.
 The signed clean local head `5a3325876` has replaced both Source430 zero
 entry guards with the committed digest; its workflow checks pass 14/14 on
 Mac, offline Docker Linux arm64 and emulated `linux/amd64`. The preceding

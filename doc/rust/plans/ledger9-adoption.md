@@ -1,5 +1,22 @@
 # Ledger 9 adoption on the Rust AST line
 
+## PR #841 retained Source430 and RAW import checkpoint — 29 December 2026
+
+At signed clean local `078ed215`, both Source430 hydrate/consume steps run
+SHA-pinned retained entry bytes, and the Rust RAW selector imports its five
+transitive sibling modules from fixed retained bytes under an isolated Python
+path. The earlier local-module shadowing candidate was rejected in review;
+the repaired successor passed independent source review. Combined workflow,
+RAW and Source430 tests pass 59/59 on macOS arm64 and 58 pass with one existing
+GPG skip in offline Docker Linux arm64. All 55 Code rows and eight workflow
+guards match. See the local receipt
+`ledger9-pr841-rust-transitive-import-20261229/canonical-integration-078ed215-20261229.md`.
+
+The Rust `include_bytes!` compilation read and later proof-owner processes
+remain unbound at use. The distinct RAW input policy, Source430 F885 and
+native Vector signatures/cohort are absent. This is source-only; no native
+x86, fresh proof, funded application/replay or final hosted CI is qualified.
+
 ## PR #841 Source430 entry pin and Rust selector boundary — 29 December 2026
 
 The signed clean local head `5a3325876` binds both Source430 workflow entry
