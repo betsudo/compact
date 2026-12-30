@@ -626,7 +626,7 @@ jobs:
     timeout-minutes: 30
     outputs:
       pr841-artifact-id: ${{ steps.pr841-source430-custody.outputs.artifact-id }}
-      pr841-artifact-digest: ${{ steps.pr841-source430-custody.outputs.artifact-digest }}
+      pr841-artifact-digest: sha256:${{ steps.pr841-source430-custody.outputs.artifact-digest }}
     steps:
       - name: Require both successful compiler producers
         env:

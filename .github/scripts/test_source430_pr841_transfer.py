@@ -64,6 +64,18 @@ class TransferTest(unittest.TestCase):
             'PYTHONPATH=tools/compact-rust-backend /usr/bin/python3.14 -B '
             '.github/scripts/source430_pr841_transfer.py pack', workflow)
 
+    def test_workflow_exposes_api_form_of_independent_artifact_digest(self):
+        root = Path(__file__).resolve().parents[2]
+        workflow = (root / '.github/workflows/build-compiler.yml').read_text()
+        self.assertIn(
+            'pr841-artifact-digest: sha256:${{ '
+            'steps.pr841-source430-custody.outputs.artifact-digest }}', workflow)
+        self.assertEqual(workflow.count(
+            'PR841_SOURCE430_ARTIFACT_DIGEST: '
+            '${{ needs.fixture-freshness.outputs.pr841-artifact-digest }}'), 2)
+        with self.assertRaisesRegex(ValueError, 'independent upload-artifact digest required'):
+            self.verify(digest=hashlib.sha256(self.path.read_bytes()).hexdigest())
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
