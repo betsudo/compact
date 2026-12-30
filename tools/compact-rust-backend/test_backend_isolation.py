@@ -20,6 +20,7 @@
 from pathlib import Path
 import gzip
 import hashlib
+import re
 import subprocess
 import sys
 import unittest
@@ -94,7 +95,8 @@ import did_digest_reducer_gate, did_primitive_reducer_gate, acc_jubjub_gate
         self.assertIn("--policy .github/pr841-source430-fixture/delegation.json", exact_fixture_job)
         self.assertNotIn("--fixed-profile pr831-cohort-v1", exact_fixture_job)
         self.assertIn("--current-emission-compiler-import-context \"$CURRENT_IMPORT_CONTEXT\"", exact_fixture_job)
-        preflight_job = workflow.split("  source-preflight:\n", 1)[1].split("  fixture-freshness:\n", 1)[0]
+        preflight_tail = workflow.split("  source-preflight:\n", 1)[1]
+        preflight_job = re.split(r"(?m)^  [a-z0-9-]+:$", preflight_tail, maxsplit=1)[0]
         self.assertNotIn("needs:", preflight_job)
         self.assertIn("check_oracle_acceptance.py", preflight_job)
         self.assertIn("python3 -B tools/compact-rust-backend/test_backend_isolation.py", preflight_job)
