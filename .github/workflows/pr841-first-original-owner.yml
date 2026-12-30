@@ -192,7 +192,10 @@ jobs:
           python3 tools/compact-rust-backend/record_compiler_recipe.py --compiler "$COMPACTC" --output "$RUNNER_TEMP/compact-vector-component-products-recipe"
           ZKIR="$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir"
           TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
-          env -u LD_LIBRARY_PATH nix develop .#compiler --command /usr/bin/env -u LD_LIBRARY_PATH /usr/bin/python3.14 -I -S -B -X faulthandler -u -c '
+          # The compiler shell inherits NODE_PATH from compactc. The retained
+          # capture refuses ambient Node module resolution, so clear it at the
+          # original owner boundary without changing the owner or capture.
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command /usr/bin/env -u LD_LIBRARY_PATH -u NODE_PATH -u NODE_OPTIONS /usr/bin/python3.14 -I -S -B -X faulthandler -u -c '
           import hashlib, os, stat, sys
           path, expected, *args = sys.argv[1:]
           fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
