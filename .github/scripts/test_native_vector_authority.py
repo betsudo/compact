@@ -376,7 +376,7 @@ class AuthorityTests(unittest.TestCase):
             rows.append(dict(path=name,bytes=len(body),sha256=hashlib.sha256(body).hexdigest(),mode=0o444))
         for case in ('positive','historical-only','count435','count436','count438','hash','bytes','parentpath','absolute','duplicate','mode','version','sourcealias','targetalias'):
             with self.subTest(case=case):
-                workspace=self.root/case;manifest=workspace/'.github/vector-native-pr831-v1/runtime.json';manifest.parent.mkdir(parents=True)
+                workspace=self.root/case;manifest=workspace/'.github/vector-native-pr841-v1/runtime.json';manifest.parent.mkdir(parents=True)
                 historical=workspace/'.github/vector-native/runtime.json';historical.parent.mkdir(parents=True)
                 value=dict(version='0.18.0',rows=copy.deepcopy(rows));runtime=source;target=workspace/'runtime'
                 if case.startswith('count'):
