@@ -1,0 +1,59 @@
+{
+  "assessment": {
+    "actorLimits": {
+      "cargoHomeBytes": 1073741824,
+      "liveGiB": 30,
+      "outputBytes": 536870912,
+      "seconds": 1800,
+      "targetBytes": 4294967296
+    },
+    "actorLimitsRustVersionRuntimeCountUnchanged": true,
+    "actorPlanBootstrapDriverCodeExact": true,
+    "additionalCodePinsPhysicalAndGitVerified": 30,
+    "allCodeAndBootstrapPinsPhysicalAndGitVerified": true,
+    "codePins": 57,
+    "currentRefusalRows": 14,
+    "driverRequiresExactPR841ProfileAndParentSource430Admission": true,
+    "focusedSourceTestsPassed": 14,
+    "historicalSharedCodePinsUnchanged": 27,
+    "nativeMode": "native-linux-x64",
+    "originalOwnerCases": {
+      "literal": 31,
+      "product": 25
+    },
+    "productionCohortAndActorShapePassed": true,
+    "runtimeAndSoftwareBodiesMatchReviewedPredecessors": true,
+    "runtimeRows": 437,
+    "rustVersion": "1.99.0",
+    "source430ExpectedRolesSHA256": "ef0819dd47fea6675c2a834e3bd925598bf698bddda6a65b854d71fb1820f278",
+    "source430SignatureSHA256": "cea03b3328b550276937d62076d24ed43e416f72f19313e5d5d3ec0d7390d85a",
+    "source430SubjectSHA256": "646e4d629abeb8cc2bb3b5c3aecc1d10859f7e06e97cea601ca2b72c1ef89791",
+    "source430SubjectSignatureAndRolesPhysicalAndGitExact": true,
+    "sourceSystem": "x86_64-linux",
+    "wrongPlanDigestRefused": true
+  },
+  "findings": [],
+  "inputPlan": {
+    "bytes": 14990,
+    "path": ".github/vector-native-pr841-v1/actor-plan.json",
+    "sha256": "8934736deaf38c0a7b6683c65369636bf62a6704157bbf3ac34a5874e82cfa2d"
+  },
+  "inputPlanSHA256": "8934736deaf38c0a7b6683c65369636bf62a6704157bbf3ac34a5874e82cfa2d",
+  "limitations": [
+    "Unsigned native Vector cohort and delegation remain draft; this peer has no grant on its own.",
+    "Native nonroot x86 actor and same-run Source430 producer/transfer have not executed for this head.",
+    "External Source430 static archive and index were not re-downloaded or independently rehashed in this review.",
+    "Fresh PR841 native Vector proof, funded application/replay, normal PR CI and merge remain unqualified."
+  ],
+  "nativeQualification": false,
+  "profile": "pr841-runtime120-v1",
+  "qualified": false,
+  "reviewer": "Codex independent subagent /root/pr841_actor_peer_review",
+  "schema": "independent-pr841-native-vector-actor-source-peer/v1",
+  "scope": "Independent static source review of exact PR841 actor plan, Code/bootstrap, bounded native driver and retained owner/refusal source. No execution, signature or workflow admission.",
+  "signingOrArmingPerformed": false,
+  "sourceHead": "8e7ab61de227f121bdcede567945fff827efbf21",
+  "sourceTree": "42570dafb1395f5f4fe5a7b687068931779f8793",
+  "utc": "2026-12-30T14:04:27.702680+00:00",
+  "verdict": "ACCEPT_FRESH_SAME_SOURCE_SCOPE76_ACTOR_SOURCE_ONLY"
+}

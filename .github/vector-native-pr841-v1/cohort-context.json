@@ -1,0 +1,128 @@
+{
+  "counts": {
+    "compilerSources": 69,
+    "contextSources": 189,
+    "originalOwnerFamilies": 2,
+    "originalVectorCases": 56,
+    "runtimeSources": 120
+  },
+  "expectations": {
+    "raw": {
+      "signature": {
+        "bytes": 870,
+        "mode": "100644",
+        "path": "tools/compact-rust-backend/tests/current-readable-raw-v3/output-authority.json.asc",
+        "sha256": "7a3ebb7d569bb2c4e2257a0e5b2d9ca489797034966feb4a89b95c7eb38b0e84"
+      },
+      "subject": {
+        "bytes": 2202,
+        "mode": "100644",
+        "path": "tools/compact-rust-backend/tests/current-readable-raw-v3/output-authority.json",
+        "sha256": "8e0978b91893a9cde70a10efb672b68f540c153fb8d43afd71ed5cf458ceb923"
+      }
+    },
+    "sdk": {
+      "signature": {
+        "bytes": 870,
+        "mode": "100644",
+        "path": "tools/compact-rust-backend/tests/current-readable-sdk-runtime120/output-authority.json.asc",
+        "sha256": "054dd939bf65c2c4f32a3408cc11f0ea3ef194b352db46f232bfd86781c4c9cb"
+      },
+      "subject": {
+        "bytes": 3803,
+        "mode": "100644",
+        "path": "tools/compact-rust-backend/tests/current-readable-sdk-runtime120/output-authority.json",
+        "sha256": "cea3c87cc9f04ca0b7771560fcd9876f9f964cfad925970a19f55ed4e33f7e3d"
+      }
+    },
+    "vectorX86": {
+      "signature": {
+        "bytes": 870,
+        "mode": "100644",
+        "path": "tools/compact-rust-backend/tests/current-vector-runtime120-x86/output-authority.json.asc",
+        "sha256": "d66b0698286d9b875d8a45eb2d37f5f56d6e714475e05cc0efa0eec39fa3c0b6"
+      },
+      "subject": {
+        "bytes": 6138,
+        "mode": "100644",
+        "path": "tools/compact-rust-backend/tests/current-vector-runtime120-x86/output-authority.json",
+        "sha256": "4c96272f67821c4f7558b3b8a5c40c4ed4a14e2055a47cc2881a23d4377af624"
+      }
+    }
+  },
+  "originalOwnerSources": {
+    "literal": {
+      "originalCases": 31,
+      "source": {
+        "bytes": 28906,
+        "mode": "100644",
+        "path": "tools/compact-rust-backend/check_direct_stateful_vector_literal_returns.py",
+        "sha256": "72a5aae26470e2d2f379f5ae8d48f63e075053b818371a35226a135bb27a350f"
+      }
+    },
+    "product": {
+      "originalCases": 25,
+      "source": {
+        "bytes": 32171,
+        "mode": "100644",
+        "path": "tools/compact-rust-backend/check_stateful_product_vector_widening.py",
+        "sha256": "6d36e81998cc9acaadc583a9e18db6b7095626d5caef91f8d8b5813b669a3559"
+      }
+    }
+  },
+  "profile": "pr841-runtime120-v1",
+  "qualified": false,
+  "refusalTable": {
+    "bytes": 1354,
+    "mode": "100644",
+    "path": "tools/compact-rust-backend/tests/vector-family-current/refusals/refusals-current-v3.json",
+    "sha256": "f0ee8b1f1dca6ac6704ebfd3d0d8daeea8d61e85ede00008e05c98a6e4684559"
+  },
+  "runtime120SHA256": "1b08e84a9ae17d4886f4879c77d2b8512d18428e614a331a116f87c2afb2e549",
+  "schema": "fixed-pr841-runtime120-native-cohort/v1",
+  "source430": {
+    "expectedRoles": {
+      "bytes": 15890,
+      "mode": "100644",
+      "path": ".github/pr841-source430-fixture/expected-roles.json",
+      "sha256": "ef0819dd47fea6675c2a834e3bd925598bf698bddda6a65b854d71fb1820f278"
+    },
+    "signature": {
+      "bytes": 870,
+      "mode": "100644",
+      "path": ".github/pr841-source430-fixture/delegation.json.asc",
+      "sha256": "cea03b3328b550276937d62076d24ed43e416f72f19313e5d5d3ec0d7390d85a"
+    },
+    "subject": {
+      "bytes": 11837,
+      "mode": "100644",
+      "path": ".github/pr841-source430-fixture/delegation.json",
+      "sha256": "646e4d629abeb8cc2bb3b5c3aecc1d10859f7e06e97cea601ca2b72c1ef89791"
+    }
+  },
+  "source69SHA256": "8460b9a651c97b0a65f113aef16211cc3c340d6b5938400ecaa158bf1161f73c",
+  "sourceCandidate": {
+    "bytes": 24440,
+    "mode": "100644",
+    "path": "tools/compact-rust-backend/tests/current-readable-raw-v3/source-candidate.json",
+    "sha256": "dd037e6a878bed0d539217fcc44bb3d3ecbb63dfb348658a80d40f559e9f66d6"
+  },
+  "sourceView": {
+    "bytes": 2667,
+    "mode": "100644",
+    "path": "tools/compact-rust-backend/tests/current-readable-raw-v3/runtime-view.json",
+    "sha256": "f867eccf1db577bd753670267a8f2586f0ccf8ef71d3bcfef014ac06ca4dcbfa"
+  },
+  "tsRuntime": {
+    "bytes": 84545,
+    "mode": "100644",
+    "path": ".github/vector-native-pr831-v1/runtime.json",
+    "sha256": "dd3c49cc11ddd088aec5326e4787b0227c2e7f347d7e0b3884c71b53cbe8171b"
+  },
+  "vectorTable": {
+    "bytes": 544468,
+    "mode": "100644",
+    "path": "tools/compact-rust-backend/tests/vector-family-current/sources.json",
+    "sha256": "4ccb963a493e6761c6ec1d8dfe461f79d0ad746e0d148b4f88256f00aa7d17c3"
+  }
+}
