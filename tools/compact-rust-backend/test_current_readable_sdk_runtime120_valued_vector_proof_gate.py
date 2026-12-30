@@ -74,7 +74,7 @@ class ValuedVectorProofGrantTests(unittest.TestCase):
         self.assertIn('proofGrantCore', paths)
         self.assertIn('proofAuditor', paths)
         self.assertEqual(paths['proofAuditor']['sha256'],
-                         'b1e5ac368120003bbfb83697986f54640d0afa0a9d63fa1af0cc10aa648b35f7')
+                         '93fb66b81f83711be02d6e2bdbaf231f1f52ac5fdd4b000d0db377dd4a14ab73')
         self.assertEqual(len(preflight._owner_pins()['originalGoldens']), 7)
 
     def test_original_valued_result_requires_both_funded_calls_and_refusals(self):
