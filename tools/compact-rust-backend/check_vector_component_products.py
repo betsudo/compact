@@ -20,6 +20,8 @@ Requires a clean source and its original compiler recipe receipt. Every run writ
 an absent evidence directory. Never edits a generated SDK or normalizes its IR.
 """
 import argparse
+import base64
+import hashlib
 import historical_source_licenses
 from current_strict_sources import source as current_source
 from current_extended_sources import source as extended_source, inputs as extended_source_inputs
@@ -27,6 +29,7 @@ import copy
 import json
 import os
 from pathlib import Path
+import stat
 
 from consumer_cargo import with_pinned_patches
 import shutil
@@ -42,11 +45,128 @@ from check_constant_vector_projection import compile_failure
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = Path(__file__).with_name("tests") / "vector_component_products"
 SOURCES = ROOT / "examples/rust_backend/vector_component_products"
+CAPTURE_SIZE = 11113
+CAPTURE_SHA256 = "181dc8ff78200eed5c950ad60fe639c39de9bb23f4ee339a85f1b82dcdf672c6"
 
 
 def require(condition, message):
     if not condition:
         raise ValueError(message)
+
+
+def _code_identity(info):
+    return (info.st_dev, info.st_ino, info.st_uid, info.st_gid, info.st_mode,
+            info.st_nlink, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+
+
+def _directory_identity(info):
+    return (info.st_dev, info.st_ino, info.st_uid, info.st_gid, info.st_mode)
+
+
+class RetainedCapture:
+    """Use the original MJS URL with held, pinned source bytes in Node."""
+
+    def __init__(self, path, expected_size, expected_sha256):
+        self.path = Path(path).absolute()
+        raw = str(self.path)
+        require(raw == os.path.normpath(raw) and raw.startswith("/"),
+                "canonical absolute capture path required")
+        parts = raw.split("/")[1:]
+        require(parts and all(part not in ("", ".", "..") for part in parts),
+                "canonical capture components required")
+        self.directories = []
+        self.fd = None
+        try:
+            parent = None
+            for name in ["/", *parts[:-1]]:
+                fd = os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW,
+                             **({} if parent is None else {"dir_fd": parent}))
+                info = os.fstat(fd)
+                self.directories.append((parent, name, fd, _directory_identity(info)))
+                parent = fd
+            self.leaf = parts[-1]
+            self.fd = os.open(self.leaf, os.O_RDONLY | os.O_NOFOLLOW, dir_fd=parent)
+            info = os.fstat(self.fd)
+            self.state = _code_identity(info)
+            require(stat.S_ISREG(info.st_mode) and info.st_uid == os.getuid()
+                    and info.st_nlink == 1 and info.st_size == expected_size
+                    and 0 < info.st_size <= 1024 * 1024,
+                    "exact ordinary capture Code role required")
+            chunks = []
+            remaining = expected_size
+            while remaining:
+                piece = os.read(self.fd, min(remaining, 65536))
+                require(piece, "short retained capture read")
+                chunks.append(piece)
+                remaining -= len(piece)
+            self.source = b"".join(chunks)
+            require(hashlib.sha256(self.source).hexdigest() == expected_sha256,
+                    "retained capture Code SHA256 differs")
+            self.sha256 = expected_sha256
+            self.check()
+        except BaseException:
+            self.close()
+            raise
+
+    def check(self):
+        for parent, name, fd, identity in self.directories:
+            named = os.stat(name, follow_symlinks=False,
+                            **({} if parent is None else {"dir_fd": parent}))
+            require(stat.S_ISDIR(named.st_mode)
+                    and _directory_identity(named) == _directory_identity(os.fstat(fd)) == identity,
+                    "retained capture ancestor rebound")
+        require(self.fd is not None and self.directories, "closed capture Code role")
+        named = os.stat(self.leaf, dir_fd=self.directories[-1][2], follow_symlinks=False)
+        require(_code_identity(named) == _code_identity(os.fstat(self.fd)) == self.state,
+                "retained capture Code path rebound")
+
+    def close(self):
+        if self.fd is not None:
+            os.close(self.fd)
+            self.fd = None
+        for _, _, fd, _ in reversed(self.directories):
+            os.close(fd)
+        self.directories = []
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, _type, _value, _traceback):
+        self.close()
+
+    def node_command(self, node, environment):
+        self.check()
+        require(not environment.get("NODE_OPTIONS") and not environment.get("NODE_PATH"),
+                "ambient Node module options forbidden for retained capture")
+        require(Path(node).is_absolute(), "absolute admitted Node executable required")
+        hook = (
+            "import {registerHooks} from 'node:module';"
+            "import {pathToFileURL} from 'node:url';"
+            "import {createHash} from 'node:crypto';"
+            "const target=pathToFileURL(process.env.COMPACT_CAPTURE_PATH).href;"
+            "const source=Buffer.from(process.env.COMPACT_CAPTURE_BYTES,'base64');"
+            "if(createHash('sha256').update(source).digest('hex')!=="
+            + json.dumps(self.sha256) + ")throw Error('retained capture bytes differ');"
+            "delete process.env.COMPACT_CAPTURE_PATH;delete process.env.COMPACT_CAPTURE_BYTES;"
+            "let first=true;registerHooks({resolve(specifier,context,nextResolve){"
+            "if(first){first=false;if(specifier!==target)throw Error('wrong capture main URL');"
+            "return {url:target,shortCircuit:true}}return nextResolve(specifier,context)},"
+            "load(request,context,nextLoad){if(request===target)"
+            "return {format:'module',source,shortCircuit:true};"
+            "return nextLoad(request,context)}});"
+        )
+        uri = "data:text/javascript;base64," + base64.b64encode(hook.encode()).decode()
+        child_env = dict(environment, COMPACT_CAPTURE_PATH=str(self.path),
+                         COMPACT_CAPTURE_BYTES=base64.b64encode(self.source).decode())
+        return [str(node), "--import", uri, str(self.path)], child_env
+
+
+def admit_capture_record(reference, capture):
+    """A Node exit zero is insufficient when live Code changed after retention."""
+    row = reference.get("capture") if isinstance(reference, dict) else None
+    require(isinstance(row, dict) and set(row) == {"path", "sha256"}
+            and row["path"] == str(capture.path) and row["sha256"] == capture.sha256,
+            "TS capture did not execute the pinned original Code path and bytes")
 
 
 def evaluation_order_controls(irs):
@@ -237,7 +357,8 @@ def main():
     paths.extend(historical_source_licenses.inputs())
     paths.extend(extended_source_inputs())
     pins = {str(p.relative_to(ROOT)): digest(p) for p in paths}
-    tools = {str(p): digest(p) for p in [compiler, scheme, args.compiler_receipt.resolve(), Path(shutil.which("node")).resolve()]}
+    node = Path(shutil.which("node")).resolve(strict=True)
+    tools = {str(p): digest(p) for p in [compiler, scheme, args.compiler_receipt.resolve(), node]}
     for key, path in [("compactc", compiler), ("compactc-scheme", scheme)]:
         require(digest(path) == build[key]["sha256"], "compiler changed")
     rustup = Path(shutil.which("rustup")).resolve(strict=True)
@@ -287,12 +408,13 @@ def main():
     report["consumer_test_stack_scope"] = "The original whole35-test generated API consumer uses an explicit8MiB Rust test-thread stack. This qualifies bounded debug tests only; default-stack and production API stack behavior remain separate."
     start = time.monotonic()
 
-    def run(label, command, *, success=True, stdin=None):
+    def run(label, command, *, success=True, stdin=None, environment=None):
         command = list(map(str, command))
+        require(environment is None or label == "ts", "command environment override is reserved for TS capture")
         if command[0] == "cargo":
             check_bound_inputs()
         began = time.monotonic()
-        command_env = env
+        command_env = env if environment is None else environment
         test_thread_stack_bytes = None
         if label == "consumer":
             require(command == ["cargo", "test", "--locked", "--offline", "--manifest-path", str(manifest), "--lib"],
@@ -366,10 +488,22 @@ def main():
         (modules / "compact-runtime").symlink_to(runtime, target_is_directory=True)
         (output / "package.json").write_text('{"type":"module"}\n')
         ts = output / "ts-results.json"
-        run("ts", ["node", FIXTURES / "capture.mjs", "--generated", generated, "--runtime", runtime,
-                   "--version", "0.18.0", "--output", ts])
-        reference = json.loads(ts.read_text())
-        require(reference["status"] == "passed" and len(reference["rows"]) == len(cases), "TS case count differs")
+        with RetainedCapture(FIXTURES / "capture.mjs", CAPTURE_SIZE, CAPTURE_SHA256) as capture:
+            require(digest(node) == tools[str(node)], "selected Node executable changed before capture")
+            command, node_env = capture.node_command(node, env)
+            probe = subprocess.run([str(node), "--input-type=module", "-e",
+                                    "import {registerHooks} from 'node:module';"
+                                    "if(typeof registerHooks!=='function')process.exit(1)"],
+                                   cwd=ROOT, env=node_env, capture_output=True, text=True, timeout=10)
+            require(probe.returncode == 0 and not probe.stdout,
+                    "selected Node lacks synchronous retained ESM hooks")
+            run("ts", [*command, "--generated", generated, "--runtime", runtime,
+                       "--version", "0.18.0", "--output", ts], environment=node_env)
+            capture.check()
+            require(digest(node) == tools[str(node)], "selected Node executable changed after capture")
+            reference = json.loads(ts.read_text())
+            admit_capture_record(reference, capture)
+            require(reference["status"] == "passed" and len(reference["rows"]) == len(cases), "TS case count differs")
         consumer = output / "consumer"
         consumer.mkdir()
         shutil.copyfile(FIXTURES / "consumer.rs", consumer / "consumer.rs")
