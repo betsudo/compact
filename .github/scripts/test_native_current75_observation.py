@@ -38,7 +38,7 @@ def previous_pr841_zkir_runtime_material(text):
         return text
     start, end = text.index(marker), text.index('  native-platform-inventory:\n', text.index(marker))
     job = text[start:end]
-    if hashlib.sha256(job.encode()).hexdigest() != '35831cd0fba52546d192653a48ea07e8756b20f32697c748a61185020bcc1570':
+    if hashlib.sha256(job.encode()).hexdigest() != '4db3f2244012d785a961c2f93a607fbadd8b5e71da6baa11f70acba394c0e329':
         raise ValueError('exact PR841 public material job required')
     text = text[:start] + text[end:]
     added_input = ("      pr841_zkir_runtime_material_only:\n"
@@ -520,7 +520,7 @@ class NativeObservationControls(unittest.TestCase):
         self.assertEqual(hashlib.sha256(previous.encode()).hexdigest(),
                          '07c1657cb1a887f3e3b6f9d4ddd6090710eeea9706f23d9602f8d74b2de1b9ef')
         with self.assertRaisesRegex(ValueError,'exact PR841 public material job'):
-            previous_pr841_zkir_runtime_material(workflow.replace('compression-level: 0','compression-level: 1',1))
+            previous_pr841_zkir_runtime_material(workflow.replace('compression-level: 6','compression-level: 1',1))
         with self.assertRaisesRegex(ValueError,'exact PR841 material isolation guards'):
             previous_pr841_zkir_runtime_material(workflow.replace(' || inputs.pr841_zkir_runtime_material_only == true)) }}', ')) }}',1))
         jobs=dict(re.findall(r'^  ([a-z0-9-]+):\n(.*?)(?=^  [a-z0-9-]+:|\Z)',workflow,re.M|re.S))
