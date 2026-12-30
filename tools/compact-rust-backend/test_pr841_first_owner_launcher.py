@@ -253,10 +253,11 @@ class FirstOwnerLauncherSourceTests(unittest.TestCase):
         source = ast.get_source_segment(LAUNCHER.read_text(), main)
         self.assertLess(source.index("signed_code_rows(selector, rows)"),
                         source.index("execute_original(domain, manifest"))
-        self.assertFalse((ROOT / self.selector.POLICY).exists())
-        self.assertFalse((ROOT / self.selector.SIGNATURE).exists())
-        with self.assertRaisesRegex(ValueError, "distinct signed PR841 RAW"):
-            self.selector._signed_selection()
+        absent = str(Path(self.selector.POLICY).with_name("absent-selection-authority.json"))
+        self.assertFalse((ROOT / absent).exists())
+        with patch.object(self.selector, "POLICY", absent):
+            with self.assertRaisesRegex(ValueError, "distinct signed PR841 RAW"):
+                self.selector._signed_selection()
 
 
 if __name__ == "__main__":

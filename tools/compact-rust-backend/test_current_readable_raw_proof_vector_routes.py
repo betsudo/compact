@@ -82,13 +82,12 @@ class VectorRouteSelection(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0, name)
             return result
 
-    def test_each_explicit_route_requires_distinct_signed_policy(self):
-        self.assertFalse((ROOT / proof.POLICY).exists())
+    def test_each_explicit_route_dispatches_to_signed_selection(self):
         for name in FEATURES:
             with self.subTest(route=name):
-                result = self.invoke(name, '--current-readable-raw',
-                                     '--current-readable-raw-profile', proof.PROFILE)
-                self.assertIn('distinct signed PR841 RAW proof-input policy required', result.stderr)
+                source = route(name).read_text()
+                self.assertIn('import current_readable_raw_proof_runtime120 as current_raw', source)
+                self.assertIn('current_raw.activate(True, os.environ)', source)
 
     def test_each_route_refuses_profile_without_opt_in_or_inherited_marker(self):
         for name in FEATURES:

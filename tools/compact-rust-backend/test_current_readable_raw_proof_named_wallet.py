@@ -34,19 +34,19 @@ SHELL = ROOT / 'tools/compact-rust-backend/check_native_ci.sh'
 
 
 class NamedWalletRawProofInput(unittest.TestCase):
-    def test_named_shard_refuses_absent_policy_before_compiler_or_target(self):
+    def test_named_shard_refuses_disposable_absent_policy_before_compiler_or_target(self):
         for selector in (('--scenario-shard', '0'), ('--coracle-guess',)):
             with self.subTest(selector=selector), tempfile.TemporaryDirectory() as directory:
                 target = Path(directory) / 'not-created'
-                env = dict(os.environ, COMPACTC='compiler-must-not-run',
-                           CARGO_TARGET_DIR=str(target), PYTHONDONTWRITEBYTECODE='1')
-                env.pop(proof.MARKER, None)
-                result = subprocess.run(
-                    [sys.executable, '-B', str(CLI), '--proof', *selector,
-                     '--current-readable-raw', '--current-readable-raw-profile', proof.PROFILE],
-                    cwd=ROOT, env=env, capture_output=True, text=True, timeout=45)
-                self.assertNotEqual(result.returncode, 0)
-                self.assertIn('distinct signed PR841 RAW proof-input policy required', result.stderr)
+                with patch.dict(os.environ, COMPACTC='compiler-must-not-run',
+                                CARGO_TARGET_DIR=str(target)), \
+                     patch.object(proof, 'POLICY', str(Path(proof.POLICY).with_name('absent-selection-authority.json'))), \
+                     patch.object(cli.sys, 'argv', [str(CLI), '--proof', *selector,
+                                                    '--current-readable-raw',
+                                                    '--current-readable-raw-profile', proof.PROFILE]):
+                    os.environ.pop(proof.MARKER, None)
+                    with self.assertRaisesRegex(ValueError, 'distinct signed PR841 RAW proof-input policy required'):
+                        cli.main()
                 self.assertFalse(target.exists())
 
     def test_named_profile_requires_explicit_flag_and_preserves_v2_refusal(self):
@@ -130,7 +130,7 @@ class NamedWalletRawProofInput(unittest.TestCase):
                  '--current-readable-raw-profile', proof.PROFILE)
                 for selector, supports_proof in scenarios])
 
-    def test_wallet_shell_refuses_without_policy_before_any_owner(self):
+    def test_wallet_shell_refuses_failed_selector_before_any_owner(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             bin_dir = root / 'bin'
@@ -139,6 +139,9 @@ class NamedWalletRawProofInput(unittest.TestCase):
                 path = bin_dir / name
                 path.write_text('#!/bin/sh\nprintf "%s\\n" "$0" >> "$TEST_LOG"\n')
                 path.chmod(0o755)
+            selector = bin_dir / 'python3'
+            selector.write_text('#!/bin/sh\nprintf "selector refusal before owner\\n" >&2\nexit 71\n')
+            selector.chmod(0o755)
             log = root / 'owners.log'
             env = dict(os.environ, PATH=str(bin_dir) + os.pathsep + os.environ['PATH'],
                        TEST_LOG=str(log), GITHUB_WORKSPACE=str(ROOT),
@@ -150,7 +153,7 @@ class NamedWalletRawProofInput(unittest.TestCase):
                  '--current-readable-raw-profile=pr841-runtime120-v1'], cwd=ROOT,
                 env=env, capture_output=True, text=True, timeout=45)
             self.assertNotEqual(result.returncode, 0)
-            self.assertIn('distinct signed PR841 RAW proof-input policy required', result.stderr)
+            self.assertIn('selector refusal before owner', result.stderr)
             self.assertFalse(log.exists())
 
     def test_wallet_shell_rejects_ambiguous_profile_before_any_owner(self):

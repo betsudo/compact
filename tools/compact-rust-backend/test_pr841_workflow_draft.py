@@ -14,7 +14,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Static refusal and route inventory for the unarmed PR841 workflow draft."""
+"""Static refusal and route inventory for the PR841 workflow draft."""
 
 import ast
 import hashlib
@@ -139,16 +139,22 @@ class WorkflowDraftTests(unittest.TestCase):
     def test_unarmed_preflight_blocks_all_expensive_jobs(self):
         guard = step(self.workflow, "source-preflight",
                      "Require signed PR841 workflow successor before expensive builds")
-        for path in (
+        absent_roles = (
             ".github/pr841-source430-fixture/delegation.json.asc",
             ".github/pr841-source430-fixture/expected-roles.json",
             ".github/vector-native-pr841-v1/delegation.json.asc",
             ".github/vector-native-pr841-v1/cohort-context.json",
+        )
+        signed_raw_roles = (
             "tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/selection-authority.json",
             "tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/selection-authority.json.asc",
-        ):
+        )
+        for path in (*absent_roles, *signed_raw_roles):
             self.assertIn("test -f " + path, guard)
+        for path in absent_roles:
             self.assertFalse((ROOT / path).exists())
+        for path in signed_raw_roles:
+            self.assertTrue((ROOT / path).is_file())
         self.assertIn("test -f .github/scripts/source430_pr841_native_entry.py", guard)
         self.assertIn("test -f tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/code-closure.pr841.tsv", guard)
         self.assertIn(hashlib.sha256(RAW_CODE_MANIFEST.read_bytes()).hexdigest(), guard)
@@ -501,12 +507,16 @@ class WorkflowDraftTests(unittest.TestCase):
 
     def test_real_selector_refuses_missing_policy_before_proof_output(self):
         policy = ROOT / "tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/selection-authority.json"
-        if policy.exists():
-            self.skipTest("missing-policy route applies only before Root issuance")
+        self.assertTrue(policy.is_file())
         body = step(self.workflow, "product-proofs",
                     "Qualify complete nested-product APIs and selected proofs")
         script = textwrap.dedent(body.split("        run: |\n", 1)[1])
         with tempfile.TemporaryDirectory(prefix="pr841-raw-real-guard-") as directory:
+            absent = str(Path(directory) / 'absent-policy.json')
+            self.assertFalse(Path(absent).exists())
+            self.assertIn(str(policy.relative_to(ROOT)), script)
+            script = script.replace(str(policy.relative_to(ROOT)), absent)
+            self.assertIn('raw_policy=' + absent, script)
             script = local_raw_guard(script, sys.executable, directory)
             env = dict(os.environ, RUNNER_TEMP=directory, COMPACTC="/missing/compactc")
             env.pop("COMPACT_CURRENT_READABLE_RAW_EPOCH", None)
@@ -516,7 +526,7 @@ class WorkflowDraftTests(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
             self.assertTrue('native Linuxx86 entry only' in result.stderr or
                             'non-root native Linuxx86 runner required' in result.stderr or
-                            'distinct signed PR841 RAW proof-input policy required' in result.stderr,
+                            'explicit PR841 RAW build marker required' in result.stderr,
                             result.stderr)
             self.assertFalse((Path(directory) / "compact-vector-component-products-recipe").exists())
             self.assertFalse((Path(directory) / "compact-vector-component-products-proof").exists())

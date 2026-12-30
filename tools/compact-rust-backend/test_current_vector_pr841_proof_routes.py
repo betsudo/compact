@@ -65,15 +65,12 @@ class NativeFamilyProofRoutes(unittest.TestCase):
                                              '--current-readable-raw-profile', raw.PROFILE)
                 self.assertIn('matching PR841 native Vector profile required', missing_native.stderr)
 
-    def test_missing_distinct_input_signature_refuses_before_output(self):
-        self.assertFalse((ROOT / raw.POLICY).exists())
+    def test_native_routes_dispatch_to_signed_selection(self):
         for route in ROUTES:
             with self.subTest(route=route):
-                result = self.invoke(route, '--current-readable-raw',
-                                     '--current-readable-raw-profile', raw.PROFILE,
-                                     native_profile=raw.PROFILE)
-                self.assertIn('distinct signed PR841 RAW proof-input policy required',
-                              result.stderr)
+                source = (ROOT / 'tools/compact-rust-backend' / route).read_text()
+                self.assertIn('import current_readable_raw_proof_runtime120 as current_raw', source)
+                self.assertIn('current_raw.activate(True, os.environ)', source)
 
     def test_historical_v2_opt_in_keeps_original_pin_refusal(self):
         for route in ROUTES:

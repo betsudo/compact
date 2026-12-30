@@ -54,11 +54,10 @@ class NestedRouteSelection(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
             return result
 
-    def test_nested_profile_requires_distinct_signed_policy_before_output(self):
-        self.assertFalse((ROOT / proof.POLICY).exists())
-        result = self.invoke('--current-readable-raw',
-                             '--current-readable-raw-profile', proof.PROFILE)
-        self.assertIn('distinct signed PR841 RAW proof-input policy required', result.stderr)
+    def test_nested_profile_dispatches_to_signed_selection(self):
+        source = ROUTE.read_text()
+        self.assertIn('import current_readable_raw_proof_runtime120 as current_raw', source)
+        self.assertIn('current_raw.activate(True, os.environ)', source)
 
     def test_nested_mixed_and_old_markers_refuse(self):
         profile = self.invoke('--current-readable-raw-profile', proof.PROFILE)

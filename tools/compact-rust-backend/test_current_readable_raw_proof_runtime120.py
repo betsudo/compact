@@ -14,7 +14,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Fail-closed first route for a future signed PR841 RAW proof-input policy."""
+"""Fail-closed routes and physical selection for the signed PR841 RAW policy."""
 
 import ast
 import copy
@@ -57,12 +57,27 @@ class Runtime120ProofInputSelection(unittest.TestCase):
             self.assertFalse(output.exists(), 'refusal must precede proof output creation')
             return result
 
-    def test_new_profile_requires_real_signed_policy_before_any_output(self):
-        result = self.route('--current-readable-raw',
-                            '--current-readable-raw-profile', proof.PROFILE)
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn('distinct signed PR841 RAW proof-input policy required', result.stderr)
-        self.assertFalse((ROOT / proof.POLICY).exists())
+    def test_missing_policy_and_signature_refuse_before_input_census(self):
+        absent = str(Path(proof.POLICY).with_name('absent-selection-authority.json'))
+        self.assertFalse((ROOT / absent).exists())
+        with patch.object(proof, 'POLICY', absent):
+            with self.assertRaisesRegex(ValueError, 'distinct signed PR841 RAW proof-input policy required'):
+                proof._signed_selection()
+        with patch.object(proof, 'SIGNATURE', absent):
+            with self.assertRaisesRegex(ValueError, 'distinct signed PR841 RAW proof-input policy required'):
+                proof._signed_selection()
+
+    def test_signed_policy_inspection_binds_subject_and_all_selected_inputs(self):
+        subject = (ROOT / proof.POLICY).read_bytes()
+        digest = hashlib.sha256(subject).hexdigest()
+        self.assertEqual(digest, 'ac21830983318b35b13e2e819f84c00e337e2e0e99f4de05308460d46ef2c154')
+        with patch.dict(os.environ, {proof.MARKER: proof.PREFIX + digest}):
+            inspection = proof.inspect_authority()
+        self.assertEqual(inspection['grant'], 'RAW_PROOF_INPUT_SELECTION_ONLY')
+        self.assertEqual(len(inspection['inputs']), 1142)
+        self.assertEqual(len(inspection['members']), 82)
+        self.assertIn(proof.POLICY, {row['path'] for row in inspection['inputs']})
+        self.assertIn(proof.SIGNATURE, {row['path'] for row in inspection['inputs']})
 
     def test_new_profile_requires_explicit_selection(self):
         result = self.route('--current-readable-raw-profile', proof.PROFILE)
@@ -227,6 +242,14 @@ class Runtime120ProofInputSelection(unittest.TestCase):
         self.assertNotEqual(bad, signature)
         with self.assertRaisesRegex(ValueError, 'signed v3 RAW-only output authority required'):
             proof.outputs._verify_signature(subject, bad, keyring)
+        # The new input delegation uses the same pinned verifier, but is a
+        # separate subject/signature pair from the v3 output authority.
+        raw_subject = (ROOT / proof.POLICY).read_bytes()
+        raw_signature = (ROOT / proof.SIGNATURE).read_bytes()
+        lines = raw_signature.splitlines(keepends=True)
+        lines[3] = lines[3][:20] + (b'A' if lines[3][20:21] != b'A' else b'B') + lines[3][21:]
+        with self.assertRaisesRegex(ValueError, 'signed v3 RAW-only output authority required'):
+            proof.outputs._verify_signature(raw_subject, b''.join(lines), keyring)
 
     def test_rust_build_branch_precedes_historical_v2_reader(self):
         body = (ROOT / 'tools/compact-rust-proof-smoke/build.rs').read_text()
