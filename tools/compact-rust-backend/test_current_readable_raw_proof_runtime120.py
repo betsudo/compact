@@ -70,7 +70,7 @@ class Runtime120ProofInputSelection(unittest.TestCase):
     def test_signed_policy_inspection_binds_subject_and_all_selected_inputs(self):
         subject = (ROOT / proof.POLICY).read_bytes()
         digest = hashlib.sha256(subject).hexdigest()
-        self.assertEqual(digest, 'ea590dd23e637f39835467a15b413fad5a26f1257c83685ac6da87f8a87e7daa')
+        self.assertEqual(digest, '0d0279276ab76615f0ca66d7c050243c43fcd52007ddb34a0406db9aa270306e')
         with patch.dict(os.environ, {proof.MARKER: proof.PREFIX + digest}):
             inspection = proof.inspect_authority()
         self.assertEqual(inspection['grant'], 'RAW_PROOF_INPUT_SELECTION_ONLY')
