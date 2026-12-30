@@ -49,6 +49,17 @@ class FirstOwnerLauncherSourceTests(unittest.TestCase):
         cls.launcher = source_module("pr841_first_owner_launcher_test", LAUNCHER)
         cls.selector = source_module("pr841_first_owner_selector_test", SELECTOR)
 
+    def test_branch_owner_pins_current_signed_raw_policy(self):
+        policy = BACKEND / "tests/current-readable-raw-proof-runtime120/selection-authority.json"
+        workflow = (ROOT / ".github/workflows/pr841-first-original-owner.yml").read_text()
+        digest = hashlib.sha256(policy.read_bytes()).hexdigest()
+        command = ("printf '%s  %s\\n' '" + digest + "' "
+                   "tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/"
+                   "selection-authority.json | /usr/bin/sha256sum --check --strict")
+        pinned = [line.strip() for line in workflow.splitlines()
+                  if "selection-authority.json | /usr/bin/sha256sum --check --strict" in line]
+        self.assertEqual(pinned, [command])
+
     def test_exact_owner_and_child_argv(self):
         owner = ["--compiler-receipt", "/tmp/recipe.json", "--ts-runtime", "/tmp/runtime",
                  "--zkir", "/tmp/zkir", "--output", "/tmp/proof",
