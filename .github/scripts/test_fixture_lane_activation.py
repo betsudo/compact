@@ -44,6 +44,18 @@ def historical_pr831_workflow():
         raise ValueError('historical PR831 workflow whole bytes differ')
     return workflow
 
+def historical_pr831_static_transport(raw=None):
+    # PR831 signed these exact Code bytes. Its successor is a different live
+    # source, so keep the old assertion on an authenticated frozen body.
+    fixture=HERE/'test-data/pr831-source430-static-transport.py.gz'
+    if raw is None:raw=fixture.read_bytes()
+    if len(raw)!=5524 or hashlib.sha256(raw).hexdigest()!='d623cbd76f29b9728d62142ca8cd9229fd907c19fbc195445a50be7d428de660':
+        raise ValueError('historical PR831 transport archive whole bytes differ')
+    body=gzip.decompress(raw)
+    if len(body)!=16324 or hashlib.sha256(body).hexdigest()!='ef8ba6ac0c578ddbd41a80424d2b179e4e3ff78f1bbc983b1b1c8362b5e36c54':
+        raise ValueError('historical PR831 transport Code differs')
+    return body
+
 def historical_current75_code(raw):
     # Exact Git34816/F12 blobs keep the f70 lane testable in shallow checkouts.
     # This data is historical source, never current delegation or output credit.
@@ -297,6 +309,13 @@ class FixtureLaneActivationTests(unittest.TestCase):
             self.assertEqual(pin['path'],'.github/e08-fixture/delegation.json'+('.asc'if name=='signature'else''))
             self.assertEqual(len(raw),pin['bytes']);self.assertEqual(hashlib.sha256(raw).hexdigest(),pin['sha256'])
 
+    def test_pr831_historical_transport_archive_refuses_mutation(self):
+        raw=(HERE/'test-data/pr831-source430-static-transport.py.gz').read_bytes()
+        self.assertEqual(len(historical_pr831_static_transport(raw)),16324)
+        for changed in (raw[:-1],raw[:100]+bytes([raw[100]^1])+raw[101:]):
+            with self.assertRaisesRegex(ValueError,'historical PR831 transport archive whole bytes differ'):
+                historical_pr831_static_transport(changed)
+
     def test_pr831_subject_binds_exact_current_closed_source_and_keeps_old_domains(self):
         root=stage.ROOT;live=json.loads((root/'.github/pr831-cohort-fixture/delegation.json').read_bytes())
         old=json.loads((root/'.github/d2-fixture/delegation.json').read_bytes())
@@ -305,8 +324,14 @@ class FixtureLaneActivationTests(unittest.TestCase):
             self.assertEqual(live[field],old[field])
         workflow=historical_pr831_workflow()
         self.assertEqual((len(workflow),hashlib.sha256(workflow).hexdigest()),(live['workflow']['bytes'],live['workflow']['sha256']))
+        transport_path='.github/scripts/source430_static_transport.py'
+        historical_transport=historical_pr831_static_transport()
         for pin in [live['bootstrap'],live['caller'],live['inputs']['expectedRoles'],*live['code'].values(),*live['historyBridge']['authorities']]:
-            raw=(root/pin['path']).read_bytes();self.assertEqual((len(raw),hashlib.sha256(raw).hexdigest()),(pin['bytes'],pin['sha256']))
+            raw=historical_transport if pin['path']==transport_path else(root/pin['path']).read_bytes()
+            self.assertEqual((len(raw),hashlib.sha256(raw).hexdigest()),(pin['bytes'],pin['sha256']))
+        live_transport=(root/transport_path).read_bytes()
+        self.assertNotEqual((len(live_transport),hashlib.sha256(live_transport).hexdigest()),
+                            (live['code'][transport_path]['bytes'],live['code'][transport_path]['sha256']))
         self.assertEqual(live['historyBridge'],old['historyBridge'])
         bridge=live['semanticBridge'];self.assertEqual(bridge['profile'],'pr831-cohort-v1')
         self.assertEqual(bridge['currentCompilerSource69'],'352ee3b73bef8ba3db222b60b9693f49d7413980df407077e5295eb61ba1ecfc')
