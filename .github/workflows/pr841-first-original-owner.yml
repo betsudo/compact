@@ -114,6 +114,18 @@ jobs:
           assert all(version.split()[1] == "1.99.0" for version in versions)
           PY
 
+      - name: Realize exact RAW GPGV from locked Nix input
+        shell: bash
+        run: |
+          set -euo pipefail
+          verifier=$(env -u LD_LIBRARY_PATH nix build --no-link --print-out-paths --impure --expr 'let f = builtins.getFlake (toString ./.); in f.inputs.nixpkgs.legacyPackages.x86_64-linux.gnupg')
+          test "$verifier" = /nix/store/hafxwi09djh8aknfm7lkii9qdnslv4hn-gnupg-2.4.8
+          test -x "$verifier/bin/gpgv"
+          test "$(/usr/bin/stat -c %s -- "$verifier/bin/gpgv")" = 643472
+          printf '%s  %s\n' '8737081eaa407f1588a36263d1d01391951863648328d2f899135cc9fa79668c' "$verifier/bin/gpgv" | /usr/bin/sha256sum --check --strict
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain=v1)"
+
       - name: Prepare verified built-in proof material
         run: |
           export MIDNIGHT_PP="$RUNNER_TEMP/compact-proof-parameters"
