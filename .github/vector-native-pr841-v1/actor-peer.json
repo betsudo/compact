@@ -20,12 +20,12 @@
     "rawSignature": {
       "bytes": 870,
       "path": "tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/selection-authority.json.asc",
-      "sha256": "a994fd0bda0afd306b9c99e5dfcfe9b4676463d328ec44961244e1cb331e9659"
+      "sha256": "1c610640f1a2c46fae115466c620d2e2cdcf6380bbec6df1b20a23fece9eb4ce"
     },
     "rawSubject": {
       "bytes": 24194,
       "path": "tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/selection-authority.json",
-      "sha256": "ea590dd23e637f39835467a15b413fad5a26f1257c83685ac6da87f8a87e7daa"
+      "sha256": "0d0279276ab76615f0ca66d7c050243c43fcd52007ddb34a0406db9aa270306e"
     },
     "readable75ConsumerRemainsReadOnly": true,
     "readable75InstallAfterRootAndGitAdmission": true,
@@ -60,21 +60,23 @@
     "source430Signature": {
       "bytes": 870,
       "path": ".github/pr841-source430-fixture/delegation.json.asc",
-      "sha256": "003b51f36d754a9556145ebad3ec448dbf032e0291e98488077fc47b7759dabf"
+      "sha256": "523fc9493bd928b85d5e3883d86110835b2d97c14cbf7497771b410f69116fc2"
     },
     "source430Subject": {
       "bytes": 11837,
       "path": ".github/pr841-source430-fixture/delegation.json",
-      "sha256": "452eba75b81629fc4a67c02fc0acb03d0b5b44c18483ab9869f4a1dfaa6669fb"
+      "sha256": "d186148d62193f1ffdbb4f804992954bda3467bb09dd8f0c6bdb3735d1ad4090"
     },
     "source430SubjectSignatureAndRolesPhysicalAndGitExact": true,
     "sourceSystem": "x86_64-linux",
+    "workflowArtifactDigestApiFormPresent": true,
     "workflowClosureLiteralChecks": {
       "compilerBootstrap": 9,
       "compilerManifest": 9,
       "firstOriginalBootstrap": 1,
       "firstOriginalManifest": 3
     },
+    "workflowDigestRefusalMacAndDockerPassed": true,
     "workflowTransferImportDockerLinuxAmd64Reproduced": true,
     "workflowTransferImportRootPresent": true
   },
@@ -95,10 +97,10 @@
   "qualified": false,
   "reviewer": "Codex independent subagent /root/pr841_transfer_actor_peer",
   "schema": "independent-pr841-native-vector-actor-source-peer/v1",
-  "scope": "Independent source-only review at clean PR841 transfer import head: signed RAW/Source430 workflow grants, 282 Source430 roles, 57 actor pins and transfer import path; no native execution or Vector signature issuance.",
+  "scope": "Independent source-only review at clean PR841 API-form artifact digest head: signed RAW/Source430 workflow grants, 282 roles, 57 actor pins and typed digest refusal; no native execution or Vector signature issuance.",
   "signingOrArmingPerformed": false,
-  "sourceHead": "7cbc663cd163108a1e8a04b28a69ea7c3d40882e",
-  "sourceTree": "7c94191436d79e67e494dc18095a71536e63404c",
-  "utc": "2026-12-30T23:11:17+00:00",
+  "sourceHead": "abb150cf318c31e02e9a04e3fe56904ff9064e2a",
+  "sourceTree": "85c4d63cea95fa019134e0cb7aa80c9dee894cbe",
+  "utc": "2026-12-30T23:45:09+00:00",
   "verdict": "ACCEPT_FRESH_SAME_SOURCE_SCOPE76_ACTOR_SOURCE_ONLY"
 }
