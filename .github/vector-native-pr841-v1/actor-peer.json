@@ -29,8 +29,8 @@
     "rustVersion": "1.99.0",
     "source430ExpectedRolesSHA256": "ef0819dd47fea6675c2a834e3bd925598bf698bddda6a65b854d71fb1820f278",
     "source430F885SignatureVerifiedWithPinnedMacGpgv": true,
-    "source430SignatureSHA256": "bf95849cd6564c300608cf6ca93fec893210fdce219a1f53df909c5d70f49007",
-    "source430SubjectSHA256": "bab0aac7d668c18a3891fce26d6ee6f48aeb54a8c56ad2b152c21bf04cc79232",
+    "source430SignatureSHA256": "bdf4c1f2fec21382cec4eecde0146243405b544fa2334b442d585d21e0fa6a4d",
+    "source430SubjectSHA256": "8b2f53690e4ce6a9ef52a24d344546f0472654db61ecdecd77367006f6ff86f6",
     "source430SubjectSignatureAndRolesPhysicalAndGitExact": true,
     "sourceSystem": "x86_64-linux"
   },
@@ -38,9 +38,9 @@
   "inputPlan": {
     "bytes": 14990,
     "path": ".github/vector-native-pr841-v1/actor-plan.json",
-    "sha256": "a7b096e3de0d5ddf2fa36085d84bfe1d1b4db91f56532c1e8b57dab4130bc20c"
+    "sha256": "0bbe2a7838e71410a8699cea02f2de4428ae92088106e6dc5142514243e70a16"
   },
-  "inputPlanSHA256": "a7b096e3de0d5ddf2fa36085d84bfe1d1b4db91f56532c1e8b57dab4130bc20c",
+  "inputPlanSHA256": "0bbe2a7838e71410a8699cea02f2de4428ae92088106e6dc5142514243e70a16",
   "limitations": [
     "Existing native Vector cohort and delegation at this head are stale and require reissue; this peer grants nothing on its own.",
     "Native nonroot x86 actor and same-run Source430 producer/transfer have not executed at this head.",
@@ -50,12 +50,12 @@
   "nativeQualification": false,
   "profile": "pr841-runtime120-v1",
   "qualified": false,
-  "reviewer": "Codex independent subagent /root/pr841_topology_independent",
+  "reviewer": "Codex independent subagent /root/pr841_source430_role_audit",
   "schema": "independent-pr841-native-vector-actor-source-peer/v1",
-  "scope": "Independent static actor-source review at clean signed PR841 e2aa977 with reissued RAW and Source430 subjects; no native execution, signature issuance or workflow admission.",
+  "scope": "Independent static actor-source review at clean signed PR841 ea1299da with renewed RAW and Source430 mode-check authorities; no native execution, signature issuance or workflow admission.",
   "signingOrArmingPerformed": false,
-  "sourceHead": "e2aa977e3ac595052077ae0fe3f8373f33983b3c",
-  "sourceTree": "709d0155b3ef5473defcbe93ba88049c966d90ab",
-  "utc": "2026-12-30T18:56:41.379477+00:00",
+  "sourceHead": "ea1299da36beb3d226a0924218a5e7251018b954",
+  "sourceTree": "7bc244373667135abd95fe7e5fc539dd7165ebf5",
+  "utc": "2026-12-30T19:34:33.402793+00:00",
   "verdict": "ACCEPT_FRESH_SAME_SOURCE_SCOPE76_ACTOR_SOURCE_ONLY"
 }
