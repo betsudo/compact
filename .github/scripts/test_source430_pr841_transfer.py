@@ -57,6 +57,13 @@ def custody(path, context=CONTEXT, service_head=None):
 
 
 class TransferTest(unittest.TestCase):
+    def test_workflow_pack_uses_repository_tooling_import_root(self):
+        root = Path(__file__).resolve().parents[2]
+        workflow = (root / '.github/workflows/build-compiler.yml').read_text()
+        self.assertIn(
+            'PYTHONPATH=tools/compact-rust-backend /usr/bin/python3.14 -B '
+            '.github/scripts/source430_pr841_transfer.py pack', workflow)
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)

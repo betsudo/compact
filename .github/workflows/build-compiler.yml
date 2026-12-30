@@ -1010,7 +1010,7 @@ jobs:
       - name: Stage exact PR841 Source430 cross-job transfer
         run: |
           set -euo pipefail
-          /usr/bin/python3.14 -B .github/scripts/source430_pr841_transfer.py pack \
+          PYTHONPATH=tools/compact-rust-backend /usr/bin/python3.14 -B .github/scripts/source430_pr841_transfer.py pack \
             --root "$GITHUB_WORKSPACE" --inputs-root "$RUNNER_TEMP/fixture-source430-inputs" \
             --receipt-root "$RUNNER_TEMP/current-source430-authority" \
             --output "$RUNNER_TEMP/pr841-source430-transfer" \
