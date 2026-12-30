@@ -647,12 +647,6 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - name: Checkout literal B4 for independent import evaluation
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-        with:
-          ref: b4fe21fade2818ea77798033e206a6d03ca5e631
-          path: .compiler-source-b4
-          persist-credentials: false
       - name: Setup Nix with cache
         uses: ./.github/actions/setup-nix-cache
         with:
@@ -750,24 +744,6 @@ jobs:
           print('CURRENT_IMPORT_CONTEXT='+json.dumps(context,separators=(',',':')))
           PYCONTEXT
 
-      - name: Import B4 same-run compiler before payload overlay
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPOSITORY: ${{ github.repository }}
-          SOURCE_SHA: ${{ github.sha }}
-          ARTIFACT_ID: ${{ needs.compiler-linux-b4.outputs.artifact-id }}
-          COMPILER_PRODUCER_ATTEMPT: ${{ needs.compiler-linux-b4.outputs.producer-attempt }}
-        run: |
-          gh api "repos/$REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > "$RUNNER_TEMP/compiler-b4-material.zip"
-          compiler=$(python3 .github/scripts/compiler_closure.py import --material compiler-b4 \
-            --source-sha "$SOURCE_SHA" --system x86_64-linux \
-            --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" \
-            --producer-attempt "$COMPILER_PRODUCER_ATTEMPT" \
-            --repository "$REPOSITORY" --artifact-id "$ARTIFACT_ID" \
-            --artifact-zip "$RUNNER_TEMP/compiler-b4-material.zip" \
-            --directory "$RUNNER_TEMP/imported-compiler-b4")
-          echo "B4_COMPILER_PACKAGE=$compiler" >> "$GITHUB_ENV"
-
       - name: Prepare current Rust and Program fixture inputs
         env:
           SOURCE_SHA: ${{ github.sha }}
@@ -857,6 +833,31 @@ jobs:
             --inputs-root "$RUNNER_TEMP/fixture-source430-inputs" \
             --source-sha "$SOURCE_SHA" --context "$CURRENT_IMPORT_CONTEXT" \
             --evidence-root "$evidence" > "$RUNNER_TEMP/current-source430-hydrate.json"
+      # The nested B4 checkout is untracked in the issuer Git root. Source430
+      # authenticates a completely clean current checkout, so hydrate first.
+      - name: Checkout literal B4 for independent import evaluation
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: b4fe21fade2818ea77798033e206a6d03ca5e631
+          path: .compiler-source-b4
+          persist-credentials: false
+      - name: Import B4 same-run compiler before payload overlay
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SOURCE_SHA: ${{ github.sha }}
+          ARTIFACT_ID: ${{ needs.compiler-linux-b4.outputs.artifact-id }}
+          COMPILER_PRODUCER_ATTEMPT: ${{ needs.compiler-linux-b4.outputs.producer-attempt }}
+        run: |
+          gh api "repos/$REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > "$RUNNER_TEMP/compiler-b4-material.zip"
+          compiler=$(python3 .github/scripts/compiler_closure.py import --material compiler-b4 \
+            --source-sha "$SOURCE_SHA" --system x86_64-linux \
+            --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" \
+            --producer-attempt "$COMPILER_PRODUCER_ATTEMPT" \
+            --repository "$REPOSITORY" --artifact-id "$ARTIFACT_ID" \
+            --artifact-zip "$RUNNER_TEMP/compiler-b4-material.zip" \
+            --directory "$RUNNER_TEMP/imported-compiler-b4")
+          echo "B4_COMPILER_PACKAGE=$compiler" >> "$GITHUB_ENV"
       - name: Capture clean actual compiler Source69 and independent context
         env:
           SOURCE_SHA: ${{ github.sha }}

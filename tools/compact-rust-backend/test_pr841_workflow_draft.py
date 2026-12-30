@@ -192,17 +192,20 @@ class WorkflowDraftTests(unittest.TestCase):
         self.assertNotIn("python3 - <<", consumer)
         self.assertNotIn("--history-bridge", consumer)
 
-    def test_source430_hydrates_clean_head_before_current75_payload_overlay(self):
+    def test_source430_hydrates_before_nested_b4_checkout_and_payload_overlay(self):
         job = self.workflow.split('  fixture-freshness:\n', 1)[1].split('  compiler-tests:\n', 1)[0]
         labels = (
-            'Import B4 same-run compiler before payload overlay',
+            'Import current same-run compiler before payload overlay',
             'Prepare current Rust and Program fixture inputs',
+            'Checkout literal B4 for independent import evaluation',
+            'Import B4 same-run compiler before payload overlay',
             'Capture clean actual compiler Source69 and independent context',
             'Import reviewed public current75 data from trusted checkout',
             'Check full75 current fixtures through delegated PR841 native consumer',
         )
         positions = [job.index('      - name: ' + name + '\n') for name in labels]
         self.assertEqual(positions, sorted(positions))
+        self.assertEqual(job.count('      - name: Checkout literal B4 for independent import evaluation\n'), 1)
 
     def assert_source430_entry_guards(self, workflow, digest):
         entry = ".github/scripts/source430_pr841_native_entry.py"
