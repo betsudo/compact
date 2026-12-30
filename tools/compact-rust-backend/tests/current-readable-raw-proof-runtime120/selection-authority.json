@@ -142,7 +142,7 @@
       "bytes": 24925,
       "mode": "100644",
       "path": ".github/scripts/native_vector_pr841_closed_entry.py",
-      "sha256": "85289a657c8ce635fe1e760923093e479cbbb6e8d6c961a8f21a94ea6eb61889"
+      "sha256": "5612cfb74f7af1d0628de3014b5f973c3fe850f42b97822f2223e0c20c6819e0"
     },
     {
       "bytes": 23907,
@@ -631,6 +631,6 @@
     "bytes": 246971,
     "mode": "100644",
     "path": ".github/workflows/build-compiler.yml",
-    "sha256": "74ec7bfff270380dbde3ac7dae507bcf021306cbcaa8c8e78129da1510f68be9"
+    "sha256": "93e0696e6dddf9a50f2abbdba9a8263151f32ceead145a535a7de46b28e52ccc"
   }
 }
