@@ -4846,6 +4846,7 @@ fn stage_pr841_raw_members(
 // A feature is availability only. Without an explicit epoch retain historical defaults.
 fn configure_current_readable_raw() {
     use std::path::PathBuf;
+    println!("cargo::rustc-check-cfg=cfg(compact_pr841_raw_selected)");
     println!("cargo::rerun-if-env-changed=COMPACT_CURRENT_READABLE_RAW_EPOCH");
     let marker = std::env::var_os("COMPACT_CURRENT_READABLE_RAW_EPOCH");
     if marker.is_none() {
@@ -4889,8 +4890,8 @@ fn configure_current_readable_raw() {
             // marker or the RAW v3 output-only signature cannot reach Rust.
             let helper_pin = serde_json::json!({
                 "path": "tools/compact-rust-backend/current_readable_raw_proof_runtime120.py",
-                "bytes": 17061, "mode": "100644",
-                "sha256": "116f054928a8ded04db8f2e4d0690985088b02c733c730a394e9732e6ecf3f57"
+                "bytes": 17501, "mode": "100644",
+                "sha256": "d513319cd0dfce623af910c0d5c5c6d75e966b87b09c3626b5a7615306859ba3"
             });
             let sibling_pins = pr841_raw_sibling_pins();
             let held_siblings: Vec<_> = sibling_pins
@@ -5003,6 +5004,7 @@ fn configure_current_readable_raw() {
                 );
             }
             std::fs::write(destination, &emitted.stdout).unwrap();
+            println!("cargo::rustc-cfg=compact_pr841_raw_selected");
             println!("cargo::rustc-env=COMPACT_CURRENT_READABLE_RAW_COMPILED_EPOCH={marker}");
             return;
         }

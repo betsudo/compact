@@ -32,8 +32,93 @@ struct RawSdkBinding {
     historical: &'static str,
     current: &'static [u8],
 }
+#[cfg(compact_pr841_raw_selected)]
+struct RawSelectedSlice {
+    kind: &'static str,
+    id: &'static str,
+    bytes: &'static [u8],
+}
 include!(concat!(env!("OUT_DIR"), "/current_readable_raw.rs"));
 static SELECTED: OnceLock<(Option<OsString>, Result<bool, String>)> = OnceLock::new();
+#[cfg(compact_pr841_raw_selected)]
+static PR841_RAW_ADMISSION: OnceLock<Result<(), String>> = OnceLock::new();
+
+// Derived independently from the Root-signed v3 RAW output authority's 82
+// currentRaw pins. The PR841 proof-input policy remains a separate, absent
+// authorization. This fixed value is runtime data integrity, not code integrity.
+#[cfg(compact_pr841_raw_selected)]
+const PR841_RAW_ROSTER_SHA256: &str =
+    "8b6dec50a3034ea08a2690f019566ee8c30981a520b2f1be1169e31c3cb740fa";
+
+#[cfg(compact_pr841_raw_selected)]
+fn roster_field(out: &mut Vec<u8>, bytes: &[u8]) {
+    out.extend_from_slice(&(bytes.len() as u64).to_be_bytes());
+    out.extend_from_slice(bytes);
+}
+
+#[cfg(compact_pr841_raw_selected)]
+fn admit_pr841_raw_slices(slices: &[RawSelectedSlice], expected: &str) -> Result<(), String> {
+    use sha2::{Digest, Sha256};
+    if slices.len() != 82 {
+        return Err("incomplete PR841 RAW compiled roster".into());
+    }
+    let mut roster = Vec::with_capacity(82 * 128);
+    roster_field(
+        &mut roster,
+        b"compact-pr841-runtime120-selected-raw-roster/v1",
+    );
+    roster.extend_from_slice(&(slices.len() as u64).to_be_bytes());
+    let mut seen = std::collections::BTreeSet::new();
+    for (index, slice) in slices.iter().enumerate() {
+        let kind = match index {
+            0..=24 => "owner",
+            25..=80 => "family",
+            81 => "metadata",
+            _ => unreachable!(),
+        };
+        if slice.kind != kind
+            || (index == 81 && slice.id != "shared")
+            || !seen.insert((slice.kind, slice.id))
+        {
+            return Err("PR841 RAW compiled roster identity differs".into());
+        }
+        roster_field(&mut roster, slice.kind.as_bytes());
+        roster_field(&mut roster, slice.id.as_bytes());
+        roster.extend_from_slice(&(slice.bytes.len() as u64).to_be_bytes());
+        roster_field(&mut roster, &Sha256::digest(slice.bytes));
+    }
+    if hex::encode(Sha256::digest(&roster)) != expected {
+        return Err("PR841 RAW compiled roster digest differs".into());
+    }
+    if CURRENT_RAW_BINDINGS.len() != 25
+        || CURRENT_RAW_BINDINGS
+            .iter()
+            .zip(slices)
+            .any(|(binding, slice)| binding.owner != slice.id || binding.current != slice.bytes)
+    {
+        return Err("PR841 RAW owner binding differs from admitted bytes".into());
+    }
+    #[cfg(compact_vector_family_current)]
+    if CURRENT_RAW_SDK_BINDINGS.len() != 56
+        || CURRENT_RAW_SDK_BINDINGS
+            .iter()
+            .zip(&slices[25..81])
+            .any(|(binding, slice)| binding.owner != slice.id || binding.current != slice.bytes)
+        || CURRENT_RAW_SDK_METADATA != slices[81].bytes
+    {
+        return Err("PR841 RAW family binding differs from admitted bytes".into());
+    }
+    Ok(())
+}
+
+#[cfg(compact_pr841_raw_selected)]
+fn admit_pr841_raw() -> Result<(), String> {
+    PR841_RAW_ADMISSION
+        .get_or_init(|| {
+            admit_pr841_raw_slices(CURRENT_RAW_SELECTED_SLICES, PR841_RAW_ROSTER_SHA256)
+        })
+        .clone()
+}
 
 fn decide(compiled: &str, marker: Option<&OsStr>, available: bool) -> Result<bool, String> {
     match (compiled.is_empty(), marker) {
@@ -58,7 +143,12 @@ pub(super) fn selection() -> Result<bool, Box<dyn Error>> {
     if first != &marker {
         return Err("current RAW marker changed during execution".into());
     }
-    selected.clone().map_err(Into::into)
+    let selected = selected.clone()?;
+    #[cfg(compact_pr841_raw_selected)]
+    if selected {
+        admit_pr841_raw()?;
+    }
+    Ok(selected)
 }
 
 fn digest(bytes: &[u8]) -> String {

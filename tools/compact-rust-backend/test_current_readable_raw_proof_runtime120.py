@@ -174,6 +174,10 @@ class Runtime120ProofInputSelection(unittest.TestCase):
             self.assertEqual(len(members), 82)
             self.assertEqual(len({row['pin']['path'] for row in members}), 77)
             self.assertEqual(body.count('include_bytes!('), 82)
+            self.assertEqual(body.count('RawSelectedSlice { kind:'), 82)
+            self.assertIn('const CURRENT_RAW_SELECTED_SLICES: &[RawSelectedSlice]', body)
+            self.assertEqual(body.count('current: CURRENT_RAW_SELECTED_SLICES['), 81)
+            self.assertIn('CURRENT_RAW_SDK_METADATA: &[u8] = CURRENT_RAW_SELECTED_SLICES[81].bytes', body)
             self.assertNotIn(str(ROOT) + '/', body)
             for row in members:
                 self.assertIn('include_bytes!("' + str(stage / row['pin']['sha256']) + '")',

@@ -320,28 +320,36 @@ def emit_rust(stage):
     members = _members(table)
     staged = {(row['kind'], row['id']): _staged_path(stage, row['pin'])
               for row in members}
+    indices = {(row['kind'], row['id']): index
+               for index, row in enumerate(members)}
+    print('const CURRENT_RAW_SELECTED_SLICES: &[RawSelectedSlice] = &[')
+    for row in members:
+        print('RawSelectedSlice { kind: %s, id: %s, bytes: include_bytes!(%s) },' % (
+            json.dumps(row['kind']), json.dumps(row['id']),
+            json.dumps(staged[row['kind'], row['id']])))
+    print('];')
     print('const CURRENT_RAW_BINDINGS: &[RawBinding] = &[')
     for row in table['owners']:
         source = next(item for item in table['sources'] if item['id'] == row['sourceID'])
-        print('RawBinding { owner: %s, baseline: %s, historical: %s, current: include_bytes!(%s) },' % (
+        print('RawBinding { owner: %s, baseline: %s, historical: %s, current: CURRENT_RAW_SELECTED_SLICES[%d].bytes },' % (
             json.dumps(row['id']), json.dumps(row['baseline']['sha256']),
             json.dumps(row['historicalLibrarySHA256']),
-            json.dumps(staged['owner', row['id']])))
+            indices['owner', row['id']]))
     print('];')
     print('#[cfg(compact_vector_family_current)]')
     print('const CURRENT_RAW_SDK_BINDINGS: &[RawSdkBinding] = &[')
     for row in table['familySDK']['entries']:
-        print('RawSdkBinding { owner: %s, historical: %s, current: include_bytes!(%s) },' % (
+        print('RawSdkBinding { owner: %s, historical: %s, current: CURRENT_RAW_SELECTED_SLICES[%d].bytes },' % (
             json.dumps(row['id']), json.dumps(row['historicalLibrarySHA256']),
-            json.dumps(staged['family', row['id']])))
+            indices['family', row['id']]))
     print('];')
     metadata = table['familySDK']['sharedMetadata']
     print('#[cfg(compact_vector_family_current)]')
     print('const CURRENT_RAW_SDK_METADATA_OLD: &str = %s;' %
           json.dumps(metadata['historicalSHA256']))
     print('#[cfg(compact_vector_family_current)]')
-    print('const CURRENT_RAW_SDK_METADATA: &[u8] = include_bytes!(%s);' %
-          json.dumps(staged['metadata', 'shared']))
+    print('const CURRENT_RAW_SDK_METADATA: &[u8] = CURRENT_RAW_SELECTED_SLICES[%d].bytes;' %
+          indices['metadata', 'shared'])
 
 
 if __name__ == '__main__':
