@@ -820,7 +820,7 @@ jobs:
           set -euo pipefail
           evidence="$RUNNER_TEMP/current-source430-authority"
           mkdir -m 700 "$evidence"
-          printf '%s\n' '12402b4e4585ee4151068ab7e75d96f4998a710307fb995fc9e6f3952dde2b8d  .github/scripts/source430_pr841_native_entry.py' | /usr/bin/sha256sum --check --strict
+          printf '%s\n' 'b3634af572c81ba2983df99fcf41207083a70156d38bc6a3e2c7fbc931decdb7  .github/scripts/source430_pr841_native_entry.py' | /usr/bin/sha256sum --check --strict
           /usr/bin/python3.14 -I -S -B -c '
           # Retain and authenticate Source430 entry bytes before executing them.
           import hashlib, os, stat, sys, tempfile
@@ -896,7 +896,7 @@ jobs:
               for _, _, fd, _ in reversed(held):
                   os.close(fd)
               output.close()
-          ' "$PWD/.github/scripts/source430_pr841_native_entry.py" '12402b4e4585ee4151068ab7e75d96f4998a710307fb995fc9e6f3952dde2b8d' hydrate --fixed-profile pr841-runtime120-v1 \
+          ' "$PWD/.github/scripts/source430_pr841_native_entry.py" 'b3634af572c81ba2983df99fcf41207083a70156d38bc6a3e2c7fbc931decdb7' hydrate --fixed-profile pr841-runtime120-v1 \
             --policy .github/pr841-source430-fixture/delegation.json \
             --policy-signature .github/pr841-source430-fixture/delegation.json.asc \
             --inputs-root "$RUNNER_TEMP/fixture-source430-inputs" \
@@ -918,7 +918,7 @@ jobs:
           rustfmt=$(command -v rustfmt)
           export COMPACTC="$GITHUB_WORKSPACE/tools/compact-rust-backend/tests/current-emission-native/compiler/compactc"
           test -x "$COMPACTC"
-          printf '%s\n' '12402b4e4585ee4151068ab7e75d96f4998a710307fb995fc9e6f3952dde2b8d  .github/scripts/source430_pr841_native_entry.py' | /usr/bin/sha256sum --check --strict
+          printf '%s\n' 'b3634af572c81ba2983df99fcf41207083a70156d38bc6a3e2c7fbc931decdb7  .github/scripts/source430_pr841_native_entry.py' | /usr/bin/sha256sum --check --strict
           /usr/bin/python3.14 -I -S -B -c '
           # Retain and authenticate Source430 entry bytes before executing them.
           import hashlib, os, stat, sys, tempfile
@@ -994,7 +994,7 @@ jobs:
               for _, _, fd, _ in reversed(held):
                   os.close(fd)
               output.close()
-          ' "$PWD/.github/scripts/source430_pr841_native_entry.py" '12402b4e4585ee4151068ab7e75d96f4998a710307fb995fc9e6f3952dde2b8d' consume \
+          ' "$PWD/.github/scripts/source430_pr841_native_entry.py" 'b3634af572c81ba2983df99fcf41207083a70156d38bc6a3e2c7fbc931decdb7' consume \
             --fixture-source current --current-emission-schema corpus-pr841-runtime120-v1 --current-readable75 \
             --current-emission-admission "$admission" --current-emission-admission-sha256 "$admission_sha" \
             --current-emission-reproduction-admission "$reproduction" --current-emission-reproduction-admission-sha256 "$reproduction_sha" \
