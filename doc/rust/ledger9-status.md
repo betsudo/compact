@@ -8,6 +8,15 @@ retain the detailed, source-bound history.
 ## Draft #841 local successor boundary
 
 PR #839 is merged. Draft #841 remains published at its older failing head.
+Signed clean local `06947cc2` now pins 77 Code paths for the first original
+component-product proof owner, adding 21 Python modules and one Node capture
+script. Independent review passed; combined focused checks pass 43/43 on Mac
+and 42 pass with one existing GPG skip in offline Docker Linux arm64. This
+prepares a roster, not at-use execution: the owner and child Nix Python
+processes, separate RAW input signature, other authorities, native x86 and
+final proof/funded/CI gates remain open. #841 is not merge-ready.
+
+Earlier source checkpoints follow.
 Signed clean local `00ea66a4` adds a reviewed Rust runtime data gate over the
 82 RAW slices actually embedded by rustc. Its independently derived signed-v3
 roster digest rejects changed selected owner, family and metadata bytes in a

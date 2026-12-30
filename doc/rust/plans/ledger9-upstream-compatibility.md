@@ -1,5 +1,21 @@
 # Ledger 9 upstream compatibility
 
+## PR #841 first proof-owner Code roster — 30 December 2026
+
+Signed clean local `06947cc2` extends the finite RAW Code roster from 55 to
+77 paths for the first component-product proof owner: 21 previously missing
+local Python modules and its Node capture script. All physical Code rows,
+the dependent Rust/native selector pins, eight manifest workflow guards and
+nine native-entry hashes agree. Focused checks pass 43/43 on Mac and 42 pass
+with one existing GPG skip in offline Docker Linux arm64. Independent source
+review passed. Evidence:
+`ledger9-pr841-first-proof-owner-code-roster-20261230/canonical-review-06947cc2-20261230.md`.
+
+The owner and child still start separate Nix Python processes after root
+preflight and need an at-use retained-byte launcher. Distinct RAW input
+authorization, other signed authorities, native x86, proof/application and
+hosted CI remain open; draft #841 is not merge-ready.
+
 ## PR #841 compiled RAW data admission — 30 December 2026
 
 At signed clean local `00ea66a4`, the selected Rust path checks the actual

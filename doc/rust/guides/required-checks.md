@@ -57,6 +57,14 @@ assertion checks. Build caches reuse build inputs and compiled dependencies.
 
 ### Draft Ledger 9 runtime-120 successor
 
+At signed clean local `06947cc2`, the first component-product proof owner
+has a 77-path finite Code roster, including 21 added Python modules and its
+Node capture script. The manifest and dependent Rust/native/workflow hashes
+match; focused source checks pass 43/43 on Mac and 42 pass with one existing
+GPG skip in offline Docker Linux arm64. The owner/child process launcher,
+distinct signed RAW input policy, native x86 and proof/application gates are
+still held. The published draft #841 has not received this local revision.
+
 At signed clean local `00ea66a4`, focused Mac checks pass 39/39 and offline
 Docker Linux arm64 checks pass 38 with one existing GPG-tool skip. A reviewed
 runtime gate binds the 82 RAW slices actually embedded by rustc to the

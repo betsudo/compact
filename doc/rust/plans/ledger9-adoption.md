@@ -1,5 +1,20 @@
 # Ledger 9 adoption on the Rust AST line
 
+## PR #841 first proof-owner Code roster — 30 December 2026
+
+Signed clean local `06947cc2` adds the 21 missing Python modules and one
+Node capture script for the first component-product proof owner's finite
+Code graph. All 77 manifest rows, the Rust/native selector pins, eight
+manifest workflow guards and nine native-entry workflow hashes verify.
+Combined focused checks pass 43/43 on Mac and 42 pass with one existing GPG
+skip in offline Docker Linux arm64. Independent source review passed; see
+`ledger9-pr841-first-proof-owner-code-roster-20261230/canonical-review-06947cc2-20261230.md`.
+
+This is a source roster only. The Nix Python owner and child still need
+retained-byte process launches; the distinct RAW input signature, Source430
+and native Vector authorities, native x86, genuine proof/funded application
+and hosted CI remain open.
+
 ## PR #841 compiled RAW data admission — 30 December 2026
 
 Signed clean local `00ea66a4` integrates the independently reviewed Rust
