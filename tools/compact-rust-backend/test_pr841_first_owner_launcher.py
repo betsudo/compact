@@ -130,7 +130,9 @@ class FirstOwnerLauncherSourceTests(unittest.TestCase):
 
     def test_workflow_uses_identical_retained_bootstrap_and_root_python(self):
         workflow = WORKFLOW.read_text()
-        first = "env -u LD_LIBRARY_PATH nix develop .#compiler --command /usr/bin/env -u LD_LIBRARY_PATH /usr/bin/python3.14 -I -S -B -X faulthandler -u -c '\n"
+        first = ("env -u LD_LIBRARY_PATH nix develop .#compiler --command "
+                 "/usr/bin/env -u LD_LIBRARY_PATH -u NODE_PATH -u NODE_OPTIONS "
+                 "/usr/bin/python3.14 -I -S -B -X faulthandler -u -c '\n")
         self.assertEqual(workflow.count(first), 1)
         body = workflow.split(first, 1)[1].split(
             "\n          ' \"$PWD/tools/compact-rust-backend/pr841_first_owner_launcher.py\"", 1)[0]
