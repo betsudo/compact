@@ -121,6 +121,21 @@ def _capability():
         if _CAPABILITY_PID != os.getpid():
             raise ValueError('Unit initializer proof capability cannot cross a fork')
         return _CAPABILITY
+    ci_keys = {key for key in os.environ if key.startswith('RUNTIME120_CI_')}
+    if ci_keys:
+        if (ci_keys != {'RUNTIME120_CI_POLICY', 'RUNTIME120_CI_SESSION',
+                        'RUNTIME120_CI_CLAIM', 'RUNTIME120_CI_CAP_FD'}
+                or any(key.startswith('RUNTIME120_') and key not in ci_keys
+                       for key in os.environ)
+                or any(key.startswith('COMPACT_RUNTIME120_READABLE_')
+                       and key.endswith('_EPOCH') for key in os.environ)):
+            raise ValueError('distinct PR841 CI proof capability required')
+        from pr841_runtime120_ci_entry import verify_child
+        capability = verify_child('proof', CASE)
+        if capability.get('case') != CASE:
+            raise ValueError('PR841 CI proof case differs')
+        _CAPABILITY, _CAPABILITY_PID = capability, os.getpid()
+        return _CAPABILITY
     env = os.environ
     if not any(key.startswith('RUNTIME120_UNIT_PROOF_') for key in env):
         raise ValueError('separate signed one-use Unit initializer proof grant required')

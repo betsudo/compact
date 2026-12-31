@@ -1458,6 +1458,7 @@ jobs:
         uses: ./.github/actions/setup-nix-cache
         with:
           attic_token: ${{ secrets.ATTIC_CACHE_TOKEN }}
+          free_disk: 'true'
 
       - name: Import authenticated same-run compiler closure
         env:
@@ -1583,31 +1584,37 @@ jobs:
           TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
           env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_wide_zero_multiplication.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --output "$RUNNER_TEMP/compact-wide-zero" --report "$RUNNER_TEMP/compact-wide-zero.json" --ts-runtime "$TS_RUNTIME"
 
+      - name: Record exact compiler for readable16 SDK cases
+        run: |
+          df -BG "$RUNNER_TEMP"
+          mkdir -m 700 "$RUNNER_TEMP/pr841-runtime120-sdk"
+          python3 tools/compact-rust-backend/record_compiler_recipe.py --compiler "$COMPACTC" --output "$RUNNER_TEMP/pr841-runtime120-sdk/compiler-recipe"
+
       - name: Check generated constant vector projection APIs
         run: |
           TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
-          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_constant_vector_projection_runtime120.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --output "$RUNNER_TEMP/compact-vector-projection" --report "$RUNNER_TEMP/compact-vector-projection.json" --ts-runtime "$TS_RUNTIME" --readable-sdk --readable-sdk-profile runtime120-readable16-v1
-          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_constant_vector_projection_runtime120.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --source examples/rust_backend/constant_valued_vector_indices.compact --output "$RUNNER_TEMP/compact-constant-valued-vector" --report "$RUNNER_TEMP/compact-constant-valued-vector.json" --ts-runtime "$TS_RUNTIME" --readable-sdk --readable-sdk-profile runtime120-readable16-v1
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -I -S -B tools/compact-rust-backend/pr841_runtime120_ci_entry.py run --kind sdk --case constant-vector-projection --compiler "$COMPACTC" --compiler-receipt "$RUNNER_TEMP/pr841-runtime120-sdk/compiler-recipe/receipt.json" --output "$RUNNER_TEMP/pr841-runtime120-sdk/compact-vector-projection" --target-dir "$RUNNER_TEMP/pr841-runtime120-sdk/cargo-target" --ts-runtime "$TS_RUNTIME"
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -I -S -B tools/compact-rust-backend/pr841_runtime120_ci_entry.py run --kind sdk --case constant-valued-vector-indices --compiler "$COMPACTC" --compiler-receipt "$RUNNER_TEMP/pr841-runtime120-sdk/compiler-recipe/receipt.json" --output "$RUNNER_TEMP/pr841-runtime120-sdk/compact-constant-valued-vector" --target-dir "$RUNNER_TEMP/pr841-runtime120-sdk/cargo-target" --ts-runtime "$TS_RUNTIME"
 
       - name: Check generated Map size expression APIs
         run: |
           TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
-          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_map_size_expression_runtime120.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --output "$RUNNER_TEMP/compact-map-size-expression" --report "$RUNNER_TEMP/compact-map-size-expression.json" --ts-runtime "$TS_RUNTIME" --readable-sdk --readable-sdk-profile runtime120-readable16-v1
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -I -S -B tools/compact-rust-backend/pr841_runtime120_ci_entry.py run --kind sdk --case map-size-expression --compiler "$COMPACTC" --compiler-receipt "$RUNNER_TEMP/pr841-runtime120-sdk/compiler-recipe/receipt.json" --output "$RUNNER_TEMP/pr841-runtime120-sdk/compact-map-size-expression" --target-dir "$RUNNER_TEMP/pr841-runtime120-sdk/cargo-target" --ts-runtime "$TS_RUNTIME"
 
       - name: Check generated direct Fold source-family APIs
         run: |
           TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
-          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_direct_fold_runtime120.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --output "$RUNNER_TEMP/compact-direct-fold" --report "$RUNNER_TEMP/compact-direct-fold.json" --ts-runtime "$TS_RUNTIME" --readable-sdk --readable-sdk-profile runtime120-readable16-v1
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -I -S -B tools/compact-rust-backend/pr841_runtime120_ci_entry.py run --kind sdk --case direct-fold --compiler "$COMPACTC" --compiler-receipt "$RUNNER_TEMP/pr841-runtime120-sdk/compiler-recipe/receipt.json" --output "$RUNNER_TEMP/pr841-runtime120-sdk/compact-direct-fold" --target-dir "$RUNNER_TEMP/pr841-runtime120-sdk/cargo-target" --ts-runtime "$TS_RUNTIME"
 
       - name: Check generated Field return-wrapper APIs
         run: |
           TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
-          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_field_return_wrappers_runtime120.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --output "$RUNNER_TEMP/compact-field-wrappers" --report "$RUNNER_TEMP/compact-field-wrappers.json" --ts-runtime "$TS_RUNTIME" --readable-sdk --readable-sdk-profile runtime120-readable16-v1
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -I -S -B tools/compact-rust-backend/pr841_runtime120_ci_entry.py run --kind sdk --case field-return-wrappers --compiler "$COMPACTC" --compiler-receipt "$RUNNER_TEMP/pr841-runtime120-sdk/compiler-recipe/receipt.json" --output "$RUNNER_TEMP/pr841-runtime120-sdk/compact-field-wrappers" --target-dir "$RUNNER_TEMP/pr841-runtime120-sdk/cargo-target" --ts-runtime "$TS_RUNTIME"
 
       - name: Check generated tuple return-wrapper APIs
         run: |
           TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
-          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_tuple_return_wrappers_runtime120.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --output "$RUNNER_TEMP/compact-tuple-wrappers" --report "$RUNNER_TEMP/compact-tuple-wrappers.json" --ts-runtime "$TS_RUNTIME" --readable-sdk --readable-sdk-profile runtime120-readable16-v1
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -I -S -B tools/compact-rust-backend/pr841_runtime120_ci_entry.py run --kind sdk --case tuple-return-wrappers --compiler "$COMPACTC" --compiler-receipt "$RUNNER_TEMP/pr841-runtime120-sdk/compiler-recipe/receipt.json" --output "$RUNNER_TEMP/pr841-runtime120-sdk/compact-tuple-wrappers" --target-dir "$RUNNER_TEMP/pr841-runtime120-sdk/cargo-target" --ts-runtime "$TS_RUNTIME"
 
       - name: Check original DID functional lifecycle APIs
         run: |
@@ -1617,7 +1624,7 @@ jobs:
       - name: Check ordered Unit mutation initializer APIs
         run: |
           TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
-          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_unit_mutation_initializers_runtime120.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --output "$RUNNER_TEMP/compact-unit-initializers" --report "$RUNNER_TEMP/compact-unit-initializers.json" --ts-runtime "$TS_RUNTIME" --readable-sdk --readable-sdk-profile runtime120-readable16-v1
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -I -S -B tools/compact-rust-backend/pr841_runtime120_ci_entry.py run --kind sdk --case unit-mutation-initializers --compiler "$COMPACTC" --compiler-receipt "$RUNNER_TEMP/pr841-runtime120-sdk/compiler-recipe/receipt.json" --output "$RUNNER_TEMP/pr841-runtime120-sdk/compact-unit-initializers" --target-dir "$RUNNER_TEMP/pr841-runtime120-sdk/cargo-target" --ts-runtime "$TS_RUNTIME"
 
       - name: Check standalone original Passport pure consumers
         id: passport_current
@@ -1683,21 +1690,13 @@ jobs:
             ${{ runner.temp }}/compact-wide-zero/conditional-generated/
             ${{ runner.temp }}/compact-wide-zero/*.stdout
             ${{ runner.temp }}/compact-wide-zero/*.stderr
-            ${{ runner.temp }}/compact-vector-projection.json
-            ${{ runner.temp }}/compact-constant-valued-vector.json
-            ${{ runner.temp }}/compact-map-size-expression.json
-            ${{ runner.temp }}/compact-field-wrappers.json
-            ${{ runner.temp }}/compact-field-wrappers/generated/
-            ${{ runner.temp }}/compact-field-wrappers/ts-reference.json
-            ${{ runner.temp }}/compact-field-wrappers/consumer/Cargo.lock
-            ${{ runner.temp }}/compact-tuple-wrappers.json
-            ${{ runner.temp }}/compact-tuple-wrappers/generated/
-            ${{ runner.temp }}/compact-tuple-wrappers/ts-reference.json
-            ${{ runner.temp }}/compact-tuple-wrappers/consumer/Cargo.lock
-            ${{ runner.temp }}/compact-unit-initializers.json
-            ${{ runner.temp }}/compact-unit-initializers/generated/
-            ${{ runner.temp }}/compact-unit-initializers/ts-reference.json
-            ${{ runner.temp }}/compact-unit-initializers/consumer/Cargo.lock
+            ${{ runner.temp }}/pr841-runtime120-sdk/compiler-recipe/receipt.json
+            ${{ runner.temp }}/pr841-runtime120-sdk/*.json
+            ${{ runner.temp }}/pr841-runtime120-sdk/*.log
+            ${{ runner.temp }}/pr841-runtime120-sdk/*.go.claim*
+            ${{ runner.temp }}/pr841-runtime120-sdk/compact-*/generated/
+            ${{ runner.temp }}/pr841-runtime120-sdk/compact-*/ts-reference.json
+            ${{ runner.temp }}/pr841-runtime120-sdk/compact-*/consumer/Cargo.lock
             ${{ runner.temp }}/compact-passport-current/receipt.json
             ${{ runner.temp }}/compact-passport-current/generated/
             !${{ runner.temp }}/compact-passport-current/generated/contract/node_modules/**
@@ -1711,10 +1710,6 @@ jobs:
             ${{ runner.temp }}/compact-passport-current/formatted-generated-lib.rs
             ${{ runner.temp }}/compact-passport-current/*.stdout
             ${{ runner.temp }}/compact-passport-current/*.stderr
-            ${{ runner.temp }}/compact-direct-fold.json
-            ${{ runner.temp }}/compact-direct-fold/generated/
-            ${{ runner.temp }}/compact-direct-fold/ts-reference.json
-            ${{ runner.temp }}/compact-direct-fold/consumer/Cargo.lock
           if-no-files-found: ignore
           retention-days: 14
 
@@ -1914,6 +1909,12 @@ jobs:
         run: |
           env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_functional_source_sdk.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --material-runner "$CARGO_TARGET_DIR/proof-checks/compact-rust-proof-smoke" --output "$RUNNER_TEMP/compact-functional-source-sdk"
 
+      - name: Record exact compiler for readable16 proof cases
+        run: |
+          df -BG "$RUNNER_TEMP"
+          mkdir -m 700 "$RUNNER_TEMP/pr841-runtime120-proof"
+          python3 tools/compact-rust-backend/record_compiler_recipe.py --compiler "$COMPACTC" --output "$RUNNER_TEMP/pr841-runtime120-proof/compiler-recipe"
+
       - name: Retain failed isolated SDK qualification diagnostics
         if: failure() && steps.functional_sdk.outcome == 'failure'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -1926,7 +1927,8 @@ jobs:
 
       - name: Qualify constant vector projection proofs
         run: |
-          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_constant_vector_projection_proof_runtime120.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --output "$RUNNER_TEMP/compact-vector-projection-proof" --readable-sdk --readable-sdk-profile runtime120-readable16-literal-vector-proof-v1
+          ZKIR="$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir"
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -I -S -B tools/compact-rust-backend/pr841_runtime120_ci_entry.py run --kind proof --case literal-vector-projection --compiler "$COMPACTC" --compiler-receipt "$RUNNER_TEMP/pr841-runtime120-proof/compiler-recipe/receipt.json" --output "$RUNNER_TEMP/pr841-runtime120-proof/compact-vector-projection-proof" --target-dir "$RUNNER_TEMP/pr841-runtime120-proof/cargo-target" --zkir "$ZKIR"
 
       - name: Qualify wide-zero multiplication proofs
         id: wide_zero_proof
@@ -1936,26 +1938,28 @@ jobs:
 
       - name: Qualify constant-valued Vector index proofs
         run: |
-          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_constant_valued_vector_indices_proof_runtime120.py --constant-valued-indices --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --output "$RUNNER_TEMP/compact-constant-valued-vector-proof" --readable-sdk --readable-sdk-profile runtime120-readable16-valued-vector-proof-v1
+          ZKIR="$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir"
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -I -S -B tools/compact-rust-backend/pr841_runtime120_ci_entry.py run --kind proof --case constant-valued-vector-indices --compiler "$COMPACTC" --compiler-receipt "$RUNNER_TEMP/pr841-runtime120-proof/compiler-recipe/receipt.json" --output "$RUNNER_TEMP/pr841-runtime120-proof/compact-constant-valued-vector-proof" --target-dir "$RUNNER_TEMP/pr841-runtime120-proof/cargo-target" --zkir "$ZKIR"
 
       - name: Qualify Map size expression proofs
         run: |
-          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_map_size_expression_proof_runtime120.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --output "$RUNNER_TEMP/compact-map-size-expression-proof" --readable-sdk --readable-sdk-profile runtime120-readable16-proof-v1
+          ZKIR="$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir"
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -I -S -B tools/compact-rust-backend/pr841_runtime120_ci_entry.py run --kind proof --case map-size-expression --compiler "$COMPACTC" --compiler-receipt "$RUNNER_TEMP/pr841-runtime120-proof/compiler-recipe/receipt.json" --output "$RUNNER_TEMP/pr841-runtime120-proof/compact-map-size-expression-proof" --target-dir "$RUNNER_TEMP/pr841-runtime120-proof/cargo-target" --zkir "$ZKIR"
 
       - name: Qualify selected direct Fold proofs
         run: |
           ZKIR="$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir"
-          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_direct_fold_proof_runtime120.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --zkir "$ZKIR" --output "$RUNNER_TEMP/compact-direct-fold-proof" --readable-sdk --readable-sdk-profile runtime120-readable16-direct-fold-proof-v1
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -I -S -B tools/compact-rust-backend/pr841_runtime120_ci_entry.py run --kind proof --case direct-fold --compiler "$COMPACTC" --compiler-receipt "$RUNNER_TEMP/pr841-runtime120-proof/compiler-recipe/receipt.json" --output "$RUNNER_TEMP/pr841-runtime120-proof/compact-direct-fold-proof" --target-dir "$RUNNER_TEMP/pr841-runtime120-proof/cargo-target" --zkir "$ZKIR"
 
       - name: Qualify selected Field return-wrapper proofs
         run: |
           ZKIR="$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir"
-          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_field_return_wrappers_proof_runtime120.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --zkir "$ZKIR" --output "$RUNNER_TEMP/compact-field-wrappers-proof" --readable-sdk --readable-sdk-profile runtime120-readable16-field-proof-v1
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -I -S -B tools/compact-rust-backend/pr841_runtime120_ci_entry.py run --kind proof --case field-return-wrappers --compiler "$COMPACTC" --compiler-receipt "$RUNNER_TEMP/pr841-runtime120-proof/compiler-recipe/receipt.json" --output "$RUNNER_TEMP/pr841-runtime120-proof/compact-field-wrappers-proof" --target-dir "$RUNNER_TEMP/pr841-runtime120-proof/cargo-target" --zkir "$ZKIR"
 
       - name: Qualify selected tuple return-wrapper proofs
         run: |
           ZKIR="$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir"
-          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_tuple_return_wrappers_proof_runtime120.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --zkir "$ZKIR" --output "$RUNNER_TEMP/compact-tuple-wrappers-proof" --readable-sdk --readable-sdk-profile runtime120-readable16-tuple-proof-v1
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -I -S -B tools/compact-rust-backend/pr841_runtime120_ci_entry.py run --kind proof --case tuple-return-wrappers --compiler "$COMPACTC" --compiler-receipt "$RUNNER_TEMP/pr841-runtime120-proof/compiler-recipe/receipt.json" --output "$RUNNER_TEMP/pr841-runtime120-proof/compact-tuple-wrappers-proof" --target-dir "$RUNNER_TEMP/pr841-runtime120-proof/cargo-target" --zkir "$ZKIR"
 
       - name: Qualify selected original DID functional proof
         run: |
@@ -1984,7 +1988,7 @@ jobs:
       - name: Qualify selected Unit mutation initializer proofs
         run: |
           ZKIR="$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir"
-          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_unit_mutation_initializers_proof_runtime120.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --zkir "$ZKIR" --output "$RUNNER_TEMP/compact-unit-initializers-proof" --readable-sdk --readable-sdk-profile runtime120-readable16-unit-proof-v1
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -I -S -B tools/compact-rust-backend/pr841_runtime120_ci_entry.py run --kind proof --case unit-mutation-initializers --compiler "$COMPACTC" --compiler-receipt "$RUNNER_TEMP/pr841-runtime120-proof/compiler-recipe/receipt.json" --output "$RUNNER_TEMP/pr841-runtime120-proof/compact-unit-initializers-proof" --target-dir "$RUNNER_TEMP/pr841-runtime120-proof/cargo-target" --zkir "$ZKIR"
 
       - name: Retain failed wide-zero proof diagnostics
         if: failure() && steps.wide_zero_proof.outcome == 'failure'
@@ -2017,32 +2021,16 @@ jobs:
             ${{ runner.temp }}/compact-did-zero-timestamp-proof/generated/
             ${{ runner.temp }}/compact-wide-zero-proof/receipt.json
             ${{ runner.temp }}/compact-wide-zero-proof/generated/
-            ${{ runner.temp }}/compact-constant-valued-vector-proof/receipt.json
-            ${{ runner.temp }}/compact-constant-valued-vector-proof/logs/
-            ${{ runner.temp }}/compact-constant-valued-vector-proof/*.stdout
-            ${{ runner.temp }}/compact-constant-valued-vector-proof/*.stderr
-            ${{ runner.temp }}/compact-constant-valued-vector-proof/proof-material.json
-            ${{ runner.temp }}/compact-constant-valued-vector-proof/generated/
-            ${{ runner.temp }}/compact-vector-projection-proof/receipt.json
-            ${{ runner.temp }}/compact-vector-projection-proof/logs/
-            ${{ runner.temp }}/compact-vector-projection-proof/*.stdout
-            ${{ runner.temp }}/compact-vector-projection-proof/*.stderr
-            ${{ runner.temp }}/compact-vector-projection-proof/proof-material.json
-            ${{ runner.temp }}/compact-vector-projection-proof/generated/
-            ${{ runner.temp }}/compact-field-wrappers-proof/receipt.json
-            ${{ runner.temp }}/compact-field-wrappers-proof/generated/
-            ${{ runner.temp }}/compact-tuple-wrappers-proof/receipt.json
-            ${{ runner.temp }}/compact-tuple-wrappers-proof/generated/
-            ${{ runner.temp }}/compact-unit-initializers-proof/receipt.json
-            ${{ runner.temp }}/compact-unit-initializers-proof/generated/
-            ${{ runner.temp }}/compact-map-size-expression-proof/receipt.json
-            ${{ runner.temp }}/compact-map-size-expression-proof/logs/
-            ${{ runner.temp }}/compact-map-size-expression-proof/*.stdout
-            ${{ runner.temp }}/compact-map-size-expression-proof/*.stderr
-            ${{ runner.temp }}/compact-map-size-expression-proof/proof-material.json
-            ${{ runner.temp }}/compact-map-size-expression-proof/generated/
-            ${{ runner.temp }}/compact-direct-fold-proof/receipt.json
-            ${{ runner.temp }}/compact-direct-fold-proof/generated/
+            ${{ runner.temp }}/pr841-runtime120-proof/compiler-recipe/receipt.json
+            ${{ runner.temp }}/pr841-runtime120-proof/*.json
+            ${{ runner.temp }}/pr841-runtime120-proof/*.log
+            ${{ runner.temp }}/pr841-runtime120-proof/*.go.claim*
+            ${{ runner.temp }}/pr841-runtime120-proof/compact-*/receipt.json
+            ${{ runner.temp }}/pr841-runtime120-proof/compact-*/logs/
+            ${{ runner.temp }}/pr841-runtime120-proof/compact-*/*.stdout
+            ${{ runner.temp }}/pr841-runtime120-proof/compact-*/*.stderr
+            ${{ runner.temp }}/pr841-runtime120-proof/compact-*/proof-material.json
+            ${{ runner.temp }}/pr841-runtime120-proof/compact-*/generated/
           if-no-files-found: ignore
 
   did-primitive-reducers:
@@ -2379,7 +2367,7 @@ jobs:
           python3 tools/compact-rust-backend/record_compiler_recipe.py --compiler "$COMPACTC" --output "$RUNNER_TEMP/compact-vector-component-products-recipe"
           ZKIR="$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir"
           TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
-          env -u LD_LIBRARY_PATH nix develop .#compiler --command /usr/bin/env -u LD_LIBRARY_PATH /usr/bin/python3.14 -I -S -B -X faulthandler -u -c '
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command /usr/bin/env -u LD_LIBRARY_PATH -u NODE_PATH -u NODE_OPTIONS /usr/bin/python3.14 -I -S -B -X faulthandler -u -c '
           import hashlib, os, stat, sys
           path, expected, *args = sys.argv[1:]
           fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)

@@ -297,6 +297,35 @@ class ReceiptTests(unittest.TestCase):
 
 
 class WorkflowOwnershipTests(unittest.TestCase):
+    def test_runtime120_readable_cases_use_distinct_signed_ci_entry(self):
+        import re
+        workflow = (owner.ROOT / '.github/workflows/build-compiler.yml').read_text()
+        sdk = workflow.split('  generated-api:\n', 1)[1].split('  build:\n', 1)[0]
+        proof = workflow.split('  build:\n', 1)[1].split('  product-proofs:\n', 1)[0]
+        expected = {
+            'sdk': {'constant-vector-projection', 'constant-valued-vector-indices',
+                    'map-size-expression', 'direct-fold', 'field-return-wrappers',
+                    'tuple-return-wrappers', 'unit-mutation-initializers'},
+            'proof': {'literal-vector-projection', 'constant-valued-vector-indices',
+                      'map-size-expression', 'direct-fold', 'field-return-wrappers',
+                      'tuple-return-wrappers', 'unit-mutation-initializers'},
+        }
+        for kind, section in (('sdk', sdk), ('proof', proof)):
+            with self.subTest(kind=kind):
+                calls = re.findall(r'pr841_runtime120_ci_entry\.py run --kind '
+                                   + kind + r' --case ([a-z-]+)', section)
+                self.assertEqual(len(calls), 7)
+                self.assertEqual(set(calls), expected[kind])
+                self.assertIn('record_compiler_recipe.py --compiler "$COMPACTC"', section)
+                self.assertIn("free_disk: 'true'", section)
+                self.assertIn('df -BG "$RUNNER_TEMP"', section)
+                self.assertIn('mkdir -m 700 "$RUNNER_TEMP/pr841-runtime120-' + kind + '"', section)
+                self.assertIn('${{ runner.temp }}/pr841-runtime120-' + kind
+                              + '/compiler-recipe/receipt.json', section)
+                self.assertIn('${{ runner.temp }}/pr841-runtime120-' + kind
+                              + '/*.go.claim*', section)
+                self.assertNotRegex(section, r'check_[a-z_]+_runtime120\.py --compiler')
+
     def test_wide_zero_api_upload_retains_generated_sources_on_its_runner(self):
         workflow = (owner.ROOT / '.github/workflows/build-compiler.yml').read_text()
         api = workflow.split('  generated-api:\n', 1)[1].split('  build:\n', 1)[0]
@@ -1072,6 +1101,7 @@ if stage == 'zkir': print('/mock/zkir-v3-package')
         self.assertIn('record_compiler_recipe.py --compiler "$COMPACTC"', step)
         launcher = (owner.ROOT / 'tools/compact-rust-backend/pr841_first_owner_launcher.py').read_bytes()
         self.assertIn('pr841_first_owner_launcher.py', step)
+        self.assertIn('nix develop .#compiler --command /usr/bin/env -u LD_LIBRARY_PATH -u NODE_PATH -u NODE_OPTIONS /usr/bin/python3.14', step)
         self.assertIn(hashlib.sha256(launcher).hexdigest(), step)
         self.assertIn('OWNER = "tools/compact-rust-backend/check_vector_component_products_proof.py"',
                       launcher.decode())

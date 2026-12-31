@@ -196,6 +196,21 @@ def _capability():
         need(_CAPABILITY_PID == os.getpid(), 'runtime120 capability cannot cross a fork')
         return _CAPABILITY
     env = os.environ
+    ci_keys = {key for key in env if key.startswith('RUNTIME120_CI_')}
+    if ci_keys:
+        need(ci_keys == {'RUNTIME120_CI_POLICY', 'RUNTIME120_CI_SESSION',
+                         'RUNTIME120_CI_CLAIM', 'RUNTIME120_CI_CAP_FD'}
+             and not any(key.startswith('RUNTIME120_') and key not in ci_keys
+                     for key in env)
+             and not any(key in env for key in MIXED_MARKERS)
+             and not any(key.startswith('COMPACT_VECTOR_QUALIFICATION_') for key in env),
+             'mixed runtime120 SDK-execution grants refused')
+        import pr841_runtime120_ci_entry as ci
+        admitted = ci.verify_child('sdk', None)
+        need(type(admitted) is dict and admitted.get('case') in CASE_OWNERS,
+             'finite runtime120 CI SDK case required')
+        _CAPABILITY, _CAPABILITY_PID = admitted, os.getpid()
+        return _CAPABILITY
     need(all(env.get(key) for key in _LOCATORS)
          and not any(key in env for key in MIXED_MARKERS)
          and not any(key.startswith('COMPACT_VECTOR_QUALIFICATION_') for key in env),
