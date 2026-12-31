@@ -59,3 +59,6 @@ __pycache__/
 /tools/compact-rust-backend/tests/current-emission-native/ci-source.json
 /tools/compact-rust-backend/tests/current-emission-native/ci-staging-admission.json
 /tools/compact-rust-backend/tests/current-emission-native/ci-reproduction.json
+# Authenticated Source430 transfer output; source430_pr841_transfer checks the
+# exact generated namespace and bytes before and after original owners.
+/tools/compact-rust-backend/tests/current-emission-corpus-source430/
