@@ -285,6 +285,6 @@
     "bytes": 247016,
     "job": "fixture-freshness",
     "path": ".github/workflows/build-compiler.yml",
-    "sha256": "8fd2824472053ff7c4a0a0652cdc0405e8128e42b5482509708bdeed13f70b91"
+    "sha256": "b1ad7960c9b0305e52077b41171d415c6a5b8f4021bede52b954dd36b80e50ab"
   }
 }

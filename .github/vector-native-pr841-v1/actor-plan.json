@@ -2,7 +2,7 @@
   "bootstrap": {
     "bytes": 24925,
     "path": ".github/scripts/native_vector_pr841_closed_entry.py",
-    "sha256": "5dbbec6b46689bfba2b5cc68d685449325243d84f5b6fd746238428ad6ae5322"
+    "sha256": "e4191cb0fe1798db75d9121e61985ca4373527978185b194adb697e5eb78a682"
   },
   "code": {
     ".github/local-ci/original7/resource_ledger.py": {
@@ -76,9 +76,9 @@
       "sha256": "778584ea7030bbdff2f9a965b2bf4b46106db1771cf8a5b569e9f95e66bfc4f8"
     },
     ".github/scripts/source430_pr841_transfer.py": {
-      "bytes": 24584,
+      "bytes": 24668,
       "path": ".github/scripts/source430_pr841_transfer.py",
-      "sha256": "e4898913d9950511dbbbdcf50659a57b2c834a884dec07c64ee0f62bd952526a"
+      "sha256": "83654b6e69b44c3b9d1750b0f75730f8087fd9497775a30191dfe2e1c9f113fe"
     },
     ".github/scripts/source430_static_transport.py": {
       "bytes": 16524,

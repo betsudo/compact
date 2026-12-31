@@ -305,10 +305,10 @@ def candidate(root, request, policy, context, *, api, check):
     key_pin = pin(KEY, bodies[KEY])
     subject = reader.signed_subject(root, subject_pin, signature_pin, key_pin)
     import authorize_current_emission_corpus as delegated_tools
+    tools_before = reader.system_tools_contract(subject, delegated_tools)
     need(subject['schema'] == scope.SUBJECT_SCHEMA
          and subject['profile'] == render.PROFILE
          and subject['repository'] == context['repository']
-         and subject['systemTools'] == delegated_tools.tools()
          and subject['workflow']['path'] == scope.WORKFLOW
          and subject['workflow']['job'] == scope.JOB
          and subject['expectedRoles'] == pin(ROLES, bodies[ROLES])
@@ -417,6 +417,7 @@ def candidate(root, request, policy, context, *, api, check):
         admission=mode(outputs[render.FUTURE[0]], root),
         reproduction=mode(outputs[render.FUTURE[1]], root),
         map=mode(outputs[render.FUTURE[6]], root))
+    reader.system_tools_contract(subject, delegated_tools, tools_before)
     check()
     return dict(roles=seven, transfer=transfer)
 
