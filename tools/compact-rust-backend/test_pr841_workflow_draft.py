@@ -31,6 +31,8 @@ import tempfile
 import textwrap
 import unittest
 
+import pr841_runtime120_ci_entry as ci_gate
+
 
 ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW = ROOT / ".github/workflows/build-compiler.yml"
@@ -122,7 +124,7 @@ def readable_commands(workflow, job):
     body = workflow.split("  " + job + ":\n", 1)[1]
     body = re.split(r"(?m)^  [a-z][a-z0-9-]*:\n", body, maxsplit=1)[0]
     return [shlex.split(line.strip()) for line in body.splitlines()
-            if "--readable-sdk-profile " in line]
+            if "pr841_runtime120_ci_entry.py run " in line]
 
 
 class WorkflowDraftTests(unittest.TestCase):
@@ -263,57 +265,54 @@ class WorkflowDraftTests(unittest.TestCase):
                 "name='.github/pr831-cohort-fixture/expected-roles.json'"))
 
     def assert_readable_owner_roster(self, workflow):
-        # Keep every original mode, source, argv and output while selecting its
-        # independently admitted runtime120 owner. A profile count alone misses
-        # a script substituted into another owner's slot.
+        # The signed CI entry owns the original script/profile/source mapping.
+        # The workflow must retain every distinct case and exact material path.
         api = (
-            ("constant_vector_projection", "vector-projection", None),
-            ("constant_vector_projection", "constant-valued-vector",
+            ("constant-vector-projection", "vector-projection", "check_constant_vector_projection_runtime120.py", None),
+            ("constant-valued-vector-indices", "constant-valued-vector", "check_constant_vector_projection_runtime120.py",
              "examples/rust_backend/constant_valued_vector_indices.compact"),
-            ("map_size_expression", "map-size-expression", None),
-            ("direct_fold", "direct-fold", None),
-            ("field_return_wrappers", "field-wrappers", None),
-            ("tuple_return_wrappers", "tuple-wrappers", None),
-            ("unit_mutation_initializers", "unit-initializers", None),
+            ("map-size-expression", "map-size-expression", "check_map_size_expression_runtime120.py", None),
+            ("direct-fold", "direct-fold", "check_direct_fold_runtime120.py", None),
+            ("field-return-wrappers", "field-wrappers", "check_field_return_wrappers_runtime120.py", None),
+            ("tuple-return-wrappers", "tuple-wrappers", "check_tuple_return_wrappers_runtime120.py", None),
+            ("unit-mutation-initializers", "unit-initializers", "check_unit_mutation_initializers_runtime120.py", None),
         )
         proofs = (
-            ("constant_vector_projection", "vector-projection", "literal-vector", False),
-            ("constant_valued_vector_indices", "constant-valued-vector", "valued-vector", True),
-            ("map_size_expression", "map-size-expression", "", False),
-            ("direct_fold", "direct-fold", "direct-fold", False),
-            ("field_return_wrappers", "field-wrappers", "field", False),
-            ("tuple_return_wrappers", "tuple-wrappers", "tuple", False),
-            ("unit_mutation_initializers", "unit-initializers", "unit", False),
+            ("literal-vector-projection", "vector-projection", "check_constant_vector_projection_proof_runtime120.py", "literal-vector", None),
+            ("constant-valued-vector-indices", "constant-valued-vector", "check_constant_valued_vector_indices_proof_runtime120.py", "valued-vector", "constant-valued-indices"),
+            ("map-size-expression", "map-size-expression", "check_map_size_expression_proof_runtime120.py", "", None),
+            ("direct-fold", "direct-fold", "check_direct_fold_proof_runtime120.py", "direct-fold", None),
+            ("field-return-wrappers", "field-wrappers", "check_field_return_wrappers_proof_runtime120.py", "field", None),
+            ("tuple-return-wrappers", "tuple-wrappers", "check_tuple_return_wrappers_proof_runtime120.py", "tuple", None),
+            ("unit-mutation-initializers", "unit-initializers", "check_unit_mutation_initializers_proof_runtime120.py", "unit", None),
         )
         prefix = ["env", "-u", "LD_LIBRARY_PATH", "nix", "develop", ".#compiler",
-                  "--command", "python3", "-X", "faulthandler", "-u"]
+                  "--command", "python3", "-I", "-S", "-B",
+                  "tools/compact-rust-backend/pr841_runtime120_ci_entry.py", "run"]
         expected_api = []
-        for script, output, source in api:
-            argv = prefix + [f"tools/compact-rust-backend/check_{script}_runtime120.py",
-                             "--compiler", "$GITHUB_WORKSPACE/result/bin/compactc"]
-            if source:
-                argv += ["--source", source]
-            destination = "$RUNNER_TEMP/compact-" + output
-            argv += ["--output", destination, "--report", destination + ".json",
-                     "--ts-runtime", "$TS_RUNTIME", "--readable-sdk",
-                     "--readable-sdk-profile", "runtime120-readable16-v1"]
-            expected_api.append(argv)
+        for case, output, script, source in api:
+            self.assertEqual(ci_gate.SDK[case],
+                             (script, "runtime120-readable16-v1", source))
+            expected_api.append(prefix + [
+                "--kind", "sdk", "--case", case, "--compiler", "$COMPACTC",
+                "--compiler-receipt", "$RUNNER_TEMP/pr841-runtime120-sdk/compiler-recipe/receipt.json",
+                "--output", "$RUNNER_TEMP/pr841-runtime120-sdk/compact-" + output,
+                "--target-dir", "$RUNNER_TEMP/pr841-runtime120-sdk/cargo-target",
+                "--ts-runtime", "$TS_RUNTIME"])
         expected_proofs = []
-        for script, output, profile_name, valued in proofs:
-            argv = prefix + [f"tools/compact-rust-backend/check_{script}_proof_runtime120.py"]
-            if valued:
-                argv += ["--constant-valued-indices"]
-            argv += ["--compiler", "$GITHUB_WORKSPACE/result/bin/compactc"]
-            if script in {"direct_fold", "field_return_wrappers",
-                          "tuple_return_wrappers", "unit_mutation_initializers"}:
-                argv += ["--zkir", "$ZKIR"]
+        for case, output, script, profile_name, extra in proofs:
             profile = "runtime120-readable16-" + (profile_name + "-" if profile_name else "") + "proof-v1"
-            argv += ["--output", "$RUNNER_TEMP/compact-" + output + "-proof",
-                     "--readable-sdk", "--readable-sdk-profile", profile]
-            expected_proofs.append(argv)
+            self.assertEqual(ci_gate.PROOF[case], (script, profile, extra))
+            expected_proofs.append(prefix + [
+                "--kind", "proof", "--case", case, "--compiler", "$COMPACTC",
+                "--compiler-receipt", "$RUNNER_TEMP/pr841-runtime120-proof/compiler-recipe/receipt.json",
+                "--output", "$RUNNER_TEMP/pr841-runtime120-proof/compact-" + output + "-proof",
+                "--target-dir", "$RUNNER_TEMP/pr841-runtime120-proof/cargo-target",
+                "--zkir", "$ZKIR"])
         self.assertEqual(readable_commands(workflow, "generated-api"), expected_api)
         self.assertEqual(readable_commands(workflow, "build"), expected_proofs)
-        self.assertEqual(sum("--readable-sdk-profile " in line for line in workflow.splitlines()), 14)
+        self.assertEqual(len(readable_commands(workflow, "generated-api"))
+                         + len(readable_commands(workflow, "build")), 14)
         self.assertNotIn("--readable-sdk-profile pr831-cohort-v1", workflow)
 
     def test_readable_owner_roster_has_seven_api_and_seven_proof_calls(self):
@@ -321,13 +320,14 @@ class WorkflowDraftTests(unittest.TestCase):
 
     def test_readable_owner_roster_refuses_substituted_script_or_arguments(self):
         changes = (
-            self.workflow.replace("check_map_size_expression_runtime120.py",
-                                  "check_direct_fold_runtime120.py", 1),
-            self.workflow.replace("--source examples/rust_backend/constant_valued_vector_indices.compact",
-                                  "--source examples/rust_backend/constant_vector_projection.compact", 1),
-            self.workflow.replace("--constant-valued-indices", "", 1),
-            self.workflow.replace("--readable-sdk-profile runtime120-readable16-field-proof-v1",
-                                  "--readable-sdk-profile runtime120-readable16-tuple-proof-v1", 1),
+            self.workflow.replace("--kind sdk --case map-size-expression",
+                                  "--kind sdk --case direct-fold", 1),
+            self.workflow.replace("--kind sdk --case constant-valued-vector-indices",
+                                  "--kind sdk --case constant-vector-projection", 1),
+            self.workflow.replace("--kind proof --case field-return-wrappers",
+                                  "--kind proof --case tuple-return-wrappers", 1),
+            self.workflow.replace("pr841-runtime120-proof/cargo-target\" --zkir \"$ZKIR\"",
+                                  "pr841-runtime120-proof/cargo-target\" --zkir \"$OTHER_ZKIR\"", 1),
         )
         for changed in changes:
             self.assertNotEqual(changed, self.workflow)
