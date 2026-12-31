@@ -6,6 +6,7 @@
 
 import copy
 import hashlib
+import json
 import os
 from pathlib import Path
 import stat
@@ -13,6 +14,7 @@ import subprocess
 import tempfile
 from types import SimpleNamespace
 import unittest
+from unittest import mock
 import zipfile
 
 import source430_pr841_transfer as transfer
@@ -97,7 +99,66 @@ class TransferTest(unittest.TestCase):
                          transfer.ARTIFACT_TEMPLATE.format(**CONTEXT))
         self.assertEqual(receipt['producer']['conclusion'], 'success')
         self.assertEqual(set(transfer.members(self.path)), transfer.MEMBERS)
-        self.assertEqual(len(transfer.MEMBERS), 17)
+        self.assertEqual(len(transfer.MEMBERS), 18)
+
+    def test_fixture_source_v2_uses_producer_body_and_refuses_other_bytes(self):
+        producer = b'{"job":"fixture"}\n'
+        consumer = b'{"job":"native"}\n'
+        source = transfer.pin(transfer.NATIVE_REPRO, producer)
+        admission = {'qualification': {'nativeSourceV2': source}}
+        bodies = {transfer.NATIVE_REPRO: producer}
+        self.assertEqual(transfer.fixture_native_source(admission, bodies),
+                         (source, producer))
+        self.assertNotEqual(producer, consumer)
+        with self.assertRaisesRegex(ValueError, 'fixture Source-v2 body differs'):
+            transfer.fixture_native_source(admission,
+                                           {transfer.NATIVE_REPRO: consumer})
+        wrong = copy.deepcopy(admission)
+        wrong['qualification']['nativeSourceV2']['path'] = 'other.json'
+        with self.assertRaisesRegex(ValueError, 'fixture Source-v2 body differs'):
+            transfer.fixture_native_source(wrong, bodies)
+        fixture(self.path, omit=transfer.NATIVE_REPRO)
+        with self.assertRaises(ValueError):
+            transfer.members(self.path)
+        fixture(self.path, duplicate=transfer.NATIVE_REPRO)
+        with self.assertRaises(ValueError):
+            transfer.members(self.path)
+
+    def test_pack_retains_only_pinned_fixture_source_v2(self):
+        base = Path(self.temp.name).resolve()
+        root, inputs, receipts = (base / name for name in ('root', 'inputs', 'receipts'))
+        for directory in (root, inputs, receipts):
+            directory.mkdir()
+        producer = b'{"schema":"fixture-source-v2"}\n'
+        source_pin = transfer.pin(transfer.NATIVE_REPRO, producer)
+        admission = {'qualification': {'nativeSourceV2': source_pin}}
+        for name in sorted(transfer.MEMBERS - {transfer.RECEIPT}):
+            directory = inputs if name in transfer.STATIC else root
+            path = directory / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            body = (producer if name == transfer.NATIVE_REPRO else
+                    (json.dumps(admission) + '\n').encode()
+                    if name == transfer.render.FUTURE[0] else name.encode())
+            path.write_bytes(body)
+        outputs = {name: transfer.pin(name, (root / name).read_bytes())
+                   for name in transfer.render.FUTURE}
+        receipt = dict(schema='root-delegated-pr841-runtime120-hydration-caller-receipt/v1',
+                       context=self.context, qualified=False, source430Issued=False,
+                       outputs=outputs)
+        (receipts / transfer.RECEIPT).write_text(json.dumps(receipt) + '\n')
+        static = copy.deepcopy(transfer.render.STATIC_TRANSPORT)
+        for key, name in (('staticArchive', transfer.STATIC[0]),
+                          ('staticIndex', transfer.STATIC[1])):
+            static[key] = transfer.pin(name, (inputs / name).read_bytes())
+        with mock.patch.dict(transfer.render.STATIC_TRANSPORT, static, clear=True), \
+                mock.patch.dict(os.environ, {'GITHUB_JOB': transfer.scope.JOB}):
+            output = base / 'first'
+            manifest = transfer.pack(root, inputs, receipts, output, self.context)
+            self.assertEqual((output / transfer.NATIVE_REPRO).read_bytes(), producer)
+            self.assertEqual(manifest['members'][transfer.NATIVE_REPRO], source_pin)
+            (root / transfer.NATIVE_REPRO).write_bytes(b'{"schema":"native-job"}\n')
+            with self.assertRaisesRegex(ValueError, 'Software pin changed'):
+                transfer.pack(root, inputs, receipts, base / 'second', self.context)
 
     def test_service_refuses_other_run_head_attempt_job_and_digest(self):
         for field, changed in [('id', 123457), ('run_attempt', 3),

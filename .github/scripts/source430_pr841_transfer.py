@@ -39,10 +39,13 @@ SUBJECT = '.github/pr841-source430-fixture/delegation.json'
 SIGNATURE = SUBJECT + '.asc'
 KEY = render.previous.KEY['path']
 ROLES = '.github/pr841-source430-fixture/expected-roles.json'
+NATIVE_REPRO = (render.previous.v2.TOOLS +
+                'tests/current-emission-native/ci-reproduction.json')
 STATIC = (render.STATIC_TRANSPORT['staticArchive']['path'],
           render.STATIC_TRANSPORT['staticIndex']['path'],
           *sorted(static.CONTROLS))
 MEMBERS = frozenset((*render.FUTURE, RECEIPT, SUBJECT, SIGNATURE, KEY, ROLES,
+                     NATIVE_REPRO,
                      *STATIC))
 MAX_ZIP = 128 * 1024**2
 MAX_EXPANDED = 192 * 1024**2
@@ -199,6 +202,15 @@ def members(zip_path):
 
 def whole(root, value, *, limit=MAX_METADATA):
     return reader.pin(root, value, limit=limit)
+
+
+def fixture_native_source(admission, bodies):
+    """Use the fixture job's authenticated Source-v2, never the consumer job's."""
+    source = admission['qualification']['nativeSourceV2']
+    need(source['path'] == NATIVE_REPRO
+         and pin(NATIVE_REPRO, bodies[NATIVE_REPRO]) == source,
+         'fixture Source-v2 body differs from signed Source430 admission')
+    return source, bodies[NATIVE_REPRO]
 
 
 def materialize_inputs(inputs_root, bodies):
@@ -359,6 +371,7 @@ def candidate(root, request, policy, context, *, api, check):
              'downstream current source mode differs')
     admission = render.decode(bodies[render.FUTURE[0]])
     q = admission['qualification']
+    native_source_v2 = fixture_native_source(admission, bodies)
     scheme = render.decode(whole(root, next(
         {k: row[k] for k in ('path', 'bytes', 'sha256')}
         for row in current['rows'] if row['path'] == '.github/scheme-ci/current.json')))
@@ -367,7 +380,7 @@ def candidate(root, request, policy, context, *, api, check):
     arguments = dict(root_identity=receipt['rootIdentity'], current_context=context,
         source_candidate=(subject['sourceCandidate'], whole(root, subject['sourceCandidate'])),
         compiler69=compiler69, history_admission=admission['historyAdmission'],
-        native_source_v2=(q['nativeSourceV2'], whole(root, q['nativeSourceV2'])),
+        native_source_v2=native_source_v2,
         current_sources=(current_pin, bodies[render.FUTURE[5]]),
         expected_roles=(roles_pin, bodies[ROLES]),
         historical_roles=(render.HISTORICAL_ROLES, whole(root, render.HISTORICAL_ROLES)),
@@ -438,13 +451,18 @@ def pack(root, inputs_root, receipt_root, output, context):
          and type(receipt.get('outputs')) is dict
          and set(receipt['outputs']) == set(render.FUTURE),
          'issuer native consumer receipt required before transfer')
+    admission = render.decode(whole(root, receipt['outputs'][render.FUTURE[0]]))
+    native_pin = admission['qualification']['nativeSourceV2']
+    need(native_pin['path'] == NATIVE_REPRO,
+         'fixture Source-v2 role differs from signed Source430 admission')
+    native_raw = whole(root, native_pin)
     output.mkdir(mode=0o700)
     for name in sorted(MEMBERS):
         source = ((receipt_root / RECEIPT) if name == RECEIPT else
                   (inputs_root / name) if name in STATIC else root / name)
         target = output / name
         target.parent.mkdir(parents=True, exist_ok=True)
-        raw = source.read_bytes()
+        raw = native_raw if name == NATIVE_REPRO else source.read_bytes()
         if name in render.FUTURE:
             need(pin(name, raw) == receipt['outputs'][name],
                  'issuer output changed during transfer staging')
