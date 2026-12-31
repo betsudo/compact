@@ -266,6 +266,23 @@ def _event(path):
     return decode(raw)
 
 
+def commit_parents(head, tree):
+    """Read the commit object's parents, including in a depth-one checkout."""
+    raw = git('cat-file', '-p', head)
+    header, separator, _ = raw.partition(b'\n\n')
+    lines = header.splitlines()
+    need(separator and lines and lines[0] == b'tree ' + tree.encode(),
+         'actual commit object/tree required')
+    parents = []
+    for line in lines[1:]:
+        if line.startswith(b'parent'):
+            match = re.fullmatch(rb'parent ([0-9a-f]{40})', line)
+            need(match is not None, 'canonical commit parent required')
+            parents.append(match.group(1).decode())
+    need(len(parents) == len(set(parents)), 'distinct commit parents required')
+    return parents
+
+
 def context(kind, environment=None):
     """Bind the real native runner, PR merge topology and signed workflow."""
     need(kind in CASES, 'one CI context kind required')
@@ -287,8 +304,7 @@ def context(kind, environment=None):
     head, tree = source_state()
     need(env.get('GITHUB_SHA') == head,
          'execution checkout differs from actual GitHub event SHA')
-    row = git('rev-list', '--parents', '-n', '1', 'HEAD').decode().split()
-    need(row and row[0] == head, 'actual commit parent roster required')
+    parents = commit_parents(head, tree)
     event_name = env['GITHUB_EVENT_NAME']
     if event_name == 'pull_request':
         event = _event(env.get('GITHUB_EVENT_PATH', ''))
@@ -299,10 +315,9 @@ def context(kind, environment=None):
         pr_head, pr_base = pr['head'].get('sha'), pr['base'].get('sha')
         need(all(type(value) is str and re.fullmatch('[0-9a-f]{40}', value)
                  for value in (pr_head, pr_base))
-             and row[1:] == [pr_base, pr_head] and head != pr_head,
+             and parents == [pr_base, pr_head] and head != pr_head,
              'actual PR merge checkout must have exact base/head parents')
     else:
-        need(len(row) >= 1, 'scheduled/manual event commit required')
         pr_head = pr_base = None
     return {'schema': 'compact-pr841-runtime120-ci-context/v1',
             'kind': kind, 'job': JOBS[kind], 'repository': 'betsudo/compact',

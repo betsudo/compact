@@ -73,6 +73,65 @@ class CaseRosterTests(unittest.TestCase):
             gate._mixed_grants({name: 'x' for name in gate.LOCATORS[:-1]})
 
 
+class ContextTopologyTests(unittest.TestCase):
+    def test_depth_one_pr_merge_retains_exact_commit_parents_and_refuses_wrong_event(self):
+        with tempfile.TemporaryDirectory(prefix='pr841-shallow-merge-') as tmp:
+            root = Path(tmp)
+            source = root / 'source'
+            source.mkdir()
+
+            def git(repo, *args):
+                return subprocess.check_output(
+                    ['/usr/bin/git', '-C', str(repo), *args],
+                    text=True, stderr=subprocess.STDOUT).strip()
+
+            git(source, 'init', '-b', 'main')
+            git(source, 'config', 'user.name', 'CI topology test')
+            git(source, 'config', 'user.email', 'ci-topology@example.invalid')
+            (source / 'common').write_text('common\n')
+            git(source, 'add', '.')
+            git(source, 'commit', '-m', 'common')
+            git(source, 'branch', 'feature')
+            (source / 'base').write_text('base\n')
+            git(source, 'add', '.')
+            git(source, 'commit', '-m', 'base')
+            base = git(source, 'rev-parse', 'HEAD')
+            git(source, 'checkout', 'feature')
+            (source / 'feature').write_text('feature\n')
+            git(source, 'add', '.')
+            git(source, 'commit', '-m', 'feature')
+            feature = git(source, 'rev-parse', 'HEAD')
+            git(source, 'checkout', 'main')
+            git(source, 'merge', '--no-ff', '-m', 'merge', 'feature')
+            merge = git(source, 'rev-parse', 'HEAD')
+            tree = git(source, 'rev-parse', 'HEAD^{tree}')
+            shallow = root / 'shallow'
+            subprocess.run(['/usr/bin/git', 'clone', '--quiet', '--depth', '1',
+                            source.as_uri(), str(shallow)], check=True)
+            self.assertEqual(git(shallow, 'rev-list', '--parents', '-n', '1', 'HEAD'),
+                             merge)
+            event = {'pull_request': {'head': {'sha': feature},
+                                      'base': {'sha': base}}}
+            ref = 'refs/pull/841/merge'
+            env = {'RUNNER_OS': 'Linux', 'RUNNER_ARCH': 'X64',
+                   'GITHUB_ACTIONS': 'true', 'GITHUB_REPOSITORY': 'betsudo/compact',
+                   'GITHUB_JOB': gate.JOBS['sdk'], 'GITHUB_EVENT_NAME': 'pull_request',
+                   'GITHUB_WORKFLOW_REF': 'betsudo/compact/' + gate.WORKFLOW + '@' + ref,
+                   'GITHUB_REF': ref, 'GITHUB_RUN_ID': '1', 'GITHUB_RUN_ATTEMPT': '1',
+                   'GITHUB_SHA': merge}
+            with mock.patch.object(gate, 'ROOT', shallow), \
+                 mock.patch.object(gate.sys, 'platform', 'linux'), \
+                 mock.patch.object(gate.platform, 'machine', return_value='x86_64'), \
+                 mock.patch.object(gate.os, 'geteuid', return_value=1000), \
+                 mock.patch.object(gate, '_event', return_value=event) as selected:
+                self.assertEqual(gate.commit_parents(merge, tree), [base, feature])
+                self.assertEqual(gate.context('sdk', env)['prHeadSHA'], feature)
+                selected.return_value = {'pull_request': {
+                    'head': {'sha': base}, 'base': {'sha': feature}}}
+                with self.assertRaisesRegex(ValueError, 'exact base/head parents'):
+                    gate.context('sdk', env)
+
+
 class ChildClaimTests(unittest.TestCase):
     def test_exact_token_claim_consumed_and_replay_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
