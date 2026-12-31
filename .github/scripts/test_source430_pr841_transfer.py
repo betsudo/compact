@@ -11,6 +11,7 @@ from pathlib import Path
 import stat
 import subprocess
 import tempfile
+from types import SimpleNamespace
 import unittest
 import zipfile
 
@@ -179,6 +180,49 @@ class TransferTest(unittest.TestCase):
             transfer.candidate(Path(self.temp.name), {}, {}, CONTEXT,
                 api=lambda path: called.append(path), check=lambda: None)
         self.assertEqual(called, [])
+
+    def test_zip_reads_allow_access_time_change_only(self):
+        state = self.path.lstat()
+        os.utime(self.path, ns=(state.st_mtime_ns - 86400 * 10**9,
+                                state.st_mtime_ns))
+        before = self.path.lstat()
+        receipt = self.verify()
+        transfer.members(self.path)
+        after = self.path.lstat()
+        if before.st_atime_ns != after.st_atime_ns:
+            self.assertNotEqual(before, after)
+        access_only = SimpleNamespace(**{
+            name: getattr(after, name) for name in (
+                'st_dev', 'st_ino', 'st_mode', 'st_nlink', 'st_uid', 'st_gid',
+                'st_size', 'st_mtime_ns', 'st_ctime_ns')},
+            st_atime_ns=after.st_atime_ns - 86400 * 10**9)
+        self.assertEqual(transfer.zip_identity(access_only),
+                         transfer.zip_identity(after))
+        transfer.require_unchanged_zip(
+            self.path, before, receipt['artifact']['sha256'])
+
+    def test_zip_second_read_refuses_replacement_and_mutation(self):
+        for mutation in ('replacement', 'mode', 'mtime', 'body'):
+            with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as directory:
+                path = Path(directory) / 'fixture.zip'
+                fixture(path)
+                before = path.lstat()
+                digest = hashlib.sha256(path.read_bytes()).hexdigest()
+                if mutation == 'replacement':
+                    replacement = Path(directory) / 'replacement.zip'
+                    fixture(replacement)
+                    os.replace(replacement, path)
+                elif mutation == 'mode':
+                    path.chmod(0o600)
+                elif mutation == 'mtime':
+                    os.utime(path, ns=(before.st_atime_ns,
+                                       before.st_mtime_ns + 10**9))
+                else:
+                    with path.open('r+b') as stream:
+                        stream.write(b'X')
+                with self.assertRaisesRegex(ValueError,
+                        'PR841 fixture ZIP (identity|digest) changed'):
+                    transfer.require_unchanged_zip(path, before, digest)
 
 
 if __name__ == '__main__':

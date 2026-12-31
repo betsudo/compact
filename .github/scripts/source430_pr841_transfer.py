@@ -70,6 +70,23 @@ def file_digest(path):
         return hashlib.file_digest(stream, 'sha256').hexdigest()
 
 
+def zip_identity(state):
+    """Bind file identity and writable metadata, excluding read-only atime."""
+    return (state.st_dev, state.st_ino, state.st_mode, state.st_nlink,
+            state.st_uid, state.st_gid, state.st_size,
+            state.st_mtime_ns, state.st_ctime_ns)
+
+
+def require_unchanged_zip(path, before, expected_digest):
+    """Refuse replacement or mutation across a second whole ZIP read."""
+    need(zip_identity(path.lstat()) == zip_identity(before),
+         'PR841 fixture ZIP identity changed after service')
+    need(file_digest(path) == expected_digest,
+         'PR841 fixture ZIP digest changed after service')
+    need(zip_identity(path.lstat()) == zip_identity(before),
+         'PR841 fixture ZIP identity changed during second digest')
+
+
 def ordinary_parents(root, name):
     current = Path(root)
     for part in Path(name).parts[:-1]:
@@ -253,9 +270,7 @@ def candidate(root, request, policy, context, *, api, check):
     custody = service(root, context, request['artifactID'], request['artifactDigest'],
                       artifact, run, jobs, zip_path)
     bodies = members(zip_path)
-    need(zip_path.lstat() == zip_state and
-         file_digest(zip_path) == custody['artifact']['sha256'],
-         'PR841 fixture ZIP changed after service verification')
+    require_unchanged_zip(zip_path, zip_state, custody['artifact']['sha256'])
     check()
     need(pin(STATIC[0], bodies[STATIC[0]]) == render.STATIC_TRANSPORT['staticArchive']
          and pin(STATIC[1], bodies[STATIC[1]]) == render.STATIC_TRANSPORT['staticIndex'],
