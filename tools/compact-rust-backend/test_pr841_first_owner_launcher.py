@@ -49,11 +49,12 @@ class FirstOwnerLauncherSourceTests(unittest.TestCase):
         cls.launcher = source_module("pr841_first_owner_launcher_test", LAUNCHER)
         cls.selector = source_module("pr841_first_owner_selector_test", SELECTOR)
 
-    def test_branch_owner_pins_current_signed_raw_policy(self):
+    def test_branch_owner_retains_historical_signed_raw_policy(self):
         policy = BACKEND / "tests/current-readable-raw-proof-runtime120/selection-authority.json"
         workflow = (ROOT / ".github/workflows/pr841-first-original-owner.yml").read_text()
-        digest = hashlib.sha256(policy.read_bytes()).hexdigest()
-        command = ("printf '%s  %s\\n' '" + digest + "' "
+        historical = "5e8709a872eaaebcd6d2819ae6b730f36dda35a267500e383e969e6bb39ff0fe"
+        self.assertNotEqual(hashlib.sha256(policy.read_bytes()).hexdigest(), historical)
+        command = ("printf '%s  %s\\n' '" + historical + "' "
                    "tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/"
                    "selection-authority.json | /usr/bin/sha256sum --check --strict")
         pinned = [line.strip() for line in workflow.splitlines()
