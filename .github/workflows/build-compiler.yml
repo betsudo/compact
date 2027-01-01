@@ -347,7 +347,7 @@ jobs:
           test -f tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/selection-authority.json
           test -f tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/selection-authority.json.asc
           test -f tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/code-closure.pr841.tsv
-          printf '%s  %s\n' '469bd28fa79c1f0adadeee188a74557dee1c4c71e03ed9497b945c89a2d5f110' \
+          printf '%s  %s\n' '8c5dbf8463777204f6a29cb892251a0dd62d74c8bee8cb982f299de84fea468a' \
             tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/code-closure.pr841.tsv | \
             /usr/bin/sha256sum --check --strict > /dev/null
           test -f .github/scripts/source430_pr841_native_entry.py
@@ -2323,7 +2323,7 @@ jobs:
           fi
           export COMPACT_VECTOR_QUALIFICATION_PROFILE=pr841-runtime120-v1
           code_manifest=tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/code-closure.pr841.tsv
-          printf '%s  %s\n' '469bd28fa79c1f0adadeee188a74557dee1c4c71e03ed9497b945c89a2d5f110' "$code_manifest" | /usr/bin/sha256sum --check --strict > /dev/null
+          printf '%s  %s\n' '8c5dbf8463777204f6a29cb892251a0dd62d74c8bee8cb982f299de84fea468a' "$code_manifest" | /usr/bin/sha256sum --check --strict > /dev/null
           while IFS=$'\t' read -r code_mode code_bytes code_sha code_path; do
             test -f "$code_path" && test ! -L "$code_path"
             code_parent="${code_path%/*}"
@@ -2400,7 +2400,7 @@ jobs:
                                      value.st_mtime_ns, value.st_ctime_ns)
               if stamp(before) != stamp(now) or stamp(before) != stamp(named):
                   raise SystemExit("retained first-owner entry rebound")
-          ' "$PWD/tools/compact-rust-backend/pr841_first_owner_launcher.py" '9161c12e4d003e94be0dff171f60f1e9844d8e14a3d6c10882265653017bc362' owner '469bd28fa79c1f0adadeee188a74557dee1c4c71e03ed9497b945c89a2d5f110' --compiler-receipt "$RUNNER_TEMP/compact-vector-component-products-recipe/receipt.json" --ts-runtime "$TS_RUNTIME" --zkir "$ZKIR" --output "$RUNNER_TEMP/compact-vector-component-products-proof" --current-readable-raw --current-readable-raw-profile pr841-runtime120-v1
+          ' "$PWD/tools/compact-rust-backend/pr841_first_owner_launcher.py" '9161c12e4d003e94be0dff171f60f1e9844d8e14a3d6c10882265653017bc362' owner '8c5dbf8463777204f6a29cb892251a0dd62d74c8bee8cb982f299de84fea468a' --compiler-receipt "$RUNNER_TEMP/compact-vector-component-products-recipe/receipt.json" --ts-runtime "$TS_RUNTIME" --zkir "$ZKIR" --output "$RUNNER_TEMP/compact-vector-component-products-proof" --current-readable-raw --current-readable-raw-profile pr841-runtime120-v1
 
       - name: Retain failed nested-product qualification diagnostics
         if: failure() && steps.vector_component_products.outcome == 'failure'
@@ -2426,7 +2426,7 @@ jobs:
           fi
           export COMPACT_VECTOR_QUALIFICATION_PROFILE=pr841-runtime120-v1
           code_manifest=tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/code-closure.pr841.tsv
-          printf '%s  %s\n' '469bd28fa79c1f0adadeee188a74557dee1c4c71e03ed9497b945c89a2d5f110' "$code_manifest" | /usr/bin/sha256sum --check --strict > /dev/null
+          printf '%s  %s\n' '8c5dbf8463777204f6a29cb892251a0dd62d74c8bee8cb982f299de84fea468a' "$code_manifest" | /usr/bin/sha256sum --check --strict > /dev/null
           while IFS=$'\t' read -r code_mode code_bytes code_sha code_path; do
             test -f "$code_path" && test ! -L "$code_path"
             code_parent="${code_path%/*}"
@@ -2497,7 +2497,7 @@ jobs:
           fi
           export COMPACT_VECTOR_QUALIFICATION_PROFILE=pr841-runtime120-v1
           code_manifest=tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/code-closure.pr841.tsv
-          printf '%s  %s\n' '469bd28fa79c1f0adadeee188a74557dee1c4c71e03ed9497b945c89a2d5f110' "$code_manifest" | /usr/bin/sha256sum --check --strict > /dev/null
+          printf '%s  %s\n' '8c5dbf8463777204f6a29cb892251a0dd62d74c8bee8cb982f299de84fea468a' "$code_manifest" | /usr/bin/sha256sum --check --strict > /dev/null
           while IFS=$'\t' read -r code_mode code_bytes code_sha code_path; do
             test -f "$code_path" && test ! -L "$code_path"
             code_parent="${code_path%/*}"
@@ -3197,7 +3197,7 @@ jobs:
           fi
           export COMPACT_VECTOR_QUALIFICATION_PROFILE=pr841-runtime120-v1
           code_manifest=tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/code-closure.pr841.tsv
-          printf '%s  %s\n' '469bd28fa79c1f0adadeee188a74557dee1c4c71e03ed9497b945c89a2d5f110' "$code_manifest" | /usr/bin/sha256sum --check --strict > /dev/null
+          printf '%s  %s\n' '8c5dbf8463777204f6a29cb892251a0dd62d74c8bee8cb982f299de84fea468a' "$code_manifest" | /usr/bin/sha256sum --check --strict > /dev/null
           while IFS=$'\t' read -r code_mode code_bytes code_sha code_path; do
             test -f "$code_path" && test ! -L "$code_path"
             code_parent="${code_path%/*}"
@@ -3430,7 +3430,7 @@ jobs:
           fi
           export COMPACT_VECTOR_QUALIFICATION_PROFILE=pr841-runtime120-v1
           code_manifest=tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/code-closure.pr841.tsv
-          printf '%s  %s\n' '469bd28fa79c1f0adadeee188a74557dee1c4c71e03ed9497b945c89a2d5f110' "$code_manifest" | /usr/bin/sha256sum --check --strict > /dev/null
+          printf '%s  %s\n' '8c5dbf8463777204f6a29cb892251a0dd62d74c8bee8cb982f299de84fea468a' "$code_manifest" | /usr/bin/sha256sum --check --strict > /dev/null
           while IFS=$'\t' read -r code_mode code_bytes code_sha code_path; do
             test -f "$code_path" && test ! -L "$code_path"
             code_parent="${code_path%/*}"
@@ -3648,7 +3648,7 @@ jobs:
           fi
           export COMPACT_VECTOR_QUALIFICATION_PROFILE=pr841-runtime120-v1
           code_manifest=tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/code-closure.pr841.tsv
-          printf '%s  %s\n' '469bd28fa79c1f0adadeee188a74557dee1c4c71e03ed9497b945c89a2d5f110' "$code_manifest" | /usr/bin/sha256sum --check --strict > /dev/null
+          printf '%s  %s\n' '8c5dbf8463777204f6a29cb892251a0dd62d74c8bee8cb982f299de84fea468a' "$code_manifest" | /usr/bin/sha256sum --check --strict > /dev/null
           while IFS=$'\t' read -r code_mode code_bytes code_sha code_path; do
             test -f "$code_path" && test ! -L "$code_path"
             code_parent="${code_path%/*}"
@@ -3849,7 +3849,7 @@ jobs:
           fi
           export COMPACT_VECTOR_QUALIFICATION_PROFILE=pr841-runtime120-v1
           code_manifest=tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/code-closure.pr841.tsv
-          printf '%s  %s\n' '469bd28fa79c1f0adadeee188a74557dee1c4c71e03ed9497b945c89a2d5f110' "$code_manifest" | /usr/bin/sha256sum --check --strict > /dev/null
+          printf '%s  %s\n' '8c5dbf8463777204f6a29cb892251a0dd62d74c8bee8cb982f299de84fea468a' "$code_manifest" | /usr/bin/sha256sum --check --strict > /dev/null
           while IFS=$'\t' read -r code_mode code_bytes code_sha code_path; do
             test -f "$code_path" && test ! -L "$code_path"
             code_parent="${code_path%/*}"
