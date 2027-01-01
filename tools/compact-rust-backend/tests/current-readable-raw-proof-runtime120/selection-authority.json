@@ -1,10 +1,10 @@
 {
   "codeClosure": [
     {
-      "bytes": 23204,
+      "bytes": 23720,
       "mode": "100644",
       "path": "tools/compact-rust-backend/current_readable_raw_proof_runtime120.py",
-      "sha256": "fb23cc9e8db79493ade9fb6c2a5116ae3125908cccfe1bf0655d4f1b751e7b68"
+      "sha256": "7f211e561e9992b9d7023a66b4391b8638f770c5af6e90e89c692da43589a661"
     },
     {
       "bytes": 26937,
@@ -265,10 +265,10 @@
       "sha256": "59087629c2eda2b9eff9ac5447d994305cd27977d0b880dbe8d8ad92340169b2"
     },
     {
-      "bytes": 5000,
+      "bytes": 4774,
       "mode": "100644",
       "path": "tools/compact-rust-backend/target_checks/native_pair_checks.py",
-      "sha256": "08cdbc59021b81b5c28e5386ee9e27bfe02bbb61517c1c43efb5f2f8ef500458"
+      "sha256": "45afd4c8a556bb28c04567e3da9f77f65de670dc60ec5bed66334a85cdb69fda"
     },
     {
       "bytes": 9862,
@@ -283,10 +283,10 @@
       "sha256": "518f61843044ac0edbf9d5e7af55735e44526badcabbd5c9504ebfeef987140b"
     },
     {
-      "bytes": 19557,
+      "bytes": 19358,
       "mode": "100644",
       "path": "tools/compact-rust-backend/target_checks/recording_checks.py",
-      "sha256": "7ce2dd685ed2dc13bf5abfda1c46e121f635f821ce19a9df7dab8e42516876a1"
+      "sha256": "d23c86b25f42e12618ac1663fa82e19292c7b9ef546c89605e03e7b131eb66d8"
     },
     {
       "bytes": 7720,
@@ -556,7 +556,7 @@
       "sha256": "8737081eaa407f1588a36263d1d01391951863648328d2f899135cc9fa79668c"
     }
   },
-  "grant": "RAW_PROOF_INPUT_SELECTION_ONLY",
+  "grant": "RAW_PROOF_AND_FORMATTED_COMPARISON_INPUT_SELECTION_ONLY",
   "key": {
     "bytes": 1704,
     "mode": "100644",
@@ -628,9 +628,9 @@
     "sha256": "f867eccf1db577bd753670267a8f2586f0ccf8ef71d3bcfef014ac06ca4dcbfa"
   },
   "workflow": {
-    "bytes": 246790,
+    "bytes": 246880,
     "mode": "100644",
     "path": ".github/workflows/build-compiler.yml",
-    "sha256": "779b0f154222d94c7382044232a4bd4b187919af9101cc0c69645242daa01f86"
+    "sha256": "f3f5d10bc4a100ad8f0ac1e4d8cd38b65c31250892a73a33970a3655cc68a272"
   }
 }
