@@ -149,6 +149,17 @@ class WorkflowDraftTests(unittest.TestCase):
             job.index("pr841_runtime120_ci_entry.py run --kind sdk"),
         )
 
+    def test_rust_proof_realizes_signed_gpgv_before_proof_actor(self):
+        workflow = WORKFLOW.read_text()
+        name = "Realize exact RAW GPGV from locked Nix input"
+        self.assertEqual(step(workflow, "build", name).strip(),
+                         step(workflow, "generated-api", name).strip())
+        job = workflow.split("  build:\n", 1)[1]
+        self.assertLess(job.index("      - name: Setup Nix with cache"),
+                        job.index("      - name: " + name))
+        self.assertLess(job.index("      - name: " + name),
+                        job.index("pr841_runtime120_ci_entry.py run --kind proof"))
+
     def test_runtime120_jobs_retain_history_and_component_source_identity(self):
         workflow = WORKFLOW.read_text()
         jobs = dict(re.findall(r"(?ms)^  ([a-z][a-z0-9-]+):\n(.*?)(?=^  [a-z][a-z0-9-]+:|\Z)", workflow))
