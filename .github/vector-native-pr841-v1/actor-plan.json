@@ -2,7 +2,7 @@
   "bootstrap": {
     "bytes": 24925,
     "path": ".github/scripts/native_vector_pr841_closed_entry.py",
-    "sha256": "7241298edeb68f2f7109a53de3ef9aa58395fb10d8dad5d40de993daa381fba5"
+    "sha256": "d95034cb3da9e888d0e80ce8e0362d40a98974b890604a60c5650f380814292f"
   },
   "code": {
     ".github/local-ci/original7/resource_ledger.py": {
