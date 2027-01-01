@@ -48,7 +48,7 @@ jobs:
           test "$(/usr/bin/stat -c %s -- /usr/bin/python3.14)" = 7468968
           printf '%s  /usr/bin/python3.14\n' 'be9a2a5eada8c89c1c399fdfb8397179e877c20d8db0739c802f726d4d0e69fd' | /usr/bin/sha256sum --check --strict
           printf '%s  %s\n' '559462d3140e1b5f8b5cf138e9e9c11458c67b2046bd984481fab43f3570c9e1' tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/selection-authority.json | /usr/bin/sha256sum --check --strict
-          printf '%s  %s\n' 'dd2c721e94982bbdf10b8c02c4787ef6bb07cb3cc3b0364b42acc71254521ef3' tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/code-closure.pr841.tsv | /usr/bin/sha256sum --check --strict
+          printf '%s  %s\n' 'a0cd1b52c0f098b7d9fdb2d934979fc5c6026122c175df8d7a7c24f0c99bb210' tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/code-closure.pr841.tsv | /usr/bin/sha256sum --check --strict
           printf 'source HEAD/tree %s %s\n' "$GITHUB_SHA" "$(git rev-parse 'HEAD^{tree}')"
       - name: Setup Nix for original owner
         uses: ./.github/actions/setup-nix-cache
@@ -146,7 +146,7 @@ jobs:
           fi
           export COMPACT_VECTOR_QUALIFICATION_PROFILE=pr841-runtime120-v1
           code_manifest=tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/code-closure.pr841.tsv
-          printf '%s  %s\n' 'dd2c721e94982bbdf10b8c02c4787ef6bb07cb3cc3b0364b42acc71254521ef3' "$code_manifest" | /usr/bin/sha256sum --check --strict > /dev/null
+          printf '%s  %s\n' 'a0cd1b52c0f098b7d9fdb2d934979fc5c6026122c175df8d7a7c24f0c99bb210' "$code_manifest" | /usr/bin/sha256sum --check --strict > /dev/null
           while IFS=$'\t' read -r code_mode code_bytes code_sha code_path; do
             test -f "$code_path" && test ! -L "$code_path"
             code_parent="${code_path%/*}"
@@ -226,7 +226,7 @@ jobs:
                                      value.st_mtime_ns, value.st_ctime_ns)
               if stamp(before) != stamp(now) or stamp(before) != stamp(named):
                   raise SystemExit("retained first-owner entry rebound")
-          ' "$PWD/tools/compact-rust-backend/pr841_first_owner_launcher.py" '9161c12e4d003e94be0dff171f60f1e9844d8e14a3d6c10882265653017bc362' owner 'dd2c721e94982bbdf10b8c02c4787ef6bb07cb3cc3b0364b42acc71254521ef3' --compiler-receipt "$RUNNER_TEMP/compact-vector-component-products-recipe/receipt.json" --ts-runtime "$TS_RUNTIME" --zkir "$ZKIR" --output "$RUNNER_TEMP/compact-vector-component-products-proof" --current-readable-raw --current-readable-raw-profile pr841-runtime120-v1
+          ' "$PWD/tools/compact-rust-backend/pr841_first_owner_launcher.py" '9161c12e4d003e94be0dff171f60f1e9844d8e14a3d6c10882265653017bc362' owner 'a0cd1b52c0f098b7d9fdb2d934979fc5c6026122c175df8d7a7c24f0c99bb210' --compiler-receipt "$RUNNER_TEMP/compact-vector-component-products-recipe/receipt.json" --ts-runtime "$TS_RUNTIME" --zkir "$ZKIR" --output "$RUNNER_TEMP/compact-vector-component-products-proof" --current-readable-raw --current-readable-raw-profile pr841-runtime120-v1
 
       - name: Retain first-owner evidence and refusals
         if: always()
