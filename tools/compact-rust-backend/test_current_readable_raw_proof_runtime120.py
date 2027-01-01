@@ -42,6 +42,36 @@ ROUTE = ROOT / 'tools/compact-rust-backend/check_vector_component_products_proof
 
 
 class Runtime120ProofInputSelection(unittest.TestCase):
+    def test_signed_current_formatted_comparison_accepts_and_refuses_changed_roles(self):
+        baseline = (ROOT / 'tools/compact-rust-backend/tests/effectful-return-current-typed-ledger9-artifacts.json').read_bytes()
+        historical = 'tests-rust-backend/effectful-return-oracle/lib.rs'
+        current = 'tools/compact-rust-backend/tests/current-readable-raw-v1/bodies/02.formatted.rs'
+        def pin(path):
+            body = (ROOT / path).read_bytes()
+            return {'path': path, 'bytes': len(body),
+                    'sha256': hashlib.sha256(body).hexdigest(), 'mode': '100644'}
+        old_pin, current_pin = pin(historical), pin(current)
+        table = {'owners': [{'id': 'typed:effectful-return',
+                             'baseline': {'sha256': hashlib.sha256(baseline).hexdigest()},
+                             'sourceID': 'current75-52'}],
+                 'sources': [{'id': 'current75-52', 'currentFormatted': current_pin}]}
+        with patch.object(proof, 'selected', return_value=True), \
+             patch.object(proof, '_signed_selection', return_value=(table, b'signed', [])):
+            self.assertEqual(proof.expected_formatted('typed:effectful-return', baseline, old_pin),
+                             (ROOT / current).read_bytes())
+            with self.assertRaisesRegex(ValueError, 'v3 RAW owner'):
+                proof.expected_formatted('typed:wrong', baseline, old_pin)
+            with self.assertRaisesRegex(ValueError, 'v3 RAW owner'):
+                proof.expected_formatted('typed:effectful-return', baseline + b'changed', old_pin)
+            changed = dict(current_pin, sha256='0' * 64)
+            table['sources'][0]['currentFormatted'] = changed
+            with self.assertRaises(ValueError):
+                proof.expected_formatted('typed:effectful-return', baseline, old_pin)
+            table['sources'][0]['currentFormatted'] = current_pin
+            with self.assertRaises(ValueError):
+                proof.expected_formatted('typed:effectful-return', baseline,
+                                         dict(old_pin, sha256='0' * 64))
+
     def route(self, *extra):
         with tempfile.TemporaryDirectory(prefix='pr841-raw-route-') as directory:
             output = Path(directory) / 'proof-output'
@@ -73,7 +103,7 @@ class Runtime120ProofInputSelection(unittest.TestCase):
         self.assertEqual(digest, 'c083f7d62bdfd67c4754551c29845047e639a552951c4ceccef2ba0eee3ece76')
         with patch.dict(os.environ, {proof.MARKER: proof.PREFIX + digest}):
             inspection = proof.inspect_authority()
-        self.assertEqual(inspection['grant'], 'RAW_PROOF_INPUT_SELECTION_ONLY')
+        self.assertEqual(inspection['grant'], proof.GRANT)
         self.assertEqual(len(inspection['inputs']), 1142)
         self.assertEqual(len(inspection['members']), 82)
         self.assertIn(proof.POLICY, {row['path'] for row in inspection['inputs']})

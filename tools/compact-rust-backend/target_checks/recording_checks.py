@@ -52,9 +52,6 @@ def _current_raw_authority():
 def _formatted_fixture(authority, original, owner, baseline, pin):
     if authority is None:
         return original
-    if os.environ.get("COMPACT_CURRENT_READABLE_RAW_EPOCH", "").startswith("pr841-runtime120-v1:"):
-        authority.selected()
-        return original  # No formatted-library grant in the PR841 RAW policy.
     return authority.expected_formatted(owner, baseline, pin)
 
 
@@ -288,8 +285,8 @@ def _check_effectful_current_artifacts(output: Path, registration, *, run) -> No
     old_pin = {"path": str(registration.generated_library.relative_to(root)),
                "bytes": registration.generated_library.stat().st_size,
                "sha256": expected, "mode": "100644"}
-    # The new grant selects raw bytes only. Retain the original formatted
-    # library assertion against the historical flat fixture.
+    # The historical flat fixture remains byte-pinned above; the selected
+    # current output must match its separately signed formatted body.
     expected_formatted = _formatted_fixture(
         authority, registration.generated_library.read_bytes(),
         "typed:effectful-return", baseline, old_pin)

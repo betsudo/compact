@@ -55,9 +55,6 @@ def _current_raw_authority():
 def _formatted_fixture(authority, original, owner, baseline, pin):
     if authority is None:
         return original
-    if os.environ.get("COMPACT_CURRENT_READABLE_RAW_EPOCH", "").startswith("pr841-runtime120-v1:"):
-        authority.selected()
-        return original  # No formatted-library grant in the PR841 RAW policy.
     return authority.expected_formatted(owner, baseline, pin)
 
 
@@ -92,8 +89,8 @@ def check_artifacts(output, family, selected, *, run):
     with formatted.open("xb") as stream:
         stream.write((output / "contract/lib.rs").read_bytes())
     run("rustfmt", "--edition", "2024", str(formatted))
-    # The new grant selects raw bytes only. Formatting must still equal the
-    # independently retained flat fixture; it is never selected by RAW policy.
+    # The retained flat fixture is separately pinned; the selected current
+    # output must match its signed formatted comparison body.
     expected_formatted = _formatted_fixture(
         authority, compiled.read_bytes(), "typed:" + family, baseline,
         dict(descriptor["compiledLibrary"], mode="100644"))

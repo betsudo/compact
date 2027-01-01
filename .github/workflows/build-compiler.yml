@@ -1453,6 +1453,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
+          fetch-depth: 0
 
       - name: Setup Nix with cache
         uses: ./.github/actions/setup-nix-cache
@@ -1750,6 +1751,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
+          fetch-depth: 0
 
       - name: Setup Nix with cache
         uses: ./.github/actions/setup-nix-cache
@@ -3183,6 +3185,7 @@ jobs:
       - name: Qualify migrated Ledger 9 Vector proofs
         env:
           GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
           test -z "${COMPACT_CURRENT_READABLE_RAW_EPOCH:-}"

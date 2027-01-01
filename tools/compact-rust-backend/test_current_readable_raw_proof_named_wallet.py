@@ -197,14 +197,16 @@ class NamedWalletRawProofInput(unittest.TestCase):
             try:
                 with self.subTest(module=module.__name__), \
                      patch.dict(os.environ, {proof.MARKER: marker}), \
-                     patch.object(proof, 'selected', return_value=True) as selected:
+                     patch.object(proof, 'selected', return_value=True) as selected, \
+                     patch.object(proof, 'expected_formatted', return_value=b'current selected fixture') as formatted:
                     self.assertIs(module._current_raw_authority(), proof)
                     selected.assert_called()
                     selected.reset_mock()
                     original = b'existing flat fixture only'
                     self.assertEqual(module._formatted_fixture(
-                        proof, original, 'typed:owner', b'old baseline', {}), original)
-                    selected.assert_called_once()
+                        proof, original, 'typed:owner', b'old baseline', {}),
+                        b'current selected fixture')
+                    formatted.assert_called_once_with('typed:owner', b'old baseline', {})
                 with patch.dict(os.environ, {proof.MARKER: 'historical-v2'}):
                     older = Mock()
                     older.expected_formatted.return_value = b'old selected fixture'

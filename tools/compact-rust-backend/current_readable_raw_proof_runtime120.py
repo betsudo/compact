@@ -40,6 +40,7 @@ import current_readable_raw_v3_selector as outputs
 
 ROOT = old.ROOT
 PROFILE = 'pr841-runtime120-v1'
+GRANT = 'RAW_PROOF_AND_FORMATTED_COMPARISON_INPUT_SELECTION_ONLY'
 PREFIX = PROFILE + ':'
 MARKER = old.MARKER
 POLICY = 'tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/selection-authority.json'
@@ -234,7 +235,7 @@ def _signed_selection():
     need(subject['schema'] == 'compact-pr841-runtime120-raw-proof-input-selection/v1'
          and subject['repository'] == 'betsudo/compact'
          and subject['profile'] == PROFILE
-         and subject['grant'] == 'RAW_PROOF_INPUT_SELECTION_ONLY'
+         and subject['grant'] == GRANT
          and subject['outputAuthority'] == output_roles[0]
          and subject['outputSignature'] == output_roles[1]
          and subject['sourceView'] == view.MANIFEST
@@ -306,6 +307,17 @@ def expected_artifacts(owner, baseline, artifacts):
     need(artifacts.get('contract/lib.rs') == row['historicalLibrarySHA256'],
          'original RAW library descriptor differs')
     return dict(artifacts, **{'contract/lib.rs': source['currentRaw']['sha256']})
+
+
+def expected_formatted(owner, baseline, historical_pin):
+    """Select only the signed current formatted body for comparison."""
+    need(selected(), 'explicit PR841 formatted comparison selection required')
+    table, _, _ = _signed_selection()
+    _, source = outputs._v3_owner(table, owner, baseline)
+    old._physical(historical_pin)
+    need(source['currentFormatted'] is not None,
+         'signed current formatted library authority absent')
+    return old._physical(source['currentFormatted'])
 
 
 def cargo_command(arguments, environment):
@@ -387,7 +399,7 @@ def inspect_authority():
     table, raw, pins = _signed_selection()
     need(os.environ.get(MARKER) == _epoch(raw), 'explicit PR841 RAW build marker required')
     return {'schema': 'compact-pr841-runtime120-raw-proof-inspection/v1',
-            'grant': 'RAW_PROOF_INPUT_SELECTION_ONLY', 'inputs': pins,
+            'grant': GRANT, 'inputs': pins,
             'members': _members(table)}
 
 

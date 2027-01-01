@@ -128,6 +128,18 @@ def readable_commands(workflow, job):
 
 
 class WorkflowDraftTests(unittest.TestCase):
+    def test_runtime120_jobs_retain_history_and_component_source_identity(self):
+        workflow = WORKFLOW.read_text()
+        jobs = dict(re.findall(r"(?ms)^  ([a-z][a-z0-9-]+):\n(.*?)(?=^  [a-z][a-z0-9-]+:|\Z)", workflow))
+        for name in ("generated-api", "build"):
+            checkout = jobs[name].split("- name: Checkout compactc repository", 1)[1]
+            checkout = checkout.split("- name: Setup Nix with cache", 1)[0]
+            self.assertIn("fetch-depth: 0", checkout)
+        component = jobs["component-vector-proof"]
+        step = component.split("- name: Qualify migrated Ledger 9 Vector proofs", 1)[1]
+        step = step.split("- name:", 1)[0]
+        self.assertIn("SOURCE_SHA: ${{ github.sha }}", step)
+
     @classmethod
     def setUpClass(cls):
         cls.workflow = WORKFLOW.read_text()
