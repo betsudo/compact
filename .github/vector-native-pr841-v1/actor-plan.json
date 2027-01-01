@@ -156,9 +156,9 @@
       "sha256": "b0ced0859143d4e1f77948b852a0aa248b1865eb11788e991246cff490897928"
     },
     "tools/compact-rust-backend/current_readable_raw_proof_runtime120.py": {
-      "bytes": 23204,
+      "bytes": 23720,
       "path": "tools/compact-rust-backend/current_readable_raw_proof_runtime120.py",
-      "sha256": "fb23cc9e8db79493ade9fb6c2a5116ae3125908cccfe1bf0655d4f1b751e7b68"
+      "sha256": "7f211e561e9992b9d7023a66b4391b8638f770c5af6e90e89c692da43589a661"
     },
     "tools/compact-rust-backend/current_readable_raw_runtime_data.py": {
       "bytes": 11095,
