@@ -1,0 +1,81 @@
+{
+  "assessment": {
+    "actorBootstrap": {
+      "bytes": 24925,
+      "path": ".github/scripts/native_vector_pr841_closed_entry.py",
+      "sha256": "d95034cb3da9e888d0e80ce8e0362d40a98974b890604a60c5650f380814292f"
+    },
+    "actorLimits": {
+      "cargoHomeBytes": 1073741824,
+      "liveGiB": 30,
+      "outputBytes": 536870912,
+      "seconds": 1800,
+      "targetBytes": 4294967296
+    },
+    "actorPlanCodePins": 57,
+    "actorPlanPhysicalAndGitExact": true,
+    "actorPlanUnchanged": true,
+    "cohortContext": {
+      "bytes": 4639,
+      "path": ".github/vector-native-pr841-v1/cohort-context.json",
+      "sha256": "44b9423a65baacd469761e75bd404d470b80789f96ff4c6d551c68e1065c5feb"
+    },
+    "f885SignaturesVerified": true,
+    "rawSignature": {
+      "bytes": 870,
+      "path": "tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/selection-authority.json.asc",
+      "sha256": "648a7a06fa9f9ecf455188cc038c9dc780af4553ad7e9936a25f64eda7f68db1"
+    },
+    "rawSubject": {
+      "bytes": 24219,
+      "path": "tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/selection-authority.json",
+      "sha256": "9988843d3739106fbd7f27c3374d0160f4b58ff289a0fc3d89c5e8f2ff345e95"
+    },
+    "rustVersion": "1.99.0",
+    "sdkAndProofCiPoliciesReviewedSourceOnly": true,
+    "source430ExpectedRoles": {
+      "bytes": 15890,
+      "path": ".github/pr841-source430-fixture/expected-roles.json",
+      "sha256": "ef0819dd47fea6675c2a834e3bd925598bf698bddda6a65b854d71fb1820f278"
+    },
+    "source430Signature": {
+      "bytes": 870,
+      "path": ".github/pr841-source430-fixture/delegation.json.asc",
+      "sha256": "112600fb4474dd2000d6651c986af23906ed61a215e9d4a094921fe9ff421e90"
+    },
+    "source430Subject": {
+      "bytes": 11837,
+      "path": ".github/pr841-source430-fixture/delegation.json",
+      "sha256": "e526a42c04de48e58233004c74db13407e97d1aadec85c210b86bbdee39a8edc"
+    },
+    "sourceSystem": "x86_64-linux",
+    "workflow": {
+      "bytes": 256729,
+      "path": ".github/workflows/build-compiler.yml",
+      "sha256": "42b0e3900a186eaf9f0476c2600c0a275a8fb1c56a02de27bdfdb23f6424bbd5"
+    }
+  },
+  "findings": [],
+  "inputPlan": {
+    "bytes": 14990,
+    "path": ".github/vector-native-pr841-v1/actor-plan.json",
+    "sha256": "52c72273d3a27b124c949cb930c255e03a161d628d648c043c4805d0bb3ddadf"
+  },
+  "inputPlanSHA256": "52c72273d3a27b124c949cb930c255e03a161d628d648c043c4805d0bb3ddadf",
+  "limitations": [
+    "Native x86 component Vector job and same-run Source430 transfer have not executed at this successor source head.",
+    "SDK/proof CI cases and independent post-run audit have not executed at this successor source head.",
+    "Fresh proof, funded application/replay, exact-head CI and merge remain unqualified."
+  ],
+  "nativeQualification": false,
+  "profile": "pr841-runtime120-v1",
+  "qualified": false,
+  "reviewer": "Codex independent subagent /root/pr841_gpgv_source_review",
+  "schema": "independent-pr841-native-vector-actor-source-peer/v1",
+  "scope": "Independent source-only review of clean 469ae8c GPGV-before-proof repair, original 57-pin actor plan, signed workflow and RAW/Source430/SDK/proof closure; no native execution or proof acceptance.",
+  "signingOrArmingPerformed": false,
+  "sourceHead": "469ae8c56ea4e09c4b239f24a85bee96b9054f90",
+  "sourceTree": "9e0f0fe87d3f943f9e8769a93655af846f2c98e1",
+  "utc": "2027-01-01T21:27:17.883005+00:00",
+  "verdict": "ACCEPT_FRESH_SAME_SOURCE_SCOPE76_ACTOR_SOURCE_ONLY"
+}

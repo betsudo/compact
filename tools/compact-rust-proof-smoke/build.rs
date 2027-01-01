@@ -15,6 +15,56 @@
 
 // Default/all-features checks need no generated SDK. The explicit gate selects
 // an absolute current bundle; Cargo tracks this env and every actual include.
+const RUNTIME120_MAP_PROOF_LOCATORS: [&str; 5] = [
+    "RUNTIME120_MAP_PROOF_AUTHORITY",
+    "RUNTIME120_MAP_PROOF_PREFLIGHT",
+    "RUNTIME120_MAP_PROOF_GO",
+    "RUNTIME120_MAP_PROOF_CLAIM",
+    "RUNTIME120_MAP_PROOF_CAP_FD",
+];
+const RUNTIME120_LITERAL_VECTOR_PROOF_LOCATORS: [&str; 5] = [
+    "RUNTIME120_LITERAL_VECTOR_PROOF_AUTHORITY",
+    "RUNTIME120_LITERAL_VECTOR_PROOF_PREFLIGHT",
+    "RUNTIME120_LITERAL_VECTOR_PROOF_GO",
+    "RUNTIME120_LITERAL_VECTOR_PROOF_CLAIM",
+    "RUNTIME120_LITERAL_VECTOR_PROOF_CAP_FD",
+];
+const RUNTIME120_VALUED_VECTOR_PROOF_LOCATORS: [&str; 5] = [
+    "RUNTIME120_VALUED_VECTOR_PROOF_AUTHORITY",
+    "RUNTIME120_VALUED_VECTOR_PROOF_PREFLIGHT",
+    "RUNTIME120_VALUED_VECTOR_PROOF_GO",
+    "RUNTIME120_VALUED_VECTOR_PROOF_CLAIM",
+    "RUNTIME120_VALUED_VECTOR_PROOF_CAP_FD",
+];
+const RUNTIME120_DIRECT_FOLD_PROOF_LOCATORS: [&str; 5] = [
+    "RUNTIME120_DIRECT_FOLD_PROOF_AUTHORITY",
+    "RUNTIME120_DIRECT_FOLD_PROOF_PREFLIGHT",
+    "RUNTIME120_DIRECT_FOLD_PROOF_GO",
+    "RUNTIME120_DIRECT_FOLD_PROOF_CLAIM",
+    "RUNTIME120_DIRECT_FOLD_PROOF_CAP_FD",
+];
+const RUNTIME120_FIELD_PROOF_LOCATORS: [&str; 5] = [
+    "RUNTIME120_FIELD_PROOF_AUTHORITY",
+    "RUNTIME120_FIELD_PROOF_PREFLIGHT",
+    "RUNTIME120_FIELD_PROOF_GO",
+    "RUNTIME120_FIELD_PROOF_CLAIM",
+    "RUNTIME120_FIELD_PROOF_CAP_FD",
+];
+const RUNTIME120_TUPLE_PROOF_LOCATORS: [&str; 5] = [
+    "RUNTIME120_TUPLE_PROOF_AUTHORITY",
+    "RUNTIME120_TUPLE_PROOF_PREFLIGHT",
+    "RUNTIME120_TUPLE_PROOF_GO",
+    "RUNTIME120_TUPLE_PROOF_CLAIM",
+    "RUNTIME120_TUPLE_PROOF_CAP_FD",
+];
+const RUNTIME120_UNIT_PROOF_LOCATORS: [&str; 5] = [
+    "RUNTIME120_UNIT_PROOF_AUTHORITY",
+    "RUNTIME120_UNIT_PROOF_PREFLIGHT",
+    "RUNTIME120_UNIT_PROOF_GO",
+    "RUNTIME120_UNIT_PROOF_CLAIM",
+    "RUNTIME120_UNIT_PROOF_CAP_FD",
+];
+
 fn main() {
     configure_current_readable_raw();
     configure_vector_family_epoch();
@@ -751,7 +801,10 @@ fn current_raw_fixed_pins() -> [serde_json::Value; 2] {
     feature = "extended-current-api",
     feature = "extended-readable-api"
 ))]
-fn bind_current_raw_pin(root: &std::path::Path, pin: &serde_json::Value) -> std::path::PathBuf {
+fn read_current_raw_pin(
+    root: &std::path::Path,
+    pin: &serde_json::Value,
+) -> (std::path::PathBuf, Vec<u8>) {
     use sha2::{Digest, Sha256};
     use std::{io::Read as _, path::Component};
     fn same_file(a: &std::fs::Metadata, b: &std::fs::Metadata) -> bool {
@@ -857,7 +910,175 @@ fn bind_current_raw_pin(root: &std::path::Path, pin: &serde_json::Value) -> std:
         );
     }
     println!("cargo::rerun-if-changed={}", path.display());
-    path
+    (path, bytes)
+}
+
+#[cfg(any(
+    feature = "current-readable-raw",
+    feature = "extended-current-api",
+    feature = "extended-readable-api"
+))]
+fn bind_current_raw_pin(root: &std::path::Path, pin: &serde_json::Value) -> std::path::PathBuf {
+    read_current_raw_pin(root, pin).0
+}
+
+// These are the complete local import graph of the PR841 selector. The RAW v3
+// output policy does not authorize their bytes; Rust binds the fixed source
+// pins before either selected child is launched.
+#[cfg(feature = "current-readable-raw")]
+fn pr841_raw_sibling_pins() -> [serde_json::Value; 5] {
+    [
+        serde_json::json!({
+            "path": "tools/compact-rust-backend/current_readable_raw.py",
+            "bytes": 26937, "mode": "100644",
+            "sha256": "b0ced0859143d4e1f77948b852a0aa248b1865eb11788e991246cff490897928"
+        }),
+        serde_json::json!({
+            "path": "tools/compact-rust-backend/current_readable_raw_v3_selector.py",
+            "bytes": 13446, "mode": "100644",
+            "sha256": "3a47072b07f2a5692afad2f64a074496a330473101ea6d5a54a2d0439061c2bd"
+        }),
+        serde_json::json!({
+            "path": "tools/compact-rust-backend/current_readable_raw_runtime_view.py",
+            "bytes": 10285, "mode": "100644",
+            "sha256": "8b4ccf52e080a47294c19de8af762ffedc1303bcbb1d4b3d034cf4677a5b4b92"
+        }),
+        serde_json::json!({
+            "path": "tools/compact-rust-backend/current_readable_raw_runtime_data.py",
+            "bytes": 11095, "mode": "100644",
+            "sha256": "6707bbc2ebe9d1e49db7cac9b23a07f2938499f72e0f3de95989e08f998ddf87"
+        }),
+        serde_json::json!({
+            "path": "tools/compact-rust-backend/current_readable_raw_runtime_successor.py",
+            "bytes": 7419, "mode": "100644",
+            "sha256": "64889ea348cea9de26ff3e405b7439b90e2081b04806d2ad29db492b185b0670"
+        }),
+    ]
+}
+
+// Execute the six retained source bodies through a closed in-memory importer.
+// __file__ preserves the reviewed source's repository-root convention, while
+// the importer never reads a sibling Python source from that path.
+#[cfg(feature = "current-readable-raw")]
+fn run_pr841_raw_selector(
+    root: &std::path::Path,
+    path: &std::path::Path,
+    bytes: &[u8],
+    siblings: &[(std::path::PathBuf, Vec<u8>)],
+    action: &str,
+    stage_root: Option<&std::path::Path>,
+) -> std::process::Output {
+    use std::io::Write as _;
+    use std::process::{Command, Stdio};
+    const ENTRY: &str = r#"
+import importlib.abc
+import importlib.util
+import sys
+from pathlib import Path
+
+# -I -S starts with interpreter-only paths. The retained selector calls
+# sys.path.insert for its own directory; ignore exactly that insertion so
+# unlisted local names cannot shadow the standard library during an import.
+p = sys.argv[1]
+source_dir = str(Path(p).resolve().parent)
+if any(not entry or not Path(entry).is_absolute() or
+       str(Path(entry).resolve()) == source_dir for entry in sys.path):
+    raise ImportError('PR841 RAW interpreter path is not isolated')
+
+class ClosedPath(tuple):
+    def insert(self, index, entry):
+        if entry != source_dir:
+            raise ImportError('PR841 RAW attempted to add an unlisted import path')
+
+sys.path = ClosedPath(sys.path)
+
+names = ('current_readable_raw', 'current_readable_raw_v3_selector',
+         'current_readable_raw_runtime_view', 'current_readable_raw_runtime_data',
+         'current_readable_raw_runtime_successor')
+if any(name in sys.modules for name in names):
+    raise ImportError('PR841 RAW sibling preloaded before closed importer')
+
+def read_exact(length):
+    body = sys.stdin.buffer.read(length)
+    if len(body) != length:
+        raise ValueError('truncated retained PR841 RAW source')
+    return body
+
+def read_frame():
+    length = int.from_bytes(read_exact(8), 'big')
+    if length > 32 * 1024 * 1024:
+        raise ValueError('unbounded retained PR841 RAW source')
+    return read_exact(length)
+
+sources = dict(zip(names, ((str(Path(p).with_name(name + '.py')), read_frame())
+                           for name in names), strict=True))
+selector = read_frame()
+if sys.stdin.buffer.read(1):
+    raise ValueError('trailing retained PR841 RAW source')
+
+class Held(importlib.abc.MetaPathFinder, importlib.abc.Loader):
+    def find_spec(self, fullname, path=None, target=None):
+        if fullname in sources:
+            return importlib.util.spec_from_loader(fullname, self,
+                                                   origin=sources[fullname][0])
+        if fullname.startswith('current_readable_raw'):
+            raise ImportError('unlisted PR841 RAW sibling: ' + fullname)
+        return None
+
+    def create_module(self, spec):
+        return None
+
+    def exec_module(self, module):
+        origin, body = sources[module.__name__]
+        module.__file__ = origin
+        exec(compile(body, origin, 'exec', dont_inherit=True), module.__dict__)
+
+sys.meta_path.insert(0, Held())
+sys.argv = sys.argv[1:]
+exec(compile(selector, p, 'exec', dont_inherit=True),
+     {'__name__': '__main__', '__file__': p, '__package__': None})
+"#;
+    assert_eq!(siblings.len(), 5, "complete PR841 RAW sibling import graph");
+    let mut command = Command::new("python3");
+    command
+        .args(["-I", "-S", "-B", "-c", ENTRY])
+        .arg(path)
+        .arg(action);
+    if let Some(stage) = stage_root {
+        command.arg("--stage-root").arg(stage);
+    }
+    let mut child = command
+        .current_dir(root)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("start retained-byte PR841 RAW selector");
+    let mut stdin = child.stdin.take().expect("PR841 RAW selector stdin");
+    for (index, (sibling_path, body)) in siblings.iter().enumerate() {
+        assert_eq!(
+            sibling_path,
+            &path.with_file_name(format!(
+                "{}.py",
+                [
+                    "current_readable_raw",
+                    "current_readable_raw_v3_selector",
+                    "current_readable_raw_runtime_view",
+                    "current_readable_raw_runtime_data",
+                    "current_readable_raw_runtime_successor",
+                ][index]
+            )),
+            "PR841 RAW sibling path changed before launch"
+        );
+        stdin.write_all(&(body.len() as u64).to_be_bytes()).unwrap();
+        stdin.write_all(body).unwrap();
+    }
+    stdin
+        .write_all(&(bytes.len() as u64).to_be_bytes())
+        .unwrap();
+    stdin.write_all(bytes).unwrap();
+    drop(stdin);
+    child.wait_with_output().expect("finish PR841 RAW selector")
 }
 
 #[cfg(any(
@@ -950,9 +1171,73 @@ fn configure_current_extended_epoch() {
     println!("cargo::rustc-check-cfg=cfg(compact_extended_current_api)");
     println!("cargo::rustc-check-cfg=cfg(compact_extended_readable_api)");
     println!("cargo::rustc-check-cfg=cfg(compact_extended_pr831_readable_api)");
+    println!("cargo::rustc-check-cfg=cfg(compact_extended_runtime120_proof_api)");
+    println!("cargo::rustc-check-cfg=cfg(compact_extended_runtime120_literal_vector_proof_api)");
+    println!("cargo::rustc-check-cfg=cfg(compact_extended_runtime120_valued_vector_proof_api)");
+    println!("cargo::rustc-check-cfg=cfg(compact_extended_runtime120_direct_fold_proof_api)");
+    println!("cargo::rustc-check-cfg=cfg(compact_extended_runtime120_field_proof_api)");
+    println!("cargo::rustc-check-cfg=cfg(compact_extended_runtime120_tuple_proof_api)");
+    println!("cargo::rustc-check-cfg=cfg(compact_extended_runtime120_unit_proof_api)");
     println!("cargo::rerun-if-env-changed=COMPACT_EXTENDED_READABLE_SDK_PROFILE");
+    println!("cargo::rerun-if-env-changed=COMPACT_RUNTIME120_READABLE_PROOF_EPOCH");
+    println!("cargo::rerun-if-env-changed=COMPACT_RUNTIME120_READABLE_LITERAL_VECTOR_PROOF_EPOCH");
+    println!("cargo::rerun-if-env-changed=COMPACT_RUNTIME120_READABLE_VALUED_VECTOR_PROOF_EPOCH");
+    println!("cargo::rerun-if-env-changed=COMPACT_RUNTIME120_READABLE_DIRECT_FOLD_PROOF_EPOCH");
+    println!("cargo::rerun-if-env-changed=COMPACT_RUNTIME120_READABLE_FIELD_PROOF_EPOCH");
+    println!("cargo::rerun-if-env-changed=COMPACT_RUNTIME120_READABLE_TUPLE_PROOF_EPOCH");
+    println!("cargo::rerun-if-env-changed=COMPACT_RUNTIME120_READABLE_UNIT_PROOF_EPOCH");
+    for name in RUNTIME120_MAP_PROOF_LOCATORS {
+        println!("cargo::rerun-if-env-changed={name}");
+        assert!(
+            std::env::var_os(name).is_none(),
+            "Map proof grant requires explicit extended-readable-api feature"
+        );
+    }
+    for name in RUNTIME120_LITERAL_VECTOR_PROOF_LOCATORS {
+        println!("cargo::rerun-if-env-changed={name}");
+        assert!(
+            std::env::var_os(name).is_none(),
+            "literal Vector proof grant is not admitted by this source-only profile"
+        );
+    }
+    for name in RUNTIME120_VALUED_VECTOR_PROOF_LOCATORS {
+        println!("cargo::rerun-if-env-changed={name}");
+        assert!(
+            std::env::var_os(name).is_none(),
+            "valued Vector proof grant requires explicit extended-readable-api feature"
+        );
+    }
+    for name in RUNTIME120_DIRECT_FOLD_PROOF_LOCATORS {
+        println!("cargo::rerun-if-env-changed={name}");
+        assert!(
+            std::env::var_os(name).is_none(),
+            "direct Fold proof grant requires explicit extended-readable-api feature"
+        );
+    }
+    for name in RUNTIME120_FIELD_PROOF_LOCATORS {
+        println!("cargo::rerun-if-env-changed={name}");
+        assert!(
+            std::env::var_os(name).is_none(),
+            "Field proof grant requires explicit extended-readable-api feature"
+        );
+    }
+    for name in RUNTIME120_TUPLE_PROOF_LOCATORS {
+        println!("cargo::rerun-if-env-changed={name}");
+        assert!(
+            std::env::var_os(name).is_none(),
+            "Tuple proof grant requires explicit extended-readable-api feature"
+        );
+    }
+    for name in RUNTIME120_UNIT_PROOF_LOCATORS {
+        println!("cargo::rerun-if-env-changed={name}");
+        assert!(
+            std::env::var_os(name).is_none(),
+            "Unit proof grant requires explicit extended-readable-api feature"
+        );
+    }
     println!("cargo::rustc-env=COMPACT_EXTENDED_READABLE_COMPILED_PROFILE=");
     println!("cargo::rustc-env=COMPACT_EXTENDED_READABLE_COMPILED_AUTHORITY=");
+    println!("cargo::rustc-env=COMPACT_RUNTIME120_READABLE_COMPILED_PROOF_EPOCH=");
     println!("cargo::rerun-if-env-changed=COMPACT_EXTENDED_READABLE_SDK_EPOCH");
     println!("cargo::rustc-env=COMPACT_EXTENDED_READABLE_COMPILED_EPOCH=");
     println!("cargo::rerun-if-env-changed=COMPACT_EXTENDED_API_SOURCE_EPOCH");
@@ -960,7 +1245,14 @@ fn configure_current_extended_epoch() {
     assert!(
         std::env::var_os("COMPACT_EXTENDED_API_SOURCE_EPOCH").is_none()
             && std::env::var_os("COMPACT_EXTENDED_READABLE_SDK_EPOCH").is_none()
-            && std::env::var_os("COMPACT_EXTENDED_READABLE_SDK_PROFILE").is_none(),
+            && std::env::var_os("COMPACT_EXTENDED_READABLE_SDK_PROFILE").is_none()
+            && std::env::var_os("COMPACT_RUNTIME120_READABLE_PROOF_EPOCH").is_none()
+            && std::env::var_os("COMPACT_RUNTIME120_READABLE_LITERAL_VECTOR_PROOF_EPOCH").is_none()
+            && std::env::var_os("COMPACT_RUNTIME120_READABLE_VALUED_VECTOR_PROOF_EPOCH").is_none()
+            && std::env::var_os("COMPACT_RUNTIME120_READABLE_DIRECT_FOLD_PROOF_EPOCH").is_none()
+            && std::env::var_os("COMPACT_RUNTIME120_READABLE_FIELD_PROOF_EPOCH").is_none()
+            && std::env::var_os("COMPACT_RUNTIME120_READABLE_TUPLE_PROOF_EPOCH").is_none()
+            && std::env::var_os("COMPACT_RUNTIME120_READABLE_UNIT_PROOF_EPOCH").is_none(),
         "extended epoch requires compile-time extended-current-api SDK feature"
     );
     // Cargo needs the disabled includes; standalone std-only admission has no OUT_DIR.
@@ -1035,9 +1327,24 @@ fn configure_current_extended_epoch() {
     println!("cargo::rustc-check-cfg=cfg(compact_extended_current_api)");
     println!("cargo::rustc-check-cfg=cfg(compact_extended_readable_api)");
     println!("cargo::rustc-check-cfg=cfg(compact_extended_pr831_readable_api)");
+    println!("cargo::rustc-check-cfg=cfg(compact_extended_runtime120_proof_api)");
+    println!("cargo::rustc-check-cfg=cfg(compact_extended_runtime120_literal_vector_proof_api)");
+    println!("cargo::rustc-check-cfg=cfg(compact_extended_runtime120_valued_vector_proof_api)");
+    println!("cargo::rustc-check-cfg=cfg(compact_extended_runtime120_direct_fold_proof_api)");
+    println!("cargo::rustc-check-cfg=cfg(compact_extended_runtime120_field_proof_api)");
+    println!("cargo::rustc-check-cfg=cfg(compact_extended_runtime120_tuple_proof_api)");
+    println!("cargo::rustc-check-cfg=cfg(compact_extended_runtime120_unit_proof_api)");
     println!("cargo::rerun-if-env-changed=COMPACT_EXTENDED_READABLE_SDK_PROFILE");
+    println!("cargo::rerun-if-env-changed=COMPACT_RUNTIME120_READABLE_PROOF_EPOCH");
+    println!("cargo::rerun-if-env-changed=COMPACT_RUNTIME120_READABLE_LITERAL_VECTOR_PROOF_EPOCH");
+    println!("cargo::rerun-if-env-changed=COMPACT_RUNTIME120_READABLE_VALUED_VECTOR_PROOF_EPOCH");
+    println!("cargo::rerun-if-env-changed=COMPACT_RUNTIME120_READABLE_DIRECT_FOLD_PROOF_EPOCH");
+    println!("cargo::rerun-if-env-changed=COMPACT_RUNTIME120_READABLE_FIELD_PROOF_EPOCH");
+    println!("cargo::rerun-if-env-changed=COMPACT_RUNTIME120_READABLE_TUPLE_PROOF_EPOCH");
+    println!("cargo::rerun-if-env-changed=COMPACT_RUNTIME120_READABLE_UNIT_PROOF_EPOCH");
     println!("cargo::rustc-env=COMPACT_EXTENDED_READABLE_COMPILED_PROFILE=");
     println!("cargo::rustc-env=COMPACT_EXTENDED_READABLE_COMPILED_AUTHORITY=");
+    println!("cargo::rustc-env=COMPACT_RUNTIME120_READABLE_COMPILED_PROOF_EPOCH=");
     println!("cargo::rerun-if-env-changed=COMPACT_EXTENDED_READABLE_SDK_EPOCH");
     println!("cargo::rustc-env=COMPACT_EXTENDED_READABLE_COMPILED_EPOCH=");
     println!("cargo::rerun-if-env-changed=COMPACT_EXTENDED_API_SOURCE_EPOCH");
@@ -1051,17 +1358,334 @@ fn configure_current_extended_epoch() {
     .unwrap();
     let readable_marker = std::env::var_os("COMPACT_EXTENDED_READABLE_SDK_EPOCH");
     let profile_marker = std::env::var_os("COMPACT_EXTENDED_READABLE_SDK_PROFILE");
-    let pr831 = match profile_marker.as_deref() {
-        None => false,
+    let proof_marker = std::env::var_os("COMPACT_RUNTIME120_READABLE_PROOF_EPOCH");
+    let literal_proof_marker =
+        std::env::var_os("COMPACT_RUNTIME120_READABLE_LITERAL_VECTOR_PROOF_EPOCH");
+    let valued_proof_marker =
+        std::env::var_os("COMPACT_RUNTIME120_READABLE_VALUED_VECTOR_PROOF_EPOCH");
+    let fold_proof_marker = std::env::var_os("COMPACT_RUNTIME120_READABLE_DIRECT_FOLD_PROOF_EPOCH");
+    let field_proof_marker = std::env::var_os("COMPACT_RUNTIME120_READABLE_FIELD_PROOF_EPOCH");
+    let tuple_proof_marker = std::env::var_os("COMPACT_RUNTIME120_READABLE_TUPLE_PROOF_EPOCH");
+    let unit_proof_marker = std::env::var_os("COMPACT_RUNTIME120_READABLE_UNIT_PROOF_EPOCH");
+    let (
+        pr831,
+        runtime120_map_proof,
+        runtime120_literal_vector_proof,
+        runtime120_valued_vector_proof,
+        runtime120_direct_fold_proof,
+        runtime120_field_proof,
+        runtime120_tuple_proof,
+        runtime120_unit_proof,
+    ) = match profile_marker.as_deref() {
+        None => (false, false, false, false, false, false, false, false),
         Some(value) if value == std::ffi::OsStr::new("pr831-cohort-v1") => {
             assert!(
-                readable_marker.is_some(),
+                readable_marker.is_some()
+                    && proof_marker.is_none()
+                    && literal_proof_marker.is_none()
+                    && valued_proof_marker.is_none()
+                    && fold_proof_marker.is_none()
+                    && field_proof_marker.is_none()
+                    && tuple_proof_marker.is_none()
+                    && unit_proof_marker.is_none(),
                 "profile requires explicit readable SDK epoch"
             );
-            true
+            (true, false, false, false, false, false, false, false)
+        }
+        Some(value) if value == std::ffi::OsStr::new("runtime120-readable16-proof-v1") => {
+            assert_eq!(
+                proof_marker.as_deref(),
+                Some(std::ffi::OsStr::new(
+                    "0186983ca84f803c6f54fe2cbd73fcc1e874901bdb0f21c5a0d926758d4d9ad0"
+                )),
+                "runtime120 proof requires the exact reviewed input epoch"
+            );
+            assert!(
+                readable_marker.is_some()
+                    && literal_proof_marker.is_none()
+                    && valued_proof_marker.is_none()
+                    && fold_proof_marker.is_none()
+                    && field_proof_marker.is_none()
+                    && tuple_proof_marker.is_none()
+                    && unit_proof_marker.is_none(),
+                "runtime120 proof requires readable SDK epoch"
+            );
+            (false, true, false, false, false, false, false, false)
+        }
+        Some(value)
+            if value == std::ffi::OsStr::new("runtime120-readable16-literal-vector-proof-v1") =>
+        {
+            assert_eq!(
+                literal_proof_marker.as_deref(),
+                Some(std::ffi::OsStr::new(
+                    "0186983ca84f803c6f54fe2cbd73fcc1e874901bdb0f21c5a0d926758d4d9ad0"
+                )),
+                "literal Vector proof requires the exact reviewed input epoch"
+            );
+            assert!(
+                readable_marker.is_some()
+                    && proof_marker.is_none()
+                    && valued_proof_marker.is_none()
+                    && fold_proof_marker.is_none()
+                    && field_proof_marker.is_none()
+                    && tuple_proof_marker.is_none()
+                    && unit_proof_marker.is_none(),
+                "literal Vector proof requires readable SDK epoch"
+            );
+            (false, false, true, false, false, false, false, false)
+        }
+        Some(value)
+            if value == std::ffi::OsStr::new("runtime120-readable16-valued-vector-proof-v1") =>
+        {
+            assert_eq!(
+                valued_proof_marker.as_deref(),
+                Some(std::ffi::OsStr::new(
+                    "7205e89bf8c4546bc3eb44fa3070cecb6ced9dd0aeba0110ca2d26a67e99cb28"
+                )),
+                "valued Vector proof requires its exact reviewed owner epoch"
+            );
+            assert!(
+                readable_marker.is_some()
+                    && proof_marker.is_none()
+                    && literal_proof_marker.is_none()
+                    && fold_proof_marker.is_none()
+                    && field_proof_marker.is_none()
+                    && tuple_proof_marker.is_none()
+                    && unit_proof_marker.is_none(),
+                "valued Vector proof requires separate readable SDK epoch"
+            );
+            (false, false, false, true, false, false, false, false)
+        }
+        Some(value)
+            if value == std::ffi::OsStr::new("runtime120-readable16-direct-fold-proof-v1") =>
+        {
+            assert_eq!(
+                fold_proof_marker.as_deref(),
+                Some(std::ffi::OsStr::new(
+                    "6a8ec23ab42746e54febb8a67c54040a43aa7e37c0460f7190f0974b8bd4f7e5"
+                )),
+                "direct Fold proof requires its exact reviewed owner epoch"
+            );
+            assert!(
+                readable_marker.is_some()
+                    && proof_marker.is_none()
+                    && literal_proof_marker.is_none()
+                    && valued_proof_marker.is_none()
+                    && field_proof_marker.is_none()
+                    && tuple_proof_marker.is_none()
+                    && unit_proof_marker.is_none(),
+                "direct Fold proof requires separate readable SDK epoch"
+            );
+            (false, false, false, false, true, false, false, false)
+        }
+        Some(value) if value == std::ffi::OsStr::new("runtime120-readable16-field-proof-v1") => {
+            assert_eq!(
+                field_proof_marker.as_deref(),
+                Some(std::ffi::OsStr::new(
+                    "8e967b89cbfe4bc988e9e65bbb0e05ff92a2f5f64ba62bd9510e07dc6b075e17"
+                )),
+                "Field proof requires its exact reviewed owner epoch"
+            );
+            assert!(
+                readable_marker.is_some()
+                    && proof_marker.is_none()
+                    && literal_proof_marker.is_none()
+                    && valued_proof_marker.is_none()
+                    && fold_proof_marker.is_none()
+                    && tuple_proof_marker.is_none()
+                    && unit_proof_marker.is_none(),
+                "Field proof requires separate readable SDK epoch"
+            );
+            (false, false, false, false, false, true, false, false)
+        }
+        Some(value) if value == std::ffi::OsStr::new("runtime120-readable16-tuple-proof-v1") => {
+            assert_eq!(
+                tuple_proof_marker.as_deref(),
+                Some(std::ffi::OsStr::new(
+                    "6451982716fcee0390d2a85e69531b6c22d59a4b3e8c9cd0fa374988415c5c5c"
+                )),
+                "Tuple proof requires its exact reviewed owner epoch"
+            );
+            assert!(
+                readable_marker.is_some()
+                    && proof_marker.is_none()
+                    && literal_proof_marker.is_none()
+                    && valued_proof_marker.is_none()
+                    && fold_proof_marker.is_none()
+                    && field_proof_marker.is_none()
+                    && unit_proof_marker.is_none(),
+                "Tuple proof requires separate readable SDK epoch"
+            );
+            (false, false, false, false, false, false, true, false)
+        }
+        Some(value) if value == std::ffi::OsStr::new("runtime120-readable16-unit-proof-v1") => {
+            assert_eq!(
+                unit_proof_marker.as_deref(),
+                Some(std::ffi::OsStr::new(
+                    "a1987035c698f56a0b4235911d0f182b385ddb8ea8002f758ffe51ccd56b41ac"
+                )),
+                "Unit proof requires its exact reviewed owner epoch"
+            );
+            assert!(
+                readable_marker.is_some()
+                    && proof_marker.is_none()
+                    && literal_proof_marker.is_none()
+                    && valued_proof_marker.is_none()
+                    && fold_proof_marker.is_none()
+                    && field_proof_marker.is_none()
+                    && tuple_proof_marker.is_none(),
+                "Unit proof requires separate readable SDK epoch"
+            );
+            (false, false, false, false, false, false, false, true)
         }
         _ => panic!("unknown/empty/nonUnicode readable SDK profile"),
     };
+    let runtime120_proof = runtime120_map_proof
+        || runtime120_literal_vector_proof
+        || runtime120_valued_vector_proof
+        || runtime120_direct_fold_proof
+        || runtime120_field_proof
+        || runtime120_tuple_proof
+        || runtime120_unit_proof;
+    assert!(
+        (runtime120_map_proof || proof_marker.is_none())
+            && (runtime120_literal_vector_proof || literal_proof_marker.is_none())
+            && (runtime120_valued_vector_proof || valued_proof_marker.is_none())
+            && (runtime120_direct_fold_proof || fold_proof_marker.is_none())
+            && (runtime120_field_proof || field_proof_marker.is_none())
+            && (runtime120_tuple_proof || tuple_proof_marker.is_none())
+            && (runtime120_unit_proof || unit_proof_marker.is_none()),
+        "proof epoch requires runtime120 proof profile"
+    );
+    for name in RUNTIME120_MAP_PROOF_LOCATORS {
+        println!("cargo::rerun-if-env-changed={name}");
+        if !runtime120_map_proof {
+            assert!(
+                std::env::var_os(name).is_none(),
+                "Map proof grant requires distinct runtime120 proof profile"
+            );
+        }
+    }
+    if runtime120_map_proof {
+        assert!(
+            std::env::var_os(RUNTIME120_MAP_PROOF_LOCATORS[4]).is_none(),
+            "Map proof child token must be consumed before Cargo build"
+        );
+    }
+    for name in RUNTIME120_LITERAL_VECTOR_PROOF_LOCATORS {
+        println!("cargo::rerun-if-env-changed={name}");
+        if !runtime120_literal_vector_proof {
+            assert!(
+                std::env::var_os(name).is_none(),
+                "literal Vector proof grant requires distinct runtime120 proof profile"
+            );
+        }
+    }
+    if runtime120_literal_vector_proof {
+        assert!(
+            std::env::var_os(RUNTIME120_LITERAL_VECTOR_PROOF_LOCATORS[4]).is_none(),
+            "literal Vector proof child token must be consumed before Cargo build"
+        );
+    }
+    for name in RUNTIME120_VALUED_VECTOR_PROOF_LOCATORS {
+        println!("cargo::rerun-if-env-changed={name}");
+        if !runtime120_valued_vector_proof {
+            assert!(
+                std::env::var_os(name).is_none(),
+                "valued Vector proof grant requires distinct runtime120 proof profile"
+            );
+        }
+    }
+    if runtime120_valued_vector_proof {
+        assert!(
+            std::env::var_os(RUNTIME120_VALUED_VECTOR_PROOF_LOCATORS[4]).is_none(),
+            "valued Vector proof child token must be consumed before Cargo build"
+        );
+    }
+    for name in RUNTIME120_DIRECT_FOLD_PROOF_LOCATORS {
+        println!("cargo::rerun-if-env-changed={name}");
+        if !runtime120_direct_fold_proof {
+            assert!(
+                std::env::var_os(name).is_none(),
+                "direct Fold proof grant requires distinct runtime120 proof profile"
+            );
+        }
+    }
+    if runtime120_direct_fold_proof {
+        assert!(
+            std::env::var_os(RUNTIME120_DIRECT_FOLD_PROOF_LOCATORS[4]).is_none(),
+            "direct Fold proof child token must be consumed before Cargo build"
+        );
+        assert!(
+            RUNTIME120_DIRECT_FOLD_PROOF_LOCATORS[..4]
+                .iter()
+                .all(|name| std::env::var_os(name).is_some()),
+            "distinct signed direct Fold proof grant required before runner build"
+        );
+    }
+    for name in RUNTIME120_FIELD_PROOF_LOCATORS {
+        println!("cargo::rerun-if-env-changed={name}");
+        if !runtime120_field_proof {
+            assert!(
+                std::env::var_os(name).is_none(),
+                "Field proof grant requires distinct runtime120 proof profile"
+            );
+        }
+    }
+    if runtime120_field_proof {
+        assert!(
+            std::env::var_os(RUNTIME120_FIELD_PROOF_LOCATORS[4]).is_none(),
+            "Field proof child token must be consumed before Cargo build"
+        );
+        assert!(
+            RUNTIME120_FIELD_PROOF_LOCATORS[..4]
+                .iter()
+                .all(|name| std::env::var_os(name).is_some()),
+            "distinct signed Field proof grant required before runner build"
+        );
+    }
+    for name in RUNTIME120_TUPLE_PROOF_LOCATORS {
+        println!("cargo::rerun-if-env-changed={name}");
+        if !runtime120_tuple_proof {
+            assert!(
+                std::env::var_os(name).is_none(),
+                "Tuple proof grant requires distinct runtime120 proof profile"
+            );
+        }
+    }
+    if runtime120_tuple_proof {
+        assert!(
+            std::env::var_os(RUNTIME120_TUPLE_PROOF_LOCATORS[4]).is_none(),
+            "Tuple proof child token must be consumed before Cargo build"
+        );
+        assert!(
+            RUNTIME120_TUPLE_PROOF_LOCATORS[..4]
+                .iter()
+                .all(|name| std::env::var_os(name).is_some()),
+            "distinct signed Tuple proof grant required before runner build"
+        );
+    }
+    for name in RUNTIME120_UNIT_PROOF_LOCATORS {
+        println!("cargo::rerun-if-env-changed={name}");
+        if !runtime120_unit_proof {
+            assert!(
+                std::env::var_os(name).is_none(),
+                "Unit proof grant requires distinct runtime120 proof profile"
+            );
+        }
+    }
+    if runtime120_unit_proof {
+        assert!(
+            std::env::var_os(RUNTIME120_UNIT_PROOF_LOCATORS[4]).is_none(),
+            "Unit proof child token must be consumed before Cargo build"
+        );
+        assert!(
+            RUNTIME120_UNIT_PROOF_LOCATORS[..4]
+                .iter()
+                .all(|name| std::env::var_os(name).is_some()),
+            "distinct signed Unit proof grant required before runner build"
+        );
+    }
     let Some(marker) = std::env::var_os("COMPACT_EXTENDED_API_SOURCE_EPOCH") else {
         assert!(
             readable_marker.is_none() && profile_marker.is_none(),
@@ -1357,7 +1981,142 @@ fn configure_current_extended_epoch() {
         );
         current
     }
+    fn runtime120_proof_runtime(
+        root: &Path,
+        historical: &serde_json::Value,
+        inputs: &mut BTreeMap<String, PathBuf>,
+    ) -> BTreeMap<String, serde_json::Value> {
+        // Bind the reviewed source view, not an environment-supplied pin table.
+        const VIEW: &str =
+            "tools/compact-rust-backend/tests/current-readable-raw-v3/runtime-view.json";
+        const CANDIDATE: &str =
+            "tools/compact-rust-backend/tests/current-readable-raw-v3/source-candidate.json";
+        let view_pin = serde_json::json!({"path":VIEW,"bytes":2667,"sha256":"f867eccf1db577bd753670267a8f2586f0ccf8ef71d3bcfef014ac06ca4dcbfa","mode":"100644"});
+        bind(root, &view_pin, inputs);
+        let view: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(root.join(VIEW)).unwrap()).unwrap();
+        assert_eq!(
+            view["schema"],
+            "compact-current-readable-raw-runtime-projected-view/v1"
+        );
+        assert_eq!(view["status"], "UNARMED_DATA_REVIEWED");
+        assert_eq!(view["qualified"], false);
+        assert_eq!(view["proofExecuted"], false);
+        assert_eq!(view["sourceCandidate"]["path"], CANDIDATE);
+        bind(root, &view["sourceCandidate"], inputs);
+        bind(root, &view["runtimeData"], inputs);
+        let data: serde_json::Value = serde_json::from_slice(
+            &std::fs::read(root.join(view["runtimeData"]["path"].as_str().unwrap())).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(data["runtimeSourceCandidate"], view["sourceCandidate"]);
+        let candidate: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(root.join(CANDIDATE)).unwrap()).unwrap();
+        assert_eq!(
+            candidate["schema"],
+            "compact-current-readable-raw-runtime-source-candidate/v1"
+        );
+        assert_eq!(candidate["status"], "SOURCE_ONLY_UNQUALIFIED");
+        assert_eq!(candidate["predecessor"], view["predecessor"]);
+        // Read the old 118 pins as sealed data. Calling its old live selector
+        // here would (correctly) refuse the two changed runtime120 files.
+        bind(root, &view["predecessor"], inputs);
+        let predecessor: serde_json::Value = serde_json::from_slice(
+            &std::fs::read(root.join(view["predecessor"]["path"].as_str().unwrap())).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(predecessor["schema"], "current-readable-raw-byte-reuse/v2");
+        bind(root, &predecessor["baseTable"], inputs);
+        let base: serde_json::Value = serde_json::from_slice(
+            &std::fs::read(root.join(predecessor["baseTable"]["path"].as_str().unwrap())).unwrap(),
+        )
+        .unwrap();
+        let previous_rows = base["familySDK"]["sharedMetadata"]["runtimePins"]
+            .as_array()
+            .expect("historical PR831 runtime pins");
+        let previous = previous_rows
+            .iter()
+            .map(|pin| (pin["path"].as_str().unwrap().to_owned(), pin.clone()))
+            .collect::<BTreeMap<_, _>>();
+        assert_eq!((previous_rows.len(), previous.len()), (118, 118));
+        assert_eq!(candidate["runtimeSourceCount"], 120);
+        assert_eq!(candidate["contextSourceCount"], 189);
+        assert_eq!(
+            candidate["addedRuntimePaths"],
+            serde_json::json!([
+                "runtime-rs/src/recording/external_call.rs",
+                "runtime-rs/src/transaction/external_call.rs"
+            ])
+        );
+        assert_eq!(
+            candidate["changedRuntimePaths"],
+            serde_json::json!([
+                "runtime-rs/src/recording.rs",
+                "runtime-rs/src/transaction.rs"
+            ])
+        );
+        let old = historical["runtime"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|pin| (pin["path"].as_str().unwrap().to_owned(), pin))
+            .collect::<BTreeMap<_, _>>();
+        assert_eq!(old.len(), 836);
+        let rows = candidate["runtimePins"]
+            .as_array()
+            .expect("runtime120 pins");
+        let current = rows
+            .iter()
+            .map(|pin| (pin["path"].as_str().unwrap().to_owned(), pin.clone()))
+            .collect::<BTreeMap<_, _>>();
+        assert_eq!((rows.len(), current.len(), previous.len()), (120, 120, 118));
+        let added = current
+            .keys()
+            .filter(|name| !previous.contains_key(*name))
+            .map(String::as_str)
+            .collect::<std::collections::BTreeSet<_>>();
+        assert_eq!(
+            added,
+            std::collections::BTreeSet::from([
+                "runtime-rs/src/recording/external_call.rs",
+                "runtime-rs/src/transaction/external_call.rs"
+            ])
+        );
+        let changed = current
+            .iter()
+            .filter_map(|(name, pin)| (previous.get(name) != Some(pin)).then_some(name.as_str()))
+            .filter(|name| !added.contains(name))
+            .collect::<std::collections::BTreeSet<_>>();
+        assert_eq!(
+            changed,
+            std::collections::BTreeSet::from([
+                "runtime-rs/src/recording.rs",
+                "runtime-rs/src/transaction.rs"
+            ])
+        );
+        assert!(
+            current
+                .keys()
+                .all(|name| old.contains_key(name) || added.contains(name.as_str()))
+        );
+        let mut projection = old
+            .iter()
+            .map(|(name, pin)| (name.clone(), (*pin).clone()))
+            .collect::<BTreeMap<_, _>>();
+        projection.extend(current.clone());
+        assert_eq!(projection.len(), 838);
+        let sorted = projection.values().collect::<Vec<_>>();
+        assert_eq!(
+            digest(&serde_json::to_vec(&sorted).unwrap()),
+            "0186983ca84f803c6f54fe2cbd73fcc1e874901bdb0f21c5a0d926758d4d9ad0"
+        );
+        for name in &added {
+            bind(root, &current[*name], inputs);
+        }
+        current
+    }
     let mut profile_authority = None;
+    let mut profile_signature = None;
     let mut readable_table = None;
     if readable {
         assert_eq!(
@@ -1458,18 +2217,29 @@ fn configure_current_extended_epoch() {
             bind(&root, &row["sdkManifest"], &mut inputs);
             bind(&root, &row["sdkLibrary"], &mut inputs);
         }
-        let current_runtime = pr831.then(|| pr831_runtime(&root, &value, &mut inputs));
+        let previous_runtime = pr831.then(|| pr831_runtime(&root, &value, &mut inputs));
+        let current_runtime = if runtime120_proof {
+            Some(runtime120_proof_runtime(&root, &value, &mut inputs))
+        } else {
+            previous_runtime
+        };
         for key in ["runtime", "provenance"] {
             for pin in value[key].as_array().expect("complete readable input pins") {
                 let name = pin["path"].as_str().expect("readable runtime path");
                 let selected = if key == "runtime"
+                    && runtime120_proof
+                    && current_runtime.as_ref().unwrap().contains_key(name)
+                {
+                    current_runtime.as_ref().unwrap().get(name).unwrap()
+                } else if key == "runtime"
                     && pr831
                     && matches!(
                         name,
                         "runtime-rs/Cargo.toml"
                             | "runtime-rs/compatibility.json"
                             | "runtime-rs/src/secp256r1_recovery.rs"
-                    ) {
+                    )
+                {
                     current_runtime
                         .as_ref()
                         .unwrap()
@@ -1490,6 +2260,89 @@ fn configure_current_extended_epoch() {
                 "cargo::rustc-env=COMPACT_EXTENDED_READABLE_COMPILED_AUTHORITY=9786b595e1372e9606d3febfb044c1a5626785842ba212e201199ce49a42662b"
             );
             println!("cargo::rustc-cfg=compact_extended_pr831_readable_api");
+        }
+        if runtime120_proof {
+            const AUTHORITY: &str = "tools/compact-rust-backend/tests/current-readable-sdk-runtime120/output-authority.json";
+            const SIGNATURE: &str = "tools/compact-rust-backend/tests/current-readable-sdk-runtime120/output-authority.json.asc";
+            let subject_pin = serde_json::json!({"path":AUTHORITY,"bytes":3803,"sha256":"cea3c87cc9f04ca0b7771560fcd9876f9f964cfad925970a19f55ed4e33f7e3d","mode":"100644"});
+            let signature_pin = serde_json::json!({"path":SIGNATURE,"bytes":870,"sha256":"054dd939bf65c2c4f32a3408cc11f0ea3ef194b352db46f232bfd86781c4c9cb","mode":"100644"});
+            bind(&root, &subject_pin, &mut inputs);
+            bind(&root, &signature_pin, &mut inputs);
+            let subject: serde_json::Value =
+                serde_json::from_slice(&std::fs::read(root.join(AUTHORITY)).unwrap()).unwrap();
+            assert_eq!(
+                subject["schema"],
+                "compact-readable-sdk-runtime120-output-authority/v1"
+            );
+            assert_eq!(
+                subject["grant"],
+                "READABLE16_ORIGINAL_GOLDEN_EXPECTATIONS_ONLY"
+            );
+            assert_eq!(subject["counts"]["runtimeSources"], 120);
+            assert_eq!(subject["counts"]["originalGoldens"], 108);
+            assert_eq!(
+                subject["auditedGoldenAggregateSHA256"],
+                "1be6d0e850910a9e03e31f6de881c3e0273ca8fe7c551a4a05768717c9078d98"
+            );
+            assert_eq!(subject["proofExecuted"], false);
+            assert_eq!(
+                subject["sourceView"]["sha256"],
+                "f867eccf1db577bd753670267a8f2586f0ccf8ef71d3bcfef014ac06ca4dcbfa"
+            );
+            profile_authority = Some(root.join(AUTHORITY));
+            profile_signature = Some(root.join(SIGNATURE));
+            println!(
+                "cargo::rustc-env=COMPACT_EXTENDED_READABLE_COMPILED_PROFILE={}",
+                if runtime120_literal_vector_proof {
+                    "runtime120-readable16-literal-vector-proof-v1"
+                } else if runtime120_valued_vector_proof {
+                    "runtime120-readable16-valued-vector-proof-v1"
+                } else if runtime120_direct_fold_proof {
+                    "runtime120-readable16-direct-fold-proof-v1"
+                } else if runtime120_field_proof {
+                    "runtime120-readable16-field-proof-v1"
+                } else if runtime120_tuple_proof {
+                    "runtime120-readable16-tuple-proof-v1"
+                } else if runtime120_unit_proof {
+                    "runtime120-readable16-unit-proof-v1"
+                } else {
+                    "runtime120-readable16-proof-v1"
+                }
+            );
+            println!(
+                "cargo::rustc-env=COMPACT_EXTENDED_READABLE_COMPILED_AUTHORITY=cea3c87cc9f04ca0b7771560fcd9876f9f964cfad925970a19f55ed4e33f7e3d"
+            );
+            println!(
+                "cargo::rustc-env=COMPACT_RUNTIME120_READABLE_COMPILED_PROOF_EPOCH={}",
+                if runtime120_valued_vector_proof {
+                    "7205e89bf8c4546bc3eb44fa3070cecb6ced9dd0aeba0110ca2d26a67e99cb28"
+                } else if runtime120_direct_fold_proof {
+                    "6a8ec23ab42746e54febb8a67c54040a43aa7e37c0460f7190f0974b8bd4f7e5"
+                } else if runtime120_field_proof {
+                    "8e967b89cbfe4bc988e9e65bbb0e05ff92a2f5f64ba62bd9510e07dc6b075e17"
+                } else if runtime120_tuple_proof {
+                    "6451982716fcee0390d2a85e69531b6c22d59a4b3e8c9cd0fa374988415c5c5c"
+                } else if runtime120_unit_proof {
+                    "a1987035c698f56a0b4235911d0f182b385ddb8ea8002f758ffe51ccd56b41ac"
+                } else {
+                    "0186983ca84f803c6f54fe2cbd73fcc1e874901bdb0f21c5a0d926758d4d9ad0"
+                }
+            );
+            if runtime120_map_proof {
+                println!("cargo::rustc-cfg=compact_extended_runtime120_proof_api");
+            } else if runtime120_literal_vector_proof {
+                println!("cargo::rustc-cfg=compact_extended_runtime120_literal_vector_proof_api");
+            } else if runtime120_valued_vector_proof {
+                println!("cargo::rustc-cfg=compact_extended_runtime120_valued_vector_proof_api");
+            } else if runtime120_direct_fold_proof {
+                println!("cargo::rustc-cfg=compact_extended_runtime120_direct_fold_proof_api");
+            } else if runtime120_field_proof {
+                println!("cargo::rustc-cfg=compact_extended_runtime120_field_proof_api");
+            } else if runtime120_tuple_proof {
+                println!("cargo::rustc-cfg=compact_extended_runtime120_tuple_proof_api");
+            } else if runtime120_unit_proof {
+                println!("cargo::rustc-cfg=compact_extended_runtime120_unit_proof_api");
+            }
         }
         println!("cargo::rustc-env=COMPACT_EXTENDED_READABLE_COMPILED_EPOCH={READABLE_SHA}");
         readable_table = Some(readable_path);
@@ -1516,12 +2369,1383 @@ fn configure_current_extended_epoch() {
         )
         .unwrap();
     }
+    if let Some(path) = profile_signature {
+        writeln!(
+            &mut code,
+            "const EXTENDED_READABLE_PROFILE_SIGNATURE: &[u8] = include_bytes!({path:?});"
+        )
+        .unwrap();
+    }
+    const LITERAL_GATE: &str =
+        "tools/compact-rust-backend/current_readable_sdk_runtime120_literal_vector_proof_gate.py";
+    const LITERAL_CORE: &str =
+        "tools/compact-rust-backend/current_readable_sdk_runtime120_proof_grant_core.py";
+    // Freeze the independently reviewed physical gate and imported core.
+    const LITERAL_GATE_BYTES: u64 = 16012;
+    const LITERAL_GATE_SHA256: &str =
+        "6a4f1a4f2adde9dee542885217918fcda688c7315e09d17d50f139baf8e10fc6";
+    const LITERAL_CORE_BYTES: u64 = 18520;
+    const LITERAL_CORE_SHA256: &str =
+        "9e5dde16357eada1c83590e7694262ebf7bd3fdca756f7e8fc77514cf94de57f";
+    let literal_proof_gate = if runtime120_literal_vector_proof {
+        let gate_pin = serde_json::json!({
+            "path": LITERAL_GATE, "bytes": LITERAL_GATE_BYTES, "sha256": LITERAL_GATE_SHA256, "mode": "100644"
+        });
+        let core_pin = serde_json::json!({
+            "path": LITERAL_CORE, "bytes": LITERAL_CORE_BYTES, "sha256": LITERAL_CORE_SHA256, "mode": "100644"
+        });
+        bind(&root, &gate_pin, &mut inputs);
+        bind(&root, &core_pin, &mut inputs);
+        let core_path = root.join(LITERAL_CORE);
+        let core_text = core_path
+            .to_str()
+            .expect("UTF-8 literal Vector proof core path");
+        assert!(
+            !core_text.chars().any(char::is_control),
+            "control-free literal Vector proof core path required"
+        );
+        println!("cargo::rustc-env=COMPACT_RUNTIME120_LITERAL_VECTOR_PROOF_CORE={core_text}");
+        println!(
+            "cargo::rustc-env=COMPACT_RUNTIME120_LITERAL_VECTOR_PROOF_GATE_BYTES={LITERAL_GATE_BYTES}"
+        );
+        println!(
+            "cargo::rustc-env=COMPACT_RUNTIME120_LITERAL_VECTOR_PROOF_GATE_SHA256={LITERAL_GATE_SHA256}"
+        );
+        println!(
+            "cargo::rustc-env=COMPACT_RUNTIME120_LITERAL_VECTOR_PROOF_CORE_BYTES={LITERAL_CORE_BYTES}"
+        );
+        println!(
+            "cargo::rustc-env=COMPACT_RUNTIME120_LITERAL_VECTOR_PROOF_CORE_SHA256={LITERAL_CORE_SHA256}"
+        );
+        Some(root.join(LITERAL_GATE))
+    } else {
+        None
+    };
+    const VALUED_GATE: &str =
+        "tools/compact-rust-backend/current_readable_sdk_runtime120_valued_vector_proof_gate.py";
+    const VALUED_CORE: &str =
+        "tools/compact-rust-backend/current_readable_sdk_runtime120_proof_grant_core.py";
+    // Freeze the independently reviewed physical gate and imported core.
+    const VALUED_GATE_BYTES: u64 = 16189;
+    const VALUED_GATE_SHA256: &str =
+        "e38dffc2d9a4e4771c56f9bfd77277e23fdf94ec2986255715aa7c6d7aad5859";
+    const VALUED_CORE_BYTES: u64 = 18520;
+    const VALUED_CORE_SHA256: &str =
+        "9e5dde16357eada1c83590e7694262ebf7bd3fdca756f7e8fc77514cf94de57f";
+    let valued_proof_gate = if runtime120_valued_vector_proof {
+        let gate_pin = serde_json::json!({
+            "path": VALUED_GATE, "bytes": VALUED_GATE_BYTES, "sha256": VALUED_GATE_SHA256, "mode": "100644"
+        });
+        let core_pin = serde_json::json!({
+            "path": VALUED_CORE, "bytes": VALUED_CORE_BYTES, "sha256": VALUED_CORE_SHA256, "mode": "100644"
+        });
+        bind(&root, &gate_pin, &mut inputs);
+        bind(&root, &core_pin, &mut inputs);
+        let core_path = root.join(VALUED_CORE);
+        let core_text = core_path
+            .to_str()
+            .expect("UTF-8 valued Vector proof core path");
+        assert!(
+            !core_text.chars().any(char::is_control),
+            "control-free valued Vector proof core path required"
+        );
+        println!("cargo::rustc-env=COMPACT_RUNTIME120_VALUED_VECTOR_PROOF_CORE={core_text}");
+        println!(
+            "cargo::rustc-env=COMPACT_RUNTIME120_VALUED_VECTOR_PROOF_GATE_BYTES={VALUED_GATE_BYTES}"
+        );
+        println!(
+            "cargo::rustc-env=COMPACT_RUNTIME120_VALUED_VECTOR_PROOF_GATE_SHA256={VALUED_GATE_SHA256}"
+        );
+        println!(
+            "cargo::rustc-env=COMPACT_RUNTIME120_VALUED_VECTOR_PROOF_CORE_BYTES={VALUED_CORE_BYTES}"
+        );
+        println!(
+            "cargo::rustc-env=COMPACT_RUNTIME120_VALUED_VECTOR_PROOF_CORE_SHA256={VALUED_CORE_SHA256}"
+        );
+        Some(root.join(VALUED_GATE))
+    } else {
+        None
+    };
+    const FOLD_GATE: &str =
+        "tools/compact-rust-backend/current_readable_sdk_runtime120_direct_fold_proof_gate.py";
+    const FOLD_CORE: &str =
+        "tools/compact-rust-backend/current_readable_sdk_runtime120_proof_grant_core.py";
+    // Freeze the independently reviewed physical gate and imported core.
+    const FOLD_GATE_BYTES: u64 = 17199;
+    const FOLD_GATE_SHA256: &str =
+        "f5ffb7bcbf87a6a17e9d91c610b392e492aeac47195a4e8a242388667386e50f";
+    const FOLD_CORE_BYTES: u64 = 18520;
+    const FOLD_CORE_SHA256: &str =
+        "9e5dde16357eada1c83590e7694262ebf7bd3fdca756f7e8fc77514cf94de57f";
+    let fold_proof_gate = if runtime120_direct_fold_proof {
+        let gate_pin = serde_json::json!({
+            "path": FOLD_GATE, "bytes": FOLD_GATE_BYTES, "sha256": FOLD_GATE_SHA256, "mode": "100644"
+        });
+        let core_pin = serde_json::json!({
+            "path": FOLD_CORE, "bytes": FOLD_CORE_BYTES, "sha256": FOLD_CORE_SHA256, "mode": "100644"
+        });
+        bind(&root, &gate_pin, &mut inputs);
+        bind(&root, &core_pin, &mut inputs);
+        let core_path = root.join(FOLD_CORE);
+        let core_text = core_path
+            .to_str()
+            .expect("UTF-8 direct Fold proof core path");
+        assert!(
+            !core_text.chars().any(char::is_control),
+            "control-free direct Fold proof core path required"
+        );
+        println!("cargo::rustc-env=COMPACT_RUNTIME120_DIRECT_FOLD_PROOF_CORE={core_text}");
+        println!(
+            "cargo::rustc-env=COMPACT_RUNTIME120_DIRECT_FOLD_PROOF_GATE_BYTES={FOLD_GATE_BYTES}"
+        );
+        println!(
+            "cargo::rustc-env=COMPACT_RUNTIME120_DIRECT_FOLD_PROOF_GATE_SHA256={FOLD_GATE_SHA256}"
+        );
+        println!(
+            "cargo::rustc-env=COMPACT_RUNTIME120_DIRECT_FOLD_PROOF_CORE_BYTES={FOLD_CORE_BYTES}"
+        );
+        println!(
+            "cargo::rustc-env=COMPACT_RUNTIME120_DIRECT_FOLD_PROOF_CORE_SHA256={FOLD_CORE_SHA256}"
+        );
+        Some(root.join(FOLD_GATE))
+    } else {
+        None
+    };
+    const FIELD_GATE: &str =
+        "tools/compact-rust-backend/current_readable_sdk_runtime120_field_proof_gate.py";
+    const FIELD_CORE: &str =
+        "tools/compact-rust-backend/current_readable_sdk_runtime120_proof_grant_core.py";
+    // Freeze the independently reviewed physical gate and imported core.
+    const FIELD_GATE_BYTES: u64 = 18266;
+    const FIELD_GATE_SHA256: &str =
+        "76a9c7cfe6aa5a4640da648ffa31732f58552f6299243c0c3b5b32e44d619573";
+    const FIELD_CORE_BYTES: u64 = 18520;
+    const FIELD_CORE_SHA256: &str =
+        "9e5dde16357eada1c83590e7694262ebf7bd3fdca756f7e8fc77514cf94de57f";
+    let field_proof_gate = if runtime120_field_proof {
+        let gate_pin = serde_json::json!({
+            "path": FIELD_GATE, "bytes": FIELD_GATE_BYTES, "sha256": FIELD_GATE_SHA256, "mode": "100644"
+        });
+        let core_pin = serde_json::json!({
+            "path": FIELD_CORE, "bytes": FIELD_CORE_BYTES, "sha256": FIELD_CORE_SHA256, "mode": "100644"
+        });
+        bind(&root, &gate_pin, &mut inputs);
+        bind(&root, &core_pin, &mut inputs);
+        let core_path = root.join(FIELD_CORE);
+        let core_text = core_path.to_str().expect("UTF-8 Field proof core path");
+        assert!(
+            !core_text.chars().any(char::is_control),
+            "control-free Field proof core path required"
+        );
+        println!("cargo::rustc-env=COMPACT_RUNTIME120_FIELD_PROOF_CORE={core_text}");
+        println!("cargo::rustc-env=COMPACT_RUNTIME120_FIELD_PROOF_GATE_BYTES={FIELD_GATE_BYTES}");
+        println!("cargo::rustc-env=COMPACT_RUNTIME120_FIELD_PROOF_GATE_SHA256={FIELD_GATE_SHA256}");
+        println!("cargo::rustc-env=COMPACT_RUNTIME120_FIELD_PROOF_CORE_BYTES={FIELD_CORE_BYTES}");
+        println!("cargo::rustc-env=COMPACT_RUNTIME120_FIELD_PROOF_CORE_SHA256={FIELD_CORE_SHA256}");
+        Some(root.join(FIELD_GATE))
+    } else {
+        None
+    };
+    const TUPLE_GATE: &str =
+        "tools/compact-rust-backend/current_readable_sdk_runtime120_tuple_proof_gate.py";
+    const TUPLE_CORE: &str =
+        "tools/compact-rust-backend/current_readable_sdk_runtime120_proof_grant_core.py";
+    // Freeze the independently reviewed physical gate and imported core.
+    const TUPLE_GATE_BYTES: u64 = 19468;
+    const TUPLE_GATE_SHA256: &str =
+        "62ea5440e9042cd30126cd41b4510518795e2bf19aa260c34293aaedf195686a";
+    const TUPLE_CORE_BYTES: u64 = 18520;
+    const TUPLE_CORE_SHA256: &str =
+        "9e5dde16357eada1c83590e7694262ebf7bd3fdca756f7e8fc77514cf94de57f";
+    let tuple_proof_gate = if runtime120_tuple_proof {
+        let gate_pin = serde_json::json!({
+            "path": TUPLE_GATE, "bytes": TUPLE_GATE_BYTES, "sha256": TUPLE_GATE_SHA256, "mode": "100644"
+        });
+        let core_pin = serde_json::json!({
+            "path": TUPLE_CORE, "bytes": TUPLE_CORE_BYTES, "sha256": TUPLE_CORE_SHA256, "mode": "100644"
+        });
+        bind(&root, &gate_pin, &mut inputs);
+        bind(&root, &core_pin, &mut inputs);
+        let core_path = root.join(TUPLE_CORE);
+        let core_text = core_path.to_str().expect("UTF-8 Tuple proof core path");
+        assert!(
+            !core_text.chars().any(char::is_control),
+            "control-free Tuple proof core path required"
+        );
+        println!("cargo::rustc-env=COMPACT_RUNTIME120_TUPLE_PROOF_CORE={core_text}");
+        println!("cargo::rustc-env=COMPACT_RUNTIME120_TUPLE_PROOF_GATE_BYTES={TUPLE_GATE_BYTES}");
+        println!("cargo::rustc-env=COMPACT_RUNTIME120_TUPLE_PROOF_GATE_SHA256={TUPLE_GATE_SHA256}");
+        println!("cargo::rustc-env=COMPACT_RUNTIME120_TUPLE_PROOF_CORE_BYTES={TUPLE_CORE_BYTES}");
+        println!("cargo::rustc-env=COMPACT_RUNTIME120_TUPLE_PROOF_CORE_SHA256={TUPLE_CORE_SHA256}");
+        Some(root.join(TUPLE_GATE))
+    } else {
+        None
+    };
+    const UNIT_GATE: &str =
+        "tools/compact-rust-backend/current_readable_sdk_runtime120_unit_proof_gate.py";
+    const UNIT_CORE: &str =
+        "tools/compact-rust-backend/current_readable_sdk_runtime120_proof_grant_core.py";
+    // Freeze the independently reviewed physical gate and imported core.
+    const UNIT_GATE_BYTES: u64 = 19481;
+    const UNIT_GATE_SHA256: &str =
+        "4b641fc40ecc6b411a6f8ca14b22e5434e48993a4a2a2b004acb539724b1b83a";
+    const UNIT_CORE_BYTES: u64 = 18520;
+    const UNIT_CORE_SHA256: &str =
+        "9e5dde16357eada1c83590e7694262ebf7bd3fdca756f7e8fc77514cf94de57f";
+    let unit_proof_gate = if runtime120_unit_proof {
+        let gate_pin = serde_json::json!({
+            "path": UNIT_GATE, "bytes": UNIT_GATE_BYTES, "sha256": UNIT_GATE_SHA256, "mode": "100644"
+        });
+        let core_pin = serde_json::json!({
+            "path": UNIT_CORE, "bytes": UNIT_CORE_BYTES, "sha256": UNIT_CORE_SHA256, "mode": "100644"
+        });
+        bind(&root, &gate_pin, &mut inputs);
+        bind(&root, &core_pin, &mut inputs);
+        let core_path = root.join(UNIT_CORE);
+        let core_text = core_path.to_str().expect("UTF-8 Unit proof core path");
+        assert!(
+            !core_text.chars().any(char::is_control),
+            "control-free Unit proof core path required"
+        );
+        println!("cargo::rustc-env=COMPACT_RUNTIME120_UNIT_PROOF_CORE={core_text}");
+        println!("cargo::rustc-env=COMPACT_RUNTIME120_UNIT_PROOF_GATE_BYTES={UNIT_GATE_BYTES}");
+        println!("cargo::rustc-env=COMPACT_RUNTIME120_UNIT_PROOF_GATE_SHA256={UNIT_GATE_SHA256}");
+        println!("cargo::rustc-env=COMPACT_RUNTIME120_UNIT_PROOF_CORE_BYTES={UNIT_CORE_BYTES}");
+        println!("cargo::rustc-env=COMPACT_RUNTIME120_UNIT_PROOF_CORE_SHA256={UNIT_CORE_SHA256}");
+        Some(root.join(UNIT_GATE))
+    } else {
+        None
+    };
+    const MAP_PROOF_GATE: &str =
+        "tools/compact-rust-backend/current_readable_sdk_runtime120_map_proof_gate.py";
+    const MAP_PROOF_GATE_BYTES: u64 = 31211;
+    const MAP_PROOF_GATE_SHA256: &str =
+        "597e07c89591149c29837b156be255e7ba764e311c1f4a6c9396a9dcd8db13fc";
+    let proof_gate = if runtime120_map_proof {
+        // Bind the physical proof verifier before recording build dependencies.
+        let gate_pin = serde_json::json!({
+            "path": MAP_PROOF_GATE, "bytes": MAP_PROOF_GATE_BYTES,
+            "sha256": MAP_PROOF_GATE_SHA256, "mode": "100644"
+        });
+        bind(&root, &gate_pin, &mut inputs);
+        Some(root.join(MAP_PROOF_GATE))
+    } else {
+        None
+    };
     std::fs::write(&output, code).unwrap();
     std::fs::write(
         out.join("current-extended-dependency-inputs.json"),
         serde_json::to_vec_pretty(&inputs.keys().collect::<Vec<_>>()).unwrap(),
     )
     .unwrap();
+    if let Some(gate_path) = proof_gate {
+        // The proof-only gate validates the separate Root-signed authority and
+        // GO, clean-head preflight, persistent claim, and consumed child token.
+        // Rehash its reviewed physical bytes after binding and before admission.
+        assert!(
+            std::fs::symlink_metadata(&gate_path)
+                .expect("live Map proof gate metadata")
+                .file_type()
+                .is_file(),
+            "live Map proof gate must be physical"
+        );
+        let live_gate = std::fs::read(&gate_path).expect("live Map proof gate bytes");
+        assert_eq!(
+            live_gate.len() as u64,
+            MAP_PROOF_GATE_BYTES,
+            "live Map proof gate length changed"
+        );
+        assert_eq!(
+            digest(&live_gate),
+            MAP_PROOF_GATE_SHA256,
+            "live Map proof gate bytes changed"
+        );
+        println!("cargo::rustc-env=COMPACT_RUNTIME120_MAP_PROOF_GATE_BYTES={MAP_PROOF_GATE_BYTES}");
+        println!(
+            "cargo::rustc-env=COMPACT_RUNTIME120_MAP_PROOF_GATE_SHA256={MAP_PROOF_GATE_SHA256}"
+        );
+        let locators = RUNTIME120_MAP_PROOF_LOCATORS[..4]
+            .iter()
+            .map(|name| {
+                let value =
+                    std::env::var_os(name).expect("signed Map proof grant locator required");
+                assert!(
+                    Path::new(&value).is_absolute(),
+                    "absolute Map proof grant locator required"
+                );
+                value
+            })
+            .collect::<Vec<_>>();
+        let admitted = std::process::Command::new("python3")
+            .args(["-E", "-s", "-S", "-B", "-X", "pycache_prefix=/dev/null"])
+            .arg(&gate_path)
+            .arg("verify-build-grant")
+            .arg("--authority")
+            .arg(&locators[0])
+            .arg("--preflight")
+            .arg(&locators[1])
+            .arg("--go")
+            .arg(&locators[2])
+            .arg("--claim")
+            .arg(&locators[3])
+            .current_dir(&root)
+            .output()
+            .expect("signed Map proof build admission must execute");
+        assert!(
+            admitted.status.success()
+                && admitted.stdout.len() <= 4096
+                && admitted.stderr.len() <= 4096,
+            "signed Map proof build admission refused: {}",
+            String::from_utf8_lossy(&admitted.stderr)
+        );
+        let admission: serde_json::Value = serde_json::from_slice(&admitted.stdout)
+            .expect("signed Map proof build admission JSON");
+        let exact_fields = std::collections::BTreeSet::from([
+            "schema",
+            "status",
+            "sourceHead",
+            "authoritySHA256",
+            "preflightSHA256",
+            "goSHA256",
+            "claimSHA256",
+            "proofExecutionGranted",
+            "proofExecuted",
+        ]);
+        assert_eq!(
+            admission
+                .as_object()
+                .expect("Map proof build admission object")
+                .keys()
+                .map(String::as_str)
+                .collect::<std::collections::BTreeSet<_>>(),
+            exact_fields,
+            "Map proof build admission fields differ"
+        );
+        assert_eq!(
+            admission["schema"],
+            "compact-runtime120-map-size-build-admission/v1"
+        );
+        assert_eq!(admission["status"], "SIGNED_CLAIMED_BUILD_ADMITTED");
+        assert_eq!(admission["proofExecutionGranted"], true);
+        assert_eq!(admission["proofExecuted"], false);
+        for key in [
+            "authoritySHA256",
+            "preflightSHA256",
+            "goSHA256",
+            "claimSHA256",
+        ] {
+            let value = admission[key].as_str().expect("Map proof admission SHA256");
+            assert!(
+                value.len() == 64
+                    && value
+                        .bytes()
+                        .all(|byte| byte.is_ascii_hexdigit() && !byte.is_ascii_uppercase()),
+                "Map proof admission digest differs"
+            );
+        }
+        let head = std::process::Command::new("git")
+            .args(["rev-parse", "HEAD"])
+            .current_dir(&root)
+            .output()
+            .expect("Map proof build source head must resolve");
+        assert!(head.status.success(), "Map proof build source head differs");
+        assert_eq!(
+            admission["sourceHead"].as_str(),
+            Some(String::from_utf8_lossy(&head.stdout).trim()),
+            "Map proof build admission source head differs"
+        );
+        let gate_text = gate_path.to_str().expect("UTF-8 Map proof gate path");
+        assert!(
+            !gate_text.chars().any(char::is_control),
+            "control-free Map proof gate path required"
+        );
+        println!("cargo::rustc-env=COMPACT_RUNTIME120_MAP_PROOF_GATE={gate_text}");
+        println!(
+            "cargo::rustc-env=COMPACT_RUNTIME120_MAP_PROOF_SOURCE_HEAD={}",
+            admission["sourceHead"].as_str().unwrap()
+        );
+        for (name, key) in [
+            ("AUTHORITY_SHA256", "authoritySHA256"),
+            ("PREFLIGHT_SHA256", "preflightSHA256"),
+            ("GO_SHA256", "goSHA256"),
+            ("CLAIM_SHA256", "claimSHA256"),
+        ] {
+            println!(
+                "cargo::rustc-env=COMPACT_RUNTIME120_MAP_PROOF_{name}={}",
+                admission[key].as_str().unwrap()
+            );
+        }
+        // The admission authenticates the external authority. Rehash the same
+        // bytes before compiling its exact generated root into the runner.
+        let authority_bytes = std::fs::read(&locators[0]).expect("Map proof authority bytes");
+        assert_eq!(
+            digest(&authority_bytes),
+            admission["authoritySHA256"].as_str().unwrap(),
+            "Map proof authority changed after admission"
+        );
+        let authority: serde_json::Value =
+            serde_json::from_slice(&authority_bytes).expect("Map proof authority JSON");
+        let expected_output = authority["output"]
+            .as_str()
+            .expect("signed Map proof output path");
+        assert!(
+            Path::new(expected_output).is_absolute()
+                && !expected_output.chars().any(char::is_control),
+            "absolute control-free Map proof output required"
+        );
+        let generated = Path::new(expected_output).join("generated");
+        println!(
+            "cargo::rustc-env=COMPACT_RUNTIME120_MAP_PROOF_GENERATED={}",
+            generated.display()
+        );
+    }
+    if let Some(gate_path) = literal_proof_gate {
+        let core_path = root.join(LITERAL_CORE);
+        for (path, bytes, sha) in [
+            (&gate_path, LITERAL_GATE_BYTES, LITERAL_GATE_SHA256),
+            (&core_path, LITERAL_CORE_BYTES, LITERAL_CORE_SHA256),
+        ] {
+            assert!(
+                std::fs::symlink_metadata(path)
+                    .expect("live literal Vector proof source metadata")
+                    .file_type()
+                    .is_file(),
+                "live literal Vector proof source must be physical"
+            );
+            let body = std::fs::read(path).expect("live literal Vector proof source bytes");
+            assert_eq!(
+                body.len() as u64,
+                bytes,
+                "literal Vector proof source length changed"
+            );
+            assert_eq!(
+                digest(&body),
+                sha,
+                "literal Vector proof source bytes changed"
+            );
+        }
+        let locators = RUNTIME120_LITERAL_VECTOR_PROOF_LOCATORS[..4]
+            .iter()
+            .map(|name| {
+                let value = std::env::var_os(name)
+                    .expect("signed literal Vector proof grant locator required");
+                assert!(
+                    Path::new(&value).is_absolute(),
+                    "absolute literal Vector proof grant locator required"
+                );
+                value
+            })
+            .collect::<Vec<_>>();
+        let admitted = std::process::Command::new("python3")
+            .args(["-E", "-s", "-S", "-B", "-X", "pycache_prefix=/dev/null"])
+            .arg(&gate_path)
+            .arg("verify-build-grant")
+            .arg("--authority")
+            .arg(&locators[0])
+            .arg("--preflight")
+            .arg(&locators[1])
+            .arg("--go")
+            .arg(&locators[2])
+            .arg("--claim")
+            .arg(&locators[3])
+            .current_dir(&root)
+            .output()
+            .expect("signed literal Vector proof build admission must execute");
+        assert!(
+            admitted.status.success()
+                && admitted.stdout.len() <= 4096
+                && admitted.stderr.len() <= 4096,
+            "signed literal Vector proof build admission refused: {}",
+            String::from_utf8_lossy(&admitted.stderr)
+        );
+        let admission: serde_json::Value = serde_json::from_slice(&admitted.stdout)
+            .expect("signed literal Vector proof build admission JSON");
+        let exact_fields = std::collections::BTreeSet::from([
+            "schema",
+            "status",
+            "sourceHead",
+            "authoritySHA256",
+            "preflightSHA256",
+            "goSHA256",
+            "claimSHA256",
+            "proofExecutionGranted",
+            "proofExecuted",
+        ]);
+        assert_eq!(
+            admission
+                .as_object()
+                .expect("literal Vector proof build admission object")
+                .keys()
+                .map(String::as_str)
+                .collect::<std::collections::BTreeSet<_>>(),
+            exact_fields,
+            "literal Vector proof build admission fields differ"
+        );
+        assert_eq!(
+            admission["schema"],
+            "compact-runtime120-literal-vector-build-admission/v1"
+        );
+        assert_eq!(admission["status"], "SIGNED_CLAIMED_BUILD_ADMITTED");
+        assert_eq!(admission["proofExecutionGranted"], true);
+        assert_eq!(admission["proofExecuted"], false);
+        for key in [
+            "authoritySHA256",
+            "preflightSHA256",
+            "goSHA256",
+            "claimSHA256",
+        ] {
+            let value = admission[key]
+                .as_str()
+                .expect("literal Vector proof admission SHA256");
+            assert!(
+                value.len() == 64
+                    && value
+                        .bytes()
+                        .all(|byte| byte.is_ascii_hexdigit() && !byte.is_ascii_uppercase()),
+                "literal Vector proof admission digest differs"
+            );
+        }
+        let head = std::process::Command::new("git")
+            .args(["rev-parse", "HEAD"])
+            .current_dir(&root)
+            .output()
+            .expect("literal Vector proof build source head must resolve");
+        assert!(
+            head.status.success(),
+            "literal Vector proof build source head differs"
+        );
+        assert_eq!(
+            admission["sourceHead"].as_str(),
+            Some(String::from_utf8_lossy(&head.stdout).trim()),
+            "literal Vector proof build admission source head differs"
+        );
+        let gate_text = gate_path
+            .to_str()
+            .expect("UTF-8 literal Vector proof gate path");
+        assert!(
+            !gate_text.chars().any(char::is_control),
+            "control-free literal Vector proof gate path required"
+        );
+        println!("cargo::rustc-env=COMPACT_RUNTIME120_LITERAL_VECTOR_PROOF_GATE={gate_text}");
+        println!(
+            "cargo::rustc-env=COMPACT_RUNTIME120_LITERAL_VECTOR_PROOF_SOURCE_HEAD={}",
+            admission["sourceHead"].as_str().unwrap()
+        );
+        for (name, key) in [
+            ("AUTHORITY_SHA256", "authoritySHA256"),
+            ("PREFLIGHT_SHA256", "preflightSHA256"),
+            ("GO_SHA256", "goSHA256"),
+            ("CLAIM_SHA256", "claimSHA256"),
+        ] {
+            println!(
+                "cargo::rustc-env=COMPACT_RUNTIME120_LITERAL_VECTOR_PROOF_{name}={}",
+                admission[key].as_str().unwrap()
+            );
+        }
+        let authority_bytes =
+            std::fs::read(&locators[0]).expect("literal Vector proof authority bytes");
+        assert_eq!(
+            digest(&authority_bytes),
+            admission["authoritySHA256"].as_str().unwrap(),
+            "literal Vector proof authority changed after admission"
+        );
+        let authority: serde_json::Value =
+            serde_json::from_slice(&authority_bytes).expect("literal Vector proof authority JSON");
+        let expected_output = authority["output"]
+            .as_str()
+            .expect("signed literal Vector proof output path");
+        assert!(
+            Path::new(expected_output).is_absolute()
+                && !expected_output.chars().any(char::is_control),
+            "absolute control-free literal Vector proof output required"
+        );
+        println!(
+            "cargo::rustc-env=COMPACT_RUNTIME120_LITERAL_VECTOR_PROOF_OUTPUT={expected_output}"
+        );
+    }
+    if let Some(gate_path) = valued_proof_gate {
+        let core_path = root.join(VALUED_CORE);
+        for (path, bytes, sha) in [
+            (&gate_path, VALUED_GATE_BYTES, VALUED_GATE_SHA256),
+            (&core_path, VALUED_CORE_BYTES, VALUED_CORE_SHA256),
+        ] {
+            assert!(
+                std::fs::symlink_metadata(path)
+                    .expect("live valued Vector proof source metadata")
+                    .file_type()
+                    .is_file(),
+                "live valued Vector proof source must be physical"
+            );
+            let body = std::fs::read(path).expect("live valued Vector proof source bytes");
+            assert_eq!(
+                body.len() as u64,
+                bytes,
+                "valued Vector proof source length changed"
+            );
+            assert_eq!(
+                digest(&body),
+                sha,
+                "valued Vector proof source bytes changed"
+            );
+        }
+        let locators = RUNTIME120_VALUED_VECTOR_PROOF_LOCATORS[..4]
+            .iter()
+            .map(|name| {
+                let value = std::env::var_os(name)
+                    .expect("signed valued Vector proof grant locator required");
+                assert!(
+                    Path::new(&value).is_absolute(),
+                    "absolute valued Vector proof grant locator required"
+                );
+                value
+            })
+            .collect::<Vec<_>>();
+        let admitted = std::process::Command::new("python3")
+            .args(["-E", "-s", "-S", "-B", "-X", "pycache_prefix=/dev/null"])
+            .arg(&gate_path)
+            .arg("verify-build-grant")
+            .arg("--authority")
+            .arg(&locators[0])
+            .arg("--preflight")
+            .arg(&locators[1])
+            .arg("--go")
+            .arg(&locators[2])
+            .arg("--claim")
+            .arg(&locators[3])
+            .current_dir(&root)
+            .output()
+            .expect("signed valued Vector proof build admission must execute");
+        assert!(
+            admitted.status.success()
+                && admitted.stdout.len() <= 4096
+                && admitted.stderr.len() <= 4096,
+            "signed valued Vector proof build admission refused: {}",
+            String::from_utf8_lossy(&admitted.stderr)
+        );
+        let admission: serde_json::Value = serde_json::from_slice(&admitted.stdout)
+            .expect("signed valued Vector proof build admission JSON");
+        let exact_fields = std::collections::BTreeSet::from([
+            "schema",
+            "status",
+            "sourceHead",
+            "authoritySHA256",
+            "preflightSHA256",
+            "goSHA256",
+            "claimSHA256",
+            "proofExecutionGranted",
+            "proofExecuted",
+        ]);
+        assert_eq!(
+            admission
+                .as_object()
+                .expect("valued Vector proof build admission object")
+                .keys()
+                .map(String::as_str)
+                .collect::<std::collections::BTreeSet<_>>(),
+            exact_fields,
+            "valued Vector proof build admission fields differ"
+        );
+        assert_eq!(
+            admission["schema"],
+            "compact-runtime120-valued-vector-build-admission/v1"
+        );
+        assert_eq!(admission["status"], "SIGNED_CLAIMED_BUILD_ADMITTED");
+        assert_eq!(admission["proofExecutionGranted"], true);
+        assert_eq!(admission["proofExecuted"], false);
+        for key in [
+            "authoritySHA256",
+            "preflightSHA256",
+            "goSHA256",
+            "claimSHA256",
+        ] {
+            let value = admission[key]
+                .as_str()
+                .expect("valued Vector proof admission SHA256");
+            assert!(
+                value.len() == 64
+                    && value
+                        .bytes()
+                        .all(|byte| byte.is_ascii_hexdigit() && !byte.is_ascii_uppercase()),
+                "valued Vector proof admission digest differs"
+            );
+        }
+        let head = std::process::Command::new("git")
+            .args(["rev-parse", "HEAD"])
+            .current_dir(&root)
+            .output()
+            .expect("valued Vector proof build source head must resolve");
+        assert!(
+            head.status.success(),
+            "valued Vector proof build source head differs"
+        );
+        assert_eq!(
+            admission["sourceHead"].as_str(),
+            Some(String::from_utf8_lossy(&head.stdout).trim()),
+            "valued Vector proof build admission source head differs"
+        );
+        let gate_text = gate_path
+            .to_str()
+            .expect("UTF-8 valued Vector proof gate path");
+        assert!(
+            !gate_text.chars().any(char::is_control),
+            "control-free valued Vector proof gate path required"
+        );
+        println!("cargo::rustc-env=COMPACT_RUNTIME120_VALUED_VECTOR_PROOF_GATE={gate_text}");
+        println!(
+            "cargo::rustc-env=COMPACT_RUNTIME120_VALUED_VECTOR_PROOF_SOURCE_HEAD={}",
+            admission["sourceHead"].as_str().unwrap()
+        );
+        for (name, key) in [
+            ("AUTHORITY_SHA256", "authoritySHA256"),
+            ("PREFLIGHT_SHA256", "preflightSHA256"),
+            ("GO_SHA256", "goSHA256"),
+            ("CLAIM_SHA256", "claimSHA256"),
+        ] {
+            println!(
+                "cargo::rustc-env=COMPACT_RUNTIME120_VALUED_VECTOR_PROOF_{name}={}",
+                admission[key].as_str().unwrap()
+            );
+        }
+        let authority_bytes =
+            std::fs::read(&locators[0]).expect("valued Vector proof authority bytes");
+        assert_eq!(
+            digest(&authority_bytes),
+            admission["authoritySHA256"].as_str().unwrap(),
+            "valued Vector proof authority changed after admission"
+        );
+        let authority: serde_json::Value =
+            serde_json::from_slice(&authority_bytes).expect("valued Vector proof authority JSON");
+        let expected_output = authority["output"]
+            .as_str()
+            .expect("signed valued Vector proof output path");
+        assert!(
+            Path::new(expected_output).is_absolute()
+                && !expected_output.chars().any(char::is_control),
+            "absolute control-free valued Vector proof output required"
+        );
+        println!(
+            "cargo::rustc-env=COMPACT_RUNTIME120_VALUED_VECTOR_PROOF_OUTPUT={expected_output}"
+        );
+    }
+    if let Some(gate_path) = fold_proof_gate {
+        let core_path = root.join(FOLD_CORE);
+        for (path, bytes, sha) in [
+            (&gate_path, FOLD_GATE_BYTES, FOLD_GATE_SHA256),
+            (&core_path, FOLD_CORE_BYTES, FOLD_CORE_SHA256),
+        ] {
+            assert!(
+                std::fs::symlink_metadata(path)
+                    .expect("live direct Fold proof source metadata")
+                    .file_type()
+                    .is_file(),
+                "live direct Fold proof source must be physical"
+            );
+            let body = std::fs::read(path).expect("live direct Fold proof source bytes");
+            assert_eq!(
+                body.len() as u64,
+                bytes,
+                "direct Fold proof source length changed"
+            );
+            assert_eq!(digest(&body), sha, "direct Fold proof source bytes changed");
+        }
+        let locators = RUNTIME120_DIRECT_FOLD_PROOF_LOCATORS[..4]
+            .iter()
+            .map(|name| {
+                let value = std::env::var_os(name)
+                    .expect("signed direct Fold proof grant locator required");
+                assert!(
+                    Path::new(&value).is_absolute(),
+                    "absolute direct Fold proof grant locator required"
+                );
+                value
+            })
+            .collect::<Vec<_>>();
+        let admitted = std::process::Command::new("python3")
+            .args(["-E", "-s", "-S", "-B", "-X", "pycache_prefix=/dev/null"])
+            .arg(&gate_path)
+            .arg("verify-build-grant")
+            .arg("--authority")
+            .arg(&locators[0])
+            .arg("--preflight")
+            .arg(&locators[1])
+            .arg("--go")
+            .arg(&locators[2])
+            .arg("--claim")
+            .arg(&locators[3])
+            .current_dir(&root)
+            .output()
+            .expect("signed direct Fold proof build admission must execute");
+        assert!(
+            admitted.status.success()
+                && admitted.stdout.len() <= 4096
+                && admitted.stderr.len() <= 4096,
+            "signed direct Fold proof build admission refused: {}",
+            String::from_utf8_lossy(&admitted.stderr)
+        );
+        let admission: serde_json::Value = serde_json::from_slice(&admitted.stdout)
+            .expect("signed direct Fold proof build admission JSON");
+        let exact_fields = std::collections::BTreeSet::from([
+            "schema",
+            "status",
+            "sourceHead",
+            "authoritySHA256",
+            "preflightSHA256",
+            "goSHA256",
+            "claimSHA256",
+            "proofExecutionGranted",
+            "proofExecuted",
+        ]);
+        assert_eq!(
+            admission
+                .as_object()
+                .expect("direct Fold proof build admission object")
+                .keys()
+                .map(String::as_str)
+                .collect::<std::collections::BTreeSet<_>>(),
+            exact_fields,
+            "direct Fold proof build admission fields differ"
+        );
+        assert_eq!(
+            admission["schema"],
+            "compact-runtime120-direct-fold-build-admission/v1"
+        );
+        assert_eq!(admission["status"], "SIGNED_CLAIMED_BUILD_ADMITTED");
+        assert_eq!(admission["proofExecutionGranted"], true);
+        assert_eq!(admission["proofExecuted"], false);
+        for key in [
+            "authoritySHA256",
+            "preflightSHA256",
+            "goSHA256",
+            "claimSHA256",
+        ] {
+            let value = admission[key]
+                .as_str()
+                .expect("direct Fold proof admission SHA256");
+            assert!(
+                value.len() == 64
+                    && value
+                        .bytes()
+                        .all(|byte| byte.is_ascii_hexdigit() && !byte.is_ascii_uppercase()),
+                "direct Fold proof admission digest differs"
+            );
+        }
+        let head = std::process::Command::new("git")
+            .args(["rev-parse", "HEAD"])
+            .current_dir(&root)
+            .output()
+            .expect("direct Fold proof build source head must resolve");
+        assert!(
+            head.status.success(),
+            "direct Fold proof build source head differs"
+        );
+        assert_eq!(
+            admission["sourceHead"].as_str(),
+            Some(String::from_utf8_lossy(&head.stdout).trim()),
+            "direct Fold proof build admission source head differs"
+        );
+        let gate_text = gate_path
+            .to_str()
+            .expect("UTF-8 direct Fold proof gate path");
+        assert!(
+            !gate_text.chars().any(char::is_control),
+            "control-free direct Fold proof gate path required"
+        );
+        println!("cargo::rustc-env=COMPACT_RUNTIME120_DIRECT_FOLD_PROOF_GATE={gate_text}");
+        println!(
+            "cargo::rustc-env=COMPACT_RUNTIME120_DIRECT_FOLD_PROOF_SOURCE_HEAD={}",
+            admission["sourceHead"].as_str().unwrap()
+        );
+        for (name, key) in [
+            ("AUTHORITY_SHA256", "authoritySHA256"),
+            ("PREFLIGHT_SHA256", "preflightSHA256"),
+            ("GO_SHA256", "goSHA256"),
+            ("CLAIM_SHA256", "claimSHA256"),
+        ] {
+            println!(
+                "cargo::rustc-env=COMPACT_RUNTIME120_DIRECT_FOLD_PROOF_{name}={}",
+                admission[key].as_str().unwrap()
+            );
+        }
+        let authority_bytes =
+            std::fs::read(&locators[0]).expect("direct Fold proof authority bytes");
+        assert_eq!(
+            digest(&authority_bytes),
+            admission["authoritySHA256"].as_str().unwrap(),
+            "direct Fold proof authority changed after admission"
+        );
+        let authority: serde_json::Value =
+            serde_json::from_slice(&authority_bytes).expect("direct Fold proof authority JSON");
+        let expected_output = authority["output"]
+            .as_str()
+            .expect("signed direct Fold proof output path");
+        assert!(
+            Path::new(expected_output).is_absolute()
+                && !expected_output.chars().any(char::is_control),
+            "absolute control-free direct Fold proof output required"
+        );
+        println!("cargo::rustc-env=COMPACT_RUNTIME120_DIRECT_FOLD_PROOF_OUTPUT={expected_output}");
+    }
+    if let Some(gate_path) = field_proof_gate {
+        let core_path = root.join(FIELD_CORE);
+        for (path, bytes, sha) in [
+            (&gate_path, FIELD_GATE_BYTES, FIELD_GATE_SHA256),
+            (&core_path, FIELD_CORE_BYTES, FIELD_CORE_SHA256),
+        ] {
+            assert!(
+                std::fs::symlink_metadata(path)
+                    .expect("live Field proof source metadata")
+                    .file_type()
+                    .is_file(),
+                "live Field proof source must be physical"
+            );
+            let body = std::fs::read(path).expect("live Field proof source bytes");
+            assert_eq!(
+                body.len() as u64,
+                bytes,
+                "Field proof source length changed"
+            );
+            assert_eq!(digest(&body), sha, "Field proof source bytes changed");
+        }
+        let locators = RUNTIME120_FIELD_PROOF_LOCATORS[..4]
+            .iter()
+            .map(|name| {
+                let value =
+                    std::env::var_os(name).expect("signed Field proof grant locator required");
+                assert!(
+                    Path::new(&value).is_absolute(),
+                    "absolute Field proof grant locator required"
+                );
+                value
+            })
+            .collect::<Vec<_>>();
+        let admitted = std::process::Command::new("python3")
+            .args(["-E", "-s", "-S", "-B", "-X", "pycache_prefix=/dev/null"])
+            .arg(&gate_path)
+            .arg("verify-build-grant")
+            .arg("--authority")
+            .arg(&locators[0])
+            .arg("--preflight")
+            .arg(&locators[1])
+            .arg("--go")
+            .arg(&locators[2])
+            .arg("--claim")
+            .arg(&locators[3])
+            .current_dir(&root)
+            .output()
+            .expect("signed Field proof build admission must execute");
+        assert!(
+            admitted.status.success()
+                && admitted.stdout.len() <= 4096
+                && admitted.stderr.len() <= 4096,
+            "signed Field proof build admission refused: {}",
+            String::from_utf8_lossy(&admitted.stderr)
+        );
+        let admission: serde_json::Value = serde_json::from_slice(&admitted.stdout)
+            .expect("signed Field proof build admission JSON");
+        let exact_fields = std::collections::BTreeSet::from([
+            "schema",
+            "status",
+            "sourceHead",
+            "authoritySHA256",
+            "preflightSHA256",
+            "goSHA256",
+            "claimSHA256",
+            "proofExecutionGranted",
+            "proofExecuted",
+        ]);
+        assert_eq!(
+            admission
+                .as_object()
+                .expect("Field proof build admission object")
+                .keys()
+                .map(String::as_str)
+                .collect::<std::collections::BTreeSet<_>>(),
+            exact_fields,
+            "Field proof build admission fields differ"
+        );
+        assert_eq!(
+            admission["schema"],
+            "compact-runtime120-field-return-wrappers-build-admission/v1"
+        );
+        assert_eq!(admission["status"], "SIGNED_CLAIMED_BUILD_ADMITTED");
+        assert_eq!(admission["proofExecutionGranted"], true);
+        assert_eq!(admission["proofExecuted"], false);
+        for key in [
+            "authoritySHA256",
+            "preflightSHA256",
+            "goSHA256",
+            "claimSHA256",
+        ] {
+            let value = admission[key]
+                .as_str()
+                .expect("Field proof admission SHA256");
+            assert!(
+                value.len() == 64
+                    && value
+                        .bytes()
+                        .all(|byte| byte.is_ascii_hexdigit() && !byte.is_ascii_uppercase()),
+                "Field proof admission digest differs"
+            );
+        }
+        let head = std::process::Command::new("git")
+            .args(["rev-parse", "HEAD"])
+            .current_dir(&root)
+            .output()
+            .expect("Field proof build source head must resolve");
+        assert!(
+            head.status.success(),
+            "Field proof build source head differs"
+        );
+        assert_eq!(
+            admission["sourceHead"].as_str(),
+            Some(String::from_utf8_lossy(&head.stdout).trim()),
+            "Field proof build admission source head differs"
+        );
+        let gate_text = gate_path.to_str().expect("UTF-8 Field proof gate path");
+        assert!(
+            !gate_text.chars().any(char::is_control),
+            "control-free Field proof gate path required"
+        );
+        println!("cargo::rustc-env=COMPACT_RUNTIME120_FIELD_PROOF_GATE={gate_text}");
+        println!(
+            "cargo::rustc-env=COMPACT_RUNTIME120_FIELD_PROOF_SOURCE_HEAD={}",
+            admission["sourceHead"].as_str().unwrap()
+        );
+        for (name, key) in [
+            ("AUTHORITY_SHA256", "authoritySHA256"),
+            ("PREFLIGHT_SHA256", "preflightSHA256"),
+            ("GO_SHA256", "goSHA256"),
+            ("CLAIM_SHA256", "claimSHA256"),
+        ] {
+            println!(
+                "cargo::rustc-env=COMPACT_RUNTIME120_FIELD_PROOF_{name}={}",
+                admission[key].as_str().unwrap()
+            );
+        }
+        let authority_bytes = std::fs::read(&locators[0]).expect("Field proof authority bytes");
+        assert_eq!(
+            digest(&authority_bytes),
+            admission["authoritySHA256"].as_str().unwrap(),
+            "Field proof authority changed after admission"
+        );
+        let authority: serde_json::Value =
+            serde_json::from_slice(&authority_bytes).expect("Field proof authority JSON");
+        let expected_output = authority["output"]
+            .as_str()
+            .expect("signed Field proof output path");
+        assert!(
+            Path::new(expected_output).is_absolute()
+                && !expected_output.chars().any(char::is_control),
+            "absolute control-free Field proof output required"
+        );
+        println!("cargo::rustc-env=COMPACT_RUNTIME120_FIELD_PROOF_OUTPUT={expected_output}");
+    }
+    if let Some(gate_path) = tuple_proof_gate {
+        let core_path = root.join(TUPLE_CORE);
+        for (path, bytes, sha) in [
+            (&gate_path, TUPLE_GATE_BYTES, TUPLE_GATE_SHA256),
+            (&core_path, TUPLE_CORE_BYTES, TUPLE_CORE_SHA256),
+        ] {
+            assert!(
+                std::fs::symlink_metadata(path)
+                    .expect("live Tuple proof source metadata")
+                    .file_type()
+                    .is_file(),
+                "live Tuple proof source must be physical"
+            );
+            let body = std::fs::read(path).expect("live Tuple proof source bytes");
+            assert_eq!(
+                body.len() as u64,
+                bytes,
+                "Tuple proof source length changed"
+            );
+            assert_eq!(digest(&body), sha, "Tuple proof source bytes changed");
+        }
+        let locators = RUNTIME120_TUPLE_PROOF_LOCATORS[..4]
+            .iter()
+            .map(|name| {
+                let value =
+                    std::env::var_os(name).expect("signed Tuple proof grant locator required");
+                assert!(
+                    Path::new(&value).is_absolute(),
+                    "absolute Tuple proof grant locator required"
+                );
+                value
+            })
+            .collect::<Vec<_>>();
+        let admitted = std::process::Command::new("python3")
+            .args(["-E", "-s", "-S", "-B", "-X", "pycache_prefix=/dev/null"])
+            .arg(&gate_path)
+            .arg("verify-build-grant")
+            .arg("--authority")
+            .arg(&locators[0])
+            .arg("--preflight")
+            .arg(&locators[1])
+            .arg("--go")
+            .arg(&locators[2])
+            .arg("--claim")
+            .arg(&locators[3])
+            .current_dir(&root)
+            .output()
+            .expect("signed Tuple proof build admission must execute");
+        assert!(
+            admitted.status.success()
+                && admitted.stdout.len() <= 4096
+                && admitted.stderr.len() <= 4096,
+            "signed Tuple proof build admission refused: {}",
+            String::from_utf8_lossy(&admitted.stderr)
+        );
+        let admission: serde_json::Value = serde_json::from_slice(&admitted.stdout)
+            .expect("signed Tuple proof build admission JSON");
+        let exact_fields = std::collections::BTreeSet::from([
+            "schema",
+            "status",
+            "sourceHead",
+            "authoritySHA256",
+            "preflightSHA256",
+            "goSHA256",
+            "claimSHA256",
+            "proofExecutionGranted",
+            "proofExecuted",
+        ]);
+        assert_eq!(
+            admission
+                .as_object()
+                .expect("Tuple proof build admission object")
+                .keys()
+                .map(String::as_str)
+                .collect::<std::collections::BTreeSet<_>>(),
+            exact_fields,
+            "Tuple proof build admission fields differ"
+        );
+        assert_eq!(
+            admission["schema"],
+            "compact-runtime120-tuple-return-wrappers-build-admission/v1"
+        );
+        assert_eq!(admission["status"], "SIGNED_CLAIMED_BUILD_ADMITTED");
+        assert_eq!(admission["proofExecutionGranted"], true);
+        assert_eq!(admission["proofExecuted"], false);
+        for key in [
+            "authoritySHA256",
+            "preflightSHA256",
+            "goSHA256",
+            "claimSHA256",
+        ] {
+            let value = admission[key]
+                .as_str()
+                .expect("Tuple proof admission SHA256");
+            assert!(
+                value.len() == 64
+                    && value
+                        .bytes()
+                        .all(|byte| byte.is_ascii_hexdigit() && !byte.is_ascii_uppercase()),
+                "Tuple proof admission digest differs"
+            );
+        }
+        let head = std::process::Command::new("git")
+            .args(["rev-parse", "HEAD"])
+            .current_dir(&root)
+            .output()
+            .expect("Tuple proof build source head must resolve");
+        assert!(
+            head.status.success(),
+            "Tuple proof build source head differs"
+        );
+        assert_eq!(
+            admission["sourceHead"].as_str(),
+            Some(String::from_utf8_lossy(&head.stdout).trim()),
+            "Tuple proof build admission source head differs"
+        );
+        let gate_text = gate_path.to_str().expect("UTF-8 Tuple proof gate path");
+        assert!(
+            !gate_text.chars().any(char::is_control),
+            "control-free Tuple proof gate path required"
+        );
+        println!("cargo::rustc-env=COMPACT_RUNTIME120_TUPLE_PROOF_GATE={gate_text}");
+        println!(
+            "cargo::rustc-env=COMPACT_RUNTIME120_TUPLE_PROOF_SOURCE_HEAD={}",
+            admission["sourceHead"].as_str().unwrap()
+        );
+        for (name, key) in [
+            ("AUTHORITY_SHA256", "authoritySHA256"),
+            ("PREFLIGHT_SHA256", "preflightSHA256"),
+            ("GO_SHA256", "goSHA256"),
+            ("CLAIM_SHA256", "claimSHA256"),
+        ] {
+            println!(
+                "cargo::rustc-env=COMPACT_RUNTIME120_TUPLE_PROOF_{name}={}",
+                admission[key].as_str().unwrap()
+            );
+        }
+        let authority_bytes = std::fs::read(&locators[0]).expect("Tuple proof authority bytes");
+        assert_eq!(
+            digest(&authority_bytes),
+            admission["authoritySHA256"].as_str().unwrap(),
+            "Tuple proof authority changed after admission"
+        );
+        let authority: serde_json::Value =
+            serde_json::from_slice(&authority_bytes).expect("Tuple proof authority JSON");
+        let expected_output = authority["output"]
+            .as_str()
+            .expect("signed Tuple proof output path");
+        assert!(
+            Path::new(expected_output).is_absolute()
+                && !expected_output.chars().any(char::is_control),
+            "absolute control-free Tuple proof output required"
+        );
+        println!("cargo::rustc-env=COMPACT_RUNTIME120_TUPLE_PROOF_OUTPUT={expected_output}");
+    }
+    if let Some(gate_path) = unit_proof_gate {
+        let core_path = root.join(UNIT_CORE);
+        for (path, bytes, sha) in [
+            (&gate_path, UNIT_GATE_BYTES, UNIT_GATE_SHA256),
+            (&core_path, UNIT_CORE_BYTES, UNIT_CORE_SHA256),
+        ] {
+            assert!(
+                std::fs::symlink_metadata(path)
+                    .expect("live Unit proof source metadata")
+                    .file_type()
+                    .is_file(),
+                "live Unit proof source must be physical"
+            );
+            let body = std::fs::read(path).expect("live Unit proof source bytes");
+            assert_eq!(body.len() as u64, bytes, "Unit proof source length changed");
+            assert_eq!(digest(&body), sha, "Unit proof source bytes changed");
+        }
+        let locators = RUNTIME120_UNIT_PROOF_LOCATORS[..4]
+            .iter()
+            .map(|name| {
+                let value =
+                    std::env::var_os(name).expect("signed Unit proof grant locator required");
+                assert!(
+                    Path::new(&value).is_absolute(),
+                    "absolute Unit proof grant locator required"
+                );
+                value
+            })
+            .collect::<Vec<_>>();
+        let admitted = std::process::Command::new("python3")
+            .args(["-E", "-s", "-S", "-B", "-X", "pycache_prefix=/dev/null"])
+            .arg(&gate_path)
+            .arg("verify-build-grant")
+            .arg("--authority")
+            .arg(&locators[0])
+            .arg("--preflight")
+            .arg(&locators[1])
+            .arg("--go")
+            .arg(&locators[2])
+            .arg("--claim")
+            .arg(&locators[3])
+            .current_dir(&root)
+            .output()
+            .expect("signed Unit proof build admission must execute");
+        assert!(
+            admitted.status.success()
+                && admitted.stdout.len() <= 4096
+                && admitted.stderr.len() <= 4096,
+            "signed Unit proof build admission refused: {}",
+            String::from_utf8_lossy(&admitted.stderr)
+        );
+        let admission: serde_json::Value = serde_json::from_slice(&admitted.stdout)
+            .expect("signed Unit proof build admission JSON");
+        let exact_fields = std::collections::BTreeSet::from([
+            "schema",
+            "status",
+            "sourceHead",
+            "authoritySHA256",
+            "preflightSHA256",
+            "goSHA256",
+            "claimSHA256",
+            "proofExecutionGranted",
+            "proofExecuted",
+        ]);
+        assert_eq!(
+            admission
+                .as_object()
+                .expect("Unit proof build admission object")
+                .keys()
+                .map(String::as_str)
+                .collect::<std::collections::BTreeSet<_>>(),
+            exact_fields,
+            "Unit proof build admission fields differ"
+        );
+        assert_eq!(
+            admission["schema"],
+            "compact-runtime120-unit-mutation-initializers-build-admission/v1"
+        );
+        assert_eq!(admission["status"], "SIGNED_CLAIMED_BUILD_ADMITTED");
+        assert_eq!(admission["proofExecutionGranted"], true);
+        assert_eq!(admission["proofExecuted"], false);
+        for key in [
+            "authoritySHA256",
+            "preflightSHA256",
+            "goSHA256",
+            "claimSHA256",
+        ] {
+            let value = admission[key]
+                .as_str()
+                .expect("Unit proof admission SHA256");
+            assert!(
+                value.len() == 64
+                    && value
+                        .bytes()
+                        .all(|byte| byte.is_ascii_hexdigit() && !byte.is_ascii_uppercase()),
+                "Unit proof admission digest differs"
+            );
+        }
+        let head = std::process::Command::new("git")
+            .args(["rev-parse", "HEAD"])
+            .current_dir(&root)
+            .output()
+            .expect("Unit proof build source head must resolve");
+        assert!(
+            head.status.success(),
+            "Unit proof build source head differs"
+        );
+        assert_eq!(
+            admission["sourceHead"].as_str(),
+            Some(String::from_utf8_lossy(&head.stdout).trim()),
+            "Unit proof build admission source head differs"
+        );
+        let gate_text = gate_path.to_str().expect("UTF-8 Unit proof gate path");
+        assert!(
+            !gate_text.chars().any(char::is_control),
+            "control-free Unit proof gate path required"
+        );
+        println!("cargo::rustc-env=COMPACT_RUNTIME120_UNIT_PROOF_GATE={gate_text}");
+        println!(
+            "cargo::rustc-env=COMPACT_RUNTIME120_UNIT_PROOF_SOURCE_HEAD={}",
+            admission["sourceHead"].as_str().unwrap()
+        );
+        for (name, key) in [
+            ("AUTHORITY_SHA256", "authoritySHA256"),
+            ("PREFLIGHT_SHA256", "preflightSHA256"),
+            ("GO_SHA256", "goSHA256"),
+            ("CLAIM_SHA256", "claimSHA256"),
+        ] {
+            println!(
+                "cargo::rustc-env=COMPACT_RUNTIME120_UNIT_PROOF_{name}={}",
+                admission[key].as_str().unwrap()
+            );
+        }
+        let authority_bytes = std::fs::read(&locators[0]).expect("Unit proof authority bytes");
+        assert_eq!(
+            digest(&authority_bytes),
+            admission["authoritySHA256"].as_str().unwrap(),
+            "Unit proof authority changed after admission"
+        );
+        let authority: serde_json::Value =
+            serde_json::from_slice(&authority_bytes).expect("Unit proof authority JSON");
+        let expected_output = authority["output"]
+            .as_str()
+            .expect("signed Unit proof output path");
+        assert!(
+            Path::new(expected_output).is_absolute()
+                && !expected_output.chars().any(char::is_control),
+            "absolute control-free Unit proof output required"
+        );
+        println!("cargo::rustc-env=COMPACT_RUNTIME120_UNIT_PROOF_OUTPUT={expected_output}");
+    }
     println!("cargo::rustc-env=COMPACT_EXTENDED_COMPILED_EPOCH={expected}");
     if readable {
         println!("cargo::rustc-cfg=compact_extended_readable_api");
@@ -2503,8 +4727,126 @@ fn configure_vector_family_epoch() {
 }
 
 // A feature is availability only. Without an explicit epoch retain historical defaults.
+#[cfg(feature = "current-readable-raw")]
+fn stage_pr841_raw_members(
+    root: &std::path::Path,
+    out: &std::path::Path,
+    roles: &[serde_json::Value],
+    members: &[serde_json::Value],
+) -> std::path::PathBuf {
+    use sha2::{Digest, Sha256};
+    use std::io::Write;
+    assert_eq!(members.len(), 82, "complete PR841 RAW include roster");
+    let mut kinds = [0usize; 3];
+    let mut ids = std::collections::BTreeSet::new();
+    let by_path: std::collections::BTreeMap<_, _> = roles
+        .iter()
+        .map(|role| (role["path"].as_str().expect("RAW role path"), role))
+        .collect();
+    assert_eq!(by_path.len(), roles.len(), "distinct PR841 RAW roles");
+    let parent = out.join("current_raw");
+    if let Err(error) = std::fs::create_dir(&parent) {
+        assert_eq!(error.kind(), std::io::ErrorKind::AlreadyExists);
+    }
+    assert!(
+        std::fs::symlink_metadata(&parent)
+            .expect("RAW cache parent")
+            .file_type()
+            .is_dir(),
+        "ordinary RAW cache parent required"
+    );
+    let stage = (0..16)
+        .find_map(|counter| {
+            let nonce = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos();
+            let path = parent.join(format!("{}-{nonce}-{counter}", std::process::id()));
+            match std::fs::create_dir(&path) {
+                Ok(()) => Some(path),
+                Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => None,
+                Err(error) => panic!("create exclusive RAW cache: {error}"),
+            }
+        })
+        .expect("exclusive PR841 RAW cache directory");
+    assert!(stage.is_absolute(), "absolute PR841 RAW cache required");
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(&stage, std::fs::Permissions::from_mode(0o700))
+            .expect("private PR841 RAW cache directory");
+    }
+    let mut cached = std::collections::BTreeSet::new();
+    for member in members {
+        let object = member.as_object().expect("structured PR841 RAW member");
+        assert_eq!(
+            object
+                .keys()
+                .map(String::as_str)
+                .collect::<std::collections::BTreeSet<_>>(),
+            std::collections::BTreeSet::from(["id", "kind", "pin"]),
+            "exact PR841 RAW member fields"
+        );
+        let kind = member["kind"].as_str().expect("RAW member kind");
+        let index = match kind {
+            "owner" => 0,
+            "family" => 1,
+            "metadata" => 2,
+            _ => panic!("unknown PR841 RAW member kind"),
+        };
+        kinds[index] += 1;
+        let id = member["id"].as_str().expect("RAW member ID");
+        assert!(ids.insert((kind, id)), "duplicate PR841 RAW member ID");
+        assert!(index != 2 || id == "shared", "unknown PR841 RAW metadata");
+        let pin = &member["pin"];
+        let name = pin["path"].as_str().expect("RAW member path");
+        assert_eq!(
+            by_path.get(name),
+            Some(&pin),
+            "RAW member differs from signed role"
+        );
+        let (_, bytes) = read_current_raw_pin(root, pin);
+        let digest = pin["sha256"].as_str().expect("RAW member digest");
+        assert_eq!(digest.len(), 64, "bounded RAW cache name");
+        assert!(
+            digest
+                .bytes()
+                .all(|byte| byte.is_ascii_hexdigit() && !byte.is_ascii_uppercase())
+        );
+        let staged = stage.join(digest);
+        if cached.insert(digest) {
+            let mut file = std::fs::OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .open(&staged)
+                .expect("create new PR841 RAW cache member");
+            file.write_all(&bytes)
+                .expect("write PR841 RAW cache member");
+            file.sync_all().expect("sync PR841 RAW cache member");
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::PermissionsExt;
+                file.set_permissions(std::fs::Permissions::from_mode(0o444))
+                    .expect("seal PR841 RAW cache member");
+            }
+        }
+        let meta = std::fs::symlink_metadata(&staged).expect("staged RAW member metadata");
+        assert!(
+            meta.file_type().is_file(),
+            "ordinary staged RAW member required"
+        );
+        let held = std::fs::read(&staged).expect("read staged RAW member");
+        assert_eq!(held, bytes, "staged PR841 RAW bytes differ");
+        assert_eq!(format!("{:x}", Sha256::digest(&held)), digest);
+    }
+    assert_eq!(kinds, [25, 56, 1], "complete PR841 RAW include families");
+    stage
+}
+
+// A feature is availability only. Without an explicit epoch retain historical defaults.
 fn configure_current_readable_raw() {
     use std::path::PathBuf;
+    println!("cargo::rustc-check-cfg=cfg(compact_pr841_raw_selected)");
     println!("cargo::rerun-if-env-changed=COMPACT_CURRENT_READABLE_RAW_EPOCH");
     let marker = std::env::var_os("COMPACT_CURRENT_READABLE_RAW_EPOCH");
     if marker.is_none() {
@@ -2523,6 +4865,7 @@ fn configure_current_readable_raw() {
     panic!("current RAW marker requires compiled feature availability");
     #[cfg(feature = "current-readable-raw")]
     {
+        use sha2::{Digest, Sha256};
         use std::process::Command;
         let destination = PathBuf::from(
             std::env::var_os("OUT_DIR").expect("current RAW selected build requires OUT_DIR"),
@@ -2542,6 +4885,132 @@ fn configure_current_readable_raw() {
             .parent()
             .unwrap()
             .to_owned();
+        if marker.starts_with("pr841-runtime120-v1:") {
+            // This branch has a distinct Root-signed input selector. A bare
+            // marker or the RAW v3 output-only signature cannot reach Rust.
+            let helper_pin = serde_json::json!({
+                "path": "tools/compact-rust-backend/current_readable_raw_proof_runtime120.py",
+                "bytes": 23720, "mode": "100644",
+                "sha256": "7f211e561e9992b9d7023a66b4391b8638f770c5af6e90e89c692da43589a661"
+            });
+            let sibling_pins = pr841_raw_sibling_pins();
+            let held_siblings: Vec<_> = sibling_pins
+                .iter()
+                .map(|pin| read_current_raw_pin(&root, pin))
+                .collect();
+            let (helper, held_inspect) = read_current_raw_pin(&root, &helper_pin);
+            let inspect = run_pr841_raw_selector(
+                &root,
+                &helper,
+                &held_inspect,
+                &held_siblings,
+                "--inspect-authority-json",
+                None,
+            );
+            for pin in &sibling_pins {
+                bind_current_raw_pin(&root, pin);
+            }
+            assert!(
+                inspect.status.success(),
+                "PR841 RAW proof-input authority refused: {}",
+                String::from_utf8_lossy(&inspect.stderr)
+            );
+            let report: serde_json::Value =
+                serde_json::from_slice(&inspect.stdout).expect("PR841 RAW inspection JSON");
+            assert_eq!(
+                report["schema"],
+                "compact-pr841-runtime120-raw-proof-inspection/v1"
+            );
+            assert_eq!(
+                report["grant"],
+                "RAW_PROOF_AND_FORMATTED_COMPARISON_INPUT_SELECTION_ONLY"
+            );
+            let members = report["members"]
+                .as_array()
+                .expect("structured PR841 RAW include members");
+            let roles = report["inputs"]
+                .as_array()
+                .expect("complete PR841 RAW roles");
+            assert!(
+                roles.len() >= 1055 && roles.len() <= 1200,
+                "bounded PR841 RAW roles"
+            );
+            let mut seen = std::collections::BTreeSet::new();
+            for role in roles {
+                assert!(
+                    seen.insert(role["path"].as_str().expect("PR841 RAW role path")),
+                    "duplicate PR841 RAW role"
+                );
+                bind_current_raw_pin(&root, role);
+            }
+            assert!(
+                roles.iter().any(|role| role == &helper_pin),
+                "pinned PR841 reader missing"
+            );
+            let stage = stage_pr841_raw_members(
+                &root,
+                destination.parent().expect("RAW OUT_DIR"),
+                roles,
+                members,
+            );
+            let (emitter, held_emit) = read_current_raw_pin(&root, &helper_pin);
+            assert_eq!(
+                emitter, helper,
+                "PR841 RAW selector path changed before emission"
+            );
+            for (pin, (path, body)) in sibling_pins.iter().zip(&held_siblings) {
+                let (current, bytes) = read_current_raw_pin(&root, pin);
+                assert_eq!(
+                    (&current, &bytes),
+                    (path, body),
+                    "PR841 RAW sibling changed before emission"
+                );
+            }
+            let emitted = run_pr841_raw_selector(
+                &root,
+                &emitter,
+                &held_emit,
+                &held_siblings,
+                "--emit-rust",
+                Some(&stage),
+            );
+            assert!(
+                emitted.status.success(),
+                "PR841 RAW bindings refused: {}",
+                String::from_utf8_lossy(&emitted.stderr)
+            );
+            for pin in &sibling_pins {
+                bind_current_raw_pin(&root, pin);
+            }
+            for role in roles {
+                bind_current_raw_pin(&root, role);
+            }
+            let code = std::str::from_utf8(&emitted.stdout).expect("UTF-8 RAW bindings");
+            assert_eq!(
+                code.matches("include_bytes!(").count(),
+                82,
+                "complete staged PR841 RAW includes"
+            );
+            for member in members {
+                let digest = member["pin"]["sha256"].as_str().unwrap();
+                let staged = stage.join(digest);
+                let quoted = serde_json::to_string(&staged.to_string_lossy().as_ref()).unwrap();
+                assert!(
+                    code.contains(&format!("include_bytes!({quoted})")),
+                    "PR841 RAW include escaped staged bytes"
+                );
+                let actual = std::fs::read(&staged).expect("recheck staged PR841 RAW bytes");
+                assert_eq!(
+                    format!("{:x}", Sha256::digest(&actual)),
+                    digest,
+                    "staged PR841 RAW bytes changed before rustc"
+                );
+            }
+            std::fs::write(destination, &emitted.stdout).unwrap();
+            println!("cargo::rustc-cfg=compact_pr841_raw_selected");
+            println!("cargo::rustc-env=COMPACT_CURRENT_READABLE_RAW_COMPILED_EPOCH={marker}");
+            return;
+        }
         // This caller runs first. Authenticate the fixed reader/wrapper and
         // every returned pin before invoking emission or accepting its bytes.
         let (inspection, _) = inspect_current_raw_authority(&root);

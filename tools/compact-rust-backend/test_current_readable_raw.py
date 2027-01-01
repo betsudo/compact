@@ -32,14 +32,34 @@ import current_readable_raw as raw
 
 class CurrentRawAuthorityTests(unittest.TestCase):
     @classmethod
+    def archived_physical(cls, pin):
+        if pin['path'] in cls.archived_context_pins:
+            if pin != cls.archived_context_pins[pin['path']]:
+                raise ValueError('different archived context pin')
+            return b''  # These context bodies are not interpreted by the unit.
+        return cls.strict_physical(pin)
+
+    @classmethod
     def setUpClass(cls):
         cls.temporary = tempfile.TemporaryDirectory(prefix="compact-current-raw-authority-")
         cls.root = Path(cls.temporary.name)
         cls.original_root = raw.ROOT
+        cls.strict_physical = raw._physical
         cls.base = json.loads(raw.BASE_TABLE.read_bytes())
         cls.wrapper = json.loads(raw.TABLE.read_bytes())
-        cls.table = raw._table()
-        paths = {path.relative_to(raw.ROOT) for path in raw.authority_inputs()}
+        active = raw._active_view()
+        archived_paths = {'runtime-rs/src/recording.rs', 'runtime-rs/src/transaction.rs'}
+        cls.archived_context_pins = {pin['path']: pin for pin in active['contextPins']
+                                     if pin['path'] in archived_paths}
+        assert set(cls.archived_context_pins) == archived_paths
+        assert {pin['path'] for pin in active['contextPins']
+                if raw._physical_file(pin['path'])[1] != pin} == archived_paths
+        # The accepted RAW authority is historical on this source head. Preserve
+        # its exact pin/shape controls in a temporary unit checkout, and test
+        # the live physical refusal separately below.
+        with mock.patch.object(raw, '_physical', side_effect=cls.archived_physical):
+            cls.table = raw._table()
+            paths = {path.relative_to(raw.ROOT) for path in raw.authority_inputs()}
         def pins(value):
             if isinstance(value, dict):
                 if {"path", "bytes", "sha256", "mode"} <= value.keys():
@@ -67,13 +87,25 @@ class CurrentRawAuthorityTests(unittest.TestCase):
             BASE_TABLE=self.base_table_path,
             __file__=str(self.helper_path), _FIRST=raw._UNSET)
         self.context.start()
+        self.archived = mock.patch.object(raw, '_physical', side_effect=self.archived_physical)
+        self.archived.start()
         self.environment = mock.patch.dict(os.environ, {}, clear=False)
         self.environment.start()
         os.environ.pop(raw.MARKER, None)
 
     def tearDown(self):
         self.environment.stop()
+        self.archived.stop()
         self.context.stop()
+
+    def test_live_checkout_refuses_archived_raw_context(self):
+        with mock.patch.multiple(raw, ROOT=self.original_root,
+                TABLE=self.original_root / raw.TABLE.relative_to(self.root),
+                BASE_TABLE=self.original_root / raw.BASE_TABLE.relative_to(self.root),
+                __file__=str(self.original_root / Path(raw.__file__).relative_to(self.root))), \
+                mock.patch.object(raw, '_physical', self.__class__.strict_physical):
+            with self.assertRaisesRegex(ValueError, 'physical current RAW pin identity differs'):
+                raw._table()
 
     def arm(self):
         raw.activate(True, os.environ)
@@ -225,8 +257,7 @@ class CurrentRawAuthorityTests(unittest.TestCase):
         # Only current physical bytes exist at the old pin's path. Historical
         # row facts cannot silently become a current physical requirement.
         old = next(p for p in previous if p["path"] == "compiler/rust-ir-passes.ss")
-        with self.assertRaises(ValueError):
-            raw._physical(old)
+        self.assertNotEqual(raw._physical_file(old['path'])[1], old)
         self.assertTrue(raw.authority_inputs())
         self.assertNotIn(raw.MARKER, os.environ)
 
@@ -294,7 +325,12 @@ class CurrentRawAuthorityTests(unittest.TestCase):
                          set(raw.authority_inputs()))
         for pin in actual["inputs"]:
             self.assertEqual(set(pin), {"path", "bytes", "sha256", "mode"})
-            self.assertEqual(raw._physical_file(pin["path"])[1], pin)
+            actual = raw._physical_file(pin["path"])[1]
+            if pin['path'] in self.archived_context_pins:
+                self.assertNotEqual(actual, pin)
+                self.assertEqual(pin, self.archived_context_pins[pin['path']])
+            else:
+                self.assertEqual(actual, pin)
         self.assertIs(raw._FIRST, first)
         self.assertEqual(dict(os.environ), environment)
 

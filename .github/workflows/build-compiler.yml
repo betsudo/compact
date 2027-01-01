@@ -186,8 +186,8 @@ jobs:
   constructor-vector:
     name: Constructor Vector proofs
     runs-on: ubuntu-latest
-    needs: [license-check, source-preflight, compiler-linux]
-    if: ${{ !cancelled() && needs.license-check.result == 'success' && needs.source-preflight.result == 'success' && needs.compiler-linux.result == 'success' }}
+    needs: [license-check, source-preflight, python-controls, compiler-linux]
+    if: ${{ !cancelled() && needs.license-check.result == 'success' && needs.source-preflight.result == 'success' && needs.python-controls.result == 'success' && needs.compiler-linux.result == 'success' }}
     permissions:
       contents: read
       actions: read
@@ -265,7 +265,6 @@ jobs:
         run: |
           git fetch --no-tags --depth=1 https://github.com/LFDT-Minokawa/compact.git 672bd0f226f47a7d036c5c074ce71fbe1af1925e
           git cat-file -e '672bd0f226f47a7d036c5c074ce71fbe1af1925e:test-contracts/primitives/field/casts/to_boolean/compile.pass.test.ts'
-          python3 -m unittest discover -s tools/compact-rust-backend -p 'test_*.py'
           cargo fetch --locked
           cargo metadata --locked --offline --format-version 1 > "$RUNNER_TEMP/compact-cargo-metadata.json"
           python3 tools/compact-rust-backend/resolve_ledger_test_static.py --metadata "$RUNNER_TEMP/compact-cargo-metadata.json" --lock Cargo.lock --provenance "$RUNNER_TEMP/ledger-static-provenance.json" --github-env "$GITHUB_ENV"
@@ -334,25 +333,45 @@ jobs:
           ref: ${{ github.sha }}
           persist-credentials: false
 
-      - name: Check native current75 isolated entry startup before expensive builds
+      - name: Require signed PR841 workflow successor before expensive builds
         run: |
-          # Current75 uses the explicit PR831 entry profile; D2/f70 subjects remain historical.
+          set -euo pipefail
+          # Draft is intentionally unarmed. These files do not exist until the
+          # separately reviewed Source430, native Vector and RAW grants are signed.
+          test -f .github/pr841-source430-fixture/delegation.json
+          test -f .github/pr841-source430-fixture/delegation.json.asc
+          test -f .github/pr841-source430-fixture/expected-roles.json
+          test -f .github/vector-native-pr841-v1/delegation.json
+          test -f .github/vector-native-pr841-v1/delegation.json.asc
+          test -f .github/vector-native-pr841-v1/cohort-context.json
+          test -f tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/selection-authority.json
+          test -f tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/selection-authority.json.asc
+          test -f tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/code-closure.pr841.tsv
+          printf '%s  %s\n' '68c74e977dfd67a5d4964f36f66525ba00971724b5ea164377fce3ad877f8cf2' \
+            tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/code-closure.pr841.tsv | \
+            /usr/bin/sha256sum --check --strict > /dev/null
+          test -f .github/scripts/source430_pr841_native_entry.py
+          test -f .github/scripts/authorize_source430_pr841_inputs.py
+          test -f .github/scripts/native_vector_pr841_closed_entry.py
+          test -f .github/scripts/native_vector_pr841_qualification_inputs.py
+          test -f tools/compact-rust-backend/current_vector_pr841_qualification.py
+
+      - name: Check held current75 entry source without invocation
+        run: |
+          # Current75 successor uses a separate, Root-signed entry profile.
           printf '%s\n' 'be9a2a5eada8c89c1c399fdfb8397179e877c20d8db0739c802f726d4d0e69fd  /usr/bin/python3.14' | \
             /usr/bin/sha256sum --check --strict > "$RUNNER_TEMP/current75-entry-python.sha256.log" 2>&1
-          /usr/bin/timeout --signal=TERM --kill-after=5s 60s \
-            /usr/bin/python3.14 -I -S -B .github/scripts/source430_native_entry.py hydrate --fixed-profile pr831-cohort-v1 --help \
-            > "$RUNNER_TEMP/current75-entry-help.stdout.log" 2> "$RUNNER_TEMP/current75-entry-help.stderr.log"
-          grep -Fq -- '--policy-signature' "$RUNNER_TEMP/current75-entry-help.stdout.log"
+          # The production entry exposes hydrate/consume, not an argparse help
+          # route. A signed delegation is required before invoking either action.
+          test -f .github/scripts/source430_pr841_native_entry.py
+          test -f .github/scripts/authorize_source430_pr841_inputs.py
 
-      - name: Retain native current75 entry startup diagnostics
+      - name: Retain held current75 entry source diagnostics
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: current75-entry-startup-${{ github.sha }}-attempt-${{ github.run_attempt }}
-          path: |
-            ${{ runner.temp }}/current75-entry-python.sha256.log
-            ${{ runner.temp }}/current75-entry-help.stdout.log
-            ${{ runner.temp }}/current75-entry-help.stderr.log
+          name: current75-entry-source-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/current75-entry-python.sha256.log
           if-no-files-found: warn
           retention-days: 7
 
@@ -531,6 +550,71 @@ jobs:
             exit 1
           fi
 
+  python-controls:
+    name: Python / complete public controls
+    needs: [license-check, source-preflight]
+    if: ${{ !cancelled() && needs.license-check.result == 'success' && needs.source-preflight.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 60
+    steps:
+      - name: Checkout exact control source
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Setup Nix for pinned signature verifier
+        uses: ./.github/actions/setup-nix-cache
+        with:
+          skip_cache: 'true'
+      - name: Install Python 3.13
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: 3.13
+      - name: Install Rust 1.99, Clippy and rustfmt
+        uses: dtolnay/rust-toolchain@631a55b12751854ce901bb631d5902ceb48146f7
+        with:
+          toolchain: 1.99.0
+          components: clippy, rustfmt
+      - name: Resolve both pinned comparison sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 https://github.com/LFDT-Minokawa/compact.git 672bd0f226f47a7d036c5c074ce71fbe1af1925e
+          git cat-file -e '672bd0f226f47a7d036c5c074ce71fbe1af1925e:test-contracts/primitives/field/casts/to_boolean/compile.pass.test.ts'
+          git fetch --no-tags --depth=1 https://github.com/LFDT-Minokawa/compact.git 22030293fb7bddd004dd39d054857400e2f345ab
+          git cat-file -e '22030293fb7bddd004dd39d054857400e2f345ab:test-contracts/primitives/field/casts/to_boolean/compile.pass.test.ts'
+      - name: Realize exact RAW GPGV from locked Nix input
+        shell: bash
+        run: |
+          set -euo pipefail
+          verifier=$(env -u LD_LIBRARY_PATH nix build --no-link --print-out-paths --impure --expr 'let f = builtins.getFlake (toString ./.); in f.inputs.nixpkgs.legacyPackages.x86_64-linux.gnupg')
+          test "$verifier" = /nix/store/hafxwi09djh8aknfm7lkii9qdnslv4hn-gnupg-2.4.8
+          test -x "$verifier/bin/gpgv"
+          test "$(/usr/bin/stat -c %s -- "$verifier/bin/gpgv")" = 643472
+          printf '%s  %s\n' '8737081eaa407f1588a36263d1d01391951863648328d2f899135cc9fa79668c' "$verifier/bin/gpgv" | /usr/bin/sha256sum --check --strict
+      - name: Run all public Python controls once
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain=v1)"
+          env -u LD_LIBRARY_PATH PYTHONPATH=.github/scripts:tools/compact-rust-backend \
+            python3 -B tools/compact-rust-backend/ci_python_checks.py \
+            --lane all --diagnostics --receipt "$RUNNER_TEMP/public-python-all.json"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain=v1)"
+      - name: Retain complete Python control accounting
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: compiler-public-python-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/public-python-all.json
+          if-no-files-found: warn
+          retention-days: 14
+
   fixture-freshness:
     name: Original289 routes and current75 emission
     needs: [compiler-linux, compiler-linux-b4]
@@ -540,6 +624,9 @@ jobs:
       contents: read
       actions: read
     timeout-minutes: 30
+    outputs:
+      pr841-artifact-id: ${{ steps.pr841-source430-custody.outputs.artifact-id }}
+      pr841-artifact-digest: sha256:${{ steps.pr841-source430-custody.outputs.artifact-digest }}
     steps:
       - name: Require both successful compiler producers
         env:
@@ -559,12 +646,6 @@ jobs:
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           ref: ${{ github.sha }}
-          persist-credentials: false
-      - name: Checkout literal B4 for independent import evaluation
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-        with:
-          ref: b4fe21fade2818ea77798033e206a6d03ca5e631
-          path: .compiler-source-b4
           persist-credentials: false
       - name: Setup Nix with cache
         uses: ./.github/actions/setup-nix-cache
@@ -609,11 +690,21 @@ jobs:
                   stderr=q.stderr;returncode=q.returncode;assert q.returncode==0 and p.stat().st_size==size
                   with p.open('rb') as f:assert hashlib.file_digest(f,'sha256').hexdigest()==sha
                   p.chmod(0o444)
-              name='.github/pr831-cohort-fixture/expected-roles.json';p=root/name;p.parent.mkdir(parents=True)
-              source=pathlib.Path(name);s=source.lstat()
-              assert source.resolve()==source.absolute() and stat.S_ISREG(s.st_mode) and s.st_nlink==1
-              with source.open('rb') as src,p.open('xb') as dst:dst.write(src.read())
-              assert p.read_bytes()==source.read_bytes();p.chmod(0o444)
+              # The old PR831 role file remains a checked-in historical
+              # fixture. This issuer consumes the distinct signed PR841 role.
+              name='.github/pr841-source430-fixture/expected-roles.json';p=root/name;p.parent.mkdir(parents=True)
+              source=pathlib.Path(name);before=source.lstat()
+              assert (source.resolve()==source.absolute() and stat.S_ISREG(before.st_mode)
+                      and before.st_nlink==1 and stat.S_IMODE(before.st_mode)==0o644
+                      and 0<before.st_size<=1024**2)
+              body=source.read_bytes();after=source.lstat()
+              assert ((before.st_dev,before.st_ino,before.st_mode,before.st_size,before.st_mtime_ns,before.st_ctime_ns)
+                      ==(after.st_dev,after.st_ino,after.st_mode,after.st_size,after.st_mtime_ns,after.st_ctime_ns))
+              assert body==subprocess.check_output(['git','show','HEAD:'+name],timeout=20)
+              tracked=subprocess.check_output(['git','ls-tree','HEAD','--',name],timeout=20)
+              assert tracked.startswith(b'100644 blob ') and tracked.rstrip().endswith(b'\t'+name.encode())
+              with p.open('xb') as dst:dst.write(body)
+              assert p.read_bytes()==body;p.chmod(0o444)
               assert {p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file()}==set(files)|{name}
               assert time.monotonic()-started<100
           except BaseException as error:
@@ -653,6 +744,14 @@ jobs:
           print('CURRENT_IMPORT_CONTEXT='+json.dumps(context,separators=(',',':')))
           PYCONTEXT
 
+      # Keep the literal B4 source available for its independent import and
+      # original routes; park it before the Source430 Git status check.
+      - name: Checkout literal B4 for independent import evaluation
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: b4fe21fade2818ea77798033e206a6d03ca5e631
+          path: .compiler-source-b4
+          persist-credentials: false
       - name: Import B4 same-run compiler before payload overlay
         env:
           GH_TOKEN: ${{ github.token }}
@@ -670,7 +769,6 @@ jobs:
             --artifact-zip "$RUNNER_TEMP/compiler-b4-material.zip" \
             --directory "$RUNNER_TEMP/imported-compiler-b4")
           echo "B4_COMPILER_PACKAGE=$compiler" >> "$GITHUB_ENV"
-
       - name: Capture clean actual compiler Source69 and independent context
         env:
           SOURCE_SHA: ${{ github.sha }}
@@ -694,6 +792,13 @@ jobs:
         run: |
           python3 -B .github/scripts/check_original_fixture_routes.py --route b4 --package "$B4_COMPILER_PACKAGE" \
             > "$RUNNER_TEMP/original-b4.stdout.log" 2> "$RUNNER_TEMP/original-b4.stderr.log"
+      - name: Park verified B4 checkout outside the current issuer root
+        run: |
+          test "$(git -C .compiler-source-b4 rev-parse HEAD)" = b4fe21fade2818ea77798033e206a6d03ca5e631
+          test -z "$(git -C .compiler-source-b4 status --porcelain --untracked-files=normal)"
+          test ! -e "$RUNNER_TEMP/pr841-literal-b4-source"
+          mv .compiler-source-b4 "$RUNNER_TEMP/pr841-literal-b4-source"
+          test ! -e .compiler-source-b4
       - name: Import reviewed public current75 data from trusted checkout
         run: |
           archive_sha=$(python3 -c 'import json,os;print(json.load(open(os.environ["RUNNER_TEMP"]+"/current-source-control.json"))["archiveSHA256"])')
@@ -715,48 +820,210 @@ jobs:
           set -euo pipefail
           evidence="$RUNNER_TEMP/current-source430-authority"
           mkdir -m 700 "$evidence"
-          printf '%s\n' 'b0aa598cb43e85c486498c524a273489613e61bdb9d3605af96e4fabf04c90cc  .github/scripts/source430_native_entry.py' | /usr/bin/sha256sum --check --strict
-          /usr/bin/python3.14 -I -S -B .github/scripts/source430_native_entry.py hydrate --fixed-profile pr831-cohort-v1 --history-bridge f12-domains-v1 \
-            --policy .github/pr831-cohort-fixture/delegation.json \
-            --policy-signature .github/pr831-cohort-fixture/delegation.json.asc \
+          printf '%s\n' '93a94d009704362c9dd28db6b0f171965e0158648f18a9e3a86cddf8e6f6272e  .github/scripts/source430_pr841_native_entry.py' | /usr/bin/sha256sum --check --strict
+          /usr/bin/python3.14 -I -S -B -c '
+          # Retain and authenticate Source430 entry bytes before executing them.
+          import hashlib, os, stat, sys, tempfile
+          path, expected, *args = sys.argv[1:]
+          if not path.startswith("/") or os.path.normpath(path) != path or len(expected) != 64:
+              raise SystemExit("canonical Source430 entry and digest required")
+          parts = path.split("/")[1:]
+          if not parts or any(part in ("", ".", "..") for part in parts):
+              raise SystemExit("canonical Source430 components required")
+          # Create the output spool before holding ancestor directory metadata.
+          output = tempfile.TemporaryFile()
+          held = []
+          try:
+              parent = None
+              for name in ["/", *parts[:-1]]:
+                  fd = os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW,
+                      **({} if parent is None else {"dir_fd": parent}))
+                  state = os.fstat(fd)
+                  if (not stat.S_ISDIR(state.st_mode) or state.st_uid not in (0, os.getuid())
+                          or (state.st_mode & 0o022 and not (state.st_uid == 0 and state.st_mode & stat.S_ISVTX))):
+                      raise SystemExit("ordinary Source430 ancestor required")
+                  held.append((parent, name, fd, state))
+                  parent = fd
+              entry = os.open(parts[-1], os.O_RDONLY | os.O_NOFOLLOW, dir_fd=parent)
+              held.append((parent, parts[-1], entry, os.fstat(entry)))
+              before = held[-1][3]
+              if (not stat.S_ISREG(before.st_mode) or stat.S_IMODE(before.st_mode) != 0o644
+                      or before.st_uid != os.getuid() or before.st_nlink != 1
+                      or not 0 < before.st_size <= 2 * 1024 * 1024):
+                  raise SystemExit("ordinary bounded Source430 entry required")
+              identity = lambda s: (s.st_dev, s.st_ino, s.st_uid, s.st_gid,
+                  s.st_mode, s.st_nlink, s.st_size, s.st_mtime_ns, s.st_ctime_ns)
+              def check():
+                  for parent, name, fd, state in held:
+                      named = os.stat(name, follow_symlinks=False,
+                          **({} if parent is None else {"dir_fd": parent}))
+                      if identity(state) != identity(os.fstat(fd)) or identity(state) != identity(named):
+                          raise SystemExit("retained Source430 entry or ancestor rebound")
+              body = bytearray()
+              while len(body) <= 2 * 1024 * 1024:
+                  chunk = os.read(entry, min(65536, 2 * 1024 * 1024 + 1 - len(body)))
+                  if not chunk:
+                      break
+                  body.extend(chunk)
+              if len(body) != before.st_size or hashlib.sha256(body).hexdigest() != expected:
+                  raise SystemExit("exact retained Source430 entry bytes required")
+              check()
+              sys.argv = [path, *args]
+              scope = {"__name__": "__main__", "__file__": path, "__package__": None, "__spec__": None}
+              # Hold stdout until the entry and every held pathname pass final checks.
+              with output:
+                  stdout = os.dup(1)
+                  try:
+                      os.dup2(output.fileno(), 1)
+                      try:
+                          exec(compile(bytes(body), path, "exec", dont_inherit=True), scope)
+                      except SystemExit as result:
+                          if result.code not in (None, 0):
+                              raise
+                  finally:
+                      try:
+                          sys.stdout.flush()
+                      finally:
+                          os.dup2(stdout, 1)
+                          os.close(stdout)
+                          check()
+                  output.seek(0)
+                  while chunk := output.read(65536):
+                      pending = memoryview(chunk)
+                      while pending:
+                          pending = pending[os.write(1, pending):]
+          finally:
+              for _, _, fd, _ in reversed(held):
+                  os.close(fd)
+              output.close()
+          ' "$PWD/.github/scripts/source430_pr841_native_entry.py" '93a94d009704362c9dd28db6b0f171965e0158648f18a9e3a86cddf8e6f6272e' hydrate --fixed-profile pr841-runtime120-v1 \
+            --policy .github/pr841-source430-fixture/delegation.json \
+            --policy-signature .github/pr841-source430-fixture/delegation.json.asc \
             --inputs-root "$RUNNER_TEMP/fixture-source430-inputs" \
             --source-sha "$SOURCE_SHA" --context "$CURRENT_IMPORT_CONTEXT" \
             --evidence-root "$evidence" > "$RUNNER_TEMP/current-source430-hydrate.json"
-      - name: Check full75 current fixtures with independent native import context
+      - name: Check full75 current fixtures through delegated PR841 native consumer
         run: |
-          COMPACTC="$GITHUB_WORKSPACE/tools/compact-rust-backend/tests/current-emission-native/compiler/compactc" \
-          python3 - <<'PY_SOURCE430_FIXTURE_CHECK' > "$RUNNER_TEMP/current75.stdout.log" 2> "$RUNNER_TEMP/current75.stderr.log"
-          import hashlib, json, os, pathlib, subprocess, sys
-          root=pathlib.Path(os.environ['GITHUB_WORKSPACE'])
-          receipt=json.loads((pathlib.Path(os.environ['RUNNER_TEMP'])/'current-source430-authority/caller-receipt.json').read_bytes())
-          assert receipt['schema']=='root-delegated-pr831-current-compiler-reuse-caller-receipt/v1' and receipt['scope']=='BYTE_INPUT_CONSISTENCY_ONLY'
-          assert receipt['fixedProfile']=='pr831-cohort-v1' and receipt['oraclePurpose']=='RUST_PROGRAMS_BYTE_EQUALITY_ONLY'
-          sys.path.insert(0,str(root/'tools/compact-rust-backend'))
-          import current_emission_history_bridge as readable_bridge
-          assert receipt['currentReadableRust75']==readable_bridge.readable75_contract()
-          assert receipt['historicalOracleSource69']=='430ddb7bc3113f3a028e2099c531ac75e222bb16e588743306b8e6bae7ed15e8'
-          assert receipt['currentCompilerSource69']=='8460b9a651c97b0a65f113aef16211cc3c340d6b5938400ecaa158bf1161f73c'
-          assert receipt['predecessorCompilerSource69']=='352ee3b73bef8ba3db222b60b9693f49d7413980df407077e5295eb61ba1ecfc'
-          assert receipt['currentCompilerReuseSHA256']=='456cef2c9766d6d36aa63dcb25f09d441f3d55a22fbc58158956bd8bddb4380f'
-          predecessor=receipt['predecessorDelegation']
-          assert predecessor['verificationMethod']=='GPGV_EXACT_PINNED_PUBLIC_KEYRING' and predecessor['fingerprint']=='F8851C118C66BF98DB9B1B5DB75A9FB8C6327844'
-          assert predecessor['policySHA256']=='d628221e27ed9ced4b66a4a399bc18f34667767cbd0a831f86c947305fa368e9'
-          assert predecessor['signatureSHA256']=='237cffc37f954f63f87a4d4da28942c90cb6155c255b3ce652a4264bef2e405f'
-          assert predecessor['keySHA256']=='b0805d6781792f7cc9d49a864315af1511c5a246975c8415073182061f59cf62'
-          assert receipt['context']==json.loads(os.environ['CURRENT_IMPORT_CONTEXT']) and receipt['qualified'] is False and receipt['source69Issued'] is False
-          prefix='tools/compact-rust-backend/tests/current-emission-corpus-source430/'
-          outputs=receipt['outputs'];args=[]
-          for name,flag in [('admission.json','--current-emission-admission'),('reproduction.json','--current-emission-reproduction-admission'),('authority/qualification-map.json','--current-emission-v2-map')]:
-              pin=outputs[prefix+name];assert pin['path']==prefix+name
-              raw=(root/pin['path']).read_bytes();assert len(raw)==pin['bytes'] and hashlib.sha256(raw).hexdigest()==pin['sha256']
-              args += [flag,pin['path'],flag+'-sha256',pin['sha256']]
-          result=subprocess.run([sys.executable,'-X','faulthandler','-u','tools/compact-rust-backend/check_fixture_outputs.py',
-              '--fixture-source','current','--current-emission-schema','corpus-pr831-cohort-v2','--current-readable75',*args,
-              '--current-emission-compiler-import-context',os.environ['CURRENT_IMPORT_CONTEXT']],stdout=subprocess.PIPE)
-          sys.stdout.buffer.write(result.stdout);sys.stdout.buffer.flush()
-          if result.returncode:raise SystemExit(result.returncode)
-          assert result.stdout.splitlines()[-1:]==[b'Checked 75 fixtures; 0 stale; 0 failed']
-          PY_SOURCE430_FIXTURE_CHECK
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/current-source430-authority"
+          consumer="$RUNNER_TEMP/current75-consumer-evidence"
+          mkdir -m 700 "$consumer"
+          receipt_sha=$(sha256sum "$evidence/caller-receipt.json" | cut -d ' ' -f1)
+          admission=tools/compact-rust-backend/tests/current-emission-corpus-source430/admission.json
+          reproduction=tools/compact-rust-backend/tests/current-emission-corpus-source430/reproduction.json
+          map=tools/compact-rust-backend/tests/current-emission-corpus-source430/authority/qualification-map.json
+          admission_sha=$(sha256sum "$admission" | cut -d ' ' -f1)
+          reproduction_sha=$(sha256sum "$reproduction" | cut -d ' ' -f1)
+          map_sha=$(sha256sum "$map" | cut -d ' ' -f1)
+          rustfmt=$(command -v rustfmt)
+          export COMPACTC="$GITHUB_WORKSPACE/tools/compact-rust-backend/tests/current-emission-native/compiler/compactc"
+          test -x "$COMPACTC"
+          printf '%s\n' '93a94d009704362c9dd28db6b0f171965e0158648f18a9e3a86cddf8e6f6272e  .github/scripts/source430_pr841_native_entry.py' | /usr/bin/sha256sum --check --strict
+          /usr/bin/python3.14 -I -S -B -c '
+          # Retain and authenticate Source430 entry bytes before executing them.
+          import hashlib, os, stat, sys, tempfile
+          path, expected, *args = sys.argv[1:]
+          if not path.startswith("/") or os.path.normpath(path) != path or len(expected) != 64:
+              raise SystemExit("canonical Source430 entry and digest required")
+          parts = path.split("/")[1:]
+          if not parts or any(part in ("", ".", "..") for part in parts):
+              raise SystemExit("canonical Source430 components required")
+          # Create the output spool before holding ancestor directory metadata.
+          output = tempfile.TemporaryFile()
+          held = []
+          try:
+              parent = None
+              for name in ["/", *parts[:-1]]:
+                  fd = os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW,
+                      **({} if parent is None else {"dir_fd": parent}))
+                  state = os.fstat(fd)
+                  if (not stat.S_ISDIR(state.st_mode) or state.st_uid not in (0, os.getuid())
+                          or (state.st_mode & 0o022 and not (state.st_uid == 0 and state.st_mode & stat.S_ISVTX))):
+                      raise SystemExit("ordinary Source430 ancestor required")
+                  held.append((parent, name, fd, state))
+                  parent = fd
+              entry = os.open(parts[-1], os.O_RDONLY | os.O_NOFOLLOW, dir_fd=parent)
+              held.append((parent, parts[-1], entry, os.fstat(entry)))
+              before = held[-1][3]
+              if (not stat.S_ISREG(before.st_mode) or stat.S_IMODE(before.st_mode) != 0o644
+                      or before.st_uid != os.getuid() or before.st_nlink != 1
+                      or not 0 < before.st_size <= 2 * 1024 * 1024):
+                  raise SystemExit("ordinary bounded Source430 entry required")
+              identity = lambda s: (s.st_dev, s.st_ino, s.st_uid, s.st_gid,
+                  s.st_mode, s.st_nlink, s.st_size, s.st_mtime_ns, s.st_ctime_ns)
+              def check():
+                  for parent, name, fd, state in held:
+                      named = os.stat(name, follow_symlinks=False,
+                          **({} if parent is None else {"dir_fd": parent}))
+                      if identity(state) != identity(os.fstat(fd)) or identity(state) != identity(named):
+                          raise SystemExit("retained Source430 entry or ancestor rebound")
+              body = bytearray()
+              while len(body) <= 2 * 1024 * 1024:
+                  chunk = os.read(entry, min(65536, 2 * 1024 * 1024 + 1 - len(body)))
+                  if not chunk:
+                      break
+                  body.extend(chunk)
+              if len(body) != before.st_size or hashlib.sha256(body).hexdigest() != expected:
+                  raise SystemExit("exact retained Source430 entry bytes required")
+              check()
+              sys.argv = [path, *args]
+              scope = {"__name__": "__main__", "__file__": path, "__package__": None, "__spec__": None}
+              # Hold stdout until the entry and every held pathname pass final checks.
+              with output:
+                  stdout = os.dup(1)
+                  try:
+                      os.dup2(output.fileno(), 1)
+                      try:
+                          exec(compile(bytes(body), path, "exec", dont_inherit=True), scope)
+                      except SystemExit as result:
+                          if result.code not in (None, 0):
+                              raise
+                  finally:
+                      try:
+                          sys.stdout.flush()
+                      finally:
+                          os.dup2(stdout, 1)
+                          os.close(stdout)
+                          check()
+                  output.seek(0)
+                  while chunk := output.read(65536):
+                      pending = memoryview(chunk)
+                      while pending:
+                          pending = pending[os.write(1, pending):]
+          finally:
+              for _, _, fd, _ in reversed(held):
+                  os.close(fd)
+              output.close()
+          ' "$PWD/.github/scripts/source430_pr841_native_entry.py" '93a94d009704362c9dd28db6b0f171965e0158648f18a9e3a86cddf8e6f6272e' consume \
+            --fixture-source current --current-emission-schema corpus-pr841-runtime120-v1 --current-readable75 \
+            --current-emission-admission "$admission" --current-emission-admission-sha256 "$admission_sha" \
+            --current-emission-reproduction-admission "$reproduction" --current-emission-reproduction-admission-sha256 "$reproduction_sha" \
+            --current-emission-v2-map "$map" --current-emission-v2-map-sha256 "$map_sha" \
+            --current-emission-compiler-import-context "$CURRENT_IMPORT_CONTEXT" \
+            --current-emission-source430-inputs-root "$RUNNER_TEMP/fixture-source430-inputs" \
+            --current-emission-caller-receipt-root "$evidence" \
+            --current-emission-caller-receipt-path caller-receipt.json --current-emission-caller-receipt-sha256 "$receipt_sha" \
+            --current-emission-consumer-evidence-root "$consumer" \
+            --rustfmt "$rustfmt" --retain-output "$RUNNER_TEMP/current75-retained" \
+            > "$RUNNER_TEMP/current75.stdout.log" 2> "$RUNNER_TEMP/current75.stderr.log"
+          test "$(tail -n 1 "$RUNNER_TEMP/current75.stdout.log")" = 'Checked 75 fixtures; 0 stale; 0 failed'
+      - name: Stage exact PR841 Source430 cross-job transfer
+        run: |
+          set -euo pipefail
+          PYTHONPATH=tools/compact-rust-backend /usr/bin/python3.14 -B .github/scripts/source430_pr841_transfer.py pack \
+            --root "$GITHUB_WORKSPACE" --inputs-root "$RUNNER_TEMP/fixture-source430-inputs" \
+            --receipt-root "$RUNNER_TEMP/current-source430-authority" \
+            --output "$RUNNER_TEMP/pr841-source430-transfer" \
+            --context "$CURRENT_IMPORT_CONTEXT" > "$RUNNER_TEMP/pr841-source430-transfer-manifest.json"
+      - name: Retain distinct PR841 Source430 transfer
+        id: pr841-source430-custody
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: pr841-source430-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.sha }}
+          path: ${{ runner.temp }}/pr841-source430-transfer/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
       - name: Retain fixture lane diagnostics
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -778,6 +1045,14 @@ jobs:
             tools/compact-rust-backend/tests/current-emission-corpus-source430/authority/
           if-no-files-found: warn
           retention-days: 7
+      - name: Return B4 checkout for action post cleanup
+        if: always()
+        run: |
+          if test -d "$RUNNER_TEMP/pr841-literal-b4-source"; then
+            test ! -e .compiler-source-b4
+            mv "$RUNNER_TEMP/pr841-literal-b4-source" .compiler-source-b4
+            test "$(git -C .compiler-source-b4 rev-parse HEAD)" = b4fe21fade2818ea77798033e206a6d03ca5e631
+          fi
 
   compiler-tests:
     name: Scheme compiler, source maps and coverage
@@ -1154,8 +1429,8 @@ jobs:
     permissions:
       contents: read
       actions: read
-    needs: [license-check, source-preflight, compiler-linux, fixture-freshness]
-    if: ${{ !cancelled() && needs.license-check.result == 'success' && needs.source-preflight.result == 'success' && needs.compiler-linux.result == 'success' && needs.fixture-freshness.result == 'success' }}
+    needs: [license-check, source-preflight, python-controls, compiler-linux, fixture-freshness]
+    if: ${{ !cancelled() && needs.license-check.result == 'success' && needs.source-preflight.result == 'success' && needs.python-controls.result == 'success' && needs.compiler-linux.result == 'success' && needs.fixture-freshness.result == 'success' }}
     timeout-minutes: 120
     steps:
       - name: Require successful compiler producer
@@ -1178,11 +1453,23 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
+          fetch-depth: 0
 
       - name: Setup Nix with cache
         uses: ./.github/actions/setup-nix-cache
         with:
           attic_token: ${{ secrets.ATTIC_CACHE_TOKEN }}
+          free_disk: 'true'
+
+      - name: Realize exact RAW GPGV from locked Nix input
+        shell: bash
+        run: |
+          set -euo pipefail
+          verifier=$(env -u LD_LIBRARY_PATH nix build --no-link --print-out-paths --impure --expr 'let f = builtins.getFlake (toString ./.); in f.inputs.nixpkgs.legacyPackages.x86_64-linux.gnupg')
+          test "$verifier" = /nix/store/hafxwi09djh8aknfm7lkii9qdnslv4hn-gnupg-2.4.8
+          test -x "$verifier/bin/gpgv"
+          test "$(/usr/bin/stat -c %s -- "$verifier/bin/gpgv")" = 643472
+          printf '%s  %s\n' '8737081eaa407f1588a36263d1d01391951863648328d2f899135cc9fa79668c' "$verifier/bin/gpgv" | /usr/bin/sha256sum --check --strict
 
       - name: Import authenticated same-run compiler closure
         env:
@@ -1240,7 +1527,6 @@ jobs:
         run: |
           git fetch --no-tags --depth=1 https://github.com/LFDT-Minokawa/compact.git 672bd0f226f47a7d036c5c074ce71fbe1af1925e
           git cat-file -e '672bd0f226f47a7d036c5c074ce71fbe1af1925e:test-contracts/primitives/field/casts/to_boolean/compile.pass.test.ts'
-          python3 -m unittest discover -s tools/compact-rust-backend -p 'test_*.py'
           cargo fetch --locked
           cargo metadata --locked --offline --format-version 1 > "$RUNNER_TEMP/compact-cargo-metadata.json"
           python3 tools/compact-rust-backend/resolve_ledger_test_static.py --metadata "$RUNNER_TEMP/compact-cargo-metadata.json" --lock Cargo.lock --provenance "$RUNNER_TEMP/ledger-static-provenance.json" --github-env "$GITHUB_ENV"
@@ -1309,31 +1595,37 @@ jobs:
           TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
           env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_wide_zero_multiplication.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --output "$RUNNER_TEMP/compact-wide-zero" --report "$RUNNER_TEMP/compact-wide-zero.json" --ts-runtime "$TS_RUNTIME"
 
+      - name: Record exact compiler for readable16 SDK cases
+        run: |
+          df -BG "$RUNNER_TEMP"
+          mkdir -m 700 "$RUNNER_TEMP/pr841-runtime120-sdk"
+          python3 tools/compact-rust-backend/record_compiler_recipe.py --compiler "$COMPACTC" --output "$RUNNER_TEMP/pr841-runtime120-sdk/compiler-recipe"
+
       - name: Check generated constant vector projection APIs
         run: |
           TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
-          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_constant_vector_projection.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --output "$RUNNER_TEMP/compact-vector-projection" --report "$RUNNER_TEMP/compact-vector-projection.json" --ts-runtime "$TS_RUNTIME" --readable-sdk --readable-sdk-profile pr831-cohort-v1
-          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_constant_vector_projection.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --source examples/rust_backend/constant_valued_vector_indices.compact --output "$RUNNER_TEMP/compact-constant-valued-vector" --report "$RUNNER_TEMP/compact-constant-valued-vector.json" --ts-runtime "$TS_RUNTIME" --readable-sdk --readable-sdk-profile pr831-cohort-v1
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -I -S -B tools/compact-rust-backend/pr841_runtime120_ci_entry.py run --kind sdk --case constant-vector-projection --compiler "$COMPACTC" --compiler-receipt "$RUNNER_TEMP/pr841-runtime120-sdk/compiler-recipe/receipt.json" --output "$RUNNER_TEMP/pr841-runtime120-sdk/compact-vector-projection" --target-dir "$RUNNER_TEMP/pr841-runtime120-sdk/cargo-target" --ts-runtime "$TS_RUNTIME"
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -I -S -B tools/compact-rust-backend/pr841_runtime120_ci_entry.py run --kind sdk --case constant-valued-vector-indices --compiler "$COMPACTC" --compiler-receipt "$RUNNER_TEMP/pr841-runtime120-sdk/compiler-recipe/receipt.json" --output "$RUNNER_TEMP/pr841-runtime120-sdk/compact-constant-valued-vector" --target-dir "$RUNNER_TEMP/pr841-runtime120-sdk/cargo-target" --ts-runtime "$TS_RUNTIME"
 
       - name: Check generated Map size expression APIs
         run: |
           TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
-          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_map_size_expression.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --output "$RUNNER_TEMP/compact-map-size-expression" --report "$RUNNER_TEMP/compact-map-size-expression.json" --ts-runtime "$TS_RUNTIME" --readable-sdk --readable-sdk-profile pr831-cohort-v1
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -I -S -B tools/compact-rust-backend/pr841_runtime120_ci_entry.py run --kind sdk --case map-size-expression --compiler "$COMPACTC" --compiler-receipt "$RUNNER_TEMP/pr841-runtime120-sdk/compiler-recipe/receipt.json" --output "$RUNNER_TEMP/pr841-runtime120-sdk/compact-map-size-expression" --target-dir "$RUNNER_TEMP/pr841-runtime120-sdk/cargo-target" --ts-runtime "$TS_RUNTIME"
 
       - name: Check generated direct Fold source-family APIs
         run: |
           TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
-          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_direct_fold.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --output "$RUNNER_TEMP/compact-direct-fold" --report "$RUNNER_TEMP/compact-direct-fold.json" --ts-runtime "$TS_RUNTIME" --readable-sdk --readable-sdk-profile pr831-cohort-v1
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -I -S -B tools/compact-rust-backend/pr841_runtime120_ci_entry.py run --kind sdk --case direct-fold --compiler "$COMPACTC" --compiler-receipt "$RUNNER_TEMP/pr841-runtime120-sdk/compiler-recipe/receipt.json" --output "$RUNNER_TEMP/pr841-runtime120-sdk/compact-direct-fold" --target-dir "$RUNNER_TEMP/pr841-runtime120-sdk/cargo-target" --ts-runtime "$TS_RUNTIME"
 
       - name: Check generated Field return-wrapper APIs
         run: |
           TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
-          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_field_return_wrappers.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --output "$RUNNER_TEMP/compact-field-wrappers" --report "$RUNNER_TEMP/compact-field-wrappers.json" --ts-runtime "$TS_RUNTIME" --readable-sdk --readable-sdk-profile pr831-cohort-v1
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -I -S -B tools/compact-rust-backend/pr841_runtime120_ci_entry.py run --kind sdk --case field-return-wrappers --compiler "$COMPACTC" --compiler-receipt "$RUNNER_TEMP/pr841-runtime120-sdk/compiler-recipe/receipt.json" --output "$RUNNER_TEMP/pr841-runtime120-sdk/compact-field-wrappers" --target-dir "$RUNNER_TEMP/pr841-runtime120-sdk/cargo-target" --ts-runtime "$TS_RUNTIME"
 
       - name: Check generated tuple return-wrapper APIs
         run: |
           TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
-          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_tuple_return_wrappers.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --output "$RUNNER_TEMP/compact-tuple-wrappers" --report "$RUNNER_TEMP/compact-tuple-wrappers.json" --ts-runtime "$TS_RUNTIME" --readable-sdk --readable-sdk-profile pr831-cohort-v1
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -I -S -B tools/compact-rust-backend/pr841_runtime120_ci_entry.py run --kind sdk --case tuple-return-wrappers --compiler "$COMPACTC" --compiler-receipt "$RUNNER_TEMP/pr841-runtime120-sdk/compiler-recipe/receipt.json" --output "$RUNNER_TEMP/pr841-runtime120-sdk/compact-tuple-wrappers" --target-dir "$RUNNER_TEMP/pr841-runtime120-sdk/cargo-target" --ts-runtime "$TS_RUNTIME"
 
       - name: Check original DID functional lifecycle APIs
         run: |
@@ -1343,7 +1635,7 @@ jobs:
       - name: Check ordered Unit mutation initializer APIs
         run: |
           TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
-          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_unit_mutation_initializers.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --output "$RUNNER_TEMP/compact-unit-initializers" --report "$RUNNER_TEMP/compact-unit-initializers.json" --ts-runtime "$TS_RUNTIME" --readable-sdk --readable-sdk-profile pr831-cohort-v1
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -I -S -B tools/compact-rust-backend/pr841_runtime120_ci_entry.py run --kind sdk --case unit-mutation-initializers --compiler "$COMPACTC" --compiler-receipt "$RUNNER_TEMP/pr841-runtime120-sdk/compiler-recipe/receipt.json" --output "$RUNNER_TEMP/pr841-runtime120-sdk/compact-unit-initializers" --target-dir "$RUNNER_TEMP/pr841-runtime120-sdk/cargo-target" --ts-runtime "$TS_RUNTIME"
 
       - name: Check standalone original Passport pure consumers
         id: passport_current
@@ -1409,21 +1701,13 @@ jobs:
             ${{ runner.temp }}/compact-wide-zero/conditional-generated/
             ${{ runner.temp }}/compact-wide-zero/*.stdout
             ${{ runner.temp }}/compact-wide-zero/*.stderr
-            ${{ runner.temp }}/compact-vector-projection.json
-            ${{ runner.temp }}/compact-constant-valued-vector.json
-            ${{ runner.temp }}/compact-map-size-expression.json
-            ${{ runner.temp }}/compact-field-wrappers.json
-            ${{ runner.temp }}/compact-field-wrappers/generated/
-            ${{ runner.temp }}/compact-field-wrappers/ts-reference.json
-            ${{ runner.temp }}/compact-field-wrappers/consumer/Cargo.lock
-            ${{ runner.temp }}/compact-tuple-wrappers.json
-            ${{ runner.temp }}/compact-tuple-wrappers/generated/
-            ${{ runner.temp }}/compact-tuple-wrappers/ts-reference.json
-            ${{ runner.temp }}/compact-tuple-wrappers/consumer/Cargo.lock
-            ${{ runner.temp }}/compact-unit-initializers.json
-            ${{ runner.temp }}/compact-unit-initializers/generated/
-            ${{ runner.temp }}/compact-unit-initializers/ts-reference.json
-            ${{ runner.temp }}/compact-unit-initializers/consumer/Cargo.lock
+            ${{ runner.temp }}/pr841-runtime120-sdk/compiler-recipe/receipt.json
+            ${{ runner.temp }}/pr841-runtime120-sdk/*.json
+            ${{ runner.temp }}/pr841-runtime120-sdk/*.log
+            ${{ runner.temp }}/pr841-runtime120-sdk/*.go.claim*
+            ${{ runner.temp }}/pr841-runtime120-sdk/compact-*/generated/
+            ${{ runner.temp }}/pr841-runtime120-sdk/compact-*/ts-reference.json
+            ${{ runner.temp }}/pr841-runtime120-sdk/compact-*/consumer/Cargo.lock
             ${{ runner.temp }}/compact-passport-current/receipt.json
             ${{ runner.temp }}/compact-passport-current/generated/
             !${{ runner.temp }}/compact-passport-current/generated/contract/node_modules/**
@@ -1437,10 +1721,6 @@ jobs:
             ${{ runner.temp }}/compact-passport-current/formatted-generated-lib.rs
             ${{ runner.temp }}/compact-passport-current/*.stdout
             ${{ runner.temp }}/compact-passport-current/*.stderr
-            ${{ runner.temp }}/compact-direct-fold.json
-            ${{ runner.temp }}/compact-direct-fold/generated/
-            ${{ runner.temp }}/compact-direct-fold/ts-reference.json
-            ${{ runner.temp }}/compact-direct-fold/consumer/Cargo.lock
           if-no-files-found: ignore
           retention-days: 14
 
@@ -1456,8 +1736,8 @@ jobs:
     permissions:
       contents: read
       actions: read
-    needs: [license-check, source-preflight, compiler-linux, fixture-freshness]
-    if: ${{ !cancelled() && needs.license-check.result == 'success' && needs.source-preflight.result == 'success' && needs.compiler-linux.result == 'success' && needs.fixture-freshness.result == 'success' }}
+    needs: [license-check, source-preflight, python-controls, compiler-linux, fixture-freshness]
+    if: ${{ !cancelled() && needs.license-check.result == 'success' && needs.source-preflight.result == 'success' && needs.python-controls.result == 'success' && needs.compiler-linux.result == 'success' && needs.fixture-freshness.result == 'success' }}
     # It takes 90+ minutes to build without Nix caching
     timeout-minutes: 180
     steps:
@@ -1481,12 +1761,23 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
+          fetch-depth: 0
 
       - name: Setup Nix with cache
         uses: ./.github/actions/setup-nix-cache
         with:
           attic_token: ${{ secrets.ATTIC_CACHE_TOKEN }}
           free_disk: 'true'
+
+      - name: Realize exact RAW GPGV from locked Nix input
+        shell: bash
+        run: |
+          set -euo pipefail
+          verifier=$(env -u LD_LIBRARY_PATH nix build --no-link --print-out-paths --impure --expr 'let f = builtins.getFlake (toString ./.); in f.inputs.nixpkgs.legacyPackages.x86_64-linux.gnupg')
+          test "$verifier" = /nix/store/hafxwi09djh8aknfm7lkii9qdnslv4hn-gnupg-2.4.8
+          test -x "$verifier/bin/gpgv"
+          test "$(/usr/bin/stat -c %s -- "$verifier/bin/gpgv")" = 643472
+          printf '%s  %s\n' '8737081eaa407f1588a36263d1d01391951863648328d2f899135cc9fa79668c' "$verifier/bin/gpgv" | /usr/bin/sha256sum --check --strict
 
       - name: Import authenticated same-run compiler closure
         env:
@@ -1544,7 +1835,6 @@ jobs:
         run: |
           git fetch --no-tags --depth=1 https://github.com/LFDT-Minokawa/compact.git 672bd0f226f47a7d036c5c074ce71fbe1af1925e
           git cat-file -e '672bd0f226f47a7d036c5c074ce71fbe1af1925e:test-contracts/primitives/field/casts/to_boolean/compile.pass.test.ts'
-          python3 -m unittest discover -s tools/compact-rust-backend -p 'test_*.py'
           cargo fetch --locked
           cargo metadata --locked --offline --format-version 1 > "$RUNNER_TEMP/compact-cargo-metadata.json"
           python3 tools/compact-rust-backend/resolve_ledger_test_static.py --metadata "$RUNNER_TEMP/compact-cargo-metadata.json" --lock Cargo.lock --provenance "$RUNNER_TEMP/ledger-static-provenance.json" --github-env "$GITHUB_ENV"
@@ -1641,6 +1931,12 @@ jobs:
         run: |
           env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_functional_source_sdk.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --material-runner "$CARGO_TARGET_DIR/proof-checks/compact-rust-proof-smoke" --output "$RUNNER_TEMP/compact-functional-source-sdk"
 
+      - name: Record exact compiler for readable16 proof cases
+        run: |
+          df -BG "$RUNNER_TEMP"
+          mkdir -m 700 "$RUNNER_TEMP/pr841-runtime120-proof"
+          python3 tools/compact-rust-backend/record_compiler_recipe.py --compiler "$COMPACTC" --output "$RUNNER_TEMP/pr841-runtime120-proof/compiler-recipe"
+
       - name: Retain failed isolated SDK qualification diagnostics
         if: failure() && steps.functional_sdk.outcome == 'failure'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -1653,7 +1949,8 @@ jobs:
 
       - name: Qualify constant vector projection proofs
         run: |
-          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_constant_vector_projection_proof.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --output "$RUNNER_TEMP/compact-vector-projection-proof" --readable-sdk --readable-sdk-profile pr831-cohort-v1
+          ZKIR="$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir"
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -I -S -B tools/compact-rust-backend/pr841_runtime120_ci_entry.py run --kind proof --case literal-vector-projection --compiler "$COMPACTC" --compiler-receipt "$RUNNER_TEMP/pr841-runtime120-proof/compiler-recipe/receipt.json" --output "$RUNNER_TEMP/pr841-runtime120-proof/compact-vector-projection-proof" --target-dir "$RUNNER_TEMP/pr841-runtime120-proof/cargo-target" --zkir "$ZKIR"
 
       - name: Qualify wide-zero multiplication proofs
         id: wide_zero_proof
@@ -1663,26 +1960,28 @@ jobs:
 
       - name: Qualify constant-valued Vector index proofs
         run: |
-          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_constant_vector_projection_proof.py --constant-valued-indices --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --output "$RUNNER_TEMP/compact-constant-valued-vector-proof" --readable-sdk --readable-sdk-profile pr831-cohort-v1
+          ZKIR="$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir"
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -I -S -B tools/compact-rust-backend/pr841_runtime120_ci_entry.py run --kind proof --case constant-valued-vector-indices --compiler "$COMPACTC" --compiler-receipt "$RUNNER_TEMP/pr841-runtime120-proof/compiler-recipe/receipt.json" --output "$RUNNER_TEMP/pr841-runtime120-proof/compact-constant-valued-vector-proof" --target-dir "$RUNNER_TEMP/pr841-runtime120-proof/cargo-target" --zkir "$ZKIR"
 
       - name: Qualify Map size expression proofs
         run: |
-          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_map_size_expression_proof.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --output "$RUNNER_TEMP/compact-map-size-expression-proof" --readable-sdk --readable-sdk-profile pr831-cohort-v1
+          ZKIR="$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir"
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -I -S -B tools/compact-rust-backend/pr841_runtime120_ci_entry.py run --kind proof --case map-size-expression --compiler "$COMPACTC" --compiler-receipt "$RUNNER_TEMP/pr841-runtime120-proof/compiler-recipe/receipt.json" --output "$RUNNER_TEMP/pr841-runtime120-proof/compact-map-size-expression-proof" --target-dir "$RUNNER_TEMP/pr841-runtime120-proof/cargo-target" --zkir "$ZKIR"
 
       - name: Qualify selected direct Fold proofs
         run: |
           ZKIR="$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir"
-          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_direct_fold_proof.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --zkir "$ZKIR" --output "$RUNNER_TEMP/compact-direct-fold-proof" --readable-sdk --readable-sdk-profile pr831-cohort-v1
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -I -S -B tools/compact-rust-backend/pr841_runtime120_ci_entry.py run --kind proof --case direct-fold --compiler "$COMPACTC" --compiler-receipt "$RUNNER_TEMP/pr841-runtime120-proof/compiler-recipe/receipt.json" --output "$RUNNER_TEMP/pr841-runtime120-proof/compact-direct-fold-proof" --target-dir "$RUNNER_TEMP/pr841-runtime120-proof/cargo-target" --zkir "$ZKIR"
 
       - name: Qualify selected Field return-wrapper proofs
         run: |
           ZKIR="$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir"
-          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_field_return_wrappers_proof.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --zkir "$ZKIR" --output "$RUNNER_TEMP/compact-field-wrappers-proof" --readable-sdk --readable-sdk-profile pr831-cohort-v1
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -I -S -B tools/compact-rust-backend/pr841_runtime120_ci_entry.py run --kind proof --case field-return-wrappers --compiler "$COMPACTC" --compiler-receipt "$RUNNER_TEMP/pr841-runtime120-proof/compiler-recipe/receipt.json" --output "$RUNNER_TEMP/pr841-runtime120-proof/compact-field-wrappers-proof" --target-dir "$RUNNER_TEMP/pr841-runtime120-proof/cargo-target" --zkir "$ZKIR"
 
       - name: Qualify selected tuple return-wrapper proofs
         run: |
           ZKIR="$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir"
-          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_tuple_return_wrappers_proof.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --zkir "$ZKIR" --output "$RUNNER_TEMP/compact-tuple-wrappers-proof" --readable-sdk --readable-sdk-profile pr831-cohort-v1
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -I -S -B tools/compact-rust-backend/pr841_runtime120_ci_entry.py run --kind proof --case tuple-return-wrappers --compiler "$COMPACTC" --compiler-receipt "$RUNNER_TEMP/pr841-runtime120-proof/compiler-recipe/receipt.json" --output "$RUNNER_TEMP/pr841-runtime120-proof/compact-tuple-wrappers-proof" --target-dir "$RUNNER_TEMP/pr841-runtime120-proof/cargo-target" --zkir "$ZKIR"
 
       - name: Qualify selected original DID functional proof
         run: |
@@ -1711,7 +2010,7 @@ jobs:
       - name: Qualify selected Unit mutation initializer proofs
         run: |
           ZKIR="$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir"
-          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_unit_mutation_initializers_proof.py --compiler "$GITHUB_WORKSPACE/result/bin/compactc" --zkir "$ZKIR" --output "$RUNNER_TEMP/compact-unit-initializers-proof" --readable-sdk --readable-sdk-profile pr831-cohort-v1
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -I -S -B tools/compact-rust-backend/pr841_runtime120_ci_entry.py run --kind proof --case unit-mutation-initializers --compiler "$COMPACTC" --compiler-receipt "$RUNNER_TEMP/pr841-runtime120-proof/compiler-recipe/receipt.json" --output "$RUNNER_TEMP/pr841-runtime120-proof/compact-unit-initializers-proof" --target-dir "$RUNNER_TEMP/pr841-runtime120-proof/cargo-target" --zkir "$ZKIR"
 
       - name: Retain failed wide-zero proof diagnostics
         if: failure() && steps.wide_zero_proof.outcome == 'failure'
@@ -1744,32 +2043,16 @@ jobs:
             ${{ runner.temp }}/compact-did-zero-timestamp-proof/generated/
             ${{ runner.temp }}/compact-wide-zero-proof/receipt.json
             ${{ runner.temp }}/compact-wide-zero-proof/generated/
-            ${{ runner.temp }}/compact-constant-valued-vector-proof/receipt.json
-            ${{ runner.temp }}/compact-constant-valued-vector-proof/logs/
-            ${{ runner.temp }}/compact-constant-valued-vector-proof/*.stdout
-            ${{ runner.temp }}/compact-constant-valued-vector-proof/*.stderr
-            ${{ runner.temp }}/compact-constant-valued-vector-proof/proof-material.json
-            ${{ runner.temp }}/compact-constant-valued-vector-proof/generated/
-            ${{ runner.temp }}/compact-vector-projection-proof/receipt.json
-            ${{ runner.temp }}/compact-vector-projection-proof/logs/
-            ${{ runner.temp }}/compact-vector-projection-proof/*.stdout
-            ${{ runner.temp }}/compact-vector-projection-proof/*.stderr
-            ${{ runner.temp }}/compact-vector-projection-proof/proof-material.json
-            ${{ runner.temp }}/compact-vector-projection-proof/generated/
-            ${{ runner.temp }}/compact-field-wrappers-proof/receipt.json
-            ${{ runner.temp }}/compact-field-wrappers-proof/generated/
-            ${{ runner.temp }}/compact-tuple-wrappers-proof/receipt.json
-            ${{ runner.temp }}/compact-tuple-wrappers-proof/generated/
-            ${{ runner.temp }}/compact-unit-initializers-proof/receipt.json
-            ${{ runner.temp }}/compact-unit-initializers-proof/generated/
-            ${{ runner.temp }}/compact-map-size-expression-proof/receipt.json
-            ${{ runner.temp }}/compact-map-size-expression-proof/logs/
-            ${{ runner.temp }}/compact-map-size-expression-proof/*.stdout
-            ${{ runner.temp }}/compact-map-size-expression-proof/*.stderr
-            ${{ runner.temp }}/compact-map-size-expression-proof/proof-material.json
-            ${{ runner.temp }}/compact-map-size-expression-proof/generated/
-            ${{ runner.temp }}/compact-direct-fold-proof/receipt.json
-            ${{ runner.temp }}/compact-direct-fold-proof/generated/
+            ${{ runner.temp }}/pr841-runtime120-proof/compiler-recipe/receipt.json
+            ${{ runner.temp }}/pr841-runtime120-proof/*.json
+            ${{ runner.temp }}/pr841-runtime120-proof/*.log
+            ${{ runner.temp }}/pr841-runtime120-proof/*.go.claim*
+            ${{ runner.temp }}/pr841-runtime120-proof/compact-*/receipt.json
+            ${{ runner.temp }}/pr841-runtime120-proof/compact-*/logs/
+            ${{ runner.temp }}/pr841-runtime120-proof/compact-*/*.stdout
+            ${{ runner.temp }}/pr841-runtime120-proof/compact-*/*.stderr
+            ${{ runner.temp }}/pr841-runtime120-proof/compact-*/proof-material.json
+            ${{ runner.temp }}/pr841-runtime120-proof/compact-*/generated/
           if-no-files-found: ignore
 
   did-primitive-reducers:
@@ -1908,8 +2191,8 @@ jobs:
     permissions:
       contents: read
       actions: read
-    needs: [license-check, source-preflight, compiler-linux, fixture-freshness]
-    if: ${{ !cancelled() && needs.license-check.result == 'success' && needs.source-preflight.result == 'success' && needs.compiler-linux.result == 'success' && needs.fixture-freshness.result == 'success' }}
+    needs: [license-check, source-preflight, python-controls, compiler-linux, fixture-freshness]
+    if: ${{ !cancelled() && needs.license-check.result == 'success' && needs.source-preflight.result == 'success' && needs.python-controls.result == 'success' && needs.compiler-linux.result == 'success' && needs.fixture-freshness.result == 'success' }}
     timeout-minutes: 90
     steps:
       - name: Require successful compiler producer
@@ -1938,6 +2221,18 @@ jobs:
         with:
           attic_token: ${{ secrets.ATTIC_CACHE_TOKEN }}
           free_disk: 'true'
+
+      - name: Realize exact RAW GPGV from locked Nix input
+        shell: bash
+        run: |
+          set -euo pipefail
+          verifier=$(env -u LD_LIBRARY_PATH nix build --no-link --print-out-paths --impure --expr 'let f = builtins.getFlake (toString ./.); in f.inputs.nixpkgs.legacyPackages.x86_64-linux.gnupg')
+          test "$verifier" = /nix/store/hafxwi09djh8aknfm7lkii9qdnslv4hn-gnupg-2.4.8
+          test -x "$verifier/bin/gpgv"
+          test "$(/usr/bin/stat -c %s -- "$verifier/bin/gpgv")" = 643472
+          printf '%s  %s\n' '8737081eaa407f1588a36263d1d01391951863648328d2f899135cc9fa79668c' "$verifier/bin/gpgv" | /usr/bin/sha256sum --check --strict
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain=v1)"
 
       - name: Import authenticated same-run compiler closure
         env:
@@ -1989,7 +2284,6 @@ jobs:
         run: |
           git fetch --no-tags --depth=1 https://github.com/LFDT-Minokawa/compact.git 672bd0f226f47a7d036c5c074ce71fbe1af1925e
           git cat-file -e '672bd0f226f47a7d036c5c074ce71fbe1af1925e:test-contracts/primitives/field/casts/to_boolean/compile.pass.test.ts'
-          python3 -m unittest discover -s tools/compact-rust-backend -p 'test_*.py'
           cargo fetch --locked
           cargo metadata --locked --offline --format-version 1 > "$RUNNER_TEMP/compact-cargo-metadata.json"
           python3 tools/compact-rust-backend/resolve_ledger_test_static.py --metadata "$RUNNER_TEMP/compact-cargo-metadata.json" --lock Cargo.lock --provenance "$RUNNER_TEMP/ledger-static-provenance.json" --github-env "$GITHUB_ENV"
@@ -2039,10 +2333,94 @@ jobs:
       - name: Qualify complete nested-product APIs and selected proofs
         id: vector_component_products
         run: |
+          set -euo pipefail
+          test -z "${COMPACT_CURRENT_READABLE_RAW_EPOCH:-}"
+          test -z "${COMPACT_VECTOR_QUALIFICATION_PROFILE:-}"
+          raw_policy=tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/selection-authority.json
+          if test -f "$raw_policy"; then
+            raw_digest="$(sha256sum "$raw_policy" | cut -d' ' -f1)"
+            export COMPACT_CURRENT_READABLE_RAW_EPOCH="pr841-runtime120-v1:$raw_digest"
+          fi
+          export COMPACT_VECTOR_QUALIFICATION_PROFILE=pr841-runtime120-v1
+          code_manifest=tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/code-closure.pr841.tsv
+          printf '%s  %s\n' '68c74e977dfd67a5d4964f36f66525ba00971724b5ea164377fce3ad877f8cf2' "$code_manifest" | /usr/bin/sha256sum --check --strict > /dev/null
+          while IFS=$'\t' read -r code_mode code_bytes code_sha code_path; do
+            test -f "$code_path" && test ! -L "$code_path"
+            code_parent="${code_path%/*}"
+            while test "$code_parent" != "$code_path"; do
+              test -d "$code_parent" && test ! -L "$code_parent"
+              case "$code_parent" in */*) code_parent="${code_parent%/*}" ;; *) break ;; esac
+            done
+            test "$(/usr/bin/stat -c '%a:%h:%s' "$code_path")" = "${code_mode#0}:1:$code_bytes"
+            printf '%s  %s\n' "$code_sha" "$code_path" | /usr/bin/sha256sum --check --strict > /dev/null
+          done < "$code_manifest"
+          printf '%s  /usr/bin/python3.14\n' 'be9a2a5eada8c89c1c399fdfb8397179e877c20d8db0739c802f726d4d0e69fd' | /usr/bin/sha256sum --check --strict > /dev/null
+          /usr/bin/python3.14 -I -S -B -c '
+          import hashlib, os, stat, sys
+          path, expected, *args = sys.argv[1:]
+          fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+          try:
+              before = os.fstat(fd)
+              if (not stat.S_ISREG(before.st_mode) or stat.S_IMODE(before.st_mode) != 0o644
+                      or before.st_uid != os.getuid() or before.st_nlink != 1
+                      or not 0 < before.st_size <= 2 * 1024 * 1024):
+                  raise SystemExit("ordinary bounded RAW entry required")
+              body = bytearray()
+              while len(body) <= 2 * 1024 * 1024:
+                  chunk = os.read(fd, min(65536, 2 * 1024 * 1024 + 1 - len(body)))
+                  if not chunk:
+                      break
+                  body.extend(chunk)
+              if len(body) != before.st_size or hashlib.sha256(body).hexdigest() != expected:
+                  raise SystemExit("exact retained RAW entry bytes required")
+              sys.argv = [path, *args]
+              scope = {"__name__": "__main__", "__file__": path}
+              exec(compile(bytes(body), path, "exec", dont_inherit=True), scope)
+          finally:
+              now = os.fstat(fd)
+              named = os.stat(path, follow_symlinks=False)
+              os.close(fd)
+              identity = lambda value: (value.st_dev, value.st_ino, value.st_uid,
+                                        value.st_gid, value.st_mode, value.st_nlink,
+                                        value.st_size, value.st_mtime_ns, value.st_ctime_ns)
+              if identity(before) != identity(now) or identity(before) != identity(named):
+                  raise SystemExit("retained RAW entry rebound")
+          ' "$PWD/.github/scripts/native_vector_pr841_closed_entry.py" 'd95034cb3da9e888d0e80ce8e0362d40a98974b890604a60c5650f380814292f' raw-inspect > /dev/null
           python3 tools/compact-rust-backend/record_compiler_recipe.py --compiler "$COMPACTC" --output "$RUNNER_TEMP/compact-vector-component-products-recipe"
           ZKIR="$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir"
           TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
-          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_vector_component_products_proof.py --compiler-receipt "$RUNNER_TEMP/compact-vector-component-products-recipe/receipt.json" --ts-runtime "$TS_RUNTIME" --zkir "$ZKIR" --output "$RUNNER_TEMP/compact-vector-component-products-proof" --current-readable-raw
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command /usr/bin/env -u LD_LIBRARY_PATH -u NODE_PATH -u NODE_OPTIONS /usr/bin/python3.14 -I -S -B -X faulthandler -u -c '
+          import hashlib, os, stat, sys
+          path, expected, *args = sys.argv[1:]
+          fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+          try:
+              before = os.fstat(fd)
+              if not (stat.S_ISREG(before.st_mode) and stat.S_IMODE(before.st_mode) == 0o644
+                      and before.st_uid == os.getuid() and before.st_nlink == 1
+                      and 0 < before.st_size <= 1024 * 1024):
+                  raise SystemExit("ordinary retained first-owner entry required")
+              body = bytearray()
+              while len(body) <= 1024 * 1024:
+                  chunk = os.read(fd, min(65536, 1024 * 1024 + 1 - len(body)))
+                  if not chunk:
+                      break
+                  body.extend(chunk)
+              if len(body) != before.st_size or hashlib.sha256(body).hexdigest() != expected:
+                  raise SystemExit("exact retained first-owner entry bytes required")
+              sys.argv = [path, *args]
+              scope = {"__name__": "__main__", "__file__": path,
+                       "__bootstrap_sha__": expected, "__bootstrap_size__": len(body)}
+              exec(compile(bytes(body), path, "exec", dont_inherit=True), scope)
+          finally:
+              now = os.fstat(fd)
+              named = os.stat(path, follow_symlinks=False)
+              os.close(fd)
+              stamp = lambda value: (value.st_dev, value.st_ino, value.st_uid, value.st_gid,
+                                     value.st_mode, value.st_nlink, value.st_size,
+                                     value.st_mtime_ns, value.st_ctime_ns)
+              if stamp(before) != stamp(now) or stamp(before) != stamp(named):
+                  raise SystemExit("retained first-owner entry rebound")
+          ' "$PWD/tools/compact-rust-backend/pr841_first_owner_launcher.py" '9161c12e4d003e94be0dff171f60f1e9844d8e14a3d6c10882265653017bc362' owner '68c74e977dfd67a5d4964f36f66525ba00971724b5ea164377fce3ad877f8cf2' --compiler-receipt "$RUNNER_TEMP/compact-vector-component-products-recipe/receipt.json" --ts-runtime "$TS_RUNTIME" --zkir "$ZKIR" --output "$RUNNER_TEMP/compact-vector-component-products-proof" --current-readable-raw --current-readable-raw-profile pr841-runtime120-v1
 
       - name: Retain failed nested-product qualification diagnostics
         if: failure() && steps.vector_component_products.outcome == 'failure'
@@ -2058,10 +2436,63 @@ jobs:
       - name: Qualify nested component product APIs and four selected proofs
         id: nested_component_products
         run: |
+          set -euo pipefail
+          test -z "${COMPACT_CURRENT_READABLE_RAW_EPOCH:-}"
+          test -z "${COMPACT_VECTOR_QUALIFICATION_PROFILE:-}"
+          raw_policy=tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/selection-authority.json
+          if test -f "$raw_policy"; then
+            raw_digest="$(sha256sum "$raw_policy" | cut -d' ' -f1)"
+            export COMPACT_CURRENT_READABLE_RAW_EPOCH="pr841-runtime120-v1:$raw_digest"
+          fi
+          export COMPACT_VECTOR_QUALIFICATION_PROFILE=pr841-runtime120-v1
+          code_manifest=tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/code-closure.pr841.tsv
+          printf '%s  %s\n' '68c74e977dfd67a5d4964f36f66525ba00971724b5ea164377fce3ad877f8cf2' "$code_manifest" | /usr/bin/sha256sum --check --strict > /dev/null
+          while IFS=$'\t' read -r code_mode code_bytes code_sha code_path; do
+            test -f "$code_path" && test ! -L "$code_path"
+            code_parent="${code_path%/*}"
+            while test "$code_parent" != "$code_path"; do
+              test -d "$code_parent" && test ! -L "$code_parent"
+              case "$code_parent" in */*) code_parent="${code_parent%/*}" ;; *) break ;; esac
+            done
+            test "$(/usr/bin/stat -c '%a:%h:%s' "$code_path")" = "${code_mode#0}:1:$code_bytes"
+            printf '%s  %s\n' "$code_sha" "$code_path" | /usr/bin/sha256sum --check --strict > /dev/null
+          done < "$code_manifest"
+          printf '%s  /usr/bin/python3.14\n' 'be9a2a5eada8c89c1c399fdfb8397179e877c20d8db0739c802f726d4d0e69fd' | /usr/bin/sha256sum --check --strict > /dev/null
+          /usr/bin/python3.14 -I -S -B -c '
+          import hashlib, os, stat, sys
+          path, expected, *args = sys.argv[1:]
+          fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+          try:
+              before = os.fstat(fd)
+              if (not stat.S_ISREG(before.st_mode) or stat.S_IMODE(before.st_mode) != 0o644
+                      or before.st_uid != os.getuid() or before.st_nlink != 1
+                      or not 0 < before.st_size <= 2 * 1024 * 1024):
+                  raise SystemExit("ordinary bounded RAW entry required")
+              body = bytearray()
+              while len(body) <= 2 * 1024 * 1024:
+                  chunk = os.read(fd, min(65536, 2 * 1024 * 1024 + 1 - len(body)))
+                  if not chunk:
+                      break
+                  body.extend(chunk)
+              if len(body) != before.st_size or hashlib.sha256(body).hexdigest() != expected:
+                  raise SystemExit("exact retained RAW entry bytes required")
+              sys.argv = [path, *args]
+              scope = {"__name__": "__main__", "__file__": path}
+              exec(compile(bytes(body), path, "exec", dont_inherit=True), scope)
+          finally:
+              now = os.fstat(fd)
+              named = os.stat(path, follow_symlinks=False)
+              os.close(fd)
+              identity = lambda value: (value.st_dev, value.st_ino, value.st_uid,
+                                        value.st_gid, value.st_mode, value.st_nlink,
+                                        value.st_size, value.st_mtime_ns, value.st_ctime_ns)
+              if identity(before) != identity(now) or identity(before) != identity(named):
+                  raise SystemExit("retained RAW entry rebound")
+          ' "$PWD/.github/scripts/native_vector_pr841_closed_entry.py" 'd95034cb3da9e888d0e80ce8e0362d40a98974b890604a60c5650f380814292f' raw-inspect > /dev/null
           python3 tools/compact-rust-backend/record_compiler_recipe.py --compiler "$COMPACTC" --output "$RUNNER_TEMP/compact-nested-component-products-recipe"
           ZKIR="$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir"
           TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
-          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_nested_component_products_proof.py --compiler-receipt "$RUNNER_TEMP/compact-nested-component-products-recipe/receipt.json" --ts-runtime "$TS_RUNTIME" --zkir "$ZKIR" --output "$RUNNER_TEMP/compact-nested-component-products-proof" --current-readable-raw
+          env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u tools/compact-rust-backend/check_nested_component_products_proof.py --compiler-receipt "$RUNNER_TEMP/compact-nested-component-products-recipe/receipt.json" --ts-runtime "$TS_RUNTIME" --zkir "$ZKIR" --output "$RUNNER_TEMP/compact-nested-component-products-proof" --current-readable-raw --current-readable-raw-profile pr841-runtime120-v1
 
       - name: Retain failed nested component product diagnostics
         if: failure() && steps.nested_component_products.outcome == 'failure'
@@ -2076,12 +2507,65 @@ jobs:
 
       - name: Qualify migrated Ledger 9 Vector proofs
         run: |
+          set -euo pipefail
+          test -z "${COMPACT_CURRENT_READABLE_RAW_EPOCH:-}"
+          test -z "${COMPACT_VECTOR_QUALIFICATION_PROFILE:-}"
+          raw_policy=tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/selection-authority.json
+          if test -f "$raw_policy"; then
+            raw_digest="$(sha256sum "$raw_policy" | cut -d' ' -f1)"
+            export COMPACT_CURRENT_READABLE_RAW_EPOCH="pr841-runtime120-v1:$raw_digest"
+          fi
+          export COMPACT_VECTOR_QUALIFICATION_PROFILE=pr841-runtime120-v1
+          code_manifest=tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/code-closure.pr841.tsv
+          printf '%s  %s\n' '68c74e977dfd67a5d4964f36f66525ba00971724b5ea164377fce3ad877f8cf2' "$code_manifest" | /usr/bin/sha256sum --check --strict > /dev/null
+          while IFS=$'\t' read -r code_mode code_bytes code_sha code_path; do
+            test -f "$code_path" && test ! -L "$code_path"
+            code_parent="${code_path%/*}"
+            while test "$code_parent" != "$code_path"; do
+              test -d "$code_parent" && test ! -L "$code_parent"
+              case "$code_parent" in */*) code_parent="${code_parent%/*}" ;; *) break ;; esac
+            done
+            test "$(/usr/bin/stat -c '%a:%h:%s' "$code_path")" = "${code_mode#0}:1:$code_bytes"
+            printf '%s  %s\n' "$code_sha" "$code_path" | /usr/bin/sha256sum --check --strict > /dev/null
+          done < "$code_manifest"
+          printf '%s  /usr/bin/python3.14\n' 'be9a2a5eada8c89c1c399fdfb8397179e877c20d8db0739c802f726d4d0e69fd' | /usr/bin/sha256sum --check --strict > /dev/null
+          /usr/bin/python3.14 -I -S -B -c '
+          import hashlib, os, stat, sys
+          path, expected, *args = sys.argv[1:]
+          fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+          try:
+              before = os.fstat(fd)
+              if (not stat.S_ISREG(before.st_mode) or stat.S_IMODE(before.st_mode) != 0o644
+                      or before.st_uid != os.getuid() or before.st_nlink != 1
+                      or not 0 < before.st_size <= 2 * 1024 * 1024):
+                  raise SystemExit("ordinary bounded RAW entry required")
+              body = bytearray()
+              while len(body) <= 2 * 1024 * 1024:
+                  chunk = os.read(fd, min(65536, 2 * 1024 * 1024 + 1 - len(body)))
+                  if not chunk:
+                      break
+                  body.extend(chunk)
+              if len(body) != before.st_size or hashlib.sha256(body).hexdigest() != expected:
+                  raise SystemExit("exact retained RAW entry bytes required")
+              sys.argv = [path, *args]
+              scope = {"__name__": "__main__", "__file__": path}
+              exec(compile(bytes(body), path, "exec", dont_inherit=True), scope)
+          finally:
+              now = os.fstat(fd)
+              named = os.stat(path, follow_symlinks=False)
+              os.close(fd)
+              identity = lambda value: (value.st_dev, value.st_ino, value.st_uid,
+                                        value.st_gid, value.st_mode, value.st_nlink,
+                                        value.st_size, value.st_mtime_ns, value.st_ctime_ns)
+              if identity(before) != identity(now) or identity(before) != identity(named):
+                  raise SystemExit("retained RAW entry rebound")
+          ' "$PWD/.github/scripts/native_vector_pr841_closed_entry.py" 'd95034cb3da9e888d0e80ce8e0362d40a98974b890604a60c5650f380814292f' raw-inspect > /dev/null
           ZKIR="$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir"
           TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
           for gate in stateful_local_vector_widening stateful_vector_value_widening; do
             env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u "tools/compact-rust-backend/check_${gate}_proof.py" \
               --compiler-receipt "$RUNNER_TEMP/compact-nested-component-products-recipe/receipt.json" --ts-runtime "$TS_RUNTIME" --zkir "$ZKIR" \
-              --output "$RUNNER_TEMP/compact-ledger9-vector-proofs/$gate" --current-readable-raw
+              --output "$RUNNER_TEMP/compact-ledger9-vector-proofs/$gate" --current-readable-raw --current-readable-raw-profile pr841-runtime120-v1
           done
 
       - name: Retain nested product proof diagnostics
@@ -2132,6 +2616,59 @@ jobs:
         with:
           artifact-id: ${{ needs.compiler-linux.outputs.shell-artifact-id }}
           producer-attempt: ${{ needs.compiler-linux.outputs.producer-attempt }}
+      - name: Supply signed native Vector rustup
+        run: |
+          set -euo pipefail
+          bootstrap="$GITHUB_WORKSPACE/target/current-vector-qualification/native-bootstrap-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          mkdir -p "$bootstrap"
+          export VECTOR_BOOTSTRAP="$bootstrap"
+          printf 'VECTOR_BOOTSTRAP=%s\n' "$bootstrap" >> "$GITHUB_ENV"
+          mode=$(/usr/bin/python3.14 - <<'PYRUSTUPSELECT'
+          import hashlib,json,pathlib,stat
+          root=pathlib.Path('.github/vector-native/software.json')
+          software=json.loads(root.read_bytes())
+          expected=dict(path='/home/runner/.cargo/bin/rustup',bytes=21347088,sha256='b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55')
+          assert expected in software['rows'] and software['executables']['cargo']==expected and software['executables']['rustc']==expected
+          path=pathlib.Path(expected['path'])
+          for name in ('cargo','rustc'):
+              proxy=path.parent/name
+              assert proxy.is_symlink() and proxy.resolve(strict=True)==path,'rustup proxy changed before supply: '+name
+          if path.exists() and path.resolve(strict=True)==path and stat.S_ISREG(path.lstat().st_mode):
+              with path.open('rb') as body: actual=dict(path=str(path),bytes=path.stat().st_size,sha256=hashlib.file_digest(body,'sha256').hexdigest())
+              print('already-pinned' if actual==expected else 'install-pinned')
+          else:print('install-pinned')
+          PYRUSTUPSELECT
+          )
+          if [ "$mode" = install-pinned ]; then
+            curl --fail --location --silent --show-error --proto '=https' --tlsv1.2 --max-time 120 --max-filesize 25000000 \
+              --output "$bootstrap/rustup-init" https://static.rust-lang.org/rustup/archive/1.29.3/x86_64-unknown-linux-gnu/rustup-init
+            printf '%s  %s\n' 'b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55' "$bootstrap/rustup-init" | /usr/bin/sha256sum --check --strict
+            /usr/bin/python3.14 - "$bootstrap/rustup-init" <<'PYRUSTUPARCHIVE'
+          import pathlib,stat,sys
+          path=pathlib.Path(sys.argv[1]);assert path.resolve(strict=True)==path and stat.S_ISREG(path.lstat().st_mode) and path.stat().st_size==21347088
+          with path.open('rb') as body:header=body.read(20)
+          assert header[:6]==b'\x7fELF\x02\x01' and int.from_bytes(header[18:20],'little')==62
+          PYRUSTUPARCHIVE
+            rustup_temp=$(mktemp /home/runner/.cargo/bin/.rustup-pr841-XXXXXXXX)
+            trap 'rm -f -- "$rustup_temp"' EXIT
+            /usr/bin/install --mode=0755 -- "$bootstrap/rustup-init" "$rustup_temp"
+            printf '%s  %s\n' 'b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55' "$rustup_temp" | /usr/bin/sha256sum --check --strict
+            /usr/bin/mv -f -- "$rustup_temp" /home/runner/.cargo/bin/rustup
+          fi
+          RUSTUP_SUPPLY_MODE="$mode" /usr/bin/python3.14 - <<'PYRUSTUPVERIFY'
+          import hashlib,json,os,pathlib,stat
+          root=pathlib.Path(os.environ['GITHUB_WORKSPACE']);boot=pathlib.Path(os.environ['VECTOR_BOOTSTRAP'])
+          software=json.loads((root/'.github/vector-native/software.json').read_bytes())
+          expected=dict(path='/home/runner/.cargo/bin/rustup',bytes=21347088,sha256='b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55')
+          assert expected in software['rows'] and software['executables']['cargo']==expected and software['executables']['rustc']==expected
+          path=pathlib.Path(expected['path']);assert path.resolve(strict=True)==path and stat.S_ISREG(path.lstat().st_mode)
+          with path.open('rb') as body:actual=dict(path=str(path),bytes=path.stat().st_size,sha256=hashlib.file_digest(body,'sha256').hexdigest())
+          assert actual==expected,'signed rustup body differs after supply'
+          for name in ('cargo','rustc'):
+              proxy=path.parent/name
+              assert proxy.is_symlink() and proxy.resolve(strict=True)==path,'rustup proxy changed: '+name
+          (boot/'rustup-supply.json').write_text(json.dumps(dict(version='1.29.3',mode=os.environ['RUSTUP_SUPPLY_MODE'],expected=expected,actual=actual,proxies=['cargo','rustc']),sort_keys=True,indent=2)+'\n')
+          PYRUSTUPVERIFY
       - name: Setup Rust toolchain for native backend
         uses: dtolnay/rust-toolchain@631a55b12751854ce901bb631d5902ceb48146f7
         with:
@@ -2225,7 +2762,7 @@ jobs:
           /usr/bin/python3.14 - "$runtime" "$VECTOR_BOOTSTRAP/runtime" <<'PYRUNTIME'
           import hashlib,json,os,pathlib,stat,sys
           source,target=map(pathlib.Path,sys.argv[1:]);assert source.is_dir()and not source.is_symlink()and not target.exists()and not target.is_symlink()
-          manifest=json.loads((pathlib.Path(os.environ['GITHUB_WORKSPACE'])/'.github/vector-native-pr831-v1/runtime.json').read_bytes());assert manifest['version']=='0.18.0'and len(manifest['rows'])==437
+          manifest=json.loads((pathlib.Path(os.environ['GITHUB_WORKSPACE'])/'.github/vector-native-pr841-v1/runtime.json').read_bytes());assert manifest['version']=='0.18.0'and len(manifest['rows'])==437
           selected={}
           for row in manifest['rows']:
            relative=pathlib.PurePosixPath(row['path']);assert not relative.is_absolute()and all(p not in ('','.','..')for p in relative.parts)and row['mode']==0o444
@@ -2251,6 +2788,18 @@ jobs:
             --archive "$GITHUB_WORKSPACE/tools/compact-rust-backend/tests/current-emission-payload.tar.gz" --archive-sha256 "$archive_sha" > "$VECTOR_BOOTSTRAP/payload-import.json"
           capture_sha=$(/usr/bin/python3.14 -c 'import json,os;print(json.load(open(os.environ["VECTOR_BOOTSTRAP"]+"/capture-control.json"))["capture"]["sha256"])')
           /usr/bin/python3.14 -B .github/scripts/stage_current_emission_ci.py stage --source-sha "$GITHUB_SHA" --compiler-import-context "$context" --source-capture-sha256 "$capture_sha" > "$VECTOR_BOOTSTRAP/stage-control.json"
+      - name: Fetch exact same-run PR841 Source430 fixture artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR841_SOURCE430_ARTIFACT_ID: ${{ needs.fixture-freshness.outputs.pr841-artifact-id }}
+          PR841_SOURCE430_ARTIFACT_DIGEST: ${{ needs.fixture-freshness.outputs.pr841-artifact-digest }}
+        run: |
+          set -euo pipefail
+          test -n "$PR841_SOURCE430_ARTIFACT_ID"
+          test -n "$PR841_SOURCE430_ARTIFACT_DIGEST"
+          mkdir -m 700 "$RUNNER_TEMP/pr841-source430-transfer-inputs"
+          printf 'PR841_SOURCE430_ARTIFACT_ID=%s\nPR841_SOURCE430_ARTIFACT_DIGEST=%s\n' "$PR841_SOURCE430_ARTIFACT_ID" "$PR841_SOURCE430_ARTIFACT_DIGEST" >> "$GITHUB_ENV"
+          timeout --kill-after=10s 10m gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$PR841_SOURCE430_ARTIFACT_ID/zip" > "$VECTOR_BOOTSTRAP/source430.zip"
       - name: Prepare actual native Vector material pin map
         run: |
           /usr/bin/python3.14 - <<'PYROLES'
@@ -2265,7 +2814,8 @@ jobs:
           paths=dict(closureManifest=boot/'imported-compiler/manifest.json',closureArchive=boot/'imported-compiler/closure.nar-export',importReceipt=root/'tools/compact-rust-backend/tests/current-emission-native/import.json',sourceCapture=root/'tools/compact-rust-backend/tests/current-emission-native/ci-source.json',sourceReproduction=root/'tools/compact-rust-backend/tests/current-emission-native/ci-reproduction.json',historicalSource69=root/'.github/vector-native/historical69.json',recipe=recipe)
           materials={key:pin(path)for key,path in paths.items()}
           (boot/'producer-roles.json').write_text(json.dumps(materials,sort_keys=True,indent=2)+'\n')
-          (boot/'native-request.json').write_text(json.dumps(dict(materials=materials,runtimeRoot=(native/'runtime').relative_to(root).as_posix(),compilerZIP=(boot/'compiler.zip').relative_to(root).as_posix()),sort_keys=True,indent=2)+'\n')
+          source430=dict(artifactID=os.environ['PR841_SOURCE430_ARTIFACT_ID'],artifactDigest=os.environ['PR841_SOURCE430_ARTIFACT_DIGEST'],artifactZIP=(boot/'source430.zip').relative_to(root).as_posix(),inputsRoot=os.environ['RUNNER_TEMP']+'/pr841-source430-transfer-inputs')
+          (boot/'native-request.json').write_text(json.dumps(dict(materials=materials,runtimeRoot=(native/'runtime').relative_to(root).as_posix(),compilerZIP=(boot/'compiler.zip').relative_to(root).as_posix(),source430=source430),sort_keys=True,indent=2)+'\n')
           PYROLES
       - name: Run check_stateful_product_vector_widening and check_direct_stateful_vector_literal_returns through delegated native entry
         env:
@@ -2274,19 +2824,19 @@ jobs:
         run: |
           set -euo pipefail
           export PATH="$VECTOR_TOOL_PATH"
-          printf '%s\n' '8f988cbe2a8fe3e461d22360128bd7e3e90c18638cba779d7c38b84302aad0b4  .github/scripts/native_vector_entry.py' | /usr/bin/sha256sum --check --strict
+          printf '%s\n' 'd95034cb3da9e888d0e80ce8e0362d40a98974b890604a60c5650f380814292f  .github/scripts/native_vector_pr841_closed_entry.py' | /usr/bin/sha256sum --check --strict
           context_sha=$(/usr/bin/sha256sum "$VECTOR_BOOTSTRAP/context.json" | cut -d' ' -f1)
           request_sha=$(/usr/bin/sha256sum "$VECTOR_BOOTSTRAP/native-request.json" | cut -d' ' -f1)
-          env -u LD_LIBRARY_PATH /usr/bin/python3.14 -I -S -B .github/scripts/native_vector_entry.py run --fixed-profile pr831-cohort-v1 \
-            --policy .github/vector-native-pr831-v1/delegation.json --policy-signature .github/vector-native-pr831-v1/delegation.json.asc \
+          env -u LD_LIBRARY_PATH /usr/bin/python3.14 -I -S -B .github/scripts/native_vector_pr841_closed_entry.py run --fixed-profile pr841-runtime120-v1 \
+            --policy .github/vector-native-pr841-v1/delegation.json --policy-signature .github/vector-native-pr841-v1/delegation.json.asc \
             --context "${VECTOR_BOOTSTRAP#"$GITHUB_WORKSPACE/"}/context.json" --context-sha256 "$context_sha" \
             --request "${VECTOR_BOOTSTRAP#"$GITHUB_WORKSPACE/"}/native-request.json" --request-sha256 "$request_sha" > "$VECTOR_BOOTSTRAP/native-entry.json"
-          /usr/bin/python3.14 -B .github/scripts/native_vector_qualification_inputs.py producer --fixed-profile pr831-cohort-v1 --root "$GITHUB_WORKSPACE" \
-            --cohort-context "$GITHUB_WORKSPACE/.github/vector-native-pr831-v1/cohort-context.json" \
-            --cohort-context-sha256 "$(sha256sum .github/vector-native-pr831-v1/cohort-context.json|cut -d' ' -f1)" \
+          /usr/bin/python3.14 -B .github/scripts/native_vector_pr841_qualification_inputs.py producer --fixed-profile pr841-runtime120-v1 --root "$GITHUB_WORKSPACE" \
+            --cohort-context "$GITHUB_WORKSPACE/.github/vector-native-pr841-v1/cohort-context.json" \
+            --cohort-context-sha256 "$(sha256sum .github/vector-native-pr841-v1/cohort-context.json|cut -d' ' -f1)" \
             --context "$VECTOR_BOOTSTRAP/context.json" --context-sha256 "$context_sha" \
             --roles "$VECTOR_BOOTSTRAP/producer-roles.json" --roles-sha256 "$(sha256sum "$VECTOR_BOOTSTRAP/producer-roles.json"|cut -d' ' -f1)" --output "$VECTOR_BOOTSTRAP/producer-request.json"
-          /usr/bin/python3.14 -B tools/compact-rust-backend/current_vector_qualification.py record --fixed-profile pr831-cohort-v1 --role producer \
+          COMPACT_VECTOR_QUALIFICATION_PROFILE=pr841-runtime120-v1 /usr/bin/python3.14 -B tools/compact-rust-backend/current_vector_pr841_qualification.py record --fixed-profile pr841-runtime120-v1 --role producer \
             --request "$VECTOR_BOOTSTRAP/producer-request.json" --request-sha256 "$(sha256sum "$VECTOR_BOOTSTRAP/producer-request.json"|cut -d' ' -f1)" \
             --context "$VECTOR_BOOTSTRAP/context.json" --context-sha256 "$context_sha" --output "$VECTOR_BOOTSTRAP/producer.json"
       - name: Pack exact native body mode and original alias custody
@@ -2294,8 +2844,8 @@ jobs:
           /usr/bin/python3.14 - <<'PYCUSTODY'
           import gzip,hashlib,json,os,pathlib,shutil,stat,tarfile
           root=pathlib.Path(os.environ['GITHUB_WORKSPACE']);base=root/'target/current-vector-qualification';suffix=os.environ['GITHUB_RUN_ID']+'-'+os.environ['GITHUB_RUN_ATTEMPT']
-          prefixes=('native-bootstrap-'+suffix,'native-owners-'+suffix);transport=base/('native-transport-'+suffix);transport.mkdir(mode=0o700)
-          aliases={prefixes[1]+'/owners/'+family+'/node_modules/@midnight-ntwrk/compact-runtime':prefixes[0]+'/runtime'for family in('product','literal')}
+          prefixes=('native-bootstrap-'+suffix,'pr841-native-bootstrap-'+suffix,'pr841-native-owners-'+suffix);transport=base/('native-transport-'+suffix);transport.mkdir(mode=0o700)
+          aliases={prefixes[2]+'/owners/'+family+'/node_modules/@midnight-ntwrk/compact-runtime':prefixes[0]+'/runtime'for family in('product','literal')}
           archive=transport/'custody.tar.gz';members=0;expanded=0;seen_aliases=[]
           with gzip.open(archive,'wb')as compressed,tarfile.open(fileobj=compressed,mode='w|',format=tarfile.PAX_FORMAT)as tar:
            for prefix in prefixes:
@@ -2311,14 +2861,15 @@ jobs:
           assert set(seen_aliases)==set(aliases) and archive.stat().st_size<=2*1024**3
           with archive.open('rb')as body:digest=hashlib.file_digest(body,'sha256').hexdigest()
           (transport/'custody.json').write_text(json.dumps(dict(bytes=archive.stat().st_size,sha256=digest,members=members,regularBytes=expanded,aliases=aliases),sort_keys=True,indent=2)+'\n')
-          source=base/prefixes[0]/'authority/native-job-inputs.json';target=transport/prefixes[0]/'authority/native-job-inputs.json';target.parent.mkdir(parents=True);shutil.copy2(source,target)
+          for role in ('native-job-inputs.json','source430-transfer.json'):
+           source=base/prefixes[1]/'authority'/role;target=transport/prefixes[1]/'authority'/role;target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(source,target)
           PYCUSTODY
       - name: Retain current native Vector whole owner custody
         id: native-vector-custody
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: vector-native-legacy-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.sha }}
+          name: vector-native-pr841-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.sha }}
           path: target/current-vector-qualification/native-transport-${{ github.run_id }}-${{ github.run_attempt }}/
           include-hidden-files: true
           if-no-files-found: error
@@ -2330,16 +2881,16 @@ jobs:
           /usr/bin/python3.14 - <<'PYFAILURE'
           import gzip,hashlib,json,os,pathlib,stat,tarfile
           root=pathlib.Path(os.environ['GITHUB_WORKSPACE']);base=root/'target/current-vector-qualification';suffix=os.environ['GITHUB_RUN_ID']+'-'+os.environ['GITHUB_RUN_ATTEMPT']
-          prefixes=('native-bootstrap-'+suffix,'native-owners-'+suffix);transport=base/('native-failure-'+suffix);transport.mkdir(mode=0o700,parents=True)
-          aliases={prefixes[1]+'/owners/'+family+'/node_modules/@midnight-ntwrk/compact-runtime':prefixes[0]+'/runtime'for family in('product','literal')}
-          excluded=prefixes[0]+'/authority/native-job-inputs.json';archive=transport/'partial-custody.tar.gz';members=0;expanded=0;seen_aliases=[];existing=[]
+          prefixes=('native-bootstrap-'+suffix,'pr841-native-bootstrap-'+suffix,'pr841-native-owners-'+suffix);transport=base/('native-failure-'+suffix);transport.mkdir(mode=0o700,parents=True)
+          aliases={prefixes[2]+'/owners/'+family+'/node_modules/@midnight-ntwrk/compact-runtime':prefixes[0]+'/runtime'for family in('product','literal')}
+          excluded={prefixes[1]+'/authority/'+role for role in ('native-job-inputs.json','source430-transfer.json')};archive=transport/'partial-custody.tar.gz';members=0;expanded=0;seen_aliases=[];existing=[]
           with gzip.open(archive,'wb')as compressed,tarfile.open(fileobj=compressed,mode='w|',format=tarfile.PAX_FORMAT)as tar:
            for prefix in prefixes:
             if not (base/prefix).exists():continue
             assert not (base/prefix).is_symlink();existing.append(prefix)
             for path in [base/prefix,*sorted((base/prefix).rglob('*'))]:
              name=path.relative_to(base).as_posix()
-             if name==excluded:continue
+             if name in excluded:continue
              s=path.lstat();info=tar.gettarinfo(str(path),arcname=name);members+=1;assert members<=50000
              if stat.S_ISLNK(s.st_mode):
               assert name in aliases and os.readlink(path)==str(base/aliases[name]);info.type=tarfile.SYMTYPE;info.linkname=aliases[name];info.size=0;seen_aliases.append(name);tar.addfile(info)
@@ -2349,13 +2900,13 @@ jobs:
              else:assert stat.S_ISDIR(s.st_mode);tar.addfile(info)
           assert archive.stat().st_size<=2*1024**3
           with archive.open('rb')as body:digest=hashlib.file_digest(body,'sha256').hexdigest()
-          (transport/'failure.json').write_text(json.dumps(dict(status='FAILED_NATIVE_RAW_CUSTODY_NOT_AUTHORITY',bytes=archive.stat().st_size,sha256=digest,members=members,regularBytes=expanded,prefixes=existing,aliases=seen_aliases,excludedSuccessMember=excluded),sort_keys=True,indent=2)+'\n')
+          (transport/'failure.json').write_text(json.dumps(dict(status='FAILED_NATIVE_RAW_CUSTODY_NOT_AUTHORITY',bytes=archive.stat().st_size,sha256=digest,members=members,regularBytes=expanded,prefixes=existing,aliases=seen_aliases,excludedSuccessMembers=sorted(excluded)),sort_keys=True,indent=2)+'\n')
           PYFAILURE
       - name: Upload partial native failure evidence separately
         if: failure()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: vector-native-legacy-failure-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.sha }}
+          name: vector-native-pr841-failure-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.sha }}
           path: target/current-vector-qualification/native-failure-${{ github.run_id }}-${{ github.run_attempt }}/
           include-hidden-files: true
           if-no-files-found: error
@@ -2371,8 +2922,8 @@ jobs:
     permissions:
       contents: read
       actions: read
-    needs: [license-check, source-preflight, compiler-linux, fixture-freshness, current-vector-native-legacy]
-    if: ${{ !cancelled() && needs.license-check.result == 'success' && needs.source-preflight.result == 'success' && needs.compiler-linux.result == 'success' && needs.fixture-freshness.result == 'success' && needs.current-vector-native-legacy.result == 'success' }}
+    needs: [license-check, source-preflight, python-controls, compiler-linux, fixture-freshness, current-vector-native-legacy]
+    if: ${{ !cancelled() && needs.license-check.result == 'success' && needs.source-preflight.result == 'success' && needs.python-controls.result == 'success' && needs.compiler-linux.result == 'success' && needs.fixture-freshness.result == 'success' && needs.current-vector-native-legacy.result == 'success' }}
     timeout-minutes: 90
     steps:
       - name: Require successful compiler producer
@@ -2401,6 +2952,18 @@ jobs:
         with:
           attic_token: ${{ secrets.ATTIC_CACHE_TOKEN }}
           free_disk: 'true'
+
+      - name: Realize exact RAW GPGV from locked Nix input
+        shell: bash
+        run: |
+          set -euo pipefail
+          verifier=$(env -u LD_LIBRARY_PATH nix build --no-link --print-out-paths --impure --expr 'let f = builtins.getFlake (toString ./.); in f.inputs.nixpkgs.legacyPackages.x86_64-linux.gnupg')
+          test "$verifier" = /nix/store/hafxwi09djh8aknfm7lkii9qdnslv4hn-gnupg-2.4.8
+          test -x "$verifier/bin/gpgv"
+          test "$(/usr/bin/stat -c %s -- "$verifier/bin/gpgv")" = 643472
+          printf '%s  %s\n' '8737081eaa407f1588a36263d1d01391951863648328d2f899135cc9fa79668c' "$verifier/bin/gpgv" | /usr/bin/sha256sum --check --strict
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain=v1)"
 
       - name: Import current component compiler and clean recipe
         env:
@@ -2435,6 +2998,58 @@ jobs:
           artifact-id: ${{ needs.compiler-linux.outputs.shell-artifact-id }}
           producer-attempt: ${{ needs.compiler-linux.outputs.producer-attempt }}
 
+      - name: Supply signed component Vector rustup
+        run: |
+          set -euo pipefail
+          bootstrap="$GITHUB_WORKSPACE/target/current-vector-qualification/component-bootstrap-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          test "$VECTOR_BOOTSTRAP" = "$bootstrap"
+          test -d "$bootstrap"
+          mode=$(/usr/bin/python3.14 - <<'PYRUSTUPSELECT'
+          import hashlib,json,pathlib,stat
+          root=pathlib.Path('.github/vector-native/software.json')
+          software=json.loads(root.read_bytes())
+          expected=dict(path='/home/runner/.cargo/bin/rustup',bytes=21347088,sha256='b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55')
+          assert expected in software['rows'] and software['executables']['cargo']==expected and software['executables']['rustc']==expected
+          path=pathlib.Path(expected['path'])
+          for name in ('cargo','rustc'):
+              proxy=path.parent/name
+              assert proxy.is_symlink() and proxy.resolve(strict=True)==path,'rustup proxy changed before supply: '+name
+          if path.exists() and path.resolve(strict=True)==path and stat.S_ISREG(path.lstat().st_mode):
+              with path.open('rb') as body: actual=dict(path=str(path),bytes=path.stat().st_size,sha256=hashlib.file_digest(body,'sha256').hexdigest())
+              print('already-pinned' if actual==expected else 'install-pinned')
+          else:print('install-pinned')
+          PYRUSTUPSELECT
+          )
+          if [ "$mode" = install-pinned ]; then
+            curl --fail --location --silent --show-error --proto '=https' --tlsv1.2 --max-time 120 --max-filesize 25000000 \
+              --output "$bootstrap/rustup-init" https://static.rust-lang.org/rustup/archive/1.29.3/x86_64-unknown-linux-gnu/rustup-init
+            printf '%s  %s\n' 'b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55' "$bootstrap/rustup-init" | /usr/bin/sha256sum --check --strict
+            /usr/bin/python3.14 - "$bootstrap/rustup-init" <<'PYRUSTUPARCHIVE'
+          import pathlib,stat,sys
+          path=pathlib.Path(sys.argv[1]);assert path.resolve(strict=True)==path and stat.S_ISREG(path.lstat().st_mode) and path.stat().st_size==21347088
+          with path.open('rb') as body:header=body.read(20)
+          assert header[:6]==b'\x7fELF\x02\x01' and int.from_bytes(header[18:20],'little')==62
+          PYRUSTUPARCHIVE
+            rustup_temp=$(mktemp /home/runner/.cargo/bin/.rustup-pr841-XXXXXXXX)
+            trap 'rm -f -- "$rustup_temp"' EXIT
+            /usr/bin/install --mode=0755 -- "$bootstrap/rustup-init" "$rustup_temp"
+            printf '%s  %s\n' 'b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55' "$rustup_temp" | /usr/bin/sha256sum --check --strict
+            /usr/bin/mv -f -- "$rustup_temp" /home/runner/.cargo/bin/rustup
+          fi
+          RUSTUP_SUPPLY_MODE="$mode" /usr/bin/python3.14 - <<'PYRUSTUPVERIFY'
+          import hashlib,json,os,pathlib,stat
+          root=pathlib.Path(os.environ['GITHUB_WORKSPACE']);boot=pathlib.Path(os.environ['VECTOR_BOOTSTRAP'])
+          software=json.loads((root/'.github/vector-native/software.json').read_bytes())
+          expected=dict(path='/home/runner/.cargo/bin/rustup',bytes=21347088,sha256='b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55')
+          assert expected in software['rows'] and software['executables']['cargo']==expected and software['executables']['rustc']==expected
+          path=pathlib.Path(expected['path']);assert path.resolve(strict=True)==path and stat.S_ISREG(path.lstat().st_mode)
+          with path.open('rb') as body:actual=dict(path=str(path),bytes=path.stat().st_size,sha256=hashlib.file_digest(body,'sha256').hexdigest())
+          assert actual==expected,'signed rustup body differs after supply'
+          for name in ('cargo','rustc'):
+              proxy=path.parent/name
+              assert proxy.is_symlink() and proxy.resolve(strict=True)==path,'rustup proxy changed: '+name
+          (boot/'rustup-supply.json').write_text(json.dumps(dict(version='1.29.3',mode=os.environ['RUSTUP_SUPPLY_MODE'],expected=expected,actual=actual,proxies=['cargo','rustc']),sort_keys=True,indent=2)+'\n')
+          PYRUSTUPVERIFY
       - name: Setup Rust toolchain for native backend
         uses: dtolnay/rust-toolchain@631a55b12751854ce901bb631d5902ceb48146f7 # stable (branch)
         with:
@@ -2461,7 +3076,6 @@ jobs:
         run: |
           git fetch --no-tags --depth=1 https://github.com/LFDT-Minokawa/compact.git 672bd0f226f47a7d036c5c074ce71fbe1af1925e
           git cat-file -e '672bd0f226f47a7d036c5c074ce71fbe1af1925e:test-contracts/primitives/field/casts/to_boolean/compile.pass.test.ts'
-          python3 -m unittest discover -s tools/compact-rust-backend -p 'test_*.py'
           cargo fetch --locked
           cargo metadata --locked --offline --format-version 1 > "$RUNNER_TEMP/compact-cargo-metadata.json"
           python3 tools/compact-rust-backend/resolve_ledger_test_static.py --metadata "$RUNNER_TEMP/compact-cargo-metadata.json" --lock Cargo.lock --provenance "$RUNNER_TEMP/ledger-static-provenance.json" --github-env "$GITHUB_ENV"
@@ -2495,6 +3109,20 @@ jobs:
             --archive "$GITHUB_WORKSPACE/tools/compact-rust-backend/tests/current-emission-payload.tar.gz" --archive-sha256 "$archive_sha" > "$VECTOR_BOOTSTRAP/payload-import.json"
           capture_sha=$(/usr/bin/python3.14 -c 'import json,os;print(json.load(open(os.environ["VECTOR_BOOTSTRAP"]+"/capture-control.json"))["capture"]["sha256"])')
           /usr/bin/python3.14 -B .github/scripts/stage_current_emission_ci.py stage --source-sha "$GITHUB_SHA" --compiler-import-context "$context" --source-capture-sha256 "$capture_sha" > "$VECTOR_BOOTSTRAP/stage-control.json"
+      - name: Fetch exact same-run PR841 Source430 fixture artifact for completion
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR841_SOURCE430_ARTIFACT_ID: ${{ needs.fixture-freshness.outputs.pr841-artifact-id }}
+          PR841_SOURCE430_ARTIFACT_DIGEST: ${{ needs.fixture-freshness.outputs.pr841-artifact-digest }}
+        run: |
+          set -euo pipefail
+          test -n "$PR841_SOURCE430_ARTIFACT_ID"
+          test -n "$PR841_SOURCE430_ARTIFACT_DIGEST"
+          mkdir -m 700 "$RUNNER_TEMP/pr841-source430-transfer-inputs"
+          printf 'PR841_SOURCE430_ARTIFACT_ID=%s\nPR841_SOURCE430_ARTIFACT_DIGEST=%s\n' "$PR841_SOURCE430_ARTIFACT_ID" "$PR841_SOURCE430_ARTIFACT_DIGEST" >> "$GITHUB_ENV"
+          timeout --kill-after=10s 10m gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$PR841_SOURCE430_ARTIFACT_ID/zip" > "$VECTOR_BOOTSTRAP/source430.zip"
+          printf 'COMPACT_PR841_SOURCE430_ARTIFACT_ZIP=%s/source430.zip\nCOMPACT_PR841_SOURCE430_INPUTS_ROOT=%s/pr841-source430-transfer-inputs\n' \
+            "${VECTOR_BOOTSTRAP#"$GITHUB_WORKSPACE/"}" "$RUNNER_TEMP" >> "$GITHUB_ENV"
       - name: Authenticate completed native Vector service and whole artifact
         env:
           GH_TOKEN: ${{ github.token }}
@@ -2509,13 +3137,14 @@ jobs:
           /usr/bin/python3.14 - <<'PYSERVICE'
           import json,os,pathlib
           boot=pathlib.Path(os.environ['VECTOR_BOOTSTRAP']);root=pathlib.Path(os.environ['GITHUB_WORKSPACE'])
-          (boot/'completed-request.json').write_text(json.dumps(dict(nativeArtifactID=os.environ['NATIVE_ARTIFACT_ID'],nativeArtifactZIP=(boot/'native.zip').relative_to(root).as_posix()),sort_keys=True,indent=2)+'\n')
+          source430=dict(artifactID=os.environ['PR841_SOURCE430_ARTIFACT_ID'],artifactDigest=os.environ['PR841_SOURCE430_ARTIFACT_DIGEST'],artifactZIP=(boot/'source430.zip').relative_to(root).as_posix(),inputsRoot=os.environ['RUNNER_TEMP']+'/pr841-source430-transfer-inputs')
+          (boot/'completed-request.json').write_text(json.dumps(dict(nativeArtifactID=os.environ['NATIVE_ARTIFACT_ID'],nativeArtifactZIP=(boot/'native.zip').relative_to(root).as_posix(),source430=source430),sort_keys=True,indent=2)+'\n')
           PYSERVICE
           context_sha=$(sha256sum "$VECTOR_BOOTSTRAP/context.json"|cut -d' ' -f1)
           request_sha=$(sha256sum "$VECTOR_BOOTSTRAP/completed-request.json"|cut -d' ' -f1)
-          printf '%s\n' '8f988cbe2a8fe3e461d22360128bd7e3e90c18638cba779d7c38b84302aad0b4  .github/scripts/native_vector_entry.py' | /usr/bin/sha256sum --check --strict
-          env -u LD_LIBRARY_PATH /usr/bin/python3.14 -I -S -B .github/scripts/native_vector_entry.py completed --fixed-profile pr831-cohort-v1 \
-            --policy .github/vector-native-pr831-v1/delegation.json --policy-signature .github/vector-native-pr831-v1/delegation.json.asc \
+          printf '%s\n' 'd95034cb3da9e888d0e80ce8e0362d40a98974b890604a60c5650f380814292f  .github/scripts/native_vector_pr841_closed_entry.py' | /usr/bin/sha256sum --check --strict
+          env -u LD_LIBRARY_PATH /usr/bin/python3.14 -I -S -B .github/scripts/native_vector_pr841_closed_entry.py completed --fixed-profile pr841-runtime120-v1 \
+            --policy .github/vector-native-pr841-v1/delegation.json --policy-signature .github/vector-native-pr841-v1/delegation.json.asc \
             --context "${VECTOR_BOOTSTRAP#"$GITHUB_WORKSPACE/"}/context.json" --context-sha256 "$context_sha" \
             --request "${VECTOR_BOOTSTRAP#"$GITHUB_WORKSPACE/"}/completed-request.json" --request-sha256 "$request_sha" > "$VECTOR_BOOTSTRAP/completed-entry.json"
       - name: Restore only native target evidence and close component staging once
@@ -2523,22 +3152,22 @@ jobs:
           /usr/bin/python3.14 - <<'PYRESTORE'
           import gzip,hashlib,json,os,pathlib,stat,tarfile,zipfile
           root=pathlib.Path(os.environ['GITHUB_WORKSPACE']);base=root/'target/current-vector-qualification';boot=pathlib.Path(os.environ['VECTOR_BOOTSTRAP']);suffix=os.environ['GITHUB_RUN_ID']+'-'+os.environ['GITHUB_RUN_ATTEMPT']
-          result=json.loads((boot/'completed-entry.json').read_bytes());assert result['status']=='COMPLETED_NATIVE_SERVICE_PINS_ADMITTED_NOT_QUALIFIED'
+          result=json.loads((boot/'completed-entry.json').read_bytes());assert result['status']=='PR841_COMPLETED_NATIVE_SERVICE_PINS_ADMITTED_NOT_QUALIFIED'
           archive=boot/'native.zip'
           with archive.open('rb')as body:assert hashlib.file_digest(body,'sha256').hexdigest()==result['archive']['sha256']
-          allowed=('native-bootstrap-'+suffix,'native-owners-'+suffix);direct=allowed[0]+'/authority/native-job-inputs.json'
-          aliases={allowed[1]+'/owners/'+family+'/node_modules/@midnight-ntwrk/compact-runtime':allowed[0]+'/runtime'for family in('product','literal')}
+          allowed=('native-bootstrap-'+suffix,'pr841-native-bootstrap-'+suffix,'pr841-native-owners-'+suffix);direct=allowed[1]+'/authority/native-job-inputs.json';transfer=allowed[1]+'/authority/source430-transfer.json'
+          aliases={allowed[2]+'/owners/'+family+'/node_modules/@midnight-ntwrk/compact-runtime':allowed[0]+'/runtime'for family in('product','literal')}
           for prefix in allowed:assert not os.path.lexists(base/prefix)
           custody=boot/'native-custody.tar.gz';assert not custody.exists()
           with zipfile.ZipFile(archive)as z:
-           files={i.filename:i for i in z.infolist()if not i.is_dir()};assert set(files)=={direct,'custody.tar.gz','custody.json'}
-           assert files['custody.json'].file_size<=4*1024**2 and files[direct].file_size<=4*1024**2
+           files={i.filename:i for i in z.infolist()if not i.is_dir()};assert set(files)=={direct,transfer,'custody.tar.gz','custody.json'}
+           assert files['custody.json'].file_size<=4*1024**2 and files[direct].file_size<=4*1024**2 and files[transfer].file_size<=4*1024**2
            index=json.loads(z.read('custody.json'));assert set(index)=={'bytes','sha256','members','regularBytes','aliases'}and index['aliases']==aliases
            assert 0<index['bytes']<=2*1024**3 and index['members']<=50000 and index['regularBytes']<=8*1024**3
            h=hashlib.sha256();count=0
            with z.open('custody.tar.gz')as src,custody.open('xb')as dst:
             while body:=src.read(65536):count+=len(body);assert count<=index['bytes'];h.update(body);dst.write(body)
-           assert count==index['bytes']and h.hexdigest()==index['sha256'];native_inputs=z.read(direct)
+           assert count==index['bytes']and h.hexdigest()==index['sha256'];native_inputs=z.read(direct);transfer_body=z.read(transfer)
           seen=set();expanded=0;links=[];directories=[]
           with gzip.open(custody,'rb')as body,tarfile.open(fileobj=body,mode='r|')as tar:
            for member in tar:
@@ -2561,8 +3190,8 @@ jobs:
           for name,target,mode in links:
            expected=base/aliases[name];assert expected.is_dir()and not expected.is_symlink();target.symlink_to(expected,target_is_directory=True)
           for target,mode in reversed(directories):target.chmod(mode)
-          assert (base/direct).read_bytes()==native_inputs
-          # Only the two target namespaces were restored. Component Source-v2/payload is untouched.
+          assert (base/direct).read_bytes()==native_inputs and (base/transfer).read_bytes()==transfer_body
+          # Restore only the three named native namespaces. Component Source-v2/payload is untouched.
           print('Selective native body/mode/alias restoration complete')
           PYRESTORE
           /usr/bin/python3.14 - <<'PYSTUB'
@@ -2592,21 +3221,23 @@ jobs:
       - name: Supply signed component Vector Node
         run: *vector_node_supply
       - name: Issue and check real native Vector prerequisites before proof output or keys
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           export PATH="$VECTOR_TOOL_PATH"
           context_sha=$(sha256sum "$VECTOR_BOOTSTRAP/context.json"|cut -d' ' -f1)
-          /usr/bin/python3.14 -B .github/scripts/native_vector_qualification_inputs.py producer --fixed-profile pr831-cohort-v1 --root "$GITHUB_WORKSPACE" \
-            --cohort-context "$GITHUB_WORKSPACE/.github/vector-native-pr831-v1/cohort-context.json" \
-            --cohort-context-sha256 "$(sha256sum .github/vector-native-pr831-v1/cohort-context.json|cut -d' ' -f1)" \
+          /usr/bin/python3.14 -B .github/scripts/native_vector_pr841_qualification_inputs.py producer --fixed-profile pr841-runtime120-v1 --root "$GITHUB_WORKSPACE" \
+            --cohort-context "$GITHUB_WORKSPACE/.github/vector-native-pr841-v1/cohort-context.json" \
+            --cohort-context-sha256 "$(sha256sum .github/vector-native-pr841-v1/cohort-context.json|cut -d' ' -f1)" \
             --context "$VECTOR_BOOTSTRAP/context.json" --context-sha256 "$context_sha" --roles "$VECTOR_BOOTSTRAP/producer-roles.json" \
             --roles-sha256 "$(sha256sum "$VECTOR_BOOTSTRAP/producer-roles.json"|cut -d' ' -f1)" --output "$VECTOR_BOOTSTRAP/producer-request.json"
-          /usr/bin/python3.14 -B tools/compact-rust-backend/current_vector_qualification.py record --fixed-profile pr831-cohort-v1 --role producer \
+          COMPACT_VECTOR_QUALIFICATION_PROFILE=pr841-runtime120-v1 /usr/bin/python3.14 -B tools/compact-rust-backend/current_vector_pr841_qualification.py record --fixed-profile pr841-runtime120-v1 --role producer \
             --request "$VECTOR_BOOTSTRAP/producer-request.json" --request-sha256 "$(sha256sum "$VECTOR_BOOTSTRAP/producer-request.json"|cut -d' ' -f1)" \
             --context "$VECTOR_BOOTSTRAP/context.json" --context-sha256 "$context_sha" --output "$VECTOR_BOOTSTRAP/producer.json"
           /usr/bin/python3.14 - <<'PYLEGACY'
           import hashlib,json,os,pathlib,stat
-          root=pathlib.Path(os.environ['GITHUB_WORKSPACE']);boot=pathlib.Path(os.environ['VECTOR_BOOTSTRAP']);suffix=os.environ['GITHUB_RUN_ID']+'-'+os.environ['GITHUB_RUN_ATTEMPT'];service=root/'target/current-vector-qualification'/('native-service-'+suffix)/'authority'
+          root=pathlib.Path(os.environ['GITHUB_WORKSPACE']);boot=pathlib.Path(os.environ['VECTOR_BOOTSTRAP']);suffix=os.environ['GITHUB_RUN_ID']+'-'+os.environ['GITHUB_RUN_ATTEMPT'];service=root/'target/current-vector-qualification'/('pr841-native-service-'+suffix)/'authority'
           def pin(path):
            s=path.stat()
            with path.open('rb')as f:h=hashlib.file_digest(f,'sha256').hexdigest()
@@ -2616,12 +3247,12 @@ jobs:
           (boot/'legacy-roles.json').write_text(json.dumps(roles,sort_keys=True,indent=2)+'\n')
           with open(os.environ['GITHUB_ENV'],'a')as f:f.write('VECTOR_ADMISSION='+str(admission)+'\nVECTOR_ADMISSION_SHA256='+pin(admission)['sha256']+'\n')
           PYLEGACY
-          /usr/bin/python3.14 -B .github/scripts/native_vector_qualification_inputs.py legacy --fixed-profile pr831-cohort-v1 --root "$GITHUB_WORKSPACE" \
-            --cohort-context "$GITHUB_WORKSPACE/.github/vector-native-pr831-v1/cohort-context.json" \
-            --cohort-context-sha256 "$(sha256sum .github/vector-native-pr831-v1/cohort-context.json|cut -d' ' -f1)" \
+          /usr/bin/python3.14 -B .github/scripts/native_vector_pr841_qualification_inputs.py legacy --fixed-profile pr841-runtime120-v1 --root "$GITHUB_WORKSPACE" \
+            --cohort-context "$GITHUB_WORKSPACE/.github/vector-native-pr841-v1/cohort-context.json" \
+            --cohort-context-sha256 "$(sha256sum .github/vector-native-pr841-v1/cohort-context.json|cut -d' ' -f1)" \
             --context "$VECTOR_BOOTSTRAP/context.json" --context-sha256 "$context_sha" --roles "$VECTOR_BOOTSTRAP/legacy-roles.json" \
             --roles-sha256 "$(sha256sum "$VECTOR_BOOTSTRAP/legacy-roles.json"|cut -d' ' -f1)" --output "$VECTOR_BOOTSTRAP/legacy-request.json"
-          /usr/bin/python3.14 -B tools/compact-rust-backend/current_vector_qualification.py record --fixed-profile pr831-cohort-v1 --role native-legacy \
+          COMPACT_VECTOR_QUALIFICATION_PROFILE=pr841-runtime120-v1 /usr/bin/python3.14 -B tools/compact-rust-backend/current_vector_pr841_qualification.py record --fixed-profile pr841-runtime120-v1 --role native-legacy \
             --request "$VECTOR_BOOTSTRAP/legacy-request.json" --request-sha256 "$(sha256sum "$VECTOR_BOOTSTRAP/legacy-request.json"|cut -d' ' -f1)" \
             --context "$VECTOR_BOOTSTRAP/context.json" --context-sha256 "$context_sha" --output "$VECTOR_BOOTSTRAP/native-legacy.json"
           /usr/bin/python3.14 - <<'PYPAIR'
@@ -2629,22 +3260,24 @@ jobs:
           root=pathlib.Path(os.environ['GITHUB_WORKSPACE']);boot=pathlib.Path(os.environ['VECTOR_BOOTSTRAP'])
           def pin(path):
            s=path.stat();return dict(path=path.relative_to(root).as_posix(),bytes=s.st_size,sha256=hashlib.sha256(path.read_bytes()).hexdigest(),mode='100'+format(stat.S_IMODE(s.st_mode),'03o'))
-          (boot/'pair-roles.json').write_text(json.dumps(dict(producer=pin(boot/'producer.json'),nativeLegacy=pin(boot/'native-legacy.json')),sort_keys=True,indent=2)+'\n')
+          suffix=os.environ['GITHUB_RUN_ID']+'-'+os.environ['GITHUB_RUN_ATTEMPT']
+          admission=json.loads((root/'target/current-vector-qualification'/('pr841-native-service-'+suffix)/'authority/invocation-admission.json').read_bytes())
+          (boot/'pair-roles.json').write_text(json.dumps(dict(producer=admission['producer'],nativeLegacy=admission['nativeLegacy']),sort_keys=True,indent=2)+'\n')
           PYPAIR
-          service="$GITHUB_WORKSPACE/target/current-vector-qualification/native-service-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT/authority"
+          service="$GITHUB_WORKSPACE/target/current-vector-qualification/pr841-native-service-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT/authority"
           admission="$service/invocation-admission.json"
           admission_sha=$(sha256sum "$admission"|cut -d' ' -f1)
-          /usr/bin/python3.14 -B .github/scripts/native_vector_qualification_inputs.py pair --fixed-profile pr831-cohort-v1 --root "$GITHUB_WORKSPACE" \
-            --cohort-context "$GITHUB_WORKSPACE/.github/vector-native-pr831-v1/cohort-context.json" \
-            --cohort-context-sha256 "$(sha256sum .github/vector-native-pr831-v1/cohort-context.json|cut -d' ' -f1)" \
+          /usr/bin/python3.14 -B .github/scripts/native_vector_pr841_qualification_inputs.py pair --fixed-profile pr841-runtime120-v1 --root "$GITHUB_WORKSPACE" \
+            --cohort-context "$GITHUB_WORKSPACE/.github/vector-native-pr841-v1/cohort-context.json" \
+            --cohort-context-sha256 "$(sha256sum .github/vector-native-pr841-v1/cohort-context.json|cut -d' ' -f1)" \
             --context "$VECTOR_BOOTSTRAP/context.json" --context-sha256 "$context_sha" --roles "$VECTOR_BOOTSTRAP/pair-roles.json" \
             --roles-sha256 "$(sha256sum "$VECTOR_BOOTSTRAP/pair-roles.json"|cut -d' ' -f1)" --output "$VECTOR_BOOTSTRAP/pair-request.json"
           issued="$GITHUB_WORKSPACE/target/current-vector-qualification/component-issued-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
-          /usr/bin/python3.14 -B tools/compact-rust-backend/current_vector_qualification.py issue --fixed-profile pr831-cohort-v1 \
+          COMPACT_VECTOR_QUALIFICATION_PROFILE=pr841-runtime120-v1 env -u LD_LIBRARY_PATH /usr/bin/python3.14 -I -S -B .github/scripts/native_vector_pr841_closed_entry.py issue --fixed-profile pr841-runtime120-v1 \
             --request "$VECTOR_BOOTSTRAP/pair-request.json" --request-sha256 "$(sha256sum "$VECTOR_BOOTSTRAP/pair-request.json"|cut -d' ' -f1)" \
             --context "$admission" --context-sha256 "$admission_sha" --output "$issued"
           view_sha=$(sha256sum "$issued/activation-view.json"|cut -d' ' -f1)
-          /usr/bin/python3.14 -B tools/compact-rust-backend/current_vector_qualification.py check --fixed-profile pr831-cohort-v1 \
+          COMPACT_VECTOR_QUALIFICATION_PROFILE=pr841-runtime120-v1 env -u LD_LIBRARY_PATH /usr/bin/python3.14 -I -S -B .github/scripts/native_vector_pr841_closed_entry.py check --fixed-profile pr841-runtime120-v1 \
             --table-sha256 "$(sha256sum tools/compact-rust-backend/tests/vector-family-current/sources.json|cut -d' ' -f1)" \
             --view "$issued/activation-view.json" --view-sha256 "$view_sha" --context "$admission" --context-sha256 "$admission_sha"
           printf 'VECTOR_VIEW=%s/activation-view.json\nVECTOR_VIEW_SHA256=%s\n' "$issued" "$view_sha" >> "$GITHUB_ENV"
@@ -2675,19 +3308,82 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
       - name: Qualify migrated Ledger 9 Vector proofs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ github.sha }}
         run: |
+          set -euo pipefail
+          test -z "${COMPACT_CURRENT_READABLE_RAW_EPOCH:-}"
+          test -z "${COMPACT_VECTOR_QUALIFICATION_PROFILE:-}"
+          raw_policy=tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/selection-authority.json
+          if test -f "$raw_policy"; then
+            raw_digest="$(sha256sum "$raw_policy" | cut -d' ' -f1)"
+            export COMPACT_CURRENT_READABLE_RAW_EPOCH="pr841-runtime120-v1:$raw_digest"
+          fi
+          export COMPACT_VECTOR_QUALIFICATION_PROFILE=pr841-runtime120-v1
+          code_manifest=tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/code-closure.pr841.tsv
+          printf '%s  %s\n' '68c74e977dfd67a5d4964f36f66525ba00971724b5ea164377fce3ad877f8cf2' "$code_manifest" | /usr/bin/sha256sum --check --strict > /dev/null
+          while IFS=$'\t' read -r code_mode code_bytes code_sha code_path; do
+            test -f "$code_path" && test ! -L "$code_path"
+            code_parent="${code_path%/*}"
+            while test "$code_parent" != "$code_path"; do
+              test -d "$code_parent" && test ! -L "$code_parent"
+              case "$code_parent" in */*) code_parent="${code_parent%/*}" ;; *) break ;; esac
+            done
+            test "$(/usr/bin/stat -c '%a:%h:%s' "$code_path")" = "${code_mode#0}:1:$code_bytes"
+            printf '%s  %s\n' "$code_sha" "$code_path" | /usr/bin/sha256sum --check --strict > /dev/null
+          done < "$code_manifest"
+          printf '%s  /usr/bin/python3.14\n' 'be9a2a5eada8c89c1c399fdfb8397179e877c20d8db0739c802f726d4d0e69fd' | /usr/bin/sha256sum --check --strict > /dev/null
+          /usr/bin/python3.14 -I -S -B -c '
+          import hashlib, os, stat, sys
+          path, expected, *args = sys.argv[1:]
+          fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+          try:
+              before = os.fstat(fd)
+              if (not stat.S_ISREG(before.st_mode) or stat.S_IMODE(before.st_mode) != 0o644
+                      or before.st_uid != os.getuid() or before.st_nlink != 1
+                      or not 0 < before.st_size <= 2 * 1024 * 1024):
+                  raise SystemExit("ordinary bounded RAW entry required")
+              body = bytearray()
+              while len(body) <= 2 * 1024 * 1024:
+                  chunk = os.read(fd, min(65536, 2 * 1024 * 1024 + 1 - len(body)))
+                  if not chunk:
+                      break
+                  body.extend(chunk)
+              if len(body) != before.st_size or hashlib.sha256(body).hexdigest() != expected:
+                  raise SystemExit("exact retained RAW entry bytes required")
+              sys.argv = [path, *args]
+              scope = {"__name__": "__main__", "__file__": path}
+              exec(compile(bytes(body), path, "exec", dont_inherit=True), scope)
+          finally:
+              now = os.fstat(fd)
+              named = os.stat(path, follow_symlinks=False)
+              os.close(fd)
+              identity = lambda value: (value.st_dev, value.st_ino, value.st_uid,
+                                        value.st_gid, value.st_mode, value.st_nlink,
+                                        value.st_size, value.st_mtime_ns, value.st_ctime_ns)
+              if identity(before) != identity(now) or identity(before) != identity(named):
+                  raise SystemExit("retained RAW entry rebound")
+          ' "$PWD/.github/scripts/native_vector_pr841_closed_entry.py" 'd95034cb3da9e888d0e80ce8e0362d40a98974b890604a60c5650f380814292f' raw-inspect > /dev/null
           ZKIR="$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir"
           TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
           python3 tools/compact-rust-backend/record_compiler_recipe.py --compiler "$COMPACTC" --output "$RUNNER_TEMP/compact-nested-component-products-recipe"
           for gate in stateful_product_vector_widening direct_stateful_vector_literal_returns fold_vector_result_widening vector_alias_source_widening; do
+            case "$gate" in
+              fold_vector_result_widening|vector_alias_source_widening|stateful_product_vector_widening|direct_stateful_vector_literal_returns)
+                raw_profile='--current-readable-raw-profile pr841-runtime120-v1' ;;
+              *)
+                echo "Unexpected PR841 native Vector proof owner: $gate" >&2
+                exit 1 ;;
+            esac
             receipt="$RUNNER_TEMP/compact-component-product-vector-recipe/receipt.json"
             if [ "$gate" = stateful_product_vector_widening ]; then receipt="$RUNNER_TEMP/compact-nested-component-products-recipe/receipt.json"; fi
-            COMPACT_VECTOR_QUALIFICATION_PROFILE=pr831-cohort-v1 \
+            COMPACT_VECTOR_QUALIFICATION_PROFILE=pr841-runtime120-v1 \
             COMPACT_VECTOR_QUALIFICATION_CONTEXT="$VECTOR_ADMISSION" COMPACT_VECTOR_QUALIFICATION_CONTEXT_SHA256="$VECTOR_ADMISSION_SHA256" \
             COMPACT_VECTOR_QUALIFICATION_VIEW="$VECTOR_VIEW" COMPACT_VECTOR_QUALIFICATION_VIEW_SHA256="$VECTOR_VIEW_SHA256" \
             env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u "tools/compact-rust-backend/check_${gate}_proof.py" \
               --compiler-receipt "$receipt" --ts-runtime "$TS_RUNTIME" --zkir "$ZKIR" \
-              --output "$RUNNER_TEMP/compact-ledger9-vector-proofs/$gate" --current-readable-raw
+              --output "$RUNNER_TEMP/compact-ledger9-vector-proofs/$gate" --current-readable-raw $raw_profile
           done
 
       - name: Retain component-product Vector proof diagnostics
@@ -2717,8 +3413,8 @@ jobs:
     permissions:
       contents: read
       actions: read
-    needs: [license-check, source-preflight, compiler-linux, fixture-freshness]
-    if: ${{ !cancelled() && needs.license-check.result == 'success' && needs.source-preflight.result == 'success' && needs.compiler-linux.result == 'success' && needs.fixture-freshness.result == 'success' }}
+    needs: [license-check, source-preflight, python-controls, compiler-linux, fixture-freshness]
+    if: ${{ !cancelled() && needs.license-check.result == 'success' && needs.source-preflight.result == 'success' && needs.python-controls.result == 'success' && needs.compiler-linux.result == 'success' && needs.fixture-freshness.result == 'success' }}
     timeout-minutes: 90
     steps:
       - name: Require successful compiler producer
@@ -2747,6 +3443,18 @@ jobs:
         with:
           attic_token: ${{ secrets.ATTIC_CACHE_TOKEN }}
           free_disk: 'true'
+
+      - name: Realize exact RAW GPGV from locked Nix input
+        shell: bash
+        run: |
+          set -euo pipefail
+          verifier=$(env -u LD_LIBRARY_PATH nix build --no-link --print-out-paths --impure --expr 'let f = builtins.getFlake (toString ./.); in f.inputs.nixpkgs.legacyPackages.x86_64-linux.gnupg')
+          test "$verifier" = /nix/store/hafxwi09djh8aknfm7lkii9qdnslv4hn-gnupg-2.4.8
+          test -x "$verifier/bin/gpgv"
+          test "$(/usr/bin/stat -c %s -- "$verifier/bin/gpgv")" = 643472
+          printf '%s  %s\n' '8737081eaa407f1588a36263d1d01391951863648328d2f899135cc9fa79668c' "$verifier/bin/gpgv" | /usr/bin/sha256sum --check --strict
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain=v1)"
 
       - name: Import authenticated same-run compiler closure
         env:
@@ -2798,7 +3506,6 @@ jobs:
         run: |
           git fetch --no-tags --depth=1 https://github.com/LFDT-Minokawa/compact.git 672bd0f226f47a7d036c5c074ce71fbe1af1925e
           git cat-file -e '672bd0f226f47a7d036c5c074ce71fbe1af1925e:test-contracts/primitives/field/casts/to_boolean/compile.pass.test.ts'
-          python3 -m unittest discover -s tools/compact-rust-backend -p 'test_*.py'
           cargo fetch --locked
           cargo metadata --locked --offline --format-version 1 > "$RUNNER_TEMP/compact-cargo-metadata.json"
           python3 tools/compact-rust-backend/resolve_ledger_test_static.py --metadata "$RUNNER_TEMP/compact-cargo-metadata.json" --lock Cargo.lock --provenance "$RUNNER_TEMP/ledger-static-provenance.json" --github-env "$GITHUB_ENV"
@@ -2838,12 +3545,65 @@ jobs:
 
       - name: Qualify migrated Ledger 9 Vector proofs
         run: |
+          set -euo pipefail
+          test -z "${COMPACT_CURRENT_READABLE_RAW_EPOCH:-}"
+          test -z "${COMPACT_VECTOR_QUALIFICATION_PROFILE:-}"
+          raw_policy=tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/selection-authority.json
+          if test -f "$raw_policy"; then
+            raw_digest="$(sha256sum "$raw_policy" | cut -d' ' -f1)"
+            export COMPACT_CURRENT_READABLE_RAW_EPOCH="pr841-runtime120-v1:$raw_digest"
+          fi
+          export COMPACT_VECTOR_QUALIFICATION_PROFILE=pr841-runtime120-v1
+          code_manifest=tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/code-closure.pr841.tsv
+          printf '%s  %s\n' '68c74e977dfd67a5d4964f36f66525ba00971724b5ea164377fce3ad877f8cf2' "$code_manifest" | /usr/bin/sha256sum --check --strict > /dev/null
+          while IFS=$'\t' read -r code_mode code_bytes code_sha code_path; do
+            test -f "$code_path" && test ! -L "$code_path"
+            code_parent="${code_path%/*}"
+            while test "$code_parent" != "$code_path"; do
+              test -d "$code_parent" && test ! -L "$code_parent"
+              case "$code_parent" in */*) code_parent="${code_parent%/*}" ;; *) break ;; esac
+            done
+            test "$(/usr/bin/stat -c '%a:%h:%s' "$code_path")" = "${code_mode#0}:1:$code_bytes"
+            printf '%s  %s\n' "$code_sha" "$code_path" | /usr/bin/sha256sum --check --strict > /dev/null
+          done < "$code_manifest"
+          printf '%s  /usr/bin/python3.14\n' 'be9a2a5eada8c89c1c399fdfb8397179e877c20d8db0739c802f726d4d0e69fd' | /usr/bin/sha256sum --check --strict > /dev/null
+          /usr/bin/python3.14 -I -S -B -c '
+          import hashlib, os, stat, sys
+          path, expected, *args = sys.argv[1:]
+          fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+          try:
+              before = os.fstat(fd)
+              if (not stat.S_ISREG(before.st_mode) or stat.S_IMODE(before.st_mode) != 0o644
+                      or before.st_uid != os.getuid() or before.st_nlink != 1
+                      or not 0 < before.st_size <= 2 * 1024 * 1024):
+                  raise SystemExit("ordinary bounded RAW entry required")
+              body = bytearray()
+              while len(body) <= 2 * 1024 * 1024:
+                  chunk = os.read(fd, min(65536, 2 * 1024 * 1024 + 1 - len(body)))
+                  if not chunk:
+                      break
+                  body.extend(chunk)
+              if len(body) != before.st_size or hashlib.sha256(body).hexdigest() != expected:
+                  raise SystemExit("exact retained RAW entry bytes required")
+              sys.argv = [path, *args]
+              scope = {"__name__": "__main__", "__file__": path}
+              exec(compile(bytes(body), path, "exec", dont_inherit=True), scope)
+          finally:
+              now = os.fstat(fd)
+              named = os.stat(path, follow_symlinks=False)
+              os.close(fd)
+              identity = lambda value: (value.st_dev, value.st_ino, value.st_uid,
+                                        value.st_gid, value.st_mode, value.st_nlink,
+                                        value.st_size, value.st_mtime_ns, value.st_ctime_ns)
+              if identity(before) != identity(now) or identity(before) != identity(named):
+                  raise SystemExit("retained RAW entry rebound")
+          ' "$PWD/.github/scripts/native_vector_pr841_closed_entry.py" 'd95034cb3da9e888d0e80ce8e0362d40a98974b890604a60c5650f380814292f' raw-inspect > /dev/null
           ZKIR="$(nix build --no-link --print-out-paths .#zkir-v3)/bin/zkir"
           TS_RUNTIME="$(nix build --no-link --print-out-paths .#runtime.package)/lib/node_modules/@midnight-ntwrk/compact-runtime"
           for gate in vector_product_elements aggregate_literal_projection_widening struct_member_literal_widening; do
             env -u LD_LIBRARY_PATH nix develop .#compiler --command python3 -X faulthandler -u "tools/compact-rust-backend/check_${gate}_proof.py" \
               --compiler-receipt "$RUNNER_TEMP/compact-outer-vector-product-recipe/receipt.json" --ts-runtime "$TS_RUNTIME" --zkir "$ZKIR" \
-              --output "$RUNNER_TEMP/compact-ledger9-vector-proofs/$gate" --current-readable-raw
+              --output "$RUNNER_TEMP/compact-ledger9-vector-proofs/$gate" --current-readable-raw --current-readable-raw-profile pr841-runtime120-v1
           done
 
       - name: Retain outer-Vector product proof diagnostics
@@ -2875,8 +3635,8 @@ jobs:
     permissions:
       contents: read
       actions: read
-    needs: [license-check, source-preflight, compiler-linux, fixture-freshness]
-    if: ${{ !cancelled() && needs.license-check.result == 'success' && needs.source-preflight.result == 'success' && needs.compiler-linux.result == 'success' && needs.fixture-freshness.result == 'success' }}
+    needs: [license-check, source-preflight, python-controls, compiler-linux, fixture-freshness]
+    if: ${{ !cancelled() && needs.license-check.result == 'success' && needs.source-preflight.result == 'success' && needs.python-controls.result == 'success' && needs.compiler-linux.result == 'success' && needs.fixture-freshness.result == 'success' }}
     timeout-minutes: 120
     steps:
       - name: Require successful compiler producer
@@ -2905,6 +3665,18 @@ jobs:
         with:
           attic_token: ${{ secrets.ATTIC_CACHE_TOKEN }}
           free_disk: 'true'
+
+      - name: Realize exact RAW GPGV from locked Nix input
+        shell: bash
+        run: |
+          set -euo pipefail
+          verifier=$(env -u LD_LIBRARY_PATH nix build --no-link --print-out-paths --impure --expr 'let f = builtins.getFlake (toString ./.); in f.inputs.nixpkgs.legacyPackages.x86_64-linux.gnupg')
+          test "$verifier" = /nix/store/hafxwi09djh8aknfm7lkii9qdnslv4hn-gnupg-2.4.8
+          test -x "$verifier/bin/gpgv"
+          test "$(/usr/bin/stat -c %s -- "$verifier/bin/gpgv")" = 643472
+          printf '%s  %s\n' '8737081eaa407f1588a36263d1d01391951863648328d2f899135cc9fa79668c' "$verifier/bin/gpgv" | /usr/bin/sha256sum --check --strict
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain=v1)"
 
       - name: Import authenticated same-run compiler closure
         env:
@@ -2956,7 +3728,6 @@ jobs:
         run: |
           git fetch --no-tags --depth=1 https://github.com/LFDT-Minokawa/compact.git 672bd0f226f47a7d036c5c074ce71fbe1af1925e
           git cat-file -e '672bd0f226f47a7d036c5c074ce71fbe1af1925e:test-contracts/primitives/field/casts/to_boolean/compile.pass.test.ts'
-          python3 -m unittest discover -s tools/compact-rust-backend -p 'test_*.py'
           cargo fetch --locked
           cargo metadata --locked --offline --format-version 1 > "$RUNNER_TEMP/compact-cargo-metadata.json"
           python3 tools/compact-rust-backend/resolve_ledger_test_static.py --metadata "$RUNNER_TEMP/compact-cargo-metadata.json" --lock Cargo.lock --provenance "$RUNNER_TEMP/ledger-static-provenance.json" --github-env "$GITHUB_ENV"
@@ -2992,12 +3763,65 @@ jobs:
         env:
           SHARD: ${{ matrix.shard }}
         run: |
+          set -euo pipefail
+          test -z "${COMPACT_CURRENT_READABLE_RAW_EPOCH:-}"
+          test -z "${COMPACT_VECTOR_QUALIFICATION_PROFILE:-}"
+          raw_policy=tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/selection-authority.json
+          if test -f "$raw_policy"; then
+            raw_digest="$(sha256sum "$raw_policy" | cut -d' ' -f1)"
+            export COMPACT_CURRENT_READABLE_RAW_EPOCH="pr841-runtime120-v1:$raw_digest"
+          fi
+          export COMPACT_VECTOR_QUALIFICATION_PROFILE=pr841-runtime120-v1
+          code_manifest=tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/code-closure.pr841.tsv
+          printf '%s  %s\n' '68c74e977dfd67a5d4964f36f66525ba00971724b5ea164377fce3ad877f8cf2' "$code_manifest" | /usr/bin/sha256sum --check --strict > /dev/null
+          while IFS=$'\t' read -r code_mode code_bytes code_sha code_path; do
+            test -f "$code_path" && test ! -L "$code_path"
+            code_parent="${code_path%/*}"
+            while test "$code_parent" != "$code_path"; do
+              test -d "$code_parent" && test ! -L "$code_parent"
+              case "$code_parent" in */*) code_parent="${code_parent%/*}" ;; *) break ;; esac
+            done
+            test "$(/usr/bin/stat -c '%a:%h:%s' "$code_path")" = "${code_mode#0}:1:$code_bytes"
+            printf '%s  %s\n' "$code_sha" "$code_path" | /usr/bin/sha256sum --check --strict > /dev/null
+          done < "$code_manifest"
+          printf '%s  /usr/bin/python3.14\n' 'be9a2a5eada8c89c1c399fdfb8397179e877c20d8db0739c802f726d4d0e69fd' | /usr/bin/sha256sum --check --strict > /dev/null
+          /usr/bin/python3.14 -I -S -B -c '
+          import hashlib, os, stat, sys
+          path, expected, *args = sys.argv[1:]
+          fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+          try:
+              before = os.fstat(fd)
+              if (not stat.S_ISREG(before.st_mode) or stat.S_IMODE(before.st_mode) != 0o644
+                      or before.st_uid != os.getuid() or before.st_nlink != 1
+                      or not 0 < before.st_size <= 2 * 1024 * 1024):
+                  raise SystemExit("ordinary bounded RAW entry required")
+              body = bytearray()
+              while len(body) <= 2 * 1024 * 1024:
+                  chunk = os.read(fd, min(65536, 2 * 1024 * 1024 + 1 - len(body)))
+                  if not chunk:
+                      break
+                  body.extend(chunk)
+              if len(body) != before.st_size or hashlib.sha256(body).hexdigest() != expected:
+                  raise SystemExit("exact retained RAW entry bytes required")
+              sys.argv = [path, *args]
+              scope = {"__name__": "__main__", "__file__": path}
+              exec(compile(bytes(body), path, "exec", dont_inherit=True), scope)
+          finally:
+              now = os.fstat(fd)
+              named = os.stat(path, follow_symlinks=False)
+              os.close(fd)
+              identity = lambda value: (value.st_dev, value.st_ino, value.st_uid,
+                                        value.st_gid, value.st_mode, value.st_nlink,
+                                        value.st_size, value.st_mtime_ns, value.st_ctime_ns)
+              if identity(before) != identity(now) or identity(before) != identity(named):
+                  raise SystemExit("retained RAW entry rebound")
+          ' "$PWD/.github/scripts/native_vector_pr841_closed_entry.py" 'd95034cb3da9e888d0e80ce8e0362d40a98974b890604a60c5650f380814292f' raw-inspect > /dev/null
           env -u LD_LIBRARY_PATH nix develop .#compiler --command env \
             COMPACTC="$COMPACTC" \
             COMPACT_RUST_WALLET_HANDOFF="$RUNNER_TEMP/compact-counter-wallet-handoff.bin" \
             COMPACT_RUST_DEPLOY_HANDOFF="$RUNNER_TEMP/compact-counter-deploy-handoff.bin" \
             python3 -X faulthandler -u tools/compact-rust-backend/check_compactc_target.py \
-            --proof --scenario-shard "$SHARD" --current-readable-raw
+            --proof --scenario-shard "$SHARD" --current-readable-raw --current-readable-raw-profile pr841-runtime120-v1
 
   native-backend:
     name: Native Rust backend and wallet qualification
@@ -3009,8 +3833,8 @@ jobs:
     permissions:
       contents: read
       actions: read
-    needs: [license-check, source-preflight, compiler-linux, fixture-freshness]
-    if: ${{ !cancelled() && needs.license-check.result == 'success' && needs.source-preflight.result == 'success' && needs.compiler-linux.result == 'success' && needs.fixture-freshness.result == 'success' }}
+    needs: [license-check, source-preflight, python-controls, compiler-linux, fixture-freshness]
+    if: ${{ !cancelled() && needs.license-check.result == 'success' && needs.source-preflight.result == 'success' && needs.python-controls.result == 'success' && needs.compiler-linux.result == 'success' && needs.fixture-freshness.result == 'success' }}
     timeout-minutes: 120
     steps:
       - name: Require successful compiler producer
@@ -3039,6 +3863,18 @@ jobs:
         with:
           attic_token: ${{ secrets.ATTIC_CACHE_TOKEN }}
           free_disk: 'true'
+
+      - name: Realize exact RAW GPGV from locked Nix input
+        shell: bash
+        run: |
+          set -euo pipefail
+          verifier=$(env -u LD_LIBRARY_PATH nix build --no-link --print-out-paths --impure --expr 'let f = builtins.getFlake (toString ./.); in f.inputs.nixpkgs.legacyPackages.x86_64-linux.gnupg')
+          test "$verifier" = /nix/store/hafxwi09djh8aknfm7lkii9qdnslv4hn-gnupg-2.4.8
+          test -x "$verifier/bin/gpgv"
+          test "$(/usr/bin/stat -c %s -- "$verifier/bin/gpgv")" = 643472
+          printf '%s  %s\n' '8737081eaa407f1588a36263d1d01391951863648328d2f899135cc9fa79668c' "$verifier/bin/gpgv" | /usr/bin/sha256sum --check --strict
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain=v1)"
 
       - name: Import authenticated same-run compiler closure
         env:
@@ -3096,7 +3932,6 @@ jobs:
         run: |
           git fetch --no-tags --depth=1 https://github.com/LFDT-Minokawa/compact.git 672bd0f226f47a7d036c5c074ce71fbe1af1925e
           git cat-file -e '672bd0f226f47a7d036c5c074ce71fbe1af1925e:test-contracts/primitives/field/casts/to_boolean/compile.pass.test.ts'
-          python3 -m unittest discover -s tools/compact-rust-backend -p 'test_*.py'
           cargo fetch --locked
           cargo metadata --locked --offline --format-version 1 > "$RUNNER_TEMP/compact-cargo-metadata.json"
           python3 tools/compact-rust-backend/resolve_ledger_test_static.py --metadata "$RUNNER_TEMP/compact-cargo-metadata.json" --lock Cargo.lock --provenance "$RUNNER_TEMP/ledger-static-provenance.json" --github-env "$GITHUB_ENV"
@@ -3128,7 +3963,61 @@ jobs:
           cat "$RUNNER_TEMP/compact-proof-material.json"
 
       - name: Check and test native Rust backend
-        run: bash tools/compact-rust-backend/check_native_ci.sh --wallet-only --current-readable-raw
+        run: |
+          set -euo pipefail
+          test -z "${COMPACT_CURRENT_READABLE_RAW_EPOCH:-}"
+          test -z "${COMPACT_VECTOR_QUALIFICATION_PROFILE:-}"
+          raw_policy=tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/selection-authority.json
+          if test -f "$raw_policy"; then
+            raw_digest="$(sha256sum "$raw_policy" | cut -d' ' -f1)"
+            export COMPACT_CURRENT_READABLE_RAW_EPOCH="pr841-runtime120-v1:$raw_digest"
+          fi
+          export COMPACT_VECTOR_QUALIFICATION_PROFILE=pr841-runtime120-v1
+          code_manifest=tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/code-closure.pr841.tsv
+          printf '%s  %s\n' '68c74e977dfd67a5d4964f36f66525ba00971724b5ea164377fce3ad877f8cf2' "$code_manifest" | /usr/bin/sha256sum --check --strict > /dev/null
+          while IFS=$'\t' read -r code_mode code_bytes code_sha code_path; do
+            test -f "$code_path" && test ! -L "$code_path"
+            code_parent="${code_path%/*}"
+            while test "$code_parent" != "$code_path"; do
+              test -d "$code_parent" && test ! -L "$code_parent"
+              case "$code_parent" in */*) code_parent="${code_parent%/*}" ;; *) break ;; esac
+            done
+            test "$(/usr/bin/stat -c '%a:%h:%s' "$code_path")" = "${code_mode#0}:1:$code_bytes"
+            printf '%s  %s\n' "$code_sha" "$code_path" | /usr/bin/sha256sum --check --strict > /dev/null
+          done < "$code_manifest"
+          printf '%s  /usr/bin/python3.14\n' 'be9a2a5eada8c89c1c399fdfb8397179e877c20d8db0739c802f726d4d0e69fd' | /usr/bin/sha256sum --check --strict > /dev/null
+          /usr/bin/python3.14 -I -S -B -c '
+          import hashlib, os, stat, sys
+          path, expected, *args = sys.argv[1:]
+          fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+          try:
+              before = os.fstat(fd)
+              if (not stat.S_ISREG(before.st_mode) or stat.S_IMODE(before.st_mode) != 0o644
+                      or before.st_uid != os.getuid() or before.st_nlink != 1
+                      or not 0 < before.st_size <= 2 * 1024 * 1024):
+                  raise SystemExit("ordinary bounded RAW entry required")
+              body = bytearray()
+              while len(body) <= 2 * 1024 * 1024:
+                  chunk = os.read(fd, min(65536, 2 * 1024 * 1024 + 1 - len(body)))
+                  if not chunk:
+                      break
+                  body.extend(chunk)
+              if len(body) != before.st_size or hashlib.sha256(body).hexdigest() != expected:
+                  raise SystemExit("exact retained RAW entry bytes required")
+              sys.argv = [path, *args]
+              scope = {"__name__": "__main__", "__file__": path}
+              exec(compile(bytes(body), path, "exec", dont_inherit=True), scope)
+          finally:
+              now = os.fstat(fd)
+              named = os.stat(path, follow_symlinks=False)
+              os.close(fd)
+              identity = lambda value: (value.st_dev, value.st_ino, value.st_uid,
+                                        value.st_gid, value.st_mode, value.st_nlink,
+                                        value.st_size, value.st_mtime_ns, value.st_ctime_ns)
+              if identity(before) != identity(now) or identity(before) != identity(named):
+                  raise SystemExit("retained RAW entry rebound")
+          ' "$PWD/.github/scripts/native_vector_pr841_closed_entry.py" 'd95034cb3da9e888d0e80ce8e0362d40a98974b890604a60c5650f380814292f' raw-inspect > /dev/null
+          bash tools/compact-rust-backend/check_native_ci.sh --wallet-only --current-readable-raw --current-readable-raw-profile=pr841-runtime120-v1
 
 
   e2e-tests:
@@ -3224,7 +4113,7 @@ jobs:
 
   complete:
     name: Build and test compiler
-    needs: [license-check, source-preflight, workspace-rust, compiler-linux, compiler-linux-b4, fixture-freshness, compiler-tests, compiler-tests-b4, package-outputs, generated-api, product-proofs, component-vector-proof, outer-vector-proof, native-scenarios, native-backend, e2e-tests, build, constructor-vector, did-primitive-reducers, current-vector-native-legacy]
+    needs: [license-check, source-preflight, python-controls, workspace-rust, compiler-linux, compiler-linux-b4, fixture-freshness, compiler-tests, compiler-tests-b4, package-outputs, generated-api, product-proofs, component-vector-proof, outer-vector-proof, native-scenarios, native-backend, e2e-tests, build, constructor-vector, did-primitive-reducers, current-vector-native-legacy]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -3234,6 +4123,7 @@ jobs:
         env:
           LICENSE_RESULT: ${{ needs.license-check.result }}
           PREFLIGHT_RESULT: ${{ needs.source-preflight.result }}
+          PYTHON_RESULT: ${{ needs.python-controls.result }}
           WORKSPACE_RUST_RESULT: ${{ needs.workspace-rust.result }}
           PRODUCER_RESULT: ${{ needs.compiler-linux.result }}
           B4_PRODUCER_RESULT: ${{ needs.compiler-linux-b4.result }}
@@ -3256,6 +4146,7 @@ jobs:
         run: |
           test "$LICENSE_RESULT" = success
           test "$PREFLIGHT_RESULT" = success
+          test "$PYTHON_RESULT" = success
           test "$WORKSPACE_RUST_RESULT" = success
           test "$PRODUCER_RESULT" = success
           test "$B4_PRODUCER_RESULT" = success

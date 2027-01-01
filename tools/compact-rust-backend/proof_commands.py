@@ -45,6 +45,9 @@ def command(arguments, environment):
         raise ValueError("proof commands select their profile with COMPACT_RUST_PROOF_PROFILE")
     command = args[:boundary] + ["--profile", selected] + args[boundary:]
     if "COMPACT_CURRENT_READABLE_RAW_EPOCH" in environment:
+        if environment["COMPACT_CURRENT_READABLE_RAW_EPOCH"].startswith("pr841-runtime120-v1:"):
+            import current_readable_raw_proof_runtime120 as current_raw
+            return current_raw.cargo_command(command, environment)
         import current_readable_raw
         return current_readable_raw.cargo_command(command, environment)
     return command

@@ -25,6 +25,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import platform
 import sys
 import re
 import subprocess
@@ -58,6 +59,43 @@ MANUAL_GRAPH_METHODS = frozenset(
         "test_zero_y_is_not_a_valid_inactive_identity",
     ))
 
+# These two methods deliberately require externally supplied, source-bound
+# artifacts. The native expectation method is runnable only on Linux/x86_64.
+# Keep the public lane's exact skip roster tied to the selected host ABI.
+ARTIFACT_METHODS = frozenset({
+    'test_current_readable_sdk_runtime120_toolchain_preflight.LocalRuntime120PreflightTests.test_real_clean_head_receipt_when_supplied',
+    'test_source430_pr841_render.Pr841PureRender.test_retained_actual_static_75_67',
+})
+
+# The two retained archive controls execute on a host that has their original
+# artifacts. CI does not carry those private archives, so account for their
+# explicit skips without weakening the assertions when the artifacts exist.
+def retained_archive_skips(archive_checkout, static_root, assembled_root):
+    skips = set()
+    if not archive_checkout.is_dir():
+        skips.add('test_source430_pr841_policy.Source430Pr841Policy.test_existing_archive_checkout_preserves_signed_pr831_bytes')
+    archived_role = (assembled_root / 'tools/compact-rust-backend/tests/'
+                     'current-emission-corpus-source430/evidence/archived239.zip')
+    if (not (static_root / 'source430-static.tar.gz').is_file()
+            or not archived_role.is_file()):
+        skips.add('test_source430_pr841_reader.Pr841ReaderSource.test_real_eighty_four_megabyte_archive_streams_with_exact_pin')
+    return frozenset(skips)
+
+
+RETAINED_ARCHIVE_SKIPS = retained_archive_skips(
+    Path('/Users/ysh/.codex/local-evidence/ledger9-shared-call-proof-binding-20261224/pr841-pr831-archive-control'),
+    Path(os.environ.get('COMPACT_SOURCE430_STATIC_ARCHIVE_ROOT',
+        '/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/'
+        'ledger9-source430-static-transport-offline-20261214-v1')),
+    Path(os.environ.get('COMPACT_SOURCE430_ASSEMBLED_ROOT',
+        '/Users/ysh/.codex/local-evidence/ledger9-exported-map-lookup-20261126/'
+        'ledger9-source430-unarmed-assembly-offline-20261214-v1/assembled')),
+)
+NATIVE_X86_METHOD = 'test_current_vector_runtime120_x86_policy.NativeVectorExpectationTests.test_signed_x86_original_hashes_are_expectations_only'
+EXPECTED_SKIPS = (MANUAL_GRAPH_METHODS | ARTIFACT_METHODS | RETAINED_ARCHIVE_SKIPS |
+                  (frozenset() if (platform.system(), platform.machine()) == ('Linux', 'x86_64')
+                   else frozenset({NATIVE_X86_METHOD})))
+
 
 def cases(suite):
     for item in suite:
@@ -67,7 +105,7 @@ def cases(suite):
             yield item
 
 
-def run_suite(suite, *, expected_skips=MANUAL_GRAPH_METHODS, stream=None, diagnostics=False):
+def run_suite(suite, *, expected_skips=EXPECTED_SKIPS, stream=None, diagnostics=False):
     selected = list(cases(suite))
     ids = [test.id() for test in selected]
     if not ids or len(ids) != len(set(ids)):
@@ -137,7 +175,7 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def partition_suite(suite, lane, *, expected_skips=MANUAL_GRAPH_METHODS):
+def partition_suite(suite, lane, *, expected_skips=EXPECTED_SKIPS):
     require(lane in ("all", *LANES), "unknown public lane")
     tests = list(cases(suite))
     ids = [test.id() for test in tests]
@@ -168,7 +206,7 @@ def partition_suite(suite, lane, *, expected_skips=MANUAL_GRAPH_METHODS):
     return retain(suite), partitions[lane], plan
 
 
-def check_summary(summary, *, expected_skips=MANUAL_GRAPH_METHODS):
+def check_summary(summary, *, expected_skips=EXPECTED_SKIPS):
     require(type(summary) is dict and set(summary) == {
         "lane", "source_sha", "plan", "selected_count", "selected_ids_sha256", "successful", "skip_events"},
         "incomplete lane summary")
@@ -196,7 +234,7 @@ def check_summary(summary, *, expected_skips=MANUAL_GRAPH_METHODS):
     return summary
 
 
-def lane_summary(receipt, *, expected_skips=MANUAL_GRAPH_METHODS):
+def lane_summary(receipt, *, expected_skips=EXPECTED_SKIPS):
     selection = receipt["selection"]
     require(type(selection) is dict and set(selection) == {"lane", "source_sha", "ids", "plan"}, "selection schema")
     ids = selection["ids"]
@@ -215,7 +253,7 @@ def lane_summary(receipt, *, expected_skips=MANUAL_GRAPH_METHODS):
         skip_events=receipt["skip_events"]), expected_skips=expected_skips)
 
 
-def verify_lane_summaries(results, source_sha, *, expected_skips=MANUAL_GRAPH_METHODS):
+def verify_lane_summaries(results, source_sha, *, expected_skips=EXPECTED_SKIPS):
     require(set(results) == {"checks", "public-python", "public-corpus"}
             and all(item["result"] == "success" for item in results.values()), "missing/failed prerequisite")
     def unique(pairs):
@@ -247,7 +285,7 @@ def main(argv=None):
         if name in os.environ:
             parser.error("public checks require " + name + " to be unset")
     suite, ids, plan = partition_suite(discover(), args.lane)
-    skips = MANUAL_GRAPH_METHODS if args.lane == "all" else set(plan["partitions"][args.lane]["expected_skips"])
+    skips = EXPECTED_SKIPS if args.lane == "all" else set(plan["partitions"][args.lane]["expected_skips"])
     if args.lane != "all":
         source = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
         require(not subprocess.check_output(["git", "--no-optional-locks", "status", "--porcelain"], cwd=ROOT), "dirty lane source")

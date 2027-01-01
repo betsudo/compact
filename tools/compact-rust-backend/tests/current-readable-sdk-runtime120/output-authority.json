@@ -1,0 +1,103 @@
+{
+  "auditedGoldenAggregateSHA256": "1be6d0e850910a9e03e31f6de881c3e0273ca8fe7c551a4a05768717c9078d98",
+  "candidateCode": {
+    "bytes": 15759,
+    "mode": "100644",
+    "path": "tools/compact-rust-backend/current_readable_sdk_runtime120_candidate.py",
+    "sha256": "a80278604a4cff1bb77ef737bd7c36c83a8c3d31bf567190bb37c1616fcfaea6"
+  },
+  "candidateManifest": {
+    "bytes": 2934,
+    "mode": "100644",
+    "path": "tools/compact-rust-backend/tests/current-readable-sdk-runtime120/manifest.json",
+    "sha256": "618644174a6a006eda1ff80e9875ed6d5e25610b6e9e669b013bcbc30665e0a3"
+  },
+  "captureArtifactSHA256": "6448ccdb50a40846a7326cc14c056bbe695a165d99d1ddf75210bf313773f25a",
+  "captureCommit": "22030293fb7bddd004dd39d054857400e2f345ab",
+  "captureTree": "59f9760e4b4d62769ee29a100b138c4e2a403335",
+  "counts": {
+    "compilerSources": 69,
+    "contextSources": 189,
+    "generatedFiles": 286,
+    "originalGoldens": 108,
+    "readableOwners": 16,
+    "runtimeSources": 120,
+    "stdoutStderrLogs": 32
+  },
+  "gpgvBinaries": {
+    "Darwin/arm64": {
+      "bytes": 557232,
+      "path": "/opt/homebrew/Cellar/gnupg/2.5.24_1/bin/gpgv",
+      "sha256": "e4596cdf9543e1d6349c775913ef1d19a8c9f428b86e936fb4aca2187660e97c"
+    },
+    "Linux/aarch64": {
+      "bytes": 527184,
+      "path": "/usr/bin/gpgv",
+      "sha256": "26999f2766739b3df31c6c355856440bbd7377a5a19ebcf3f6cfe4cfb3c42f69"
+    },
+    "Linux/x86_64": {
+      "bytes": 643472,
+      "path": "/nix/store/hafxwi09djh8aknfm7lkii9qdnslv4hn-gnupg-2.4.8/bin/gpgv",
+      "sha256": "8737081eaa407f1588a36263d1d01391951863648328d2f899135cc9fa79668c"
+    }
+  },
+  "grant": "READABLE16_ORIGINAL_GOLDEN_EXPECTATIONS_ONLY",
+  "key": {
+    "bytes": 1704,
+    "mode": "100644",
+    "path": ".github/keys/ledger9-vector-source-signing.asc",
+    "sha256": "b0805d6781792f7cc9d49a864315af1511c5a246975c8415073182061f59cf62"
+  },
+  "keyring": {
+    "bytes": 1198,
+    "mode": "100644",
+    "path": ".github/keys/ledger9-vector-source-signing.gpg",
+    "sha256": "ebf4f56c2a0374e51f43da72fa76e9df4e9faf94b9b8afb89f8aadf9450011c0"
+  },
+  "notQualifiedFor": [
+    "READABLE_SDK_SELECTION",
+    "SDK_EXECUTION",
+    "COMPLETE_SDK_OUTPUT_COMPARISON",
+    "VECTOR_PROOFS",
+    "SOURCE430",
+    "SDK_PROOF_VERIFICATION",
+    "FUNDED_APPLICATION",
+    "PUBLIC_ENTRYPOINT",
+    "TWO_CONTRACT_FINALIZATION",
+    "NATIVE_LINUX_INTEGRATION"
+  ],
+  "policyCode": {
+    "bytes": 7648,
+    "mode": "100644",
+    "path": "tools/compact-rust-backend/current_readable_sdk_runtime120_policy.py",
+    "sha256": "871f1156e579afd6194d999d7bbf12acf2d05a0f621a76fcab877efbf69818f5"
+  },
+  "proofExecuted": false,
+  "qualified": false,
+  "readableSdkSelected": false,
+  "readableTable": {
+    "bytes": 291384,
+    "mode": "100644",
+    "path": "tools/compact-rust-backend/tests/strict-field-successors/api-followup/readable-sdk-v1/sources.json",
+    "sha256": "58a875e7345bcf995ce42365523e3c7c9c7dcda85765849e60421142edd07a99"
+  },
+  "reportSHA256": "07fe50bb108b1684fa0890a3a737f743d908b5ba0915bca3cf8011258afe208b",
+  "repository": "betsudo/compact",
+  "reviewIndexSHA256": "699f665947d535b658d272cfed50946b2046194732d6a4bdc5592ab3fe6da679",
+  "schema": "compact-readable-sdk-runtime120-output-authority/v1",
+  "sdkExecuted": false,
+  "signer": "F8851C118C66BF98DB9B1B5DB75A9FB8C6327844",
+  "source430Issued": false,
+  "sourceView": {
+    "bytes": 2667,
+    "mode": "100644",
+    "path": "tools/compact-rust-backend/tests/current-readable-raw-v3/runtime-view.json",
+    "sha256": "f867eccf1db577bd753670267a8f2586f0ccf8ef71d3bcfef014ac06ca4dcbfa"
+  },
+  "verifierCode": {
+    "bytes": 13446,
+    "mode": "100644",
+    "path": "tools/compact-rust-backend/current_readable_raw_v3_selector.py",
+    "sha256": "3a47072b07f2a5692afad2f64a074496a330473101ea6d5a54a2d0439061c2bd"
+  }
+}

@@ -1,0 +1,422 @@
+{
+  "actions": [
+    "EXECUTE_PR841_ORIGINAL_VECTOR_OWNERS",
+    "ADMIT_PR841_COMPLETED_NATIVE_SERVICE_PINS",
+    "QUALIFY_PR841_NATIVE_VECTOR_RECORDS"
+  ],
+  "bootstrap": {
+    "bytes": 24925,
+    "path": ".github/scripts/native_vector_pr841_closed_entry.py",
+    "sha256": "d95034cb3da9e888d0e80ce8e0362d40a98974b890604a60c5650f380814292f"
+  },
+  "caller": {
+    "bytes": 25923,
+    "path": ".github/scripts/authorize_native_vector_pr841.py",
+    "sha256": "aeb61b8503096f9e68fc8e9e1fb25dfc92af056581cd03e8c9b1d8c28cc1f365"
+  },
+  "code": {
+    ".github/local-ci/original7/resource_ledger.py": {
+      "bytes": 4426,
+      "path": ".github/local-ci/original7/resource_ledger.py",
+      "sha256": "7794a1b6ecdd2df5a2977069cb1df65b17d1272f9cc49bbc2b3f1a3c5619cc6b"
+    },
+    ".github/scripts/assemble_source430_byte_inputs.py": {
+      "bytes": 15852,
+      "path": ".github/scripts/assemble_source430_byte_inputs.py",
+      "sha256": "e1412db45438e4835b22d91e8732dbcde779abdf8fb599e4653e448296362043"
+    },
+    ".github/scripts/authorize_current_emission_corpus.py": {
+      "bytes": 20940,
+      "path": ".github/scripts/authorize_current_emission_corpus.py",
+      "sha256": "27e2ec3b112843dbd995fdfc9cf017ddea1a0e1603f438c41e2db73d281e97af"
+    },
+    ".github/scripts/authorize_native_vector.py": {
+      "bytes": 32647,
+      "path": ".github/scripts/authorize_native_vector.py",
+      "sha256": "516259a258be2384fe8bc5bceb8716e3d117ccd9c2fdca0b84d9a9b55f5a6d6d"
+    },
+    ".github/scripts/authorize_source430_pr841_inputs.py": {
+      "bytes": 25243,
+      "path": ".github/scripts/authorize_source430_pr841_inputs.py",
+      "sha256": "62cc82c09ad5450fc684d5363daeaf445920fcc2fbb64f6c7350481ffb938362"
+    },
+    ".github/scripts/build_source430_byte_evidence.py": {
+      "bytes": 21663,
+      "path": ".github/scripts/build_source430_byte_evidence.py",
+      "sha256": "a25dd4ddd42ead0dc5d768c89875cea1e7b09ab00d1558645444c1688761f157"
+    },
+    ".github/scripts/compiler_closure.py": {
+      "bytes": 25236,
+      "path": ".github/scripts/compiler_closure.py",
+      "sha256": "b3f8c20116a3e6d375dd452fc3c57a1ebcc7f93bc5f3717dd14eddc15c6b313c"
+    },
+    ".github/scripts/current_emission_payload.py": {
+      "bytes": 15722,
+      "path": ".github/scripts/current_emission_payload.py",
+      "sha256": "3fb8414523835c85c4d398c4f2a26bbe125667123d8bfc9dcb11498a558dcf63"
+    },
+    ".github/scripts/current_vector_owner_staging.py": {
+      "bytes": 13603,
+      "path": ".github/scripts/current_vector_owner_staging.py",
+      "sha256": "ee11d2fdb68d15fb14f69bca816f48f9eb2f68a7314bea39a9376882c12a2297"
+    },
+    ".github/scripts/native_vector_legacy.py": {
+      "bytes": 53563,
+      "path": ".github/scripts/native_vector_legacy.py",
+      "sha256": "34c2ac2da22f7ac254f089f11982233edc1574a36dd0b9c17c01eb66e82e77bc"
+    },
+    ".github/scripts/native_vector_pr841_authority.py": {
+      "bytes": 6013,
+      "path": ".github/scripts/native_vector_pr841_authority.py",
+      "sha256": "50b9ec0e0c78e3046200c9dc74d7f69b5c220882aef8efb7898bdac9ba43d05d"
+    },
+    ".github/scripts/native_vector_pr841_driver.py": {
+      "bytes": 55727,
+      "path": ".github/scripts/native_vector_pr841_driver.py",
+      "sha256": "4e4d234f11eb83f1bbd0d16cd10624c01414565580598d3d15ce8f79f40e830d"
+    },
+    ".github/scripts/native_vector_pr841_qualification_inputs.py": {
+      "bytes": 6360,
+      "path": ".github/scripts/native_vector_pr841_qualification_inputs.py",
+      "sha256": "778584ea7030bbdff2f9a965b2bf4b46106db1771cf8a5b569e9f95e66bfc4f8"
+    },
+    ".github/scripts/source430_pr841_transfer.py": {
+      "bytes": 25593,
+      "path": ".github/scripts/source430_pr841_transfer.py",
+      "sha256": "f905473304f71aa4000d1ae85bbea4a3c95794d95ac9faf7f1e161688ba15fef"
+    },
+    ".github/scripts/source430_static_transport.py": {
+      "bytes": 16524,
+      "path": ".github/scripts/source430_static_transport.py",
+      "sha256": "00fd444378f9806fcc39018570fae23275909fdbbd2382e1fa434195b33db473"
+    },
+    ".github/scripts/stage_current_emission_ci.py": {
+      "bytes": 13622,
+      "path": ".github/scripts/stage_current_emission_ci.py",
+      "sha256": "256a736a2d05accf38c24769fe4907e48e465d287fc58efd0a5cddca9c9cb64e"
+    },
+    "tools/compact-rust-backend/check_direct_stateful_vector_literal_returns.py": {
+      "bytes": 28906,
+      "path": "tools/compact-rust-backend/check_direct_stateful_vector_literal_returns.py",
+      "sha256": "72a5aae26470e2d2f379f5ae8d48f63e075053b818371a35226a135bb27a350f"
+    },
+    "tools/compact-rust-backend/check_direct_stateful_vector_literal_returns_proof.py": {
+      "bytes": 28658,
+      "path": "tools/compact-rust-backend/check_direct_stateful_vector_literal_returns_proof.py",
+      "sha256": "e0e2b093804afc9a828aa2787b5a47545e4551a51e79024d81b0565d7f97c0ae"
+    },
+    "tools/compact-rust-backend/check_fixture_outputs.py": {
+      "bytes": 32145,
+      "path": "tools/compact-rust-backend/check_fixture_outputs.py",
+      "sha256": "b4f58171c326735327775ccfeb9a81a79e3460e3014b140eebe0d4955677ff25"
+    },
+    "tools/compact-rust-backend/check_stateful_product_vector_widening.py": {
+      "bytes": 32171,
+      "path": "tools/compact-rust-backend/check_stateful_product_vector_widening.py",
+      "sha256": "6d36e81998cc9acaadc583a9e18db6b7095626d5caef91f8d8b5813b669a3559"
+    },
+    "tools/compact-rust-backend/check_stateful_product_vector_widening_proof.py": {
+      "bytes": 28816,
+      "path": "tools/compact-rust-backend/check_stateful_product_vector_widening_proof.py",
+      "sha256": "5d999be51918e7de2cd327c8f064e7cc186ac5bdc56f544679a009ed2303c079"
+    },
+    "tools/compact-rust-backend/current_artifact_composite_gate.py": {
+      "bytes": 24262,
+      "path": "tools/compact-rust-backend/current_artifact_composite_gate.py",
+      "sha256": "22a4fdc9d6869d34ba6aaff0a477d5bb8ab3f63cc9c09c8132690e81fd36eaf6"
+    },
+    "tools/compact-rust-backend/current_artifact_gate.py": {
+      "bytes": 33522,
+      "path": "tools/compact-rust-backend/current_artifact_gate.py",
+      "sha256": "97a513dfe0c89db5b3bc7e08c841c4bbe9bdccadf464b82881d9d864a7c6bd2a"
+    },
+    "tools/compact-rust-backend/current_emission_corpus_epoch_gate.py": {
+      "bytes": 23835,
+      "path": "tools/compact-rust-backend/current_emission_corpus_epoch_gate.py",
+      "sha256": "550a8d4743bfc8b1e392363745cba119d57e7eb65548059f75b90852f07a60d4"
+    },
+    "tools/compact-rust-backend/current_emission_derived_gate.py": {
+      "bytes": 54156,
+      "path": "tools/compact-rust-backend/current_emission_derived_gate.py",
+      "sha256": "cfe18929fbbcb6869ccb16fdca4830cfad13da056813bf34414b92190f7f09f6"
+    },
+    "tools/compact-rust-backend/current_emission_gate.py": {
+      "bytes": 14604,
+      "path": "tools/compact-rust-backend/current_emission_gate.py",
+      "sha256": "abb87f25f793932cbffdaf33a03bce2a3218594e6ab6d4db6fd8a5802a3a5575"
+    },
+    "tools/compact-rust-backend/current_emission_history_bridge.py": {
+      "bytes": 32841,
+      "path": "tools/compact-rust-backend/current_emission_history_bridge.py",
+      "sha256": "47febf139a727da189d711d16612af004077889e70d26a206ceca5badd07bc55"
+    },
+    "tools/compact-rust-backend/current_emission_source430_gate.py": {
+      "bytes": 39112,
+      "path": "tools/compact-rust-backend/current_emission_source430_gate.py",
+      "sha256": "4d7624ce9027f6b044c8cd3a940c7bc1e3b8f52da90ad9713e7ecc8e2d8608b0"
+    },
+    "tools/compact-rust-backend/current_readable_raw.py": {
+      "bytes": 26937,
+      "path": "tools/compact-rust-backend/current_readable_raw.py",
+      "sha256": "b0ced0859143d4e1f77948b852a0aa248b1865eb11788e991246cff490897928"
+    },
+    "tools/compact-rust-backend/current_readable_raw_proof_runtime120.py": {
+      "bytes": 23720,
+      "path": "tools/compact-rust-backend/current_readable_raw_proof_runtime120.py",
+      "sha256": "7f211e561e9992b9d7023a66b4391b8638f770c5af6e90e89c692da43589a661"
+    },
+    "tools/compact-rust-backend/current_readable_raw_runtime_data.py": {
+      "bytes": 11095,
+      "path": "tools/compact-rust-backend/current_readable_raw_runtime_data.py",
+      "sha256": "6707bbc2ebe9d1e49db7cac9b23a07f2938499f72e0f3de95989e08f998ddf87"
+    },
+    "tools/compact-rust-backend/current_readable_raw_runtime_successor.py": {
+      "bytes": 7419,
+      "path": "tools/compact-rust-backend/current_readable_raw_runtime_successor.py",
+      "sha256": "64889ea348cea9de26ff3e405b7439b90e2081b04806d2ad29db492b185b0670"
+    },
+    "tools/compact-rust-backend/current_readable_raw_runtime_view.py": {
+      "bytes": 10285,
+      "path": "tools/compact-rust-backend/current_readable_raw_runtime_view.py",
+      "sha256": "8b4ccf52e080a47294c19de8af762ffedc1303bcbb1d4b3d034cf4677a5b4b92"
+    },
+    "tools/compact-rust-backend/current_readable_raw_v3_selector.py": {
+      "bytes": 13446,
+      "path": "tools/compact-rust-backend/current_readable_raw_v3_selector.py",
+      "sha256": "3a47072b07f2a5692afad2f64a074496a330473101ea6d5a54a2d0439061c2bd"
+    },
+    "tools/compact-rust-backend/current_strict_sources.py": {
+      "bytes": 5879,
+      "path": "tools/compact-rust-backend/current_strict_sources.py",
+      "sha256": "70d821599713c9f3e47455d0cabd60098d8ec35f5872aaf50a7aedac5f3686d1"
+    },
+    "tools/compact-rust-backend/current_vector_family_sources.py": {
+      "bytes": 24549,
+      "path": "tools/compact-rust-backend/current_vector_family_sources.py",
+      "sha256": "120a24b5880a97bd2a1b10774c2e6d200067b103161eb94e1679080cb110fb83"
+    },
+    "tools/compact-rust-backend/current_vector_pr841_family_sources.py": {
+      "bytes": 25154,
+      "path": "tools/compact-rust-backend/current_vector_pr841_family_sources.py",
+      "sha256": "858159fa713b09b77482ffd2bb894e90faea531ee35264dd189b2eb246691ac4"
+    },
+    "tools/compact-rust-backend/current_vector_pr841_qualification.py": {
+      "bytes": 28367,
+      "path": "tools/compact-rust-backend/current_vector_pr841_qualification.py",
+      "sha256": "6a26ba5ee966c515e2740db9896a59867ab06dc4450dc2137b615c34ec6df8f3"
+    },
+    "tools/compact-rust-backend/current_vector_qualification.py": {
+      "bytes": 69895,
+      "path": "tools/compact-rust-backend/current_vector_qualification.py",
+      "sha256": "6f2d9a25aaf80c434634f62f515c12af9c472753335bfa431104eb2a6b6d5da2"
+    },
+    "tools/compact-rust-backend/current_vector_refusals.py": {
+      "bytes": 13272,
+      "path": "tools/compact-rust-backend/current_vector_refusals.py",
+      "sha256": "6616575bdcc714e38357340dd7ef539eb2e4738405b8d1950ca3bc489beb5d4f"
+    },
+    "tools/compact-rust-backend/fixture_inventory.py": {
+      "bytes": 27232,
+      "path": "tools/compact-rust-backend/fixture_inventory.py",
+      "sha256": "0aeb61de4d8c978fa2f864144116c4d3c7e2628c9d63f11f54632768a120a86b"
+    },
+    "tools/compact-rust-backend/fixture_output_audit.py": {
+      "bytes": 7370,
+      "path": "tools/compact-rust-backend/fixture_output_audit.py",
+      "sha256": "1da653fe8e4c41c5efebd148ef0085c85a11275a2d45e3c3e6224ed0262e79b9"
+    },
+    "tools/compact-rust-backend/host_placement.py": {
+      "bytes": 6830,
+      "path": "tools/compact-rust-backend/host_placement.py",
+      "sha256": "f542ec68e75964a9d404d4e0640daef4a5377c3f3078981b7d545c75103fe112"
+    },
+    "tools/compact-rust-backend/normal_unit_identity.py": {
+      "bytes": 9157,
+      "path": "tools/compact-rust-backend/normal_unit_identity.py",
+      "sha256": "354dea171bebd9bd920d938313b21460f5d6c648f9c397dc0ab9d471e59fb15e"
+    },
+    "tools/compact-rust-backend/parity_inventory.py": {
+      "bytes": 34308,
+      "path": "tools/compact-rust-backend/parity_inventory.py",
+      "sha256": "ffdea6f796420951b579fc393646bd9baf46b7ffb17d69eaa40b90a95cfb100b"
+    },
+    "tools/compact-rust-backend/record_compiler_recipe.py": {
+      "bytes": 6104,
+      "path": "tools/compact-rust-backend/record_compiler_recipe.py",
+      "sha256": "0c7903a984f2eed1cc585ef2a9ba5cb67fa5a7fd0ea0a2f22027edc614d0c2a8"
+    },
+    "tools/compact-rust-backend/scope76_current_context.py": {
+      "bytes": 18437,
+      "path": "tools/compact-rust-backend/scope76_current_context.py",
+      "sha256": "d4824da00e1a705d31f9cdec4025221ac436340164684dbb1559e2f16c46decc"
+    },
+    "tools/compact-rust-backend/source430_hydration.py": {
+      "bytes": 48704,
+      "path": "tools/compact-rust-backend/source430_hydration.py",
+      "sha256": "819444746116c3a82ee0d5ceb8906bed0eac1e3074bc1b6e94fad3a9daa372d4"
+    },
+    "tools/compact-rust-backend/source430_pr841_policy.py": {
+      "bytes": 9524,
+      "path": "tools/compact-rust-backend/source430_pr841_policy.py",
+      "sha256": "951dca19ce6eec5d9411c0ed70a99f235c31eee35e5c5c2c86647cc326c4f373"
+    },
+    "tools/compact-rust-backend/source430_pr841_reader.py": {
+      "bytes": 32928,
+      "path": "tools/compact-rust-backend/source430_pr841_reader.py",
+      "sha256": "5be3c6a6cdde6dd623e50fb2a8242a30d151128e6cb025545225691a86233cc4"
+    },
+    "tools/compact-rust-backend/source430_pr841_render.py": {
+      "bytes": 22373,
+      "path": "tools/compact-rust-backend/source430_pr841_render.py",
+      "sha256": "f8bdb3834abcf03bfe32b0faeac46483ea972c40d99b72828481850b94d75f76"
+    },
+    "tools/compact-rust-backend/source430_v2_evidence.py": {
+      "bytes": 26381,
+      "path": "tools/compact-rust-backend/source430_v2_evidence.py",
+      "sha256": "6a4273153f0915d44fba22704c8ba451419fbcd123ea855b1402708e8b11a492"
+    },
+    "tools/compact-rust-backend/source_consumer_gate.py": {
+      "bytes": 9000,
+      "path": "tools/compact-rust-backend/source_consumer_gate.py",
+      "sha256": "68c83a5be35f301a91d507ffc504fcebe9a13d459e8b4c72d8a7b96fe631b17f"
+    },
+    "tools/compact-rust-backend/tests/direct_stateful_vector_literal_returns/capture.mjs": {
+      "bytes": 9008,
+      "path": "tools/compact-rust-backend/tests/direct_stateful_vector_literal_returns/capture.mjs",
+      "sha256": "d2f03090643efc8d78f6dbcc143debd79d63690f40fb98b28127a4ed84fe155f"
+    },
+    "tools/compact-rust-backend/tests/stateful_product_vector_widening/capture.mjs": {
+      "bytes": 9961,
+      "path": "tools/compact-rust-backend/tests/stateful_product_vector_widening/capture.mjs",
+      "sha256": "8c00a359ea3cb242077028ec4d62e523e8031f2f6be6c6ca1759b193248400bb"
+    },
+    "tools/compact-rust-backend/tests/vector-family-current/legacy-harness/prepare_legacy_harness.py": {
+      "bytes": 10065,
+      "path": "tools/compact-rust-backend/tests/vector-family-current/legacy-harness/prepare_legacy_harness.py",
+      "sha256": "ff8d7cf27446740abefc2e52992668158c762e4671223f487505f6b467f5be7c"
+    }
+  },
+  "events": [
+    "pull_request",
+    "schedule",
+    "workflow_dispatch"
+  ],
+  "grant": "PR841_NATIVE_VECTOR_ORIGINAL_OWNERS_ONLY",
+  "inputs": {
+    "actorPeer": {
+      "bytes": 3507,
+      "path": ".github/vector-native-pr841-v1/actor-peer.json",
+      "sha256": "73ae0615aed5e82e08436d8dfc0ec1728f1d624c0fcc90b3bb865dd2602b5497"
+    },
+    "actorPlan": {
+      "bytes": 14990,
+      "path": ".github/vector-native-pr841-v1/actor-plan.json",
+      "sha256": "52c72273d3a27b124c949cb930c255e03a161d628d648c043c4805d0bb3ddadf"
+    },
+    "cohortContext": {
+      "bytes": 4639,
+      "path": ".github/vector-native-pr841-v1/cohort-context.json",
+      "sha256": "44b9423a65baacd469761e75bd404d470b80789f96ff4c6d551c68e1065c5feb"
+    },
+    "runtime": {
+      "bytes": 84545,
+      "path": ".github/vector-native-pr841-v1/runtime.json",
+      "sha256": "dd3c49cc11ddd088aec5326e4787b0227c2e7f347d7e0b3884c71b53cbe8171b"
+    },
+    "software": {
+      "bytes": 3588,
+      "path": ".github/vector-native-pr841-v1/software.json",
+      "sha256": "4b6c3507bcec8c41c3ed46d30949dc1d30249a8185bc0018a33b03f0e3ae8399"
+    },
+    "source430ExpectedRoles": {
+      "bytes": 15890,
+      "path": ".github/pr841-source430-fixture/expected-roles.json",
+      "sha256": "ef0819dd47fea6675c2a834e3bd925598bf698bddda6a65b854d71fb1820f278"
+    },
+    "source430Signature": {
+      "bytes": 870,
+      "path": ".github/pr841-source430-fixture/delegation.json.asc",
+      "sha256": "112600fb4474dd2000d6651c986af23906ed61a215e9d4a094921fe9ff421e90"
+    },
+    "source430Subject": {
+      "bytes": 11837,
+      "path": ".github/pr841-source430-fixture/delegation.json",
+      "sha256": "e526a42c04de48e58233004c74db13407e97d1aadec85c210b86bbdee39a8edc"
+    }
+  },
+  "key": {
+    "bytes": 1704,
+    "fingerprint": "F8851C118C66BF98DB9B1B5DB75A9FB8C6327844",
+    "path": ".github/keys/ledger9-vector-source-signing.asc",
+    "sha256": "b0805d6781792f7cc9d49a864315af1511c5a246975c8415073182061f59cf62"
+  },
+  "notQualifiedFor": [
+    "PROOF",
+    "SDK_MATRIX",
+    "NATIVE_RESULT_WITHOUT_COMPLETED_SERVICE",
+    "SOURCE69_ISSUANCE",
+    "SOURCE430_ISSUANCE",
+    "MERGE",
+    "ACTIVATION"
+  ],
+  "originalOwnerCases": {
+    "literal": 31,
+    "product": 25
+  },
+  "profile": "pr841-runtime120-v1",
+  "python": {
+    "basePrefix": "/usr",
+    "executable": {
+      "bytes": 7468968,
+      "path": "/usr/bin/python3.14",
+      "sha256": "be9a2a5eada8c89c1c399fdfb8397179e877c20d8db0739c802f726d4d0e69fd"
+    },
+    "flags": {
+      "bytecodeOff": true,
+      "ignoreEnvironment": 1,
+      "isolated": 1,
+      "noSite": 1,
+      "noUserSite": 1,
+      "optimize": 0,
+      "safePath": true
+    },
+    "implementation": "cpython",
+    "initialSearchPath": [
+      "/usr/lib/python314.zip",
+      "/usr/lib/python3.14",
+      "/usr/lib/python3.14/lib-dynload"
+    ],
+    "platformTrust": "ROOT_ADMITTED_NON_JOB_WRITABLE_ISOLATED_PYTHON_STDLIB_BOUNDARY",
+    "version": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]"
+  },
+  "repository": "betsudo/compact",
+  "runtime120SHA256": "1b08e84a9ae17d4886f4879c77d2b8512d18428e614a331a116f87c2afb2e549",
+  "schema": "root-delegated-native-vector-pr841-runtime120-policy/v1",
+  "source430Schema": "root-delegated-pr841-runtime120-source430-hydration-policy/v1",
+  "source430Transfer": {
+    "artifactNameTemplate": "pr841-source430-{run_id}-{run_attempt}-{source_sha}",
+    "producerJob": "fixture-freshness",
+    "schema": "pr841-source430-cross-job-transfer/v1",
+    "staticArchive": {
+      "bytes": 84456454,
+      "path": "source430-static.tar.gz",
+      "sha256": "b6dd3cf95c691910324331682bd0640cc4c0446a70c491edb1d244d365bb6b14"
+    },
+    "staticIndex": {
+      "bytes": 28725,
+      "path": "source430-static-index.json",
+      "sha256": "67289fbe394acf1c1a3fbba7c648ae794bb1511cd76eab00ed0d001cddf07773"
+    }
+  },
+  "source69SHA256": "8460b9a651c97b0a65f113aef16211cc3c340d6b5938400ecaa158bf1161f73c",
+  "systemTools": {
+    "git": "/usr/bin/git",
+    "gpg": "/usr/bin/gpg",
+    "gpgv": "/usr/bin/gpgv"
+  },
+  "workflow": {
+    "bytes": 256729,
+    "path": ".github/workflows/build-compiler.yml",
+    "sha256": "42b0e3900a186eaf9f0476c2600c0a275a8fb1c56a02de27bdfdb23f6424bbd5"
+  }
+}

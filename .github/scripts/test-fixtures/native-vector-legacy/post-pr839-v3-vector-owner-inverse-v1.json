@@ -1,0 +1,55 @@
+{
+  "baseCommit": "4ac997b99088aace9b6588b1a406d561f98e8400",
+  "schema": "test-only-post-pr839-v3-vector-owner-inverse/v1",
+  "scope": "Reconstruct only two sealed pre-v3 Vector owner source bodies for historical Scope76 unit controls; no current authority or admission.",
+  "sources": {
+    "tools/compact-rust-backend/check_direct_stateful_vector_literal_returns.py": {
+      "currentBytes": 30313,
+      "currentSHA256": "ff73e985df4b81553e2069475a860a80cf19a47084c2ca71a2eef0b9e83bee23",
+      "predecessorReconstruction": [
+        {
+          "current": "        if sdk is not None:\n            require(sdk._signed_context() == sdk_context\n                    and set(report.get(\"signed_sdk_expectations\", {}))\n                        == {spec[\"source\"] for spec in definitions},\n                    \"complete signed Vector SDK expectations changed during qualification\")\n",
+          "previous": ""
+        },
+        {
+          "current": "            if sdk is None:\n                family_api.validate_sdk(original_source, target)\n            else:\n                report.setdefault(\"signed_sdk_expectations\", {})[name] = sdk.validate_signed(\n                    \"direct_stateful_vector_literal_returns\", name, target)\n",
+          "previous": "            family_api.validate_sdk(original_source, target)\n"
+        },
+        {
+          "current": "    require(not (args.current_readable_raw and args.current_vector_sdk_successor),\n            \"one current Vector SDK expectation profile required\")\n    sdk = sdk_context = None\n    if args.current_vector_sdk_successor:\n        require(not any(key in os.environ for key in (\n            \"COMPACT_CURRENT_READABLE_RAW_EPOCH\", \"COMPACT_VECTOR_FAMILY_SOURCE_EPOCH\",\n            \"COMPACT_EXTENDED_API_SOURCE_EPOCH\", \"COMPACT_EXTENDED_READABLE_SDK_EPOCH\",\n            \"COMPACT_EXTENDED_READABLE_SDK_PROFILE\"))\n            and not any(key.startswith(\"COMPACT_VECTOR_QUALIFICATION_\")\n                        for key in os.environ),\n            \"mixed current Vector SDK expectation profile refused\")\n        import current_vector_sdk_successor as sdk\n        sdk_context = sdk._signed_context()\n    elif args.current_readable_raw:\n",
+          "previous": "    if args.current_readable_raw:\n"
+        },
+        {
+          "current": "    parser.add_argument(\"--current-vector-sdk-successor\", action=\"store_true\")\n",
+          "previous": ""
+        }
+      ],
+      "previousBytes": 28906,
+      "previousSHA256": "72a5aae26470e2d2f379f5ae8d48f63e075053b818371a35226a135bb27a350f"
+    },
+    "tools/compact-rust-backend/check_stateful_product_vector_widening.py": {
+      "currentBytes": 33572,
+      "currentSHA256": "ef2e174aa9bec57f97a6720064cddb150d93de0ab5f3bf20ef4b482c689359a3",
+      "predecessorReconstruction": [
+        {
+          "current": "        if sdk is not None:\n            require(sdk._signed_context() == sdk_context\n                    and set(report.get(\"signed_sdk_expectations\", {}))\n                        == {spec[\"source\"] for spec in definitions},\n                    \"complete signed Vector SDK expectations changed during qualification\")\n",
+          "previous": ""
+        },
+        {
+          "current": "            if sdk is None:\n                family_api.validate_sdk(original_source, target)\n            else:\n                report.setdefault(\"signed_sdk_expectations\", {})[name] = sdk.validate_signed(\n                    \"stateful_product_vector_widening\", name, target)\n",
+          "previous": "            family_api.validate_sdk(original_source, target)\n"
+        },
+        {
+          "current": "    require(not (args.current_readable_raw and args.current_vector_sdk_successor),\n            \"one current Vector SDK expectation profile required\")\n    sdk = sdk_context = None\n    if args.current_vector_sdk_successor:\n        require(not any(key in os.environ for key in (\n            \"COMPACT_CURRENT_READABLE_RAW_EPOCH\", \"COMPACT_VECTOR_FAMILY_SOURCE_EPOCH\",\n            \"COMPACT_EXTENDED_API_SOURCE_EPOCH\", \"COMPACT_EXTENDED_READABLE_SDK_EPOCH\",\n            \"COMPACT_EXTENDED_READABLE_SDK_PROFILE\"))\n            and not any(key.startswith(\"COMPACT_VECTOR_QUALIFICATION_\")\n                        for key in os.environ),\n            \"mixed current Vector SDK expectation profile refused\")\n        import current_vector_sdk_successor as sdk\n        sdk_context = sdk._signed_context()\n    elif args.current_readable_raw:\n",
+          "previous": "    if args.current_readable_raw:\n"
+        },
+        {
+          "current": "    parser.add_argument(\"--current-vector-sdk-successor\", action=\"store_true\")\n",
+          "previous": ""
+        }
+      ],
+      "previousBytes": 32171,
+      "previousSHA256": "6d36e81998cc9acaadc583a9e18db6b7095626d5caef91f8d8b5813b669a3559"
+    }
+  }
+}

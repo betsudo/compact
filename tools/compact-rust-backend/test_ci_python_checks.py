@@ -20,12 +20,37 @@ import ast
 import hashlib
 import json
 from pathlib import Path
+import re
+import tempfile
 import unittest
 
 import ci_python_checks as gate
 
 
 class PublicGateTests(unittest.TestCase):
+    def test_retained_archive_skip_roster_tracks_both_required_artifacts(self):
+        policy = ('test_source430_pr841_policy.Source430Pr841Policy.'
+                  'test_existing_archive_checkout_preserves_signed_pr831_bytes')
+        reader = ('test_source430_pr841_reader.Pr841ReaderSource.'
+                  'test_real_eighty_four_megabyte_archive_streams_with_exact_pin')
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            checkout, static, assembled = (root / name for name in
+                                           ('checkout', 'static', 'assembled'))
+            self.assertEqual(gate.retained_archive_skips(checkout, static, assembled),
+                             {policy, reader})
+            checkout.mkdir()
+            static.mkdir()
+            (static / 'source430-static.tar.gz').touch()
+            self.assertEqual(gate.retained_archive_skips(checkout, static, assembled),
+                             {reader})
+            installed = (assembled / 'tools/compact-rust-backend/tests/'
+                         'current-emission-corpus-source430/evidence/archived239.zip')
+            installed.parent.mkdir(parents=True)
+            installed.touch()
+            self.assertEqual(gate.retained_archive_skips(checkout, static, assembled),
+                             set())
+
     def test_public_workflow_provisions_real_clippy_before_strict_accounting(self):
         workflow = (Path(__file__).resolve().parents[2] /
                     '.github/workflows/rust-backend-checks.yml').read_text()
@@ -41,8 +66,9 @@ class PublicGateTests(unittest.TestCase):
             self.assertNotIn('if:', setup)
             self.assertNotIn('continue-on-error', public)
             self.assertIn('ci_python_checks.py', execution)
-            self.assertIn('timeout-minutes: 15', public)
+            self.assertIn('timeout-minutes: ' + ('60' if lane == 'general' else '15'), public)
             self.assertIn('--diagnostics', execution)
+            self.assertIn('env -u LD_LIBRARY_PATH PYTHONPATH=.github/scripts:tools/compact-rust-backend', execution)
             self.assertIn('path: ${{ runner.temp }}/public-python.json', execution)
             self.assertIn('if-no-files-found: error', execution)
             self.assertNotIn('public-python-progress', execution)
@@ -51,6 +77,11 @@ class PublicGateTests(unittest.TestCase):
             self.assertIn('--lane ' + lane, execution)
             self.assertIn('summary: ${{ steps.public.outputs.summary }}', public)
             self.assertIn('attempt-${{ github.run_attempt }}', execution)
+            if lane == 'general':
+                self.assertIn('fetch-depth: 0', before)
+                self.assertIn('22030293fb7bddd004dd39d054857400e2f345ab', before)
+                self.assertIn('nixpkgs.legacyPackages.x86_64-linux.gnupg', before)
+                self.assertIn('8737081eaa407f1588a36263d1d01391951863648328d2f899135cc9fa79668c', before)
         self.assertIn('needs: [checks, public-python, public-corpus]', workflow)
         self.assertIn("verify_lane_summaries(json.loads(os.environ['RESULTS']), source)", workflow)
         script = Path(__file__).resolve().parents[2] / '.github/scripts/test_native_current75_observation.py'
@@ -62,7 +93,7 @@ class PublicGateTests(unittest.TestCase):
         self.assertEqual(hashlib.sha256(inverse(workflow).encode()).hexdigest(), 'f71f1029b20b7f792a93cec6ecf131e0e8a9f0d4541f5cfb657b408adcac4300')
         with self.assertRaises(ValueError): inverse(workflow.replace('--lane corpus', '--lane all', 1))
 
-    def test_compiler_proof_jobs_fetch_pinned_source_before_broad_python_suite(self):
+    def test_compiler_proof_jobs_require_one_complete_python_gate(self):
         workflow = (Path(__file__).resolve().parents[2] /
                     '.github/workflows/build-compiler.yml').read_text()
         suite = "python3 -m unittest discover -s tools/compact-rust-backend -p 'test_*.py'"
@@ -71,14 +102,48 @@ class PublicGateTests(unittest.TestCase):
                  '672bd0f226f47a7d036c5c074ce71fbe1af1925e')
         object_check = ("git cat-file -e '672bd0f226f47a7d036c5c074ce71fbe1af1925e:"
                         "test-contracts/primitives/field/casts/to_boolean/compile.pass.test.ts'")
-        self.assertEqual(workflow.count(suite), 8)
-        self.assertEqual(workflow.count(fetch), 8)
-        self.assertEqual(workflow.count(object_check), 8)
-        for section in workflow.split(suite)[:-1]:
-            run = section.rsplit('      - name: Resolve locked ledger proof fixtures\n', 1)[-1]
-            self.assertIn(fetch, run)
-            self.assertIn(object_check, run)
-            self.assertLess(run.index(fetch), run.index(object_check))
+        self.assertNotIn(suite, workflow)
+        controls = workflow.split('  python-controls:\n', 1)[1].split('\n  fixture-freshness:\n', 1)[0]
+        self.assertIn('needs: [license-check, source-preflight]', controls)
+        self.assertIn('timeout-minutes: 60', controls)
+        self.assertIn('fetch-depth: 0', controls)
+        self.assertIn('components: clippy, rustfmt', controls)
+        self.assertIn(fetch, controls)
+        self.assertIn('22030293fb7bddd004dd39d054857400e2f345ab', controls)
+        self.assertIn('nixpkgs.legacyPackages.x86_64-linux.gnupg', controls)
+        self.assertLess(controls.index('Realize exact RAW GPGV'),
+                        controls.index('Run all public Python controls once'))
+        self.assertIn('env -u LD_LIBRARY_PATH PYTHONPATH=.github/scripts:tools/compact-rust-backend', controls)
+        self.assertIn('ci_python_checks.py', controls)
+        self.assertIn('--lane all --diagnostics --receipt', controls)
+        self.assertIn('public-python-all.json', controls)
+        self.assertNotIn('continue-on-error', controls)
+        proof_jobs = ('constructor-vector', 'generated-api', 'build', 'product-proofs',
+                      'component-vector-proof', 'outer-vector-proof', 'native-scenarios',
+                      'native-backend')
+        for name in proof_jobs:
+            with self.subTest(job=name):
+                tail = workflow.split('  ' + name + ':\n', 1)[1]
+                next_job = re.search(r'(?m)^  [a-z][a-z0-9-]*:\n', tail)
+                section = tail[:next_job.start() if next_job else len(tail)]
+                self.assertIn('python-controls', section.split('    needs:', 1)[1].split('\n', 1)[0])
+                self.assertIn("needs.python-controls.result == 'success'", section)
+                run = section.split('      - name: Resolve locked ledger proof fixtures\n', 1)[1]
+                self.assertIn(fetch, run)
+                self.assertIn(object_check, run)
+                self.assertLess(run.index(fetch), run.index(object_check))
+                self.assertNotIn(suite, section)
+                if name in ('product-proofs', 'component-vector-proof', 'outer-vector-proof',
+                            'native-scenarios', 'native-backend'):
+                    self.assertLess(section.index('Realize exact RAW GPGV from locked Nix input'),
+                                    section.index('raw-inspect'))
+                    self.assertIn('nixpkgs.legacyPackages.x86_64-linux.gnupg', section)
+                    self.assertIn('8737081eaa407f1588a36263d1d01391951863648328d2f899135cc9fa79668c',
+                                  section)
+        complete = workflow.split('  complete:\n', 1)[1]
+        self.assertIn('python-controls', complete.split('    needs:', 1)[1].split('\n', 1)[0])
+        self.assertIn('PYTHON_RESULT: ${{ needs.python-controls.result }}', complete)
+        self.assertIn('test "$PYTHON_RESULT" = success', complete)
 
     def execute(self, action, expected_skips=frozenset(), *, stream=None, **options):
         class Probe(unittest.TestCase):
@@ -289,5 +354,5 @@ class PublicGateTests(unittest.TestCase):
         self.assertTrue(all(x.startswith(gate.CORPUS_MODULE + ".") for x in parts[1][1]))
         self.assertEqual(parts[0][1], [x for x in ids if not x.startswith(gate.CORPUS_MODULE + ".")])
         self.assertEqual(parts[0][2], parts[1][2])
-        self.assertEqual(set(parts[0][2]["partitions"]["general"]["expected_skips"]), gate.MANUAL_GRAPH_METHODS)
+        self.assertEqual(set(parts[0][2]["partitions"]["general"]["expected_skips"]), gate.EXPECTED_SKIPS)
         self.assertEqual(parts[1][2]["partitions"]["corpus"]["expected_skips"], [])

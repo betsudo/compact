@@ -32,6 +32,16 @@ from unittest.mock import patch
 
 BASE=Path(__file__).resolve().parent
 DATA=BASE/"tests/vector-family-current/legacy-harness/derivation.json"
+OWNER_INVERSE=(BASE.parents[1]/".github/scripts/test-fixtures/native-vector-legacy/"
+               "post-pr839-v3-vector-owner-inverse-v1.json")
+OWNER_INVERSE_SHA256="4ccbd0dcf3d232ca1e8e0efb4592e8a1b045a8f2270d1f88db285d1f3c3c6cf2"
+OWNER_V3_SOURCES={
+    "tools/compact-rust-backend/check_stateful_product_vector_widening.py":
+        "tools/compact-rust-backend/check_stateful_product_vector_widening_sdk_v3.py",
+    "tools/compact-rust-backend/check_direct_stateful_vector_literal_returns.py":
+        "tools/compact-rust-backend/check_direct_stateful_vector_literal_returns_sdk_v3.py",
+}
+OWNER_SOURCES=set(OWNER_V3_SOURCES)
 
 
 def native_materializer():
@@ -44,6 +54,53 @@ def sha(raw):return hashlib.sha256(raw).hexdigest()
 def canon(value):return sha(json.dumps(value,sort_keys=True,separators=(",",":")).encode())
 def require(value,message):
     if not value:raise ValueError(message)
+
+def historical_owner_body(source,actual=None):
+    """Reconstruct only frozen unit inputs; live owner authority stays unchanged."""
+    fixture=OWNER_INVERSE.read_bytes()
+    require(sha(fixture)==OWNER_INVERSE_SHA256,"sealed v3 owner test inverse differs")
+    inverse=json.loads(fixture)
+    require(inverse["schema"]=="test-only-post-pr839-v3-vector-owner-inverse/v1"
+            and inverse["baseCommit"]=="4ac997b99088aace9b6588b1a406d561f98e8400"
+            and set(inverse["sources"])==OWNER_SOURCES and source in OWNER_SOURCES,
+            "v3 owner test inverse scope differs")
+    row=inverse["sources"][source]
+    if actual is None:actual=(BASE.parents[1]/OWNER_V3_SOURCES[source]).read_bytes()
+    require(len(actual)==row["currentBytes"] and sha(actual)==row["currentSHA256"],
+            "live v3 owner differs before historical test inverse")
+    text=actual.decode()
+    for edit in row["predecessorReconstruction"]:
+        require(edit["current"] and text.count(edit["current"])==1,
+                "unique v3 owner test inverse edit required")
+        text=text.replace(edit["current"],edit["previous"],1)
+    previous=text.encode()
+    require(len(previous)==row["previousBytes"] and sha(previous)==row["previousSHA256"],
+            "historical v3 owner test inverse result differs")
+    require(previous==(BASE.parents[1]/source).read_bytes(),
+            "restored historical owner differs from v3 inverse")
+    return previous
+
+def historical_scope76_root(root):
+    """Stage the exact frozen inputs for the original five-body unit check."""
+    data=json.loads(DATA.read_bytes())
+    paths={"tools/compact-rust-backend/tests/vector-family-current/legacy-harness/derivation.json",
+           "tools/compact-rust-backend/tests/vector-family-current/legacy-harness/prepare_legacy_harness.py"}
+    paths.update(spec["source"] for spec in data["specs"])
+    for row in data["scope"]["entries"]:
+        if row["kind"] not in ("original","frontend-refusal"):continue
+        paths.add(row["path"])
+        if row["kind"]=="original":
+            paths.add("tools/compact-rust-backend/tests/"+row["family"]+
+                      "/goldens/"+row["name"]+"/source-ir.json")
+        elif "historicalLicense" in row:
+            license=row["historicalLicense"]
+            paths.update(license[key] for key in ("rawPath","manifestPath","helperPath"))
+    for source in paths:
+        body=(BASE.parents[1]/source).read_bytes()
+        if source in OWNER_SOURCES:body=historical_owner_body(source)
+        target=root/source;target.parent.mkdir(parents=True,exist_ok=True)
+        target.write_bytes(body);target.chmod(0o644)
+    return root
 
 def guard():
     data=json.loads(DATA.read_bytes());functions=[]
@@ -68,8 +125,9 @@ def materialized_guards(root,return_texts=False):
     materialization=compile(ast.Module(body=loop.body[start:start+4],type_ignores=[]),str(generator),"exec")
     functions=[];texts=[]
     for spec in data["specs"][1:]:
-        actual=(BASE.parents[1]/spec["source"]).read_bytes()
-        source=native_materializer().current_owner_before_raw(actual,spec["source"]).decode()
+        actual=(BASE.parents[1]/OWNER_V3_SOURCES[spec["source"]]).read_bytes()
+        source=native_materializer().current_owner_before_raw(
+            historical_owner_body(spec["source"],actual),spec["source"]).decode()
         assert sha(source.encode())==data["currentRoutingInverse"][spec["source"]]["currentSHA256"]
         for edit in reversed(data["currentRoutingInverse"][spec["source"]]["edits"]):
             assert source[edit["start"]:edit["end"]]==edit["old"]
@@ -357,7 +415,7 @@ class CurrentOwnerPreinverseTests(unittest.TestCase):
         self.assertEqual(pin["sha256"],"7cbd29f7fae2067d45665ca84b81071f76cceac43738c1b13e5d8e01b5254128")
         self.assertEqual(set(current.CURRENT_OWNER_PREINVERSE),{s["source"]for s in data["specs"][1:]})
         for spec in data["specs"][1:]:
-            actual=(BASE.parents[1]/spec["source"]).read_bytes()
+            actual=historical_owner_body(spec["source"])
             prior=current.current_owner_before_raw(actual,spec["source"])
             inverse=data["currentRoutingInverse"][spec["source"]]
             self.assertEqual(sha(actual),current.CURRENT_OWNER_PREINVERSE[spec["source"]]["currentSHA256"])
@@ -373,9 +431,10 @@ class CurrentOwnerPreinverseTests(unittest.TestCase):
     def test_old_body_or_mutated_current_body_cannot_use_new_transition(self):
         current=native_materializer()
         for source in current.CURRENT_OWNER_PREINVERSE:
-            actual=(BASE.parents[1]/source).read_bytes()
+            live=(BASE.parents[1]/OWNER_V3_SOURCES[source]).read_bytes()
+            actual=historical_owner_body(source,live)
             prior=current.current_owner_before_raw(actual,source)
-            for body in (prior,actual+b"\n",actual.replace(current.CURRENT_OWNER_OPTIN,b"",1),
+            for body in (live,prior,actual+b"\n",actual.replace(current.CURRENT_OWNER_OPTIN,b"",1),
                          actual.replace(current.CURRENT_OWNER_OPTIN,current.CURRENT_OWNER_OPTIN*2,1)):
                 with self.subTest(source=source,sha256=sha(body)),self.assertRaisesRegex(ValueError,"whole current-v3 owner"):
                     current.current_owner_before_raw(body,source)
@@ -421,8 +480,9 @@ class CurrentOwnerPreinverseTests(unittest.TestCase):
 
     def test_all_five_bodies_equal_original_frozen_materialization(self):
         import scope76_current_context as frozen
-        driver=native_materializer();root=BASE.parents[1]
+        driver=native_materializer()
         with tempfile.TemporaryDirectory() as directory:
+            root=historical_scope76_root(Path(directory).resolve()/"source")
             output=Path(directory).resolve()/"harness"
             hold=frozen.Snapshot()
             actual,receipts,data_pin=driver._prepare_current_bodies(root,output,hold)

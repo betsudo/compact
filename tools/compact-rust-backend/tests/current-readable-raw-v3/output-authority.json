@@ -1,0 +1,68 @@
+{
+  "basisView": {
+    "bytes": 2667,
+    "mode": "100644",
+    "path": "tools/compact-rust-backend/tests/current-readable-raw-v3/runtime-view.json",
+    "sha256": "f867eccf1db577bd753670267a8f2586f0ccf8ef71d3bcfef014ac06ca4dcbfa"
+  },
+  "captureHeads": [
+    "33b52483063838ef872ce051a8734c46ab2bc2e6",
+    "89975ea34534e2c004c67c68c1edbce54bb489d3"
+  ],
+  "gpgvBinaries": {
+    "Darwin/arm64": {
+      "bytes": 557232,
+      "path": "/opt/homebrew/Cellar/gnupg/2.5.24_1/bin/gpgv",
+      "sha256": "e4596cdf9543e1d6349c775913ef1d19a8c9f428b86e936fb4aca2187660e97c"
+    },
+    "Linux/aarch64": {
+      "bytes": 527184,
+      "path": "/usr/bin/gpgv",
+      "sha256": "26999f2766739b3df31c6c355856440bbd7377a5a19ebcf3f6cfe4cfb3c42f69"
+    },
+    "Linux/x86_64": {
+      "bytes": 643472,
+      "path": "/nix/store/hafxwi09djh8aknfm7lkii9qdnslv4hn-gnupg-2.4.8/bin/gpgv",
+      "sha256": "8737081eaa407f1588a36263d1d01391951863648328d2f899135cc9fa79668c"
+    }
+  },
+  "grant": "RAW_OUTPUT_EXPECTATIONS_ONLY",
+  "key": {
+    "bytes": 1704,
+    "mode": "100644",
+    "path": ".github/keys/ledger9-vector-source-signing.asc",
+    "sha256": "b0805d6781792f7cc9d49a864315af1511c5a246975c8415073182061f59cf62"
+  },
+  "keyring": {
+    "bytes": 1198,
+    "mode": "100644",
+    "path": ".github/keys/ledger9-vector-source-signing.gpg",
+    "sha256": "ebf4f56c2a0374e51f43da72fa76e9df4e9faf94b9b8afb89f8aadf9450011c0"
+  },
+  "notQualifiedFor": [
+    "READABLE_SDK",
+    "VECTOR_PROOFS",
+    "SOURCE430",
+    "SDK_PROOF_VERIFICATION",
+    "FUNDED_APPLICATION",
+    "PUBLIC_ENTRYPOINT",
+    "TWO_CONTRACT_FINALIZATION",
+    "NATIVE_LINUX_INTEGRATION",
+    "CARGO_FEATURE",
+    "GENERATED_RUST_BINDINGS",
+    "FORMATTED_LIBRARY"
+  ],
+  "originalRefusals": 2,
+  "repository": "betsudo/compact",
+  "reviewedRawLibraries": 76,
+  "schema": "compact-current-raw-v3-output-authority/v1",
+  "selectedOwnerRows": 25,
+  "selectedSourceRows": 22,
+  "selectorCode": {
+    "bytes": 13446,
+    "mode": "100644",
+    "path": "tools/compact-rust-backend/current_readable_raw_v3_selector.py",
+    "sha256": "3a47072b07f2a5692afad2f64a074496a330473101ea6d5a54a2d0439061c2bd"
+  },
+  "signer": "F8851C118C66BF98DB9B1B5DB75A9FB8C6327844"
+}

@@ -18,9 +18,12 @@
 import ast
 import importlib.util
 import json
+import os
 from pathlib import Path
 import re
+import subprocess
 import tempfile
+import textwrap
 import unittest
 
 
@@ -37,26 +40,32 @@ class VectorLinuxWorkflowControls(unittest.TestCase):
     def test_exact_sha_trigger_and_fail_closed_graph(self):
         text = WORKFLOW.read_text()
         self.assertIn("'codex/ledger9-vector-linux/*'", text)
+        self.assertIn("'codex/ledger9-runtime120-capture/*'", text)
         self.assertIn('refs/heads/codex/ledger9-vector-linux/$SOURCE_SHA', text)
+        self.assertIn('refs/heads/codex/ledger9-runtime120-capture/$SOURCE_SHA', text)
         self.assertIn('test "$EXPECTED_SHA" = "$SOURCE_SHA"', text)
         self.assertIn("fetch-depth: 0", text)
         pinned_fetch = ("git fetch --no-tags --depth=1 "
                         "https://github.com/LFDT-Minokawa/compact.git "
                         "672bd0f226f47a7d036c5c074ce71fbe1af1925e")
         self.assertEqual(text.count(pinned_fetch), 2)
-        self.assertEqual(text.count("bash .github/scripts/trust_vector_source_key.sh"), 2)
+        self.assertEqual(text.count("bash .github/scripts/trust_vector_source_key.sh"), 3)
         self.assertIn("git cat-file -e '672bd0f226f47a7d036c5c074ce71fbe1af1925e^{commit}'", text)
         preflight = text.split("  source-preflight:\n", 1)[1].split("  compiler-linux:\n", 1)[0]
         producer = text.split("  compiler-linux:\n", 1)[1].split("  vector-semantics:\n", 1)[0]
-        consumer = text.split("  vector-semantics:\n", 1)[1].split("  complete:\n", 1)[0]
+        consumer = text.split("  vector-semantics:\n", 1)[1].split("  runtime120-capture:\n", 1)[0]
+        capture = text.split("  runtime120-capture:\n", 1)[1].split("  complete:\n", 1)[0]
+        self.assertIn("Runtime120 readable and Vector56 native x86 capture only", capture)
+        self.assertIn("ledger9-runtime120-readable-vector56-capture-", capture)
         complete = text.split("  complete:\n", 1)[1]
         self.assertLess(preflight.index(pinned_fetch), preflight.index("git cat-file -e"))
         self.assertLess(consumer.index(pinned_fetch), consumer.index("compiler_closure.py import"))
         self.assertIn("test_vector_linux_workflow.py", preflight)
+        self.assertIn("compatibility_record()['ledger_version'] == 'ledger-9.1.0.2'", preflight)
         self.assertIn("needs: source-preflight", producer)
         self.assertIn("uses: ./.github/workflows/compiler-producer.yml", producer)
         self.assertIn("system: x86_64-linux", producer)
-        self.assertIn("export-shell: true", producer)
+        self.assertIn("export-shell: ${{ !startsWith(github.ref, 'refs/heads/codex/ledger9-runtime120-capture/') }}", producer)
         self.assertIn("needs: [source-preflight, compiler-linux]", consumer)
         for source in ("artifact-id", "shell-artifact-id", "producer-attempt"):
             self.assertIn("needs.compiler-linux.outputs." + source, consumer)
@@ -66,12 +75,44 @@ class VectorLinuxWorkflowControls(unittest.TestCase):
         self.assertIn("nix build --no-link .#runtime.package", consumer)
         self.assertIn("record_compiler_recipe.py", consumer)
         self.assertIn("verify_vector_linux_receipts.py", consumer)
+        self.assertIn("!startsWith(github.ref, 'refs/heads/codex/ledger9-runtime120-capture/')", consumer)
         self.assertIn('tee "$RUNNER_TEMP/vector-semantic-evidence/$gate.stdout.log"', consumer)
         self.assertIn('--gate-log "$RUNNER_TEMP/vector-semantic-evidence/$gate.stdout.log"', consumer)
         self.assertIn("--all \"$RUNNER_TEMP/vector-semantic-evidence\"", consumer)
-        self.assertIn("if: ${{ always() }}", complete)
+        self.assertIn("if: ${{ always() && !startsWith(github.ref, 'refs/heads/codex/ledger9-runtime120-capture/') }}", complete)
         for owner in ("PREFLIGHT_RESULT", "PRODUCER_RESULT", "VECTOR_RESULT"):
             self.assertIn('test "$' + owner + '" = success', complete)
+        self.assertIn("startsWith(github.ref, 'refs/heads/codex/ledger9-runtime120-capture/')", capture)
+        self.assertIn("needs: [source-preflight, compiler-linux]", capture)
+        self.assertIn("compiler_closure.py import", capture)
+        self.assertIn("--run-id \"$GITHUB_RUN_ID\" --run-attempt \"$GITHUB_RUN_ATTEMPT\"", capture)
+        self.assertIn("record_compiler_recipe.py", capture)
+        self.assertIn("capture_readable16_runtime120.py", capture)
+        self.assertIn("capture_vector56_runtime120.py", capture)
+        self.assertIn("runtime120-compiler-recipe/receipt.json", capture)
+        self.assertIn("runtime120-readable16-capture/", capture)
+        self.assertIn("runtime120-vector56-capture/", capture)
+
+    def test_actual_preflight_shell_accepts_only_exact_sha_refs(self):
+        text = WORKFLOW.read_text()
+        step = text.split("      - name: Require explicitly selected exact commit\n", 1)[1]
+        step = step.split("      - name: Checkout exact source", 1)[0]
+        script = textwrap.dedent(step.split("        run: |\n", 1)[1])
+        sha = "a" * 40
+
+        def accepted(event, ref, expected=""):
+            env = dict(os.environ, EVENT_NAME=event, SOURCE_REF=ref,
+                       SOURCE_SHA=sha, EXPECTED_SHA=expected)
+            return subprocess.run(["bash", "-euo", "pipefail", "-c", script],
+                                  env=env, capture_output=True).returncode == 0
+
+        self.assertTrue(accepted("push", "refs/heads/codex/ledger9-vector-linux/" + sha))
+        self.assertTrue(accepted("push", "refs/heads/codex/ledger9-runtime120-capture/" + sha))
+        self.assertFalse(accepted("push", "refs/heads/codex/ledger9-runtime120-capture/" + "b" * 40))
+        self.assertFalse(accepted("push", "refs/heads/codex/ledger9-runtime120-capture/" + sha + "/extra"))
+        self.assertFalse(accepted("push", "refs/heads/another/" + sha))
+        self.assertTrue(accepted("workflow_dispatch", "refs/heads/main", sha))
+        self.assertFalse(accepted("workflow_dispatch", "refs/heads/main", "b" * 40))
 
     def test_exact_gate_roster_and_shared_cargo_cli(self):
         text = WORKFLOW.read_text()

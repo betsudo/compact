@@ -40,10 +40,19 @@ def _current_raw_authority():
     if _RAW_AUTHORITY is None:
         if "COMPACT_CURRENT_READABLE_RAW_EPOCH" not in os.environ:
             return None
-        import current_readable_raw
-        _RAW_AUTHORITY = current_readable_raw
+        if os.environ["COMPACT_CURRENT_READABLE_RAW_EPOCH"].startswith("pr841-runtime120-v1:"):
+            import current_readable_raw_proof_runtime120 as current_raw
+        else:
+            import current_readable_raw as current_raw
+        _RAW_AUTHORITY = current_raw
     _RAW_AUTHORITY.selected()  # Refuse marker removal/mutation after selection.
     return _RAW_AUTHORITY
+
+
+def _formatted_fixture(authority, original, owner, baseline, pin):
+    if authority is None:
+        return original
+    return authority.expected_formatted(owner, baseline, pin)
 
 
 def prove_stateful_assert(
@@ -276,8 +285,11 @@ def _check_effectful_current_artifacts(output: Path, registration, *, run) -> No
     old_pin = {"path": str(registration.generated_library.relative_to(root)),
                "bytes": registration.generated_library.stat().st_size,
                "sha256": expected, "mode": "100644"}
-    expected_formatted = (registration.generated_library.read_bytes() if authority is None else
-        authority.expected_formatted("typed:effectful-return", baseline, old_pin))
+    # The historical flat fixture remains byte-pinned above; the selected
+    # current output must match its separately signed formatted body.
+    expected_formatted = _formatted_fixture(
+        authority, registration.generated_library.read_bytes(),
+        "typed:effectful-return", baseline, old_pin)
     if formatted.read_bytes() != expected_formatted:
         raise ValueError("effectful current generated Rust differs from selected flat library")
     source_consumer_gate.check_input_fingerprints([registration])

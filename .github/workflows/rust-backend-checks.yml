@@ -291,7 +291,7 @@ jobs:
     if: ${{ !(github.event_name == 'workflow_dispatch' && (inputs.current75_inventory_only == true || inputs.native_compiler_material_only == true || inputs.native_current75_observation_only == true || inputs.native_captured_consumers_only == true || inputs.source430_inputs_only == true)) }}
     name: Rust / public Python controls
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 60
     permissions:
       contents: read
     outputs:
@@ -301,12 +301,30 @@ jobs:
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Fetch pinned upstream comparison commit
         run: git fetch --no-tags --depth=1 https://github.com/LFDT-Minokawa/compact.git 672bd0f226f47a7d036c5c074ce71fbe1af1925e
+      - name: Fetch archived candidate for retained controls
+        run: |
+          git fetch --no-tags --depth=1 https://github.com/LFDT-Minokawa/compact.git 22030293fb7bddd004dd39d054857400e2f345ab
+          git cat-file -e '22030293fb7bddd004dd39d054857400e2f345ab:test-contracts/primitives/field/casts/to_boolean/compile.pass.test.ts'
       - name: Install pinned Python
         uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
         with:
           python-version: '3.13'
+      - name: Setup Nix for pinned RAW verifier
+        uses: ./.github/actions/setup-nix-cache
+        with:
+          skip_cache: 'true'
+      - name: Realize exact RAW GPGV from locked Nix input
+        shell: bash
+        run: |
+          set -euo pipefail
+          verifier=$(env -u LD_LIBRARY_PATH nix build --no-link --print-out-paths --impure --expr 'let f = builtins.getFlake (toString ./.); in f.inputs.nixpkgs.legacyPackages.x86_64-linux.gnupg')
+          test "$verifier" = /nix/store/hafxwi09djh8aknfm7lkii9qdnslv4hn-gnupg-2.4.8
+          test -x "$verifier/bin/gpgv"
+          test "$(/usr/bin/stat -c %s -- "$verifier/bin/gpgv")" = 643472
+          printf '%s  %s\n' '8737081eaa407f1588a36263d1d01391951863648328d2f899135cc9fa79668c' "$verifier/bin/gpgv" | /usr/bin/sha256sum --check --strict
       - name: Test workflow and header controls
         run: python3 -B -m unittest discover -s scripts -p 'test_*.py' -v
       - name: Install pinned Rust for real Python Clippy regression
@@ -317,7 +335,7 @@ jobs:
       - name: Run public unit and sidecar controls
         id: public
         run: |
-          python3 -B tools/compact-rust-backend/ci_python_checks.py \
+          env -u LD_LIBRARY_PATH PYTHONPATH=.github/scripts:tools/compact-rust-backend python3 -B tools/compact-rust-backend/ci_python_checks.py \
             --receipt "$RUNNER_TEMP/public-python.json" --diagnostics --lane general
       - name: Upload public check accounting
         if: always()
@@ -358,7 +376,7 @@ jobs:
       - name: Run public unit and sidecar controls
         id: public
         run: |
-          python3 -B tools/compact-rust-backend/ci_python_checks.py \
+          env -u LD_LIBRARY_PATH PYTHONPATH=.github/scripts:tools/compact-rust-backend python3 -B tools/compact-rust-backend/ci_python_checks.py \
             --receipt "$RUNNER_TEMP/public-python.json" --diagnostics --lane corpus
       - name: Upload public check accounting
         if: always()

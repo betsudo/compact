@@ -1,5 +1,241 @@
 # Ledger 9 adoption on the Rust AST line
 
+## PR #841 first proof-owner Code roster — 30 December 2026
+
+Signed clean local `06947cc2` adds the 21 missing Python modules and one
+Node capture script for the first component-product proof owner's finite
+Code graph. All 77 manifest rows, the Rust/native selector pins, eight
+manifest workflow guards and nine native-entry workflow hashes verify.
+Combined focused checks pass 43/43 on Mac and 42 pass with one existing GPG
+skip in offline Docker Linux arm64. Independent source review passed; see
+`ledger9-pr841-first-proof-owner-code-roster-20261230/canonical-review-06947cc2-20261230.md`.
+
+This is a source roster only. The Nix Python owner and child still need
+retained-byte process launches; the distinct RAW input signature, Source430
+and native Vector authorities, native x86, genuine proof/funded application
+and hosted CI remain open.
+
+## PR #841 compiled RAW data admission — 30 December 2026
+
+Signed clean local `00ea66a4` integrates the independently reviewed Rust
+runtime gate over all 82 RAW slices actually embedded by rustc. Its fixed
+roster digest was independently derived from the signed v3 output pins; a
+real-Cargo synthetic late-mutation probe embeds changed owner, family and
+metadata bytes and then refuses them at selected runtime use. The exact
+candidate tree passes Mac Rust 1.99 offline Cargo check. Focused canonical
+source checks pass 39/39 on Mac and 38 pass with one existing GPG skip in
+offline Docker Linux arm64. Evidence:
+`ledger9-pr841-runtime-admission-20261230/canonical-integration-00ea66a4-20261230.md`.
+
+This is runtime data integrity, not full same-UID code integrity: generated
+or committed Rust code still needs trusted build custody. The distinct PR841
+RAW proof-input signature, proof-owner process binding, Source430/native
+Vector authorities, native x86, positive proofs/funded application and
+hosted CI remain open. Published draft #841 has not received this local work.
+
+## PR #841 retained Source430 and RAW import checkpoint — 29 December 2026
+
+At signed clean local `078ed215`, both Source430 hydrate/consume steps run
+SHA-pinned retained entry bytes, and the Rust RAW selector imports its five
+transitive sibling modules from fixed retained bytes under an isolated Python
+path. The earlier local-module shadowing candidate was rejected in review;
+the repaired successor passed independent source review. Combined workflow,
+RAW and Source430 tests pass 59/59 on macOS arm64 and 58 pass with one existing
+GPG skip in offline Docker Linux arm64. All 55 Code rows and eight workflow
+guards match. See the local receipt
+`ledger9-pr841-rust-transitive-import-20261229/canonical-integration-078ed215-20261229.md`.
+
+The Rust `include_bytes!` compilation read and later proof-owner processes
+remain unbound at use. The distinct RAW input policy, Source430 F885 and
+native Vector signatures/cohort are absent. This is source-only; no native
+x86, fresh proof, funded application/replay or final hosted CI is qualified.
+
+## PR #841 Source430 entry pin and Rust selector boundary — 29 December 2026
+
+The signed clean local head `5a3325876` binds both Source430 workflow entry
+guards to the committed entry digest. Its focused workflow suite passes 14/14
+on macOS arm64, offline Docker Linux arm64 and emulated `linux/amd64`.
+The preceding reviewed Rust `build.rs` slice retains the RAW selector bytes
+for inspect and emit; its 55-row Code manifest and eight workflow guards
+verify. Combined source checks passed 57/57 on Mac and Docker Linux arm64.
+The separate RAW policy/signature, transitive imports, Rust `include_bytes!`
+reads and proof-owner process imports remain open. No native x86, fresh
+proof, funded application or hosted CI is qualified by this source work.
+
+## PR #841 retained-byte RAW workflow checkpoint — 29 December 2026
+
+The clean signed canonical local head `05f7b838` extends the `bd483547`
+Source430/native Vector integration. Seven RAW proof workflow preflights now
+launch a retained-byte closed entry before importing the selector. An
+independent review passed for these exact source bytes only. At this head,
+focused checks passed 55/55 on macOS arm64, 15/15 in offline Docker Linux
+arm64 and 15/15 in offline emulated Docker `linux/amd64`. The retained receipt
+is `ledger9-pr841-raw-proof-selector-20261229/canonical-closed-bootstrap-05f7b838-20261229.md`
+under local evidence.
+
+The distinct RAW input-selection policy and signature are absent, so the
+routes still refuse before proof execution. Rust `build.rs` and proof-owner
+imports need separate exact-byte binding at use. Two Source430 zero-hash
+workflow guards remain. The published older draft #841 is red; this local
+checkpoint does not qualify a fresh proof, native x86 execution, funded
+default-strict application/replay or hosted CI.
+
+## PR #841 canonical local source checkpoint — 29 December 2026
+
+PR #839 is merged; draft #841 is still published at its older failing head.
+The signed canonical implementation commit `bd483547` integrates the separately
+reviewed Source430 cross-job transfer and versioned native Vector selector.
+Its 26-file, +4,482/−59-line delta has the same tree (`a36739c8`) as the
+independently reviewed source head `2eeb695`. The new closed native entry
+authenticates the same-run fixture artifact, its signed Source430 inputs,
+seven output roles and transfer receipt. The proof selector rechecks that
+transfer against the signed native policy and completed admission. The old
+signed native120 family source remains byte-for-byte intact.
+
+At the integration head, focused source and refusal tests passed 40/40 on
+macOS arm64, offline Docker Linux arm64 and emulated Docker `linux/amd64`.
+The original signed native120 suite passed 7/7 on Mac and Docker arm64.
+These are source checks; the emulated run is not native x86 qualification.
+The combined security review and workflow source audit passed for this
+source-only boundary. The verification receipt is
+`ledger9-pr841-native-vector-successor-20261230/canonical-integration-bd483547-20261229.md`
+under local evidence.
+
+Freeze the exact workflow and closed-entry hashes before issuing the
+Source430 F885 subject, signature and expected roles. Then freeze the cohort
+with its expectation pins and issue the native Vector Root subject and
+signature. The workflow still has two Source430 zero-hash guards and absent
+signed-input preflight holds; RAW proof routes still refuse. No new seven-body
+native x86 issuance, final-head proof, funded strict application/replay or
+hosted CI result is claimed. Draft #841 is not merge-ready. Public generated
+EntryPoint invocation and the real secure two-contract gate remain held.
+
+## Earlier PR #841 local successor source — 29 December 2026
+
+PR #839 is merged. Draft #841 is still the only active PR and is not ready to
+merge. At clean signed local `b6f220fe1`, a distinct Source430 native issuer
+and closed full75/67 consumer are implemented without changing the sealed
+PR831 path. The future subject binds the existing readable75 manifest and
+archive. Source/refusal suites ran 52 tests on macOS arm64 (one fixture skip)
+and 52 in offline Linux arm64 Docker (two fixture/tool skips); the shared
+fixture-audit controls passed 21/21 on each.
+
+The versioned RAW proof-input routes now cover the first component route,
+seven fixed Vector routes, the nested route, three named shards with their 26
+original children, and the wallet-only core route. At local `e87b7c792`,
+focused source/refusal checks passed 30/30 and original proof-command checks
+28/28 on each of macOS arm64 and offline Linux arm64 Docker. The signed v3 RAW
+policy grants output expectations only; the separate proof-input policy does
+not yet exist. The two native Vector family proof routes remain held.
+
+At that earlier head, the Source430 Root subject/expected roles, workflow and
+native Vector authority were not frozen or signed. No new seven-body issuance, positive
+signed reader run, final-head proof, funded strict application/replay or
+native x86 qualification is claimed. Keep the original PR831 physical-pin
+refusal, then qualify the final workflow and policies before hosted CI. Public
+EntryPoint invocation and real secure two-contract joint finalization remain
+held. See the [status digest](../ledger9-status.md) for the current public
+summary.
+
+## Current Ledger 9 runtime-120 gate — 28 December 2026
+
+PR #839 is merged; #841 is the only active draft. Nine published failing
+leaves reach the historical PR831 RAW physical-pin guard, which correctly
+refuses the changed runtime. Local signed successor work at `5afb9464` retains
+the original readable16 fixtures and validates the 69+120 source cohort and
+838 runtime input paths. A separate Root-signed policy authenticates 108 golden
+expectations only. Independent native x86 capture at `e9406c` matches all 56
+original Vector cases, 565 stable members
+and 168 root-bound roles. Its separate signed policy grants original output
+expectations only; it does not grant SDK, proof or application status.
+
+At clean signed `5afb9464`, a fresh one-use Root-signed Mac arm64 GO executed
+the original constant-vector-projection SDK checker. Independent post-run audit
+matched seven whole-file goldens, 17 Rust consumer tests, TypeScript 5 pure,
+7 stateful and 3 refusal cases, source and compile-fail refusals, generated
+Rust and TypeScript, and 2,356 physical premise hashes. Reuse of that GO was
+refused. The retained audit is
+`pr841-adapter-independent-postrun-20261228/audit.json` under the Ledger 9
+shared call-proof evidence. This qualifies one local non-proof SDK owner only;
+it grants no proof, funded application or native Linux status.
+
+At clean signed `52054a8f`, a separate one-use GO executed the original
+constant-valued-vector-indices owner. Independent audit matched its seven
+whole-file goldens, generated Rust and TypeScript, 17 Rust consumer tests,
+TypeScript 5 pure/7 stateful/3 refusal cases, source and compile-fail
+refusals, and the selected source premise. Reusing the GO refused before a
+child started. Its rebuildable 2.0 GiB Cargo target was cleaned; receipts
+and generated outputs remain. This is a second Darwin arm64 non-proof SDK
+result only. Both passes retain their exact historical source heads.
+
+At clean signed `e7aa42ca`, the Map size expression owner ran with another
+one-use GO. Independent audit matched all ten original whole-file goldens,
+generated Rust and TypeScript, eight Rust consumer tests, TypeScript 19
+stateful/2 boundary/4 refusal cases, source and compile-fail refusals, and
+the signed claim and toolchain chain. Same-GO reuse refused before a child
+started. The rebuildable 1.8 GiB Cargo target was cleaned. This is a third
+Darwin arm64 non-proof SDK result only, at its own source head.
+
+At clean signed `d5ef1b39`, the Field return wrappers owner ran under its
+own one-use GO. Independent audit matched seven original whole-file goldens,
+generated Rust and TypeScript, one Rust consumer test measuring 36 cases,
+135 routes and 56 replays, 36 TypeScript rows, source and compile-fail
+refusals, Clippy and the signed claim chain. Same-GO reuse refused before a
+child started. Its rebuildable 1.9 GiB Cargo target was cleaned. This is a
+fourth Darwin arm64 non-proof SDK result only, at its own source head.
+
+At clean signed `047a0592`, the tuple return wrappers owner passed another
+one-use Mac SDK run. Independent audit matched all ten original whole-file
+goldens, generated Rust and TypeScript, 42 TypeScript cases and one Rust
+consumer measuring 42 cases, 159 routes and 68 replays. Both changed
+TypeScript tuple components, eight source refusals, five compile refusals,
+Clippy and the signed claim chain passed. Integrated local checks passed
+51/51 with one expected skip on Mac and 9/9 in Docker Linux ARM64. Same-GO
+reuse was refused by the existing-output preflight before a second child;
+claim and report hashes stayed unchanged. Its rebuildable 1.9 GiB Cargo
+target was cleaned. This is a fifth Darwin arm64 non-proof SDK result only;
+the exact source head is retained in the audit receipt.
+
+At clean signed `96e5490e`, the Unit mutation initializer owner passed its
+one-use Mac SDK run. Independent audit matched all 17 original whole-file
+goldens, generated Rust and TypeScript with 38 assets, 95 TypeScript rows and
+one Rust consumer measuring 95 cases, 344 routes and 126 replays. It retained
+the changed TypeScript result refusal, four source refusals, two statement
+admissions in Rust and TypeScript with strict Clippy, six compile refusals and
+the signed claim chain. Integrated Mac source/refusal checks passed 58/58 with
+one expected skip; Docker Linux ARM64 focused checks passed 9/9. Same-GO
+reuse refused before a second child on the existing output, leaving claim and
+report hashes unchanged. Its rebuildable 1.9 GiB target was cleaned. This is
+a sixth Darwin arm64 non-proof SDK result only at its exact source head.
+
+At clean signed `71c908ea`, the direct-Fold owner passed the seventh one-use
+Mac SDK run. Independent audit matched all 50 original whole-file goldens,
+all 21 generated source families and their Rust/TypeScript pairs, 50 Rust
+consumer tests, TypeScript 50 stateful/37 success/13 refusal cases, and two
+legacy tests measuring 16 cases/32 routes/3 replays. The eight source
+refusals, nine compile refusals, changed TypeScript result, Clippy, kernel
+controls and signed claim chain passed. Integrated Mac source/refusal checks
+passed 65/65 with one expected skip; Docker Linux ARM64 focused checks passed
+9/9. Same-GO reuse refused before a second child on the existing output,
+leaving claim and report hashes unchanged. Its exclusive 3.1 GiB Cargo target
+was cleaned. The earlier `8d110c83` unsigned authority was held after a
+stale unsupported-case test failed; a signed one-line test repair preceded
+the fresh `71c908ea` source and grant. All seven original readable non-proof
+invocations now have distinct, independently audited Mac SDK results at
+their own historical source heads, covering 108 whole-file goldens. These
+results are not final-head or proof qualification.
+
+All seven original proof routes have bounded, independently audited Darwin
+arm64 results at historical source heads. Next qualify the signed RAW,
+Source430, native and workflow successors, then run the final frozen-head
+Linux and CI gates. Source430 v3 also pins the sealed
+workflow as the live checkout body; a versioned Source430 successor must bind
+the new workflow while the old checkout remains a historical pass control.
+The Scheme compiler bytes varied across captures despite one Nix store path,
+so path equality alone cannot
+authorize execution. Ledger 8 and archived Forge evidence remain preserved;
+public EntryPoint and a real secure two-contract transaction remain open.
+
 ## Private external-call IR: local source/library checks — 24 December 2026
 
 On merged #835, the private producer preserves original Caller in experimental
@@ -3240,8 +3476,11 @@ The retained full-slice evidence at `83811de` passed 29 entrypoint, 45
 external-call IR and 29 binding helper checks with Chez 10.3 under emulated
 AMD64 on a Linux ARM64 host. That Scheme binding recipe is deferred from #839:
 changing three compiler Source69 files requires a new signed current75/Vector
-cohort. The PR keeps the previously signed compiler epoch and stages the
-test-only private Rust source/effect plan. The Rust
+cohort. The runtime changes also expand the RAW source closure from 118 to 120;
+[#840](https://github.com/betsudo/compact/issues/840) tracks its reviewed
+successor and current proof admission. The PR keeps the previously signed
+compiler epoch and delivers the
+private Rust backend and runtime checks. The Rust
 backend's 2,102 original active tests passed before its new nominal assertion
 was repaired; that focused assertion then passed. A real `Map<Uint<64>,
 Bytes<2048>>` replay regression first reached `FinalContextMismatch`; the
@@ -3249,12 +3488,7 @@ semantic-state repair passed all 15 external-call outcome tests. The private
 Caller generated from actual IR (`4cf9d231…`) and its checked-dispatch provider
 typechecked on Mac ARM64 and Linux ARM64 Docker with Rust 1.99 and the **local**
 ledger crate 1.0.2 in that full-slice trial. These are source, focused-test and
-compile-only results from a retained full-slice trial, not qualification of the
-narrowed PR head. The runtime recording and transaction binding stays on the
-held successor: those changes add two runtime files and alter two existing
-ones, while sealed RAW v2 and PR831 capture the prior 118-file runtime. #839
-keeps their exact live identities; new runtime behavior requires a distinct
-120-file SDK/RAW authority and proof qualification.
+compile-only results, not qualification of the narrowed PR head.
 
 The pinned original EntryPoint adapter preserved 19 source identities and
 staged 25 outputs as `STAGED_NOT_EXECUTED`. No generated private/public
@@ -3263,3 +3497,278 @@ funded application/replay, native Linux integration, or real secure two-contract
 transaction is qualified here. Public invocation and joint finalization remain
 held; the broad milestone remains incomplete. Evidence is under
 `ledger9-shared-call-proof-binding-20261224`.
+
+### 2026-12-28 — Runtime-120 Source430 inputs remain unarmed
+
+#839 is a green, staged-source-only PR. The implementation and its signed
+runtime-120 source view remain local in the successor trial. At clean `8f7ac219`,
+Mac no-proof checks matched 22/22 original RAW source commands, 25/25 selected
+owners and both original frontend refusals. Two signed Vector SDK byte cases
+matched; the complete 56-case original owner suites have not run at that head.
+The opt-in external-call runtime test passed 15/15 on Mac and Docker Linux
+ARM64 with Rust 1.99 and the `ledger-transaction` feature.
+
+The local v3 Source430 input join is deliberately unarmed. It binds the
+69 compiler + 120 runtime source domain and signed RAW/SDK identities to
+the sealed PR831 predecessor bytes, but issues no Source430, proof, native or
+application grant. After #839 merges, rerun current-head outputs and both
+complete original Vector owners before reviewing a new sibling delegation.
+Native x86, proof verification, funded strict application/replay, public
+EntryPoint and the real two-contract transaction remain open.
+
+### 2026-12-28 — Post-merge runtime-120 successor validation
+
+#839 merged as `4ac997b9`. The successor was replayed on that base at clean
+`91ed9235`, with the same source tree as the earlier local trial. Its exact-head
+Mac checks passed 22/22 signed original RAW commands, both original frontend
+refusals, and the complete direct/product Vector owners: 31+25 generators and
+50+32 Rust and TypeScript consumers, including signed SDK matches and original
+refusal groups. Independent audits verified both owner receipts and generated
+hashes. The feature-enabled runtime test passed 15/15 on Mac and Docker Linux
+ARM64; the unarmed Source430 unit tests passed 7/7 on both hosts. Public corpus
+and repository script controls passed 8/8 and 46/46 on Mac.
+
+The public general lane exposed seven historical Scope76 tests that supplied
+the newly changed live Vector owners to a sealed pre-v3 authority. A test-only
+inverse now reconstructs the exact older bodies and tests live-body refusal;
+the focused 23-method suite passes on Mac and Docker Linux ARM64. Because the
+test file is in the signed owner source closure, the final successor head must
+repeat both original owners and public lanes before publication. The sealed
+native authority and public EntryPoint/two-contract holds remain unchanged.
+
+### 2026-12-29 — Runtime-120 Map proof source route remains unarmed
+
+At local signed `3f1f7da`, an exact-copy Map proof checker and distinct Rust
+proof profile bind the reviewed 838 runtime paths and signed 108 original
+golden expectations. The retained PR831 checker and default profile remain
+unchanged; the new profile deliberately refuses before a proof runner builds
+until a separate signed one-use proof grant exists. Three source/refusal tests
+pass on Mac and Docker Linux ARM64. The integrated Rust 1.99 offline check
+passes with `-D warnings`. The exclusive 3.9 GiB target was removed. No
+runtime-120 proof, independent verification, funded application or replay
+qualified. Next is the Map-specific grant, then both original `put` calls and
+their fresh proof/application/refusal audit before any hosted CI.
+
+### 2026-12-29 — Map proof one-use gate ready for exact-head qualification
+
+Local signed `9c38a53` integrates a distinct Map-only authority/GO validator,
+atomic claim, inherited child token and watchdog. The Rust proof runner checks
+the live signed grant on every invocation before dispatch, including the two
+original changed-IR/program refusal paths. Independent source reviews closed
+a disk-budget path bug and a retained-binary expiry bypass. Python grant
+refusals pass 9/9 on Mac and Docker Linux ARM64; strict Rust 1.99 checks and
+the focused Map mode test passed on the isolated signed source. The read-only
+postrun auditor checks ten original Map goldens, proofs, keys, material,
+application and replay bytes but cannot grant execution credit by itself.
+No GO has been signed and no runtime-120 proof or funded transaction has run.
+Next: freeze a clean combined-head compiler recipe, unsigned authority and
+preflight; independently review them, then run the original two `put` proofs
+with fresh keys and default-strict funded replay refusal.
+
+### 2026-12-29 — #841 bounded runtime-120 Map proof qualified on Darwin arm64
+
+The local signed source head `4724471c` has one independently audited Map
+proof owner result. The first one-use GO at `69ee3a08` built the Rust runner
+but stopped before generation because the restricted PATH omitted macOS
+`/sbin/sha256sum`; its failed claim and logs remain. The follow-up pins that
+binary in the exact-head authority and checks its protocol and selected path.
+Focused source/refusal tests pass 12/12 on Mac and 12/12 in local Linux ARM64
+Docker. The corrected restricted-path compiler generation also passed before a
+fresh signed GO was issued.
+
+At `4724471c`, the original checker exited 0. Its receipt SHA-256 is
+`46ae8d014aeb9f42dd326e988a45affefe5e61676c65915841c98984b552ba69`.
+The signed authority, GO, preflight, one-use claim, child token and clean
+watchdog matched the same source/output. Independent postrun review found ten
+original Map goldens whole-file equal, 23 generated assets and 4,107 source
+inputs rehashed, and four distinct retained proof bodies for the two `put`
+calls. Both calls reported funded default-strict application followed by an
+unchanged `IntentAlreadyExists` replay refusal. Verification ran in a separate
+invocation of the **same** Rust runner; it is not a second verifier
+implementation. The standalone data auditor reports
+`CHECKER_OUTPUT_DATA_AUDITED_ONLY`, and the signed-grant review is separate.
+The evidence index is the maintainer-local
+`pr841-map-proof-final-4724471c-20261229/verification.md` under
+`~/.codex/local-evidence/ledger9-shared-call-proof-binding-20261224/`, SHA-256
+`8620ba47a54027f1610ecd6751b9c635ae846d36f0e12a86eba2a1f5fec90069`.
+Both idle rebuildable 4.1 GiB Cargo targets were removed; proof receipts,
+keys and stores remain.
+
+This is one bounded Darwin arm64 owner, not final-head #841 qualification.
+Six original proof invocations, RAW/Source430/native/workflow admission,
+native Linux/x86, public generated EntryPoint invocation, real secure
+two-contract finalization and final hosted CI remain open. Draft #841 is
+still published at `a192e279`; the broad migration remains incomplete.
+
+### 2026-12-29 — #841 literal Vector proof qualified locally
+
+At clean signed `9a5f6816`, the original literal constant Vector projection
+checker exited zero under a distinct signed, one-use authority and GO. Its
+receipt SHA-256 is `17a4b19fd58c904285d815d0aab7703b7aaaf52a2d810c4625bc7f8282f17589`.
+Independent review accepted the grant, claim, child and watchdog bindings.
+A separate read-only audit matched seven original goldens whole-file, 4,108
+source inputs, 17 generated assets and four distinct retained proof bodies.
+Both branches reported funded default-strict application and unchanged
+`IntentAlreadyExists` replay refusal; changed IR, in-range index and program
+were refused before keys or state. The separate verification invocation used
+the same Rust verifier implementation. The maintainer-local evidence index is
+`pr841-literal-vector-final-9a5f6816-20261229/verification.md` under
+`~/.codex/local-evidence/ledger9-shared-call-proof-binding-20261224/`, SHA-256
+`8213d0d126f63abc587f98c79048efd9de0bf5b73c876c99c6f2ed1d345ed277`.
+Its exclusive 4.1 GiB Cargo target was cleaned; proof data remains.
+
+This is a bounded Darwin arm64 owner result. Five original proof invocations,
+Map final-head source-binding hardening and rerun, RAW/Source430/native/workflow,
+native Linux/x86, public EntryPoint and the real secure two-contract transaction
+remain. Draft #841 is still published at `a192e279` and is not merge-ready.
+
+
+### 2026-12-29 — #841 hardened Map proof rerun
+
+Independent review caught a pre-import bytecode-guard ordering gap. Two signed
+commits fixed it, isolated Python bytecode loading, and added live physical
+Map gate rehashes at Rust build and runner admission. Mac and offline Docker
+Linux ARM64 source checks passed 13/13 each; Rust 1.99 focused checks passed
+2/2. A fresh signed one-use GO ran the unchanged original checker at clean
+`01fef4c1`; receipt SHA-256 is
+`e46565e2a90f2decda6602a07e0991f3250ca58a2a298f2bbcf48105f42e08cd`.
+Separate grant and pre-cleanup output audits matched ten whole-file original
+Map goldens, four proof bodies, two funded default-strict applications and
+unchanged replay refusal. Verification used the same Rust implementation.
+Evidence: `pr841-map-final-bind-01fef4c1-20261229/verification.md` under
+`~/.codex/local-evidence/ledger9-shared-call-proof-binding-20261224/`, SHA-256
+`6ff27a550cd59bc0f5044682a659471b9fc933b2e3bccd54b6b875376516824b`.
+The full auditor passed before the 4.1 GiB target was cleaned. Its rerun now
+refuses at the removed runner build path; matching snapshot, audit JSON, logs
+and receipt remain. Five original proof invocations and the broad native and
+two-contract gates remain open. Draft #841 is not merge-ready.
+
+### 2026-12-29 — #841 constant-valued Vector proof qualified locally
+
+At clean signed `b0a9c065`, a separate one-use GO ran the original
+constant-valued index checker. Independent review accepted signed grant,
+claim, child and watchdog linkage, two fresh proofs, two funded default-strict
+applications, unchanged-ledger replay refusals and changed IR/index/program
+refusals before keys or state. The receipt SHA-256 is
+`68da8fbbe49ad945d1d80977a949304f45eb5d8ca4e4f193214c92a33317df8c`.
+The strict pre-cleanup auditor rehashed physical runner source, seven original
+whole-file goldens, 4,108 inputs, 17 generated assets and four distinct proof
+bodies. After cleaning its 4.1 GiB target, an explicit weaker data-only audit
+also passed. Evidence:
+`pr841-valued-proof-final-b0a9c065-20261229/verification.md` under
+`~/.codex/local-evidence/ledger9-shared-call-proof-binding-20261224/`,
+SHA-256 `ccba3349f108d02e812903f1f112171dd003283970d1718ccbd3e239e4e105a5`.
+Separate verification uses the same Rust implementation. Four original proof
+owners remain, beginning with all ten direct Fold cases; native Linux/x86,
+RAW/Source430/workflow and the real two-contract gate remain open.
+
+### 2026-12-29 — #841 direct Fold original proof owner qualified locally
+
+At clean signed `84dee4f8`, the complete ten-case original direct Fold checker
+exited 0 under a fresh signed one-use GO. Its receipt SHA-256 is
+`60db6c5453969ac6da7297989fc77c1e7e68dd30635714125053dfd9ceb742e1`.
+Independent review passed grant/claim/watchdog linkage and a strict pre-cleanup
+output audit of 4,168 inputs, 50 original whole-file goldens, 90 generated
+assets, 64 commands, 11 fresh proofs/22 distinct bodies, 11 funded
+default-strict applications, 11 unchanged-ledger replay refusals and ten
+changed-IR-before-keys refusals. The derived checker only extends the
+changed-IR admission deadline to 180 seconds; original fixtures/assertions
+remain. Local Mac and network-disabled Docker Linux ARM64 source checks
+passed 21/21 each. Evidence: `pr841-direct-fold-final-84dee4f8-20261229/verification.md` under `~/.codex/local-evidence/ledger9-shared-call-proof-binding-20261224/`, SHA-256
+`2982b0f2d207ed0d9b841e21ce49d8e6089eaf75611c64f468daaa53eef5f679`. The 4.1 GiB target was cleaned after strict audit; explicit
+post-cleanup audit is weaker. Same Rust verifier implementation was invoked
+separately. Field wrappers, tuple wrappers and Unit mutation initializer
+original proof owners remain, plus native/final-head/two-contract gates.
+
+### 2026-12-29 — #841 Field wrapper original proof owner qualified locally
+
+At clean signed `7377c6b4`, the original Field wrapper proof checker exited 0
+under a fresh signed one-use GO. Independent grant/claim/watchdog review and
+strict pre-cleanup output audit matched 4,168 source inputs, seven whole-file
+original goldens, 17 generated assets, 14 commands, two fresh calls/four
+distinct proof bodies, two funded default-strict applications, unchanged
+`IntentAlreadyExists` replay refusals and changed IR before keys. Receipt
+SHA-256 `895032e1f0dd8c48c6da31fa7f885c6ac960894a3b10b76c8838a6eb60213fcb`.
+Evidence: `pr841-field-proof-final-7377c6b4-20261229/verification.md` under `~/.codex/local-evidence/ledger9-shared-call-proof-binding-20261224/`, SHA-256 `41f32f39e28729791f70a5685e39123f2140419cbfe154e6a2d7ca15ef74d5cb`. Mac and network-disabled
+Docker Linux ARM64 source tests passed 19/19 each. The first `f10a5f9b` GO
+remains separately retained as checker exit 0 but auditor refusal, not
+qualification. After strict audit, its retry's 4.1 GiB target was cleaned and
+a weaker post-cleanup data audit passed. Separate verification invokes the
+same Rust implementation. Tuple wrapper and Unit initializer original proofs,
+native/final-head/two-contract gates remain open.
+
+### 2026-12-29 — #841 tuple wrapper original proof owner qualified locally
+
+At clean signed `3c3556fa`, the original tuple wrapper proof checker exited 0
+under a distinct one-use GO. Independent grant/claim/watchdog review and
+strict pre-cleanup output audit matched 4,168 source inputs, ten whole-file
+original goldens, 23 generated assets, 19 commands, eight models, three k7
+keygens, four calls/eight distinct proof bodies, four funded default-strict
+applications, unchanged replay refusals and changed IR before keys. Receipt
+SHA-256 `d751a298e1ed18dd8cdabb7ffae1c2b157526942216dc8020398be9e4ab49db2`.
+Evidence: `pr841-tuple-proof-final-3c3556fa-20261229/verification.md` under `~/.codex/local-evidence/ledger9-shared-call-proof-binding-20261224/`, SHA-256 `c943c0cb410361c90190b5fe5a956c415770555f527b5bdab305d64e73347a76`. Current folded
+geometry is k7/99; the old k8/130 figure is historical. Mac and
+network-disabled Docker Linux ARM64 source checks passed 23/23 each. The
+4.1 GiB target was cleaned after strict audit; explicit post-cleanup audit
+is weaker. Separate verification reuses the same Rust implementation. Unit
+mutation initializer original proofs and broad native/two-contract gates
+remain open.
+
+### 2026-12-29 — #841 Unit mutation initializer original proof owner qualified locally
+
+At clean signed `c0ecaf38`, the complete original Unit mutation initializer
+proof checker exited 0 under its own signed one-use Darwin arm64 GO.
+Independent signed-chain review and strict physical-runner audit passed before
+target cleanup: 17 original whole-file goldens, 13 ZKIR models, two selected
+k7/61 keygens, 23 commands, four fresh calls/eight distinct proof bodies, four
+funded default-strict applications, unchanged-ledger `IntentAlreadyExists`
+replay refusals, and separate changed-IR and changed-program refusals before
+keys or state. Receipt SHA-256
+`f74583442af0b7ba1f8bde3a81475f6845620256823fc2fd43764a8f62f1196f`.
+
+Evidence: `pr841-unit-proof-final-c0ecaf38-20261229/verification.md` under
+`~/.codex/local-evidence/ledger9-shared-call-proof-binding-20261224/`, SHA-256
+`e94b29ae4bf51b8dc396abac6ba863fe9040d0d486e95131d7f97028d5c46d16`.
+
+Mac and network-disabled Docker Linux ARM64 source checks passed 14/14 each.
+The exclusive 4.1 GiB target was cleaned after strict audit; postcleanup
+custody is explicitly weaker. Separate verification invokes the same Rust
+implementation.
+
+This closes the bounded original proof-owner list locally;
+RAW/Source430/native/workflow/final-head CI, native Linux/x86, public
+generated EntryPoint and real secure two-contract execution remain open. Draft
+#841 is not merge-ready.
+
+### 2026-12-29 — #841 exact-head signed RAW v3 observation
+
+At clean signed/DCO `338cd9f0`, a fresh offline compiler recipe and the
+complete signed RAW v3 roster passed 22/22 original no-proof source commands
+and 25/25 owner rows. Both original literal frontend refusals matched exit
+255, exact stderr and absent output. Independent full-byte audit rehashed the
+signed owner table, physical inputs, compiler logs and whole generated Rust
+libraries. Batch SHA-256
+`3d26d14ecd25749244397671477d8de90b9e1bc5070870183b1677f9d23820ed`; refusal
+SHA-256 `5d593db033d683c85d5e8409ed903ec1738ede6ae0569f551a94fb96bb40a7ff`.
+
+Evidence: `pr841-raw-final-338cd9f0-20261229/verification.md` under
+`~/.codex/local-evidence/ledger9-shared-call-proof-binding-20261224/`, SHA-256
+`f5f0a97cfbf3bde5f19fbb705b2ef2ab19fed651912e96715a22226cf8a4d0dd`. Focused
+Mac and offline Docker Linux ARM64 source tests passed 22/22 each. The earlier
+signed-but-not-DCO docs head was correctly refused before output; its failure
+record remains separate.
+
+This RAW-only Darwin arm64 result adds no SDK, proof, Source430, native Linux,
+funded application, public EntryPoint or two-contract authority. A versioned
+Source430/workflow successor and final frozen-head native/CI gates remain
+open; draft #841 is not merge-ready.
+
+### PR #841 first component proof owner source boundary (30 December 2026)
+
+At clean signed local `8aa8c166a`, independently reviewed source controls retain the first component-product proof owner's 51 Python modules, the `target_checks` namespace, the direct `compiler_closure.py` loader, its child process and the original Node capture. The draft workflow command uses an absolute pinned system Python inside Nix. Original owner assertions and `capture.mjs` bytes remain; the child adds retained Node loading and receipt checks. The Code roster has 80 physical rows. Focused source/refusal checks passed on macOS and offline Docker Linux ARM64; emulated Linux/x86 import and launcher checks passed separately. These are source controls, not a selected SDK, proof or funded application result.
+
+Draft #841 remains published at its older red head and is not merge-ready. The full-header gate against the actual PR base `4ac997b` found 30 new short-header Python files. Signed local `abb5daf` repairs them with zero new violations, unchanged Python ASTs and refreshed pins. Next, freeze and review final Code/workflow bytes, sign the distinct RAW proof-input policy, run the original owner with genuine proof and refusal evidence, then qualify native Linux/x86 and hosted CI. Source430 and native Vector admissions remain separate. Public EntryPoint and real two-contract finalization remain held.
+
+### PR #841 distinct RAW input selection (30 December 2026)
+
+Clean signed local `a0bbc25e4` includes a separately F885-signed RAW proof-input subject and the bounded test transition. Independent reviews accepted the subject, signature, and test transition. The selection inspector bound 1,142 input pins and 82 owner/family/metadata members on macOS and offline Docker Linux ARM64. All 60 affected tests passed on both platforms at the integrated head, and the full-header gate against the actual PR base remains green. The grant is `RAW_PROOF_INPUT_SELECTION_ONLY`; route-level full-profile missing-policy subprocess tests now use source dispatch checks, while central and named-owner behavioral refusals remain. Next run the original first proof owner with genuine proof and refusal evidence, then issue separate Source430/native grants and qualify native x86 and final-head CI. The published draft remains old/red and unmerged.

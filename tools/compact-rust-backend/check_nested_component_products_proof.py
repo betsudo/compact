@@ -50,8 +50,12 @@ def inventory(root):
 
 def run_logged(command, label, directory, receipt, *, env=None, stdout_path=None):
     if "COMPACT_CURRENT_READABLE_RAW_EPOCH" in (os.environ if env is None else env):
-        import current_readable_raw
-        command = current_readable_raw.owner_command(command, os.environ if env is None else env)
+        selected_env = os.environ if env is None else env
+        if selected_env["COMPACT_CURRENT_READABLE_RAW_EPOCH"].startswith("pr841-runtime120-v1:"):
+            import current_readable_raw_proof_runtime120 as current_raw
+        else:
+            import current_readable_raw as current_raw
+        command = current_raw.owner_command(command, selected_env)
     log = directory / "logs" / f"{len(receipt['commands']):03d}-{label}.log"
     log.parent.mkdir(parents=True, exist_ok=True)
     began = time.monotonic()
@@ -142,7 +146,13 @@ def validate_summary(summary, generated):
 
 
 def run(args):
-    if getattr(args, "current_readable_raw", False):
+    profile = getattr(args, "current_readable_raw_profile", None)
+    if profile is not None and not getattr(args, "current_readable_raw", False):
+        raise ValueError("PR841 RAW profile requires explicit --current-readable-raw")
+    if profile is not None:
+        import current_readable_raw_proof_runtime120 as current_raw
+        current_raw.activate(True, os.environ)
+    elif getattr(args, "current_readable_raw", False):
         import current_readable_raw
         current_readable_raw.activate(True, os.environ)
     elif "COMPACT_CURRENT_READABLE_RAW_EPOCH" in os.environ:
@@ -570,4 +580,6 @@ if __name__ == "__main__":
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument("--prepare-only", action="store_true", help="compile and verify bindings/material only; no keys/proofs/application")
     parser.add_argument("--current-readable-raw", action="store_true", help="select the fixed current RAW byte authority")
+    parser.add_argument("--current-readable-raw-profile", choices=("pr841-runtime120-v1",),
+                        help="select the separately signed runtime120 proof-input cohort")
     run(parser.parse_args())

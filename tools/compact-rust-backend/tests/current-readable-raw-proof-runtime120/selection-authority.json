@@ -1,0 +1,636 @@
+{
+  "codeClosure": [
+    {
+      "bytes": 23720,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/current_readable_raw_proof_runtime120.py",
+      "sha256": "7f211e561e9992b9d7023a66b4391b8638f770c5af6e90e89c692da43589a661"
+    },
+    {
+      "bytes": 26937,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/current_readable_raw.py",
+      "sha256": "b0ced0859143d4e1f77948b852a0aa248b1865eb11788e991246cff490897928"
+    },
+    {
+      "bytes": 13446,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/current_readable_raw_v3_selector.py",
+      "sha256": "3a47072b07f2a5692afad2f64a074496a330473101ea6d5a54a2d0439061c2bd"
+    },
+    {
+      "bytes": 10285,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/current_readable_raw_runtime_view.py",
+      "sha256": "8b4ccf52e080a47294c19de8af762ffedc1303bcbb1d4b3d034cf4677a5b4b92"
+    },
+    {
+      "bytes": 11095,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/current_readable_raw_runtime_data.py",
+      "sha256": "6707bbc2ebe9d1e49db7cac9b23a07f2938499f72e0f3de95989e08f998ddf87"
+    },
+    {
+      "bytes": 7419,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/current_readable_raw_runtime_successor.py",
+      "sha256": "64889ea348cea9de26ff3e405b7439b90e2081b04806d2ad29db492b185b0670"
+    },
+    {
+      "bytes": 5879,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/current_strict_sources.py",
+      "sha256": "70d821599713c9f3e47455d0cabd60098d8ec35f5872aaf50a7aedac5f3686d1"
+    },
+    {
+      "bytes": 2484,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/proof_commands.py",
+      "sha256": "d671d8ce017b95b76a9e5d0451526f7a1629af51af7cef612d45596a26ae1072"
+    },
+    {
+      "bytes": 53677,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/local_parity_gate.py",
+      "sha256": "ead9d2e19204808fc7437e15b3f4d68dda519842ce74439a27232e4bc2d6a07c"
+    },
+    {
+      "bytes": 40190,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/check_vector_component_products_proof.py",
+      "sha256": "c33bc766502080b5c99a103e4e497f7ff9f400277dbd25027e6c6973a4bae138"
+    },
+    {
+      "bytes": 23919,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/check_aggregate_literal_projection_widening_proof.py",
+      "sha256": "7f54dcde8c97e002e65ca598af4d674b6a4378c0b787dc93302c4bad4d9437c0"
+    },
+    {
+      "bytes": 22908,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/check_fold_vector_result_widening_proof.py",
+      "sha256": "7640c9befb9bbbc3764b41f3e0b664e136b45a52b6137982267dcdef68c102a3"
+    },
+    {
+      "bytes": 26684,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/check_stateful_local_vector_widening_proof.py",
+      "sha256": "a7fcba48ac982b1bc5a0f1c41d23e557f1f34f8e5ec3209ed25089ac42194c6c"
+    },
+    {
+      "bytes": 25569,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/check_stateful_vector_value_widening_proof.py",
+      "sha256": "1bd27a6d9c65f6c27cf08b7ecb5be1d3f451df6c3c1ddf0da11abfe9b816cf12"
+    },
+    {
+      "bytes": 23826,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/check_struct_member_literal_widening_proof.py",
+      "sha256": "a11199d2cb03efdf6d901bfe386b2473bc670aa8f5a93dbdf7d6954e3bcfa887"
+    },
+    {
+      "bytes": 23194,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/check_vector_alias_source_widening_proof.py",
+      "sha256": "d77f0ae21e2345e8dc2dea713a6d561ec77d9e678077bc3926cfa59ec4ae2cea"
+    },
+    {
+      "bytes": 44561,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/check_vector_product_elements_proof.py",
+      "sha256": "13e0200c558120a612e7f5f547a1f34a3af10de6c399355682c94bc4ba37afc3"
+    },
+    {
+      "bytes": 28816,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/check_stateful_product_vector_widening_proof.py",
+      "sha256": "5d999be51918e7de2cd327c8f064e7cc186ac5bdc56f544679a009ed2303c079"
+    },
+    {
+      "bytes": 28658,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/check_direct_stateful_vector_literal_returns_proof.py",
+      "sha256": "e0e2b093804afc9a828aa2787b5a47545e4551a51e79024d81b0565d7f97c0ae"
+    },
+    {
+      "bytes": 24549,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/current_vector_family_sources.py",
+      "sha256": "120a24b5880a97bd2a1b10774c2e6d200067b103161eb94e1679080cb110fb83"
+    },
+    {
+      "bytes": 25154,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/current_vector_pr841_family_sources.py",
+      "sha256": "858159fa713b09b77482ffd2bb894e90faea531ee35264dd189b2eb246691ac4"
+    },
+    {
+      "bytes": 28367,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/current_vector_pr841_qualification.py",
+      "sha256": "6a26ba5ee966c515e2740db9896a59867ab06dc4450dc2137b615c34ec6df8f3"
+    },
+    {
+      "bytes": 6360,
+      "mode": "100644",
+      "path": ".github/scripts/native_vector_pr841_qualification_inputs.py",
+      "sha256": "778584ea7030bbdff2f9a965b2bf4b46106db1771cf8a5b569e9f95e66bfc4f8"
+    },
+    {
+      "bytes": 24925,
+      "mode": "100644",
+      "path": ".github/scripts/native_vector_pr841_closed_entry.py",
+      "sha256": "d95034cb3da9e888d0e80ce8e0362d40a98974b890604a60c5650f380814292f"
+    },
+    {
+      "bytes": 25593,
+      "mode": "100644",
+      "path": ".github/scripts/source430_pr841_transfer.py",
+      "sha256": "f905473304f71aa4000d1ae85bbea4a3c95794d95ac9faf7f1e161688ba15fef"
+    },
+    {
+      "bytes": 6044,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/current_vector_widening_sources.py",
+      "sha256": "447fbc6a77595b91f3a8bba9b19945a99ab4a2f749dfcb845c02294ef89069d0"
+    },
+    {
+      "bytes": 43302,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/check_nested_component_products_proof.py",
+      "sha256": "7eda702ea7a06092071283b7720f9bf9c4bda6be2ded4132a1154a961b370b90"
+    },
+    {
+      "bytes": 14661,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/check_nested_component_products.py",
+      "sha256": "ed6913b3727d83fe1d291043cbf2b01a3206a9d15026b1747b8754041b86508b"
+    },
+    {
+      "bytes": 16764,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/check_nested_component_products_boundaries.py",
+      "sha256": "63dc8f805a4d6b4b043b7bd8ae9fd813491a0cd088334cd454dc5de326664bce"
+    },
+    {
+      "bytes": 32171,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/check_stateful_product_vector_widening.py",
+      "sha256": "6d36e81998cc9acaadc583a9e18db6b7095626d5caef91f8d8b5813b669a3559"
+    },
+    {
+      "bytes": 24598,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/check_constant_vector_projection.py",
+      "sha256": "26deced7b3ecb55b98294ed4b2a9f414c281174fbd7f5cf18147d2f626f8ef44"
+    },
+    {
+      "bytes": 15120,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/current_extended_sources.py",
+      "sha256": "fa652bbab1a4acd1ccf9377d387e2a2d4e29cae12e0dea31cc60cbc6b3d4747f"
+    },
+    {
+      "bytes": 12178,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/consumer_cargo.py",
+      "sha256": "71925f0004426131551e1b832868f4088513cfab79ac685d87c921f67a7bbd0c"
+    },
+    {
+      "bytes": 52993,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/check_passport_current_profile.py",
+      "sha256": "7ee361af91a58bcfda0ba4bf9867cd172bbe27228e06735b236735252dc49f19"
+    },
+    {
+      "bytes": 6102,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/resolve_ledger_test_static.py",
+      "sha256": "8a0492e55ea27b6714dfdaf4e042ab170cca77fff7d6aef875564d65204e692c"
+    },
+    {
+      "bytes": 27484,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/did_proof_gate.py",
+      "sha256": "f94dd331a0e159ad4a632dbf42af9d416e262a5aa493d300e4dc5c93f306ff6e"
+    },
+    {
+      "bytes": 118640,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/check_compactc_target.py",
+      "sha256": "3f773a1d3f3e36f2220952506f6a753f2265484dd1c41f535ca1c16c491c4bd8"
+    },
+    {
+      "bytes": 3562,
+      "mode": "100755",
+      "path": "tools/compact-rust-backend/check_native_ci.sh",
+      "sha256": "76160bfad55bc0d3e6d04acb48e11e744f684cc542d49d0da7e61093dafd1f1e"
+    },
+    {
+      "bytes": 3101,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/native_scenario_shards.json",
+      "sha256": "e9239c83a8d1c7de22217cd4ce6d1ef25f247e304b9431c1e9d049a49d7113e7"
+    },
+    {
+      "bytes": 9000,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/source_consumer_gate.py",
+      "sha256": "68c83a5be35f301a91d507ffc504fcebe9a13d459e8b4c72d8a7b96fe631b17f"
+    },
+    {
+      "bytes": 9737,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/target_checks/application_checks.py",
+      "sha256": "48cd5f1c5fb237aa14220ce9979599749fdcc457250c044c30cc36058c339827"
+    },
+    {
+      "bytes": 3848,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/target_checks/collection_proofs.py",
+      "sha256": "22198a044852a53628832082d71d8a63d2e7034d3b5a46a3bb60d57a5ff44ea5"
+    },
+    {
+      "bytes": 3295,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/target_checks/generated_contract.py",
+      "sha256": "9e50468f2769d5fbad6ba0c7573d122bee3dda122462b2ea8c57dd12538e81fe"
+    },
+    {
+      "bytes": 15926,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/target_checks/intent_checks.py",
+      "sha256": "59087629c2eda2b9eff9ac5447d994305cd27977d0b880dbe8d8ad92340169b2"
+    },
+    {
+      "bytes": 4774,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/target_checks/native_pair_checks.py",
+      "sha256": "45afd4c8a556bb28c04567e3da9f77f65de670dc60ec5bed66334a85cdb69fda"
+    },
+    {
+      "bytes": 9862,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/target_checks/native_targets.py",
+      "sha256": "38f11110b01d93aeb7e8da38e0054e9d7f68696f1ef128ac8d86e497af3e8973"
+    },
+    {
+      "bytes": 1205,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/target_checks/proof_artifacts.py",
+      "sha256": "518f61843044ac0edbf9d5e7af55735e44526badcabbd5c9504ebfeef987140b"
+    },
+    {
+      "bytes": 19358,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/target_checks/recording_checks.py",
+      "sha256": "d23c86b25f42e12618ac1663fa82e19292c7b9ef546c89605e03e7b131eb66d8"
+    },
+    {
+      "bytes": 7720,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/target_checks/scalar_checks.py",
+      "sha256": "cb3dd0e9bfbfa01486e54009a5e22bef38e65096c66201365109f237410600ba"
+    },
+    {
+      "bytes": 10477,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/target_checks/shared_runtime.py",
+      "sha256": "08cb5c1f1b951c42ad0335d131522c1fd6dbf75acdab054a6f80bc5c75a1d745"
+    },
+    {
+      "bytes": 4998,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/target_checks/shielded.py",
+      "sha256": "b709dea88f0d13c1d0fdd136a74d965acadb17552e1a076e3be899cc1c548ff7"
+    },
+    {
+      "bytes": 3582,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/check_wallet_handoff.mjs",
+      "sha256": "14412770965176348c199b3271bffe257d8f0279a278ed93c45bb5fefee958c1"
+    },
+    {
+      "bytes": 13998,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/check_oracle_acceptance.py",
+      "sha256": "e44b53f8a78031afb5a65bec1d1bd04cba4ecdd971115d00cd489fc4a6fac421"
+    },
+    {
+      "bytes": 228901,
+      "mode": "100644",
+      "path": "tools/compact-rust-proof-smoke/build.rs",
+      "sha256": "b48ec0bde576b6ecf76fd4b5f616c11b81fe7ee22deda14cf1874180944ecd3a"
+    },
+    {
+      "bytes": 9388,
+      "mode": "100644",
+      "path": "tools/compact-rust-proof-smoke/src/current_readable_raw.rs",
+      "sha256": "f52b66e4dea942f7df258e80ec61162be705159a7657387e7ab1436bc1f0890e"
+    },
+    {
+      "bytes": 31563,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/check_functional_effects.py",
+      "sha256": "a3dc06582450d23dcec573cdc04fa08c8993add9306e126cc90026396a48700f"
+    },
+    {
+      "bytes": 39164,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/check_functional_source_sdk.py",
+      "sha256": "68c2f0df1925f05ebd18a75470a573a57a09ce62596c6284628668722e2db12e"
+    },
+    {
+      "bytes": 43885,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/check_vector_component_products.py",
+      "sha256": "951430e4077df8b08815f02429d270043101cba575209f499059a0c09afc4b5f"
+    },
+    {
+      "bytes": 25236,
+      "mode": "100644",
+      "path": ".github/scripts/compiler_closure.py",
+      "sha256": "b3f8c20116a3e6d375dd452fc3c57a1ebcc7f93bc5f3717dd14eddc15c6b313c"
+    },
+    {
+      "bytes": 3385,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/conformance_baseline_archive.py",
+      "sha256": "33005280a8d3c352991dd779196024a9a9a2189b8b9889adf8725ca2cfac55ff"
+    },
+    {
+      "bytes": 2785,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/current_api_auxiliary_sources.py",
+      "sha256": "0176ae7a4c5f08dc9f8a75216b39885e256617caba80c4857ff6c06b78316965"
+    },
+    {
+      "bytes": 24262,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/current_artifact_composite_gate.py",
+      "sha256": "22a4fdc9d6869d34ba6aaff0a477d5bb8ab3f63cc9c09c8132690e81fd36eaf6"
+    },
+    {
+      "bytes": 33522,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/current_artifact_gate.py",
+      "sha256": "97a513dfe0c89db5b3bc7e08c841c4bbe9bdccadf464b82881d9d864a7c6bd2a"
+    },
+    {
+      "bytes": 54156,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/current_emission_derived_gate.py",
+      "sha256": "cfe18929fbbcb6869ccb16fdca4830cfad13da056813bf34414b92190f7f09f6"
+    },
+    {
+      "bytes": 14604,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/current_emission_gate.py",
+      "sha256": "abb87f25f793932cbffdaf33a03bce2a3218594e6ab6d4db6fd8a5802a3a5575"
+    },
+    {
+      "bytes": 32841,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/current_emission_history_bridge.py",
+      "sha256": "47febf139a727da189d711d16612af004077889e70d26a206ceca5badd07bc55"
+    },
+    {
+      "bytes": 69895,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/current_vector_qualification.py",
+      "sha256": "6f2d9a25aaf80c434634f62f515c12af9c472753335bfa431104eb2a6b6d5da2"
+    },
+    {
+      "bytes": 13272,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/current_vector_refusals.py",
+      "sha256": "6616575bdcc714e38357340dd7ef539eb2e4738405b8d1950ca3bc489beb5d4f"
+    },
+    {
+      "bytes": 27232,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/fixture_inventory.py",
+      "sha256": "0aeb61de4d8c978fa2f864144116c4d3c7e2628c9d63f11f54632768a120a86b"
+    },
+    {
+      "bytes": 14863,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/guarded_point_zkir.py",
+      "sha256": "ecf33c242b5995ad25b08bfe35922003c06881b98500a095ac89c37aa17fb046"
+    },
+    {
+      "bytes": 3746,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/historical_source_licenses.py",
+      "sha256": "2770c680d4c34a30faebdb2a66eed90f691dc069a2f144022cc8f7cba3a4d16b"
+    },
+    {
+      "bytes": 6830,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/host_placement.py",
+      "sha256": "f542ec68e75964a9d404d4e0640daef4a5377c3f3078981b7d545c75103fe112"
+    },
+    {
+      "bytes": 9157,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/normal_unit_identity.py",
+      "sha256": "354dea171bebd9bd920d938313b21460f5d6c648f9c397dc0ab9d471e59fb15e"
+    },
+    {
+      "bytes": 34308,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/parity_inventory.py",
+      "sha256": "ffdea6f796420951b579fc393646bd9baf46b7ffb17d69eaa40b90a95cfb100b"
+    },
+    {
+      "bytes": 12508,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/pr841_first_owner_launcher.py",
+      "sha256": "9161c12e4d003e94be0dff171f60f1e9844d8e14a3d6c10882265653017bc362"
+    },
+    {
+      "bytes": 12489,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/pr841_owner_import_domain.py",
+      "sha256": "e50426cb4095a1128343431dafd430d5b61fcd03289db72de64b6a3ea45b1873"
+    },
+    {
+      "bytes": 48704,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/source430_hydration.py",
+      "sha256": "819444746116c3a82ee0d5ceb8906bed0eac1e3074bc1b6e94fad3a9daa372d4"
+    },
+    {
+      "bytes": 26381,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/source430_v2_evidence.py",
+      "sha256": "6a4273153f0915d44fba22704c8ba451419fbcd123ea855b1402708e8b11a492"
+    },
+    {
+      "bytes": 22691,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/specification_conformance.py",
+      "sha256": "7a864df5862130af93e8bc31b0cfe86f220d37a778ab9d794bd8b33e8b872802"
+    },
+    {
+      "bytes": 11113,
+      "mode": "100644",
+      "path": "tools/compact-rust-backend/tests/vector_component_products/capture.mjs",
+      "sha256": "181dc8ff78200eed5c950ad60fe639c39de9bb23f4ee339a85f1b82dcdf672c6"
+    }
+  ],
+  "familyIDs": [
+    "direct_stateful_vector_literal_returns/alias",
+    "direct_stateful_vector_literal_returns/alias_identity",
+    "direct_stateful_vector_literal_returns/checked",
+    "direct_stateful_vector_literal_returns/conditional_disclosed",
+    "direct_stateful_vector_literal_returns/direct_branch_proofs",
+    "direct_stateful_vector_literal_returns/direct_proofs",
+    "direct_stateful_vector_literal_returns/empty",
+    "direct_stateful_vector_literal_returns/guarded_after",
+    "direct_stateful_vector_literal_returns/guarded_before",
+    "direct_stateful_vector_literal_returns/helper_control",
+    "direct_stateful_vector_literal_returns/heterogeneous",
+    "direct_stateful_vector_literal_returns/ledger_read_literal",
+    "direct_stateful_vector_literal_returns/local",
+    "direct_stateful_vector_literal_returns/mixed_helper",
+    "direct_stateful_vector_literal_returns/mixed_parameter",
+    "direct_stateful_vector_literal_returns/nested",
+    "direct_stateful_vector_literal_returns/nonmutating",
+    "direct_stateful_vector_literal_returns/source_checked",
+    "direct_stateful_vector_literal_returns/state_condition",
+    "direct_stateful_vector_literal_returns/struct_explicit",
+    "direct_stateful_vector_literal_returns/struct_field",
+    "direct_stateful_vector_literal_returns/struct_identity",
+    "direct_stateful_vector_literal_returns/struct_unsigned",
+    "direct_stateful_vector_literal_returns/vector_explicit",
+    "direct_stateful_vector_literal_returns/vector_field",
+    "direct_stateful_vector_literal_returns/vector_identity",
+    "direct_stateful_vector_literal_returns/vector_thirteen",
+    "direct_stateful_vector_literal_returns/vector_unsigned",
+    "direct_stateful_vector_literal_returns/wide_struct",
+    "direct_stateful_vector_literal_returns/wide_vector",
+    "direct_stateful_vector_literal_returns/witness_literal",
+    "stateful_product_vector_widening/aliases",
+    "stateful_product_vector_widening/boolean_component",
+    "stateful_product_vector_widening/checked_helper",
+    "stateful_product_vector_widening/empty_product",
+    "stateful_product_vector_widening/field_product",
+    "stateful_product_vector_widening/helper",
+    "stateful_product_vector_widening/identity_control",
+    "stateful_product_vector_widening/local_field",
+    "stateful_product_vector_widening/local_product",
+    "stateful_product_vector_widening/local_scalar_control",
+    "stateful_product_vector_widening/multiple_local",
+    "stateful_product_vector_widening/nested_product",
+    "stateful_product_vector_widening/parameter",
+    "stateful_product_vector_widening/proofs",
+    "stateful_product_vector_widening/pure_control",
+    "stateful_product_vector_widening/read_only",
+    "stateful_product_vector_widening/scalar_result",
+    "stateful_product_vector_widening/stateful_helper",
+    "stateful_product_vector_widening/triple_product",
+    "stateful_product_vector_widening/unit_result",
+    "stateful_product_vector_widening/wide_local",
+    "stateful_product_vector_widening/witness_after",
+    "stateful_product_vector_widening/witness_before",
+    "stateful_product_vector_widening/witness_nested_after",
+    "stateful_product_vector_widening/witness_nested_before"
+  ],
+  "gpgvBinaries": {
+    "Darwin/arm64": {
+      "bytes": 557232,
+      "path": "/opt/homebrew/Cellar/gnupg/2.5.24_1/bin/gpgv",
+      "sha256": "e4596cdf9543e1d6349c775913ef1d19a8c9f428b86e936fb4aca2187660e97c"
+    },
+    "Linux/aarch64": {
+      "bytes": 527184,
+      "path": "/usr/bin/gpgv",
+      "sha256": "26999f2766739b3df31c6c355856440bbd7377a5a19ebcf3f6cfe4cfb3c42f69"
+    },
+    "Linux/x86_64": {
+      "bytes": 643472,
+      "path": "/nix/store/hafxwi09djh8aknfm7lkii9qdnslv4hn-gnupg-2.4.8/bin/gpgv",
+      "sha256": "8737081eaa407f1588a36263d1d01391951863648328d2f899135cc9fa79668c"
+    }
+  },
+  "grant": "RAW_PROOF_AND_FORMATTED_COMPARISON_INPUT_SELECTION_ONLY",
+  "key": {
+    "bytes": 1704,
+    "mode": "100644",
+    "path": ".github/keys/ledger9-vector-source-signing.asc",
+    "sha256": "b0805d6781792f7cc9d49a864315af1511c5a246975c8415073182061f59cf62"
+  },
+  "keyring": {
+    "bytes": 1198,
+    "mode": "100644",
+    "path": ".github/keys/ledger9-vector-source-signing.gpg",
+    "sha256": "ebf4f56c2a0374e51f43da72fa76e9df4e9faf94b9b8afb89f8aadf9450011c0"
+  },
+  "notQualifiedFor": [
+    "PROOF_RESULT",
+    "INDEPENDENT_VERIFICATION",
+    "FUNDED_APPLICATION",
+    "NATIVE_LINUX_INTEGRATION",
+    "SOURCE430_ISSUANCE",
+    "PUBLIC_ENTRYPOINT",
+    "TWO_CONTRACT_FINALIZATION"
+  ],
+  "outputAuthority": {
+    "bytes": 2202,
+    "mode": "100644",
+    "path": "tools/compact-rust-backend/tests/current-readable-raw-v3/output-authority.json",
+    "sha256": "8e0978b91893a9cde70a10efb672b68f540c153fb8d43afd71ed5cf458ceb923"
+  },
+  "outputSignature": {
+    "bytes": 870,
+    "mode": "100644",
+    "path": "tools/compact-rust-backend/tests/current-readable-raw-v3/output-authority.json.asc",
+    "sha256": "7a3ebb7d569bb2c4e2257a0e5b2d9ca489797034966feb4a89b95c7eb38b0e84"
+  },
+  "ownerIDs": [
+    "family:direct_stateful_vector_literal_returns/direct_branch_proofs",
+    "family:stateful_product_vector_widening/proofs",
+    "nested:nested-component-products-family",
+    "nested:vector-component-products-inner-product-single",
+    "nested:vector-component-products-witness-after",
+    "nested:vector-component-products-witness-before",
+    "typed:call-arg",
+    "typed:coracle-concede",
+    "typed:coracle-guess",
+    "typed:coracle-start",
+    "typed:coracle-withdraw",
+    "typed:effectful-return",
+    "typed:field-observation",
+    "typed:inline-type-scope",
+    "typed:ternary-cond",
+    "typed:witness-vector-action",
+    "vector:aggregate_literal_projection_widening/helper",
+    "vector:fold_vector_result_widening/helper",
+    "vector:stateful_local_vector_widening/proofs",
+    "vector:stateful_vector_product_elements/checked_helper",
+    "vector:stateful_vector_product_elements/helper",
+    "vector:stateful_vector_product_elements/proof_candidate",
+    "vector:stateful_vector_value_widening/proofs",
+    "vector:struct_member_literal_widening/helper",
+    "vector:vector_alias_source_widening/helper"
+  ],
+  "profile": "pr841-runtime120-v1",
+  "repository": "betsudo/compact",
+  "schema": "compact-pr841-runtime120-raw-proof-input-selection/v1",
+  "signer": "F8851C118C66BF98DB9B1B5DB75A9FB8C6327844",
+  "sourceView": {
+    "bytes": 2667,
+    "mode": "100644",
+    "path": "tools/compact-rust-backend/tests/current-readable-raw-v3/runtime-view.json",
+    "sha256": "f867eccf1db577bd753670267a8f2586f0ccf8ef71d3bcfef014ac06ca4dcbfa"
+  },
+  "workflow": {
+    "bytes": 256729,
+    "mode": "100644",
+    "path": ".github/workflows/build-compiler.yml",
+    "sha256": "42b0e3900a186eaf9f0476c2600c0a275a8fb1c56a02de27bdfdb23f6424bbd5"
+  }
+}

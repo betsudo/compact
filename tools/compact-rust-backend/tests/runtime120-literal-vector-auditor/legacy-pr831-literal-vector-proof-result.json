@@ -1,0 +1,43 @@
+{
+  "calls": [
+    {
+      "changed_binding_rejected": true,
+      "changed_input_rejected": true,
+      "changed_input_same_geometry": true,
+      "changed_proof_bytes_rejected": true,
+      "changed_result_rejected": true,
+      "expected": 41,
+      "positive_fee_dust_spends": 1,
+      "proof_bytes": 3824,
+      "replay_refusal": "IntentAlreadyExists",
+      "replay_unchanged": true,
+      "select_first": false,
+      "strict_application": "default",
+      "transaction_proof_bytes": 3824,
+      "transaction_proof_distinct": true,
+      "transaction_proof_version": 3
+    },
+    {
+      "changed_binding_rejected": true,
+      "changed_input_rejected": true,
+      "changed_input_same_geometry": true,
+      "changed_proof_bytes_rejected": true,
+      "changed_result_rejected": true,
+      "expected": 17,
+      "positive_fee_dust_spends": 1,
+      "proof_bytes": 3824,
+      "replay_refusal": "IntentAlreadyExists",
+      "replay_unchanged": true,
+      "select_first": true,
+      "strict_application": "default",
+      "transaction_proof_bytes": 3824,
+      "transaction_proof_distinct": true,
+      "transaction_proof_version": 3
+    }
+  ],
+  "constructor_execution_proved": false,
+  "format": "compact-vector-projection-proof/v2",
+  "scope": "two fresh functional-derived call proofs plus funded default-strict transactions; local fixture",
+  "source": "literal-vector-projection",
+  "status": "passed"
+}

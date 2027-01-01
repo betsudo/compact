@@ -36,6 +36,20 @@ At the 9 December 2026 source-preparation cutoff, local e1 has generation-only a
 
 This subsection changes none of the historical 84 boundary rows, receipt epochs or proof populations below. It supplies no new proof/preimage/public-input equivalence and leaves Session2's held gates, worktrees, checkpoints, resources and stores untouched. Linux VM Rust execution remains distinct from native Linux/frontend or Mac startup qualification.
 
+### Later Ledger 9 successor proof evidence — 29 December 2026
+
+The [Ledger 9 status](../ledger9-status.md#pr-841-map-proof-bounded-local-result-29-december-2026)
+records a bounded runtime-120 Map proof owner at clean signed `4724471c`:
+two fresh `put` calls, four distinct standalone/transaction proof bodies,
+separate same-runner verification, two funded default-strict applications and
+unchanged `IntentAlreadyExists` replay refusals. Independent review checked
+its signed one-use authority, exact source, generated artifacts and proof
+data. The verifier invocation is separate, but its implementation is the
+same Rust runner. This successor evidence does not change the original
+Ledger 8 retirement rows or their proof population. Six other original
+readable proof invocations, native Linux and the held public EntryPoint and
+two-contract gates remain open.
+
 ## Original boundary accounting
 
 The [retirement ledger](retirement-ledger.json) retains all **84 original boundaries: 69 retired, seven production semantic/integration obligations and eight historical test artifacts**. The remaining 15 do not authorize whole-contract shape admission. These counts are historical boundary accounting, not language coverage. All original row fields and issue identities are unchanged.
@@ -107,3 +121,141 @@ The postterminal audit rechecked the accepted source and evidence premises and
 found no additional finite compiler implementation gap. The final composed contribution/history and publication record is now
 identified in the closure report. This successor neither reruns proofs nor
 changes the original 84 ledger rows or their authorities.
+
+## Runtime-120 literal Vector proof boundary — 2026-12-29
+
+The PR #841 local line has a bounded original literal constant Vector
+projection proof result at clean signed `9a5f6816`. A signed one-use GO ran
+the unchanged original checker and a separate postrun reviewer accepted its
+grant, claim, watchdog and receipt binding. Seven original goldens matched
+whole-file; four distinct retained proof bodies, two funded default-strict
+applications and unchanged replay refusals were audited. The verifier was
+invoked separately through the same Rust implementation, so this is no claim
+of a second verifier. The maintainer-local evidence index is
+`pr841-literal-vector-final-9a5f6816-20261229/verification.md` under
+`~/.codex/local-evidence/ledger9-shared-call-proof-binding-20261224/`, SHA-256
+`8213d0d126f63abc587f98c79048efd9de0bf5b73c876c99c6f2ed1d345ed277`.
+The 4.1 GiB exclusive Cargo target was removed; proof material remains.
+Final-head Map hardening/rerun, five original proof invocations, native Linux,
+public generated EntryPoint and real secure two-contract execution remain
+outside this bounded result. Draft #841 is not merge-ready.
+
+
+## Runtime-120 Map proof admission repair — 2026-12-29
+
+The local PR #841 Map route now checks Python bytecode isolation before local
+imports and rehashes its physical proof gate at Rust build and runner entry.
+A fresh one-use GO ran the unchanged original checker at clean `01fef4c1`.
+Independent grant review and pre-cleanup data audit accepted ten original
+whole-file goldens, four proof bodies, two funded strict applications and
+unchanged replay refusals. Separate verification used the same Rust
+implementation. Evidence index: `pr841-map-final-bind-01fef4c1-20261229/verification.md`
+under `~/.codex/local-evidence/ledger9-shared-call-proof-binding-20261224/`,
+SHA-256 `6ff27a550cd59bc0f5044682a659471b9fc933b2e3bccd54b6b875376516824b`.
+The 4.1 GiB target was cleaned. The full auditor needs its now-removed runner
+source to rerun, while passed JSON and matching snapshot/logs remain. Five
+other original proof owners and native/two-contract qualification remain open.
+
+## Runtime-120 constant-valued Vector proof boundary — 2026-12-29
+
+The constant-valued Vector projection has a distinct one-use signed grant
+at clean `b0a9c065`. Its original checker produced two fresh proofs and
+reported two funded default-strict applications and unchanged-ledger replay
+refusals. Independent grant review and strict pre-cleanup output audit passed;
+the latter rehashed seven whole-file original goldens and the physical runner
+source. Evidence:
+`pr841-valued-proof-final-b0a9c065-20261229/verification.md` under
+`~/.codex/local-evidence/ledger9-shared-call-proof-binding-20261224/`,
+SHA-256 `ccba3349f108d02e812903f1f112171dd003283970d1718ccbd3e239e4e105a5`.
+The exclusive 4.1 GiB target was cleaned and the labeled post-cleanup audit
+offers weaker data-only custody. Verification reused the same Rust
+implementation; native Linux and secure two-contract execution remain open.
+
+## Runtime-120 original direct Fold proof boundary — 2026-12-29
+
+At clean signed `84dee4f8`, the complete original ten-case Fold checker
+exited 0 under its own signed one-use GO. Independent postrun review and
+strict pre-cleanup output audit matched 50 original whole-file goldens,
+11 fresh proofs, 11 funded default-strict applications and unchanged-ledger
+replay refusals, plus ten changed-IR-before-keys refusals. The receipt is
+`60db6c5453969ac6da7297989fc77c1e7e68dd30635714125053dfd9ceb742e1`;
+see `pr841-direct-fold-final-84dee4f8-20261229/verification.md` under `~/.codex/local-evidence/ledger9-shared-call-proof-binding-20261224/`, SHA-256 `2982b0f2d207ed0d9b841e21ce49d8e6089eaf75611c64f468daaa53eef5f679`. The exclusive target was
+cleaned only after strict audit. This is Darwin arm64 and same-implementation
+separate verifier evidence; native Linux and real secure two-contract
+qualification remain open.
+
+## Runtime-120 original Field wrapper proof boundary — 2026-12-29
+
+At clean signed `7377c6b4`, the original Field wrapper checker exited 0
+under a distinct signed one-use GO. Independent grant review and strict
+pre-cleanup output audit matched seven whole-file original goldens, two fresh
+call proofs/four distinct bodies, two funded default-strict applications,
+unchanged-ledger replay refusals and changed IR before keys. The receipt is
+`895032e1f0dd8c48c6da31fa7f885c6ac960894a3b10b76c8838a6eb60213fcb`;
+see `pr841-field-proof-final-7377c6b4-20261229/verification.md` under `~/.codex/local-evidence/ledger9-shared-call-proof-binding-20261224/`, SHA-256 `41f32f39e28729791f70a5685e39123f2140419cbfe154e6a2d7ca15ef74d5cb`. The exclusive target was
+cleaned only after strict audit. This is Darwin arm64 and same-implementation
+separate verifier evidence; tuple and Unit proof owners, native Linux and
+secure two-contract qualification remain open.
+
+## Runtime-120 original tuple wrapper proof boundary — 2026-12-29
+
+At clean signed `3c3556fa`, the complete original tuple wrapper checker
+exited 0 under its own signed one-use GO. Independent grant review and
+strict pre-cleanup audit matched ten original whole-file goldens, three
+selected k7 keygens, four fresh calls/eight proof bodies, funded
+default-strict applications, unchanged-ledger replay refusals and changed
+IR before keys. The receipt is
+`d751a298e1ed18dd8cdabb7ffae1c2b157526942216dc8020398be9e4ab49db2`;
+see `pr841-tuple-proof-final-3c3556fa-20261229/verification.md` under `~/.codex/local-evidence/ledger9-shared-call-proof-binding-20261224/`, SHA-256 `c943c0cb410361c90190b5fe5a956c415770555f527b5bdab305d64e73347a76`. Current folded geometry
+is k7/99. The exclusive target was cleaned only after strict audit. This
+is Darwin arm64 and same-implementation separate verifier evidence; Unit
+proofs, native Linux and secure two-contract qualification remain open.
+
+## Runtime-120 original Unit initializer proof boundary — 2026-12-29
+
+At clean signed `c0ecaf38`, the complete original Unit mutation initializer
+proof checker exited 0 under its own signed one-use Darwin arm64 GO.
+Independent signed-chain review and strict physical-runner audit passed before
+target cleanup: 17 original whole-file goldens, 13 ZKIR models, two selected
+k7/61 keygens, 23 commands, four fresh calls/eight distinct proof bodies, four
+funded default-strict applications, unchanged-ledger `IntentAlreadyExists`
+replay refusals, and separate changed-IR and changed-program refusals before
+keys or state. Receipt SHA-256
+`f74583442af0b7ba1f8bde3a81475f6845620256823fc2fd43764a8f62f1196f`.
+
+Evidence: `pr841-unit-proof-final-c0ecaf38-20261229/verification.md` under
+`~/.codex/local-evidence/ledger9-shared-call-proof-binding-20261224/`, SHA-256
+`e94b29ae4bf51b8dc396abac6ba863fe9040d0d486e95131d7f97028d5c46d16`.
+
+Mac and network-disabled Docker Linux ARM64 source checks passed 14/14 each.
+The exclusive 4.1 GiB target was cleaned after strict audit; postcleanup
+custody is explicitly weaker. Separate verification invokes the same Rust
+implementation.
+
+This closes the bounded original proof-owner list locally;
+RAW/Source430/native/workflow/final-head CI, native Linux/x86, public
+generated EntryPoint and real secure two-contract execution remain open. Draft
+#841 is not merge-ready.
+
+## Runtime-120 exact-head signed RAW v3 boundary — 2026-12-29
+
+At clean signed/DCO `338cd9f0`, a fresh offline compiler recipe and the
+complete signed RAW v3 roster passed 22/22 original no-proof source commands
+and 25/25 owner rows. Both original literal frontend refusals matched exit
+255, exact stderr and absent output. Independent full-byte audit rehashed the
+signed owner table, physical inputs, compiler logs and whole generated Rust
+libraries. Batch SHA-256
+`3d26d14ecd25749244397671477d8de90b9e1bc5070870183b1677f9d23820ed`; refusal
+SHA-256 `5d593db033d683c85d5e8409ed903ec1738ede6ae0569f551a94fb96bb40a7ff`.
+
+Evidence: `pr841-raw-final-338cd9f0-20261229/verification.md` under
+`~/.codex/local-evidence/ledger9-shared-call-proof-binding-20261224/`, SHA-256
+`f5f0a97cfbf3bde5f19fbb705b2ef2ab19fed651912e96715a22226cf8a4d0dd`. Focused
+Mac and offline Docker Linux ARM64 source tests passed 22/22 each. The earlier
+signed-but-not-DCO docs head was correctly refused before output; its failure
+record remains separate.
+
+This RAW-only Darwin arm64 result adds no SDK, proof, Source430, native Linux,
+funded application, public EntryPoint or two-contract authority. A versioned
+Source430/workflow successor and final frozen-head native/CI gates remain
+open; draft #841 is not merge-ready.

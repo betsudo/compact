@@ -130,6 +130,18 @@ class StagingTests(unittest.TestCase):
             self.prepare()
         self.assertEqual((self.root / payload.SIDECAR).read_bytes(), sidecar)
 
+    def test_authenticated_source430_prefix_does_not_dirty_owner_checkout(self):
+        self.mini()
+        source430 = self.root / "tools/compact-rust-backend/tests/current-emission-corpus-source430"
+        source430.mkdir(parents=True)
+        (source430 / "unit-transfer.body").write_bytes(b"UNIT only; Source430 transfer validates real bytes\n")
+        self.assertEqual(self.git("status", "--porcelain", "--untracked-files=all"),
+                         (" M " + payload.SIDECAR + "\n").encode())
+        guard = self.prepare(); guard.check()
+        (self.root / "unrelated-new.txt").write_bytes(b"unrelated\n")
+        with self.assertRaisesRegex(ValueError, "wholly clean Git"):
+            guard.check()
+
     def test_late_body_mode_alias_and_membership_refuse(self):
         self.mini(); guard = self.prepare()
         extra = self.root / payload.PREFIXES[0] / "late.log"

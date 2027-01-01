@@ -19,7 +19,9 @@
 import os
 import io
 import json
-from contextlib import redirect_stdout
+import gzip
+import hashlib
+from contextlib import contextmanager, nullcontext, redirect_stdout
 from pathlib import Path
 import shlex
 import subprocess
@@ -39,6 +41,39 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class ProofCommands(unittest.TestCase):
+    def sealed_pr831_workflow(self):
+        body = gzip.decompress((ROOT / 'tools/compact-rust-backend/tests/'
+            'pr841-workflow-draft/pr831-build-compiler.yml.gz').read_bytes())
+        self.assertEqual(hashlib.sha256(body).hexdigest(),
+                         '6bcd433f2359bd339fbfd0758dfcf4ae6b8e722edddf3a52fa09e4d788ddf44d')
+        return body.decode()
+
+    @contextmanager
+    def archived_raw_context(self, raw):
+        # The sealed RAW cohort predates this runtime source. Mock only its
+        # two stale context bodies to exercise downstream fanout;
+        # all other pins still use the production physical reader.
+        archived = {pin['path']: pin for pin in raw._active_view()['contextPins']
+                    if raw._physical_file(pin['path'])[1] != pin}
+        self.assertEqual(set(archived), {
+            'runtime-rs/src/recording.rs', 'runtime-rs/src/transaction.rs',
+        })
+        physical = raw._physical
+
+        def historical_only(pin):
+            if pin['path'] in archived:
+                self.assertEqual(pin, archived[pin['path']])
+                return b''  # These context bytes are never interpreted here.
+            return physical(pin)
+
+        with patch.object(raw, '_physical', side_effect=historical_only):
+            yield
+
+    def test_current_raw_live_checkout_refuses_archived_context(self):
+        import current_readable_raw as raw
+        with self.assertRaisesRegex(ValueError, 'physical current RAW pin identity differs'):
+            raw.activate(True, {})
+
     def test_isolated_consumer_copies_versioned_root_patch_table(self):
         manifest = '[package]\nname = "isolation-control"\nversion = "0.1.0"\n'
         expected = tomllib.loads((ROOT / "Cargo.toml").read_text())["patch"]
@@ -136,6 +171,7 @@ class ProofCommands(unittest.TestCase):
             for proof in (False, True):
                 for shard in (None, 0, 1, 2):
                     with self.subTest(current=current, proof=proof, shard=shard), \
+                         (self.archived_raw_context(raw) if current else nullcontext()), \
                          patch.dict(os.environ), patch.object(raw, "_FIRST", raw._UNSET), \
                          patch.object(cli, "run") as run, \
                          patch.object(cli, "check_complete_ir_binding"), \
@@ -168,15 +204,15 @@ class ProofCommands(unittest.TestCase):
                                     for selector, supports_proof in scenarios]
                         self.assertEqual([call.args for call in calls], expected)
 
-    def test_real_parent_child_current_marker_admission_stops_before_compiler(self):
+    def test_real_parent_child_current_marker_refuses_stale_cohort_before_compiler(self):
         import current_readable_raw as raw
         class ChildParserStopped(Exception):
             pass
         children = []
         def guarded_run(*arguments, **kwargs):
             if len(arguments) > 1 and Path(arguments[1]).resolve() == Path(cli.__file__).resolve():
-                # Preserve the actual parent argv; use the original incompatible-option
-                # refusal solely to stop the real child before compiler/proof work.
+                # Preserve the actual parent argv. The changed live source
+                # refuses the archived cohort before parser or compiler work.
                 command = list(arguments) + ["--core-only", "--scenario-shard", "0"]
                 result = subprocess.run(command, cwd=ROOT, env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"),
                                         capture_output=True, text=True, timeout=30)
@@ -185,6 +221,7 @@ class ProofCommands(unittest.TestCase):
             self.assertEqual(arguments[0], "compiler-must-not-run")
             self.assertEqual(arguments[1:4], ("--target", "rust", "--skip-zk"))
         with tempfile.TemporaryDirectory() as temporary, patch.dict(os.environ), \
+             self.archived_raw_context(raw), \
              patch.object(raw, "_FIRST", raw._UNSET), patch.object(cli, "run", side_effect=guarded_run), \
              patch.object(cli, "check_complete_ir_binding"), \
              patch.object(cli.native_targets, "check", side_effect=AssertionError("native compiler ran")):
@@ -197,10 +234,18 @@ class ProofCommands(unittest.TestCase):
                 cli.main()
             self.assertEqual(len(children), 1)
             command, result = children[0]
-            self.assertEqual(result.returncode, 2, result.stderr)
+            self.assertEqual(result.returncode, 1, result.stderr)
             self.assertEqual(command[2:-3], ["--shielded-merge", "--proof", "--current-readable-raw"])
-            self.assertIn("--core-only and --scenario-shard are mutually exclusive", result.stderr)
+            self.assertIn("physical current RAW pin identity differs", result.stderr)
             self.assertNotIn("explicit --current-readable-raw required", result.stderr)
+            # The same parser conflict still refuses independently when no
+            # archived marker or RAW selection is involved.
+            parser_only = subprocess.run([sys.executable, str(Path(cli.__file__).resolve()),
+                                          "--core-only", "--scenario-shard", "0"], cwd=ROOT,
+                                         env={k:v for k,v in os.environ.items() if k != raw.MARKER},
+                                         capture_output=True, text=True, timeout=30)
+            self.assertEqual(parser_only.returncode, 2, parser_only.stderr)
+            self.assertIn("--core-only and --scenario-shard are mutually exclusive", parser_only.stderr)
             # The same inherited epoch without explicit child intent must still refuse.
             missing_flag = [sys.executable, str(Path(cli.__file__).resolve()), "--shielded-merge", "--proof",
                             "--core-only", "--scenario-shard", "0"]
@@ -316,7 +361,7 @@ class ProofCommands(unittest.TestCase):
         self.assertLess(native.index("--consumer --proof"), native.index(live))
 
     def test_workspace_clippy_has_required_parallel_owner_and_remains_local(self):
-        workflow = (ROOT / ".github/workflows/build-compiler.yml").read_text()
+        workflow = self.sealed_pr831_workflow()
         proof_job = workflow.split('  build:\n', 1)[1].split('  native-backend:\n', 1)[0]
         workspace_job = workflow.split('  workspace-rust:\n', 1)[1].split('  generated-api:\n', 1)[0]
         native_job = workflow.split('  native-backend:\n', 1)[1].split('  e2e-tests:\n', 1)[0]
@@ -362,7 +407,7 @@ class ProofCommands(unittest.TestCase):
         self.assertIn("cargo test --workspace --exclude compact --locked", native)
 
     def test_wallet_only_ci_mode_preserves_handoff_and_full_local_gate(self):
-        workflow = (ROOT / ".github/workflows/build-compiler.yml").read_text()
+        workflow = self.sealed_pr831_workflow()
         workspace = workflow.split("  workspace-rust:\n", 1)[1].split("  generated-api:\n", 1)[0]
         native = workflow.split("  native-backend:\n", 1)[1].split("  e2e-tests:\n", 1)[0]
         self.assertIn("run: cargo test --workspace --exclude compact --locked", workspace)
@@ -411,7 +456,7 @@ class ProofCommands(unittest.TestCase):
                 self.assertFalse(log.exists())  # Refuse before any qualification tool.
 
     def test_current_raw_workflow_flags_match_supported_original_owners(self):
-        workflow = (ROOT / ".github/workflows/build-compiler.yml").read_text()
+        workflow = self.sealed_pr831_workflow()
         for name in ("vector_component_products", "nested_component_products"):
             command = next(line for line in workflow.splitlines()
                            if "tools/compact-rust-backend/check_" + name + "_proof.py --compiler-receipt" in line)

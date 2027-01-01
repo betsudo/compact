@@ -20,11 +20,12 @@
 # The complete fixture freshness check is owned by the parallel CI job.
 set -e -o pipefail
 usage() {
-  echo "usage: $0 [--wallet-only] [--current-readable-raw]" >&2
+  echo "usage: $0 [--wallet-only] [--current-readable-raw] [--current-readable-raw-profile=pr841-runtime120-v1]" >&2
   exit 2
 }
 wallet_only=false
 current_raw_mode=()
+current_raw_profile=false
 for argument in "$@"; do
   case "$argument" in
     --wallet-only)
@@ -35,9 +36,27 @@ for argument in "$@"; do
       [[ ${#current_raw_mode[@]} -eq 0 ]] || usage
       current_raw_mode=(--current-readable-raw)
       ;;
+    --current-readable-raw-profile=pr841-runtime120-v1)
+      [[ "$current_raw_profile" == false ]] || usage
+      current_raw_profile=true
+      ;;
     *) usage ;;
   esac
 done
+if [[ "$current_raw_profile" == true ]]; then
+  [[ ${#current_raw_mode[@]} -eq 1 ]] || usage
+  [[ "$wallet_only" == true ]] || usage
+  # Fail before formatting, compiler output or proof material when the new
+  # proof-input delegation is absent. The Python owner rechecks it itself.
+  python3 -I - <<'PY'
+import os
+import sys
+sys.path.insert(0, 'tools/compact-rust-backend')
+import current_readable_raw_proof_runtime120 as current_raw
+current_raw.activate(True, os.environ)
+PY
+  current_raw_mode+=(--current-readable-raw-profile pr841-runtime120-v1)
+fi
 
 df -h "$GITHUB_WORKSPACE"
 du -sh "$CARGO_TARGET_DIR"

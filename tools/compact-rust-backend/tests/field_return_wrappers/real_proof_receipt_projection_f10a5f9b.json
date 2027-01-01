@@ -1,0 +1,37 @@
+{
+  "format": "field-proof-real-receipt-projection/f10a5f9b-v1",
+  "receipt_sha256": "5940a29d39c54e03a03385448b003eaa7f77fccc153d9b946349c7e9f5a96d65",
+  "source_head": "f10a5f9b7631e20a3dc466a842dd9d44ac869e82",
+  "source_hash_count": 4168,
+  "recorded_commands": 14,
+  "source_hashes": {
+    "tools/compact-rust-backend/check_field_return_wrappers_proof_runtime120.py": "055a5e501ebb2aa37fe16f4543ffc71dbf2ea1044a56a79337b6e4d9aa40829d",
+    "tools/compact-rust-backend/current_readable_sdk_runtime120_field_proof_derivation.py": "82bbd855b660457493d5a1b360349cef05d080131fa67f56ed9577f988428946",
+    "tools/compact-rust-backend/wrapper_v3_proof.py": "9d881d4c5c4d1f220ea6a7cc62fee3fc5ddf23bc21758d9e8bd63e9f56c3f3ca",
+    "examples/rust_backend/field_return_wrappers.compact": "73fcc511791bed375eea1d7354703bb47db9646ee08816e2f516d20ada64f1e1",
+    "tools/compact-rust-backend/tests/strict-field-successors/api-followup/examples/rust_backend/field_return_wrappers.compact": "0b286a9eeb63eed0ee8fe3c7534b3866552d6e69b06667ec0dc72874dd652b4d"
+  },
+  "retained_original_checker_in_source_hashes": false,
+  "proof_material_names": {
+    "assets": [
+      "zswap/10/spend.prover",
+      "zswap/10/spend.verifier",
+      "zswap/10/spend.bzkir",
+      "zswap/10/output.prover",
+      "zswap/10/output.verifier",
+      "zswap/10/output.bzkir",
+      "zswap/10/sign.prover",
+      "zswap/10/sign.verifier",
+      "zswap/10/sign.bzkir",
+      "dust/10/spend.prover",
+      "dust/10/spend.verifier",
+      "dust/10/spend.bzkir"
+    ],
+    "parameters": [
+      "bls_midnight_2p7",
+      "bls_midnight_2p13",
+      "bls_midnight_2p14",
+      "bls_midnight_2p15"
+    ]
+  }
+}

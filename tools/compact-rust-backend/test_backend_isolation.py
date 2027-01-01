@@ -18,6 +18,9 @@
 """Proof-profile selection must preserve workload and failure propagation."""
 """Keep the primary compiler and required gates independent of the experiment."""
 from pathlib import Path
+import gzip
+import hashlib
+import re
 import subprocess
 import sys
 import unittest
@@ -69,20 +72,31 @@ import did_digest_reducer_gate, did_primitive_reducer_gate, acc_jubjub_gate
         self.assertIn("needs: compiler-linux", fixture_job)
         self.assertIn("--artifact-id \"$ARTIFACT_ID\"", fixture_job)
         self.assertIn("--source-sha \"$SOURCE_SHA\"", fixture_job)
-        self.assertIn("check_fixture_outputs.py", fixture_job)
-        self.assertEqual(workflow.count("check_fixture_outputs.py"), 1)
+        self.assertNotIn("check_fixture_outputs.py", fixture_job)
+        self.assertEqual(workflow.count("check_fixture_outputs.py"), 0)
         self.assertNotIn("check_fixture_outputs.py", gate)
-        # Keep the legacy checks above and bind the actual owner narrowly too.
+        archived = gzip.decompress((ROOT / "tools/compact-rust-backend/tests/pr841-workflow-draft/pr831-build-compiler.yml.gz").read_bytes())
+        self.assertEqual(hashlib.sha256(archived).hexdigest(),
+                         "6bcd433f2359bd339fbfd0758dfcf4ae6b8e722edddf3a52fa09e4d788ddf44d")
+        self.assertEqual(archived.count(b"check_fixture_outputs.py"), 1)
+        archived_fixture_job = archived.decode().split("  fixture-freshness:\n", 1)[1].split("  compiler-tests:\n", 1)[0]
+        self.assertIn("'--current-emission-schema','corpus-pr831-cohort-v2'", archived_fixture_job)
+        self.assertIn("--fixed-profile pr831-cohort-v1", archived_fixture_job)
+        self.assertIn("--policy .github/pr831-cohort-fixture/delegation.json", archived_fixture_job)
+        self.assertNotIn("'--current-emission-schema','corpus-source430-v2'", archived_fixture_job)
+        self.assertIn("'--current-emission-compiler-import-context',os.environ['CURRENT_IMPORT_CONTEXT']", archived_fixture_job)
+        # Keep the archived fixture assertions and bind the current owner too.
         exact_fixture_job = workflow.split("  fixture-freshness:\n", 1)[1].split("  compiler-tests:\n", 1)[0]
         self.assertIn("needs: [compiler-linux, compiler-linux-b4]", exact_fixture_job)
         self.assertIn("needs.compiler-linux.result == 'success'", exact_fixture_job)
         self.assertIn("needs.compiler-linux-b4.result == 'success'", exact_fixture_job)
-        self.assertIn("'--current-emission-schema','corpus-pr831-cohort-v2'", exact_fixture_job)
-        self.assertIn("--fixed-profile pr831-cohort-v1", exact_fixture_job)
-        self.assertIn("--policy .github/pr831-cohort-fixture/delegation.json", exact_fixture_job)
-        self.assertNotIn("'--current-emission-schema','corpus-source430-v2'", exact_fixture_job)
-        self.assertIn("'--current-emission-compiler-import-context',os.environ['CURRENT_IMPORT_CONTEXT']", exact_fixture_job)
-        preflight_job = workflow.split("  source-preflight:\n", 1)[1].split("  fixture-freshness:\n", 1)[0]
+        self.assertIn("--current-emission-schema corpus-pr841-runtime120-v1", exact_fixture_job)
+        self.assertIn("--fixed-profile pr841-runtime120-v1", exact_fixture_job)
+        self.assertIn("--policy .github/pr841-source430-fixture/delegation.json", exact_fixture_job)
+        self.assertNotIn("--fixed-profile pr831-cohort-v1", exact_fixture_job)
+        self.assertIn("--current-emission-compiler-import-context \"$CURRENT_IMPORT_CONTEXT\"", exact_fixture_job)
+        preflight_tail = workflow.split("  source-preflight:\n", 1)[1]
+        preflight_job = re.split(r"(?m)^  [a-z0-9-]+:$", preflight_tail, maxsplit=1)[0]
         self.assertNotIn("needs:", preflight_job)
         self.assertIn("check_oracle_acceptance.py", preflight_job)
         self.assertIn("python3 -B tools/compact-rust-backend/test_backend_isolation.py", preflight_job)

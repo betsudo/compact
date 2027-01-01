@@ -1,0 +1,78 @@
+{
+  "dockerCapture": {
+    "architecture": "Docker Linux ARM64 source mount",
+    "comparisonSHA256": "e4d7d7b2c45e9caa6f70e0624fc8619c530f2c010a9de75bf142191d6ebec30f",
+    "differentPaths": {
+      "compiler/contract-manifest.json": 76,
+      "contract/Cargo.toml": 69,
+      "contract/compact-rust-origins.raw.json": 7,
+      "contract/index.js.map": 69
+    },
+    "exactCurrentNixPackageQualified": false,
+    "files": 1920,
+    "filesEqualMac": 1699,
+    "head": "89975ea34534e2c004c67c68c1edbce54bb489d3",
+    "nativeX86Qualified": false,
+    "originalRefusals": 2,
+    "positiveReceiptsSHA256": [
+      "6770661530e959d95a37a415a5744ecbe6fc81aea474840c9a07ec85d62fa8b8",
+      "cd92b57c102edab07e07087775c9a40a101da826100fb086f37c39c9e90a5a80"
+    ],
+    "positives": 76,
+    "qualified": false,
+    "refusalReceiptSHA256": "16147f4937570f5648294d45177469ad02f3f43a29491ba277e927abf11f51c5",
+    "runtimeSourceMountOverride": true
+  },
+  "macCapture": {
+    "architecture": "Darwin arm64",
+    "current75JoinSHA256": "27310d1ed51ca23c64b28a8a82a47001d69463c63a25cbb825aead59d711177e",
+    "head": "33b52483063838ef872ce051a8734c46ab2bc2e6",
+    "originalRefusals": 2,
+    "positives": 76,
+    "qualified": false,
+    "reviewSHA256": "ce379dda87396051e3cc6c503a4a7a9c1437922af2ab2bdd17d526a5d258811a"
+  },
+  "notQualifiedFor": [
+    "RAW_SELECTOR",
+    "READABLE_SDK",
+    "VECTOR_PROOFS",
+    "SOURCE430",
+    "SDK_PROOF_VERIFICATION",
+    "FUNDED_APPLICATION",
+    "PUBLIC_ENTRYPOINT",
+    "TWO_CONTRACT_FINALIZATION",
+    "NATIVE_LINUX_INTEGRATION"
+  ],
+  "predecessor": {
+    "bytes": 1501,
+    "mode": "100644",
+    "path": "tools/compact-rust-backend/tests/current-readable-raw-v2/manifest.json",
+    "sha256": "9786b595e1372e9606d3febfb044c1a5626785842ba212e201199ce49a42662b"
+  },
+  "projectedCounts": {
+    "compilerSources": 69,
+    "contextSources": 189,
+    "rawLibraries": 76,
+    "runtimeSources": 120,
+    "vectorIR": 56,
+    "vectorPrograms": 59
+  },
+  "proofExecuted": false,
+  "qualified": false,
+  "rawSelectorArmed": false,
+  "runtimeData": {
+    "bytes": 2856,
+    "mode": "100644",
+    "path": "tools/compact-rust-backend/tests/current-readable-raw-v3/runtime-data.json",
+    "sha256": "3df02e1240cbab49998903d8097380622ade0009f060501e3e771ae9f11fb411"
+  },
+  "schema": "compact-current-readable-raw-runtime-projected-view/v1",
+  "source430Issued": false,
+  "sourceCandidate": {
+    "bytes": 24440,
+    "mode": "100644",
+    "path": "tools/compact-rust-backend/tests/current-readable-raw-v3/source-candidate.json",
+    "sha256": "dd037e6a878bed0d539217fcc44bb3d3ecbb63dfb348658a80d40f559e9f66d6"
+  },
+  "status": "UNARMED_DATA_REVIEWED"
+}

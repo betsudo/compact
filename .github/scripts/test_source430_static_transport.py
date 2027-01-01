@@ -57,9 +57,10 @@ class StaticTransportControls(unittest.TestCase):
             base=Path(d).resolve();source=base/'source';source.mkdir();value,index,bodies=self.fixture(source)
             first=self.packed(source,value,index);self.assertEqual(first,self.packed(source,value,index))
             native=base/'native';native.mkdir();side=self.native(native,bodies[transport.gate.SIDECAR]);state=transport.payload.stamp(side.lstat())
-            root=transport.payload.Root(native)
-            try:result=transport.install_stream(root,io.BytesIO(first),index,time.monotonic())
+            root=transport.payload.Root(native);controls={}
+            try:result=transport.install_stream(root,io.BytesIO(first),index,time.monotonic(),controls_output=controls)
             finally:root.close()
+            self.assertEqual(controls,{name:bodies[name]for name in transport.CONTROLS})
             self.assertEqual(result['installed'],108);self.assertFalse(result['sidecarWritten']);self.assertFalse(result['controlsInstalled'])
             self.assertEqual(transport.payload.stamp(side.lstat()),state);self.assertEqual(side.read_bytes(),bodies[transport.gate.SIDECAR])
             self.assertEqual(len([p for p in (native/transport.PREFIX).rglob('*')if p.is_file()]),108)
@@ -99,10 +100,11 @@ class StaticTransportControls(unittest.TestCase):
                 archive=bytearray(target.getvalue())
                 if mode=='gzip':archive[4]=1
                 native=base/mode;native.mkdir();side=self.native(native,bodies[transport.gate.SIDECAR]);state=transport.payload.stamp(side.lstat())
-                root=transport.payload.Root(native)
+                root=transport.payload.Root(native);controls={}
                 try:
-                    with self.subTest(mode=mode),self.assertRaises((ValueError,tarfile.TarError)):transport.install_stream(root,io.BytesIO(archive),index,time.monotonic())
+                    with self.subTest(mode=mode),self.assertRaises((ValueError,tarfile.TarError)):transport.install_stream(root,io.BytesIO(archive),index,time.monotonic(),controls_output=controls)
                 finally:root.close()
+                self.assertEqual(controls,{})
                 self.assertEqual(transport.payload.stamp(side.lstat()),state)
 
     def test_existing_untracked_changed_mode_and_alias_sidecar_refuse_before_prefix_creation(self):

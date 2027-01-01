@@ -43,10 +43,19 @@ def _current_raw_authority():
     if _RAW_AUTHORITY is None:
         if "COMPACT_CURRENT_READABLE_RAW_EPOCH" not in os.environ:
             return None
-        import current_readable_raw
-        _RAW_AUTHORITY = current_readable_raw
+        if os.environ["COMPACT_CURRENT_READABLE_RAW_EPOCH"].startswith("pr841-runtime120-v1:"):
+            import current_readable_raw_proof_runtime120 as current_raw
+        else:
+            import current_readable_raw as current_raw
+        _RAW_AUTHORITY = current_raw
     _RAW_AUTHORITY.selected()  # Refuse marker removal/mutation after selection.
     return _RAW_AUTHORITY
+
+
+def _formatted_fixture(authority, original, owner, baseline, pin):
+    if authority is None:
+        return original
+    return authority.expected_formatted(owner, baseline, pin)
 
 
 def registration(family):
@@ -80,9 +89,11 @@ def check_artifacts(output, family, selected, *, run):
     with formatted.open("xb") as stream:
         stream.write((output / "contract/lib.rs").read_bytes())
     run("rustfmt", "--edition", "2024", str(formatted))
-    expected_formatted = (compiled.read_bytes() if authority is None else
-        authority.expected_formatted("typed:" + family, baseline,
-                                     dict(descriptor["compiledLibrary"], mode="100644")))
+    # The retained flat fixture is separately pinned; the selected current
+    # output must match its signed formatted comparison body.
+    expected_formatted = _formatted_fixture(
+        authority, compiled.read_bytes(), "typed:" + family, baseline,
+        dict(descriptor["compiledLibrary"], mode="100644"))
     if formatted.read_bytes() != expected_formatted:
         raise ValueError("current native pair generated code differs from selected compiled fixture")
     source_consumer_gate.check_input_fingerprints([selected])
