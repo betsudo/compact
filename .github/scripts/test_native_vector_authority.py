@@ -124,6 +124,22 @@ class AuthorityTests(unittest.TestCase):
         self.assertEqual(workflow.count("<<'"+marker+"'"),1)
         return '\n'.join(line[10:]for line in workflow.split("<<'"+marker+"'\n",1)[1].split('\n          '+marker,1)[0].splitlines())
 
+    def test_current_vector_rustup_supply_precedes_toolchain_and_matches_signed_body(self):
+        workflow=(ROOT/'.github/workflows/build-compiler.yml').read_text()
+        self.assertIn('\n  component-vector-proof:\n',workflow)
+        job=workflow.split('  current-vector-native-legacy:\n',1)[1].split('\n  component-vector-proof:\n',1)[0]
+        supply=job.split('      - name: Supply signed native Vector rustup\n',1)[1].split('      - name: Setup Rust toolchain for native backend\n',1)[0]
+        software=json.loads((ROOT/'.github/vector-native/software.json').read_bytes())
+        rustup=software['executables']['cargo']
+        self.assertEqual(software['executables']['rustc'],rustup)
+        self.assertIn(rustup,software['rows'])
+        self.assertIn('https://static.rust-lang.org/rustup/archive/1.29.3/x86_64-unknown-linux-gnu/rustup-init',supply)
+        self.assertIn(rustup['sha256'],supply)
+        self.assertIn(str(rustup['bytes']),supply)
+        self.assertIn('/usr/bin/mv -f -- "$rustup_temp" /home/runner/.cargo/bin/rustup',supply)
+        self.assertIn('rustup proxy changed before supply',supply)
+        self.assertIn('rustup proxy changed: ',supply)
+
     def test_actual_workflow_vendor_node_verifier_and_refusals(self):
         # UNIT filesystem mapping for the fixed install target only; all staged
         # body, ELF, ordinary-file and manifest checks execute actual workflow Code.

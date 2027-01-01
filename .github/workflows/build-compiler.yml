@@ -347,7 +347,7 @@ jobs:
           test -f tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/selection-authority.json
           test -f tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/selection-authority.json.asc
           test -f tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/code-closure.pr841.tsv
-          printf '%s  %s\n' 'a0cd1b52c0f098b7d9fdb2d934979fc5c6026122c175df8d7a7c24f0c99bb210' \
+          printf '%s  %s\n' '68c74e977dfd67a5d4964f36f66525ba00971724b5ea164377fce3ad877f8cf2' \
             tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/code-closure.pr841.tsv | \
             /usr/bin/sha256sum --check --strict > /dev/null
           test -f .github/scripts/source430_pr841_native_entry.py
@@ -1461,6 +1461,16 @@ jobs:
           attic_token: ${{ secrets.ATTIC_CACHE_TOKEN }}
           free_disk: 'true'
 
+      - name: Realize exact RAW GPGV from locked Nix input
+        shell: bash
+        run: |
+          set -euo pipefail
+          verifier=$(env -u LD_LIBRARY_PATH nix build --no-link --print-out-paths --impure --expr 'let f = builtins.getFlake (toString ./.); in f.inputs.nixpkgs.legacyPackages.x86_64-linux.gnupg')
+          test "$verifier" = /nix/store/hafxwi09djh8aknfm7lkii9qdnslv4hn-gnupg-2.4.8
+          test -x "$verifier/bin/gpgv"
+          test "$(/usr/bin/stat -c %s -- "$verifier/bin/gpgv")" = 643472
+          printf '%s  %s\n' '8737081eaa407f1588a36263d1d01391951863648328d2f899135cc9fa79668c' "$verifier/bin/gpgv" | /usr/bin/sha256sum --check --strict
+
       - name: Import authenticated same-run compiler closure
         env:
           GH_TOKEN: ${{ github.token }}
@@ -2323,7 +2333,7 @@ jobs:
           fi
           export COMPACT_VECTOR_QUALIFICATION_PROFILE=pr841-runtime120-v1
           code_manifest=tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/code-closure.pr841.tsv
-          printf '%s  %s\n' 'a0cd1b52c0f098b7d9fdb2d934979fc5c6026122c175df8d7a7c24f0c99bb210' "$code_manifest" | /usr/bin/sha256sum --check --strict > /dev/null
+          printf '%s  %s\n' '68c74e977dfd67a5d4964f36f66525ba00971724b5ea164377fce3ad877f8cf2' "$code_manifest" | /usr/bin/sha256sum --check --strict > /dev/null
           while IFS=$'\t' read -r code_mode code_bytes code_sha code_path; do
             test -f "$code_path" && test ! -L "$code_path"
             code_parent="${code_path%/*}"
@@ -2400,7 +2410,7 @@ jobs:
                                      value.st_mtime_ns, value.st_ctime_ns)
               if stamp(before) != stamp(now) or stamp(before) != stamp(named):
                   raise SystemExit("retained first-owner entry rebound")
-          ' "$PWD/tools/compact-rust-backend/pr841_first_owner_launcher.py" '9161c12e4d003e94be0dff171f60f1e9844d8e14a3d6c10882265653017bc362' owner 'a0cd1b52c0f098b7d9fdb2d934979fc5c6026122c175df8d7a7c24f0c99bb210' --compiler-receipt "$RUNNER_TEMP/compact-vector-component-products-recipe/receipt.json" --ts-runtime "$TS_RUNTIME" --zkir "$ZKIR" --output "$RUNNER_TEMP/compact-vector-component-products-proof" --current-readable-raw --current-readable-raw-profile pr841-runtime120-v1
+          ' "$PWD/tools/compact-rust-backend/pr841_first_owner_launcher.py" '9161c12e4d003e94be0dff171f60f1e9844d8e14a3d6c10882265653017bc362' owner '68c74e977dfd67a5d4964f36f66525ba00971724b5ea164377fce3ad877f8cf2' --compiler-receipt "$RUNNER_TEMP/compact-vector-component-products-recipe/receipt.json" --ts-runtime "$TS_RUNTIME" --zkir "$ZKIR" --output "$RUNNER_TEMP/compact-vector-component-products-proof" --current-readable-raw --current-readable-raw-profile pr841-runtime120-v1
 
       - name: Retain failed nested-product qualification diagnostics
         if: failure() && steps.vector_component_products.outcome == 'failure'
@@ -2426,7 +2436,7 @@ jobs:
           fi
           export COMPACT_VECTOR_QUALIFICATION_PROFILE=pr841-runtime120-v1
           code_manifest=tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/code-closure.pr841.tsv
-          printf '%s  %s\n' 'a0cd1b52c0f098b7d9fdb2d934979fc5c6026122c175df8d7a7c24f0c99bb210' "$code_manifest" | /usr/bin/sha256sum --check --strict > /dev/null
+          printf '%s  %s\n' '68c74e977dfd67a5d4964f36f66525ba00971724b5ea164377fce3ad877f8cf2' "$code_manifest" | /usr/bin/sha256sum --check --strict > /dev/null
           while IFS=$'\t' read -r code_mode code_bytes code_sha code_path; do
             test -f "$code_path" && test ! -L "$code_path"
             code_parent="${code_path%/*}"
@@ -2497,7 +2507,7 @@ jobs:
           fi
           export COMPACT_VECTOR_QUALIFICATION_PROFILE=pr841-runtime120-v1
           code_manifest=tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/code-closure.pr841.tsv
-          printf '%s  %s\n' 'a0cd1b52c0f098b7d9fdb2d934979fc5c6026122c175df8d7a7c24f0c99bb210' "$code_manifest" | /usr/bin/sha256sum --check --strict > /dev/null
+          printf '%s  %s\n' '68c74e977dfd67a5d4964f36f66525ba00971724b5ea164377fce3ad877f8cf2' "$code_manifest" | /usr/bin/sha256sum --check --strict > /dev/null
           while IFS=$'\t' read -r code_mode code_bytes code_sha code_path; do
             test -f "$code_path" && test ! -L "$code_path"
             code_parent="${code_path%/*}"
@@ -2596,6 +2606,59 @@ jobs:
         with:
           artifact-id: ${{ needs.compiler-linux.outputs.shell-artifact-id }}
           producer-attempt: ${{ needs.compiler-linux.outputs.producer-attempt }}
+      - name: Supply signed native Vector rustup
+        run: |
+          set -euo pipefail
+          bootstrap="$GITHUB_WORKSPACE/target/current-vector-qualification/native-bootstrap-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          mkdir -p "$bootstrap"
+          export VECTOR_BOOTSTRAP="$bootstrap"
+          printf 'VECTOR_BOOTSTRAP=%s\n' "$bootstrap" >> "$GITHUB_ENV"
+          mode=$(/usr/bin/python3.14 - <<'PYRUSTUPSELECT'
+          import hashlib,json,pathlib,stat
+          root=pathlib.Path('.github/vector-native/software.json')
+          software=json.loads(root.read_bytes())
+          expected=dict(path='/home/runner/.cargo/bin/rustup',bytes=21347088,sha256='b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55')
+          assert expected in software['rows'] and software['executables']['cargo']==expected and software['executables']['rustc']==expected
+          path=pathlib.Path(expected['path'])
+          for name in ('cargo','rustc'):
+              proxy=path.parent/name
+              assert proxy.is_symlink() and proxy.resolve(strict=True)==path,'rustup proxy changed before supply: '+name
+          if path.exists() and path.resolve(strict=True)==path and stat.S_ISREG(path.lstat().st_mode):
+              with path.open('rb') as body: actual=dict(path=str(path),bytes=path.stat().st_size,sha256=hashlib.file_digest(body,'sha256').hexdigest())
+              print('already-pinned' if actual==expected else 'install-pinned')
+          else:print('install-pinned')
+          PYRUSTUPSELECT
+          )
+          if [ "$mode" = install-pinned ]; then
+            curl --fail --location --silent --show-error --proto '=https' --tlsv1.2 --max-time 120 --max-filesize 25000000 \
+              --output "$bootstrap/rustup-init" https://static.rust-lang.org/rustup/archive/1.29.3/x86_64-unknown-linux-gnu/rustup-init
+            printf '%s  %s\n' 'b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55' "$bootstrap/rustup-init" | /usr/bin/sha256sum --check --strict
+            /usr/bin/python3.14 - "$bootstrap/rustup-init" <<'PYRUSTUPARCHIVE'
+          import pathlib,stat,sys
+          path=pathlib.Path(sys.argv[1]);assert path.resolve(strict=True)==path and stat.S_ISREG(path.lstat().st_mode) and path.stat().st_size==21347088
+          with path.open('rb') as body:header=body.read(20)
+          assert header[:6]==b'\x7fELF\x02\x01' and int.from_bytes(header[18:20],'little')==62
+          PYRUSTUPARCHIVE
+            rustup_temp=$(mktemp /home/runner/.cargo/bin/.rustup-pr841-XXXXXXXX)
+            trap 'rm -f -- "$rustup_temp"' EXIT
+            /usr/bin/install --mode=0755 -- "$bootstrap/rustup-init" "$rustup_temp"
+            printf '%s  %s\n' 'b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55' "$rustup_temp" | /usr/bin/sha256sum --check --strict
+            /usr/bin/mv -f -- "$rustup_temp" /home/runner/.cargo/bin/rustup
+          fi
+          RUSTUP_SUPPLY_MODE="$mode" /usr/bin/python3.14 - <<'PYRUSTUPVERIFY'
+          import hashlib,json,os,pathlib,stat
+          root=pathlib.Path(os.environ['GITHUB_WORKSPACE']);boot=pathlib.Path(os.environ['VECTOR_BOOTSTRAP'])
+          software=json.loads((root/'.github/vector-native/software.json').read_bytes())
+          expected=dict(path='/home/runner/.cargo/bin/rustup',bytes=21347088,sha256='b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55')
+          assert expected in software['rows'] and software['executables']['cargo']==expected and software['executables']['rustc']==expected
+          path=pathlib.Path(expected['path']);assert path.resolve(strict=True)==path and stat.S_ISREG(path.lstat().st_mode)
+          with path.open('rb') as body:actual=dict(path=str(path),bytes=path.stat().st_size,sha256=hashlib.file_digest(body,'sha256').hexdigest())
+          assert actual==expected,'signed rustup body differs after supply'
+          for name in ('cargo','rustc'):
+              proxy=path.parent/name
+              assert proxy.is_symlink() and proxy.resolve(strict=True)==path,'rustup proxy changed: '+name
+          (boot/'rustup-supply.json').write_text(json.dumps(dict(version='1.29.3',mode=os.environ['RUSTUP_SUPPLY_MODE'],expected=expected,actual=actual,proxies=['cargo','rustc']),sort_keys=True,indent=2)+'\n')
+          PYRUSTUPVERIFY
       - name: Setup Rust toolchain for native backend
         uses: dtolnay/rust-toolchain@631a55b12751854ce901bb631d5902ceb48146f7
         with:
@@ -3197,7 +3260,7 @@ jobs:
           fi
           export COMPACT_VECTOR_QUALIFICATION_PROFILE=pr841-runtime120-v1
           code_manifest=tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/code-closure.pr841.tsv
-          printf '%s  %s\n' 'a0cd1b52c0f098b7d9fdb2d934979fc5c6026122c175df8d7a7c24f0c99bb210' "$code_manifest" | /usr/bin/sha256sum --check --strict > /dev/null
+          printf '%s  %s\n' '68c74e977dfd67a5d4964f36f66525ba00971724b5ea164377fce3ad877f8cf2' "$code_manifest" | /usr/bin/sha256sum --check --strict > /dev/null
           while IFS=$'\t' read -r code_mode code_bytes code_sha code_path; do
             test -f "$code_path" && test ! -L "$code_path"
             code_parent="${code_path%/*}"
@@ -3430,7 +3493,7 @@ jobs:
           fi
           export COMPACT_VECTOR_QUALIFICATION_PROFILE=pr841-runtime120-v1
           code_manifest=tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/code-closure.pr841.tsv
-          printf '%s  %s\n' 'a0cd1b52c0f098b7d9fdb2d934979fc5c6026122c175df8d7a7c24f0c99bb210' "$code_manifest" | /usr/bin/sha256sum --check --strict > /dev/null
+          printf '%s  %s\n' '68c74e977dfd67a5d4964f36f66525ba00971724b5ea164377fce3ad877f8cf2' "$code_manifest" | /usr/bin/sha256sum --check --strict > /dev/null
           while IFS=$'\t' read -r code_mode code_bytes code_sha code_path; do
             test -f "$code_path" && test ! -L "$code_path"
             code_parent="${code_path%/*}"
@@ -3648,7 +3711,7 @@ jobs:
           fi
           export COMPACT_VECTOR_QUALIFICATION_PROFILE=pr841-runtime120-v1
           code_manifest=tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/code-closure.pr841.tsv
-          printf '%s  %s\n' 'a0cd1b52c0f098b7d9fdb2d934979fc5c6026122c175df8d7a7c24f0c99bb210' "$code_manifest" | /usr/bin/sha256sum --check --strict > /dev/null
+          printf '%s  %s\n' '68c74e977dfd67a5d4964f36f66525ba00971724b5ea164377fce3ad877f8cf2' "$code_manifest" | /usr/bin/sha256sum --check --strict > /dev/null
           while IFS=$'\t' read -r code_mode code_bytes code_sha code_path; do
             test -f "$code_path" && test ! -L "$code_path"
             code_parent="${code_path%/*}"
@@ -3849,7 +3912,7 @@ jobs:
           fi
           export COMPACT_VECTOR_QUALIFICATION_PROFILE=pr841-runtime120-v1
           code_manifest=tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/code-closure.pr841.tsv
-          printf '%s  %s\n' 'a0cd1b52c0f098b7d9fdb2d934979fc5c6026122c175df8d7a7c24f0c99bb210' "$code_manifest" | /usr/bin/sha256sum --check --strict > /dev/null
+          printf '%s  %s\n' '68c74e977dfd67a5d4964f36f66525ba00971724b5ea164377fce3ad877f8cf2' "$code_manifest" | /usr/bin/sha256sum --check --strict > /dev/null
           while IFS=$'\t' read -r code_mode code_bytes code_sha code_path; do
             test -f "$code_path" && test ! -L "$code_path"
             code_parent="${code_path%/*}"

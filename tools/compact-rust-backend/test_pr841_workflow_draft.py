@@ -128,6 +128,27 @@ def readable_commands(workflow, job):
 
 
 class WorkflowDraftTests(unittest.TestCase):
+    def test_first_original_owner_pins_current_raw_subject_and_manifest(self):
+        workflow = (ROOT / '.github/workflows/pr841-first-original-owner.yml').read_text()
+        for path in (
+            'tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/selection-authority.json',
+            'tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/code-closure.pr841.tsv',
+        ):
+            digest = hashlib.sha256((ROOT / path).read_bytes()).hexdigest()
+            self.assertIn(digest, workflow)
+
+    def test_generated_api_realizes_signed_gpgv_before_sdk_actor(self):
+        workflow = WORKFLOW.read_text()
+        self.assertEqual(
+            step(workflow, "generated-api", "Realize exact RAW GPGV from locked Nix input").strip(),
+            step(workflow, "python-controls", "Realize exact RAW GPGV from locked Nix input").strip(),
+        )
+        job = workflow.split("  generated-api:\n", 1)[1]
+        self.assertLess(
+            job.index("      - name: Realize exact RAW GPGV from locked Nix input"),
+            job.index("pr841_runtime120_ci_entry.py run --kind sdk"),
+        )
+
     def test_runtime120_jobs_retain_history_and_component_source_identity(self):
         workflow = WORKFLOW.read_text()
         jobs = dict(re.findall(r"(?ms)^  ([a-z][a-z0-9-]+):\n(.*?)(?=^  [a-z][a-z0-9-]+:|\Z)", workflow))

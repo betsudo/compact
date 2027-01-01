@@ -319,10 +319,10 @@
       "sha256": "e44b53f8a78031afb5a65bec1d1bd04cba4ecdd971115d00cd489fc4a6fac421"
     },
     {
-      "bytes": 228830,
+      "bytes": 228901,
       "mode": "100644",
       "path": "tools/compact-rust-proof-smoke/build.rs",
-      "sha256": "99006c42aa9c0476bff3038b5b5299fea179f3c805891831655b6e610e13f7c4"
+      "sha256": "b48ec0bde576b6ecf76fd4b5f616c11b81fe7ee22deda14cf1874180944ecd3a"
     },
     {
       "bytes": 9388,
@@ -628,9 +628,9 @@
     "sha256": "f867eccf1db577bd753670267a8f2586f0ccf8ef71d3bcfef014ac06ca4dcbfa"
   },
   "workflow": {
-    "bytes": 246880,
+    "bytes": 251836,
     "mode": "100644",
     "path": ".github/workflows/build-compiler.yml",
-    "sha256": "093e2c04ac135a707969a6cba7888b7789351ae44cb0d9d4c4353fcf9ffd65fb"
+    "sha256": "87e5ea8e6dc364fa5acdbbd95f8dbe87a085a6f589a801942b81b379e1fedd29"
   }
 }

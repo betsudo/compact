@@ -42,6 +42,13 @@ ROUTE = ROOT / 'tools/compact-rust-backend/check_vector_component_products_proof
 
 
 class Runtime120ProofInputSelection(unittest.TestCase):
+    def test_rust_build_grant_matches_signed_selector(self):
+        body = (ROOT / 'tools/compact-rust-proof-smoke/build.rs').read_text()
+        grants = re.findall(
+            r'assert_eq!\(\s*report\["grant"\],\s*"([^"]+)"\s*\);', body
+        )
+        self.assertEqual(grants, [proof.GRANT])
+
     def test_signed_current_formatted_comparison_accepts_and_refuses_changed_roles(self):
         baseline = (ROOT / 'tools/compact-rust-backend/tests/effectful-return-current-typed-ledger9-artifacts.json').read_bytes()
         historical = 'tests-rust-backend/effectful-return-oracle/lib.rs'
@@ -100,7 +107,7 @@ class Runtime120ProofInputSelection(unittest.TestCase):
     def test_signed_policy_inspection_binds_subject_and_all_selected_inputs(self):
         subject = (ROOT / proof.POLICY).read_bytes()
         digest = hashlib.sha256(subject).hexdigest()
-        self.assertEqual(digest, '31db2f5372d2c48bbd5095e84dc32751ece089ff2f5628837d8a3f423f439d99')
+        self.assertEqual(digest, '5e8709a872eaaebcd6d2819ae6b730f36dda35a267500e383e969e6bb39ff0fe')
         with patch.dict(os.environ, {proof.MARKER: proof.PREFIX + digest}):
             inspection = proof.inspect_authority()
         self.assertEqual(inspection['grant'], proof.GRANT)

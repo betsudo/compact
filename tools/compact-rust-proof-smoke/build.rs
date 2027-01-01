@@ -4921,7 +4921,10 @@ fn configure_current_readable_raw() {
                 report["schema"],
                 "compact-pr841-runtime120-raw-proof-inspection/v1"
             );
-            assert_eq!(report["grant"], "RAW_PROOF_INPUT_SELECTION_ONLY");
+            assert_eq!(
+                report["grant"],
+                "RAW_PROOF_AND_FORMATTED_COMPARISON_INPUT_SELECTION_ONLY"
+            );
             let members = report["members"]
                 .as_array()
                 .expect("structured PR841 RAW include members");
