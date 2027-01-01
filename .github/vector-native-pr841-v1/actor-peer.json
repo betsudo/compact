@@ -18,18 +18,18 @@
     "cohortContext": {
       "bytes": 4639,
       "path": ".github/vector-native-pr841-v1/cohort-context.json",
-      "sha256": "ba5ea611538d06d5a40994182dfbd13f3b713383ec40cc341f9520798cba1332"
+      "sha256": "7bade2b1a30875ab13b5e7e07b15e3cc9c90049a1964819226bc21a69ff34e6b"
     },
     "f885SignaturesVerified": true,
     "rawSignature": {
       "bytes": 870,
       "path": "tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/selection-authority.json.asc",
-      "sha256": "c4450ef4ce5394cd26f59d0bffba6c2224217b7e6027f96e77378e8039e6d92c"
+      "sha256": "b583e5cb641f579fc42be3c628ee0f6e90b9204c05141b53f5142f44080572fd"
     },
     "rawSubject": {
       "bytes": 24219,
       "path": "tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/selection-authority.json",
-      "sha256": "add60f39b983ddc831278c881283ad1f13fb3128aff7d02c52d3cbbdf7b32099"
+      "sha256": "559462d3140e1b5f8b5cf138e9e9c11458c67b2046bd984481fab43f3570c9e1"
     },
     "rustVersion": "1.99.0",
     "sdkAndProofCiPoliciesReviewedSourceOnly": true,
@@ -41,18 +41,18 @@
     "source430Signature": {
       "bytes": 870,
       "path": ".github/pr841-source430-fixture/delegation.json.asc",
-      "sha256": "42d0eb56964fef7ea226d3c3c71f5dfabcd9f02327cea36137c1a8b3ecdc3dfc"
+      "sha256": "b2bd4fec29a759d2e80274aaa0cc49b0caf94128944789161a14def05e334d89"
     },
     "source430Subject": {
       "bytes": 11837,
       "path": ".github/pr841-source430-fixture/delegation.json",
-      "sha256": "8e195de82608857a517d149bb743beb8d0ead3db29546031ad8ad76fb11eab44"
+      "sha256": "f942aad065c11dc8023599201e0831f04918b26d82844b27e3939b16b384427f"
     },
     "sourceSystem": "x86_64-linux",
     "workflow": {
       "bytes": 246880,
       "path": ".github/workflows/build-compiler.yml",
-      "sha256": "f3f5d10bc4a100ad8f0ac1e4d8cd38b65c31250892a73a33970a3655cc68a272"
+      "sha256": "d455228b2f6304ff3c414df4d1209c8380da618e1195772bc0c1f5e3ace93fe6"
     }
   },
   "findings": [],
@@ -74,8 +74,8 @@
   "schema": "independent-pr841-native-vector-actor-source-peer/v1",
   "scope": "Independent source-only review of the renewed 57-pin native actor plan and bootstrap, cohort, workflow, F885 RAW/Source430 subjects and distinct SDK/proof CI policies at clean predecessor head; no native execution or proof acceptance.",
   "signingOrArmingPerformed": false,
-  "sourceHead": "fdbdec70577b6d6755703f7ff5d7801f42be97e8",
-  "sourceTree": "241d2c34399fdb088ae19d4bb24d15020693103f",
-  "utc": "2027-01-01T17:14:20.238320+00:00",
+  "sourceHead": "eedec5e6d36d00a9a7227613dc597c88c4572854",
+  "sourceTree": "681c0d9d011fc65caeb32120b976070ba59abfdc",
+  "utc": "2027-01-01T17:22:02.479978+00:00",
   "verdict": "ACCEPT_FRESH_SAME_SOURCE_SCOPE76_ACTOR_SOURCE_ONLY"
 }
