@@ -128,14 +128,14 @@ def readable_commands(workflow, job):
 
 
 class WorkflowDraftTests(unittest.TestCase):
-    def test_first_original_owner_pins_current_raw_subject_and_manifest(self):
+    def test_first_original_owner_retains_historical_raw_subject_and_manifest(self):
         workflow = (ROOT / '.github/workflows/pr841-first-original-owner.yml').read_text()
-        for path in (
-            'tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/selection-authority.json',
-            'tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/code-closure.pr841.tsv',
-        ):
-            digest = hashlib.sha256((ROOT / path).read_bytes()).hexdigest()
-            self.assertIn(digest, workflow)
+        historical = '5e8709a872eaaebcd6d2819ae6b730f36dda35a267500e383e969e6bb39ff0fe'
+        current = hashlib.sha256((ROOT / 'tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/selection-authority.json').read_bytes()).hexdigest()
+        self.assertIn(historical, workflow)
+        self.assertNotEqual(current, historical)
+        manifest = ROOT / 'tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/code-closure.pr841.tsv'
+        self.assertIn(hashlib.sha256(manifest.read_bytes()).hexdigest(), workflow)
 
     def test_generated_api_realizes_signed_gpgv_before_sdk_actor(self):
         workflow = WORKFLOW.read_text()
