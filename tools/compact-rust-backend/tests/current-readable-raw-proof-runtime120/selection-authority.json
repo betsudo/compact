@@ -142,7 +142,7 @@
       "bytes": 24925,
       "mode": "100644",
       "path": ".github/scripts/native_vector_pr841_closed_entry.py",
-      "sha256": "7241298edeb68f2f7109a53de3ef9aa58395fb10d8dad5d40de993daa381fba5"
+      "sha256": "d95034cb3da9e888d0e80ce8e0362d40a98974b890604a60c5650f380814292f"
     },
     {
       "bytes": 25593,
@@ -322,7 +322,7 @@
       "bytes": 228830,
       "mode": "100644",
       "path": "tools/compact-rust-proof-smoke/build.rs",
-      "sha256": "2599485493f56a7eb462d2b8e827da28e4e001f2cb6ba3b9799538ad9bd8d5a0"
+      "sha256": "99006c42aa9c0476bff3038b5b5299fea179f3c805891831655b6e610e13f7c4"
     },
     {
       "bytes": 9388,
