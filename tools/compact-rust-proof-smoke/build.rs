@@ -4890,8 +4890,8 @@ fn configure_current_readable_raw() {
             // marker or the RAW v3 output-only signature cannot reach Rust.
             let helper_pin = serde_json::json!({
                 "path": "tools/compact-rust-backend/current_readable_raw_proof_runtime120.py",
-                "bytes": 23204, "mode": "100644",
-                "sha256": "fb23cc9e8db79493ade9fb6c2a5116ae3125908cccfe1bf0655d4f1b751e7b68"
+                "bytes": 23720, "mode": "100644",
+                "sha256": "7f211e561e9992b9d7023a66b4391b8638f770c5af6e90e89c692da43589a661"
             });
             let sibling_pins = pr841_raw_sibling_pins();
             let held_siblings: Vec<_> = sibling_pins
