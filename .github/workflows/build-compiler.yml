@@ -2988,6 +2988,58 @@ jobs:
           artifact-id: ${{ needs.compiler-linux.outputs.shell-artifact-id }}
           producer-attempt: ${{ needs.compiler-linux.outputs.producer-attempt }}
 
+      - name: Supply signed component Vector rustup
+        run: |
+          set -euo pipefail
+          bootstrap="$GITHUB_WORKSPACE/target/current-vector-qualification/component-bootstrap-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          test "$VECTOR_BOOTSTRAP" = "$bootstrap"
+          test -d "$bootstrap"
+          mode=$(/usr/bin/python3.14 - <<'PYRUSTUPSELECT'
+          import hashlib,json,pathlib,stat
+          root=pathlib.Path('.github/vector-native/software.json')
+          software=json.loads(root.read_bytes())
+          expected=dict(path='/home/runner/.cargo/bin/rustup',bytes=21347088,sha256='b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55')
+          assert expected in software['rows'] and software['executables']['cargo']==expected and software['executables']['rustc']==expected
+          path=pathlib.Path(expected['path'])
+          for name in ('cargo','rustc'):
+              proxy=path.parent/name
+              assert proxy.is_symlink() and proxy.resolve(strict=True)==path,'rustup proxy changed before supply: '+name
+          if path.exists() and path.resolve(strict=True)==path and stat.S_ISREG(path.lstat().st_mode):
+              with path.open('rb') as body: actual=dict(path=str(path),bytes=path.stat().st_size,sha256=hashlib.file_digest(body,'sha256').hexdigest())
+              print('already-pinned' if actual==expected else 'install-pinned')
+          else:print('install-pinned')
+          PYRUSTUPSELECT
+          )
+          if [ "$mode" = install-pinned ]; then
+            curl --fail --location --silent --show-error --proto '=https' --tlsv1.2 --max-time 120 --max-filesize 25000000 \
+              --output "$bootstrap/rustup-init" https://static.rust-lang.org/rustup/archive/1.29.3/x86_64-unknown-linux-gnu/rustup-init
+            printf '%s  %s\n' 'b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55' "$bootstrap/rustup-init" | /usr/bin/sha256sum --check --strict
+            /usr/bin/python3.14 - "$bootstrap/rustup-init" <<'PYRUSTUPARCHIVE'
+          import pathlib,stat,sys
+          path=pathlib.Path(sys.argv[1]);assert path.resolve(strict=True)==path and stat.S_ISREG(path.lstat().st_mode) and path.stat().st_size==21347088
+          with path.open('rb') as body:header=body.read(20)
+          assert header[:6]==b'\x7fELF\x02\x01' and int.from_bytes(header[18:20],'little')==62
+          PYRUSTUPARCHIVE
+            rustup_temp=$(mktemp /home/runner/.cargo/bin/.rustup-pr841-XXXXXXXX)
+            trap 'rm -f -- "$rustup_temp"' EXIT
+            /usr/bin/install --mode=0755 -- "$bootstrap/rustup-init" "$rustup_temp"
+            printf '%s  %s\n' 'b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55' "$rustup_temp" | /usr/bin/sha256sum --check --strict
+            /usr/bin/mv -f -- "$rustup_temp" /home/runner/.cargo/bin/rustup
+          fi
+          RUSTUP_SUPPLY_MODE="$mode" /usr/bin/python3.14 - <<'PYRUSTUPVERIFY'
+          import hashlib,json,os,pathlib,stat
+          root=pathlib.Path(os.environ['GITHUB_WORKSPACE']);boot=pathlib.Path(os.environ['VECTOR_BOOTSTRAP'])
+          software=json.loads((root/'.github/vector-native/software.json').read_bytes())
+          expected=dict(path='/home/runner/.cargo/bin/rustup',bytes=21347088,sha256='b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55')
+          assert expected in software['rows'] and software['executables']['cargo']==expected and software['executables']['rustc']==expected
+          path=pathlib.Path(expected['path']);assert path.resolve(strict=True)==path and stat.S_ISREG(path.lstat().st_mode)
+          with path.open('rb') as body:actual=dict(path=str(path),bytes=path.stat().st_size,sha256=hashlib.file_digest(body,'sha256').hexdigest())
+          assert actual==expected,'signed rustup body differs after supply'
+          for name in ('cargo','rustc'):
+              proxy=path.parent/name
+              assert proxy.is_symlink() and proxy.resolve(strict=True)==path,'rustup proxy changed: '+name
+          (boot/'rustup-supply.json').write_text(json.dumps(dict(version='1.29.3',mode=os.environ['RUSTUP_SUPPLY_MODE'],expected=expected,actual=actual,proxies=['cargo','rustc']),sort_keys=True,indent=2)+'\n')
+          PYRUSTUPVERIFY
       - name: Setup Rust toolchain for native backend
         uses: dtolnay/rust-toolchain@631a55b12751854ce901bb631d5902ceb48146f7 # stable (branch)
         with:

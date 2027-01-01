@@ -139,6 +139,12 @@ class AuthorityTests(unittest.TestCase):
         self.assertIn('/usr/bin/mv -f -- "$rustup_temp" /home/runner/.cargo/bin/rustup',supply)
         self.assertIn('rustup proxy changed before supply',supply)
         self.assertIn('rustup proxy changed: ',supply)
+        component=workflow.split('  component-vector-proof:\n',1)[1]
+        self.assertLess(component.index('      - name: Import compiler shell prerequisites\n'),component.index('      - name: Supply signed component Vector rustup\n'))
+        self.assertLess(component.index('      - name: Supply signed component Vector rustup\n'),component.index('      - name: Setup Rust toolchain for native backend\n'))
+        component_supply=component.split('      - name: Supply signed component Vector rustup\n',1)[1].split('      - name: Setup Rust toolchain for native backend\n',1)[0]
+        self.assertEqual(component_supply.replace('component-bootstrap','native-bootstrap').replace('          test "$VECTOR_BOOTSTRAP" = "$bootstrap"\n          test -d "$bootstrap"\n','          mkdir -p "$bootstrap"\n          export VECTOR_BOOTSTRAP="$bootstrap"\n          printf \'VECTOR_BOOTSTRAP=%s\\n\' "$bootstrap" >> "$GITHUB_ENV"\n'),supply)
+        self.assertIn('signed rustup body differs after supply',component_supply)
 
     def test_actual_workflow_vendor_node_verifier_and_refusals(self):
         # UNIT filesystem mapping for the fixed install target only; all staged
