@@ -18,18 +18,18 @@
     "cohortContext": {
       "bytes": 4639,
       "path": ".github/vector-native-pr841-v1/cohort-context.json",
-      "sha256": "6536b4042bfa885664a7bde760d930ecd74671c80b3063ad1e64fc095e54265c"
+      "sha256": "44b9423a65baacd469761e75bd404d470b80789f96ff4c6d551c68e1065c5feb"
     },
     "f885SignaturesVerified": true,
     "rawSignature": {
       "bytes": 870,
       "path": "tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/selection-authority.json.asc",
-      "sha256": "aa8d1f07bfc63db689f99f4a835c418f418eaa68a9274b38e0769f43194e30b5"
+      "sha256": "648a7a06fa9f9ecf455188cc038c9dc780af4553ad7e9936a25f64eda7f68db1"
     },
     "rawSubject": {
       "bytes": 24219,
       "path": "tools/compact-rust-backend/tests/current-readable-raw-proof-runtime120/selection-authority.json",
-      "sha256": "e7db6704f88024c43240752bd7dbf9577525c941f2f78f1b1f0ade1f50f2e380"
+      "sha256": "9988843d3739106fbd7f27c3374d0160f4b58ff289a0fc3d89c5e8f2ff345e95"
     },
     "rustVersion": "1.99.0",
     "sdkAndProofCiPoliciesReviewedSourceOnly": true,
@@ -41,18 +41,18 @@
     "source430Signature": {
       "bytes": 870,
       "path": ".github/pr841-source430-fixture/delegation.json.asc",
-      "sha256": "c5206828bc3ffdf28da3106ce87dce401d9b4528f2a043ad1b909fa9d6e5cc90"
+      "sha256": "112600fb4474dd2000d6651c986af23906ed61a215e9d4a094921fe9ff421e90"
     },
     "source430Subject": {
       "bytes": 11837,
       "path": ".github/pr841-source430-fixture/delegation.json",
-      "sha256": "d303f840b1ee4f1d847fd5d7b32bba80121293c46d79cc34334ddefd4bd982d1"
+      "sha256": "e526a42c04de48e58233004c74db13407e97d1aadec85c210b86bbdee39a8edc"
     },
     "sourceSystem": "x86_64-linux",
     "workflow": {
-      "bytes": 256058,
+      "bytes": 256729,
       "path": ".github/workflows/build-compiler.yml",
-      "sha256": "b14395ec9c3b47f28879c731370763b3c3ac8288a17fc4123112f4a209742065"
+      "sha256": "42b0e3900a186eaf9f0476c2600c0a275a8fb1c56a02de27bdfdb23f6424bbd5"
     }
   },
   "findings": [],
@@ -70,12 +70,12 @@
   "nativeQualification": false,
   "profile": "pr841-runtime120-v1",
   "qualified": false,
-  "reviewer": "Codex independent subagent /root/pr841_component_source_review",
+  "reviewer": "Codex independent subagent /root/pr841_gpgv_source_review",
   "schema": "independent-pr841-native-vector-actor-source-peer/v1",
-  "scope": "Independent source-only review of clean cee2046fa component Rustup repair, original 57-pin actor plan, signed workflow and RAW/Source430/SDK/proof closure; no native execution or proof acceptance.",
+  "scope": "Independent source-only review of clean 469ae8c GPGV-before-proof repair, original 57-pin actor plan, signed workflow and RAW/Source430/SDK/proof closure; no native execution or proof acceptance.",
   "signingOrArmingPerformed": false,
-  "sourceHead": "cee2046faa1117663a361d9438a7569e634e96ec",
-  "sourceTree": "a11b1799eacba69eec46a81e8f4ce52e561ffc59",
-  "utc": "2027-01-01T19:53:50.805102+00:00",
+  "sourceHead": "469ae8c56ea4e09c4b239f24a85bee96b9054f90",
+  "sourceTree": "9e0f0fe87d3f943f9e8769a93655af846f2c98e1",
+  "utc": "2027-01-01T21:27:17.883005+00:00",
   "verdict": "ACCEPT_FRESH_SAME_SOURCE_SCOPE76_ACTOR_SOURCE_ONLY"
 }
